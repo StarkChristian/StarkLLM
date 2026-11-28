@@ -87,6 +87,10 @@ data class RecentDocument(
     @SerialName("asked_amount") val askedAmount: String? = null,
     /** the amount the letter is about (its first due amount; dashboard.py, letter_amount); an older PC sends none */
     @SerialName("letter_amount") val letterAmount: String? = null,
+    /** the PC found signs of a scam (document_checks.py, scam_signs): shown with a warning and without its amount */
+    val suspicious: Boolean = false,
+    /** the letter contains a hidden note to AI assistants, which the PC ignored (ai_instructions, hidden_text) */
+    @SerialName("ai_note") val aiNote: Boolean = false,
 )
 
 @Serializable

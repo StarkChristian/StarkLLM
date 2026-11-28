@@ -69,6 +69,53 @@ class HomeScreenTest : ScreenTest() {
         assertTrue(cutTexts().any { it.startsWith("deadline-who: Assicurazioni") })
     }
 
+    private val scamAndNote = Demo.home.copy(recent = listOf(
+        com.starkllm.app.data.RecentDocument(5, "Mahnung.pdf", "Briefe", 1, sender = "Global Debt Recovery Services", letterKind = "reminder",
+            askedAmount = "148.90 GBP", suspicious = true),
+        com.starkllm.app.data.RecentDocument(6, "Eaux.png", "Briefe", 1, sender = "Eaux de Sampleton SA", letterKind = "invoice",
+            letterAmount = "63,40 EUR", aiNote = true),
+        Demo.home.recent[0],
+    ))
+
+    @Test
+    fun aScamGetsTheRedTagAndNoAmount() {
+        home(Demo.state().copy(home = scamAndNote))
+        val reminder = activity.getString(R.string.kind_reminder)
+        compose.onNodeWithTag("tag-scam", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(activity.getString(R.string.tag_scam), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Global Debt Recovery Services · $reminder").assertExists()
+        assertTrue("the scam's amount is not shown", nodesWithText("148.90").isEmpty())
+        screenshot("home-scam-and-note")
+    }
+
+    @Test
+    fun aNoteToAiGetsTheCalmTagAndKeepsItsAmount() {
+        home(Demo.state().copy(home = scamAndNote))
+        val invoice = activity.getString(R.string.kind_invoice)
+        compose.onNodeWithTag("tag-check", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(activity.getString(R.string.tag_check), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Eaux de Sampleton SA · $invoice · 63,40 EUR").assertExists()
+        // one tag each: the ordinary letter has none
+        assertEquals(1, compose.onAllNodesWithTag("tag-scam", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithTag("tag-check", useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun anOrdinaryLetterIsUnchanged() {
+        home()
+        compose.onNodeWithTag("tag-scam", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("tag-check", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Stadtwerke Musterstadt · ${activity.getString(R.string.kind_invoice)} · 486,00 EUR").assertExists()
+    }
+
+    @Test
+    fun talkBackReadsWhatTheTagsMean() {
+        home(Demo.state().copy(home = scamAndNote))
+        compose.onNodeWithContentDescription(activity.getString(R.string.tag_scam_hint)).assertExists()
+        compose.onNodeWithContentDescription(activity.getString(R.string.tag_check_hint)).assertExists()
+        assertEveryTapTargetIsLabelled()
+    }
+
     @Test
     fun aLargeButtonPhotographsALetter() {
         home()

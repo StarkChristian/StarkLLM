@@ -452,7 +452,9 @@ def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool 
             facts = document_facts_cached(pages, item["filename"])
             _describe_letter(item, facts, pages)
             item["is_letter"] = bool(facts.get("letter"))
-            item["asked_amount"] = next((a.get("value") for a in facts.get("amounts", []) if a.get("value")), None)
+            # the sum asked for: the labelled total comes first, a fee only when nothing else is asked, never a price per unit
+            asked = [a for a in facts.get("amounts", []) if a.get("value") and a.get("role") != "rate"]
+            item["asked_amount"] = next((a["value"] for a in asked if not a.get("role")), asked[0]["value"] if asked else None)
             item["excerpt"] = (pages.get(item["first_page"]) or "")[:700]
             continue
         facts = document_facts_cached(pages, item["filename"])
@@ -538,13 +540,18 @@ def document_inbox(db, user_id: int) -> dict:
             facts = {**facts, "dates": [choose_reading(d, choices.get((item["scope"], item["id"], d.get("literal"))))
                                         for d in facts["dates"]]}
         review = reviews.get((item["scope"], item["id"]))
+        # only real signs of a scam make a letter "suspicious"; a note to AI assistants or hidden text alone is ignored
+        # and the letter stays a normal bill with its date, shown with a calm "check before paying" (2.6.1)
+        warned = set(facts.get("warnings") or [])
+        suspicious = "scam_signs" in warned
+        ai_note = not suspicious and bool(warned & {"ai_instructions", "hidden_text"})
         _IS_LETTER[(user_id, item["scope"], item["id"])] = bool(facts.get("letter"))
         # a note, manual, spreadsheet or photo is listed under all documents, but not among the new letters
         status = review.status if review else ("new" if facts.get("letter") and (item["added"] or "") >= recent else "done")
         docs.append({**item, "facts": facts, "status": status, "title": review.title if review else None,
                      "case": (review.case_key if review and review.case_key else facts.get("case")),
-                     "replaced": is_replaced, "suspicious": bool(facts.get("warnings")),
-                     "next": None if is_replaced or facts.get("warnings") else _next_date(facts, today)})
+                     "replaced": is_replaced, "suspicious": suspicious, "ai_note": ai_note,
+                     "next": None if is_replaced or suspicious else _next_date(facts, today)})
         shared = docs[-1].pop("shared", False)
         added_by = docs[-1].pop("added_by_id", None)
         if shared:
