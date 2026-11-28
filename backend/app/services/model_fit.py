@@ -150,6 +150,9 @@ def _clean(raw: dict) -> dict:
             "vram_free": num(g.get("vram_free")),
         })
     cpu = raw.get("cpu") if isinstance(raw.get("cpu"), dict) else {}
+    # NPUs the desktop app found in the registry (option 17, services/npu.py decides whether they can be used)
+    npus = [{"name": str(n.get("name") or "")[:120], "vendor": str(n.get("vendor") or "")[:20]}
+            for n in (raw.get("npus") or [])[:4] if isinstance(n, dict) and n.get("name")]
     return {
         "source": str(raw.get("source") or "desktop")[:20],
         "detected_at": str(raw.get("detected_at") or "")[:40],
@@ -157,6 +160,7 @@ def _clean(raw: dict) -> dict:
         "ram_free": num(raw.get("ram_free")),
         "cpu": {"name": str(cpu.get("name") or "")[:120], "cores": num(cpu.get("cores"))},
         "gpus": gpus,
+        "npus": npus,
         "disk_free": num(raw.get("disk_free")),
     }
 

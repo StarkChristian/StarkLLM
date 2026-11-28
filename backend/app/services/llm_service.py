@@ -627,6 +627,12 @@ class LLMService:
             raise
 
     def generate_embeddings(self, model: str, prompt: str, timeout=None) -> list[float]:
+        # the NPU, when the PC has one and the self-test passed (option 17): the same vector as Ollama's, so the
+        # graphics card stays free for the chat; on any problem npu returns None and Ollama answers as before
+        from app.services import npu
+        vector = npu.embed_query(model, prompt)
+        if vector is not None:
+            return vector
         url = f"{self.base_url}/api/embeddings"
         payload = {
             "model": model,
@@ -643,10 +649,16 @@ class LLMService:
     def generate_embeddings_batch(self, model: str, prompts: List[str]) -> List[List[float]]:
         """Embeddings of many passages, EMBED_BATCH per request (N27: a whole book went to Ollama in one request; in
         the MSI test of 17 Nov 2026 it answered 400 twice and every passage of the book was then embedded alone)."""
+        from app.services import npu
+        on_npu = npu.embed_batch(model, prompts)  # option 17: None, or a vector per passage (None: too long for it)
+        rest = list(prompts) if on_npu is None else [p for p, v in zip(prompts, on_npu) if v is None]
         out: List[List[float]] = []
-        for i in range(0, len(prompts), EMBED_BATCH):
-            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH]))
-        return out
+        for i in range(0, len(rest), EMBED_BATCH):
+            out.extend(self._embed_group(model, rest[i:i + EMBED_BATCH]))
+        if on_npu is None:
+            return out
+        from_ollama = iter(out)
+        return [v if v is not None else next(from_ollama) for v in on_npu]
 
     def _embed_group(self, model: str, group: List[str]) -> List[List[float]]:
         url = f"{self.base_url}/api/embed"

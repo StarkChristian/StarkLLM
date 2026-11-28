@@ -162,6 +162,40 @@ test('without nvidia-smi and outside Windows only memory, processor and disk are
   assert.strictEqual(hw.disk_free, null);
 });
 
+// ------------------------------------------------------------------ NPU (option 17, docs/npu.md)
+
+test('NPUs of Intel, AMD and Qualcomm are read from the compute accelerators in the registry', () => {
+  const key = (n) => `HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{f01a9d53-3ff6-48d2-9f97-c8a7004be10c}\\000${n}`;
+  const lines = [
+    key(0), '    DriverDesc    REG_SZ    Intel(R) AI Boost', '',
+    key(1), '    DriverDesc    REG_SZ    NPU Compute Accelerator Device', '',
+    key(2), '    DriverDesc    REG_SZ    Snapdragon(R) X Elite - X1E80100 - Qualcomm(R) Hexagon(TM) NPU', '',
+    key(3), '    DriverDesc    REG_SZ    Some Other Accelerator', '',
+    'End of search: 4 match(es) found.',
+  ];
+  assert.deepStrictEqual(hardware.parseNpus(lines), [
+    { name: 'Intel(R) AI Boost', vendor: 'Intel' },
+    { name: 'NPU Compute Accelerator Device', vendor: 'AMD' },
+    { name: 'Snapdragon(R) X Elite - X1E80100 - Qualcomm(R) Hexagon(TM) NPU', vendor: 'Qualcomm' },
+  ]);
+});
+
+test('a PC with an NPU: it is written to hardware.json next to the graphics card; without one the list is empty', async () => {
+  const run = async (cmd, args) => {
+    if (cmd !== 'reg' || args[args.length - 1] !== 'DriverDesc') return { code: 1, lines: [] };
+    if (args[1] === hardware.NPU_CLASS) return { code: 0, lines: ['HKEY_LOCAL_MACHINE\\X\\0000', '    DriverDesc    REG_SZ    Intel(R) AI Boost'] };
+    return { code: 0, lines: ['HKEY_LOCAL_MACHINE\\X\\0000', '    DriverDesc    REG_SZ    Intel(R) Arc(TM) 140V GPU (16GB)'] };
+  };
+  const hw = await hardware.detectHardware({ run, platform: 'win32', osmod: fakeOs(32), statfs, env: {} });
+  assert.deepStrictEqual(hw.npus, [{ name: 'Intel(R) AI Boost', vendor: 'Intel' }]);
+  assert.strictEqual(hw.gpus.length, 1); // the NPU is not a graphics card
+
+  const none = await hardware.detectHardware({ run: async () => ({ code: 1, lines: [] }), platform: 'win32', osmod: fakeOs(16), statfs, env: {} });
+  assert.deepStrictEqual(none.npus, []);
+  const failing = await hardware.detectHardware({ run: async (cmd) => { if (cmd === 'reg') throw new Error('no reg'); return { code: 1 }; }, platform: 'win32', osmod: fakeOs(16), statfs, env: {} });
+  assert.deepStrictEqual(failing.npus, []); // reg.exe failing never stops the start
+});
+
 test('the disk space is measured where Ollama will keep the models, also before that folder exists', () => {
   const seen = [];
   const free = hardware.modelsDiskFree({ env: { OLLAMA_MODELS: path.join('D:', 'models', 'ollama') }, home: 'C:', statfs: (dir) => {

@@ -66,6 +66,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
           # scripts (uvicorn.exe, ...) are not used: the engine starts with serve_native.py
           Remove-Item -Recurse -Force "$env:PKG\runtime\Lib\site-packages\bin" -ErrorAction SilentlyContinue
+          # windowsml (option 17) keeps its files in the wheel's .data\purelib folder, which pip's --target leaves out on
+          # Windows. Its wheel (pinned by hash) is unpacked by hand, the way pip would place it.
+          $sp = "$env:PKG\runtime\Lib\site-packages"
+          if (-not (Test-Path "$sp\windowsml\__init__.py")) {
+            $whl = "$env:RUNNER_TEMP\windowsml-wheel"
+            Set-Content "$env:RUNNER_TEMP\windowsml-req.txt" "windowsml==2.5.96 --hash=sha256:3ac86cee803b45df34e9666715b0fa609860368315adb92fb3661314f2496600"
+            python -m pip download --quiet --no-deps --only-binary=:all: --require-hashes -r "$env:RUNNER_TEMP\windowsml-req.txt" -d $whl
+            if ($LASTEXITCODE -ne 0) { throw "windowsml download failed ($LASTEXITCODE)" }
+            $code = @"
+          import glob, shutil, sys, zipfile
+          sp = sys.argv[1]
+          with zipfile.ZipFile(glob.glob(sys.argv[2] + '/windowsml-*.whl')[0]) as z:
+              for name in z.namelist():
+                  parts = name.split('/')
+                  # windowsml-2.5.96.data/purelib/windowsml/... -> windowsml/...; the .dist-info stays as it is
+                  target = '/'.join(parts[2:]) if parts[0].endswith('.data') else name
+                  if not target or name.endswith('/'):
+                      continue
+                  dest = sp + '/' + target
+                  import os; os.makedirs(os.path.dirname(dest), exist_ok=True)
+                  with z.open(name) as src, open(dest, 'wb') as out:
+                      shutil.copyfileobj(src, out)
+          print('windowsml unpacked')
+          "@
+            python -c $code $sp $whl
+            if ($LASTEXITCODE -ne 0) { throw "windowsml could not be unpacked ($LASTEXITCODE)" }
+          }
 
       - name: Leave out what the engine never loads (about 110 MB)
         shell: pwsh
@@ -105,6 +132,28 @@ jobs:
           "@
           & $py -c $code
           if ($LASTEXITCODE -ne 0) { throw "a part the engine needs does not load ($LASTEXITCODE)" }
+
+      - name: Windows ML for the NPU loads (option 17, docs/npu.md)
+        shell: pwsh
+        run: |
+          # windowsml finds the NPU's execution provider; onnxruntime must have the plugin provider API it is
+          # registered with. The runner has no NPU: listing the providers is only printed, never required.
+          $code = @"
+          import onnxruntime as ort, windowsml
+          assert hasattr(ort, 'register_execution_provider_library') and hasattr(ort, 'get_ep_devices'), ort.__version__
+          print('onnxruntime', ort.__version__, 'windowsml loads')
+          try:
+              with windowsml.EpCatalog() as c:
+                  print('providers on the runner:', [(e.name, e.ready_state.name) for e in c.find_all_providers()])
+          except Exception as e:
+              print('no Windows ML catalog on the runner (expected without Windows 11 24H2):', e)
+          "@
+          & "$env:PKG\runtime\python.exe" -c $code
+          if ($LASTEXITCODE -ne 0) {
+            Get-ChildItem "$env:PKG\runtime\Lib\site-packages" -Filter 'windows*' | ForEach-Object { $_.FullName }
+            Get-ChildItem "$env:PKG\runtime" -Recurse -Filter '_bindings.py' | ForEach-Object { $_.FullName }
+            throw "windowsml or onnxruntime for the NPU does not load ($LASTEXITCODE)"
+          }
 
       - name: Search reranker model into the package
         shell: pwsh

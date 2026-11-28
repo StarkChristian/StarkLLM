@@ -10,6 +10,10 @@
 //   window, no admin rights (reg.exe reads HKLM).
 // - integrated graphics (AMD Radeon 780M, Intel Iris/Arc 140V ...) share the PC's memory: they count only when Ollama
 //   uses them (igpu.js), with the share of the memory the model choice allows them.
+//
+// NPUs (the neural processing unit of Copilot+, Core Ultra and Ryzen AI PCs; option 17, docs/npu.md): the devices of
+// the "Compute Accelerator" class in the registry, by name (Intel(R) AI Boost, NPU Compute Accelerator Device, Qualcomm(R)
+// Hexagon(TM) NPU ...). Whether Windows ML can really use it is checked by the engine (backend/app/services/npu.py).
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -17,6 +21,8 @@ const integratedGpu = require('./igpu');
 
 const GIB = 1024 ** 3;
 const DISPLAY_CLASS = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}';
+const NPU_CLASS = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{f01a9d53-3ff6-48d2-9f97-c8a7004be10c}';
+const IS_NPU = /\bnpu\b|ai boost|hexagon|\bipu\b|neural/i;
 const NOT_A_GPU = /basic (display|render)|remote|virtual|mirror|parsec|citrix|hyper-v|indirect display|spacedesk|displaylink/i;
 
 const vendorOf = (name) => (/nvidia|geforce|quadro|rtx|tesla/i.test(name) ? 'NVIDIA'
@@ -84,6 +90,23 @@ function parseDisplayAdapters({ desc = [], qw = [], dw = [] } = {}) {
   return gpus;
 }
 
+const npuVendorOf = (name) => (/intel/i.test(name) ? 'Intel'
+  : /qualcomm|snapdragon|hexagon/i.test(name) ? 'Qualcomm'
+    : /\bamd\b|ryzen|\bipu\b|compute accelerator/i.test(name) ? 'AMD' : '');
+
+// NPUs from `reg query <compute accelerator class> /s /v DriverDesc`: [{ name, vendor }]; only names that say NPU.
+function parseNpus(desc = []) {
+  const seen = new Set();
+  const npus = [];
+  for (const entry of Object.values(parseRegQuery(desc, 'DriverDesc'))) {
+    const name = entry.value;
+    if (!name || !IS_NPU.test(name) || seen.has(name)) continue;
+    seen.add(name);
+    npus.push({ name, vendor: npuVendorOf(name) });
+  }
+  return npus;
+}
+
 // Free disk space where Ollama keeps its models (OLLAMA_MODELS, else %USERPROFILE%\.ollama\models), or null.
 function modelsDiskFree({ env = process.env, home = os.homedir(), statfs = fs.statfsSync } = {}) {
   let dir = env.OLLAMA_MODELS || path.join(home, '.ollama', 'models');
@@ -102,7 +125,7 @@ function modelsDiskFree({ env = process.env, home = os.homedir(), statfs = fs.st
 
 /**
  * deps.run(cmd, args, opts) -> { code, lines }; deps.integrated: { name, totalBytes } Ollama uses (igpu.js) or null.
- * Returns { source, detected_at, ram_total, ram_free, cpu: { name, cores }, gpus: [...], disk_free }.
+ * Returns { source, detected_at, ram_total, ram_free, cpu: { name, cores }, gpus: [...], npus: [{ name, vendor }], disk_free }.
  */
 async function detectHardware({ run, integrated = null, platform = process.platform, env = process.env, osmod = os, statfs, now = () => new Date() } = {}) {
   const ramTotal = osmod.totalmem();
@@ -114,6 +137,7 @@ async function detectHardware({ run, integrated = null, platform = process.platf
     ram_free: osmod.freemem(),
     cpu: { name: ((cpus[0] && cpus[0].model) || '').trim(), cores: cpus.length || null },
     gpus: [],
+    npus: [],
     disk_free: modelsDiskFree({ env, home: osmod.homedir(), statfs }),
   };
   const smi = await run('nvidia-smi', ['--query-gpu=name,memory.total,memory.free', '--format=csv,noheader,nounits'], { timeoutMs: 8000 });
@@ -126,6 +150,8 @@ async function detectHardware({ run, integrated = null, platform = process.platf
       if (g.kind === 'integrated') g.vram_total = 0; // counts only when Ollama uses it (below)
       hw.gpus.push(g);
     }
+    const npu = await run('reg', ['query', NPU_CLASS, '/s', '/v', 'DriverDesc'], { timeoutMs: 8000 }).then((r) => (r.code === 0 ? r.lines || [] : []), () => []);
+    hw.npus = parseNpus(npu);
   }
   if (integrated) {
     const usable = integratedGpu.videoMemoryFor(integrated, ramTotal);
@@ -148,4 +174,4 @@ function writeHardwareFile(dataDir, hw) {
   fs.writeFileSync(path.join(dataDir, 'hardware.json'), JSON.stringify(hw, null, 2));
 }
 
-module.exports = { detectHardware, parseNvidiaSmi, parseDisplayAdapters, parseRegQuery, regNumber, isIntegrated, modelsDiskFree, forModelChoice, writeHardwareFile, DISPLAY_CLASS };
+module.exports = { detectHardware, parseNvidiaSmi, parseDisplayAdapters, parseNpus, NPU_CLASS, parseRegQuery, regNumber, isIntegrated, modelsDiskFree, forModelChoice, writeHardwareFile, DISPLAY_CLASS };
