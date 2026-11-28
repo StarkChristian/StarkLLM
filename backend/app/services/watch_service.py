@@ -254,8 +254,9 @@ class FolderWatcher:
                                "connected). It is checked again when it comes back.")
             return
         self._missing.discard(folder.id)
+        from app.services import household
         workspace = db.query(models.Workspace).filter(models.Workspace.id == folder.workspace_id,
-                                                      models.Workspace.user_id == folder.user_id).first()
+                                                      household.ws_visible(folder.user_id)).first()
         if workspace is None:
             return
         now = self.clock()

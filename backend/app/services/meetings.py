@@ -465,7 +465,7 @@ def transcribe_meeting(meeting_id: int, transcribe: Callable = None) -> None:
         text = transcript_text(heard)
         if not transcript_lines(text):
             raise MeetingError("No speech was heard in the recording. Is the right microphone chosen?")
-        vault.write_text(path, text)
+        vault.write_text(path, text, workspace_id)
         db = SessionLocal()
         try:
             m = db.get(models.MeetingRecording, meeting_id)

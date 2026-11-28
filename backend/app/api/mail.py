@@ -71,8 +71,9 @@ def _check_input(db: Session, user: models.User, req: AccountIn) -> None:
         raise HTTPException(status_code=400, detail="bad_host")
     if not (mail_import.MIN_INTERVAL <= req.interval_minutes <= mail_import.MAX_INTERVAL):
         raise HTTPException(status_code=400, detail="bad_interval")
+    from app.services import household
     ws = db.query(models.Workspace).filter(models.Workspace.id == req.workspace_id,
-                                           models.Workspace.user_id == user.id).first()
+                                           household.ws_visible(user.id)).first()   # own, or a joined shared one
     if ws is None:
         raise HTTPException(status_code=404, detail="workspace_missing")
 

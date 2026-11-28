@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.db import models
 from app.db.session import get_db
-from app.services import watch_service
+from app.services import household, watch_service
 from app.services.watch_service import watcher
 
 router = APIRouter()
@@ -31,7 +31,7 @@ class FolderChange(BaseModel):
 
 def _workspace(db: Session, user: models.User, workspace_id: int) -> models.Workspace:
     ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id,
-                                           models.Workspace.user_id == user.id).first()
+                                           household.ws_visible(user.id)).first()
     if ws is None:
         raise HTTPException(status_code=404, detail="Workspace not found")
     return ws

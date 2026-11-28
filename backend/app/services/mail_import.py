@@ -384,8 +384,9 @@ def _run_check(account_id: int, older_since: Optional[date], connect) -> Dict:
             password = _password(account.id)
             if not password:
                 raise MailCheckError("password_missing")
+            from app.services import household
             ws = db.query(models.Workspace).filter(models.Workspace.id == account.workspace_id,
-                                                   models.Workspace.user_id == account.user_id).first()
+                                                   household.ws_visible(account.user_id)).first()
             if ws is None:
                 raise MailCheckError("workspace_missing")
             state = {}

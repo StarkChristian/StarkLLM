@@ -20,6 +20,7 @@ from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404
+from app.services.household import memory_scope, chat_owned  # memories come from private chats: per account in a shared workspace
 from app.services.memory_service import memory_service, MemoryRejected, MAX_CHARS
 
 router = APIRouter()
@@ -75,8 +76,8 @@ def get_memories(
     current_user: models.User = Depends(get_current_user),
 ):
     """Every memory of a workspace with its provenance, pinned first."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
-    return _chat_titles(db, workspace_id, memory_service.get_memories(workspace_id))
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    return _chat_titles(db, workspace_id, memory_service.get_memories(scope))
 
 
 @router.get("/memory/{workspace_id}/suggestions")
@@ -86,8 +87,8 @@ def get_suggestions(
     current_user: models.User = Depends(get_current_user),
 ):
     """Facts suggested from the user's messages. They are not used in answers until the user accepts them."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
-    return _chat_titles(db, workspace_id, memory_service.get_suggestions(workspace_id))
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    return _chat_titles(db, workspace_id, memory_service.get_suggestions(scope))
 
 
 @router.get("/memory/{workspace_id}/export")
@@ -98,7 +99,8 @@ def export_memories(
 ):
     """All memories and suggestions of the workspace as a JSON file."""
     ws = get_workspace_or_404(db, workspace_id, current_user.id)
-    data = memory_service.export(workspace_id)
+    data = memory_service.export(memory_scope(ws, current_user.id))
+    data["workspace_id"] = workspace_id
     _chat_titles(db, workspace_id, data["memories"])
     _chat_titles(db, workspace_id, data["suggestions"])
     data["workspace_name"] = ws.name
@@ -118,10 +120,12 @@ def add_memory(
     current_user: models.User = Depends(get_current_user),
 ):
     """A memory the user writes in the panel, or saves with "Remember this" on a message."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
+    ws = get_workspace_or_404(db, workspace_id, current_user.id)
+    scope = memory_scope(ws, current_user.id)
     from_role = req.from_role
     if req.chat_id is not None:
-        chat = db.query(models.Chat).filter(models.Chat.id == req.chat_id, models.Chat.workspace_id == workspace_id).first()
+        chat = db.query(models.Chat).filter(models.Chat.id == req.chat_id, models.Chat.workspace_id == workspace_id,
+                                          chat_owned(ws, current_user.id)).first()   # chats are private
         if not chat:
             raise HTTPException(status_code=404, detail="Chat not found")
         if req.message_id is not None:
@@ -133,7 +137,7 @@ def add_memory(
     elif req.message_id is not None:
         raise HTTPException(status_code=400, detail="A message needs its chat")
     try:
-        entry = memory_service.add_memory(workspace_id, req.content, chat_id=req.chat_id, message_id=req.message_id,
+        entry = memory_service.add_memory(scope, req.content, chat_id=req.chat_id, message_id=req.message_id,
                                           from_role=from_role if req.chat_id is not None else None)
     except MemoryRejected as e:
         _rejected(e)
@@ -149,11 +153,11 @@ def update_memory(
     current_user: models.User = Depends(get_current_user),
 ):
     """Edit the text of a memory, or pin / unpin it."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
     if req.content is None and req.pinned is None:
         raise HTTPException(status_code=400, detail="Nothing to change")
     try:
-        entry = memory_service.update_memory(workspace_id, memory_id, content=req.content, pinned=req.pinned)
+        entry = memory_service.update_memory(scope, memory_id, content=req.content, pinned=req.pinned)
     except MemoryRejected as e:
         _rejected(e)
     if entry is None:
@@ -170,9 +174,9 @@ def accept_suggestion(
     current_user: models.User = Depends(get_current_user),
 ):
     """The user accepts a suggestion (possibly changed): it becomes memory."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
     try:
-        entry = memory_service.accept_suggestion(workspace_id, memory_id, content=req.content if req else None)
+        entry = memory_service.accept_suggestion(scope, memory_id, content=req.content if req else None)
     except MemoryRejected as e:
         _rejected(e)
     if entry is None:
@@ -188,8 +192,8 @@ def delete_memory(
     current_user: models.User = Depends(get_current_user),
 ):
     """Delete a memory, or dismiss a suggestion."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
-    if not memory_service.delete_memory(workspace_id, memory_id):
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    if not memory_service.delete_memory(scope, memory_id):
         raise HTTPException(status_code=404, detail="Memory not found")
     return {"status": "deleted"}
 
@@ -201,6 +205,6 @@ def clear_memories(
     current_user: models.User = Depends(get_current_user),
 ):
     """Delete every memory and suggestion of a workspace."""
-    get_workspace_or_404(db, workspace_id, current_user.id)
-    memory_service.clear_memories(workspace_id)
+    scope = memory_scope(get_workspace_or_404(db, workspace_id, current_user.id), current_user.id)
+    memory_service.clear_memories(scope)
     return {"status": "cleared"}

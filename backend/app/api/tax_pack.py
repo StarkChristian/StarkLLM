@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.db import models
 from app.db.session import get_db
-from app.services import tax_pack
+from app.services import household, tax_pack
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -52,11 +52,12 @@ class ExportIn(PackIn):
 def _rows(db, user_id: int, body: PackIn):
     from app.api.dashboard import documents_with_pages, replaced_documents
     from app.services.facts_service import document_facts_cached
-    own = {w.id for w in db.query(models.Workspace.id).filter(models.Workspace.user_id == user_id).all()}
+    # own workspaces and the shared workspaces the account has joined (as for the inbox)
+    own = {w.id for w in db.query(models.Workspace.id).filter(household.ws_visible(user_id)).all()}
     chosen = [w for w in body.workspaces if w in own]
     items, pages_of = documents_with_pages(db, user_id, include_kb=body.include_kb)
     done = {}
-    for r in db.query(models.DeadlineDone).filter(models.DeadlineDone.user_id == user_id).all():
+    for r in db.query(models.DeadlineDone).filter(household.decisions_visible(models.DeadlineDone, user_id)).all():
         done.setdefault((r.scope, r.document_id), set()).add(r.kind)
     rows, years = tax_pack.build_rows(items, pages_of, replaced_documents(pages_of), document_facts_cached, body.year,
                                       chosen, body.include_kb, body.lang, date.today().isoformat(), done)
@@ -106,7 +107,7 @@ def _reader(db, user_id: int):
     def read(row) -> Optional[bytes]:
         if row["scope"] == "ws":
             doc = (db.query(models.Document).join(models.Workspace, models.Document.workspace_id == models.Workspace.id)
-                   .filter(models.Document.id == row["id"], models.Workspace.user_id == user_id).first())
+                   .filter(models.Document.id == row["id"], household.ws_visible(user_id)).first())
             path = doc.filepath if doc else None
         else:
             doc = (db.query(models.KnowledgeBaseDocument)

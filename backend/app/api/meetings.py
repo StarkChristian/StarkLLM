@@ -35,14 +35,14 @@ from app.core.protection import ProtectionLocked
 from app.db import models
 from app.db.models import DocStatus
 from app.db.session import get_db
-from app.services import meetings, vault
+from app.services import household, meetings, vault
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
 def _workspace(db, user_id: int, workspace_id: int):
-    ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, models.Workspace.user_id == user_id).first()
+    ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(user_id)).first()
     if not ws:
         raise HTTPException(status_code=404, detail="Workspace not found")
     return ws
@@ -58,9 +58,17 @@ def _own_session(sid: str, user_id: int) -> dict:
     return meta
 
 
+def _visible_ws(user_id: int):
+    """The workspaces the account sees (its own, and the shared ones it has joined): a member who left or was
+    removed no longer reaches the meetings they recorded there."""
+    from sqlalchemy import select
+    return select(models.Workspace.id).where(household.ws_visible(user_id))
+
+
 def _own_meeting(db, user_id: int, meeting_id: int):
     m = db.query(models.MeetingRecording).filter(models.MeetingRecording.id == meeting_id,
-                                                 models.MeetingRecording.user_id == user_id).first()
+                                                 models.MeetingRecording.user_id == user_id,
+                                                 models.MeetingRecording.workspace_id.in_(_visible_ws(user_id))).first()
     if not m:
         raise HTTPException(status_code=404, detail="Meeting not found")
     return m
@@ -126,13 +134,15 @@ def stop_session(db, user_id: int, sid: str, title: Optional[str] = None) -> mod
     audio = os.path.join(meetings.meetings_dir(), f"{prefix}{secrets.token_hex(4)}{meetings.audio_extension(sid)}")
     text_path = os.path.join(os.path.abspath(settings.UPLOAD_DIR), _disk_name(prefix, name))
     meetings.assemble(sid, audio)
-    doc = models.Document(workspace_id=meta["workspace_id"], filename=name, filepath=text_path, file_type="txt",
-                          status=DocStatus.UPLOADING)
+    doc = models.Document(workspace_id=meta["workspace_id"], added_by=user_id, filename=name, filepath=text_path,
+                          file_type="txt", status=DocStatus.UPLOADING)
     db.add(doc)
     db.flush()
     m = models.MeetingRecording(user_id=user_id, scope="ws", document_id=doc.id, workspace_id=meta["workspace_id"],
                                 audio_path=audio, mime=meta.get("mime"), started=started, language=meta.get("language"),
                                 system_audio=bool(meta.get("system_audio")), status="transcribing")
+    if db.query(models.Workspace.shared).filter(models.Workspace.id == doc.workspace_id).scalar():
+        household.log(db, doc.workspace_id, user_id, "document_added", document_id=doc.id, detail=doc.filename)
     db.add(m)
     db.commit()
     db.refresh(m)
@@ -166,7 +176,8 @@ def _meeting_out(m) -> dict:
 @router.get("")
 def list_meetings(workspace_id: Optional[int] = Query(None), db: Session = Depends(get_db),
                   current_user: models.User = Depends(get_current_user)):
-    q = db.query(models.MeetingRecording).filter(models.MeetingRecording.user_id == current_user.id)
+    q = db.query(models.MeetingRecording).filter(models.MeetingRecording.user_id == current_user.id,
+                                                 models.MeetingRecording.workspace_id.in_(_visible_ws(current_user.id)))
     if workspace_id is not None:
         q = q.filter(models.MeetingRecording.workspace_id == workspace_id)
     return {"meetings": [_meeting_out(m) for m in q.order_by(models.MeetingRecording.id.desc()).all()]}
@@ -176,7 +187,9 @@ def list_meetings(workspace_id: Optional[int] = Query(None), db: Session = Depen
 def list_tasks(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     """The tasks the user added from meetings, those with a day first (soonest first), then the others."""
     rows = db.query(models.MeetingTask).filter(models.MeetingTask.user_id == current_user.id).all()
-    docs = {d.id: d for d in db.query(models.Document).filter(models.Document.id.in_([r.document_id for r in rows] or [-1])).all()}
+    docs = {d.id: d for d in db.query(models.Document).filter(models.Document.id.in_([r.document_id for r in rows] or [-1]),
+                                                            models.Document.workspace_id.in_(_visible_ws(current_user.id))).all()}
+    rows = [r for r in rows if r.document_id in docs]   # not the tasks of a shared workspace the account left
     today = date.today()
     out = []
     for r in rows:
