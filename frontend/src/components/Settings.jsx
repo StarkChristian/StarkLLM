@@ -5,6 +5,7 @@ import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
+import NpuPanel from './NpuPanel';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
 import { useLucyVisible } from './Lucy';
@@ -949,6 +950,7 @@ print(response.choices[0].message.content)`;
               </div>
 
               <RerankerSettings token={token} />
+              <NpuPanel token={token} />
             </div>
           )}
 

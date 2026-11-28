@@ -258,6 +258,10 @@ def on_startup():
     if os.environ.get("STARKLLM_MAIL_IMPORT", "on") != "off":
         from app.services import mail_import
         mail_import.start()
+    # the NPU of Copilot+ / Core Ultra / Ryzen AI PCs for search (option 17, docs/npu.md): detection and a self-test
+    # of a few seconds in the background; nothing happens outside Windows
+    from app.services import npu
+    npu.start_background_check()
 
 @app.on_event("shutdown")
 def on_shutdown():

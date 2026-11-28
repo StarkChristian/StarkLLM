@@ -85,10 +85,12 @@ _lock = threading.RLock()
 _job: Dict = {"state": "idle", "done": 0, "total": DOWNLOAD_BYTES, "error": ""}
 
 
-def _fetch(url: str, dest: str, expected: Dict, progress: Callable[[int], None]) -> None:
-    """One file, streamed into dest.part, checked against its size and SHA-256, then moved into place."""
-    resp = netguard.request("GET", url, feature="reranker_model_download", stream=True, timeout=60,
-                            headers={"User-Agent": "StarkLLM-reranker"})
+def _fetch(url: str, dest: str, expected: Dict, progress: Callable[[int], None],
+           feature: str = "reranker_model_download") -> None:
+    """One file, streamed into dest.part, checked against its size and SHA-256, then moved into place. Also used for
+    the NPU search model (services/npu.py) with its own feature name."""
+    resp = netguard.request("GET", url, feature=feature, stream=True, timeout=60,
+                            headers={"User-Agent": "StarkLLM-reranker" if feature == "reranker_model_download" else "StarkLLM-models"})
     part = dest + ".part"
     try:
         resp.raise_for_status()
@@ -185,31 +187,54 @@ def _sha256(path: str) -> str:
 # scoring
 # ---------------------------------------------------------------------------------------------------------------
 class _Model:
-    def __init__(self, folder: str):
+    """The cross-encoder on the processor, or on the NPU (option 17, services/npu.py) with a session npu.py made.
+    On the NPU the shapes are fixed: MAX_CANDIDATES pairs of MAX_TOKENS tokens, padded (the padding is masked)."""
+
+    def __init__(self, folder: str, session=None, device: str = "cpu"):
         import numpy as np
-        import onnxruntime as ort
         from tokenizers import Tokenizer
 
         self.np = np
+        self.device = device if session is not None else "cpu"
         self.tok = Tokenizer.from_file(os.path.join(folder, "tokenizer.json"))
         self.tok.enable_truncation(max_length=MAX_TOKENS)
         pad = self.tok.token_to_id("<pad>")
-        self.tok.enable_padding(pad_id=pad if pad is not None else 0, pad_token="<pad>")
-        so = ort.SessionOptions()
-        so.intra_op_num_threads = THREADS
-        so.log_severity_level = 3
-        self.session = ort.InferenceSession(os.path.join(folder, "model.onnx"), so, providers=["CPUExecutionProvider"])
+        pad_id = pad if pad is not None else 0
+        if self.device == "npu":
+            self.tok.enable_padding(pad_id=pad_id, pad_token="<pad>", length=MAX_TOKENS)
+        else:
+            self.tok.enable_padding(pad_id=pad_id, pad_token="<pad>")
+        if session is None:
+            import onnxruntime as ort
+            so = ort.SessionOptions()
+            so.intra_op_num_threads = THREADS
+            so.log_severity_level = 3
+            session = ort.InferenceSession(os.path.join(folder, "model.onnx"), so, providers=["CPUExecutionProvider"])
+        self.session = session
         self.inputs = {i.name for i in self.session.get_inputs()}
 
     def scores(self, query: str, passages: List[str]) -> List[float]:
         np = self.np
-        enc = self.tok.encode_batch([(query, p) for p in passages])
-        feed = {"input_ids": np.array([e.ids for e in enc], dtype=np.int64),
-                "attention_mask": np.array([e.attention_mask for e in enc], dtype=np.int64)}
-        if "token_type_ids" in self.inputs:
-            feed["token_type_ids"] = np.array([e.type_ids for e in enc], dtype=np.int64)
-        logits = self.session.run(None, feed)[0].reshape(len(passages), -1)[:, 0]
-        return [1.0 / (1.0 + math.exp(-float(x))) for x in logits]
+        out: List[float] = []
+        step = MAX_CANDIDATES if self.device == "npu" else max(1, len(passages))
+        for i in range(0, len(passages), step):
+            group = list(passages[i:i + step])
+            pairs = [(query, p) for p in group]
+            if self.device == "npu":
+                pairs += [(query, "")] * (MAX_CANDIDATES - len(group))   # the NPU's batch size is fixed
+            enc = self.tok.encode_batch(pairs)
+            feed = {"input_ids": np.array([e.ids for e in enc], dtype=np.int64),
+                    "attention_mask": np.array([e.attention_mask for e in enc], dtype=np.int64)}
+            if "token_type_ids" in self.inputs:
+                feed["token_type_ids"] = np.array([e.type_ids for e in enc], dtype=np.int64)
+            logits = self.session.run(None, feed)[0].reshape(len(pairs), -1)[:len(group), 0]
+            out.extend(1.0 / (1.0 + math.exp(-float(x))) for x in logits)
+        return out
+
+
+def load_model(device: str = "cpu", session=None) -> "_Model":
+    """A model for the NPU self-test and benchmark (services/npu.py): "cpu", or "npu" with the session npu.py made."""
+    return _Model(model_dir(), session=session, device=device)
 
 
 _model: Optional[_Model] = None
@@ -230,10 +255,39 @@ def ready() -> bool:
     return not _model_failed and installed()
 
 
+def _npu_session():
+    """A session on the NPU when the PC has one and the user lets StarkLLM use it (services/npu.py), else None."""
+    try:
+        from app.services import npu
+        return npu.rerank_session(os.path.join(model_dir(), "model.onnx"), MAX_CANDIDATES, MAX_TOKENS)
+    except Exception:
+        return None
+
+
+def device() -> str:
+    """Where the reranker runs now: "npu" or "cpu"."""
+    with _lock:
+        if _model is not None:
+            return getattr(_model, "device", "cpu")
+    try:
+        from app.services import npu
+        return "npu" if npu.use_for("rerank") else "cpu"
+    except Exception:
+        return "cpu"
+
+
 def _load() -> Optional[_Model]:
     global _model, _model_failed
     with _lock:
         if _model is None and not _model_failed:
+            session = _npu_session()
+            if session is not None:
+                try:
+                    _model = _Model(model_dir(), session=session, device="npu")
+                    return _model
+                except Exception as e:
+                    from app.services import npu
+                    npu.report_failure("rerank", e)
             try:
                 _model = _Model(model_dir())
             except Exception as e:
@@ -288,8 +342,24 @@ def score(query: str, passages: List[str]) -> Optional[List[float]]:
     try:
         out = model.scores(query, passages[:n])
     except Exception as e:
-        logger.warning(f"Reranker: scoring failed, using the first-stage order: {e}")
-        return None
+        if getattr(model, "device", "cpu") != "npu":
+            logger.warning(f"Reranker: scoring failed, using the first-stage order: {e}")
+            return None
+        # an error on the NPU: from now on the processor, starting with this question (option 17)
+        from app.services import npu
+        npu.report_failure("rerank", e)
+        global _model
+        with _lock:
+            _model = None
+        model = _load()
+        if model is None:
+            return None
+        t0 = time.perf_counter()
+        try:
+            out = model.scores(query, passages[:n])
+        except Exception as e2:
+            logger.warning(f"Reranker: scoring failed, using the first-stage order: {e2}")
+            return None
     _measured(n, time.perf_counter() - t0)
     return out
 
@@ -306,4 +376,5 @@ def status() -> Dict:
         "max_candidates": MAX_CANDIDATES, "budget_ms": round(BUDGET_S * 1000),
         "last_ms": stats["last_ms"], "last_candidates": stats["last_n"], "calls": stats["calls"],
         "skipped_slow": stats["skipped"], "auto_off": stats["auto_off"],
+        "device": device(),
     }

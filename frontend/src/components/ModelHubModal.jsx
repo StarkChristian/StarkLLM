@@ -17,6 +17,7 @@ import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
+import NpuPanel from './NpuPanel';
 import { createDownloadTracker, sortForThisPc, sizeText } from '../utils/modelFit';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 
@@ -324,6 +325,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
               )}
             </div>
           )}
+          {hardware?.npus?.length > 0 && <NpuPanel token={token} />}
 
           {activeTab === 'explore' && (
             <>

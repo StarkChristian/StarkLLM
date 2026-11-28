@@ -56,6 +56,8 @@ export function hardwareSummary(hw) {
   const gpu = mainGraphics(hw);
   if (gpu) parts.push(t('{gpu} with {vram}', { gpu: gpu.name || t('graphics card'), vram: memoryText(gpu.vram_total) }));
   else parts.push(t('no graphics card for AI'));
+  const npu = (hw.npus || [])[0];
+  if (npu) parts.push(t('{npu} (NPU)', { npu: npu.name }));
   if (hw.disk_free != null) parts.push(t('{free} free disk space', { free: sizeText(hw.disk_free) }));
   return parts.join(', ');
 }
