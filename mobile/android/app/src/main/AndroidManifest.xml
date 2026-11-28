@@ -4,6 +4,8 @@
 
     <!-- the PC on the home network -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- the phone notices a change between Wi-Fi and mobile data and finds the way to the PC again (docs/phone-away.md) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- the pairing QR code and photos of letters; nothing is recorded without the user's tap -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- dictation: only while the microphone button is held; the recording goes to the PC and is deleted here -->

@@ -88,7 +88,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
 9. **Windows Firewall.** Windows may ask once whether StarkLLM may be reached on networks. StarkLLM never changes the
    firewall itself; the settings page tells the user to allow private networks only.
 
-Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); see [phone-away.md](phone-away.md).
+Away from home: since 2.6.0, per phone and only when switched on, through the StarkLLM relay (end-to-end encrypted); with option 15 directly where the networks allow it (IPv6, or a router port the user turned on), the relay as the fallback; see [phone-away.md](phone-away.md).
 
 ## The Android app (`mobile/android`)
 
@@ -142,4 +142,5 @@ Each release:
    promote the tested release to production.
 
 Data safety form: no data collected, none shared (the app talks only to the user's own PC and, when the user allows it,
-through the end-to-end encrypted relay).
+directly or through the end-to-end encrypted relay; addresses for the direct way are exchanged inside that encryption and
+never stored).
