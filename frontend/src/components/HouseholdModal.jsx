@@ -3,7 +3,7 @@ import { X, Users, Loader, UserPlus, LogOut, Trash2, Check, History, Lock } from
 import styles from './KnowledgeBase.module.css';
 import { t } from '../i18n';
 import { UI_LOCALE } from '../utils/locale';
-import { useEscape } from '../utils/useEscape';
+import DialogBox from './DialogBox';
 
 // Shared household workspaces (docs/household-design.md): one account creates a workspace for the household and invites
 // the other accounts of this PC by name; an invited account accepts once. Letters, inbox, deadlines and cases are
@@ -38,7 +38,6 @@ const ERRORS = {
 };
 
 export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
-  useEscape(onClose, isOpen);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -88,9 +87,10 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
 
   return (
     <div className={styles.modalOverlay}>
-      <div className={styles.modalContent} style={{ maxWidth: '560px', maxHeight: '85vh', overflowY: 'auto' }}>
+      <DialogBox className={styles.modalContent} style={{ maxWidth: '560px', maxHeight: '85vh', overflowY: 'auto' }}
+                 onClose={onClose} labelledBy="dlg-household-title">
         <button className={styles.closeBtn} onClick={onClose} aria-label={t('Close')}><X size={20} /></button>
-        <h3 className={styles.modalTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h3 id="dlg-household-title" className={styles.modalTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Users size={20} className={styles.iconAccent} /> {t('Shared workspaces')}
         </h3>
         <p className={styles.modalDesc}>
@@ -194,7 +194,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
             <Users size={14} /> {t('Create shared workspace')}
           </button>
         </form>
-      </div>
+      </DialogBox>
     </div>
   );
 }

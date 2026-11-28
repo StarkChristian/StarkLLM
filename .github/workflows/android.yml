@@ -24,6 +24,9 @@ jobs:
     defaults:
       run:
         working-directory: mobile/android
+    env:
+      # the debug build names its commit (the PR's head, not GitHub's merge commit): "0.4.0-debug+1207480"
+      STARKLLM_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -31,6 +34,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+      # also the screens' tests (Robolectric, demo data): TalkBack labels, the largest text, flex mode, cover screen;
+      # their screenshots are in the reports artifact (outputs/screens)
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Debug APK, release build and release bundle (unsigned)
@@ -57,4 +62,5 @@ jobs:
           path: |
             mobile/android/app/build/reports/
             mobile/android/app/build/test-results/
+            mobile/android/app/build/outputs/screens/
           retention-days: 7
