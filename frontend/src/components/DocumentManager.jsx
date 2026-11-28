@@ -707,7 +707,7 @@ export default function DocumentManager({
               background: 'var(--bg-hover)'
             }}>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <Search size={13} color="var(--text-muted)" style={{ position: 'absolute', left: '10px' }} />
+                <Search size={13} color="var(--text-muted)" style={{ position: 'absolute', insetInlineStart: '10px' }} />
                 <input
                   type="text"
                   placeholder={t('Search documents by name...')}
@@ -715,7 +715,7 @@ export default function DocumentManager({
                   onChange={e => setSearchQuery(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '6px 10px 6px 30px',
+                    paddingBlock: '6px', paddingInlineStart: '30px', paddingInlineEnd: '10px',
                     background: 'var(--bg-primary)',
                     border: '1px solid var(--border-color)',
                     borderRadius: '6px',
@@ -728,7 +728,7 @@ export default function DocumentManager({
                     onClick={() => setSearchQuery('')}
                     style={{
                       position: 'absolute',
-                      right: '8px',
+                      insetInlineEnd: '8px',
                       background: 'transparent',
                       border: 'none',
                       color: '#8b949e',
@@ -788,7 +788,7 @@ export default function DocumentManager({
                   >
                     <div className={styles.docItemIconWrap}>
                       <FileText size={18} className={styles.docItemIcon} />
-                      <div style={{ position: 'absolute', bottom: -2, right: -2 }}>
+                      <div style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2 }}>
                         <StatusDot status={doc.status} />
                       </div>
                     </div>

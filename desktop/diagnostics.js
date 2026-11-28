@@ -62,7 +62,7 @@ async function diagnose(engine = {}) {
   return { docker, ollama: ollama.ok, ollamaInstalled, missingModels, backend: backend.ok, engine };
 }
 
-const { t, language } = require('./i18n');
+const { t, language, direction } = require('./i18n');
 
 function buildRows(d) {
   const rows = [];
@@ -168,7 +168,7 @@ function buildErrorPage(d) {
     .join('');
 
   return `<!DOCTYPE html>
-<html lang="${language()}">
+<html lang="${language()}" dir="${direction()}">
 <head>
 <meta charset="UTF-8">
 <title>StarkLLM</title>

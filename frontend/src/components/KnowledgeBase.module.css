@@ -175,7 +175,7 @@
 }
 
 .retryBtn {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: transparent;
   border: 1px solid rgba(239, 68, 68, 0.4);
   color: #f87171;
@@ -480,7 +480,7 @@
 
 .required {
   color: #f87171;
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .optional {
@@ -599,7 +599,7 @@
 
 .searchIcon {
   color: var(--text-muted);
-  margin-right: 8px;
+  margin-inline-end: 8px;
   flex-shrink: 0;
 }
 
@@ -646,7 +646,7 @@
 
 .docSearchIcon {
   color: var(--text-muted);
-  margin-right: 6px;
+  margin-inline-end: 6px;
   flex-shrink: 0;
 }
 
@@ -729,7 +729,7 @@
 .browserEntry {
   display: flex; align-items: center; gap: 8px; padding: 7px 10px;
   border-radius: var(--radius-sm); border: none; background: transparent;
-  width: 100%; text-align: left; font-size: 0.85rem; font-family: var(--font-main); transition: background 0.1s;
+  width: 100%; text-align: start; font-size: 0.85rem; font-family: var(--font-main); transition: background 0.1s;
 }
 .browserEntryDir { color: var(--text-primary); cursor: pointer; }
 .browserEntryDir:hover { background: var(--bg-hover); }

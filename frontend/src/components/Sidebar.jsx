@@ -300,7 +300,7 @@ export default function Sidebar({
             >
               <MessageCircle size={13} className={styles.chatIcon} />
               <div className={styles.chatInfo}>
-                <span className={styles.chatName}>
+                <span className={styles.chatName} dir="auto">
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
                   {!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title}
                 </span>
@@ -423,10 +423,10 @@ export default function Sidebar({
                 className={styles.addBtnSmall}
                 onClick={onOpenHousehold}
                 title={householdInvites > 0 ? t('{count} invitations to a shared workspace', { count: householdInvites }) : t('Shared workspaces')}
-                style={{ marginLeft: 'auto', position: 'relative' }}
+                style={{ marginInlineStart: 'auto', position: 'relative' }}
               >
                 <Users size={12} />
-                {householdInvites > 0 && <span className={styles.navBadge} style={{ position: 'absolute', top: -6, right: -8 }}>{householdInvites}</span>}
+                {householdInvites > 0 && <span className={styles.navBadge} style={{ position: 'absolute', top: -6, insetInlineEnd: -8 }}>{householdInvites}</span>}
               </button>
             )}
             <button

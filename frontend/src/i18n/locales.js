@@ -21,13 +21,25 @@ export function languageName(code, inLanguage) {
   return displayName(code, inLanguage);
 }
 
+/** 'rtl' for languages written from right to left (Arabic, Persian, ...), else 'ltr'. */
+export function directionOf(code) {
+  return RIGHT_TO_LEFT.has(base(code)) ? 'rtl' : 'ltr';
+}
+
+/** Sets the language and the direction of the page (<html lang="fa" dir="rtl">); the whole layout follows dir. */
+export function applyLanguage(doc, code) {
+  if (!doc?.documentElement) return;
+  doc.documentElement.lang = code;
+  doc.documentElement.dir = directionOf(code);
+}
+
 /** [{ code, name (English), nativeName, dir }]: English first, then by English name. */
 export function languageList(codes) {
   const all = [...new Set([SOURCE_LANGUAGE, ...codes])].map((code) => ({
     code,
     name: displayName(code, 'en'),
     nativeName: displayName(code, code),
-    dir: RIGHT_TO_LEFT.has(code) ? 'rtl' : 'ltr',
+    dir: directionOf(code),
   }));
   return [all[0], ...all.slice(1).sort((a, b) => a.name.localeCompare(b.name, 'en'))];
 }
@@ -49,8 +61,17 @@ export function pickLanguage(saved, systemLanguages, codes) {
  */
 export function localeFor(code, systemLanguages) {
   const same = (systemLanguages || []).find((tag) => base(tag) === code && /[-_]/.test(tag));
-  if (same) return same.replace('_', '-');
-  return code === SOURCE_LANGUAGE ? 'en-GB' : code;
+  const tag = same ? same.replace('_', '-') : code === SOURCE_LANGUAGE ? 'en-GB' : code;
+  return gregorian(tag);
+}
+
+// Persian (Solar Hijri) and Saudi Arabic (Islamic) locales have their own calendar by default. Letters, deadlines and
+// the dates in answers are Gregorian, so the calendar stays Gregorian; digits, month names and order follow the locale
+// (Persian digits and month names for fa: "۱۵ دسامبر ۲۰۲۶").
+const OWN_CALENDAR = new Set(['fa', 'ar']);
+function gregorian(tag) {
+  if (!OWN_CALENDAR.has(base(tag)) || /-u-(.+-)?ca-/.test(tag)) return tag;
+  return tag.includes('-u-') ? `${tag}-ca-gregory` : `${tag}-u-ca-gregory`;
 }
 
 /** A number as money in a currency, in the locale ("$1,234.56", "1.234,56 $", "1 234,56 €"). */

@@ -135,6 +135,8 @@ def test_dates_in_the_format_of_the_answer_language():
     assert format_date(d, "de") == "01.12.2026" and format_date(d, "tr") == "01.12.2026"
     assert format_date(d, "es") == format_date(d, "fr") == format_date(d, "it") == "01/12/2026"
     assert format_date(d, "en") == "1 December 2026" and format_date(d, None) == "1 December 2026"
+    assert format_date(d, "zh") == format_date(d, "ja") == "2026年12月1日"
+    assert format_date(d, "ar") == "01/12/2026" and format_date(d, "fa") == "2026/12/01"
     assert "date=01.12.2026 | days_left=12" in overview_block(TODAY, ROWS, "de")
     assert "date=1 December 2026 | days_left=12" in overview_block(TODAY, ROWS, "en")
 

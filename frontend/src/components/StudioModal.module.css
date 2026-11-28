@@ -1,8 +1,8 @@
 .overlay {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(10px);
@@ -376,7 +376,7 @@
 
 .quizAnswer {
   background: rgba(0, 0, 0, 0.3);
-  border-left: 3px solid #10b981;
+  border-inline-start: 3px solid #10b981;
   padding: 0.8rem 1rem;
   border-radius: 0 8px 8px 0;
   color: #d1fae5;
@@ -407,7 +407,7 @@
 .markdownContent th, .markdownContent td {
   border: 1px solid rgba(255, 255, 255, 0.1);
   padding: 0.6rem 0.9rem;
-  text-align: left;
+  text-align: start;
 }
 
 .markdownContent th {

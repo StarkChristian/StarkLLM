@@ -41,7 +41,7 @@ aside :focus-visible,
 .skip-link {
   position: fixed;
   top: 8px;
-  left: 8px;
+  inset-inline-start: 8px;
   z-index: 100000;
   padding: 10px 16px;
   border-radius: var(--radius-md);

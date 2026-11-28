@@ -94,7 +94,7 @@
 /* ── Master List (Left) ── */
 .masterList {
   width: 320px;
-  border-right: 1px solid var(--border-color);
+  border-inline-end: 1px solid var(--border-color);
   background: var(--bg-hover);
   display: flex;
   flex-direction: column;
@@ -123,7 +123,7 @@
   padding: 14px 20px;
   cursor: pointer;
   transition: all 0.15s ease;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 }
 
@@ -133,7 +133,7 @@
 
 .docItemActive {
   background: rgba(99, 102, 241, 0.08) !important;
-  border-left-color: var(--accent-bright);
+  border-inline-start-color: var(--accent-bright);
 }
 
 .docItemIconWrap {
@@ -157,7 +157,7 @@
 .statusDotIndexed, .statusDotMissing {
   position: absolute;
   bottom: -2px;
-  right: -2px;
+  inset-inline-end: -2px;
   width: 10px;
   height: 10px;
   border-radius: 50%;

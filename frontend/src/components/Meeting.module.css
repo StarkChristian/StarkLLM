@@ -170,7 +170,7 @@
 }
 
 .clock {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
   font-size: 1.6rem;
   font-weight: 700;

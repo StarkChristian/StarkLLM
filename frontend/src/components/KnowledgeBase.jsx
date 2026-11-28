@@ -531,7 +531,7 @@ function FolderRow({ folder, token, onRefresh }) {
             onClick={handleDeleteFolder}
             disabled={indexing || scanning}
             title={t('Remove folder from Knowledge Base')}
-            style={{ marginLeft: 8 }}
+            style={{ marginInlineStart: 8 }}
           >
             <Trash2 size={14} /> {t('Delete Folder')}
           </button>
@@ -892,7 +892,7 @@ export default function KnowledgeBase({ token }) {
             <div className={styles.modalBody} style={{ maxHeight: '60vh', overflowY: 'auto' }}>
               {previewLoading ? (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', color: 'var(--text-secondary)' }}>
-                  <Loader size={20} className={styles.spin} style={{ marginRight: '8px' }} /> {t('Loading preview...')}
+                  <Loader size={20} className={styles.spin} style={{ marginInlineEnd: '8px' }} /> {t('Loading preview...')}
                 </div>
               ) : (
                 <pre style={{ 

@@ -51,7 +51,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "StarkLLM",
       "multiLanguageInstaller": true,
-      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR"],
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR", "ar_SA", "fa_IR", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
       "artifactName": "StarkLLM-v${version}-Setup.${ext}"

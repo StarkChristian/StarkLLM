@@ -567,3 +567,13 @@ def test_the_calendar_file_speaks_every_ui_language(tmp_path):
     assert all(r.status_code == 200 for r in got.values())
     summaries = {lang: next(l for l in r.text.split("\r\n") if l.startswith("SUMMARY:")).split(":")[1] for lang, r in got.items()}
     assert summaries == {"en": "Deadline", "de": "Frist", "es": "Plazo", "fr": "Échéance", "it": "Scadenza", "tr": "Son tarih"}
+
+
+def test_ics_in_the_new_interface_languages_and_never_a_split_character():
+    for lang, word, source in (("ar", "موعد نهائي", "المصدر: Steuer.pdf"), ("fa", "مهلت", "منبع: Steuer.pdf"),
+                               ("zh", "截止日期", "来源：Steuer.pdf"), ("ja", "期限", "出典：Steuer.pdf")):
+        ics = deadlines_calendar([_sample()], "20261110T120000Z", lang)
+        assert all(len(l.encode()) <= 75 for l in ics.split("\r\n")), lang
+        lines = _unfold(ics)
+        assert any(l.startswith(f"SUMMARY:{word}: Finanzamt Rheinstadt") for l in lines), lang
+        assert any(source in l for l in lines), lang

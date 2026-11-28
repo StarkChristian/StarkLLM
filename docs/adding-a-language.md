@@ -13,7 +13,16 @@ be wired together by hand.
 | 5. Studio | headings of generated documents in the language | optional: a block in `HEADINGS` in `backend/app/api/studio.py` |
 | 6. Desktop app | dialogs, tray menu, start screen and start-up problems of the Windows app | one file `desktop/locales/<code>.json` and the code in `LANGUAGES` in `desktop/i18n.js` |
 
-The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian and Turkish.
+The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian, Turkish,
+Arabic, Persian, Simplified Chinese and Japanese (Android: `values-ar`, `values-fa`, `values-zh-rCN`, `values-ja`).
+
+**Arabic, Persian, Chinese and Japanese** (option 14): the interface, the desktop dialogs and the Android app are
+translated; Arabic and Persian are laid out from right to left (`dir="rtl"`, CSS logical properties such as
+`margin-inline-start`, mirrored arrows; code, paths, IBANs and amounts stay left to right). Fonts are the system fonts
+of Windows (Segoe UI for Arabic and Persian, Microsoft YaHei, Yu Gothic UI), so nothing is added to the installer.
+Dates in Arabic and Persian stay Gregorian (letters and deadlines are) in the digits of the locale. Not done yet: letter
+rules (part 2) for these four languages, the tax-pack export (its file names are ASCII, so it stays English), and the
+question words in `payments_overview.py` and `source_quality.py`.
 
 **Native-speaker review is wanted.** The Spanish, French, Italian and Turkish interface texts were drafted by an AI
 assistant and have not been read by native speakers. Wrong or stiff wording is a bug: please open a pull request that

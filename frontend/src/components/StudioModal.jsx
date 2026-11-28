@@ -296,7 +296,7 @@ export default function StudioModal({
                           <option value="1.4">{t('1.4x Fast')}</option>
                         </select>
                         <button className={styles.playPauseBtn} onClick={togglePlayPodcast} title={isPlaying ? "Pause" : "Play"}>
-                          {isPlaying ? <Pause size={20} /> : <Play size={20} style={{ marginLeft: 2 }} />}
+                          {isPlaying ? <Pause size={20} /> : <Play size={20} style={{ marginInlineStart: 2 }} />}
                         </button>
                       </div>
                     </div>

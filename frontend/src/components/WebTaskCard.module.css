@@ -14,7 +14,7 @@
 }
 .steps { margin-top: 6px; color: var(--text-secondary, inherit); }
 .steps summary { cursor: pointer; }
-.steps ol { margin: 6px 0 0; padding-left: 22px; }
+.steps ol { margin: 6px 0 0; padding-inline-start: 22px; }
 .steps li { margin: 2px 0; overflow-wrap: anywhere; }
 .ask {
   display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px; border-radius: 8px;

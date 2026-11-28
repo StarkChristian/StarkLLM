@@ -105,7 +105,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
-  padding-left: 4px;
+  padding-inline-start: 4px;
   width: 100%;
   max-width: 850px;
 }
@@ -205,7 +205,7 @@
   align-items: center;
   gap: 3px;
   height: 16px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .waveformBars span {
@@ -270,7 +270,7 @@
   font-size: 0.72rem;
   color: var(--text-muted);
   margin-top: 4px;
-  padding-left: 4px;
+  padding-inline-start: 4px;
   width: 100%;
   max-width: 850px;
   animation: fadeIn 0.15s ease;

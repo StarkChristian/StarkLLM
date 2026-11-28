@@ -51,7 +51,7 @@
 }
 .docTitleWrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .docTitle {
-  text-align: left; background: none; border: none; padding: 0; cursor: pointer;
+  text-align: start; background: none; border: none; padding: 0; cursor: pointer;
   color: var(--text-primary); font-size: var(--text-base); font-weight: 600; overflow-wrap: anywhere;
 }
 .docTitle:hover { color: var(--accent-bright); }
@@ -97,11 +97,12 @@
 .facts dd { margin: 0; min-width: 0; color: var(--text-primary); }
 .factList { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .fact {
-  background: none; border: none; padding: 0; cursor: pointer; text-align: left;
+  background: none; border: none; padding: 0; cursor: pointer; text-align: start;
   color: inherit; font: inherit; border-bottom: 1px dotted var(--text-muted); overflow-wrap: anywhere;
   display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
 .fact:hover { color: var(--accent-bright); border-bottom-color: var(--accent-bright); }
+:global([dir="rtl"]) .mono { direction: ltr; unicode-bidi: isolate; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
 
 .dates { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
@@ -118,17 +119,17 @@
 }
 .caseHead {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;
-  background: none; border: none; padding: 4px 0; cursor: pointer; text-align: left; color: var(--text-primary);
+  background: none; border: none; padding: 4px 0; cursor: pointer; text-align: start; color: var(--text-primary);
 }
 .caseName { font-weight: 600; font-size: var(--text-sm); }
 .caseCount { color: var(--text-muted); font-size: 0.82rem; }
-.caseNext { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; color: var(--text-secondary); }
-.caseRefs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: var(--text-muted); padding-left: 26px; }
+.caseNext { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; color: var(--text-secondary); }
+.caseRefs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: var(--text-muted); padding-inline-start: 26px; }
 
 @media (max-width: 700px) {
   .page { padding: 18px; }
   .docHead { flex-wrap: wrap; }
-  .caseNext { margin-left: 0; }
+  .caseNext { margin-inline-start: 0; }
 }
 
 /* reply letters (2.8, option 10): the action on a letter, and the note on a scam letter instead of it */

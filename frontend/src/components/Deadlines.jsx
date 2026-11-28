@@ -143,7 +143,7 @@ export default function Deadlines({ token, onOpen }) {
                 {d.done
                   ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: d.done_by }) : t('Done')}</span>
                   : <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>}
-                {d.amount && <strong>{d.amount}</strong>}
+                {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
                 {d.reminder_active && <span className={styles.bell} title={t('Reminder is on')}><BellRing size={13} /> {t('Reminder due')}</span>}
               </div>
               <div className={styles.who}>{d.title || d.sender || d.filename}</div>
@@ -239,7 +239,7 @@ export function DueReminders({ token, onOpen, onShowAll }) {
               <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}</span>
               <strong>{fmtDate(d.date, { day: 'numeric', month: 'short' })}</strong>
               <span>{d.notice ? t('Last day to give notice') : KIND_LABEL[d.kind]}: {d.title || d.sender || d.filename}</span>
-              {d.amount && <strong>{d.amount}</strong>}
+              {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
             </button>
             <button className={styles.gotIt} onClick={() => markDone(d)} title={t('Mark this deadline done; the letter stays in the inbox')}>
               <Check size={14} /> {t('Done')}
