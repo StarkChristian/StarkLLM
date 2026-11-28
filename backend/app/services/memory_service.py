@@ -24,6 +24,7 @@ from typing import Iterable, List, Optional, Tuple
 from app.core.chroma_store import open_chroma
 from app.core.config import settings
 from app.services.llm_service import llm_service
+from app.services.llm_service import QUERY_EMBED_TIMEOUT
 from app.services.protected_collection import wrap as protect_collection
 from app.services.document_checks import INSTRUCTIONS_TO_AI
 from app.core.protection import protection
@@ -384,7 +385,7 @@ The user's messages:
         if rest:
             # the search also returns pinned and left-out entries: ask for enough to still find MAX_RELEVANT others
             n = min(len(stored), MAX_RELEVANT + len(pinned) + (len(stored) - len(active)))
-            query_embedding = llm_service.generate_embeddings(self.embedding_model, query)
+            query_embedding = llm_service.generate_embeddings(self.embedding_model, query, timeout=QUERY_EMBED_TIMEOUT)
             hits = coll.query(query_embeddings=[query_embedding], n_results=max(1, n),
                               where={"$and": [{"workspace_id": workspace_id}, {"status": STATUS_ACTIVE}]})
             taken = 0

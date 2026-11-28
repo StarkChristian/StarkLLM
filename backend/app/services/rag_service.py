@@ -1,3 +1,4 @@
+from app.services.llm_service import QUERY_EMBED_TIMEOUT
 import os 
 import re 
 import math 
@@ -689,7 +690,7 @@ class RAGService :
         if count ==0 :
             return []
         n =min (n_candidates ,count )
-        embedding =llm_service .generate_embeddings (self .embedding_model ,query_text )
+        embedding =llm_service .generate_embeddings (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
         where_filter =self ._build_where_filter (filters )
         # the embeddings come back too: the cosine similarity of the best passage is one signal of "no good source"
         query_kwargs ={"query_embeddings":[embedding ],"n_results":n ,"include":["documents","metadatas","embeddings"]}
