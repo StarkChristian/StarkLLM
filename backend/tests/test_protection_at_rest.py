@@ -18,7 +18,7 @@ from app.services import protection_migration as mig
 from app.services import vault
 from app.services.protected_collection import wrap
 
-SECRET_TEXT = "Kuendigung Mietvertrag Frau Mueller IBAN DE41600500000001234567"
+SECRET_TEXT = "Kuendigung Mietvertrag Frau Mueller IBAN DE76600500000001234567"
 
 
 @pytest.fixture()

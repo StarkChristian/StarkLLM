@@ -137,7 +137,7 @@ def test_amounts_in_every_currency_are_found(text, shown, code):
 
 
 def test_a_year_or_a_phone_number_is_not_an_amount():
-    facts = document_facts({1: "Muster AG\nRechnung 2026\nTel. 0151 1234567\nIBAN DE41 6005 0000 0001 2345 67\n"})
+    facts = document_facts({1: "Muster AG\nRechnung 2026\nTel. 0151 1234567\nIBAN DE76 6005 0000 0001 2345 67\n"})
     assert facts["amounts"] == []
 
 

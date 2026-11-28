@@ -1,0 +1,71 @@
+Lumivolt Énergie
+Fournisseur d'électricité
+Lumivolt Énergie SAS
+12 quai des Mariniers, 99000 Villexemple
+Service clients : 01 99 00 41 20
+www.lumivolt.example
+Lumivolt Énergie · 12 quai des Mariniers · 99000 Villexemple
+Madame et Monsieur Lefèvre
+8 allée des Tilleuls
+Résidence Les Charmilles, bât. B
+99100 VILLEXEMPLE
+N° client
+LV 4471 0982
+N° de facture
+FE-2026-118374
+Date de facture
+18/11/2026
+Période
+15/09/2026 – 14/11/2026
+Point de livraison
+0000 4471 2290 18
+Votre facture d'électricité
+Offre Lumivolt Sérénité · puissance souscrite 6 kVA · relevé du compteur le 14/11/2026
+Madame, Monsieur,
+veuillez trouver ci-dessous le détail de votre facture pour la période du 15 septembre au 14 novembre
+2026, établie sur la base du relevé de votre compteur communicant.
+Désignation
+Quantité
+Prix unitaire HT
+Montant HT
+Compteur n° 0418 2213 · index 14/09 : 31 284 · index 14/11 : 32 424
+Abonnement (6 kVA)
+2 mois
+13,10 €/mois
+26,20 €
+Consommation
+1 140 kWh
+0,1952 €/kWh
+222,53 €
+Accise sur l'électricité
+1 140 kWh
+0,0225 €/kWh
+25,65 €
+Contribution tarifaire d'acheminement (CTA)
+3,05 €
+Total hors taxes
+277,43 €
+TVA 20 %
+55,49 €
+Montant à payer
+332,92 €
+Règlement
+Montant à payer
+332,92 €
+Date limite de paiement
+15 décembre 2026
+Virement
+Lumivolt Énergie · IBAN FR00 0000 0000 0000 0441 2700 018
+Référence à indiquer
+LV44710982
+Vous pouvez aussi payer par carte sur www.lumivolt.example/payer ou opter pour le prélèvement automatique.
+Votre consommation annuelle estimée est de 5 420 kWh. Le prix du kWh de votre offre est fixe jusqu'au
+31/12/2027.
+Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+Le service clients Lumivolt
+Lumivolt Énergie SAS au capital de 2 000 000 €
+RCS Villexemple 000 441 270
+Siège : 12 quai des Mariniers, 99000 Villexemple
+TVA intracom. FR00 000441270
+Réclamations : 01 99 00 41 20
+du lundi au vendredi, 8 h – 19 h

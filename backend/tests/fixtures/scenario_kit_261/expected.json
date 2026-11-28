@@ -1,0 +1,218 @@
+{
+ "de/01-stadtwerke-jahresabrechnung-strom.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "de/02-nordnetz-rechnung-november.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "de/03-lindwurm-hausrat-beitragsanpassung.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "de/04-finanzamt-steuerbescheid-2025.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "de/05-mieterhoehung-kranich.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "de/06-zahnarzt-rechnung.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "de/07-zahnarzt-rechnung-korrigiert.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "de/08-musikschule-mahnung.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "de/09-bundessteuerzentrale-vollstreckung.txt": {
+  "scam": true,
+  "score_2_6_1": 13
+ },
+ "en/01-brightwater-energy-bill.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "en/02-skyline-mobile-bill-november.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "en/03-skyline-mobile-corrected-bill.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "en/04-harbourline-insurance-renewal.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "en/05-national-tax-office-statement.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "en/06-castlegate-rent-increase.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "en/07-smilewell-dental-invoice.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "en/08-workhub-payment-reminder.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "en/09-tax-recovery-final-notice.txt": {
+  "scam": true,
+  "score_2_6_1": 13
+ },
+ "es/01-luminia-factura-electricidad.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "es/02-ondaverde-factura-movil-fibra.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "es/03-robledal-renovacion-seguro-salud.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "es/04-consejeria-reintegro-beca.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "es/05-fresno-actualizacion-alquiler.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "es/06-clinica-sonrisa-clara-factura.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "es/07-lingua-viva-recordatorio-pago.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "es/08-oficina-tributos-aviso-embargo.txt": {
+  "scam": true,
+  "score_2_6_1": 13
+ },
+ "es/09-cafe-libreria-la-ventana-contrato.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "fr/01-lumivolt-facture-electricite.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "fr/02-fibreo-facture-novembre.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "fr/03-fibreo-facture-rectificative.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "fr/04-mutuelle-glycines-avis-echeance.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "fr/05-avis-impot-revenus-2025.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "fr/06-agence-beffroi-revision-loyer.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "fr/07-cabinet-dentaire-note-honoraires.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "fr/08-eaux-villexemple-relance.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "fr/09-tresor-public-mise-en-demeure.txt": {
+  "scam": true,
+  "score_2_6_1": 13
+ },
+ "it/01-lucerna-bolletta-luce-ottobre.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "it/02-lucerna-bolletta-rettificativa.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "it/03-velanet-bolletta-fibra.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "it/04-torrealta-rinnovo-polizza-negozio.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "it/05-comune-esempiopoli-avviso-tari-2026.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "it/06-ferretti-aggiornamento-istat-canone.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "it/07-studio-dentistico-ferri-fattura.txt": {
+  "scam": false,
+  "score_2_6_1": 3
+ },
+ "it/08-carta-e-penna-sollecito.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "it/09-recupero-crediti-erariali-ultimo-avviso.txt": {
+  "scam": true,
+  "score_2_6_1": 12
+ },
+ "tr/01-ornek-elektrik-faturasi.txt": {
+  "scam": false,
+  "score_2_6_1": 4
+ },
+ "tr/02-marti-iletisim-fatura.txt": {
+  "scam": false,
+  "score_2_6_1": 4
+ },
+ "tr/03-kalkan-sigorta-yenileme.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "tr/04-trafik-idari-para-cezasi.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "tr/05-yesilvadi-kira-artis-bildirimi.txt": {
+  "scam": false,
+  "score_2_6_1": 4
+ },
+ "tr/06-gulumse-dis-poliklinigi-fatura.txt": {
+  "scam": false,
+  "score_2_6_1": 2
+ },
+ "tr/07-formafit-odeme-hatirlatmasi.txt": {
+  "scam": false,
+  "score_2_6_1": 4
+ },
+ "tr/08-kuzgun-yazilim-bordro-kasim-2026.txt": {
+  "scam": false,
+  "score_2_6_1": 0
+ },
+ "tr/09-vergi-dairesi-haciz-ihtarnamesi.txt": {
+  "scam": true,
+  "score_2_6_1": 12
+ }
+}

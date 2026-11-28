@@ -1,0 +1,69 @@
+Luminia Energía
+Electricidad para hogares
+Luminia Energía, S.L.
+Avenida de la Luz, 120 · 99010 Villaejemplo
+Atención al cliente 910 000 418
+www.luminia-energia.example
+Luminia Energía, S.L. · Avenida de la Luz, 120 · 99010 Villaejemplo
+Lucía Navarro Gil
+Calle del Olmo, 14, 3.º B
+99001 Villaejemplo
+Región de Ejemplo
+N.º de cliente
+LE-0044-7120
+N.º de factura
+FE26-0912884
+Fecha de emisión
+17/11/2026
+Periodo
+15/09/2026 – 14/11/2026
+CUPS
+ES0000 0000 4412 0098 TR
+Factura de electricidad
+Periodo de facturación: del 15 de septiembre al 14 de noviembre de 2026 (61 días)
+Estimada clienta:
+le enviamos la factura de su suministro eléctrico en Calle del Olmo, 14, 3.º B. Tarifa: Luminia Fija Hogar,
+potencia contratada 3,45 kW. Lecturas reales del contador: 15/09/2026: 8.214 kWh · 14/11/2026: 8.526
+kWh.
+Concepto
+Cálculo
+Importe
+Término de potencia
+3,45 kW × 61 días × 0,1063 €/kW/día
+22,37 €
+Término de energía
+312 kWh × 0,1385 €/kWh
+43,21 €
+Impuesto sobre la electricidad
+5,11 % s/ 65,58 €
+3,35 €
+Alquiler de equipos de medida
+61 días × 0,0266 €/día
+1,62 €
+Base imponible
+70,55 €
+IVA 21 %
+14,82 €
+Total factura
+85,37 €
+Forma de pago
+Importe
+85,37 €
+Fecha límite de pago
+15 de diciembre de 2026
+Transferencia a
+Luminia Energía, S.L. · IBAN ES00 0000 0000 0041 2088 7120
+Concepto
+FE26-0912884
+Si lo prefiere, puede domiciliar sus próximas facturas en su área de cliente de www.luminia-energia.example.
+Su consumo medio diario en este periodo ha sido de 5,1 kWh. Consumo en el mismo periodo del año
+anterior: 296 kWh.
+Atentamente,
+Departamento de Facturación
+Luminia Energía, S.L. · CIF B00412088
+Inscrita en el Registro Mercantil de Villaejemplo,
+hoja VE-0412
+Reclamaciones: 910 000 418
+reclamaciones@luminia-energia.example
+Averías (distribuidora): 900 000 210
+24 horas

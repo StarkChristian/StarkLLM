@@ -1,0 +1,69 @@
+Örnekşehir Elektrik Perakende Satış A.Ş.
+Elektrik tedariği · Abone hizmetleri
+Sanayi Mah. Enerji Cad. No: 4
+99100 Merkez / Örnekşehir
+Çağrı merkezi 0850 000 00 41
+www.ornek-elektrik.example
+Örnekşehir Elektrik Perakende Satış A.Ş. · Enerji Cad. No: 4 · 99100 Örnekşehir
+SAYIN
+Elif YILDIZ
+Çınar Mah. Lale Sok. No: 12 Daire: 5
+99000 Merkez / ÖRNEKŞEHİR
+Fatura No
+OEP2026000418823
+Fatura Tarihi
+18.11.2026
+Tekil Kod (Tesisat No)
+4005 2190 77
+Sözleşme Hesap No
+1000 4471 0293
+Fatura Dönemi
+15.10.2026 – 14.11.2026
+ETTN
+0a1b2c3d-0000-4e5f-9a8b-
+000000418823
+Elektrik Faturası – Kasım 2026
+Mesken abone grubu · tek zamanlı tarife · 31 gün · T.C. Kimlik No: 000******00
+e-ARŞİV FATURA
+Kalem
+Miktar
+Birim Fiyat
+Tutar
+Sayaç No 7700418 · ilk endeks 24.118 · son endeks 24.304 · tüketim 186 kWh
+Enerji bedeli
+186 kWh
+1,8420 TL/kWh
+342,61 TL
+Dağıtım bedeli
+186 kWh
+0,9380 TL/kWh
+174,47 TL
+Elektrik ve havagazı tüketim vergisi (%5)
+17,13 TL
+KDV matrahı
+534,21 TL
+KDV (%20)
+106,84 TL
+Ödenecek Tutar
+641,05 TL
+Ödeme bilgileri
+Ödenecek Tutar
+641,05 TL
+Son Ödeme Tarihi
+4 Aralık 2026
+Banka havalesi / EFT
+Örnekşehir Elektrik Perakende Satış A.Ş.
+IBAN
+TR00 0001 0000 0000 0044 1882 30
+Açıklama
+Tekil Kod 4005219077
+Faturanızı anlaşmalı bankaların şubelerinden, ATM'lerden veya otomatik ödeme talimatı ile de ödeyebilirsiniz. Son ödeme
+tarihinden sonra yapılan ödemelere gecikme zammı uygulanır.
+Son 12 ayın ortalama günlük tüketimi: 6,4 kWh. Bir önceki dönem tüketiminiz: 171 kWh.
+Saygılarımızla,
+Müşteri Hizmetleri
+Örnekşehir Elektrik Perakende Satış A.Ş.
+Mersis No: 0000441882300015
+Örnekşehir Kurumlar V.D. · VKN 0004418823
+Arıza ihbar: 186 (dağıtım şirketi)
+Çağrı merkezi 0850 000 00 41

@@ -1,0 +1,88 @@
+Zahnarztpraxis Dr. Ilka Morgenroth
+Zahnheilkunde · Prophylaxe · Kinderzahnheilkunde
+Marktplatz 9, 12345 Musterstadt
+Telefon 01234 6060-0
+praxis@dr-morgenroth.example
+Zahnarztpraxis Dr. Morgenroth · Marktplatz 9 · 12345 Musterstadt
+Herrn
+Markus Sommerfeld
+Lindenallee 7
+12345 Musterstadt
+Patient
+Markus Sommerfeld
+Geburtsdatum
+14.03.1985
+Rechnungsnummer
+ZM-2026-1187
+Behandlungszeitraum
+05.11.2026
+Datum
+12.11.2026
+Rechnung nach der Gebührenordnung für Zahnärzte (GOZ)
+Sehr geehrter Herr Sommerfeld,
+für die zahnärztliche Behandlung erlaube ich mir, folgende Leistungen zu berechnen:
+Datum
+GOZ
+Leistung
+Punkte
+Faktor
+Anz.
+Betrag
+05.11.2026
+0010
+Eingehende Untersuchung
+100
+2,3
+1
+12,94 €
+05.11.2026
+1040
+Professionelle Zahnreinigung, je Zahn
+28
+2,3
+28
+101,42 €
+05.11.2026
+2060
+Kompositfüllung, einflächig, Zahn 36
+533
+2,3
+1
+68,95 €
+05.11.2026
+2060
+Kompositfüllung, einflächig, Zahn 36
+533
+2,3
+1
+68,95 €
+05.11.2026
+2030
+Besondere Maßnahmen beim Präparieren
+65
+2,3
+1
+8,41 €
+05.11.2026
+0090
+Intraorale Infiltrationsanästhesie
+60
+2,3
+1
+7,76 €
+Material: Kompositmaterial, Einmalartikel
+(§ 4 Abs. 3 GOZ)
+18,40 €
+Rechnungsbetrag
+286,83 €
+Bitte überweisen Sie den Rechnungsbetrag bis zum 10.12.2026 auf das unten genannte Konto
+(IBAN DE00 3702 0000 0001 1870 00) unter Angabe der Rechnungsnummer ZM-2026-1187. Diese
+Rechnung können Sie bei Ihrer privaten Zusatzversicherung einreichen.
+Mit freundlichen Grüßen
+Dr. med. dent. Ilka Morgenroth
+Zahnarztpraxis Dr. med. dent. Ilka Morgenroth
+Marktplatz 9, 12345 Musterstadt
+Bankverbindung: Apotheker- und Ärztebank Muster
+IBAN DE00 3702 0000 0001 1870 00
+Zahnärztliche Leistungen sind nach § 4 Nr. 14
+UStG umsatzsteuerfrei.
