@@ -1,0 +1,129 @@
+Lucerna Energia
+Energia elettrica e gas per imprese
+Lucerna Energia S.p.A.
+Corso Vittorio Ventura 140, 00998 Esempiopoli (EP)
+Servizio clienti imprese 800 000 417 (gratuito)
+www.lucerna-energia.example
+Lucerna Energia S.p.A. · Casella Postale 418 · 00998 Esempiopoli (EP)
+Spett.le
+Cartoleria Moretti di Giulia Moretti
+Via dei Gelsi 21
+00999 Esempiopoli (EP)
+Bolletta n.
+LE-26-0918832-R
+Data emissione
+24/11/2026
+Codice cliente
+LE-0047712
+POD
+IT000E00004417
+Tipo cliente
+Altri usi BT, 10 kW
+Periodo
+01/10/2026 – 31/10/2026
+Lettura
+effettiva 47.720 kWh
+Bolletta rettificativa – ottobre 2026
+Sostituisce e annulla la bolletta n. LE-26-0918832 del 12/11/2026
+Gentile Cliente,
+a seguito della Sua segnalazione del 17/11/2026 abbiamo verificato i consumi: la lettura stimata al
+31/10/2026 (48.960 kWh) era errata. Il distributore ci ha ora trasmesso la lettura effettiva di 47.720 kWh,
+pari a un consumo di 1.240 kWh. La presente bolletta sostituisce e annulla la bolletta n. LE-26-
+0918832 del 12/11/2026 di € 644,14: non deve quindi pagare la bolletta precedente.
+Sintesi degli importi
+Importo
+Spesa per la materia energia
+€ 192,30
+Spesa per il trasporto e la gestione del contatore
+€ 35,85
+Spesa per oneri di sistema
+€ 38,44
+Imposte (accisa)
+€ 15,50
+Totale imponibile
+€ 282,09
+IVA 22 %
+€ 62,06
+Totale da pagare
+€ 344,15
+Pagamento
+Importo
+€ 344,15
+Scadenza
+15/12/2026
+Bonifico bancario
+Lucerna Energia S.p.A. · IBAN IT00 X000 0000 0000 0000 0441 782
+Causale
+Bolletta LE-26-0918832-R – cod. cliente LE-0047712
+Può pagare anche con addebito diretto SEPA: lo attivi nell'area clienti su www.lucerna-energia.example.
+Ci scusiamo per l'inconveniente.
+Il dettaglio dei consumi e delle tariffe è a pagina 2.
+Cordiali saluti,
+Lucerna Energia S.p.A. – Servizio Clienti Imprese
+Lucerna Energia S.p.A. – Sede legale Corso
+Vittorio Ventura 140, 00998 Esempiopoli (EP)
+Capitale sociale € 5.000.000 i.v. – Registro Imprese
+di Esempiopoli
+P.IVA 00000881204
+Reclami: reclami@lucerna-energia.example
+Pronto intervento guasti (distributore): 800 000 900
+Pagina 1/2
+
+Lucerna Energia
+Energia elettrica e gas per imprese
+Lucerna Energia S.p.A.
+Corso Vittorio Ventura 140, 00998 Esempiopoli (EP)
+Servizio clienti imprese 800 000 417 (gratuito)
+www.lucerna-energia.example
+Dettaglio della bolletta n. LE-26-0918832-R · codice cliente LE-0047712 · POD IT000E00004417
+Voce
+Quantità
+Prezzo unitario
+Importo
+Spesa per la materia energia
+Quota energia (F0, monoraria)
+1.240 kWh
+0,1450 €/kWh
+€ 179,80
+Quota fissa
+1 mese
+12,50 €/mese
+€ 12,50
+Spesa per il trasporto e la gestione del contatore
+Quota fissa
+1 mese
+3,20 €/mese
+€ 3,20
+Quota potenza (potenza impegnata 10 kW)
+10 kW
+2,0500 €/kW
+€ 20,50
+Quota energia
+1.240 kWh
+0,0098 €/kWh
+€ 12,15
+Spesa per oneri di sistema e imposte
+Oneri di sistema (ASOS e ARIM)
+1.240 kWh
+0,0310 €/kWh
+€ 38,44
+Accisa sull'energia elettrica
+1.240 kWh
+0,0125 €/kWh
+€ 15,50
+Totale imponibile
+€ 282,09
+IVA 22 %
+€ 62,06
+Totale da pagare
+€ 344,15
+Letture: effettiva 47.720 kWh al 31/10/2026; lettura precedente 46.480 kWh al 30/09/2026. Offerta Lucerna Impresa Fissa 12 mesi,
+prezzo della componente energia bloccato fino al 30/06/2027.
+Lucerna Energia S.p.A. – Sede legale Corso
+Vittorio Ventura 140, 00998 Esempiopoli (EP)
+Capitale sociale € 5.000.000 i.v. – Registro Imprese
+di Esempiopoli
+P.IVA 00000881204
+Reclami: reclami@lucerna-energia.example
+Pronto intervento guasti (distributore): 800 000 900
+Pagina 2/2

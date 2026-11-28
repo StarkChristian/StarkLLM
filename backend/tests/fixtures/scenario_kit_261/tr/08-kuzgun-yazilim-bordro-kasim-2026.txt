@@ -1,0 +1,67 @@
+Kuzgun Yazılım Test Hizmetleri A.Ş.
+İnsan Kaynakları · Bordro
+Teknopark Örnekşehir, B Blok No: 14
+99600 Merkez / Örnekşehir
+ik@kuzgun-yazilim.example
+Kuzgun Yazılım Test Hizmetleri A.Ş. · Teknopark B Blok No: 14 · 99600 Örnekşehir
+Elif YILDIZ
+Çınar Mah. Lale Sok. No: 12 Daire: 5
+99000 Merkez / ÖRNEKŞEHİR
+Personel No
+KY-0418
+SGK Sicil No
+0000***0418
+Dönem
+Kasım 2026
+Tarih
+27.11.2026
+Ödeme tarihi
+30.11.2026
+Ücret Bordrosu – Kasım 2026
+Elif Yıldız · Yazılım Test Uzmanı · işe giriş 15.03.2024 · 30 gün
+Kalem
+Oran / Matrah
+Tutar
+Kazançlar
+Brüt ücret (30 gün)
+62.000,00 TL
+Yasal kesintiler
+SGK primi işçi payı
+%14
+8.680,00 TL
+İşsizlik sigortası işçi payı
+%1
+620,00 TL
+Gelir vergisi matrahı
+52.700,00 TL
+Hesaplanan gelir vergisi
+%27 dilim
+14.229,00 TL
+Asgari ücret gelir vergisi istisnası
+−4.211,33 TL
+Gelir vergisi
+10.017,67 TL
+Hesaplanan damga vergisi
+binde 7,59
+470,58 TL
+Asgari ücret damga vergisi istisnası
+−197,38 TL
+Damga vergisi
+273,20 TL
+Toplam yasal kesinti
+19.590,87 TL
+Net ödenen
+42.409,13 TL
+Kümülatif GV matrahı (önceki ay)
+527.000,00 TL
+Kümülatif GV matrahı (bu ay dahil)
+579.700,00 TL
+Ödeme hesabı
+TR00 0001 5000 0000 0041 8000 07 (Elif Yıldız)
+Kalan yıllık izin
+9 gün
+Bu bordro bilgi amaçlıdır. Sorularınız için İnsan Kaynakları birimine ik@kuzgun-yazilim.example adresinden ulaşabilirsiniz.
+Kuzgun Yazılım Test Hizmetleri A.Ş.
+Mersis No: 0000418000000011
+Örnekşehir Kurumlar V.D. · VKN 0004180000
+İşyeri SGK sicil no: 0 0000 00 0000418 099 00

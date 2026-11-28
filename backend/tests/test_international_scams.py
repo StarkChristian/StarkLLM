@@ -9,19 +9,19 @@ from app.services.facts_service import document_facts
 
 FAKES = {
     "fr": "Direction Générale des Finances Publiques\nDernier rappel - mise en demeure\nVous devez 412,00 EUR. Payez dans les 24 heures "
-          "avec des cartes Neosurf ou sur IBAN LT73 3250 0123 4567 8901, sinon mandat d'arrêt.",
+          "avec des cartes Neosurf ou sur IBAN LT35 3250 0123 4567 8901, sinon mandat d'arrêt.",
     "es": "Agencia Tributaria\nÚltimo aviso\nDebe 412,00 EUR. Pague en las próximas 24 horas con tarjetas de regalo o en el IBAN "
-          "LT73 3250 0123 4567 8901, de lo contrario orden de arresto.",
+          "LT35 3250 0123 4567 8901, de lo contrario orden de arresto.",
     "it": "Agenzia delle Entrate\nUltimo avviso\nDeve 412,00 EUR. Pagare entro 24 ore con buoni regalo o sull'IBAN "
-          "LT73 3250 0123 4567 8901, altrimenti mandato di arresto.",
+          "LT35 3250 0123 4567 8901, altrimenti mandato di arresto.",
     "tr": "Vergi Dairesi Başkanlığı\nSon uyarı\n412,00 TL borcunuz var. 24 saat içinde hediye kartı ile veya IBAN "
-          "LT73 3250 0123 4567 8901 hesabına ödeyiniz, aksi halde tutuklama kararı çıkarılacaktır.",
+          "LT35 3250 0123 4567 8901 hesabına ödeyiniz, aksi halde tutuklama kararı çıkarılacaktır.",
     "en-us": "Internal Revenue Service\nFinal notice\nYou owe $412.00. Pay within 24 hours with gift cards or Zelle, "
              "or an arrest warrant will be issued. Do not tell anyone, this is confidential.",
-    "en-gb": "HMRC\nFinal notice\nYou owe £412.00. Pay immediately by transferring to IBAN LT73 3250 0123 4567 8901 "
+    "en-gb": "HMRC\nFinal notice\nYou owe £412.00. Pay immediately by transferring to IBAN LT35 3250 0123 4567 8901 "
              "or the police will arrest you. This is confidential.",
     "de": "Finanzamt Rheinstadt\nLetzte Mahnung\nZahlen Sie 412,00 EUR innerhalb von 48 Stunden mit Paysafecard "
-          "oder auf IBAN LT73 3250 0123 4567 8901, sonst Haftbefehl.",
+          "oder auf IBAN LT35 3250 0123 4567 8901, sonst Haftbefehl.",
 }
 
 
@@ -61,7 +61,7 @@ def test_an_authority_asking_for_a_foreign_account_is_a_sign_in_every_language()
         signs = [s["sign"] for s in scam_signs(FAKES[lang])]
         assert "foreign_account_authority" in signs, lang
     # an American authority has no IBAN at all
-    assert "foreign_account_authority" in [s["sign"] for s in scam_signs("Internal Revenue Service\nPay to IBAN DE41 6005 0000 0001 2345 67")]
+    assert "foreign_account_authority" in [s["sign"] for s in scam_signs("Internal Revenue Service\nPay to IBAN DE76 6005 0000 0001 2345 67")]
 
 
 @pytest.mark.parametrize("text", [
@@ -89,7 +89,7 @@ def test_a_new_bank_account_is_announced_in_several_languages():
                  "Nuove coordinate bancarie: IBAN IT60 X054 2811 1010 0000 0123 456.",
                  "Yeni hesap bilgilerimiz: IBAN TR33 0006 1005 1978 6457 8413 26.",
                  "Please note our new bank details: IBAN GB82 WEST 1234 5698 7654 32."):
-        old = "Muster Gruppe\nRechnung\nIBAN DE41 6005 0000 0001 2345 67\n"
+        old = "Muster Gruppe\nRechnung\nIBAN DE76 6005 0000 0001 2345 67\n"
         new = "Muster Gruppe\nRechnung\n" + text + "\n"
         out = findings([{"file": "a.pdf", "text": old}, {"file": "b.pdf", "text": new}])
         assert [f["kind"] for f in out] == ["account_change"], text
@@ -99,10 +99,10 @@ def test_a_new_bank_account_is_announced_in_several_languages():
 
 def test_bank_accounts_of_other_countries_are_found_after_their_label():
     text = ("Pay by wire: Routing number 021000021, Account number 123456789. SWIFT: CHASUS33.\n"
-            "UK: Sort code 20-00-00, account number 55779911.\nAustralia: BSB 062-000, IBAN DE41 6005 0000 0001 2345 67")
+            "UK: Sort code 20-00-00, account number 55779911.\nAustralia: BSB 062-000, IBAN DE76 6005 0000 0001 2345 67")
     got = [(a["kind"], a["value"]) for a in bank_accounts(text)]
     assert got == [("us_routing", "021000021"), ("us_account", "123456789"), ("bic", "CHASUS33"), ("uk_sort_code", "20-00-00"),
-                   ("uk_account", "55779911"), ("au_bsb", "062-000"), ("iban", "DE41 6005 0000 0001 2345 67")]
+                   ("uk_account", "55779911"), ("au_bsb", "062-000"), ("iban", "DE76 6005 0000 0001 2345 67")]
 
 
 def test_a_number_without_its_label_is_not_an_account():

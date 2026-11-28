@@ -33,13 +33,13 @@ def test_300_generated_letters_type_sender_and_customer_number():
 
 def test_every_fact_names_its_page_and_line():
     f = document_facts({1: "Stadtwerke Rheinstadt\nDatum: 06.11.2026\nKundennummer: 4400-118-27\nZahlungserinnerung",
-                        2: "Bitte überweisen Sie 96,00 EUR bis zum 20.11.2026 auf IBAN DE89 6705 0505 0000 4400 11."})
+                        2: "Bitte überweisen Sie 96,00 EUR bis zum 20.11.2026 auf IBAN DE26 6705 0505 0000 4400 11."})
     assert f["type"]["value"] == "reminder" and f["type"]["page"] == 1
     assert f["sender"]["value"] == "Stadtwerke Rheinstadt"
     assert f["date"] == {"value": "2026-11-06", "page": 1, "text": "Datum: 06.11.2026"}
     assert f["references"][0]["value"] == "4400-118-27" and f["references"][0]["text"] == "Kundennummer: 4400-118-27"
     assert [(a["value"], a["page"]) for a in f["amounts"]] == [("96,00 EUR", 2)]
-    assert f["accounts"][0]["value"] == "DE89 6705 0505 0000 4400 11" and f["accounts"][0]["page"] == 2
+    assert f["accounts"][0]["value"] == "DE26 6705 0505 0000 4400 11" and f["accounts"][0]["page"] == 2
     assert [(d["value"], d["kind"], d["amount"], d["page"]) for d in f["dates"]] == [("2026-11-20", "deadline", "96,00 EUR", 2)]
     for fact in [f["type"], f["sender"], f["date"], *f["references"], *f["amounts"], *f["accounts"], *f["dates"]]:
         assert fact["text"], fact  # the line it was read from, so the UI can show and link it

@@ -95,7 +95,7 @@ def main():
     data = make_data(a.n, a.dim, a.kind, rng)
     queries = (data[rng.choice(a.n, a.queries, replace=False)] + rng.normal(size=(a.queries, a.dim)).astype(np.float32) * 0.3)
     ids = [f"chunk-{i}" for i in range(a.n)]
-    docs = [f"Letter {i}: Bitte zahlen Sie {i % 997},00 EUR bis zum 30.11.2026. IBAN DE41 6005 0000 0001 2345 67. " * 3 for i in range(a.n)]
+    docs = [f"Letter {i}: Bitte zahlen Sie {i % 997},00 EUR bis zum 30.11.2026. IBAN DE76 6005 0000 0001 2345 67. " * 3 for i in range(a.n)]
     metas = [{"source": f"/uploads/{i // 5:06d}_Brief.pdf", "file_name": "Brief.pdf", "page": i % 5, "document_id": i // 5} for i in range(a.n)]
     result = {"n": a.n, "dim": a.dim, "kind": a.kind, "space": a.space}
 

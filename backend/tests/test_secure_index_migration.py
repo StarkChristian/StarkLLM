@@ -20,7 +20,7 @@ from app.services import secure_index as si
 from app.services import vault
 from app.services.protected_collection import wrap
 
-SECRET = "Kuendigung Mietvertrag Frau Mueller IBAN DE41600500000001234567"
+SECRET = "Kuendigung Mietvertrag Frau Mueller IBAN DE76600500000001234567"
 VEC = np.array([0.1234567, -2.5, 3.14159, 0.5], dtype="<f4")
 PASS = "correct horse battery staple"
 LIGHT = dict(time_cost=1, memory_kib=64, parallelism=1)

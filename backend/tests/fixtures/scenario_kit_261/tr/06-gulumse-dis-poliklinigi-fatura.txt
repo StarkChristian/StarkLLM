@@ -1,0 +1,70 @@
+Gülümse Ağız ve Diş Sağlığı Polikliniği
+Özel diş polikliniği
+Bahar Mah. Sağlık Sok. No: 3/1
+99400 Merkez / Örnekşehir
+Tel: 0 (999) 000 00 36
+muhasebe@gulumse-dis.example
+Gülümse Ağız ve Diş Sağlığı Polikliniği · Sağlık Sok. No: 3/1 · 99400 Örnekşehir
+SAYIN
+Elif YILDIZ
+Çınar Mah. Lale Sok. No: 12 Daire: 5
+99000 Merkez / ÖRNEKŞEHİR
+Fatura No
+GDP2026000004127
+Fatura Tarihi
+13.11.2026
+Hasta No
+GD-10388
+Tedavi tarihi
+10.11.2026
+ETTN
+3f9a0000-12bc-4d00-a1e2-
+000000004127
+Diş tedavisi faturası
+e-ARŞİV FATURA
+Sayın Elif Yıldız,
+10.11.2026 tarihinde polikliniğimizde yapılan tedavilerinize ait fatura aşağıdadır.
+Hizmet
+Adet
+Birim fiyat
+Tutar
+Muayene ve tedavi planlaması
+1
+1.200,00 TL
+1.200,00 TL
+Diş taşı temizliği (detertraj)
+1
+2.400,00 TL
+2.400,00 TL
+Kompozit dolgu, sol alt 36 numaralı diş
+1
+3.800,00 TL
+3.800,00 TL
+Panoramik röntgen
+1
+900,00 TL
+900,00 TL
+Ara toplam
+8.300,00 TL
+KDV (%10)
+830,00 TL
+Genel Toplam
+9.130,00 TL
+Ödeme
+Ödenecek tutar
+9.130,00 TL
+Son ödeme tarihi
+11 Aralık 2026
+IBAN
+TR00 0012 3000 0000 0071 8260 02
+Alıcı
+Gülümse Ağız ve Diş Sağlığı Polikliniği
+Açıklama
+Hasta No GD-10388
+Özel sağlık sigortanız varsa faturanızı sigorta şirketinize iletebilirsiniz; gerekli tedavi raporunu talep
+etmeniz halinde hazırlarız.
+Sağlıklı günler dileriz.
+Dt. Zeynep Arslan, Mesul Müdür
+Gülümse Ağız ve Diş Sağlığı Polikliniği
+Örnekşehir Kurumlar V.D. · VKN 0007182600
+Çalışma saatleri: Pzt–Cmt 09.00–19.00

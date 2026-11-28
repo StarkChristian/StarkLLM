@@ -26,7 +26,7 @@ TODAY = date.today().isoformat()
 
 LETTERS = {
     "tax.pdf": ("2025-03-11", "Finanzamt Rheinstadt\nDatum: 10.03.2025\nSteuernummer: 38/123/45678\nBescheid für 2024 über "
-                "Einkommensteuer\nDie Nachzahlung von 412,00 EUR ist fällig am 10.04.2025. IBAN DE41 6005 0000 0001 2345 67."),
+                "Einkommensteuer\nDie Nachzahlung von 412,00 EUR ist fällig am 10.04.2025. IBAN DE76 6005 0000 0001 2345 67."),
     "bill.pdf": ("2025-05-16", "Stadtwerke Rheinstadt\nDatum: 15.05.2025\nRechnung Nr. 2025-118\nStrom 01-04/2025\n"
                  "Gesamtbetrag 96,50 EUR\nBitte zahlen Sie bis zum 30.05.2025."),
     "ins.pdf": ("2025-01-03", "Kurpfalz Direkt Versicherung AG\nDatum: 02.01.2025\nBeitragsrechnung für das Versicherungsjahr "
@@ -36,7 +36,7 @@ LETTERS = {
     "doc.pdf": ("2025-06-21", "Zahnarztpraxis Dr. Weiß\nDatum: 20.06.2025\nRechnung Nr. 77\nGesamtbetrag 180,00 EUR\n"
                 "Zahlbar bis 20.07.2025."),
     "scam.pdf": ("2025-11-09", "Finanzamt Rheinstadt - Vollstreckungsstelle\nDatum: 08.11.2025\nLETZTE MAHNUNG\nZahlen Sie "
-                 "412,00 EUR innerhalb von 48 Stunden auf IBAN LT73 3250 0123 4567 8901 bis zum 12.11.2025, sonst "
+                 "412,00 EUR innerhalb von 48 Stunden auf IBAN LT35 3250 0123 4567 8901 bis zum 12.11.2025, sonst "
                  "Haftbefehl.\nZahlung nur per Bitcoin oder Gutscheinkarte."),
     "invite.pdf": ("2025-07-02", "Stadtbibliothek Rheinstadt\nDatum: 01.07.2025\nEinladung zur Lesung am 12.07.2025"),
     "old.pdf": ("2024-05-16", "Stadtwerke Rheinstadt\nDatum: 15.05.2024\nRechnung Nr. 2024-118\nGesamtbetrag 90,00 EUR"),
@@ -416,7 +416,7 @@ def test_api_preview_and_export(tmp_path):
         names_in = z.namelist()
         assert "Steuerunterlagen_2025/Sonstiges/2025-05-15_Stadtwerke-Rheinstadt_Rechnung_96.50EUR.pdf" in names_in
         assert z.read("Steuerunterlagen_2025/Steuer/2025-03-10_Finanzamt-Rheinstadt_Steuerbescheid_412.00EUR.pdf") == b"%PDF-1.4 tax.pdf"
-        assert not any("Muster" in n or "LT73" in n for n in names_in)
+        assert not any("Muster" in n or "LT35" in n for n in names_in)
         assert res.headers["x-package-documents"] == "2"
 
         short = client.post("/api/v1/taxpack/export", headers=headers,
