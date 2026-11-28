@@ -244,4 +244,8 @@
     <string name="kind_insurance">Sigorta</string>
     <string name="kind_prize">Ödül bildirimi</string>
     <string name="kind_message">Kısa mesaj</string>
+    <string name="tag_scam">Olası dolandırıcılık</string>
+    <string name="tag_scam_hint">Olası dolandırıcılık: göndericiyle doğrulamadan ödeme yapmayın</string>
+    <string name="tag_check">Ödemeden önce kontrol edin</string>
+    <string name="tag_check_hint">Bu mektup yapay zekâ asistanlarına yönelik gizli bir not içeriyor. StarkLLM bunu yok saydı; ödemeden önce mektubu kontrol edin.</string>
 </resources>

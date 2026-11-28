@@ -245,4 +245,8 @@
     <string name="kind_insurance">Assicurazione</string>
     <string name="kind_prize">Avviso di vincita</string>
     <string name="kind_message">SMS</string>
+    <string name="tag_scam">Possibile truffa</string>
+    <string name="tag_scam_hint">Possibile truffa: non paghi prima di averlo verificato con il mittente</string>
+    <string name="tag_check">Verifichi prima di pagare</string>
+    <string name="tag_check_hint">Questa lettera contiene una nota nascosta per gli assistenti IA. StarkLLM l\'ha ignorata; verifichi la lettera prima di pagare.</string>
 </resources>

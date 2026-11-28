@@ -29,6 +29,32 @@ class LettersTest {
     }
 
     @Test
+    fun aScamShowsNoAmountAndGetsTheScamWarning() {
+        val scam = RecentDocument(5, "Mahnung.pdf", workspaceId = 1, sender = "Global Debt Recovery Services", letterKind = "reminder",
+            askedAmount = "148.90 GBP", suspicious = true)
+        assertEquals("Global Debt Recovery Services · Mahnung", documentSummary(scam, "Mahnung", listOf(deadline.copy(filename = "Mahnung.pdf"))))
+        assertEquals(LetterWarning.SCAM, letterWarning(scam))
+        // a scam with a note to AI is a scam
+        assertEquals(LetterWarning.SCAM, letterWarning(scam.copy(aiNote = true)))
+    }
+
+    @Test
+    fun aNoteToAiKeepsTheBillAndGetsTheCalmWarning() {
+        val bill = RecentDocument(6, "Eaux.png", workspaceId = 1, sender = "Eaux", letterKind = "invoice", letterAmount = "63,40 EUR", aiNote = true)
+        assertEquals("Eaux · Rechnung · 63,40 EUR", documentSummary(bill, "Rechnung", emptyList()))
+        assertEquals(LetterWarning.CHECK, letterWarning(bill))
+        assertEquals(null, letterWarning(bill.copy(aiNote = false)))
+    }
+
+    @Test
+    fun thePcsFlagsAreRead() {
+        val text = """{"today":"2026-11-28","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"ai_note":true,"asked_amount":"148.90 GBP"}]}"""
+        val doc = json.decodeFromString(Home.serializer(), text).recent.single()
+        assertEquals(true, doc.suspicious)
+        assertEquals(true, doc.aiNote)
+    }
+
+    @Test
     fun theFileNameOnlyWithoutSenderAndKind() {
         assertEquals("IMG_1.jpg", documentSummary(RecentDocument(3, "IMG_1.jpg"), null, emptyList()))
         assertEquals("Rechnung.pdf · 52,40 EUR", documentSummary(RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = " "), null, listOf(deadline)))

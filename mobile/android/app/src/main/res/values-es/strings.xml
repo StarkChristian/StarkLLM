@@ -245,4 +245,8 @@
     <string name="kind_insurance">Seguro</string>
     <string name="kind_prize">Aviso de premio</string>
     <string name="kind_message">Mensaje de texto</string>
+    <string name="tag_scam">Posible estafa</string>
+    <string name="tag_scam_hint">Posible estafa: no pague antes de comprobarlo con el remitente</string>
+    <string name="tag_check">Compruebe antes de pagar</string>
+    <string name="tag_check_hint">Esta carta contiene una nota oculta para asistentes de IA. StarkLLM la ignoró; compruebe la carta antes de pagar.</string>
 </resources>

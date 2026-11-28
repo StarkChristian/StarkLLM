@@ -245,4 +245,8 @@
     <string name="kind_insurance">Assurance</string>
     <string name="kind_prize">Avis de gain</string>
     <string name="kind_message">SMS</string>
+    <string name="tag_scam">Arnaque possible</string>
+    <string name="tag_scam_hint">Arnaque possible : ne payez pas avant d\'avoir vérifié auprès de l\'expéditeur</string>
+    <string name="tag_check">Vérifiez avant de payer</string>
+    <string name="tag_check_hint">Ce courrier contient une note cachée destinée aux assistants IA. StarkLLM l\'a ignorée ; vérifiez le courrier avant de payer.</string>
 </resources>
