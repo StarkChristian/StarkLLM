@@ -47,7 +47,9 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            // the commit a test build is from ("0.4.0-debug+1207480"): adb shell dumpsys package com.starkllm.app.debug
+            // shows it, and so does Settings > About. CI gives it (STARKLLM_COMMIT); a local build says only "-debug".
+            versionNameSuffix = "-debug" + (secret("STARKLLM_COMMIT")?.take(7)?.let { "+$it" } ?: "")
         }
     }
 

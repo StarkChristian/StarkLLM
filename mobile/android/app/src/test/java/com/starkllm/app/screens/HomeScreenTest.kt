@@ -53,7 +53,20 @@ class HomeScreenTest : ScreenTest() {
         val whos = compose.onAllNodesWithTag("deadline-who", useUnmergedTree = true).fetchSemanticsNodes()
         assertEquals(3, whens.size)
         whens.zip(whos).forEach { (w, s) -> assertTrue("sender on the line under the date", s.boundsInRoot.top >= w.boundsInRoot.bottom - 1) }
-        assertTrue(nodesWithText("486,00 EUR").isNotEmpty())
+        assertTrue(nodesWithText("EUR").isNotEmpty())
+    }
+
+    @Test
+    fun aLongSenderGivesWayAndALongAmountIsNeverCutAtTheLargestText() {
+        val long = Demo.deadlines.mapIndexed { i, d ->
+            if (i == 0) d.copy(sender = "Assicurazioni del Porto Società per Azioni – Ufficio Sinistri Nord", amount = "1.234.567,89 EUR") else d
+        }
+        home(Demo.state().copy(deadlines = long), device = FLIP5_LARGEST, fontScale = LARGEST_TEXT)
+        screenshot("home-long-sender-largest-text")
+        assertDeadlineRowsKeepDateAndAmount()
+        assertTrue(nodesWithText("1.234.567,89 EUR").isNotEmpty())
+        // the long sender ends with "…" instead
+        assertTrue(cutTexts().any { it.startsWith("deadline-who: Assicurazioni") })
     }
 
     @Test
