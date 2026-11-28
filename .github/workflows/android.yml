@@ -24,6 +24,9 @@ jobs:
     defaults:
       run:
         working-directory: mobile/android
+    env:
+      # the debug build names its commit (the PR's head, not GitHub's merge commit): "0.4.0-debug+1207480"
+      STARKLLM_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

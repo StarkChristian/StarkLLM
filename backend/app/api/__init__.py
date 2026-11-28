@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from app.api import (
     workspaces, documents, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
-    connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker,
+    connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters,
 )
 
 api_router = APIRouter()
@@ -30,3 +30,4 @@ api_router.include_router(privacy.router, prefix="/privacy", tags=["privacy"])
 api_router.include_router(watch_folders.router, prefix="/watch-folders", tags=["watch-folders"])
 api_router.include_router(tax_pack.router, prefix="/taxpack", tags=["tax package"])
 api_router.include_router(meetings.router, prefix="/meetings", tags=["meetings"])
+api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
