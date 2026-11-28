@@ -66,6 +66,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pip install failed ($LASTEXITCODE)" }
           # scripts (uvicorn.exe, ...) are not used: the engine starts with serve_native.py
           Remove-Item -Recurse -Force "$env:PKG\runtime\Lib\site-packages\bin" -ErrorAction SilentlyContinue
+          # windowsml (option 17) keeps its files in the wheel's .data\purelib folder, which pip's --target leaves out on
+          # Windows. Its wheel (pinned by hash) is unpacked by hand, the way pip would place it.
+          $sp = "$env:PKG\runtime\Lib\site-packages"
+          if (-not (Test-Path "$sp\windowsml\__init__.py")) {
+            $whl = "$env:RUNNER_TEMP\windowsml-wheel"
+            Set-Content "$env:RUNNER_TEMP\windowsml-req.txt" "windowsml==2.5.96 --hash=sha256:3ac86cee803b45df34e9666715b0fa609860368315adb92fb3661314f2496600"
+            python -m pip download --quiet --no-deps --only-binary=:all: --require-hashes -r "$env:RUNNER_TEMP\windowsml-req.txt" -d $whl
+            if ($LASTEXITCODE -ne 0) { throw "windowsml download failed ($LASTEXITCODE)" }
+            $code = @"
+          import glob, shutil, sys, zipfile
+          sp = sys.argv[1]
+          with zipfile.ZipFile(glob.glob(sys.argv[2] + '/windowsml-*.whl')[0]) as z:
+              for name in z.namelist():
+                  parts = name.split('/')
+                  # windowsml-2.5.96.data/purelib/windowsml/... -> windowsml/...; the .dist-info stays as it is
+                  target = '/'.join(parts[2:]) if parts[0].endswith('.data') else name
+                  if not target or name.endswith('/'):
+                      continue
+                  dest = sp + '/' + target
+                  import os; os.makedirs(os.path.dirname(dest), exist_ok=True)
+                  with z.open(name) as src, open(dest, 'wb') as out:
+                      shutil.copyfileobj(src, out)
+          print('windowsml unpacked')
+          "@
+            python -c $code $sp $whl
+            if ($LASTEXITCODE -ne 0) { throw "windowsml could not be unpacked ($LASTEXITCODE)" }
+          }
 
       - name: Leave out what the engine never loads (about 110 MB)
         shell: pwsh
