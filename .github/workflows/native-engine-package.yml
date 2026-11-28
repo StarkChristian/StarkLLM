@@ -122,7 +122,11 @@ jobs:
               print('no Windows ML catalog on the runner (expected without Windows 11 24H2):', e)
           "@
           & "$env:PKG\runtime\python.exe" -c $code
-          if ($LASTEXITCODE -ne 0) { throw "windowsml or onnxruntime for the NPU does not load ($LASTEXITCODE)" }
+          if ($LASTEXITCODE -ne 0) {
+            Get-ChildItem "$env:PKG\runtime\Lib\site-packages" -Filter 'windows*' | ForEach-Object { $_.FullName }
+            Get-ChildItem "$env:PKG\runtime" -Recurse -Filter '_bindings.py' | ForEach-Object { $_.FullName }
+            throw "windowsml or onnxruntime for the NPU does not load ($LASTEXITCODE)"
+          }
 
       - name: Search reranker model into the package
         shell: pwsh
