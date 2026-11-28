@@ -107,7 +107,10 @@ test('the unlock page has its texts in every language of the app', () => {
 test('the installer speaks the languages of the app', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const langs = pkg.build.nsis.installerLanguages.map((l) => l.split('_')[0]);
-  for (const code of i18n.LANGUAGES) assert.ok(langs.includes(code), `installer without ${code}`);
+  // Persian: electron-builder asks NSIS for Persian.nlf, which NSIS names Farsi.nlf, so fa_IR breaks the build; the
+  // installer shows English to Persian users, the app itself is in Persian.
+  for (const code of i18n.LANGUAGES.filter((c) => c !== 'fa')) assert.ok(langs.includes(code), `installer without ${code}`);
+  assert.ok(!langs.includes('fa'), 'fa_IR breaks the NSIS build (no Persian.nlf)');
 });
 
 module.exports = { collectKeys };

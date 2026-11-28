@@ -67,7 +67,7 @@ export function localeFor(code, systemLanguages) {
 
 // Persian (Solar Hijri) and Saudi Arabic (Islamic) locales have their own calendar by default. Letters, deadlines and
 // the dates in answers are Gregorian, so the calendar stays Gregorian; digits, month names and order follow the locale
-// (Persian digits and month names for fa: "۱۵ دسامبر ۲۰۲۶").
+// (Persian digits and month names for fa).
 const OWN_CALENDAR = new Set(['fa', 'ar']);
 function gregorian(tag) {
   if (!OWN_CALENDAR.has(base(tag)) || /-u-(.+-)?ca-/.test(tag)) return tag;
