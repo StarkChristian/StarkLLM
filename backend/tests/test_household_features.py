@@ -275,3 +275,51 @@ def test_reply_letter_to_a_shared_letter(tmp_path):
     assert client.post(f"{API}/letters/draft", json=body, headers=carl.h).status_code == 404
     _leave(ws, ben)
     assert client.post(f"{API}/letters/draft", json=body, headers=ben.h).status_code == 404
+
+
+# ---------------------------------------------------------------- letters from e-mail
+
+from test_mail_import import PASSWORD, env, make_mail, pdf  # noqa: E402,F401  (the fake IMAP server and its fixture)
+
+
+def test_mail_import_into_a_shared_workspace(env, monkeypatch):
+    from datetime import datetime, timedelta
+    from app.services import vault
+    anna, ben, carl, ws = _household()
+    written = []
+    real_write = vault.write_bytes
+    monkeypatch.setattr(vault, "write_bytes", lambda path, data, workspace_id=None: (
+        written.append(workspace_id), real_write(path, data, workspace_id))[1])
+
+    body = {"host": "imap.example.org", "port": 993, "security": "ssl", "username": "me@example.org",
+            "folders": ["INBOX"], "workspace_id": ws}
+    assert client.post(f"{API}/mail/accounts", json=body, headers=carl.h).status_code == 404   # not in the household
+    r = client.post(f"{API}/mail/accounts", json=body, headers=ben.h)
+    assert r.status_code == 200, r.text
+    acc = r.json()["id"]
+    db = SessionLocal()
+    try:
+        db.get(models.MailAccount, acc).created_at = datetime.utcnow() - timedelta(hours=1)
+        db.commit()
+    finally:
+        db.close()
+    env.mail_import.set_password(acc, PASSWORD)
+
+    env.server.add("INBOX", make_mail(attachments=[("bescheid.pdf", "application/pdf", pdf("Bescheid"))]),
+                   datetime.utcnow() - timedelta(minutes=5))
+    result = env.mail_import.run_check(acc)
+    assert result["ok"] and result["imported"] == 1, result
+    # a document of the shared workspace, added by Ben, in the trail, written with the workspace's file key
+    docs = {d["filename"]: d for d in client.get(f"{API}/documents/{ws}", headers=anna.h).json()}
+    assert docs["bescheid.pdf"]["added_by"] == ben.name
+    acts = client.get(f"{API}/household/workspaces/{ws}/activity", headers=anna.h).json()["activity"]
+    assert any(a["action"] == "document_added" and a["actor"] == ben.name and a["document"] == "bescheid.pdf" for a in acts)
+    assert written == [ws]
+
+    # Ben leaves: his account imports nothing more into the household's workspace
+    _leave(ws, ben)
+    env.server.add("INBOX", make_mail(subject="Noch einer", attachments=[("zweiter.pdf", "application/pdf", pdf("2"))]),
+                   datetime.utcnow())
+    result = env.mail_import.run_check(acc)
+    assert not result["ok"] and result["error"] == "workspace_missing", result
+    assert "zweiter.pdf" not in {d["filename"] for d in client.get(f"{API}/documents/{ws}", headers=anna.h).json()}

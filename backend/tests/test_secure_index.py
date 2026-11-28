@@ -168,7 +168,7 @@ def test_random_data_matches_chromadb_exact_search(keyed):
 def test_nothing_readable_in_the_file(keyed):
     store = si.SecureStore(str(keyed / "idx" / "index.db"))
     col = si.SecureClient(store).get_or_create_collection("user_1_workspace_42")
-    secret = "Kuendigung Mietvertrag Frau Mueller IBAN DE41600500000001234567"
+    secret = "Kuendigung Mietvertrag Frau Mueller IBAN DE76600500000001234567"
     vec = np.array([0.1234567, -2.5, 3.14159], dtype="<f4")
     col.add(ids=["doc-77-chunk-0"], documents=[secret], embeddings=[vec.tolist()],
             metadatas=[{"source": "/uploads/ab12_Steuerbescheid.pdf", "file_name": "Steuerbescheid.pdf", "page": 3}])

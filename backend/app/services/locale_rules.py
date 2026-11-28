@@ -448,13 +448,45 @@ SCAM = {
         "TR": r"vergi dairesi|\bsgk\b|emniyet|icra müdürlüğü|mahkeme|savcılık|belediye|gelir idaresi|\bptt\b|jandarma",
         "GB": r"\bhmrc\b|hm revenue|\bdvla\b|\bdwp\b|national insurance|tv licensing|council tax|\bnhs\b|"
               r"hm courts|metropolitan police",
-        "US": r"\birs\b|internal revenue service|social security administration|\bssa\b|\bdmv\b|\bfbi\b|\bmedicare\b|"
+        # "SSA" only in capitals and standing alone: "Dott.ssa" (dottoressa) is an Italian title (kit 2.6.1, it/07)
+        "US": r"\birs\b|internal revenue service|social security administration|(?-i:(?<![.\w])SSA(?![.\w]))|\bdmv\b|\bfbi\b|\bmedicare\b|"
               r"u\.?s\.? marshals|\bfbi\b|department of justice|u\.?s\.? customs",
     },
     "voucher": r"paysafecard\w*|gutschein\w*|guthabenkarte\w*|google[- ]play[- ]karte\w*|itunes|apple[- ]gift|steam[- ]karte\w*|"
                r"amazon[- ]gutschein\w*|bitcoin\w*|krypto\w*|crypto\w*|western union|moneygram|gift ?cards?|"
                r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buono regalo|carta regalo|ricarica postepay|"
                r"hediye (?:kartı|çeki)|zelle|venmo|cash ?app|wire transfer",
+    # a gift card / crypto / wire mention after one of these in the same sentence is a warning, not a demand:
+    # "We will never ask you to pay with gift cards" (genuine authorities print it)
+    "negated": r"\b(?:never|niemals|nie|jamais|nunca|jam[áa]s|asla|hi[çc]bir (?:zaman|şekilde|koşulda)|"
+               r"non\b[^.!?;\n]{0,60}\bmai|"
+               r"we (?:will|shall|do|would) not|we (?:won|don)['’]t|we (?:will|would) never|"
+               r"(?:will|shall|would) not (?:ask|request|demand|accept)|(?:does|do) not accept|"
+               r"wir (?:werden|würden) (?:sie |ihnen |euch )?(?:nie|niemals|nicht)|"
+               r"nous ne (?:vous )?(?:demanderons|demandons|réclamerons)|"
+               r"no (?:le |les |te )?(?:pediremos|pedimos|solicitaremos|solicitamos)|"
+               r"non (?:le |vi |ti )?(?:chiederemo|chiediamo|richiederemo|richiediamo))\b",
+    # the words of each language that are common in every letter (to tell the language a letter is written in)
+    "language_words": {
+        "DE": r"\b(?:und|der|die|das|nicht|ist|ihr|ihre|ihren|ihnen|sie|bitte|wir|mit|für|vom|zum|zur|bei|"
+              r"sehr geehrte\w*)\b",
+        "EN": r"\b(?:the|and|your|you|please|of|with|for|is|are|we|will|our|this)\b",
+        "FR": r"\b(?:le|les|des|et|vous|votre|vos|est|pour|nous|avec|sur|du|une|au|aux)\b",
+        "ES": r"\b(?:el|los|las|y|usted|su|sus|para|por|una|es|nuestra|nuestro|estimad[oa])\b",
+        "IT": r"\b(?:il|gli|della|delle|dello|di|e|per|che|non|una|sono|gentile|cordiali|alla|al)\b",
+        "TR": r"\b(?:ve|bir|bu|için|ile|olarak|tarihi\w*|tutar\w*|sayın|ödeme\w*|fatura\w*|hesab\w*|kadar|veya|"
+              r"olan|yapıl\w*|bilgi\w*)\b",
+    },
+    # address formats (case-sensitive): street words and postcodes
+    "address": {
+        "TR": r"\b(?:Mah|Cad|Sok|Sk|Bulv)\.|\bDaire:|\b\d{5}\s+\w+\s*/\s*\w+",
+        "DE": r"\w(?:straße|strasse|str\.)\s+\d|\bD-\d{5}\b",
+        "FR": r"\b(?:rue|boulevard|allée|impasse|chemin)\s|\bCEDEX\b",
+        "ES": r"\b(?:Calle|Avda\.|Avenida|Plaza|Pza\.|C/)\s",
+        "IT": r"\b(?:Via|Viale|Piazza|Corso|Vicolo)\s+[A-Z]|\b\d{5}\s+\w+\s+\([A-Z]{2}\)",
+        "GB": r"\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}\b",
+        "US": r"\b[A-Z]{2}\s\d{5}(?:-\d{4})?\b",
+    },
     "pay_words": r"zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|begleich\w*|pay\w*|fee|"
                  r"payer|paiement|régler|frais|pagar|pago|abonar|tasa|gastos|pagare|pagamento|versare|spese|"
                  r"öde\w*|ücret|harç",

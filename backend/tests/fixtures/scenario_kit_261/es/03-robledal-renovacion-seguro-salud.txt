@@ -1,0 +1,56 @@
+Robledal Seguros
+Seguro de salud · Plan Joven Estudiantes
+Aseguradora Robledal, S.A.
+Paseo del Roble, 33 · 99005 Villaejemplo
+Clientes 910 000 733
+clientes@robledal.example
+Aseguradora Robledal, S.A. · Paseo del Roble, 33 · 99005 Villaejemplo
+Lucía Navarro Gil
+Calle del Olmo, 14, 3.º B
+99001 Villaejemplo
+Región de Ejemplo
+N.º de póliza
+RS-SAL-0288214
+Fecha
+18/11/2026
+Vencimiento
+31/01/2027
+Tomadora
+Lucía Navarro Gil
+Renovación de su póliza de salud para el periodo 2027
+Estimada Sra. Navarro:
+su póliza de salud Plan Joven Estudiantes vence el 31 de enero de 2027 y se prorrogará
+automáticamente por un año más, del 1 de febrero de 2027 al 31 de enero de 2028. Le informamos de
+las condiciones para el nuevo periodo:
+Periodo actual
+Nuevo periodo
+Asistencia sanitaria (médico general, especialistas,
+urgencias)
+incluida
+incluida
+Copago por consulta
+3,00 €
+3,00 €
+Prima mensual
+39,00 €
+42,70 €
+Prima anual
+468,00 € → 512,40 €
+La prima anual aumenta 44,40 € (9,49 %). El motivo es el incremento de los costes médicos y
+hospitalarios y el cambio de su tramo de edad. Las coberturas no cambian.
+Forma de pago
+Prima mensual desde febrero de 2027
+42,70 €
+Cargo en cuenta
+el día 1 de cada mes, a partir del 1 de febrero de 2027
+Si no desea renovar la póliza, puede oponerse a la prórroga mediante comunicación escrita con al
+menos un mes de antelación a la fecha de vencimiento, es decir, a más tardar el 31 de diciembre de
+2026, por correo postal o a clientes@robledal.example.
+Atentamente,
+Marta Ibáñez Sáez
+Departamento de Cartera
+Aseguradora Robledal, S.A. · CIF A00288214
+Inscrita en el registro de entidades aseguradoras,
+clave E-0000
+Defensor del Cliente: defensor@robledal.example
+Paseo del Roble, 33 · 99005 Villaejemplo

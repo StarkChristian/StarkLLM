@@ -6,6 +6,7 @@ import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
+import MailImportSettings from './MailImportSettings';
 import { useLucyVisible } from './Lucy';
 import { setHidden as setLucyHidden } from '../utils/lucy';
 import ProtectionSettings from './ProtectionSettings';
@@ -44,6 +45,7 @@ const SECTIONS = [
   { id: 'language', label: t('Language & Locale'), icon: Globe },
   { id: 'ocr',      label: t('Reading photos and scans'), icon: ScanText },
   { id: 'letters',  label: t('Your details for letters'), icon: Mail },
+  { id: 'mail',     label: t('Letters from e-mail'), icon: Mail },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), icon: Keyboard },
   { id: 'protection', label: t('Protection'), icon: Lock },
   { id: 'system',   label: t('Backup & Restore'), icon: Archive },
@@ -1240,6 +1242,7 @@ print(response.choices[0].message.content)`;
           {shown === 'watch' && <WatchedFolders token={token} />}
           {/* ───── Your details for reply letters ───── */}
           {shown === 'letters' && <LetterProfileSettings token={token} />}
+          {shown === 'mail' && <MailImportSettings token={token} />}
 
           {/* ───── Keyboard Shortcuts ───── */}
           {shown === 'shortcuts' && (

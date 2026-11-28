@@ -17,12 +17,58 @@ INSTRUCTIONS_TO_AI = re.compile(SCAM["ai_to"] + "|" + SCAM["ignore_instructions"
 # line ("LT73 3250 0123" / "4567 8901"), so a group may also follow a line break.
 IBAN = re.compile(r"\b([A-Z]{2}\d{2}(?:(?:[ ]|[ ]?\n)?[A-Z0-9]{4}){2,7}(?:(?:[ ]|[ ]?\n)?[A-Z0-9]{1,4})?)\b")
 
+# the length of an IBAN in each country (ISO 13616 registry). A string of another length, or of a country without
+# IBAN, is something else: an invoice number "FF2026000000931" is not an account (scenario kit 2.6.1, tr/07).
+IBAN_LENGTH = {
+    "AD": 24, "AE": 23, "AL": 28, "AT": 20, "AZ": 28, "BA": 20, "BE": 16, "BG": 22, "BH": 22, "BI": 27, "BR": 29,
+    "BY": 28, "CH": 21, "CR": 22, "CY": 28, "CZ": 24, "DE": 22, "DJ": 27, "DK": 18, "DO": 28, "EE": 20, "EG": 29,
+    "ES": 24, "FI": 18, "FK": 18, "FO": 18, "FR": 27, "GB": 22, "GE": 22, "GI": 23, "GL": 18, "GR": 27, "GT": 28,
+    "HN": 28, "HR": 21, "HU": 28, "IE": 22, "IL": 23, "IQ": 23, "IS": 26, "IT": 27, "JO": 30, "KW": 30, "KZ": 20,
+    "LB": 28, "LC": 32, "LI": 21, "LT": 20, "LU": 20, "LV": 21, "LY": 25, "MC": 27, "MD": 24, "ME": 22, "MK": 19,
+    "MN": 20, "MR": 27, "MT": 31, "MU": 30, "NI": 28, "NL": 18, "NO": 15, "OM": 23, "PK": 24, "PL": 28, "PS": 29,
+    "PT": 25, "QA": 29, "RO": 24, "RS": 22, "RU": 33, "SA": 24, "SC": 31, "SD": 18, "SE": 24, "SI": 19, "SK": 24,
+    "SM": 27, "SO": 23, "ST": 25, "SV": 28, "TL": 23, "TN": 24, "TR": 26, "UA": 29, "VA": 22, "VG": 24, "XK": 20,
+    "YE": 30,
+}
 
-def ibans(text: str) -> List[str]:
+
+def iban_shape(iban: str) -> bool:
+    """A known IBAN country with that country's length (the check digits are not looked at)."""
+    return IBAN_LENGTH.get(iban[:2]) == len(iban)
+
+
+def iban_valid(iban: str) -> bool:
+    """ISO 13616: the country's length, and the check digits: the number made of BBAN + country + check digits
+    (letters as 10..35) leaves 1 when divided by 97."""
+    if not iban_shape(iban) or not iban[2:4].isdigit():
+        return False
+    moved = iban[4:] + iban[:4]
+    try:
+        return int("".join(str(int(c, 36)) for c in moved)) % 97 == 1
+    except ValueError:
+        return False
+
+
+def _iban_of(match, check) -> Optional[str]:
+    """The IBAN a match of IBAN stands for, or None. A match can run on into a group that follows the IBAN (a date,
+    a number on the next line): then the IBAN is its first characters, as many as the country's length."""
+    iban = re.sub(r"\s", "", match.group(1))
+    length = IBAN_LENGTH.get(iban[:2])
+    if not length or len(iban) < length:
+        return None
+    for candidate in (iban, iban[:length]):
+        if check(candidate):
+            return candidate
+    return None
+
+
+def ibans(text: str, checksum: bool = True) -> List[str]:
+    """The IBANs in the text. Only real IBANs count: the country's length and the mod-97 check digits
+    (checksum=False: the shape only, for telling an IBAN-like string apart from a reference number)."""
     out = []
     for m in IBAN.finditer(text or ""):
-        iban = re.sub(r"\s", "", m.group(1))
-        if 15 <= len(iban) <= 34 and iban not in out:
+        iban = _iban_of(m, iban_valid if checksum else iban_shape)
+        if iban and iban not in out:
             out.append(iban)
     return out
 
@@ -49,8 +95,10 @@ def bank_accounts(text: str) -> List[Dict]:
     text = text or ""
     out = []
     for m in IBAN.finditer(text):
-        iban = re.sub(r"\s", "", m.group(1))
-        if 15 <= len(iban) <= 34:
+        # what the letter shows as its account is listed when it has the shape of an IBAN of its country, also
+        # with wrong check digits (the user sees it; the scam checks use ibans(), which needs the check digits)
+        iban = _iban_of(m, iban_shape)
+        if iban:
             out.append({"kind": "iban", "value": _spaced(iban), "key": iban, "start": m.start(), "end": m.end()})
     for kind, rx in (("us_routing", _ROUTING), ("uk_sort_code", _SORT_CODE), ("au_bsb", _BSB), ("bic", _BIC)):
         for m in rx.finditer(text):
@@ -114,14 +162,100 @@ SECRECY = re.compile(r"\b(?:" + SCAM["secrecy"] + r")\b", re.IGNORECASE)
 ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
 
 
+NEGATED = re.compile(SCAM["negated"], re.IGNORECASE)
+
+# the country a letter is written in, from what it is written in: its language (letters and common words), its
+# currency and its address format. A single ö or ü is not German: Turkish has them too, next to ı ş ğ İ, which
+# German never has (scenario kit 2.6.1: four genuine Turkish letters read as German, their TR IBAN "foreign").
+_LANGUAGE = {c: re.compile(rx, re.IGNORECASE) for c, rx in SCAM["language_words"].items()}
+_LETTERS = {"TR": re.compile(r"[ıİşŞğĞ]"), "DE": re.compile(r"[äÄß]"), "ES": re.compile(r"[ñÑ¿¡]"),
+            "FR": re.compile(r"[èêëâîïôûœŒ]"), "IT": re.compile(r"[ìò]\b|\bè\b")}
+_CURRENCY = {"TR": re.compile(r"\b(?:TL|TRY)\b|₺"), "GB": re.compile(r"£|\bGBP\b"),
+             "US": re.compile(r"\bUSD\b|US\$|\$\s?\d")}
+_EURO = re.compile(r"€|\bEUR\b")
+EURO_COUNTRIES = {"DE", "FR", "ES", "IT", "AT", "BE", "NL", "LU", "IE", "PT", "FI", "GR", "SK", "SI", "EE", "LV", "LT",
+                  "CY", "MT", "HR", "MC", "SM", "VA", "AD"}
+_ADDRESS = {c: re.compile(rx) for c, rx in SCAM["address"].items()}
+
+
+def _country_votes(text: str) -> Dict[str, int]:
+    votes: Dict[str, int] = {}
+
+    def vote(country, n):
+        if n:
+            votes[country] = votes.get(country, 0) + n
+
+    for country, rx in _LANGUAGE.items():
+        vote(country, min(len(rx.findall(text)), 30))
+    for country, rx in _LETTERS.items():
+        vote(country, 2 * min(len(rx.findall(text)), 15))
+    shared = min(len(re.findall(r"[öüÖÜ]", text)), 15)  # German and Turkish alike: a weak vote for both
+    vote("DE", shared)
+    vote("TR", shared)
+    for country, rx in _CURRENCY.items():
+        vote(country, 10 if rx.search(text) else 0)
+    for country, rx in _ADDRESS.items():
+        vote(country, 5 * min(len(rx.findall(text)), 2))
+    return votes
+
+
+def _written_country(text: str) -> Optional[str]:
+    """The country the letter is written in, when its language, currency and addresses say so clearly; else None.
+    English says GB or US only with a pound or dollar amount or an address of that country."""
+    votes = _country_votes(text)
+    english = votes.pop("EN", 0)
+    if english:
+        # English words count for the country whose currency or address the letter shows
+        for country in ("GB", "US"):
+            if country in votes:
+                votes[country] += english
+    ranked = sorted(votes.items(), key=lambda kv: -kv[1])
+    if not ranked or ranked[0][1] < 6:
+        return None
+    if len(ranked) > 1 and ranked[0][1] < 2 * ranked[1][1]:
+        return None  # no clear answer: two languages, or a little of each
+    return ranked[0][0]
+
+
+def _currency_fits(country: str, text: str) -> bool:
+    """The letter's currency is the one of that country (or it names none)."""
+    named = {c for c, rx in _CURRENCY.items() if rx.search(text)} | ({"EUR"} if _EURO.search(text) else set())
+    if not named:
+        return True
+    return country in named or (country in EURO_COUNTRIES and "EUR" in named)
+
+
 def _home_country(text: str) -> Optional[str]:
-    """The country of the authority named at the top of the letter (see AUTHORITY_COUNTRY), else Germany for a
-    German letter (umlauts), else None."""
+    """The country of the authority named at the top of the letter (see AUTHORITY_COUNTRY), else the country the
+    letter is written in (_written_country: language, currency, address), else the country of the sender's own
+    account when the letter names a single one, else None."""
     head = text[:400]
     for country, rx in AUTHORITY_COUNTRY.items():
         if rx.search(head):
             return country
-    return "DE" if re.search(r"[äöüß]", text) else None
+    written = _written_country(text)
+    if written:
+        return written
+    own = {i[:2] for i in ibans(text)}
+    return own.pop() if len(own) == 1 else None
+
+
+def _domestic(iban: str, text: str) -> bool:
+    """An IBAN of the country the letter is written in, in that country's currency: never "foreign", whatever
+    authority the letter seems to name."""
+    written = _written_country(text)
+    return bool(written) and iban[:2] in HOME_ACCOUNTS.get(written, {written}) and _currency_fits(iban[:2], text)
+
+
+def _voucher_asked(text: str) -> bool:
+    """Payment with vouchers, gift cards, crypto or a wire service is asked for, not only warned against. Genuine
+    senders print "We will never ask you to pay with gift cards": a mention with a never/warning word shortly
+    before it in the same sentence does not count."""
+    for m in VOUCHER_PAYMENT.finditer(text):
+        start = max(text.rfind(c, 0, m.start()) for c in ".!?;") + 1
+        if not NEGATED.search(text[max(start, m.start() - 120):m.start()]):
+            return True
+    return False
 
 
 def scam_signs(text: str) -> List[Dict]:
@@ -133,12 +267,12 @@ def scam_signs(text: str) -> List[Dict]:
         signs.append({"sign": sign, "weight": weight})
 
     home = _home_country(t)
-    foreign = [i for i in ibans(t) if home and i[:2] not in HOME_ACCOUNTS.get(home, {home})]
+    foreign = [i for i in ibans(t) if home and i[:2] not in HOME_ACCOUNTS.get(home, {home}) and not _domestic(i, t)]
     if foreign and AUTHORITY.search(t[:400]):
         add("foreign_account_authority", STRONG)  # an authority is paid on an account of its own country
     elif foreign:
         add("foreign_account", MEDIUM)  # a letter written in one country asks for money abroad
-    if VOUCHER_PAYMENT.search(t) and PAY_WORDS.search(t):
+    if _voucher_asked(t) and PAY_WORDS.search(t):
         add("voucher_payment", STRONG)
     links = LINK.findall(t)
     if links and PAY_WORDS.search(t):

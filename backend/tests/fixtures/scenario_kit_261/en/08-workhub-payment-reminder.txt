@@ -1,0 +1,46 @@
+The Workhub Sampleton
+Coworking · meeting rooms · studio space
+Workhub Spaces Ltd
+Unit 4, Canal Wharf, Sampleton ZZ5 1LW
+01632 960 640
+billing@workhub.example
+Workhub Spaces Ltd · Unit 4, Canal Wharf · Sampleton ZZ5 1LW
+Robin Ashdown
+Flat 3, 27 Mill Road
+Sampleton
+ZZ1 4AB
+Member no.
+WH-2208
+Date
+26 November 2026
+Invoice
+INV-2026-0931
+Payment reminder: invoice INV-2026-0931 is overdue
+Hi Robin,
+we have not yet received payment for your October hot-desk membership. The invoice was due on 31
+October 2026. Perhaps it slipped through — it happens.
+Item
+Amount
+Invoice INV-2026-0931 of 1 October 2026: hot desk, October 2026 (incl. VAT)
+£180.00
+Late payment fee (see membership terms, section 7.2)
+£15.00
+Total now due
+£195.00
+Please pay
+Amount
+£195.00
+By
+7 December 2026
+Bank transfer
+Workhub Spaces Ltd · sort code 00-29-94 · account 00660173
+Reference
+WH-2208
+If we have not received the payment by 7 December 2026, we will have to pause your door access until
+the account is settled. If you have already paid, please ignore this reminder.
+Thanks,
+Jo Whitcombe, Community & Billing
+Workhub Spaces Ltd, registered in Sampleton No.
+11044952
+VAT reg. no. 000 3318 06
+www.workhub.example

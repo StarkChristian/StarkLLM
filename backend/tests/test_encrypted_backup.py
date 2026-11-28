@@ -18,7 +18,7 @@ from app.services import vault
 
 LIGHT = dict(time_cost=1, memory_kib=64, parallelism=1)        # cheap Argon2id settings for tests
 PASS = "correct horse battery staple"
-LETTER = b"Kuendigung Mietvertrag Frau Mueller IBAN DE41600500000001234567"
+LETTER = b"Kuendigung Mietvertrag Frau Mueller IBAN DE76600500000001234567"
 
 
 class World:
