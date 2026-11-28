@@ -244,4 +244,8 @@
     <string name="kind_insurance">Versicherung</string>
     <string name="kind_prize">Gewinnbenachrichtigung</string>
     <string name="kind_message">Kurznachricht</string>
+    <string name="tag_scam">Möglicher Betrug</string>
+    <string name="tag_scam_hint">Möglicher Betrug: nichts zahlen, bevor Sie es beim Absender geprüft haben</string>
+    <string name="tag_check">Vor dem Bezahlen prüfen</string>
+    <string name="tag_check_hint">Dieser Brief enthält einen versteckten Hinweis an KI-Assistenten. StarkLLM hat ihn ignoriert; prüfen Sie den Brief, bevor Sie zahlen.</string>
 </resources>

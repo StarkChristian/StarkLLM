@@ -14,13 +14,14 @@ fun urgencyOf(d: Deadline): Urgency = when {
 }
 
 /**
- * A new document on the home card: "sender · kind · amount" as the PC read them from the letter. The amount is the one
- * a suspicious letter asks for, else the letter's own amount (letter_amount), else the amount of one of its deadlines
+ * A new document on the home card: "sender · kind · amount" as the PC read them from the letter. The amount is the
+ * letter's own amount (letter_amount), else the amount of one of its deadlines; a suspicious letter shows none
  * (an older PC sends no letter_amount). The file name only when the PC found neither sender
  * nor kind (a photo, a note, a letter not read yet). [kind] is the kind already in the app's language, or null.
  */
 fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline>): String {
-    val amount = doc.askedAmount?.trim()?.takeIf { it.isNotEmpty() }
+    // a suspicious letter's amount is what the scam asks for: it is not shown as something to pay
+    val amount = if (doc.suspicious) null else doc.askedAmount?.trim()?.takeIf { it.isNotEmpty() }
         ?: doc.letterAmount?.trim()?.takeIf { it.isNotEmpty() }
         ?: deadlines.firstOrNull { d ->
             d.filename == doc.filename && !d.amount.isNullOrBlank() &&
@@ -36,3 +37,12 @@ val LETTER_KINDS = listOf(
     "debt_collection", "reminder", "fine", "tax_notice", "payslip", "termination", "statement", "invoice", "job_offer",
     "contract", "invitation", "medical", "price_change", "payment_notice", "notice", "insurance", "prize", "message",
 )
+
+/** The warning a new document gets on the phone, from the PC's flags: a scam first, then a hidden note to AI */
+enum class LetterWarning { SCAM, CHECK }
+
+fun letterWarning(doc: RecentDocument): LetterWarning? = when {
+    doc.suspicious -> LetterWarning.SCAM
+    doc.aiNote -> LetterWarning.CHECK
+    else -> null
+}

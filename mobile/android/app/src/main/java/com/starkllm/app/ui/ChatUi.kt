@@ -101,6 +101,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
@@ -120,7 +122,9 @@ import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.data.LetterWarning
 import com.starkllm.app.data.Urgency
+import com.starkllm.app.data.letterWarning
 import com.starkllm.app.data.documentSummary
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.urgencyOf
@@ -395,9 +399,33 @@ private fun RecentDocumentsCard(state: UiState) {
             }
             val deadlines = state.deadlines.orEmpty()
             recent.forEach { doc ->
+                letterWarning(doc)?.let { LetterWarningTag(it) }
                 Text(documentSummary(doc, letterKindText(doc.letterKind), deadlines), style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp).testTag("document-row"))
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (letterWarning(doc) == null) 8.dp else 4.dp).testTag("document-row"))
             }
+        }
+    }
+}
+
+/**
+ * The PC's warning above a new document: red "Possible scam" (the only red tag), or a calm, neutral "Check before
+ * paying" for a letter with a hidden note to AI. TalkBack reads the full explanation.
+ */
+@Composable
+private fun LetterWarningTag(w: LetterWarning) {
+    val scam = w == LetterWarning.SCAM
+    val hint = stringResource(if (scam) R.string.tag_scam_hint else R.string.tag_check_hint)
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = if (scam) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (scam) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 10.dp).testTag(if (scam) "tag-scam" else "tag-check")
+            .semantics(mergeDescendants = true) { contentDescription = hint },
+    ) {
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (scam) Icons.Filled.Warning else Icons.Outlined.Info, null, Modifier.size(14.dp))
+            Text(stringResource(if (scam) R.string.tag_scam else R.string.tag_check), style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (scam) FontWeight.SemiBold else FontWeight.Normal, modifier = Modifier.padding(start = 5.dp))
         }
     }
 }

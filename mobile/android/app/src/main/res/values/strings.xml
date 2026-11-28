@@ -245,4 +245,8 @@
     <string name="kind_insurance">Insurance</string>
     <string name="kind_prize">Prize notice</string>
     <string name="kind_message">Text message</string>
+    <string name="tag_scam">Possible scam</string>
+    <string name="tag_scam_hint">Possible scam: do not pay before you checked it with the sender</string>
+    <string name="tag_check">Check before paying</string>
+    <string name="tag_check_hint">This letter contains a hidden note to AI assistants. StarkLLM ignored it; check the letter before you pay.</string>
 </resources>
