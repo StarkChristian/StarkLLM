@@ -232,7 +232,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
   const categories = ['All', 'General / Fast', 'Reasoning / Math', 'Coding', 'General / RAG', 'Vision', 'Compact', 'Embedding'];
   const categoryLabel = (c) => ({ All: t('All'), 'General / Fast': t('General / Fast'), 'Reasoning / Math': t('Reasoning / Math'), Coding: t('Coding'),
     'General / RAG': t('General / documents'), Vision: t('Images'), Compact: t('Compact'), Embedding: t('Embedding') }[c] || c);
-  const recommendedText = recommendationSentence(recommendation, hardware);
+  const inUse = installedModels.find((m) => m.name === currentModel);
+  const recommendedText = recommendationSentence(recommendation, hardware, inUse && { name: inUse.name, fit: inUse.fit });
   const pcText = hardwareSummary(hardware);
 
   const filteredCatalog = activeCategory === 'All' 

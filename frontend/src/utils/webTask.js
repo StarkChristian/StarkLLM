@@ -28,6 +28,9 @@ export function reduceWebTask(state, e) {
       return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [] };
     case 'stopped':
       return { ...state, status: 'stopped', ask: null, paused: false, files: e.files || state.files || [] };
+    case 'window-closed':
+      // the user closed the browser window: the task ends (its "ended" follows, or the chat stops waiting for it)
+      return { ...state, ask: null, paused: false };
     case 'paused':
       return { ...state, paused: true };
     case 'resumed':
@@ -85,3 +88,30 @@ export const chatTitleOf = (text) => String(text || '').replace(/\s+/g, ' ').tri
 
 // Can this page start web tasks? Only in the desktop app, which has the browser window and the bridge.
 export const webTaskBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.webTask) || null;
+
+// Where a question goes: 'task' (the web task / terminal of the desktop app) or 'chat'. Only the switches above the
+// message box decide it, nothing left over from an earlier task (2.7.0 rc1 §50: questions went on to the task runner
+// after "Web task" was turned off, until StarkLLM was restarted).
+export function chatRoute({ bridge, useWebTask, offline, useTerminal, terminalFolder }) {
+  if (!bridge) return 'chat';
+  if (useWebTask && !offline) return 'task';
+  if (useTerminal && terminalFolder) return 'task';
+  return 'chat';
+}
+
+// The switches after "Web task" was clicked: turned off, it turns the terminal off too, so no task mode is left on
+export const toggledWebTask = ({ useWebTask, useTerminal }) => (useWebTask ? { useWebTask: false, useTerminal: false } : { useWebTask: true, useTerminal });
+
+// The stop button and the busy message box: a chat answer that is being written, or the running task in its own chat
+// (another chat, or a new one, can be used while a task runs or waits for the user)
+export function busyHere({ generating, task, activeChatId }) {
+  if (generating) return true;
+  if (!task) return false;
+  return task.chatId == null || String(task.chatId) === String(activeChatId);
+}
+
+// After "Stop" or closing the browser window, the chat waits this long for the task to end, then lets it go
+export const WEB_TASK_STOP_GRACE_MS = 5000;
+
+// The events of this task only (a task that was let go may still send its own end later)
+export const isEventOf = (taskId, e) => Boolean(e) && (!taskId || !e.id || e.id === taskId);

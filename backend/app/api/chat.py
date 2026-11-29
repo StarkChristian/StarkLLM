@@ -15,11 +15,12 @@ from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackend
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
-    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time,
+    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
+from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
 from app.services.memory_service import memory_service, memory_context_and_sources
 from app.services.mcp_service import mcp_service
 from app.core import netguard
@@ -334,6 +335,18 @@ def local_today(sent: Optional[str] = None) -> date:
 _LANGUAGE_CODES = {name: code for code, name in reversed(list(LANGUAGE_NAMES.items()))}
 
 
+# The last line a model reads before it answers, in the language of the question: with English instructions, a
+# Japanese question was answered in English (2.7.0 rc1, ja-01). Arabic in escapes (docs/RULES.md, R2).
+NATIVE_REMINDERS = {
+    "Japanese": "日本語で回答してください。英語では回答しないでください。",
+    "Chinese": "请用中文回答，不要用英文回答。",
+    "Korean": "한국어로 답변해 주세요. 영어로 답변하지 마세요.",
+    "Arabic": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
+    "Ukrainian": "Дайте відповідь українською.",
+    "Hindi": "कृपया हिंदी में उत्तर दें।",
+}
+
+
 def answer_language_code(message: str, ui_language: Optional[str] = None) -> Optional[str]:
     """The code of the answer language: the language of the message ("it"), else the interface language."""
     return _LANGUAGE_CODES.get(language_of(message) or "") or ((ui_language or "").lower().split("-")[0] or None)
@@ -379,7 +392,7 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
     period = asked_period(message, today) if payment_question and message else None
     if payment_question and rows and (period or not (named and len(named) < len(rows))):
-        return overview_block(today, rows, lang, message=message), rows
+        return overview_block(today, rows, lang, message=message, replaced=replaced_rows(items)), rows
     if not dates:
         return "", []
     if named:
@@ -1861,6 +1874,11 @@ LANGUAGE & WRITING QUALITY
                                       [(msg.role, msg.content) for msg in history],
                                       household.memory_scope(ws, current_user.id), chat_obj.id)
 
+        # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
+        # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
+        _instructions = instructions_only(system_prompt, [ws_block, ws_context, kb_context, kb_section, kb_file_list_section,
+                                                          ws_file_list, kb_file_list, web_section, web_context, memory_context,
+                                                          dates_section, overview_section, missing_section, safety_section])
         messages = [{"role": "system", "content": system_prompt}]
         for msg in history:
             messages.append({"role": msg.role, "content": msg.content})
@@ -1870,7 +1888,7 @@ LANGUAGE & WRITING QUALITY
             _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
                        "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
                        "Dutch": "Antwoord in het Nederlands.", "Polish": "Proszę odpowiedzieć po polsku.",
-                       "Russian": "Ответьте по-русски."}.get(_lang)
+                       "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
         if web_empty:
@@ -1911,6 +1929,8 @@ LANGUAGE & WRITING QUALITY
         if req.stream:
             def generate():
                 full_response = ""
+                # the model's reasoning and copies of the instructions never reach the user (2.7.0 rc1 §50)
+                clean = AnswerSanitizer(_instructions, _lang)
                 try:
                     for chunk in llm_service.generate_chat(
                         model_name,
@@ -1921,9 +1941,19 @@ LANGUAGE & WRITING QUALITY
                         api_key=req.api_key,
                         base_url=req.base_url
                     ):
-                        full_response += chunk
-                        yield chunk
+                        out = clean.feed(chunk)
+                        if out:
+                            full_response += out
+                            yield out
+                    out = clean.finish()
+                    if out:
+                        full_response += out
+                        yield out
                 except Exception as e:
+                    out = clean.finish()
+                    if out:
+                        full_response += out
+                        yield out
                     yield f"\n\nError generating response: {str(e)}"
                 finally:
                     if full_response:
@@ -2000,7 +2030,7 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = llm_response.get("message", {}).get("content", "")
+                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang)
             except Exception as e:
                 # An error must not be stored as the assistant's answer (it would be replayed into later prompts)
                 # and must not come back as HTTP 200.

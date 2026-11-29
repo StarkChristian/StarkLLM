@@ -443,6 +443,14 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
         item, pages = items[i], pages_of[i]
         if replaced[i]:
             item["replaced"] = True
+            # the amount it asked for is void: the chat's payment overview names it as such (§50 de-01: the old
+            # dentist bill 286,83 EUR was listed next to the corrected 217,88 EUR)
+            try:
+                old = document_facts_cached(pages, item["filename"])
+                item["sender"] = (old.get("sender") or {}).get("value")
+                item["void_amount"] = letter_amount(old)
+            except Exception:
+                pass
             continue
         if is_long_document(pages):
             continue  # a book, manual or report (N30/N31: four books made the home page take 9 s, and got scam badges)

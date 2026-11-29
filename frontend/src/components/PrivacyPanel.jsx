@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from 'lucide-react';
 import styles from './PrivacyPanel.module.css';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 import { readOffline, setOffline, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
@@ -187,7 +187,7 @@ export default function PrivacyPanel({ token }) {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id} className={e.outcome === 'blocked' ? styles.rowBlocked : e.outcome === 'error' ? styles.rowError : ''}>
-                  <td>{new Date(e.time).toLocaleString()}</td>
+                  <td>{new Date(e.time).toLocaleString(locale())}</td>
                   <td><code>{e.host}</code>{e.via ? <span className={styles.muted}> ({t('via the local Ollama')})</span> : null}</td>
                   <td title={e.purpose}>{featureLabel(e.feature)}</td>
                   <td>{e.source === 'app' ? t('App') : t('Engine')}</td>
