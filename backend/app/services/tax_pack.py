@@ -6,6 +6,10 @@ category comes from a fixed rule set over the kind of letter, its sender and its
 optional helper for letters the rules put into "Other"; its suggestion is marked as such, and the user can change any
 category or leave any document out before the export. Scams and duplicates are left out unless the user takes them
 back in. Nothing is sent anywhere: the API hands the ZIP to the page, which saves it where the user chooses.
+
+The year: a document belongs to the year it was written, except a bill whose amount is due in a later year, which
+belongs to that year (paid then: see BILL_KINDS). The summary lists every document left out with its reason, and
+bills of the year that are due next year as "due next year".
 """
 import csv
 import io
@@ -33,37 +37,41 @@ CATEGORY_NAMES = {
 # The kinds of facts_service.doc_type (locale_rules.TYPES), plus "receipt" found here.
 KIND_NAMES = {
     "en": {"debt_collection": "Debt collection", "reminder": "Reminder", "fine": "Fine", "tax_notice": "Tax notice",
-           "payslip": "Payslip", "termination": "Cancellation", "statement": "Statement", "invoice": "Invoice",
+           "payslip": "Payslip", "rent_increase": "Rent increase", "termination": "Cancellation", "statement": "Statement", "invoice": "Invoice",
            "job_offer": "Job offer", "contract": "Contract", "invitation": "Invitation", "medical": "Medical letter",
            "price_change": "Change of terms", "payment_notice": "Direct debit notice", "notice": "Official notice",
            "insurance": "Insurance", "prize": "Prize notice", "message": "Text message", "receipt": "Receipt",
            None: "Document"},
     "de": {"debt_collection": "Inkasso", "reminder": "Mahnung", "fine": "Bußgeld", "tax_notice": "Steuerbescheid",
-           "payslip": "Gehaltsabrechnung", "termination": "Kündigung", "statement": "Abrechnung", "invoice": "Rechnung",
+           "payslip": "Gehaltsabrechnung", "rent_increase": "Mieterhöhung", "termination": "Kündigung", "statement": "Abrechnung", "invoice": "Rechnung",
            "job_offer": "Stellenangebot", "contract": "Vertrag", "invitation": "Einladung", "medical": "Arztbrief",
            "price_change": "Änderung der Bedingungen", "payment_notice": "Lastschriftankündigung", "notice": "Bescheid",
            "insurance": "Versicherung", "prize": "Gewinnbenachrichtigung", "message": "Kurznachricht", "receipt": "Quittung",
            None: "Dokument"},
     "es": {"debt_collection": "Reclamación de deuda", "reminder": "Recordatorio", "fine": "Multa",
-           "tax_notice": "Aviso de impuestos", "payslip": "Recibo de nómina", "termination": "Cancelación",
+           "tax_notice": "Aviso de impuestos", "payslip": "Recibo de nómina", "rent_increase": "Aumento del alquiler",
+           "termination": "Cancelación",
            "statement": "Estado de cuenta", "invoice": "Factura", "job_offer": "Oferta de empleo", "contract": "Contrato",
            "invitation": "Invitación", "medical": "Carta médica", "price_change": "Cambio de condiciones",
            "payment_notice": "Aviso de cargo automático", "notice": "Notificación oficial", "insurance": "Seguro",
            "prize": "Aviso de premio", "message": "Mensaje de texto", "receipt": "Recibo", None: "Documento"},
     "fr": {"debt_collection": "Recouvrement de créance", "reminder": "Rappel", "fine": "Amende",
-           "tax_notice": "Avis d'impôt", "payslip": "Fiche de paie", "termination": "Résiliation", "statement": "Relevé",
+           "tax_notice": "Avis d'impôt", "payslip": "Fiche de paie", "rent_increase": "Augmentation de loyer",
+           "termination": "Résiliation", "statement": "Relevé",
            "invoice": "Facture", "job_offer": "Offre d'emploi", "contract": "Contrat", "invitation": "Invitation",
            "medical": "Courrier médical", "price_change": "Modification des conditions",
            "payment_notice": "Avis de prélèvement", "notice": "Avis officiel", "insurance": "Assurance",
            "prize": "Avis de gain", "message": "SMS", "receipt": "Reçu", None: "Document"},
     "it": {"debt_collection": "Recupero crediti", "reminder": "Sollecito", "fine": "Sanzione",
-           "tax_notice": "Avviso fiscale", "payslip": "Busta paga", "termination": "Disdetta", "statement": "Estratto conto",
+           "tax_notice": "Avviso fiscale", "payslip": "Busta paga", "rent_increase": "Aumento del canone",
+           "termination": "Disdetta", "statement": "Estratto conto",
            "invoice": "Fattura", "job_offer": "Offerta di lavoro", "contract": "Contratto", "invitation": "Invito",
            "medical": "Lettera medica", "price_change": "Modifica delle condizioni",
            "payment_notice": "Avviso di addebito diretto", "notice": "Comunicazione ufficiale", "insurance": "Assicurazione",
            "prize": "Avviso di vincita", "message": "SMS", "receipt": "Ricevuta", None: "Documento"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
-           "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "termination": "İptal bildirimi",
+           "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
+           "termination": "İptal bildirimi",
            "statement": "Hesap ekstresi", "invoice": "Fatura", "job_offer": "İş teklifi", "contract": "Sözleşme",
            "invitation": "Davet", "medical": "Tıbbi mektup", "price_change": "Koşul değişikliği",
            "payment_notice": "Otomatik ödeme bildirimi", "notice": "Resmi bildirim", "insurance": "Sigorta",
@@ -85,6 +93,12 @@ TEXTS = {
            "no_amount": "{count} without an amount", "left_out": "Left out",
            "left_scam": "{count} with signs of a scam", "left_duplicate": "{count} duplicates",
            "left_user": "{count} left out by the user", "left_missing": "{count} files could not be read",
+           "left_replaced": "{count} replaced by a newer letter", "left_not_financial": "{count} not about money",
+           "left_next_year": "{count} due next year (in the {next} package)", "left_items": "Documents left out",
+           "reasons": {"scam": "signs of a scam", "duplicate": "the same letter as another document",
+                       "replaced": "replaced by a newer letter", "not_financial": "not about money",
+                       "user": "left out by the user", "missing": "the file could not be read",
+                       "next_year": "due on {due}: belongs to the {next} package (paid next year)"},
            "made": "Created on {date}. {count} documents.",
            "mixed": "Amounts in different currencies are added up separately."},
     "de": {"columns": ["Datum", "Absender", "Art", "Kategorie", "Betrag", "Währung", "Fällig am", "Status", "Dateiname",
@@ -101,6 +115,12 @@ TEXTS = {
            "no_amount": "{count} ohne Betrag", "left_out": "Nicht enthalten",
            "left_scam": "{count} mit Anzeichen für Betrug", "left_duplicate": "{count} Duplikate",
            "left_user": "{count} von Ihnen ausgeschlossen", "left_missing": "{count} Dateien konnten nicht gelesen werden",
+           "left_replaced": "{count} durch ein neueres Schreiben ersetzt", "left_not_financial": "{count} ohne Bezug zu Geld",
+           "left_next_year": "{count} im nächsten Jahr fällig (im Paket {next})", "left_items": "Nicht enthaltene Dokumente",
+           "reasons": {"scam": "Anzeichen für Betrug", "duplicate": "dasselbe Schreiben wie ein anderes Dokument",
+                       "replaced": "durch ein neueres Schreiben ersetzt", "not_financial": "kein Schreiben über Geld",
+                       "user": "von Ihnen ausgeschlossen", "missing": "die Datei konnte nicht gelesen werden",
+                       "next_year": "fällig am {due}: gehört in das Paket {next} (Zahlung im nächsten Jahr)"},
            "made": "Erstellt am {date}. {count} Dokumente.",
            "mixed": "Beträge in verschiedenen Währungen werden getrennt addiert."},
     "es": {"columns": ["Fecha", "Remitente", "Tipo", "Categoría", "Importe", "Moneda", "Vencimiento", "Estado",
@@ -117,6 +137,12 @@ TEXTS = {
            "no_amount": "{count} sin importe", "left_out": "No incluidos",
            "left_scam": "{count} con indicios de fraude", "left_duplicate": "{count} duplicados",
            "left_user": "{count} excluidos por usted", "left_missing": "{count} archivos no se pudieron leer",
+           "left_replaced": "{count} sustituidos por una carta más reciente", "left_not_financial": "{count} sin relación con dinero",
+           "left_next_year": "{count} vencen el año próximo (en el paquete {next})", "left_items": "Documentos no incluidos",
+           "reasons": {"scam": "indicios de fraude", "duplicate": "la misma carta que otro documento",
+                       "replaced": "sustituido por una carta más reciente", "not_financial": "no trata de dinero",
+                       "user": "excluido por usted", "missing": "no se pudo leer el archivo",
+                       "next_year": "vence el {due}: pertenece al paquete {next} (pago el año próximo)"},
            "made": "Creado el {date}. {count} documentos.",
            "mixed": "Los importes en distintas monedas se suman por separado."},
     "fr": {"columns": ["Date", "Expéditeur", "Type", "Catégorie", "Montant", "Devise", "Échéance", "Statut",
@@ -133,6 +159,12 @@ TEXTS = {
            "no_amount": "{count} sans montant", "left_out": "Non inclus",
            "left_scam": "{count} avec des signes d'escroquerie", "left_duplicate": "{count} doublons",
            "left_user": "{count} exclus par vous", "left_missing": "{count} fichiers n'ont pas pu être lus",
+           "left_replaced": "{count} remplacés par un courrier plus récent", "left_not_financial": "{count} sans rapport avec l'argent",
+           "left_next_year": "{count} à payer l'année prochaine (dans le dossier {next})", "left_items": "Documents non inclus",
+           "reasons": {"scam": "signes d'escroquerie", "duplicate": "le même courrier qu'un autre document",
+                       "replaced": "remplacé par un courrier plus récent", "not_financial": "ne concerne pas l'argent",
+                       "user": "exclu par vous", "missing": "le fichier n'a pas pu être lu",
+                       "next_year": "échéance le {due} : appartient au dossier {next} (paiement l'année prochaine)"},
            "made": "Créé le {date}. {count} documents.",
            "mixed": "Les montants en devises différentes sont additionnés séparément."},
     "it": {"columns": ["Data", "Mittente", "Tipo", "Categoria", "Importo", "Valuta", "Scadenza", "Stato",
@@ -149,6 +181,12 @@ TEXTS = {
            "no_amount": "{count} senza importo", "left_out": "Non inclusi",
            "left_scam": "{count} con segni di truffa", "left_duplicate": "{count} duplicati",
            "left_user": "{count} esclusi da Lei", "left_missing": "{count} file non hanno potuto essere letti",
+           "left_replaced": "{count} sostituiti da una lettera più recente", "left_not_financial": "{count} non riguardano denaro",
+           "left_next_year": "{count} in scadenza l'anno prossimo (nel pacchetto {next})", "left_items": "Documenti non inclusi",
+           "reasons": {"scam": "segni di truffa", "duplicate": "la stessa lettera di un altro documento",
+                       "replaced": "sostituito da una lettera più recente", "not_financial": "non riguarda denaro",
+                       "user": "escluso da Lei", "missing": "il file non ha potuto essere letto",
+                       "next_year": "scadenza il {due}: appartiene al pacchetto {next} (pagamento l'anno prossimo)"},
            "made": "Creato il {date}. {count} documenti.",
            "mixed": "Gli importi in valute diverse sono sommati separatamente."},
     "tr": {"columns": ["Tarih", "Gönderen", "Tür", "Kategori", "Tutar", "Para birimi", "Son ödeme tarihi", "Durum",
@@ -165,13 +203,19 @@ TEXTS = {
            "no_amount": "{count} belgede tutar yok", "left_out": "Dahil edilmeyenler",
            "left_scam": "{count} dolandırıcılık belirtisi olan", "left_duplicate": "{count} kopya",
            "left_user": "{count} sizin tarafınızdan çıkarıldı", "left_missing": "{count} dosya okunamadı",
+           "left_replaced": "{count} daha yeni bir mektupla değiştirildi", "left_not_financial": "{count} parayla ilgili değil",
+           "left_next_year": "{count} gelecek yıl ödenecek ({next} paketinde)", "left_items": "Dahil edilmeyen belgeler",
+           "reasons": {"scam": "dolandırıcılık belirtisi", "duplicate": "başka bir belgeyle aynı mektup",
+                       "replaced": "daha yeni bir mektupla değiştirildi", "not_financial": "parayla ilgili değil",
+                       "user": "sizin tarafınızdan çıkarıldı", "missing": "dosya okunamadı",
+                       "next_year": "son ödeme {due}: {next} paketine ait (gelecek yıl ödenir)"},
            "made": "{date} tarihinde oluşturuldu. {count} belge.",
            "mixed": "Farklı para birimlerindeki tutarlar ayrı ayrı toplanır."},
 }
 
 # Kinds that belong into the package without asking: bills, notices about money, insurance, pay, statements.
 FINANCIAL_KINDS = frozenset({"invoice", "reminder", "debt_collection", "fine", "tax_notice", "payslip", "statement",
-                             "payment_notice", "price_change", "insurance", "receipt"})
+                             "payment_notice", "price_change", "rent_increase", "insurance", "receipt"})
 # Kinds that are no financial letter unless they name an amount (a "Bescheid" with a refund, a doctor's letter with fees).
 AMOUNT_KINDS = frozenset({None, "notice", "medical", "contract", "termination"})
 
@@ -217,7 +261,8 @@ _RULES = {
                r"\bmedico\b|\bdentista\b|\bclinica\b|\bfarmacia\b|"
                r"\bospedale\b|ticket sanitario|"
                r"\bdoktor\b|dis hekimi|\bhastane\w*|\beczane\w*|\bsaglik\b"),
-    "housing": (r"\bmiete\b|mietvertrag|\bvermieter|hausverwaltung|nebenkosten|betriebskosten|hausgeld|stadtwerke|"
+    "housing": (r"\bmiete\b(?![ \t]*(?:fur[ \t]+(?:das|den|die)[ \t]+)?\S*(?:router|modem|wlan|wifi|receiver|box|gerat|"
+                r"zahler|endgerat|telefon|tv)\w*)|mietvertrag|\bvermieter|hausverwaltung|nebenkosten|betriebskosten|hausgeld|stadtwerke|"
                 r"\bstrom\w*|\bgas\b|\bwasser\w*|heizung|fernwarme|schornsteinfeger|rundfunkbeitrag|\bwohnung\b|"
                 r"\brent\b|\blandlord\b|\btenant\b|\butilit(?:y|ies)\b|\belectricity\b|\bwater bill\b|\bheating\b|\bmortgage\b|"
                 r"\bloyer\b|\bbailleur\b|charges locatives|\belectricite\b|\bchauffage\b|\bsyndic\b|"
@@ -226,7 +271,8 @@ _RULES = {
                 r"\bkira\b|ev sahibi|\baidat\b|\belektrik\b|\bdogalgaz\b|su idaresi"),
 }
 _RULE_RES = {cat: re.compile(rx) for cat, rx in _RULES.items()}
-_KIND_WEIGHT = {"tax_notice": ("tax", 4), "payslip": ("work", 4), "insurance": ("insurance", 3), "medical": ("health", 3)}
+_KIND_WEIGHT = {"tax_notice": ("tax", 4), "payslip": ("work", 4), "insurance": ("insurance", 3), "medical": ("health", 3),
+                "rent_increase": ("housing", 4)}
 _ORDER = {c: i for i, c in enumerate(CATEGORIES)}
 
 # A line that names what is to be paid in total ("Gesamtbetrag", "Total due", "Net pay").
@@ -311,8 +357,13 @@ def _number(value) -> Optional[Decimal]:
 
 
 def main_amount(facts: Dict) -> Optional[Dict]:
-    """The amount the letter is about: the one named with its payment date, else the last one on a total line
-    ("Gesamtbetrag", "Net pay"), else the largest. Fees and replaced amounts ("statt bisher 4,90 EUR") never count."""
+    """The amount the letter is about: the new amount of a rent increase or change of prices, else the one named with
+    its payment date, else the last one on a total line ("Gesamtbetrag", "Net pay"), else the largest. Fees and
+    replaced amounts ("statt bisher 4,90 EUR") never count."""
+    from app.services.facts_service import amount_change
+    change = amount_change(facts)
+    if change:
+        return change["new"]  # a rent increase: the new rent, not the old one or the difference (scenario round 50)
     amounts = [a for a in facts.get("amounts", []) if not a.get("role") and _number(a.get("number")) is not None]
     if not amounts:
         return None
@@ -332,6 +383,49 @@ def due_date(facts: Dict) -> Optional[str]:
     due = sorted(d["value"] for d in facts.get("dates", [])
                  if d.get("kind") in ("payment", "deadline") and not d.get("ambiguous") and not d.get("notice"))
     return due[0] if due else None
+
+
+# Bills are booked in the year they are paid (German "Abflussprinzip", § 11 EStG; the same cash basis applies to private
+# households elsewhere): a bill written in November 2026 and due on 15.01.2027 belongs to the 2027 package, and the
+# 2026 summary names it as "due next year" (§51: the class trip money of the .wav, due 15.01.2027, was in the 2026
+# package). Only bills follow this rule: a tax notice, a rent increase, a change of an insurance premium or a payslip
+# stays in the year it was written, whatever date it names.
+BILL_KINDS = frozenset({"invoice", "reminder", "debt_collection", "fine", None, "notice", "medical", "contract",
+                        "termination"})
+
+
+def pay_date(facts: Dict, amount: Optional[Dict]) -> Optional[str]:
+    """The ISO date the letter's amount is to be paid: the payment date or payment deadline that carries the amount
+    (never an appeal, notice or opt-out date), or None."""
+    if not amount:
+        return None
+    for d in sorted(facts.get("dates", []), key=lambda d: d.get("value") or ""):
+        if (d.get("kind") in ("payment", "deadline") and d.get("amount") and not d.get("ambiguous")
+                and not d.get("notice") and not d.get("cancel")
+                and (amount["value"] == d["amount"] or amount["value"] in d["amount"])):
+            return d.get("value")
+    return None
+
+
+def book_year(kind: Optional[str], day: str, paid: Optional[str]) -> int:
+    """The year of the package a document belongs to: the year it was written, or for a bill (BILL_KINDS) whose amount
+    is due in a later year, that year."""
+    year = int(day[:4])
+    if kind in BILL_KINDS and paid and int(paid[:4]) > year:
+        return int(paid[:4])
+    return year
+
+
+_FILE_NUMBER = re.compile(r"^\d{1,3}[-_ .]+")
+
+
+def file_label(filename: Optional[str]) -> str:
+    """A name for a document without a sender, from its file name: "10-elternabend-klassenfahrt.wav" -> "Elternabend
+    Klassenfahrt"."""
+    stem = re.sub(r"\.[A-Za-z0-9]{1,8}$", "", filename or "")
+    stem = _FILE_NUMBER.sub("", stem)
+    words = [w for w in re.split(r"[-_ .]+", stem) if w]
+    return " ".join(w[:1].upper() + w[1:] for w in words)[:MAX_PART]
 
 
 def doc_day(facts: Dict, added: Optional[str]) -> Tuple[Optional[str], str]:
@@ -387,7 +481,7 @@ def file_name(row: Dict, lang: str, used: set) -> str:
     """YYYY-MM-DD_Sender_Kind_Amount.ext, unique among `used` (compared without case, as on Windows)."""
     ext = safe_part(row.get("ext") or "", 8).lower()
     parts = [row.get("date") or "0000-00-00",
-             safe_part(row.get("sender") or "") or safe_part(KIND_NAMES[lang][None]),
+             safe_part(row.get("sender") or "") or safe_part(row.get("name_hint") or "") or safe_part(KIND_NAMES[lang][None]),
              safe_part(KIND_NAMES[lang].get(row.get("kind"), KIND_NAMES[lang][None]))]
     amount = amount_part(row)
     if amount:
@@ -414,10 +508,12 @@ def _ext(filename: str, file_type: Optional[str]) -> str:
 
 def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], facts_of: Callable, year: int,
                workspaces: Iterable[int], include_kb: bool, lang: str, today: str,
-               done: Dict[Tuple[str, int], set] = None) -> Tuple[List[Dict], List[int]]:
+               done: Dict[Tuple[str, int], set] = None, counts: Optional[Dict[int, int]] = None
+               ) -> Tuple[List[Dict], List[int]]:
     """(rows, years): one row per letter of the chosen workspaces (and the knowledge base) written in `year`, oldest
     first, each with its category, amount, due date, status, new file name and whether it is in the package. years:
-    every year that has letters in the chosen places, newest first.
+    every year that has letters in the chosen places, newest first. counts, when given, receives the number of
+    letters of each year (the dialog opens on the year with the most).
 
     Left out by default (included=False, excluded_reason): letters with signs of a scam, the same letter twice (same
     text, or same sender, date, kind and amount: the photo and the PDF of a letter), letters replaced by a correction
@@ -443,13 +539,21 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
         day, day_source = doc_day(facts, item.get("added"))
         if not day:
             continue
-        years.add(int(day[:4]))
         kind = (facts.get("type") or {}).get("value")
         if kind not in FINANCIAL_KINDS and is_receipt(pages):
             kind = "receipt"
         amount = main_amount(facts)
+        paid = pay_date(facts, amount)
+        booked = book_year(kind, day, paid)
+        years.add(booked)
+        if counts is not None:
+            counts[booked] = counts.get(booked, 0) + 1
         category, reason = category_by_rules(facts, pages)
         sender = (facts.get("sender") or {}).get("value")
+        if not sender:
+            # the photo of a letterhead whose first line is no name: the firm's name elsewhere on the page (§51)
+            from app.services.facts_service import firm_sender
+            sender = (firm_sender(pages) or {}).get("value")
         # the same letter twice among the chosen places: the oldest one stays in the package
         fp = facts.get("fingerprint")
         same = (facts.get("case"), day, kind, (amount or {}).get("number")) if facts.get("case") and amount else None
@@ -462,10 +566,13 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
                 seen_fp[fp] = key
             if same:
                 seen_same[same] = key
-        if int(day[:4]) != int(year):
+        next_year = booked > int(year) and int(day[:4]) == int(year)
+        if booked != int(year) and not next_year:
             continue
         scam = "scam_signs" in (facts.get("warnings") or [])
-        if scam:
+        if next_year:
+            reason_out = "next_year"  # written this year, paid next year: in next year's package, named in the summary
+        elif scam:
             reason_out = "scam"
         elif duplicate_of:
             reason_out = "duplicate"
@@ -488,9 +595,10 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
             "category": category, "category_source": "rules", "category_reason": reason,
             "amount": (amount or {}).get("value"), "number": (amount or {}).get("number"),
             "currency": (amount or {}).get("currency"), "amount_text": (amount or {}).get("text"),
-            "due": due_date(facts), "status": status_of(facts, done_kinds, today), "page": page,
+            "due": paid or due_date(facts), "status": status_of(facts, done_kinds, today), "page": page,
             "included": reason_out is None, "excluded_reason": reason_out,
-            "duplicate_of": duplicate_of,
+            "duplicate_of": duplicate_of, "book_year": booked,
+            "name_hint": None if sender else file_label(item.get("filename")),
         })
     rows.sort(key=lambda r: (r["date"], (r["sender"] or "").lower(), r["key"]))
     name_rows(rows, lang)
@@ -750,25 +858,60 @@ def summary_docx(rows: List[Dict], lang: str, year: int, today: str, left_out: D
         cells[2].text = "\n".join(parts) or "–"
     if any(len(t["sums"]) > 1 for t in sums):
         doc.add_paragraph(tx["mixed"])
-    lines = [tx[f"left_{k}"].format(count=v) for k, v in left_out.items() if v and f"left_{k}" in tx]
+    lines = [tx[f"left_{k}"].format(count=v, next=year + 1) for k, v in left_out.items() if v and f"left_{k}" in tx]
     if lines:
         doc.add_heading(tx["left_out"], level=2)
         for line in lines:
+            doc.add_paragraph(line, style="List Bullet")
+    items = left_out_items(rows, lang, year)
+    if items:
+        doc.add_heading(tx["left_items"], level=2)
+        for line in items:
             doc.add_paragraph(line, style="List Bullet")
     buf = io.BytesIO()
     doc.save(buf)
     return buf.getvalue()
 
 
+LEFT_OUT_REASONS = ("scam", "duplicate", "replaced", "not_financial", "next_year", "user", "missing")
+
+
+def _reason(r: Dict) -> Optional[str]:
+    if r["included"]:
+        return None
+    if r.get("user_choice") and r["excluded_reason"] not in ("scam", "duplicate", "missing"):
+        return "user"
+    return r["excluded_reason"] or "user"
+
+
 def left_out_counts(rows: List[Dict], missing: int = 0) -> Dict[str, int]:
-    out = {"scam": 0, "duplicate": 0, "user": 0, "missing": missing}
+    """How many documents of the year are left out, per reason (LEFT_OUT_REASONS). missing: files that could not be
+    read (counted by build_package, which also marks their rows)."""
+    out = {k: 0 for k in LEFT_OUT_REASONS}
     for r in rows:
-        if r["included"]:
+        reason = _reason(r)
+        if reason and reason != "missing":
+            out[reason] += 1
+    out["missing"] = missing
+    return out
+
+
+def left_out_items(rows: List[Dict], lang: str, year: int) -> List[str]:
+    """One line per document left out, with its reason (§51: the summary named only the scam, not the replaced dentist
+    bill): "26.11.2026 · Zahnarztpraxis … · 286,83 EUR (06-zahnarzt-rechnung.pdf): durch ein neueres Schreiben ersetzt"."""
+    lang = lang_code(lang)
+    reasons = _t(lang)["reasons"]
+    out = []
+    for r in rows:
+        reason = _reason(r)
+        if not reason:
             continue
-        if r["excluded_reason"] in ("scam", "duplicate"):
-            out[r["excluded_reason"]] += 1
-        elif r.get("user_choice") or r["excluded_reason"] == "user":
-            out["user"] += 1
+        parts = [_local_date(r.get("date"), lang), r.get("sender") or r.get("name_hint") or _kind(r, lang)]
+        if _number(r.get("number")) is not None:
+            parts.append(f"{_money(_number(r['number']), lang)} {r.get('currency') or ''}".strip())
+        text = reasons.get(reason, reasons["user"]).format(due=_local_date(r.get("due"), lang),
+                                                           next=r.get("book_year") or year + 1)
+        out.append(f"{' · '.join(p for p in parts if p)} ({r.get('filename') or ''}): {text}")
     return out
 
 

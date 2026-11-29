@@ -153,6 +153,13 @@ TOTAL_BEFORE = re.compile(rf"(?<![\w\-])(?<!ara )(?:{rule('total')})(?!\w)[ \t]*
                           r"(?:of|von|de|di|du|:|=)?[ \t]*:?[ \t]*$", re.IGNORECASE)
 # a sentence about paying or a due day ("Due by: 12 December 2026"); see find_dates
 PAY_DUE = compiled("pay_due")
+# "you can appeal by 20 December 2026", "Einspruch bis", "recours avant", "ricorso entro": an objection deadline
+OBJECTION = compiled("objection")
+# "if you do not want to renew, tell us by 31 December 2026", "Kündigung bis", "disdetta entro": the last day to opt out
+OPT_OUT = compiled("opt_out")
+PAY_VERB = compiled("pay_verb")
+# "le prix est fixe jusqu'au 31/12/2027", "prezzo bloccato fino al 30/06/2027": how long a price runs, nothing to do
+VALID_UNTIL = compiled("valid_until")
 # "ab dem 01.02.2027 beträgt Ihr Beitrag …": the day something changes, not something to do or pay
 FROM_DATE = compiled("from_date", r"\b(?:{})\s*$")
 FROM_DATE_AFTER = re.compile(rf"^\s*(?:{rule('from_date_after')})(?![^\W\d_])", re.IGNORECASE)
@@ -162,6 +169,12 @@ NO_YEAR = re.compile(r"(?<![\d.])(?P<d>\d{1,2})\.(?P<m>\d{1,2})\.(?!\s?\d)")
 NO_YEAR_NAMED = re.compile(rf"{_DAY}\s+{_OF}(?P<mn>{_MONTH_NAMES})(?![\w])(?!\.?\s*(?:de\s+)?\d{{4}})", re.IGNORECASE)
 # "Zeitraum 01.01.2025 bis 31.12.2025", "du 01/01/2026 au 31/12/2026": the end of a period, not a deadline
 PERIOD_END = re.compile(rf"\d{{2,4}}\s*(?:{rule('period_join')})\s*$", re.IGNORECASE)
+# "Fatura Dönemi 15.10.2026 - 14.11.2026", "Abrechnungszeitraum: 01.11.2025 bis 31.10.2026": the start of a period (a
+# date right before the word that joins it to another date) and any date under the label of a period or a meter
+# reading are what the bill is about, never a day to pay (§51 tr-01). A due date never stands there.
+PERIOD_START_AFTER = re.compile(rf"^\s*(?:{rule('period_join')})\s*(?:\d{{1,2}}[./-]\d{{1,2}}[./-]\d{{2,4}}|"
+                                rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}\.?\s+(?:{MONTH_PATTERN})(?!\w))", re.IGNORECASE)
+PERIOD_LABEL = re.compile(rf"(?<!\w)(?:{rule('period_label')})(?!\w)[^\d\n]{{0,12}}$", re.IGNORECASE)
 # the line "Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026", "Madrid, 3 de noviembre de 2026"
 PLACE_DATE = re.compile(rf"^\s*[{_UPPER}][\w .\-]{{1,40}},\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+)?(?P<rest>\d.{{5,30}})$", re.MULTILINE)
 
@@ -268,7 +281,7 @@ def _amount_text(a) -> str:
 @dataclass
 class FoundDate:
     date: str  # ISO yyyy-mm-dd
-    kind: str  # "deadline", "payment", "appointment" or "change"
+    kind: str  # "deadline", "payment", "appointment", "change" or "objection" (an appeal or objection deadline)
     text: str  # the sentence or line it stands in
     amount: Optional[str] = None
     time: Optional[str] = None  # hh:mm, for appointments
@@ -281,6 +294,8 @@ class FoundDate:
     # "at least 30 days before 31 March 2027": date is the last day to give notice (1 March 2027), counted back from
     # notice["base"], the end of the contract; the sentence with its page and line says so
     notice: Optional[dict] = None
+    # "If you do not want to renew, tell us by 31 December 2026": the last day to opt out of a contract (no amount)
+    cancel: bool = False
 
 
 def _parse(m, order: str = "dmy") -> Optional[date]:
@@ -419,17 +434,53 @@ def is_rate(text: str, a) -> bool:
     return bool(RATE_AFTER.match(text, a.end()) or RATE_BEFORE.search(_before_on_line(text, a)))
 
 
+def _label_of(text: str, a) -> str:
+    """The label of amount a: the text in front of it on its line, or, when the amount stands alone on its line (a
+    table printed as one cell per line: "Total due" / "£306.00"), the short line above it."""
+    before = _before_on_line(text, a)
+    if before.strip():
+        return before
+    start = text.rfind("\n", 0, a.start())
+    if start <= 0:
+        return before
+    above = text[text.rfind("\n", 0, start) + 1:start].strip()
+    return above + " " if 0 < len(above) < SHORT_LINE and not AMOUNT.search(above) else before
+
+
 def is_total(text: str, a) -> bool:
     """Amount a stands under the label of the sum to pay ("Total due", "Gesamtbetrag", "Montant à payer")."""
-    return bool(TOTAL_BEFORE.search(_before_on_line(text, a)))
+    return bool(TOTAL_BEFORE.search(_label_of(text, a)))
+
+
+# a total label that asks for the money ("Totale da pagare", "Total due", "Ödenecek tutar"), not a sum of services
+_ASKS = re.compile(rf"\b(?:{rule('pay_due')}|{rule('pay_verb')}|outstanding|offen\w*|[öo]denecek|bor[çc]|adeudado|dovuto|dû)\b",
+                   re.IGNORECASE)
 
 
 def letter_total(text: str):
     """The one sum to pay the text names under a total label (an AMOUNT match), or None when there is none or the
-    labelled sums differ."""
+    labelled sums differ. When they differ ("Totale prestazioni € 310,00", "Totale da pagare € 312,00"), the sum under
+    a label that asks for payment counts, if those agree."""
     totals = [a for a in AMOUNT.finditer(text or "") if is_total(text, a) and not is_rate(text, a) and not _is_fee(text, a)]
     values = {amount_parts(a)[1:] for a in totals}
-    return totals[0] if len(values) == 1 else None
+    if len(values) == 1:
+        return totals[0]
+    asking = [a for a in totals if _ASKS.search(_label_of(text, a))]
+    return asking[0] if asking and len({amount_parts(a)[1:] for a in asking}) == 1 else None
+
+
+def _alone(sentence: str, m) -> bool:
+    """The date is all the sentence holds: a table printed as one cell per line ("Son ödeme tarihi" / "4 Aralık 2026")."""
+    return not (sentence[:m.start()] + sentence[m.end():]).strip(" \t·:;,.-–()")
+
+
+def _continues_objection(sentences: List[str], index: int) -> bool:
+    """"Ricorso: contro il presente avviso può presentare ricorso … di Esempiopoli" / "entro 60 giorni …, cioè entro il
+    19/01/2027": the sentence goes on from a long line about an objection that has no end mark."""
+    if index == 0 or not sentences[index][:1].islower():
+        return False
+    prev = sentences[index - 1]
+    return len(prev) >= SHORT_LINE and not re.search(r"[.!?]$", prev) and bool(OBJECTION.search(prev))
 
 
 def _window(sentence: str, start: int, end: int, size: int = 240) -> str:
@@ -456,12 +507,27 @@ def _line_number(text: str, literal: str, sentence: str) -> Optional[int]:
     return next((number for number, line in hits if line in flat), hits[0][0])
 
 
-def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None) -> List[FoundDate]:
-    """Deadlines, payments, appointments and changes in a document's text, in the order they appear. reference is the
-    day the letter was written (its "Datum:", else today); a date without a year ("bis zum 15.12.") is the next such
-    day from then."""
-    found, seen = [], set()
+# words OCR glues together in front of a due date: "Please payby 11 December 2026" (§50, photo of en-01)
+OCR_GLUED = re.compile(r"\b(pay|payable|due)(by|on|before|until)\b", re.IGNORECASE)
+
+
+def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None,
+               written: Optional[str] = None) -> List[FoundDate]:
+    """Deadlines, payments, appointments, objection deadlines and changes in a document's text, in the order they
+    appear. reference is the day the letter was written (its "Datum:", else today); a date without a year ("bis zum
+    15.12.") is the next such day from then. written is the date the letter was written (ISO), when the caller read it
+    from the whole letter; else it is read from text.
+
+    Realistic test round §49 (2.6.1, six languages): a date on its own line under its label ("Son Ödeme Tarihi" /
+    "4 Aralık 2026", "Scadenza" / "16/12/2026") takes that label, so these bills have their due date and amount; an
+    appeal or objection date has the kind "objection" and never an amount; the last day to opt out of a renewal has no
+    amount; how long a price runs ("fixe jusqu'au 31/12/2027") is no date to act on; and the dates of what happened
+    before the letter (the treatment, the offence, the earlier invoice, a council resolution) are left out when the
+    letter has a date to act on, so they never become "overdue" items."""
+    found, positions, history = [], {}, set()
+    written = written or letter_date(text or "")
     text = without_log_lines(text or "")  # a timestamp in a log is no date to act on
+    text = OCR_GLUED.sub(r"\1 \2", text)  # "Please payby 11 December 2026" (OCR of a photo, §50 en-01)
     sentences = _sentences(text)
     # order_hint: what the whole document says about slash dates, when text is only one page of it
     order = order_hint or date_order(text)
@@ -490,39 +556,60 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
         for m, when in sorted(matches, key=lambda x: x[0].start()):
             if not when or not (2000 <= when.year <= 2100):
                 continue
-            before = sentence[: m.start()]
+            lead = ""
+            if index > 0 and _alone(sentence, m):
+                prev = sentences[index - 1]
+                if len(prev) < SHORT_LINE and not any(p.search(prev) for p in DATE_PATTERNS):
+                    lead = prev  # the label of the date, on the line above
+            ctx = f"{lead} {sentence}" if lead else sentence  # the words that say what the date is
+            before = (f"{lead} " if lead else "") + sentence[: m.start()]
             # "Datum: 03.11.2026" is the date of the letter, not something to do
             if LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]):
                 continue
             clock = TIME_OF_DAY.search(sentence[m.end():m.end() + 40])
             time_of_day = _clock(clock) if clock else None
-            # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline
+            # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
+            # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
             if PERIOD_END.search(before[-30:]):
+                continue
+            if PERIOD_LABEL.search(before[-40:]) and not BY_DATE.search(before[-22:]):
+                continue
+            if PERIOD_START_AFTER.match(sentence[m.end():m.end() + 40]) and not BY_DATE.search(before[-22:]):
                 continue
             by = BY_DATE.search(before[-22:]) or BY_DATE_AFTER.search(sentence[m.end():m.end() + 30])
             # the start of a contract is not something to do: "The contract starts on 1 April 2026"
             if CONTRACT_START_BEFORE.search(before[-70:]) or (
-                    CONTRACT_START_SENTENCE.search(sentence) and not by and not DEADLINE_WORDS.search(sentence)):
+                    CONTRACT_START_SENTENCE.search(ctx) and not by and not DEADLINE_WORDS.search(ctx)):
                 continue
             notice = notice_deadline(sentence, m.start(), m.end(), when)
             if notice:
                 when = date.fromisoformat(notice["date"])
+            pays = bool(PAY_VERB.search(ctx))
             if notice:
                 kind = "deadline"
-            elif APPOINTMENT_WORDS.search(sentence) and (clock or not DEADLINE_WORDS.search(sentence)):
+            elif (OBJECTION.search(ctx) or _continues_objection(sentences, index)) and not (
+                    pays and AMOUNT.search(sentence)):
+                kind = "objection"
+            elif APPOINTMENT_WORDS.search(ctx) and (clock or not DEADLINE_WORDS.search(ctx)):
                 kind = "appointment"
-            elif by or DEADLINE_WORDS.search(sentence):
+            elif by or DEADLINE_WORDS.search(ctx):
                 kind = "deadline"
             elif FROM_DATE.search(before[-24:]) or FROM_DATE_AFTER.search(sentence[m.end():m.end() + 30]):
                 kind = "change"
-            elif PAYMENT_WORDS.search(sentence):
+            elif PAYMENT_WORDS.search(ctx):
                 kind = "payment"
             else:
                 continue
+            if kind in ("deadline", "payment") and not notice and not pays and VALID_UNTIL.search(ctx):
+                continue  # "le prix est fixe jusqu'au 31/12/2027": how long the price runs
+            cancel = kind in ("deadline", "payment") and not notice and not pays and bool(OPT_OUT.search(ctx))
+            if cancel:
+                kind = "deadline"
             key = (when.isoformat(), kind)
-            if key in seen:
+            if key in positions and found[positions[key]].amount:
                 continue
-            seen.add(key)
+            if written and kind in ("deadline", "payment", "appointment") and not notice and key[0] <= written:
+                history.add(key)  # before the letter was written: the treatment, the offence, the earlier invoice
             # the amount is often named just before: "Die Nachzahlung beträgt 1.234,56 EUR. Bitte zahlen Sie bis …";
             # a fee ("Mahngebühr von 10,00 EUR") only when no other amount is there
             candidates = [(sentence, a) for a in _amount_candidates(sentence, m.start())]
@@ -535,28 +622,44 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             chosen = _choose_amount(candidates)
             # "Due by: 12 December 2026" on a line of its own, far from the amounts: a sentence about paying with no
             # amount of its own is about the letter's total ("Total due £63.40"), when the letter names one
-            if chosen is None and kind in ("deadline", "payment") and not notice and PAY_DUE.search(sentence):
+            label_above = sentences[index - 1] if index and len(sentences[index - 1]) < SHORT_LINE else ""
+            if chosen is None and kind in ("deadline", "payment") and not notice and not cancel and (
+                    PAY_DUE.search(ctx) or PAY_DUE.search(label_above)):  # "Pagamento" / "Entro 30 giorni, cioè entro il …"
                 if total is False:
                     total = letter_total(text)
                 chosen = total
             amount = _amount_text(chosen) if chosen else None
-            if kind == "appointment" or notice:
-                amount = None
+            if kind in ("appointment", "objection") or notice or cancel:
+                amount = None  # an appeal date or the last day to opt out is never the day an amount is due
             elif kind == "change":
                 # "ab dem 01.02.2027 beträgt der Beitrag 6,90 EUR": the new amount follows the date
                 after = [a for a in AMOUNT.finditer(sentence) if a.start() > m.end() and not is_rate(sentence, a)]
                 amount = _amount_text(after[0]) if after else None
-            found.append(FoundDate(date=when.isoformat(), kind=kind, text=_window(sentence, m.start(), m.end()),
-                                   amount=amount, time=time_of_day if kind == "appointment" else None,
-                                   line=_line_number(text or "", m.group(0), sentence)))
+            item = FoundDate(date=when.isoformat(), kind=kind, text=_window(sentence, m.start(), m.end()),
+                             amount=amount, time=time_of_day if kind == "appointment" else None,
+                             line=_line_number(text or "", m.group(0), sentence), cancel=cancel)
+            if key in positions:
+                if not amount:
+                    continue
+                # "scade il 31 dicembre 2026" first, "Da pagare entro 31/12/2026 … € 713,94" later: the reading with
+                # the amount stands for the date
+                found[positions[key]] = item
+            else:
+                positions[key] = len(found)
+                found.append(item)
+            item = found[positions[key]]
             if notice:
-                found[-1].notice = notice
+                item.notice = notice
             readings = ambiguous_readings(m, order_known)
             if readings and notice:  # both readings of the contract end, each counted back
                 readings = {k: minus_period(date.fromisoformat(v), notice["count"], notice["unit"]).isoformat()
                             for k, v in readings.items()}
             if readings:
-                found[-1].ambiguous, found[-1].readings, found[-1].literal = True, readings, m.group(0)
+                item.ambiguous, item.readings, item.literal = True, readings, m.group(0)
+    # what happened before the letter is no date to act on when the letter names one (a reminder's new due date, a
+    # bill's payment date); a letter that only names an earlier date keeps it
+    if any((f.date, f.kind) not in history and f.kind in ("deadline", "payment", "objection", "appointment") for f in found):
+        found = [f for f in found if (f.date, f.kind) not in history]
     return found
 
 
@@ -587,13 +690,35 @@ def _without_year(day: int, month: int, reference: date) -> Optional[date]:
 # "Diese korrigierte Abrechnung ersetzt die Abrechnung vom 20.10.2026", "replaces our letter of 20 October 2026",
 # "remplace la facture du 20/10/2026", "sustituye a la factura del 20/10/2026", "sostituisce la fattura del 20/10/2026"
 REPLACES = re.compile(rf"\b(?:{rule('replaces')})\b[^.]{{0,80}}?\b(?:{rule('replaces_of')})\s+", re.IGNORECASE)
-LETTER_DATE_LINE = re.compile(rf"^\s*(?:{rule('letter_date_label')})\s*:?\s*(?P<rest>.+)$", re.IGNORECASE | re.MULTILINE)
+LETTER_DATE_LINE = re.compile(rf"^[ \t]*(?:{rule('letter_date_label')})[ \t]*:?\s*(?P<rest>[^\n]*\d[^\n]*)$",
+                              re.IGNORECASE | re.MULTILINE)
+
+
+# OCR of a photo reads two columns as one line: "Flat 3, 27 Mill Road Bill date 20 November 2026" (§50, en-01). Only
+# labels that name the letter's own date are read inside a line ("Due date" never is one).
+LETTER_DATE_INLINE = re.compile(
+    r"(?<!\w)(?:bill date|invoice date|statement date|date of issue|issue date|date of notice|rechnungsdatum|"
+    r"ausstellungsdatum|date de (?:la )?facture|date d['’]émission|fecha de (?:emisión|factura)|data (?:di )?emissione|"
+    r"data fattura|fatura tarihi|düzenleme tarihi)[ \t]*:?[ \t]*(?P<rest>\d[^\n]{4,30})", re.IGNORECASE)
 
 
 def _first_date(text: str, order: str = "dmy") -> Optional[date]:
     hits = [(m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text)]
     hits = [h for h in hits if h[1]]
     return min(hits)[1] if hits else None
+
+
+# The plain label ("Datum", "Date", "Fecha") and the date at the end of a line that holds another column too: OCR of a
+# photo reads the address block and the reference column side by side ("12345 Musterstadt Datum 18.11.2026"; scenario
+# round 50: the photo letters were dated by the day they were added). LETTER_DATE_INLINE above knows only the labels
+# that never name another date; this one takes any label of the letter's date, so only in the letterhead, only a date
+# in figures at the end of the line, and not after a word of a due, payment or other date.
+LETTER_DATE_LINE_END = re.compile(rf"(?<=[ \t])(?:{rule('letter_date_label')})[ \t]*:?[ \t]*"
+                                rf"(?P<rest>\d{{1,2}}[./]\d{{1,2}}[./]\d{{2,4}})[ \t]*$", re.IGNORECASE | re.MULTILINE)
+_NOT_LETTER_DATE = re.compile(r"(?:due|payment|delivery|service|start|end|expiry|birth|f[äa]llig\w*|zahlungs\w*|liefer\w*|"
+                              r"leistungs\w*|geburts\w*|[ée]ch[ée]ance|livraison|paiement|vencimiento|pago|entrega|scadenza|"
+                              r"pagamento|consegna|vade|[öo]deme|teslim)\W*$", re.IGNORECASE)
+INLINE_DATE_LINES = 30
 
 
 def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
@@ -606,6 +731,17 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     for m in PLACE_DATE.finditer(text):
+        d = _first_date(m.group("rest"), order)
+        if d:
+            return d.isoformat(), m.group(0).strip()
+    for m in LETTER_DATE_INLINE.finditer(text):
+        d = _first_date(m.group("rest"), order)
+        if d:
+            return d.isoformat(), m.group(0).strip()
+    head = "\n".join(text.splitlines()[:INLINE_DATE_LINES])
+    for m in LETTER_DATE_LINE_END.finditer(head):
+        if _NOT_LETTER_DATE.search(head[max(0, m.start() - 30):m.start()]):
+            continue
         d = _first_date(m.group("rest"), order)
         if d:
             return d.isoformat(), m.group(0).strip()

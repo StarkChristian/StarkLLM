@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CalendarClock, CheckCircle, AlertTriangle, Loader, FolderOpen, Cloud } from 'lucide-react';
 import styles from './Settings.module.css';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 
 // Settings > Backup > Automatic backup. The desktop app makes the backups (it can reach the user's folders, the engine may
 // not): one encrypted file per week into the chosen folder, tested twice, the oldest copies replaced.
@@ -71,7 +71,7 @@ export default function AutomaticBackupSettings() {
   });
   const off = () => run('off', async () => { fail(await api.disable()); });
 
-  const when = (ms) => (ms ? new Date(ms).toLocaleString() : '');
+  const when = (ms) => (ms ? new Date(ms).toLocaleString(locale()) : '');
 
   return (
     <div className={styles.panel}>

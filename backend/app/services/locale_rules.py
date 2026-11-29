@@ -114,7 +114,8 @@ RULES: Dict[str, Dict[str, str]] = {
               r"válido hasta|caduca|recurso|alegaciones|reclamación",
         "it": r"scadenza|scade|entro il|entro e non oltre|non oltre il|pagabile|da pagare entro|fino al|valido fino|"
               r"ricorso|opposizione|disdetta entro",
-        "tr": r"son ödeme|son tarih|vade\w*|en geç|kadar ödeyiniz|itiraz\w*|ödenmelidir|ödeme tarihi|son gün|geçerlilik",
+        "tr": r"son [öo]deme|son tarih|vade\w*|en geç|kadar [öo]deyiniz|itiraz\w*|[öo]denmelidir|[öo]deme tarihi|son gün|"
+              r"geçerlilik",
     },
     "payment": {
         "de": r"überweis\w*|zahlung\w*|zahlen|bezahlen|lastschrift|eingezogen|abgebucht|betrag|beitrag|rechnung\w*|"
@@ -123,7 +124,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": r"paiement|payer|règlement|régler|facture\w*|montant|prélèvement|prélevé|virement|cotisation|solde",
         "es": r"pago|pagar|abonar|factura\w*|importe|cargo|adeudo|domiciliación|domiciliado|transferencia|cuota|recibo|saldo",
         "it": r"pagamento|pagare|pagherete|fattura\w*|importo|addebito|addebitato|bonifico|rata|saldo|quota",
-        "tr": r"ödeme\w*|öde\w*|fatura\w*|tutar\w*|borç\w*|havale\w*|tahsil\w*|aidat\w*|prim",
+        "tr": r"[öo]deme\w*|öde\w*|fatura\w*|tutar\w*|borç\w*|havale\w*|tahsil\w*|aidat\w*|prim",
     },
     # in front of a date: "pay by 15 December", "avant le", "entro il", "hasta el"
     "by_date": {
@@ -132,7 +133,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": rf"avant le|avant|au plus tard le|au plus tard|jusqu{_A}au|jusqu{_A}à|d{_A}ici le|le plus tard le",
         "es": r"antes del|antes de|hasta el|hasta|a más tardar el|a más tardar|como máximo el|vence el|vencimiento",
         "it": r"entro il|entro e non oltre il|entro|non oltre il|fino al|sino al|scadenza",
-        "tr": r"son ödeme tarihi|son tarih|en geç",
+        "tr": r"son [öo]deme tarihi|son tarih|en geç",
     },
     # after a date (Turkish writes the word behind it): "15.12.2026 tarihine kadar"
     "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?(?:e|a) kadar|e kadar|a kadar|tarihine dek"},
@@ -147,11 +148,12 @@ RULES: Dict[str, Dict[str, str]] = {
     # the label of the date of a letter: "Datum: 03.11.2026" (never a deadline)
     "letter_date_label": {
         "de": r"datum|ausgestellt am|(?:rechnungs|beleg|ausstellungs|brief|schreib)datum",
-        "en": r"date|invoice date|issue date|date of issue|statement date|billing date|bill date",
-        "fr": rf"date|date d{_A}(?:émission|édition)|date de (?:la )?factur\w*|établi le|émis le|fait le",
+        "en": r"date|invoice date|issue date|date of issue|statement date|billing date|bill date|date of notice|"
+              r"notice date|letter date",
+        "fr": rf"date|date d{_A}(?:émission|édition|établissement)|date de la note|date du courrier|date de l{_A}avis|date de (?:la )?factur\w*|établi le|émis le|fait le",
         "es": r"fecha|fecha de (?:emisión|factura|expedición)",
-        "it": r"data|data di (?:emissione|fatturazione)|data fattura",
-        "tr": r"tarih|(?:fatura|düzenleme|belge) tarihi",
+        "it": r"data|data (?:di )?(?:emissione|fatturazione)|data fattura|data documento",
+        "tr": r"tarih|(?:fatura|düzenleme|belge|tebli[ğg]) tarihi",
     },
     # in front of the date of an earlier document: "Rechnung vom 20.10.2026", "facture du", "dated"
     "document_date_ref": {
@@ -235,8 +237,85 @@ RULES: Dict[str, Dict[str, str]] = {
         "de": r"vom", "en": r"of|dated", "fr": r"du|en date du|datée du", "es": r"del|de fecha|con fecha",
         "it": r"del|in data",
     },
+    # an objection or appeal against the letter: "appeal by 20 December", "Einspruch bis", "recours avant", "ricorso
+    # entro", "recurso hasta", "itiraz". Its date is a deadline to act, never the day an amount is due (§49: a tax of
+    # £3,391.70 was paired with the appeal date). dates_service gives such a date the kind "objection" and no amount.
+    "objection": {
+        "en": r"appeal\w*|objection|object to|dispute (?:this|the) (?:decision|notice|assessment|calculation)",
+        "de": r"einspruch\w*|widerspruch\w*|widersprechen|rechtsbehelf\w*|klage erheben",
+        "fr": r"contest\w*|réclamation|recours|opposition",
+        "es": r"recurso|recurrir|alegaciones|impugna\w*",
+        "it": r"ricors\w*|impugna\w*|opposizione|autotutela",
+        "tr": r"itiraz\w*|dava aç\w*",
+    },
+    # opting out of a contract that renews: "if you do not want to renew, tell us by ...", "Kündigung bis", "disdetta
+    # entro". The date is the last day to say so, not a payment: the premium in the sentence before is not due then.
+    "opt_out": {
+        "en": r"do not (?:want|wish) to renew|not to renew|cancel\w*|terminat\w*|give (?:us )?notice",
+        "de": r"k[üu]e?ndig\w*|nicht verlängern|nicht fortsetzen",
+        "fr": r"r[ée]sili\w*|ne (?:souhaitez|voulez) pas (?:renouveler|reconduire)|pr[ée]avis",
+        "es": r"no desea renovar|oponerse a la prórroga|preaviso|rescind\w*|dar de baja|darse de baja",
+        "it": r"disdett\w*|non desidera rinnovare|recesso|recedere|preavviso",
+        "tr": r"yenilemek istemiyorsan\w*|fesih\w*|iptal\w*",
+    },
+    # the verbs of paying: a sentence with one asks for money, whatever else it says
+    "pay_verb": {
+        "en": r"pay|payable|paid by",
+        "de": r"zahlen|bezahlen|überweisen|zahlbar",
+        "fr": r"payer|régler|payable",
+        "es": r"pagar|abonar|pagadero",
+        "it": r"pagare|versare|pagabile",
+        "tr": r"[öo]deyiniz|[öo]denmeli\w*|[öo]deme yap\w*|[öo]denecek",
+    },
+    # how long a price or a contract runs, not something to do: "le prix est fixe jusqu'au 31/12/2027", "prezzo bloccato
+    # fino al 30/06/2027", "si rinnova automaticamente fino al 31/01/2033" (§49: shown as deadlines in 2027 and 2033)
+    "valid_until": {
+        "en": r"price\w* (?:is |are |will be |stays? |remains? )?(?:fixed|guaranteed|locked|frozen)|fixed[- ]price|"
+              r"price guarantee|renews? automatically",
+        "de": r"preisgarantie|festpreis|preis\w* (?:ist |bleibt |sind |bleiben )?(?:fest|garantiert|stabil)|"
+              r"verlängert sich (?:automatisch|stillschweigend)",
+        "fr": r"prix [^.]{0,40}?(?:fixe|garanti|bloqué)|se renouvelle\w* (?:automatiquement|tacitement) jusqu",
+        "es": r"precio [^.]{0,40}?(?:fijo|garantizado|congelado)|se renueva automáticamente hasta",
+        "it": r"bloccat\w*|prezzo [^.]{0,40}?(?:fisso|garantito)|si rinnova automaticamente fino",
+        "tr": r"fiyat\w* .{0,40}?sabit|sabit fiyat|otomatik olarak yenilen\w*",
+    },
+    # a corrected letter says so (services/corrections.py): "Korrigierte Rechnung", "facture rectificative",
+    # "bolletta rettificativa", "factura rectificativa", "düzeltme faturası", "corrected bill", "ersetzt", "replaces"
+    "correction": {
+        "de": r"korrigiert\w*|korrektur\w*|rechnungskorrektur|berichtigt\w*|berichtigung|ersetzt|ersetzen",
+        "en": r"corrected|correction|amended|replaces|supersedes",
+        "fr": r"rectificati(?:ve|f)|rectifiée?|corrigée?|annule et remplace|remplace",
+        "es": r"rectificativa|rectificada|corregida|sustituye|reemplaza",
+        "it": r"rettificativa|rettifica|corretta|sostituisce|annulla e sostituisce|sostituisce e annulla",
+        "tr": r"düzeltme|düzeltilmiş|düzeltilen|yerine geçer\w*|yerine geçmektedir",
+    },
+    # the label of the customer or account number: the same on every letter of one sender to one customer
+    "customer_number_label": {
+        "de": r"kundennummer|kunden-nr\.?|kundennr\.?|kunden-nummer|vertragsnummer|vertragskonto|mitgliedsnummer|"
+              r"versicherungsnummer|versicherungsschein-nr\.?",
+        "en": r"account number|account no\.?|customer number|customer no\.?|customer reference|policy number",
+        "fr": r"n°\s*(?:de\s*)?client|numéro (?:de )?client|référence client|n°\s*(?:de\s*)?contrat|numéro de contrat",
+        "es": r"n\.?\s*[º°o]\.?\s*(?:de\s*)?cliente|número de cliente|n\.?\s*[º°o]\.?\s*(?:de\s*)?contrato|"
+              r"número de contrato",
+        "it": r"codice cliente|cod\. cliente|numero cliente|n\. cliente|codice utente|numero contratto",
+        "tr": r"müşteri no|müşteri numarası|abone no|abone numarası|sözleşme no|sözleşme numarası|tesisat no",
+    },
     # words for the end of a period: "01.01.2026 bis 31.12.2026"
     "period_join": {"*": r"bis|-|–|—|au|al|a|to|through|until|hasta|kadar"},
+    # the label of a billing period or of a meter reading in front of a date ("Fatura Dönemi 15.10.2026 - 14.11.2026",
+    # "Okuma tarihi 14.11.2026", "Abrechnungszeitraum", "Ablesedatum"): such a date is what the bill is about, never a
+    # day to pay (§51 tr-01: the start of the billing period was the bill's only "payment" date)
+    "period_label": {
+        "de": r"(?:abrechnungs|liefer|leistungs|verbrauchs)?zeitraum|abrechnungsperiode|ablese(?:datum|tag)|ablesung|"
+              r"zählerstand vom",
+        "en": r"(?:billing|statement|service|supply|usage|consumption) period|period|meter reading(?: date)?|reading date|"
+              r"read on",
+        "fr": r"période(?: de (?:facturation|consommation))?|date de relev[ée]|relev[ée] du",
+        "es": r"periodo(?: de (?:facturaci[óo]n|consumo))?|per[íi]odo(?: de (?:facturaci[óo]n|consumo))?|fecha de lectura|"
+              r"lectura",
+        "it": r"periodo(?: di (?:fatturazione|riferimento|consumo))?|data (?:di )?lettura|lettura",
+        "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
+    },
 }
 
 
@@ -326,6 +405,16 @@ TYPES = [
         "en": r"payslip|pay slip|salary statement|pay stub|wage statement",
         "fr": r"bulletin de paie|bulletin de salaire|fiche de paie", "es": r"nómina|recibo de salarios",
         "it": r"busta paga|cedolino", "tr": r"maaş bordrosu|bordro"}),
+    # before "termination": a rent increase names the tenant's right to give notice ("Sie können das Mietverhältnis
+    # ... kündigen"), and it is no cancellation (scenario round 50: the Kranich letter was filed as "Kündigung")
+    ("rent_increase", {
+        "de": r"mieterhöhung\w*|erhöhung der (?:netto)?(?:kalt|grund)?miete|zustimmung zur (?:miet)?erhöhung",
+        "en": r"rent increase|increase (?:in|of) (?:your |the )?rent",
+        "fr": r"révision (?:annuelle )?(?:de votre |du )loyer|augmentation (?:de votre |du |de )loyer|réévaluation du loyer",
+        "es": r"actualización (?:anual )?(?:de la renta|del alquiler)|aumento del alquiler|subida del alquiler|"
+              r"incremento de la renta",
+        "it": r"aumento del canone|adeguamento (?:istat )?del canone|aggiornamento del canone",
+        "tr": r"kira (?:bedeli )?artış\w*|kira zammı"}),
     ("termination", {
         "de": r"kündigungsbestätigung|bestätigung (?:ihrer|der) kündigung|kündigung",
         "en": r"cancellation confirm\w*|notice of termination|termination notice",
@@ -352,7 +441,7 @@ TYPES = [
     ("invitation", {
         "de": r"einladung|vorladung", "en": r"invitation|appointment\b",
         "fr": r"convocation|invitation|rendez-vous", "es": r"citación|invitación|cita previa",
-        "it": r"convocazione|invito|appuntamento", "tr": r"davet\w*|randevu\w*|çağrı"}),
+        "it": r"convocazione|invito|appuntamento", "tr": r"davet\w*|randevu\w*|çağrı(?!\s*merkez)"}),
     ("medical", {
         "de": r"arztbrief|befundbericht|befund|diagnose|entlassungsbericht", "en": r"medical report|diagnosis|discharge summary",
         "fr": rf"compte rendu médical|ordonnance|résultats d{_A}analyses|certificat médical",

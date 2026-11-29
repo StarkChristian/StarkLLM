@@ -167,13 +167,15 @@ function send(res, status, body) {
  * seal(text) -> string / unseal(string) -> text: Windows encryption (safeStorage) for each phone's own session in
  * phone-link.json; without it the session stays in memory only.
  * relayUrl: the StarkLLM relay for phones away from home (docs/phone-away.md); createRelay: phone-relay.js (tests).
+ * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
+ * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
  * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
  */
 function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
-  pcStatus = () => ({}), actions = {} }) {
+  pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
   const statePath = path.join(dir, 'phone-link.json');
   const keyPath = path.join(dir, 'phone-link-key.pem');
   const certPath = path.join(dir, 'phone-link-cert.pem');
@@ -181,7 +183,8 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
   try {
     const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
     state = { enabled: saved.enabled === true, port: Number(saved.port) || null, devices: Array.isArray(saved.devices) ? saved.devices : [],
-      away: saved.away === true, relay: saved.relay && typeof saved.relay.id === 'string' ? saved.relay : null };
+      away: saved.away === true, relay: saved.relay && typeof saved.relay.id === 'string' ? saved.relay : null,
+      direct: saved.direct !== false, portMap: saved.portMap === true, directPort: Number(saved.directPort) || null };
   } catch (e) {
     // first use: off
   }
@@ -221,6 +224,78 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       relayState = 'off';
       relayedPorts.clear();
     }
+    syncDirect();
+  }
+
+  // phones away from home, the direct way (phone-direct.js): connections that showed a valid key of a phone go to the
+  // same TLS server as at home; they are told apart by their address and port, like the relayed ones
+  let direct = null;
+  const directPeers = new Map();        // "address|port" of a raw connection -> { deviceId, kind }
+  const directSockets = new WeakMap();  // TLS connection -> { deviceId, kind }
+  const gatedRaw = new WeakSet();       // raw connections that showed a valid key (from outside the home network)
+  let mapState = 'off';
+  let mapping = null;                   // { externalHost, externalPort, protocol }
+  let mapJob = Promise.resolve();
+  const peerKey = (socket) => `${plainAddress(socket.remoteAddress)}|${socket.remotePort}`;
+  const directOf = (socket) => (socket && directSockets.get(socket)) || null;
+  const directWanted = () => Boolean(server && createDirect && state.away && state.direct !== false && state.devices.some((d) => d.away) && !guard.isOffline());
+  function syncDirect() {
+    const wanted = directWanted();
+    if (wanted && !direct) {
+      direct = createDirect({ guard, log, now,
+        onSocket: (raw, info) => {
+          if (!server) { raw.destroy(); return; }
+          const key = peerKey(raw);
+          directPeers.set(key, info);
+          raw.once('close', () => directPeers.delete(key));
+          gatedRaw.add(raw);
+          server.emit('connection', raw);
+        } });
+    } else if (!wanted && direct) {
+      direct.stop();
+      direct = null;
+      for (const [socket] of sockets) if (directOf(socket)) socket.destroy();
+    }
+    syncPortMap();
+  }
+  // the port on the home router: only while the user wants it and the direct way is on
+  function syncPortMap() {
+    mapJob = mapJob.then(async () => {
+      const wanted = Boolean(direct && portMapper && state.portMap);
+      if (wanted && !mapping) {
+        mapState = 'mapping';
+        onChange();
+        const d = direct;
+        try {
+          const p = await d.listen(state.directPort || 0, directListenHost);
+          if (state.directPort !== p) { state.directPort = p; save(); }
+          const r = await portMapper.map(p, p);
+          if (r && !r.error && direct === d && state.portMap) {
+            mapping = r;
+            mapState = 'mapped';
+          } else {
+            if (r && !r.error) await portMapper.unmap();
+            d.unlisten();
+            mapState = (r && r.error) || 'off';
+          }
+        } catch (e) {
+          log(`phone direct: no port on the router (${e.code || e.message})`);
+          d.unlisten();
+          mapState = 'unavailable';
+        }
+        onChange();
+      } else if (!wanted && (mapping || mapState !== 'off')) {
+        const had = mapping;
+        mapping = null;
+        if (direct) direct.unlisten();
+        if (had && portMapper) {
+          try { await portMapper.unmap(); } catch (e) { /* the lease ends by itself */ }
+        }
+        mapState = 'off';
+        onChange();
+      }
+    }).catch((e) => log(`phone direct: ${e.message}`));
+    return mapJob;
   }
   const probes = new Map();      // address -> when a device without a pairing from there was last listed
 
@@ -501,8 +576,12 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
 
   async function handle(req, res) {
     const viaRelay = isRelayed(req.socket);
-    // wrong tokens through the relay are counted per token (one stranger cannot block every phone away from home)
-    const address = viaRelay ? `relay:${hash(String(req.headers[DEVICE_HEADER] || '')).toString('hex').slice(0, 16)}` : plainAddress(req.socket.remoteAddress);
+    const viaDirect = directOf(req.socket);
+    const away = viaRelay || Boolean(viaDirect);
+    // wrong tokens through the relay are counted per token (one stranger cannot block every phone away from home); a
+    // direct connection belongs to the phone whose key it showed
+    const address = viaRelay ? `relay:${hash(String(req.headers[DEVICE_HEADER] || '')).toString('hex').slice(0, 16)}`
+      : viaDirect ? `direct:${viaDirect.deviceId}` : plainAddress(req.socket.remoteAddress);
     if (guard.isOffline()) return send(res, 503, { error: 'offline' });
     if (blocked(address)) return send(res, 429, { error: 'try-later' });
     let url;
@@ -512,7 +591,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       return send(res, 400, { error: 'bad-request' });
     }
     if (req.method === 'POST' && url.pathname === '/phone/v1/pair') {
-      if (viaRelay) return send(res, 403, { error: 'pair-at-home' });   // pairing only in the home network
+      if (away) return send(res, 403, { error: 'pair-at-home' });   // pairing only in the home network
       try {
         guard.inbound('phone_link', address, 'A phone asked to pair (Settings > Phone)');
       } catch (e) {
@@ -523,13 +602,21 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
     const device = deviceFor(req.headers[DEVICE_HEADER]);
     if (!device) {
       failed(address);
-      probed(address);
+      if (!viaDirect) probed(address);
       return send(res, 401, { error: 'not-paired' });
     }
-    if (viaRelay && !(state.away && device.away)) return send(res, 403, { error: 'away-off' });
+    // the key of a direct connection belongs to one phone: another phone's token on it is refused, and the connection closed
+    if (viaDirect && viaDirect.deviceId !== device.id) {
+      send(res, 403, { error: 'wrong-device' });
+      req.socket.destroy();
+      return undefined;
+    }
+    if (away && !(state.away && device.away)) return send(res, 403, { error: 'away-off' });
+    if (viaDirect && !direct) return send(res, 403, { error: 'direct-off' });
     if (!sockets.get(req.socket)) {
       try {
-        guard.inbound('phone_link', viaRelay ? 'StarkLLM relay' : address, viaRelay ? 'A paired phone away from home, through the StarkLLM relay (encrypted end to end)' : 'A paired phone on the home network (Settings > Phone)');
+        if (viaDirect) guard.inbound('phone_direct', 'paired phone (direct)', `A paired phone away from home, directly (${viaDirect.kind === 'mapped' ? 'port on the router' : 'IPv6'}; encrypted end to end)`);
+        else guard.inbound('phone_link', viaRelay ? 'StarkLLM relay' : address, viaRelay ? 'A paired phone away from home, through the StarkLLM relay (encrypted end to end)' : 'A paired phone on the home network (Settings > Phone)');
       } catch (e) {
         return send(res, 503, { error: 'offline' });
       }
@@ -539,7 +626,28 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
     const level = levelOf(device);
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
-      return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away), via_relay: viaRelay });
+      return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && state.away && device.away) });
+    }
+    // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
+    // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key
+    if (req.method === 'POST' && url.pathname === '/phone/v1/direct/offer') {
+      if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
+      if (!direct) return send(res, 409, { error: 'direct-off' });
+      const m = mapping && state.portMap ? { host: mapping.externalHost, port: mapping.externalPort } : null;
+      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m });
+    }
+    if (req.method === 'POST' && url.pathname === '/phone/v1/direct/punch') {
+      if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
+      if (!direct) return send(res, 409, { error: 'direct-off' });
+      let body;
+      try {
+        body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
+      } catch (e) {
+        return send(res, e.status || 400, { error: 'bad-request' });
+      }
+      const r = await direct.punch(device.id, String(body.address || ''), body.port);
+      return send(res, r.error ? (r.error === 'bad-address' ? 400 : 409) : 200, r);
     }
     if (req.method === 'GET' && url.pathname === '/phone/v1/status') {
       let pc = {};
@@ -575,7 +683,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       s.maxConnections = 32;
       // before TLS: only the home network and this PC, and nothing while fully offline
       s.on('connection', (raw) => {
-        if (!remoteAllowed(raw.remoteAddress) || guard.isOffline()) {
+        if ((!gatedRaw.has(raw) && !remoteAllowed(raw.remoteAddress)) || guard.isOffline()) {
           raw.destroy();
           return;
         }
@@ -584,6 +692,8 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       });
       s.on('secureConnection', (socket) => {
         if (fromRelay(socket)) relayedSockets.add(socket);
+        const viaDirect = directPeers.get(peerKey(socket));
+        if (viaDirect) directSockets.set(socket, viaDirect);
         sockets.set(socket, null);
         socket.on('close', () => sockets.delete(socket));
       });
@@ -642,6 +752,8 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
   function stop() {
     pairing = null;
     if (relay) { relay.stop(); relay = null; relayState = 'off'; relayedPorts.clear(); }
+    if (direct) { direct.stop(); direct = null; }
+    syncPortMap();
     if (!server) return;
     const s = server;
     server = null;
@@ -668,7 +780,9 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       error: lastError,
       pairing: pairing ? { expiresAt: pairing.expires } : null,
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
-      away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState }
+      away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState },
+      direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
+        portMap: { available: Boolean(portMapper), enabled: Boolean(state.portMap), state: mapState } }
     };
   }
 
@@ -711,10 +825,34 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       if (!device) return { error: 'bad-request' };
       device.away = Boolean(on);
       save();
+      // a phone that may no longer come from outside loses its keys and its open relayed and direct connections at once
+      if (!device.away) {
+        if (direct) direct.revoke(id);
+        for (const [socket, deviceId] of sockets) if ((deviceId === id && isRelayed(socket)) || (directOf(socket) && directOf(socket).deviceId === id)) socket.destroy();
+      }
       syncRelay();
-      // a phone that may no longer come from outside loses its open relayed connections at once
-      if (!device.away) for (const [socket, deviceId] of sockets) if (deviceId === id && isRelayed(socket)) socket.destroy();
       return status();
+    },
+    // Settings > Phone: try the direct way first (on by default with "away from home"; it opens no port by itself)
+    setDirect(on) {
+      state.direct = Boolean(on);
+      save();
+      syncDirect();
+      log(`phone link: direct connections for phones away from home ${state.direct ? 'on' : 'off'}`);
+      return status();
+    },
+    // Settings > Phone: a port on the home router (UPnP / NAT-PMP); off until the user turns it on
+    async setPortMap(on) {
+      state.portMap = Boolean(on);
+      save();
+      await syncPortMap();
+      log(`phone link: port on the router ${state.portMap ? 'on' : 'off'}`);
+      return status();
+    },
+    // StarkLLM quits: the port on the router is removed (main.js waits for it, at most a few seconds)
+    async release() {
+      if (direct) { direct.stop(); direct = null; }
+      await syncPortMap();
     },
     // Settings > Phone: what this phone may do (LEVELS)
     setLevel(id, level) {
@@ -732,6 +870,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       state.devices = state.devices.filter((d) => d.id !== id);
       if (state.devices.length !== before) {
         memorySessions.delete(id);
+        if (direct) direct.revoke(id);
         save();
         syncRelay();
         for (const [socket, deviceId] of sockets) if (deviceId === id) socket.destroy();

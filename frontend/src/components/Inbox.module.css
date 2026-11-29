@@ -107,8 +107,8 @@
 
 .dates { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
 .dateWhen { color: var(--text-secondary); }
-.kind_deadline, .kind_payment, .kind_appointment, .kind_change { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
-.kind_deadline { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+.kind_deadline, .kind_payment, .kind_appointment, .kind_change, .kind_objection { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+.kind_deadline, .kind_objection { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
 .kind_payment { background: rgba(56, 189, 248, 0.14); color: var(--info); }
 .kind_appointment { background: var(--bg-active); color: var(--accent-bright); }
 .kind_change { background: var(--bg-hover); color: var(--text-secondary); }

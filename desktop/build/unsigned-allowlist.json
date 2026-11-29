@@ -10,6 +10,8 @@
   ],
   "foreignSignatureAllowed": [
     { "pattern": "d3dcompiler_47.dll", "reason": "signed by Microsoft; a second signature from us is neither needed nor allowed to replace it" },
+    { "pattern": "resources/runtime/uv/uv.exe", "reason": "uv (build/fetch-runtimes.js, pinned version and SHA-256), runtime for Python connections, signed by its publisher (OpenAI OpCo, LLC)" },
+    { "pattern": "resources/runtime/node/node.exe", "reason": "Node.js (build/fetch-runtimes.js, pinned version and SHA-256), runtime for Node connections, signed by the OpenJS Foundation" },
     { "pattern": "resources/engine-native/**", "reason": "the engine's Python runtime (python.exe, python311.dll, ...) is signed by the Python Software Foundation. All other program files of the engine (unsigned, or with an expired signature like Tesseract's) are signed by us: Smart App Control blocked the unsigned ctranslate2 module on the 2.2.0 test (MSI, 17 Nov 2026), so they are not on the unsigned list" }
   ],
   "insideInstallerOnly": [

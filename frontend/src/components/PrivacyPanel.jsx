@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from 'lucide-react';
 import styles from './PrivacyPanel.module.css';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 import { readOffline, setOffline, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
@@ -32,6 +32,8 @@ function featureLabel(key) {
     case 'ui': return t('Request of the app window');
     case 'phone_link': return t('Paired phone (incoming)');
     case 'phone_relay': return t('Phones away from home (StarkLLM relay)');
+    case 'phone_direct': return t('Phones away from home (direct)');
+    case 'port_mapping': return t('Router port for phones (UPnP / NAT-PMP)');
     case 'web_task': return t('Web task (StarkLLM browser window)');
     case 'unattributed': return t('Not through the network layer');
     default: return key;
@@ -185,7 +187,7 @@ export default function PrivacyPanel({ token }) {
             <tbody>
               {rows.map((e) => (
                 <tr key={e.id} className={e.outcome === 'blocked' ? styles.rowBlocked : e.outcome === 'error' ? styles.rowError : ''}>
-                  <td>{new Date(e.time).toLocaleString()}</td>
+                  <td>{new Date(e.time).toLocaleString(locale())}</td>
                   <td><code>{e.host}</code>{e.via ? <span className={styles.muted}> ({t('via the local Ollama')})</span> : null}</td>
                   <td title={e.purpose}>{featureLabel(e.feature)}</td>
                   <td>{e.source === 'app' ? t('App') : t('Engine')}</td>

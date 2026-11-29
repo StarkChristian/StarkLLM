@@ -209,7 +209,8 @@ def test_overrides_change_category_and_inclusion():
     assert got["invite.pdf"]["included"] and got["invite.pdf"]["path"].startswith("Sonstiges/2025-07-01_Stadtbibliothek")
     assert got["acme.pdf"]["category"] == "work" and got["acme.pdf"]["category_source"] == "model"
     assert got["doc.pdf"]["category"] == "health"
-    assert tax_pack.left_out_counts(listed) == {"scam": 1, "duplicate": 1, "user": 1, "missing": 0}
+    assert tax_pack.left_out_counts(listed) == {"scam": 1, "duplicate": 1, "replaced": 0, "not_financial": 0,
+                                                "next_year": 0, "user": 1, "missing": 0}
 
 
 # ---------------------------------------------------------------- overview files

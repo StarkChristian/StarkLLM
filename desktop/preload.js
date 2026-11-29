@@ -118,6 +118,9 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     setLevel: (id, level) => ipcRenderer.invoke('phone:set-level', String(id || ''), String(level || '')),
     setAway: (on) => ipcRenderer.invoke('phone:set-away', Boolean(on)),
     setDeviceAway: (id, on) => ipcRenderer.invoke('phone:set-device-away', String(id || ''), Boolean(on)),
+    // phones away from home: the direct way first, and a port on the home router (UPnP / NAT-PMP)
+    setDirect: (on) => ipcRenderer.invoke('phone:set-direct', Boolean(on)),
+    setPortMap: (on) => ipcRenderer.invoke('phone:set-port-map', Boolean(on)),
     onChange: (cb) => {
       const handler = () => cb();
       ipcRenderer.on('phone:changed', handler);

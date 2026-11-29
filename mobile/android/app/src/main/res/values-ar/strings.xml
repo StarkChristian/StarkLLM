@@ -16,7 +16,7 @@
     <string name="suggestion_3">كم عليّ أن أدفع، وما الموعد النهائي؟</string>
     <string name="copy">نسخ</string>
     <string name="copied">تم النسخ</string>
-    <string name="privacy_note">تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل الهاتف عبر شبكتك المنزلية، أو من خارج المنزل عبر مرحّل StarkLLM إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من الهاتف إلى الكمبيوتر، ولا يعرض الهاتف سوى الإجابات.</string>
+    <string name="privacy_note">تبقى مستنداتك ونموذج الذكاء الاصطناعي على جهاز الكمبيوتر. يتصل الهاتف عبر شبكتك المنزلية، أو من خارج المنزل، مباشرةً أو عبر مرحّل StarkLLM، إذا سمحت بذلك على الكمبيوتر؛ وفي الحالتين يكون الاتصال مشفّرًا من الهاتف إلى الكمبيوتر، ولا يعرض الهاتف سوى الإجابات.</string>
     <string name="scan_button">مسح رمز QR</string>
     <string name="scan_hint">وجّه الكاميرا نحو رمز QR على شاشة الكمبيوتر.</string>
     <string name="camera_permission_needed">لا يستخدم StarkLLM الكاميرا إلا عندما تنقر: لقراءة رمز QR الخاص بالكمبيوتر أو لتصوير خطاب لإرساله إلى الكمبيوتر. لا يُسجَّل أي شيء في الخلفية.</string>
@@ -212,7 +212,8 @@
     </plurals>
     <string name="error_away_off">لا يمكن لهذا الهاتف الوصول إلى الكمبيوتر إلا داخل شبكتك المنزلية. لاستخدامه خارج المنزل، اسمح بذلك على الكمبيوتر من الإعدادات &gt; الهاتف.</string>
     <string name="error_pair_at_home">أقرن الهاتف داخل شبكتك المنزلية، على شبكة Wi-Fi نفسها التي يتصل بها الكمبيوتر.</string>
-    <string name="connected_away">متصل · خارج المنزل</string>
+    <string name="connected_away">متصل · خارج المنزل · عبر المرحّل</string>
+    <string name="connected_away_direct">متصل · خارج المنزل · مباشرة</string>
     <string name="error_unreachable_away">تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل وهل StarkLLM يعمل؟ في المنزل: هل الهاتف والكمبيوتر على شبكة Wi-Fi نفسها؟ خارج المنزل: هل يُسمح لهذا الهاتف بالاتصال من خارج المنزل على الكمبيوتر (الإعدادات &gt; الهاتف)؟</string>
     <string name="src_page">الصفحة %1$s</string>
     <string name="src_photo">صورة</string>
@@ -247,6 +248,7 @@
     <string name="kind_invitation">دعوة</string>
     <string name="kind_medical">خطاب طبي</string>
     <string name="kind_price_change">تغيير الشروط</string>
+    <string name="kind_rent_increase">زيادة الإيجار</string>
     <string name="kind_payment_notice">إشعار خصم مباشر</string>
     <string name="kind_notice">إشعار رسمي</string>
     <string name="kind_insurance">تأمين</string>

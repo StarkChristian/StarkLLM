@@ -42,6 +42,8 @@ const running = new Set(); // child processes of commands that run now
 let backgroundRun = false; // a scheduled task runs in a hidden window
 let userStarting = false; // the user's own task is starting: no scheduled run begins meanwhile
 const pending = new Map(); // question id -> resolve
+// "Stop" (or closing the window) and no end after this long: a second "Stop" lets the run go (the chat's own wait)
+const STOP_GRACE_MS = 4000; // a little under the chat's own wait (WEB_TASK_STOP_GRACE_MS), so its second stop counts
 let sessionReady = false;
 
 function hostOf(url) {
@@ -660,7 +662,13 @@ function openWindow() {
     lastTaskTab = null;
     Object.assign(ui, { panel: '', find: false, findText: '', found: null });
     if (win === own) win = null;
-    if (current && !current.scheduled) current.signal.stopped = true; // closing the window ends the task
+    if (current && !current.scheduled) {
+      // closing the window ends the task, also a paused one (it waited for "Resume" for ever: 2.7.0 rc1 §50)
+      current.signal.stopped = true;
+      if (current.signal.resume) current.signal.resume();
+      current.stopAsked = current.stopAsked || Date.now();
+      if (current.sender && !current.sender.isDestroyed()) current.sender.send('webtask:event', { id: current.id, type: 'window-closed' });
+    }
     for (const resolve of pending.values()) resolve({ ok: false });
     pending.clear();
     saveProfile();
@@ -1037,7 +1045,8 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
 let scheduleTimer = null;
 let scheduleStart = null;
 // The main window closed: no more scheduled runs, the one that runs ends now and its hidden window is closed, so
-// StarkLLM does not stay open unseen.
+// StarkLLM does not stay open unseen. The user's web-task window closes too: left open, it kept StarkLLM running
+// without a main window, and starting StarkLLM again then showed nothing (2.7.0 rc2 §51).
 function shutdown() {
   if (scheduleStart) { clearTimeout(scheduleStart); scheduleStart = null; }
   if (scheduleTimer) { clearInterval(scheduleTimer); scheduleTimer = null; }
@@ -1049,6 +1058,7 @@ function shutdown() {
   }
   stopCommands();
   closeBackgroundWindow();
+  if (win && !win.isDestroyed()) win.close();
 }
 
 function startScheduler(log) {
@@ -1140,11 +1150,15 @@ function register(ipcMain, { fromApp, log = () => {} }) {
       terminal, browserOn: !offline })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {
-        stopCommands();
-        if (current && current.id === id && current.tabId != null && tabs.has(current.tabId)) lastTaskTab = current.tabId;
-        current = null;
-        for (const resolve of pending.values()) resolve({ ok: false });
-        pending.clear();
+        // a run that was let go by a second "Stop" (see webtask:stop) leaves the task after it alone
+        const mine = !current || current.id === id;
+        if (mine) {
+          stopCommands();
+          if (current && current.tabId != null && tabs.has(current.tabId)) lastTaskTab = current.tabId;
+          current = null;
+          for (const resolve of pending.values()) resolve({ ok: false });
+          pending.clear();
+        }
         send({ type: 'ended' });
         log(`web task ${id} ended`);
       });
@@ -1248,9 +1262,22 @@ function register(ipcMain, { fromApp, log = () => {} }) {
   }));
 
   ipcMain.handle('webtask:stop', allowed(async () => {
+    if (current && !current.scheduled && current.stopAsked && Date.now() - current.stopAsked >= STOP_GRACE_MS) {
+      // stopped before and still not ended (a step that does not come back): the chat is not held by it any longer;
+      // the run's own end, when it comes, no longer counts (2.7.0 rc1 §50)
+      const old = current;
+      current = null;
+      stopCommands();
+      for (const resolve of pending.values()) resolve({ ok: false });
+      pending.clear();
+      if (old.sender && !old.sender.isDestroyed()) old.sender.send('webtask:event', { id: old.id, type: 'ended' });
+      sendBar();
+      return { ok: true, forced: true };
+    }
     if (current) {
       current.signal.stopped = true;
       current.signal.resume(); // a paused task ends too
+      if (!current.scheduled) current.stopAsked = current.stopAsked || Date.now();
     }
     stopCommands();
     for (const resolve of pending.values()) resolve({ ok: false });

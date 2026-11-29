@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, Mic, Pause, Play, Square, Loader, AlertTriangle, Trash2, FileText, MonitorSpeaker } from 'lucide-react';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { PART_MS, PartQueue, formatClock, levelOf, meetingTitle, pickMime, systemAudioAvailable } from '../utils/meeting';
 import styles from './Meeting.module.css';
@@ -218,7 +218,7 @@ export default function MeetingRecorder({ token, workspaceId, onClose, onRecorde
                   <strong>{t('A recording was interrupted')}</strong>
                   {unfinished.map((s) => (
                     <div key={s.id} className={styles.recoverRow}>
-                      <span>{new Date(s.started).toLocaleString()} · {t('about {time} saved', { time: formatClock(s.seconds) })}</span>
+                      <span>{new Date(s.started).toLocaleString(locale())} · {t('about {time} saved', { time: formatClock(s.seconds) })}</span>
                       <button className="btn-secondary" onClick={() => recover(s)}><FileText size={14} /> {t('Write it down')}</button>
                       <button className="btn-secondary" onClick={() => discard(s)}><Trash2 size={14} /> {t('Delete')}</button>
                     </div>

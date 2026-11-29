@@ -16,7 +16,7 @@
     <string name="suggestion_3">چقدر باید بپردازم و تا کِی؟</string>
     <string name="copy">کپی</string>
     <string name="copied">کپی شد</string>
-    <string name="privacy_note">اسناد شما و مدل هوش مصنوعی روی رایانهٔ شما می‌مانند. گوشی از راه شبکهٔ خانگی شما وصل می‌شود، یا بیرون از خانه از راه سرور واسط StarkLLM، اگر روی رایانه اجازه دهید؛ در هر دو حالت ارتباط از گوشی تا رایانه رمزگذاری‌شده است و گوشی فقط پاسخ‌ها را نشان می‌دهد.</string>
+    <string name="privacy_note">اسناد شما و مدل هوش مصنوعی روی رایانهٔ شما می‌مانند. گوشی از راه شبکهٔ خانگی شما وصل می‌شود، یا بیرون از خانه، مستقیم یا از راه سرور واسط StarkLLM، اگر روی رایانه اجازه دهید؛ در هر دو حالت ارتباط از گوشی تا رایانه رمزگذاری‌شده است و گوشی فقط پاسخ‌ها را نشان می‌دهد.</string>
     <string name="scan_button">اسکن کد QR</string>
     <string name="scan_hint">دوربین را به سمت کد QR روی صفحهٔ رایانه‌تان بگیرید.</string>
     <string name="camera_permission_needed">StarkLLM فقط وقتی از دوربین استفاده می‌کند که شما ضربه بزنید: برای خواندن کد QR رایانه‌تان یا عکس گرفتن از یک نامه برای رایانه‌تان. هیچ چیزی در پس‌زمینه ضبط نمی‌شود.</string>
@@ -204,7 +204,8 @@
     </plurals>
     <string name="error_away_off">این گوشی فقط در شبکهٔ خانگی شما می‌تواند به رایانه دسترسی داشته باشد. برای استفاده بیرون از خانه، آن را روی رایانه در تنظیمات &gt; گوشی مجاز کنید.</string>
     <string name="error_pair_at_home">گوشی را در شبکهٔ خانگی خود و در همان Wi-Fi رایانه جفت کنید.</string>
-    <string name="connected_away">متصل · بیرون از خانه</string>
+    <string name="connected_away">متصل · بیرون از خانه · از راه سرور واسط</string>
+    <string name="connected_away_direct">متصل · بیرون از خانه · مستقیم</string>
     <string name="error_unreachable_away">دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ در خانه: آیا گوشی و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این گوشی روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات &gt; گوشی)؟</string>
     <string name="src_page">صفحهٔ %1$s</string>
     <string name="src_photo">عکس</string>
@@ -239,6 +240,7 @@
     <string name="kind_invitation">دعوت‌نامه</string>
     <string name="kind_medical">نامهٔ پزشکی</string>
     <string name="kind_price_change">تغییر شرایط</string>
+    <string name="kind_rent_increase">افزایش اجاره</string>
     <string name="kind_payment_notice">اطلاعیهٔ برداشت مستقیم</string>
     <string name="kind_notice">ابلاغیهٔ رسمی</string>
     <string name="kind_insurance">بیمه</string>

@@ -16,7 +16,7 @@
     <string name="suggestion_3">いくら、いつまでに支払う必要がありますか?</string>
     <string name="copy">コピー</string>
     <string name="copied">コピーしました</string>
-    <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。スマートフォンはホームネットワーク経由で、または PC で許可した場合は外出先から StarkLLM リレー経由で接続します。いずれの場合もスマートフォンから PC まで暗号化され、スマートフォンは回答を表示するだけです。</string>
+    <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。スマートフォンはホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合もスマートフォンから PC まで暗号化され、スマートフォンは回答を表示するだけです。</string>
     <string name="scan_button">QR コードを読み取る</string>
     <string name="scan_hint">PC の画面に表示された QR コードにカメラを向けてください。</string>
     <string name="camera_permission_needed">StarkLLM がカメラを使うのは、あなたがタップしたときだけです: PC の QR コードを読み取るときや、PC に送る手紙を撮影するときです。バックグラウンドで記録することはありません。</string>
@@ -202,7 +202,8 @@
     </plurals>
     <string name="error_away_off">このスマートフォンは、ホームネットワーク内でのみ PC に接続できます。外出先で使うには、PC の「設定 &gt; スマートフォン」で許可してください。</string>
     <string name="error_pair_at_home">ホームネットワーク内で、PC と同じ Wi-Fi に接続してスマートフォンをペアリングしてください。</string>
-    <string name="connected_away">接続済み · 外出先</string>
+    <string name="connected_away">接続済み · 外出先 · リレー経由</string>
+    <string name="connected_away_direct">接続済み · 外出先 · 直接</string>
     <string name="error_unreachable_away">PC に接続できません。PC の電源は入っていて、StarkLLM は起動していますか? 自宅の場合: スマートフォンと PC は同じ Wi-Fi に接続していますか? 外出先の場合: PC でこのスマートフォンの外出先での接続を許可していますか (設定 &gt; スマートフォン)?</string>
     <string name="src_page">%1$s ページ</string>
     <string name="src_photo">写真</string>
@@ -237,6 +238,7 @@
     <string name="kind_invitation">招待</string>
     <string name="kind_medical">医療関係の手紙</string>
     <string name="kind_price_change">規約の変更</string>
+    <string name="kind_rent_increase">家賃の値上げ</string>
     <string name="kind_payment_notice">口座引き落としの通知</string>
     <string name="kind_notice">公的な通知</string>
     <string name="kind_insurance">保険</string>

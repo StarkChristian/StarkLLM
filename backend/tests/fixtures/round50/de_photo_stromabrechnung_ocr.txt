@@ -1,0 +1,71 @@
+Stadtwerke Musterstadt GmbH
+
+Stadtwerke Musterstadt Werkstraße 12, 12345 Musterstadt
+Kundenservice 01234 5678-100
+service@stadtwerke-muste stadt.example
+
+jerke-musterstadt.example
+
+Strom Ww Wärme
+
+Stadtwerke M At GmbH - Werkstraße 12 - 1
+
+ü Kundennummer 4002 118 573
+Herrn Markus Sommerfeld Vertragskonto 300 447 1902
+
+Frau Jana Sommerfeld Rechnungsnummer JA-2026-0884213
+
+Lindenallee 7 Zählernummer 1ESY 1160 4471 22
+
+12345 Musterstadt Datum 18.11.2026
+
+Jahresabrechnung Strom 2026
+‚Abrechnungszeitraum 01.11.2025 bis 31.10 2026 - Lieferstelle Lindenallee 7, 12345 Musterstadt
+
+Sehr geehrte Frau Sommerfeld, sehr geehrter Herr Sommerfeld,
+
+vielen Dank, dass Sie Ihren Strom von uns beziehen. Mit diesem Schreiben erhalten Sie Ihre
+Jahresabrechnung. Zählerstand am 01.11.2025: 41.226 kWh, am 31.10.2026: 45.066 kWh (abgelesen
+durch Sie).
+
+Position Menge Preis netto Betrag netto
+
+‚Arbeitspreis, Tarif MusterStrom Basis 3.840 kWh 32,18 cUkWh 1.235,71€
+Grundpreis 12 Monate 13,50 €/Monat 162,00 €
+Summe netto 1.397,71€
+
+Umsatzsteuer 19 % 265,56 €
+
+Gesamtbetrag brutto 1.663,27 €
+
+abzüglich geleistete Abschläge (11 x 125,00 €) -1.375,00 €
+
+Nachzahlung 288,27 €
+
+Bitte überweisen Sie die Nachzahlung
+
+Betrag 288,27 €
+
+Zahlbar bis 15.12.2026
+
+Empfänger Stadtwerke Musterstadt GmbH
+IBAN DEO00 2005 0000 0000 4711 00
+Verwendungszweck 3004471902 JA-2026-0884213
+
+Ihr neuer Abschlag: Ab Januar 2027 beträgt Ihr monatlicher Abschlag 140,00 € (bisher 125,00 €), fällig
+
+jeweils zum 15. des Monats, erstmals am 15.01.2027. Ihr Verbrauch ist gegenüber dem Vorjahr (3.700
+kWh) um 3,8 % gestiegen.
+
+Mit freundlichen Grüßen
+Ihre Stadtwerke Musterstadt
+
+Stadtwerke Musterstadt Gm Registergericht Musterstadt HRB 4471
+Werkstraße 12, 12345 Musterstadt Ust-IdNr. DE000447120
+
+Geschäftsführung: Petra Lindqvist
+
+Bankverbindung: Sparkasse Musterstadt
+IBAN DEOO 2005 0000 0000 4711 00
+BIC MUSTDEXXXXX
+

@@ -65,3 +65,38 @@ test('the app writes memory only from a click of the user', () => {
   const remember = fs.readFileSync(path.join(src, 'components', 'RememberThis.jsx'), 'utf8');
   assert.match(remember, /onSubmit=/);         // saved by the user's button, after the user saw (and could edit) the text
 });
+
+test('a deleted memory waits for "Undo", and closing the dialog deletes what still waits', async () => {
+  const { createPendingDeletes } = await import('../src/utils/memory.js');
+  const timers = new Map();
+  let next = 0;
+  const committed = [];
+  const done = [];
+  const p = createPendingDeletes({
+    commit: (id) => committed.push(id),
+    setTimer: (fn) => { const h = ++next; timers.set(h, fn); return h; },
+    clearTimer: (h) => timers.delete(h),
+  });
+  p.schedule('a', (id) => done.push(id));
+  p.schedule('b');
+  p.schedule('c');
+  assert.equal(p.undo('b'), true, 'b comes back');
+  assert.equal(p.undo('b'), false, 'only once');
+  [...timers.values()][0]();   // a: the wait is over
+  assert.deepEqual(committed, ['a']);
+  assert.deepEqual(done, ['a']);
+  p.flush();                   // the dialog closes: c is deleted at once
+  assert.deepEqual(committed, ['a', 'c']);
+  assert.equal(p.has('c'), false);
+});
+
+test('the memory dialog: every button can be reached by keyboard and has a name; deleting all asks in the app', () => {
+  const jsx = fs.readFileSync(path.join(src, 'components', 'MemoryManager.jsx'), 'utf8');
+  assert.doesNotMatch(jsx, /window\.confirm/);
+  assert.match(jsx, /<ConfirmDialog/);
+  assert.match(jsx, /className=\{styles\.closeBtn\}[^>]*aria-label=\{t\('Close'\)\}/);
+  // export and delete-all stay in the Tab order when there is nothing to export (aria-disabled, not disabled)
+  assert.match(jsx, /handleExport\(\); \}\} aria-disabled=\{nothing\}/);
+  assert.doesNotMatch(jsx, /clearBtn\}[^>]*\sdisabled=/);
+  assert.match(jsx, /t\('Undo'\)/);
+});

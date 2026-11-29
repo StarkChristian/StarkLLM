@@ -160,7 +160,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val tabletop = LocalPosture.current.tabletop
     StarkScaffold(topBar = {
         Bar(state.link?.pcName ?: stringResource(R.string.app_name),
-            subtitle = state.hello?.let { stringResource(if (it.viaRelay) R.string.connected_away else R.string.connected) },
+            subtitle = state.hello?.let { stringResource(connectedText(it)) },
             dot = state.hello != null, onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
@@ -447,6 +447,7 @@ internal fun letterKindText(kind: String?): String? {
         "invitation" -> R.string.kind_invitation
         "medical" -> R.string.kind_medical
         "price_change" -> R.string.kind_price_change
+        "rent_increase" -> R.string.kind_rent_increase
         "payment_notice" -> R.string.kind_payment_notice
         "notice" -> R.string.kind_notice
         "insurance" -> R.string.kind_insurance

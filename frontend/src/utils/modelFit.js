@@ -84,6 +84,22 @@ export function createDownloadTracker({ warmupMs = SPEED_WARMUP_MS } = {}) {
 }
 
 /** Name of the graphics card the fit is judged by, or '' (the engine's hardware: gpus with kind and vram_total). */
+const fullName = (name) => (String(name || '').includes(':') ? String(name) : `${name}:latest`);
+
+/**
+ * The chat model in use, when it is larger than the recommended one and still fits well on this PC: then that one is
+ * the better choice and the picker says to keep it (2.7.0 rc1 recommended qwen3:14b "because your graphics card holds
+ * a larger model" while a 27b model that fits was in use). current: { name, fit } with fit from the engine's assess().
+ */
+export function largerFittingCurrent(recommendation, current) {
+  const rec = recommendation?.text;
+  if (!rec?.name || !current?.name || current.fit?.fit !== 'good') return null;
+  if (fullName(current.name) === fullName(rec.name)) return null;
+  const mine = current.fit.need_bytes || current.fit.size_bytes || 0;
+  const suggested = rec.need_bytes || rec.size_bytes || 0;
+  return suggested > 0 && mine > suggested ? current.name : null;
+}
+
 export function mainGraphics(hw) {
   const gpus = (hw && hw.gpus) || [];
   const cards = gpus.filter((g) => g.kind !== 'integrated' && g.vram_total > 0);

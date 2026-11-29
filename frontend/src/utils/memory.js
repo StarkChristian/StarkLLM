@@ -42,6 +42,39 @@ export function rejectionCode(body) {
 }
 
 /** The text "Remember this" offers for a message: without the tool-call blocks, trimmed to the memory limit. */
+/**
+ * Deleting a memory waits a few seconds, so "Undo" can bring it back with everything it had (where it came from,
+ * pinned). schedule(id) starts the wait, undo(id) cancels it (true when it was still waiting), flush() deletes
+ * everything still waiting at once (the dialog closes). commit(id) is the real delete.
+ */
+export function createPendingDeletes({ commit, delayMs = 8000, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  const waiting = new Map();
+  return {
+    schedule(id, onDone) {
+      if (waiting.has(id)) return;
+      waiting.set(id, setTimer(() => {
+        waiting.delete(id);
+        commit(id);
+        if (onDone) onDone(id);
+      }, delayMs));
+    },
+    undo(id) {
+      if (!waiting.has(id)) return false;
+      clearTimer(waiting.get(id));
+      waiting.delete(id);
+      return true;
+    },
+    flush() {
+      for (const [id, timer] of waiting) {
+        clearTimer(timer);
+        commit(id);
+      }
+      waiting.clear();
+    },
+    has: (id) => waiting.has(id),
+  };
+}
+
 export const MEMORY_MAX_CHARS = 1000;
 export function rememberText(content) {
   const text = String(content || '')

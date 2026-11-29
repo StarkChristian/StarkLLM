@@ -19,6 +19,7 @@ import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner, { useOffline } from './components/OfflineBanner';
+import WebTaskBanner from './components/WebTaskBanner';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -36,7 +37,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { t, language } from './i18n';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf } from './utils/webTask';
+import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf } from './utils/webTask';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
 
@@ -141,6 +142,11 @@ export default function App() {
   };
   const webTaskRunningRef = useRef(false);
   const liveWebTaskRef = useRef(null); // the running web task: { id, chatId, user, card }
+  // the running task for the stop button: { chatId } or null (busy only in the task's own chat, 2.7.0 rc1 §50)
+  const [webTaskBusy, setWebTaskBusy] = useState(null);
+  // the desktop app runs a web task this page does not know (it said "busy"): the bar above the chat can stop it
+  const [strayWebTask, setStrayWebTask] = useState(false);
+  const webTaskStopRef = useRef(null); // ends the chat's wait for the running task soon (after "Stop" or a closed window)
   const activeChatIdRef = useRef(null);
   const offline = useOffline(token); // the fully offline switch (Settings > Privacy & network)
   // "Fully offline" turns web tasks off; they stay off when it is turned off again (2.5.0 acceptance test: the
@@ -639,6 +645,8 @@ export default function App() {
     const live = liveWebTaskRef.current;
     if (live) {
       live.card = { ...live.card, webTask: fn(live.card.webTask) };
+      const waiting = Boolean(live.card.webTask && live.card.webTask.ask);
+      setWebTaskBusy(b => (b && Boolean(b.waiting) !== waiting ? { ...b, waiting } : b));
       setMessages(prev => (prev.some(m => m.liveId === live.id) ? prev.map(m => (m.liveId === live.id ? { ...m, webTask: live.card.webTask } : m)) : prev));
       return;
     }
@@ -729,6 +737,12 @@ export default function App() {
 
   const handleWebTask = async (text) => {
     const bridge = webTaskBridge();
+    if (webTaskRunningRef.current) {
+      // one task at a time; the running one (maybe in another chat) keeps its card
+      setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() },
+        { role: 'assistant', content: t('A web task is already running. Wait for it or stop it.'), timestamp: new Date() }]);
+      return;
+    }
     const messagesBefore = messages;
     let taskChatId = activeChatId;
     const title = chatTitleOf(text);
@@ -778,14 +792,32 @@ export default function App() {
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
-    setIsGenerating(true);
+    setWebTaskBusy({ chatId: taskChatId });
     webTaskRunningRef.current = true;
     let state = initialWebTask();
     let off = () => {};
+    let taskId = '';
+    let finished = false;
+    let graceTimer = null;
     const ended = new Promise((resolve) => {
+      // "Stop" or a closed window: the task should end now; if its end does not come, the chat does not wait for ever
+      // (2.7.0 rc1 §50: the stop button stayed for 40 minutes) — a second stop lets the run go in the desktop app
+      webTaskStopRef.current = () => {
+        if (graceTimer || finished) return;
+        graceTimer = setTimeout(() => {
+          if (finished) return;
+          try { bridge.stop(); } catch { /* the app is closing */ }
+          state = reduceWebTask(state, { type: 'stopped' });
+          updateWebTask(w => reduceWebTask(w, { type: 'stopped' }));
+          resolve();
+        }, WEB_TASK_STOP_GRACE_MS);
+      };
       off = bridge.onEvent((e) => {
+        if (!isEventOf(taskId, e)) return;
+        if (!taskId && e.id && e.type === 'started') taskId = e.id;
         state = reduceWebTask(state, e);
         updateWebTask(w => reduceWebTask(w, e));
+        if (e.type === 'window-closed') webTaskStopRef.current();
         if (e.type === 'ended') resolve();
       });
     });
@@ -793,6 +825,7 @@ export default function App() {
       const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '' });
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
+        if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
@@ -800,6 +833,8 @@ export default function App() {
         fail(why);
         return;
       }
+      if (r.id && !taskId) taskId = r.id;
+      setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
       const content = state.status === 'done' ? state.answer + pageLink
@@ -824,10 +859,13 @@ export default function App() {
       fail(t('The web task could not start.'));
       console.error('Web task error:', err);
     } finally {
+      finished = true;
+      clearTimeout(graceTimer);
       off();
+      webTaskStopRef.current = null;
       liveWebTaskRef.current = null;
       webTaskRunningRef.current = false;
-      setIsGenerating(false);
+      setWebTaskBusy(null);
     }
   };
 
@@ -972,7 +1010,7 @@ export default function App() {
       return;
     }
     // a web task, or a task in the project folder (the terminal works also while StarkLLM is fully offline)
-    if (webTaskBridge() && ((useWebTask && !offline) || (useTerminal && terminalFolder))) {
+    if (chatRoute({ bridge: webTaskBridge(), useWebTask, offline, useTerminal, terminalFolder }) === 'task') {
       await handleWebTask(text);
       return;
     }
@@ -1243,14 +1281,33 @@ export default function App() {
   };
 
   const handleStopGeneration = () => {
+    // a chat answer being written comes first: the task (maybe in another chat) has its own stop in its chat
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      return;
+    }
     if (webTaskRunningRef.current) {
       const bridge = webTaskBridge();
       if (bridge) bridge.stop();
+      if (webTaskStopRef.current) webTaskStopRef.current();
+    }
+  };
+  const busy = busyHere({ generating: isGenerating, task: webTaskBusy, activeChatId });
+
+  // "Stop" in the bar above another chat: ends the running web task (also one that waits for an answer); a task the
+  // page does not know gets a second stop after the grace time, which lets a run go that does not end (webtask.js)
+  const handleStopWebTaskElsewhere = () => {
+    const bridge = webTaskBridge();
+    if (!bridge) return;
+    bridge.stop();
+    if (webTaskRunningRef.current) {
+      if (webTaskStopRef.current) webTaskStopRef.current();
       return;
     }
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    setTimeout(() => {
+      try { bridge.stop(); } catch { /* the app is closing */ }
+      setStrayWebTask(false);
+    }, WEB_TASK_STOP_GRACE_MS);
   };
 
 
@@ -1734,7 +1791,7 @@ export default function App() {
         )}
 
         {activeView === 'inbox' && (
-          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} />
+          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
         )}
 
         {activeView === 'knowledge-base' && (
@@ -1748,10 +1805,14 @@ export default function App() {
         {activeView === 'chat' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <OfflineBanner offline={offline} />
+            {webTaskBridge() && (
+              <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
+                onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
+            )}
             <HealthBanner token={token} />
             <ChatArea 
               messages={messages} 
-              isGenerating={isGenerating}
+              isGenerating={busy}
               onRegenerate={handleRegenerateMessage}
               onEdit={handleEditMessage}
               onExport={handleExportChat}
@@ -1797,7 +1858,7 @@ export default function App() {
               onToggleWebSearch={() => setUseWebSearch(!useWebSearch)}
               webTaskAvailable={Boolean(webTaskBridge())}
               useWebTask={useWebTask && !offline}
-              onToggleWebTask={() => setUseWebTask(!useWebTask)}
+              onToggleWebTask={() => { const next = toggledWebTask({ useWebTask, useTerminal }); setUseWebTask(next.useWebTask); setUseTerminal(next.useTerminal); }}
               terminalFolder={webTaskBridge() ? terminalFolder : null}
               useTerminal={useTerminal}
               onToggleTerminal={() => setUseTerminal(!useTerminal)}
@@ -1805,7 +1866,7 @@ export default function App() {
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
               onOpenSettings={() => setActiveView('settings')}
-              isGenerating={isGenerating}
+              isGenerating={busy}
               onStopGeneration={handleStopGeneration}
               token={token}
               activeWorkspace={activeWorkspace}

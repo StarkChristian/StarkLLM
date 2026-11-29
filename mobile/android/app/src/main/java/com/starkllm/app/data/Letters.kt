@@ -35,7 +35,8 @@ fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline
 /** The kinds of letters the PC knows (facts_service.py TYPES), as in the desktop app's inbox (Inbox.jsx TYPE_LABEL) */
 val LETTER_KINDS = listOf(
     "debt_collection", "reminder", "fine", "tax_notice", "payslip", "termination", "statement", "invoice", "job_offer",
-    "contract", "invitation", "medical", "price_change", "payment_notice", "notice", "insurance", "prize", "message",
+    "contract", "invitation", "medical", "price_change", "rent_increase", "payment_notice", "notice", "insurance",
+    "prize", "message",
 )
 
 /** The warning a new document gets on the phone, from the PC's flags: a scam first, then a hidden note to AI */

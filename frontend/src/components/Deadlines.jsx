@@ -3,13 +3,18 @@ import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'l
 import EmptyState from './EmptyState';
 import { UI_LOCALE } from '../utils/locale';
 import { downloadFile } from '../utils/download';
+import { scopeQuery } from '../utils/deadlineScope';
 import { t, language } from '../i18n';
 import styles from './Deadlines.module.css';
 
 // Deadlines of all letters (docs/document-inbox-design.md, B5): the list with page and line, reminders and a calendar
 // file. Every date was read word for word from a letter by fixed rules; reminders and the calendar file stay on this PC.
+// The inbox's list follows the workspace that is open (and the knowledge base when it is switched on for the chat), as
+// the chat of that workspace sees the letters (§49: test letters of another workspace were mixed in).
 
-const KIND_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment') };
+const KIND_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), objection: t('Objection deadline') };
+// the last day to give notice, or to cancel or refuse a renewal, is no payment
+export const kindLabel = (d) => (d.notice || d.cancel ? t('Last day to give notice') : (KIND_LABEL[d.kind] || d.kind));
 const REMINDER_CHOICES = [7, 3, 1, 0];  // days before; 0 = on the day
 const STATE_CLASS = { overdue: 'stateOverdue', today: 'stateToday', soon: 'stateSoon', upcoming: 'stateUpcoming' };
 
@@ -25,20 +30,20 @@ export function whenText(days) {
 
 const icsName = (keys) => (keys.length === 1 ? 'StarkLLM-deadline.ics' : 'StarkLLM-deadlines.ics');
 
-async function saveCalendar(headers, keys) {
-  const query = new URLSearchParams();
+async function saveCalendar(headers, keys, scope) {
+  const query = new URLSearchParams(scope || '');
   keys.forEach((k) => query.append('key', k));
   query.set('lang', language());
   return downloadFile(`/api/v1/dashboard/deadlines.ics?${query}`, headers, icsName(keys));
 }
 
-function useDeadlines(token, every) {
+function useDeadlines(token, every, scope = '') {
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const load = async () => {
     try {
-      const res = await fetch('/api/v1/dashboard/deadlines', { headers });
+      const res = await fetch(`/api/v1/dashboard/deadlines${scope ? `?${scope}` : ''}`, { headers });
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
       setError(false);
@@ -51,13 +56,14 @@ function useDeadlines(token, every) {
     load();
     const timer = setInterval(load, every);
     return () => clearInterval(timer);
-  }, [token]);
+  }, [token, scope]);
   return { data, error, headers, load };
 }
 
 // The list of all deadlines, in the inbox
-export default function Deadlines({ token, onOpen }) {
-  const { data, error, headers, load } = useDeadlines(token, 20000);
+export default function Deadlines({ token, onOpen, workspaceId = null, workspaceName = '', includeKb = false }) {
+  const scope = scopeQuery(workspaceId, includeKb);
+  const { data, error, headers, load } = useDeadlines(token, 20000, scope);
   const [selected, setSelected] = useState(() => new Set());
   const [failed, setFailed] = useState(false);
   const [showDone, setShowDone] = useState(false);
@@ -95,16 +101,25 @@ export default function Deadlines({ token, onOpen }) {
     });
     load();
   };
-  const calendar = async (list) => setFailed(!(await saveCalendar(headers, list)));
+  const calendar = async (list) => setFailed(!(await saveCalendar(headers, list, scope)));
+  const scopeNote = workspaceId == null ? null : (includeKb
+    ? t('Letters of the workspace {name} and of the knowledge base', { name: workspaceName })
+    : t('Letters of the workspace {name}', { name: workspaceName }));
 
   if (!data) return <p className={styles.note}>{error ? t('The deadlines could not be loaded. Is StarkLLM running?') : t('Looking through your documents…')}</p>;
   if (all.length === 0 || (deadlines.length === 0 && doneCount === 0)) {
-    return <EmptyState icon={CalendarClock} title={t('No deadlines')} hint={t('When a letter names a deadline, a payment date or an appointment, it shows up here.')} />;
+    return (
+      <>
+        {scopeNote && <p className={styles.note}>{scopeNote}</p>}
+        <EmptyState icon={CalendarClock} title={t('No deadlines')} hint={t('When a letter names a deadline, a payment date or an appointment, it shows up here.')} />
+      </>
+    );
   }
   const counts = data.counts || {};
 
   return (
     <div className={styles.wrap}>
+      {scopeNote && <p className={styles.note}>{scopeNote}</p>}
       <div className={styles.toolbar}>
         <span className={styles.summary}>
           {counts.overdue > 0 && <span className={styles.stateOverdue}>{t('{count} overdue', { count: counts.overdue })}</span>}
@@ -139,7 +154,7 @@ export default function Deadlines({ token, onOpen }) {
             </span>
             <div className={styles.body}>
               <div className={styles.meta}>
-                <span className={styles[`kind_${d.kind}`]}>{d.notice ? t('Last day to give notice') : (KIND_LABEL[d.kind] || d.kind)}</span>
+                <span className={styles[`kind_${d.kind}`]}>{kindLabel(d)}</span>
                 {d.done
                   ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: d.done_by }) : t('Done')}</span>
                   : <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>}
@@ -238,7 +253,7 @@ export function DueReminders({ token, onOpen, onShowAll }) {
             <button className={styles.reminderMain} onClick={() => onOpen(d)}>
               <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}</span>
               <strong>{fmtDate(d.date, { day: 'numeric', month: 'short' })}</strong>
-              <span>{d.notice ? t('Last day to give notice') : KIND_LABEL[d.kind]}: {d.title || d.sender || d.filename}</span>
+              <span>{kindLabel(d)}: {d.title || d.sender || d.filename}</span>
               {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
             </button>
             <button className={styles.gotIt} onClick={() => markDone(d)} title={t('Mark this deadline done; the letter stays in the inbox')}>

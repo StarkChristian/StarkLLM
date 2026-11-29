@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
-import { replyActionFor } from '../utils/replyLetter';
+import { replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
@@ -35,6 +35,7 @@ const TYPE_LABEL = {
   invitation: t('Invitation'),
   medical: t('Medical letter'),
   price_change: t('Change of terms'),
+  rent_increase: t('Rent increase'),
   payment_notice: t('Direct debit notice'),
   notice: t('Official notice'),
   insurance: t('Insurance'),
@@ -55,7 +56,7 @@ const REFERENCE_LABEL = {
   reference: t('Reference'),
 };
 
-const DATE_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), change: t('Change') };
+const DATE_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), change: t('Change'), objection: t('Objection deadline') };
 
 const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(UI_LOCALE) : '');
 
@@ -66,7 +67,7 @@ export function suggestedTitle(doc) {
   return parts.length >= 2 ? parts.join(' · ') : doc.filename;
 }
 
-export default function Inbox({ token, onViewChange, onCountChange }) {
+export default function Inbox({ token, onViewChange, onCountChange, workspace = null, includeKb = false }) {
   const headers = { Authorization: `Bearer ${token}` };
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
@@ -249,7 +250,7 @@ export default function Inbox({ token, onViewChange, onCountChange }) {
                   <AmbiguousDate date={d} onChoose={(reading) => chooseDate(doc, d, reading)} onOpen={() => open(doc, d)} />
                 ) : factLink(doc, d, (
                   <>
-                    <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
+                    <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice || d.cancel ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
                     <strong>{fmtDate(d.value)}</strong>
                     <span className={styles.dateWhen}>{whenText(d.value)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}{d.notice ? ` · ${t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}` : ''}</span>
                     {d.amount && <span><bdi>{d.amount}</bdi></span>}
@@ -297,7 +298,7 @@ export default function Inbox({ token, onViewChange, onCountChange }) {
       {tab === 'deadlines' ? (
         <>
           <MeetingTasks token={token} onOpen={openDeadline} />
-          <Deadlines token={token} onOpen={openDeadline} />
+          <Deadlines token={token} onOpen={openDeadline} workspaceId={workspace?.id ?? null} workspaceName={workspace?.name || ''} includeKb={includeKb} />
         </>
       ) : !data ? (
         <p className={styles.note}>{error ? t('The inbox could not be loaded. Is StarkLLM running?') : t('Looking through your documents…')}</p>
@@ -360,6 +361,7 @@ export default function Inbox({ token, onViewChange, onCountChange }) {
       {taxPack && <TaxPackDialog token={token} onClose={() => setTaxPack(false)} />}
       {replying && (
         <ReplyLetterModal
+          key={replyModalKey(replying)}
           token={token}
           doc={replying}
           onClose={() => setReplying(null)}

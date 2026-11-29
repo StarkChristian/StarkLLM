@@ -59,9 +59,10 @@ def _rows(db, user_id: int, body: PackIn):
     done = {}
     for r in db.query(models.DeadlineDone).filter(household.decisions_visible(models.DeadlineDone, user_id)).all():
         done.setdefault((r.scope, r.document_id), set()).add(r.kind)
+    counts = {}
     rows, years = tax_pack.build_rows(items, pages_of, replaced_documents(pages_of), document_facts_cached, body.year,
-                                      chosen, body.include_kb, body.lang, date.today().isoformat(), done)
-    return rows, years, items, pages_of
+                                      chosen, body.include_kb, body.lang, date.today().isoformat(), done, counts)
+    return rows, (years, counts), items, pages_of
 
 
 def _ask_local_model(messages):
@@ -81,7 +82,7 @@ def preview(body: PreviewIn, db: Session = Depends(get_db), current_user: models
     page that decided it), amount, due date, paid/done status, page, the new file name and whether it goes into the
     package (else why not: scam, duplicate, replaced, not_financial). With suggest, rows the rules put into "other"
     can carry `suggested`: the local model's category, which the page offers and the export receives as an override."""
-    rows, years, items, pages_of = _rows(db, current_user.id, body)
+    rows, (years, counts), items, pages_of = _rows(db, current_user.id, body)
     model_used = False
     if body.suggest:
         texts = {f"{i['scope']}-{i['id']}": "\n".join(t for _, t in sorted((p or {}).items()))
@@ -95,6 +96,7 @@ def preview(body: PreviewIn, db: Session = Depends(get_db), current_user: models
     lang = tax_pack.lang_code(body.lang)
     return {
         "year": body.year, "years": years, "lang": lang, "model_used": model_used,
+        "year_counts": {str(y): n for y, n in sorted(counts.items(), reverse=True)},
         "categories": [{"id": c, "name": tax_pack.CATEGORY_NAMES[lang][c]} for c in tax_pack.CATEGORIES],
         "rows": [{k: v for k, v in r.items() if k not in ("amount_text",)} for r in rows],
         "package": tax_pack.package_name(lang, body.year),

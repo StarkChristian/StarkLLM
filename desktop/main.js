@@ -48,10 +48,14 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', (_event, argv) => {
+    // StarkLLM still runs without its main window (another window kept it open): starting it again brings the main
+    // window back instead of showing nothing (2.7.0 rc2 §51)
+    if ((!mainWindow || mainWindow.isDestroyed()) && app.isReady()) createMainWindow();
     // a .mcpb bundle opened while StarkLLM runs: Settings › Connections shows it and asks first (connections.js)
     for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, mainWindow);
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
       mainWindow.focus();
     }
   });
@@ -621,6 +625,10 @@ function phone() {
       // phones away from home (docs/phone-away.md); STARKLLM_RELAY_URL for tests
       relayUrl: process.env.STARKLLM_RELAY_URL || 'wss://relay.starkllm.com',
       createRelay: (opts) => require('./phone-relay').createRelayClient(opts),
+      // the direct way for phones away from home (the relay stays the fallback); the router port only when the user
+      // turns it on in Settings > Phone (docs/phone-away.md)
+      createDirect: (opts) => require('./phone-direct').createDirect(opts),
+      portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
       seal: (text) => {
         if (!phoneSealAvailable()) throw new Error('Windows encryption is not available');
         return safeStorage.encryptString(text).toString('base64');
@@ -692,6 +700,8 @@ function registerPhoneLinkHandlers() {
   ipcMain.handle('phone:set-level', allowed((id, level) => phone().setLevel(String(id || ''), String(level || ''))));
   ipcMain.handle('phone:set-away', allowed((on) => phone().setAway(Boolean(on))));
   ipcMain.handle('phone:set-device-away', allowed((id, on) => phone().setDeviceAway(String(id || ''), Boolean(on))));
+  ipcMain.handle('phone:set-direct', allowed((on) => phone().setDirect(Boolean(on))));
+  ipcMain.handle('phone:set-port-map', allowed((on) => phone().setPortMap(Boolean(on))));
 }
 
 let backupTimer = null;
@@ -907,7 +917,17 @@ app.on('window-all-closed', () => {
   }
 });
 
-app.on('before-quit', () => {
+// the port on the home router (Settings > Phone) is removed before StarkLLM ends; at most 3 seconds
+let phonePortReleased = false;
+app.on('before-quit', (event) => {
+  const portMap = phoneLink && phoneLink.status().direct.portMap.state;
+  if (!phonePortReleased && (portMap === 'mapped' || portMap === 'mapping')) {
+    event.preventDefault();
+    phonePortReleased = true;
+    isQuitting = true;
+    Promise.race([phoneLink.release().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]).finally(() => app.quit());
+    return;
+  }
   isQuitting = true;
   if (updater) updater.installOnQuit();
   if (phoneLink) phoneLink.stop();

@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { mcpBridge } from '../utils/mcpBridge';
 import { connectionsBridge, serversOfKinds, sortTools } from '../utils/connections';
 import { webTaskErrorText } from '../utils/webTaskText';
+import ConfirmDialog from './ConfirmDialog';
 
 // the risk tier of a tool, in words (docs/connections.md)
 export const tierText = (tier) => ({
@@ -38,6 +39,8 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
   const [servers, setServers] = useState([]);
   const [form, setForm] = useState(null); // { name, transport, command, args, url, env }
   const [error, setError] = useState('');
+  // the server to remove, while the app's own question is open (not the browser box, with English text and Windows buttons)
+  const [removing, setRemoving] = useState(null);
   const load = useCallback(() => {
     if (!bridge) return;
     bridge.list().then((r) => setServers((r && r.servers) || [])).catch(() => {});
@@ -63,7 +66,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
     if (r && r.ok) setForm(null);
   };
   const remove = async (s) => {
-    if (!window.confirm(t('Remove the tool server “{name}”?', { name: s.name }))) return;
+    setRemoving(null);
     const conn = connectionsBridge();
     after(s.kind !== 'manual' && conn ? await conn.uninstall(s.id) : await bridge.remove(s.id));
   };
@@ -98,7 +101,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
               {s.running
                 ? <button type="button" className="btn-secondary" onClick={async () => after(await bridge.stop(s.id))}><Square size={14} /> {t('Stop')}</button>
                 : <button type="button" className="btn-secondary" onClick={async () => after(await bridge.start(s.id))}><Play size={14} /> {t('Start')}</button>}
-              <button type="button" className="btn-secondary" onClick={() => remove(s)}><Trash2 size={14} /> {t('Remove')}</button>
+              <button type="button" className="btn-secondary" onClick={() => setRemoving(s)}><Trash2 size={14} /> {t('Remove')}</button>
             </div>
           </div>
           {s.error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', margin: '0.4rem 0 0' }}>{webTaskErrorText(s.error)}</p>}
@@ -163,6 +166,15 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
           <Plus size={14} /> {t('Add a tool server')}
         </button>
       ))}
+      {removing && (
+        <ConfirmDialog
+          title={t('Remove the tool server “{name}”?', { name: removing.name })}
+          message={t('StarkLLM stops it and deletes its settings, its saved secrets and what StarkLLM installed for it. Your own files and folders stay as they are.')}
+          confirmLabel={t('Remove')}
+          onConfirm={() => remove(removing)}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { t } from '../i18n';
-import { memoryText, sizeText, durationParts, mainGraphics } from './modelFit';
+import { memoryText, sizeText, durationParts, mainGraphics, largerFittingCurrent } from './modelFit';
 
 // The texts of the model picker: "Fits well" / "Tight (slower)" / "Will not fit" and why, in one sentence.
 
@@ -36,10 +36,15 @@ export function durationText(seconds) {
   return t('{h} h {m} min', { h: d.h, m: d.m });
 }
 
-/** One sentence: why this model is recommended for this PC (tier from core/model_tiers.json). */
-export function recommendationSentence(recommendation, hardware) {
+/**
+ * One sentence: why this model is recommended for this PC (tier from core/model_tiers.json). current: the chat model in
+ * use ({ name, fit }); when it is larger and fits well, the sentence says to keep it instead of offering a smaller one.
+ */
+export function recommendationSentence(recommendation, hardware, current) {
   if (!recommendation?.text?.name) return '';
   const model = recommendation.text.name;
+  const keep = largerFittingCurrent(recommendation, current);
+  if (keep) return t('Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.', { model: keep, suggestion: model });
   const tier = recommendation.tier || '';
   const card = mainGraphics({ gpus: (hardware?.gpus || []).filter((g) => g.kind !== 'integrated') });
   const vram = card ? memoryText(card.vram_total) : '';
