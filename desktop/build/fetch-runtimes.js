@@ -6,6 +6,9 @@
 //   node build/fetch-runtimes.js           Windows x64 (the release)
 //   node build/fetch-runtimes.js --check   only verify what is already there
 //   node build/fetch-runtimes.js --force   download and unpack again
+//   node build/fetch-runtimes.js --check-app <app>/resources
+//                                          the built app carries the runtimes (fails the release build if not:
+//                                          2.7.0 rc1 shipped without them, every uv/npm connection said "runtime missing")
 const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
@@ -100,7 +103,29 @@ async function fetchOne(rt) {
   }
 }
 
+// the files Settings › Connections needs in <resources>/runtime (desktop/runtimes.js, Windows): [] when all are there
+function missingInApp(resourcesPath) {
+  const { runtimePaths } = require('../runtimes');
+  const p = runtimePaths({ resourcesPath, userData: os.tmpdir(), platform: 'win32' });
+  return [p.uv, p.node, p.npmCli].filter((f) => !fs.existsSync(f)).map((f) => path.relative(resourcesPath, f));
+}
+
 async function main() {
+  const at = process.argv.indexOf('--check-app');
+  if (at > 0) {
+    const resources = process.argv[at + 1];
+    if (!resources || !fs.existsSync(resources)) {
+      console.error(`--check-app: no such folder: ${resources || '(none given)'}`);
+      process.exit(1);
+    }
+    const missing = missingInApp(resources);
+    if (missing.length) {
+      console.error(`the app has no runtimes for connections, missing: ${missing.join(', ')} (did build/fetch-runtimes.js run before electron-builder?)`);
+      process.exit(1);
+    }
+    console.log('runtimes in the app: ok');
+    return;
+  }
   if (process.argv.includes('--check')) {
     const missing = RUNTIMES.filter((rt) => !upToDate(rt)).map((rt) => `${rt.name} ${rt.version}`);
     if (missing.length) {
@@ -120,4 +145,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { RUNTIMES };
+module.exports = { RUNTIMES, missingInApp };

@@ -15,7 +15,7 @@ name: Desktop release (signed)
 
 on:
   pull_request:
-    paths: ['.github/workflows/desktop-release.yml', 'desktop/build/refresh-update-info.js']
+    paths: ['.github/workflows/desktop-release.yml', 'desktop/build/refresh-update-info.js', 'desktop/build/fetch-runtimes.js']
   workflow_dispatch:
     inputs:
       sign:
@@ -96,6 +96,12 @@ jobs:
           if ($engine.version -ne '${{ steps.version.outputs.version }}') { throw "engine package $($engine.version) does not match the app ${{ steps.version.outputs.version }}" }
           "engine package $($engine.version), $([math]::Round(((Get-ChildItem $dir -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)) MB unpacked"
 
+      # electron-builder is called directly here, so "predist" does not run: fetch the connection runtimes
+      # (uv, Node.js) ourselves, or resources/runtime stays empty (2.7.0 rc1: every connection "runtime missing")
+      - name: Runtimes for connections (resources/runtime)
+        working-directory: desktop
+        run: node build/fetch-runtimes.js
+
       - name: 1. Build (unsigned)
         working-directory: desktop
         run: npx electron-builder --win --x64 --publish never
@@ -106,6 +112,8 @@ jobs:
           $app = 'desktop/dist/win-unpacked'
           if (-not (Test-Path "$app/resources/app-update.yml")) { throw 'app-update.yml is missing: the app could not find updates' }
           if (-not (Test-Path "$app/resources/engine-native/runtime/python.exe")) { throw 'the engine without Docker is missing in resources/engine-native' }
+          node desktop/build/fetch-runtimes.js --check-app "$app/resources"
+          if ($LASTEXITCODE -ne 0) { throw 'the runtimes for connections are missing in resources/runtime' }
           $exe = Get-Item "$app/StarkLLM.exe"
           "StarkLLM.exe version info:"; $exe.VersionInfo | Format-List ProductName, ProductVersion, FileVersion, CompanyName, LegalCopyright | Out-String
           Move-Item $app "$env:RUNNER_TEMP/app-unsigned"
