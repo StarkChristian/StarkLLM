@@ -279,11 +279,11 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
               {msg.answeredBy && <div className={styles.compareNote}>{t('Answer of {model}', { model: msg.answeredBy })}</div>}
               {msg.compare && (
@@ -295,7 +295,7 @@ const ChatMessageRenderer = React.memo(({
                     {msg.compare.status === 'error' && <span>{t('The second model did not answer.')}</span>}
                     {msg.compare.status === 'stopped' && <span>{t('Stopped')}</span>}
                   </div>
-                  {msg.compare.content && <div dangerouslySetInnerHTML={{ __html: md.render(msg.compare.content) }} />}
+                  {msg.compare.content && <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.compare.content) }} />}
                   {msg.compare.status !== 'running' && onKeepCompared && (
                     <div className={styles.compareButtons}>
                       <button type="button" onClick={() => onKeepCompared(i, false)}>

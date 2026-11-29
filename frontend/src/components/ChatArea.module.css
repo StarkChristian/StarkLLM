@@ -46,13 +46,13 @@
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  padding-left: 52px;
+  padding-inline-start: 52px;
 }
 
 .messageWrapper.user .metaRow {
   justify-content: flex-end;
-  padding-left: 0;
-  padding-right: 52px;
+  padding-inline-start: 0;
+  padding-inline-end: 52px;
 }
 
 .timestamp {
@@ -132,7 +132,7 @@
 .messageActions {
   position: absolute;
   top: -12px;
-  right: -10px;
+  inset-inline-end: -10px;
   display: flex;
   gap: 6px;
   opacity: 0;
@@ -297,7 +297,7 @@ button.sourceGroup:focus-visible {
 /* ── RTL & BiDi Support ── */
 .rtl {
   direction: rtl;
-  text-align: right;
+  text-align: end;
   unicode-bidi: plaintext;
 }
 
@@ -305,7 +305,7 @@ button.sourceGroup:focus-visible {
 .rtl pre,
 .rtl code {
   direction: ltr;
-  text-align: left;
+  text-align: start;
   unicode-bidi: embed;
 }
 
@@ -315,8 +315,8 @@ button.sourceGroup:focus-visible {
 
 /* Move message actions to the left side in RTL message bubbles */
 .rtl .messageActions {
-  right: auto;
-  left: -10px;
+  inset-inline-end: auto;
+  inset-inline-start: -10px;
 }
 
 /* ── Thinking Animation ── */
@@ -411,7 +411,7 @@ button.sourceGroup:focus-visible {
   border: 1px solid var(--soft-border, rgba(255, 255, 255, 0.08));
   border-radius: var(--radius-md);
   padding: 14px 16px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
@@ -522,7 +522,7 @@ button.sourceGroup:focus-visible {
 .exportFloating {
   position: absolute;
   top: 16px;
-  right: 24px;
+  inset-inline-end: 24px;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -555,7 +555,7 @@ button.sourceGroup:focus-visible {
 .exportMenu {
   position: absolute;
   top: 100%;
-  right: 0;
+  inset-inline-end: 0;
   margin-top: 8px;
   background: var(--menu-bg, rgba(10, 13, 20, 0.85));
   backdrop-filter: blur(20px) saturate(1.5);
@@ -574,7 +574,7 @@ button.sourceGroup:focus-visible {
   border: none;
   color: var(--text-secondary);
   padding: 8px 12px;
-  text-align: left;
+  text-align: start;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: var(--transition-fast);

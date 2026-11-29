@@ -342,7 +342,7 @@ export default function ToolCallCard({
 
           <div className={styles.btnRow}>
             <button className={styles.cancelBtn} onClick={handleCancel}>
-              <X size={13} style={{ marginRight: '4px', verticalAlign: 'middle' }} /> {t('Cancel')}
+              <X size={13} style={{ marginInlineEnd: '4px', verticalAlign: 'middle' }} /> {t('Cancel')}
             </button>
             <button
               className={styles.confirmBtn}

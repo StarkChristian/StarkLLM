@@ -301,6 +301,7 @@ function setSplashStatus(text, fraction) {
   const f = typeof fraction === 'number' && Number.isFinite(fraction) ? Math.max(0, Math.min(1, fraction)) : null;
   mainWindow.webContents
     .executeJavaScript(`(function (t, v, f) {
+      document.documentElement.lang = ${JSON.stringify(i18n.language())}; document.documentElement.dir = ${JSON.stringify(i18n.direction())};
       var s = document.getElementById('statusMsg'); if (s) s.textContent = t;
       var b = document.getElementById('versionBadge'); if (b) b.textContent = ${JSON.stringify(t('Desktop'))} + ' v' + v;
       var g = document.querySelector('.tagline'); if (g) g.textContent = ${JSON.stringify(t('Private, local-first AI for your documents'))};

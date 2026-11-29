@@ -182,7 +182,7 @@
 
 .summaryContent ul,
 .summaryContent ol {
-  padding-left: 1.4rem;
+  padding-inline-start: 1.4rem;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;

@@ -215,7 +215,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
                 }
               })()
             : t('Searching all knowledge base folders')}
-            <Settings size={14} style={{ marginLeft: '6px' }} />
+            <Settings size={14} style={{ marginInlineStart: '6px' }} />
           </button>
         )}
         <button
@@ -282,7 +282,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
               {useTerminal ? t('Terminal ON: {folder}', { folder: terminalFolder.name }) : t('Terminal: {folder}', { folder: terminalFolder.name })}
             </button>
             <button type="button" onClick={onClearTerminalFolder} title={t('Stop using this folder')} aria-label={t('Stop using this folder')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginLeft: 4 }}>
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
               <X size={14} />
             </button>
           </span>
@@ -319,7 +319,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             <Columns2 size={16} />
             {t('Compare with {model}', { model: compareModel })}
             <button type="button" onClick={() => onSetCompareModel('')} title={t('Stop comparing')} aria-label={t('Stop comparing')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginLeft: 4 }}>
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
               <X size={14} />
             </button>
           </span>
@@ -402,6 +402,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </div>
         ) : (
           <textarea
+            dir="auto"
             ref={textareaRef}
             className={styles.textarea}
             value={text}

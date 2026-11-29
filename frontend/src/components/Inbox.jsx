@@ -152,7 +152,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
   // plain render functions, not components: a component defined in here is new on every render, and the title field
   // lost its focus after each key
   const factLink = (doc, fact, children, key) => (
-    <button key={key} className={styles.fact} onClick={() => open(doc, fact)} title={t('Show on page {page}: {text}', { page: fact.page, text: fact.text })}>
+    <button key={key} dir="auto" className={styles.fact} onClick={() => open(doc, fact)} title={t('Show on page {page}: {text}', { page: fact.page, text: fact.text })}>
       {children}
     </button>
   );
@@ -253,7 +253,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice || d.cancel ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
                     <strong>{fmtDate(d.value)}</strong>
                     <span className={styles.dateWhen}>{whenText(d.value)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}{d.notice ? ` · ${t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}` : ''}</span>
-                    {d.amount && <span>{d.amount}</span>}
+                    {d.amount && <span><bdi>{d.amount}</bdi></span>}
                   </>
                 ))}
                 {d.chosen && <ChosenDate date={d} onUndo={() => chooseDate(doc, d, null)} />}
@@ -325,7 +325,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     {c.suspicious > 0 && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('{count} suspicious', { count: c.suspicious })}</span>}
                     {c.next && (
                       <span className={styles.caseNext}>
-                        <CalendarClock size={14} /> {DATE_LABEL[c.next.kind]} {fmtDate(c.next.value)}{c.next.amount ? ` · ${c.next.amount}` : ''}
+                        <CalendarClock size={14} /> {DATE_LABEL[c.next.kind]} {fmtDate(c.next.value)}{c.next.amount ? <> · <bdi>{c.next.amount}</bdi></> : ''}
                       </span>
                     )}
                   </button>

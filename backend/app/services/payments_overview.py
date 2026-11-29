@@ -103,13 +103,18 @@ def _code(lang: Optional[str]) -> str:
 
 
 def format_date(when: date, lang: Optional[str]) -> str:
-    """A date the way the answer language writes it: 01.12.2026 (de, tr), 01/12/2026 (es, fr, it, pt),
+    """A date the way the answer language writes it: 01.12.2026 (de, tr), 01/12/2026 (es, fr, it, pt, ar),
+    2026年12月1日 (zh, ja), 2026/12/01 (fa),
     1 December 2026 (en and any other). Never ISO: a small model copied 2026-12-01 into Italian answers."""
     code = _code(lang)
     if code in ("de", "tr"):
         return f"{when.day:02d}.{when.month:02d}.{when.year}"
-    if code in ("es", "fr", "it", "pt"):
+    if code in ("es", "fr", "it", "pt", "ar"):
         return f"{when.day:02d}/{when.month:02d}/{when.year}"
+    if code in ("zh", "ja"):
+        return f"{when.year}年{when.month}月{when.day}日"
+    if code == "fa":
+        return f"{when.year}/{when.month:02d}/{when.day:02d}"
     return f"{when.day} {_MONTHS_EN[when.month - 1]} {when.year}"
 
 

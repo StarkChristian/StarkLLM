@@ -14,7 +14,7 @@
 .glowA {
   position: absolute;
   top: -200px;
-  left: -200px;
+  inset-inline-start: -200px;
   width: 500px;
   height: 500px;
   background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
@@ -23,7 +23,7 @@
 .glowB {
   position: absolute;
   bottom: -150px;
-  right: -150px;
+  inset-inline-end: -150px;
   width: 400px;
   height: 400px;
   background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%);

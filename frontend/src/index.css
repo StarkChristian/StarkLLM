@@ -60,7 +60,7 @@
   --border-radius: 10px;
 
   /* --- Typography --- */
-  --font-main:     'Inter', system-ui, -apple-system, sans-serif;
+  --font-main:     'Inter', var(--font-script), -apple-system, sans-serif;
   --text-xs:       0.85rem;
   --text-sm:       0.98rem;
   --text-base:     1.15rem;
@@ -630,7 +630,7 @@
   --grad-glow:     none;
 
   --shadow-accent: 0 0 28px #16a34a55;
-  --font-main:     ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  --font-main:     ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, var(--font-script), monospace;
 
   --sidebar-bg:    rgba(0, 12, 4, 0.92);
 
@@ -1029,7 +1029,7 @@ table {
 
 table th, table td {
   padding: 10px 14px;
-  text-align: left;
+  text-align: start;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -1048,3 +1048,29 @@ table tr:hover td {
   background: var(--table-row-hover, rgba(255, 255, 255, 0.03));
 }
 
+/* ── Scripts and right-to-left (ar, fa) ───────────────────────────────────────────────────────────────────────────
+   Fonts: the system fonts of Windows, nothing bundled. Segoe UI has Arabic and Persian; Chinese uses Microsoft YaHei,
+   Japanese Yu Gothic UI (Meiryo on older Windows). Inter stays first, so Latin words look the same in every language. */
+:root { --font-script: system-ui; }
+:root:lang(ar), :root:lang(fa) { --font-script: 'Segoe UI', 'Segoe UI Variable Text', Tahoma, 'Noto Sans Arabic', Vazirmatn, system-ui; }
+:root:lang(zh) { --font-script: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui; }
+:root:lang(ja) { --font-script: 'Yu Gothic UI', 'Meiryo UI', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', system-ui; }
+/* Arabic letters need a little more room above and below than Latin ones */
+:root:lang(ar) body, :root:lang(fa) body { line-height: 1.6; }
+
+/* Every paragraph of a message takes the direction of its own first letters, so mixed answers read correctly. */
+.bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
+
+/* Code, file paths, web addresses, e-mail addresses and numbers to type stay left to right in right-to-left text. */
+[dir="rtl"] :is(pre, code, kbd, samp) { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] pre { text-align: left; }
+[dir="rtl"] input:is([type="url"], [type="email"], [type="number"], [type="tel"]) { direction: ltr; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* Icons that point (arrows, chevrons, send, sign out, undo) point the other way in right-to-left; logos, play and
+   pause, and pictures of things are not mirrored. scale (not transform) keeps any rotation an icon already has. */
+[dir="rtl"] :is(.lucide-chevron-right, .lucide-chevron-left, .lucide-chevrons-right, .lucide-chevrons-left,
+  .lucide-arrow-right, .lucide-arrow-left, .lucide-send, .lucide-send-horizontal, .lucide-log-out, .lucide-log-in,
+  .lucide-undo-2, .lucide-redo-2, .lucide-corner-down-left, .lucide-reply) { scale: -1 1; }
+/* Japanese: lines break between phrases, not inside a word (Chromium 119+, else as before) */
+:root:lang(ja) :is(h1, h2, h3, h4, p, button, label) { word-break: auto-phrase; }

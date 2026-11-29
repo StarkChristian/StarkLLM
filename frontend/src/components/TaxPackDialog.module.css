@@ -105,13 +105,13 @@
 .tableWrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .table th,
-.table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+.table td { padding: 6px 8px; text-align: start; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
 .table th { color: var(--text-secondary); font-weight: 600; background: var(--bg-card); position: sticky; top: 0; }
 .table tr:last-child td { border-bottom: none; }
 .excluded td { color: var(--text-muted); }
 .excluded td:nth-child(3) { text-decoration: line-through; }
 .nowrap { white-space: nowrap; }
-.amount { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.amount { white-space: nowrap; text-align: end; font-variant-numeric: tabular-nums; }
 .reason { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
 
 .badgeDanger,
@@ -144,7 +144,7 @@
 .error { margin: 0; color: var(--danger, #dc2626); }
 .success { margin: 0; color: var(--success, #15803d); }
 
-.actions { display: flex; gap: 8px; margin-left: auto; }
+.actions { display: flex; gap: 8px; margin-inline-start: auto; }
 
 .srOnly {
   position: absolute;

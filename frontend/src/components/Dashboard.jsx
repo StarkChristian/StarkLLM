@@ -253,7 +253,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                           {d.notice || d.cancel ? t('Last day to give notice') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
                         </span>
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
-                        {d.amount && <strong>{d.amount}</strong>}
+                        {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
                       </span>
                       <span className={styles.dateText}>{d.text}</span>
                       <span className={styles.dateSource}>{d.filename} · {t('Page {page}', { page: d.page })}</span>

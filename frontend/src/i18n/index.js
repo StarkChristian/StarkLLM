@@ -5,7 +5,7 @@
 // The language is the user's choice in Settings, else the language of the system when there is a file for it, else
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
-import { SOURCE_LANGUAGE, languageList, pickLanguage, localeFor } from './locales.js';
+import { SOURCE_LANGUAGE, languageList, pickLanguage, localeFor, applyLanguage } from './locales.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -44,7 +44,7 @@ export function setLanguage(code) {
   if (!CODES.includes(code) || code === current) return;
   try { localStorage.setItem(STORAGE_KEY, code); } catch (_) { /* private mode */ }
   current = code;
-  document.documentElement.lang = code;
+  applyLanguage(document, code);
   window.location.reload();
 }
 
@@ -58,6 +58,5 @@ export function t(text, values) {
 if (typeof document !== 'undefined') {
   // the desktop app (dialogs, tray menu) follows the interface language; the browser has no such bridge
   try { window.starkllmDesktop?.setLanguage?.(current); } catch (_) { /* not in the desktop app */ }
-  document.documentElement.lang = current;
-  document.documentElement.dir = LANGUAGES.find((l) => l.code === current)?.dir || 'ltr';
+  applyLanguage(document, current); // lang and dir="rtl" for Arabic and Persian
 }

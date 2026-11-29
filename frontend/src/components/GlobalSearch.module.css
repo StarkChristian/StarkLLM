@@ -151,7 +151,7 @@
 }
 
 .groupCount {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: rgba(255, 255, 255, 0.06);
   border-radius: 99px;
   padding: 1px 7px;
@@ -170,7 +170,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background 0.1s ease;
 }
 
