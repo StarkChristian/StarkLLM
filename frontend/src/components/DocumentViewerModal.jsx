@@ -170,7 +170,7 @@ export default function DocumentViewerModal({
         <div className={styles.header}>
           <div className={styles.titleArea}>
             <FileText size={20} color="#b78cff" />
-            <h3 id="dlg-viewer-title" className={styles.title} title={docData?.filename || initialFilename}>
+            <h3 id="dlg-viewer-title" className={styles.title} title={docData?.filename || initialFilename} dir="auto">
               {docData?.filename || initialFilename || t('Document Viewer')}
             </h3>
             {docData?.file_type && (
@@ -253,7 +253,9 @@ export default function DocumentViewerModal({
                   onLoad={() => markRef.current && markRef.current.scrollIntoView({ block: 'center' })}
                 />
               )}
-              {renderHighlightedContent(currentText, searchQuery)}
+              {/* the document's own text, not the UI: each paragraph takes the direction of its first letters (§53: an
+                  English letter was shown right to left in the Arabic UI) */}
+              <div className="doc-text" dir="auto">{renderHighlightedContent(currentText, searchQuery)}</div>
             </div>
           )}
         </div>

@@ -6,7 +6,8 @@ import {
   Sparkles, Brain, Trash2, Layers
 } from 'lucide-react';
 import { serverDate } from '../utils/time';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, count } from '../utils/locale';
+import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
@@ -57,18 +58,18 @@ export default function GlobalSearch({
     {
       id: 'cmd-new-chat',
       title: t('New Conversation'),
-      subtitle: activeWorkspace ? t('New chat in "{workspace}"', { workspace: activeWorkspace.name }) : t('Start a new conversation'),
+      subtitle: activeWorkspace ? t('New chat in "{workspace}"', { workspace: isolate(activeWorkspace.name) }) : t('Start a new conversation'),
       icon: PlusCircle,
-      badge: 'Action',
+      badge: t('Action'),
       kbd: 'N',
       run: () => onNewChat && onNewChat()
     },
     {
       id: 'cmd-model-hub',
       title: t('Model Hub & Switcher'),
-      subtitle: currentModel ? t('Active: {model}', { model: currentModel }) : t('Browse and pull local Ollama models'),
+      subtitle: currentModel ? t('Active: {model}', { model: isolate(currentModel) }) : t('Browse and pull local Ollama models'),
       icon: Cpu,
-      badge: 'Model',
+      badge: t('Model'),
       kbd: 'M',
       run: () => onOpenModelHub && onOpenModelHub()
     },
@@ -77,7 +78,7 @@ export default function GlobalSearch({
       title: t('Manage Documents & Connectors'),
       subtitle: t('Upload files, add GitHub repositories, web pages, YouTube, notes'),
       icon: FolderOpen,
-      badge: 'RAG',
+      badge: t('Documents'),
       kbd: 'D',
       run: () => onOpenDocuments && onOpenDocuments()
     },
@@ -86,7 +87,7 @@ export default function GlobalSearch({
       title: t('Prompt Templates & Personas'),
       subtitle: t('Ready-made prompts for coding, review and briefings'),
       icon: Sparkles,
-      badge: 'Prompts',
+      badge: t('Prompts'),
       kbd: 'P',
       run: () => onOpenPromptTemplates && onOpenPromptTemplates()
     },
@@ -95,7 +96,7 @@ export default function GlobalSearch({
       title: t('Neural Semantic Memory'),
       subtitle: t('Facts and preferences StarkLLM remembers across chats'),
       icon: Brain,
-      badge: 'Memory',
+      badge: t('Memory'),
       kbd: 'B',
       run: () => onOpenMemoryManager && onOpenMemoryManager()
     },
@@ -104,7 +105,7 @@ export default function GlobalSearch({
       title: t('Settings & Local API Server'),
       subtitle: t('OpenAI-compatible API, Cursor/VSCode connection, API keys'),
       icon: Settings,
-      badge: 'System',
+      badge: t('System'),
       kbd: 'S',
       run: () => onOpenSettings && onOpenSettings()
     },
@@ -113,7 +114,7 @@ export default function GlobalSearch({
       title: t('Global Knowledge Base'),
       subtitle: t('Folders shared by all workspaces'),
       icon: Database,
-      badge: 'Storage',
+      badge: t('Storage'),
       kbd: 'K',
       run: () => onOpenKnowledgeBase && onOpenKnowledgeBase()
     },
@@ -122,7 +123,7 @@ export default function GlobalSearch({
       title: t('Clear Active Chat'),
       subtitle: t('Remove the messages of the current chat'),
       icon: Trash2,
-      badge: 'Chat',
+      badge: t('Chat'),
       kbd: 'C',
       run: () => onClearChat && onClearChat()
     }
@@ -195,7 +196,7 @@ export default function GlobalSearch({
             _type: 'workspace_quick',
             name: ws.name,
             icon: FolderOpen,
-            badge: ws.id === activeWorkspace?.id ? 'Active' : 'Workspace',
+            badge: ws.id === activeWorkspace?.id ? t('Active') : t('Workspace'),
             ws
           });
         });
@@ -209,7 +210,7 @@ export default function GlobalSearch({
             _type: 'chat_quick',
             title: c.title || t('Untitled Chat'),
             icon: MessageCircle,
-            badge: 'Recent',
+            badge: t('Recent'),
             chat: c
           });
         });
@@ -324,7 +325,7 @@ export default function GlobalSearch({
               <div className={styles.groupLabel}>
                 <Command size={12} />
                 <span>{t('Commands & Quick Actions')}</span>
-                <span className={styles.groupCount}>{filteredCommands.length}</span>
+                <span className={styles.groupCount}>{count(filteredCommands.length)}</span>
               </div>
               {filteredCommands.map(cmd => {
                 const idx = flatItems.findIndex(x => x.id === cmd.id);
@@ -361,7 +362,7 @@ export default function GlobalSearch({
               <div className={styles.groupLabel}>
                 <Layers size={12} />
                 <span>{t('Switch Workspace')}</span>
-                <span className={styles.groupCount}>{workspaces.length}</span>
+                <span className={styles.groupCount}>{count(workspaces.length)}</span>
               </div>
               {workspaces.map(ws => {
                 const idx = flatItems.findIndex(x => x.id === `ws-${ws.id}`);
@@ -377,7 +378,7 @@ export default function GlobalSearch({
                       <FolderOpen size={15} />
                     </div>
                     <div className={styles.resultBody}>
-                      <span className={styles.resultTitle}>{ws.name}</span>
+                      <span className={styles.resultTitle} dir="auto">{ws.name}</span>
                       {ws.description && <span className={styles.contentSnippet}>{ws.description}</span>}
                     </div>
                     {ws.id === activeWorkspace?.id ? (
@@ -398,7 +399,7 @@ export default function GlobalSearch({
               <div className={styles.groupLabel}>
                 <MessageCircle size={12} />
                 <span>{t('Recent Conversations')}</span>
-                <span className={styles.groupCount}>{Math.min(5, chats.length)}</span>
+                <span className={styles.groupCount}>{count(Math.min(5, chats.length))}</span>
               </div>
               {chats.slice(0, 5).map(c => {
                 const idx = flatItems.findIndex(x => x.id === `chat-${c.id}`);
@@ -445,7 +446,7 @@ export default function GlobalSearch({
                   <div className={styles.groupLabel}>
                     <FolderOpen size={12} />
                     <span>{t('Workspaces')}</span>
-                    <span className={styles.groupCount}>{results.workspaces.length}</span>
+                    <span className={styles.groupCount}>{count(results.workspaces.length)}</span>
                   </div>
                   {results.workspaces.map(item => {
                     const idx = flatItems.findIndex(x => x.id === item.id && x._group === 'workspaces');
@@ -459,8 +460,8 @@ export default function GlobalSearch({
                       >
                         <div className={styles.resultIcon}><FolderOpen size={15} /></div>
                         <div className={styles.resultBody}>
-                          <span className={styles.resultTitle}>{item.name || item.title}</span>
-                          {item.content_snippet && <span className={styles.contentSnippet}>{item.content_snippet}</span>}
+                          <span className={styles.resultTitle} dir="auto">{item.name || item.title}</span>
+                          {item.content_snippet && <span className={styles.contentSnippet} dir="auto">{item.content_snippet}</span>}
                         </div>
                         <span className={styles.workspaceBadge}>{t('Workspace')}</span>
                         <ArrowRight size={13} className={styles.resultArrow} />
@@ -476,7 +477,7 @@ export default function GlobalSearch({
                   <div className={styles.groupLabel}>
                     <MessageCircle size={12} />
                     <span>{t('Chats')}</span>
-                    <span className={styles.groupCount}>{results.chats.length}</span>
+                    <span className={styles.groupCount}>{count(results.chats.length)}</span>
                   </div>
                   {results.chats.map(item => {
                     const idx = flatItems.findIndex(x => x.id === item.id && x._group === 'chats');
@@ -490,8 +491,8 @@ export default function GlobalSearch({
                       >
                         <div className={styles.resultIcon}><MessageCircle size={15} /></div>
                         <div className={styles.resultBody}>
-                          <span className={styles.resultTitle}>{item.title}</span>
-                          {item.content_snippet && <span className={styles.contentSnippet}>{item.content_snippet}</span>}
+                          <span className={styles.resultTitle} dir="auto">{item.title}</span>
+                          {item.content_snippet && <span className={styles.contentSnippet} dir="auto">{item.content_snippet}</span>}
                           {item.workspace_name && (
                             <span className={styles.resultMeta}>
                               {item.workspace_name}
@@ -513,7 +514,7 @@ export default function GlobalSearch({
                   <div className={styles.groupLabel}>
                     <FileText size={12} />
                     <span>{t('Documents')}</span>
-                    <span className={styles.groupCount}>{results.documents.length}</span>
+                    <span className={styles.groupCount}>{count(results.documents.length)}</span>
                   </div>
                   {results.documents.map(item => {
                     const idx = flatItems.findIndex(x => x.id === item.id && x._group === 'documents');
@@ -529,8 +530,8 @@ export default function GlobalSearch({
                           {item.doc_type === 'knowledge_base' ? <Database size={15} /> : <FileText size={15} />}
                         </div>
                         <div className={styles.resultBody}>
-                          <span className={styles.resultTitle}>{item.title || item.name}</span>
-                          {item.content_snippet && <span className={styles.contentSnippet}>{item.content_snippet}</span>}
+                          <span className={styles.resultTitle} dir="auto">{item.title || item.name}</span>
+                          {item.content_snippet && <span className={styles.contentSnippet} dir="auto">{item.content_snippet}</span>}
                           {item.workspace_name && (
                             <span className={styles.resultMeta}>
                               {item.workspace_name}

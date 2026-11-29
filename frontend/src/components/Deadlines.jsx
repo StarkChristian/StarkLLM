@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, count } from '../utils/locale';
+import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { scopeQuery } from '../utils/deadlineScope';
 import { t, language } from '../i18n';
@@ -133,7 +134,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
         </span>
         <span className={styles.toolbarActions}>
           <button className="btn-secondary" disabled={chosen.length === 0} onClick={() => calendar(chosen)}>
-            <CalendarPlus size={15} /> {t('Add selected to calendar')}{chosen.length > 0 ? ` (${chosen.length})` : ''}
+            <CalendarPlus size={15} /> {t('Add selected to calendar')}{chosen.length > 0 ? ` (${count(chosen.length)})` : ''}
           </button>
           <button className="btn-secondary" onClick={() => calendar([])} title={t('All deadlines from today on, as a calendar file for Outlook, Google or your phone')}>
             <CalendarPlus size={15} /> {t('Add all to calendar')}
@@ -156,25 +157,25 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
               <div className={styles.meta}>
                 <span className={styles[`kind_${d.kind}`]}>{kindLabel(d)}</span>
                 {d.done
-                  ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: d.done_by }) : t('Done')}</span>
+                  ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: isolate(d.done_by) }) : t('Done')}</span>
                   : <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>}
                 {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
                 {d.reminder_active && <span className={styles.bell} title={t('Reminder is on')}><BellRing size={13} /> {t('Reminder due')}</span>}
               </div>
-              <div className={styles.who}>{d.title || d.sender || d.filename}</div>
+              <div className={styles.who}><bdi>{d.title || d.sender || d.filename}</bdi></div>
               {d.notice && <div className={styles.copies}>{t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}</div>}
-              <button className={styles.text} onClick={() => onOpen(d)} title={t('Show on page {page}: {text}', { page: d.page, text: d.text })}>
+              <button className={styles.text} dir="auto" onClick={() => onOpen(d)} title={t('Show on page {page}: {text}', { page: d.page, text: isolate(d.text) })}>
                 {d.text}
               </button>
               <button className={styles.source} onClick={() => onOpen(d)}>
-                {d.filename} · {t('Page {page}', { page: d.page })}{d.line ? `, ${t('line {line}', { line: d.line })}` : ''}
+                <bdi>{d.filename}</bdi> · {t('Page {page}', { page: d.page })}{d.line ? `, ${t('line {line}', { line: d.line })}` : ''}
               </button>
               {(d.sources || []).length > 1 && (
                 <div className={styles.copies}>
                   <span>{t('Same letter also in:')}</span>
                   {d.sources.slice(1).map((c) => (
                     <button key={c.key} className={styles.source} onClick={() => onOpen({ ...d, scope: c.scope, document_id: c.document_id, workspace_id: c.workspace_id, page: c.page })}>
-                      {c.filename}
+                      <bdi>{c.filename}</bdi>
                     </button>
                   ))}
                 </div>
@@ -253,7 +254,7 @@ export function DueReminders({ token, onOpen, onShowAll }) {
             <button className={styles.reminderMain} onClick={() => onOpen(d)}>
               <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}</span>
               <strong>{fmtDate(d.date, { day: 'numeric', month: 'short' })}</strong>
-              <span>{kindLabel(d)}: {d.title || d.sender || d.filename}</span>
+              <span>{kindLabel(d)}: <bdi>{d.title || d.sender || d.filename}</bdi></span>
               {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
             </button>
             <button className={styles.gotIt} onClick={() => markDone(d)} title={t('Mark this deadline done; the letter stays in the inbox')}>

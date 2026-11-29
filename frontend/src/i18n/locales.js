@@ -74,6 +74,32 @@ function gregorian(tag) {
   return tag.includes('-u-') ? `${tag}-ca-gregory` : `${tag}-u-ca-gregory`;
 }
 
+/**
+ * The digit rule (§53): every number the app itself writes (counts, pages, days, years, sizes, speeds, and every
+ * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("\u06F5 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631",
+ * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
+ * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
+ * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter.
+ * Groups only from five digits on, so a year stays "2027" (not "2.027") and 12345 becomes "12.345".
+ */
+export function formatCount(value, locale, { grouping = true } = {}) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value ?? '');
+  try {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: grouping ? 'min2' : false }).format(n);
+  } catch (_) {
+    return String(value);
+  }
+}
+
+/** The placeholder values of t(): numbers in the locale (formatCount), everything else as it is. */
+export function formatValues(values, locale) {
+  if (!values) return values;
+  const out = {};
+  for (const [k, v] of Object.entries(values)) out[k] = typeof v === 'number' ? formatCount(v, locale) : v;
+  return out;
+}
+
 /** A number as money in a currency, in the locale ("$1,234.56", "1.234,56 $", "1 234,56 €"). */
 export function formatMoney(value, currency, locale, decimals = 2) {
   try {

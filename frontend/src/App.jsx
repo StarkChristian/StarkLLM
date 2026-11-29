@@ -1473,7 +1473,7 @@ export default function App() {
         const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
         errorMsg = t('The file is too large ({size} MB). Files can be up to 100 MB.', { size: sizeMB });
       } else if (response.status === 502 || response.status === 503 || response.status === 504) {
-        errorMsg = t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: response.status });
+        errorMsg = t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: String(response.status) });
       } else {
         // Try to parse JSON detail from the backend
         const err = await response.json().catch(() => null);
@@ -1482,7 +1482,7 @@ export default function App() {
         } else {
           // Fallback: try to read the raw text body for clues
           const rawText = err ? JSON.stringify(err) : await response.text().catch(() => '');
-          errorMsg = t('Upload failed (HTTP {status})', { status: response.status }) + (rawText ? ': ' + rawText.substring(0, 200) : '');
+          errorMsg = t('Upload failed (HTTP {status})', { status: String(response.status) }) + (rawText ? ': ' + rawText.substring(0, 200) : '');
         }
       }
       setMessages(prev => {

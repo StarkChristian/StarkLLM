@@ -5,7 +5,7 @@
 // The language is the user's choice in Settings, else the language of the system when there is a file for it, else
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
-import { SOURCE_LANGUAGE, languageList, pickLanguage, localeFor, applyLanguage } from './locales.js';
+import { SOURCE_LANGUAGE, languageList, pickLanguage, localeFor, applyLanguage, formatValues } from './locales.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -48,10 +48,15 @@ export function setLanguage(code) {
   window.location.reload();
 }
 
+// numbers in {placeholders} are written in the locale's digits (locales.js, formatCount: the digit rule of §53)
+let valueLocale = null;
 export function t(text, values) {
   const dict = DICTIONARIES[current];
   let out = (dict && dict[text]) || text;
-  if (values) out = out.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
+  if (values) {
+    const shown = formatValues(values, valueLocale || (valueLocale = locale()));
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
+  }
   return out;
 }
 

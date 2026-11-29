@@ -55,12 +55,12 @@ export default function SourcesModal({ labels, evidence, loadEvidence, onClose, 
                     <div className={styles.sourceHead}>
                       <span className={styles.file}>
                         {e.scope === 'kb' ? <Database size={15} /> : <FileText size={15} />}
-                        <span>{e.file}</span>
+                        <bdi>{e.file}</bdi>
                       </span>
                       {locator && <span className={styles.where}>{readableLocator(locator)}</span>}
                     </div>
                     {e.passages && e.passages.map((p, i) => (
-                      <blockquote key={i} className={styles.passage}>{p}</blockquote>
+                      <blockquote key={i} className={`${styles.passage} doc-text`} dir="auto">{p}</blockquote>
                     ))}
                     {e.scope === 'ws' && e.document_id && onOpenDocument && (
                       <button className={styles.open} onClick={() => onOpenDocument(e)}>

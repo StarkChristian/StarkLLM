@@ -197,13 +197,13 @@ function FolderBrowser({ token, onSelect }) {
                 const newPath = `${browseData.path}/${entry.name}`.replace(/\/+/g, '/');
                 browse(newPath);
               }}
-              title={entry.is_dir ? `Double-click to open ${entry.name}` : entry.name}
+              title={entry.is_dir ? t('Double-click to open {name}', { name: entry.name }) : entry.name}
             >
               {entry.is_dir
                 ? <FolderOpen size={14} style={{ color: 'var(--accent-bright)', flexShrink: 0 }} />
                 : <File size={13} style={{ opacity: 0.45, flexShrink: 0 }} />
               }
-              <span className={styles.browserEntryName}>{entry.name}</span>
+              <span className={styles.browserEntryName} dir="auto">{entry.name}</span>
               {entry.is_dir && (
                 <button 
                   className={styles.browserOpenBtn}

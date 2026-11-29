@@ -17,6 +17,7 @@ TRANSLATIONS = re.compile(
     r"^(frontend/src/i18n/(ar|fa)\.json"
     r"|desktop/locales/(ar|fa)\.json"
     r"|desktop/unlock\.html"
+    r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
     r"|mobile/android/app/src/main/res/values-(ar|fa)/strings\.xml"
     r"|backend/app/services/deadlines_service\.py"
     r"|backend/tests/test_deadlines\.py"

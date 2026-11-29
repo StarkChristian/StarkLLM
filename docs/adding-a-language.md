@@ -20,7 +20,14 @@ Arabic, Persian, Simplified Chinese and Japanese (Android: `values-ar`, `values-
 translated; Arabic and Persian are laid out from right to left (`dir="rtl"`, CSS logical properties such as
 `margin-inline-start`, mirrored arrows; code, paths, IBANs and amounts stay left to right). Fonts are the system fonts
 of Windows (Segoe UI for Arabic and Persian, Microsoft YaHei, Yu Gothic UI), so nothing is added to the installer.
-Dates in Arabic and Persian stay Gregorian (letters and deadlines are) in the digits of the locale. Not done yet: letter
+Dates in Arabic and Persian stay Gregorian (letters and deadlines are) in the digits of the locale.
+**One digit system per language** (§53, `formatCount` in `frontend/src/i18n/locales.js`): every number the app writes
+itself (counts, pages, days, years, sizes, and every number passed to `t()`) uses the locale's digits, the same as the
+dates: Persian digits (U+06F0 to U+06F9) in the Persian UI, also in the Persian texts that hold counts, Latin digits in the Arabic UI (`ar`,
+as the dates since #196). Text from a document or typed by someone keeps its digits: file names, IDs, reference
+numbers, code, and amounts quoted from a letter. Such left-to-right values sit in `<bdi>` (or `isolate()` of
+`utils/bidi.js` inside a text) so the right-to-left layout does not reorder them, and the text of a document takes the
+direction of its own paragraphs (`dir="auto"`, class `doc-text`). Not done yet: letter
 rules (part 2) for these four languages, the tax-pack export (its file names are ASCII, so it stays English), and the
 question words in `payments_overview.py` and `source_quality.py`.
 
@@ -38,7 +45,10 @@ the English text otherwise. So a missing translation shows English, never a key.
 1. Copy `frontend/src/i18n/fr.json` (or `de.json`) to `frontend/src/i18n/<code>.json` (the code is the ISO 639-1 letter code: `fr`,
    `es`, `it`, `tr`, ...). The key stays English, the value is the translation. `{name}` placeholders must stay the same.
 2. Run `cd frontend && npm run i18n:check`. It checks every file in `src/i18n` against every `t('...')` in the code:
-   missing translations, texts that are not used any more, placeholders that differ.
+   missing translations, texts that are not used any more, placeholders that differ. It also fails on English written
+   into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
+   connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
+   `desktop/connections-core.js`.
 3. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
    browser knows the names), and it is chosen automatically when the system language is that language. Right-to-left
    languages (`ar`, `fa`, `he`, `ur`) set the page direction by themselves.

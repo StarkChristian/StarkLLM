@@ -4,6 +4,8 @@ import styles from './Settings.module.css';
 import own from './OcrSettings.module.css';
 import { useToast } from './Toast';
 import { t } from '../i18n';
+import { UI_LOCALE } from '../utils/locale';
+import { ocrLanguageName } from '../utils/ocrLanguages';
 
 // The languages photos and scans are read in (Tesseract, on this PC). English and German come with the program; any
 // other language is a download of a few MB, only when asked here. Changing languages is for the administrator.
@@ -72,7 +74,7 @@ export default function OcrSettings({ token }) {
         <p className={styles.panelDesc}>{t('Text recognition is not available on this installation. Pictures are described by the image model instead.')}</p>
       )}
       {info.missing.length > 0 && (
-        <p className={own.warn}>{t('Not installed: {codes}. They are skipped.', { codes: info.missing.join(', ') })}</p>
+        <p className={own.warn}>{t('Not installed: {codes}. They are skipped.', { codes: info.missing.map((c) => ocrLanguageName(c, UI_LOCALE, c)).join(', ') })}</p>
       )}
       <ul className={own.list}>
         {info.catalog.map((lang) => (
@@ -84,7 +86,7 @@ export default function OcrSettings({ token }) {
                 disabled={!lang.installed || busy !== null}
                 onChange={() => toggle(lang.code)}
               />
-              <span>{lang.name}</span>
+              <span>{ocrLanguageName(lang.code, UI_LOCALE, lang.name)}</span>
               <code>{lang.code}</code>
             </label>
             {lang.installed ? (

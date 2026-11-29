@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from 'lucide-react';
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
+import { count } from '../utils/locale';
 import { readOffline, setOffline, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
@@ -10,6 +11,8 @@ import ScheduledWebTasks from './ScheduledWebTasks';
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
 // path, a search term or a file name.
 
+// Every feature of the network layers (backend/app/core/netguard.py, desktop/netguard.js) has a name here; the i18n
+// check fails when one is missing (§53: the raw key "connection_install" was shown).
 function featureLabel(key) {
   switch (key) {
     case 'model_download': return t('AI model download');
@@ -35,8 +38,10 @@ function featureLabel(key) {
     case 'phone_direct': return t('Phones away from home (direct)');
     case 'port_mapping': return t('Router port for phones (UPnP / NAT-PMP)');
     case 'web_task': return t('Web task (StarkLLM browser window)');
+    case 'mcp': return t('Tool server (MCP) you added');
+    case 'connection_install': return t('Connection package download');
     case 'unattributed': return t('Not through the network layer');
-    default: return key;
+    default: return t('Other connection');
   }
 }
 
@@ -50,9 +55,9 @@ function outcomeLabel(o, error) {
 
 function bytes(n) {
   if (n === null || n === undefined) return '–';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1)} MB`;
+  if (n < 1024) return `${count(n)} B`;
+  if (n < 1024 * 1024) return `${count(Math.round(n / 102.4) / 10)} KB`;
+  return `${count(Math.round(n / 1024 / 102.4) / 10)} MB`;
 }
 
 export default function PrivacyPanel({ token }) {

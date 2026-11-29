@@ -255,8 +255,8 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
                         {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
                       </span>
-                      <span className={styles.dateText}>{d.text}</span>
-                      <span className={styles.dateSource}>{d.filename} · {t('Page {page}', { page: d.page })}</span>
+                      <span className={styles.dateText} dir="auto">{d.text}</span>
+                      <span className={styles.dateSource}><bdi>{d.filename}</bdi> · {t('Page {page}', { page: d.page })}</span>
                     </span>
                   </button>
                 </li>
@@ -289,12 +289,12 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                 <li key={`${doc.scope}-${doc.id}`}>
                   <button className={styles.docRow} onClick={() => openDoc({ ...doc, document_id: doc.id })}>
                     <span className={styles.docIcon}>{IMAGE_TYPES.has((doc.file_type || '').toLowerCase()) ? <Image size={16} /> : <FileText size={16} />}</span>
-                    <span className={styles.docName}>{doc.filename}</span>
+                    <span className={styles.docName} dir="auto">{doc.filename}</span>
                     {doc.replaced && <span className={styles.docReplaced}>{t('Replaced by a newer letter')}</span>}
                     {doc.suspicious && <span className={styles.docSuspicious}>{t('Possible scam')}</span>}
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
                     <span className={styles.docWhere}>
-                      {doc.scope === 'kb' ? t('Knowledge base') : doc.workspace}
+                      {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
                       {doc.added ? ` · ${new Date(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
                     </span>
                   </button>
