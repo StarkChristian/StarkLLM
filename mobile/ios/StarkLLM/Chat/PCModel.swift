@@ -27,6 +27,9 @@ final class PCModel {
     /// the chat whose answer is coming in: one at a time, and it goes on when its screen is left
     var answering: ChatModel?
 
+    /// the document or photo that is being sent, one at a time
+    var upload: UploadModel?
+
     var workspaceID: Int { didSet { prefs.set(workspaceID, forKey: key("workspace")) } }
     var model: String? { didSet { prefs.set(model, forKey: key("model")) } }
     var useKnowledgeBase: Bool { didSet { prefs.set(useKnowledgeBase, forKey: key("kb")) } }
@@ -85,6 +88,7 @@ final class PCModel {
     /// the pairing ends: nothing of this PC stays in the settings
     func forgetChoices() {
         answering?.stop()
+        upload?.cancel()
         for name in ["workspace", "model", "kb"] { prefs.removeObject(forKey: key(name)) }
     }
 
@@ -172,6 +176,24 @@ final class PCModel {
             }
             if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
         }
+    }
+
+    /// after a new document was read; without a notice when it does not work
+    func refreshDeadlines() async {
+        if let d = try? await service.deadlines() { deadlines = d.deadlines }
+    }
+
+    // MARK: sending documents and photos
+
+    func send(_ file: UploadFile, to workspace: Workspace) {
+        guard upload?.isSending != true else {
+            file.delete()
+            return
+        }
+        upload?.cancel()      // the one before was sent; the PC goes on reading it
+        let next = UploadModel(name: file.name, workspace: workspace)
+        upload = next
+        next.start(file, pc: self)
     }
 
     // MARK: chats

@@ -1,0 +1,115 @@
+import Foundation
+import StarkCore
+import Testing
+import UIKit
+import UniformTypeIdentifiers
+@testable import StarkLLM
+
+/// Files and photos on their way to the PC
+@MainActor
+@Suite(.serialized)
+struct UploadTests {
+    let letters = Workspace(id: 1, name: "Letters")
+
+    @Test func aFileIsSentReadByThePcAndDeletedHere() async throws {
+        let service = FakeChat()
+        service.statuses = ["extracting", "embedding", "indexed"]
+        let pc = model(service)
+        let file = try UploadFile.from(try source("brief.pdf", Data("%PDF".utf8)))
+        let upload = UploadModel(name: file.name, workspace: letters)
+        #expect(FileManager.default.fileExists(atPath: file.url.path))
+        upload.start(file, pc: pc, poll: .milliseconds(5))
+        await until { upload.phase == .ready }
+        #expect(service.uploaded == ["1 brief.pdf application/pdf"])
+        #expect(service.statusCalls == 3)
+        #expect(!FileManager.default.fileExists(atPath: file.url.path))
+        #expect(upload.text == String(localized: "upload_ready"))
+    }
+
+    @Test func aFileThePcCannotRead() async throws {
+        let service = FakeChat()
+        service.statuses = ["failed"]
+        let upload = UploadModel(name: "a.pdf", workspace: letters)
+        upload.start(try UploadFile.from(try source("a.pdf", Data([1]))), pc: model(service), poll: .milliseconds(5))
+        await until { upload.phase == .failed(String(localized: "upload_unreadable")) }
+    }
+
+    @Test func aRefusedUploadSaysWhyAndLeavesNothing() async throws {
+        let service = FakeChat()
+        service.uploadFails = .notAllowed
+        let pc = model(service)
+        let file = try UploadFile.from(try source("a.txt", Data([1])))
+        let upload = UploadModel(name: "a.txt", workspace: letters)
+        upload.start(file, pc: pc)
+        await until { upload.phase == .failed(String(localized: "error_not_allowed")) }
+        #expect(pc.notice == nil && !FileManager.default.fileExists(atPath: file.url.path))
+    }
+
+    @Test func cancelStopsAndLeavesNothing() async throws {
+        let service = FakeChat()
+        service.uploadHangs = true
+        let file = try UploadFile.from(try source("a.txt", Data([1])))
+        let upload = UploadModel(name: "a.txt", workspace: letters)
+        upload.start(file, pc: model(service))
+        await until { service.uploaded.count == 1 && upload.phase == .sending(0.5) }
+        upload.cancel()
+        await until { !FileManager.default.fileExists(atPath: file.url.path) }
+        #expect(upload.isSending && service.statusCalls == 0)
+    }
+
+    @Test func oneUploadAtATime() async throws {
+        let service = FakeChat()
+        service.uploadHangs = true
+        let pc = model(service)
+        let second = try UploadFile.from(try source("b.txt", Data([1])))
+        pc.send(try UploadFile.from(try source("a.txt", Data([1]))), to: letters)
+        pc.send(second, to: letters)
+        #expect(pc.upload?.name == "a.txt" && !FileManager.default.fileExists(atPath: second.url.path))
+        pc.upload?.cancel()
+    }
+
+    @Test func onlyWhatThePcTakes() throws {
+        #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(try source("a.exe", Data([1]))) }
+        #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(try source("empty.pdf", Data())) }
+        let big = try source("big.pdf", Data([1]))
+        let handle = try FileHandle(forWritingTo: big)
+        try handle.truncate(atOffset: UInt64(UploadFile.maxSize + 1))
+        try handle.close()
+        #expect(throws: UploadFile.Refused.tooLarge) { _ = try UploadFile.from(big) }
+        #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(imageData: Data("no image".utf8)) }
+    }
+
+    @Test func photosBecomeAFormatThePcReads() throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 20, height: 10)).image { $0.fill(CGRect(x: 0, y: 0, width: 20, height: 10)) }
+        let camera = try UploadFile.from(image: image)
+        #expect(camera.name.hasSuffix(".jpg") && camera.mimeType == "image/jpeg")
+        #expect(camera.name.unicodeScalars.allSatisfy { $0 != "\u{200F}" })
+        let png = try UploadFile.from(imageData: try #require(image.pngData()))
+        #expect(png.name.hasSuffix(".png"))
+        if let heic = image.heicData() {
+            let file = try UploadFile.from(try source("IMG_1.HEIC", heic))
+            #expect(file.name == "IMG_1.jpg" && file.mimeType == "image/jpeg")
+            #expect(try Data(contentsOf: file.url).starts(with: [0xFF, 0xD8]))
+        }
+        UploadFile.clear()
+        #expect(!FileManager.default.fileExists(atPath: camera.url.path))
+    }
+
+    private func source(_ name: String, _ data: Data) throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent(name)
+        try data.write(to: url)
+        return url
+    }
+
+    private func model(_ service: FakeChat) -> PCModel {
+        PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
+                prefs: UserDefaults(suiteName: UUID().uuidString)!)
+    }
+
+    private func until(_ done: () -> Bool) async {
+        for _ in 0..<300 where !done() { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(done())
+    }
+}

@@ -40,6 +40,15 @@ struct RelayTests {
                                                        mimeType: "image/jpeg"))
         #expect(String(decoding: upload, as: UTF8.self).contains("/api/v1/documents/1/upload"))
 
+        // the same from a file, in pieces
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try photo.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let pieces = Numbers()
+        _ = try await away.checked(.upload("/api/v1/documents/1/upload", file: file, fileName: "brief.jpg", mimeType: "image/jpeg",
+                                           onProgress: { pieces.add($0) }))
+        #expect(pieces.values.last == 1)
+
         // pairing never through the relay
         await #expect {
             _ = try await away.pair(code: pc.code, deviceName: "x")

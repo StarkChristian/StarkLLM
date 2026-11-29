@@ -26,8 +26,12 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starklink-relay-'));
   const engine = http.createServer((req, res) => {
-    res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(req.url.startsWith('/api/v1/workspaces') ? [{ id: 1, name: 'Briefe' }] : { ok: true, url: req.url }));
+    // like the real engine: an upload is answered after it was read
+    req.resume();
+    req.on('end', () => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(req.url.startsWith('/api/v1/workspaces') ? [{ id: 1, name: 'Briefe' }] : { ok: true, url: req.url }));
+    });
   });
   await listen(engine);
   const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay') });
