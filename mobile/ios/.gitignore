@@ -5,3 +5,6 @@ build/
 DerivedData/
 *.xcresult
 xcuserdata/
+# Swift Package Manager
+.build/
+.swiftpm/
