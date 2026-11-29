@@ -118,10 +118,13 @@ final class PreambleHandler: ChannelInboundHandler, RemovableChannelHandler, @un
 /// The relay sees encrypted bytes only.
 struct RelayTransport: Transport {
     let url: URL
+    /// tests only: a relay on this machine without TLS (relay/server.js as in its own tests); the app needs wss://
+    var plainForTesting = false
 
     func connect(group: EventLoopGroup, timeout: TimeAmount) async throws -> Channel {
-        guard url.scheme == "wss", let host = url.host else { throw LinkError.relayRefused("bad address") }
-        let port = url.port ?? 443
+        let plain = plainForTesting && url.scheme == "ws"
+        guard url.scheme == "wss" || plain, let host = url.host else { throw LinkError.relayRefused("bad address") }
+        let port = url.port ?? (plain ? 80 : 443)
         let path = (url.path.isEmpty ? "/" : url.path) + (url.query.map { "?" + $0 } ?? "")
         let ready = group.next().makePromise(of: Void.self)
         let upgraded = group.next().makePromise(of: Void.self)
@@ -130,12 +133,16 @@ struct RelayTransport: Transport {
             .connectTimeout(timeout)
             .channelInitializer { channel in
                 channel.eventLoop.makeCompletedFuture {
-                    try channel.pipeline.syncOperations.addHandler(NIOSSLClientHandler(context: tls, serverHostname: host))
+                    if !plain {
+                        try channel.pipeline.syncOperations.addHandler(NIOSSLClientHandler(context: tls, serverHostname: host))
+                    }
                     let upgrader = NIOWebSocketClientUpgrader(
                         maxFrameSize: 1 << 20,
                         automaticErrorHandling: true,
                         upgradePipelineHandler: { channel, _ in
                             channel.eventLoop.makeCompletedFuture {
+                                // the HTTP part is over: from here on the bytes are WebSocket frames
+                                channel.pipeline.syncOperations.removeHandler(name: UpgradeRequest.name, promise: nil)
                                 try channel.pipeline.syncOperations.addHandler(RelayBridge(ready: ready), name: RelayBridge.name)
                                 upgraded.succeed()
                             }
@@ -146,7 +153,8 @@ struct RelayTransport: Transport {
                         completionHandler: { _ in }
                     )
                     try channel.pipeline.syncOperations.addHTTPClientHandlers(withClientUpgrade: config)
-                    try channel.pipeline.syncOperations.addHandler(UpgradeRequest(host: host, path: path, failed: upgraded))
+                    try channel.pipeline.syncOperations.addHandler(UpgradeRequest(host: host, path: path, failed: upgraded),
+                                                                   name: UpgradeRequest.name)
                 }
             }
             .connect(host: host, port: port)
@@ -169,6 +177,7 @@ struct RelayTransport: Transport {
 /// Sends the HTTP request that asks the relay for the WebSocket; an answer without the upgrade (the PC is unknown or
 /// offline: the relay answers with a status) fails the connection.
 final class UpgradeRequest: ChannelInboundHandler, RemovableChannelHandler, @unchecked Sendable {
+    static let name = "starkllm.upgrade"
     typealias InboundIn = HTTPClientResponsePart
     typealias OutboundOut = HTTPClientRequestPart
 
@@ -185,7 +194,6 @@ final class UpgradeRequest: ChannelInboundHandler, RemovableChannelHandler, @unc
     func channelActive(context: ChannelHandlerContext) {
         var head = HTTPRequestHead(version: .http1_1, method: .GET, uri: path)
         head.headers.add(name: "Host", value: host)
-        head.headers.add(name: "Content-Length", value: "0")
         context.write(wrapOutboundOut(.head(head)), promise: nil)
         context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil)
         context.fireChannelActive()

@@ -13,7 +13,8 @@ public actor PhoneLink {
     public let port: Int
     public let fingerprint: String
     private let token: String?
-    private let relayURL: URL?
+    private var relayURL: URL?
+    private var relayPlainForTesting = false
     private let group: EventLoopGroup
     private let tls: NIOSSLContext
     private var current: Way?
@@ -121,7 +122,7 @@ public actor PhoneLink {
         switch way {
         case .home(let address): HomeTransport(host: address, port: port)
         case .direct: direct
-        case .relay: relayURL.map(RelayTransport.init(url:))
+        case .relay: relayURL.map { RelayTransport(url: $0, plainForTesting: relayPlainForTesting) }
         }
     }
 
@@ -268,4 +269,11 @@ extension PhoneLink {
 
     /// tests only: a direct way to this machine, which `useDirect` refuses (only public addresses)
     func setDirectForTesting(_ transport: DirectTransport) { direct = transport }
+
+    /// tests only: the relay of relay/server.js on this machine (ws://, no TLS to the relay; the pinned TLS inside is
+    /// the same), which the pairing code's checks refuse
+    func setRelayForTesting(url: String, id: String) {
+        relayURL = Relay.phoneURL(relayURL: url, id: id)
+        relayPlainForTesting = true
+    }
 }
