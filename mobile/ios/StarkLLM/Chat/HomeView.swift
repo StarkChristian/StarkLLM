@@ -5,6 +5,7 @@ import SwiftUI
 /// documents come with their screens)
 struct HomeView: View {
     @Bindable var pc: PCModel
+    var onDeadlines: () -> Void = {}
     var onUnpair: () -> Void
     @State private var path = NavigationPath()
     @State private var input = ""
@@ -27,6 +28,21 @@ struct HomeView: View {
                         Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Color.secondary : Color.green)
                     }
                     .accessibilityElement(children: .combine)
+                }
+                if let deadlines = pc.deadlines {
+                    Section("nav_deadlines") {
+                        let next = openDeadlines(deadlines).prefix(3)
+                        if next.isEmpty { Text("no_deadlines").foregroundStyle(.secondary) }
+                        ForEach(next) { d in
+                            Button(action: onDeadlines) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    DeadlineWhen(deadline: d)
+                                    Text(verbatim: d.eventTitle).font(.footnote)
+                                }
+                                .foregroundStyle(Color.primary)
+                            }
+                        }
+                    }
                 }
                 if pc.recent.isEmpty, pc.workspace != nil {
                     Section { Suggestions(ask: ask).listRowSeparator(.hidden) }

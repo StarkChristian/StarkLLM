@@ -167,16 +167,14 @@ private struct AnswerView: View {
 /// Quoted words the PC did not find in the documents
 private struct UnverifiedQuotes: View {
     let quotes: [String]
-    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let amber = scheme == .dark ? Color(red: 1, green: 0.8, blue: 0.4) : Color(red: 0.48, green: 0.29, blue: 0)
         VStack(alignment: .leading, spacing: 4) {
             Label("unverified_quotes", systemImage: "exclamationmark.triangle.fill")
             ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
         }
         .font(.footnote)
-        .foregroundStyle(amber)
+        .foregroundStyle(Brand.amber)
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.orange.opacity(0.14), in: .rect(cornerRadius: 10))

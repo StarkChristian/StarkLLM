@@ -11,6 +11,8 @@ protocol ChatService: Sendable {
     func chats(workspaceID: Int) async throws -> [ChatSummary]
     func session(chatID: Int) async throws -> ChatSession
     func deleteChat(chatID: Int) async throws
+    func deadlines() async throws -> Deadlines
+    func setDeadlineDone(key: String, done: Bool) async throws
     /// sends a question; `onText` gets the whole answer so far. Returns the chat's id. Cancelling the task stops it.
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int
 }

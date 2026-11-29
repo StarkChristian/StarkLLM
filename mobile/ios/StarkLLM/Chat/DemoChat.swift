@@ -31,6 +31,17 @@ struct DemoChatService: ChatService {
                 documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
         ])
     }
+    func deadlines() async throws -> Deadlines {
+        try JSONDecoder().decode(Deadlines.self, from: Data(#"""
+        {"today":"2026-11-30","deadlines":[
+        {"key":"a","date":"2026-11-20","state":"overdue","days":-10,"sender":"City of Aachen","amount":"35,00 EUR","text":"Please pay by 20 November.","filename":"fine.pdf"},
+        {"key":"b","date":"2026-11-30","state":"today","days":0,"title":"Contract","text":"The contract ends today."},
+        {"key":"c","date":"2026-12-03","state":"soon","days":3,"sender":"Tax office","text":"Send the form.","filename":"tax.pdf"},
+        {"key":"d","date":"2026-12-15","state":"upcoming","days":15,"sender":"Stadtwerke Aachen GmbH","amount":"52,40 EUR","text":"The additional payment is due.","filename":"electricity.pdf"},
+        {"key":"e","date":"2026-11-01","state":"overdue","days":-29,"sender":"Library","text":"Return the book.","done":true}]}
+        """#.utf8))
+    }
+    func setDeadlineDone(key: String, done: Bool) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         try await Task.sleep(for: .seconds(2))
