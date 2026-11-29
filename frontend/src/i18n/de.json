@@ -1379,6 +1379,7 @@
   "Stop": "Stoppen",
   "Start": "Starten",
   "Remove the tool server “{name}”?": "Den Werkzeug-Server „{name}“ entfernen?",
+  "StarkLLM stops it and deletes its settings, its saved secrets and what StarkLLM installed for it. Your own files and folders stay as they are.": "StarkLLM beendet ihn und löscht seine Einstellungen, seine gespeicherten Geheimnisse und das, was StarkLLM für ihn installiert hat. Ihre eigenen Dateien und Ordner bleiben unverändert.",
   "This server offers no tools.": "Dieser Server bietet keine Werkzeuge an.",
   "Name": "Name",
   "Kind of server": "Art des Servers",

@@ -1379,6 +1379,7 @@
   "Stop": "Durdur",
   "Start": "Başlat",
   "Remove the tool server “{name}”?": "“{name}” araç sunucusu kaldırılsın mı?",
+  "StarkLLM stops it and deletes its settings, its saved secrets and what StarkLLM installed for it. Your own files and folders stay as they are.": "StarkLLM onu durdurur; ayarlarını, kayıtlı gizli bilgilerini ve StarkLLM’in onun için kurduklarını siler. Kendi dosyalarınız ve klasörleriniz olduğu gibi kalır.",
   "This server offers no tools.": "Bu sunucu araç sunmuyor.",
   "Name": "Ad",
   "Kind of server": "Sunucu türü",
