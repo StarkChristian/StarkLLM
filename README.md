@@ -78,6 +78,12 @@ Nothing to install beforehand. If Ollama is missing, StarkLLM offers "Install Ol
 3. **The first start downloads the AI models** (about 5 GB, depending on your graphics card; the splash screen shows the progress). The engine itself comes with the installer. Later starts take seconds.
 4. If something is missing (Ollama, a busy port, ...), the window says what and how to fix it; the log is in `%APPDATA%\StarkLLM\engine.log`.
 
+### Option A2: From the terminal
+In PowerShell: `irm https://starkllm.com/install.ps1 | iex` downloads the latest release, checks its SHA-256 and its
+signature ("Open Source Developer Christian Stark", Certum) and installs it for the current user without administrator
+rights. Options (`-Version`, `-NoRun` to only download and verify), the safer two-step form, winget and the coming Mac
+version: [docs/install-terminal.md](docs/install-terminal.md).
+
 ### Option B: Developer / Source Launch
 1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker).
 2. In the repository folder, execute:
