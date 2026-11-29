@@ -2023,5 +2023,8 @@
   "A web task in another chat is waiting for your answer.": "یک کار وب در گفتگوی دیگری منتظر پاسخ شماست.",
   "A web task is running in another chat.": "یک کار وب در گفتگوی دیگری در حال اجراست.",
   "Go to the web task": "رفتن به کار وب",
-  "Stop the web task": "متوقف کردن کار وب"
+  "Stop the web task": "متوقف کردن کار وب",
+  "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "دستیار هیچ پوشه‌ای مشخص نکرد. StarkLLM پوشهٔ این اتصال را وارد کرد: {folder}",
+  "The assistant left out {args}. StarkLLM filled it in.": "دستیار {args} را جا انداخت. StarkLLM آن را تکمیل کرد.",
+  "The result was sent to the assistant.": "نتیجه برای دستیار فرستاده شد."
 }

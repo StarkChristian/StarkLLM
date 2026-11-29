@@ -37,7 +37,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     call: (name, args, approval) => ipcRenderer.invoke('mcp:call', String(name || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, {
       confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''),
     }),
-    check: (name, chatId) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || '')),
+    check: (name, chatId, args) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : null),
     allowSession: (name) => ipcRenderer.invoke('mcp:allow-session', String(name || '')),
     acceptChanges: (id) => ipcRenderer.invoke('mcp:accept-changes', String(id || '')),
     stopAll: () => ipcRenderer.invoke('mcp:stop-all'),

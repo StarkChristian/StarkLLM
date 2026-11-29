@@ -187,11 +187,17 @@ function enabledTools() {
     if (!c || !c.conn) continue;
     for (const t of c.tools) {
       if ((s.enabledTools || []).includes(t.name) && !toolLocked(s, t.name)) {
-        out.push({ name: client.externalName(s.id, t.name), description: `${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters });
+        out.push({ name: client.externalName(s.id, t.name), description: `${t.description} (tool of "${s.name}")`.slice(0, 700), parameters: t.parameters, roots: core.rootsOf(s) });
       }
     }
   }
   return out.slice(0, 30);
+}
+
+// the JSON schema of a tool as its server sent it (mcp-client.js cleanTool)
+function toolSchema(l) {
+  const t = (l.c.tools || []).find((x) => x.name === l.p.tool);
+  return (t && t.parameters) || {};
 }
 
 function lookup(name) {
@@ -260,10 +266,14 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   }));
   ipcMain.handle('mcp:enabled-tools', allowed(async () => ({ tools: enabledTools() })));
   // what the tool card must ask: { tier, ask, canAllowSession, needsCheck, ... }
-  ipcMain.handle('mcp:check', allowed(async (_e, name, chatId) => {
+  // with the model's arguments: a required path it left out is filled with the connection's only folder, so the card
+  // shows what will run (§52)
+  ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args) => {
     const l = lookup(name);
     if (l.error) return l;
-    return { ok: true, ...policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId }), server: l.s.name };
+    const roots = core.rootsOf(l.s);
+    const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), args, roots) : null;
+    return { ok: true, ...policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId }), server: l.s.name, roots, fill };
   }));
   ipcMain.handle('mcp:allow-session', allowed(async (_e, name) => {
     const l = lookup(name);
@@ -279,10 +289,18 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (isOffline()) return { error: 'offline' };
     const a = approval && typeof approval === 'object' ? approval : {};
     const auth = policy.authorize({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId, approval: a });
+    const roots = core.rootsOf(s);
+    const fill = core.fillToolArgs(toolSchema(l), args, roots);
+    args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
     if (!auth.ok) {
       policy.audit({ ...base, outcome: 'refused', error: auth.error });
       return { error: auth.error };
+    }
+    // a required argument is missing: the tool does not run, and the model gets a result it can call again with
+    if (fill.missing.length) {
+      policy.audit({ ...base, outcome: 'invalid', error: `missing: ${fill.missing.join(', ')}` });
+      return { ok: true, result: core.missingArgsText(p.tool, fill.missing, roots), tier, invalid: true, filled: fill.filled };
     }
     log(`MCP call: ${s.name} / ${p.tool} (${tier})`);
     const t0 = Date.now();
@@ -290,7 +308,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
       const text = await client.callTool(c.conn, p.tool, args);
       policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto });
       policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, tool: p.tool });
-      return { ok: true, result: text, tier };
+      return { ok: true, result: text, tier, filled: fill.filled };
     } catch (e) {
       policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });
       throw e;
