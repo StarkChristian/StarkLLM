@@ -32,6 +32,8 @@ function featureLabel(key) {
     case 'ui': return t('Request of the app window');
     case 'phone_link': return t('Paired phone (incoming)');
     case 'phone_relay': return t('Phones away from home (StarkLLM relay)');
+    case 'phone_direct': return t('Phones away from home (direct)');
+    case 'port_mapping': return t('Router port for phones (UPnP / NAT-PMP)');
     case 'web_task': return t('Web task (StarkLLM browser window)');
     case 'unattributed': return t('Not through the network layer');
     default: return key;

@@ -1734,7 +1734,7 @@ export default function App() {
         )}
 
         {activeView === 'inbox' && (
-          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} />
+          <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
         )}
 
         {activeView === 'knowledge-base' && (

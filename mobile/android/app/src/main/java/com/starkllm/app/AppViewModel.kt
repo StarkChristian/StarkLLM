@@ -1,6 +1,8 @@
 package com.starkllm.app
 
 import android.app.Application
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.StringRes
@@ -23,11 +25,13 @@ import com.starkllm.app.data.PcStatus
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
+import com.starkllm.app.data.Route
 import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
+import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
@@ -145,10 +149,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // Wi-Fi <-> mobile data: the way to the PC is found again (home network, direct, relay; docs/phone-away.md)
+    private val networkWatch = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) { api?.networkChanged() }
+        override fun onLost(network: Network) { api?.networkChanged() }
+    }
+
+    init {
+        runCatching { app.getSystemService(ConnectivityManager::class.java)?.registerDefaultNetworkCallback(networkWatch) }
+    }
+
+    override fun onCleared() {
+        runCatching { getApplication<Application>().getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(networkWatch) }
+        super.onCleared()
+    }
+
     private fun connect(link: Link) {
-        api = StarkApi(link, onAddressWorked = { store.preferAddress(link.id, it) }, onRouteChanged = { away ->
-            // the top bar says "away" from the way the last answer really came, not only from the hello at the start
-            _state.update { s -> s.hello?.takeIf { it.viaRelay != away }?.let { s.copy(hello = it.copy(viaRelay = away)) } ?: s }
+        api = StarkApi(link, onAddressWorked = { store.preferAddress(link.id, it) }, onRouteChanged = { route ->
+            // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
+            // from the hello at the start
+            _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }
         })
     }
 

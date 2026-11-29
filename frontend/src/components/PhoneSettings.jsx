@@ -115,6 +115,17 @@ export default function PhoneSettings() {
     refused: t('The StarkLLM relay refused this PC.'), offline: t('Fully offline: phones away from home are off.'),
     off: t('No phone may be used away from home yet: allow it for a phone below.'),
   }[s] || '');
+  // the direct way (phone-direct.js) and the port on the home router (port-map.js), docs/phone-away.md
+  const setDirect = (on) => run('direct', async () => { check(await api.setDirect(on)); });
+  const setPortMap = (on) => run('portmap', async () => { check(await api.setPortMap(on)); });
+  const portMapText = (s) => ({
+    mapping: t('Asking the router for a port…'),
+    mapped: t('The router forwards a port to StarkLLM. Only your paired phones get past it; everything else is closed without an answer.'),
+    unavailable: t('The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6 or the relay.'),
+    'double-nat': t('The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6 or the relay.'),
+    offline: t('Fully offline: phones away from home are off.'),
+  }[s] || '');
+  const direct = status && status.direct;
 
   const toggle = () => run('enable', async () => {
     const s = check(await api.setEnabled(!(status && status.enabled)));
@@ -175,13 +186,37 @@ export default function PhoneSettings() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
             <div>
               <strong>{t('Phones away from home')}</strong>
-              <div className={styles.hint}>{t('A phone you allow below can also reach this PC when it is not in your home network, through the StarkLLM relay. The connection stays encrypted from the phone to this PC: the relay passes on encrypted bytes only and never sees a question, an answer or a document.')}</div>
+              <div className={styles.hint}>{t('A phone you allow below can also reach this PC when it is not in your home network: directly where the networks allow it, otherwise through the StarkLLM relay. The connection stays encrypted from the phone to this PC: the relay passes on encrypted bytes only and never sees a question, an answer or a document.')}</div>
               {status.away && <div className={styles.hint}>{relayText(status.relay.state)}</div>}
             </div>
             <button className={status.away ? 'btn-secondary' : 'btn-primary'} disabled={busy === 'away'} onClick={() => setAway(!status.away)}>
               {busy === 'away' ? <Loader size={16} className="spinner" /> : null} {status.away ? t('Turn off') : t('Turn on')}
             </button>
           </div>
+          {status.away && direct && direct.available && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input type="checkbox" checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={(e) => setDirect(e.target.checked)} />
+                {t('Try a direct connection first (faster; the relay stays the fallback)')}
+              </label>
+              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port.")}</div>
+              {direct.enabled && direct.active && (
+                <div className={styles.hint}>{direct.ipv6
+                  ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
+                  : t('This PC has no IPv6 address: a direct connection needs the port on the router, otherwise the relay is used.')}</div>
+              )}
+              {direct.enabled && direct.portMap && direct.portMap.available && (
+                <>
+                  <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <input type="checkbox" checked={Boolean(direct.portMap.enabled)} disabled={busy === 'portmap'} onChange={(e) => setPortMap(e.target.checked)} />
+                    {t('Open a port on the router for direct connections (UPnP / NAT-PMP)')}
+                  </label>
+                  <div className={styles.hint}>{t('Off unless you turn it on. StarkLLM then asks the router of your home network to forward one port to this PC, and removes it again when you turn this off or quit StarkLLM.')}</div>
+                  {direct.portMap.enabled && portMapText(direct.portMap.state) && <div className={styles.hint}>{portMapText(direct.portMap.state)}</div>}
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -232,7 +267,7 @@ export default function PhoneSettings() {
                 {status.away && status.relay && status.relay.available && (
                   <label className={styles.hint} style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 6 }}>
                     <input type="checkbox" checked={Boolean(d.away)} disabled={busy === `away-${d.id}`} onChange={(e) => setDeviceAway(d, e.target.checked)} />
-                    {t('Also away from home (through the relay)')}
+                    {t('Also away from home (directly or through the relay)')}
                   </label>
                 )}
               </div>

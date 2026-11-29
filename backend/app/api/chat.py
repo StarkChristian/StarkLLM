@@ -15,7 +15,7 @@ from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackend
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
-    is_payment_question, letter_rows, named_letters, overview_block, relative_time,
+    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, language_name
@@ -25,6 +25,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import untrusted
 from app.services import source_quality
+from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -263,27 +264,28 @@ def _with_neighbours(results, workspace_id: int, user_id: int, budget: int = NEI
 
 
 def _mark_replaced(results, workspace_id: int, user_id: int):
-    """Letters a later letter of the same sender replaces ("ersetzt die Abrechnung vom 20.10.2026") are marked, and the
-    replacing letter is added when it was not retrieved, so the answer uses the valid one. Returns the new list."""
-    from app.services.dates_service import letter_date, replaced_letters, sender
+    """Letters a later letter of the same sender replaces ("ersetzt die Abrechnung vom 20.10.2026", "annule et remplace
+    la facture n° FB-2611-30482") are marked, and the replacing letter is added when it was not retrieved, so the
+    answer uses the valid one. Returns the new list."""
+    from app.services.corrections import INDEX_WORDS, correction, replaces_passage
     if not results:
         return results
     try:
         col = rag_service.get_or_create_collection(workspace_id, user_id)
-        got = col.get(where_document={"$or": [{"$contains": "ersetzt"}, {"$contains": "replaces"}, {"$contains": "supersedes"}]},
+        got = col.get(where_document={"$or": [{"$contains": w} for w in INDEX_WORDS]},
                       include=["documents", "metadatas"], limit=50)
-        replacing = {}
-        for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-            for when in replaced_letters(text):
-                replacing[(sender(text), when)] = {"content": text, "metadata": meta or {}}
+        replacing = [{"content": text, "metadata": meta or {}}
+                     for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []) if correction(text)]
         if not replacing:
             return results
         out = list(results)
         have = {(r.get("metadata") or {}).get("source") for r in out}
         for r in results:
             text = r.get("content") or ""
-            newer = replacing.get((sender(text), letter_date(text)))
-            if newer and (newer["metadata"].get("source") != (r.get("metadata") or {}).get("source")):
+            source = (r.get("metadata") or {}).get("source")
+            newer = next((n for n in replacing if n["metadata"].get("source") != source
+                          and replaces_passage(n["content"], text)), None)
+            if newer:
                 r["replaced_by"] = _citation_filename(newer["metadata"])
                 if newer["metadata"].get("source") not in have:
                     out.insert(0, dict(newer))
@@ -337,6 +339,22 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
     return _LANGUAGE_CODES.get(language_of(message) or "") or ((ui_language or "").lower().split("-")[0] or None)
 
 
+def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
+    """(the text to search with, the workspace files to prefer) for a follow-up question: the question before it and
+    the documents its answer used (services/follow_up.py). The messages after the question being answered now (a first
+    answer when two models are compared) are not looked at."""
+    rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id)
+            .order_by(models.Message.created_at.desc()).limit(12).all())
+    rows.reverse()
+    cut = next((i for i in range(len(rows) - 1, -1, -1) if rows[i].role == "user" and rows[i].content == message),
+               len(rows))
+    question, docs = previous_turn([(m.role, m.content, m.sources) for m in rows[:cut]])
+    ids = [doc_id for scope, doc_id in docs if scope == "ws"]
+    paths = [p for (p,) in db.query(models.Document.filepath).filter(
+        models.Document.workspace_id == workspace_id, models.Document.id.in_(ids)).all()] if ids else []
+    return search_text(message, question), paths
+
+
 def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, message: str = "",
                    payment_question: bool = False, today: Optional[date] = None, lang: Optional[str] = None):
     """(prompt block, letters listed): the deadlines, payments and appointments in the user's letters.
@@ -355,8 +373,11 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # (by sender or file name); a small model otherwise took another letter's date from the list. Question words
     # never name a letter: "antes" and "payer" did, and a French and a Spanish answer missed two bills (N50).
     named = named_letters(message, rows) if message else []
-    if payment_question and rows and not (named and len(named) < len(rows)):
-        return overview_block(today, rows, lang), rows
+    # a question about a period ("What do I have to pay in December?") is about every letter with a payment in it,
+    # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
+    period = asked_period(message, today) if payment_question and message else None
+    if payment_question and rows and (period or not (named and len(named) < len(rows))):
+        return overview_block(today, rows, lang, message=message), rows
     if not dates:
         return "", []
     if named:
@@ -526,43 +547,169 @@ NO_GOOD_SOURCE_NOTE = (
     "documents. Do not mention or quote this check.\n")
 
 
-# words that are generic for the "not in any document" check but do name a letter ("Ist die Mahnung echt?")
-_NAMES_A_LETTER = {"mahnung", "rechnung", "rechnungen", "betrug", "zahlung", "beitrag"}
+# words that are generic for the "not in any document" check but do name a letter ("Ist die Mahnung echt?"): they
+# point at a document only when the question names no particular sender or subject of another one
+_NAMES_A_LETTER = {
+    "mahnung", "rechnung", "rechnungen", "betrug", "zahlung", "beitrag", "brief", "briefe", "schreiben", "bescheid",
+    "letter", "letters", "notice", "reminder", "invoice", "invoices", "statement", "scam", "fraud",
+    "lettre", "lettres", "facture", "factures", "courrier", "relance", "rappel", "arnaque", "escroquerie",
+    "carta", "cartas", "factura", "facturas", "aviso", "recibo", "recordatorio", "notificación", "estafa", "fraude",
+    "lettera", "lettere", "avviso", "fattura", "fatture", "bolletta", "bollette", "sollecito", "truffa",
+    "mektup", "mektubu", "fatura", "faturası", "faturam", "bildirim", "ihtarname", "hatırlatma", "dolandırıcılık", "sahte",
+}
+
+# Words of a question that name nothing in particular: function and question words, "amount", "year", "pay", "summarise",
+# "genuine". The red warning box above an answer about the rent (scenario round §49, fr/it/tr) came from such words:
+# "notre", "avant", "della", "quest'anno", "kadar" are in the fake letter too.
+_QUESTION_FILLER = {
+    # German
+    "meine", "meinen", "meiner", "meinem", "unser", "unsere", "unseren", "unserer", "unserem", "haben", "hatte",
+    "bekommen", "können", "sollte", "sollen", "müssen", "welche", "welcher", "welches", "diese", "dieser", "dieses",
+    "einen", "einer", "eines", "einem", "wegen", "bitte", "wieviel", "warum", "wofür", "woher", "dürfen", "schon",
+    "immer", "jetzt", "heute", "nicht", "bisher", "genau", "wirklich", "etwas", "alles", "allen", "ihnen", "ihrer",
+    "ihren", "zusammen", "fasse", "zusammenfassen", "erkläre", "erklären", "steht", "stehen", "nächste", "nächsten",
+    "zahlen", "bezahlen", "betrag", "jahres", "jahre", "monat", "monate", "gefälscht", "spätestens",
+    # English
+    "about", "which", "where", "there", "their", "these", "those", "would", "could", "should", "latest", "earliest",
+    "summarise", "summarize", "explain", "please", "still", "really", "genuine", "authentic", "against", "since",
+    "after", "before", "until", "every", "other", "first", "between", "within", "amount", "total", "price", "costs",
+    "year", "years", "month", "months", "today", "letters", "documents", "document", "according",
+    # French
+    "notre", "votre", "nôtre", "nous", "quand", "combien", "quelle", "quelles", "quels", "avant", "après", "depuis",
+    "partir", "cette", "celle", "celui", "comment", "pourquoi", "doit", "devons", "devez", "faire", "viennent",
+    "vient", "encore", "toujours", "entre", "jusqu", "résume", "résumez", "résumer", "explique", "expliquez", "pouvons",
+    "sommes", "avons", "avez", "leurs", "montant", "année", "années", "payer", "authentique", "vraie", "est-elle",
+    "est-ce", "demande", "selon", "prochaine", "prochain",
+    # Spanish
+    "cuándo", "cuando", "cuánto", "cuanto", "cuánta", "cuántas", "cuántos", "nuestro", "nuestra", "nuestros",
+    "nuestras", "tengo", "tiene", "tenemos", "puedo", "puede", "podemos", "hasta", "desde", "antes", "después",
+    "sobre", "entre", "quién", "dónde", "donde", "porque", "resume", "resumir", "explica", "debemos", "pagar",
+    "todavía", "mucho", "estas", "estos", "cuáles", "importe", "auténtica", "auténtico", "verdadera", "según",
+    "próxima", "próximo", "próximas", "próximos",
+    # Italian
+    "quando", "quanto", "quanta", "quanti", "quante", "nostro", "nostra", "nostri", "nostre", "posso", "possiamo",
+    "dobbiamo", "della", "delle", "dello", "degli", "dalla", "dalle", "nella", "nelle", "negli", "sulla", "sulle",
+    "quest", "questo", "questa", "questi", "queste", "quella", "quello", "rispetto", "prima", "dopo", "entro",
+    "perché", "riassumi", "riassumere", "spiega", "ancora", "sempre", "tutte", "tutti", "costa", "anche", "molto",
+    "importo", "pagare", "autentica", "autentico", "tardi", "secondo", "prossima", "prossimo",
+    # Turkish
+    "kadar", "nedir", "neden", "nasıl", "hangi", "hangisi", "benim", "bizim", "sizin", "zaman", "itibaren", "gelen",
+    "olarak", "yapılmış", "gerekiyor", "gerekir", "özetle", "açıkla", "toplam", "tutar", "tutarı", "güncel", "şimdi",
+    "bugün", "sonra", "önce", "arasında", "içinde", "gerçek", "ödemem", "ödeme", "ödemeli", "geçerli", "artıyor",
+    "sonraki",
+}
+# a question whether a letter is genuine: about the document the search found first, however it is worded
+_AUTHENTICITY = {
+    "echt", "gefälscht", "betrug", "genuine", "real", "fake", "authentic", "scam", "fraud", "authentique", "vraie",
+    "fausse", "arnaque", "auténtica", "auténtico", "verdadera", "falsa", "estafa", "autentica", "autentico", "vera",
+    "truffa", "gerçek", "sahte", "dolandırıcılık",
+}
+# acronyms a question may contain that name no letter in particular
+_COMMON_ACRONYMS = {"iban", "bic", "eur", "usd", "gbp", "try", "pdf", "png", "jpg", "kdv", "iva", "tva", "vat", "mwst"}
+_WORD = r"[^\W\d_]"
 
 
-def _about_words(message: str, file: str, text: str, generic: bool) -> bool:
-    head = (file or "") + " " + (text or "")[:600]
-    head = head.lower().replace("_", " ").replace("-", " ")
-    for word in re.findall(r"[a-zäöüß]{5,}", (message or "").lower()):
+def _lower(text: str) -> str:
+    return (text or "").replace("İ", "i").lower()
+
+
+def _question_words(message: str):
+    """(words, acronyms) of the question that may name a document: words of five letters or more, and short names in
+    capitals ("TARI", "BCE", "SGK"), which are matched as whole words."""
+    words = [w for w in re.findall(rf"{_WORD}{{5,}}", _lower(message)) if w not in _QUESTION_FILLER]
+    acronyms = [w.lower() for w in re.findall(rf"(?<!\w)[A-ZÄÖÜÇĞİŞ]{{3,4}}(?!\w)", message or "")
+                if w.lower() not in _COMMON_ACRONYMS]
+    return list(dict.fromkeys(words)), list(dict.fromkeys(acronyms))
+
+
+def _matched(message: str, file: str, text: str, generic: bool, whole: bool = False) -> set:
+    """The words of the question found in the document's file name and its beginning (sender, subject), or in all of
+    its text when whole. generic: only the words that name a kind of letter ("Mahnung"); else only the others."""
+    head = (file or "") + " " + ((text or "") if whole else (text or "")[:600])
+    head = _lower(head).replace("_", " ").replace("-", " ")
+    words, acronyms = _question_words(message)
+    found = set()
+    for word in words:
         if (word in _NAMES_A_LETTER) != generic:
             continue
-        if (word in _GENERIC_NOUNS and word not in _NAMES_A_LETTER) or word in {"meine", "meinen", "meiner", "haben", "bekommen", "können", "sollte",
-                                                "sollen", "welche", "diese", "dieser", "einen", "einer", "wegen", "bitte"}:
+        if word in _GENERIC_NOUNS and word not in _NAMES_A_LETTER:
             continue
         # from the start of a word: "inkassobüro" ~ "Inkasso", "zollgebühr" ~ "Zollgebühr", but not "kündigung" in
         # "Pfändungsankündigung"
-        if re.search(r"(?<![a-zäöüß])" + re.escape(word[:7]), head):
-            return True
-    return False
+        if re.search(rf"(?<!{_WORD})" + re.escape(word[:7]), head):
+            found.add(word)
+    if not generic:
+        found |= {a for a in acronyms if re.search(rf"(?<!{_WORD}){re.escape(a)}(?!{_WORD})", head)}
+    return found
+
+
+def _title(text: str) -> str:
+    """The first two lines of a document: normally its sender."""
+    return "\n".join([line for line in (text or "").splitlines() if line.strip()][:2])
+
+
+def _about_words(message: str, file: str, text: str, generic: bool) -> bool:
+    return bool(_matched(message, file, text, generic))
 
 
 def _is_about(message: str, file: str, text: str, others=()) -> bool:
     """Does the question refer to this document? Its sender, subject or file name shares a word with the question
     ("Finanzamt", "Inkasso", "Paket", "gewonnen"). A word that only names a kind of letter ("Mahnung") counts only
     when the question names no particular sender among the other documents: "Die Stadtwerke haben mir eine Mahnung
-    geschickt" is about the Stadtwerke, not about the tax office's reminder."""
-    if _about_words(message, file, text, generic=False):
+    geschickt" is about the Stadtwerke, not about the tax office's reminder. A document that shares fewer of the
+    question's words than another one, and no word of its own, is not the one meant."""
+    mine = _matched(message, file, text, generic=False)
+    if mine:
+        titled = _matched(message, file, _title(text), generic=False) & mine
+        for f, t in others:
+            if f == file:
+                continue
+            theirs = _matched(message, f, t, generic=False)
+            if mine < theirs:
+                return False
+            # the same words, but in the other document's name or sender and not in this one's: "my insurance" is
+            # the insurer's renewal ("Harbourline Insurance"), not the fake tax letter that mentions "National
+            # Insurance" further down
+            if mine <= theirs and not titled and _matched(message, f, _title(t), generic=False) & mine:
+                return False
         return True
     if not _about_words(message, file, text, generic=True):
         return False
     return not any(_about_words(message, f, t, generic=False) for f, t in others if f != file)
 
 
+def _vague(message: str) -> bool:
+    """A short question that names nothing in particular ("Was soll ich tun?", "Ist das echt?", "Is this letter
+    genuine?"): it is about the document the search found first. A longer one without names ("E quanto costa in più
+    rispetto a quest'anno?") follows an earlier question and is not about the first match."""
+    words, acronyms = _question_words(message)
+    if acronyms or not all(w in _NAMES_A_LETTER or w in _GENERIC_NOUNS for w in words):
+        return False
+    tokens = re.findall(rf"{_WORD}+", _lower(message))
+    return len(tokens) <= 6 or any(t in _AUTHENTICITY for t in tokens)
+
+
+def _numbers(text: str) -> set:
+    """Amounts and case numbers as digits ("1 248,60" -> "124860"); a year is in nearly every letter and is left out."""
+    out = set()
+    for n in re.findall(r"\d[\d.,\u00a0\u202f ]*\d", text or ""):
+        digits = re.sub(r"\D", "", n)
+        if len(digits) >= 3 and not (len(digits) == 4 and 1900 <= int(digits) <= 2100):
+            out.add(digits)
+    return out
+
+
+def _mentions(message: str, file: str, text: str) -> bool:
+    """The question shares a particular word or a number (an amount, a case number) with anything in the document."""
+    return bool(_matched(message, file, text, generic=False, whole=True) or (_numbers(message) & _numbers(text)))
+
+
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
-                       web_answered: bool = False) -> list:
+                       web_answered: bool = False, listed=()) -> list:
     """Rule-based warnings about the retrieved passages (see document_checks). When a passage asks for payment to an
     account, the other letters of the same sender in the workspace are looked up too, so a fake letter is compared
-    with the real ones even if those were not retrieved for this question."""
+    with the real ones even if those were not retrieved for this question. listed: files the answer is given as a
+    whole besides the passages (the letters of the payment overview); a warning about one of them is kept."""
     passages = [{"file": _citation_filename(r.get("metadata") or {}), "text": r.get("content") or ""}
                 for r in list(ws_results or []) + list(kb_results or [])]
     try:
@@ -593,8 +740,19 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     others = list(texts.items())
 
     def relevant(file):
+        text = texts.get(file, "")
+        if file in listed or _is_about(message, file, text, others):
+            return True
         # with web results, the best document match of a web question (VAT rate, weather) is no reason for a warning
-        return (file in top and not web_answered) or _is_about(message, file, texts.get(file, ""), others)
+        if file not in top or web_answered:
+            return False
+        # The best match counts for a question that names nothing in particular ("Was soll ich tun?", "Ist das
+        # echt?") or shares a word or an amount with it. A fake letter that the search put first for "De combien
+        # augmente notre loyer ?" is not (scenario round §49: the red box sat above 10 unrelated answers).
+        if any(_is_about(message, f, t, others) for f, t in others if f != file):
+            return False
+        # the only document found is the one the answer is built from
+        return len(retrieved) == 1 or _vague(message) or _mentions(message, file, text)
 
     out = []
     for f in found:
@@ -1024,6 +1182,18 @@ async def chat(
             is_rag_intent = True  # Web search behaves like RAG intent
 
         matched_filepaths = []
+        # a follow-up ("Und wie viel mehr kostet sie dann als bisher?") is searched with the question before it, and
+        # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
+        # sources and invented an amount)
+        retrieval_query = req.message
+        if req.chat_id and is_follow_up(req.message):
+            try:
+                retrieval_query, matched_filepaths = _follow_up_context(db, chat_obj.id, req.workspace_id, req.message)
+                if matched_filepaths:
+                    logger.info(f"Follow-up question: {len(matched_filepaths)} document(s) of the previous answer kept")
+            except Exception as e:
+                logger.warning(f"follow-up context skipped: {e}")
+                retrieval_query, matched_filepaths = req.message, []
 
         # ---- Do we have any documents the question could be about?
         # Retrieval must not depend on English trigger words in the message: as soon as the user has indexed
@@ -1119,7 +1289,7 @@ async def chat(
                     rag_service.query_merged,
                     workspace_id=req.workspace_id,
                     user_id=current_user.id,
-                    query_text=req.message,
+                    query_text=retrieval_query,
                     use_kb=use_kb_for_this_request,
                     n_results=n_results,
                     max_ws_chars=max_ws_chars,
@@ -1320,7 +1490,8 @@ async def chat(
                 if e["ui"] not in target:
                     target.append(e["ui"])
         warnings = (await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
-                                        req.message, bool(getattr(req, "use_web_search", False)))
+                                        req.message, bool(getattr(req, "use_web_search", False)),
+                                        {r["filename"] for r in overview_rows or []})
                     if (ws_results or kb_results) else [])
         if no_source:
             warnings = warnings + [no_source]

@@ -23,6 +23,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
 import java.io.InputStreamReader
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.security.cert.CertificateException
 import javax.net.ssl.SSLException
 
@@ -39,11 +41,13 @@ class ApiException(val problem: Problem, val detail: String = "") : IOException(
 
 private val JSON_TYPE = "application/json".toMediaType()
 const val DEVICE_HEADER = "X-StarkLLM-Device"
-private const val RELAY = "relay"
+private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
+private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
 
 /**
  * StarkLLM on the paired PC, through its phone link (desktop/phonelink.js). Tries the PC's addresses in turn (the one
- * that answered last first), always over the pinned TLS connection.
+ * that answered last first), always over the pinned TLS connection. Away from home: directly when the PC offers a way
+ * that works ([Direct]), else through the relay; a direct way that fails falls back to the relay at once.
  */
 class StarkApi(
     private val addresses: List<String>,
@@ -54,8 +58,8 @@ class StarkApi(
     private val onAddressWorked: (String) -> Unit = {},
     relayUrl: String? = null,
     relayId: String? = null,
-    /** called when the way to the PC changes: true = through the relay (away from home), false = home network */
-    private val onRouteChanged: (Boolean) -> Unit = {},
+    /** called when the way to the PC changes: home network, directly (away from home) or through the relay */
+    private val onRouteChanged: (Route) -> Unit = {},
 ) {
     private val client = Pinning.client(fingerprint, base)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
@@ -68,18 +72,147 @@ class StarkApi(
                 .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
                 .build()
         } else null
-    private fun clientFor(address: String) = if (address == RELAY) relayClient!! else client
+    // away from home, directly (Direct.kt): the same pinned TLS over a direct connection, when the PC offered one that worked
+    @Volatile private var direct: DirectPlan? = null
+    @Volatile private var directClient: OkHttpClient? = null
+    @Volatile private var directTriedAt = 0L
+    @Volatile private var directBusy = false
+    private val background = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "starkllm-direct").apply { isDaemon = true } }
+
+    private fun clientFor(address: String): OkHttpClient? = when (address) {
+        WAY_RELAY -> relayClient
+        WAY_DIRECT -> directClient
+        else -> client
+    }
 
     @Volatile private var lastHomeTry = 0L
 
     /** true when the last answer came through the relay (the phone is away from home) */
-    val viaRelay: Boolean get() = current == RELAY
+    val viaRelay: Boolean get() = current == WAY_RELAY
+    /** the way the last answer came */
+    val route: Route get() = when (current) {
+        WAY_RELAY -> Route.RELAY
+        WAY_DIRECT -> Route.DIRECT
+        else -> Route.HOME
+    }
     @Volatile private var current: String? = null
 
-    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Boolean) -> Unit = {}) :
+    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {}) :
         this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged)
 
-    private fun url(address: String, path: String) = "https://${if (address == RELAY) Relay.HOST else address}:$port$path"
+    private fun url(address: String, path: String) = "https://${when (address) {
+        WAY_RELAY -> Relay.HOST
+        WAY_DIRECT -> Direct.HOST
+        else -> address
+    }}:$port$path"
+
+    private fun arrived(address: String) {
+        if (current == address) return
+        val before = route
+        current = address
+        if (address != WAY_RELAY && address != WAY_DIRECT) onAddressWorked(address)
+        if (route != before) onRouteChanged(route)
+    }
+
+    /** The phone's network changed (Wi-Fi <-> mobile data): the direct way is found again, the home addresses come first. */
+    fun networkChanged() {
+        dropDirect()
+        directTriedAt = 0L
+        lastHomeTry = 0L
+        if (current == WAY_DIRECT) current = null
+        runCatching { client.connectionPool.evictAll() }
+    }
+
+    private fun dropDirect() {
+        direct = null
+        directClient = null
+        directTriedAt = System.currentTimeMillis()
+    }
+
+    // after an answer through the relay: ask the PC for a direct way, in the background (the answer is not delayed)
+    private fun maybeGoDirect() {
+        if (relayClient == null || directClient != null || directBusy || System.currentTimeMillis() - directTriedAt < DIRECT_RETRY_MS) return
+        directBusy = true
+        directTriedAt = System.currentTimeMillis()
+        background.execute {
+            try {
+                goDirect()
+            } catch (e: Exception) {
+                // the relay stays the way
+            } finally {
+                directBusy = false
+            }
+        }
+    }
+
+    private fun offer(viaWay: String): DirectOffer? {
+        val c = clientFor(viaWay) ?: return null
+        return c.newCall(build(viaWay, "POST", "/phone/v1/direct/offer", "{}".toRequestBody(JSON_TYPE))).execute().use { res ->
+            if (!res.isSuccessful) null else json.decodeFromString(DirectOffer.serializer(), res.body.string())
+        }
+    }
+
+    private fun keyOf(o: DirectOffer) = DirectKey(Direct.decode(o.keyId), Direct.decode(o.key), System.currentTimeMillis() + o.expiresIn * 1000L - 60_000L)
+
+    /** Asks the PC (through the relay) for its direct ways and tries them; the first that answers is used from now on. */
+    private fun goDirect(): Boolean {
+        val o = offer(WAY_RELAY) ?: return false
+        val key = keyOf(o)
+        val ways = buildList {
+            o.mapped?.let { m -> Direct.literal(m.host)?.takeIf { Direct.allowed(it) && m.port in 1..65535 }?.let { add(DirectWay.Mapped(InetSocketAddress(it, m.port))) } }
+            if (o.ipv6) Direct.localIpv6()?.let { add(DirectWay.Ipv6(it)) }
+        }
+        for (way in ways) {
+            val plan = DirectPlan(way, key, ::signal)
+            val c = Direct.client(client, plan)
+            val hello = runCatching {
+                c.newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
+                    if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()) else null
+                }
+            }.getOrNull()
+            if (hello?.via == "direct") {
+                direct = plan
+                directClient = c
+                arrived(WAY_DIRECT)
+                return true
+            }
+        }
+        return false
+    }
+
+    // the key of the direct way is renewed before it expires, through the way in use
+    private fun maybeRenewKey() {
+        val plan = direct ?: return
+        if (directBusy || plan.key.expiresAt - System.currentTimeMillis() > KEY_RENEW_MS) return
+        directBusy = true
+        background.execute {
+            try {
+                offer(WAY_DIRECT)?.let { plan.key = keyOf(it) }
+            } catch (e: Exception) {
+                // the direct way ends when the key does; then the relay answers
+            } finally {
+                directBusy = false
+            }
+        }
+    }
+
+    // the IPv6 way: tells the PC (through the relay) this phone's address and port; the PC connects to them now
+    private fun signal(local: InetAddress, port: Int): InetSocketAddress {
+        val rc = relayClient ?: throw DirectRefusedException("no relay")
+        val body = json.encodeToString(PunchRequest.serializer(), PunchRequest(local.hostAddress.orEmpty().substringBefore('%'), port))
+        try {
+            rc.newCall(build(WAY_RELAY, "POST", "/phone/v1/direct/punch", body.toRequestBody(JSON_TYPE))).execute().use { res ->
+                if (!res.isSuccessful) throw DirectRefusedException("punch ${res.code}")
+                val a = json.decodeFromString(PunchAnswer.serializer(), res.body.string())
+                val host = Direct.literal(a.host)?.takeIf { Direct.isGlobalIpv6(it) && a.port in 1..65535 } ?: throw DirectRefusedException("bad address")
+                return InetSocketAddress(host, a.port)
+            }
+        } catch (e: DirectRefusedException) {
+            throw e
+        } catch (e: Exception) {
+            throw DirectRefusedException(e.message ?: "relay")
+        }
+    }
 
     private fun build(address: String, method: String, path: String, body: RequestBody?): Request =
         Request.Builder().url(url(address, path)).method(method, body).apply {
@@ -92,42 +225,56 @@ class StarkApi(
      * only devices with another certificate answered (none of the PC's addresses is the paired PC now), else UNREACHABLE.
      */
     private fun execute(method: String, path: String, body: RequestBody? = null, register: (Call) -> Unit = {}): Response {
-        // the home addresses first, then the relay (when the PC named one); the way that worked last goes first
-        val ways = addresses + listOfNotNull(if (relayClient != null) RELAY else null)
-        // back home: after a minute on the relay the home addresses are tried first again (review M5)
-        val homeAgain = current == RELAY && System.currentTimeMillis() - lastHomeTry > 60_000
-        if (homeAgain || current != RELAY) lastHomeTry = System.currentTimeMillis()
-        val order = if (homeAgain) ways else listOfNotNull(current) + (ways - setOfNotNull(current))
+        // the home addresses first, then the direct way, then the relay (when the PC named one); the way that worked last
+        // goes first
+        val away = current == WAY_RELAY || current == WAY_DIRECT
+        // back home: after a minute away from home the home addresses are tried first again (review M5)
+        val homeAgain = away && System.currentTimeMillis() - lastHomeTry > 60_000
+        if (homeAgain || !away) lastHomeTry = System.currentTimeMillis()
+        val order = routeOrder(addresses, directClient != null, relayClient != null, current, homeAgain)
         var last: Exception? = null
         var otherDevice: SSLException? = null
         for (address in order) {
-            val call = clientFor(address).newCall(build(address, method, path, body))
+            val c = clientFor(address) ?: continue      // the direct way ended in between
+            val call = c.newCall(build(address, method, path, body))
             register(call)
             try {
                 val res = call.execute()
-                if (address == RELAY && res.code == 403 && runCatching { res.peekBody(512).string() }.getOrDefault("").contains("away-off") && address != order.last()) {
+                val refusedAway = res.code == 403 && (address == WAY_RELAY || address == WAY_DIRECT) &&
+                    runCatching { res.peekBody(512).string() }.getOrDefault("").let { it.contains("away-off") || it.contains("direct-off") || it.contains("wrong-device") }
+                if (refusedAway && address == WAY_DIRECT) {
+                    // the PC turned the direct way off (or this phone's away use): the relay decides
+                    res.close()
+                    dropDirect()
+                    last = IOException("direct-off")
+                    continue
+                }
+                if (refusedAway && address != order.last()) {
                     res.close()
                     last = IOException("away-off")
                     continue
                 }
-                if (current != address) {
-                    val wasRelay = current == RELAY
-                    current = address
-                    if (address != RELAY) onAddressWorked(address)
-                    if (wasRelay != (address == RELAY)) onRouteChanged(address == RELAY)
-                }
+                arrived(address)
+                if (address == WAY_RELAY) maybeGoDirect()
+                if (address == WAY_DIRECT) maybeRenewKey()
                 return res
             } catch (e: SSLException) {
                 if (call.isCanceled()) throw e
+                if (address == WAY_DIRECT) dropDirect()
                 // the certificate is not the pinned one: another device has this address now (another network, a
                 // router that gave the address away); nothing was sent to it. The PC may still be at its other address.
                 if (isPinMismatch(e)) otherDevice = e else last = e      // or closed during the handshake
             } catch (e: IOException) {
                 if (call.isCanceled()) throw e
                 last = e
+                // the direct way failed (another network, a router that dropped it): the relay at once, no second try
+                if (address == WAY_DIRECT) {
+                    dropDirect()
+                    continue
+                }
                 // a read once more on the same address (a connection closed by the PC in between); never a question
                 if (method == "GET") {
-                    val again = clientFor(address).newCall(build(address, method, path, body))
+                    val again = c.newCall(build(address, method, path, body))
                     register(again)
                     try {
                         val res = again.execute()

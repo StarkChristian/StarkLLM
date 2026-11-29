@@ -8,7 +8,11 @@ import hashlib
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
-DEADLINE_KINDS = ("deadline", "payment", "appointment")
+# the only dates that can be due or overdue: payments, deadlines (including the last day to give notice or to opt out),
+# objection and appeal deadlines and appointments. The date of an invoice, a treatment, an offence or a council
+# resolution is none of these (dates_service leaves out what happened before the letter; §49: TARI "214 giorni di
+# ritardo" for the date of a council resolution).
+DEADLINE_KINDS = ("deadline", "payment", "appointment", "objection")
 SOON_DAYS = 7                      # "soon" in the list: due within a week
 MAX_REMINDER_DAYS = 60             # a reminder can be set up to 60 days before
 MAX_REMINDERS = 6                  # offsets per deadline
@@ -17,16 +21,22 @@ ALARM_HOUR = 9                     # an all-day event's alarm rings at 09:00, no
 
 LABELS = {
     "en": {"deadline": "Deadline", "payment": "Payment", "appointment": "Appointment", "date": "Date",
+           "objection": "Objection deadline",
            "notice": "Last day to give notice", "source": "Source: {file}, page {page}", "line": ", line {line}"},
     "de": {"deadline": "Frist", "payment": "Zahlung", "appointment": "Termin", "date": "Termin",
+           "objection": "Einspruchsfrist",
            "notice": "Letzter Tag für die Kündigung", "source": "Quelle: {file}, Seite {page}", "line": ", Zeile {line}"},
     "es": {"deadline": "Plazo", "payment": "Pago", "appointment": "Cita", "date": "Fecha",
+           "objection": "Plazo de recurso",
            "notice": "Último día para dar el aviso", "source": "Fuente: {file}, página {page}", "line": ", línea {line}"},
     "fr": {"deadline": "Échéance", "payment": "Paiement", "appointment": "Rendez-vous", "date": "Date",
+           "objection": "Délai de recours",
            "notice": "Dernier jour pour résilier", "source": "Source : {file}, page {page}", "line": ", ligne {line}"},
     "it": {"deadline": "Scadenza", "payment": "Pagamento", "appointment": "Appuntamento", "date": "Data",
+           "objection": "Termine per il ricorso",
            "notice": "Ultimo giorno per la disdetta", "source": "Fonte: {file}, pagina {page}", "line": ", riga {line}"},
     "tr": {"deadline": "Son tarih", "payment": "Ödeme", "appointment": "Randevu", "date": "Tarih",
+           "objection": "İtiraz süresi",
            "notice": "Fesih bildirimi için son gün", "source": "Kaynak: {file}, sayfa {page}", "line": ", satır {line}"},
 }
 
@@ -108,6 +118,25 @@ def _group_of(doc: Dict):
     return (dup["scope"], dup["id"]) if dup else (doc["scope"], doc["id"])
 
 
+def in_workspace(inbox: Dict, workspace_id: Optional[int], kb_folders=None) -> Dict:
+    """The inbox limited to one workspace's documents, like the chat of that workspace sees them (§49: the deadlines
+    tab listed the car-insurance test letters of another workspace). kb_folders: the knowledge-base documents that
+    count too ({document id: folder id} of the documents, and the set of folders the workspace uses, or None for all
+    of them); None leaves the knowledge base out, as a chat does unless the knowledge base is switched on.
+    workspace_id None: the whole inbox."""
+    if workspace_id is None:
+        return inbox
+    keep = []
+    for doc in inbox.get("documents", []):
+        if doc.get("scope") == "ws" and doc.get("workspace_id") == workspace_id:
+            keep.append(doc)
+        elif doc.get("scope") == "kb" and kb_folders is not None:
+            folder_of, active = kb_folders
+            if active is None or folder_of.get(doc["id"]) in active:
+                keep.append(doc)
+    return {**inbox, "documents": keep}
+
+
 def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
     """The deadlines, payments and appointments of the inbox letters, oldest date first. One deadline stands for a
     letter and all its copies: the PDF, a second copy and the photo of it are one entry that lists the documents it
@@ -152,7 +181,7 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
                 "scope": doc["scope"], "document_id": doc["id"], "workspace_id": doc.get("workspace_id"),
                 "filename": doc["filename"], "title": doc.get("title"), "sender": sender, "type": kind_of_letter,
                 "kind": f["kind"], "date": f["value"], "time": f.get("time"), "amount": f.get("amount"),
-                "notice": f.get("notice"),
+                "notice": f.get("notice"), "cancel": bool(f.get("cancel")),
                 "text": f.get("text"), "page": f.get("page"), "line": f.get("line"),
                 "days": days, "state": _state(days), "reminders": [], "reminder_active": False, "done": False,
                 "_groups": {group}, "_reading": reading, "_new": doc.get("status") == "new",
@@ -242,7 +271,8 @@ def deadlines_calendar(deadlines: List[Dict], stamp: str, lang: str = "en") -> s
         day = date.fromisoformat(d["date"])
         timed = d["kind"] == "appointment" and bool(d.get("time"))
         who = d.get("title") or d.get("sender") or d["filename"]
-        title = f"{words['notice'] if d.get('notice') else words.get(d['kind'], words['date'])}: {who}" + (f" ({d['amount']})" if d.get("amount") else "")
+        title = (f"{words['notice'] if d.get('notice') or d.get('cancel') else words.get(d['kind'], words['date'])}: {who}"
+                 + (f" ({d['amount']})" if d.get("amount") else ""))
         source = words["source"].format(file=d["filename"], page=d.get("page") or 1) \
             + (words["line"].format(line=d["line"]) if d.get("line") else "")
         uid = hashlib.sha256(d["key"].encode()).hexdigest()[:24] + "@starkllm.local"
