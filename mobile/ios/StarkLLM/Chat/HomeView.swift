@@ -29,6 +29,7 @@ struct HomeView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+                WaitingSection(pc: pc) { path.append($0) }
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
                     Section { PhotographLetter(pc: pc) }
                 }
@@ -130,6 +131,8 @@ struct HomeView: View {
         chat.input = text
         guard chat.send() else { return }
         input = ""
+        // else the keyboard comes back over the field when the chat closes again
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         path.append(chat)
     }
 

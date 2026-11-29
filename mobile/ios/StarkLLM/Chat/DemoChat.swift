@@ -54,6 +54,8 @@ struct DemoChatService: ChatService {
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         try await Task.sleep(for: .seconds(2))
+        // `-StarkDemoOffline YES`: the PC cannot be reached
+        if UserDefaults.standard.bool(forKey: "StarkDemoOffline") { throw APIError(.unreachable) }
         onChat(42)
         for n in stride(from: 0, through: answer.count, by: 8) {
             onText(String(answer.prefix(n)))

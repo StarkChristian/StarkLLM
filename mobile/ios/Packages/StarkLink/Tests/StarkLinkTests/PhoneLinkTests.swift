@@ -54,7 +54,7 @@ struct PhoneLinkTests {
         let link = try PhoneLink(addresses: ["no-such-pc.invalid"], port: 47615, fingerprint: String(repeating: "A", count: 43), token: nil)
         await #expect {
             _ = try await link.hello()
-        } throws: { ($0 as? APIError)?.problem == .unreachable }
+        } throws: { ($0 as? APIError)?.problem == .unreachable && ($0 as? APIError)?.keepsForLater == true }
     }
 
     @Test func theAnswerStreamsInAndKeepsSplitCharacters() async throws {
@@ -88,7 +88,7 @@ struct PhoneLinkTests {
         question.headers.append(("X-Test-Drop", "1"))
         await #expect {
             _ = try await link.send(question)
-        } throws: { ($0 as? APIError)?.problem == .unreachable }
+        } throws: { ($0 as? APIError)?.problem == .unreachable && ($0 as? APIError)?.keepsForLater == false }
         #expect(pc.requests.count == 1)
     }
 

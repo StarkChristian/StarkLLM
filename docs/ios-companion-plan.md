@@ -376,3 +376,9 @@ CI (proposed, in PR 2): `.github/workflows/ios.yml` on a macOS runner.
    system APIs.
 4. **SwiftNIO** as a dependency (§3.1). It is Apache 2.0, and its notice goes into `NOTICE`.
 5. **iPad.** Is it in scope for the first version, or iPhone only?
+
+## 7. Open items for later
+
+- **Uploads that take longer than about 30 s after the app is left.** iOS ends the app's time in the background, so such
+  an upload fails and has to be sent again. A background `URLSession` could go on, but it cannot run the pinned TLS over
+  the relay or the direct way (§3.1), so it would help on the home network only.
