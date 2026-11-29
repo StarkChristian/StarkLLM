@@ -57,8 +57,8 @@ in the script (the SHA-256 from the publisher's release page: uv's `.sha256` ass
 The release workflow (`.github/workflows/desktop-release.yml`) calls electron-builder directly, so `predist` does not
 run there: it runs `node build/fetch-runtimes.js` itself before the build and `--check-app <app>/resources` after it,
 which fails the build when `resources/runtime` lacks uv, node or npm (2.7.0 rc1 shipped without them).
-`desktop/test/runtimes-packaging.test.js` keeps both steps in the workflow. uv.exe is unsigned upstream and gets our
-signature (Smart App Control blocks unsigned programs, see the engine's files); node.exe keeps the OpenJS Foundation
+`desktop/test/runtimes-packaging.test.js` keeps both steps in the workflow. uv.exe keeps its publisher's signature
+(OpenAI OpCo, LLC) and node.exe the OpenJS Foundation's
 signature (`build/unsigned-allowlist.json`).
 
 ## Adding a catalog entry
