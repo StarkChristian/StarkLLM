@@ -2016,5 +2016,10 @@
   "{count} documents go into the package, {left} are left out.": "{count} belge pakete giriyor, {left} belge dışarıda kalıyor.",
   "Check the list, change a category or leave a document out.": "Listeyi kontrol ediniz, bir kategoriyi değiştiriniz veya bir belgeyi çıkarınız.",
   "Saved. {count} document is in the package.": "Kaydedildi. Pakette {count} belge var.",
-  "{count} file could not be read and is not in the package.": "{count} dosya okunamadı ve pakette yok."
+  "{count} file could not be read and is not in the package.": "{count} dosya okunamadı ve pakette yok.",
+  "A web task is still running.": "Bir web görevi hâlâ çalışıyor.",
+  "A web task in another chat is waiting for your answer.": "Başka bir sohbetteki web görevi yanıtınızı bekliyor.",
+  "A web task is running in another chat.": "Başka bir sohbette bir web görevi çalışıyor.",
+  "Go to the web task": "Web görevine git",
+  "Stop the web task": "Web görevini durdur"
 }
