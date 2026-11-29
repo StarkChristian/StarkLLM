@@ -1999,5 +1999,14 @@
   "Create shared workspace": "Crear espacio de trabajo compartido",
   "Objection deadline": "Plazo de recurso",
   "Letters of the workspace {name}": "Cartas del espacio de trabajo {name}",
-  "Letters of the workspace {name} and of the knowledge base": "Cartas del espacio de trabajo {name} y de la base de conocimiento"
+  "Letters of the workspace {name} and of the knowledge base": "Cartas del espacio de trabajo {name} y de la base de conocimiento",
+  "Undo": "Deshacer",
+  "Memory deleted.": "Memoria eliminada.",
+  "New memory": "Nueva memoria",
+  "Please enter the password or app password.": "Indique la contraseña o la contraseña de aplicación.",
+  "Remove the e-mail account": "Quitar la cuenta de correo",
+  "Ask the PC owner (an administrator account) to download this.": "Pida al propietario del PC (una cuenta de administrador) que lo descargue.",
+  "Only the PC owner (an administrator account) can download or remove the reranker.": "Solo el propietario del PC (una cuenta de administrador) puede descargar o quitar el reranker.",
+  "The download could not be started: {error}": "No se ha podido iniciar la descarga: {error}",
+  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "Mantenga su modelo {model}: cabe bien en este PC y es más grande que la sugerencia general {suggestion}, y los modelos más grandes dan respuestas más cuidadosas."
 }

@@ -70,3 +70,15 @@ test('the graphics the fit is judged by: the largest card of its own, else integ
   assert.equal(mainGraphics({ gpus: [{ ...igpu, vram_total: 0 }] }), null);
   assert.equal(mainGraphics(null), null);
 });
+
+test('a larger chat model in use that fits well is kept; a smaller suggestion is never called the larger one', async () => {
+  const { largerFittingCurrent } = await import('../src/utils/modelFit.js');
+  const rec = { tier: 'gpu_24', text: { name: 'qwen3:14b', fit: 'good', need_bytes: 11 * GIB } };
+  const big = { name: 'qwen3.8:27b', fit: { fit: 'good', need_bytes: 19 * GIB } };
+  assert.equal(largerFittingCurrent(rec, big), 'qwen3.8:27b');
+  assert.equal(largerFittingCurrent(rec, { ...big, fit: { fit: 'tight', need_bytes: 19 * GIB } }), null, 'only when it fits well');
+  assert.equal(largerFittingCurrent(rec, { name: 'qwen2.5:7b', fit: { fit: 'good', need_bytes: 5 * GIB } }), null, 'a smaller model in use: the suggestion stays');
+  assert.equal(largerFittingCurrent(rec, { name: 'qwen3:14b', fit: { fit: 'good', need_bytes: 11 * GIB } }), null, 'the same model');
+  assert.equal(largerFittingCurrent(rec, null), null);
+  assert.equal(largerFittingCurrent({ text: { name: 'x', need_bytes: 0 } }, big), null, 'unknown size of the suggestion: no claim');
+});

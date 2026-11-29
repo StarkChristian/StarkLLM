@@ -3,7 +3,7 @@ import { X, Stethoscope, Loader, AlertTriangle, CheckCircle2 } from 'lucide-reac
 import styles from './DocumentHealthModal.module.css';
 import { useEscape } from '../utils/useEscape';
 import { pageList } from '../utils/documentHealth';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 
 // "Document health" (2.7): what StarkLLM could read from one document and what may be missing, so a weak answer can be
 // traced to its cause (a scan without text, a password, unaccepted tracked changes, a table read as plain text).
@@ -19,7 +19,7 @@ function warningText(w) {
     case 'empty_pages':
       return t('No text was found on {count} page(s): {pages}. If these pages are scans, check the reading languages in Settings > Reading photos and scans, then re-index the document.', { count: w.count, pages: pageList(w.pages) });
     case 'little_text':
-      return t('Very little text was found ({chars} characters). Answers from this document may be incomplete.', { chars: w.chars });
+      return t('Very little text was found ({chars} characters). Answers from this document may be incomplete.', { chars: Number(w.chars).toLocaleString(locale()) });
     case 'tracked_changes':
       return t('The Word file contains {count} tracked change(s) that were not accepted. The text StarkLLM read may differ from what you see. Accept or reject the changes in Word and upload the file again.', { count: w.count });
     case 'tables_flattened':
@@ -94,7 +94,7 @@ export default function DocumentHealthModal({ workspaceId, documentId, token, on
               <div className={styles.grid}>
                 {data.pages != null && <Row label={t('Pages')}>{t('{withText} of {pages} with text', { withText: data.pages_with_text, pages: data.pages })}</Row>}
                 <Row label={t('Passages in the search')}>{data.chunks}</Row>
-                <Row label={t('Characters read')}>{data.chars.toLocaleString()}</Row>
+                <Row label={t('Characters read')}>{Number(data.chars).toLocaleString(locale())}</Row>
                 <Row label={t('Text recognition (OCR)')}>
                   {ocr.used ? (
                     <>

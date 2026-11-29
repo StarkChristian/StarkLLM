@@ -838,7 +838,7 @@ print(response.choices[0].message.content)`;
                   {modelName && <ModelFitBadge fit={modelFits[modelName]} />}
                   {pcInfo?.recommendation?.text?.name && (
                     <p className={styles.hint}>
-                      {recommendationSentence(pcInfo.recommendation, pcInfo.hardware)}{' '}
+                      {recommendationSentence(pcInfo.recommendation, pcInfo.hardware, { name: modelName, fit: modelFits[modelName] })}{' '}
                       {t('This PC: {hardware}', { hardware: hardwareSummary(pcInfo.hardware) })}
                     </p>
                   )}

@@ -11,6 +11,7 @@ export default function RerankerSettings({ token }) {
   const toast = useToast();
   const [info, setInfo] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState(null); // why the last click did not work, shown under the button
   const timer = useRef(null);
   const headers = { Authorization: `Bearer ${token}` };
 
@@ -37,13 +38,17 @@ export default function RerankerSettings({ token }) {
 
   const call = async (method, url) => {
     setBusy(true);
+    setFailure(null);
     try {
       const res = await fetch(url, { method, headers });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.detail || String(res.status));
+      if (res.status === 403) throw new Error(t('Only the PC owner (an administrator account) can download or remove the reranker.'));
+      if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : String(res.status));
       setInfo(body);
     } catch (err) {
-      toast.error(err.message);
+      const text = t('The download could not be started: {error}', { error: err.message });
+      setFailure(text);
+      toast.error(text);
     } finally {
       setBusy(false);
     }
@@ -52,6 +57,9 @@ export default function RerankerSettings({ token }) {
   if (!info) return null;
   const size = megabytes(info.download_bytes);
   const percent = downloadPercent(info.download);
+  // only the PC owner may download or remove it (the model is shared by every account); older engines do not say
+  const canManage = info.can_manage !== false;
+  const failed = failure && <p className={styles.panelDesc} role="alert">{failure}</p>;
 
   return (
     <div className={styles.infoBox}>
@@ -71,11 +79,12 @@ export default function RerankerSettings({ token }) {
           {info.load_failed && (
             <p className={styles.panelDesc}>{t('The reranker could not be started, so StarkLLM searches without it. Remove it and download it again.')}</p>
           )}
-          {info.removable && (
+          {info.removable && canManage && (
             <button className="btn-secondary" disabled={busy} onClick={() => call('DELETE', '/api/v1/reranker')}>
               <Trash2 size={14} /> {t('Remove')}
             </button>
           )}
+          {failed}
         </>
       ) : percent != null ? (
         <p className={styles.panelDesc}><Loader size={14} className="spinner" /> {t('Downloading... {percent} % of {size}', { percent, size })}</p>
@@ -84,10 +93,17 @@ export default function RerankerSettings({ token }) {
           {info.download?.state === 'failed' && (
             <p className={styles.panelDesc}>{t('The download did not work: {error}', { error: info.download.error })}</p>
           )}
-          {info.offline && <p className={styles.panelDesc}>{t('Fully offline mode is on, so the model cannot be downloaded now.')}</p>}
-          <button className="btn-primary" disabled={busy || info.offline} onClick={() => call('POST', '/api/v1/reranker/install')}>
-            {busy ? <Loader size={14} className="spinner" /> : <Download size={14} />} {t('Download ({size})', { size })}
-          </button>
+          {!canManage ? (
+            <p className={styles.panelDesc}>{t('Ask the PC owner (an administrator account) to download this.')}</p>
+          ) : (
+            <>
+              {info.offline && <p className={styles.panelDesc}>{t('Fully offline mode is on, so the model cannot be downloaded now.')}</p>}
+              <button className="btn-primary" disabled={busy || info.offline} onClick={() => call('POST', '/api/v1/reranker/install')}>
+                {busy ? <Loader size={14} className="spinner" /> : <Download size={14} />} {t('Download ({size})', { size })}
+              </button>
+              {failed}
+            </>
+          )}
           <p className={styles.panelDesc}>{t('Without it, search works exactly as before.')}</p>
         </>
       )}

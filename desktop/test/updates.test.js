@@ -280,3 +280,14 @@ test('a check from Settings shows no message box for "up to date" or a failure; 
   await newer.u.check({ manual: true, inPage: true });
   assert.match(newer.calls.dialogs[0], /2\.1\.0 is available/);
 });
+
+test('a version newer than the latest release (a test build) is offered nothing, never the older release', () => {
+  const d = decide({ tag_name: 'v2.6.1', published_at: '2026-11-20T10:00:00Z' }, '2.7.0', {}, { now: Date.parse('2026-11-29T10:00:00Z'), minAgeMs: AUTO_MIN_RELEASE_AGE_MS });
+  assert.strictEqual(d.show, false);
+  assert.strictEqual(d.ahead, true);
+  assert.strictEqual(d.latest, '2.6.1');
+  assert.strictEqual(decide({ tag_name: 'v2.6.1' }, '2.7.0', {}).show, false, 'the manual check too');
+  assert.ok(!decide({ tag_name: 'v2.7.0' }, '2.7.0', {}).ahead, 'the same version is not ahead');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'updates.js'), 'utf8');
+  assert.doesNotMatch(src, /allowDowngrade\s*=\s*true/, 'electron-updater must never install an older version');
+});

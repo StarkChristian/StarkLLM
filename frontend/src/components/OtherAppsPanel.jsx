@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Plug, KeyRound, Trash2, Copy, Check, ShieldCheck, AlertTriangle } from 'lucide-react';
 import styles from './OtherAppsPanel.module.css';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 
 // Settings > Other apps: programs on this PC (VS Code, Cursor, Claude Desktop, scripts) can use StarkLLM through the
 // OpenAI-compatible API (/v1) or as an MCP server (/mcp). Off by default; every program needs a key made here.
@@ -66,7 +66,7 @@ export default function OtherAppsPanel({ token }) {
     load();
   };
 
-  const when = (ts) => (ts ? new Date(ts * 1000).toLocaleString() : t('never'));
+  const when = (ts) => (ts ? new Date(ts * 1000).toLocaleString(locale()) : t('never'));
 
   const vscode = JSON.stringify({ servers: { starkllm: { type: 'http', url: `${origin}/mcp`, headers: { Authorization: `Bearer ${key}` } } } }, null, 2);
   const cursor = JSON.stringify({ mcpServers: { starkllm: { url: `${origin}/mcp`, headers: { Authorization: `Bearer ${key}` } } } }, null, 2);

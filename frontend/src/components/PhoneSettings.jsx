@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Smartphone, AlertTriangle, CheckCircle, Loader, Trash2, QrCode, WifiOff } from 'lucide-react';
 import styles from './Settings.module.css';
-import { t } from '../i18n';
+import { t, locale } from '../i18n';
 
 // Settings > Phone: the StarkLLM app for Android on the home network (desktop/phonelink.js, docs/android-companion.md).
 // The desktop app does everything; this page switches it on, shows the pairing QR code and lists the paired phones.
@@ -145,7 +145,7 @@ export default function PhoneSettings() {
 
   const setLevel = (d, level) => run(`level-${d.id}`, async () => { check(await api.setLevel(d.id, level)); });
 
-  const when = (iso) => (iso ? new Date(iso).toLocaleString() : '');
+  const when = (iso) => (iso ? new Date(iso).toLocaleString(locale()) : '');
   const left = pairing ? Math.max(0, Math.round((pairing.expiresAt - clock) / 1000)) : 0;
   const on = Boolean(status && status.enabled);
 

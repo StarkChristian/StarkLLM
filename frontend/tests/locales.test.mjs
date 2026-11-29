@@ -84,3 +84,15 @@ test('French is offered and named in French', () => {
   assert.equal(fr.name, 'French');
   assert.equal(fr.nativeName, 'français');
 });
+
+test('counts in the English UI use English separators, whatever the system language (1,901 not 1.901)', () => {
+  assert.equal((1901).toLocaleString(localeFor('en', ['de-DE', 'en-US'])), '1,901');
+  assert.equal((1901).toLocaleString(localeFor('de', ['de-DE'])), '1.901');
+});
+
+test('no component formats a number or a date in the system locale instead of the UI language', () => {
+  const dir = new URL('../src/components/', import.meta.url);
+  const bare = fs.readdirSync(dir).filter((f) => f.endsWith('.jsx'))
+    .filter((f) => /\.toLocale(String|DateString|TimeString)\(\)/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
+  assert.deepEqual(bare, []);
+});

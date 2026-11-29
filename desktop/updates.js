@@ -40,6 +40,9 @@ const AUTO_MIN_RELEASE_AGE_MS = 24 * 60 * 60 * 1000;
 function decide(release, current, settings, { now = Date.now(), minAgeMs = 0 } = {}) {
   if (!release || release.draft || release.prerelease) return { show: false };
   const latest = String(release.tag_name || '').replace(/^v/, '');
+  // this PC runs a version that is not released yet (a test build, 2.7.0 rc1 against 2.6.1): nothing to offer, and
+  // never the older release (no downgrade; electron-updater keeps allowDowngrade off)
+  if (isNewer(current, latest)) return { show: false, latest, ahead: true };
   if (!isNewer(latest, current)) return { show: false, latest };
   if (settings.skipVersion && settings.skipVersion === latest) return { show: false, latest, skipped: true };
   const published = Date.parse(release.published_at || '');
@@ -167,7 +170,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     }
     const current = app.getVersion();
     const d = decide(release, current, manual ? {} : readSettings(), { minAgeMs: manual ? 0 : AUTO_MIN_RELEASE_AGE_MS });
-    log(`update check: current ${current}, latest ${d.latest || '?'}${d.show ? ' (newer)' : ''}${d.tooNew ? ` (published less than a day ago, offered after ${d.offerAfter})` : ''}`);
+    log(`update check: current ${current}, latest ${d.latest || '?'}${d.show ? ' (newer)' : ''}${d.ahead ? ' (this version is newer than the latest release: nothing to offer)' : ''}${d.tooNew ? ` (published less than a day ago, offered after ${d.offerAfter})` : ''}`);
     if (!d.show) {
       if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM {version} is the newest version.', { version: current }) }).catch(() => {});
       return d;

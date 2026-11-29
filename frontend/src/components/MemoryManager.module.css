@@ -372,15 +372,22 @@
   cursor: pointer;
 }
 
-.secondaryBtn:hover:not(:disabled) {
+.secondaryBtn:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
 
 .secondaryBtn:disabled,
-.clearBtn:disabled {
+.clearBtn:disabled,
+.secondaryBtn[aria-disabled='true'],
+.clearBtn[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.deletedItem {
+  opacity: 0.85;
+  border-style: dashed;
 }
 
 .footer {
