@@ -54,6 +54,9 @@
       "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
       "artifactName": "StarkLLM-v${version}-Setup.${ext}"
     },
     "extraResources": [

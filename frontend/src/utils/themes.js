@@ -11,9 +11,9 @@ export const AVAILABLE_THEMES = [
     id: 'dark',
     bg: '#05070a',
     card: '#121622',
-    accent: '#4f46e5',
-    bright: '#818cf8',
-    gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)'
+    accent: '#8c14fc',
+    bright: '#b78cff',
+    gradient: 'linear-gradient(135deg, #8c14fc, #6a0dc4)'
   },
   {
     id: 'pink',
@@ -67,9 +67,9 @@ export const AVAILABLE_THEMES = [
     id: 'light',
     bg: '#f0f2f8',
     card: '#ffffff',
-    accent: '#4f46e5',
-    bright: '#6366f1',
-    gradient: 'linear-gradient(135deg, #ffffff, #e0e7ff)'
+    accent: '#8c14fc',
+    bright: '#7a10e0',
+    gradient: 'linear-gradient(135deg, #ffffff, #f0e8ff)'
   },
   {
     id: 'doodle',

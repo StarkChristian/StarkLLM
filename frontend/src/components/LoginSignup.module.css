@@ -17,7 +17,7 @@
   inset-inline-start: -200px;
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(140, 20, 252,0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 .glowB {
@@ -57,7 +57,7 @@
 }
 
 .logo {
-  width: 130px;
+  width: 104px;
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 20px var(--accent-glow));
@@ -67,7 +67,7 @@
   font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #e0e7ff, var(--accent-bright));
+  background: linear-gradient(90deg, #f0e8ff, var(--accent-bright));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

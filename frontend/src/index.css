@@ -11,7 +11,7 @@
   --bg-tertiary:   #0f131c;
   --bg-card:       #121622;
   --bg-hover:      rgba(255, 255, 255, 0.05);
-  --bg-active:     rgba(99, 102, 241, 0.15);
+  --bg-active:     rgba(140, 20, 252, 0.16);
 
   /* --- Glass --- */
   --glass-bg:      rgba(10, 13, 20, 0.4);
@@ -27,13 +27,13 @@
   --text-primary:  #ffffff;
   --text-secondary:#b2c0d4;
   --text-muted:    #768396;
-  --text-accent:   #818cf8;
+  --text-accent:   #b78cff;  /* brand violet on dark: 7:1 on the cards */
 
-  /* --- Accent / Brand --- */
-  --accent:        #4f46e5;
-  --accent-bright: #818cf8;
-  --accent-hover:  #4338ca;
-  --accent-glow:   rgba(99,102,241,0.35);
+  /* --- Accent / Brand (the logo violet: #8c14fc, on dark text #b78cff) --- */
+  --accent:        #8c14fc;  /* white on it: 5.8:1 */
+  --accent-bright: #b78cff;
+  --accent-hover:  #7a10e0;
+  --accent-glow:   rgba(140, 20, 252, 0.38);
 
   /* --- Semantic Colors --- */
   --success:       #22c55e;
@@ -42,15 +42,15 @@
   --info:          #38bdf8;
 
   /* --- Gradients --- */
-  --grad-accent:   linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --grad-accent:   linear-gradient(135deg, #8c14fc 0%, #6a0dc4 100%);
   --grad-card:     linear-gradient(145deg, #161b27 0%, #0e1117 100%);
-  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.15) 0%, transparent 70%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(140, 20, 252, 0.15) 0%, transparent 70%);
 
   /* --- Shadows --- */
   --shadow-sm:     0 1px 3px rgba(0,0,0,0.5);
   --shadow-md:     0 6px 24px rgba(0,0,0,0.6);
   --shadow-lg:     0 12px 40px rgba(0,0,0,0.8);
-  --shadow-accent: 0 0 32px rgba(99,102,241,0.4);
+  --shadow-accent: 0 0 32px rgba(140, 20, 252, 0.4);
 
   /* --- Shape --- */
   --radius-sm:     6px;
@@ -99,7 +99,7 @@
   --bg-tertiary:   #e8eaf2;
   --bg-card:       #ffffff;
   --bg-hover:      rgba(0,0,0,0.04);
-  --bg-active:     rgba(99,102,241,0.10);
+  --bg-active:     rgba(140, 20, 252, 0.10);
 
   --glass-bg:      rgba(255,255,255,0.7);
   --glass-border:  rgba(0,0,0,0.08);
@@ -110,20 +110,20 @@
   --text-primary:  #111827;
   --text-secondary:#4b5563;
   --text-muted:    #5f6673;  /* #9ca3af was 2.5-4:1 on the light surfaces; WCAG AA needs 4.5 */
-  --text-accent:   #4f46e5;
+  --text-accent:   #7a10e0;
 
-  --accent:        #4f46e5;
-  --accent-bright: #4338ca;  /* #6366f1: active items and card labels were below 4.5:1 */
-  --accent-hover:  #3730a3;
-  --accent-glow:   rgba(99,102,241,0.18);
+  --accent:        #8c14fc;  /* white on it: 5.8:1, on white: 5.8:1 */
+  --accent-bright: #7a10e0;  /* a deeper brand violet: active items and card labels need 4.5:1 on tinted surfaces */
+  --accent-hover:  #6a0dc4;
+  --accent-glow:   rgba(140, 20, 252, 0.18);
 
   --grad-card:     linear-gradient(145deg, #ffffff 0%, #f0f2f8 100%);
-  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 70%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(140, 20, 252, 0.08) 0%, transparent 70%);
 
   --shadow-sm:     0 1px 3px rgba(0,0,0,0.08);
   --shadow-md:     0 4px 16px rgba(0,0,0,0.12);
   --shadow-lg:     0 8px 32px rgba(0,0,0,0.16);
-  --shadow-accent: 0 0 24px rgba(99,102,241,0.2);
+  --shadow-accent: 0 0 24px rgba(140, 20, 252, 0.2);
 
   --sidebar-bg:    #ffffff;
 
@@ -135,7 +135,7 @@
   --input-bg:         var(--bg-card);
   --input-backdrop:   none;
   --chip-bg:          var(--bg-card);
-  --chip-border:      rgba(79, 70, 229, 0.30);
+  --chip-border:      rgba(140, 20, 252, 0.30);
   --chip-shadow:      var(--shadow-sm);
   --bubble-shadow:    var(--shadow-md);
   --menu-bg:          var(--bg-card);
@@ -809,7 +809,7 @@ button { font-family: var(--font-main); }
 .badge-accent {
   background: var(--bg-active);
   color: var(--accent-bright);
-  border: 1px solid rgba(99,102,241,0.25);
+  border: 1px solid rgba(140, 20, 252, 0.25);
 }
 .badge-success {
   background: rgba(34,197,94,0.1);

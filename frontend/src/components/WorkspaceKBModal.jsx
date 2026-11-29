@@ -115,7 +115,7 @@ export default function WorkspaceKBModal({ isOpen, onClose, activeWorkspace, tok
                   style={{ 
                     display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', 
                     cursor: 'pointer', borderRadius: '6px', 
-                    backgroundColor: isActive ? 'rgba(99, 102, 241, 0.1)' : 'transparent',
+                    backgroundColor: isActive ? 'rgba(140, 20, 252, 0.1)' : 'transparent',
                     borderBottom: '1px solid var(--border-color)' 
                   }}
                 >

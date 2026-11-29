@@ -169,7 +169,7 @@ export default function DocumentViewerModal({
       <DialogBox className={styles.modal} onClick={e => e.stopPropagation()} onClose={onClose} labelledBy="dlg-viewer-title">
         <div className={styles.header}>
           <div className={styles.titleArea}>
-            <FileText size={20} color="#818cf8" />
+            <FileText size={20} color="#b78cff" />
             <h3 id="dlg-viewer-title" className={styles.title} title={docData?.filename || initialFilename}>
               {docData?.filename || initialFilename || t('Document Viewer')}
             </h3>

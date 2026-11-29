@@ -110,7 +110,7 @@
 }
 
 .heroLogo {
-  width: 132px;
+  width: 104px;
   height: auto;
   object-fit: contain;
   opacity: 0.9;
@@ -260,7 +260,7 @@
   gap: 4px;
   padding: 4px 10px;
   background: var(--bg-active);
-  border: 1px solid rgba(99,102,241,0.25);
+  border: 1px solid rgba(140, 20, 252,0.25);
   border-radius: 6px;
   color: var(--accent-bright);
   font-size: var(--text-xs);
@@ -268,7 +268,7 @@
   cursor: pointer;
   transition: var(--transition-fast);
 }
-.cardAction:hover { background: rgba(99,102,241,0.2); }
+.cardAction:hover { background: rgba(140, 20, 252,0.2); }
 
 /* Quick action grid */
 .actionGrid {
@@ -296,7 +296,7 @@
   background: var(--bg-active);
   border-color: var(--accent-bright);
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.18);
+  box-shadow: 0 8px 24px rgba(140, 20, 252, 0.18);
 }
 
 .actionIcon {
@@ -379,14 +379,14 @@
   justify-content: space-between;
   gap: 16px;
   padding: 16px 24px;
-  background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(139,92,246,0.07) 100%);
-  border: 1px solid rgba(99,102,241,0.2);
+  background: linear-gradient(135deg, rgba(140, 20, 252,0.1) 0%, rgba(139,92,246,0.07) 100%);
+  border: 1px solid rgba(140, 20, 252,0.2);
   border-radius: var(--radius-lg);
   transition: var(--transition-fast);
 }
 .featureBanner:hover {
-  border-color: rgba(99,102,241,0.35);
-  background: linear-gradient(135deg, rgba(99,102,241,0.14) 0%, rgba(139,92,246,0.1) 100%);
+  border-color: rgba(140, 20, 252,0.35);
+  background: linear-gradient(135deg, rgba(140, 20, 252,0.14) 0%, rgba(139,92,246,0.1) 100%);
 }
 
 .featureBannerContent {

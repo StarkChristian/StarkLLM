@@ -100,11 +100,11 @@
 .warning .toastIcon { color: #f59e0b; }
 
 .info {
-  background: rgba(99, 102, 241, 0.12);
-  border-color: rgba(99, 102, 241, 0.3);
-  color: #c7d2fe;
+  background: rgba(140, 20, 252, 0.12);
+  border-color: rgba(140, 20, 252, 0.3);
+  color: #e2d4ff;
 }
-.info .toastIcon { color: #818cf8; }
+.info .toastIcon { color: #b78cff; }
 
 @keyframes slideIn {
   from { opacity: 0; transform: translateY(12px) scale(0.96); }

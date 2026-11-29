@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import styles from './OnboardingWizard.module.css';
-import { CheckCircle2, XCircle, RefreshCw, Server, Cpu, Brain, Zap, TerminalSquare, Clock } from 'lucide-react';
+import { CheckCircle2, XCircle, RefreshCw, Server, Cpu, Brain, Zap, TerminalSquare } from 'lucide-react';
 import { t } from '../i18n';
+import KnotSpinner from './KnotSpinner';
 
 // How long to keep retrying before giving up and showing the error panel (seconds)
 const STARTUP_RETRY_TIMEOUT_SEC = 90;
@@ -151,7 +152,7 @@ export default function OnboardingWizard({ token, onComplete }) {
     return (
       <div className={styles.wizardContainer}>
         <div className={styles.loaderBox}>
-          <RefreshCw size={24} className={styles.spinning} />
+          <KnotSpinner size={64} />
           <p>{t('Running system readiness checks...')}</p>
         </div>
       </div>
@@ -163,7 +164,7 @@ export default function OnboardingWizard({ token, onComplete }) {
     return (
       <div className={styles.wizardContainer}>
         <div className={styles.loaderBox}>
-          <Clock size={28} className={styles.spinSlow} />
+          <KnotSpinner size={72} />
           <p style={{ fontWeight: 600, fontSize: '1.1rem', color: 'var(--text-primary)' }}>
             {t('Starting backend…')}
           </p>
@@ -172,7 +173,7 @@ export default function OnboardingWizard({ token, onComplete }) {
             <br />{t('Please wait — the app will open automatically when ready.')}
           </p>
           {startingSeconds > 0 && (
-            <p style={{ color: '#6366f1', fontSize: '0.85rem' }}>
+            <p style={{ color: '#9a3cff', fontSize: '0.85rem' }}>
               {t('Retrying… {seconds} s', { seconds: startingSeconds })}
             </p>
           )}
@@ -202,14 +203,14 @@ export default function OnboardingWizard({ token, onComplete }) {
             </div>
           ) : isStarting ? (
             <div className={styles.startingNotice}>
-              <RefreshCw size={16} className={styles.spinning} />
+              <KnotSpinner size={20} />
               <span>{t('Backend is starting up — retrying automatically…')}</span>
             </div>
           ) : (
             <div className={styles.statusList}>
               <StatusItem
                 icon={Server}
-                iconColor="#6366f1"
+                iconColor="#9a3cff"
                 label={t('Backend API Server')}
                 status={data?.backend?.status}
                 error={data?.backend?.error}

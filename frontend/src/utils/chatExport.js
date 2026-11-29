@@ -39,8 +39,8 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     const renderedMessages = messages.filter(m => m.role !== 'system').map(msg => {
       const isUser = msg.role === 'user';
       const roleLabel = isUser ? 'User' : 'StarkLLM Assistant';
-      const roleBg = isUser ? '#6366f1' : '#10b981';
-      const msgBg = isUser ? 'rgba(99, 102, 241, 0.08)' : 'rgba(255, 255, 255, 0.03)';
+      const roleBg = isUser ? '#9a3cff' : '#10b981';
+      const msgBg = isUser ? 'rgba(140, 20, 252, 0.08)' : 'rgba(255, 255, 255, 0.03)';
       const safeContent = (msg.content || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -90,7 +90,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     h1 { margin: 0 0 8px 0; font-size: 1.8rem; color: #fff; }
     .meta { font-size: 0.85rem; color: #94a3b8; }
     .print-btn {
-      background: #6366f1;
+      background: #9a3cff;
       color: #fff;
       border: none;
       padding: 8px 16px;
@@ -98,7 +98,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
       cursor: pointer;
       font-weight: 500;
     }
-    .print-btn:hover { background: #4f46e5; }
+    .print-btn:hover { background: #8c14fc; }
     .message-card {
       border-radius: 8px;
       padding: 16px 20px;

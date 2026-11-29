@@ -522,7 +522,7 @@ const ChatMessageRenderer = React.memo(({
             const wordCount = msg.content.trim().split(/\s+/).filter(Boolean).length;
             if (wordCount < 80) return null;
             return (
-              <span className={styles.speedBadge} style={{ background: 'rgba(99,102,241,0.08)', borderColor: 'rgba(99,102,241,0.2)', color: 'var(--accent-bright)' }}>
+              <span className={styles.speedBadge} style={{ background: 'rgba(140, 20, 252,0.08)', borderColor: 'rgba(140, 20, 252,0.2)', color: 'var(--accent-bright)' }}>
                 {t('{count} words', { count: wordCount.toLocaleString(UI_LOCALE) })}
               </span>
             );
@@ -821,7 +821,7 @@ export default function ChatArea({
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
         <div className={styles.welcomeContainer}>
-          <img src="/Logo.png" alt="StarkLLM" className={styles.welcomeLogo} />
+          <img src="/logo-f.svg" alt="StarkLLM" className={styles.welcomeLogo} />
           <h1 className={styles.welcomeTitle}>StarkLLM</h1>
           <p className={styles.welcomeSubtitle}>
             {t('Your private assistant for letters and documents, on this PC.')}

@@ -529,7 +529,7 @@ export default function DocumentManager({
         {activeConnector === 'web' && (
           <form onSubmit={handleIngestUrl} style={{
             padding: '12px 24px',
-            background: 'rgba(99, 102, 241, 0.08)',
+            background: 'rgba(140, 20, 252, 0.08)',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             gap: '10px',

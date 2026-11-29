@@ -216,7 +216,7 @@ function createMainWindow() {
     minWidth: 1080,
     minHeight: 700,
     title: 'StarkLLM',
-    backgroundColor: '#07060b',
+    backgroundColor: '#0a0d14',
     icon: iconPath,
     show: true,
     autoHideMenuBar: true,
@@ -759,7 +759,8 @@ function createTray() {
     const iconPath = path.join(__dirname, 'assets', 'icon.ico');
     let trayIcon = nativeImage.createFromPath(iconPath);
     if (trayIcon.isEmpty()) {
-      trayIcon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'Logo.png')).resize({ width: 16, height: 16 });
+      // tray.png is the hinted 16 px mark; Electron takes tray@2x.png (32 px) on 200 % displays
+      trayIcon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
     }
     tray = new Tray(trayIcon);
 

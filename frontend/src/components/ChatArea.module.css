@@ -166,8 +166,8 @@
 
 .actionBtn:hover.playing {
   color: var(--accent-bright) !important;
-  background: rgba(99, 102, 241, 0.1) !important;
-  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: rgba(140, 20, 252, 0.1) !important;
+  border-color: rgba(140, 20, 252, 0.3) !important;
 }
 
 /* Chat Error Box */
@@ -226,7 +226,7 @@
   align-items: center;
   gap: 6px;
   background-color: var(--chip-bg, var(--bg-tertiary));
-  border: 1px solid var(--chip-border, rgba(99, 102, 241, 0.2));
+  border: 1px solid var(--chip-border, rgba(140, 20, 252, 0.2));
   color: var(--text-secondary);
   font-size: 0.75rem;
   padding: 4px 12px;
@@ -248,7 +248,7 @@ button.sourceGroup:focus-visible {
   border-color: var(--accent-bright);
   color: var(--text-primary);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 4px 12px rgba(140, 20, 252, 0.15);
 }
 
 .sourceIcon {
@@ -358,7 +358,7 @@ button.sourceGroup:focus-visible {
 }
 
 .welcomeLogo {
-  width: 140px;
+  width: 112px;
   height: auto;
   object-fit: contain;
   opacity: 0.9;
@@ -425,8 +425,8 @@ button.sourceGroup:focus-visible {
 
 .suggestionCard:hover,
 .suggestionCard:focus-visible {
-  background: rgba(99, 102, 241, 0.08);
-  border-color: rgba(99, 102, 241, 0.35);
+  background: rgba(140, 20, 252, 0.08);
+  border-color: rgba(140, 20, 252, 0.35);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
@@ -660,6 +660,6 @@ button.sourceGroup:focus-visible {
 
 /* the memories an answer used (2.8) */
 .memorySource {
-  background-color: rgba(99, 102, 241, 0.06);
-  border-color: rgba(99, 102, 241, 0.25);
+  background-color: rgba(140, 20, 252, 0.06);
+  border-color: rgba(140, 20, 252, 0.25);
 }

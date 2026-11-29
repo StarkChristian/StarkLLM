@@ -1,0 +1,38 @@
+/* The knot spinner (KnotSpinner.jsx): a faint knot and a light that runs along it. Only stroke-dashoffset is
+   animated, on a few short paths; duration and per-path delay are set in KnotSpinner.jsx. */
+.knot {
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.knot svg { display: block; overflow: visible; }
+
+.track,
+.run {
+  fill: none;
+  stroke: var(--accent-bright);
+}
+
+.track { opacity: 0.24; }
+
+.run path {
+  stroke-linecap: round;
+  animation-name: knotRun;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* a long faint tail and a short bright head on the same centre */
+.tail { stroke-dasharray: 300 700; opacity: 0.55; }
+.head { stroke-dasharray: 110 890; stroke: color-mix(in srgb, var(--accent-bright) 55%, var(--text-primary)); }
+
+@keyframes knotRun {
+  from { stroke-dashoffset: 1000; }
+  to   { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run { display: none; }
+  .track { opacity: 0.9; }
+}

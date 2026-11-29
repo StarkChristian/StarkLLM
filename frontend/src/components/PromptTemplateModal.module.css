@@ -134,7 +134,7 @@
   color: var(--accent-bright);
 }
 .createBtnOutline:hover {
-  background: rgba(99, 102, 241, 0.1);
+  background: rgba(140, 20, 252, 0.1);
 }
 
 .listBody {
@@ -163,7 +163,7 @@
 
 .card:hover {
   background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: rgba(140, 20, 252, 0.4);
   transform: translateY(-2px);
 }
 
