@@ -19,6 +19,7 @@ TRANSLATIONS = re.compile(
     r"|desktop/unlock\.html"
     r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
     r"|mobile/android/app/src/main/res/values-(ar|fa)/strings\.xml"
+    r"|mobile/ios/StarkLLM/Resources/Localizable\.xcstrings"  # the iOS string catalog: every language in one file
     r"|backend/app/services/deadlines_service\.py"
     r"|backend/tests/test_deadlines\.py"
     r"|frontend/tests/locales\.test\.mjs)$"
