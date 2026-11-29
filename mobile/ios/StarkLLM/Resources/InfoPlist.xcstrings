@@ -131,6 +131,72 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يستخدم StarkLLM الميكروفون إلا أثناء ضغطك المطوّل على الزر. يُرسَل التسجيل إلى الكمبيوتر الذي يكتب ما قلته."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM nutzt das Mikrofon nur, solange Sie die Taste halten. Die Aufnahme geht an Ihren PC, der aufschreibt, was Sie gesagt haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM uses the microphone only while you hold the button. The recording goes to your PC, which writes down what you said."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa el micrófono solo mientras usted mantiene pulsado el botón. La grabación va a su PC, que escribe lo que usted ha dicho."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM فقط تا وقتی دکمه را نگه داشته‌اید از میکروفون استفاده می‌کند. صدای ضبط‌شده به رایانه‌تان می‌رود و رایانه گفته‌های شما را می‌نویسد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM n’utilise le microphone que pendant que vous maintenez le bouton. L’enregistrement va à votre PC, qui écrit ce que vous avez dit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa il microfono solo mentre tenete premuto il pulsante. La registrazione va al vostro PC, che scrive ciò che avete detto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM がマイクを使うのは、ボタンを押している間だけです。録音は PC に送られ、PC が話した内容を文字にします。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM mikrofonu yalnızca siz düğmeyi basılı tutarken kullanır. Kayıt bilgisayarınıza gider ve bilgisayarınız söylediklerinizi yazar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM 只在您按住按钮时使用麦克风。录音会发送到您的电脑，由电脑写下您说的话。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -50,6 +50,10 @@ struct DemoChatService: ChatService {
         return UploadResult(id: 7, status: "extracting")
     }
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult { UploadResult(id: 7, status: "indexed") }
+    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+        try await Task.sleep(for: .seconds(2))
+        return "Which deadlines are coming up?"
+    }
     func setDeadlineDone(key: String, done: Bool) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {

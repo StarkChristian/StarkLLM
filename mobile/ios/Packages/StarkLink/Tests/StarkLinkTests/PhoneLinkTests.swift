@@ -105,6 +105,17 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    @Test func aRecordingBecomesText() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let text = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
+                                             language: "fa")
+        let request = try #require(pc.requests.first)
+        #expect(request.uri == "/api/v1/voice/transcribe" && request.headers.first(name: "Content-Type")?.hasPrefix("multipart/form-data") == true)
+        #expect(text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+    }
+
     @Test func aFileIsSentInPiecesWithProgress() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }

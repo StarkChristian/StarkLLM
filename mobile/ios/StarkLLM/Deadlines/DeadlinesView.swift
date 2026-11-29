@@ -58,7 +58,7 @@ private struct DeadlineCard: View {
             .accessibilityElement(children: .combine)
             // beside each other when they fit, under each other at large text sizes
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { actions }
+                HStack(spacing: 12) { actions }.fixedSize()
                 VStack(alignment: .leading, spacing: 4) { actions }
             }
             .font(.footnote)

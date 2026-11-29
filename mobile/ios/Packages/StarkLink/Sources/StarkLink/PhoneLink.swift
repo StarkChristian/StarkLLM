@@ -278,6 +278,13 @@ public actor PhoneLink {
         try await get("/api/v1/documents/\(workspaceID)/documents/\(documentID)/status")
     }
 
+    /// Dictation: the recording is turned into text by the speech model on the PC, not by an online service
+    public func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+        let data = try await checked(.multipart("/api/v1/voice/transcribe", file: audio, fileName: fileName, mimeType: mimeType,
+                                                fields: language.map { [("language", $0)] } ?? []))
+        return try JSONDecoder().decode(Transcription.self, from: data).text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     public func models() async throws -> [String] {
         try await get("/api/v1/chat/models", as: ModelList.self).models.filter(isChatModel)
     }

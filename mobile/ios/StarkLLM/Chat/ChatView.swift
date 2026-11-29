@@ -38,11 +38,7 @@ struct ChatView: View {
                 WaitingInChat(pc: pc, chat: model)
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .frame(maxWidth: Layout.readableWidth)
-            .frame(maxWidth: .infinity)
-            .background(.bar)
+            .bottomBar()
         }
         .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
         .navigationBarTitleDisplayMode(.inline)
@@ -185,6 +181,19 @@ private struct UnverifiedQuotes: View {
     }
 }
 
+extension View {
+    /// the bar at the bottom: it takes the taps beside its buttons, else they would reach the list behind it
+    func bottomBar() -> some View {
+        padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: Layout.readableWidth)
+            .frame(maxWidth: .infinity)
+            .background {
+                Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+            }
+    }
+}
+
 /// The question field with Send, or Stop while the answer comes in
 struct InputBar: View {
     let pc: PCModel
@@ -193,19 +202,45 @@ struct InputBar: View {
     let answering: Bool
     let send: () -> Void
     let stop: () -> Void
+    @State private var dictation = DictationModel()
+    @Environment(\.openURL) private var openURL
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if dictation.state == .transcribing {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("transcribing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .padding(.leading, 12)
+                .accessibilityElement(children: .combine)
+            }
+            field
+        }
+        .alert("permission_title", isPresented: $dictation.denied) {
+            Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+            Button("cancel", role: .cancel) {}
+        } message: {
+            Text("permission_mic_ios")
+        }
+    }
+
+    private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
             AttachMenu(pc: pc, workspace: workspace)
-            TextField("message_hint", text: $text, axis: .vertical)
+            TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .padding(.vertical, 11)
             if answering {
                 round("stop.fill", label: "stop", action: stop)
+            } else if empty {
+                HoldToTalk(dictation: dictation) {
+                    dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
+                }
             } else {
-                round("arrow.up", label: "send", action: send).disabled(empty)
+                round("arrow.up", label: "send", action: send)
             }
         }
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
@@ -215,7 +250,6 @@ struct InputBar: View {
         Button(action: action) {
             Image(systemName: image).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34)
                 .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
-                .opacity(empty && !answering ? 0.35 : 1)
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }
