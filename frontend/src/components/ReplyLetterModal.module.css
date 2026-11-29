@@ -31,7 +31,7 @@
 .closeBtn:hover { background: var(--bg-hover); color: var(--text-primary); }
 
 .body { padding: 18px 20px; overflow-y: auto; flex: 1; min-height: 0; }
-.lead { margin: 0 0 14px; color: var(--text-secondary); line-height: 1.5; }
+.lead { margin: 0 0 14px; color: var(--text-secondary); line-height: calc(1.5 * var(--lh-scale, 1)); }
 .kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .kindBtn {
   width: 100%; text-align: start; padding: 12px 14px; cursor: pointer;
@@ -42,9 +42,9 @@
 
 .loading { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 0; color: var(--text-primary); }
 .loading p { margin: 0; }
-.muted { margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+.muted { margin: 0; font-size: 0.8rem; color: var(--text-muted); line-height: calc(1.45 * var(--lh-scale, 1)); }
 .danger {
-  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; line-height: 1.45;
+  display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; line-height: calc(1.45 * var(--lh-scale, 1));
   border-radius: var(--radius-md); border: 1px solid var(--danger); color: var(--text-primary);
   background: var(--bg-card);
 }
@@ -55,7 +55,7 @@
 .editorHead { display: flex; flex-direction: column; gap: 2px; color: var(--text-primary); }
 .textarea {
   width: 100%; min-height: 460px; resize: vertical; box-sizing: border-box;
-  padding: 14px 16px; line-height: 1.5; font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 0.95rem;
+  padding: 14px 16px; line-height: calc(1.5 * var(--lh-scale, 1)); font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 0.95rem;
   background: var(--bg-primary); color: var(--text-primary);
   border: 1px solid var(--border-color); border-radius: var(--radius-md);
 }
@@ -64,7 +64,7 @@
 .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .sideTitle { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-primary); }
 .notice, .legal, .warn {
-  display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; font-size: 0.85rem; line-height: 1.45;
+  display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; font-size: 0.85rem; line-height: calc(1.45 * var(--lh-scale, 1));
   border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
 }
 .warn { flex-direction: column; gap: 2px; border-color: var(--warning, #d97706); }
@@ -82,7 +82,7 @@
 .passed { font-size: 0.75rem; color: var(--text-muted); }
 .source {
   text-align: start; background: none; border: none; padding: 0; cursor: pointer;
-  color: var(--text-secondary); font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere;
+  color: var(--text-secondary); font-size: 0.8rem; line-height: calc(1.4 * var(--lh-scale, 1)); overflow-wrap: anywhere;
 }
 .source:hover { color: var(--accent-bright); }
 
@@ -94,7 +94,7 @@
 
 /* careful mode: a letter with a note to AI assistants or hidden text */
 .caution {
-  display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; line-height: 1.45;
+  display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 12px 14px; line-height: calc(1.45 * var(--lh-scale, 1));
   border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--warning, #d97706);
   color: var(--text-primary); font-size: 0.9rem;
 }

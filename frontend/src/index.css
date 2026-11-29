@@ -981,7 +981,7 @@ button { font-family: var(--font-main); }
   word-break: break-word;
   max-height: 240px;
   overflow-y: auto;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 .output-error .code-output-body {
@@ -994,7 +994,7 @@ button { font-family: var(--font-main); }
   overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.88rem;
-  line-height: 1.55;
+  line-height: calc(1.55 * var(--lh-scale, 1));
   background: transparent !important;
 }
 
@@ -1056,7 +1056,8 @@ table tr:hover td {
 :root:lang(zh) { --font-script: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui; }
 :root:lang(ja) { --font-script: 'Yu Gothic UI', 'Meiryo UI', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', system-ui; }
 /* Arabic letters need a little more room above and below than Latin ones */
-:root:lang(ar) body, :root:lang(fa) body { line-height: 1.6; }
+:root:lang(ar), :root:lang(fa) { --lh-scale: 1.1; } /* 10% more line spacing for Persian and Arabic (owner, 29 Nov 2026) */
+:root:lang(ar) body, :root:lang(fa) body { line-height: calc(1.6 * var(--lh-scale, 1)); }
 
 /* Every paragraph of a message takes the direction of its own first letters, so mixed answers read correctly. */
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }

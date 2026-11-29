@@ -215,7 +215,7 @@
 .contentSnippet {
   color: var(--text-muted);
   font-size: 0.75rem;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -289,7 +289,7 @@
   color: var(--text-muted);
   font-size: 0.82rem;
   max-width: 320px;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 .errorState {

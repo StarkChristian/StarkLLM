@@ -24,7 +24,7 @@
   animation: slideIn 0.2s cubic-bezier(0.2, 0, 0, 1);
   font-size: 0.85rem;
   font-weight: 500;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
 }
 
 .toastIcon {

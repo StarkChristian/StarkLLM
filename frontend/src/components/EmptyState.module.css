@@ -54,7 +54,7 @@
   font-size: 0.78rem;
   color: var(--text-muted, #64748b);
   margin: 0;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 .action {

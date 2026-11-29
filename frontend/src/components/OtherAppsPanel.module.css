@@ -1,13 +1,13 @@
 .panel { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
 .header { display: flex; align-items: center; gap: 10px; color: var(--text-primary); }
 .header h2 { font-size: var(--text-lg); margin: 0; }
-.desc { color: var(--text-secondary); line-height: 1.5; margin: 0; }
-.muted { display: block; color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; }
+.desc { color: var(--text-secondary); line-height: calc(1.5 * var(--lh-scale, 1)); margin: 0; }
+.muted { display: block; color: var(--text-muted); font-size: 0.82rem; line-height: calc(1.45 * var(--lh-scale, 1)); }
 .notice {
   display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-md);
   border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-secondary); font-size: 0.88rem;
 }
-.notice p { margin: 0; line-height: 1.5; }
+.notice p { margin: 0; line-height: calc(1.5 * var(--lh-scale, 1)); }
 .notice p + p { margin-top: 6px; }
 .noticeStrong { color: var(--text-primary); display: flex; gap: 6px; align-items: flex-start; }
 .switchRow {

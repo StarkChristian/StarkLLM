@@ -613,7 +613,7 @@
   border: 1px solid rgba(140, 20, 252, 0.25);
   border-radius: 4px;
   padding: 1px 5px 1px 4px;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
   white-space: nowrap;
   flex-shrink: 0;
   animation: fadeInBadge 0.2s ease;
@@ -1115,7 +1115,7 @@
 .langTextCol {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: calc(1.2 * var(--lh-scale, 1));
 }
 
 .langNativeTitle {

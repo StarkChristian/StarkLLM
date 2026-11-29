@@ -429,7 +429,7 @@
   word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85rem;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   color: var(--text-secondary);
 }
 
