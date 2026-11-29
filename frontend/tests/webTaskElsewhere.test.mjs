@@ -14,8 +14,8 @@ const banner = fs.readFileSync(path.join(src, 'components', 'WebTaskBanner.jsx')
 
 test('a task waiting in the chat that was left with "New chat" is shown, with its chat, in the new chat', () => {
   const task = { chatId: 7, waiting: true };
-  assert.deepEqual(webTaskElsewhere({ task, activeChatId: 9 }), { waiting: true, chatId: 7, stray: false });
-  assert.deepEqual(webTaskElsewhere({ task, activeChatId: null }), { waiting: true, chatId: 7, stray: false }, 'a new chat before its first message');
+  assert.deepEqual(webTaskElsewhere({ task, activeChatId: 9 }), { waiting: true, chatId: 7, stray: false, terminal: false });
+  assert.deepEqual(webTaskElsewhere({ task, activeChatId: null }), { waiting: true, chatId: 7, stray: false, terminal: false }, 'a new chat before its first message');
   assert.equal(webTaskElsewhere({ task: { chatId: 7 }, activeChatId: 9 }).waiting, false, 'a task that runs');
 });
 
@@ -29,7 +29,7 @@ test('the task\'s own chat has its stop button, not the bar', () => {
 });
 
 test('a task the page does not know ("busy" from the desktop app) can be stopped from the bar', () => {
-  assert.deepEqual(webTaskElsewhere({ task: null, stray: true, activeChatId: 3 }), { waiting: false, chatId: null, stray: true });
+  assert.deepEqual(webTaskElsewhere({ task: null, stray: true, activeChatId: 3 }), { waiting: false, chatId: null, stray: true, terminal: false });
   assert.equal(webTaskElsewhere({ task: null, stray: false, activeChatId: 3 }), null);
 });
 

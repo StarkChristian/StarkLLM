@@ -22,3 +22,28 @@ export function filledArguments(check) {
   const folder = Array.isArray(check.roots) && check.roots.length === 1 ? check.roots[0] : '';
   return { text: JSON.stringify(fill.args, null, 2), filled: fill.filled, folder };
 }
+
+// The result as the chat shows it (2.7.0 rc4 §53): it was shown as a bubble of the user ("You wrote: Result of the
+// tool list_directory: …"), though StarkLLM wrote it. The stored message stays as it is (the backend knows a tool
+// result by the tool call before it, api/chat.py); the chat shows it as a tool result, folded.
+// msg: the message; before: the message before it; headings: "Result of the tool {tool}:" in every UI language (the
+// UI language may have changed since). -> { tool, body } or null
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const TOOL_CALL = /```tool_call|<tool_call>/;
+
+export function toolResultOf(msg, before, headings) {
+  if (!msg || msg.role !== 'user' || typeof msg.content !== 'string') return null;
+  if (!before || before.role !== 'assistant' || !TOOL_CALL.test(String(before.content || ''))) return null;
+  const nl = msg.content.indexOf('\n');
+  const first = (nl < 0 ? msg.content : msg.content.slice(0, nl)).trim();
+  for (const heading of new Set((headings || []).filter(Boolean))) {
+    const re = new RegExp(`^${escapeRe(heading.trim()).replace('\\{tool\\}', '(.+?)')}$`, 'u');
+    const m = first.match(re);
+    if (!m) continue;
+    let body = nl < 0 ? '' : msg.content.slice(nl).trim();
+    const fenced = body.match(/^```json\n([\s\S]*)\n```$/);
+    if (fenced) body = fenced[1];
+    return { tool: (m[1] || '').trim(), body };
+  }
+  return null;
+}

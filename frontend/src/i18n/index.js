@@ -60,6 +60,12 @@ export function t(text, values) {
   return out;
 }
 
+/** The text in the source language and in every UI language: to know a line the app wrote, whichever language the
+ * interface had then ("Result of the tool {tool}:", utils/toolResult.js). */
+export function translationsOf(text) {
+  return [text, ...Object.values(DICTIONARIES).map((d) => d[text]).filter(Boolean)];
+}
+
 if (typeof document !== 'undefined') {
   // the desktop app (dialogs, tray menu) follows the interface language; the browser has no such bridge
   try { window.starkllmDesktop?.setLanguage?.(current); } catch (_) { /* not in the desktop app */ }
