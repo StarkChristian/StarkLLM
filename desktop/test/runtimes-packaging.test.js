@@ -46,6 +46,8 @@ test('--check-app names what is missing and passes on a complete app', () => {
 
 test('the signature check knows the bundled runtimes', () => {
   const allow = require('../build/unsigned-allowlist.json');
-  assert.ok(allow.unsignedAllowed.some((e) => e.pattern === 'resources/runtime/uv/uv.exe'));
+  // uv.exe is unsigned upstream: it must be signed by us (Smart App Control, as for the engine's files), so it must
+  // not be on the list of third-party files left unsigned
+  assert.ok(!allow.unsignedAllowed.some((e) => /runtime\/uv/.test(e.pattern)));
   assert.ok(allow.foreignSignatureAllowed.some((e) => e.pattern === 'resources/runtime/node/node.exe'));
 });

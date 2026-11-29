@@ -6,8 +6,7 @@
     { "pattern": "libGLESv2.dll", "reason": "Electron/Chromium library (ANGLE), built and shipped unchanged by the Electron project" },
     { "pattern": "vk_swiftshader.dll", "reason": "Electron/Chromium library (software Vulkan), built and shipped unchanged by the Electron project" },
     { "pattern": "vulkan-1.dll", "reason": "Electron/Chromium library (Vulkan loader), built and shipped unchanged by the Electron project" },
-    { "pattern": "resources/elevate.exe", "reason": "electron-builder helper for installing for all users, third-party binary shipped unchanged" },
-    { "pattern": "resources/runtime/uv/uv.exe", "reason": "uv from Astral (build/fetch-runtimes.js, pinned version and SHA-256), runtime for Python connections, shipped unchanged" }
+    { "pattern": "resources/elevate.exe", "reason": "electron-builder helper for installing for all users, third-party binary shipped unchanged" }
   ],
   "foreignSignatureAllowed": [
     { "pattern": "d3dcompiler_47.dll", "reason": "signed by Microsoft; a second signature from us is neither needed nor allowed to replace it" },
