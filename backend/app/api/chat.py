@@ -15,7 +15,7 @@ from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackend
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
-    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time,
+    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, language_name
@@ -379,7 +379,7 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
     period = asked_period(message, today) if payment_question and message else None
     if payment_question and rows and (period or not (named and len(named) < len(rows))):
-        return overview_block(today, rows, lang, message=message), rows
+        return overview_block(today, rows, lang, message=message, replaced=replaced_rows(items)), rows
     if not dates:
         return "", []
     if named:

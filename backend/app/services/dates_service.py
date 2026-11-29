@@ -501,6 +501,10 @@ def _line_number(text: str, literal: str, sentence: str) -> Optional[int]:
     return next((number for number, line in hits if line in flat), hits[0][0])
 
 
+# words OCR glues together in front of a due date: "Please payby 11 December 2026" (§50, photo of en-01)
+OCR_GLUED = re.compile(r"\b(pay|payable|due)(by|on|before|until)\b", re.IGNORECASE)
+
+
 def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None,
                written: Optional[str] = None) -> List[FoundDate]:
     """Deadlines, payments, appointments, objection deadlines and changes in a document's text, in the order they
@@ -517,6 +521,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     found, positions, history = [], {}, set()
     written = written or letter_date(text or "")
     text = without_log_lines(text or "")  # a timestamp in a log is no date to act on
+    text = OCR_GLUED.sub(r"\1 \2", text)  # "Please payby 11 December 2026" (OCR of a photo, §50 en-01)
     sentences = _sentences(text)
     # order_hint: what the whole document says about slash dates, when text is only one page of it
     order = order_hint or date_order(text)
@@ -678,6 +683,14 @@ LETTER_DATE_LINE = re.compile(rf"^[ \t]*(?:{rule('letter_date_label')})[ \t]*:?\
                               re.IGNORECASE | re.MULTILINE)
 
 
+# OCR of a photo reads two columns as one line: "Flat 3, 27 Mill Road Bill date 20 November 2026" (§50, en-01). Only
+# labels that name the letter's own date are read inside a line ("Due date" never is one).
+LETTER_DATE_INLINE = re.compile(
+    r"(?<!\w)(?:bill date|invoice date|statement date|date of issue|issue date|date of notice|rechnungsdatum|"
+    r"ausstellungsdatum|date de (?:la )?facture|date d['’]émission|fecha de (?:emisión|factura)|data (?:di )?emissione|"
+    r"data fattura|fatura tarihi|düzenleme tarihi)[ \t]*:?[ \t]*(?P<rest>\d[^\n]{4,30})", re.IGNORECASE)
+
+
 def _first_date(text: str, order: str = "dmy") -> Optional[date]:
     hits = [(m.start(), _parse(m, order)) for p in DATE_PATTERNS for m in p.finditer(text)]
     hits = [h for h in hits if h[1]]
@@ -694,6 +707,10 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     for m in PLACE_DATE.finditer(text):
+        d = _first_date(m.group("rest"), order)
+        if d:
+            return d.isoformat(), m.group(0).strip()
+    for m in LETTER_DATE_INLINE.finditer(text):
         d = _first_date(m.group("rest"), order)
         if d:
             return d.isoformat(), m.group(0).strip()
