@@ -390,6 +390,16 @@ TYPES = [
         "en": r"payslip|pay slip|salary statement|pay stub|wage statement",
         "fr": r"bulletin de paie|bulletin de salaire|fiche de paie", "es": r"nómina|recibo de salarios",
         "it": r"busta paga|cedolino", "tr": r"maaş bordrosu|bordro"}),
+    # before "termination": a rent increase names the tenant's right to give notice ("Sie können das Mietverhältnis
+    # ... kündigen"), and it is no cancellation (scenario round 50: the Kranich letter was filed as "Kündigung")
+    ("rent_increase", {
+        "de": r"mieterhöhung\w*|erhöhung der (?:netto)?(?:kalt|grund)?miete|zustimmung zur (?:miet)?erhöhung",
+        "en": r"rent increase|increase (?:in|of) (?:your |the )?rent",
+        "fr": r"révision (?:annuelle )?(?:de votre |du )loyer|augmentation (?:de votre |du |de )loyer|réévaluation du loyer",
+        "es": r"actualización (?:anual )?(?:de la renta|del alquiler)|aumento del alquiler|subida del alquiler|"
+              r"incremento de la renta",
+        "it": r"aumento del canone|adeguamento (?:istat )?del canone|aggiornamento del canone",
+        "tr": r"kira (?:bedeli )?artış\w*|kira zammı"}),
     ("termination", {
         "de": r"kündigungsbestätigung|bestätigung (?:ihrer|der) kündigung|kündigung",
         "en": r"cancellation confirm\w*|notice of termination|termination notice",

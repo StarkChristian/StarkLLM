@@ -240,6 +240,7 @@
     <string name="kind_invitation">Davet</string>
     <string name="kind_medical">Tıbbi mektup</string>
     <string name="kind_price_change">Koşul değişikliği</string>
+    <string name="kind_rent_increase">Kira artışı</string>
     <string name="kind_payment_notice">Otomatik ödeme bildirimi</string>
     <string name="kind_notice">Resmi bildirim</string>
     <string name="kind_insurance">Sigorta</string>

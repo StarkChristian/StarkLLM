@@ -1763,7 +1763,6 @@
   "Let the local AI model suggest a category for documents the rules could not sort (optional, slower)": "Dejar que el modelo de IA local sugiera una categoría para los documentos que las reglas no pudieron clasificar (opcional, más lento)",
   "Reading your documents…": "Leyendo sus documentos…",
   "No financial letters found for {year} in the chosen places.": "No se encontraron cartas financieras de {year} en los lugares elegidos.",
-  "{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.": "{count} documentos van al paquete y {left} quedan fuera. Revise la lista, cambie una categoría o excluya un documento.",
   "In the package": "En el paquete",
   "Date": "Fecha",
   "Amount": "Importe",
@@ -1999,5 +1998,14 @@
   "Create shared workspace": "Crear espacio de trabajo compartido",
   "Objection deadline": "Plazo de recurso",
   "Letters of the workspace {name}": "Cartas del espacio de trabajo {name}",
-  "Letters of the workspace {name} and of the knowledge base": "Cartas del espacio de trabajo {name} y de la base de conocimiento"
+  "Letters of the workspace {name} and of the knowledge base": "Cartas del espacio de trabajo {name} y de la base de conocimiento",
+  "Refuse consent to a rent increase": "No dar la conformidad a un aumento del alquiler",
+  "Rent increase": "Aumento del alquiler",
+  "{count} document goes into the package, {left} is left out.": "{count} documento va al paquete y {left} queda fuera.",
+  "{count} document goes into the package, {left} are left out.": "{count} documento va al paquete y {left} quedan fuera.",
+  "{count} documents go into the package, {left} is left out.": "{count} documentos van al paquete y {left} queda fuera.",
+  "{count} documents go into the package, {left} are left out.": "{count} documentos van al paquete y {left} quedan fuera.",
+  "Check the list, change a category or leave a document out.": "Revise la lista, cambie una categoría o excluya un documento.",
+  "Saved. {count} document is in the package.": "Guardado. {count} documento está en el paquete.",
+  "{count} file could not be read and is not in the package.": "{count} archivo no se pudo leer y no está en el paquete."
 }

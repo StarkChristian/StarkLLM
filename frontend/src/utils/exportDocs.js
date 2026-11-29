@@ -111,9 +111,11 @@ export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
 
 // A light page for printing: the same parts as the Word file. It is marked as AI-generated for machines (meta tags;
 // the desktop app also writes the marking into the PDF's document information) and for people (a line at the foot).
-export function printableHtml(title, items, words, dateText, lang = 'en', dir = 'ltr') {
+// letter: a reply letter, which is the page itself: its text alone, without the title, the export line and the speaker
+// labels (they were in the UI language above a letter in another language; scenario round 50).
+export function printableHtml(title, items, words, dateText, lang = 'en', dir = 'ltr', letter = false) {
   const aiNote = (words && words.ai_note) || AI_NOTE;
-  const body = items.map((m) => `
+  const body = letter ? items.map((m) => `<div class="letter">${esc(m.content).split(/\n[ \t]*\n/).map((block) => `<p>${block.replace(/\n/g, '<br>')}</p>`).join('\n')}</div>`).join('\n') : items.map((m) => `
 <section class="${m.role}">
   <div class="who">${esc(m.role === 'user' ? words.user : words.assistant)}${m.time ? ` <span class="time">${esc(m.time)}</span>` : ''}</div>
   <div class="text">${m.role === 'user' ? `<p>${esc(m.content).replace(/\n/g, '<br>')}</p>` : markdownToHtml(m.content)}</div>
@@ -147,12 +149,13 @@ export function printableHtml(title, items, words, dateText, lang = 'en', dir = 
   blockquote { margin: 6pt 0; padding-inline-start: 10pt; border-inline-start: 3px solid #ccc; color: #444; }
   a { color: #1f4fbf; }
   .sources { font-size: 9pt; font-style: italic; color: #555; margin-top: 4pt; }
+  .letter p { margin: 0 0 11pt; }
   .ai-note { border-top: 1px solid #ddd; margin-top: 10pt; padding-top: 4pt; color: #777; font-size: 8pt; text-align: center; }
 </style>
 </head>
 <body>
-<h1>${esc(title)}</h1>
-<div class="meta">${esc(words.exported)}${dateText ? ` · ${esc(dateText)}` : ''}</div>
+${letter ? '' : `<h1>${esc(title)}</h1>
+<div class="meta">${esc(words.exported)}${dateText ? ` · ${esc(dateText)}` : ''}</div>`}
 ${body}
 <footer class="ai-note">${esc(aiNote)}</footer>
 </body>
@@ -184,11 +187,11 @@ function download(blob, name) {
 }
 
 // -> true when the file was made (or the print dialog opened), false when it failed, null when the user cancelled
-export async function saveAsWord({ title, items, words, dateText, headers }) {
+export async function saveAsWord({ title, items, words, dateText, headers, letter = false, lang = '' }) {
   const res = await fetch('/api/v1/chat/export/docx', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, messages: items, labels: words, date_text: dateText }),
+    body: JSON.stringify({ title, messages: items, labels: words, date_text: dateText, letter: Boolean(letter), lang: letter ? lang : '' }),
   });
   if (!res.ok) return false;
   const blob = await res.blob();
@@ -204,8 +207,8 @@ export async function saveAsWord({ title, items, words, dateText, headers }) {
   return true;
 }
 
-export async function saveAsPdf({ title, items, words, dateText, lang, dir }) {
-  const html = printableHtml(title, items, words, dateText, lang, dir);
+export async function saveAsPdf({ title, items, words, dateText, lang, dir, letter = false }) {
+  const html = printableHtml(title, items, words, dateText, lang, dir, letter);
   const desktop = typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.exportPdf;
   if (desktop) {
     const r = await window.starkllmDesktop.exportPdf(html, `${fileBase(title)}.pdf`);

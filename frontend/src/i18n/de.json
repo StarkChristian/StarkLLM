@@ -1763,7 +1763,6 @@
   "Let the local AI model suggest a category for documents the rules could not sort (optional, slower)": "Das lokale KI-Modell eine Kategorie für Dokumente vorschlagen lassen, die die Regeln nicht einordnen konnten (optional, langsamer)",
   "Reading your documents…": "Ihre Dokumente werden gelesen…",
   "No financial letters found for {year} in the chosen places.": "Für {year} wurden in den gewählten Bereichen keine Schreiben über Geld gefunden.",
-  "{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.": "{count} Dokumente kommen in das Paket, {left} bleiben draußen. Prüfen Sie die Liste, ändern Sie eine Kategorie oder schließen Sie ein Dokument aus.",
   "In the package": "Im Paket",
   "Date": "Datum",
   "Amount": "Betrag",
@@ -1999,5 +1998,14 @@
   "Create shared workspace": "Gemeinsamen Arbeitsbereich anlegen",
   "Objection deadline": "Einspruchsfrist",
   "Letters of the workspace {name}": "Briefe des Arbeitsbereichs {name}",
-  "Letters of the workspace {name} and of the knowledge base": "Briefe des Arbeitsbereichs {name} und der Wissensdatenbank"
+  "Letters of the workspace {name} and of the knowledge base": "Briefe des Arbeitsbereichs {name} und der Wissensdatenbank",
+  "Refuse consent to a rent increase": "Der Mieterhöhung nicht zustimmen",
+  "Rent increase": "Mieterhöhung",
+  "{count} document goes into the package, {left} is left out.": "{count} Dokument kommt in das Paket, {left} bleibt draußen.",
+  "{count} document goes into the package, {left} are left out.": "{count} Dokument kommt in das Paket, {left} bleiben draußen.",
+  "{count} documents go into the package, {left} is left out.": "{count} Dokumente kommen in das Paket, {left} bleibt draußen.",
+  "{count} documents go into the package, {left} are left out.": "{count} Dokumente kommen in das Paket, {left} bleiben draußen.",
+  "Check the list, change a category or leave a document out.": "Prüfen Sie die Liste, ändern Sie eine Kategorie oder schließen Sie ein Dokument aus.",
+  "Saved. {count} document is in the package.": "Gespeichert. {count} Dokument ist im Paket.",
+  "{count} file could not be read and is not in the package.": "{count} Datei konnte nicht gelesen werden und ist nicht im Paket."
 }

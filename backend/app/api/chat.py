@@ -892,6 +892,8 @@ class ExportDocxRequest(BaseModel):
     messages: list[ExportMessage] = Field(..., max_length=5000)
     labels: dict[str, str] = Field(default_factory=dict)
     date_text: str = Field("", max_length=60)
+    letter: bool = False   # a reply letter: only its text (services/docx_export.chat_to_docx)
+    lang: str = Field("", max_length=12)
 
 
 @router.post("/export/docx")
@@ -899,7 +901,8 @@ def export_docx(req: ExportDocxRequest, current_user: models.User = Depends(get_
     """A chat or one answer as a Word document (docs/roadmap-2026-12.md, R1), written on this PC."""
     from app.services.docx_export import chat_to_docx
     data = chat_to_docx(req.title, [m.model_dump() for m in req.messages],
-                        labels={k: str(v)[:80] for k, v in list(req.labels.items())[:10]}, date_text=req.date_text)
+                        labels={k: str(v)[:80] for k, v in list(req.labels.items())[:10]}, date_text=req.date_text,
+                        letter=req.letter, lang=req.lang)
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 

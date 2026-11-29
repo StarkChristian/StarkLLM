@@ -684,6 +684,17 @@ def _first_date(text: str, order: str = "dmy") -> Optional[date]:
     return min(hits)[1] if hits else None
 
 
+# The label and date at the end of a line that holds another column too: OCR of a photo reads the address block and
+# the reference column side by side ("12345 Musterstadt Datum 18.11.2026"; scenario round 50: the photo letters were
+# dated by the day they were added). Only in the letterhead, only a date in figures, and not a due or other date.
+LETTER_DATE_INLINE = re.compile(rf"(?<=[ \t])(?:{rule('letter_date_label')})[ \t]*:?[ \t]*"
+                                rf"(?P<rest>\d{{1,2}}[./]\d{{1,2}}[./]\d{{2,4}})[ \t]*$", re.IGNORECASE | re.MULTILINE)
+_NOT_LETTER_DATE = re.compile(r"(?:due|payment|delivery|service|start|end|expiry|birth|f[äa]llig\w*|zahlungs\w*|liefer\w*|"
+                              r"leistungs\w*|geburts\w*|[ée]ch[ée]ance|livraison|paiement|vencimiento|pago|entrega|scadenza|"
+                              r"pagamento|consegna|vade|[öo]deme|teslim)\W*$", re.IGNORECASE)
+INLINE_DATE_LINES = 30
+
+
 def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
     """(the date the letter was written, ISO; the line it was read from): "Datum: 05.11.2026", "Date: 11/05/2026",
     or the place and date under the letterhead ("Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026")."""
@@ -694,6 +705,13 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     for m in PLACE_DATE.finditer(text):
+        d = _first_date(m.group("rest"), order)
+        if d:
+            return d.isoformat(), m.group(0).strip()
+    head = "\n".join(text.splitlines()[:INLINE_DATE_LINES])
+    for m in LETTER_DATE_INLINE.finditer(head):
+        if _NOT_LETTER_DATE.search(head[max(0, m.start() - 30):m.start()]):
+            continue
         d = _first_date(m.group("rest"), order)
         if d:
             return d.isoformat(), m.group(0).strip()

@@ -263,11 +263,26 @@ def _ai_footer(doc, text: str):
         r.font.color.rgb = RGBColor(0x77, 0x77, 0x77)
 
 
+def _set_language(doc, lang: str):
+    """The language of the text, for Word's spelling check ("de", "fr-FR")."""
+    if not re.fullmatch(r"[a-z]{2,3}(?:-[A-Za-z]{2,4})?", lang or ""):
+        return
+    rpr = doc.styles["Normal"].element.get_or_add_rPr()
+    for old in rpr.findall(qn("w:lang")):
+        rpr.remove(old)
+    el = OxmlElement("w:lang")
+    el.set(qn("w:val"), lang)
+    rpr.append(el)
+
+
 def chat_to_docx(title: str, messages: List[Dict], labels: Optional[Dict[str, str]] = None, date_text: str = "",
-                 version: Optional[str] = None) -> bytes:
+                 version: Optional[str] = None, letter: bool = False, lang: str = "") -> bytes:
     """messages: [{role: 'user'|'assistant', content, time?, sources?: [str]}] -> the bytes of a .docx file.
     labels: the words of the user's language ({"user", "assistant", "sources", "exported", "ai_note"}).
-    version: the app version for the document properties (default: the engine's version)."""
+    version: the app version for the document properties (default: the engine's version).
+    letter: a reply letter, which is the document itself: only its text, without the title, the "Exported from
+    StarkLLM" line and the speaker labels, which were in the UI language above a letter in another language (scenario
+    round 50). The AI note stays in the footer. lang: the language of the text."""
     words = {"user": "You", "assistant": "StarkLLM", "sources": "Sources", "exported": "Exported from StarkLLM",
              "ai_note": AI_NOTE}
     words.update({k: v for k, v in (labels or {}).items() if isinstance(v, str) and v.strip()})
@@ -281,6 +296,21 @@ def chat_to_docx(title: str, messages: List[Dict], labels: Optional[Dict[str, st
     doc.core_properties.title = _clean(title)[:200]
     _mark_ai_generated(doc, _clean(version)[:40])
     _ai_footer(doc, words["ai_note"])
+    _set_language(doc, lang)
+    if letter:
+        for m in messages:
+            if m.get("role") not in ("user", "assistant"):
+                continue
+            # one paragraph per block of the letter, its line breaks kept (address blocks, the closing)
+            for block in re.split(r"\n[ \t]*\n", _clean(m.get("content", "")).strip("\n")):
+                p = doc.add_paragraph()
+                for k, line in enumerate(block.split("\n")):
+                    if k:
+                        p.add_run().add_break()
+                    p.add_run(line)
+        buf = io.BytesIO()
+        doc.save(buf)
+        return buf.getvalue()
     doc.add_heading(_clean(title) or "StarkLLM", level=1)
     meta = doc.add_paragraph()
     run = meta.add_run(f"{words['exported']}{' · ' + date_text if date_text else ''}")

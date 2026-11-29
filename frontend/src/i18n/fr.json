@@ -1763,7 +1763,6 @@
   "Let the local AI model suggest a category for documents the rules could not sort (optional, slower)": "Laisser le modèle d'IA local proposer une catégorie pour les documents que les règles n'ont pas pu classer (facultatif, plus lent)",
   "Reading your documents…": "Lecture de vos documents…",
   "No financial letters found for {year} in the chosen places.": "Aucun courrier financier trouvé pour {year} dans les emplacements choisis.",
-  "{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.": "{count} documents vont dans le paquet, {left} sont exclus. Vérifiez la liste, changez une catégorie ou excluez un document.",
   "In the package": "Dans le paquet",
   "Date": "Date",
   "Amount": "Montant",
@@ -1999,5 +1998,14 @@
   "Create shared workspace": "Créer un espace de travail partagé",
   "Objection deadline": "Délai de recours",
   "Letters of the workspace {name}": "Lettres de l’espace de travail {name}",
-  "Letters of the workspace {name} and of the knowledge base": "Lettres de l’espace de travail {name} et de la base de connaissances"
+  "Letters of the workspace {name} and of the knowledge base": "Lettres de l’espace de travail {name} et de la base de connaissances",
+  "Refuse consent to a rent increase": "Refuser une augmentation de loyer",
+  "Rent increase": "Augmentation de loyer",
+  "{count} document goes into the package, {left} is left out.": "{count} document va dans le paquet, {left} est exclu.",
+  "{count} document goes into the package, {left} are left out.": "{count} document va dans le paquet, {left} sont exclus.",
+  "{count} documents go into the package, {left} is left out.": "{count} documents vont dans le paquet, {left} est exclu.",
+  "{count} documents go into the package, {left} are left out.": "{count} documents vont dans le paquet, {left} sont exclus.",
+  "Check the list, change a category or leave a document out.": "Vérifiez la liste, changez une catégorie ou excluez un document.",
+  "Saved. {count} document is in the package.": "Enregistré. {count} document est dans le paquet.",
+  "{count} file could not be read and is not in the package.": "{count} fichier n'a pas pu être lu et n'est pas dans le paquet."
 }
