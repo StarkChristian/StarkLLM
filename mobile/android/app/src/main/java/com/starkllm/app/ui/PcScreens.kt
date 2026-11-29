@@ -66,6 +66,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,9 +78,6 @@ import com.starkllm.app.BuildConfig
 import com.starkllm.app.R
 import com.starkllm.app.UiState
 import com.starkllm.app.data.Deadline
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 // ---- deadlines
 
@@ -118,7 +116,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
 @Composable
 private fun DeadlineCard(d: Deadline, canChange: Boolean, onToggle: () -> Unit) {
     val context = LocalContext.current
-    val date = remember(d.date) { runCatching { LocalDate.parse(d.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrDefault(d.date) }
+    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale) { Dates.deadline(d.date, locale) } }
     val color = stateColor(d)
     Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.Top) {

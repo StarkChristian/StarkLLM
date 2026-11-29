@@ -2,10 +2,14 @@ package com.starkllm.app.screens
 
 import android.content.res.Configuration
 import android.view.View
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.text.TextLayoutResult
 import com.starkllm.app.R
+import com.starkllm.app.ui.Dates
 import com.starkllm.app.ui.HomeScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,7 +18,8 @@ import java.util.Locale
 /**
  * The home screen in the four languages added last: Arabic and Persian are laid out from right to left (the date of a
  * deadline starts at the right edge), Chinese and Japanese from left to right, and the texts come from their own
- * files, not English. Screenshots: build/outputs/screens/home-<language>.png.
+ * files, not English. The deadlines' dates are Solar Hijri in Persian (with the letter's Gregorian date) and Gregorian in
+ * Arabic and the others. Screenshots: build/outputs/screens/home-<language>.png.
  */
 class LanguagesScreenTest : ScreenTest() {
     private fun home(qualifiers: String) =
@@ -31,6 +36,28 @@ class LanguagesScreenTest : ScreenTest() {
         }
     }
 
+    /**
+     * The home card's deadlines show their dates as [Dates] writes them for [language], and each date is seen whole:
+     * at this text size the line may end with "…" in how urgent it is (" · in 3 days"), never inside the date.
+     */
+    private fun assertDates(language: String) {
+        val locale = Locale.forLanguageTag(language)
+        Demo.deadlines.take(3).forEach { d ->
+            val shown = Dates.deadline(d.date, locale)
+            assertTrue("$language: $shown on the home card", nodesWithText(shown).isNotEmpty())
+        }
+        val lines = compose.onAllNodesWithTag("deadline-when", useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue(lines.isNotEmpty())
+        lines.forEach { n ->
+            val results = mutableListOf<TextLayoutResult>()
+            n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            val r = results.first()
+            val text = r.layoutInput.text.text
+            val date = text.substringBefore(" · ")
+            assertTrue("$language: the date is seen whole in $text", r.getLineEnd(0, visibleEnd = true) >= date.length)
+        }
+    }
+
     private fun assertTranslated(language: String) {
         val english = activity.createConfigurationContext(Configuration(activity.resources.configuration).apply { setLocale(Locale.ENGLISH) })
             .getString(R.string.cancel)
@@ -42,6 +69,8 @@ class LanguagesScreenTest : ScreenTest() {
         home("ar-ldrtl")
         assertTranslated("ar")
         assertDirection(rtl = true)
+        assertDates("ar")
+        assertFalse(Dates.solarHijri(Locale.forLanguageTag("ar")))
         screenshot("home-ar")
     }
 
@@ -50,6 +79,9 @@ class LanguagesScreenTest : ScreenTest() {
         home("fa-ldrtl")
         assertTranslated("fa")
         assertDirection(rtl = true)
+        assertDates("fa")
+        // the letter's own date stays next to the Solar Hijri one: "(20.11.2026)"
+        assertTrue(nodesWithText("(20.11.2026)").isNotEmpty())
         screenshot("home-fa")
     }
 
