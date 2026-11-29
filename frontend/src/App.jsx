@@ -1811,7 +1811,7 @@ export default function App() {
         )}
 
         {activeView === 'chat' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
             <OfflineBanner offline={offline} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}

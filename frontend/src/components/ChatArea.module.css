@@ -344,16 +344,24 @@ button.sourceGroup:focus-visible {
 }
 
 /* ── Centered Welcome Branding Area ── */
+/* The start page keeps to the space above the message box and scrolls there when it is taller (upload notes, a
+   small window, a message box of several lines). Before, it grew past its box and, being inside the positioned
+   chat area, was drawn over the switches above the message box (2.7.0 rc7, layout 55: the cards covered
+   "Knowledge base", "Web search", … while typing and took their clicks). "safe center": centred while it fits,
+   from the top when it does not, so the logo is never cut off above. */
 .welcomeContainer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
   text-align: center;
   padding: 40px;
   gap: 16px;
-  margin: auto;
   animation: fadeIn 0.4s ease;
 }
 

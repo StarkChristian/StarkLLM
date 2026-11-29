@@ -302,9 +302,9 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} title={terminalFolder.folder}>
             <button type="button" onClick={onToggleTerminal} aria-pressed={true}
               title={t('Terminal on: click to turn it off')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, font: 'inherit' }}>
-              <TerminalSquare size={16} />
-              {t('Terminal ON: {folder}', { folder: terminalFolder.name })}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, font: 'inherit', minWidth: 0 }}>
+              <TerminalSquare size={16} style={{ flexShrink: 0 }} />
+              <span className={styles.chipText}>{t('Terminal ON: {folder}', { folder: terminalFolder.name })}</span>
             </button>
             <button type="button" onClick={onClearTerminalFolder} title={t('Stop using this folder')} aria-label={t('Stop using this folder')}
               style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
@@ -328,7 +328,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         )}
         {onSetCompareModel && !compareModel && comparePicking && (
           // §54: with no model chosen yet the picker had no way off; now "Turn comparing off" in the list, the × and Esc
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <span className={styles.comparePicker}>
             <select
               className={styles.kbToggle}
               autoFocus
@@ -353,8 +353,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         )}
         {compareModel && (
           <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} role="status">
-            <Columns2 size={16} />
-            {(() => { const [before, after] = splitAround(t('Compare with {model}'), 'model'); return <span>{before}<bdi>{compareModel}</bdi>{after}</span>; })()}
+            <Columns2 size={16} style={{ flexShrink: 0 }} />
+            {(() => { const [before, after] = splitAround(t('Compare with {model}'), 'model'); return <span className={styles.chipText}>{before}<bdi>{compareModel}</bdi>{after}</span>; })()}
             <button type="button" onClick={() => onSetCompareModel('')} title={t('Stop comparing')} aria-label={t('Stop comparing')}
               style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
               <X size={14} />
