@@ -17,7 +17,8 @@ test('package.json copies build/runtime to resources/runtime', () => {
 });
 
 test('the release workflow fetches the runtimes before the first build and checks the built app', () => {
-  const wf = fs.readFileSync(path.join(root, '.github', 'workflows', 'desktop-release.yml'), 'utf8');
+  // a Windows checkout has CRLF line ends
+  const wf = fs.readFileSync(path.join(root, '.github', 'workflows', 'desktop-release.yml'), 'utf8').replace(/\r\n/g, '\n');
   const fetchAt = wf.indexOf('node build/fetch-runtimes.js\n');
   const buildAt = wf.indexOf('npx electron-builder --win --x64');
   assert.ok(fetchAt > 0, 'desktop-release.yml does not run build/fetch-runtimes.js');
