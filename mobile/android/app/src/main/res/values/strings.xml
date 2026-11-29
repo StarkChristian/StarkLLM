@@ -241,6 +241,7 @@
     <string name="kind_invitation">Invitation</string>
     <string name="kind_medical">Medical letter</string>
     <string name="kind_price_change">Change of terms</string>
+    <string name="kind_rent_increase">Rent increase</string>
     <string name="kind_payment_notice">Direct debit notice</string>
     <string name="kind_notice">Official notice</string>
     <string name="kind_insurance">Insurance</string>

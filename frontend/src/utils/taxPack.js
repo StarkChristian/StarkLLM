@@ -9,6 +9,28 @@ export function defaultYear(today = new Date()) {
   return today.getFullYear() - 1;
 }
 
+// The year the dialog shows once it knows how many letters each year has ({ "2026": 9, "2025": 0 }): last year
+// when it has letters (the tax return is made for last year), else the year with the most letters (the newer one when
+// two have as many), else last year. In November 2026 a household whose letters are all from 2026 saw an empty 2025
+// first (scenario round 50).
+export function bestYear(counts, today = new Date()) {
+  const fallback = defaultYear(today);
+  const entries = Object.entries(counts || {}).map(([y, n]) => [Number(y), Number(n) || 0]).filter(([y, n]) => Number.isInteger(y) && n > 0);
+  if (!entries.length || entries.some(([y]) => y === fallback)) return fallback;
+  entries.sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  return entries[0][0];
+}
+
+// true when a number takes the singular in this language ("1 document is", French also "0 document"); Turkish never
+// changes the noun after a number, so its two texts are the same.
+export function isSingular(n, lang = 'en') {
+  try {
+    return new Intl.PluralRules(lang).select(Number(n)) === 'one';
+  } catch (_) {
+    return Number(n) === 1;
+  }
+}
+
 // The years to offer: the ones with letters (newest first), plus the default year, without duplicates.
 export function yearChoices(years, today = new Date()) {
   const all = new Set([defaultYear(today), today.getFullYear(), ...(years || []).map(Number)]);

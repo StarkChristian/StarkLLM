@@ -241,6 +241,7 @@
     <string name="kind_invitation">Invitación</string>
     <string name="kind_medical">Carta médica</string>
     <string name="kind_price_change">Cambio de condiciones</string>
+    <string name="kind_rent_increase">Aumento del alquiler</string>
     <string name="kind_payment_notice">Aviso de cargo automático</string>
     <string name="kind_notice">Notificación oficial</string>
     <string name="kind_insurance">Seguro</string>

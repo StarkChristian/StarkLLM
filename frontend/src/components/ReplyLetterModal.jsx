@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, PenLine, Loader, Copy, Check, FileText, FileDown, RotateCcw, CalendarClock, AlertTriangle, Info, ShieldAlert } from 'lucide-react';
 import { t, language } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { UI_LOCALE } from '../utils/locale';
 import { saveAsWord, saveAsPdf } from '../utils/exportDocs';
-import { REPLY_KINDS, letterExport, shownDeadlines, cautionView } from '../utils/replyLetter';
+import { replyKindsFor, letterExport, shownDeadlines, cautionView } from '../utils/replyLetter';
 import { useToast } from './Toast';
 import styles from './ReplyLetterModal.module.css';
 
@@ -18,6 +18,7 @@ const KIND_LABEL = {
   deferral: t('Ask for more time to pay or for a payment plan'),
   correction: t('Ask for a correction of an invoice'),
   sepa_revoke: t('Revoke a SEPA direct-debit mandate'),
+  refuse_consent: t('Refuse consent to a rent increase'),
 };
 
 const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(UI_LOCALE) : '');
@@ -41,8 +42,21 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
   const [error, setError] = useState(null); // 'scam' | 'failed'
   const [copied, setCopied] = useState(false);
   const [exporting, setExporting] = useState(null);
+  // the answer of an older request (another letter, another kind) is dropped
+  const request = useRef(0);
+
+  // another letter: nothing of the previous one stays (the inbox also mounts the dialog afresh per letter)
+  useEffect(() => {
+    request.current += 1;
+    setKind(null);
+    setDraft(null);
+    setText('');
+    setError(null);
+    setLoading(false);
+  }, [doc?.scope, doc?.id]);
 
   const write = async (chosen) => {
+    const id = ++request.current;
     setKind(chosen);
     setLoading(true);
     setError(null);
@@ -54,14 +68,15 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
         body: JSON.stringify({ scope: doc.scope, document_id: doc.id, kind: chosen, ui_language: language() }),
       });
       const body = await res.json().catch(() => ({}));
+      if (id !== request.current) return;
       if (res.status === 409 && body?.detail?.code === 'scam') { setError('scam'); return; }
       if (!res.ok) throw new Error(String(res.status));
       setDraft(body);
       setText(body.text);
     } catch (_) {
-      setError('failed');
+      if (id === request.current) setError('failed');
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   };
 
@@ -80,7 +95,9 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
     const { title, items, words } = letterExport(text, draft?.subject, t('Reply letter (draft)'));
     setExporting(format);
     try {
-      const args = { title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM') }, dateText: new Date().toLocaleDateString(UI_LOCALE), headers, lang: draft?.language || 'en', dir: 'ltr' };
+      // the letter alone, in its own language: no "Exported from StarkLLM" line or title in the UI language above it;
+      // the AI note at the foot is in the letter's language too
+      const args = { title, items, words: { ...words, sources: t('Sources'), exported: t('Exported from StarkLLM'), ...(draft?.ai_note ? { ai_note: draft.ai_note } : {}) }, dateText: new Date().toLocaleDateString(UI_LOCALE), headers, lang: draft?.language || 'en', dir: 'ltr', letter: true };
       const ok = format === 'docx' ? await saveAsWord(args) : await saveAsPdf(args);
       if (ok === false) toast.error(t('The export did not work.'));
     } catch (_) {
@@ -112,7 +129,7 @@ export default function ReplyLetterModal({ token, doc, onClose, onOpenSource, on
             <>
               <p className={styles.lead}>{t('What should the letter do? StarkLLM writes a draft from the facts of this letter. You check and change it before you use it.')}</p>
               <ul className={styles.kinds}>
-                {REPLY_KINDS.map((k) => (
+                {replyKindsFor(doc).map((k) => (
                   <li key={k}><button className={styles.kindBtn} onClick={() => write(k)}>{KIND_LABEL[k]}</button></li>
                 ))}
               </ul>

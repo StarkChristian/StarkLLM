@@ -1,0 +1,52 @@
+Agence du Beffroi
+Gestion locative · transactions
+Agence Immobilière du Beffroi SARL
+17 rue du Beffroi, 99000 Villexemple
+01 99 00 33 71
+gestion@beffroi-immo.example
+Agence du Beffroi · 17 rue du Beffroi · 99000 Villexemple
+Madame et Monsieur Lefèvre
+8 allée des Tilleuls
+Résidence Les Charmilles, bât. B
+99100 VILLEXEMPLE
+Lot
+Résidence Les Charmilles, bât. B, apt 12
+Réf. bail
+BEF-LOC-2019-0412
+Bailleur
+SCI Les Charmilles
+Villexemple, le 23 novembre 2026
+Révision annuelle de votre loyer au 1er février 2027
+Madame, Monsieur,
+conformément à la clause de révision de votre bail du 1er février 2019, votre loyer est révisé chaque
+année à sa date anniversaire selon l'indice de référence des loyers (IRL) du 3e trimestre.
+Calcul de la révision
+Valeur
+Loyer actuel hors charges
+780,00 €
+IRL du 3e trimestre 2025 (référence précédente)
+144,86
+IRL du 3e trimestre 2026
+147,82
+Nouveau loyer : 780,00 × 147,82 / 144,86
+795,94 €
+Provision pour charges (inchangée)
+95,00 €
+Augmentation mensuelle du loyer
+15,94 €
+Nouveau total mensuel charges comprises
+890,94 €
+Le nouveau loyer de 795,94 € hors charges (soit 890,94 € charges comprises) s'applique à compter du
+1er février 2027. Merci d'adapter votre virement permanent, payable le 1er de chaque mois.
+Nous vous rappelons que, votre logement étant situé en zone tendue, vous pouvez donner congé à tout
+moment avec un préavis d'un mois, par lettre recommandée avec avis de réception, acte de
+commissaire de justice ou remise en main propre contre signature.
+Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.
+Julien Roussel
+Gestionnaire locatif
+Agence Immobilière du Beffroi SARL au capital de
+20 000 €
+RCS Villexemple 000 334 712
+Carte professionnelle G n° CPI 9900 0000 0000
+0412
+Garantie financière : 120 000 €

@@ -447,6 +447,7 @@ internal fun letterKindText(kind: String?): String? {
         "invitation" -> R.string.kind_invitation
         "medical" -> R.string.kind_medical
         "price_change" -> R.string.kind_price_change
+        "rent_increase" -> R.string.kind_rent_increase
         "payment_notice" -> R.string.kind_payment_notice
         "notice" -> R.string.kind_notice
         "insurance" -> R.string.kind_insurance

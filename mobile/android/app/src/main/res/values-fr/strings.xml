@@ -241,6 +241,7 @@
     <string name="kind_invitation">Invitation</string>
     <string name="kind_medical">Courrier médical</string>
     <string name="kind_price_change">Modification des conditions</string>
+    <string name="kind_rent_increase">Augmentation de loyer</string>
     <string name="kind_payment_notice">Avis de prélèvement</string>
     <string name="kind_notice">Avis officiel</string>
     <string name="kind_insurance">Assurance</string>

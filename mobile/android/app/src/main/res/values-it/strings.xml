@@ -241,6 +241,7 @@
     <string name="kind_invitation">Invito</string>
     <string name="kind_medical">Lettera medica</string>
     <string name="kind_price_change">Modifica delle condizioni</string>
+    <string name="kind_rent_increase">Aumento del canone</string>
     <string name="kind_payment_notice">Avviso di addebito diretto</string>
     <string name="kind_notice">Comunicazione ufficiale</string>
     <string name="kind_insurance">Assicurazione</string>

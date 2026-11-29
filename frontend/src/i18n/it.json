@@ -1763,7 +1763,6 @@
   "Let the local AI model suggest a category for documents the rules could not sort (optional, slower)": "Lasciare che il modello di IA locale suggerisca una categoria per i documenti che le regole non hanno potuto classificare (facoltativo, più lento)",
   "Reading your documents…": "Lettura dei Suoi documenti…",
   "No financial letters found for {year} in the chosen places.": "Nessuna lettera finanziaria trovata per il {year} nelle posizioni scelte.",
-  "{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.": "{count} documenti vanno nel pacchetto, {left} restano fuori. Controlli l'elenco, cambi una categoria o escluda un documento.",
   "In the package": "Nel pacchetto",
   "Date": "Data",
   "Amount": "Importo",
@@ -2008,5 +2007,14 @@
   "Ask the PC owner (an administrator account) to download this.": "Chieda al proprietario del PC (un account amministratore) di scaricarlo.",
   "Only the PC owner (an administrator account) can download or remove the reranker.": "Solo il proprietario del PC (un account amministratore) può scaricare o rimuovere il reranker.",
   "The download could not be started: {error}": "Non è stato possibile avviare il download: {error}",
-  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "Mantenga il suo modello {model}: funziona bene su questo PC ed è più grande del suggerimento generale {suggestion}, e i modelli più grandi danno risposte più accurate."
+  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "Mantenga il suo modello {model}: funziona bene su questo PC ed è più grande del suggerimento generale {suggestion}, e i modelli più grandi danno risposte più accurate.",
+  "Refuse consent to a rent increase": "Negare il consenso a un aumento del canone",
+  "Rent increase": "Aumento del canone",
+  "{count} document goes into the package, {left} is left out.": "{count} documento va nel pacchetto, {left} resta fuori.",
+  "{count} document goes into the package, {left} are left out.": "{count} documento va nel pacchetto, {left} restano fuori.",
+  "{count} documents go into the package, {left} is left out.": "{count} documenti vanno nel pacchetto, {left} resta fuori.",
+  "{count} documents go into the package, {left} are left out.": "{count} documenti vanno nel pacchetto, {left} restano fuori.",
+  "Check the list, change a category or leave a document out.": "Controlli l'elenco, cambi una categoria o escluda un documento.",
+  "Saved. {count} document is in the package.": "Salvato. {count} documento è nel pacchetto.",
+  "{count} file could not be read and is not in the package.": "Non è stato possibile leggere {count} file, che non è nel pacchetto."
 }

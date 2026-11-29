@@ -22,6 +22,13 @@ from app.services import locale_rules
 # language are in locale_rules.TYPES.
 TYPES = locale_rules.type_patterns()
 _TYPE_RES = [(k, re.compile(r"\b(" + p + r")", re.IGNORECASE)) for k, p in TYPES]
+# Kinds whose subject line decides even when a label above it names another kind ("Contrato", "Réf. bail" and
+# "Sözleşme No" above "Actualización anual de la renta", "Révision annuelle de votre loyer", "Kira bedeli artış
+# bildirimi"; scenario round 50): a short line anywhere on the first page.
+STRONG_KINDS = ("rent_increase",)
+_STRONG_RES = [(k, rx) for k, rx in _TYPE_RES if k in STRONG_KINDS]
+# The kinds that announce a change of an amount: the old and the new amount and the difference (amount_change)
+CHANGE_KINDS = ("rent_increase", "price_change")
 # a screenshot of a text message: "Nachricht von +44 7700 900123 heute 09:14", then "PaketExpress: Ihr Paket …"
 MESSAGE = re.compile(rf"^\s*({locale_rules.MESSAGE_WORDS})\b\s*(?P<from>.*)$", re.IGNORECASE)
 # "zwischen Dieter Brand, vertreten durch …": the other party of a contract
@@ -93,6 +100,13 @@ def doc_type(pages: Dict[int, str]) -> Optional[Dict]:
     top = _type_in(lines[0])
     if top and (top[2] == "debt_collection" or _is_title(lines[0])):  # "Inkassobüro …", "Wohnraummietvertrag"
         return _fact(top[2], first_page, lines[0], word=top[3].group(1))
+    for line in _lines(pages, 60):
+        if len(line.split()) > 10:
+            continue  # a line of the body, not a subject
+        for kind, rx in _STRONG_RES:
+            m = rx.search(line)
+            if m:
+                return _fact(kind, first_page, line[:200], word=m.group(1))
     for line in lines[1:]:
         hit = _type_in(line)
         if hit:
@@ -374,6 +388,44 @@ def document_facts(pages: Dict[int, str], filename: Optional[str] = None) -> Dic
         facts["sender"] = None
     facts["case"] = case_key(facts)
     return facts
+
+
+def amount_change(facts: Dict) -> Optional[Dict]:
+    """The change a rent increase or a change of prices announces: {"old", "new", "increase"}, each one of the letter's
+    amounts, when the letter names all three (738,00 EUR, 820,00 EUR, 82,00 EUR). By the numbers only, so it is the
+    same in every language: two amounts of one currency, the old one first and the new one right behind it (only
+    the difference may stand between them: "640,00 / 14,08 / 654,08"), and an amount that is their difference. So the
+    rent plus the operating costs ("738,00 + 210,00 = 948,00", three lines apart) is no change.
+    None for other letters, and when the letter does not name the three (scenario round 50: the reply to the Kranich
+    rent increase objected to "738,00 EUR", the old rent)."""
+    from decimal import Decimal, InvalidOperation
+    if ((facts or {}).get("type") or {}).get("value") not in CHANGE_KINDS:
+        return None
+    found = []
+    for a in facts.get("amounts", []):
+        if a.get("role") == "fee":
+            continue
+        try:
+            found.append((Decimal(str(a.get("number"))), a))
+        except (InvalidOperation, ValueError):
+            continue
+    for i, (old, a_old) in enumerate(found):
+        for j in (i + 1, i + 2):
+            if j >= len(found):
+                break
+            new, a_new = found[j]
+            if new <= old or a_new.get("currency") != a_old.get("currency"):
+                continue
+            diff = new - old
+            if j == i + 2 and found[i + 1][0] != diff:
+                continue
+            if diff >= old:
+                continue  # an increase is less than the old amount (210,00 + 738,00 = 948,00 is a sum of two parts)
+            hit = next((a for n, a in found if n == diff and a is not a_old and a is not a_new
+                        and a.get("currency") == a_old.get("currency")), None)
+            if hit:
+                return {"old": a_old, "new": a_new, "increase": hit}
+    return None
 
 
 _CACHE: Dict[str, Dict] = {}

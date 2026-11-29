@@ -2,9 +2,15 @@
 // request sends, the password check and the file name from the server.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   defaultYear, yearChoices, effectiveRows, overridesFrom, passwordProblem, counts, nameFromDisposition, MIN_PASSWORD,
+  bestYear, isSingular,
 } from '../src/utils/taxPack.js';
+
+const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
 const ROWS = [
   { key: 'ws-1', category: 'tax', category_source: 'rules', included: true },
@@ -63,4 +69,32 @@ test('the file name comes from the server, else the fallback', () => {
   assert.equal(nameFromDisposition("attachment; filename*=UTF-8''Vergi_belgeleri_2025%C3%A7.zip", 'x.zip'), 'Vergi_belgeleri_2025ç.zip');
   assert.equal(nameFromDisposition(null, 'x.zip'), 'x.zip');
   assert.equal(nameFromDisposition("attachment; filename*=UTF-8''%E0%A4%A.zip", 'x.zip'), 'x.zip');
+});
+
+test('the dialog opens on the year that has the letters (round 50: 2025 was shown, the letters were from 2026)', () => {
+  const today = new Date('2026-11-29T12:00:00');
+  assert.equal(bestYear({ 2026: 9 }, today), 2026);
+  assert.equal(bestYear({ 2026: 9, 2025: 2 }, today), 2025);        // last year has letters: the tax return year
+  assert.equal(bestYear({ 2026: 3, 2024: 5 }, today), 2024);        // else the year with the most letters
+  assert.equal(bestYear({ 2026: 4, 2024: 4 }, today), 2026);        // the newer one of two with as many
+  assert.equal(bestYear({}, today), 2025);
+  assert.equal(bestYear(undefined, today), 2025);
+});
+
+test('one document is singular in every UI language (round 50: "1 are left out")', () => {
+  for (const lang of ['en', 'de', 'es', 'fr', 'it', 'tr']) {
+    assert.equal(isSingular(2, lang), false, lang);
+  }
+  for (const lang of ['en', 'de', 'es', 'fr', 'it']) assert.equal(isSingular(1, lang), true, lang);
+  assert.equal(isSingular(0, 'en'), false);
+  assert.equal(isSingular(0, 'fr'), true);                          // "0 document est exclu"
+  const dialog = fs.readFileSync(path.join(src, 'components', 'TaxPackDialog.jsx'), 'utf8');
+  assert.ok(dialog.includes("t('{count} documents go into the package, {left} is left out.'"));
+  assert.ok(!dialog.includes('{left} are left out. Check the list'));
+  for (const code of ['de', 'es', 'fr', 'it', 'tr']) {
+    const dict = JSON.parse(fs.readFileSync(path.join(src, 'i18n', `${code}.json`), 'utf8'));
+    for (const k of ['{count} document goes into the package, {left} is left out.', 'Saved. {count} document is in the package.']) {
+      assert.ok(dict[k], `${code}: ${k}`);
+    }
+  }
 });

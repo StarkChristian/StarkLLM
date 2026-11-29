@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
-import { replyActionFor } from '../utils/replyLetter';
+import { replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
@@ -35,6 +35,7 @@ const TYPE_LABEL = {
   invitation: t('Invitation'),
   medical: t('Medical letter'),
   price_change: t('Change of terms'),
+  rent_increase: t('Rent increase'),
   payment_notice: t('Direct debit notice'),
   notice: t('Official notice'),
   insurance: t('Insurance'),
@@ -360,6 +361,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       {taxPack && <TaxPackDialog token={token} onClose={() => setTaxPack(false)} />}
       {replying && (
         <ReplyLetterModal
+          key={replyModalKey(replying)}
           token={token}
           doc={replying}
           onClose={() => setReplying(null)}

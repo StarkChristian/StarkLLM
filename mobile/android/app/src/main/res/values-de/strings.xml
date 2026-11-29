@@ -240,6 +240,7 @@
     <string name="kind_invitation">Einladung</string>
     <string name="kind_medical">Arztbrief</string>
     <string name="kind_price_change">Änderung der Bedingungen</string>
+    <string name="kind_rent_increase">Mieterhöhung</string>
     <string name="kind_payment_notice">Lastschriftankündigung</string>
     <string name="kind_notice">Bescheid</string>
     <string name="kind_insurance">Versicherung</string>

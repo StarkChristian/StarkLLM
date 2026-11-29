@@ -1763,7 +1763,6 @@
   "Let the local AI model suggest a category for documents the rules could not sort (optional, slower)": "Dejar que el modelo de IA local sugiera una categoría para los documentos que las reglas no pudieron clasificar (opcional, más lento)",
   "Reading your documents…": "Leyendo sus documentos…",
   "No financial letters found for {year} in the chosen places.": "No se encontraron cartas financieras de {year} en los lugares elegidos.",
-  "{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.": "{count} documentos van al paquete y {left} quedan fuera. Revise la lista, cambie una categoría o excluya un documento.",
   "In the package": "En el paquete",
   "Date": "Fecha",
   "Amount": "Importe",
@@ -2008,5 +2007,14 @@
   "Ask the PC owner (an administrator account) to download this.": "Pida al propietario del PC (una cuenta de administrador) que lo descargue.",
   "Only the PC owner (an administrator account) can download or remove the reranker.": "Solo el propietario del PC (una cuenta de administrador) puede descargar o quitar el reranker.",
   "The download could not be started: {error}": "No se ha podido iniciar la descarga: {error}",
-  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "Mantenga su modelo {model}: cabe bien en este PC y es más grande que la sugerencia general {suggestion}, y los modelos más grandes dan respuestas más cuidadosas."
+  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "Mantenga su modelo {model}: cabe bien en este PC y es más grande que la sugerencia general {suggestion}, y los modelos más grandes dan respuestas más cuidadosas.",
+  "Refuse consent to a rent increase": "No dar la conformidad a un aumento del alquiler",
+  "Rent increase": "Aumento del alquiler",
+  "{count} document goes into the package, {left} is left out.": "{count} documento va al paquete y {left} queda fuera.",
+  "{count} document goes into the package, {left} are left out.": "{count} documento va al paquete y {left} quedan fuera.",
+  "{count} documents go into the package, {left} is left out.": "{count} documentos van al paquete y {left} queda fuera.",
+  "{count} documents go into the package, {left} are left out.": "{count} documentos van al paquete y {left} quedan fuera.",
+  "Check the list, change a category or leave a document out.": "Revise la lista, cambie una categoría o excluya un documento.",
+  "Saved. {count} document is in the package.": "Guardado. {count} documento está en el paquete.",
+  "{count} file could not be read and is not in the package.": "{count} archivo no se pudo leer y no está en el paquete."
 }

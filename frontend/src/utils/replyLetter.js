@@ -2,7 +2,20 @@
 // node tests can load this file; the labels are in ReplyLetterModal.jsx.
 
 // the kinds of reply letters, in the order the menu shows them
-export const REPLY_KINDS = ['cancel', 'objection', 'deferral', 'correction', 'sepa_revoke'];
+export const REPLY_KINDS = ['cancel', 'objection', 'deferral', 'correction', 'sepa_revoke', 'refuse_consent'];
+
+// The kinds the menu offers for one letter. A rent increase asks for the tenant's consent: the reply refuses it, and
+// "object to a notice" or "correct an invoice" do not fit (scenario round 50). Other letters get every kind but that.
+export function replyKindsFor(doc) {
+  if (doc?.facts?.type?.value === 'rent_increase') return ['refuse_consent', 'cancel', 'deferral', 'sepa_revoke'];
+  return REPLY_KINDS.filter((k) => k !== 'refuse_consent');
+}
+
+// The dialog starts afresh for every letter: opened on a second letter, it showed the draft and deadlines of the first
+// one under the new file name (scenario round 50). The inbox gives the dialog this key.
+export function replyModalKey(doc) {
+  return doc ? `${doc.scope}-${doc.id}` : 'none';
+}
 
 // What the inbox offers for a document: 'scam' (signs of a scam: a warning, never a reply letter), 'reply' (the
 // action) or null (no letter: a note, a table, a book). A note to AI assistants or hidden text alone still gets the

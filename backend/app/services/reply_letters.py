@@ -1,5 +1,6 @@
 """Reply letters from the inbox (plan for 2.8, option 10): a cancellation, an objection, a request for more time to
-pay, a request to correct an invoice or the revocation of a SEPA direct-debit mandate, drafted from a letter's facts.
+pay, a request to correct an invoice, the revocation of a SEPA direct-debit mandate or the refusal to consent to a
+rent increase, drafted from a letter's facts.
 
 What comes from where:
 * the recipient (sender of the letter, with its address), the reference numbers, the letter date, the amount and the
@@ -20,8 +21,9 @@ from datetime import date
 from typing import Dict, List, Optional
 
 from app.services import locale_rules
+from app.services.facts_service import amount_change
 
-KINDS = ("cancel", "objection", "deferral", "correction", "sepa_revoke")
+KINDS = ("cancel", "objection", "deferral", "correction", "sepa_revoke", "refuse_consent")
 LANGS = ("de", "en", "fr", "es", "it", "tr")
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -94,6 +96,11 @@ SUBJECTS = {
                     "fr": "Révocation du mandat de prélèvement SEPA",
                     "es": "Revocación de la orden de domiciliación SEPA",
                     "it": "Revoca del mandato di addebito diretto SEPA", "tr": "SEPA otomatik ödeme talimatının iptali"},
+    # a rent increase asks for the tenant's consent (German § 558 BGB "Zustimmung"): the answer refuses it
+    "refuse_consent": {"de": "Verweigerung der Zustimmung zur Mieterhöhung",
+                       "en": "Refusal of consent to the rent increase", "fr": "Refus de l'augmentation de loyer",
+                       "es": "No conformidad con el aumento del alquiler",
+                       "it": "Mancato consenso all'aumento del canone", "tr": "Kira artışına onay verilmemesi"},
 }
 # German: "Einspruch" against a tax assessment or a fine, "Widerspruch" against anything else
 EINSPRUCH_TYPES = ("tax_notice", "fine")
@@ -187,6 +194,26 @@ BODIES = {
         "tr": "{of_date}{amount}faturanızda bir hata tespit ettim: [Lütfen neyin yanlış olduğunu buraya "
               "yazınız.]\n\nFaturayı kontrol ederek tarafıma düzeltilmiş bir fatura göndermenizi rica ederim.",
     },
+    "refuse_consent": {
+        "de": "zu {noun_dat}{of_date}{amount}: Der verlangten Mieterhöhung stimme ich nicht zu.\n\n"
+              "Begründung: [Bitte tragen Sie hier Ihre Gründe ein.]\n\n"
+              "Bitte bestätigen Sie mir den Eingang dieses Schreibens.",
+        "en": "With reference to {noun}{of_date}{amount}: I do not consent to the rent increase you have asked for.\n\n"
+              "My reasons: [Please enter your reasons here.]\n\n"
+              "Please confirm that you have received this letter.",
+        "fr": "Suite à {noun}{of_date}{amount}, je vous informe que je n'accepte pas l'augmentation de loyer "
+              "demandée.\n\nMotifs : [Veuillez indiquer ici vos motifs.]\n\n"
+              "Je vous remercie de bien vouloir m'accuser réception de ce courrier.",
+        "es": "En relación con {noun}{of_date}{amount}, les comunico que no doy mi conformidad al aumento del alquiler "
+              "solicitado.\n\nMotivos: [Indique aquí sus motivos.]\n\n"
+              "Les ruego que me confirmen la recepción de este escrito.",
+        "it": "in riferimento {noun_rif}{of_date}{amount}, comunico che non presto il mio consenso all'aumento del "
+              "canone richiesto.\n\nMotivi: [Indichi qui i Suoi motivi.]\n\n"
+              "Vi prego di confermarmi il ricevimento della presente.",
+        "tr": "{of_date}{amount}{noun_dat} ilişkin olarak talep edilen kira artışını kabul etmiyorum.\n\n"
+              "Gerekçe: [Lütfen gerekçelerinizi buraya yazınız.]\n\n"
+              "Bu yazının tarafınıza ulaştığını onaylamanızı rica ederim.",
+    },
     "sepa_revoke": {
         "de": "hiermit widerrufe ich das Ihnen erteilte SEPA-Lastschriftmandat{mandate} mit sofortiger Wirkung.\n\n"
               "Bitte ziehen Sie keine Beträge mehr von meinem Konto ein und bestätigen Sie mir den Widerruf "
@@ -278,6 +305,14 @@ SEPA_PLACEHOLDERS = {
 }
 CHECK_LABEL = {"de": "Bitte prüfen", "en": "Please check", "fr": "À vérifier", "es": "Compruebe, por favor",
                "it": "Da verificare", "tr": "Lütfen kontrol edin"}
+# the change a rent increase or a change of prices announces, in the objection and the refusal of consent
+CHANGE_PART = {"de": " (Erhöhung von {old} auf {new})", "en": " (an increase from {old} to {new})",
+               "fr": " (augmentation de {old} à {new})", "es": " (aumento de {old} a {new})",
+               "it": " (aumento da {old} a {new})", "tr": "{old} tutarından {new} tutarına artış öngören "}
+# the visible note on an exported letter (EU AI Act, Article 50), in the letter's language
+AI_NOTE = {"de": "Mit KI-Unterstützung erstellt (StarkLLM)", "en": "Created with AI assistance (StarkLLM)",
+           "fr": "Créé avec l'aide de l'IA (StarkLLM)", "es": "Creado con ayuda de IA (StarkLLM)",
+           "it": "Creato con l'assistenza dell'IA (StarkLLM)", "tr": "Yapay zekâ desteğiyle oluşturuldu (StarkLLM)"}
 AMOUNT_WORD = {"de": "Betrag", "en": "Amount", "fr": "Montant", "es": "Importe", "it": "Importo", "tr": "Tutar"}
 
 
@@ -314,10 +349,18 @@ def date_line(today: str, lang: str, city: str, us: bool = False) -> str:
 # ---------------------------------------------------------------------------------------------------------------
 # The letter's facts
 
-_POSTCODE_LINE = re.compile(r"^(?:[A-Z]{1,2}-)?\d{4,5}\s+\S|^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*[A-Z]{2}\s+\d{5}", re.I)
+_POSTCODE_LINE = re.compile(r"^(?:[A-Z]{1,2}-)?\d{4,5}\s+\S|^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b|,\s*[A-Z]{2}\s+\d{5}|"
+                            r"\b[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2}$", re.I)
 _STREET = re.compile(r"\d|\b(str\.|straße|strasse|weg|platz|allee|gasse|rue|avenue|boulevard|calle|avenida|plaza|via|"
                      r"viale|piazza|corso|cadde|caddesi|sokak|sk\.|mahalle|street|road|lane|po box|postfach|bp|cs)\b", re.I)
 _US_ZIP = re.compile(r"\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b")
+# not part of an address: a phone, fax, mail or web line, and a slogan of the letterhead ("seit 1987", "since 1987")
+_CONTACT = re.compile(r"\b(?:tel|telefon|telephone|phone|fon|fax|mobil\w*|mobile|handy|e-?mail|mail|web|www|internet|"
+                      r"kundenservice|customer service|service client|t[ée]l[ée]phone|t[ée]l|tel[ée]fono|cep|gsm)\b|@|"
+                      r"https?://|\bwww\.|\.(?:example|com|de|fr|es|it|tr|ch|at|org|net|eu|co\.uk)\b", re.I)
+_SLOGAN = re.compile(r"\b(?:seit|since|est\.?|established|founded|gegründet|depuis|desde|dal|dall['’]|fondat[ao](?: nel)?)"
+                     r"\s+(?:dem\s+jahr\s+|in\s+|le\s+|el\s+|año\s+)?\d{4}\b|\d{4}\S*\s+(?:yılından\s+)?beri\b|"
+                     r"\bkuruluş\b", re.I)
 
 
 def _split_address(line: str) -> List[str]:
@@ -326,38 +369,87 @@ def _split_address(line: str) -> List[str]:
     out = []
     for p in parts:
         m = re.match(r"^(.*?\S),\s*((?:[A-Z]{1,2}-)?\d{4,5}\s+\S.*)$", p)
+        # "112 High Street, Sampleton ZZ1 2HP": the town with a British post code behind it
+        m = m or re.match(r"^(.*?\d.*?\S),\s*([^,\d]+\s[A-Z]{1,2}\d[A-Z\d]?\s\d[A-Z]{2})$", p)
         out += [m.group(1), m.group(2)] if m else [p]
     return out
 
 
-def sender_address(pages: Dict[int, str], sender: Optional[Dict]) -> List[str]:
-    """The address lines below the sender's name on the letterhead, up to the first empty line (the block after it is
-    the user's own address). Lines without a street or post code are left out ("Customer Service")."""
+def _address_part(part: str) -> bool:
+    """A part of the letterhead that belongs to the address: a street, a post box or the post code and town; not a
+    phone or mail line, and not a slogan ("seit 1987"), even when it holds a number."""
+    if re.fullmatch(r"[\d\s+()/.-]{6,}", part):
+        return False  # a phone number without a word in front of it
+    return bool(_STREET.search(part)) and not _CONTACT.search(part) and not _SLOGAN.search(part)
+
+
+def _letterhead(pages: Dict[int, str], sender: Optional[Dict]):
+    """(lines of the first page, index of the sender's line) or None."""
     if not pages or not sender:
-        return []
+        return None
     raw = (pages[min(pages)] or "").splitlines()
-    start = None
     for i, line in enumerate(raw[:20]):
         if line.strip() and re.sub(r"\s+", " ", line.strip())[:200] == sender["text"]:
-            start = i
-            break
-    if start is None:
+            return raw, i
+    return None
+
+
+def sender_address(pages: Dict[int, str], sender: Optional[Dict]) -> List[str]:
+    """The address lines below the sender's name on the letterhead, up to the first empty line (the block after it is
+    the user's own address), ending with the post code and town. Lines without a street or post code are left out
+    ("Customer Service"), and so are phone, mail and web lines and slogans (scenario round 50: "seit 1987" stood in
+    the address of the Kranich letter and its post code and town were missing)."""
+    found = _letterhead(pages, sender)
+    if not found:
         return []
+    raw, start = found
     out: List[str] = []
-    head = _split_address(re.sub(r"\s+", " ", raw[start].strip()))
-    out += [p for p in head[1:] if _STREET.search(p)]  # "Stadtwerke · Hafenstr. 3 · 67000 Rheinstadt" on one line
-    for line in raw[start + 1:start + 5]:
+
+    def take(parts) -> bool:
+        for p in parts:
+            if not _address_part(p) or p in out:
+                continue
+            out.append(p)
+            if _POSTCODE_LINE.search(p) or len(out) >= 3:
+                return True  # the post code and town end the address
+        return False
+
+    # "Stadtwerke · Hafenstr. 3 · 67000 Rheinstadt" on one line
+    if take(_split_address(re.sub(r"\s+", " ", raw[start].strip()))[1:]):
+        return out[:3]
+    for line in raw[start + 1:start + 8]:
         line = re.sub(r"\s+", " ", line.strip())
         if not line:
             break
-        if not _STREET.search(line):
-            continue
         if re.search(r"\b(datum|date|fecha|data|tarih)\b|\b\d{1,2}[./]\d{1,2}[./]\d{2,4}\b", line, re.I):
             break
-        out += _split_address(line)
-        if len(out) >= 3:
+        if take(_split_address(line)):
             break
     return out[:3]
+
+
+_LEGAL_FORM = re.compile(r"\b(?:gmbh|ag|kg|ohg|e\.\s?v\.|ug|ltd|plc|llp|inc|llc|corp|sarl|sas|sa|s\.a\.|s\.l\.|sl|"
+                         r"s\.r\.l\.|srl|s\.p\.a\.|spa|a\.ş\.|ltd\. ?şti\.?)(?=\W|$)", re.I)
+
+
+def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[str]:
+    """The name to write the reply to: the full name of the company when the letterhead gives it below the short one
+    ("Kranich & Söhne Hausverwaltung GmbH" below "Kranich & Söhne"), else the sender as read."""
+    if not sender:
+        return None
+    short = sender["value"]
+    found = _letterhead(pages, sender)
+    if found:
+        raw, start = found
+        for line in raw[start + 1:start + 5]:
+            line = re.sub(r"\s+", " ", line.strip())
+            if not line:
+                break
+            name = re.split(r"\s+[·|•]\s+|,\s+(?=\S*\d)", line)[0].strip()
+            if (name.lower().startswith(short.lower()) and len(name) > len(short) and len(name) <= 80
+                    and _LEGAL_FORM.search(name[len(short):])):
+                return name
+    return short
 
 
 def letter_language(pages: Dict[int, str], fallback: str = "en") -> str:
@@ -393,7 +485,17 @@ def deadlines_of(facts: Dict, today: str) -> List[Dict]:
 
 
 def _main_amount(facts: Dict) -> Optional[Dict]:
+    """The amount the letter is about: the new amount of a rent increase or change of prices, else the amount named
+    with a payment date or deadline (what is due), else the first amount that is no fee, rate or replaced amount."""
+    change = amount_change(facts)
+    if change:
+        return change["new"]
     due = [a for a in facts.get("amounts", []) if not a.get("role")]
+    for d in facts.get("dates", []):
+        if d.get("kind") in ("payment", "deadline") and d.get("amount"):
+            hit = next((a for a in due if a["value"] == d["amount"]), None)
+            if hit:
+                return hit
     return due[0] if due else None
 
 
@@ -421,7 +523,12 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
 
     of_date = ({"de": f" vom {when}", "en": f" dated {when}", "fr": f" du {when}", "es": f" de fecha {when}",
                 "it": f" del {when}", "tr": f"{when} tarihli "}[lang] if when else "")
-    if kind == "deferral":  # "the amount due of 96.00 EUR"
+    change = amount_change(facts)
+    if kind in ("objection", "refuse_consent") and change:  # "(Erhöhung von 738,00 EUR auf 820,00 EUR)"
+        amount_part = CHANGE_PART[lang].format(old=change["old"]["value"], new=change["new"]["value"])
+    elif kind == "refuse_consent":
+        amount_part = ""  # without the old and new amount, no amount: the first one found can be the old rent
+    elif kind == "deferral":  # "the amount due of 96.00 EUR"
         amount_part = {"de": f" von {amount_text}", "en": f" of {amount_text}", "fr": f" de {amount_text}",
                        "es": f" de {amount_text}", "it": f" di {amount_text}",
                        "tr": f" {amount_text} tutarındaki"}[lang] if amount_text else ""
@@ -565,8 +672,12 @@ def model_messages(kind: str, lang: str, facts: Dict, template: str) -> List[Dic
         lines.append(f"Date of the letter received: {format_date(facts['date']['value'], lang)}")
     for r in facts.get("references", [])[:6]:
         lines.append(f"{REFERENCE_WORDS.get(r['kind'], REFERENCE_WORDS['reference'])['en']}: {r['value']}")
+    change = amount_change(facts)
     amount = _main_amount(facts)
-    if amount:
+    if change:
+        lines.append(f"Change in the letter: from {change['old']['value']} to {change['new']['value']} "
+                     f"(an increase of {change['increase']['value']})")
+    elif amount:
         lines.append(f"Amount in the letter: {amount['value']}")
     purpose = {
         "cancel": "cancel the contract or subscription",
@@ -574,6 +685,7 @@ def model_messages(kind: str, lang: str, facts: Dict, template: str) -> List[Dic
         "deferral": "ask for more time to pay, or to pay in instalments",
         "correction": "ask for the invoice to be corrected",
         "sepa_revoke": "revoke the SEPA direct debit mandate",
+        "refuse_consent": "refuse consent to the rent increase the letter asks for",
     }[kind]
     system = (
         f"You write the body of a formal reply letter in {language}, in the polite form of address. The purpose: "
@@ -638,7 +750,7 @@ def subject_line(kind: str, lang: str, facts: Dict, us: bool = False) -> str:
     subject = SUBJECTS[kind][lang]
     if kind == "objection" and lang == "de" and (facts.get("type") or {}).get("value") in EINSPRUCH_TYPES:
         subject = "Einspruch"
-    if kind in ("objection", "deferral", "correction") and facts.get("date"):
+    if kind in ("objection", "deferral", "correction", "refuse_consent") and facts.get("date"):
         when = format_date(facts["date"]["value"], lang, us)
         subject += {"de": f" – Ihr Schreiben vom {when}", "en": f" – your letter dated {when}",
                     "fr": f" – votre courrier du {when}", "es": f" – su escrito de fecha {when}",
@@ -720,9 +832,9 @@ def draft(kind: str, facts: Dict, pages: Dict[int, str], profile: Dict, today: s
     if careful:
         facts = careful_facts(facts)
     lang = language if language in LANGS else letter_language(pages, ui_language)
-    recipient_name = (facts.get("sender") or {}).get("value")
+    name = recipient_name(pages, facts.get("sender"))
     address = sender_address(pages, facts.get("sender"))
-    recipient = [recipient_name] + address if recipient_name else []
+    recipient = [name] + address if name else []
     us = lang == "en" and is_us_letter(address, facts)
     template = template_body(kind, lang, facts, us, careful)
     letter_text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))
@@ -745,6 +857,9 @@ def draft(kind: str, facts: Dict, pages: Dict[int, str], profile: Dict, today: s
                        for r in facts.get("references", [])[:4]],
         "letter_date": facts.get("date"),
         "amount": {**amount, "check": careful} if amount else None,
+        "change": ({k: v["value"] for k, v in amount_change(facts).items()} if amount_change(facts) else None),
+        "letter_kind": (facts.get("type") or {}).get("value"),
+        "ai_note": AI_NOTE[lang],
         "deadlines": deadlines,
         "deadline_missing": not deadlines,
         "profile_complete": bool(p.get("full_name") and p.get("street") and p.get("city")),

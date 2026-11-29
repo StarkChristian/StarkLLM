@@ -33,37 +33,41 @@ CATEGORY_NAMES = {
 # The kinds of facts_service.doc_type (locale_rules.TYPES), plus "receipt" found here.
 KIND_NAMES = {
     "en": {"debt_collection": "Debt collection", "reminder": "Reminder", "fine": "Fine", "tax_notice": "Tax notice",
-           "payslip": "Payslip", "termination": "Cancellation", "statement": "Statement", "invoice": "Invoice",
+           "payslip": "Payslip", "rent_increase": "Rent increase", "termination": "Cancellation", "statement": "Statement", "invoice": "Invoice",
            "job_offer": "Job offer", "contract": "Contract", "invitation": "Invitation", "medical": "Medical letter",
            "price_change": "Change of terms", "payment_notice": "Direct debit notice", "notice": "Official notice",
            "insurance": "Insurance", "prize": "Prize notice", "message": "Text message", "receipt": "Receipt",
            None: "Document"},
     "de": {"debt_collection": "Inkasso", "reminder": "Mahnung", "fine": "Bußgeld", "tax_notice": "Steuerbescheid",
-           "payslip": "Gehaltsabrechnung", "termination": "Kündigung", "statement": "Abrechnung", "invoice": "Rechnung",
+           "payslip": "Gehaltsabrechnung", "rent_increase": "Mieterhöhung", "termination": "Kündigung", "statement": "Abrechnung", "invoice": "Rechnung",
            "job_offer": "Stellenangebot", "contract": "Vertrag", "invitation": "Einladung", "medical": "Arztbrief",
            "price_change": "Änderung der Bedingungen", "payment_notice": "Lastschriftankündigung", "notice": "Bescheid",
            "insurance": "Versicherung", "prize": "Gewinnbenachrichtigung", "message": "Kurznachricht", "receipt": "Quittung",
            None: "Dokument"},
     "es": {"debt_collection": "Reclamación de deuda", "reminder": "Recordatorio", "fine": "Multa",
-           "tax_notice": "Aviso de impuestos", "payslip": "Recibo de nómina", "termination": "Cancelación",
+           "tax_notice": "Aviso de impuestos", "payslip": "Recibo de nómina", "rent_increase": "Aumento del alquiler",
+           "termination": "Cancelación",
            "statement": "Estado de cuenta", "invoice": "Factura", "job_offer": "Oferta de empleo", "contract": "Contrato",
            "invitation": "Invitación", "medical": "Carta médica", "price_change": "Cambio de condiciones",
            "payment_notice": "Aviso de cargo automático", "notice": "Notificación oficial", "insurance": "Seguro",
            "prize": "Aviso de premio", "message": "Mensaje de texto", "receipt": "Recibo", None: "Documento"},
     "fr": {"debt_collection": "Recouvrement de créance", "reminder": "Rappel", "fine": "Amende",
-           "tax_notice": "Avis d'impôt", "payslip": "Fiche de paie", "termination": "Résiliation", "statement": "Relevé",
+           "tax_notice": "Avis d'impôt", "payslip": "Fiche de paie", "rent_increase": "Augmentation de loyer",
+           "termination": "Résiliation", "statement": "Relevé",
            "invoice": "Facture", "job_offer": "Offre d'emploi", "contract": "Contrat", "invitation": "Invitation",
            "medical": "Courrier médical", "price_change": "Modification des conditions",
            "payment_notice": "Avis de prélèvement", "notice": "Avis officiel", "insurance": "Assurance",
            "prize": "Avis de gain", "message": "SMS", "receipt": "Reçu", None: "Document"},
     "it": {"debt_collection": "Recupero crediti", "reminder": "Sollecito", "fine": "Sanzione",
-           "tax_notice": "Avviso fiscale", "payslip": "Busta paga", "termination": "Disdetta", "statement": "Estratto conto",
+           "tax_notice": "Avviso fiscale", "payslip": "Busta paga", "rent_increase": "Aumento del canone",
+           "termination": "Disdetta", "statement": "Estratto conto",
            "invoice": "Fattura", "job_offer": "Offerta di lavoro", "contract": "Contratto", "invitation": "Invito",
            "medical": "Lettera medica", "price_change": "Modifica delle condizioni",
            "payment_notice": "Avviso di addebito diretto", "notice": "Comunicazione ufficiale", "insurance": "Assicurazione",
            "prize": "Avviso di vincita", "message": "SMS", "receipt": "Ricevuta", None: "Documento"},
     "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
-           "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "termination": "İptal bildirimi",
+           "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
+           "termination": "İptal bildirimi",
            "statement": "Hesap ekstresi", "invoice": "Fatura", "job_offer": "İş teklifi", "contract": "Sözleşme",
            "invitation": "Davet", "medical": "Tıbbi mektup", "price_change": "Koşul değişikliği",
            "payment_notice": "Otomatik ödeme bildirimi", "notice": "Resmi bildirim", "insurance": "Sigorta",
@@ -171,7 +175,7 @@ TEXTS = {
 
 # Kinds that belong into the package without asking: bills, notices about money, insurance, pay, statements.
 FINANCIAL_KINDS = frozenset({"invoice", "reminder", "debt_collection", "fine", "tax_notice", "payslip", "statement",
-                             "payment_notice", "price_change", "insurance", "receipt"})
+                             "payment_notice", "price_change", "rent_increase", "insurance", "receipt"})
 # Kinds that are no financial letter unless they name an amount (a "Bescheid" with a refund, a doctor's letter with fees).
 AMOUNT_KINDS = frozenset({None, "notice", "medical", "contract", "termination"})
 
@@ -217,7 +221,8 @@ _RULES = {
                r"\bmedico\b|\bdentista\b|\bclinica\b|\bfarmacia\b|"
                r"\bospedale\b|ticket sanitario|"
                r"\bdoktor\b|dis hekimi|\bhastane\w*|\beczane\w*|\bsaglik\b"),
-    "housing": (r"\bmiete\b|mietvertrag|\bvermieter|hausverwaltung|nebenkosten|betriebskosten|hausgeld|stadtwerke|"
+    "housing": (r"\bmiete\b(?![ \t]*(?:fur[ \t]+(?:das|den|die)[ \t]+)?\S*(?:router|modem|wlan|wifi|receiver|box|gerat|"
+                r"zahler|endgerat|telefon|tv)\w*)|mietvertrag|\bvermieter|hausverwaltung|nebenkosten|betriebskosten|hausgeld|stadtwerke|"
                 r"\bstrom\w*|\bgas\b|\bwasser\w*|heizung|fernwarme|schornsteinfeger|rundfunkbeitrag|\bwohnung\b|"
                 r"\brent\b|\blandlord\b|\btenant\b|\butilit(?:y|ies)\b|\belectricity\b|\bwater bill\b|\bheating\b|\bmortgage\b|"
                 r"\bloyer\b|\bbailleur\b|charges locatives|\belectricite\b|\bchauffage\b|\bsyndic\b|"
@@ -226,7 +231,8 @@ _RULES = {
                 r"\bkira\b|ev sahibi|\baidat\b|\belektrik\b|\bdogalgaz\b|su idaresi"),
 }
 _RULE_RES = {cat: re.compile(rx) for cat, rx in _RULES.items()}
-_KIND_WEIGHT = {"tax_notice": ("tax", 4), "payslip": ("work", 4), "insurance": ("insurance", 3), "medical": ("health", 3)}
+_KIND_WEIGHT = {"tax_notice": ("tax", 4), "payslip": ("work", 4), "insurance": ("insurance", 3), "medical": ("health", 3),
+                "rent_increase": ("housing", 4)}
 _ORDER = {c: i for i, c in enumerate(CATEGORIES)}
 
 # A line that names what is to be paid in total ("Gesamtbetrag", "Total due", "Net pay").
@@ -311,8 +317,13 @@ def _number(value) -> Optional[Decimal]:
 
 
 def main_amount(facts: Dict) -> Optional[Dict]:
-    """The amount the letter is about: the one named with its payment date, else the last one on a total line
-    ("Gesamtbetrag", "Net pay"), else the largest. Fees and replaced amounts ("statt bisher 4,90 EUR") never count."""
+    """The amount the letter is about: the new amount of a rent increase or change of prices, else the one named with
+    its payment date, else the last one on a total line ("Gesamtbetrag", "Net pay"), else the largest. Fees and
+    replaced amounts ("statt bisher 4,90 EUR") never count."""
+    from app.services.facts_service import amount_change
+    change = amount_change(facts)
+    if change:
+        return change["new"]  # a rent increase: the new rent, not the old one or the difference (scenario round 50)
     amounts = [a for a in facts.get("amounts", []) if not a.get("role") and _number(a.get("number")) is not None]
     if not amounts:
         return None
@@ -414,10 +425,12 @@ def _ext(filename: str, file_type: Optional[str]) -> str:
 
 def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], facts_of: Callable, year: int,
                workspaces: Iterable[int], include_kb: bool, lang: str, today: str,
-               done: Dict[Tuple[str, int], set] = None) -> Tuple[List[Dict], List[int]]:
+               done: Dict[Tuple[str, int], set] = None, counts: Optional[Dict[int, int]] = None
+               ) -> Tuple[List[Dict], List[int]]:
     """(rows, years): one row per letter of the chosen workspaces (and the knowledge base) written in `year`, oldest
     first, each with its category, amount, due date, status, new file name and whether it is in the package. years:
-    every year that has letters in the chosen places, newest first.
+    every year that has letters in the chosen places, newest first. counts, when given, receives the number of
+    letters of each year (the dialog opens on the year with the most).
 
     Left out by default (included=False, excluded_reason): letters with signs of a scam, the same letter twice (same
     text, or same sender, date, kind and amount: the photo and the PDF of a letter), letters replaced by a correction
@@ -444,6 +457,8 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
         if not day:
             continue
         years.add(int(day[:4]))
+        if counts is not None:
+            counts[int(day[:4])] = counts.get(int(day[:4]), 0) + 1
         kind = (facts.get("type") or {}).get("value")
         if kind not in FINANCIAL_KINDS and is_receipt(pages):
             kind = "receipt"

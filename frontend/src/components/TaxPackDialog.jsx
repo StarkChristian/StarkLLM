@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Briefcase, ShieldAlert, Sparkles, Lock } from 'lucide-react';
 import { t, language } from '../i18n';
 import { UI_LOCALE } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
 import {
   MIN_PASSWORD, CATEGORY_IDS, defaultYear, yearChoices, effectiveRows, overridesFrom, passwordProblem, counts,
-  nameFromDisposition, saveZip,
+  nameFromDisposition, saveZip, bestYear, isSingular,
 } from '../utils/taxPack';
 import styles from './TaxPackDialog.module.css';
 
@@ -38,6 +38,8 @@ export default function TaxPackDialog({ token, onClose }) {
   const headers = { Authorization: `Bearer ${token}` };
   const lang = ['en', 'de', 'es', 'fr', 'it', 'tr'].includes(language()) ? language() : 'en';
   const [year, setYear] = useState(defaultYear());
+  // until the user picks a year, the dialog moves to the year that has the letters (utils/taxPack.bestYear)
+  const yearPicked = useRef(false);
   const [workspaces, setWorkspaces] = useState(null);   // [{ id, name }]
   const [chosen, setChosen] = useState([]);
   const [includeKb, setIncludeKb] = useState(true);
@@ -80,6 +82,11 @@ export default function TaxPackDialog({ token, onClose }) {
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
       .then((body) => {
         if (!alive) return;
+        if (!yearPicked.current && body.year_counts) {
+          yearPicked.current = true;
+          const best = bestYear(body.year_counts);
+          if (best !== body.year) { setYear(best); return; }
+        }
         setData(body);
         // the model's suggestions are offered as changes the user can take back; the rules' category stays known
         const fromModel = {};
@@ -152,7 +159,7 @@ export default function TaxPackDialog({ token, onClose }) {
           <div className={styles.choices}>
             <label className={styles.field}>
               <span>{t('Year')}</span>
-              <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
+              <select value={year} onChange={(e) => { yearPicked.current = true; setYear(Number(e.target.value)); }}>
                 {years.map((y) => <option key={y} value={y}>{y}</option>)}
               </select>
             </label>
@@ -180,7 +187,14 @@ export default function TaxPackDialog({ token, onClose }) {
           ) : (
             <>
               <p className={styles.summary}>
-                {t('{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.', { count: total.included, left: total.excluded })}
+                {isSingular(total.included, language())
+                  ? (isSingular(total.excluded, language())
+                    ? t('{count} document goes into the package, {left} is left out.', { count: total.included, left: total.excluded })
+                    : t('{count} document goes into the package, {left} are left out.', { count: total.included, left: total.excluded }))
+                  : (isSingular(total.excluded, language())
+                    ? t('{count} documents go into the package, {left} is left out.', { count: total.included, left: total.excluded })
+                    : t('{count} documents go into the package, {left} are left out.', { count: total.included, left: total.excluded }))}
+                {' '}{t('Check the list, change a category or leave a document out.')}
               </p>
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
@@ -273,8 +287,12 @@ export default function TaxPackDialog({ token, onClose }) {
           {error && <p className={styles.error}>{error}</p>}
           {result && (
             <p className={styles.success}>
-              {t('Saved. {count} documents are in the package.', { count: result.documents })}
-              {result.missing > 0 && ` ${t('{count} files could not be read and are not in the package.', { count: result.missing })}`}
+              {isSingular(result.documents, language())
+                ? t('Saved. {count} document is in the package.', { count: result.documents })
+                : t('Saved. {count} documents are in the package.', { count: result.documents })}
+              {result.missing > 0 && ` ${isSingular(result.missing, language())
+                ? t('{count} file could not be read and is not in the package.', { count: result.missing })
+                : t('{count} files could not be read and are not in the package.', { count: result.missing })}`}
             </p>
           )}
         </div>

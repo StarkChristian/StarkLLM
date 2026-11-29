@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REPLY_KINDS, replyActionFor, letterExport, shownDeadlines, profileComplete, cautionView } from '../src/utils/replyLetter.js';
+import { REPLY_KINDS, replyActionFor, letterExport, shownDeadlines, profileComplete, cautionView, replyKindsFor, replyModalKey } from '../src/utils/replyLetter.js';
 import { printableHtml } from '../src/utils/exportDocs.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 
-test('the five kinds of reply letters', () => {
-  assert.deepEqual(REPLY_KINDS, ['cancel', 'objection', 'deferral', 'correction', 'sepa_revoke']);
+test('the six kinds of reply letters', () => {
+  assert.deepEqual(REPLY_KINDS, ['cancel', 'objection', 'deferral', 'correction', 'sepa_revoke', 'refuse_consent']);
 });
 
 test('a scam letter gets a warning and never the reply-letter action', () => {
@@ -103,4 +103,38 @@ test('a careful draft shows its caution in the letter\'s language, with the fact
   assert.equal(cautionView(null), null);
   const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');
   assert.match(modal, /<div className=\{styles\.caution\} lang=\{caution\.lang\}/);   // above the draft, in its language
+});
+
+test('a rent increase offers to refuse consent instead of an objection; other letters do not', () => {
+  const rent = { facts: { letter: true, type: { value: 'rent_increase' } } };
+  assert.deepEqual(replyKindsFor(rent), ['refuse_consent', 'cancel', 'deferral', 'sepa_revoke']);
+  assert.deepEqual(replyKindsFor({ facts: { letter: true, type: { value: 'invoice' } } }),
+    ['cancel', 'objection', 'deferral', 'correction', 'sepa_revoke']);
+  assert.deepEqual(replyKindsFor(null), ['cancel', 'objection', 'deferral', 'correction', 'sepa_revoke']);
+  const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');
+  assert.match(modal, /replyKindsFor\(doc\)\.map/);
+  assert.match(modal, /refuse_consent: t\('Refuse consent to a rent increase'\)/);
+});
+
+test('the dialog starts afresh for every letter (round 50: the draft of the previous letter was shown)', () => {
+  assert.equal(replyModalKey({ scope: 'ws', id: 7 }), 'ws-7');
+  assert.notEqual(replyModalKey({ scope: 'ws', id: 7 }), replyModalKey({ scope: 'ws', id: 8 }));
+  assert.notEqual(replyModalKey({ scope: 'ws', id: 7 }), replyModalKey({ scope: 'kb', id: 7 }));
+  const inbox = fs.readFileSync(path.join(src, 'components', 'Inbox.jsx'), 'utf8');
+  assert.match(inbox, /<ReplyLetterModal\s+key=\{replyModalKey\(replying\)\}/);
+  const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');
+  assert.match(modal, /\}, \[doc\?\.scope, doc\?\.id\]\);/);           // reset when the letter changes
+  assert.match(modal, /if \(id !== request\.current\) return;/);          // a late answer for another letter is dropped
+});
+
+test('the exported letter is the letter alone: no title, export line or labels in the UI language', () => {
+  const letter = 'Markus Sommerfeld\nLindenallee 7\n\nKranich & Söhne Hausverwaltung GmbH\n\nSehr geehrte Damen und Herren,';
+  const { title, items, words } = letterExport(letter, 'Verweigerung der Zustimmung zur Mieterhöhung', 'Reply letter (draft)');
+  const html = printableHtml(title, items, { ...words, sources: 'Sources', exported: 'Exported from StarkLLM', ai_note: 'Mit KI-Unterstützung erstellt (StarkLLM)' }, '29/11/2026', 'de', 'ltr', true);
+  assert.ok(!html.includes('Exported from StarkLLM') && !html.includes('Reply letter (draft)') && !html.includes('<h1>'));
+  assert.match(html, /<p>Markus Sommerfeld<br>Lindenallee 7<\/p>\n<p>Kranich &amp; Söhne Hausverwaltung GmbH<\/p>/);
+  assert.match(html, /<footer class="ai-note">Mit KI-Unterstützung erstellt \(StarkLLM\)<\/footer>/);
+  assert.match(html, /<html lang="de"/);
+  const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');
+  assert.match(modal, /letter: true \};/);
 });

@@ -1763,7 +1763,6 @@
   "Let the local AI model suggest a category for documents the rules could not sort (optional, slower)": "Kuralların sınıflandıramadığı belgeler için yerel yapay zekâ modelinin kategori önermesine izin ver (isteğe bağlı, daha yavaş)",
   "Reading your documents…": "Belgeleriniz okunuyor…",
   "No financial letters found for {year} in the chosen places.": "Seçilen yerlerde {year} yılına ait mali mektup bulunamadı.",
-  "{count} documents go into the package, {left} are left out. Check the list, change a category or leave a document out.": "{count} belge pakete giriyor, {left} belge dışarıda kalıyor. Listeyi kontrol ediniz, bir kategoriyi değiştiriniz veya bir belgeyi çıkarınız.",
   "In the package": "Pakette",
   "Date": "Tarih",
   "Amount": "Tutar",
@@ -2008,5 +2007,14 @@
   "Ask the PC owner (an administrator account) to download this.": "Bunu indirmesi için bilgisayarın sahibinden (bir yönetici hesabı) rica edin.",
   "Only the PC owner (an administrator account) can download or remove the reranker.": "Yeniden sıralayıcıyı yalnızca bilgisayarın sahibi (bir yönetici hesabı) indirebilir veya kaldırabilir.",
   "The download could not be started: {error}": "İndirme başlatılamadı: {error}",
-  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "{model} modelinizi koruyun: bu bilgisayara iyi sığıyor ve genel öneri olan {suggestion} modelinden daha büyük; daha büyük modeller daha özenli yanıtlar verir."
+  "Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.": "{model} modelinizi koruyun: bu bilgisayara iyi sığıyor ve genel öneri olan {suggestion} modelinden daha büyük; daha büyük modeller daha özenli yanıtlar verir.",
+  "Refuse consent to a rent increase": "Kira artışına onay vermemek",
+  "Rent increase": "Kira artışı",
+  "{count} document goes into the package, {left} is left out.": "{count} belge pakete giriyor, {left} belge dışarıda kalıyor.",
+  "{count} document goes into the package, {left} are left out.": "{count} belge pakete giriyor, {left} belge dışarıda kalıyor.",
+  "{count} documents go into the package, {left} is left out.": "{count} belge pakete giriyor, {left} belge dışarıda kalıyor.",
+  "{count} documents go into the package, {left} are left out.": "{count} belge pakete giriyor, {left} belge dışarıda kalıyor.",
+  "Check the list, change a category or leave a document out.": "Listeyi kontrol ediniz, bir kategoriyi değiştiriniz veya bir belgeyi çıkarınız.",
+  "Saved. {count} document is in the package.": "Kaydedildi. Pakette {count} belge var.",
+  "{count} file could not be read and is not in the package.": "{count} dosya okunamadı ve pakette yok."
 }
