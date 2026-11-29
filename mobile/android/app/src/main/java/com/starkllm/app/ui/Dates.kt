@@ -61,6 +61,6 @@ object Dates {
     private val PERSIAN = ULocale("fa_IR@calendar=persian")
 
     /** left-to-right isolate and its end (U+2066, U+2069) */
-    const val LRI = "⁦"
-    const val PDI = "⁩"
+    const val LRI = "\u2066"
+    const val PDI = "\u2069"
 }

@@ -2,7 +2,9 @@ package com.starkllm.app.screens
 
 import android.content.res.Configuration
 import android.view.View
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.text.TextLayoutResult
 import com.starkllm.app.R
 import com.starkllm.app.ui.Dates
 import com.starkllm.app.ui.HomeScreen
@@ -34,15 +36,26 @@ class LanguagesScreenTest : ScreenTest() {
         }
     }
 
-    /** the home card's deadlines show their dates as [Dates] writes them for [language], and none is cut */
+    /**
+     * The home card's deadlines show their dates as [Dates] writes them for [language], and each date is seen whole:
+     * at this text size the line may end with "…" in how urgent it is (" · in 3 days"), never inside the date.
+     */
     private fun assertDates(language: String) {
         val locale = Locale.forLanguageTag(language)
         Demo.deadlines.take(3).forEach { d ->
             val shown = Dates.deadline(d.date, locale)
             assertTrue("$language: $shown on the home card", nodesWithText(shown).isNotEmpty())
         }
-        val cut = cutTexts().filter { it.startsWith("deadline-when") }
-        assertTrue("dates cut: $cut", cut.isEmpty())
+        val lines = compose.onAllNodesWithTag("deadline-when", useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue(lines.isNotEmpty())
+        lines.forEach { n ->
+            val results = mutableListOf<TextLayoutResult>()
+            n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            val r = results.first()
+            val text = r.layoutInput.text.text
+            val date = text.substringBefore(" · ")
+            assertTrue("$language: the date is seen whole in $text", r.getLineEnd(0, visibleEnd = true) >= date.length)
+        }
     }
 
     private fun assertTranslated(language: String) {

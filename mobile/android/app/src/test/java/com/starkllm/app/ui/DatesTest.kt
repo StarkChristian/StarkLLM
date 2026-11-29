@@ -34,7 +34,7 @@ class DatesTest {
     @Test
     fun `29 November 2026 is 8 Azar 1405`() {
         assertEquals(persian(8, AZAR, 1405), Dates.show("2026-11-29", fa))
-        assertEquals("۸ آذر ۱۴۰۵", Dates.show("2026-11-29", fa))
+        assertEquals("\u06F8 \u0622\u0630\u0631 \u06F1\u06F4\u06F0\u06F5", Dates.show("2026-11-29", fa))
     }
 
     @Test
@@ -63,8 +63,8 @@ class DatesTest {
 
     @Test
     fun `a deadline keeps the letter's Gregorian date in Persian`() {
-        assertEquals(persian(8, AZAR, 1405) + " ⁦(29.11.2026)⁩", Dates.deadline("2026-11-29", fa))
-        assertEquals(persian(1, FARVARDIN, 1405) + " ⁦(21.03.2026)⁩", Dates.deadline("2026-03-21", fa))
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(29.11.2026)\u2069", Dates.deadline("2026-11-29", fa))
+        assertEquals(persian(1, FARVARDIN, 1405) + " \u2066(21.03.2026)\u2069", Dates.deadline("2026-03-21", fa))
     }
 
     @Test
@@ -91,7 +91,7 @@ class DatesTest {
     fun `the widget line in Persian has both dates`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
-        assertEquals(persian(8, AZAR, 1405) + " ⁦(29.11.2026)⁩  Finanzamt · 12,00 EUR", line)
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(29.11.2026)\u2069  Finanzamt · 12,00 EUR", line)
     }
 
     @Test
@@ -100,25 +100,25 @@ class DatesTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt"))
         assertEquals("29.11.2026  Finanzamt", line)
-        assertTrue(line.none { it in '؀'..'ۿ' })
+        assertTrue(line.none { it in '\u0600'..'\u06FF' })
     }
 
     private companion object {
-        const val FARVARDIN = "فروردین"
-        const val AZAR = "آذر"
-        const val ESFAND = "اسفند"
+        const val FARVARDIN = "\u0641\u0631\u0648\u0631\u062F\u06CC\u0646"
+        const val AZAR = "\u0622\u0630\u0631"
+        const val ESFAND = "\u0627\u0633\u0641\u0646\u062F"
         val MONTHS = listOf(
             FARVARDIN,
-            "اردیبهشت",
-            "خرداد",
-            "تیر",
-            "مرداد",
-            "شهریور",
-            "مهر",
-            "آبان",
+            "\u0627\u0631\u062F\u06CC\u0628\u0647\u0634\u062A",
+            "\u062E\u0631\u062F\u0627\u062F",
+            "\u062A\u06CC\u0631",
+            "\u0645\u0631\u062F\u0627\u062F",
+            "\u0634\u0647\u0631\u06CC\u0648\u0631",
+            "\u0645\u0647\u0631",
+            "\u0622\u0628\u0627\u0646",
             AZAR,
-            "دی",
-            "بهمن",
+            "\u062F\u06CC",
+            "\u0628\u0647\u0645\u0646",
             ESFAND,
         )
     }
