@@ -68,7 +68,7 @@ struct HomeView: View {
                     }
                 }
                 Section {
-                    Button("unpair", role: .destructive) { confirmUnpair = true }
+                    Button("unpair_ios", role: .destructive) { confirmUnpair = true }
                 }
             }
             .refreshable { await pc.refresh() }
@@ -80,10 +80,10 @@ struct HomeView: View {
                 ChatsView(pc: pc, workspace: ws) { path.append($0) }
             }
             .navigationDestination(for: ChatModel.self) { ChatView(model: $0, pc: pc) }
-            .confirmationDialog(Text("unpair"), isPresented: $confirmUnpair, titleVisibility: .visible) {
-                Button("unpair", role: .destructive, action: onUnpair)
+            .confirmationDialog(Text("unpair_ios"), isPresented: $confirmUnpair, titleVisibility: .visible) {
+                Button("unpair_ios", role: .destructive, action: onUnpair)
             } message: {
-                Text("unpair_confirm")
+                Text("unpair_confirm_ios")
             }
         }
         .task { if pc.workspaces == nil { await pc.refresh() } }

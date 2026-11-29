@@ -2084,67 +2084,68 @@
         }
       }
     },
-    "error_away_off": {
+    "error_away_off_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لا يمكن لهذا الهاتف الوصول إلى الكمبيوتر إلا داخل شبكتك المنزلية. لاستخدامه خارج المنزل، اسمح بذلك على الكمبيوتر من الإعدادات > الهاتف."
+            "state": "needs_review",
+            "value": "‏لا يمكن لهذا الجهاز الوصول إلى الكمبيوتر إلا داخل شبكتك المنزلية. لاستخدامه خارج المنزل، اسمح بذلك على الكمبيوتر من الإعدادات > الهاتف."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Telefon darf den PC nur im Heimnetz erreichen. Um es unterwegs zu nutzen, erlauben Sie es auf dem PC unter Einstellungen > Telefon."
+            "value": "Dieses Gerät darf den PC nur im Heimnetz erreichen. Um es unterwegs zu nutzen, erlauben Sie es auf dem PC unter Einstellungen > Telefon."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone may only reach the PC in your home network. To use it away from home, allow it on the PC under Settings > Phone."
+            "value": "This device may only reach the PC in your home network. To use it away from home, allow it on the PC under Settings > Phone."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Este teléfono solo puede llegar al PC en su red doméstica. Para usarlo fuera de casa, permítalo en el PC en Ajustes > Teléfono."
+            "state": "needs_review",
+            "value": "Este dispositivo solo puede llegar al PC en su red doméstica. Para usarlo fuera de casa, permítalo en el PC en Ajustes > Teléfono."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏این گوشی فقط در شبکهٔ خانگی شما می‌تواند به رایانه دسترسی داشته باشد. برای استفاده بیرون از خانه، آن را روی رایانه در تنظیمات > گوشی مجاز کنید."
+            "state": "needs_review",
+            "value": "‏این دستگاه فقط در شبکهٔ خانگی شما می‌تواند به رایانه دسترسی داشته باشد. برای استفاده بیرون از خانه، آن را روی رایانه در تنظیمات > گوشی مجاز کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Ce téléphone ne peut joindre le PC que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
+            "state": "needs_review",
+            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Questo telefono può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentilo sul PC in Impostazioni > Telefono."
+            "state": "needs_review",
+            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentilo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "このスマートフォンは、ホームネットワーク内でのみ PC に接続できます。外出先で使うには、PC の「設定 > スマートフォン」で許可してください。"
+            "state": "needs_review",
+            "value": "このデバイスは、ホームネットワーク内でのみ PC に接続できます。外出先で使うには、PC の「設定 > スマートフォン」で許可してください。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bu telefon bilgisayara yalnızca ev ağınızda ulaşabilir. Evden uzakta kullanmak için bilgisayarda Ayarlar > Telefon bölümünden izin verin."
+            "state": "needs_review",
+            "value": "Bu cihaz bilgisayara yalnızca ev ağınızda ulaşabilir. Evden uzakta kullanmak için bilgisayarda Ayarlar > Telefon bölümünden izin verin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "这部手机只能在您的家庭网络中连接电脑。如需外出时使用，请在电脑上的“设置 > 手机”中允许。"
+            "state": "needs_review",
+            "value": "这台设备只能在您的家庭网络中连接电脑。如需外出时使用，请在电脑上的“设置 > 手机”中允许。"
           }
         }
       }
@@ -2214,197 +2215,200 @@
         }
       }
     },
-    "error_not_allowed": {
+    "error_not_allowed_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لا يسمح الكمبيوتر بهذا لهذا الهاتف. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف."
+            "state": "needs_review",
+            "value": "‏لا يسمح الكمبيوتر بهذا لهذا الجهاز. يمكنك تغيير ذلك على الكمبيوتر من الإعدادات > الهاتف."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC erlaubt das für dieses Telefon nicht. Sie können es auf dem PC unter Einstellungen > Telefon ändern."
+            "value": "Der PC erlaubt das für dieses Gerät nicht. Sie können es auf dem PC unter Einstellungen > Telefon ändern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC does not allow this for this phone. You can change it on the PC under Settings > Phone."
+            "value": "The PC does not allow this for this device. You can change it on the PC under Settings > Phone."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "El PC no lo permite para este teléfono. Puede cambiarlo en el PC, en Ajustes > Teléfono."
+            "state": "needs_review",
+            "value": "El PC no lo permite para este dispositivo. Puede cambiarlo en el PC, en Ajustes > Teléfono."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏رایانه این کار را برای این گوشی مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید."
+            "state": "needs_review",
+            "value": "‏رایانه این کار را برای این دستگاه مجاز نمی‌داند. می‌توانید آن را روی رایانه در تنظیمات > گوشی تغییر دهید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Le PC ne l'autorise pas pour ce téléphone. Vous pouvez le modifier sur le PC dans Paramètres > Téléphone."
+            "state": "needs_review",
+            "value": "Le PC ne l'autorise pas pour cet appareil. Vous pouvez le modifier sur le PC dans Paramètres > Téléphone."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Il PC non lo consente per questo telefono. Potete cambiarlo sul PC in Impostazioni > Telefono."
+            "state": "needs_review",
+            "value": "Il PC non lo consente per questo dispositivo. Potete cambiarlo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC はこのスマートフォンにこの操作を許可していません。PC の「設定 > スマートフォン」で変更できます。"
+            "state": "needs_review",
+            "value": "PC はこのデバイスにこの操作を許可していません。PC の「設定 > スマートフォン」で変更できます。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayar bu telefon için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz."
+            "state": "needs_review",
+            "value": "Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar > Telefon bölümünden değiştirebilirsiniz."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "电脑不允许这部手机执行此操作。您可以在电脑上的“设置 > 手机”中更改。"
+            "state": "needs_review",
+            "value": "电脑不允许这台设备执行此操作。您可以在电脑上的“设置 > 手机”中更改。"
           }
         }
       }
     },
-    "error_pair_at_home": {
+    "error_pair_at_home_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏أقرن الهاتف داخل شبكتك المنزلية، على شبكة Wi-Fi نفسها التي يتصل بها الكمبيوتر."
+            "state": "needs_review",
+            "value": "‏أقرن الجهاز داخل شبكتك المنزلية، على شبكة Wi-Fi نفسها التي يتصل بها الكمبيوتر."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koppeln Sie das Telefon im Heimnetz, im selben WLAN wie der PC."
+            "value": "Koppeln Sie das Gerät im Heimnetz, im selben WLAN wie der PC."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair the phone in your home network, in the same Wi-Fi as the PC."
+            "value": "Pair the device in your home network, in the same Wi-Fi as the PC."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Vincule el teléfono en su red doméstica, en la misma red wifi que el PC."
+            "state": "needs_review",
+            "value": "Vincule el dispositivo en su red doméstica, en la misma red wifi que el PC."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏گوشی را در شبکهٔ خانگی خود و در همان Wi-Fi رایانه جفت کنید."
+            "state": "needs_review",
+            "value": "‏دستگاه را در شبکهٔ خانگی خود و در همان Wi-Fi رایانه جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Associez le téléphone sur votre réseau domestique, sur le même Wi-Fi que le PC."
+            "state": "needs_review",
+            "value": "Associez l’appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Abbina il telefono nella rete di casa, nella stessa rete Wi-Fi del PC."
+            "state": "needs_review",
+            "value": "Abbina il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "ホームネットワーク内で、PC と同じ Wi-Fi に接続してスマートフォンをペアリングしてください。"
+            "state": "needs_review",
+            "value": "ホームネットワーク内で、PC と同じ Wi-Fi に接続してデバイスをペアリングしてください。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Telefonu ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin."
+            "state": "needs_review",
+            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对手机。"
+            "state": "needs_review",
+            "value": "请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对设备。"
           }
         }
       }
     },
-    "error_pc_offline": {
+    "error_pc_offline_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏StarkLLM على الكمبيوتر في وضع دون اتصال بالكامل، لذلك لا يقبل الهاتف حاليًا."
+            "state": "needs_review",
+            "value": "‏StarkLLM على الكمبيوتر في وضع دون اتصال بالكامل، لذلك لا يقبل الجهاز حاليًا."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC ist vollständig offline und nimmt das Telefon gerade nicht an."
+            "value": "StarkLLM auf dem PC ist vollständig offline und nimmt das Gerät gerade nicht an."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC is fully offline, so it does not accept the phone right now."
+            "value": "StarkLLM on the PC is fully offline, so it does not accept the device right now."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM en el PC está completamente sin conexión, así que ahora no acepta el teléfono."
+            "state": "needs_review",
+            "value": "StarkLLM en el PC está completamente sin conexión, así que ahora no acepta el dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏StarkLLM روی رایانه کاملاً آفلاین است، به همین دلیل فعلاً گوشی را نمی‌پذیرد."
+            "state": "needs_review",
+            "value": "‏StarkLLM روی رایانه کاملاً آفلاین است، به همین دلیل فعلاً دستگاه را نمی‌پذیرد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas le téléphone pour le moment."
+            "state": "needs_review",
+            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l’appareil pour le moment."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM sul PC è completamente offline, quindi ora non accetta il telefono."
+            "state": "needs_review",
+            "value": "StarkLLM sul PC è completamente offline, quindi ora non accetta il dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC の StarkLLM は完全オフラインのため、現在スマートフォンを受け付けていません。"
+            "state": "needs_review",
+            "value": "PC の StarkLLM は完全オフラインのため、現在デバイスを受け付けていません。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda telefonu kabul etmiyor."
+            "state": "needs_review",
+            "value": "Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda cihazı kabul etmiyor."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "电脑上的 StarkLLM 处于完全离线状态，因此目前不接受手机连接。"
+            "state": "needs_review",
+            "value": "电脑上的 StarkLLM 处于完全离线状态，因此目前不接受设备连接。"
           }
         }
       }
@@ -2474,262 +2478,266 @@
         }
       }
     },
-    "error_too_many": {
+    "error_too_many_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏تم إقران عشرة هواتف بهذا الكمبيوتر بالفعل. أزل واحدًا على الكمبيوتر أولًا (الإعدادات > الهاتف)."
+            "state": "needs_review",
+            "value": "‏تم إقران عشرة أجهزة بهذا الكمبيوتر بالفعل. أزل واحدًا على الكمبيوتر أولًا (الإعدادات > الهاتف)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit diesem PC sind bereits zehn Telefone gekoppelt. Entfernen Sie zuerst eines auf dem PC (Einstellungen > Telefon)."
+            "value": "Mit diesem PC sind bereits zehn Geräte gekoppelt. Entfernen Sie zuerst eines auf dem PC (Einstellungen > Telefon)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ten phones are paired with this PC already. Remove one on the PC first (Settings > Phone)."
+            "value": "Ten devices are paired with this PC already. Remove one on the PC first (Settings > Phone)."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Ya hay diez teléfonos vinculados con este PC. Quite uno primero en el PC (Ajustes > Teléfono)."
+            "state": "needs_review",
+            "value": "Ya hay diez dispositivos vinculados con este PC. Quite uno primero en el PC (Ajustes > Teléfono)."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏ده گوشی از قبل با این رایانه جفت شده‌اند. ابتدا یکی را روی رایانه بردارید (تنظیمات > گوشی)."
+            "state": "needs_review",
+            "value": "‏ده دستگاه از قبل با این رایانه جفت شده‌اند. ابتدا یکی را روی رایانه بردارید (تنظیمات > گوشی)."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Dix téléphones sont déjà associés à ce PC. Retirez-en d'abord un sur le PC (Paramètres > Téléphone)."
+            "state": "needs_review",
+            "value": "Dix appareils sont déjà associés à ce PC. Retirez-en d'abord un sur le PC (Paramètres > Téléphone)."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Questo PC ha già dieci telefoni associati. Rimuovetene prima uno sul PC (Impostazioni > Telefono)."
+            "state": "needs_review",
+            "value": "Questo PC ha già dieci dispositivi associati. Rimuovetene prima uno sul PC (Impostazioni > Telefono)."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "この PC にはすでに 10 台のスマートフォンがペアリングされています。先に PC で 1 台削除してください (設定 > スマートフォン)。"
+            "state": "needs_review",
+            "value": "この PC にはすでに 10 台のデバイスがペアリングされています。先に PC で 1 台削除してください (設定 > スマートフォン)。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bu bilgisayarla zaten on telefon eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar > Telefon)."
+            "state": "needs_review",
+            "value": "Bu bilgisayarla zaten on cihaz eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar > Telefon)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "这台电脑已配对十部手机。请先在电脑上移除一部（设置 > 手机）。"
+            "state": "needs_review",
+            "value": "这台电脑已配对十台设备。请先在电脑上移除一台（设置 > 手机）。"
           }
         }
       }
     },
-    "error_unpaired": {
+    "error_unpaired_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لم يعد هذا الهاتف مقترنًا بالكمبيوتر. أعد إقرانه."
+            "state": "needs_review",
+            "value": "‏لم يعد هذا الجهاز مقترنًا بالكمبيوتر. أعد إقرانه."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Telefon ist nicht mehr mit dem PC gekoppelt. Koppeln Sie es erneut."
+            "value": "Dieses Gerät ist nicht mehr mit dem PC gekoppelt. Koppeln Sie es erneut."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This phone is no longer paired with the PC. Pair it again."
+            "value": "This device is no longer paired with the PC. Pair it again."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Este teléfono ya no está vinculado con el PC. Vuelva a vincularlo."
+            "state": "needs_review",
+            "value": "Este dispositivo ya no está vinculado con el PC. Vuelva a vincularlo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏این گوشی دیگر با رایانه جفت نیست. دوباره جفتش کنید."
+            "state": "needs_review",
+            "value": "‏این دستگاه دیگر با رایانه جفت نیست. دوباره جفتش کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Ce téléphone n'est plus associé au PC. Associez-le à nouveau."
+            "state": "needs_review",
+            "value": "Cet appareil n'est plus associé au PC. Associez-le à nouveau."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Questo telefono non è più associato al PC. Associatelo di nuovo."
+            "state": "needs_review",
+            "value": "Questo dispositivo non è più associato al PC. Associatelo di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "このスマートフォンは PC とのペアリングが解除されています。もう一度ペアリングしてください。"
+            "state": "needs_review",
+            "value": "このデバイスは PC とのペアリングが解除されています。もう一度ペアリングしてください。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bu telefon artık bilgisayarla eşli değil. Yeniden eşleyin."
+            "state": "needs_review",
+            "value": "Bu cihaz artık bilgisayarla eşli değil. Yeniden eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "这部手机已不再与电脑配对。请重新配对。"
+            "state": "needs_review",
+            "value": "这台设备已不再与电脑配对。请重新配对。"
           }
         }
       }
     },
-    "error_unreachable": {
+    "error_unreachable_away_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل، وهل StarkLLM يعمل، وهل الهاتف والكمبيوتر على شبكة Wi-Fi نفسها؟"
+            "state": "needs_review",
+            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل وهل StarkLLM يعمل؟ في المنزل: هل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟ خارج المنزل: هل يُسمح لهذا الجهاز بالاتصال من خارج المنزل على الكمبيوتر (الإعدادات > الهاتف)؟"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Telefon und PC im selben WLAN?"
+            "value": "Der PC ist nicht erreichbar. Ist er an und läuft StarkLLM? Zu Hause: Sind Gerät und PC im selben WLAN? Unterwegs: Ist dieses Gerät auf dem PC für unterwegs erlaubt (Einstellungen > Telefon)?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC cannot be reached. Is it on, is StarkLLM running, and are the phone and the PC on the same Wi-Fi?"
+            "value": "The PC cannot be reached. Is it on and is StarkLLM running? At home: are the device and the PC on the same Wi-Fi? Away from home: is this device allowed away from home on the PC (Settings > Phone)?"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "No se puede acceder al PC. ¿Está encendido, funciona StarkLLM y están el teléfono y el PC en la misma wifi?"
+            "state": "needs_review",
+            "value": "No se puede llegar al PC. ¿Está encendido y StarkLLM en marcha? En casa: ¿están el dispositivo y el PC en la misma red wifi? Fuera de casa: ¿está este dispositivo permitido fuera de casa en el PC (Ajustes > Teléfono)?"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و گوشی و رایانه به یک Wi-Fi وصل هستند؟"
+            "state": "needs_review",
+            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ در خانه: آیا دستگاه و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این دستگاه روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات > گوشی)؟"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et le téléphone et le PC sont-ils sur le même Wi-Fi ?"
+            "state": "needs_review",
+            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l’appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Il PC non è raggiungibile. È acceso, StarkLLM è in funzione, e telefono e PC sono sulla stessa Wi-Fi?"
+            "state": "needs_review",
+            "value": "Il PC non è raggiungibile. È acceso e StarkLLM è in esecuzione? A casa: dispositivo e PC sono nella stessa rete Wi-Fi? Fuori casa: questo dispositivo è consentito fuori casa sul PC (Impostazioni > Telefono)?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC に接続できません。PC の電源は入っていますか? StarkLLM は起動していますか? スマートフォンと PC は同じ Wi-Fi に接続していますか?"
+            "state": "needs_review",
+            "value": "PC に接続できません。PC の電源は入っていて、StarkLLM は起動していますか? 自宅の場合: デバイスと PC は同じ Wi-Fi に接続していますか? 外出先の場合: PC でこのデバイスの外出先での接続を許可していますか (設定 > スマートフォン)?"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, telefon ve bilgisayar aynı Wi-Fi ağında mı?"
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，手机和电脑是否连接同一个 Wi-Fi？"
+            "state": "needs_review",
+            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 > 手机）？"
           }
         }
       }
     },
-    "error_unreachable_away": {
+    "error_unreachable_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل وهل StarkLLM يعمل؟ في المنزل: هل الهاتف والكمبيوتر على شبكة Wi-Fi نفسها؟ خارج المنزل: هل يُسمح لهذا الهاتف بالاتصال من خارج المنزل على الكمبيوتر (الإعدادات > الهاتف)؟"
+            "state": "needs_review",
+            "value": "‏تعذّر الوصول إلى الكمبيوتر. هل هو قيد التشغيل، وهل StarkLLM يعمل، وهل الجهاز والكمبيوتر على شبكة Wi-Fi نفسها؟"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC ist nicht erreichbar. Ist er an und läuft StarkLLM? Zu Hause: Sind Telefon und PC im selben WLAN? Unterwegs: Ist dieses Telefon auf dem PC für unterwegs erlaubt (Einstellungen > Telefon)?"
+            "value": "Der PC ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Gerät und PC im selben WLAN?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC cannot be reached. Is it on and is StarkLLM running? At home: are the phone and the PC on the same Wi-Fi? Away from home: is this phone allowed away from home on the PC (Settings > Phone)?"
+            "value": "The PC cannot be reached. Is it on, is StarkLLM running, and are the device and the PC on the same Wi-Fi?"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "No se puede llegar al PC. ¿Está encendido y StarkLLM en marcha? En casa: ¿están el teléfono y el PC en la misma red wifi? Fuera de casa: ¿está este teléfono permitido fuera de casa en el PC (Ajustes > Teléfono)?"
+            "state": "needs_review",
+            "value": "No se puede acceder al PC. ¿Está encendido, funciona StarkLLM y están el dispositivo y el PC en la misma wifi?"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است و StarkLLM در حال اجراست؟ در خانه: آیا گوشی و رایانه به یک Wi-Fi وصل هستند؟ بیرون از خانه: آیا این گوشی روی رایانه برای استفاده بیرون از خانه مجاز شده است (تنظیمات > گوشی)؟"
+            "state": "needs_review",
+            "value": "‏دسترسی به رایانه ممکن نیست. آیا روشن است، StarkLLM در حال اجراست و دستگاه و رایانه به یک Wi-Fi وصل هستند؟"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : le téléphone et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : ce téléphone est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
+            "state": "needs_review",
+            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l’appareil et le PC sont-ils sur le même Wi-Fi ?"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Il PC non è raggiungibile. È acceso e StarkLLM è in esecuzione? A casa: telefono e PC sono nella stessa rete Wi-Fi? Fuori casa: questo telefono è consentito fuori casa sul PC (Impostazioni > Telefono)?"
+            "state": "needs_review",
+            "value": "Il PC non è raggiungibile. È acceso, StarkLLM è in funzione, e dispositivo e PC sono sulla stessa Wi-Fi?"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC に接続できません。PC の電源は入っていて、StarkLLM は起動していますか? 自宅の場合: スマートフォンと PC は同じ Wi-Fi に接続していますか? 外出先の場合: PC でこのスマートフォンの外出先での接続を許可していますか (設定 > スマートフォン)?"
+            "state": "needs_review",
+            "value": "PC に接続できません。PC の電源は入っていますか? StarkLLM は起動していますか? デバイスと PC は同じ Wi-Fi に接続していますか?"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: telefon ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu telefona bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？在家时：手机和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这部手机在外出时使用（设置 > 手机）？"
+            "state": "needs_review",
+            "value": "无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？"
           }
         }
       }
@@ -4554,132 +4562,134 @@
         }
       }
     },
-    "pair_step3": {
+    "pair_step3_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏امسح الرمز بهذا الهاتف. يجب أن يكون الهاتف والكمبيوتر على شبكة Wi-Fi نفسها."
+            "state": "needs_review",
+            "value": "‏امسح الرمز بهذا الجهاز. يجب أن يكون الجهاز والكمبيوتر على شبكة Wi-Fi نفسها."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scannen Sie den Code mit diesem Telefon. Telefon und PC müssen im selben WLAN sein."
+            "value": "Scannen Sie den Code mit diesem Gerät. Gerät und PC müssen im selben WLAN sein."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scan the code with this phone. Phone and PC must be on the same Wi-Fi."
+            "value": "Scan the code with this device. Device and PC must be on the same Wi-Fi."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Escanee el código con este teléfono. El teléfono y el PC deben estar en la misma wifi."
+            "state": "needs_review",
+            "value": "Escanee el código con este dispositivo. El dispositivo y el PC deben estar en la misma wifi."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏کد را با همین گوشی اسکن کنید. گوشی و رایانه باید به یک Wi-Fi وصل باشند."
+            "state": "needs_review",
+            "value": "‏کد را با همین دستگاه اسکن کنید. دستگاه و رایانه باید به یک Wi-Fi وصل باشند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Scannez le code avec ce téléphone. Le téléphone et le PC doivent être sur le même Wi-Fi."
+            "state": "needs_review",
+            "value": "Scannez le code avec cet appareil. L’appareil et le PC doivent être sur le même Wi-Fi."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Scansionate il codice con questo telefono. Telefono e PC devono essere sulla stessa Wi-Fi."
+            "state": "needs_review",
+            "value": "Scansionate il codice con questo dispositivo. Dispositivo e PC devono essere sulla stessa Wi-Fi."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "このスマートフォンでコードを読み取ります。スマートフォンと PC は同じ Wi-Fi に接続している必要があります。"
+            "state": "needs_review",
+            "value": "このデバイスでコードを読み取ります。デバイスと PC は同じ Wi-Fi に接続している必要があります。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Kodu bu telefonla tarayın. Telefon ve bilgisayar aynı Wi-Fi ağında olmalıdır."
+            "state": "needs_review",
+            "value": "Kodu bu cihazla tarayın. Cihaz ve bilgisayar aynı Wi-Fi ağında olmalıdır."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "用这部手机扫描二维码。手机和电脑必须连接同一个 Wi-Fi。"
+            "state": "needs_review",
+            "value": "用这台设备扫描二维码。设备和电脑必须连接同一个 Wi-Fi。"
           }
         }
       }
     },
-    "pair_subtitle": {
+    "pair_subtitle_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏اسأل عن المستندات الموجودة على جهاز الكمبيوتر من هاتفك."
+            "state": "needs_review",
+            "value": "‏اسأل عن المستندات الموجودة على جهاز الكمبيوتر من جهازك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fragen Sie die Dokumente auf Ihrem PC vom Telefon aus."
+            "value": "Fragen Sie die Dokumente auf Ihrem PC vom Gerät aus."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ask about the documents on your PC from your phone."
+            "value": "Ask about the documents on your PC from your device."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Pregunte por los documentos de su PC desde el teléfono."
+            "state": "needs_review",
+            "value": "Pregunte por los documentos de su PC desde el dispositivo."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏از گوشی‌تان دربارهٔ اسناد روی رایانه‌تان بپرسید."
+            "state": "needs_review",
+            "value": "‏از دستگاهتان دربارهٔ اسناد روی رایانه‌تان بپرسید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Interrogez les documents de votre PC depuis votre téléphone."
+            "state": "needs_review",
+            "value": "Interrogez les documents de votre PC depuis votre appareil."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Fate domande sui documenti del vostro PC dal telefono."
+            "state": "needs_review",
+            "value": "Fate domande sui documenti del vostro PC dal dispositivo."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC 上のドキュメントについて、スマートフォンから質問できます。"
+            "state": "needs_review",
+            "value": "PC 上のドキュメントについて、デバイスから質問できます。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayarınızdaki belgelere telefonunuzdan soru sorun."
+            "state": "needs_review",
+            "value": "Bilgisayarınızdaki belgelere cihazınızdan soru sorun."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "用手机询问您电脑上的文档。"
+            "state": "needs_review",
+            "value": "用设备询问您电脑上的文档。"
           }
         }
       }
@@ -5205,132 +5215,134 @@
         }
       }
     },
-    "queue_failed": {
+    "queue_failed_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لم يقبل الكمبيوتر هذا السؤال."
+            "state": "needs_review",
+            "value": "‏لم يقبل الكمبيوتر هذا السؤال، أو لا يُعرف ما إذا كان قد وصل."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC hat diese Frage nicht angenommen."
+            "value": "Der PC hat diese Frage nicht angenommen, oder es ist nicht bekannt, ob sie angekommen ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC did not accept this question."
+            "value": "The PC did not accept this question, or it is not known whether it arrived."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "El PC no aceptó esta pregunta."
+            "state": "needs_review",
+            "value": "El PC no aceptó esta pregunta, o no se sabe si llegó."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏رایانه این پرسش را نپذیرفت."
+            "state": "needs_review",
+            "value": "‏رایانه این پرسش را نپذیرفت، یا معلوم نیست که رسیده باشد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Le PC n'a pas accepté cette question."
+            "state": "needs_review",
+            "value": "Le PC n’a pas accepté cette question, ou on ne sait pas si elle est arrivée."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Il PC non ha accettato questa domanda."
+            "state": "needs_review",
+            "value": "Il PC non ha accettato questa domanda, oppure non si sa se sia arrivata."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC がこの質問を受け付けませんでした。"
+            "state": "needs_review",
+            "value": "PC がこの質問を受け付けなかったか、届いたかどうかが不明です。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayar bu soruyu kabul etmedi."
+            "state": "needs_review",
+            "value": "Bilgisayar bu soruyu kabul etmedi ya da ulaşıp ulaşmadığı bilinmiyor."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "电脑未接受此问题。"
+            "state": "needs_review",
+            "value": "电脑未接受此问题，或无法确定是否已送达。"
           }
         }
       }
     },
-    "queue_hint": {
+    "queue_hint_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏تُحفظ الأسئلة مشفّرة على هذا الهاتف فقط، ولا تُرسَل إلا إلى جهاز الكمبيوتر الخاص بك."
+            "state": "needs_review",
+            "value": "‏تُحفظ الأسئلة مشفّرة على هذا الجهاز فقط، ولا تُرسَل إلا إلى جهاز الكمبيوتر الخاص بك."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fragen bleiben verschlüsselt nur auf diesem Telefon und gehen nur an Ihren PC."
+            "value": "Fragen bleiben verschlüsselt nur auf diesem Gerät und gehen nur an Ihren PC."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questions are kept encrypted on this phone only, and sent only to your PC."
+            "value": "Questions are kept encrypted on this device only, and sent only to your PC."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Las preguntas se guardan cifradas solo en este teléfono y se envían solo a su PC."
+            "state": "needs_review",
+            "value": "Las preguntas se guardan cifradas solo en este dispositivo y se envían solo a su PC."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏پرسش‌ها فقط روی همین گوشی و به‌صورت رمزگذاری‌شده نگهداری می‌شوند و فقط به رایانه شما ارسال می‌شوند."
+            "state": "needs_review",
+            "value": "‏پرسش‌ها فقط روی همین دستگاه و به‌صورت رمزگذاری‌شده نگهداری می‌شوند و فقط به رایانه شما ارسال می‌شوند."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Les questions restent chiffrées sur ce téléphone uniquement et ne sont envoyées qu'à votre PC."
+            "state": "needs_review",
+            "value": "Les questions restent chiffrées sur cet appareil uniquement et ne sont envoyées qu'à votre PC."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Le domande restano cifrate solo su questo telefono e vengono inviate solo al vostro PC."
+            "state": "needs_review",
+            "value": "Le domande restano cifrate solo su questo dispositivo e vengono inviate solo al vostro PC."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "質問はこのスマートフォン上にのみ暗号化して保存され、あなたの PC にだけ送信されます。"
+            "state": "needs_review",
+            "value": "質問はこのデバイス上にのみ暗号化して保存され、あなたの PC にだけ送信されます。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Sorular yalnızca bu telefonda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir."
+            "state": "needs_review",
+            "value": "Sorular yalnızca bu cihazda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "问题仅在这部手机上加密保存，并且只发送到您的电脑。"
+            "state": "needs_review",
+            "value": "问题仅在这台设备上加密保存，并且只发送到您的电脑。"
           }
         }
       }
@@ -5400,67 +5412,68 @@
         }
       }
     },
-    "queue_saved": {
+    "queue_saved_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏تعذّر الوصول إلى الكمبيوتر. يبقى سؤالك على هذا الهاتف ويُرسَل فور إمكانية الوصول إلى الكمبيوتر."
+            "state": "needs_review",
+            "value": "‏تعذّر الوصول إلى الكمبيوتر. يبقى سؤالك على هذا الجهاز ويُرسَل فور إمكانية الوصول إلى الكمبيوتر."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC ist nicht erreichbar. Ihre Frage bleibt auf diesem Telefon und wird gesendet, sobald der PC erreichbar ist."
+            "value": "Der PC ist nicht erreichbar. Ihre Frage bleibt auf diesem Gerät und wird gesendet, sobald der PC erreichbar ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC cannot be reached. Your question stays on this phone and is sent as soon as the PC can be reached."
+            "value": "The PC cannot be reached. Your question stays on this device and is sent as soon as the PC can be reached."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "No se puede acceder al PC. Su pregunta se queda en este teléfono y se enviará en cuanto el PC esté disponible."
+            "state": "needs_review",
+            "value": "No se puede acceder al PC. Su pregunta se queda en este dispositivo y se enviará en cuanto el PC esté disponible."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏دسترسی به رایانه ممکن نیست. پرسش شما روی این گوشی می‌ماند و به محض در دسترس بودن رایانه ارسال می‌شود."
+            "state": "needs_review",
+            "value": "‏دسترسی به رایانه ممکن نیست. پرسش شما روی این دستگاه می‌ماند و به محض در دسترس بودن رایانه ارسال می‌شود."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Le PC est injoignable. Votre question reste sur ce téléphone et sera envoyée dès que le PC sera joignable."
+            "state": "needs_review",
+            "value": "Le PC est injoignable. Votre question reste sur cet appareil et sera envoyée dès que le PC sera joignable."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Il PC non è raggiungibile. La vostra domanda resta su questo telefono e verrà inviata appena il PC sarà raggiungibile."
+            "state": "needs_review",
+            "value": "Il PC non è raggiungibile. La vostra domanda resta su questo dispositivo e verrà inviata appena il PC sarà raggiungibile."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC に接続できません。質問はこのスマートフォンに保存され、PC に接続でき次第送信されます。"
+            "state": "needs_review",
+            "value": "PC に接続できません。質問はこのデバイスに保存され、PC に接続でき次第送信されます。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayara ulaşılamıyor. Sorunuz bu telefonda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir."
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılamıyor. Sorunuz bu cihazda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "无法连接电脑。您的问题会保留在这部手机上，并在可以连接电脑时立即发送。"
+            "state": "needs_review",
+            "value": "无法连接电脑。您的问题会保留在这台设备上，并在可以连接电脑时立即发送。"
           }
         }
       }
@@ -6115,67 +6128,68 @@
         }
       }
     },
-    "several_accounts": {
+    "several_accounts_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لا يوجد في StarkLLM على الكمبيوتر حساب مسجَّل الدخول لهذا الهاتف. افتح StarkLLM على الكمبيوتر وسجّل الدخول. إذا كان على الكمبيوتر عدة حسابات، فأعد إقران هذا الهاتف أثناء تسجيل دخول حسابك على الكمبيوتر."
+            "state": "needs_review",
+            "value": "‏لا يوجد في StarkLLM على الكمبيوتر حساب مسجَّل الدخول لهذا الجهاز. افتح StarkLLM على الكمبيوتر وسجّل الدخول. إذا كان على الكمبيوتر عدة حسابات، فأعد إقران هذا الجهاز أثناء تسجيل دخول حسابك على الكمبيوتر."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC hat für dieses Telefon kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem PC und melden Sie sich an. Hat der PC mehrere Konten, koppeln Sie das Telefon erneut, während Ihr Konto auf dem PC angemeldet ist."
+            "value": "StarkLLM auf dem PC hat für dieses Gerät kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem PC und melden Sie sich an. Hat der PC mehrere Konten, koppeln Sie das Gerät erneut, während Ihr Konto auf dem PC angemeldet ist."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC has no signed-in account for this phone. Open StarkLLM on the PC and sign in. If the PC has several accounts, pair this phone again while your account is signed in on the PC."
+            "value": "StarkLLM on the PC has no signed-in account for this device. Open StarkLLM on the PC and sign in. If the PC has several accounts, pair this device again while your account is signed in on the PC."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM en el PC no tiene ninguna cuenta con sesión iniciada para este teléfono. Abra StarkLLM en el PC e inicie sesión. Si el PC tiene varias cuentas, vuelva a vincular el teléfono mientras su cuenta tiene la sesión iniciada en el PC."
+            "state": "needs_review",
+            "value": "StarkLLM en el PC no tiene ninguna cuenta con sesión iniciada para este dispositivo. Abra StarkLLM en el PC e inicie sesión. Si el PC tiene varias cuentas, vuelva a vincular el dispositivo mientras su cuenta tiene la sesión iniciada en el PC."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏StarkLLM روی رایانه برای این گوشی حساب واردشده‌ای ندارد. StarkLLM را روی رایانه باز کنید و وارد شوید. اگر رایانه چند حساب دارد، وقتی حساب شما روی رایانه وارد شده است، این گوشی را دوباره جفت کنید."
+            "state": "needs_review",
+            "value": "‏StarkLLM روی رایانه برای این دستگاه حساب واردشده‌ای ندارد. StarkLLM را روی رایانه باز کنید و وارد شوید. اگر رایانه چند حساب دارد، وقتی حساب شما روی رایانه وارد شده است، این دستگاه را دوباره جفت کنید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM sur le PC n’a aucun compte connecté pour ce téléphone. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau le téléphone pendant que votre compte est connecté sur le PC."
+            "state": "needs_review",
+            "value": "StarkLLM sur le PC n’a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l’appareil pendant que votre compte est connecté sur le PC."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM sul PC non ha un account connesso per questo telefono. Apri StarkLLM sul PC e accedi. Se il PC ha più account, abbina di nuovo il telefono mentre il tuo account è connesso sul PC."
+            "state": "needs_review",
+            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Apri StarkLLM sul PC e accedi. Se il PC ha più account, abbina di nuovo il dispositivo mentre il tuo account è connesso sul PC."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "PC の StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。"
+            "state": "needs_review",
+            "value": "PC の StarkLLM に、このデバイス用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、このデバイスをもう一度ペアリングしてください。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayardaki StarkLLM’de bu telefon için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken telefonu yeniden eşleyin."
+            "state": "needs_review",
+            "value": "Bilgisayardaki StarkLLM’de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "电脑上的 StarkLLM 没有为这部手机登录的账户。请在电脑上打开 StarkLLM 并登录。如果电脑上有多个账户，请在您的账户已登录电脑时重新配对这部手机。"
+            "state": "needs_review",
+            "value": "电脑上的 StarkLLM 没有为这台设备登录的账户。请在电脑上打开 StarkLLM 并登录。如果电脑上有多个账户，请在您的账户已登录电脑时重新配对这台设备。"
           }
         }
       }
@@ -7285,132 +7299,134 @@
         }
       }
     },
-    "unpair": {
+    "unpair_confirm_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏إلغاء إقران هذا الهاتف"
+            "state": "needs_review",
+            "value": "‏لاستخدام StarkLLM مرة أخرى ستحتاج إلى رمز QR جديد من الكمبيوتر. أزل هذا الجهاز أيضًا على الكمبيوتر من الإعدادات > الهاتف."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Telefon entkoppeln"
+            "value": "Um StarkLLM wieder zu nutzen, brauchen Sie einen neuen QR-Code vom PC. Entfernen Sie dieses Gerät auch auf dem PC unter Einstellungen > Telefon."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unpair this phone"
+            "value": "To use StarkLLM again you need a new QR code from the PC. Also remove this device on the PC under Settings > Phone."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Desvincular este teléfono"
+            "state": "needs_review",
+            "value": "Para volver a usar StarkLLM necesitará un código QR nuevo del PC. Quite también este dispositivo en el PC, en Ajustes > Teléfono."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لغو جفت‌سازی این گوشی"
+            "state": "needs_review",
+            "value": "‏برای استفادهٔ دوباره از StarkLLM به یک کد QR جدید از رایانه نیاز دارید. این دستگاه را روی رایانه هم از بخش تنظیمات > گوشی بردارید."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Dissocier ce téléphone"
+            "state": "needs_review",
+            "value": "Pour réutiliser StarkLLM, il vous faudra un nouveau code QR du PC. Retirez aussi cet appareil sur le PC dans Paramètres > Téléphone."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Dissocia questo telefono"
+            "state": "needs_review",
+            "value": "Per usare di nuovo StarkLLM vi servirà un nuovo codice QR dal PC. Rimuovete anche questo dispositivo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "このスマートフォンのペアリングを解除"
+            "state": "needs_review",
+            "value": "StarkLLM を再び使うには、PC から新しい QR コードが必要です。PC の「設定 > スマートフォン」でも、このデバイスを削除してください。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Bu telefonun eşlemesini kaldır"
+            "state": "needs_review",
+            "value": "StarkLLM'i yeniden kullanmak için bilgisayardan yeni bir QR kodu gerekir. Bu cihazı bilgisayarda Ayarlar > Telefon bölümünden de kaldırın."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "取消配对这部手机"
+            "state": "needs_review",
+            "value": "要再次使用 StarkLLM，您需要从电脑获取新的二维码。也请在电脑上的“设置 > 手机”中移除这台设备。"
           }
         }
       }
     },
-    "unpair_confirm": {
+    "unpair_ios": {
+      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏لاستخدام StarkLLM مرة أخرى ستحتاج إلى رمز QR جديد من الكمبيوتر. أزل هذا الهاتف أيضًا على الكمبيوتر من الإعدادات > الهاتف."
+            "state": "needs_review",
+            "value": "‏إلغاء إقران هذا الجهاز"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um StarkLLM wieder zu nutzen, brauchen Sie einen neuen QR-Code vom PC. Entfernen Sie dieses Telefon auch auf dem PC unter Einstellungen > Telefon."
+            "value": "Dieses Gerät entkoppeln"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To use StarkLLM again you need a new QR code from the PC. Also remove this phone on the PC under Settings > Phone."
+            "value": "Unpair this device"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Para volver a usar StarkLLM necesitará un código QR nuevo del PC. Quite también este teléfono en el PC, en Ajustes > Teléfono."
+            "state": "needs_review",
+            "value": "Desvincular este dispositivo"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏برای استفادهٔ دوباره از StarkLLM به یک کد QR جدید از رایانه نیاز دارید. این گوشی را روی رایانه هم از بخش تنظیمات > گوشی بردارید."
+            "state": "needs_review",
+            "value": "‏لغو جفت‌سازی این دستگاه"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Pour réutiliser StarkLLM, il vous faudra un nouveau code QR du PC. Retirez aussi ce téléphone sur le PC dans Paramètres > Téléphone."
+            "state": "needs_review",
+            "value": "Dissocier cet appareil"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Per usare di nuovo StarkLLM vi servirà un nuovo codice QR dal PC. Rimuovete anche questo telefono sul PC in Impostazioni > Telefono."
+            "state": "needs_review",
+            "value": "Dissocia questo dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM を再び使うには、PC から新しい QR コードが必要です。PC の「設定 > スマートフォン」でも、このスマートフォンを削除してください。"
+            "state": "needs_review",
+            "value": "このデバイスのペアリングを解除"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "StarkLLM'i yeniden kullanmak için bilgisayardan yeni bir QR kodu gerekir. Bu telefonu bilgisayarda Ayarlar > Telefon bölümünden de kaldırın."
+            "state": "needs_review",
+            "value": "Bu cihazın eşlemesini kaldır"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "要再次使用 StarkLLM，您需要从电脑获取新的二维码。也请在电脑上的“设置 > 手机”中移除这部手机。"
+            "state": "needs_review",
+            "value": "取消配对这台设备"
           }
         }
       }

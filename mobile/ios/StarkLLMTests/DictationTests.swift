@@ -73,7 +73,7 @@ struct DictationTests {
         dictation.press()
         dictation.release(pc: pc) { _ in Issue.record("no text expected") }
         await until { dictation.state == .idle }
-        #expect(pc.notice == String(localized: "error_unreachable"))
+        #expect(pc.notice == String(localized: "error_unreachable_ios"))
     }
 
     /// the settings of the recorder are ones iOS can encode, and the file is an MP4 container

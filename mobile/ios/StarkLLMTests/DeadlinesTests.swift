@@ -64,7 +64,7 @@ struct DeadlinesTests {
         let d = try #require(pc.deadlines?.first)
         service.deleteFails = true
         await pc.setDone(d, true)
-        #expect(pc.deadlines?.first?.done == false && pc.notice == String(localized: "error_not_allowed"))
+        #expect(pc.deadlines?.first?.done == false && pc.notice == String(localized: "error_not_allowed_ios"))
         service.deleteFails = false
         await pc.setDone(d, true)
         #expect(pc.deadlines?.first?.done == true && service.done == ["a true"] && pc.notice == nil)
