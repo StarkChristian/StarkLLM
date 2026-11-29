@@ -18,6 +18,7 @@ struct RootView: View {
 }
 
 /// How to pair (the Android app's pairing screen, `ui/Pairing.kt`); the scan button comes with the protocol client.
+/// On an iPad (or any wide window) the text keeps a readable width in the middle instead of running across the screen.
 struct PairIntroView: View {
     var body: some View {
         ScrollView {
@@ -41,8 +42,15 @@ struct PairIntroView: View {
                 }
             }
             .padding(24)
+            .frame(maxWidth: Layout.readableWidth)
+            .frame(maxWidth: .infinity)
         }
     }
+}
+
+enum Layout {
+    /// the widest a column of text gets (about 70 characters at the body size), on iPad and in landscape
+    static let readableWidth: CGFloat = 640
 }
 
 private struct Step: View {

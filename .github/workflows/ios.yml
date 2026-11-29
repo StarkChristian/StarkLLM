@@ -40,13 +40,15 @@ jobs:
           echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
-      - name: Unit tests (Simulator)
+      - name: Unit tests (iPhone and iPad simulators)
         run: |
           xcodebuild -version
-          # the first available iPhone simulator of the runner's Xcode
-          device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
-          xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
-            -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM.xcresult CODE_SIGNING_ALLOWED=NO
+          # the first available iPhone and iPad simulators of the runner's Xcode
+          for kind in iPhone iPad; do
+            device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('$kind')))")
+            xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
+              -derivedDataPath build/DerivedData -resultBundlePath "build/StarkLLM-$kind.xcresult" CODE_SIGNING_ALLOWED=NO
+          done
       # the packages on macOS too: there the relay test runs against relay/server.js and desktop/phonelink.js with
       # Node (the Simulator cannot start programs)
       - uses: actions/setup-node@v4
@@ -65,4 +67,4 @@ jobs:
         if: failure()
         with:
           name: ios-test-results
-          path: mobile/ios/build/StarkLLM.xcresult
+          path: mobile/ios/build/*.xcresult
