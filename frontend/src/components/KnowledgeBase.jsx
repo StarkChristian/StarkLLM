@@ -3,7 +3,7 @@ import { FolderOpen, FolderPlus, RefreshCw, Zap, ChevronDown, ChevronRight, File
 import styles from './KnowledgeBase.module.css';
 import EmptyState from './EmptyState';
 import { serverDate } from '../utils/time';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
@@ -13,14 +13,6 @@ function formatDate(dateStr) {
   if (!dateStr) return '—';
   const d = serverDate(dateStr);
   return d.toLocaleString(UI_LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
 const STATUS_META = {
@@ -588,7 +580,7 @@ function FolderRow({ folder, token, onRefresh }) {
               <File size={14} className={styles.docIcon} />
               <div className={styles.docInfo}>
                 <span className={styles.docName}>{doc.file_name}</span>
-                <span className={styles.docMeta}>{formatBytes(doc.file_size)} · {doc.file_type.toUpperCase()}</span>
+                <span className={styles.docMeta}>{bytes(doc.file_size)} · {doc.file_type.toUpperCase()}</span>
               </div>
               <StatusBadge status={doc.status} />
               {doc.status === 'failed' && doc.error_message && (

@@ -1070,6 +1070,8 @@ table tr:hover td {
 [dir="rtl"] pre { text-align: left; }
 [dir="rtl"] input:is([type="url"], [type="email"], [type="number"], [type="tel"]) { direction: ltr; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
+/* §54: a link or inline code that utils/bidi.js (isolateLtrRuns) marked left to right inside a right-to-left answer */
+.bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 
 /* §53: names, file names, IDs, paths, model names, e-mail addresses and amounts are islands with their own direction
    (<bdi> in the components, utils/bidi.js); the text of a document is not the UI: each paragraph takes the direction

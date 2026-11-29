@@ -342,7 +342,7 @@ export default function MarketPricesWidget({ token }) {
                 ) : (
                   <span className={`${styles.change} ${isUp ? styles.up : styles.down}`}>
                     {isUp ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                    {isUp ? '+' : ''}{p.change.toFixed(2)}%
+                    {isUp ? '+' : ''}{p.change.toLocaleString(UI_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                   </span>
                 )}
               </div>

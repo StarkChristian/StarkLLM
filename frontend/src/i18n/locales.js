@@ -80,6 +80,11 @@ function gregorian(tag) {
  * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
  * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
  * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter.
+ * Product names and versions are names, not numbers the app counts, and stay as written in every language (§54):
+ * "Zotero 7", "Qwen 3", "Local REST API (5.6 or newer)", "Apache License 2.0", "IPv6", "14B"; so do technical
+ * identifiers (port 993, 0.0.0.0, #000000). Sizes, percentages, ranges and speeds are the app's own numbers: in
+ * code they go through formatCount/formatSize (utils/locale.js: count, size, bytes), in a translation they are written
+ * in that language's digits ("\u06F4\u06F0\u06F0 MB" in fa.json).
  * Groups only from five digits on, so a year stays "2027" (not "2.027") and 12345 becomes "12.345".
  */
 export function formatCount(value, locale, { grouping = true } = {}) {
@@ -115,4 +120,51 @@ export function formatDay(iso, locale, options) {
   const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return '';
   return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(locale, { timeZone: 'UTC', ...options });
+}
+
+/** A size the app writes itself, with its unit, in the locale's digits (§54: "358 MB" stayed Latin in the Persian UI):
+ *  formatSize(358, 'MB', 'fa') -> "\u06f3\u06f5\u06f8 MB". decimals: at most so many; fixed: always so many ("5.0 MB").
+ *  The unit stays as written (MB, GB), as in the translations. */
+export function formatSize(value, unit, locale, { decimals = 0, fixed = false } = {}) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return `${value ?? ''} ${unit}`.trim();
+  let number;
+  try {
+    number = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: decimals,
+      minimumFractionDigits: fixed ? decimals : 0,
+      useGrouping: 'min2',
+    }).format(n);
+  } catch (_) {
+    number = fixed ? n.toFixed(decimals) : String(Number(n.toFixed(decimals)));
+  }
+  return `${number} ${unit}`;
+}
+
+/** Bytes in binary steps (B, KB, MB, GB, TB), one decimal at most: "1.5 MB", "\u06f1\u066b\u06f5 MB" in Persian. */
+export function formatBytes(bytes, locale, { fixed = false } = {}) {
+  const b = Number(bytes) || 0;
+  if (b <= 0) return formatSize(0, 'B', locale);
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+  if (i === 0) return formatSize(b, 'B', locale);
+  return formatSize(b / 1024 ** i, units[i], locale, { decimals: i === 1 ? 0 : 1, fixed: fixed && i > 1 });
+}
+
+/**
+ * The separator of a list the app joins itself ("payment through a link, a threat of arrest"). Arabic and Persian
+ * write the Arabic comma (U+060C), Chinese and Japanese the ideographic comma (U+3001), the others ", " (§54: the
+ * Arabic scam warning showed Latin commas). Intl.ListFormat is not used: it adds "and" (or "\u0648" without a space in
+ * Arabic) and right-to-left marks, while these lists are plain enumerations inside a sentence.
+ */
+export function listSeparator(locale) {
+  const code = base(locale || '');
+  if (code === 'ar' || code === 'fa') return '\u060c ';
+  if (code === 'zh' || code === 'ja') return '\u3001';
+  return ', ';
+}
+
+/** joinList(['a', 'b'], 'fa') -> "a\u060c b"; empty parts are left out. */
+export function joinList(items, locale) {
+  return (items || []).filter((x) => x !== null && x !== undefined && String(x) !== '').join(listSeparator(locale));
 }

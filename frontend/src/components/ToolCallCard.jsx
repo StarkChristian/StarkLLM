@@ -3,6 +3,7 @@ import styles from './ToolCallCard.module.css';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
 import { toolResultMessage, shouldSendResult, filledArguments } from '../utils/toolResult';
 import { t } from '../i18n';
+import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { TierBadge } from './McpServers';
 
@@ -316,7 +317,7 @@ export default function ToolCallCard({
             <div className={styles.argsLabelNote}>
               {filledNote.folder
                 ? t('The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}', { folder: filledNote.folder })
-                : t('The assistant left out {args}. StarkLLM filled it in.', { args: filledNote.filled.join(', ') })}
+                : t('The assistant left out {args}. StarkLLM filled it in.', { args: list(filledNote.filled) })}
             </div>
           )}
           {jsonError && <div className={styles.argsError} role="alert">{jsonError}</div>}

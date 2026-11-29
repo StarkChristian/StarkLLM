@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { list } from './locale';
 
 export { citedSources } from './citedSources.js';
 
@@ -22,7 +23,7 @@ export function readableLocator(locator) {
   else if ((p = rest.match(/^Time (\d{2}:\d{2}:\d{2})$/))) where = t('at {time}', { time: p[1] });
   else if ((p = rest.match(/^Sheet '(.+)' \(chunk (\d+)\)$/))) where = t('Sheet "{sheet}"', { sheet: p[1] });
   else if ((p = rest.match(/^Section: '(.+)'(?: \(chunk \d+\)| Chunk \d+)?$/))) where = t('Section "{section}"', { section: p[1] });
-  return how ? `${where}, ${how}` : where;
+  return how ? list([where, how]) : where;
 }
 
 export function readableSource(label) {

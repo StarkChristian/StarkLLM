@@ -13,18 +13,11 @@ import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
 import { serverDate } from '../utils/time';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
 /* --- Formatting Helpers --- */
-function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-}
 
 function formatRelativeDate(isoString) {
   if (!isoString) return t('Unknown');
@@ -795,7 +788,7 @@ export default function DocumentManager({
                     <div className={styles.docItemBody}>
                       <span className={styles.docItemName} title={doc.filename} dir="auto">{doc.filename}</span>
                       <div className={styles.docItemMeta}>
-                        <span>{formatBytes(doc.file_size)}</span>
+                        <span>{bytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
                         <span>{formatRelativeDate(doc.created_at)}</span>
                         {isInProgress(doc) && (
@@ -931,7 +924,7 @@ export default function DocumentManager({
                     <HardDrive size={14} className={styles.metaIcon} />
                     <div className={styles.metaData}>
                       <span className={styles.metaLabel}>{t('Size')}</span>
-                      <span className={styles.metaValue}>{formatBytes(selectedDoc.file_size)}</span>
+                      <span className={styles.metaValue}>{bytes(selectedDoc.file_size)}</span>
                     </div>
                   </div>
                   <div className={styles.metaItem}>
