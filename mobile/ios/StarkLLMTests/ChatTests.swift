@@ -141,6 +141,13 @@ final class FakeChat: ChatService, @unchecked Sendable {
     private let lock = NSLock()
     private var _asked: [ChatRequest] = []
     private var _done: [String] = []
+    private var _uploaded: [String] = []
+    private var _statusCalls = 0
+    var statuses: [String] = []
+    var uploadFails: Problem?
+    var uploadHangs = false
+    var uploaded: [String] { lock.withLock { _uploaded } }
+    var statusCalls: Int { lock.withLock { _statusCalls } }
     var done: [String] { lock.withLock { _done } }
     var mode = Mode.answer
     var helloFails: Problem?
@@ -163,6 +170,20 @@ final class FakeChat: ChatService, @unchecked Sendable {
     }
     func deadlines() async throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"{"deadlines":[{"key":"a","date":"2026-12-15","state":"soon","days":3}]}"#.utf8))
+    }
+    func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
+                onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
+        lock.withLock { _uploaded.append("\(workspaceID) \(fileName) \(mimeType)") }
+        if let uploadFails { throw APIError(uploadFails) }
+        onProgress(0.5)
+        if uploadHangs { try await Task.sleep(for: .seconds(60)) }
+        return UploadResult(id: 7, status: "uploading")
+    }
+    func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult {
+        lock.withLock {
+            _statusCalls += 1
+            return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
+        }
     }
     func setDeadlineDone(key: String, done: Bool) async throws {
         if deleteFails { throw APIError(.notAllowed) }

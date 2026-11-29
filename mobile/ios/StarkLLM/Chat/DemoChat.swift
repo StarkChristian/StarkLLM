@@ -41,6 +41,15 @@ struct DemoChatService: ChatService {
         {"key":"e","date":"2026-11-01","state":"overdue","days":-29,"sender":"Library","text":"Return the book.","done":true}]}
         """#.utf8))
     }
+    func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
+                onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
+        for n in 1...20 {
+            try await Task.sleep(for: .milliseconds(400))
+            onProgress(Double(n) / 20)
+        }
+        return UploadResult(id: 7, status: "extracting")
+    }
+    func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult { UploadResult(id: 7, status: "indexed") }
     func setDeadlineDone(key: String, done: Bool) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {

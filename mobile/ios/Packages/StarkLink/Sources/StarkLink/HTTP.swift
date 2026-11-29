@@ -8,6 +8,11 @@ public struct LinkRequest: Sendable {
     public var path: String
     public var headers: [(String, String)]
     public var body: Data?
+    /// a file sent between `body` and `tail`, read in pieces (an upload of 100 MB is never whole in memory)
+    public var file: URL?
+    public var tail: Data?
+    /// how much of the file went out, 0...1
+    public var onProgress: (@Sendable (Double) -> Void)?
 
     public init(_ method: HTTPMethod, _ path: String, headers: [(String, String)] = [], body: Data? = nil) {
         self.method = method
@@ -38,6 +43,31 @@ public struct LinkRequest: Sendable {
     }
 }
 
+extension LinkRequest {
+    /// the same form with a file from disk, sent in pieces
+    public static func upload(_ path: String, file: URL, fileName: String, mimeType: String,
+                              onProgress: (@Sendable (Double) -> Void)? = nil) -> LinkRequest {
+        let mark = Data("\u{0}file\u{0}".utf8)
+        var request = multipart(path, file: mark, fileName: fileName, mimeType: mimeType)
+        if let body = request.body, let r = body.range(of: mark) {
+            request.body = body.subdata(in: body.startIndex..<r.lowerBound)
+            request.tail = body.subdata(in: r.upperBound..<body.endIndex)
+        }
+        request.file = file
+        request.onProgress = onProgress
+        return request
+    }
+
+    /// the size of the whole body
+    func contentLength() throws -> Int {
+        var n = (body?.count ?? 0) + (tail?.count ?? 0)
+        if let file { n += try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int ?? 0 }
+        return n
+    }
+
+    static let piece = 256 * 1024
+}
+
 /// The PC's answer: the status and headers at once, the body as it arrives (an answer of the model streams in).
 public struct LinkResponse: Sendable {
     public let status: Int
@@ -57,6 +87,8 @@ public struct LinkResponse: Sendable {
             all.append(part)
             if all.count > limit { cancel(); throw LinkError.tooLarge }
         }
+        // the stream of a cancelled task just ends: that is not the whole body
+        if Task.isCancelled { cancel(); throw CancellationError() }
         return all
     }
 }

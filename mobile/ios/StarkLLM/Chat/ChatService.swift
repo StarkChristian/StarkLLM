@@ -13,6 +13,9 @@ protocol ChatService: Sendable {
     func deleteChat(chatID: Int) async throws
     func deadlines() async throws -> Deadlines
     func setDeadlineDone(key: String, done: Bool) async throws
+    func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
+                onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult
+    func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult
     /// sends a question; `onText` gets the whole answer so far. Returns the chat's id. Cancelling the task stops it.
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int
 }

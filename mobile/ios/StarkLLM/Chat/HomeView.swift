@@ -29,6 +29,9 @@ struct HomeView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Section { PhotographLetter(pc: pc) }
+                }
                 if let deadlines = pc.deadlines {
                     Section("nav_deadlines") {
                         let next = openDeadlines(deadlines).prefix(3)
@@ -88,6 +91,7 @@ struct HomeView: View {
     private var askBar: some View {
         VStack(alignment: .leading, spacing: 8) {
             NoticeCard(pc: pc)
+            UploadCard(pc: pc)
             if let workspaces = pc.workspaces, let current = pc.workspace {
                 Menu {
                     Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
@@ -97,7 +101,7 @@ struct HomeView: View {
                     Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 32)
                 }
             }
-            InputBar(text: $input, answering: false, send: { ask(input) }, stop: {})
+            InputBar(pc: pc, workspace: pc.workspace, text: $input, answering: false, send: { ask(input) }, stop: {})
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

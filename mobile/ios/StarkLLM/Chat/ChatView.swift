@@ -33,7 +33,8 @@ struct ChatView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 NoticeCard(pc: pc)
-                InputBar(text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
+                UploadCard(pc: pc)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
@@ -183,6 +184,8 @@ private struct UnverifiedQuotes: View {
 
 /// The question field with Send, or Stop while the answer comes in
 struct InputBar: View {
+    let pc: PCModel
+    let workspace: Workspace?
     @Binding var text: String
     let answering: Bool
     let send: () -> Void
@@ -191,11 +194,11 @@ struct InputBar: View {
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 6) {
+        HStack(alignment: .bottom, spacing: 2) {
+            AttachMenu(pc: pc, workspace: workspace)
             TextField("message_hint", text: $text, axis: .vertical)
                 .lineLimit(1...6)
                 .padding(.vertical, 11)
-                .padding(.leading, 16)
             if answering {
                 round("stop.fill", label: "stop", action: stop)
             } else {

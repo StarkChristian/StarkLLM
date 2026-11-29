@@ -41,6 +41,8 @@ KEYS = [
     "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_at",
     "src_ocr", "src_vision", "no_deadlines", "state_overdue", "state_today", "state_soon", "state_upcoming", "state_done",
     "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
+    "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
+    "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
 ]
 
 # texts with a number (Android <plurals>): the catalog's plural variations
