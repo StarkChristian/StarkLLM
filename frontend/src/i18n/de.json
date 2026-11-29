@@ -1751,6 +1751,7 @@
   "Possible scam: left out": "Möglicher Betrug: nicht enthalten",
   "Same letter as another document: left out": "Gleiches Schreiben wie ein anderes Dokument: nicht enthalten",
   "Not a financial letter": "Kein Schreiben über Geld",
+  "Due next year: in next year's package": "Im nächsten Jahr fällig: im Paket des nächsten Jahres",
   "Left out by you": "Von Ihnen ausgeschlossen",
   "The file could not be read": "Die Datei konnte nicht gelesen werden",
   "The list could not be loaded. Is StarkLLM running?": "Die Liste konnte nicht geladen werden. Läuft StarkLLM?",

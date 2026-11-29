@@ -114,7 +114,8 @@ RULES: Dict[str, Dict[str, str]] = {
               r"válido hasta|caduca|recurso|alegaciones|reclamación",
         "it": r"scadenza|scade|entro il|entro e non oltre|non oltre il|pagabile|da pagare entro|fino al|valido fino|"
               r"ricorso|opposizione|disdetta entro",
-        "tr": r"son ödeme|son tarih|vade\w*|en geç|kadar ödeyiniz|itiraz\w*|ödenmelidir|ödeme tarihi|son gün|geçerlilik",
+        "tr": r"son [öo]deme|son tarih|vade\w*|en geç|kadar [öo]deyiniz|itiraz\w*|[öo]denmelidir|[öo]deme tarihi|son gün|"
+              r"geçerlilik",
     },
     "payment": {
         "de": r"überweis\w*|zahlung\w*|zahlen|bezahlen|lastschrift|eingezogen|abgebucht|betrag|beitrag|rechnung\w*|"
@@ -123,7 +124,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": r"paiement|payer|règlement|régler|facture\w*|montant|prélèvement|prélevé|virement|cotisation|solde",
         "es": r"pago|pagar|abonar|factura\w*|importe|cargo|adeudo|domiciliación|domiciliado|transferencia|cuota|recibo|saldo",
         "it": r"pagamento|pagare|pagherete|fattura\w*|importo|addebito|addebitato|bonifico|rata|saldo|quota",
-        "tr": r"ödeme\w*|öde\w*|fatura\w*|tutar\w*|borç\w*|havale\w*|tahsil\w*|aidat\w*|prim",
+        "tr": r"[öo]deme\w*|öde\w*|fatura\w*|tutar\w*|borç\w*|havale\w*|tahsil\w*|aidat\w*|prim",
     },
     # in front of a date: "pay by 15 December", "avant le", "entro il", "hasta el"
     "by_date": {
@@ -132,7 +133,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": rf"avant le|avant|au plus tard le|au plus tard|jusqu{_A}au|jusqu{_A}à|d{_A}ici le|le plus tard le",
         "es": r"antes del|antes de|hasta el|hasta|a más tardar el|a más tardar|como máximo el|vence el|vencimiento",
         "it": r"entro il|entro e non oltre il|entro|non oltre il|fino al|sino al|scadenza",
-        "tr": r"son ödeme tarihi|son tarih|en geç",
+        "tr": r"son [öo]deme tarihi|son tarih|en geç",
     },
     # after a date (Turkish writes the word behind it): "15.12.2026 tarihine kadar"
     "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?(?:e|a) kadar|e kadar|a kadar|tarihine dek"},
@@ -264,7 +265,7 @@ RULES: Dict[str, Dict[str, str]] = {
         "fr": r"payer|régler|payable",
         "es": r"pagar|abonar|pagadero",
         "it": r"pagare|versare|pagabile",
-        "tr": r"ödeyiniz|ödenmeli\w*|ödeme yap\w*|ödenecek",
+        "tr": r"[öo]deyiniz|[öo]denmeli\w*|[öo]deme yap\w*|[öo]denecek",
     },
     # how long a price or a contract runs, not something to do: "le prix est fixe jusqu'au 31/12/2027", "prezzo bloccato
     # fino al 30/06/2027", "si rinnova automaticamente fino al 31/01/2033" (§49: shown as deadlines in 2027 and 2033)
@@ -301,6 +302,20 @@ RULES: Dict[str, Dict[str, str]] = {
     },
     # words for the end of a period: "01.01.2026 bis 31.12.2026"
     "period_join": {"*": r"bis|-|–|—|au|al|a|to|through|until|hasta|kadar"},
+    # the label of a billing period or of a meter reading in front of a date ("Fatura Dönemi 15.10.2026 - 14.11.2026",
+    # "Okuma tarihi 14.11.2026", "Abrechnungszeitraum", "Ablesedatum"): such a date is what the bill is about, never a
+    # day to pay (§51 tr-01: the start of the billing period was the bill's only "payment" date)
+    "period_label": {
+        "de": r"(?:abrechnungs|liefer|leistungs|verbrauchs)?zeitraum|abrechnungsperiode|ablese(?:datum|tag)|ablesung|"
+              r"zählerstand vom",
+        "en": r"(?:billing|statement|service|supply|usage|consumption) period|period|meter reading(?: date)?|reading date|"
+              r"read on",
+        "fr": r"période(?: de (?:facturation|consommation))?|date de relev[ée]|relev[ée] du",
+        "es": r"periodo(?: de (?:facturaci[óo]n|consumo))?|per[íi]odo(?: de (?:facturaci[óo]n|consumo))?|fecha de lectura|"
+              r"lectura",
+        "it": r"periodo(?: di (?:fatturazione|riferimento|consumo))?|data (?:di )?lettura|lettura",
+        "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
+    },
 }
 
 

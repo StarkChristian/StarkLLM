@@ -25,6 +25,11 @@ next to the corrected one (217,88 EUR), and the Turkish one called the instalmen
 renewal a December payment. The block now names replaced letters with their void amount (never to be listed), and the
 quote of a date that is no payment (opt out, appeal) carries no amount, so "4 × 923,00 TL" in front of "en geç
 22.12.2026" no longer stands on a December line.
+
+2.7.0 rc2 test §51 (29 Nov 2026): the German answer said "6 Zahlungen" over a list of five. The sixth was the consent form
+of a class trip, to hand in by 18 December, a deadline with no money; the trip money is due in January. A deadline
+with no amount whose sentence is not about paying is now a to-do date (is_money_due): it is listed apart from the
+numbered payments, and the block tells the model that a count of the payments is exactly the length of that list.
 """
 import re
 from datetime import date, timedelta
@@ -207,6 +212,8 @@ def _what(d: Dict, lang: Optional[str]) -> str:
         return "item=notice_deadline (last day to cancel or refuse the renewal; not a payment, no amount is due then)"
     if d.get("kind") == "objection":
         return "item=objection_deadline (last day to appeal or object; not a payment, no amount is due on this date)"
+    if d.get("kind") == "deadline" and not is_money_due(d):
+        return "item=to_do_deadline (something to do or hand in by this date; not a payment, no amount is due then)"
     return f"item={d.get('kind') or 'date'}"
 
 
@@ -218,7 +225,7 @@ def _quote(d: Dict) -> str:
     quote: "4 × 923,00 TL (vade farksız) Poliçenizi yenilemek istemiyorsanız … en geç 22.12.2026" made a small model
     call the instalments a December payment (§50 tr-01)."""
     text = (d.get("text") or "")[:150]
-    if is_payment_date(d):
+    if is_money_due(d):
         return text
     from app.services.dates_service import AMOUNT
     text = AMOUNT.sub("…", text)
@@ -266,6 +273,20 @@ def asked_period(message: str, today: date):
     return first, last, "month"
 
 
+def is_money_due(d: Dict) -> bool:
+    """A date of the numbered payment list: a payment, a deadline with an amount, or a deadline whose sentence is about
+    paying ("Zahlbar bis 15.12.2026"). A deadline with no amount whose sentence says nothing about money is something
+    to do, not a payment: "Die Einverständniserklärung muss unterschrieben bis zum 18. Dezember zurück sein" (§51 de-01:
+    it was counted as the sixth payment, and the answer said "6 Zahlungen" over a list of five)."""
+    if not is_payment_date(d):
+        return False
+    if d.get("kind") == "payment" or d.get("amount"):
+        return True
+    from app.services.dates_service import PAY_DUE, PAY_VERB
+    text = d.get("text") or ""
+    return bool(PAY_DUE.search(text) or PAY_VERB.search(text))
+
+
 def due_in_period(rows: List[Dict], first: date, last: date) -> List[Dict]:
     """Every payment due between first and last (both included), over all letters that are no fraud and no payslip,
     soonest first: {"row", "date"}. Dates the user still has to choose a reading for are left out here (they are in the
@@ -275,7 +296,7 @@ def due_in_period(rows: List[Dict], first: date, last: date) -> List[Dict]:
         if r["scam"] or (r.get("kind") or "") == "payslip":
             continue
         for d in r["dates"]:
-            if not is_payment_date(d) or d.get("ambiguous") or not d.get("date"):
+            if not is_money_due(d) or d.get("ambiguous") or not d.get("date"):
                 continue
             when = date.fromisoformat(d["date"])
             if first <= when <= last:
@@ -289,7 +310,7 @@ def _period_section(today: date, rows: List[Dict], period, lang: Optional[str]) 
     first, last, _ = period
     due = due_in_period(rows, first, last)
     other = [(r, d) for r in rows if not r["scam"] for d in r["dates"]
-             if not is_payment_date(d) and d.get("kind") != "change" and not d.get("ambiguous") and d.get("date")
+             if not is_money_due(d) and d.get("kind") != "change" and not d.get("ambiguous") and d.get("date")
              and first <= date.fromisoformat(d["date"]) <= last]
     head = (f"ASKED PERIOD: {format_date(first, lang)} to {format_date(last, lang)}. "
             f"PAYMENTS DUE IN IT: {len(due)}")
@@ -309,6 +330,9 @@ def _period_section(today: date, rows: List[Dict], period, lang: Optional[str]) 
             lines.append(f"- file={r['filename']} | {_what(d, lang)} | date={format_date(date.fromisoformat(d['date']), lang)}")
     rule = (f"Your answer must name all {len(due)} payments of this numbered list, one by one, each with its own amount "
             f"and its own pay_by date as listed (never the date of another item, never an objection or notice date). "
+            f"When you say how many payments are due, the number is exactly {len(due)}, the length of this list: the "
+            f"dates that are not payments are never counted or numbered among them, and your own summary of the "
+            f"payments has the same {len(due)} items. "
             f"Never write that there is nothing else, no other payment or no other deadline in this period while an "
             f"item of the list is not yet in your answer. A letter whose amount is due after the period may be named "
             f"briefly as due later, with its own date."
@@ -364,8 +388,8 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
                              f"letter, do not pick one")
                 continue
             when = date.fromisoformat(d["date"])
-            if not is_payment_date(d):
-                amount = ""  # an appeal, notice or opt-out date never carries an amount
+            if not is_money_due(d):
+                amount = ""  # an appeal, notice, opt-out or to-do date never carries an amount
             lines.append(f"- {head} | {_what(d, lang)}{amount} | date={format_date(when, lang)} | "
                          f"{status_data(when, today)} | quote=\"{_quote(d)}\"")
     if len(lines) > max_lines:

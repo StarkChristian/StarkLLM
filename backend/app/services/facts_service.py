@@ -152,11 +152,122 @@ def sender(pages: Dict[int, str]) -> Optional[Dict]:
             if _firm_line(line) and line.split()[0].lower() == first_word:
                 return _fact(line[:80], first_page, line[:200])
         return None
+    speaker = _speaker(lines, first_page)
+    if speaker:
+        return speaker
+    if _address_line(lines[0]) or (_not_a_name(lines[0]) and not _NOT_A_NAME.match(lines[0])):
+        # a letterhead the OCR glued to its address column ("Musikschule Klangwerk Musterstadt e. V. Brunnengasse 5,
+        # 12345 Musterstadt Telefon …"): the firm's name up to its legal form. The photo of a letterhead whose address
+        # column the OCR reads first ("Sanayi Mah. Enerji Cad. No: 4", §51 tr-01): an address is never the sender; the
+        # firm's name is on another line of the page.
+        cut = _firm_segment(lines[0])
+        return _fact(cut, first_page, lines[0][:200]) if cut else firm_sender(pages)
     if _not_a_name(lines[0]):
         return None
     name = re.split(r"\s+[-–|·]\s+", lines[0])[0].strip()  # "Finanzamt Rheinstadt - Vollstreckungsstelle"
     name = _LOGO_NOISE.sub("", name) or name
     return _fact(name[:80], first_page, lines[0][:200])
+
+
+# Address and contact lines of a letterhead, in the six languages: "Sanayi Mah. Enerji Cad. No: 4", "Brunnengasse 5",
+# "27 Mill Road", "Flat 3", "12 rue de la Paix", "C/ Mayor 5", "Via Roma 12", "12345 Musterstadt", "Telefon 0123 …".
+# Street words need a house number on the line, so a firm called "Via Verde" or "Court Services" is no address.
+_ADDRESS = re.compile(
+    r"\b(?:mah(?:alle(?:si)?)?|cad(?:de(?:si)?)?|sok(?:a[kğg]ı?)?|bulvar[ıi]?|blv)\.?\s.*\d|\bno\s?:\s?\d|"
+    r"[^\W\d_](?:stra(?:ß|ss)e|str\.|weg|gasse|allee|platz|chaussee)\s+\d|"
+    r"^\s*\d+[a-z]?,?\s+(?:[^\W\d_][\w'’-]*\s+){1,4}(?:street|st|road|rd|avenue|ave|lane|ln|drive|dr|way|close|"
+    r"court|place|crescent|terrace|row|square)\b|"
+    r"^\s*(?:flat|apartment|apt\.?|suite|unit)\s+\d|\bp\.?\s?o\.?\s+box\b|^\s*postfach\b|"
+    r"^\s*\d{1,4}(?:\s?(?:bis|ter))?,?\s+(?:rue|avenue|av\.|boulevard|bd|place|chemin|all[ée]e|impasse|quai|route)\b|"
+    r"^\s*(?:c/|calle|avda\.?|avenida|plaza|paseo|camino|ronda|via|viale|piazza|corso|largo|vicolo)\s+\S.*\d|"
+    r"^\s*\d{4,5}\s+[^\W\d_]{3,}|"
+    r"^\s*(?:tel(?:efon|éfono|efono|\.)?|phone|fax|e-?mail|www\.|https?://|[çc]a[ğg]r[ıi] merkezi)", re.IGNORECASE)
+
+
+def _address_line(line: str) -> bool:
+    """A line of an address or of contact details, never a sender: "Sanayi Mah. Enerji Cad. No: 4", "Brunnengasse 5"."""
+    return bool(_ADDRESS.search(line)) and not _firm_line(line)
+
+
+_NAME_JOINS = {"&", "+", "und", "and", "et", "y", "e", "ve", "di", "de", "del", "della", "von", "van", "der", "du",
+               "la", "le", "les", "el", "-", "–", "·"}
+
+
+def _name_cased(text: str) -> bool:
+    """Every word of a name starts with a capital letter, apart from little joining words: "Kranich & Söhne
+    Hausverwaltung" is a name, "Banka havalesi/EFT" is none."""
+    words = [w for w in text.split() if re.search(r"[^\W\d_]", w)]
+    return bool(words) and all(w[:1].isupper() or w.lower() in _NAME_JOINS for w in words)
+
+
+def _firm_segment(line: str) -> Optional[str]:
+    """The firm's name at the start of a line, up to its legal form: "Musikschule Klangwerk Musterstadt e. V." of
+    "Musikschule Klangwerk Musterstadt e. V. Brunnengasse 5, 12345 Musterstadt". None when the line does not start
+    with one."""
+    m = LEGAL_FORM.search(line)
+    if not m or m.start() == 0:
+        return None
+    head = re.split(r"\s+[-–|·»]\s+", line[:m.start()])[-1].strip()
+    head = _LOGO_NOISE.sub("", head) or head
+    name = f"{head} {line[m.start():m.end()]}".strip()
+    if not 2 <= len(name.split()) <= 7 or not _name_cased(head) or _address_line(head):
+        return None
+    return name[:80]
+
+
+# the label in front of a payee in the payment box: "Empfänger Musikschule Klangwerk e. V.", "Alıcı: Martı İletişim A.Ş."
+_PAYEE_LABEL = re.compile(r"^(?:empf[äa]nger|zahlungsempf[äa]nger|kontoinhaber|recipient|payee|account (?:name|holder)|"
+                          r"b[ée]n[ée]ficiaire|titulaire|beneficiario|titular|intestatario|al[ıi]c[ıi]|hesap sahibi)"
+                          r"\s*:?\s+", re.IGNORECASE)
+
+
+def firm_sender(pages: Dict[int, str]) -> Optional[Dict]:
+    """The firm a letter is from when its first line is no name (an address, a glued column): a line of the first page
+    that is a firm's name and nothing else ("Omeksehir Elektrik Perakende Satis A.S." in the footer), else the firm's
+    name at the start of a line of the letterhead. None when there is none: no sender is better than an address."""
+    if not pages:
+        return None
+    first_page = min(pages)
+    lines = [_PAYEE_LABEL.sub("", re.sub(r"\s+", " ", l).strip()) for l in (pages[first_page] or "").splitlines() if l.strip()]
+    for line in lines:
+        if _firm_line(line) and not _address_line(line):
+            name = _LOGO_NOISE.sub("", line) or line
+            m = None
+            for m in LEGAL_FORM.finditer(name):
+                pass
+            if _name_cased(name[:m.start()] if m else name):
+                return _fact(name[:80], first_page, line[:200])
+    for line in lines[:20]:
+        cut = _firm_segment(line)
+        if cut:
+            return _fact(cut, first_page, line[:200])
+    # the return address above the window: "Cabinet dentaire des Remparts - 5 rue des Remparts - 99000 Villexemple"
+    for line in lines[:20]:
+        parts = [x.strip() for x in re.split(r"\s+[-–|·»]\s+", line) if x.strip()]
+        if len(parts) >= 2 and _address_line(parts[1]) and not _address_line(parts[0]) \
+                and 2 <= len(parts[0].split()) <= 7 and parts[0][:1].isupper() and not re.search(r"\d", parts[0]):
+            return _fact(parts[0][:80], first_page, line[:200])
+    return None
+
+
+# A recording written down ("[00:00:00] Guten Abend, … hier spricht Sabine Albers, die Klassenlehrerin von Lea."): the
+# person who introduces themselves at the start is who the recording is from (§51, de-10).
+_TRANSCRIPT_LINE = re.compile(r"^\[\d{2}:\d{2}:\d{2}\]\s")
+_SPEAKER = re.compile(
+    r"\b(?:hier (?:spricht|ist)|mein name ist|this is|my name is|je m['’]appelle|le habla|me llamo|mi chiamo|"
+    r"benim adım|adım)\s+(?P<name>(?:(?:Dr\.|Frau|Herr|Mrs?\.|Ms\.|Madame|Monsieur|Señora?|Signora?)\s+)?"
+    r"[A-ZÄÖÜÉÈÁÍÓÚÇŞİ][\w'’-]+(?:\s+[A-ZÄÖÜÉÈÁÍÓÚÇŞİ][\w'’-]+){1,2})")
+
+
+def _speaker(lines: List[str], page: int) -> Optional[Dict]:
+    """The person who introduces themselves in the first lines of a recording written down, or None."""
+    if not lines or not _TRANSCRIPT_LINE.match(lines[0]):
+        return None
+    for line in lines[:3]:
+        m = _SPEAKER.search(line)
+        if m:
+            return _fact(m.group("name").strip()[:80], page, line[:200])
+    return None
 
 
 # OCR of a logo in front of the letterhead: "Oo Orneksehir Elektrik A.S.", "© Stadtwerke …", "» Sampleton …"
