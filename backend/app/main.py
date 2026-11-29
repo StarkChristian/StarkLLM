@@ -40,6 +40,8 @@ _migrations = [
     "ALTER TABLE document_reviews ADD COLUMN actor_id INTEGER",
     "ALTER TABLE date_choices ADD COLUMN actor_id INTEGER",
     "ALTER TABLE deadline_done ADD COLUMN actor_id INTEGER",
+    # how an answer ended when not normally (services/answer_runs.py)
+    "ALTER TABLE messages ADD COLUMN status TEXT",
 ]
 for _sql in _migrations:
     try:

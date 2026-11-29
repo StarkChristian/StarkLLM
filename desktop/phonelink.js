@@ -56,6 +56,9 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/chat\/messages\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/chat\/models$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/?$/, 'ask'],
+  // Stop of an answer: closing the connection no longer stops it (docs/phone-answer-api.md); stopping one's own
+  // question changes nothing else, so "ask" may
+  ['POST', /^\/api\/v1\/chat\/session\/\d+\/stop$/, 'ask'],
   ['POST', /^\/api\/v1\/voice\/transcribe$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],

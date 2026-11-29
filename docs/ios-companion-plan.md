@@ -120,7 +120,7 @@ All paths below are relative to the PC's phone link. Every answer is JSON, unles
 | Use | Request |
 |---|---|
 | Workspaces, chats | `GET /api/v1/workspaces/`, `GET /api/v1/chat/sessions/{ws}`, `GET /api/v1/chat/session/{id}`, `POST /api/v1/chat/sessions/{ws}` (new chat), `DELETE /api/v1/chat/session/{id}` |
-| Ask | `POST /api/v1/chat/` with `{workspace_id, chat_id?, message, stream: true, model?, use_knowledge_base, language?}`. The answer is a **plain text stream** (chunked); the chat's id comes in the `X-Chat-ID` header. The phone shows the text as it arrives. "Stop" closes the connection. |
+| Ask | `POST /api/v1/chat/` with `{workspace_id, chat_id?, message, stream: true, model?, use_knowledge_base, language?}`. The answer is a **plain text stream** (chunked); the chat's id comes in the `X-Chat-ID` header. The phone shows the text as it arrives. The PC writes the answer to the end even when the connection is lost: "Stop" is `POST /api/v1/chat/session/{id}/stop`, and an answer that went on without the phone is fetched with `GET /api/v1/chat/session/{id}` (`generating`, message `status`; see [phone-answer-api.md](phone-answer-api.md)). |
 | Models | `GET /api/v1/chat/models`; the phone filters chat models as `isChatModel` does. Cloud models are never listed. |
 | Home, deadlines | `GET /api/v1/dashboard/home`, `GET /api/v1/dashboard/deadlines`, `PUT /api/v1/dashboard/deadlines/done` `{key, done}`, `GET /api/v1/dashboard/inbox/count` |
 | Upload | `POST /api/v1/documents/{ws}/upload`, multipart with the field `file`. The limit is 110 MB. |

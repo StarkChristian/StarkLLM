@@ -84,6 +84,9 @@ class Message(Base):
     # JSON {"kb_used", "kb", "ws", "web": [{"title", "url"}]}: the source chips of an answer, shown again when the
     # chat is reopened (they used to exist only in the headers of the live response).
     sources = Column(ProtectedText("messages.sources"), nullable=True)
+    # an answer that did not end normally: "stopped" (the user stopped it, a new question, the time limit) or "error";
+    # None for a complete answer and all older messages (services/answer_runs.py)
+    status = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     chat = relationship("Chat", back_populates="messages")
