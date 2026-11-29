@@ -43,9 +43,9 @@ test('the catalog is valid: pinned versions, every UI language, tiers, no 0.0.0.
 
 test('the catalog view is in the UI language, also right to left and in CJK (§53)', () => {
   const fa = core.catalogView(catalog, 'fa').find((e) => e.id === 'files');
-  assert.match(fa.name, /پوشه/);
-  assert.match(fa.description, /دستیار/);
-  assert.doesNotMatch(fa.description, /[يك]/); // Persian ی and ک, not the Arabic letters
+  assert.match(fa.name, /\u067E\u0648\u0634\u0647/);
+  assert.match(fa.description, /\u062F\u0633\u062A\u06CC\u0627\u0631/);
+  assert.doesNotMatch(fa.description, /[\u064A\u0643]/); // Persian \u06CC and \u06A9, not the Arabic letters
   const ja = core.catalogView(catalog, 'ja').find((e) => e.id === 'davinci-resolve');
   assert.match(ja.needsApp, /Studio 版/);
   assert.equal(core.catalogView(catalog, 'zh').find((e) => e.id === 'files').fields[0].label, '文件夹');

@@ -11,7 +11,7 @@ export const TESSERACT_LANGUAGES = {
   kor: 'ko', chi_sim: 'zh-Hans', chi_tra: 'zh-Hant',
 };
 
-/** The name of a Tesseract language in the UI locale: ocrLanguageName('nld', 'fa') is "هلندی"; else the engine's name. */
+/** The name of a Tesseract language in the UI locale: ocrLanguageName('nld', 'fa') is "\u0647\u0644\u0646\u062F\u06CC"; else the engine's name. */
 export function ocrLanguageName(code, locale, fallback = code) {
   const tag = TESSERACT_LANGUAGES[code];
   if (!tag) return fallback;

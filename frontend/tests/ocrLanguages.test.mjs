@@ -7,7 +7,7 @@ test('a Tesseract code is named by the browser in the UI language', () => {
   assert.equal(ocrLanguageName('nld', 'de'), 'Niederländisch');
   assert.equal(ocrLanguageName('por', 'en-GB'), 'Portuguese');
   assert.equal(ocrLanguageName('kor', 'ja'), '韓国語');
-  assert.match(ocrLanguageName('fas', 'fa'), /فارسی/);
+  assert.match(ocrLanguageName('fas', 'fa'), /\u0641\u0627\u0631\u0633\u06CC/);
   assert.match(ocrLanguageName('chi_sim', 'zh'), /简体中文/);
 });
 

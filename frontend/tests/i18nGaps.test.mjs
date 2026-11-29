@@ -41,7 +41,7 @@ test('the keys of both network layers are read, and a key without a name is foun
 
 test('a catalog text without one of the UI languages is found', () => {
   const catalog = {
-    texts: { folder: { en: 'Folder', de: 'Ordner', fa: 'پوشه' } },
+    texts: { folder: { en: 'Folder', de: 'Ordner', fa: '\u067E\u0648\u0634\u0647' } },
     entries: [{ id: 'files', name: 'Files', description: { en: 'Reads', de: 'Liest', fa: ' ' } }],
   };
   assert.deepEqual(unlocalizedCatalog(catalog, ['en', 'de', 'fa']), ['entries/0/description: fa']);

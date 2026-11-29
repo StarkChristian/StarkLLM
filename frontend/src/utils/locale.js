@@ -7,13 +7,13 @@ import { formatDay, formatMoney, formatCount } from '../i18n/locales.js';
 
 export const UI_LOCALE = locale();
 
-// A count, a page or a speed the app shows by itself, in the locale's digits ("۱۶" in Persian; the digit rule in
+// A count, a page or a speed the app shows by itself, in the locale's digits ("\u06F1\u06F6" in Persian; the digit rule in
 // i18n/locales.js). Numbers inside t('... {count} ...') are formatted by t() already.
 export function count(value) {
   return formatCount(value, UI_LOCALE);
 }
 
-// A year: never grouped ("2027", "۲۰۲۷")
+// A year: never grouped ("2027", "\u06F2\u06F0\u06F2\u06F7")
 export function year(value) {
   return formatCount(value, UI_LOCALE, { grouping: false });
 }

@@ -23,7 +23,7 @@ of Windows (Segoe UI for Arabic and Persian, Microsoft YaHei, Yu Gothic UI), so 
 Dates in Arabic and Persian stay Gregorian (letters and deadlines are) in the digits of the locale.
 **One digit system per language** (§53, `formatCount` in `frontend/src/i18n/locales.js`): every number the app writes
 itself (counts, pages, days, years, sizes, and every number passed to `t()`) uses the locale's digits, the same as the
-dates: Persian digits in the Persian UI (also in the Persian texts: "۱ سند"), Latin digits in the Arabic UI (`ar`,
+dates: Persian digits (U+06F0 to U+06F9) in the Persian UI, also in the Persian texts that hold counts, Latin digits in the Arabic UI (`ar`,
 as the dates since #196). Text from a document or typed by someone keeps its digits: file names, IDs, reference
 numbers, code, and amounts quoted from a letter. Such left-to-right values sit in `<bdi>` (or `isolate()` of
 `utils/bidi.js` inside a text) so the right-to-left layout does not reorder them, and the text of a document takes the

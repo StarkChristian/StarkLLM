@@ -76,8 +76,8 @@ function gregorian(tag) {
 
 /**
  * The digit rule (§53): every number the app itself writes (counts, pages, days, years, sizes, speeds, and every
- * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("۵ روز دیگر",
- * "صفحهٔ ۱", "۲۰۲۷") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
+ * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("\u06F5 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631",
+ * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
  * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
  * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter.
  * Groups only from five digits on, so a year stays "2027" (not "2.027") and 12345 becomes "12.345".
