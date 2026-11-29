@@ -1,0 +1,128 @@
+# Install StarkLLM from the terminal
+
+| System | Command | Status |
+|---|---|---|
+| Windows 10/11 (x64) | `irm https://starkllm.com/install.ps1 \| iex` (PowerShell) | works |
+| Windows, winget | `winget install StarkChristian.StarkLLM` | manifests ready in `packaging/winget`, not submitted yet |
+| macOS (Apple silicon, Intel) | `curl -fsSL https://starkllm.com/install.sh \| sh` | prepared; says "coming soon" until a release has a Mac file |
+| macOS, Homebrew | `brew install --cask starkchristian/tap/starkllm` | draft in `packaging/homebrew`, tap not created |
+
+The scripts live in `scripts/install/` (source of truth) and are copied to the website repository as `public/install.ps1`
+and `public/install.sh`, so they are served at https://starkllm.com/install.ps1 and /install.sh. **Keep both copies
+identical**; after changing a script here, copy it to the website and deploy (and purge the Cloudflare cache for the
+two URLs).
+
+## Windows: install.ps1
+
+```powershell
+irm https://starkllm.com/install.ps1 | iex
+```
+
+Safer, in two steps: download, read, then run. Running it as a script block needs no change of the execution policy:
+
+```powershell
+irm https://starkllm.com/install.ps1 -OutFile install.ps1
+notepad install.ps1
+& ([scriptblock]::Create((Get-Content -Raw .\install.ps1))) -NoRun     # download and verify only
+& ([scriptblock]::Create((Get-Content -Raw .\install.ps1)))            # verify and install
+```
+
+Options: `-Version 2.6.1` (that release instead of the latest), `-NoRun` (download and verify, print the path of the
+checked installer, install nothing), `-Quiet` (only errors and the result). With `irm | iex` options cannot be passed;
+the environment works instead: `$env:STARKLLM_VERSION='2.6.1'; $env:STARKLLM_NORUN='1'; $env:STARKLLM_QUIET='1'`.
+
+### What it checks, in this order
+
+1. Windows, 64 bit; adds TLS 1.2 for Windows PowerShell 5.1 (adds, never removes a protocol).
+2. Asks the GitHub API without a token for the latest stable release (`/releases/latest`: no drafts, no pre-releases)
+   or the tag `v<version>`. The download address must start with
+   `https://github.com/StarkChristian/StarkLLM/releases/download/v<version>/`.
+3. The expected SHA-256 of `StarkLLM-v<version>-Setup.exe`: from `SHA256SUMS` of the release if there is one, and the
+   SHA-256 digest GitHub computed for the uploaded file. If both exist they must agree; if neither exists, it stops.
+4. Downloads over HTTPS into `%TEMP%\StarkLLM-install-<version>\`, checks the size, then the **SHA-256**, then the
+   **SHA-512 from latest.yml** (written by the release tool from the signed installer, and what the in-app updater
+   checks).
+5. **Authenticode** (`Get-AuthenticodeSignature`): status `Valid` (an intact file, a certificate chain Windows trusts),
+   signer subject with `Christian Stark` (today `CN=Open Source Developer Christian Stark`) and issuer with `Certum`
+   (today `Certum Code Signing 2021 CA`). Prints signer, issuer and whether it is time-stamped.
+6. Any failed check deletes the download and stops; the installer has **not** run.
+7. Runs the installer silently for the current user: `/S /currentuser`. No administrator rights; the NSIS installer is
+   "assisted" (`oneClick: false`, `perMachine` not set), so per-user is its default. Installs to
+   `%LOCALAPPDATA%\Programs\StarkLLM`, reads the real folder from the uninstall entry, prints it and removes the download.
+   If StarkLLM is running it stops and asks to close it first.
+
+It never changes the execution policy, SmartScreen, Defender, certificates or the zone of the file. Messages are in
+English, or German on a German Windows. Failures as a file (`.\install.ps1`) end with exit code 1; with `irm | iex` it
+only prints the error, so the window stays open.
+
+Rate limit: GitHub allows 60 API requests per hour per address without sign-in; the script makes one, and says so
+when the limit is hit.
+
+### Tests
+
+* `python3 scripts/install/test_install_scripts.py` (Linux, Mac, CI): ASCII only (Windows PowerShell 5.1 reads files
+  without BOM as ANSI, so German umlauts are `\u` escapes), the order of the checks, silent per-user install, HTTPS
+  only, no security switch, exactly one `exit` (file mode only); parses with `pwsh` when it is installed.
+* `.github/workflows/install-scripts.yml` on Windows, with Windows PowerShell 5.1 and PowerShell 7: parse; a wrong
+  version gives a clear message; `-NoRun` downloads and verifies the real latest release (SHA-256, SHA-512, signature
+  by Christian Stark/Certum) and installs nothing; the unsigned 2.0.8 is refused (`NotSigned`) and deleted; Windows
+  PowerShell 5.1 installs in the `irm | iex` way, the installed `StarkLLM.exe` is checked and uninstalled.
+
+### SHA256SUMS
+
+Releases up to 2.6.1 have no `SHA256SUMS`; the script then uses the digest GitHub shows for the file. The release tool
+(`desktop/build/release-sign.js`) now also writes `SHA256SUMS`; upload it with the installer, `.blockmap` and
+`latest.yml`, then the script checks both.
+
+## macOS: install.sh (prepared)
+
+```sh
+curl -fsSL https://starkllm.com/install.sh | sh
+curl -fsSL https://starkllm.com/install.sh | sh -s -- --version 2.7.0 --no-run
+```
+
+Two steps: `curl -fsSL -o install.sh https://starkllm.com/install.sh`, `less install.sh`, `sh install.sh`.
+
+Options: `--version X.Y.Z`, `--no-run` (download and verify only), `--dir DIR` (instead of `/Applications`), `--quiet`.
+Exit codes: 0 done, 1 error, 3 no Mac version in that release yet.
+
+Today no release has a Mac file, so after the release lookup it prints "The Mac version of StarkLLM is coming soon"
+and exits with 3; nothing is downloaded.
+
+When there is a Mac release it will: pick `StarkLLM-v<version>-mac-arm64.dmg` (Apple silicon, also from a Rosetta
+shell) or `-mac-x64.dmg` (Intel), else `-mac-universal.dmg` (`.zip` works too); check the SHA-256 (SHA256SUMS and/or
+the GitHub digest, as on Windows); `spctl --assess --type open` for the disk image; mount it read-only; check
+StarkLLM.app with `codesign --verify --deep --strict`, the authority `Developer ID Application: ... Christian Stark`
+(and the team id once it is known: `TEAM_ID` in the script), and `spctl --assess --type execute` must report
+`Notarized Developer ID`; copy it with `ditto` next to the target, check the copy again, then replace
+`/Applications/StarkLLM.app`. It never removes the quarantine attribute, never changes Gatekeeper and never uses
+`sudo`: if `/Applications` is not writable it suggests `--dir "$HOME/Applications"`.
+
+What the Mac build has to deliver for this: the file names above, a Developer ID Application certificate in the name
+of Christian Stark, hardened runtime, notarization with the ticket stapled, and `SHA256SUMS` in the release. JSON is
+read with JavaScript for Automation (`osascript`), which every Mac has; `/usr/bin/python3` is not used on a Mac
+because without the developer tools it opens an install dialog.
+
+Tests: `test_install_scripts.py` runs the whole flow against fake `curl`, `uname`, `hdiutil`, `codesign`, `spctl` and
+`ditto` (install, `--no-run`, wrong checksum, bad signature, wrong signer, not notarized, rejected disk image,
+SHA256SUMS against the GitHub digest, coming soon, universal file for Intel, `--version`, folder not writable). The
+workflow runs these on a real Mac too (with the real `osascript` and `shasum`) and the real script against the real
+release, which must say "coming soon".
+
+## winget and Homebrew
+
+`packaging/winget/README.md`: manifests for the current release, `update.sh <version>`, `validate.py` (official
+schema, without Windows) and the steps to submit to microsoft/winget-pkgs. `packaging/homebrew/README.md`: the draft
+cask for our own tap `StarkChristian/homebrew-tap` (not created yet).
+
+## Website
+
+The download page has a section "Install from the terminal" in all ten languages with copy buttons (Windows commands,
+Mac "coming soon"). Check after a deploy:
+
+```sh
+curl -sI https://starkllm.com/install.ps1 | grep -i -E '^(HTTP|content-type)'
+```
+
+Windows PowerShell 5.1 reads the script as text with `irm` also when it is served as `application/octet-stream`
+(checked); a `text/plain` content type is still the safer choice if the host allows setting it.

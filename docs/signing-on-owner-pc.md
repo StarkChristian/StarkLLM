@@ -90,10 +90,11 @@ Get-FileHash $s, "$s.blockmap", release-work\out\latest.yml -Algorithm SHA256
 Upload to the **draft** GitHub release (do not publish before the test below):
 
 ```powershell
-gh release upload v<version> release-work\out\StarkLLM-v<version>-Setup.exe release-work\out\StarkLLM-v<version>-Setup.exe.blockmap release-work\out\latest.yml --repo StarkChristian/StarkLLM --clobber
+gh release upload v<version> release-work\out\StarkLLM-v<version>-Setup.exe release-work\out\StarkLLM-v<version>-Setup.exe.blockmap release-work\out\latest.yml release-work\out\SHA256SUMS --repo StarkChristian/StarkLLM --clobber
 ```
 
-Then put the SHA-256 values into the release notes / checksum file as for every release.
+`SHA256SUMS` is what the terminal installers check (docs/install-terminal.md). Then put the SHA-256 values into the
+release notes as for every release.
 
 ### The engine without Docker: always signed
 

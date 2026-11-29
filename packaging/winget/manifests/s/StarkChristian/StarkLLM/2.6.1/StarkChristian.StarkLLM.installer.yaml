@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: StarkChristian.StarkLLM
+PackageVersion: 2.6.1
+InstallerLocale: en-US
+Platform:
+  - Windows.Desktop
+MinimumOSVersion: 10.0.17763.0
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - interactive
+  - silent
+  - silentWithProgress
+InstallerSwitches:
+  Silent: /S /currentuser
+  SilentWithProgress: /S /currentuser
+UpgradeBehavior: install
+ReleaseDate: 2026-11-28
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/StarkChristian/StarkLLM/releases/download/v2.6.1/StarkLLM-v2.6.1-Setup.exe
+    InstallerSha256: 896F33FBE39506766B9BF0561E67E37B5C2B7DB208CA91D4DEC292D0BE3DC480
+    # the uninstall entry the installer writes (HKCU\...\Uninstall\<ProductCode>), seen in the winget workflow
+    ProductCode: '9e630220-96cd-54cc-85f8-33990f1c5667'
+    AppsAndFeaturesEntries:
+      - DisplayName: StarkLLM 2.6.1
+        Publisher: Christian Stark
+        DisplayVersion: 2.6.1
+        ProductCode: '9e630220-96cd-54cc-85f8-33990f1c5667'
+    InstallationMetadata:
+      DefaultInstallLocation: '%LOCALAPPDATA%\Programs\StarkLLM'
+ManifestType: installer
+ManifestVersion: 1.9.0
