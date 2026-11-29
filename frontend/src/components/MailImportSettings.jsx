@@ -5,6 +5,7 @@ import own from './MailImportSettings.module.css';
 import { useToast } from './Toast';
 import { t, locale } from '../i18n';
 import { emptyForm, formFromAccount, accountBody, formProblem, portFor } from '../utils/mailImport';
+import ConfirmDialog from './ConfirmDialog';
 
 // Settings > Letters from e-mail (docs/mail-import.md): attachments of new e-mails become documents of a workspace.
 // The password is handed to the desktop app (Windows key store) and never sent to the engine by this page.
@@ -26,6 +27,7 @@ function errorText(code) {
     case 'bad_port': return t('Enter a port between 1 and 65535.');
     case 'bad_interval': return t('Choose between 5 and 1440 minutes.');
     case 'incomplete': return t('Please enter the server, the user name, the password and the workspace.');
+    case 'password_needed': return t('Please enter the password or app password.');
     case 'busy': return t('A check is already running.');
     case 'no-key-store': return t('This PC has no safe place for the password (the Windows key store is not available).');
     default: return t('The check failed.');
@@ -56,6 +58,8 @@ export default function MailImportSettings({ token }) {
   const [busy, setBusy] = useState(false);
   const [folders, setFolders] = useState(null);
   const [olderFor, setOlderFor] = useState(null);
+  const [formError, setFormError] = useState(null); // why "Save account" did not save, shown next to the button
+  const [removing, setRemoving] = useState(null);   // the account whose removal waits for the answer
   const [olderSince, setOlderSince] = useState(() => new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10));
 
   const load = useCallback(async () => {
@@ -95,26 +99,29 @@ export default function MailImportSettings({ token }) {
     return () => clearInterval(id);
   }, [running, load]);
 
-  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const set = (key, value) => { setFormError(null); setForm((f) => ({ ...f, [key]: value })); };
 
   const startAdd = () => {
     setEditing(null);
     setFolders(null);
+    setFormError(null);
     setForm(emptyForm(workspaces[0]?.id));
   };
 
   const startEdit = (acc) => {
     setEditing(acc.id);
     setFolders(null);
+    setFormError(null);
     setForm(formFromAccount(acc));
   };
 
   const save = async () => {
     const problem = formProblem(form, { needPassword: editing === null });
     if (problem) {
-      toast.error(errorText(problem));
+      setFormError(errorText(problem));
       return;
     }
+    setFormError(null);
     setBusy(true);
     try {
       const res = await fetch(editing === null ? '/api/v1/mail/accounts' : `/api/v1/mail/accounts/${editing}`, {
@@ -135,6 +142,7 @@ export default function MailImportSettings({ token }) {
       toast.success(t('Saved'));
       load();
     } catch (err) {
+      setFormError(errorText(err.message));
       toast.error(errorText(err.message));
     } finally {
       setBusy(false);
@@ -142,7 +150,7 @@ export default function MailImportSettings({ token }) {
   };
 
   const remove = async (acc) => {
-    if (!window.confirm(t('Remove this e-mail account? Documents that were already imported stay in the workspace.'))) return;
+    setRemoving(null);
     await fetch(`/api/v1/mail/accounts/${acc.id}`, { method: 'DELETE', headers });
     try { await desktop?.forgetPassword(acc.id); } catch (_) { /* nothing stored */ }
     load();
@@ -217,7 +225,7 @@ export default function MailImportSettings({ token }) {
                   <History size={14} /> {t('Import older messages')}
                 </button>
                 <button className={own.small} disabled={!canAdd} onClick={() => startEdit(acc)}><Pencil size={14} /> {t('Edit')}</button>
-                <button className={own.small} onClick={() => remove(acc)}><Trash2 size={14} /> {t('Remove')}</button>
+                <button className={own.small} onClick={() => setRemoving(acc)}><Trash2 size={14} /> {t('Remove')}</button>
               </div>
             </div>
             {olderFor === acc.id && (
@@ -302,6 +310,7 @@ export default function MailImportSettings({ token }) {
             <span>{t('Mark imported e-mails as read')}</span>
           </label>
           <p className={styles.hint}>{t('Off by default: then StarkLLM changes nothing in your mailbox.')}</p>
+          {formError && <p className={own.error} role="alert"><AlertTriangle size={14} /> {formError}</p>}
           <div className={own.actions}>
             <button className="btn-primary" onClick={save} disabled={busy}>
               {busy ? <Loader size={14} className="spinner" /> : <CheckCircle size={14} />} {t('Save account')}
@@ -324,6 +333,15 @@ export default function MailImportSettings({ token }) {
             </li>
           ))}
         </ul>
+      )}
+      {removing && (
+        <ConfirmDialog
+          title={t('Remove the e-mail account')}
+          message={t('Remove this e-mail account? Documents that were already imported stay in the workspace.')}
+          confirmLabel={t('Remove')}
+          onConfirm={() => remove(removing)}
+          onCancel={() => setRemoving(null)}
+        />
       )}
     </div>
   );

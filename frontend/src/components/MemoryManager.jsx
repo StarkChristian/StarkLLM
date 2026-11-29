@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { X, Trash2, Plus, BrainCircuit, Pin, PinOff, Edit2, Check, Download, AlertTriangle, Lightbulb } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { X, Trash2, Plus, BrainCircuit, Pin, PinOff, Edit2, Check, Download, AlertTriangle, Lightbulb, Undo2 } from 'lucide-react';
 import styles from './MemoryManager.module.css';
 import { useToast } from './Toast';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { UI_LOCALE } from '../utils/locale';
 import { downloadFile } from '../utils/download';
-import { provenance, rejectionCode, sortMemories, MEMORY_MAX_CHARS } from '../utils/memory';
+import { provenance, rejectionCode, sortMemories, createPendingDeletes, MEMORY_MAX_CHARS } from '../utils/memory';
 import DialogBox from './DialogBox';
+import ConfirmDialog from './ConfirmDialog';
 
 // Long-term memory (2.8): every entry with where it came from; the user edits, pins, deletes, exports. New memory only
 // comes from the user: typed here, "Remember this" on a message, or a suggestion the user accepts.
@@ -54,6 +55,8 @@ export default function MemoryManager({ workspace, token, onClose }) {
   const [adding, setAdding] = useState(false);
   const [warning, setWarning] = useState(null);
   const [editing, setEditing] = useState(null); // { id, text, suggestion }
+  const [deleted, setDeleted] = useState([]);    // ids deleted a moment ago: "Undo" is still possible
+  const [confirmAll, setConfirmAll] = useState(false);
 
   const base = `/api/v1/chat/memory/${workspace.id}`;
   const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
@@ -148,15 +151,39 @@ export default function MemoryManager({ workspace, token, onClose }) {
     }
   };
 
-  const remove = async (id, isSuggestion) => {
+  const deleteNow = async (id) => {
     try {
       const res = await fetch(`${base}/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) throw new Error(String(res.status));
-      if (isSuggestion) setSuggestions((prev) => prev.filter((s) => s.id !== id));
-      else setMemories((prev) => prev.filter((m) => m.id !== id));
+      return true;
     } catch {
       toast.error(t('The memory could not be deleted.'));
+      return false;
     }
+  };
+
+  // a memory is deleted a few seconds after the click; until then its place shows "Undo" (also by keyboard)
+  const deleteNowRef = useRef(deleteNow);
+  deleteNowRef.current = deleteNow;
+  const pending = useRef(null);
+  if (!pending.current) pending.current = createPendingDeletes({ commit: (id) => deleteNowRef.current(id) });
+  useEffect(() => () => pending.current.flush(), []); // closing the dialog deletes what is still waiting
+
+  const remove = async (id, isSuggestion) => {
+    if (isSuggestion) {
+      if (await deleteNow(id)) setSuggestions((prev) => prev.filter((s) => s.id !== id));
+      return;
+    }
+    setDeleted((prev) => [...prev, id]);
+    pending.current.schedule(id, () => {
+      setDeleted((prev) => prev.filter((d) => d !== id));
+      setMemories((prev) => prev.filter((m) => m.id !== id));
+    });
+  };
+
+  const undoDelete = (id) => {
+    pending.current.undo(id);
+    setDeleted((prev) => prev.filter((d) => d !== id));
   };
 
   const handleExport = async () => {
@@ -167,7 +194,9 @@ export default function MemoryManager({ workspace, token, onClose }) {
   };
 
   const handleClearAll = async () => {
-    if (!window.confirm(t('Do you really want to delete all memories and suggestions of this workspace? This cannot be undone.'))) return;
+    setConfirmAll(false);
+    deleted.forEach((id) => pending.current.undo(id)); // everything goes now; nothing is left to delete later
+    setDeleted([]);
     try {
       const res = await fetch(base, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
       if (!res.ok) throw new Error(String(res.status));
@@ -177,6 +206,8 @@ export default function MemoryManager({ workspace, token, onClose }) {
       toast.error(t('The memory could not be deleted.'));
     }
   };
+
+  const nothing = loading || (!memories.length && !suggestions.length);
 
   const editor = (
     <div className={styles.editArea}>
@@ -205,7 +236,7 @@ export default function MemoryManager({ workspace, token, onClose }) {
             <BrainCircuit size={24} className={styles.icon} />
             <h2 id="dlg-memory-title">{t('Long-Term Memory')}</h2>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} title={t('Close')}>
+          <button type="button" className={styles.closeBtn} onClick={onClose} title={t('Close')} aria-label={t('Close')}>
             <X size={20} />
           </button>
         </div>
@@ -223,6 +254,7 @@ export default function MemoryManager({ workspace, token, onClose }) {
             onChange={(e) => { setNewMemory(e.target.value); setWarning(null); }}
             disabled={adding}
             className={styles.input}
+            aria-label={t('New memory')}
           />
           <button type="submit" disabled={!newMemory.trim() || adding} className={styles.addBtn}>
             <Plus size={16} />
@@ -264,10 +296,10 @@ export default function MemoryManager({ workspace, token, onClose }) {
                             <button type="button" className={styles.acceptBtn} onClick={() => accept(sug)} title={t('Accept')}>
                               <Check size={14} /> {t('Accept')}
                             </button>
-                            <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: sug.id, text: sug.content, suggestion: true })} title={t('Edit memory')}>
+                            <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: sug.id, text: sug.content, suggestion: true })} title={t('Edit memory')} aria-label={t('Edit memory')}>
                               <Edit2 size={15} />
                             </button>
-                            <button type="button" className={styles.deleteBtn} onClick={() => remove(sug.id, true)} title={t('Dismiss')}>
+                            <button type="button" className={styles.deleteBtn} onClick={() => remove(sug.id, true)} title={t('Dismiss')} aria-label={t('Dismiss')}>
                               <X size={16} />
                             </button>
                           </div>
@@ -281,7 +313,16 @@ export default function MemoryManager({ workspace, token, onClose }) {
               {memories.length === 0 ? (
                 <div className={styles.emptyState}>{t('No memories saved yet. Use “Remember this” on a message or add a fact here.')}</div>
               ) : (
-                memories.map((mem) => (
+                memories.map((mem) => (deleted.includes(mem.id) ? (
+                  <div key={mem.id} className={`${styles.memoryItem} ${styles.deletedItem}`}>
+                    <div className={styles.memoryBody} role="status">{t('Memory deleted.')}</div>
+                    <div className={styles.itemActions}>
+                      <button type="button" className={styles.secondaryBtn} onClick={() => undoDelete(mem.id)} autoFocus>
+                        <Undo2 size={14} /> {t('Undo')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
                   <div key={mem.id} className={`${styles.memoryItem} ${mem.pinned ? styles.pinnedItem : ''}`}>
                     {editing && editing.id === mem.id ? editor : (
                       <>
@@ -299,35 +340,45 @@ export default function MemoryManager({ workspace, token, onClose }) {
                             className={`${styles.iconBtn} ${mem.pinned ? styles.iconBtnActive : ''}`}
                             onClick={() => togglePin(mem)}
                             title={mem.pinned ? t('Unpin') : t('Pin: use this memory in every answer')}
+                            aria-label={t('Pin: use this memory in every answer')}
                             aria-pressed={mem.pinned}
                           >
                             {mem.pinned ? <PinOff size={15} /> : <Pin size={15} />}
                           </button>
-                          <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: mem.id, text: mem.content, suggestion: false })} title={t('Edit memory')}>
+                          <button type="button" className={styles.iconBtn} onClick={() => setEditing({ id: mem.id, text: mem.content, suggestion: false })} title={t('Edit memory')} aria-label={t('Edit memory')}>
                             <Edit2 size={15} />
                           </button>
-                          <button type="button" className={styles.deleteBtn} onClick={() => remove(mem.id, false)} title={t('Delete memory')}>
+                          <button type="button" className={styles.deleteBtn} onClick={() => remove(mem.id, false)} title={t('Delete memory')} aria-label={t('Delete memory')}>
                             <Trash2 size={16} />
                           </button>
                         </div>
                       </>
                     )}
                   </div>
-                ))
+                )))
               )}
             </>
           )}
         </div>
 
         <div className={styles.footer}>
-          <button type="button" className={styles.secondaryBtn} onClick={handleExport} disabled={loading || (!memories.length && !suggestions.length)}>
+          <button type="button" className={styles.secondaryBtn} onClick={() => { if (!nothing) handleExport(); }} aria-disabled={nothing}>
             <Download size={14} /> {t('Export memory (JSON)')}
           </button>
-          <button type="button" className={styles.clearBtn} onClick={handleClearAll} disabled={loading || (!memories.length && !suggestions.length)}>
+          <button type="button" className={styles.clearBtn} onClick={() => { if (!nothing) setConfirmAll(true); }} aria-disabled={nothing}>
             {t('Delete all memory')}
           </button>
         </div>
       </DialogBox>
+      {confirmAll && (
+        <ConfirmDialog
+          title={t('Delete all memory')}
+          message={t('Do you really want to delete all memories and suggestions of this workspace? This cannot be undone.')}
+          confirmLabel={t('Delete all memory')}
+          onConfirm={handleClearAll}
+          onCancel={() => setConfirmAll(false)}
+        />
+      )}
     </div>
   );
 }

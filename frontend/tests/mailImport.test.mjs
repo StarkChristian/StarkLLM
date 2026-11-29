@@ -24,7 +24,7 @@ test('the request to the engine never carries the password', () => {
 test('only encrypted connections can be chosen, and the form says what is missing', () => {
   const ok = { ...emptyForm(1), host: 'imap.example.org', username: 'me', password: 'x' };
   assert.equal(formProblem(ok, { needPassword: true }), null);
-  assert.equal(formProblem({ ...ok, password: '' }, { needPassword: true }), 'incomplete');
+  assert.equal(formProblem({ ...ok, password: '' }, { needPassword: true }), 'password_needed');
   assert.equal(formProblem({ ...ok, password: '' }, { needPassword: false }), null);
   assert.equal(formProblem({ ...ok, security: 'plain' }, { needPassword: true }), 'tls_required');
   assert.equal(formProblem({ ...ok, host: 'https://imap.example.org' }, { needPassword: true }), 'bad_host');
@@ -43,4 +43,16 @@ test('the page has no choice without encryption and hands the password to the de
   assert.doesNotMatch(src, /JSON\.stringify\(\{[^}]*password/);
   const settings = readFileSync(new URL('../src/components/Settings.jsx', import.meta.url), 'utf8');
   assert.match(settings, /shown === 'mail' && <MailImportSettings/);
+});
+
+test('an empty password has its own message, shown in the form; removing asks in the app, not with confirm()', () => {
+  const ok = { host: 'imap.example.org', username: 'me', workspace_id: 1, security: 'ssl', port: 993, interval_minutes: 15 };
+  assert.equal(formProblem({ ...ok, password: '' }, { needPassword: true }), 'password_needed');
+  assert.equal(formProblem({ ...ok, password: '' }, { needPassword: false }), null);
+  assert.equal(formProblem({ ...ok, host: '', password: '' }, { needPassword: true }), 'incomplete');
+  const jsx = readFileSync(new URL('../src/components/MailImportSettings.jsx', import.meta.url), 'utf8');
+  assert.match(jsx, /case 'password_needed'/);
+  assert.match(jsx, /formError && <p[^>]*role="alert"/);
+  assert.doesNotMatch(jsx, /window\.confirm/);
+  assert.match(jsx, /<ConfirmDialog/);
 });

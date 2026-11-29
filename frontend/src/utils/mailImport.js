@@ -47,7 +47,8 @@ export function accountBody(form) {
 // The first thing that is wrong with the form, as a code the page translates; null when it can be saved.
 export function formProblem(form, { needPassword }) {
   const host = String(form.host || '').trim();
-  if (!host || !String(form.username || '').trim() || !form.workspace_id || (needPassword && !form.password)) return 'incomplete';
+  if (!host || !String(form.username || '').trim() || !form.workspace_id) return 'incomplete';
+  if (needPassword && !form.password) return 'password_needed';
   if (/[\s/]|:\/\//.test(host)) return 'bad_host';
   if (!(form.security in SECURITY_PORTS)) return 'tls_required';
   const port = Number(form.port);
