@@ -66,6 +66,72 @@
         }
       }
     },
+    "NSFaceIDUsageDescription": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يستخدم StarkLLM بصمة الوجه Face ID لفتح قفل التطبيق عند تفعيل قفل التطبيق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM nutzt Face ID zum Entsperren der App, wenn Sie die App-Sperre einschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM uses Face ID to unlock the app when you turn on the app lock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa Face ID para desbloquear la app cuando usted activa el bloqueo de la app."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏وقتی قفل برنامه را روشن کنید، StarkLLM برای باز کردن قفل برنامه از Face ID استفاده می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM utilise Face ID pour déverrouiller l’app lorsque vous activez le verrouillage de l’app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa Face ID per sbloccare l’app quando attivate il blocco dell’app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリロックをオンにすると、StarkLLM は Face ID でアプリのロックを解除します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uygulama kilidini açtığınızda StarkLLM, uygulamanın kilidini açmak için Face ID kullanır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "当您开启应用锁时，StarkLLM 使用面容 ID 解锁应用。"
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",

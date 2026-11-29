@@ -20,7 +20,8 @@ struct LocalizationTests {
     func infoPlistTexts(language: String) throws {
         let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
         let bundle = try #require(Bundle(path: path))
-        for key in ["NSCameraUsageDescription", "NSLocalNetworkUsageDescription", "NSMicrophoneUsageDescription"] {
+        for key in ["NSCameraUsageDescription", "NSLocalNetworkUsageDescription", "NSMicrophoneUsageDescription",
+                    "NSFaceIDUsageDescription"] {
             let text = bundle.localizedString(forKey: key, value: "\u{0}missing", table: "InfoPlist")
             #expect(text != "\u{0}missing" && text != key && !text.isEmpty, "\(language): \(key)")
         }

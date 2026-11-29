@@ -48,6 +48,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # the English texts; the translations are in InfoPlist.xcstrings
         INFOPLIST_KEY_NSCameraUsageDescription: "StarkLLM uses the camera only when you tap: to read your PC's QR code or to photograph a letter for your PC. Nothing is recorded in the background."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "StarkLLM uses Face ID to unlock the app when you turn on the app lock."
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "StarkLLM uses the microphone only while you hold the button. The recording goes to your PC, which writes down what you said."
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "StarkLLM connects to StarkLLM on your PC in your home network. It reaches only the PC you paired."
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
