@@ -95,6 +95,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -128,9 +129,6 @@ import com.starkllm.app.data.letterWarning
 import com.starkllm.app.data.documentSummary
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.urgencyOf
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Calendar
 
 // ---- home
@@ -340,7 +338,7 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
 @Composable
 private fun DeadlineRow(d: Deadline) {
     val color = stateColor(d)
-    val date = remember(d.date) { runCatching { LocalDate.parse(d.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrDefault(d.date) }
+    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale) { Dates.deadline(d.date, locale) } }
     val rel = relativeText(d)
     val who = d.sender ?: d.title ?: d.filename
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {

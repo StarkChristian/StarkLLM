@@ -4,8 +4,10 @@ import android.content.res.Configuration
 import android.view.View
 import androidx.compose.ui.test.onAllNodesWithTag
 import com.starkllm.app.R
+import com.starkllm.app.ui.Dates
 import com.starkllm.app.ui.HomeScreen
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,7 +16,8 @@ import java.util.Locale
 /**
  * The home screen in the four languages added last: Arabic and Persian are laid out from right to left (the date of a
  * deadline starts at the right edge), Chinese and Japanese from left to right, and the texts come from their own
- * files, not English. Screenshots: build/outputs/screens/home-<language>.png.
+ * files, not English. The deadlines' dates are Solar Hijri in Persian (with the letter's Gregorian date) and Gregorian in
+ * Arabic and the others. Screenshots: build/outputs/screens/home-<language>.png.
  */
 class LanguagesScreenTest : ScreenTest() {
     private fun home(qualifiers: String) =
@@ -31,6 +34,17 @@ class LanguagesScreenTest : ScreenTest() {
         }
     }
 
+    /** the home card's deadlines show their dates as [Dates] writes them for [language], and none is cut */
+    private fun assertDates(language: String) {
+        val locale = Locale.forLanguageTag(language)
+        Demo.deadlines.take(3).forEach { d ->
+            val shown = Dates.deadline(d.date, locale)
+            assertTrue("$language: $shown on the home card", nodesWithText(shown).isNotEmpty())
+        }
+        val cut = cutTexts().filter { it.startsWith("deadline-when") }
+        assertTrue("dates cut: $cut", cut.isEmpty())
+    }
+
     private fun assertTranslated(language: String) {
         val english = activity.createConfigurationContext(Configuration(activity.resources.configuration).apply { setLocale(Locale.ENGLISH) })
             .getString(R.string.cancel)
@@ -42,6 +56,8 @@ class LanguagesScreenTest : ScreenTest() {
         home("ar-ldrtl")
         assertTranslated("ar")
         assertDirection(rtl = true)
+        assertDates("ar")
+        assertFalse(Dates.solarHijri(Locale.forLanguageTag("ar")))
         screenshot("home-ar")
     }
 
@@ -50,6 +66,9 @@ class LanguagesScreenTest : ScreenTest() {
         home("fa-ldrtl")
         assertTranslated("fa")
         assertDirection(rtl = true)
+        assertDates("fa")
+        // the letter's own date stays next to the Solar Hijri one: "(20.11.2026)"
+        assertTrue(nodesWithText("(20.11.2026)").isNotEmpty())
         screenshot("home-fa")
     }
 
