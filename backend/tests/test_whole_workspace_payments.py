@@ -136,7 +136,9 @@ def test_dates_in_the_format_of_the_answer_language():
     assert format_date(d, "es") == format_date(d, "fr") == format_date(d, "it") == "01/12/2026"
     assert format_date(d, "en") == "1 December 2026" and format_date(d, None) == "1 December 2026"
     assert format_date(d, "zh") == format_date(d, "ja") == "2026年12月1日"
-    assert format_date(d, "ar") == "01/12/2026" and format_date(d, "fa") == "2026/12/01"
+    assert format_date(d, "ar") == "01/12/2026"
+    # the Persian UI shows Solar Hijri dates (owner, 29 Nov 2026): 10 Azar 1405, with the Gregorian date behind it
+    assert format_date(d, "fa") == "10 \u0622\u0630\u0631 1405 (2026/12/01)"
     assert "date=01.12.2026 | days_left=12" in overview_block(TODAY, ROWS, "de")
     assert "date=1 December 2026 | days_left=12" in overview_block(TODAY, ROWS, "en")
 

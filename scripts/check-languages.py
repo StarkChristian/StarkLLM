@@ -21,6 +21,10 @@ TRANSLATIONS = re.compile(
     r"|mobile/android/app/src/main/res/values-(ar|fa)/strings\.xml"
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
     r"|backend/app/services/deadlines_service\.py"
+    # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
+    # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
+    r"|backend/app/services/locale_data/(ar|fa)\.json"
+    r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     r"|backend/tests/test_deadlines\.py"
     r"|frontend/tests/locales\.test\.mjs)$"
 )

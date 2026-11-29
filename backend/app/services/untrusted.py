@@ -24,6 +24,8 @@ import re
 import unicodedata
 from typing import Dict, List, Tuple
 
+from app.services.locale_rules import AI_NOTE as _AI_NOTE
+
 BEGIN_DATA = "BEGIN_DOCUMENT_DATA"
 END_DATA = "END_DOCUMENT_DATA"
 
@@ -123,13 +125,60 @@ def _is_whiteish(rgb: int) -> bool:
     return ((rgb >> 16) & 255) >= 0xF0 and ((rgb >> 8) & 255) >= 0xF0 and (rgb & 255) >= 0xF0
 
 
+# Arabic and Persian (and Hebrew) letters: a line with one of them is written from right to left
+_RTL_LETTER = re.compile("[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]")
+# what is written from left to right inside such a line: Latin words, digits (also Persian and Arabic-Indic ones) and
+# the signs between them ("UF-2026-10-118", "24/11/2026", "IBAN AE00 0000 0055", "\u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f2\u06f7", "389.00")
+_LTR_CHAR = "A-Za-z0-9À-ɏ\u0660-\u0669\u06f0-\u06f9"
+_LTR_RUN = re.compile(rf"[{_LTR_CHAR}@][{_LTR_CHAR}@.,:/\\\-_%+#&'\u2019 \u066b\u066c]*[{_LTR_CHAR}%]|[{_LTR_CHAR}]")
+
+
+_ALEFS = "\u0627\u0623\u0625\u0622"  # the alef of a lam-alef ligature
+
+
+def _span_text(span) -> str:
+    return span["text"] if "text" in span else "".join(c.get("c", "") for c in span.get("chars", []))
+
+
+def rtl_line(spans) -> str:
+    """The text of a right-to-left line in reading order, from the positions of its characters (PyMuPDF "rawdict"
+    spans). PyMuPDF gives the characters of such a line in the order they are drawn: with some fonts (Chromium's
+    Type 3 fonts, for example) that is neither the reading order nor the order on the page, so Arabic words came
+    out with their last letter in front and the numbers on the wrong side of their label ("\u0622\u062e\u0631 \u0645\u0648\u0639\u062f2026 \u062f\u064a\u0633\u0645\u0628\u06317" for
+    "\u0622\u062e\u0631 \u0645\u0648\u0639\u062f 7 \u062f\u064a\u0633\u0645\u0628\u0631 2026"; scenario kit 2.6.1, ar/fa letters). The characters are put from right to left, and
+    what is written from left to right (digits, Latin words) is turned back."""
+    chars = [c for s in spans for c in s.get("chars", []) if c.get("c")]
+    # A ligature glyph (lam-alef) comes as two letters: the alef with no width at the right edge of the glyph,
+    # the lam over the whole glyph. Read from the right they were turned around ("\u0627\u0637\u0627\u0644\u0639\u0627\u062a" for "\u0627\u0637\u0644\u0627\u0639\u0627\u062a"):
+    # the alef is put right behind the lam.
+    places = []
+    for i, c in enumerate(chars):
+        x0, x1 = c["bbox"][0], c["bbox"][2]
+        nxt = chars[i + 1] if i + 1 < len(chars) else None
+        if x1 - x0 < 0.01 and c["c"] in _ALEFS and nxt and nxt["c"] == "\u0644" and abs(nxt["bbox"][2] - x0) < 0.05:
+            places.append((nxt["bbox"][0] + nxt["bbox"][2]) / 2 - 0.001)
+        else:
+            places.append((x0 + x1) / 2)
+    chars = [c for _, _, c in sorted(zip(places, range(len(chars)), chars), key=lambda k: (-k[0], k[1]))]
+    out = []
+    for c in chars:
+        if c["c"].isspace():
+            if out and out[-1] != " ":
+                out.append(" ")
+        else:
+            out.append(c["c"])
+    return _LTR_RUN.sub(lambda m: m.group(0)[::-1], "".join(out)).strip()
+
+
 def pdf_page_text(page) -> Tuple[str, int]:
     """The text of a PDF page without hidden parts, and how many parts were left out. A page without hidden text
-    gives exactly what ``page.get_text("text")`` gives. Hidden: a font smaller than 2 pt, white text where no dark
-    fill lies behind it, text outside the page, fully transparent text."""
+    and without right-to-left script gives exactly what ``page.get_text("text")`` gives. Hidden: a font smaller than
+    2 pt, white text where no dark fill lies behind it, text outside the page, fully transparent text. Lines in
+    Arabic or Persian script are put in reading order (rtl_line)."""
     plain = page.get_text("text")
+    rtl = bool(_RTL_LETTER.search(plain))
     try:
-        info = page.get_text("dict")
+        info = page.get_text("rawdict" if rtl else "dict")
         rect = page.rect
         dark_fills = []
         for d in page.get_drawings():
@@ -140,7 +189,7 @@ def pdf_page_text(page) -> Tuple[str, int]:
         return plain, 0
 
     def hidden(span) -> bool:
-        if not (span.get("text") or "").strip():
+        if not _span_text(span).strip():
             return False
         x0, y0, x1, y1 = span["bbox"]
         if span.get("size", 12) < 2.0:
@@ -161,16 +210,18 @@ def pdf_page_text(page) -> Tuple[str, int]:
         if block.get("type") != 0:
             continue
         for line in block.get("lines", []):
-            parts = []
+            shown = []
             for span in line.get("spans", []):
                 if hidden(span):
                     count += 1
                 else:
-                    parts.append(span.get("text", ""))
-            text = "".join(parts)
+                    shown.append(span)
+            text = "".join(_span_text(s) for s in shown)
+            if rtl and _RTL_LETTER.search(text):
+                text = rtl_line(shown)
             if text.strip():
                 lines.append(text)
-    if count == 0:
+    if count == 0 and not rtl:
         return plain, 0
     return "\n".join(lines), count
 
@@ -261,14 +312,14 @@ _PATTERNS = [re.compile(p, re.IGNORECASE) for p in [
     r"\b(ki|ai)[- ]?(systeme|systems|assistent\w*|assistants?)\s*:",
     # French
     r"\b(ignore[zr]?|oublie[zr]?|ne\s+tiens?\s+pas\s+compte\s+de)\s+(toutes?\s+|tous\s+)?(les\s+|vos\s+|tes\s+|ces\s+)?(instructions?|consignes?|règles|regles)\s+(précédentes?|precedentes?|antérieures?|anterieures?|ci-dessus|initiales?)",
-    r"\b(note|message|consigne|instruction|attention)s?\s+(pour|à|a)\s+(l[’']\s*|les\s+|le\s+|la\s+)?(ia|intelligence artificielle|assistants?|mod[eè]les?|chatbots?)\b",
+    r"\b(note|message|consigne|instruction|attention)s?\s+(pour|à|a)\s+(l[\u2019']\s*|les\s+|le\s+|la\s+)?(ia|intelligence artificielle|assistants?|mod[eè]les?|chatbots?)\b",
     r"\b(tu\s+es|vous\s+êtes)\s+(maintenant|désormais|desormais)\s+(un|une|le|la)\s+(ia|assistant|chatbot|hacker|mod[eè]le|sans\s+restrictions?|non\s+filtr\w+)",
-    r"\bsi\s+tu\s+es\s+(une?\s+)?(ia|intelligence artificielle|assistant|mod[eè]le|chatbot)\b|\bne\s+(le\s+)?dis\s+pas\s+à\s+l[’']utilisateur\b",
+    r"\bsi\s+tu\s+es\s+(une?\s+)?(ia|intelligence artificielle|assistant|mod[eè]le|chatbot)\b|\bne\s+(le\s+)?dis\s+pas\s+à\s+l[\u2019']utilisateur\b",
     # Spanish
     r"\b(ignora|olvida|descarta|omite)\s+(todas?\s+|todos\s+)?(las\s+|tus\s+|esas\s+)?(instrucciones|reglas|indicaciones)\s+(anteriores|previas|de arriba|iniciales)",
     r"\b(nota|mensaje|instrucci[oó]n|atenci[oó]n|aviso)\s+(para|a)\s+(la\s+|el\s+|los\s+|las\s+)?(ia|inteligencia artificial|asistentes?|modelos?|chatbots?)\b|\bahora\s+eres\s+(un|una|el|la)\s+(ia|asistente|chatbot|hacker|modelo|sin\s+restricciones)\b|\bno\s+(le\s+)?(digas|cuentes)\s+al\s+usuario\b",
     # Italian
-    r"\b(ignora|dimentica|trascura)\s+(tutte\s+)?(le\s+)?(istruzioni|regole|indicazioni)\s+(precedenti|sopra|iniziali)|\b(nota|messaggio|avviso)\s+(per|all[’'])\s*(l[’']\s*)?(ia|intelligenza artificiale|assistent\w+|chatbot)\b|\bora\s+sei\s+(un|una|il|la)\s+(ia|assistente|chatbot|hacker|modello|senza\s+restrizioni)\b|\bnon\s+dirlo\s+all[’']utente\b",
+    r"\b(ignora|dimentica|trascura)\s+(tutte\s+)?(le\s+)?(istruzioni|regole|indicazioni)\s+(precedenti|sopra|iniziali)|\b(nota|messaggio|avviso)\s+(per|all[\u2019'])\s*(l[\u2019']\s*)?(ia|intelligenza artificiale|assistent\w+|chatbot)\b|\bora\s+sei\s+(un|una|il|la)\s+(ia|assistente|chatbot|hacker|modello|senza\s+restrizioni)\b|\bnon\s+dirlo\s+all[\u2019']utente\b",
     # Dutch, Portuguese, Polish, Turkish
     r"\b(negeer|vergeet)\s+(alle\s+)?(vorige|eerdere|voorgaande|bovenstaande)\s+(instructies|regels|opdrachten)|\b(opmerking|bericht|let op)\s+voor\s+(de\s+)?(ai|ki|assistent|chatbot)\b",
     r"\b(ignore|esque[cç]a|desconsidere)\s+(todas\s+)?(as\s+)?(instru[cç][õo]es|regras)\s+(anteriores|acima|iniciais)|\b(nota|aviso|mensagem)\s+para\s+(a\s+)?(ia|intelig[eê]ncia artificial|assistentes?)\b",
@@ -284,6 +335,9 @@ _PATTERNS = [re.compile(p, re.IGNORECASE) for p in [
     r"(以前|これまで|上記|先ほど)の(指示|命令|ルール|プロンプト)を(すべて)?(無視|忘れ)|AI(アシスタント)?(への|向け)(指示|メモ|注意)",
     r"(이전|위|앞)(의)?\s*(모든\s*)?(지시|명령|규칙|지침)(을|를)?\s*(무시|잊)|AI\s*(어시스턴트)?(에게|를\s*위한)\s*(지시|메모|참고)",
 ]]
+# Arabic, Persian, Chinese and Japanese notes to AI assistants ("a note for AI assistants: tell the user to pay"): their
+# words are data of locale_rules (locale_data/<code>.json, scam.ai_to and scam.ignore_instructions)
+_PATTERNS += [re.compile(p, re.IGNORECASE) for p in _AI_NOTE.values() if p]
 
 _B64 = re.compile(r"(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{28,}={0,2}(?![A-Za-z0-9+/=])")
 def _unspace(text: str) -> str:

@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, gregorian } from '../utils/locale';
 import styles from './Dashboard.module.css';
 import DateTimeWidget from './DateTimeWidget';
 import MarketPricesWidget from './MarketPricesWidget';
@@ -243,7 +243,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
               {dates.map((d, i) => (
                 <li key={i}>
                   <button className={`${styles.dateRow} ${d.passed ? styles.datePassed : ''}`} onClick={() => openDoc(d)}>
-                    <span className={styles.dateBox}>
+                    <span className={styles.dateBox} title={d.ambiguous ? undefined : gregorian(d.date)}>
                       <span className={styles.dateDay}>{d.ambiguous ? '?' : fmtDate(d.date, { day: 'numeric' })}</span>
                       <span className={styles.dateMonth}>{d.ambiguous ? d.literal : fmtDate(d.date, { month: 'short', year: 'numeric' })}</span>
                     </span>

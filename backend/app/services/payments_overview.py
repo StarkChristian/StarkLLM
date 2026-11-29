@@ -35,6 +35,11 @@ import re
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
+from app.services.locale_rules import (
+    FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
+    jalali_month_length, jalali_month_number, jalali_to_gregorian, normalize_digits,
+)
+
 # Questions about what to pay, what is due, deadlines and appointments, over all letters, in the six app languages.
 # Same style as summaries.WHOLE_DOCUMENT: phrases, not single everyday words ("pay" alone is also "PayPal").
 PAYMENT_QUESTION = re.compile(
@@ -62,13 +67,15 @@ PAYMENT_QUESTION = re.compile(
     r"\b(pagamenti|bollette|fatture) (in scadenza|da pagare|in sospeso|prossim[ie])\b|\bcosa scade\b|\bi miei appuntamenti\b|"
     # Turkish
     r"\bne (ödemem|ödemeliyim|ödeyeceğim|ödemeliyiz)\b|\böde(mem|memiz) gerek\w*|\bneyi\b.{0,40}\böde\w*|\bödenecek\b|\bödemeler(im)?\b|\bson ödeme\b|"
-    r"\bne kadar (ödemem|ödeyeceğim|ödemeliyim)\b|\bvadesi (gelen|dolan|yaklaşan)\b|\bson tarihler\b|\brandevularım\b",
+    r"\bne kadar (ödemem|ödeyeceğim|ödemeliyim)\b|\bvadesi (gelen|dolan|yaklaşan)\b|\bson tarihler\b|\brandevularım\b"
+    # Arabic, Persian, Chinese, Japanese (locale_data/<code>.json, payments.question)
+    + (f"|{_PAYMENTS['question']}" if _PAYMENTS.get("question") else ""),
     re.IGNORECASE,
 )
 
 
 def is_payment_question(message: str) -> bool:
-    """A question about what to pay, what is due, deadlines or appointments (en, de, es, fr, it, tr)."""
+    """A question about what to pay, what is due, deadlines or appointments (en, de, es, fr, it, tr, ar, fa, zh, ja)."""
     return bool(PAYMENT_QUESTION.search(message or ""))
 
 
@@ -104,8 +111,9 @@ def _code(lang: Optional[str]) -> str:
 
 def format_date(when: date, lang: Optional[str]) -> str:
     """A date the way the answer language writes it: 01.12.2026 (de, tr), 01/12/2026 (es, fr, it, pt, ar),
-    2026年12月1日 (zh, ja), 2026/12/01 (fa),
-    1 December 2026 (en and any other). Never ISO: a small model copied 2026-12-01 into Italian answers."""
+    2026年12月1日 (zh, ja), 10 \u0622\u0630\u0631 1405 (2026/12/01) (fa: the Solar Hijri date the Persian UI shows, owner's decision
+    of 29 Nov 2026, with the Gregorian date of the letter behind it), 1 December 2026 (en and any other). Never ISO: a
+    small model copied 2026-12-01 into Italian answers."""
     code = _code(lang)
     if code in ("de", "tr"):
         return f"{when.day:02d}.{when.month:02d}.{when.year}"
@@ -114,7 +122,11 @@ def format_date(when: date, lang: Optional[str]) -> str:
     if code in ("zh", "ja"):
         return f"{when.year}年{when.month}月{when.day}日"
     if code == "fa":
-        return f"{when.year}/{when.month:02d}/{when.day:02d}"
+        gregorian = f"{when.year}/{when.month:02d}/{when.day:02d}"
+        if not JALALI_MONTH_NAMES:
+            return gregorian
+        jy, jm, jd = gregorian_to_jalali(when)
+        return f"{jd} {JALALI_MONTH_NAMES[jm - 1]} {jy} ({gregorian})"
     return f"{when.day} {_MONTHS_EN[when.month - 1]} {when.year}"
 
 
@@ -128,7 +140,7 @@ def _iso_to_local(value, lang: Optional[str]) -> str:
 # "Scam" in the answer language: a 7B model wrote the English word in Turkish and French answers.
 FRAUD_WORDS = {
     "en": "likely fraud", "de": "wahrscheinlich Betrug", "es": "probable fraude", "fr": "fraude probable",
-    "it": "probabile truffa", "tr": "muhtemelen dolandırıcılık", "pt": "provável fraude",
+    "it": "probabile truffa", "tr": "muhtemelen dolandırıcılık", "pt": "provável fraude", **_FRAUD_WORDS,
 }
 
 
@@ -245,12 +257,22 @@ def is_payment_date(d: Dict) -> bool:
 
 # ---- the period a question asks about ("in December", "this month", "by the end of the year")
 
-_THIS_MONTH = re.compile(r"\b(this month|diesen monat|in diesem monat|ce mois|este mes|questo mese|bu ay)\b", re.I)
+def _more(key: str) -> str:
+    """The words of the languages of locale_data for one kind of period ("|本月|今月|...")."""
+    return f"|(?:{_PAYMENTS[key]})" if _PAYMENTS.get(key) else ""
+
+
+_THIS_MONTH = re.compile(r"\b(this month|diesen monat|in diesem monat|ce mois|este mes|questo mese|bu ay)\b"
+                         + _more("this_month"), re.I)
 _NEXT_MONTH = re.compile(r"\b(next month|nächsten monat|im nächsten monat|le mois prochain|el (?:mes )?próximo mes|"
-                         r"el mes que viene|il mese prossimo|il prossimo mese|gelecek ay|önümüzdeki ay)\b", re.I)
+                         r"el mes que viene|il mese prossimo|il prossimo mese|gelecek ay|önümüzdeki ay)\b"
+                         + _more("next_month"), re.I)
 _YEAR_END = re.compile(r"\b(end of (?:the |this )?year|year[- ]end|jahresende|ende des jahres|bis ende \d{4}|"
                        r"fin (?:de|d.)(?:l.)? ?(?:año|année|an)\b|fin de l.année|fine (?:dell.)?anno|yıl sonu\w*|"
-                       r"yılın sonu\w*)", re.I)
+                       r"yılın sonu\w*)" + _more("year_end"), re.I)
+# Chinese and Japanese months: "12月", "十二月"
+_CJK_MONTH = re.compile(r"(?<!\d)(1[0-2]|0?[1-9])\s*月|(?<![一二三四五六七八九十])(十[一二]?|[一二三四五六七八九])月")
+_CJK_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
 
 
 def asked_period(message: str, today: date):
@@ -258,7 +280,7 @@ def asked_period(message: str, today: date):
     languages ("in December", "im Dezember", "a dicembre", "Aralık ayında"; a month before the current one is the one of
     next year), "this month", "next month", or "by the end of the year" (today to 31 December)."""
     from app.services.locale_rules import MONTH_PATTERN, month_number
-    text = message or ""
+    text = normalize_digits(message)
     if _THIS_MONTH.search(text):
         first = today.replace(day=1)
     elif _NEXT_MONTH.search(text):
@@ -268,6 +290,15 @@ def asked_period(message: str, today: date):
         m = next((x for x in re.finditer(rf"(?<![\w])({MONTH_PATTERN})(?![\w])", text, re.IGNORECASE)
                   if x.group(1) != "may"), None)
         number = month_number(m.group(1)) if m else None
+        cjk = _CJK_MONTH.search(text) if not number else None
+        if cjk:  # "我12月需要付哪些钱？", "12月に支払うものは何ですか？"
+            number = int(cjk.group(1)) if cjk.group(1) else _CJK_NUMBER[cjk.group(2)]
+        jalali = re.search(rf"(?<![\w])({JALALI_MONTH_PATTERN})(?![\w])", text) if not number and JALALI_MONTH_PATTERN else None
+        if jalali:  # "\u0622\u0630\u0631": the Solar Hijri month (22 November to 21 December), the next one from today
+            jm = jalali_month_number(jalali.group(1))
+            jy, today_jm, _ = gregorian_to_jalali(today)
+            jy += 1 if jm < today_jm else 0
+            return (jalali_to_gregorian(jy, jm, 1), jalali_to_gregorian(jy, jm, jalali_month_length(jy, jm)), "month")
         if not number:
             if _YEAR_END.search(text):
                 return today, date(today.year, 12, 31), "year_end"

@@ -22,6 +22,8 @@
 }
 .day { font-size: 1.35rem; font-weight: 700; line-height: calc(1.1 * var(--lh-scale, 1)); }
 .month { font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; }
+/* the Gregorian date of the letter next to a deadline in the Persian (Solar Hijri) calendar */
+.gregorian { color: var(--text-secondary); font-size: 0.8rem; }
 .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
 .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; }
 .who { font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }

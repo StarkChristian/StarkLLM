@@ -3,7 +3,7 @@
 // The locale comes from the UI language and the system's region (i18n/locales.js): English is en-GB unless the system
 // says en-US, en-AU, ...; German is de-DE unless the system says de-AT or de-CH.
 import { locale } from '../i18n';
-import { formatDay, formatMoney, formatCount, formatSize, formatBytes, joinList } from '../i18n/locales.js';
+import { formatDay, formatMoney, formatCount, formatSize, formatBytes, joinList, gregorianDay } from '../i18n/locales.js';
 
 export const UI_LOCALE = locale();
 
@@ -42,7 +42,12 @@ export function formatUsd(value, decimals = 2) {
   return money(value, 'USD', decimals);
 }
 
-// An ISO day from the backend (2026-12-15) in the UI locale
+// An ISO day from the backend (2026-12-15) in the UI locale (Persian: in the Solar Hijri calendar, "\u06f2\u06f4 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5")
 export function day(iso, options) {
   return formatDay(iso, UI_LOCALE, options);
+}
+
+// The Gregorian date a letter writes, next to a deadline shown in the UI's own calendar (Persian); '' in a Gregorian UI
+export function gregorian(iso, options) {
+  return gregorianDay(iso, UI_LOCALE, options);
 }

@@ -62,16 +62,46 @@ export function pickLanguage(saved, systemLanguages, codes) {
 export function localeFor(code, systemLanguages) {
   const same = (systemLanguages || []).find((tag) => base(tag) === code && /[-_]/.test(tag));
   const tag = same ? same.replace('_', '-') : code === SOURCE_LANGUAGE ? 'en-GB' : code;
-  return gregorian(tag);
+  return withCalendar(tag);
 }
 
-// Persian (Solar Hijri) and Saudi Arabic (Islamic) locales have their own calendar by default. Letters, deadlines and
-// the dates in answers are Gregorian, so the calendar stays Gregorian; digits, month names and order follow the locale
-// (Persian digits and month names for fa).
-const OWN_CALENDAR = new Set(['fa', 'ar']);
-function gregorian(tag) {
-  if (!OWN_CALENDAR.has(base(tag)) || /-u-(.+-)?ca-/.test(tag)) return tag;
+// The calendar of the dates the UI writes. Persian: the Solar Hijri calendar ("\u06f8 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"; the owner's decision of
+// 29 Nov 2026), so deadlines, the inbox, chat timestamps, the dashboard and the tax preview read as a Persian reader
+// expects; a deadline taken from a letter also shows the letter's Gregorian date (gregorianDay). Arabic: Gregorian, as
+// letters and bills in Arab countries are (ar-SA would default to the Islamic calendar). A calendar the system locale
+// names ("ar-SA-u-ca-islamic") is kept. Chromium's ICU (Electron) has the Persian calendar; Node has it too, so the
+// tests run the same code.
+const CALENDAR = { fa: 'persian', ar: 'gregory' };
+function withCalendar(tag) {
+  const calendar = CALENDAR[base(tag)];
+  if (!calendar || /-u-(.+-)?ca-/.test(tag)) return tag;
+  return tag.includes('-u-') ? `${tag}-ca-${calendar}` : `${tag}-u-ca-${calendar}`;
+}
+
+/** The same locale with the Gregorian calendar: 'fa-u-ca-persian' -> 'fa-u-ca-gregory', 'fa-IR' -> 'fa-IR-u-ca-gregory'. */
+export function gregorianLocale(locale) {
+  const tag = String(locale || '');
+  if (/-u-(.+-)?ca-[a-z0-9]+/i.test(tag)) return tag.replace(/(-u-(?:.+-)?ca-)[a-z0-9]+/i, '$1gregory');
   return tag.includes('-u-') ? `${tag}-ca-gregory` : `${tag}-u-ca-gregory`;
+}
+
+/** true when the locale writes its dates in another calendar than the Gregorian one (Persian: Solar Hijri). */
+export function ownCalendar(locale) {
+  try {
+    return new Intl.DateTimeFormat(locale).resolvedOptions().calendar !== 'gregory';
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * The Gregorian date of a deadline taken from a letter, for a UI whose calendar is another one: the Persian UI shows
+ * "\u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5" and next to it (or in its tooltip) "\u06f1\u06f4 \u062f\u0633\u0627\u0645\u0628\u0631 \u06f2\u06f0\u06f2\u06f6", the date the letter itself writes, so it can be
+ * found on the page and checked. '' when the UI calendar is Gregorian (every other language, Arabic included).
+ * The digits are the locale's, as every number the app writes (the digit rule of #213, formatCount).
+ */
+export function gregorianDay(iso, locale, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
+  return iso && ownCalendar(locale) ? formatDay(iso, gregorianLocale(locale), options) : '';
 }
 
 /**
