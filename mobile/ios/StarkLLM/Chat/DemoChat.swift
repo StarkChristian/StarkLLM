@@ -25,7 +25,14 @@ struct DemoChatService: ChatService {
         workspaceID == 1 ? [ChatSummary(id: 42, title: "Electricity bill", createdAt: "2026-11-29")] : []
     }
     func session(chatID: Int) async throws -> ChatSession {
-        ChatSession(chatID: 42, title: "Electricity bill", messages: [
+        // `-StarkDemoWriting YES`: the answer is still being written
+        if UserDefaults.standard.bool(forKey: "StarkDemoWriting") {
+            return ChatSession(chatID: 42, title: "Electricity bill", messages: [
+                SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
+                SessionMessage(role: "assistant", content: String(answer.prefix(60)), status: "generating"),
+            ], generating: true, answerStatus: "generating")
+        }
+        return ChatSession(chatID: 42, title: "Electricity bill", messages: [
             SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
             SessionMessage(role: "assistant", content: answer, sources: AnswerSources(
                 documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
@@ -55,6 +62,7 @@ struct DemoChatService: ChatService {
         return "Which deadlines are coming up?"
     }
     func setDeadlineDone(key: String, done: Bool) async throws {}
+    func stopAnswer(chatID: Int) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         try await Task.sleep(for: .seconds(2))
