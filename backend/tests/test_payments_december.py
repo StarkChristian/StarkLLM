@@ -67,9 +67,9 @@ DECEMBER = {
            ("04-trafik-idari-para-cezasi", "1.626,00", "2026-12-08"), ("07-formafit-odeme-hatirlatmasi", "1.525,00", "2026-12-10"),
            ("06-gulumse-dis-poliklinigi-fatura", "9.130,00", "2026-12-11")],
 }
-# The German and Italian kits hold a bill and its correction whose replacement the rules do not see yet (§49 inbox
-# table: "not marked"); that is fixed and tested with the replaced-letter rules, so these two originals stay out here.
-REPLACED_ELSEWHERE = {"de/06-zahnarzt-rechnung.txt", "it/01-lucerna-bolletta-luce-ottobre.txt"}
+# The originals of a correction (de/06, it/01, en/02, fr/02) are marked replaced by services/corrections.py (#198) and
+# are part of every persona here.
+REPLACED_ELSEWHERE = set()
 
 # appeal and objection dates of the kit: (letter, date); none of them is the day an amount is due
 OBJECTIONS = [
@@ -239,11 +239,13 @@ def test_without_a_period_the_overview_has_no_period_list():
 def inbox_of(lang: str, workspace_id: int = 1, first_id: int = 1):
     """The inbox documents of a persona as document_inbox gives them to build_deadlines."""
     docs = []
-    for i, name in enumerate(n for n in sorted(os.listdir(os.path.join(KIT, lang)))):
+    names = sorted(os.listdir(os.path.join(KIT, lang)))
+    replaced = dashboard.replaced_documents([{1: kit(f"{lang}/{n}")} for n in names])  # as document_inbox marks them
+    for i, name in enumerate(names):
         f = document_facts({1: kit(f"{lang}/{name}")}, name)
         docs.append({"scope": "ws", "id": first_id + i, "workspace_id": workspace_id, "filename": name.replace(".txt", ".pdf"),
                      "file_type": "pdf", "added": f"2026-11-28T10:00:{i:02d}", "facts": f, "status": "new",
-                     "replaced": f"{lang}/{name}" in REPLACED_ELSEWHERE,
+                     "replaced": replaced[i],
                      "suspicious": "scam_signs" in (f.get("warnings") or [])})
     return {"documents": docs}
 

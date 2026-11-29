@@ -1,0 +1,100 @@
+Luminia Energia, S.L.
+
+Avenida de la Luz, 120 - 99010 Villaejemplo
+
+Electricidad para hogares
+
+Atenci6n al cliente 910 000 418
+
+www.luminia-energia.example
+
+Luminia Energia, S.L. - Avenida de la Luz, 120 - 99010 Villaejemplo
+
+N.° de cliente LE-0044-7120
+
+N.° de factura
+Fecha de emisiön
+Periodo
+
+CUPS
+
+FE26-0912884
+
+17/11/2026
+
+15/09/2026 - 14/11/2026
+ES0000 0000 4412 0098 TR
+
+Lucia Navarro Gil
+
+Calle del Olmo, 14, 3.°B
+99001 Villaejemplo
+Regiön de Ejemplo
+
+Factura de electricidad
+Periodo de facturaciön: del 15 de septiembre al 14 de noviembre de 2026 (61 dias)
+
+Estimada clienta:
+
+le enviamos la factura de su Suministro eléctrico en Calle del Olmo, 14, 3.° B. Tarifa:
+
+potencia contratada 3,45 kW. Lecturas reales del contador: 15/09/2026: 8.214 kWh -
+kWh.
+
+Concepto Cälculo
+
+Termino de potencia 3,45 kW x 61 dias x 0,1063 €/kWidia
+
+Término de energia 312 kWh x 0,1385 €/kWh
+
+Impuesto sobre la electricidad 5,11 % s/ 65,58 €
+
+Alquiler de equipos de medida 61 dias x 0,0266 €/dia
+
+Base imponible
+
+Luminia Fija Hogar,
+
+14/11/2026: 8.526
+
+Importe
+22,37€
+43,21€
+
+3,35€
+1,62€
+70,55 €
+
+IVA21% 14,82 €
+Total factura 85,37 €
+
+Importe
+
+Fecha limite de pago
+Transferencia a
+Concepto
+
+85,37 €
+15 de diciembre de 2026
+Luminia Energia, S.L. - IBAN ES00 0000 0000 0041 2088 7120
+
+Silo prefiere, puede domiciliar sus Pröximas facturas en su ärea de cliente de www.luminia-
+
+anterior: 296 kWh.
+
+Atentamente,
+Departamento de Facturaciön
+
+Luminia Energia, S.L. - CIE 800412088.
+
+Inscrita en el Registro Mercantil de Villaejempio,
+hoja VE-0412
+
+Reclamaciones: 910 000 418
+
+reclamaciones@luminia-energia.example 24 horas
+
+-energia.example.
+
+Averias (distribuidora): 900 000 210
+

@@ -25,6 +25,8 @@ const FEATURES = {
   ui: 'A request of the app window to another host',
   phone_link: 'A paired phone on the home network (Settings > Phone; incoming)',
   phone_relay: 'Phones away from home: the connection to the StarkLLM relay (only encrypted bytes pass)',
+  phone_direct: 'Phones away from home, directly: a paired phone and this PC connect without the relay (TLS with the pinned certificate; the phone shows its key first)',
+  port_mapping: 'Phones away from home: a port on the home router (UPnP / NAT-PMP), only when the user turned it on',
   web_task: 'StarkLLM\'s browser window: a web task the user started in the chat (the sites of the task, and the local AI model)',
   unattributed: 'A connection that did not go through the network layer'
 };

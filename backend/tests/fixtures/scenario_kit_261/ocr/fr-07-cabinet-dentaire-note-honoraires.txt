@@ -1,0 +1,57 @@
+5 rue des Remparts, 99000 Villexemple
+
+Cabinet dentaire des Remparts Tél. 0199.00 72 40
+
+cabinet@remparts-dentaire.example
+
+Dr Claire Vasseur - chirurgien-dentiste N° RPPS 00000441277
+
+Cabinet dentaire des Remparts - 5 rue des Remparts - 99000 Villexemple
+
+Patient Gérard Lefévre
+
+N° de note NH-2026-1187 Monsieur Gérard Lefevre
+
+Date de la note 1711112026 8 allée des Tilleuls
+
+Date des soins 03/11 et 17/11/2026 Résidence Les Charmilles, bat. B
+99100 VILLEXEMPLE
+
+Note d'honoraires
+
+Monsieur,
+
+voici le detail des soins réalisés. La feuille de soins électronique a été transmise A votre caisse
+d'assurance maladie.
+
+Acte Code Honoraires Base de remb.
+
+Consultation HBQK002 / C 30,00 € 30,00 €
+Détartrage et polissage HBJD001 43,38 € 43,38 €
+Couronne céramo-métallique, dent 36 HBLDO36 500,00 € 120,00 €
+
+Total des honoraires 573,38 €
+
+Remboursement estimé Assurance Maladie (70 % de la base, moins 2,00 € de participation) 133,37 €
+Remboursement estimé de votre mutuelle (selon devis) 240,00 €
+Reste a charge estimé 200,01 €
+
+Reglement
+
+Montant a régler au cabinet 573,38 €
+
+A régler avant le 17 décembre 2026
+
+Virement Dr C. Vasseur - IBAN FROO 0000 0000 0000 0772 4000 127
+Reference NH-2026-1187
+
+Les remboursements sont des estimations ; ils Vous seront versés directement Par votre caisse et votre mutuelle.
+
+Avec mes salutations distinguées,
+Dr Claire Vasseur
+
+Dr Claire Vasseur, chirurgien-dentiste
+conventionnée secteur 1
+
+Membre d'une association de gestion agréée Cabinet ouvert du lundi au vendredi
+

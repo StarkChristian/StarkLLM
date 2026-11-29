@@ -160,7 +160,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val tabletop = LocalPosture.current.tabletop
     StarkScaffold(topBar = {
         Bar(state.link?.pcName ?: stringResource(R.string.app_name),
-            subtitle = state.hello?.let { stringResource(if (it.viaRelay) R.string.connected_away else R.string.connected) },
+            subtitle = state.hello?.let { stringResource(connectedText(it)) },
             dot = state.hello != null, onMenu = openDrawer) {
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }

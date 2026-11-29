@@ -221,7 +221,11 @@ const NETWORK_USERS = {
   // incoming only (Settings > Phone); its calls to the engine stay on 127.0.0.1
   'phonelink.js': /guard\.inbound\('phone_link'/,
   // phones away from home: the relay connection is recorded and refused while offline; its local side is 127.0.0.1
-  'phone-relay.js': /guard\.record\(\{ feature: 'phone_relay'/
+  'phone-relay.js': /guard\.record\(\{ feature: 'phone_relay'/,
+  // phones away from home, directly: recorded and refused while offline; only paired phones with a valid key get in
+  'phone-direct.js': /guard\.record\(\{ feature: 'phone_direct'/,
+  // the port on the home router: only the router of the home network, every request recorded
+  'port-map.js': /guard\.record\(\{ feature: 'port_mapping'/
 };
 
 test('code that connects to the internet announces itself to the network layer', () => {
@@ -248,7 +252,9 @@ test('code that connects to the internet announces itself to the network layer',
 test('every web address in the code is one that docs/privacy-network.md knows', () => {
   const known = new Set(['127.0.0.1', 'localhost', 'api.github.com', 'github.com', 'ollama.com', 'ghcr.io', 'www.docker.com', 'www.starkllm.com',
     'registry.ollama.ai', 'registry-1.docker.io', 'pypi.org', 'deb.debian.org', 'starkllm.com', 'duckduckgo.com',
-    'registry.npmjs.org']);
+    'registry.npmjs.org',
+    // XML namespaces of SOAP in the router requests (port-map.js): names, never contacted
+    'schemas.xmlsoap.org']);
   const doc = fs.readFileSync(path.join(DESKTOP, '..', 'docs', 'privacy-network.md'), 'utf8');
   const unknown = [];
   for (const [file, text] of sources) {

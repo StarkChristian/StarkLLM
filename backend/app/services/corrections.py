@@ -1,0 +1,244 @@
+"""Letters that replace earlier ones: a corrected bill and the bill it corrects.
+
+Scenario round §49 (2.6.1): only the English corrected phone bill was marked as replacing the earlier one. The German,
+French and Italian corrections were missed, and the old bills stayed in the inbox and the payment list:
+  - "Diese Rechnung ersetzt die Rechnung Nr. ZM-2026-1187 vom 12.11.2026": the "." of "Nr." ended the sentence before
+    the date;
+  - "Cette facture annule et remplace la facture n° FB-2611-30482 du 12/11/2026": the letters' own dates ("Date de
+    facture" with the date on the next line) were not read, so the dates could not be compared;
+  - "Sostituisce e annulla la bolletta n. LE-26-0918832 del 12/11/2026": both at once.
+
+A letter replaces an earlier one when it says it is a correction (locale_rules "correction", six languages) and
+  1. names the earlier letter's number ("FB-2611-30482", which is not "FB-2611-30482-R"), and both letters come from
+     the same sender (the first line, or the same customer number); or
+  2. names the earlier letter's date, and both letters come from the same sender; or
+  3. names neither but calls itself a corrected bill ("facture rectificative", "düzeltme faturası"), and the earlier
+     letter is the latest one before it from the same sender to the same customer number.
+Rules only, no model call; the same in every language the letters are read in.
+"""
+import re
+from dataclasses import dataclass, field
+from datetime import date
+from typing import List, Optional, Sequence, Set
+
+from app.services.dates_service import _first_date, date_order, letter_date, sender
+from app.services.document_checks import sender_key
+from app.services.locale_rules import rule
+
+CORRECTION = re.compile(rf"(?<!\w)(?:{rule('correction')})(?!\w)", re.IGNORECASE)
+# a letter that calls itself a corrected bill, for rule 3 (it names neither the number nor the date of the old one)
+CORRECTED_LETTER = re.compile(
+    r"(?<!\w)(?:(?:korrigierte|berichtigte)\s+(?:rechnung|abrechnung|jahresabrechnung)|rechnungskorrektur|korrekturrechnung|"
+    r"(?:rechnung|abrechnung)\s*\(?\s*korrigiert|(?:corrected|amended)\s+(?:bill|invoice|statement)|"
+    r"facture\s+rectificative|factura\s+rectificativa|(?:bolletta|fattura)\s+rettificativa|"
+    r"düzeltme\s+faturas[ıi]|düzeltilmiş\s+fatura)(?!\w)", re.IGNORECASE)
+# Turkish names the replaced letter before the verb: "12.11.2026 tarihli MRT2026001174520 numaralı faturanın yerine geçer"
+VERB_BEHIND = re.compile(r"(?<!\w)(?:yerine geçer\w*|yerine geçmektedir)(?!\w)", re.IGNORECASE)
+# in front of the date of the replaced letter: "vom", "of", "dated", "du", "del", "in data", "de fecha"
+DATE_OF = re.compile(rf"(?<!\w)(?:{rule('replaces_of')}|{rule('document_date_ref')})\s+", re.IGNORECASE)
+DATE_BEHIND = re.compile(r"\s*tarihli\b", re.IGNORECASE)
+CUSTOMER = re.compile(rf"(?<!\w)(?:{rule('customer_number_label')})(?!\w)[ \t]*[:#]?[ \t]*\n?[ \t]*(?P<v>[^\n]{{3,40}})",
+                      re.IGNORECASE)
+# the label of the letter's date on a line of its own, the date on the next line ("Date de facture\n12/11/2026",
+# "Data emissione\n12/11/2026"); dates_service.letter_date reads the label and the date on one line
+DATE_LABEL_LINE = re.compile(rf"^[ \t]*(?:{rule('letter_date_label')})(?:[ \t]+[^\W\d_]+){{0,2}}[ \t]*:?[ \t]*$",
+                             re.IGNORECASE | re.MULTILINE)
+TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9/-]*")
+A_DATE = re.compile(r"^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}$")
+# where a sentence ends: ". " after a word of four letters or a number, not after "Nr." or "n." ("bolletta n. LE-26-…")
+SENTENCE_END = re.compile(r"(?:(?<=[^\W\d_]{4})|(?<=\d))[.;!?](?=\s+[^\W\d_])|\n\s*\n")
+WINDOW = 120
+
+
+def _flat(text: str) -> str:
+    # a number cut at the end of a line ("LE-26-\n0918832") is one number again
+    return re.sub(r"(?<=[A-Za-z0-9])-[ \t]*\n[ \t]*(?=[A-Za-z0-9])", "-", text or "")
+
+
+def _norm(token: str) -> str:
+    return re.sub(r"[\s.]", "", token).strip("-/").upper()
+
+
+def _is_reference(token: str) -> bool:
+    """A letter's number ("ZM-2026-1187", "MRT2026001174520", "FB-2611-30482"), not a date, a year or a postcode."""
+    token = token.strip("-/")
+    digits = sum(c.isdigit() for c in token)
+    if len(token) < 5 or digits < 3 or A_DATE.match(token):
+        return False
+    if token.isdigit():
+        return len(token) >= 6
+    # an IBAN is an account, not a letter
+    return not re.match(r"^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$", token.upper())
+
+
+def references(text: str) -> Set[str]:
+    return {_norm(t) for t in TOKEN.findall(_flat(text)) if _is_reference(t)}
+
+
+def customer_numbers(text: str) -> Set[str]:
+    """The customer, account or contract numbers of a letter, written without spaces ("FB-0071 4430" -> "FB-00714430")."""
+    out = set()
+    for m in CUSTOMER.finditer(_flat(text)):
+        value = re.match(r"[A-Za-z0-9][A-Za-z0-9 ./-]*", m.group("v").strip())
+        if not value:
+            continue
+        number = _norm(re.split(r"\s{2,}", value.group(0))[0])
+        if len(number) >= 4 and sum(c.isdigit() for c in number) >= 3:
+            out.add(number)
+    return out
+
+
+def written(text: str) -> Optional[str]:
+    """The date the letter was written, ISO: "Datum: 12.11.2026", or the label on a line and the date on the next."""
+    found = letter_date(text)
+    if found:
+        return found
+    order = date_order(text or "")
+    for m in DATE_LABEL_LINE.finditer(text or ""):
+        rest = text[m.end():].lstrip("\n")
+        line = rest.split("\n", 1)[0]
+        d = _first_date(line, order)
+        if d:
+            return d.isoformat()
+    return None
+
+
+def _sentence(text: str, start: int, end: int):
+    """The part of the sentence after the word and, for Turkish, the part before it."""
+    after = text[end:end + WINDOW]
+    stop = SENTENCE_END.search(after)
+    after = after[:stop.start()] if stop else after
+    before = text[max(0, start - WINDOW):start]
+    if start > WINDOW:
+        before = before[next((i for i, ch in enumerate(before) if ch.isspace()), len(before)):]  # no half number
+    # the sentence starts after the last sentence end, or at a line that starts with a capital ("Bu fatura, …")
+    stops = list(SENTENCE_END.finditer(before)) + list(re.finditer(r"\n(?=[A-ZÄÖÜÇĞİŞ])", before))
+    before = before[max(s.end() for s in stops):] if stops else before
+    return before, after
+
+
+@dataclass
+class Correction:
+    refs: Set[str] = field(default_factory=set)   # numbers of the letters it replaces
+    dates: Set[str] = field(default_factory=set)  # dates of the letters it replaces, ISO
+    titled: bool = False                          # it calls itself a corrected bill
+
+
+def correction(text: str) -> Optional[Correction]:
+    """What a correction says it replaces, or None when the letter is no correction."""
+    text = _flat(text)
+    matches = list(CORRECTION.finditer(text))
+    if not matches:
+        return None
+    order = date_order(text)
+    own = customer_numbers(text)
+    out = Correction(titled=bool(CORRECTED_LETTER.search(text)))
+    for m in matches:
+        before, after = _sentence(text, m.start(), m.end())
+        parts = [after] + ([before] if VERB_BEHIND.match(m.group(0)) else [])
+        for part in parts:
+            out.refs |= {_norm(t) for t in TOKEN.findall(part) if _is_reference(t)}
+        for d in DATE_OF.finditer(after):
+            when = _first_date(after[d.end():d.end() + 30], order)
+            if when:
+                out.dates.add(when.isoformat())
+                break
+        if VERB_BEHIND.match(m.group(0)):
+            for d in DATE_BEHIND.finditer(before):
+                when = _first_date(before[max(0, d.start() - 22):d.start()], order)
+                if when:
+                    out.dates.add(when.isoformat())
+    out.refs -= own  # the customer number is on every letter of the sender, it names none of them
+    return out
+
+
+@dataclass
+class Letter:
+    text: str
+    sender: str
+    key: str
+    written: Optional[str]
+    refs: Set[str]
+    customers: Set[str]
+    correction: Optional[Correction]
+
+
+def letter(text: str) -> Letter:
+    text = _flat(text)
+    return Letter(text=text, sender=sender(text), key=sender_key(text), written=written(text), refs=references(text),
+                  customers=customer_numbers(text), correction=correction(text))
+
+
+def _same_sender(a: Letter, b: Letter) -> bool:
+    return bool(a.sender and a.sender == b.sender) or bool(a.key and len(a.key) >= 6 and a.key == b.key)
+
+
+def _same_party(a: Letter, b: Letter) -> bool:
+    return _same_sender(a, b) or bool(a.customers & b.customers)
+
+
+def _earlier(old: Letter, new: Letter) -> bool:
+    return not (old.written and new.written and old.written > new.written)
+
+
+def replaces(new: Letter, old: Letter) -> bool:
+    """Rules 1 and 2: the correction new names old by its number or by its date."""
+    c = new.correction
+    if not c or old is new or not _earlier(old, new):
+        return False
+    named = c.refs & old.refs
+    if old.correction:
+        named -= old.correction.refs  # another correction of the same bill only names it, it is not that bill
+    if named and _same_party(new, old):
+        return True
+    return bool(old.written and old.written in c.dates and _same_sender(new, old))
+
+
+def replaced_flags(texts: Sequence[Optional[str]]) -> List[bool]:
+    """For each text (None for a document that is no letter, a book for example): True when a later letter replaces
+    it."""
+    letters = [letter(t) if t else None for t in texts]
+    flags = [False] * len(letters)
+    for j, new in enumerate(letters):
+        if not new or not new.correction:
+            continue
+        hit = False
+        for i, old in enumerate(letters):
+            if old and i != j and replaces(new, old):
+                flags[i] = hit = True
+        c = new.correction
+        # a number it names that another letter has (of another sender) is no reason to guess
+        if hit or not c.titled or c.refs & set().union(*(o.refs for o in letters if o and o is not new)):
+            continue
+        # rule 3: "facture rectificative" without the old number: the latest earlier letter of the same sender to the
+        # same customer number
+        if not new.written or not new.customers:
+            continue
+        candidates = [(old.written, i) for i, old in enumerate(letters)
+                      if old and i != j and old.written and old.written < new.written and not old.correction
+                      and _same_sender(new, old) and old.customers & new.customers
+                      and (date.fromisoformat(new.written) - date.fromisoformat(old.written)).days <= 120]
+        if candidates:
+            flags[max(candidates)[1]] = True
+    return flags
+
+
+# words a correction contains, for the search in the index (Chroma's $contains is case-sensitive; the stems cover
+# "Korrigierte" and "korrigiert", "Sostituisce" and "sostituisce", "Düzeltme" and "düzeltme")
+INDEX_WORDS = ["ersetzt", "orrigiert", "orrektur", "eplaces", "upersedes", "orrected", "emplace", "ectificati",
+               "ustituye", "eemplaza", "ostituisce", "ettificativa", "yerine geç", "üzeltme"]
+
+
+def replaces_passage(new_text: str, old_text: str) -> bool:
+    """For two passages of the index (the chat): does the correction new_text replace the letter old_text is from?
+    A passage often lacks the letterhead, so a long number of the old letter is enough by itself."""
+    new, old = letter(new_text), letter(old_text)
+    if replaces(new, old):
+        return True
+    c = new.correction
+    if not c or not _earlier(old, new):
+        return False
+    named = c.refs & old.refs
+    if old.correction:
+        named -= old.correction.refs
+    return any(len(r) >= 8 and any(ch.isalpha() for ch in r) or len(r) >= 10 for r in named)

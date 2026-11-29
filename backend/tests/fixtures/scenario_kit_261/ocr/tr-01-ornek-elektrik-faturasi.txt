@@ -1,0 +1,97 @@
+Elektrik tedarigi - Abone hizmetleri
+
+Omekgehir Elektrik Perakende Satis AS. - Ener Cad No: 4 - 99100 Omeksehit
+
+SAYIN
+
+Elif YILDIZ
+
+Ginar Mah. Lale Sok. No: 12 Daire: 5
+99000 Merkez / ORNEKSEHIR
+
+Elektrik Faturası - Kasim 2026
+
+Sanayi Mah. Enerji Cad. No: 4
+
+99100 Merkez / Örneksehir
+
+Gaürı merkezi 0850 000 00 41
+
+Fatura No
+
+Fatura Tarihi
+
+Tekil Kod (Tesisat No)
+Sözlesme Hesap No
+Fatura Dönemi
+
+www.ornek-elektrik.example
+
+OEP2026000418823
+18.11.2026
+
+4005 2190 77
+
+1000 4471 0293
+15.10.2026 - 14.11.2026
+
+ETTN 0a1b2c3d-0000-4e5f-9a8b-
+
+Mesken abone grubu - tek zamanlı tarife - 31 gün - T.C. Kimlik No: 000******0O
+
+Kalem Miktar
+
+Birim Fiyat
+
+Sayag No 7700418 - ilk endeks 24.118 - son endeks 24.304 - tüketim 186 kwh
+
+Enerji bedeli 186 kWh
+Dagıtım bedeli 186 kwh
+
+Elektrik ve havagazı tüketim vergisi (%5)
+
+1,8420 TUkWh
+
+0,9380 TUKWh
+
+KDV matrahı
+KDV (%20)
+
+000000418823
+
+342,61 TL
+174,47 TL
+17,13 TL
+
+534,21 TL
+106,84 TL
+
+Ödenecek Tutar
+
+641,05 TL
+
+Odenecek Tutar 641,05 TL
+Son Odeme Tarihi 4 Aralık 2026
+
+Banka havalesi/EFT Örnekgehir Elektrik Perakende Satis A.S.
+
+IBAN TROO 0001 0000 0000 0044 1882 30
+Acikiama Tekil Kod 4005219077
+
+Faturanızı anlagmalı bankaların gubelerinden, ATMlerden veya otomatik Odeme talimatı ile de ödeyebilirsiniz. Son ödeme
+
+tarihinden sonra yapilan ödemelere gecikme zammı uygulanır.
+
+Son 12 ayın ortalama günlük tüketimi: 6,4 kWh. Bir önceki dönem tüketiminiz: 171 kWh.
+
+Saygılarımızla,
+Müsteri Hizmetleri
+
+Örneksehir Elektrik Perakende Satis A.S. Örneksehir Kurumlar V.D. - VKN 0004418823
+
+Mersis No: 0000441882300015
+
+Anza ihbar: 186 (dagitim sirketi)
+
+Gaijri merkezi 0850 000 00 41
+
