@@ -1,0 +1,142 @@
+import CryptoKit
+import Foundation
+import NIOCore
+import NIOHTTP1
+import NIOPosix
+import NIOSSL
+@testable import StarkLink
+import StarkCore
+
+/// A stand-in for the PC's phone link (desktop/phonelink.js): TLS with its own certificate, a few answers, and a record
+/// of the requests that reached it. With `directKey` it first expects the 68-byte preamble (desktop/phone-direct.js).
+final class FakePC: @unchecked Sendable {
+    let certificate: TestCertificate
+    let channel: Channel
+    private let lock = NSLock()
+    private var _requests: [HTTPRequestHead] = []
+
+    var port: Int { channel.localAddress!.port! }
+    var pin: String { Pin.fingerprint(ofCertificateDER: certificate.der) }
+    var requests: [HTTPRequestHead] { lock.withLock { _requests } }
+
+    init(directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
+        let cert = try TestCertificate()
+        certificate = cert
+        var config = TLSConfiguration.makeServerConfiguration(certificateChain: [.certificate(cert.certificate)],
+                                                              privateKey: .privateKey(cert.key))
+        config.minimumTLSVersion = .tlsv12
+        let context = try NIOSSLContext(configuration: config)
+        let box = Box()
+        channel = try await ServerBootstrap(group: group)
+            .serverChannelOption(.socketOption(.so_reuseaddr), value: 1)
+            .childChannelInitializer { child in
+                child.eventLoop.makeCompletedFuture {
+                    let tlsAndHTTP: () throws -> [ChannelHandler] = {
+                        [NIOSSLServerHandler(context: context), ByteToMessageHandler(HTTPRequestDecoder()),
+                         HTTPResponseEncoder(), Answer(record: { head in box.pc?.record(head) })]
+                    }
+                    if let directKey {
+                        try child.pipeline.syncOperations.addHandler(PreambleCheck(key: directKey, next: tlsAndHTTP))
+                    } else {
+                        try child.pipeline.syncOperations.addHandlers(try tlsAndHTTP())
+                    }
+                }
+            }
+            .bind(host: "127.0.0.1", port: 0)
+            .get()
+        box.pc = self
+    }
+
+    func record(_ head: HTTPRequestHead) { lock.withLock { _requests.append(head) } }
+
+    func stop() async { try? await channel.close() }
+
+    private final class Box: @unchecked Sendable { weak var pc: FakePC? }
+}
+
+/// The PC's gate before TLS: magic, key id, time within two minutes, HMAC; then 0x01 and TLS
+final class PreambleCheck: ChannelInboundHandler, RemovableChannelHandler, @unchecked Sendable {
+    typealias InboundIn = ByteBuffer
+    private let key: (id: [UInt8], secret: [UInt8])
+    private let next: () throws -> [ChannelHandler]
+    private var buffer = ByteBuffer()
+
+    init(key: (id: [UInt8], secret: [UInt8]), next: @escaping () throws -> [ChannelHandler]) {
+        self.key = key
+        self.next = next
+    }
+
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+        var incoming = unwrapInboundIn(data)
+        buffer.writeBuffer(&incoming)
+        guard buffer.readableBytes >= Direct.preambleSize, let b = buffer.readBytes(length: Direct.preambleSize) else { return }
+        let head = Array(b[0..<36])
+        let mac = Array(HMAC<SHA256>.authenticationCode(for: head, using: SymmetricKey(data: key.secret)))
+        let time = b[12..<20].reduce(Int64(0)) { $0 << 8 | Int64($1) }
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        guard Array(b[0..<4]) == Array("SLD1".utf8), Array(b[4..<12]) == key.id, abs(now - time) < 120_000, Array(b[36..<68]) == mac else {
+            context.close(promise: nil)    // nothing back: a scanner sees nothing
+            return
+        }
+        context.writeAndFlush(NIOAny(context.channel.allocator.buffer(bytes: [Direct.ack])), promise: nil)
+        do {
+            try context.pipeline.syncOperations.addHandlers(try next(), position: .after(self))
+            context.pipeline.syncOperations.removeHandler(self, promise: nil)
+        } catch {
+            context.close(promise: nil)
+        }
+    }
+}
+
+/// The answers of the fake PC
+final class Answer: ChannelInboundHandler, @unchecked Sendable {
+    typealias InboundIn = HTTPServerRequestPart
+    typealias OutboundOut = HTTPServerResponsePart
+    private let record: (HTTPRequestHead) -> Void
+    private var head: HTTPRequestHead?
+
+    init(record: @escaping (HTTPRequestHead) -> Void) { self.record = record }
+
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+        switch unwrapInboundIn(data) {
+        case .head(let h):
+            head = h
+            record(h)
+        case .body:
+            break
+        case .end:
+            guard let head else { return }
+            respond(context, head)
+        }
+    }
+
+    private func respond(_ context: ChannelHandlerContext, _ head: HTTPRequestHead) {
+        switch head.uri {
+        case "/phone/v1/hello":
+            send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
+        case "/phone/v1/forget-me":
+            send(context, .forbidden, #"{"error":"not-paired"}"#)
+        case "/api/v1/chat/":
+            // the answer streams in, a character split between two pieces ("ü" is 0xC3 0xBC)
+            var h = HTTPResponseHead(version: .http1_1, status: .ok)
+            h.headers.add(name: "X-Chat-ID", value: "42")
+            h.headers.add(name: "Transfer-Encoding", value: "chunked")
+            context.write(wrapOutboundOut(.head(h)), promise: nil)
+            for piece: [UInt8] in [Array("Gr".utf8) + [0xC3], [0xBC] + Array("ße aus ".utf8), Array("Köln".utf8)] {
+                context.writeAndFlush(wrapOutboundOut(.body(.byteBuffer(context.channel.allocator.buffer(bytes: piece)))), promise: nil)
+            }
+            context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil)
+        default:
+            send(context, .notFound, #"{"error":"not-found"}"#)
+        }
+    }
+
+    private func send(_ context: ChannelHandlerContext, _ status: HTTPResponseStatus, _ json: String) {
+        var h = HTTPResponseHead(version: .http1_1, status: status)
+        h.headers.add(name: "Content-Type", value: "application/json")
+        h.headers.add(name: "Content-Length", value: String(json.utf8.count))
+        context.write(wrapOutboundOut(.head(h)), promise: nil)
+        context.write(wrapOutboundOut(.body(.byteBuffer(context.channel.allocator.buffer(string: json)))), promise: nil)
+        context.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil)
+    }
+}

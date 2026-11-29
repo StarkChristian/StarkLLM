@@ -11,6 +11,8 @@ options:
 packages:
   StarkCore:
     path: Packages/StarkCore
+  StarkLink:
+    path: Packages/StarkLink
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -30,6 +32,7 @@ targets:
       - path: StarkLLM
     dependencies:
       - package: StarkCore
+      - package: StarkLink
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app
@@ -65,4 +68,5 @@ schemes:
       targets:
         - StarkLLMTests
         - package: StarkCore/StarkCoreTests
+        - package: StarkLink/StarkLinkTests
       gatherCoverageData: false
