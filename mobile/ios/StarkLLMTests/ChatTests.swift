@@ -135,7 +135,7 @@ struct ChatTests {
 }
 
 final class FakeChat: ChatService, @unchecked Sendable {
-    enum Mode { case answer, hang, unreachable, cutOff }
+    enum Mode { case answer, hang, unreachable, cutOff, sentThenLost }
     static let sources = AnswerSources(documents: ["bill.pdf"], unverifiedQuotes: [])
 
     private let lock = NSLock()
@@ -151,6 +151,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var done: [String] { lock.withLock { _done } }
     var mode = Mode.answer
     var helloFails: Problem?
+    var askFails: Problem?
     var deleteFails = false
 
     var asked: [ChatRequest] { lock.withLock { _asked } }
@@ -194,6 +195,8 @@ final class FakeChat: ChatService, @unchecked Sendable {
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         lock.withLock { _asked.append(request) }
         if mode == .unreachable { throw APIError(.unreachable) }
+        if mode == .sentThenLost { throw APIError(.unreachable, sent: true) }
+        if let askFails { throw APIError(askFails) }
         onChat(42)
         onText("52")
         if mode == .hang { try await Task.sleep(for: .seconds(60)) }

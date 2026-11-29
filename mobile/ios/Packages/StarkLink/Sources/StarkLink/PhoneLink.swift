@@ -113,7 +113,7 @@ public actor PhoneLink {
                     if way == .direct { direct = nil }
                     // the request went out, then the connection broke: the PC may be working on it already. Only a
                     // read is asked again; a question is never sent twice (plan, section 2.4)
-                    if outcome.wasSent, request.method != .GET { throw unreachable(error) }
+                    if outcome.wasSent, request.method != .GET { throw unreachable(error, sent: true) }
                     if way == .direct { break }
                 }
             }
@@ -122,8 +122,8 @@ public actor PhoneLink {
         throw unreachable(last)
     }
 
-    private func unreachable(_ error: Error?) -> APIError {
-        APIError(relayURL != nil ? .unreachableAway : .unreachable, error.map { "\($0)" } ?? "")
+    private func unreachable(_ error: Error?, sent: Bool = false) -> APIError {
+        APIError(relayURL != nil ? .unreachableAway : .unreachable, error.map { "\($0)" } ?? "", sent: sent)
     }
 
     private func transport(for way: Way) -> Transport? {

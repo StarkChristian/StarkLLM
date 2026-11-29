@@ -6,6 +6,7 @@ struct ChatView: View {
     @Bindable var model: ChatModel
     @Bindable var pc: PCModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollViewReader { scroll in
@@ -34,6 +35,7 @@ struct ChatView: View {
             VStack(spacing: 8) {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
+                WaitingInChat(pc: pc, chat: model)
                 InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
             }
             .padding(.horizontal, 12)
@@ -47,6 +49,9 @@ struct ChatView: View {
         .toolbar { AskOptions(pc: pc) }
         .toolbar(.hidden, for: .tabBar)
         .task { await model.load() }
+        .onAppear { pc.shownChat = model }
+        .onDisappear { if pc.shownChat === model { pc.shownChat = nil } }
+        .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.recover() } }
         }
@@ -159,9 +164,7 @@ private struct AnswerView: View {
         case nil: nil
         }
         let detail = [place, how].compactMap { $0 }.joined(separator: ", ")
-        // a file name is Latin: without the mark in front, an Arabic or Persian line would be laid out left to right
-        let start = ["ar", "fa"].contains(PCModel.language ?? "") ? "\u{200F}" : ""
-        return detail.isEmpty ? label.file : "\(start)\(label.file) · \(detail)"
+        return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
     }
 }
 
@@ -249,16 +252,22 @@ struct NoticeCard: View {
 
     var body: some View {
         if let notice = pc.notice {
-            HStack(alignment: .top) {
-                Label(notice, systemImage: "exclamationmark.circle").font(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-                Button { pc.notice = nil } label: { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
-                    .accessibilityLabel(Text("close"))
-                    .tint(.secondary)
-            }
-            .padding(10)
-            .background(Color.red.opacity(0.12), in: .rect(cornerRadius: 12))
+            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12)) { pc.notice = nil }
         }
+        if let info = pc.info {
+            card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
+        }
+    }
+
+    private func card(_ text: String, image: String, color: Color, close: @escaping () -> Void) -> some View {
+        HStack(alignment: .top) {
+            Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
+                .accessibilityLabel(Text("close"))
+                .tint(.secondary)
+        }
+        .padding(10)
+        .background(color, in: .rect(cornerRadius: 12))
     }
 }

@@ -12,6 +12,8 @@ final class ChatModel {
     private(set) var title: String
     private(set) var lines: [ChatLine] = []
     private(set) var loading = false
+    /// its only question waits for the PC now: the screen of this new chat closes
+    private(set) var closes = false
     /// the question field; a question the PC never got comes back into it
     var input = ""
 
@@ -36,6 +38,12 @@ final class ChatModel {
         loading = false
     }
 
+    /// an answer to a waiting question of this chat is there
+    func reload() async {
+        guard let chatID, !isAnswering, let session = try? await pc.service.session(chatID: chatID), !isAnswering else { return }
+        show(session)
+    }
+
     private func show(_ session: ChatSession) {
         lines = session.lines
         if !session.title.isEmpty { title = session.title }
@@ -46,7 +54,7 @@ final class ChatModel {
     func send() -> Bool {
         let question = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty else { return false }
-        guard pc.answering == nil else {
+        guard pc.answering == nil, pc.queueSending == nil else {
             pc.notice = String(localized: "answer_running")
             return false
         }
@@ -105,8 +113,15 @@ final class ChatModel {
                 if lines.last?.text.isEmpty == true { lines.removeLast() }
                 return
             }
+            let problem = error as? APIError
+            if !reached, problem?.keepsForLater == true, pc.keep(request, in: workspace) {
+                // it waits on this device; the chat shows what it showed before it was asked
+                lines.removeLast(2)
+                closes = chatID == nil && lines.isEmpty
+                return
+            }
             pc.failed(error)
-            if reached {
+            if reached || problem?.sent == true {
                 changeLast { $0.streaming = false; $0.failed = true }
             } else {
                 lines.removeLast(2)

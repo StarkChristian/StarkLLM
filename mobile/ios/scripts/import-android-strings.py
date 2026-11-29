@@ -43,6 +43,8 @@ KEYS = [
     "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
     "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
     "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
+    "queue_title", "queue_waiting", "queue_sending", "queue_failed", "queue_cancel", "queue_saved", "queue_answered",
+    "queue_open", "queue_hint",
 ]
 
 # texts with a number (Android <plurals>): the catalog's plural variations

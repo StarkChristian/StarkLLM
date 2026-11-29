@@ -6,11 +6,14 @@ struct RootView: View {
     let store: LinkStore
     @State private var pc: PCModel?
     @State private var tab = Tab.home
+    @State private var queue: QuestionQueue
+    @Environment(\.scenePhase) private var scenePhase
     /// why the PC is gone (it said that this device is no longer paired)
     @State private var unpairedNotice: String?
 
-    init(store: LinkStore = .live()) {
+    init(store: LinkStore = .live(), queue: @autoclosure () -> QuestionQueue = .live()) {
         self.store = store
+        _queue = State(initialValue: queue())
     }
 
     var body: some View {
@@ -37,6 +40,7 @@ struct RootView: View {
                 .tag(Tab.settings)
         }
         .onAppear { if pc == nil { connect() } }
+        .onChange(of: scenePhase) { _, phase in pc?.setActive(phase == .active) }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
         }
@@ -47,12 +51,14 @@ struct RootView: View {
     private func connect() {
         #if DEBUG
         if DemoChatService.isOn {
-            pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard)
+            pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard,
+                         queue: QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent("demo-queue"),
+                                              keys: MemoryQueueKey()))
             return
         }
         #endif
         guard let current = store.current else { pc = nil; return }
-        pc = PCModel.live(current, store: store) {
+        pc = PCModel.live(current, store: store, queue: queue) {
             guard let pc else { return }
             unpairedNotice = pc.notice
             forget(pc)
@@ -62,6 +68,7 @@ struct RootView: View {
     private func forget(_ old: PCModel) {
         old.forgetChoices()
         try? store.remove(old.pc.id)
+        if store.all.isEmpty { queue.destroy() }
         connect()
     }
 }
@@ -150,5 +157,6 @@ private struct Placeholder: View {
 }
 
 #Preview {
-    RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()))
+    RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()),
+             queue: QuestionQueue(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()))
 }
