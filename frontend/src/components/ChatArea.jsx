@@ -20,7 +20,7 @@ import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
-import { isolate } from '../utils/bidi';
+import { isolate, pageDirection, paragraphDirections, splitAround, textDirection } from '../utils/bidi';
 import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
@@ -102,6 +102,9 @@ const md = new MarkdownIt({
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
 blockRemoteImages(md);
+// a paragraph that starts with a word of the other direction ("StarkLLM" in front of a Persian question) takes the
+// direction of most of its words, like the message box (utils/bidi.js)
+paragraphDirections(md);
 
 
 // Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default
@@ -121,12 +124,17 @@ async function voicesFor(token) {
 // is still shown as a tool result (§53)
 const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
 
+// a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
 function isRTL(text) {
   if (!text) return false;
-  const rtlRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
-  const ltrMatches = text.match(/[a-zA-Z]/g) || [];
-  const rtlMatches = text.match(rtlRegex) || [];
-  return rtlMatches.length > 0 && rtlMatches.length >= ltrMatches.length;
+  return textDirection(text, pageDirection()) === 'rtl';
+}
+
+// "Keep the first answer (qwen3:8b)": the model name in <bdi>, so its brackets and colon stay with it in Arabic and
+// Persian
+function withModel(template, model) {
+  const [before, after] = splitAround(template, 'model');
+  return <>{before}<bdi>{model}</bdi>{after}</>;
 }
 
 function parseContentWithToolCalls(content) {
@@ -302,11 +310,11 @@ const ChatMessageRenderer = React.memo(({
               ) : (
                 <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
-              {msg.answeredBy && <div className={styles.compareNote}>{t('Answer of {model}', { model: msg.answeredBy })}</div>}
+              {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
                 <div className={styles.compareBox}>
                   <div className={styles.compareHead}>
-                    <strong>{t('Second answer: {model}', { model: msg.compare.model })}</strong>
+                    <strong>{withModel(t('Second answer: {model}'), msg.compare.model)}</strong>
                     {msg.compare.status === 'done' && <span>{t('{sec} s · {speed} tok/s', { sec: Number(msg.compare.timeSec), speed: Number(msg.compare.tokPerSec) })}</span>}
                     {msg.compare.status === 'running' && !msg.compare.content && <span>{t('Waiting for the second model…')}</span>}
                     {msg.compare.status === 'error' && <span>{t('The second model did not answer.')}</span>}
@@ -316,10 +324,14 @@ const ChatMessageRenderer = React.memo(({
                   {msg.compare.status !== 'running' && onKeepCompared && (
                     <div className={styles.compareButtons}>
                       <button type="button" onClick={() => onKeepCompared(i, false)}>
-                        {msg.compare.primaryModel ? t('Keep the first answer ({model})', { model: msg.compare.primaryModel }) : t('Keep the first answer')}
+                        {msg.compare.primaryModel ? withModel(t('Keep the first answer ({model})'), msg.compare.primaryModel) : t('Keep the first answer')}
                       </button>
+                      {/* 2.7.0 rc6: this button was an empty white box (white text on a light accent); its text now
+                          names the second model and uses the text colour of each theme for the accent (--on-accent) */}
                       {msg.compare.status === 'done' && (
-                        <button type="button" className={styles.comparePrimary} onClick={() => onKeepCompared(i, true)}>{t('Keep this answer')}</button>
+                        <button type="button" className={styles.comparePrimary} onClick={() => onKeepCompared(i, true)}>
+                          {msg.compare.model ? withModel(t('Keep the second answer ({model})'), msg.compare.model) : t('Keep the second answer')}
+                        </button>
                       )}
                     </div>
                   )}

@@ -651,8 +651,11 @@ button.sourceGroup:focus-visible {
 .compareHead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.9em; margin-bottom: 6px; color: var(--text-secondary, inherit); }
 .compareHead strong { color: var(--text-primary, inherit); }
 .compareButtons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
-.compareButtons button { padding: 5px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color, #888); background: transparent; color: inherit; font-size: 0.9em; }
-.compareButtons .comparePrimary { background: var(--accent-color, #6d5dfc); color: #fff; border: none; }
+/* both buttons name their colours (no inherit, no fixed white): the second one was an empty white box in 2.7.0 rc6,
+   and white on the accent of Amber, Starry Night, Emerald, ... has less than 4.5:1 (a11y.css, --on-accent) */
+.compareButtons button { padding: 5px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color, #888); background: transparent; color: var(--text-primary, inherit); font-size: 0.9em; }
+.compareButtons button.comparePrimary { background: var(--accent, #8c14fc); color: var(--on-accent, #fff); border: 1px solid var(--accent, #8c14fc); font-weight: 600; }
+.compareButtons button.comparePrimary:hover { filter: brightness(1.08); }
 .compareNote { font-size: 0.8em; color: var(--text-secondary, inherit); margin-top: 4px; }
 
 /* the marked feedback button (its colours are set inline) */

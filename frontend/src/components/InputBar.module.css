@@ -69,8 +69,14 @@
   line-height: calc(1.6 * var(--lh-scale, 1));
   padding: 6px 4px;
   align-self: center;
-  /* each line takes its direction from its own first letters: a Persian or Arabic line with a Latin name
-     (StarkLLM) stays right-to-left, its full stop and dots at the left end */
+  /* the direction comes from dir (most of the typed words, InputBar.jsx and utils/bidi.js): a Persian or Arabic
+     line with a Latin name in front (StarkLLM) stays right-to-left, its question mark at the left end */
+  unicode-bidi: isolate;
+}
+
+/* every line's first letter agrees with that line's own words: each line keeps its own direction (a Persian line,
+   an English line below it) */
+.textarea.perLine {
   unicode-bidi: plaintext;
 }
 

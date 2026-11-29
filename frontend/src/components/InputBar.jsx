@@ -5,9 +5,10 @@ import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE } from '../utils/locale';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
+import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge } from '../utils/webTask';
+import { boxDirection, pageDirection, splitAround } from '../utils/bidi';
 
 export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
@@ -51,6 +52,9 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   }, [text]);
 
   const estimatedTokens = Math.max(1, Math.round(text.length / 4));
+  // the direction of what is typed: most of its words decide, not the first letter (utils/bidi.js, boxDirection);
+  // empty or without letters: the direction of the UI, so the placeholder reads right-to-left in Arabic and Persian
+  const typed = boxDirection(text, pageDirection());
 
   const formatDuration = (sec) => {
     const m = Math.floor(sec / 60);
@@ -321,7 +325,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         {compareModel && (
           <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} role="status">
             <Columns2 size={16} />
-            {t('Compare with {model}', { model: compareModel })}
+            {(() => { const [before, after] = splitAround(t('Compare with {model}'), 'model'); return <span>{before}<bdi>{compareModel}</bdi>{after}</span>; })()}
             <button type="button" onClick={() => onSetCompareModel('')} title={t('Stop comparing')} aria-label={t('Stop comparing')}
               style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
               <X size={14} />
@@ -400,11 +404,11 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </div>
         ) : (
           <textarea
-            // empty: the direction of the UI, so the placeholder reads right-to-left in Arabic and Persian; with text:
-            // the direction of what is typed
-            dir={text ? 'auto' : undefined}
+            // empty: the direction of the UI; with text: the direction of most typed words, each line its own when
+            // its first letter agrees (perLine)
+            dir={typed.dir || undefined}
             ref={textareaRef}
-            className={styles.textarea}
+            className={`${styles.textarea} ${typed.perLine ? styles.perLine : ''}`}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -444,11 +448,13 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {/* Character / token counter */}
       {text.length > 0 && (
         <div className={styles.charCounter}>
-          <span className={text.length > 8000 ? styles.charCounterWarn : ''}>
-            {text.length.toLocaleString(UI_LOCALE)} chars
-          </span>
+          {/* in the UI language, the numbers in its digits (t() formats them); each part isolated, so "~" and the
+              number stay together in Arabic and Persian */}
+          <bdi className={text.length > 8000 ? styles.charCounterWarn : ''}>
+            {isSingular(text.length, language()) ? t('{count} character', { count: text.length }) : t('{count} characters', { count: text.length })}
+          </bdi>
           <span className={styles.charCounterDot}>·</span>
-          <span>~{estimatedTokens.toLocaleString(UI_LOCALE)} tokens</span>
+          <bdi>{isSingular(estimatedTokens, language()) ? t('~{count} token', { count: estimatedTokens }) : t('~{count} tokens', { count: estimatedTokens })}</bdi>
           {text.length > 8000 && (
             <span className={styles.charCounterOverLimit}> {t('· Long message — consider splitting')}</span>
           )}

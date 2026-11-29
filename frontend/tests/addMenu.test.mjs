@@ -107,8 +107,10 @@ test('the rounded message box draws the focus ring itself, not a square around t
 
 test("the placeholder reads right-to-left in Arabic and Persian, dots at the left end", () => {
   const jsx = read("components/InputBar.jsx");
-  assert.match(jsx, /dir=\{text \? .auto. : undefined\}/);
+  // empty: no dir, so the UI's direction; with text: most of the typed words (tests/typingDirection.test.mjs)
+  assert.match(jsx, /dir=\{typed\.dir \|\| undefined\}/);
   const css = read("components/InputBar.module.css");
-  assert.match(css, /\.textarea \{[^}]*unicode-bidi: plaintext/);
+  assert.match(css, /\.textarea \{[^}]*unicode-bidi: isolate/);
+  assert.match(css, /\.textarea\.perLine \{[^}]*unicode-bidi: plaintext/);
   assert.match(css, /\.textarea::placeholder \{[^}]*unicode-bidi: plaintext/);
 });
