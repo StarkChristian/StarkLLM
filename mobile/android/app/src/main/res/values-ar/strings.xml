@@ -48,6 +48,7 @@
     <string name="stop">إيقاف</string>
     <string name="thinking">جارٍ قراءة المستندات…</string>
     <string name="answer_failed">انقطعت الإجابة.</string>
+    <string name="answer_stopped">تم إيقاف الإجابة.</string>
     <string name="answer_sent_waiting">تم الإرسال، بانتظار الإجابة…</string>
     <string name="unverified_quotes">لم يجد StarkLLM هذه الكلمات المقتبسة في المستندات. تحقّق منها قبل أن تعتمد عليها:</string>
     <string name="pc_version">StarkLLM %1$s على الكمبيوتر</string>

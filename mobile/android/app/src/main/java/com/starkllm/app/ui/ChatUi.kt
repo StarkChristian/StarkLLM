@@ -278,7 +278,13 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                     Surface(onClick = { vm.openAnswered(a) }, color = Color.Transparent, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             Text(a.question, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${stringResource(R.string.queue_answered)} · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
+                            val how = stringResource(when (a.status) {
+                                "stopped" -> R.string.answer_stopped
+                                "error" -> R.string.answer_failed
+                                "generating" -> R.string.answer_sent_waiting
+                                else -> R.string.queue_answered
+                            })
+                            Text("$how · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -694,8 +700,11 @@ private fun Answer(line: ChatLine) {
             if (line.waiting) {
                 Text(stringResource(R.string.answer_sent_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp))
-            } else if (line.failed) {
+            } else if (line.failed || line.status == "error") {
                 Text(stringResource(R.string.answer_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp))
+            } else if (line.status == "stopped") {
+                Text(stringResource(R.string.answer_stopped), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp))
             }
             if (line.sources.documents.isNotEmpty()) {

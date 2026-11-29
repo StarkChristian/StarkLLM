@@ -48,6 +48,7 @@
     <string name="stop">توقف</string>
     <string name="thinking">در حال خواندن اسناد…</string>
     <string name="answer_failed">پاسخ نیمه‌کاره قطع شد.</string>
+    <string name="answer_stopped">پاسخ متوقف شد.</string>
     <string name="answer_sent_waiting">ارسال شد، در انتظار پاسخ…</string>
     <string name="unverified_quotes">StarkLLM این عبارت‌های نقل‌شده را در اسناد پیدا نکرد. پیش از اینکه به آن‌ها تکیه کنید، بررسی‌شان کنید:</string>
     <string name="pc_version">StarkLLM %1$s روی رایانه</string>

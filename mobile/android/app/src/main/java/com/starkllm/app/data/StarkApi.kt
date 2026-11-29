@@ -386,6 +386,12 @@ class StarkApi(
 
     suspend fun session(chatId: Int): Session = get("/api/v1/chat/session/$chatId", Session.serializer())
 
+    /**
+     * Stops the answer the PC is writing in this chat and returns once the PC saved what it has. Closing the connection
+     * no longer stops an answer (the PC finishes it for a phone that went away). An older PC has no such call (404).
+     */
+    suspend fun stopAnswer(chatId: Int): StopResult = post("/api/v1/chat/session/$chatId/stop", "{}", StopResult.serializer())
+
     suspend fun newChat(workspaceId: Int): NewChat = post("/api/v1/chat/sessions/$workspaceId", "{}", NewChat.serializer())
 
     suspend fun deleteChat(chatId: Int) = withContext(Dispatchers.IO) {

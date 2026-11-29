@@ -85,6 +85,8 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         if (vm.state.value.appLock && stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 30_000) locked = true
+        // the PC may have written (or finished) an answer meanwhile: the open chat is fetched again
+        if (stoppedAt > 0) vm.resumed()
     }
 
     private fun handle(intent: Intent?) {
