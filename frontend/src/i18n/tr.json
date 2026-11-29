@@ -1797,8 +1797,6 @@
   "Conversation": "Sohbet",
   "Previous page": "Önceki sayfa",
   "Next page": "Sonraki sayfa",
-  "Attach files": "Dosya ekle",
-  "Ask about an image": "Bir görsel hakkında sor",
   "Message to StarkLLM": "StarkLLM'e mesaj",
   "Documents in {folder}": "{folder} içindeki belgeler",
   "Pinned": "Sabitlendi",
@@ -2055,5 +2053,12 @@
   "Housing": "Konut",
   "Work": "Çalışma",
   "Health": "Sağlık",
-  "Other": "Diğer"
+  "Other": "Diğer",
+  "Add a file": "Dosya ekleyin",
+  "Add an image": "Görsel ekleyin",
+  "Add a prompt template": "İstem şablonu ekleyin",
+  "Add a file, an image or a prompt template": "Dosya, görsel veya istem şablonu ekleyin",
+  "Add to your message": "Mesajınıza ekleyin",
+  "You can also drop files on the window or paste a screenshot into the message box.": "Dosyaları pencereye de bırakabilir veya mesaj kutusuna bir ekran görüntüsü yapıştırabilirsiniz.",
+  "You can also drop files on the window.": "Dosyaları pencereye de bırakabilirsiniz."
 }

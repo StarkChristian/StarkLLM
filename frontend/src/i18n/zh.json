@@ -1797,8 +1797,6 @@
   "Conversation": "对话",
   "Previous page": "上一页",
   "Next page": "下一页",
-  "Attach files": "附加文件",
-  "Ask about an image": "询问有关图片的问题",
   "Message to StarkLLM": "发送给 StarkLLM 的消息",
   "Documents in {folder}": "{folder} 中的文档",
   "Pinned": "已置顶",
@@ -2055,5 +2053,12 @@
   "Housing": "住房",
   "Work": "工作",
   "Health": "健康",
-  "Other": "其他"
+  "Other": "其他",
+  "Add a file": "添加文件",
+  "Add an image": "添加图片",
+  "Add a prompt template": "添加提示词模板",
+  "Add a file, an image or a prompt template": "添加文件、图片或提示词模板",
+  "Add to your message": "添加到消息",
+  "You can also drop files on the window or paste a screenshot into the message box.": "也可以将文件拖放到窗口中，或将屏幕截图粘贴到消息框中。",
+  "You can also drop files on the window.": "也可以将文件拖放到窗口中。"
 }

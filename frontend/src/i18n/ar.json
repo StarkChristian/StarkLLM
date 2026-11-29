@@ -1797,8 +1797,6 @@
   "Conversation": "المحادثة",
   "Previous page": "الصفحة السابقة",
   "Next page": "الصفحة التالية",
-  "Attach files": "إرفاق ملفات",
-  "Ask about an image": "السؤال عن صورة",
   "Message to StarkLLM": "رسالة إلى StarkLLM",
   "Documents in {folder}": "المستندات في {folder}",
   "Pinned": "مثبّت",
@@ -2055,5 +2053,12 @@
   "Housing": "السكن",
   "Work": "العمل",
   "Health": "الصحة",
-  "Other": "أخرى"
+  "Other": "أخرى",
+  "Add a file": "إضافة ملف",
+  "Add an image": "إضافة صورة",
+  "Add a prompt template": "إضافة قالب موجّه",
+  "Add a file, an image or a prompt template": "إضافة ملف أو صورة أو قالب موجّه",
+  "Add to your message": "إضافة إلى رسالتك",
+  "You can also drop files on the window or paste a screenshot into the message box.": "يمكنك أيضًا إفلات الملفات على النافذة أو لصق لقطة شاشة في مربع الرسالة.",
+  "You can also drop files on the window.": "يمكنك أيضًا إفلات الملفات على النافذة."
 }

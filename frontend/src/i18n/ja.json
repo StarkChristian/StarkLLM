@@ -1797,8 +1797,6 @@
   "Conversation": "会話",
   "Previous page": "前のページ",
   "Next page": "次のページ",
-  "Attach files": "ファイルを添付",
-  "Ask about an image": "画像について質問",
   "Message to StarkLLM": "StarkLLM へのメッセージ",
   "Documents in {folder}": "{folder} 内のドキュメント",
   "Pinned": "ピン留め",
@@ -2055,5 +2053,12 @@
   "Housing": "住まい",
   "Work": "仕事",
   "Health": "健康",
-  "Other": "その他"
+  "Other": "その他",
+  "Add a file": "ファイルを追加",
+  "Add an image": "画像を追加",
+  "Add a prompt template": "プロンプトテンプレートを追加",
+  "Add a file, an image or a prompt template": "ファイル、画像、プロンプトテンプレートを追加",
+  "Add to your message": "メッセージに追加",
+  "You can also drop files on the window or paste a screenshot into the message box.": "ファイルをウィンドウにドロップしたり、スクリーンショットをメッセージ欄に貼り付けたりすることもできます。",
+  "You can also drop files on the window.": "ファイルをウィンドウにドロップすることもできます。"
 }

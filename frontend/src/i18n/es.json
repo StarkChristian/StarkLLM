@@ -1797,8 +1797,6 @@
   "Conversation": "Conversación",
   "Previous page": "Página anterior",
   "Next page": "Página siguiente",
-  "Attach files": "Adjuntar archivos",
-  "Ask about an image": "Preguntar sobre una imagen",
   "Message to StarkLLM": "Mensaje para StarkLLM",
   "Documents in {folder}": "Documentos en {folder}",
   "Pinned": "Fijado",
@@ -2055,5 +2053,12 @@
   "Housing": "Vivienda",
   "Work": "Trabajo",
   "Health": "Salud",
-  "Other": "Otros"
+  "Other": "Otros",
+  "Add a file": "Añadir un archivo",
+  "Add an image": "Añadir una imagen",
+  "Add a prompt template": "Añadir una plantilla de prompt",
+  "Add a file, an image or a prompt template": "Añadir un archivo, una imagen o una plantilla de prompt",
+  "Add to your message": "Añadir a su mensaje",
+  "You can also drop files on the window or paste a screenshot into the message box.": "También puede soltar archivos en la ventana o pegar una captura en el cuadro de mensaje.",
+  "You can also drop files on the window.": "También puede soltar archivos en la ventana."
 }

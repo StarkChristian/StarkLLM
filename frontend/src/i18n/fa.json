@@ -1797,8 +1797,6 @@
   "Conversation": "گفتگو",
   "Previous page": "صفحهٔ قبلی",
   "Next page": "صفحهٔ بعدی",
-  "Attach files": "پیوست کردن فایل",
-  "Ask about an image": "پرسش دربارهٔ یک تصویر",
   "Message to StarkLLM": "پیام به StarkLLM",
   "Documents in {folder}": "اسناد در {folder}",
   "Pinned": "سنجاق‌شده",
@@ -2055,5 +2053,12 @@
   "Housing": "مسکن",
   "Work": "کار",
   "Health": "سلامت",
-  "Other": "سایر"
+  "Other": "سایر",
+  "Add a file": "افزودن فایل",
+  "Add an image": "افزودن تصویر",
+  "Add a prompt template": "افزودن قالب دستور",
+  "Add a file, an image or a prompt template": "افزودن فایل، تصویر یا قالب دستور",
+  "Add to your message": "افزودن به پیام",
+  "You can also drop files on the window or paste a screenshot into the message box.": "می‌توانید فایل‌ها را روی پنجره هم رها کنید یا یک اسکرین‌شات را در کادر پیام بچسبانید.",
+  "You can also drop files on the window.": "می‌توانید فایل‌ها را روی پنجره هم رها کنید."
 }
