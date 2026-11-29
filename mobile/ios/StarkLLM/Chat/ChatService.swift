@@ -1,0 +1,40 @@
+import Foundation
+import Network
+import StarkCore
+import StarkLink
+
+/// What the home and chat screens need from the PC; the app uses the phone link, the tests a stand-in.
+protocol ChatService: Sendable {
+    func hello() async throws -> Hello
+    func workspaces() async throws -> [Workspace]
+    func models() async throws -> [String]
+    func chats(workspaceID: Int) async throws -> [ChatSummary]
+    func session(chatID: Int) async throws -> ChatSession
+    func deleteChat(chatID: Int) async throws
+    /// sends a question; `onText` gets the whole answer so far. Returns the chat's id. Cancelling the task stops it.
+    func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int
+}
+
+extension PhoneLink: ChatService {}
+
+extension LinkStore {
+    /// the connection to a paired PC; nil when its token is gone
+    func link(to pc: PairedPC, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
+        guard let token = token(for: pc) else { return nil }
+        return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
+                              relayURL: pc.relayURL, relayID: pc.relayID,
+                              onAddressWorked: { [self] in try? preferAddress($0, for: pc.id) }, onRouteChanged: onRoute)
+    }
+}
+
+/// Wi-Fi <-> mobile data: the way to the PC is found again (home network, direct, relay; docs/phone-away.md)
+final class NetworkWatch: Sendable {
+    private let monitor = NWPathMonitor()
+
+    init(_ link: PhoneLink) {
+        monitor.pathUpdateHandler = { _ in Task { await link.networkChanged() } }
+        monitor.start(queue: DispatchQueue(label: "com.starkllm.network"))
+    }
+
+    deinit { monitor.cancel() }
+}

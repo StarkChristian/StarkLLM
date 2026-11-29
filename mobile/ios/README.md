@@ -18,6 +18,9 @@ xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM \
 Or open `StarkLLM.xcodeproj` in Xcode after `xcodegen generate` and run the `StarkLLM` scheme in a Simulator. A real
 iPhone needs the owner's development team in Signing & Capabilities.
 
+To look at the home and chat screens without a PC, start a debug build with the launch argument `-StarkDemo YES`
+(demo data, no connection).
+
 CI: `.github/workflows/ios.yml` runs the same on every pull request that changes `mobile/ios/`.
 
 ## Texts
