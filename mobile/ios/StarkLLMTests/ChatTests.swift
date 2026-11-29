@@ -143,6 +143,9 @@ final class FakeChat: ChatService, @unchecked Sendable {
     private var _done: [String] = []
     private var _uploaded: [String] = []
     private var _statusCalls = 0
+    private var _transcribed: [String] = []
+    var transcribed: [String] { lock.withLock { _transcribed } }
+    var transcript = "how much"
     var statuses: [String] = []
     var uploadFails: Problem?
     var uploadHangs = false
@@ -185,6 +188,11 @@ final class FakeChat: ChatService, @unchecked Sendable {
             _statusCalls += 1
             return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
         }
+    }
+    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+        if let askFails { throw APIError(askFails) }
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(language ?? "") \(audio.count)") }
+        return transcript
     }
     func setDeadlineDone(key: String, done: Bool) async throws {
         if deleteFails { throw APIError(.notAllowed) }

@@ -104,11 +104,7 @@ struct HomeView: View {
             }
             InputBar(pc: pc, workspace: pc.workspace, text: $input, answering: false, send: { ask(input) }, stop: {})
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .frame(maxWidth: Layout.readableWidth)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
+        .bottomBar()
     }
 
     private func row(_ title: String, detail: String, image: String, action: @escaping () -> Void) -> some View {

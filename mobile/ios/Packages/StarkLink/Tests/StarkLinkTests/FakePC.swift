@@ -123,6 +123,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
         case "/phone/v1/forget-me":
             send(context, .forbidden, #"{"error":"not-paired"}"#)
+        case "/api/v1/voice/transcribe":
+            send(context, .ok, #"{"text":" \#(received) "}"#)
         case "/api/v1/documents/1/upload":
             send(context, .ok, #"{"id":7,"filename":"\#(received)","status":"extracting"}"#)
         case "/api/v1/documents/1/documents/7/status":
