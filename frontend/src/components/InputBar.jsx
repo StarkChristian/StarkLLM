@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Paperclip, Mic, Send, Square, Loader, Database, Globe, FileCode, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot } from 'lucide-react';
+import { Mic, Send, Square, Loader, Database, Globe, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
+import AddMenu from './AddMenu';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { UI_LOCALE } from '../utils/locale';
@@ -37,6 +38,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recordingTimerRef = useRef(null);
+  // more than one line in the message box: the pill shape softens to rounded corners
+  const [multiline, setMultiline] = useState(false);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -44,6 +47,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+    setMultiline(el.scrollHeight > 44);
   }, [text]);
 
   const estimatedTokens = Math.max(1, Math.round(text.length / 4));
@@ -353,20 +357,14 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           )}
         </div>
       )}
-      <div className={styles.inputWrapper}>
-        <div style={{ display: 'flex', gap: '4px' }}>
-          <button className={styles.iconBtn} onClick={() => setIsTemplatesOpen(true)} title={t('Prompt Templates')} aria-label={t('Prompt Templates')}>
-            <FileCode size={24} />
-          </button>
-          <button className={styles.iconBtn} onClick={handleFileClick} disabled={isUploading} aria-label={t('Attach files')} title={t('Attach files (PDF, Word, Excel, CSV, Markdown, text, JSON, XML, HTML, images) or drop them on the window')}>
-            {isUploading ? <Loader size={24} className="spinner" /> : <Paperclip size={24} />}
-          </button>
-          {onSendImage && (
-            <button className={styles.iconBtn} onClick={() => imageInputRef.current?.click()} aria-label={t('Ask about an image')} title={t('Ask about an image (or paste a screenshot into the message box)')}>
-              <ImagePlus size={24} />
-            </button>
-          )}
-        </div>
+      <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
+        {/* one "+" for everything that adds to the question: files, an image, a prompt template (AddMenu.jsx) */}
+        <AddMenu
+          uploading={isUploading}
+          onAddFile={handleFileClick}
+          onAddImage={onSendImage ? () => imageInputRef.current?.click() : undefined}
+          onAddTemplate={() => setIsTemplatesOpen(true)}
+        />
         <input
           type="file"
           ref={imageInputRef}
@@ -402,7 +400,9 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </div>
         ) : (
           <textarea
-            dir="auto"
+            // empty: the direction of the UI, so the placeholder reads right-to-left in Arabic and Persian; with text:
+            // the direction of what is typed
+            dir={text ? 'auto' : undefined}
             ref={textareaRef}
             className={styles.textarea}
             value={text}
