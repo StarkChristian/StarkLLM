@@ -21,6 +21,7 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okio.BufferedSink
 import java.io.IOException
 import java.io.InputStreamReader
 import java.net.InetAddress
@@ -34,7 +35,12 @@ import javax.net.ssl.SSLException
  * another certificate (WRONG_PC) cannot, or anyone in the Wi-Fi could unpair the phone.
  */
 enum class Problem(val removesPairing: Boolean = false) {
-    UNREACHABLE, WRONG_PC, CODE_CLOSED, WRONG_CODE, TOO_MANY_DEVICES, UNPAIRED(removesPairing = true), PC_OFFLINE, NOT_SIGNED_IN, NOT_ALLOWED, AWAY_OFF, PAIR_AT_HOME, UNREACHABLE_AWAY, SERVER
+    UNREACHABLE, WRONG_PC, CODE_CLOSED, WRONG_CODE, TOO_MANY_DEVICES, UNPAIRED(removesPairing = true), PC_OFFLINE, NOT_SIGNED_IN, NOT_ALLOWED, AWAY_OFF, PAIR_AT_HOME, UNREACHABLE_AWAY, SERVER,
+    /**
+     * The connection broke after the request had (at least partly) gone to the PC: a question, an upload. It is never
+     * sent a second time (the PC may have it and finishes a question on its own); the app looks again later.
+     */
+    SENT,
 }
 
 class ApiException(val problem: Problem, val detail: String = "") : IOException("$problem $detail")
@@ -43,6 +49,44 @@ private val JSON_TYPE = "application/json".toMediaType()
 const val DEVICE_HEADER = "X-StarkLLM-Device"
 private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
 private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
+
+/** requests that do the same when they arrive twice: they may go to the next address even after they were sent */
+private val RESENDABLE = setOf("GET", "HEAD", "PUT", "DELETE")
+
+/**
+ * Whether a request that failed may go to the next address (or once more): always when nothing of its body was written
+ * yet (the failure was in the name lookup, the connection, the TLS handshake, the pinning, the direct way's 68 bytes or
+ * the relay channel, all before the first byte of the body); after that only a request that does the same twice.
+ */
+internal fun mayResend(method: String, bodyStarted: Boolean): Boolean = !bodyStarted || method in RESENDABLE
+
+/**
+ * The body of one try of a request, which notes when OkHttp begins to write it: from then on the PC may have the
+ * request. All ways (home, direct, relay) write the body only after their connection and the TLS handshake are done.
+ */
+internal class SendingBody(private val inner: RequestBody) : RequestBody() {
+    @Volatile var started = false
+        private set
+
+    override fun contentType() = inner.contentType()
+    override fun contentLength() = inner.contentLength()
+    // OkHttp must not write it a second time on its own either (retryOnConnectionFailure is off as well, Pinning.kt)
+    override fun isOneShot() = true
+
+    override fun writeTo(sink: BufferedSink) {
+        started = true
+        inner.writeTo(sink)
+    }
+}
+
+/** Reads the answer to a request the PC already has: a connection that breaks now is SENT, never a reason to send again */
+private inline fun <T> afterSent(block: () -> T): T = try {
+    block()
+} catch (e: ApiException) {
+    throw e
+} catch (e: IOException) {
+    throw ApiException(Problem.SENT, e.message.orEmpty())
+}
 
 /**
  * StarkLLM on the paired PC, through its phone link (desktop/phonelink.js). Tries the PC's addresses in turn (the one
@@ -223,6 +267,8 @@ class StarkApi(
     /**
      * Runs the request on the first address that answers with the pinned certificate. Throws ApiException: WRONG_PC when
      * only devices with another certificate answered (none of the PC's addresses is the paired PC now), else UNREACHABLE.
+     * A question or an upload goes to the next address only while nothing of it was sent ([mayResend]); a connection
+     * that breaks after that throws SENT at once, so that the PC never gets it twice.
      */
     private fun execute(method: String, path: String, body: RequestBody? = null, register: (Call) -> Unit = {}): Response {
         // the home addresses first, then the direct way, then the relay (when the PC named one); the way that worked last
@@ -236,7 +282,8 @@ class StarkApi(
         var otherDevice: SSLException? = null
         for (address in order) {
             val c = clientFor(address) ?: continue      // the direct way ended in between
-            val call = c.newCall(build(address, method, path, body))
+            val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
+            val call = c.newCall(build(address, method, path, sending))
             register(call)
             try {
                 val res = call.execute()
@@ -261,17 +308,17 @@ class StarkApi(
             } catch (e: SSLException) {
                 if (call.isCanceled()) throw e
                 if (address == WAY_DIRECT) dropDirect()
+                stopIfSent(method, sending, e)
                 // the certificate is not the pinned one: another device has this address now (another network, a
                 // router that gave the address away); nothing was sent to it. The PC may still be at its other address.
                 if (isPinMismatch(e)) otherDevice = e else last = e      // or closed during the handshake
             } catch (e: IOException) {
                 if (call.isCanceled()) throw e
                 last = e
+                if (address == WAY_DIRECT) dropDirect()
+                stopIfSent(method, sending, e)
                 // the direct way failed (another network, a router that dropped it): the relay at once, no second try
-                if (address == WAY_DIRECT) {
-                    dropDirect()
-                    continue
-                }
+                if (address == WAY_DIRECT) continue
                 // a read once more on the same address (a connection closed by the PC in between); never a question
                 if (method == "GET") {
                     val again = c.newCall(build(address, method, path, body))
@@ -289,6 +336,11 @@ class StarkApi(
         }
         if (otherDevice != null) throw ApiException(Problem.WRONG_PC, otherDevice.message.orEmpty())
         throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, last?.message.orEmpty())
+    }
+
+    // the PC may have the request already: it is not sent again (to this address or another one)
+    private fun stopIfSent(method: String, sending: SendingBody?, e: IOException) {
+        if (!mayResend(method, sending?.started == true)) throw ApiException(Problem.SENT, e.message.orEmpty())
     }
 
     private fun isPinMismatch(e: SSLException) = generateSequence<Throwable>(e) { it.cause }.any { it is CertificateException }
@@ -320,7 +372,7 @@ class StarkApi(
     }
 
     private suspend fun <T> post(path: String, body: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
-        check(execute("POST", path, body.toRequestBody(JSON_TYPE))).use { json.decodeFromString(serializer, it.body.string()) }
+        check(execute("POST", path, body.toRequestBody(JSON_TYPE))).use { afterSent { json.decodeFromString(serializer, it.body.string()) } }
     }
 
     suspend fun pair(code: String, deviceName: String, earlier: Link? = null): PairResponse =
@@ -362,7 +414,7 @@ class StarkApi(
     /** A photo or document into a workspace; the PC reads it (OCR for photos) like any other upload. */
     suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody): UploadResult = withContext(Dispatchers.IO) {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("file", fileName, file).build()
-        check(execute("POST", "/api/v1/documents/$workspaceId/upload", form)).use { json.decodeFromString(UploadResult.serializer(), it.body.string()) }
+        check(execute("POST", "/api/v1/documents/$workspaceId/upload", form)).use { afterSent { json.decodeFromString(UploadResult.serializer(), it.body.string()) } }
     }
 
     /** Dictation: the recording is turned into text by the speech model on the PC, not by an online service. */
@@ -371,12 +423,13 @@ class StarkApi(
             .addFormDataPart("file", fileName, audio.toRequestBody(mime.toMediaType()))
             .apply { if (language != null) addFormDataPart("language", language) }
             .build()
-        check(execute("POST", "/api/v1/voice/transcribe", form)).use { json.decodeFromString(Transcription.serializer(), it.body.string()).text.trim() }
+        check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()).text.trim() } }
     }
 
     /**
      * Sends a question and streams the answer: onText gets the whole answer so far after every piece. Returns the chat's
-     * id (new chats get one from the PC). Cancelling the coroutine stops the answer.
+     * id (new chats get one from the PC). Cancelling the coroutine stops the answer. A connection that breaks after the
+     * question went out throws SENT: the question is not sent again.
      */
     suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
         val calls = Calls()
@@ -411,7 +464,9 @@ class StarkApi(
                     }
                 } catch (e: IOException) {
                     currentCoroutineContext().ensureActive()     // stopped: a CancellationException, not an error
-                    throw e
+                    // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
+                    // and saves the answer on its own, the app fetches it later; never asked a second time
+                    throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())
                 }
             }
         } finally {

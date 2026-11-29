@@ -33,6 +33,7 @@
     <string name="error_unpaired">Ce téléphone n\'est plus associé au PC. Associez-le à nouveau.</string>
     <string name="error_pc_offline">StarkLLM sur le PC est entièrement hors ligne et n\'accepte pas le téléphone pour le moment.</string>
     <string name="error_server">StarkLLM sur le PC n\'a pas pu le faire. Réessayez dans un instant.</string>
+    <string name="error_sent">La connexion a été coupée après l\'envoi au PC. Rien n\'est envoyé une deuxième fois ; dès que le PC est de nouveau joignable, vérifiez si c\'est bien arrivé.</string>
     <string name="several_accounts">StarkLLM sur le PC n’a aucun compte connecté pour ce téléphone. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau le téléphone pendant que votre compte est connecté sur le PC.</string>
     <string name="workspaces">Espaces de travail</string>
     <string name="no_workspaces">Aucun espace de travail pour l\'instant. Créez-en un dans StarkLLM sur votre PC.</string>
@@ -47,6 +48,7 @@
     <string name="stop">Arrêter</string>
     <string name="thinking">Lecture des documents…</string>
     <string name="answer_failed">La réponse a été interrompue.</string>
+    <string name="answer_sent_waiting">Envoyé, en attente de la réponse…</string>
     <string name="unverified_quotes">StarkLLM n\'a pas trouvé ces mots cités dans les documents. Vérifiez-les avant de vous y fier :</string>
     <string name="pc_version">StarkLLM %1$s sur le PC</string>
     <string name="unpair">Dissocier ce téléphone</string>

@@ -33,6 +33,7 @@
     <string name="error_unpaired">Bu telefon artık bilgisayarla eşli değil. Yeniden eşleyin.</string>
     <string name="error_pc_offline">Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda telefonu kabul etmiyor.</string>
     <string name="error_server">Bilgisayardaki StarkLLM bunu yapamadı. Birazdan tekrar deneyin.</string>
+    <string name="error_sent">Bu bilgisayara gönderildikten sonra bağlantı koptu. İkinci kez gönderilmez; bilgisayara yeniden ulaşılabildiğinde ulaşıp ulaşmadığını kontrol edin.</string>
     <string name="several_accounts">Bilgisayardaki StarkLLM’de bu telefon için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken telefonu yeniden eşleyin.</string>
     <string name="workspaces">Çalışma alanları</string>
     <string name="no_workspaces">Henüz çalışma alanı yok. Bilgisayarınızdaki StarkLLM\'de bir tane oluşturun.</string>
@@ -47,6 +48,7 @@
     <string name="stop">Durdur</string>
     <string name="thinking">Belgeler okunuyor…</string>
     <string name="answer_failed">Yanıt yarıda kesildi.</string>
+    <string name="answer_sent_waiting">Gönderildi, yanıt bekleniyor…</string>
     <string name="unverified_quotes">StarkLLM alıntılanan bu sözleri belgelerde bulamadı. Bunlara güvenmeden önce kontrol edin:</string>
     <string name="pc_version">Bilgisayarda StarkLLM %1$s</string>
     <string name="unpair">Bu telefonun eşlemesini kaldır</string>

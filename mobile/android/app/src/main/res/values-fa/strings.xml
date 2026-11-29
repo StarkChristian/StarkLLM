@@ -33,6 +33,7 @@
     <string name="error_unpaired">این گوشی دیگر با رایانه جفت نیست. دوباره جفتش کنید.</string>
     <string name="error_pc_offline">StarkLLM روی رایانه کاملاً آفلاین است، به همین دلیل فعلاً گوشی را نمی‌پذیرد.</string>
     <string name="error_server">StarkLLM روی رایانه نتوانست این کار را انجام دهد. لحظه‌ای بعد دوباره امتحان کنید.</string>
+    <string name="error_sent">اتصال پس از ارسال این مورد به رایانه قطع شد. دوباره ارسال نمی‌شود؛ وقتی رایانه دوباره در دسترس بود، بررسی کنید که رسیده است یا نه.</string>
     <string name="several_accounts">StarkLLM روی رایانه برای این گوشی حساب واردشده‌ای ندارد. StarkLLM را روی رایانه باز کنید و وارد شوید. اگر رایانه چند حساب دارد، وقتی حساب شما روی رایانه وارد شده است، این گوشی را دوباره جفت کنید.</string>
     <string name="workspaces">فضاهای کاری</string>
     <string name="no_workspaces">هنوز فضای کاری‌ای وجود ندارد. یکی در StarkLLM روی رایانه‌تان بسازید.</string>
@@ -47,6 +48,7 @@
     <string name="stop">توقف</string>
     <string name="thinking">در حال خواندن اسناد…</string>
     <string name="answer_failed">پاسخ نیمه‌کاره قطع شد.</string>
+    <string name="answer_sent_waiting">ارسال شد، در انتظار پاسخ…</string>
     <string name="unverified_quotes">StarkLLM این عبارت‌های نقل‌شده را در اسناد پیدا نکرد. پیش از اینکه به آن‌ها تکیه کنید، بررسی‌شان کنید:</string>
     <string name="pc_version">StarkLLM %1$s روی رایانه</string>
     <string name="unpair">لغو جفت‌سازی این گوشی</string>

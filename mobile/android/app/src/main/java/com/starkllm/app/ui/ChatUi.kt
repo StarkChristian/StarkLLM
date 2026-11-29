@@ -291,6 +291,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                         Text(q.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val status = when {
                             state.queueSending == q.id -> stringResource(R.string.queue_sending)
+                            q.sent -> stringResource(R.string.answer_sent_waiting)
                             q.failed -> stringResource(R.string.queue_failed)
                             else -> stringResource(R.string.queue_waiting)
                         }
@@ -300,7 +301,10 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                     if (state.queueSending == q.id) {
                         CircularProgressIndicator(Modifier.padding(12.dp).size(18.dp), strokeWidth = 2.dp)
                     } else {
-                        IconButton(onClick = { vm.cancelQueued(q.id) }) { Icon(Icons.Filled.Close, stringResource(R.string.queue_cancel), Modifier.size(18.dp)) }
+                        // a question that went out already cannot be cancelled any more: only no longer shown here
+                        IconButton(onClick = { vm.cancelQueued(q.id) }) {
+                            Icon(Icons.Filled.Close, stringResource(if (q.sent) R.string.close else R.string.queue_cancel), Modifier.size(18.dp))
+                        }
                     }
                 }
             }
@@ -591,8 +595,8 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                 }
             },
             lower = {
-                // questions of this chat that wait for the PC
-                state.queue.filter { screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id }.forEach { q ->
+                // questions of this chat that wait for the PC (one that went out already is in the chat itself)
+                state.queue.filter { !it.sent && screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id }.forEach { q ->
                     WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed) { vm.cancelQueued(q.id) }
                 }
                 InputBar(
@@ -680,7 +684,10 @@ private fun Answer(line: ChatLine) {
             } else {
                 SelectionContainer { MarkdownText(line.text) }
             }
-            if (line.failed) {
+            if (line.waiting) {
+                Text(stringResource(R.string.answer_sent_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp))
+            } else if (line.failed) {
                 Text(stringResource(R.string.answer_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp))
             }

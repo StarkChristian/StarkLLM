@@ -33,6 +33,7 @@
     <string name="error_unpaired">このスマートフォンは PC とのペアリングが解除されています。もう一度ペアリングしてください。</string>
     <string name="error_pc_offline">PC の StarkLLM は完全オフラインのため、現在スマートフォンを受け付けていません。</string>
     <string name="error_server">PC の StarkLLM はこの操作を実行できませんでした。少し待ってからもう一度お試しください。</string>
+    <string name="error_sent">PC に送信した後で接続が切れました。二重に送信されることはありません。PC に再び接続できたら、届いているか確認してください。</string>
     <string name="several_accounts">PC の StarkLLM に、このスマートフォン用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、このスマートフォンをもう一度ペアリングしてください。</string>
     <string name="workspaces">ワークスペース</string>
     <string name="no_workspaces">まだワークスペースはありません。PC の StarkLLM で作成してください。</string>
@@ -47,6 +48,7 @@
     <string name="stop">停止</string>
     <string name="thinking">ドキュメントを読んでいます…</string>
     <string name="answer_failed">回答が途中で途切れました。</string>
+    <string name="answer_sent_waiting">送信済み、回答を待っています…</string>
     <string name="unverified_quotes">StarkLLM は、引用されたこれらの語句をドキュメント内で見つけられませんでした。頼る前に確認してください:</string>
     <string name="pc_version">PC の StarkLLM %1$s</string>
     <string name="unpair">このスマートフォンのペアリングを解除</string>

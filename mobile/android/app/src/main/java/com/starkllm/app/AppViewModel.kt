@@ -419,12 +419,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         AnswerService.start(getApplication())
         // the PC answered at all: a failure after this is a cut-off answer, not a question to keep for later
         var reached = false
+        // the chat of this question (a new chat gets its number from the PC with the first answer)
+        var askedIn: Int? = screen.chatId
         val request = ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language,
             model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase)
         answer = viewModelScope.launch {
             try {
                 val chatId = a.ask(request, onChat = { id ->
                     reached = true
+                    askedIn = id
                     here { s -> s.copy(screen = (s.screen as Screen.Chat).let { sc -> if (sc.chatId == null) sc.copy(chatId = id) else sc }) }
                 }) { sofar ->
                     reached = true
@@ -440,7 +443,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 here { s -> s.copy(lines = s.lines.map { l -> l.copy(streaming = false) }) }
                 throw e
             } catch (e: Exception) {
-                if (!reached && keepsForLater(e) && keep(screen, request)) {
+                if (wasSent(e)) {
+                    // the question went to the PC before the connection broke: it is never asked again (and not kept
+                    // as a new question). The PC finishes and saves the answer on its own; the chat is read again from
+                    // the PC as soon as it can be reached (settleSent).
+                    keep(screen, request, sent = true, sentIn = askedIn)
+                    here { s ->
+                        val lines = if (s.lines.isEmpty()) s.lines else s.lines.dropLast(1) + s.lines.last().copy(streaming = false, waiting = true)
+                        s.copy(lines = lines)
+                    }
+                    _state.update { it.copy(hello = null) }
+                    waitForPc()
+                } else if (!reached && keepsForLater(e) && keep(screen, request)) {
                     // the question waits on the phone; the chat shows what it showed before it was asked
                     here { s ->
                         val lines = s.lines.dropLast(2)
@@ -473,13 +487,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun keepsForLater(e: Exception): Boolean =
         (e as? ApiException)?.problem in setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE)
 
-    /** false: there is no PC, or the queue is full (the question is then shown as cut off, as before) */
-    private fun keep(screen: Screen.Chat, request: ChatRequest): Boolean {
+    /** the question (or upload) went to the PC before the connection broke: it must not be sent again */
+    private fun wasSent(e: Exception): Boolean = (e as? ApiException)?.problem == Problem.SENT
+
+    /**
+     * false: there is no PC, or the queue is full (the question is then shown as cut off, as before). sent: the question
+     * went to the PC already (in the chat sentIn, when known); it is kept only so that its answer is fetched later.
+     */
+    private fun keep(screen: Screen.Chat, request: ChatRequest, sent: Boolean = false, sentIn: Int? = null): Boolean {
         val link = _state.value.link ?: return false
         val q = QueuedQuestion(
             id = UUID.randomUUID().toString(), pcId = link.id, workspaceId = request.workspaceId, workspaceName = screen.workspace.name,
-            chatId = request.chatId, text = request.message, model = request.model, useKnowledgeBase = request.useKnowledgeBase,
-            language = request.language, askedAt = System.currentTimeMillis(),
+            chatId = sentIn ?: request.chatId, text = request.message, model = request.model, useKnowledgeBase = request.useKnowledgeBase,
+            language = request.language, askedAt = System.currentTimeMillis(), sent = sent,
         )
         if (!questions.add(q)) return false
         _state.update { it.copy(queue = questions.forPc(link.id)) }
@@ -526,18 +546,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (flushing?.isActive == true) return
         if (questions.forPc(link.id).none { !it.failed }) return
         flushing = viewModelScope.launch {
-            for (q in questions.forPc(link.id).filter { !it.failed }) {
+            if (!settleSent(link)) return@launch
+            // never one that was sent already (QuestionQueue.toSend)
+            for (q in questions.toSend(link.id)) {
                 val a = api ?: break
                 if (_state.value.link?.id != q.pcId) break
                 // one answer at a time: the PC's model is busy while another answer is coming in
                 while (_state.value.answeringFor != null) delay(1_000)
-                // cancelled meanwhile (the list above is the one from the start)
-                if (questions.all().none { it.id == q.id }) continue
+                // cancelled (or sent) meanwhile (the list above is the one from the start)
+                if (questions.toSend(link.id).none { it.id == q.id }) continue
                 _state.update { it.copy(queueSending = q.id) }
+                var askedIn: Int? = q.chatId
                 try {
                     val request = ChatRequest(q.workspaceId, q.chatId, q.text, language = q.language, model = q.model,
                         useKnowledgeBase = q.useKnowledgeBase)
-                    val chatId = a.ask(request) { }
+                    val chatId = a.ask(request, onChat = { askedIn = it }) { }
                     questions.remove(q.id)
                     val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
                     _state.update { s ->
@@ -549,6 +572,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    if (wasSent(e)) {
+                        // it went to the PC: marked as sent, never sent again; its answer is fetched later (settleSent)
+                        questions.markSent(q.id, askedIn)
+                        _state.update { it.copy(queue = questions.forPc(link.id), hello = null) }
+                        waitForPc()
+                        break
+                    }
                     if (keepsForLater(e)) {
                         _state.update { it.copy(hello = null) }
                         waitForPc()
@@ -562,6 +592,37 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             runCatching { _state.value.workspaces?.let { loadRecent(a = api ?: return@runCatching, workspaces = it) } }
         }
+    }
+
+    /**
+     * The questions that went to the PC while the connection broke (Problem.SENT): when the PC can be reached again, the
+     * open chat is read again from the PC, which finished and saved the answer on its own, and the home screen offers the
+     * chat like an answered waiting question. Nothing is sent again. false: the PC cannot be reached yet (they wait).
+     */
+    private suspend fun settleSent(link: Link): Boolean {
+        val sent = questions.sentTo(link.id)
+        if (sent.isEmpty()) return true
+        val a = api ?: return false
+        try {
+            a.hello()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            _state.update { it.copy(hello = null) }
+            waitForPc()
+            return false
+        }
+        for (q in sent) {
+            questions.remove(q.id)
+            val chatId = q.chatId
+            val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
+            _state.update { s ->
+                s.copy(queue = questions.forPc(link.id), answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text) else s.answered)
+            }
+            val open = _state.value.screen as? Screen.Chat
+            if (chatId != null && open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
+        }
+        return true
     }
 
     // ---- sending documents and photos

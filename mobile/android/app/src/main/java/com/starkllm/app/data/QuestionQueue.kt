@@ -24,6 +24,11 @@ data class QueuedQuestion(
     val askedAt: Long = 0,
     /** the PC answered, but refused it (the workspace is gone, the phone may no longer ask): not tried again */
     val failed: Boolean = false,
+    /**
+     * it went to the PC, but the connection broke before the answer was in (Problem.SENT): never sent again. The PC
+     * finishes the answer on its own; the app shows it when the PC can be reached again.
+     */
+    val sent: Boolean = false,
 )
 
 @Serializable
@@ -47,6 +52,12 @@ class QuestionQueue(
 
     fun forPc(pcId: String): List<QueuedQuestion> = all().filter { it.pcId == pcId }
 
+    /** the questions of this PC that are still to be sent: not refused, and not sent already */
+    fun toSend(pcId: String): List<QueuedQuestion> = forPc(pcId).filter { !it.failed && !it.sent }
+
+    /** the questions of this PC that went out while the connection broke: their answers are fetched, never asked again */
+    fun sentTo(pcId: String): List<QueuedQuestion> = forPc(pcId).filter { it.sent }
+
     /** false: the queue is full */
     fun add(q: QueuedQuestion): Boolean {
         val now = all()
@@ -58,6 +69,9 @@ class QuestionQueue(
     fun remove(id: String) = save(all().filter { it.id != id })
 
     fun markFailed(id: String) = save(all().map { if (it.id == id) it.copy(failed = true) else it })
+
+    /** the question went to the PC (chatId: its chat, when the PC named it): it is not sent again */
+    fun markSent(id: String, chatId: Int?) = save(all().map { if (it.id == id) it.copy(sent = true, chatId = chatId ?: it.chatId) else it })
 
     /** the PC was unpaired: its questions are dropped */
     fun removePc(pcId: String) = save(all().filter { it.pcId != pcId })

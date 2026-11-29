@@ -50,6 +50,35 @@ class QuestionQueueTest {
     }
 
     @Test
+    fun aQuestionMarkedAsSentIsNeverSentAgain() {
+        queue.add(q("a"))
+        queue.add(q("b"))
+        queue.add(q("c"))
+        queue.markSent("a", chatId = 42)
+        queue.markFailed("c")
+        assertEquals("only b is still to be sent", listOf("b"), queue.toSend("pc1").map { it.id })
+        val sent = queue.sentTo("pc1").single()
+        assertEquals("a", sent.id)
+        assertEquals("its chat is kept, so that its answer can be fetched", 42, sent.chatId)
+        // the phone restarts: the mark is stored with the question
+        val again = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
+        assertEquals(listOf("b"), again.toSend("pc1").map { it.id })
+        assertTrue(again.forPc("pc1").first { it.id == "a" }.sent)
+        // a chat the question already had stays when the PC named none
+        queue.add(q("d", chat = 7))
+        queue.markSent("d", chatId = null)
+        assertEquals(7, queue.sentTo("pc1").first { it.id == "d" }.chatId)
+        assertFalse(queue.toSend("pc1").any { it.sent || it.failed })
+    }
+
+    @Test
+    fun aQuestionStoredBeforeTheSentMarkIsStillToBeSent() {
+        // a queue stored by an older version has no "sent": it reads as not sent
+        val old = json.decodeFromString(QueuedQuestion.serializer(), "{\"id\":\"old\",\"pcId\":\"pc1\",\"workspaceId\":1,\"text\":\"Frage\"}")
+        assertFalse(old.sent)
+    }
+
+    @Test
     fun atMostTwentyWait() {
         repeat(QuestionQueue.MAX) { assertTrue(queue.add(q("$it"))) }
         assertFalse(queue.add(q("one more")))

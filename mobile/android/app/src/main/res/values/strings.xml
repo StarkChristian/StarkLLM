@@ -34,6 +34,7 @@
     <string name="error_unpaired">This phone is no longer paired with the PC. Pair it again.</string>
     <string name="error_pc_offline">StarkLLM on the PC is fully offline, so it does not accept the phone right now.</string>
     <string name="error_server">StarkLLM on the PC could not do this. Try again in a moment.</string>
+    <string name="error_sent">The connection broke after this was sent to the PC. It is not sent a second time; once the PC can be reached again, check whether it arrived.</string>
     <string name="several_accounts">StarkLLM on the PC has no signed-in account for this phone. Open StarkLLM on the PC and sign in. If the PC has several accounts, pair this phone again while your account is signed in on the PC.</string>
     <string name="workspaces">Workspaces</string>
     <string name="no_workspaces">No workspaces yet. Create one in StarkLLM on your PC.</string>
@@ -48,6 +49,7 @@
     <string name="stop">Stop</string>
     <string name="thinking">Reading the documents…</string>
     <string name="answer_failed">The answer was cut off.</string>
+    <string name="answer_sent_waiting">Sent, waiting for the answer…</string>
     <string name="unverified_quotes">StarkLLM did not find these quoted words in the documents. Check them before you rely on them:</string>
     <string name="pc_version">StarkLLM %1$s on the PC</string>
     <string name="unpair">Unpair this phone</string>
