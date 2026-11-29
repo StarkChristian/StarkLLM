@@ -5,7 +5,7 @@ import McpServers, { TierBadge } from './McpServers';
 import { t, language, locale } from '../i18n';
 import { connectionsBridge, initialValues, missingRequired, formatBytes } from '../utils/connections';
 import { mcpBridge } from '../utils/mcpBridge';
-import { day } from '../utils/locale';
+import { day, UI_LOCALE } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 
 // Settings › Connections (docs/connections.md): popular apps through MCP with a few clicks. The desktop app installs
@@ -171,7 +171,7 @@ function BundlePreview({ preview, onDone, onCancel }) {
         {m.author && <li>{t('From: {author}', { author: isolate(m.author) })}</li>}
         {m.license && <li>{t('Licence: {license}', { license: isolate(m.license) })}</li>}
         <li>{t('Runs with: {type}', { type: m.serverType })} · <code>{[m.command, ...m.args].join(' ').slice(0, 200)}</code></li>
-        <li>{t('{count} files, {size} unpacked', { count: m.fileCount, size: formatBytes(m.unpackedSize) })}</li>
+        <li>{t('{count} files, {size} unpacked', { count: m.fileCount, size: formatBytes(m.unpackedSize, UI_LOCALE) })}</li>
       </ul>
       {m.tools.length > 0 && (
         <>
@@ -205,7 +205,7 @@ function AuditLog() {
     const r = await mcp.audit(100);
     setRows((r && r.entries) || []);
   };
-  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes) }) : e.outcome === 'refused' ? t('refused') : t('error'));
+  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : t('error'));
   return (
     <div style={{ marginTop: '0.8rem' }}>
       <button type="button" className="btn-secondary" onClick={toggle}><ListChecks size={14} /> {rows ? t('Hide the call log') : t('Show the call log')}</button>

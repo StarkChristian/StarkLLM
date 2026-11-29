@@ -3,7 +3,7 @@
 // The locale comes from the UI language and the system's region (i18n/locales.js): English is en-GB unless the system
 // says en-US, en-AU, ...; German is de-DE unless the system says de-AT or de-CH.
 import { locale } from '../i18n';
-import { formatDay, formatMoney, formatCount } from '../i18n/locales.js';
+import { formatDay, formatMoney, formatCount, formatSize, formatBytes, joinList } from '../i18n/locales.js';
 
 export const UI_LOCALE = locale();
 
@@ -11,6 +11,20 @@ export const UI_LOCALE = locale();
 // i18n/locales.js). Numbers inside t('... {count} ...') are formatted by t() already.
 export function count(value) {
   return formatCount(value, UI_LOCALE);
+}
+
+// A size with its unit, in the locale's digits: size(358, 'MB'); bytes(1536) -> "1.5 KB" (binary steps)
+export function size(value, unit, options) {
+  return formatSize(value, unit, UI_LOCALE, options);
+}
+
+export function bytes(value, options) {
+  return formatBytes(value, UI_LOCALE, options);
+}
+
+// A list the app joins itself, with the locale's comma ("a\u060C b" in Arabic and Persian, "a\u3001b" in Chinese)
+export function list(items) {
+  return joinList(items, UI_LOCALE);
 }
 
 // A year: never grouped ("2027", "\u06F2\u06F0\u06F2\u06F7")

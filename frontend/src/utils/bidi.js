@@ -141,3 +141,129 @@ export function paragraphDirections(md, uiDir = pageDirection) {
   });
   return md;
 }
+
+// Left-to-right islands in a right-to-left answer (§54). Inside an Arabic or Persian paragraph of the model's answer a
+// web address, a file name, a path, an e-mail address, a Latin date, a version or an amount with its currency code
+// was reordered by the browser: its neutral ends (digits, "-", "/", ".") joined the right-to-left text around it, so
+// "05-national-tax-office-statement.pdf" was shown as "national-tax-office-statement.pdf-05", the link
+// "https://ar.wikipedia.org/wiki/<Arabic title>" as "<Arabic title>/https://ar.wikipedia.org/wiki" and "12 December
+// 2026" as "December 2026 12". Here such runs become <bdi dir="ltr">, a link whose text is a web address or has no
+// right-to-left letter and inline code get dir="ltr" (both isolate the run, a link stays a link). Only in a
+// right-to-left paragraph: in a left-to-right one these runs are read correctly already. Code blocks are untouched
+// (they are block tokens, never inline text).
+
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December'
+  + '|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec';
+const EXTENSIONS = 'pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|txt|md|csv|tsv|json|xml|ya?ml|html?|epub|eml|msg|png|jpe?g|gif'
+  + '|webp|bmp|tiff?|heic|svg|mp3|mp4|m4a|wav|ogg|webm|mov|zip|7z|rar|tar|gz|exe|msi|ps1|bat|cmd|sh|py|m?js|jsx|tsx?'
+  + '|css|log|ini|cfg|conf|toml|sql|db|ics|vcf';
+const CURRENCIES = 'EUR|USD|GBP|CHF|TRY|JPY|CNY|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|INR|BRL|MXN|IRR|IRT|AED|SAR|EGP|QAR|KWD';
+const AMOUNT = String.raw`\d+(?:[.,]\d+)*`;
+// the end of a run never takes the sentence's punctuation ("... see report.pdf." / Arabic comma, question mark)
+const OPEN_END = String.raw`[^\s<>"'\u00ab\u00bb\u060c\u061b\u061f]`;
+
+const LTR_RUN = new RegExp([
+  String.raw`(?:https?|ftp|file):\/\/${OPEN_END}+`, // web address
+  String.raw`(?<![\w.-])www\.${OPEN_END}+`,
+  String.raw`(?<![\w.%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}`, // e-mail address
+  String.raw`(?<![\w])[A-Za-z]:\\${OPEN_END}*`, // Windows path
+  String.raw`(?<![\w.\/-])(?:~|\.\.?)\/[\w.\/-]+|(?<![\w.\/-])\/[\w.-]+(?:\/[\w.-]+)+\/?`, // other paths
+  String.raw`(?<![\w.+-])[A-Za-z0-9][\w.+-]*\.(?:${EXTENSIONS})(?![\w])`, // file name
+  String.raw`(?<![\w.-])\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?(?![\w])`, // ISO date
+  String.raw`(?<![\w.])\d{1,2}\.?\s+(?:${MONTHS})\b\.?(?:,?\s+\d{4}\b)?`, // 12 December 2026
+  String.raw`\b(?:${MONTHS})\.?\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4}\b)?`, // December 12, 2026
+  String.raw`\b(?:${MONTHS})\.?\s+\d{4}\b`, // December 2026
+  String.raw`(?<![\w.])v\d+(?:\.\d+)+(?:[-+][\w.]*\w)?(?![\w])|(?<![\w.])\d+\.\d+\.\d+(?:[-+][\w.]*\w)?(?![\w.])`, // version
+  String.raw`\b(?:${CURRENCIES})\s?${AMOUNT}|(?<![\w.,])${AMOUNT}\s?(?:${CURRENCIES})\b`, // GBP 63.40, 84,20 EUR
+].join('|'), 'gi');
+
+// a run that stops at the sentence's punctuation: "see https://x.org/a." -> "https://x.org/a"; a closing bracket
+// stays only when the run opened it ("https://en.wikipedia.org/wiki/Aachen_(city)")
+function trimRun(run) {
+  let s = run;
+  for (;;) {
+    const last = s.slice(-1);
+    if (/[.,;:!?]/.test(last)) { s = s.slice(0, -1); continue; }
+    if (last === ')' && (s.match(/\(/g) || []).length < (s.match(/\)/g) || []).length) { s = s.slice(0, -1); continue; }
+    if (last === ']' && (s.match(/\[/g) || []).length < (s.match(/\]/g) || []).length) { s = s.slice(0, -1); continue; }
+    return s;
+  }
+}
+
+/** The left-to-right runs of a text: [{ start, end }] (file names, web and e-mail addresses, paths, Latin and ISO
+ *  dates, versions, amounts with a currency code). */
+export function ltrRuns(text) {
+  const out = [];
+  const s = String(text ?? '');
+  for (const m of s.matchAll(LTR_RUN)) {
+    const run = trimRun(m[0]);
+    if (run) out.push({ start: m.index, end: m.index + run.length });
+  }
+  return out;
+}
+
+const URL_TEXT = /^(?:(?:https?|ftp|file):\/\/|www\.|mailto:)/i;
+
+function isolateInline(children, Token) {
+  const out = [];
+  let inLink = 0;
+  for (let k = 0; k < children.length; k += 1) {
+    const tok = children[k];
+    if (tok.type === 'link_open') {
+      let text = '';
+      for (let j = k + 1; j < children.length && children[j].type !== 'link_close'; j += 1) text += children[j].content || '';
+      if (tok.markup === 'linkify' || tok.markup === 'autolink' || URL_TEXT.test(text) || !RTL_RANGE.test(text)) {
+        tok.attrSet('dir', 'ltr');
+      }
+      inLink += 1;
+      out.push(tok);
+    } else if (tok.type === 'link_close') {
+      inLink = Math.max(0, inLink - 1);
+      out.push(tok);
+    } else if (tok.type === 'code_inline') {
+      tok.attrSet('dir', 'ltr');
+      out.push(tok);
+    } else if (tok.type === 'text' && !inLink && tok.content) {
+      const runs = ltrRuns(tok.content);
+      if (!runs.length) { out.push(tok); continue; }
+      let at = 0;
+      const text = (content) => {
+        if (!content) return;
+        const t = new Token('text', '', 0);
+        t.content = content;
+        out.push(t);
+      };
+      for (const { start, end } of runs) {
+        text(tok.content.slice(at, start));
+        const open = new Token('bdi_open', 'bdi', 1);
+        open.attrSet('dir', 'ltr');
+        out.push(open);
+        text(tok.content.slice(start, end));
+        out.push(new Token('bdi_close', 'bdi', -1));
+        at = end;
+      }
+      text(tok.content.slice(at));
+    } else {
+      out.push(tok);
+    }
+  }
+  return out;
+}
+
+/** markdown-it: in a right-to-left paragraph, heading, list item or table cell, the left-to-right runs (ltrRuns),
+ *  links with a web address or Latin text, and inline code are isolated as left to right. */
+export function isolateLtrRuns(md, uiDir = pageDirection) {
+  md.core.ruler.push('ltr_runs', (state) => {
+    const ui = typeof uiDir === 'function' ? uiDir() : uiDir;
+    const tokens = state.tokens;
+    for (let i = 1; i < tokens.length; i += 1) {
+      const inline = tokens[i];
+      if (inline.type !== 'inline' || !inline.children || !inline.children.length) continue;
+      if (!/^(paragraph|heading|th|td)_open$/.test(tokens[i - 1].type)) continue;
+      const dir = textDirection(inline.content, ui) || ui;
+      if (dir !== 'rtl') continue;
+      inline.children = isolateInline(inline.children, state.Token);
+    }
+  });
+  return md;
+}

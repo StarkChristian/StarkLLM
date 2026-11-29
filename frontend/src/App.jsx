@@ -30,7 +30,7 @@ import { exportChat } from './utils/chatExport';
 import { webTaskErrorText } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
-import { UI_LOCALE } from './utils/locale';
+import { UI_LOCALE, list } from './utils/locale';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
 import { currentCloudHost } from './utils/cloud';
@@ -1470,7 +1470,7 @@ export default function App() {
       let errorMsg = t('Upload failed');
       // Determine a human-readable error based on HTTP status
       if (response.status === 413) {
-        const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+        const sizeMB = Math.round(file.size / (1024 * 1024) * 10) / 10;
         errorMsg = t('The file is too large ({size} MB). Files can be up to 100 MB.', { size: sizeMB });
       } else if (response.status === 502 || response.status === 503 || response.status === 504) {
         errorMsg = t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: String(response.status) });
@@ -1544,7 +1544,7 @@ export default function App() {
         return;
       }
       const skipped = files.filter((f) => !isUploadable(f.name));
-      if (skipped.length) toast.warning(t('Not supported: {files}', { files: skipped.map((f) => f.name).join(', ') }));
+      if (skipped.length) toast.warning(t('Not supported: {files}', { files: list(skipped.map((f) => f.name)) }));
       for (const f of files.filter((f) => isUploadable(f.name))) {
         try {
           await upload(f);

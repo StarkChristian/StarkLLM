@@ -3,6 +3,7 @@ import { ShieldAlert, Info, SearchX } from 'lucide-react';
 import styles from './ChatArea.module.css';
 import { t } from '../i18n';
 import { noSourceActions, splitWarnings } from '../utils/documentHealth';
+import { list } from '../utils/locale';
 import { sortWarnings } from '../utils/documentWarnings';
 
 // "No good source" (2.7, source_quality.py): no passage answered the question well, so the answer did not use any.
@@ -46,7 +47,7 @@ function signText(sign) {
 }
 
 function accountsText(w) {
-  return (w.accounts || []).map((a) => `${a.iban}: ${(a.files || []).join(', ')}`).join(' | ');
+  return (w.accounts || []).map((a) => `${a.iban}: ${list(a.files || [])}`).join(' | ');
 }
 
 // a note to AI assistants or hidden text in a letter without signs of a scam
@@ -67,7 +68,7 @@ function message(w) {
   if (w.kind === 'scam_signs') {
     return t('{file} shows several typical signs of a scam: {signs}. Do not pay, click links or send codes. Check with the organisation using contact details you already know.', {
       file: w.file,
-      signs: (w.signs || []).map(signText).join(', '),
+      signs: list((w.signs || []).map(signText)),
     });
   }
   if (w.kind === 'account_change') {

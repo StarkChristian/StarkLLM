@@ -2,21 +2,23 @@
 // The engine judges whether a model fits this PC (backend/app/services/model_fit.py: fit "good" | "tight" | "no" with a
 // reason code and the numbers); modelFitText.js turns that into one sentence in the user's language.
 
+import { formatSize } from '../i18n/locales.js';
+
 const GIB = 1024 ** 3;
 
 /** Memory as Windows and the card makers show it: 12 GB for 12 GiB; one decimal below 10 GB. */
-export function memoryText(bytes) {
+export function memoryText(bytes, locale = 'en') {
   const gb = Math.max(0, Number(bytes) || 0) / GIB;
-  if (gb >= 10) return `${Math.round(gb)} GB`;
-  if (gb >= 1) return `${(Math.round(gb * 10) / 10).toString()} GB`;
-  return `${Math.max(1, Math.round(gb * 1024))} MB`;
+  if (gb >= 10) return formatSize(Math.round(gb), 'GB', locale);
+  if (gb >= 1) return formatSize(Math.round(gb * 10) / 10, 'GB', locale, { decimals: 1 });
+  return formatSize(Math.max(1, Math.round(gb * 1024)), 'MB', locale);
 }
 
 /** A download or file size in decimal units, as Ollama shows it: 5.2 GB, 274 MB. */
-export function sizeText(bytes) {
+export function sizeText(bytes, locale = 'en') {
   const n = Math.max(0, Number(bytes) || 0);
-  if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
-  return `${Math.max(1, Math.round(n / 1e6))} MB`;
+  if (n >= 1e9) return formatSize(n / 1e9, 'GB', locale, { decimals: 1, fixed: true });
+  return formatSize(Math.max(1, Math.round(n / 1e6)), 'MB', locale);
 }
 
 const FIT_ORDER = { good: 0, tight: 1, no: 2 };

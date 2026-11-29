@@ -1,5 +1,6 @@
 import { t } from '../i18n';
 import { memoryText, sizeText, durationParts, mainGraphics, largerFittingCurrent } from './modelFit';
+import { UI_LOCALE, list } from './locale';
 
 // The texts of the model picker: "Fits well" / "Tight (slower)" / "Will not fit" and why, in one sentence.
 
@@ -12,16 +13,16 @@ export function fitLabel(fit) {
 
 export function fitReason(fit) {
   if (!fit) return '';
-  const need = memoryText(fit.need_bytes);
-  const vram = memoryText(fit.vram_bytes);
-  const ram = memoryText(fit.ram_bytes);
+  const need = memoryText(fit.need_bytes, UI_LOCALE);
+  const vram = memoryText(fit.vram_bytes, UI_LOCALE);
+  const ram = memoryText(fit.ram_bytes, UI_LOCALE);
   switch (fit.reason) {
     case 'gpu': return t('Needs about {need}; your graphics card has {vram}.', { need, vram });
     case 'igpu': return t('Needs about {need}; the integrated graphics may use {vram} of the memory.', { need, vram });
     case 'cpu': return t('Needs about {need}; runs on the processor with {ram} of memory.', { need, ram });
     case 'split': return t('Needs about {need}; your graphics card has {vram}, the rest runs on the processor and is slower.', { need, vram });
     case 'cpu_slow': return t('Needs about {need}; without a suitable graphics card it runs on the processor and is slower.', { need });
-    case 'disk': return t('Needs {size} of free disk space; only {free} are free.', { size: sizeText(fit.size_bytes), free: sizeText(fit.disk_free) });
+    case 'disk': return t('Needs {size} of free disk space; only {free} are free.', { size: sizeText(fit.size_bytes, UI_LOCALE), free: sizeText(fit.disk_free, UI_LOCALE) });
     default:
       return fit.vram_bytes
         ? t('Needs about {need}; this PC has {ram} of memory and {vram} of video memory, which is not enough.', { need, ram, vram })
@@ -47,7 +48,7 @@ export function recommendationSentence(recommendation, hardware, current) {
   if (keep) return t('Keep your model {model}: it fits well on this PC and is larger than the general suggestion {suggestion}, and larger models give more careful answers.', { model: keep, suggestion: model });
   const tier = recommendation.tier || '';
   const card = mainGraphics({ gpus: (hardware?.gpus || []).filter((g) => g.kind !== 'integrated') });
-  const vram = card ? memoryText(card.vram_total) : '';
+  const vram = card ? memoryText(card.vram_total, UI_LOCALE) : '';
   if (tier === 'gpu_24') return t('StarkLLM recommends {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
   if (tier.startsWith('gpu')) return t('StarkLLM recommends {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
   return t('StarkLLM recommends {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.', { model });
@@ -57,10 +58,10 @@ export function recommendationSentence(recommendation, hardware, current) {
 export function hardwareSummary(hw) {
   if (!hw) return '';
   const parts = [];
-  if (hw.ram_total) parts.push(t('{ram} of memory', { ram: memoryText(hw.ram_total) }));
+  if (hw.ram_total) parts.push(t('{ram} of memory', { ram: memoryText(hw.ram_total, UI_LOCALE) }));
   const gpu = mainGraphics(hw);
-  if (gpu) parts.push(t('{gpu} with {vram}', { gpu: gpu.name || t('graphics card'), vram: memoryText(gpu.vram_total) }));
+  if (gpu) parts.push(t('{gpu} with {vram}', { gpu: gpu.name || t('graphics card'), vram: memoryText(gpu.vram_total, UI_LOCALE) }));
   else parts.push(t('no graphics card for AI'));
-  if (hw.disk_free != null) parts.push(t('{free} free disk space', { free: sizeText(hw.disk_free) }));
-  return parts.join(', ');
+  if (hw.disk_free != null) parts.push(t('{free} free disk space', { free: sizeText(hw.disk_free, UI_LOCALE) }));
+  return list(parts);
 }
