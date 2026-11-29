@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 RES = ROOT / "mobile/android/app/src/main/res"
 CATALOG = ROOT / "mobile/ios/StarkLLM/Resources/Localizable.xcstrings"
+INFOPLIST_CATALOG = ROOT / "mobile/ios/StarkLLM/Resources/InfoPlist.xcstrings"
 
 # iOS language code -> Android values folder
 LANGUAGES = {
@@ -28,7 +29,17 @@ LANGUAGES = {
 KEYS = [
     "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
     "pair_title", "pair_subtitle", "pair_step1", "pair_step2", "pair_step3",
+    "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
+    "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "unpair", "unpair_confirm", "add_pc",
+    "error_unreachable", "error_unreachable_away", "error_wrong_pc", "error_code_closed", "error_wrong_code",
+    "error_too_many", "error_unpaired", "error_pc_offline", "error_server", "error_not_allowed", "error_away_off",
+    "error_pair_at_home", "several_accounts",
 ]
+
+# Info.plist texts (InfoPlist.xcstrings): iOS key -> Android name
+INFOPLIST_KEYS = {
+    "NSCameraUsageDescription": "camera_permission_needed",
+}
 
 
 def ios_text(android: str) -> str:
@@ -60,22 +71,20 @@ def read(folder: str) -> dict:
     return out
 
 
-def main() -> int:
-    texts = {lang: read(folder) for lang, folder in LANGUAGES.items()}
-    catalog = json.loads(CATALOG.read_text(encoding="utf-8")) if CATALOG.exists() else {
+def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
+    catalog = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {
         "sourceLanguage": "en", "strings": {}, "version": "1.0"}
-    missing = []
-    for key in KEYS:
-        if key not in texts["en"]:
-            missing.append(f"en:{key}")
+    for key, android in keys.items():
+        if android not in texts["en"]:
+            missing.append(f"en:{android}")
             continue
         localizations = {}
         for lang in LANGUAGES:
-            value = texts[lang].get(key)
+            value = texts[lang].get(android)
             if value is None:
                 # listed, not translated yet: iOS shows the English text until a translation arrives
-                missing.append(f"{lang}:{key}")
-                value, state = texts["en"][key], "new"
+                missing.append(f"{lang}:{android}")
+                value, state = texts["en"][android], "new"
             else:
                 state = "translated"
                 if lang in RTL:
@@ -85,7 +94,14 @@ def main() -> int:
         entry["extractionState"] = "manual"
         entry["localizations"] = localizations
         catalog["strings"][key] = entry
-    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    texts = {lang: read(folder) for lang, folder in LANGUAGES.items()}
+    missing: list = []
+    import_into(CATALOG, {k: k for k in KEYS}, texts, missing)
+    import_into(INFOPLIST_CATALOG, INFOPLIST_KEYS, texts, missing)
     if missing:
         print("not translated yet:", ", ".join(missing))
     return 0

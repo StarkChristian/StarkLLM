@@ -22,6 +22,8 @@ settings:
     # Simulator builds need no signing; a team is set by the owner for a real iPhone (docs/ios-companion-plan.md)
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: ""
+    # Simulator: "sign to run locally" (no team), so the app has its Keychain in the Simulator's tests
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
     LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     SWIFT_EMIT_LOC_STRINGS: YES
 targets:
@@ -44,6 +46,9 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: StarkLLM
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # the English texts; the translations are in InfoPlist.xcstrings
+        INFOPLIST_KEY_NSCameraUsageDescription: "StarkLLM uses the camera only when you tap: to read your PC's QR code or to photograph a letter for your PC. Nothing is recorded in the background."
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "StarkLLM connects to StarkLLM on your PC in your home network. It reaches only the PC you paired."
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         # all four on iPad, so the app can run in Split View and Slide Over
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight

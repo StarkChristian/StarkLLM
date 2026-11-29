@@ -12,7 +12,7 @@ generated from `project.yml` and is not in git.
 cd mobile/ios
 xcodegen generate
 xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM \
-  -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
+  -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
 Or open `StarkLLM.xcodeproj` in Xcode after `xcodegen generate` and run the `StarkLLM` scheme in a Simulator. A real

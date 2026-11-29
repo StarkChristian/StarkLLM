@@ -1,0 +1,137 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لا يستخدم StarkLLM الكاميرا إلا عندما تنقر: لقراءة رمز QR الخاص بالكمبيوتر أو لتصوير خطاب لإرساله إلى الكمبيوتر. لا يُسجَّل أي شيء في الخلفية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM nutzt die Kamera nur, wenn Sie tippen: um den QR-Code Ihres PCs zu lesen oder einen Brief für Ihren PC zu fotografieren. Im Hintergrund wird nichts aufgenommen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM uses the camera only when you tap: to read your PC's QR code or to photograph a letter for your PC. Nothing is recorded in the background."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM usa la cámara solo cuando usted toca: para leer el código QR de su PC o fotografiar una carta para su PC. No se graba nada en segundo plano."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏StarkLLM فقط وقتی از دوربین استفاده می‌کند که شما ضربه بزنید: برای خواندن کد QR رایانه‌تان یا عکس گرفتن از یک نامه برای رایانه‌تان. هیچ چیزی در پس‌زمینه ضبط نمی‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM n'utilise l'appareil photo que lorsque vous touchez : pour lire le code QR de votre PC ou photographier un courrier pour votre PC. Rien n'est enregistré en arrière-plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM usa la fotocamera solo quando toccate: per leggere il codice QR del vostro PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM がカメラを使うのは、あなたがタップしたときだけです: PC の QR コードを読み取るときや、PC に送る手紙を撮影するときです。バックグラウンドで記録することはありません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM kamerayı yalnızca siz dokunduğunuzda kullanır: bilgisayarınızın QR kodunu okumak ya da bilgisayarınız için bir mektubu fotoğraflamak için. Arka planda hiçbir şey kaydedilmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM 只在您点按时使用摄像头：用于读取电脑的二维码，或为电脑拍摄信件。不会在后台录制任何内容。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM يتصل بتطبيق StarkLLM على جهاز الكمبيوتر في شبكتك المنزلية، ولا يصل إلا إلى جهاز الكمبيوتر الذي قمت بإقرانه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM verbindet sich in Ihrem Heimnetz mit StarkLLM auf Ihrem PC. Es erreicht nur den PC, den Sie gekoppelt haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM connects to StarkLLM on your PC in your home network. It reaches only the PC you paired."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM se conecta con StarkLLM en su PC dentro de su red doméstica. Solo accede al PC que usted ha vinculado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM در شبکهٔ خانگی شما به StarkLLM روی رایانه‌تان وصل می‌شود و فقط به رایانه‌ای که جفت کرده‌اید دسترسی دارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM se connecte à StarkLLM sur votre PC dans votre réseau domestique. Il n’accède qu’au PC que vous avez associé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM si collega a StarkLLM sul vostro PC nella rete di casa. Raggiunge solo il PC che avete collegato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM はホームネットワーク内で PC 上の StarkLLM に接続します。接続するのはペアリングした PC だけです。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM, ev ağınızdaki bilgisayarınızda bulunan StarkLLM'e bağlanır. Yalnızca eşlediğiniz bilgisayara erişir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM 会在您的家庭网络中连接到您电脑上的 StarkLLM，只会访问您已配对的电脑。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

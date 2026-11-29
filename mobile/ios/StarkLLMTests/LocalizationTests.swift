@@ -4,10 +4,27 @@ import Testing
 /// Every UI language of StarkLLM is in the app, and every text of the catalog is there in each of them.
 struct LocalizationTests {
     static let languages = ["en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh-Hans", "ja"]
-    static let keys = [
-        "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
-        "pair_title", "pair_subtitle", "pair_step1", "pair_step2", "pair_step3",
-    ]
+    /// every text of the catalog (its English table), so a new text is checked without listing it here
+    static let keys: [String] = {
+        guard let url = Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: "en"),
+              let table = NSDictionary(contentsOf: url) as? [String: Any] else { return [] }
+        return table.keys.sorted()
+    }()
+
+    @Test func theCatalogHasTheTexts() {
+        #expect(Self.keys.count >= 30)
+        #expect(Self.keys.contains("pair_title") && Self.keys.contains("error_wrong_pc"))
+    }
+
+    @Test(arguments: languages)
+    func infoPlistTexts(language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        for key in ["NSCameraUsageDescription", "NSLocalNetworkUsageDescription"] {
+            let text = bundle.localizedString(forKey: key, value: "\u{0}missing", table: "InfoPlist")
+            #expect(text != "\u{0}missing" && text != key && !text.isEmpty, "\(language): \(key)")
+        }
+    }
 
     @Test func theAppHasTheTenLanguages() {
         #expect(Set(Bundle.main.localizations).isSuperset(of: Self.languages))

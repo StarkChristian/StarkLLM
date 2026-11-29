@@ -47,7 +47,7 @@ jobs:
           for kind in iPhone iPad; do
             device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('$kind')))")
             xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
-              -derivedDataPath build/DerivedData -resultBundlePath "build/StarkLLM-$kind.xcresult" CODE_SIGNING_ALLOWED=NO
+              -derivedDataPath build/DerivedData -resultBundlePath "build/StarkLLM-$kind.xcresult"
           done
       # the packages on macOS too: there the relay test runs against relay/server.js and desktop/phonelink.js with
       # Node (the Simulator cannot start programs)
