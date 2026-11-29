@@ -5,8 +5,8 @@ import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE } from '../utils/locale';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
+import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge } from '../utils/webTask';
 import { boxDirection, pageDirection, splitAround } from '../utils/bidi';
 
@@ -448,11 +448,13 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {/* Character / token counter */}
       {text.length > 0 && (
         <div className={styles.charCounter}>
-          <span className={text.length > 8000 ? styles.charCounterWarn : ''}>
-            {text.length.toLocaleString(UI_LOCALE)} chars
-          </span>
+          {/* in the UI language, the numbers in its digits (t() formats them); each part isolated, so "~" and the
+              number stay together in Arabic and Persian */}
+          <bdi className={text.length > 8000 ? styles.charCounterWarn : ''}>
+            {isSingular(text.length, language()) ? t('{count} character', { count: text.length }) : t('{count} characters', { count: text.length })}
+          </bdi>
           <span className={styles.charCounterDot}>·</span>
-          <span>~{estimatedTokens.toLocaleString(UI_LOCALE)} tokens</span>
+          <bdi>{isSingular(estimatedTokens, language()) ? t('~{count} token', { count: estimatedTokens }) : t('~{count} tokens', { count: estimatedTokens })}</bdi>
           {text.length > 8000 && (
             <span className={styles.charCounterOverLimit}> {t('· Long message — consider splitting')}</span>
           )}

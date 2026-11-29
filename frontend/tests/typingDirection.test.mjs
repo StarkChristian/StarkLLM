@@ -183,3 +183,17 @@ test('model comparison: the second button uses the accent ink of each theme, 4.5
     assert.ok(contrast(ink, accent) >= 4.5, `${theme}: ${ink} on ${accent} is ${contrast(ink, accent).toFixed(2)}:1`);
   }
 });
+
+test('the counter under the message box is in the UI language, singular and plural, each part isolated', () => {
+  const bar = read('components/InputBar.jsx');
+  assert.doesNotMatch(bar, /\} chars|\} tokens</);
+  assert.match(bar, /isSingular\(text\.length, language\(\)\) \? t\('\{count\} character', \{ count: text\.length \}\) : t\('\{count\} characters', \{ count: text\.length \}\)/);
+  assert.match(bar, /<bdi>\{isSingular\(estimatedTokens, language\(\)\) \? t\('~\{count\} token'/);
+  const codes = fs.readdirSync(path.join(SRC, 'i18n')).filter((f) => /^[a-z]{2}\.json$/.test(f));
+  for (const f of codes) {
+    const dict = JSON.parse(read(`i18n/${f}`));
+    for (const key of ['{count} character', '{count} characters', '~{count} token', '~{count} tokens']) {
+      assert.ok(dict[key] && dict[key].includes('{count}'), `${f}: ${key}`);
+    }
+  }
+});
