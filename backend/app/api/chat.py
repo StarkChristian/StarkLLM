@@ -19,6 +19,7 @@ from app.services.payments_overview import (
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, language_name
+from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.memory_service import memory_service, memory_context_and_sources
 from app.services.mcp_service import mcp_service
 from app.core import netguard
@@ -432,45 +433,8 @@ def _safety_section(warnings: list) -> str:
                       "═══════════════════════════════════════", body]) + "\n"
 
 
-# The instructions and many documents are in English or German; a small model then often answers in their language
-# instead of the user's. The language of the message is named at the end of the prompt, where it weighs most.
-_LANGUAGE_HINTS = {
-    # (function words, letters/marks counted twice). Words shared by several Romance languages ("la", "en") are left
-    # out: in "La lettera del pacco è autentica?" the French "la" and "è" outweighed Italian (N52). "è" alone is
-    # Italian (French writes "est"); French "ç" only before a/o/u, Turkish "ç" anywhere ("gerçek").
-    "German": (r"\b(ich|du|wer|hallo|und|der|die|das|ist|nicht|mein\w*|wie|was|wann|bis|kann|muss|habe|bitte|für|mir|"
-               r"mich|ein\w*|im|von|mit|zu|echt|bezahlen)\b", r"[äöüß]"),
-    "English": (r"\b(i|the|and|is|my|what|when|how|can|do|does|have|please|you|to|of|by|which|until|are|it|will)\b",
-                None),
-    "Turkish": (r"\b(ve|bir|bu|ne|nedir|zaman|mı|mi|mu|mü|için|ile|benim|gitmezsem|olur|nasıl|kadar|gerekiyor|"
-                r"edebilirim|var|yok|geç)\b", r"[çğışöü]"),
-    "French": (r"\b(je|j|le|les|est|et|mon|ma|mes|quand|comment|pourquoi|que|qu|une|des|pour|du|dois|puis|peux|elle|"
-               r"au|aux|jusqu|où|quel|quelle|cette|avec|ici)\b", r"[êâîûœë]|ç[aou]|(?<!\w)à(?!\w)"),
-    "Spanish": (r"\b(yo|el|los|las|es|y|mi|cuándo|cómo|qué|una|para|tengo|puedo|del|hasta|cuánto|cuál|dónde|por|"
-                r"con|está|debo|año)\b", r"[ñ¿¡]"),
-    "Italian": (r"\b(io|il|lo|gli|è|e|mio|mia|quando|come|che|una|per|ho|posso|del|della|dello|delle|sono|entro|cosa|"
-                r"devo|non|questo|questa|quale|perché)\b", r"(?<!\w)è(?!\w)|\w[àìò](?!\w)"),
-    "Dutch": (r"\b(ik|het|een|en|is|mijn|wanneer|hoe|wat|niet|moet|kan)\b", None),
-    "Polish": (r"\b(ja|jest|i|mój|moja|kiedy|jak|co|nie|czy|muszę)\b", r"[ąęłńśźż]"),
-    "Portuguese": (r"\b(eu|os|as|meu|minha|quando|como|uma|para|tenho|posso|não|você|está)\b", r"[ãõ]"),
-    "Russian": (r"\b(я|что|как|когда|мой|моя|это|не|есть|надо|нужно|сколько)\b", r"[а-яё]"),
-}
-
-
-def language_of(message: str):
-    """The language of a short message by its common words, or None when unclear."""
-    text = (message or "").lower()
-    scores = {}
-    for lang, (words, letters) in _LANGUAGE_HINTS.items():
-        score = len(re.findall(words, text)) + (2 * len(re.findall(letters, text)) if letters else 0)
-        if score:
-            scores[lang] = score
-    if not scores:
-        return None
-    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-    if len(ranked) > 1 and ranked[0][1] < ranked[1][1] * 1.5:
-        return None
-    return ranked[0][0]
+# language_of and its word lists live in services/language_detect.py (2.7: the document search uses them too; it
+# also names Arabic, Persian, Chinese, Japanese ... questions by their script)
 
 
 # Nouns of the question that appear in no document: a small model otherwise answers "how much is my household
@@ -1094,12 +1058,24 @@ async def chat(
                              "and add no names, numbers or details you are not sure of. "
                              "Never take a number from a document about something else.\n"
                            if missing_terms else "")
-        payment_question = is_payment_question(req.message)
+        # a question in another script than the letters ("我十二月需要付哪些账单？" about English letters) is also read in
+        # their language: the chat model translates it once (services/query_bridge.py, cached; the search reuses it), so
+        # the payment overview and the dates list are not missed. Only with a local model; None for any other question.
+        translate_model = model_name if (req.provider or "ollama") == "ollama" and not req.base_url else ""
+        bridged = None
+        if docs_available:
+            try:
+                bridged = await asyncio.to_thread(rag_service.bridge_query, req.message, req.workspace_id,
+                                                  current_user.id, bool(req.use_knowledge_base), translate_model)
+            except Exception as e:
+                logger.warning(f"query bridge skipped: {e}")
+        payment_question = is_payment_question(req.message) or bool(bridged and is_payment_question(bridged))
         _today = local_today(req.today)  # one date for "Today is" and every day count in the prompt
         dates_section, overview_rows = (
             _dates_section(db, current_user.id, req.workspace_id, bool(req.use_knowledge_base), req.message,
                            payment_question, _today, answer_language_code(req.message, req.language))
-            if docs_available and (payment_question or DATE_QUESTION.search(req.message)) else ("", []))
+            if docs_available and (payment_question or DATE_QUESTION.search(req.message)
+                                   or (bridged and DATE_QUESTION.search(bridged))) else ("", []))
         # a question about what to pay over all letters: the list of every letter goes in front of the passages
         overview_section = dates_section if overview_rows else ""
         if overview_rows:
@@ -1152,6 +1128,9 @@ async def chat(
                     use_hybrid_search=req.use_hybrid_search,
                     use_query_rewriting=False if getattr(req, "use_web_search", False) else req.use_query_rewriting,
                     use_context_compression=req.use_context_compression,
+                    # a question in another script than the documents is also searched in their language, translated
+                    # by the chat model (services/query_bridge.py); only a local model, never a cloud provider's
+                    translate_model=translate_model,
                 )
                 
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)

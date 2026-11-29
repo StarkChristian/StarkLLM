@@ -725,13 +725,16 @@ class RAGService :
         return out 
 
     def _rerank_or_truncate (
-    self ,candidates :List [Dict ],query_text :str ,n_results :int 
+    self ,candidates :List [Dict ],query_text :str ,n_results :int ,bridge :Optional [str ]=None
     )->List [Dict ]:
         """Re-rank candidates: with the multilingual reranker when the user installed it (reranker.py), else with
-        FlashRank's small English model fused with the hybrid order, else truncate."""
+        FlashRank's small English model fused with the hybrid order, else truncate. With a bridge translation
+        (query_bridge.py) the English model reads the translation; the multilingual one reads the question itself, it
+        understands it (eval/retrieval/intl.py: better than with the translation)."""
         if not candidates :
             return []
-        ranked =self ._rerank_multilingual (candidates ,query_text ,n_results )
+        ranked =self ._rerank_multilingual (candidates ,bridge if bridge and self .RERANK_WITH_BRIDGE else query_text ,n_results )
+        query_text =bridge or query_text 
         if ranked is not None :
             return ranked
         if self .ranker :
@@ -844,6 +847,97 @@ class RAGService :
             logger.error (f"RAG: Error querying KB for user {user_id }: {e }")
             return []
 
+    # Weight of the untranslated question's results when a bridge translation is searched (eval/retrieval/intl.py):
+    # 0 = the translation alone. With nomic-embed-text the untranslated question finds the e-book, not the letters;
+    # fused at 0.5 it still pushed them down (hit@1 7 of 10 against 10 of 10).
+    BRIDGE_ORIGINAL_WEIGHT =0.0
+    # the multilingual reranker reads the translation instead of the question (eval: worse, so off)
+    RERANK_WITH_BRIDGE =False
+    _profiles :Dict [tuple ,Optional [dict ]]={}
+
+    def _documents_profile (self ,collection )->Optional [dict ]:
+        """Script and language of a collection's passages (a sample of up to 24, spread over the collection), cached
+        until the collection changes size."""
+        try :
+            count =collection .count ()
+        except Exception :
+            return None
+        if not count :
+            return None
+        key =(collection .name ,count )
+        if key in self ._profiles :
+            return self ._profiles [key ]
+        texts =[]
+        step =max (1 ,count //4 )
+        for offset in range (0 ,count ,step ):
+            try :
+                texts +=collection .get (include =["documents"],limit =6 ,offset =offset ).get ("documents")or []
+            except Exception as e :
+                logger.warning (f"RAG [query-bridge]: sample of '{collection .name }' failed: {e }")
+                break
+        from app .services import query_bridge
+        profile =query_bridge .documents_profile (texts [:24 ])
+        if len (self ._profiles )>64 :
+            self ._profiles .clear ()
+        self ._profiles [key ]=profile
+        return profile
+
+    def bridge_query (self ,query_text :str ,workspace_id :int ,user_id :int ,use_kb :bool ,
+                       model :Optional [str ])->Optional [str ]:
+        """The question translated into the documents' language when its script differs from theirs, else None."""
+        from app .services import query_bridge
+        if not query_bridge .ENABLED or not query_text or not query_text .strip ():
+            return None
+        model =settings .DEFAULT_TEXT_MODEL if model is None else model # "": the chat model is not local
+        if not query_bridge .local_model (model ):
+            return None
+        try :
+            profile =self ._documents_profile (self .get_or_create_collection (workspace_id ,user_id ))
+            if (not profile )and use_kb :
+                profile =self ._documents_profile (self .get_or_create_kb_collection (user_id ))
+        except ProtectionLocked :
+            raise
+        except Exception as e :
+            logger.warning (f"RAG [query-bridge]: no document profile ({e })")
+            return None
+        target =query_bridge .target_language (query_text ,profile )
+        if not target :
+            return None
+
+        def chat (m ,messages ,options ):
+            response =llm_service .generate_chat (m ,messages ,stream =False ,options =options )
+            return (response .get ("message")or {}).get ("content")or ""
+
+        return query_bridge .translate (query_text ,target ,model ,chat )
+
+    @staticmethod
+    def _fuse_query_lists (lists :List [Tuple [List [Dict ],float ]])->List [Dict ]:
+        """One candidate list from the lists of several queries (rewrites, bridge translation): weighted reciprocal rank
+        fusion. A passage found by several keeps its best vector similarity; the "nearest neighbour" mark (kept by the
+        rerankers) only counts from a fully weighted query, not from the untranslated question of a bridge."""
+        if not lists :
+            return []
+        if len (lists )==1 :
+            return lists [0 ][0 ]
+        k =60
+        scores :Dict [str ,float ]={}
+        items :Dict [str ,Dict ]={}
+        for cands ,weight in lists :
+            for rank ,c in enumerate (cands ):
+                cid =c .get ("id")or hashlib .md5 (c ["content"].encode ()).hexdigest ()
+                scores [cid ]=scores .get (cid ,0.0 )+weight /(k +rank +1 )
+                if cid not in items :
+                    items [cid ]=dict (c )
+                    if weight <1.0 :
+                        items [cid ].pop ("_vector_top",None )
+                    continue
+                kept =items [cid ]
+                if isinstance (c .get ("_vector_sim"),(int ,float ))and c ["_vector_sim"]>kept .get ("_vector_sim",-2.0 ):
+                    kept ["_vector_sim"]=c ["_vector_sim"]
+                if c .get ("_vector_top")and weight >=1.0 :
+                    kept ["_vector_top"]=True
+        return [items [cid ]for cid in sorted (scores ,key =lambda x :scores [x ],reverse =True )]
+
     def query_merged (
     self ,
     workspace_id :int ,
@@ -857,6 +951,7 @@ class RAGService :
     use_query_rewriting :Optional [bool ]=None ,
     use_context_compression :Optional [bool ]=None ,
     max_ws_chars :Optional [int ]=None ,
+    translate_model :Optional [str ]=None ,
     )->Tuple [List [Dict ],List [Dict ]]:
         """
         Query workspace + (optionally) KB collections with Query Rewriting,
@@ -872,18 +967,29 @@ class RAGService :
         kb_filters =filters .copy ()if filters else {}
         ws_filters ={k :v for k ,v in filters .items ()if k !="folder_id"}if filters else {}
 
-        ws_candidates =[]
-        kb_candidates =[]
+        # A question in another script than the documents (Arabic, Chinese ... about English letters) is searched with
+        # its translation into the documents' language (query_bridge.py). The untranslated question shares no word with
+        # the documents: its own results count with BRIDGE_ORIGINAL_WEIGHT (0: it is not searched at all).
+        bridge =self .bridge_query (query_text ,workspace_id ,user_id ,use_kb ,translate_model )
+        weights =[1.0 ]*len (queries )
+        if bridge and bridge not in queries :
+            queries .append (bridge )
+            weights =[self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
+
+        ws_lists =[]
+        kb_lists =[]
 
         # 1. Retrieve candidates for all queries
-        for q in queries :
-        # ---- Workspace collection search
+        for q ,weight in zip (queries ,weights ):
+            if weight <=0 :
+                continue # the untranslated question of a bridge, weight 0: not searched
+# ---- Workspace collection search
             try :
                 ws_collection =self .get_or_create_collection (workspace_id ,user_id )
                 q_ws =self ._hybrid_query (ws_collection ,q ,n_candidates ,ws_filters, preferred_sources )if use_hybrid else self ._raw_query (ws_collection ,q ,n_candidates ,ws_filters )
                 for r in q_ws :
                     r .setdefault ("metadata",{})["_collection_type"]="workspace"
-                ws_candidates .extend (q_ws )
+                ws_lists .append ((q_ws ,weight ))
             except Exception as e :
                 logger.error (f"RAG: Workspace query failed for '{q }': {e }")
 
@@ -894,27 +1000,21 @@ class RAGService :
                     q_kb =self ._hybrid_query (kb_collection ,q ,n_candidates ,kb_filters, preferred_sources )if use_hybrid else self ._raw_query (kb_collection ,q ,n_candidates ,kb_filters )
                     for r in q_kb :
                         r .setdefault ("metadata",{})["_collection_type"]="knowledge_base"
-                    kb_candidates .extend (q_kb )
+                    kb_lists .append ((q_kb ,weight ))
                 except Exception as e :
                     logger.error (f"RAG: KB query failed for '{q }': {e }")
 
-                    # 2. Deduplicate candidate pools separately
-        def deduplicate (candidates ):
-            seen_ids =set ()
-            deduped =[]
-            for c in candidates :
-                cid =c .get ("id")or hashlib .md5 (c ["content"].encode ()).hexdigest ()
-                if cid not in seen_ids :
-                    seen_ids .add (cid )
-                    deduped .append (c )
-            return deduped 
+        # 2. One candidate list per collection: a single query's list as it is, several fused (RRF, weighted)
+        ws_candidates =self ._fuse_query_lists (ws_lists )
+        kb_candidates =self ._fuse_query_lists (kb_lists )
 
-        ws_candidates =deduplicate (ws_candidates )
-        kb_candidates =deduplicate (kb_candidates )
-
-        # 3. Re-rank workspace and Knowledge Base pools separately to prevent dilution
-        ws_results =self ._rerank_or_truncate (ws_candidates ,query_text ,n_results )
-        kb_results =self ._rerank_or_truncate (kb_candidates ,query_text ,n_results )
+        # 3. Re-rank workspace and Knowledge Base pools separately to prevent dilution (with a bridge: see
+        #    _rerank_or_truncate for which text each reranker reads)
+        ws_results =self ._rerank_or_truncate (ws_candidates ,query_text ,n_results ,bridge )
+        kb_results =self ._rerank_or_truncate (kb_candidates ,query_text ,n_results ,bridge )
+        if bridge :
+            for r in ws_results +kb_results :
+                r ["_bridge_query"]=bridge # source_quality.py also compares the translation's words
 
         # 4. Context compression — remove redundant sentences across chunks
         use_compression =use_context_compression if use_context_compression is not None else getattr (settings ,"RAG_CONTEXT_COMPRESSION",True )

@@ -27,7 +27,19 @@ from typing import Dict, Iterable, List, Optional
 
 RERANK_WEAK = 0.30            # lowest best score of an answerable eval question: 0.325
 RERANK_WEAK_NO_WORDS = 0.36   # ... of one that shares no word with its passages: 0.379
-VECTOR_WEAK_NO_WORDS = 0.45   # lowest best similarity of an answerable eval question: 0.452
+VECTOR_WEAK_NO_WORDS = 0.45   # lowest best similarity of an answerable eval question: 0.452 (nomic-embed-text)
+# The similarity scale depends on the embedding model: qwen3-embedding gives correct passages 0.31-0.37, where
+# nomic-embed-text gives 0.58 (eval/retrieval/intl.py, 2.7). The same 0.45 would hide correct answers there. Per model
+# a little under its lowest answerable question of that eval; a model not listed gives no "weak" from similarity alone.
+VECTOR_WEAK_NO_WORDS_BY_MODEL = {
+    "nomic-embed-text": VECTOR_WEAK_NO_WORDS,
+    "bge-m3": 0.38,
+    "snowflake-arctic-embed2": 0.25,
+    "granite-embedding": 0.60,
+    "embeddinggemma": 0.31,
+    "qwen3-embedding": 0.29,
+    "paraphrase-multilingual": 0.33,
+}
 SHARED_WORD_PASSAGES = 3
 
 # possessive words: a question about the user's own things ("my rent", "ma facture"), in the six interface languages.
@@ -40,6 +52,12 @@ _PERSONAL = {
     "it": r"\b(mio|mia|miei|mie|nostro|nostra|nostri|nostre)\b",
     # benim/bizim, or a noun with a first-person possessive ending: faturam, evim, primim, pasaportumun, iznim
     "tr": r"\b(benim|bizim)\b|\b\w{3,}(?:ım|im|um|üm|m)(?:ın|in|un|ün|ı|i|u|ü)?\b",
+    # 2.7: questions in other scripts about the user's letters (scenario test §49). Chinese and Japanese have no
+    # spaces, so no word boundaries there.
+    "ar": r"(?<!\w)(لي|عندي|علي|عليّ)(?!\w)",
+    "fa": r"(?<!\w)(من|ما)(?!\w)|\u200cام(?!\w)",
+    "zh": r"我",
+    "ja": r"私|僕|わたし|うち",
 }
 # document words; German ones also inside compounds ("Stromrechnung", "Mietvertrag")
 _DOCUMENT_WORDS = (
@@ -48,11 +66,13 @@ _DOCUMENT_WORDS = (
     r"documento|documentos|archivo|carta|factura|contrato|nómina|nomina|póliza|"
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
     r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro)\b"
+    r"|(رسالة|الرسالة|فاتورة|الفاتورة|عقد|وثيقة|مستند|خطاب|نامه|قبض|سند|قرارداد|بیمه|مالیات"
+    r"|信|账单|帳單|文件|合同|发票|發票|保险|保險|請求書|書類|手紙|契約|保険)"
     r"|(rechnung|vertrag|bescheid|schreiben|abrechnung|versicherungsschein|police\b)"
 )
 _TURKISH = re.compile(r"[ışğ]|\b(mı|mi|mu|mü|ne|kaç|nasıl|hangi|nerede|neden)\b")
 _QUESTION = re.compile(
-    r"\?|^\s*(what|when|where|who|which|how|why|is|are|do|does|did|can|could|should|"
+    r"[?？؟]|^\s*(what|when|where|who|which|how|why|is|are|do|does|did|can|could|should|"
     r"was|wann|wo|wer|wie|welche\w*|warum|ist|sind|muss|kann|darf|habe|hat|"
     r"que|quel\w*|quand|où|qui|comment|combien|pourquoi|est-ce|"
     r"qué|cuándo|dónde|quién|cómo|cuánt\w*|cuál\w*|por qué|"
@@ -60,6 +80,19 @@ _QUESTION = re.compile(
     r"ne|ne zaman|nerede|kim|nasıl|kaç|hangi|neden)\b",
     re.IGNORECASE,
 )
+
+
+def vector_threshold(embedding_model: Optional[str] = None) -> Optional[float]:
+    """The similarity under which passages without a shared word are weak, for the embedding model in use; None for a
+    model the eval has not measured."""
+    if embedding_model is None:
+        from app.services.rag_service import rag_service
+        embedding_model = rag_service.embedding_model
+    name = (embedding_model or "").lower().split("/")[-1].split(":")[0]
+    for key, value in VECTOR_WEAK_NO_WORDS_BY_MODEL.items():
+        if name == key or name.startswith(key):
+            return value
+    return None
 
 
 def best(results: Iterable[Dict], key: str) -> Optional[float]:
@@ -85,13 +118,20 @@ def shares_words(message: str, results: List[Dict]) -> Optional[bool]:
     return any(w[:5] in t for w in words for t in texts)
 
 
-def assess(results: List[Dict], message: str = "") -> Dict:
+def _with_bridge(message: str, results: List[Dict]) -> str:
+    """The question plus its translation for the search, when it had one (query_bridge.py)."""
+    bridge = next((r.get("_bridge_query") for r in results or [] if r.get("_bridge_query")), None)
+    return f"{message or ''} {bridge}".strip() if bridge else (message or "")
+
+
+def assess(results: List[Dict], message: str = "", embedding_model: Optional[str] = None) -> Dict:
     """{"weak": bool, "signal": "reranker" | "vector" | None, "best": float | None, "shared_words": bool | None}.
     No passages at all is not "weak" here: then the prompt already says there are none."""
     results = list(results or [])
     if not results:
         return {"weak": False, "signal": None, "best": None, "shared_words": None}
-    shared = shares_words(message, results)
+    # a question in another script was also searched in the documents' language (query_bridge.py): its words count
+    shared = shares_words(_with_bridge(message, results), results)
     no_words = shared is False
     score = best(results, "_rerank_score")
     if score is not None:
@@ -99,7 +139,8 @@ def assess(results: List[Dict], message: str = "") -> Dict:
         return {"weak": weak, "signal": "reranker", "best": round(score, 4), "shared_words": shared}
     sim = best(results, "_vector_sim")
     if sim is not None:
-        return {"weak": no_words and sim < VECTOR_WEAK_NO_WORDS, "signal": "vector", "best": round(sim, 4),
+        limit = vector_threshold(embedding_model)
+        return {"weak": bool(no_words and limit is not None and sim < limit), "signal": "vector", "best": round(sim, 4),
                 "shared_words": shared}
     return {"weak": False, "signal": None, "best": None, "shared_words": shared}
 
@@ -124,7 +165,8 @@ def no_good_source(results: List[Dict], message: str, *, strict_document_mode: b
     (they are answered from its summaries), a file the user named, or the list of all letters (dates and payments)."""
     if whole_document or named_files or overview or not results:
         return None
-    if not about_documents(message, strict_document_mode):
+    if not about_documents(message, strict_document_mode) and not about_documents(
+            _with_bridge("", results), strict_document_mode):
         return None
     quality = assess(results, message)
     if not quality["weak"]:
