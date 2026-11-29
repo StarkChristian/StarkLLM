@@ -47,7 +47,7 @@ test('--check-app names what is missing and passes on a complete app', () => {
 test('the signature check knows the bundled runtimes', () => {
   const allow = require('../build/unsigned-allowlist.json');
   // uv.exe carries its publisher's signature (OpenAI OpCo, LLC; 2.7.0 rc2 signing, 29 Nov 2026): it keeps it
-  assert.ok(!allow.unsignedAllowed.some((e) => /runtime/uv/.test(e.pattern)));
+  assert.ok(!allow.unsignedAllowed.some((e) => e.pattern.includes('runtime/uv/')));
   assert.ok(allow.foreignSignatureAllowed.some((e) => e.pattern === 'resources/runtime/uv/uv.exe'));
   assert.ok(allow.foreignSignatureAllowed.some((e) => e.pattern === 'resources/runtime/node/node.exe'));
 });
