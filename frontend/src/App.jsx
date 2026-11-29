@@ -19,6 +19,7 @@ import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
 import HealthBanner from './components/HealthBanner';
 import OfflineBanner, { useOffline } from './components/OfflineBanner';
+import WebTaskBanner from './components/WebTaskBanner';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -143,6 +144,8 @@ export default function App() {
   const liveWebTaskRef = useRef(null); // the running web task: { id, chatId, user, card }
   // the running task for the stop button: { chatId } or null (busy only in the task's own chat, 2.7.0 rc1 §50)
   const [webTaskBusy, setWebTaskBusy] = useState(null);
+  // the desktop app runs a web task this page does not know (it said "busy"): the bar above the chat can stop it
+  const [strayWebTask, setStrayWebTask] = useState(false);
   const webTaskStopRef = useRef(null); // ends the chat's wait for the running task soon (after "Stop" or a closed window)
   const activeChatIdRef = useRef(null);
   const offline = useOffline(token); // the fully offline switch (Settings > Privacy & network)
@@ -642,6 +645,8 @@ export default function App() {
     const live = liveWebTaskRef.current;
     if (live) {
       live.card = { ...live.card, webTask: fn(live.card.webTask) };
+      const waiting = Boolean(live.card.webTask && live.card.webTask.ask);
+      setWebTaskBusy(b => (b && Boolean(b.waiting) !== waiting ? { ...b, waiting } : b));
       setMessages(prev => (prev.some(m => m.liveId === live.id) ? prev.map(m => (m.liveId === live.id ? { ...m, webTask: live.card.webTask } : m)) : prev));
       return;
     }
@@ -820,6 +825,7 @@ export default function App() {
       const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '' });
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
+        if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
@@ -828,6 +834,7 @@ export default function App() {
         return;
       }
       if (r.id && !taskId) taskId = r.id;
+      setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
       const content = state.status === 'done' ? state.answer + pageLink
@@ -1286,6 +1293,22 @@ export default function App() {
     }
   };
   const busy = busyHere({ generating: isGenerating, task: webTaskBusy, activeChatId });
+
+  // "Stop" in the bar above another chat: ends the running web task (also one that waits for an answer); a task the
+  // page does not know gets a second stop after the grace time, which lets a run go that does not end (webtask.js)
+  const handleStopWebTaskElsewhere = () => {
+    const bridge = webTaskBridge();
+    if (!bridge) return;
+    bridge.stop();
+    if (webTaskRunningRef.current) {
+      if (webTaskStopRef.current) webTaskStopRef.current();
+      return;
+    }
+    setTimeout(() => {
+      try { bridge.stop(); } catch { /* the app is closing */ }
+      setStrayWebTask(false);
+    }, WEB_TASK_STOP_GRACE_MS);
+  };
 
 
   // ── Global Search Navigation ──
@@ -1782,6 +1805,10 @@ export default function App() {
         {activeView === 'chat' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             <OfflineBanner offline={offline} />
+            {webTaskBridge() && (
+              <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
+                onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
+            )}
             <HealthBanner token={token} />
             <ChatArea 
               messages={messages} 

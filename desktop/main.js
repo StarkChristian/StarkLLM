@@ -48,10 +48,14 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', (_event, argv) => {
+    // StarkLLM still runs without its main window (another window kept it open): starting it again brings the main
+    // window back instead of showing nothing (2.7.0 rc2 §51)
+    if ((!mainWindow || mainWindow.isDestroyed()) && app.isReady()) createMainWindow();
     // a .mcpb bundle opened while StarkLLM runs: Settings › Connections shows it and asks first (connections.js)
     for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, mainWindow);
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
       mainWindow.focus();
     }
   });

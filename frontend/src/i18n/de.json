@@ -2016,5 +2016,10 @@
   "{count} documents go into the package, {left} are left out.": "{count} Dokumente kommen in das Paket, {left} bleiben draußen.",
   "Check the list, change a category or leave a document out.": "Prüfen Sie die Liste, ändern Sie eine Kategorie oder schließen Sie ein Dokument aus.",
   "Saved. {count} document is in the package.": "Gespeichert. {count} Dokument ist im Paket.",
-  "{count} file could not be read and is not in the package.": "{count} Datei konnte nicht gelesen werden und ist nicht im Paket."
+  "{count} file could not be read and is not in the package.": "{count} Datei konnte nicht gelesen werden und ist nicht im Paket.",
+  "A web task is still running.": "Eine Web-Aufgabe läuft noch.",
+  "A web task in another chat is waiting for your answer.": "Eine Web-Aufgabe in einem anderen Chat wartet auf Ihre Antwort.",
+  "A web task is running in another chat.": "In einem anderen Chat läuft eine Web-Aufgabe.",
+  "Go to the web task": "Zur Web-Aufgabe",
+  "Stop the web task": "Web-Aufgabe anhalten"
 }

@@ -115,3 +115,16 @@ export const WEB_TASK_STOP_GRACE_MS = 5000;
 
 // The events of this task only (a task that was let go may still send its own end later)
 export const isEventOf = (taskId, e) => Boolean(e) && (!taskId || !e.id || e.id === taskId);
+
+// A web task that runs or waits outside the chat on screen (another chat, or a task the app lost track of): a bar
+// above the chat shows it with "Stop", so it never goes on without a control (2.7.0 rc2 §51: a task that waited for
+// an answer was left with "New chat"; every later web task only said "already running" until StarkLLM was restarted).
+// task: the running task ({ chatId, waiting }) or null; stray: the desktop app said "busy" for a task this page does
+// not know (the page was loaded again while a task ran).
+export function webTaskElsewhere({ task, stray, activeChatId }) {
+  if (task) {
+    if (task.chatId == null || String(task.chatId) === String(activeChatId)) return null; // its chat has the stop button
+    return { waiting: Boolean(task.waiting), chatId: task.chatId, stray: false };
+  }
+  return stray ? { waiting: false, chatId: null, stray: true } : null;
+}

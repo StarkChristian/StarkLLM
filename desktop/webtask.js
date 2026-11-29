@@ -1045,7 +1045,8 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
 let scheduleTimer = null;
 let scheduleStart = null;
 // The main window closed: no more scheduled runs, the one that runs ends now and its hidden window is closed, so
-// StarkLLM does not stay open unseen.
+// StarkLLM does not stay open unseen. The user's web-task window closes too: left open, it kept StarkLLM running
+// without a main window, and starting StarkLLM again then showed nothing (2.7.0 rc2 §51).
 function shutdown() {
   if (scheduleStart) { clearTimeout(scheduleStart); scheduleStart = null; }
   if (scheduleTimer) { clearInterval(scheduleTimer); scheduleTimer = null; }
@@ -1057,6 +1058,7 @@ function shutdown() {
   }
   stopCommands();
   closeBackgroundWindow();
+  if (win && !win.isDestroyed()) win.close();
 }
 
 function startScheduler(log) {
