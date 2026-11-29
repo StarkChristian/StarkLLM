@@ -41,7 +41,7 @@ struct UploadTests {
         let file = try UploadFile.from(try source("a.txt", Data([1])))
         let upload = UploadModel(name: "a.txt", workspace: letters)
         upload.start(file, pc: pc)
-        await until { upload.phase == .failed(String(localized: "error_not_allowed")) }
+        await until { upload.phase == .failed(String(localized: "error_not_allowed_ios")) }
         #expect(pc.notice == nil && !FileManager.default.fileExists(atPath: file.url.path))
     }
 

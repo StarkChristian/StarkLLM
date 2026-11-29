@@ -196,7 +196,7 @@ final class PCModel {
         readWaiting()
         hello = nil
         notice = nil
-        info = String(localized: "queue_saved")
+        info = String(localized: "queue_saved_ios")
         waitForPC()
         return true
     }

@@ -92,13 +92,13 @@ struct PairIntroView: View {
                 Text("pair_title")
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                Text("pair_subtitle")
+                Text("pair_subtitle_ios")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 14) {
                     Step(number: 1, text: "pair_step1")
                     Step(number: 2, text: "pair_step2")
-                    Step(number: 3, text: "pair_step3")
+                    Step(number: 3, text: "pair_step3_ios")
                 }
                 Button {
                     pairing = true

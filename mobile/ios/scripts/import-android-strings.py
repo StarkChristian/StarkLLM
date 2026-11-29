@@ -28,12 +28,11 @@ LANGUAGES = {
 
 KEYS = [
     "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
-    "pair_title", "pair_subtitle", "pair_step1", "pair_step2", "pair_step3",
+    "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
-    "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "unpair", "unpair_confirm", "add_pc",
-    "error_unreachable", "error_unreachable_away", "error_wrong_pc", "error_code_closed", "error_wrong_code",
-    "error_too_many", "error_unpaired", "error_pc_offline", "error_server", "error_not_allowed", "error_away_off",
-    "error_pair_at_home", "several_accounts",
+    "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "add_pc",
+    "error_wrong_pc", "error_code_closed", "error_wrong_code",
+    "error_server",
     "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
     "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
@@ -43,9 +42,11 @@ KEYS = [
     "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
     "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
     "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
-    "queue_title", "queue_waiting", "queue_sending", "queue_failed", "queue_cancel", "queue_saved", "queue_answered",
-    "queue_open", "queue_hint", "hold_to_talk", "recording", "transcribing", "dictation_empty",
+    "queue_title", "queue_waiting", "queue_sending", "queue_cancel", "queue_answered",
+    "queue_open", "hold_to_talk", "recording", "transcribing", "dictation_empty",
 ]
+
+# Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
 
 # texts with a number (Android <plurals>): the catalog's plural variations
 PLURALS = ["deadline_in_days"]
