@@ -7,12 +7,15 @@ struct RootView: View {
     @State private var pc: PCModel?
     @State private var tab = Tab.home
     @State private var queue: QuestionQueue
+    @State private var lock: AppLock
     @Environment(\.scenePhase) private var scenePhase
     /// why the PC is gone (it said that this device is no longer paired)
     @State private var unpairedNotice: String?
 
-    init(store: LinkStore = .live(), queue: @autoclosure () -> QuestionQueue = .live()) {
+    init(store: LinkStore = .live(), queue: @autoclosure () -> QuestionQueue = .live(),
+         lock: @autoclosure () -> AppLock = AppLock()) {
         self.store = store
+        _lock = State(initialValue: lock())
         _queue = State(initialValue: queue())
     }
 
@@ -35,10 +38,13 @@ struct RootView: View {
             NavigationStack { Placeholder(title: "nav_this_pc") }
                 .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
                 .tag(Tab.pc)
-            NavigationStack { Placeholder(title: "nav_settings") }
+            NavigationStack { SettingsView(lock: lock) }
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
+        // the first frame, before the lock's own window is there
+        .overlay { if lock.locked { Color(.systemBackground).ignoresSafeArea() } }
+        .background(LockWindow(lock: lock))
         .onAppear { if pc == nil { connect() } }
         .onChange(of: scenePhase) { _, phase in pc?.setActive(phase == .active) }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
