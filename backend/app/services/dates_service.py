@@ -169,6 +169,12 @@ NO_YEAR = re.compile(r"(?<![\d.])(?P<d>\d{1,2})\.(?P<m>\d{1,2})\.(?!\s?\d)")
 NO_YEAR_NAMED = re.compile(rf"{_DAY}\s+{_OF}(?P<mn>{_MONTH_NAMES})(?![\w])(?!\.?\s*(?:de\s+)?\d{{4}})", re.IGNORECASE)
 # "Zeitraum 01.01.2025 bis 31.12.2025", "du 01/01/2026 au 31/12/2026": the end of a period, not a deadline
 PERIOD_END = re.compile(rf"\d{{2,4}}\s*(?:{rule('period_join')})\s*$", re.IGNORECASE)
+# "Fatura Dönemi 15.10.2026 - 14.11.2026", "Abrechnungszeitraum: 01.11.2025 bis 31.10.2026": the start of a period (a
+# date right before the word that joins it to another date) and any date under the label of a period or a meter
+# reading are what the bill is about, never a day to pay (§51 tr-01). A due date never stands there.
+PERIOD_START_AFTER = re.compile(rf"^\s*(?:{rule('period_join')})\s*(?:\d{{1,2}}[./-]\d{{1,2}}[./-]\d{{2,4}}|"
+                                rf"\d{{4}}-\d{{2}}-\d{{2}}|\d{{1,2}}\.?\s+(?:{MONTH_PATTERN})(?!\w))", re.IGNORECASE)
+PERIOD_LABEL = re.compile(rf"(?<!\w)(?:{rule('period_label')})(?!\w)[^\d\n]{{0,12}}$", re.IGNORECASE)
 # the line "Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026", "Madrid, 3 de noviembre de 2026"
 PLACE_DATE = re.compile(rf"^\s*[{_UPPER}][\w .\-]{{1,40}},\s*(?:den\s+|le\s+|el\s+|il\s+|the\s+)?(?P<rest>\d.{{5,30}})$", re.MULTILINE)
 
@@ -562,8 +568,13 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 continue
             clock = TIME_OF_DAY.search(sentence[m.end():m.end() + 40])
             time_of_day = _clock(clock) if clock else None
-            # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline
+            # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
+            # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
             if PERIOD_END.search(before[-30:]):
+                continue
+            if PERIOD_LABEL.search(before[-40:]) and not BY_DATE.search(before[-22:]):
+                continue
+            if PERIOD_START_AFTER.match(sentence[m.end():m.end() + 40]) and not BY_DATE.search(before[-22:]):
                 continue
             by = BY_DATE.search(before[-22:]) or BY_DATE_AFTER.search(sentence[m.end():m.end() + 30])
             # the start of a contract is not something to do: "The contract starts on 1 April 2026"

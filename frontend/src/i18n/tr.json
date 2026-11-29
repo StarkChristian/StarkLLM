@@ -1752,6 +1752,7 @@
   "Possible scam: left out": "Olası dolandırıcılık: dahil edilmedi",
   "Same letter as another document: left out": "Başka bir belgeyle aynı mektup: dahil edilmedi",
   "Not a financial letter": "Mali bir mektup değil",
+  "Due next year: in next year's package": "Gelecek yıl ödenecek: gelecek yılın paketinde",
   "Left out by you": "Sizin tarafınızdan çıkarıldı",
   "The file could not be read": "Dosya okunamadı",
   "The list could not be loaded. Is StarkLLM running?": "Liste yüklenemedi. StarkLLM çalışıyor mu?",

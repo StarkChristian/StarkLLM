@@ -20,6 +20,7 @@ const REASON = {
   not_financial: t('Not a financial letter'),
   user: t('Left out by you'),
   missing: t('The file could not be read'),
+  next_year: t('Due next year: in next year\'s package'),
 };
 
 const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(UI_LOCALE) : '');
