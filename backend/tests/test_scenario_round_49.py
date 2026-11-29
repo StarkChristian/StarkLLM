@@ -201,9 +201,6 @@ def test_the_chat_marks_a_replaced_passage_and_adds_the_correction():
     assert not replaces_passage(new_page, kit("it/03-velanet-bolletta-fibra.txt"))
 
 
-@pytest.mark.xfail(reason="dates_service (worked on separately): 'Scadenza' on a line of its own is not joined with the "
-                          "date on the next line, so the Lucerna bills' due date is missed and the price lock 'fino al "
-                          "30/06/2027' on page 2 is read as their deadline (the cards showed 'due 30/06/2027')")
 def test_the_due_date_of_the_lucerna_bill():
     from app.services.dates_service import find_dates
     found = [(f.date, f.kind) for f in find_dates(kit(PAIRS[3][1]))]

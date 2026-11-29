@@ -147,11 +147,12 @@ RULES: Dict[str, Dict[str, str]] = {
     # the label of the date of a letter: "Datum: 03.11.2026" (never a deadline)
     "letter_date_label": {
         "de": r"datum|ausgestellt am|(?:rechnungs|beleg|ausstellungs|brief|schreib)datum",
-        "en": r"date|invoice date|issue date|date of issue|statement date|billing date|bill date",
-        "fr": rf"date|date d{_A}(?:émission|édition)|date de (?:la )?factur\w*|établi le|émis le|fait le",
+        "en": r"date|invoice date|issue date|date of issue|statement date|billing date|bill date|date of notice|"
+              r"notice date|letter date",
+        "fr": rf"date|date d{_A}(?:émission|édition|établissement)|date de la note|date du courrier|date de l{_A}avis|date de (?:la )?factur\w*|établi le|émis le|fait le",
         "es": r"fecha|fecha de (?:emisión|factura|expedición)",
-        "it": r"data|data di (?:emissione|fatturazione)|data fattura",
-        "tr": r"tarih|(?:fatura|düzenleme|belge) tarihi",
+        "it": r"data|data (?:di )?(?:emissione|fatturazione)|data fattura|data documento",
+        "tr": r"tarih|(?:fatura|düzenleme|belge|tebli[ğg]) tarihi",
     },
     # in front of the date of an earlier document: "Rechnung vom 20.10.2026", "facture du", "dated"
     "document_date_ref": {
@@ -234,6 +235,48 @@ RULES: Dict[str, Dict[str, str]] = {
     "replaces_of": {
         "de": r"vom", "en": r"of|dated", "fr": r"du|en date du|datée du", "es": r"del|de fecha|con fecha",
         "it": r"del|in data",
+    },
+    # an objection or appeal against the letter: "appeal by 20 December", "Einspruch bis", "recours avant", "ricorso
+    # entro", "recurso hasta", "itiraz". Its date is a deadline to act, never the day an amount is due (§49: a tax of
+    # £3,391.70 was paired with the appeal date). dates_service gives such a date the kind "objection" and no amount.
+    "objection": {
+        "en": r"appeal\w*|objection|object to|dispute (?:this|the) (?:decision|notice|assessment|calculation)",
+        "de": r"einspruch\w*|widerspruch\w*|widersprechen|rechtsbehelf\w*|klage erheben",
+        "fr": r"contest\w*|réclamation|recours|opposition",
+        "es": r"recurso|recurrir|alegaciones|impugna\w*",
+        "it": r"ricors\w*|impugna\w*|opposizione|autotutela",
+        "tr": r"itiraz\w*|dava aç\w*",
+    },
+    # opting out of a contract that renews: "if you do not want to renew, tell us by ...", "Kündigung bis", "disdetta
+    # entro". The date is the last day to say so, not a payment: the premium in the sentence before is not due then.
+    "opt_out": {
+        "en": r"do not (?:want|wish) to renew|not to renew|cancel\w*|terminat\w*|give (?:us )?notice",
+        "de": r"k[üu]e?ndig\w*|nicht verlängern|nicht fortsetzen",
+        "fr": r"r[ée]sili\w*|ne (?:souhaitez|voulez) pas (?:renouveler|reconduire)|pr[ée]avis",
+        "es": r"no desea renovar|oponerse a la prórroga|preaviso|rescind\w*|dar de baja|darse de baja",
+        "it": r"disdett\w*|non desidera rinnovare|recesso|recedere|preavviso",
+        "tr": r"yenilemek istemiyorsan\w*|fesih\w*|iptal\w*",
+    },
+    # the verbs of paying: a sentence with one asks for money, whatever else it says
+    "pay_verb": {
+        "en": r"pay|payable|paid by",
+        "de": r"zahlen|bezahlen|überweisen|zahlbar",
+        "fr": r"payer|régler|payable",
+        "es": r"pagar|abonar|pagadero",
+        "it": r"pagare|versare|pagabile",
+        "tr": r"ödeyiniz|ödenmeli\w*|ödeme yap\w*|ödenecek",
+    },
+    # how long a price or a contract runs, not something to do: "le prix est fixe jusqu'au 31/12/2027", "prezzo bloccato
+    # fino al 30/06/2027", "si rinnova automaticamente fino al 31/01/2033" (§49: shown as deadlines in 2027 and 2033)
+    "valid_until": {
+        "en": r"price\w* (?:is |are |will be |stays? |remains? )?(?:fixed|guaranteed|locked|frozen)|fixed[- ]price|"
+              r"price guarantee|renews? automatically",
+        "de": r"preisgarantie|festpreis|preis\w* (?:ist |bleibt |sind |bleiben )?(?:fest|garantiert|stabil)|"
+              r"verlängert sich (?:automatisch|stillschweigend)",
+        "fr": r"prix [^.]{0,40}?(?:fixe|garanti|bloqué)|se renouvelle\w* (?:automatiquement|tacitement) jusqu",
+        "es": r"precio [^.]{0,40}?(?:fijo|garantizado|congelado)|se renueva automáticamente hasta",
+        "it": r"bloccat\w*|prezzo [^.]{0,40}?(?:fisso|garantito)|si rinnova automaticamente fino",
+        "tr": r"fiyat\w* .{0,40}?sabit|sabit fiyat|otomatik olarak yenilen\w*",
     },
     # a corrected letter says so (services/corrections.py): "Korrigierte Rechnung", "facture rectificative",
     # "bolletta rettificativa", "factura rectificativa", "düzeltme faturası", "corrected bill", "ersetzt", "replaces"

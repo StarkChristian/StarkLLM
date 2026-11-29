@@ -15,7 +15,7 @@ from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackend
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
-    is_payment_question, letter_rows, named_letters, overview_block, relative_time,
+    asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, language_name
@@ -24,6 +24,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import untrusted
 from app.services import source_quality
+from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
@@ -337,6 +338,22 @@ def answer_language_code(message: str, ui_language: Optional[str] = None) -> Opt
     return _LANGUAGE_CODES.get(language_of(message) or "") or ((ui_language or "").lower().split("-")[0] or None)
 
 
+def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
+    """(the text to search with, the workspace files to prefer) for a follow-up question: the question before it and
+    the documents its answer used (services/follow_up.py). The messages after the question being answered now (a first
+    answer when two models are compared) are not looked at."""
+    rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id)
+            .order_by(models.Message.created_at.desc()).limit(12).all())
+    rows.reverse()
+    cut = next((i for i in range(len(rows) - 1, -1, -1) if rows[i].role == "user" and rows[i].content == message),
+               len(rows))
+    question, docs = previous_turn([(m.role, m.content, m.sources) for m in rows[:cut]])
+    ids = [doc_id for scope, doc_id in docs if scope == "ws"]
+    paths = [p for (p,) in db.query(models.Document.filepath).filter(
+        models.Document.workspace_id == workspace_id, models.Document.id.in_(ids)).all()] if ids else []
+    return search_text(message, question), paths
+
+
 def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, message: str = "",
                    payment_question: bool = False, today: Optional[date] = None, lang: Optional[str] = None):
     """(prompt block, letters listed): the deadlines, payments and appointments in the user's letters.
@@ -355,8 +372,11 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # (by sender or file name); a small model otherwise took another letter's date from the list. Question words
     # never name a letter: "antes" and "payer" did, and a French and a Spanish answer missed two bills (N50).
     named = named_letters(message, rows) if message else []
-    if payment_question and rows and not (named and len(named) < len(rows)):
-        return overview_block(today, rows, lang), rows
+    # a question about a period ("What do I have to pay in December?") is about every letter with a payment in it,
+    # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
+    period = asked_period(message, today) if payment_question and message else None
+    if payment_question and rows and (period or not (named and len(named) < len(rows))):
+        return overview_block(today, rows, lang, message=message), rows
     if not dates:
         return "", []
     if named:
@@ -1198,6 +1218,18 @@ async def chat(
             is_rag_intent = True  # Web search behaves like RAG intent
 
         matched_filepaths = []
+        # a follow-up ("Und wie viel mehr kostet sie dann als bisher?") is searched with the question before it, and
+        # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
+        # sources and invented an amount)
+        retrieval_query = req.message
+        if req.chat_id and is_follow_up(req.message):
+            try:
+                retrieval_query, matched_filepaths = _follow_up_context(db, chat_obj.id, req.workspace_id, req.message)
+                if matched_filepaths:
+                    logger.info(f"Follow-up question: {len(matched_filepaths)} document(s) of the previous answer kept")
+            except Exception as e:
+                logger.warning(f"follow-up context skipped: {e}")
+                retrieval_query, matched_filepaths = req.message, []
 
         # ---- Do we have any documents the question could be about?
         # Retrieval must not depend on English trigger words in the message: as soon as the user has indexed
@@ -1281,7 +1313,7 @@ async def chat(
                     rag_service.query_merged,
                     workspace_id=req.workspace_id,
                     user_id=current_user.id,
-                    query_text=req.message,
+                    query_text=retrieval_query,
                     use_kb=use_kb_for_this_request,
                     n_results=n_results,
                     max_ws_chars=max_ws_chars,

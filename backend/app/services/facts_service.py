@@ -237,10 +237,10 @@ def dates(pages: Dict[int, str]) -> List[Dict]:
     reference = date.fromisoformat(written) if written else None
     hint = date_order_evidence(full)  # a date on another page can show how slash dates are written
     for page in sorted(pages):
-        for f in find_dates(pages[page] or "", reference, hint):
+        for f in find_dates(pages[page] or "", reference, hint, written=written):
             out.append(_fact(f.date, page, f.text, kind=f.kind, amount=f.amount, time=f.time, line=f.line,
                              **({"ambiguous": True, "readings": f.readings, "literal": f.literal} if f.ambiguous else {}),
-                             **({"notice": f.notice} if f.notice else {})))
+                             **({"notice": f.notice} if f.notice else {}), **({"cancel": True} if f.cancel else {})))
     return out
 
 

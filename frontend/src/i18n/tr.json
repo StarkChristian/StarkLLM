@@ -1996,5 +1996,8 @@
   "a document": "bir belge",
   "For example: Our home": "Örneğin: Evimiz",
   "Name of the new shared workspace": "Yeni ortak çalışma alanının adı",
-  "Create shared workspace": "Ortak çalışma alanı oluştur"
+  "Create shared workspace": "Ortak çalışma alanı oluştur",
+  "Objection deadline": "İtiraz süresi",
+  "Letters of the workspace {name}": "{name} çalışma alanının mektupları",
+  "Letters of the workspace {name} and of the knowledge base": "{name} çalışma alanının ve bilgi tabanının mektupları"
 }

@@ -1996,5 +1996,8 @@
   "a document": "ein Dokument",
   "For example: Our home": "Zum Beispiel: Unser Zuhause",
   "Name of the new shared workspace": "Name des neuen gemeinsamen Arbeitsbereichs",
-  "Create shared workspace": "Gemeinsamen Arbeitsbereich anlegen"
+  "Create shared workspace": "Gemeinsamen Arbeitsbereich anlegen",
+  "Objection deadline": "Einspruchsfrist",
+  "Letters of the workspace {name}": "Briefe des Arbeitsbereichs {name}",
+  "Letters of the workspace {name} and of the knowledge base": "Briefe des Arbeitsbereichs {name} und der Wissensdatenbank"
 }
