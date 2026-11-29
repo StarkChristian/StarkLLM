@@ -281,6 +281,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.NOT_ALLOWED -> R.string.error_not_allowed
         Problem.AWAY_OFF -> R.string.error_away_off
         Problem.PAIR_AT_HOME -> R.string.error_pair_at_home
+        Problem.SENT -> R.string.error_sent
         Problem.SERVER, null -> R.string.error_server
     }
 )

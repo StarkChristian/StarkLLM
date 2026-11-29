@@ -33,6 +33,7 @@
     <string name="error_unpaired">Questo telefono non è più associato al PC. Associatelo di nuovo.</string>
     <string name="error_pc_offline">StarkLLM sul PC è completamente offline, quindi ora non accetta il telefono.</string>
     <string name="error_server">StarkLLM sul PC non è riuscito a farlo. Riprovate tra un momento.</string>
+    <string name="error_sent">La connessione si è interrotta dopo l\'invio al PC. Non viene inviato una seconda volta; appena il PC è di nuovo raggiungibile, controllate se è arrivato.</string>
     <string name="several_accounts">StarkLLM sul PC non ha un account connesso per questo telefono. Apri StarkLLM sul PC e accedi. Se il PC ha più account, abbina di nuovo il telefono mentre il tuo account è connesso sul PC.</string>
     <string name="workspaces">Aree di lavoro</string>
     <string name="no_workspaces">Ancora nessuna area di lavoro. Createne una in StarkLLM sul vostro PC.</string>
@@ -47,6 +48,7 @@
     <string name="stop">Interrompi</string>
     <string name="thinking">Lettura dei documenti…</string>
     <string name="answer_failed">La risposta si è interrotta.</string>
+    <string name="answer_sent_waiting">Inviato, in attesa della risposta…</string>
     <string name="unverified_quotes">StarkLLM non ha trovato queste parole citate nei documenti. Verificatele prima di farvi affidamento:</string>
     <string name="pc_version">StarkLLM %1$s sul PC</string>
     <string name="unpair">Dissocia questo telefono</string>
@@ -222,6 +224,8 @@
     <string name="queue_waiting">In attesa del PC; verrà inviata quando sarà raggiungibile</string>
     <string name="queue_sending">Invio al PC…</string>
     <string name="queue_failed">Il PC non ha accettato questa domanda.</string>
+    <string name="queue_interrupted">L\'invio si è interrotto. Il PC potrebbe averla già, quindi non viene reinviata da sola.</string>
+    <string name="queue_send_again">Invia di nuovo</string>
     <string name="queue_cancel">Annullare questa domanda</string>
     <string name="queue_saved">Il PC non è raggiungibile. La vostra domanda resta su questo telefono e verrà inviata appena il PC sarà raggiungibile.</string>
     <string name="queue_answered">Risposta pronta</string>

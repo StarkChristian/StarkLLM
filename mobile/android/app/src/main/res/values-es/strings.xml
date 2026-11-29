@@ -33,6 +33,7 @@
     <string name="error_unpaired">Este teléfono ya no está vinculado con el PC. Vuelva a vincularlo.</string>
     <string name="error_pc_offline">StarkLLM en el PC está completamente sin conexión, así que ahora no acepta el teléfono.</string>
     <string name="error_server">StarkLLM en el PC no pudo hacerlo. Inténtelo de nuevo en un momento.</string>
+    <string name="error_sent">La conexión se cortó después de enviar esto al PC. No se envía una segunda vez; cuando el PC vuelva a estar disponible, compruebe si ha llegado.</string>
     <string name="several_accounts">StarkLLM en el PC no tiene ninguna cuenta con sesión iniciada para este teléfono. Abra StarkLLM en el PC e inicie sesión. Si el PC tiene varias cuentas, vuelva a vincular el teléfono mientras su cuenta tiene la sesión iniciada en el PC.</string>
     <string name="workspaces">Espacios de trabajo</string>
     <string name="no_workspaces">Aún no hay espacios de trabajo. Cree uno en StarkLLM en su PC.</string>
@@ -47,6 +48,7 @@
     <string name="stop">Detener</string>
     <string name="thinking">Leyendo los documentos…</string>
     <string name="answer_failed">La respuesta se cortó.</string>
+    <string name="answer_sent_waiting">Enviado, esperando la respuesta…</string>
     <string name="unverified_quotes">StarkLLM no encontró estas palabras citadas en los documentos. Compruébelas antes de confiar en ellas:</string>
     <string name="pc_version">StarkLLM %1$s en el PC</string>
     <string name="unpair">Desvincular este teléfono</string>
@@ -222,6 +224,8 @@
     <string name="queue_waiting">Esperando al PC; se enviará cuando esté disponible</string>
     <string name="queue_sending">Enviando al PC…</string>
     <string name="queue_failed">El PC no aceptó esta pregunta.</string>
+    <string name="queue_interrupted">El envío se interrumpió. Puede que el PC ya la tenga, por eso no se vuelve a enviar sola.</string>
+    <string name="queue_send_again">Enviar de nuevo</string>
     <string name="queue_cancel">Cancelar esta pregunta</string>
     <string name="queue_saved">No se puede acceder al PC. Su pregunta se queda en este teléfono y se enviará en cuanto el PC esté disponible.</string>
     <string name="queue_answered">Respondida</string>
