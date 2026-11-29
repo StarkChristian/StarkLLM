@@ -46,3 +46,17 @@ test('the page and the tool card use the desktop app\'s rules, not their own', (
   assert.match(card, /disabled=\{Boolean\(jsonError\) \|\| blockedByCheck/);
   assert.match(settings, /s\.id === 'connections' && !hasConnections\(\)/);
 });
+
+test("removing a connection asks in the app, in the app language (2.7.0 rc2: English text with Windows buttons)", () => {
+  const jsx = readFileSync(new URL("../src/components/McpServers.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(jsx, /window\.confirm|\bconfirm\(/);
+  assert.match(jsx, /<ConfirmDialog/);
+  assert.match(jsx, /onClick=\{\(\) => setRemoving\(s\)\}/);
+  const keys = [...jsx.matchAll(/\bt\(\x27([^\x27]+)\x27/g)].map((m) => m[1]);
+  const asked = ["Remove the tool server “{name}”?", "Remove"].concat(keys.filter((k) => k.startsWith("StarkLLM stops it")));
+  assert.equal(asked.length, 3);
+  for (const code of ["de", "es", "fr", "it", "tr"]) {
+    const dict = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), "utf8"));
+    for (const k of asked) assert.ok(dict[k], `${code}: ${k}`);
+  }
+});
