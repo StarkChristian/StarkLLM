@@ -2026,5 +2026,12 @@
   "Stop the web task": "停止网页任务",
   "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "助手没有指定文件夹。StarkLLM 已填入此连接的文件夹：{folder}",
   "The assistant left out {args}. StarkLLM filled it in.": "助手遗漏了 {args}。StarkLLM 已将其补上。",
-  "The result was sent to the assistant.": "结果已发送给助手。"
+  "The result was sent to the assistant.": "结果已发送给助手。",
+  "A terminal task in another chat is waiting for your answer.": "另一个对话中的终端任务正在等待您的回答。",
+  "A terminal task is running in another chat.": "另一个对话中有终端任务正在运行。",
+  "Go to the terminal task": "前往终端任务",
+  "Stop the terminal task": "停止终端任务",
+  "A terminal task is already running or waiting for your answer. Wait for it or stop it.": "已有终端任务正在运行或等待您的回答。请等待其完成或将其停止。",
+  "StarkLLM sent this tool result to the assistant:": "StarkLLM 已将此工具结果发送给助手：",
+  "Sent to the assistant by StarkLLM": "由 StarkLLM 发送给助手"
 }

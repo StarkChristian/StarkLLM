@@ -21,6 +21,7 @@ const os = require('os');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { runTask } = require('./webtask-core');
+const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
@@ -31,7 +32,8 @@ const { t, language } = require('./i18n');
 const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
 const PARTITION = 'persist:starkllm-web';
 const START_PAGE = 'https://duckduckgo.com/';
-const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish' };
+// the interface languages; a task is answered in its own language when that can be told (task-language.js, §53)
+const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish', ar: 'Arabic', fa: 'Persian', zh: 'Chinese', ja: 'Japanese' };
 
 let win = null;
 let current = null; // { id, signal, sender, scheduled?, tabId? }
@@ -1006,7 +1008,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   try {
     const rules = readRules();
     const r = await runTask({
-      task: s.task, language: LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow), llm: ollamaChat(s.model, abort.signal),
+      task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow), llm: ollamaChat(s.model, abort.signal),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => rules[host] || rules[host.replace(/^www\./, '')] || '', saveSiteRule: () => {},
       maxSteps: 20, maxMinutes: 8,
@@ -1129,7 +1131,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
       if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); }
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null });
     });
-    const language = LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
+    const language = taskLanguage(task) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
     const prev = opts.previous && typeof opts.previous === 'object'
       ? { task: String(opts.previous.task || '').slice(0, 2000), answer: String(opts.previous.answer || '').slice(0, 4000) }

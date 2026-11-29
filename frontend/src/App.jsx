@@ -37,7 +37,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { t, language } from './i18n';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf } from './utils/webTask';
+import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, NEW_CHAT_MODES } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -561,6 +561,10 @@ export default function App() {
       setChats(prev => [newChat, ...prev]);
       setActiveChatId(newChat.id);
       setImageFollowUp(null);
+      // every mode switch is off in a new chat (§53): Terminal, Compare models, Web task
+      setUseWebTask(NEW_CHAT_MODES.useWebTask);
+      setUseTerminal(NEW_CHAT_MODES.useTerminal);
+      setCompareModel(NEW_CHAT_MODES.compareModel);
       setActiveView('chat');
       setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
     } catch (err) {
@@ -741,7 +745,8 @@ export default function App() {
     if (webTaskRunningRef.current) {
       // one task at a time; the running one (maybe in another chat) keeps its card
       setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() },
-        { role: 'assistant', content: t('A web task is already running. Wait for it or stop it.'), timestamp: new Date() }]);
+        { role: 'assistant', content: webTaskRunningRef.current === 'terminal' ? t('A terminal task is already running or waiting for your answer. Wait for it or stop it.')
+          : t('A web task is already running. Wait for it or stop it.'), timestamp: new Date() }]);
       return;
     }
     const messagesBefore = messages;
@@ -793,8 +798,10 @@ export default function App() {
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
-    setWebTaskBusy({ chatId: taskChatId });
-    webTaskRunningRef.current = true;
+    // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
+    const terminalTask = isTerminalTask({ useTerminal, terminalFolder });
+    setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
+    webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
     let state = initialWebTask();
     let off = () => {};
     let taskId = '';

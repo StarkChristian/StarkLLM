@@ -338,7 +338,8 @@ _LANGUAGE_CODES = {name: code for code, name in reversed(list(LANGUAGE_NAMES.ite
 # The last line a model reads before it answers, in the language of the question: with English instructions, a
 # Japanese question was answered in English (2.7.0 rc1, ja-01). Arabic in escapes (docs/RULES.md, R2).
 NATIVE_REMINDERS = {
-    "Japanese": "日本語で回答してください。英語では回答しないでください。",
+    # §53 (ja-02): a Japanese question of mostly kanji was answered in Chinese once; the reminder names Chinese too
+    "Japanese": "日本語で回答してください。中国語や英語では回答しないでください。",
     "Chinese": "请用中文回答，不要用英文回答。",
     "Korean": "한국어로 답변해 주세요. 영어로 답변하지 마세요.",
     "Arabic": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
@@ -1892,6 +1893,9 @@ WEB SEARCH
                          + (f"; when the message is too short to tell (one word, a number), answer in {_ui_lang}" if _ui_lang else
                             "; when the message is too short to tell, answer in the language of the documents")
                          + ". Names, amounts, dates and reference numbers from a document stay exactly as written in it.\n")
+        if _lang == "Japanese":
+            # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
+            language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
         # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
         _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get(_lang or _ui_lang or "")
         if _polite:

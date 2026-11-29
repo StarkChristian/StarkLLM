@@ -12,13 +12,15 @@ import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
+import ToolResultNote from './ToolResultNote';
+import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
 import { citedSources, readableSource } from '../utils/sources';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
-import { t, language } from '../i18n';
+import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
@@ -108,6 +110,10 @@ async function voicesFor(token) {
   return voiceList;
 }
 
+// "Result of the tool {tool}:" in every UI language: a tool result written while the interface had another language
+// is still shown as a tool result (§53)
+const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
+
 function isRTL(text) {
   if (!text) return false;
   const rtlRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
@@ -193,7 +199,8 @@ const ChatMessageRenderer = React.memo(({
   onRemember,
   onOpenMemory,
   chatId,
-  isLatest
+  isLatest,
+  toolResult
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
   const contentSegments = msg.role === 'assistant' ? parseContentWithToolCalls(msg.content) : null;
@@ -216,6 +223,9 @@ const ChatMessageRenderer = React.memo(({
   }, [msg.id, token, localFeedback, onFeedback]);
 
   const shown = citedSources(msg);
+
+  // a tool result StarkLLM sent to the assistant: not a bubble of the user ("You wrote: …", §53), but a folded card
+  if (toolResult) return <ToolResultNote tool={toolResult.tool} body={toolResult.body} />;
 
   return (
     <div className={`${styles.messageWrapper} ${msg.role === 'user' ? styles.user : ''} ${msg.role === 'system' ? styles.system : ''}`}>
@@ -963,6 +973,7 @@ export default function ChatArea({
               onOpenMemory={onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
+              toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
             />
           ))}
           <div ref={messagesEndRef} />
