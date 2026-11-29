@@ -6,6 +6,9 @@ on:
   pull_request:
     paths:
       - "mobile/ios/**"
+      - "relay/**"
+      - "desktop/phonelink.js"
+      - "desktop/phone-relay.js"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]
@@ -44,6 +47,20 @@ jobs:
           device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
           xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
             -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM.xcresult CODE_SIGNING_ALLOWED=NO
+      # the packages on macOS too: there the relay test runs against relay/server.js and desktop/phonelink.js with
+      # Node (the Simulator cannot start programs)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+      - name: Relay dependencies
+        working-directory: relay
+        run: npm ci --no-audit --no-fund
+      - name: Package tests (macOS, with the relay)
+        run: |
+          export STARKLLM_NODE="$(command -v node)"
+          node --version
+          (cd Packages/StarkCore && swift test)
+          (cd Packages/StarkLink && swift test)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

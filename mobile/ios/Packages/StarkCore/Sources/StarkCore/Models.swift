@@ -1,0 +1,337 @@
+import Foundation
+
+// The JSON of the phone link (desktop/phonelink.js) and the engine calls it allows. Fields the PC may leave out get the
+// same defaults as in the Android app (`Models.kt`); unknown fields are ignored.
+
+/// the header that carries the device token
+public let deviceHeader = "X-StarkLLM-Device"
+
+extension KeyedDecodingContainer {
+    func value<T: Decodable>(_ key: Key, _ fallback: T) throws -> T {
+        try decodeIfPresent(T.self, forKey: key) ?? fallback
+    }
+}
+
+public struct PairRequest: Codable, Equatable, Sendable {
+    public var code: String
+    public var name: String
+    /// the earlier pairing of this phone with the same PC: the PC replaces it instead of listing the phone twice
+    public var replaces: String?
+    public var replacesToken: String?
+
+    enum CodingKeys: String, CodingKey { case code, name, replaces, replacesToken = "replaces_token" }
+
+    public init(code: String, name: String, replaces: String? = nil, replacesToken: String? = nil) {
+        self.code = code
+        self.name = name
+        self.replaces = replaces
+        self.replacesToken = replacesToken
+    }
+
+    // explicitNulls = false on Android: absent fields are left out, not sent as null
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(code, forKey: .code)
+        try c.encode(name, forKey: .name)
+        try c.encodeIfPresent(replaces, forKey: .replaces)
+        try c.encodeIfPresent(replacesToken, forKey: .replacesToken)
+    }
+}
+
+public struct PairResponse: Decodable, Equatable, Sendable {
+    public var deviceID: String
+    public var token: String
+    public var pcName: String
+    public var version: String
+    public var level: String
+
+    enum CodingKeys: String, CodingKey { case deviceID = "device_id", token, pcName = "pc_name", version, level }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        deviceID = try c.decode(String.self, forKey: .deviceID)
+        token = try c.decode(String.self, forKey: .token)
+        pcName = try c.value(.pcName, "")
+        version = try c.value(.version, "")
+        level = try c.value(.level, "work")
+    }
+}
+
+public struct Hello: Decodable, Equatable, Sendable {
+    public var pcName: String
+    public var version: String
+    public var deviceID: String
+    public var signedIn: Bool
+    /// what this phone may do, set on the PC: ask, work or manage; older PCs send none (= work)
+    public var level: String
+    /// this answer came through the StarkLLM relay (2.6)
+    public var viaRelay: Bool
+    /// the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay)
+    public var via: String
+
+    enum CodingKeys: String, CodingKey {
+        case pcName = "pc_name", version, deviceID = "device_id", signedIn = "signed_in", level, viaRelay = "via_relay", via
+    }
+
+    public init(pcName: String = "", version: String = "", deviceID: String = "", signedIn: Bool = false,
+                level: String = "work", viaRelay: Bool = false, via: String = "") {
+        (self.pcName, self.version, self.deviceID, self.signedIn) = (pcName, version, deviceID, signedIn)
+        (self.level, self.viaRelay, self.via) = (level, viaRelay, via)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(pcName: try c.value(.pcName, ""), version: try c.value(.version, ""),
+                  deviceID: try c.value(.deviceID, ""), signedIn: try c.value(.signedIn, false),
+                  level: try c.value(.level, "work"), viaRelay: try c.value(.viaRelay, false), via: try c.value(.via, ""))
+    }
+
+    /// the way this answer came, for the top bar ("Connected · away · direct")
+    public var route: Route {
+        if via == "direct" { return .direct }
+        if via == "relay" || viaRelay { return .relay }
+        return .home
+    }
+}
+
+public struct Workspace: Codable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var name: String
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        name = try c.value(.name, "")
+    }
+}
+
+public struct ChatSummary: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var title: String
+    public var pinned: Bool
+    public var createdAt: String
+
+    enum CodingKeys: String, CodingKey { case id, title, pinned = "is_pinned", createdAt = "created_at" }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        title = try c.value(.title, "")
+        pinned = try c.value(.pinned, false)
+        createdAt = try c.value(.createdAt, "")
+    }
+}
+
+public struct Deadline: Decodable, Equatable, Sendable {
+    public var key: String
+    public var date: String
+    public var kind: String
+    public var amount: String?
+    public var sender: String?
+    public var title: String?
+    public var filename: String?
+    public var text: String
+    public var days: Int
+    /// overdue, today, soon, upcoming: the PC's state; the phone never counts days itself
+    public var state: String
+    public var done: Bool
+    public var workspaceID: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case key, date, kind, amount, sender, title, filename, text, days, state, done, workspaceID = "workspace_id"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        key = try c.decode(String.self, forKey: .key)
+        date = try c.decode(String.self, forKey: .date)
+        kind = try c.value(.kind, "deadline")
+        amount = try c.decodeIfPresent(String.self, forKey: .amount)
+        sender = try c.decodeIfPresent(String.self, forKey: .sender)
+        title = try c.decodeIfPresent(String.self, forKey: .title)
+        filename = try c.decodeIfPresent(String.self, forKey: .filename)
+        text = try c.value(.text, "")
+        days = try c.value(.days, 0)
+        state = try c.value(.state, "upcoming")
+        done = try c.value(.done, false)
+        workspaceID = try c.decodeIfPresent(Int.self, forKey: .workspaceID)
+    }
+}
+
+public struct Deadlines: Decodable, Equatable, Sendable {
+    public var today: String
+    public var deadlines: [Deadline]
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        today = try c.value(.today, "")
+        deadlines = try c.value(.deadlines, [])
+    }
+
+    enum CodingKeys: String, CodingKey { case today, deadlines }
+}
+
+public struct RecentDocument: Decodable, Equatable, Identifiable, Sendable {
+    public var id: Int
+    public var filename: String
+    public var workspace: String?
+    public var workspaceID: Int?
+    public var added: String?
+    public var sender: String?
+    public var letterKind: String?
+    public var askedAmount: String?
+    public var letterAmount: String?
+    /// the PC found signs of a scam: shown with a warning and without its amount
+    public var suspicious: Bool
+    /// the letter contains a hidden note to AI assistants, which the PC ignored
+    public var aiNote: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id, filename, workspace, workspaceID = "workspace_id", added, sender, letterKind = "letter_kind"
+        case askedAmount = "asked_amount", letterAmount = "letter_amount", suspicious, aiNote = "ai_note"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        filename = try c.value(.filename, "")
+        workspace = try c.decodeIfPresent(String.self, forKey: .workspace)
+        workspaceID = try c.decodeIfPresent(Int.self, forKey: .workspaceID)
+        added = try c.decodeIfPresent(String.self, forKey: .added)
+        sender = try c.decodeIfPresent(String.self, forKey: .sender)
+        letterKind = try c.decodeIfPresent(String.self, forKey: .letterKind)
+        askedAmount = try c.decodeIfPresent(String.self, forKey: .askedAmount)
+        letterAmount = try c.decodeIfPresent(String.self, forKey: .letterAmount)
+        suspicious = try c.value(.suspicious, false)
+        aiNote = try c.value(.aiNote, false)
+    }
+}
+
+public struct Home: Decodable, Equatable, Sendable {
+    public var today: String
+    public var recent: [RecentDocument]
+
+    enum CodingKeys: String, CodingKey { case today, recent }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        today = try c.value(.today, "")
+        recent = try c.value(.recent, [])
+    }
+}
+
+public struct InboxCount: Decodable, Sendable {
+    public var newCount: Int
+    enum CodingKeys: String, CodingKey { case newCount = "new_count" }
+    public init(from decoder: Decoder) throws {
+        newCount = try decoder.container(keyedBy: CodingKeys.self).value(.newCount, 0)
+    }
+}
+
+public struct ModelList: Decodable, Sendable {
+    public var models: [String]
+    enum CodingKeys: String, CodingKey { case models }
+    public init(from decoder: Decoder) throws {
+        models = try decoder.container(keyedBy: CodingKeys.self).value(.models, [])
+    }
+}
+
+public struct Transcription: Decodable, Sendable {
+    public var text: String
+    enum CodingKeys: String, CodingKey { case text }
+    public init(from decoder: Decoder) throws {
+        text = try decoder.container(keyedBy: CodingKeys.self).value(.text, "")
+    }
+}
+
+public struct NewChat: Decodable, Equatable, Sendable {
+    public var id: Int
+    public var title: String
+    enum CodingKeys: String, CodingKey { case id, title }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int.self, forKey: .id)
+        title = try c.value(.title, "")
+    }
+}
+
+public struct UploadResult: Decodable, Equatable, Sendable {
+    public var id: Int
+    public var filename: String
+    public var status: String
+    enum CodingKeys: String, CodingKey { case id, filename, status }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.value(.id, 0)
+        filename = try c.value(.filename, "")
+        status = try c.value(.status, "")
+    }
+}
+
+public struct DoneRequest: Encodable, Sendable {
+    public var key: String
+    public var done: Bool
+    public init(key: String, done: Bool) {
+        self.key = key
+        self.done = done
+    }
+}
+
+public struct ActionResult: Decodable, Sendable {
+    public var ok: Bool
+    public var action: String
+    enum CodingKeys: String, CodingKey { case ok, action }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        ok = try c.value(.ok, false)
+        action = try c.value(.action, "")
+    }
+}
+
+/// `POST /api/v1/chat/`: the answer is a plain text stream; the chat's id comes in the `X-Chat-ID` header
+public struct ChatRequest: Encodable, Equatable, Sendable {
+    public var workspaceID: Int
+    public var chatID: Int?
+    public var message: String
+    public var stream: Bool
+    public var language: String?
+    public var model: String?
+    public var useKnowledgeBase: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case workspaceID = "workspace_id", chatID = "chat_id", message, stream, language, model
+        case useKnowledgeBase = "use_knowledge_base"
+    }
+
+    public init(workspaceID: Int, chatID: Int? = nil, message: String, stream: Bool = true, language: String? = nil,
+                model: String? = nil, useKnowledgeBase: Bool = false) {
+        (self.workspaceID, self.chatID, self.message, self.stream) = (workspaceID, chatID, message, stream)
+        (self.language, self.model, self.useKnowledgeBase) = (language, model, useKnowledgeBase)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(workspaceID, forKey: .workspaceID)
+        try c.encodeIfPresent(chatID, forKey: .chatID)
+        try c.encode(message, forKey: .message)
+        try c.encode(stream, forKey: .stream)
+        try c.encodeIfPresent(language, forKey: .language)
+        try c.encodeIfPresent(model, forKey: .model)
+        try c.encode(useKnowledgeBase, forKey: .useKnowledgeBase)
+    }
+}
+
+/// The models the phone offers: not embedding models (they cannot answer), and not Ollama's cloud models, which run on
+/// Ollama's servers: a question from the phone would leave the home (backend/app/core/netguard.py is_cloud_model).
+public func isChatModel(_ name: String) -> Bool {
+    !name.lowercased().contains("embed") && !isCloudModel(name)
+}
+
+/// The same rule as is_cloud_model in backend/app/core/netguard.py: "gpt-oss:120b-cloud", "kimi-k2:1t-cloud", "x:cloud"
+public func isCloudModel(_ name: String) -> Bool {
+    let n = name.lowercased()
+    guard !n.isEmpty else { return false }
+    let afterSlash = n.split(separator: "/", omittingEmptySubsequences: false).last.map(String.init) ?? n
+    let afterColon = n.split(separator: ":", omittingEmptySubsequences: false).last.map(String.init) ?? n
+    return n.hasSuffix(":cloud") || n.hasSuffix("-cloud") || afterSlash.contains(":cloud") || afterColon.contains("-cloud")
+}

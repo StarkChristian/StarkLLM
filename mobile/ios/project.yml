@@ -8,6 +8,11 @@ options:
   developmentLanguage: en
   createIntermediateGroups: true
   groupSortPosition: top
+packages:
+  StarkCore:
+    path: Packages/StarkCore
+  StarkLink:
+    path: Packages/StarkLink
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -25,6 +30,9 @@ targets:
     platform: iOS
     sources:
       - path: StarkLLM
+    dependencies:
+      - package: StarkCore
+      - package: StarkLink
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app
@@ -59,4 +67,6 @@ schemes:
     test:
       targets:
         - StarkLLMTests
+        - package: StarkCore/StarkCoreTests
+        - package: StarkLink/StarkLinkTests
       gatherCoverageData: false

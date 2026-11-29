@@ -1,0 +1,146 @@
+import Foundation
+import NIOCore
+import NIOHTTP1
+
+/// One HTTP/1.1 request to the PC's phone link
+public struct LinkRequest: Sendable {
+    public var method: HTTPMethod
+    public var path: String
+    public var headers: [(String, String)]
+    public var body: Data?
+
+    public init(_ method: HTTPMethod, _ path: String, headers: [(String, String)] = [], body: Data? = nil) {
+        self.method = method
+        self.path = path
+        self.headers = headers
+        self.body = body
+    }
+
+    public static func json(_ method: HTTPMethod, _ path: String, _ value: some Encodable) throws -> LinkRequest {
+        LinkRequest(method, path, headers: [("Content-Type", "application/json")], body: try JSONEncoder().encode(value))
+    }
+
+    /// A multipart form with one file and plain fields (upload, dictation), as OkHttp's MultipartBody.FORM
+    public static func multipart(_ path: String, file: Data, fileName: String, mimeType: String,
+                                 fields: [(String, String)] = []) -> LinkRequest {
+        let boundary = "starkllm-" + UUID().uuidString
+        var body = Data()
+        func add(_ s: String) { body.append(Data(s.utf8)) }
+        for (name, value) in fields {
+            add("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n")
+        }
+        let safeName = fileName.replacingOccurrences(of: "\"", with: "%22").replacingOccurrences(of: "\r", with: "")
+            .replacingOccurrences(of: "\n", with: "")
+        add("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(safeName)\"\r\nContent-Type: \(mimeType)\r\n\r\n")
+        body.append(file)
+        add("\r\n--\(boundary)--\r\n")
+        return LinkRequest(.POST, path, headers: [("Content-Type", "multipart/form-data; boundary=\(boundary)")], body: body)
+    }
+}
+
+/// The PC's answer: the status and headers at once, the body as it arrives (an answer of the model streams in).
+public struct LinkResponse: Sendable {
+    public let status: Int
+    public let headers: HTTPHeaders
+    public let body: AsyncThrowingStream<Data, Error>
+    let channel: Channel
+
+    public var isSuccess: Bool { (200..<300).contains(status) }
+
+    /// "Stop": closes the connection, which ends the answer on both sides
+    public func cancel() { channel.close(promise: nil) }
+
+    /// the whole body, at most `limit` bytes
+    public func collect(limit: Int = 8 << 20) async throws -> Data {
+        var all = Data()
+        for try await part in body {
+            all.append(part)
+            if all.count > limit { cancel(); throw LinkError.tooLarge }
+        }
+        return all
+    }
+}
+
+public enum LinkError: Error, Sendable {
+    case tooLarge
+    case closed
+    /// the relay did not connect the PC: off, not allowed away from home, or not running
+    case relayRefused(String)
+    /// the PC said no to a direct connection (or the key expired)
+    case directRefused(String)
+}
+
+/// The end of the pipeline: hands the response head to `head` and its body to the stream.
+final class ResponseHandler: ChannelInboundHandler, @unchecked Sendable {
+    typealias InboundIn = HTTPClientResponsePart
+
+    private let head: EventLoopPromise<HTTPResponseHead>
+    private let continuation: AsyncThrowingStream<Data, Error>.Continuation
+    private var gotHead = false
+    private var ended = false
+
+    init(head: EventLoopPromise<HTTPResponseHead>, continuation: AsyncThrowingStream<Data, Error>.Continuation) {
+        self.head = head
+        self.continuation = continuation
+    }
+
+    func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+        switch unwrapInboundIn(data) {
+        case .head(let h):
+            gotHead = true
+            head.succeed(h)
+        case .body(var buffer):
+            if let bytes = buffer.readBytes(length: buffer.readableBytes) { continuation.yield(Data(bytes)) }
+        case .end:
+            ended = true
+            continuation.finish()
+            context.close(promise: nil)
+        }
+    }
+
+    func errorCaught(context: ChannelHandlerContext, error: Error) {
+        fail(error)
+        context.close(promise: nil)
+    }
+
+    func channelInactive(context: ChannelHandlerContext) {
+        fail(LinkError.closed)
+        context.fireChannelInactive()
+    }
+
+    private func fail(_ error: Error) {
+        if !gotHead { gotHead = true; head.fail(error) }
+        if !ended { ended = true; continuation.finish(throwing: error) }
+    }
+}
+
+/// Text that streams in: UTF-8 is decoded as far as it is complete (a character can be split between two pieces).
+public struct UTF8Stream: Sendable {
+    private var pending = Data()
+    public private(set) var text = ""
+
+    public init() {}
+
+    public mutating func append(_ data: Data) {
+        pending.append(data)
+        // a UTF-8 character is at most 4 bytes: try the whole buffer, then up to 3 bytes less
+        for cut in 0...min(3, pending.count) {
+            if let s = String(data: pending.prefix(pending.count - cut), encoding: .utf8) {
+                text += s
+                pending = Data(pending.suffix(cut))
+                return
+            }
+        }
+        // not UTF-8 at all (more than one character's bytes and none decodes): shown as U+FFFD, not kept forever
+        if pending.count > 4 {
+            text += String(decoding: pending, as: UTF8.self)
+            pending = Data()
+        }
+    }
+
+    /// the end: bytes that never became a character are shown as U+FFFD
+    public mutating func finish() {
+        if !pending.isEmpty { text += String(decoding: pending, as: UTF8.self) }
+        pending = Data()
+    }
+}
