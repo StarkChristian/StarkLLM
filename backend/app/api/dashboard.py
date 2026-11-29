@@ -379,20 +379,14 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
 
 
 def replaced_documents(pages_of) -> list:
-    """For each document: True when a later letter of the same sender says it replaces it
-    ("ersetzt die Abrechnung vom 20.10.2026")."""
-    from app.services.dates_service import letter_date, replaced_letters, sender
+    """For each document: True when a later letter of the same sender says it replaces it, by the old letter's number
+    or date ("ersetzt die Rechnung Nr. ZM-2026-1187 vom 12.11.2026", "annule et remplace la facture n° FB-2611-30482",
+    "sostituisce e annulla la bolletta n. LE-26-0918832"); services/corrections.py has the rules."""
+    from app.services.corrections import replaced_flags
     from app.services.facts_service import is_long_document
-    replaced, letters = set(), []
-    for pages in pages_of:
-        if is_long_document(pages):
-            letters.append((None, None))  # a book is no letter: reading all of it on every home page cost seconds
-            continue
-        full = "\n".join(text for _, text in sorted(pages.items()))
-        letters.append((sender(full), letter_date(full)))
-        for when in replaced_letters(full):
-            replaced.add((sender(full), when))
-    return [bool(letter[1] and letter in replaced) for letter in letters]
+    # a book is no letter: reading all of it on every home page cost seconds
+    return replaced_flags([None if is_long_document(pages) else "\n".join(text for _, text in sorted(pages.items()))
+                           for pages in pages_of])
 
 
 def _describe_letter(item: dict, facts: dict, pages: dict):

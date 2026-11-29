@@ -235,6 +235,27 @@ RULES: Dict[str, Dict[str, str]] = {
         "de": r"vom", "en": r"of|dated", "fr": r"du|en date du|datée du", "es": r"del|de fecha|con fecha",
         "it": r"del|in data",
     },
+    # a corrected letter says so (services/corrections.py): "Korrigierte Rechnung", "facture rectificative",
+    # "bolletta rettificativa", "factura rectificativa", "düzeltme faturası", "corrected bill", "ersetzt", "replaces"
+    "correction": {
+        "de": r"korrigiert\w*|korrektur\w*|rechnungskorrektur|berichtigt\w*|berichtigung|ersetzt|ersetzen",
+        "en": r"corrected|correction|amended|replaces|supersedes",
+        "fr": r"rectificati(?:ve|f)|rectifiée?|corrigée?|annule et remplace|remplace",
+        "es": r"rectificativa|rectificada|corregida|sustituye|reemplaza",
+        "it": r"rettificativa|rettifica|corretta|sostituisce|annulla e sostituisce|sostituisce e annulla",
+        "tr": r"düzeltme|düzeltilmiş|düzeltilen|yerine geçer\w*|yerine geçmektedir",
+    },
+    # the label of the customer or account number: the same on every letter of one sender to one customer
+    "customer_number_label": {
+        "de": r"kundennummer|kunden-nr\.?|kundennr\.?|kunden-nummer|vertragsnummer|vertragskonto|mitgliedsnummer|"
+              r"versicherungsnummer|versicherungsschein-nr\.?",
+        "en": r"account number|account no\.?|customer number|customer no\.?|customer reference|policy number",
+        "fr": r"n°\s*(?:de\s*)?client|numéro (?:de )?client|référence client|n°\s*(?:de\s*)?contrat|numéro de contrat",
+        "es": r"n\.?\s*[º°o]\.?\s*(?:de\s*)?cliente|número de cliente|n\.?\s*[º°o]\.?\s*(?:de\s*)?contrato|"
+              r"número de contrato",
+        "it": r"codice cliente|cod\. cliente|numero cliente|n\. cliente|codice utente|numero contratto",
+        "tr": r"müşteri no|müşteri numarası|abone no|abone numarası|sözleşme no|sözleşme numarası|tesisat no",
+    },
     # words for the end of a period: "01.01.2026 bis 31.12.2026"
     "period_join": {"*": r"bis|-|–|—|au|al|a|to|through|until|hasta|kadar"},
 }
