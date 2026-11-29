@@ -5412,6 +5412,72 @@
         }
       }
     },
+    "permission_notifications_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تحتاج التذكيرات إلى إذن لعرض الإشعارات. يمكنك السماح به في الإعدادات."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen brauchen die Erlaubnis für Mitteilungen. Sie können sie in den Einstellungen erteilen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders need permission to show notifications. You can allow it in Settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los recordatorios necesitan permiso para mostrar notificaciones. Puede permitirlo en Ajustes."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏یادآورها به اجازهٔ نمایش اعلان نیاز دارند. می‌توانید در تنظیمات اجازه دهید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les rappels ont besoin de l’autorisation d’afficher des notifications. Vous pouvez l’accorder dans les réglages."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "I promemoria hanno bisogno del permesso di mostrare notifiche. Potete concederlo nelle Impostazioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "リマインダーには通知の許可が必要です。設定で許可できます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar’dan izin verebilirsiniz."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "提醒需要显示通知的权限。您可以在设置中允许。"
+          }
+        }
+      }
+    },
     "permission_title": {
       "extractionState": "manual",
       "localizations": {
@@ -6321,6 +6387,267 @@
           "stringUnit": {
             "state": "translated",
             "value": "刷新"
+          }
+        }
+      }
+    },
+    "reminder_public_text": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏افتح StarkLLM لرؤيته."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen Sie StarkLLM, um sie zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open StarkLLM to see it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra StarkLLM para verlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏برای دیدن آن StarkLLM را باز کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez StarkLLM pour la voir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprite StarkLLM per vederla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM を開いて確認してください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görmek için StarkLLM'i açın."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 StarkLLM 查看。"
+          }
+        }
+      }
+    },
+    "reminder_public_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تذكير بموعد نهائي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerung an eine Frist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadline reminder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio de plazo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏یادآور مهلت"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel d'échéance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria di scadenza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限のリマインダー"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih hatırlatıcısı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截止日期提醒"
+          }
+        }
+      }
+    },
+    "reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تذكيرات المواعيد النهائية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen an Fristen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadline reminders"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorios de plazos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏یادآور مهلت‌ها"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappels d'échéances"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promemoria delle scadenze"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限のリマインダー"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son tarih hatırlatıcıları"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "截止日期提醒"
+          }
+        }
+      }
+    },
+    "reminders_hint_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏عندما يكون هذا الجهاز في المنزل، يسأل الكمبيوتر من حين لآخر. يقرر iOS متى، وليس أثناء قفل الجهاز. دون خدمة سحابية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn dieses Gerät zu Hause ist, fragt es ab und zu den PC. iOS entscheidet, wann, und nicht bei gesperrtem Gerät. Kein Cloud-Dienst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When this device is at home, it asks the PC now and then. iOS decides when, and not while the device is locked. No cloud service."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cuando este dispositivo está en casa, consulta al PC de vez en cuando. iOS decide cuándo, y no con el dispositivo bloqueado. Sin servicio en la nube."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏وقتی این دستگاه در خانه است، گاهی از رایانه می‌پرسد. زمان آن را iOS تعیین می‌کند و هنگام قفل بودن دستگاه انجام نمی‌شود. بدون سرویس ابری."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l’appareil est verrouillé. Aucun service cloud."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quando questo dispositivo è a casa, interroga il PC di tanto in tanto. iOS decide quando, e non con il dispositivo bloccato. Nessun servizio cloud."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "このデバイスが自宅にあるとき、ときどき PC に確認します。タイミングは iOS が決め、デバイスのロック中は確認しません。クラウドサービスは使いません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bu cihaz evdeyken ara sıra bilgisayara sorar. Zamanına iOS karar verir; cihaz kilitliyken sorulmaz. Bulut hizmeti yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "这台设备在家时会不时查询电脑。何时查询由 iOS 决定，设备锁定时不会查询。不使用云服务。"
           }
         }
       }

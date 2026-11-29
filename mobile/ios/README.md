@@ -27,7 +27,7 @@ CI: `.github/workflows/ios.yml` runs the same on every pull request that changes
 
 `StarkLLMWidget` shows what the app last wrote into the App Group `group.com.starkllm.app` (`Shared/WidgetData.swift`).
 On a real device the group needs the owner's development team; without it the widget stays empty and the app works.
-`*.entitlements` and the widget's `Info.plist` are written by XcodeGen from `project.yml`.
+`*.entitlements` and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
 
 ## Texts
 

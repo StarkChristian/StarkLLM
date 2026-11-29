@@ -33,6 +33,15 @@ targets:
     sources:
       - path: StarkLLM
       - path: Shared
+    # the keys Xcode cannot generate from build settings; the rest is generated (INFOPLIST_KEY_...)
+    info:
+      path: StarkLLM/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # the reminders (off by default)
+        BGTaskSchedulerPermittedIdentifiers: [com.starkllm.app.deadlines]
+        UIBackgroundModes: [fetch]
     entitlements:
       path: StarkLLM/StarkLLM.entitlements
       properties:
