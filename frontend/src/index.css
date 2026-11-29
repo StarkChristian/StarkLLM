@@ -1061,6 +1061,9 @@ table tr:hover td {
 
 /* Every paragraph of a message takes the direction of its own first letters, so mixed answers read correctly. */
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
+/* a paragraph whose first word has the other direction than most of its words ("StarkLLM" in front of a Persian
+   question) gets dir from utils/bidi.js (paragraphDirections): that direction, not the first letter's */
+.bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, td, th)[dir] { unicode-bidi: isolate; }
 
 /* Code, file paths, web addresses, e-mail addresses and numbers to type stay left to right in right-to-left text. */
 [dir="rtl"] :is(pre, code, kbd, samp) { direction: ltr; unicode-bidi: isolate; }

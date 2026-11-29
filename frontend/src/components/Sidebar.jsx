@@ -13,6 +13,7 @@ import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../uti
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
+import { pageDirection, textDirection } from '../utils/bidi';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -300,7 +301,8 @@ export default function Sidebar({
             >
               <MessageCircle size={13} className={styles.chatIcon} />
               <div className={styles.chatInfo}>
-                <span className={styles.chatName} dir="auto">
+                {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
+                <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
                   {!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title}
                 </span>
