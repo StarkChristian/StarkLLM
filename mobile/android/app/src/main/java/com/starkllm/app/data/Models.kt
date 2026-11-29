@@ -39,7 +39,38 @@ data class Hello(
     val level: String = "work",
     /** this answer came through the StarkLLM relay: the phone is away from home (2.6) */
     @SerialName("via_relay") val viaRelay: Boolean = false,
+    /** the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay) */
+    val via: String = "",
 )
+
+/** the way the last answer came, for the top bar ("Connected · away · direct") */
+val Hello.route: Route
+    get() = when {
+        via == "direct" -> Route.DIRECT
+        via == "relay" || viaRelay -> Route.RELAY
+        else -> Route.HOME
+    }
+
+/** The PC's direct ways for this phone (POST /phone/v1/direct/offer, desktop/phone-direct.js) */
+@Serializable
+data class DirectOffer(
+    @SerialName("key_id") val keyId: String,
+    val key: String,
+    @SerialName("expires_in") val expiresIn: Int = 900,
+    /** the PC has an IPv6 address: the phone may try the IPv6 way */
+    val ipv6: Boolean = false,
+    /** a port on the PC's home router, when the user turned it on there */
+    val mapped: DirectAddress? = null,
+)
+
+@Serializable
+data class DirectAddress(val host: String, val port: Int)
+
+@Serializable
+data class PunchRequest(val address: String, val port: Int)
+
+@Serializable
+data class PunchAnswer(val host: String = "", val port: Int = 0)
 
 @Serializable
 data class Workspace(val id: Int, val name: String = "")

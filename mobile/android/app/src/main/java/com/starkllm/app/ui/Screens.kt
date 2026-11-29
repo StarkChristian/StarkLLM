@@ -75,12 +75,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.annotation.StringRes
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.Shared
 import com.starkllm.app.UiState
+import com.starkllm.app.data.Hello
 import com.starkllm.app.data.Problem
+import com.starkllm.app.data.Route
+import com.starkllm.app.data.route
 import kotlinx.coroutines.launch
 
 internal val CardShape = RoundedCornerShape(14.dp)
@@ -241,7 +245,7 @@ internal fun StatusLine(state: UiState) {
         val ok = state.hello != null
         Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (ok) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            if (ok) stringResource(if (state.hello?.viaRelay == true) R.string.connected_away else R.string.connected) else stringResource(R.string.not_connected),
+            if (ok) stringResource(connectedText(state.hello)) else stringResource(R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -417,3 +421,11 @@ internal fun StarkScaffold(
     // transparent, so the theme's pattern shows; the text colour must then be given (it would be black)
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )
+
+/** "Connected", "Connected · away · direct" or "Connected · away · via relay": the way the last answer came */
+@StringRes
+internal fun connectedText(hello: Hello?): Int = when (hello?.route) {
+    Route.DIRECT -> R.string.connected_away_direct
+    Route.RELAY -> R.string.connected_away
+    else -> R.string.connected
+}
