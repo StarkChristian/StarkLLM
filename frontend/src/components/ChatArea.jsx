@@ -25,6 +25,7 @@ import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
+import { cjkEmphasis } from '../utils/markdownCjk';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 
@@ -102,6 +103,7 @@ const md = new MarkdownIt({
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
 blockRemoteImages(md);
+cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
 // a paragraph that starts with a word of the other direction ("StarkLLM" in front of a Persian question) takes the
 // direction of most of its words, like the message box (utils/bidi.js)
 paragraphDirections(md);

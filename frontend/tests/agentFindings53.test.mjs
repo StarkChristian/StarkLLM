@@ -62,11 +62,11 @@ test('2: a task with the terminal is a terminal task; the bar names it with its 
   assert.match(app, /webTaskRunningRef\.current === 'terminal' \? t\('A terminal task is already running/);
 });
 
-test('5: a new chat starts with every mode switch off', () => {
-  assert.deepEqual({ ...NEW_CHAT_MODES }, { useWebTask: false, useTerminal: false, compareModel: '' });
+test('5: a new chat starts with every mode switch off (the handler itself: tests/chatModes54.test.mjs)', () => {
+  assert.deepEqual({ ...NEW_CHAT_MODES }, { useWebTask: false, useTerminal: false, compareModel: '', comparePicking: false });
   const start = app.indexOf('const handleNewChat = async');
   const body = app.slice(start, app.indexOf('const handleDeleteChat', start));
-  for (const call of ['setUseWebTask(NEW_CHAT_MODES.useWebTask)', 'setUseTerminal(NEW_CHAT_MODES.useTerminal)', 'setCompareModel(NEW_CHAT_MODES.compareModel)']) {
+  for (const call of ['useWebTask: setUseWebTask', 'useTerminal: setUseTerminal', 'compareModel: setCompareModel', 'comparePicking: setComparePicking']) {
     assert.ok(body.includes(call), call);
   }
 });
