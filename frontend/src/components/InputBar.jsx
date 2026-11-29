@@ -7,10 +7,13 @@ import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
 import { isSingular } from '../utils/taxPack';
-import { isWebTaskTemplate, webTaskBridge } from '../utils/webTask';
+import { isWebTaskTemplate, webTaskBridge, terminalChip } from '../utils/webTask';
 import { boxDirection, pageDirection, splitAround } from '../utils/bidi';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
+// the entry of the second-model list that turns comparing off (no model has this name)
+const COMPARE_OFF = ' off';
+
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
@@ -18,7 +21,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
-  const [comparePicking, setComparePicking] = useState(false);
+  // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
+  const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
   const openComparePicker = async () => {
     setComparePicking(true);
@@ -281,13 +285,26 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             {t('Terminal')}
           </button>
         )}
-        {terminalFolder && (
-          <span className={`${styles.kbToggle} ${useTerminal ? styles.kbToggleOn : ''}`} title={terminalFolder.folder}>
-            <button type="button" onClick={onToggleTerminal} aria-pressed={Boolean(useTerminal)}
-              title={useTerminal ? t('Terminal on: click to turn it off') : t('Terminal off: click to work in this folder')}
+        {terminalChip({ terminalFolder, useTerminal }) === 'off' && (
+          // §54: off looks like every other switch that is off; the kept folder is in the tooltip and is used on a click
+          <button
+            className={styles.kbToggle}
+            onClick={onToggleTerminal}
+            aria-pressed={false}
+            title={`${t('Terminal off: click to work in this folder')}\n${terminalFolder.folder}`}
+            type="button"
+          >
+            <TerminalSquare size={16} />
+            {t('Terminal')}
+          </button>
+        )}
+        {terminalChip({ terminalFolder, useTerminal }) === 'on' && (
+          <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} title={terminalFolder.folder}>
+            <button type="button" onClick={onToggleTerminal} aria-pressed={true}
+              title={t('Terminal on: click to turn it off')}
               style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, font: 'inherit' }}>
               <TerminalSquare size={16} />
-              {useTerminal ? t('Terminal ON: {folder}', { folder: terminalFolder.name }) : t('Terminal: {folder}', { folder: terminalFolder.name })}
+              {t('Terminal ON: {folder}', { folder: terminalFolder.name })}
             </button>
             <button type="button" onClick={onClearTerminalFolder} title={t('Stop using this folder')} aria-label={t('Stop using this folder')}
               style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
@@ -310,17 +327,29 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </button>
         )}
         {onSetCompareModel && !compareModel && comparePicking && (
-          <select
-            className={styles.kbToggle}
-            autoFocus
-            value=""
-            aria-label={t('Second model')}
-            onChange={(e) => { onSetCompareModel(e.target.value); setComparePicking(false); }}
-            onBlur={() => setComparePicking(false)}
-          >
-            <option value="" disabled>{t('Second model…')}</option>
-            {installedModels.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
+          // §54: with no model chosen yet the picker had no way off; now "Turn comparing off" in the list, the × and Esc
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <select
+              className={styles.kbToggle}
+              autoFocus
+              value=""
+              aria-label={t('Second model')}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v && v !== COMPARE_OFF) onSetCompareModel(v);
+                setComparePicking(false);
+              }}
+              onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setComparePicking(false); } }}
+            >
+              <option value="" disabled>{t('Second model…')}</option>
+              <option value={COMPARE_OFF}>{t('Turn comparing off')}</option>
+              {installedModels.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+            <button type="button" className={styles.kbToggle} onClick={() => setComparePicking(false)}
+              title={t('Turn comparing off')} aria-label={t('Turn comparing off')}>
+              <X size={14} />
+            </button>
+          </span>
         )}
         {compareModel && (
           <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} role="status">

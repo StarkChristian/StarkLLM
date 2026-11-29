@@ -10,6 +10,7 @@ import { t, language } from '../i18n';
 import { speechLanguage } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
 import { blockRemoteImages } from '../utils/markdown';
+import { cjkEmphasis } from '../utils/markdownCjk';
 import DialogBox from './DialogBox';
 
 // Written out per tab so the German check sees every text (a template with the tab id was never translated).
@@ -20,7 +21,7 @@ const focusPlaceholder = (tab) => ({
   comparison: t('Optional: a question or angle for this comparison...'),
 })[tab] || t('Optional: a question or angle for this briefing...');
 
-const md = blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true }));
+const md = cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true })));
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
 

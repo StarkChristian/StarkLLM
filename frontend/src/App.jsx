@@ -37,7 +37,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { t, language } from './i18n';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, NEW_CHAT_MODES } from './utils/webTask';
+import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -128,6 +128,10 @@ export default function App() {
   const [useWebSearch, setUseWebSearch] = useState(false);
   // a second local model that answers the same question, to compare (docs/roadmap-2026-12.md, R4); '' is off
   const [compareModel, setCompareModel] = useState('');
+  // the picker of the second model is open ("Second model…"); a mode of the chat like the others (§54)
+  const [comparePicking, setComparePicking] = useState(false);
+  // ...and it closes when the user goes to another chat
+  useEffect(() => { setComparePicking(false); }, [activeChatId]);
   // Web tasks (docs/web-tasks.md): only in the desktop app, which has the browser window
   const [useWebTask, setUseWebTask] = useState(false);
   // the terminal of tasks: a project folder the user chose in the folder dialog of the desktop app
@@ -546,27 +550,23 @@ export default function App() {
   };
 
   const handleNewChat = async () => {
-    if (!activeWorkspace) return;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
     try {
-      const res = await fetch(`/api/v1/chat/sessions/${activeWorkspace.id}`, {
-        method: 'POST',
-        headers: getHeaders()
+      // every mode switch is off in a new chat (§53, §54): Terminal, Compare models with its picker, Web task
+      await createNewChat({
+        workspace: activeWorkspace,
+        fetch: (...a) => fetch(...a),
+        headers: getHeaders(),
+        abort: () => { if (abortControllerRef.current) abortControllerRef.current.abort(); },
+        onUnauthorized: handleLogout,
+        modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
+        onCreated: (newChat) => {
+          setChats(prev => [newChat, ...prev]);
+          setActiveChatId(newChat.id);
+          setImageFollowUp(null);
+          setActiveView('chat');
+          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
+        },
       });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const newChat = await res.json();
-      setChats(prev => [newChat, ...prev]);
-      setActiveChatId(newChat.id);
-      setImageFollowUp(null);
-      // every mode switch is off in a new chat (§53): Terminal, Compare models, Web task
-      setUseWebTask(NEW_CHAT_MODES.useWebTask);
-      setUseTerminal(NEW_CHAT_MODES.useTerminal);
-      setCompareModel(NEW_CHAT_MODES.compareModel);
-      setActiveView('chat');
-      setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
     } catch (err) {
       console.error('Error creating chat:', err);
     }
@@ -1857,6 +1857,8 @@ export default function App() {
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
               onSetCompareModel={setCompareModel}
+              comparePicking={comparePicking}
+              onSetComparePicking={setComparePicking}
               onSendMessage={handleSendMessage} 
               onFileUpload={handleFileUpload}
               useKb={useKb}
