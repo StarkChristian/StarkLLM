@@ -793,7 +793,7 @@ export default function DocumentManager({
                       </div>
                     </div>
                     <div className={styles.docItemBody}>
-                      <span className={styles.docItemName} title={doc.filename}>{doc.filename}</span>
+                      <span className={styles.docItemName} title={doc.filename} dir="auto">{doc.filename}</span>
                       <div className={styles.docItemMeta}>
                         <span>{formatBytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
@@ -830,7 +830,7 @@ export default function DocumentManager({
                 {/* Details Header & Actions */}
                 <div className={styles.detailsHeader}>
                   <div className={styles.detailsTitleWrap}>
-                    <h3 className={styles.detailsTitle}>{selectedDoc.filename}</h3>
+                    <h3 className={styles.detailsTitle} dir="auto">{selectedDoc.filename}</h3>
                     <StatusBadge status={selectedDoc.status} />
                   </div>
 

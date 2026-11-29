@@ -1067,10 +1067,18 @@ table tr:hover td {
 [dir="rtl"] input:is([type="url"], [type="email"], [type="number"], [type="tel"]) { direction: ltr; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
 
+/* §53: names, file names, IDs, paths, model names, e-mail addresses and amounts are islands with their own direction
+   (<bdi> in the components, utils/bidi.js); the text of a document is not the UI: each paragraph takes the direction
+   of its own first letters, so an English letter stays left to right in the Arabic UI. */
+bdi { unicode-bidi: isolate; }
+.doc-text { unicode-bidi: plaintext; text-align: start; }
+
 /* Icons that point (arrows, chevrons, send, sign out, undo) point the other way in right-to-left; logos, play and
    pause, and pictures of things are not mirrored. scale (not transform) keeps any rotation an icon already has. */
 [dir="rtl"] :is(.lucide-chevron-right, .lucide-chevron-left, .lucide-chevrons-right, .lucide-chevrons-left,
   .lucide-arrow-right, .lucide-arrow-left, .lucide-send, .lucide-send-horizontal, .lucide-log-out, .lucide-log-in,
   .lucide-undo-2, .lucide-redo-2, .lucide-corner-down-left, .lucide-reply) { scale: -1 1; }
-/* Japanese: lines break between phrases, not inside a word (Chromium 119+, else as before) */
-:root:lang(ja) :is(h1, h2, h3, h4, p, button, label) { word-break: auto-phrase; }
+/* Japanese: lines break between phrases, not inside a word (Chromium 119+, else as before); a phrase longer than its
+   box still breaks instead of running out of it. Chinese and Japanese: no line starts with a small kana, "。" or "、". */
+:root:lang(ja) :is(h1, h2, h3, h4, p, button, label, li, a, th, td, dt, dd, legend, summary) { word-break: auto-phrase; overflow-wrap: break-word; }
+:root:lang(ja), :root:lang(zh) { line-break: strict; }

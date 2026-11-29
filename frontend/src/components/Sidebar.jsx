@@ -11,7 +11,7 @@ import { SidebarStatusDot } from './SystemStatusWidget';
 import EmptyState from './EmptyState';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { serverDate } from '../utils/time';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
 
 const NAV_ITEMS = [
@@ -343,7 +343,7 @@ export default function Sidebar({
                     </button>
                     {chatFolders.map(f => (
                       <button key={f.id} className={styles.moveDropdownItem} onClick={() => { onMoveChat(chat.id, f.id); setMovingChatId(null); }}>
-                        <Folder size={12} /> {f.name}
+                        <Folder size={12} /> <bdi>{f.name}</bdi>
                       </button>
                     ))}
                   </div>
@@ -406,7 +406,7 @@ export default function Sidebar({
             <Icon size={18} className={styles.navIcon} />
             <span>{label}</span>
             {id === 'inbox' && inboxCount > 0 && (
-              <span className={styles.navBadge} title={t('{count} new letters', { count: inboxCount })}><span aria-hidden="true">{inboxCount}</span><span className="sr-only">{t('{count} new letters', { count: inboxCount })}</span></span>
+              <span className={styles.navBadge} title={t('{count} new letters', { count: inboxCount })}><span aria-hidden="true">{count(inboxCount)}</span><span className="sr-only">{t('{count} new letters', { count: inboxCount })}</span></span>
             )}
             {activeView === id && <ChevronRight size={14} className={styles.navChevron} />}
           </button>
@@ -426,7 +426,7 @@ export default function Sidebar({
                 style={{ marginInlineStart: 'auto', position: 'relative' }}
               >
                 <Users size={12} />
-                {householdInvites > 0 && <span className={styles.navBadge} style={{ position: 'absolute', top: -6, insetInlineEnd: -8 }}>{householdInvites}</span>}
+                {householdInvites > 0 && <span className={styles.navBadge} style={{ position: 'absolute', top: -6, insetInlineEnd: -8 }}>{count(householdInvites)}</span>}
               </button>
             )}
             <button
@@ -476,7 +476,7 @@ export default function Sidebar({
                   }}
                 >
                   {ws.shared ? <Users size={13} aria-label={t('Shared workspace')} /> : <FolderOpen size={13} />}
-                  <span>{ws.name}</span>
+                  <span dir="auto">{ws.name}</span>
                 </button>
               ))}
             </div>
@@ -586,7 +586,7 @@ export default function Sidebar({
                           >
                             <ChevronDown size={12} className={`${styles.folderChevron} ${isCollapsed ? styles.collapsed : ''}`} />
                             <Folder size={12} className={styles.folderIcon} />
-                            <span className={styles.folderName}>{folder.name}</span>
+                            <span className={styles.folderName} dir="auto">{folder.name}</span>
                           </button>
                           
                           <div className={styles.folderActions} onClick={e => e.stopPropagation()}>
@@ -651,7 +651,7 @@ export default function Sidebar({
             aria-expanded={!docsCollapsed}
           >
             <span className={styles.sectionLabel}>
-              {t('Documents')}{workspaceDocs.length > 0 ? ` (${workspaceDocs.length})` : ''}
+              {t('Documents')}{workspaceDocs.length > 0 ? ` (${count(workspaceDocs.length)})` : ''}
             </span>
             <ChevronDown
               size={12}
@@ -689,7 +689,7 @@ export default function Sidebar({
           <Cpu size={18} className={styles.modelIcon} />
           <div className={styles.modelDetails}>
             <span className={styles.modelLabel}>{t('AI Model')}</span>
-            <span className={styles.modelValue}>{currentModel || t('Select Model...')}</span>
+            <span className={styles.modelValue}>{currentModel ? <bdi>{currentModel}</bdi> : t('Select Model...')}</span>
           </div>
           <Sparkles size={14} className={styles.modelSparkle} />
         </button>
@@ -707,7 +707,7 @@ export default function Sidebar({
             <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon, #c084fc)' }} />
             <div className={styles.modelDetails}>
               <span className={styles.modelLabel}>{t('AI Studio')}</span>
-              <span className={styles.modelValue} style={{ color: 'var(--studio-text, #a78bfa)' }}>Podcast • Briefing • Quiz</span>
+              <span className={styles.modelValue} style={{ color: 'var(--studio-text, #a78bfa)' }}>{t('Podcast • Briefing • Quiz')}</span>
             </div>
           </button>
         </div>

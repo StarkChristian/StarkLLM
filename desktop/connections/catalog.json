@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "note": "Connections catalog (docs/connections.md). Checked by desktop/test/connections.test.js. Every package is pinned to an exact version; texts in en, de, es, fr, it, tr (formal address).",
+  "note": "Connections catalog (docs/connections.md). Checked by desktop/test/connections.test.js. Every package is pinned to an exact version; texts in en, de, es, fr, it, tr, ar, fa, zh, ja (formal address).",
   "texts": {
-    "folder": { "en": "Folder", "de": "Ordner", "es": "Carpeta", "fr": "Dossier", "it": "Cartella", "tr": "Klasör" },
-    "repository": { "en": "Repository folder", "de": "Repository-Ordner", "es": "Carpeta del repositorio", "fr": "Dossier du dépôt", "it": "Cartella del repository", "tr": "Depo klasörü" },
-    "allowWrite": { "en": "Allow changes", "de": "Änderungen erlauben", "es": "Permitir cambios", "fr": "Autoriser les modifications", "it": "Consentire le modifiche", "tr": "Değişikliklere izin ver" },
-    "allowWriteHint": { "en": "Off: the assistant can only read. On: tools that change things can be turned on, and each call still asks you.", "de": "Aus: Der Assistent kann nur lesen. An: Werkzeuge, die etwas ändern, lassen sich einschalten, und jeder Aufruf fragt Sie weiterhin.", "es": "Desactivado: el asistente solo puede leer. Activado: se pueden activar herramientas que cambian cosas, y cada llamada le sigue preguntando.", "fr": "Désactivé : l'assistant peut seulement lire. Activé : les outils qui modifient peuvent être activés, et chaque appel vous demande toujours votre accord.", "it": "Disattivato: l'assistente può solo leggere. Attivato: si possono attivare gli strumenti che modificano, e ogni chiamata Le chiede comunque conferma.", "tr": "Kapalı: asistan yalnızca okuyabilir. Açık: değişiklik yapan araçlar açılabilir ve her çağrı yine size sorar." },
-    "apiKey": { "en": "API key", "de": "API-Schlüssel", "es": "Clave de API", "fr": "Clé d'API", "it": "Chiave API", "tr": "API anahtarı" },
-    "token": { "en": "Access token", "de": "Zugriffstoken", "es": "Token de acceso", "fr": "Jeton d'accès", "it": "Token di accesso", "tr": "Erişim belirteci" },
-    "password": { "en": "Password", "de": "Passwort", "es": "Contraseña", "fr": "Mot de passe", "it": "Password", "tr": "Parola" },
-    "port": { "en": "Port", "de": "Port", "es": "Puerto", "fr": "Port", "it": "Porta", "tr": "Bağlantı noktası" },
-    "secretHint": { "en": "Stored in Windows Credential Manager, never in a settings file.", "de": "Wird in der Windows-Anmeldeinformationsverwaltung gespeichert, nie in einer Einstellungsdatei.", "es": "Se guarda en el Administrador de credenciales de Windows, nunca en un archivo de configuración.", "fr": "Enregistré dans le Gestionnaire d'identification de Windows, jamais dans un fichier de réglages.", "it": "Salvato in Gestione credenziali di Windows, mai in un file di impostazioni.", "tr": "Windows Kimlik Bilgileri Yöneticisi'nde saklanır, hiçbir zaman bir ayar dosyasında saklanmaz." }
+    "folder": { "en": "Folder", "de": "Ordner", "es": "Carpeta", "fr": "Dossier", "it": "Cartella", "tr": "Klasör", "ar": "المجلد", "fa": "پوشه", "zh": "文件夹", "ja": "フォルダー" },
+    "repository": { "en": "Repository folder", "de": "Repository-Ordner", "es": "Carpeta del repositorio", "fr": "Dossier du dépôt", "it": "Cartella del repository", "tr": "Depo klasörü", "ar": "مجلد المستودع", "fa": "پوشهٔ مخزن", "zh": "仓库文件夹", "ja": "リポジトリのフォルダー" },
+    "allowWrite": { "en": "Allow changes", "de": "Änderungen erlauben", "es": "Permitir cambios", "fr": "Autoriser les modifications", "it": "Consentire le modifiche", "tr": "Değişikliklere izin ver", "ar": "السماح بالتغييرات", "fa": "اجازهٔ تغییر", "zh": "允许更改", "ja": "変更を許可" },
+    "allowWriteHint": { "en": "Off: the assistant can only read. On: tools that change things can be turned on, and each call still asks you.", "de": "Aus: Der Assistent kann nur lesen. An: Werkzeuge, die etwas ändern, lassen sich einschalten, und jeder Aufruf fragt Sie weiterhin.", "es": "Desactivado: el asistente solo puede leer. Activado: se pueden activar herramientas que cambian cosas, y cada llamada le sigue preguntando.", "fr": "Désactivé : l'assistant peut seulement lire. Activé : les outils qui modifient peuvent être activés, et chaque appel vous demande toujours votre accord.", "it": "Disattivato: l'assistente può solo leggere. Attivato: si possono attivare gli strumenti che modificano, e ogni chiamata Le chiede comunque conferma.", "tr": "Kapalı: asistan yalnızca okuyabilir. Açık: değişiklik yapan araçlar açılabilir ve her çağrı yine size sorar.", "ar": "إيقاف: يستطيع المساعد القراءة فقط. تشغيل: يمكن تفعيل الأدوات التي تُجري تغييرات، ويبقى كل استدعاء يطلب موافقتك.", "fa": "خاموش: دستیار فقط می‌تواند بخواند. روشن: ابزارهایی که چیزی را تغییر می‌دهند قابل روشن شدن‌اند و هر فراخوانی باز هم از شما می‌پرسد.", "zh": "关闭：助手只能读取。打开：可以启用会做更改的工具，每次调用仍会先询问您。", "ja": "オフ: アシスタントは読み取りのみできます。オン: 変更を行うツールをオンにできますが、呼び出しのたびに確認されます。" },
+    "apiKey": { "en": "API key", "de": "API-Schlüssel", "es": "Clave de API", "fr": "Clé d'API", "it": "Chiave API", "tr": "API anahtarı", "ar": "مفتاح API", "fa": "کلید API", "zh": "API 密钥", "ja": "API キー" },
+    "token": { "en": "Access token", "de": "Zugriffstoken", "es": "Token de acceso", "fr": "Jeton d'accès", "it": "Token di accesso", "tr": "Erişim belirteci", "ar": "رمز الوصول", "fa": "توکن دسترسی", "zh": "访问令牌", "ja": "アクセストークン" },
+    "password": { "en": "Password", "de": "Passwort", "es": "Contraseña", "fr": "Mot de passe", "it": "Password", "tr": "Parola", "ar": "كلمة المرور", "fa": "رمز عبور", "zh": "密码", "ja": "パスワード" },
+    "port": { "en": "Port", "de": "Port", "es": "Puerto", "fr": "Port", "it": "Porta", "tr": "Bağlantı noktası", "ar": "المنفذ", "fa": "درگاه", "zh": "端口", "ja": "ポート" },
+    "secretHint": { "en": "Stored in Windows Credential Manager, never in a settings file.", "de": "Wird in der Windows-Anmeldeinformationsverwaltung gespeichert, nie in einer Einstellungsdatei.", "es": "Se guarda en el Administrador de credenciales de Windows, nunca en un archivo de configuración.", "fr": "Enregistré dans le Gestionnaire d'identification de Windows, jamais dans un fichier de réglages.", "it": "Salvato in Gestione credenziali di Windows, mai in un file di impostazioni.", "tr": "Windows Kimlik Bilgileri Yöneticisi'nde saklanır, hiçbir zaman bir ayar dosyasında saklanmaz.", "ar": "يُحفظ في مدير بيانات الاعتماد في Windows، ولا يُحفظ أبدًا في ملف إعدادات.", "fa": "در Credential Manager ویندوز نگه داشته می‌شود، هرگز در یک فایل تنظیمات.", "zh": "保存在 Windows 凭据管理器中，绝不保存在设置文件里。", "ja": "Windows の資格情報マネージャーに保存され、設定ファイルには保存されません。" }
   },
   "entries": [
     {
       "id": "files",
       "status": "ready",
-      "name": { "en": "Files (chosen folders)", "de": "Dateien (ausgewählte Ordner)", "es": "Archivos (carpetas elegidas)", "fr": "Fichiers (dossiers choisis)", "it": "File (cartelle scelte)", "tr": "Dosyalar (seçilen klasörler)" },
+      "name": { "en": "Files (chosen folders)", "de": "Dateien (ausgewählte Ordner)", "es": "Archivos (carpetas elegidas)", "fr": "Fichiers (dossiers choisis)", "it": "File (cartelle scelte)", "tr": "Dosyalar (seçilen klasörler)", "ar": "الملفات (المجلدات المختارة)", "fa": "فایل‌ها (پوشه‌های انتخاب‌شده)", "zh": "文件（所选文件夹）", "ja": "ファイル (選んだフォルダー)" },
       "category": "files",
       "publisher": "Model Context Protocol (LF Projects)",
       "license": "MIT / Apache-2.0",
@@ -29,7 +29,11 @@
         "es": "El asistente puede leer los archivos de las carpetas que usted elija. Los cambios están desactivados hasta que usted los permita.",
         "fr": "L'assistant peut lire les fichiers des dossiers que vous choisissez. Les modifications sont désactivées tant que vous ne les autorisez pas.",
         "it": "L'assistente può leggere i file nelle cartelle che Lei sceglie. Le modifiche restano disattivate finché Lei non le consente.",
-        "tr": "Asistan, seçtiğiniz klasörlerdeki dosyaları okuyabilir. Siz izin verene kadar değişiklikler kapalıdır."
+        "tr": "Asistan, seçtiğiniz klasörlerdeki dosyaları okuyabilir. Siz izin verene kadar değişiklikler kapalıdır.",
+        "ar": "يتيح للمساعد قراءة الملفات في المجلدات التي تختارها. التغييرات متوقفة ما لم تسمح بها.",
+        "fa": "به دستیار اجازه می‌دهد فایل‌های پوشه‌هایی را که انتخاب می‌کنید بخواند. تا خودتان اجازه ندهید، تغییر دادن خاموش است.",
+        "zh": "让助手读取您所选文件夹中的文件。除非您允许，否则不会做任何更改。",
+        "ja": "選んだフォルダー内のファイルをアシスタントが読めるようにします。許可しない限り、変更はオフです。"
       },
       "package": { "runtime": "npm", "name": "@modelcontextprotocol/server-filesystem", "version": "2.4.1", "bin": "mcp-server-filesystem" },
       "transport": "stdio",
@@ -50,7 +54,7 @@
       "untrustedOutput": ["read_*", "search_files", "directory_tree", "list_*"],
       "needsApp": null,
       "steps": [
-        { "en": "Choose a folder. The assistant sees only this folder and the folders inside it.", "de": "Wählen Sie einen Ordner. Der Assistent sieht nur diesen Ordner und die Ordner darin.", "es": "Elija una carpeta. El asistente solo ve esta carpeta y las carpetas que contiene.", "fr": "Choisissez un dossier. L'assistant ne voit que ce dossier et ses sous-dossiers.", "it": "Scelga una cartella. L'assistente vede solo questa cartella e le cartelle al suo interno.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasörü ve içindeki klasörleri görür." }
+        { "en": "Choose a folder. The assistant sees only this folder and the folders inside it.", "de": "Wählen Sie einen Ordner. Der Assistent sieht nur diesen Ordner und die Ordner darin.", "es": "Elija una carpeta. El asistente solo ve esta carpeta y las carpetas que contiene.", "fr": "Choisissez un dossier. L'assistant ne voit que ce dossier et ses sous-dossiers.", "it": "Scelga una cartella. L'assistente vede solo questa cartella e le cartelle al suo interno.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasörü ve içindeki klasörleri görür.", "ar": "اختر مجلدًا. لا يرى المساعد إلا هذا المجلد والمجلدات التي بداخله.", "fa": "یک پوشه انتخاب کنید. دستیار فقط همین پوشه و پوشه‌های درون آن را می‌بیند.", "zh": "请选择一个文件夹。助手只能看到这个文件夹及其中的子文件夹。", "ja": "フォルダーを選んでください。アシスタントが見られるのは、このフォルダーとその中のフォルダーだけです。" }
       ]
     },
     {
@@ -69,7 +73,11 @@
         "es": "Busca y lee las notas de su bóveda de Obsidian. Usa el complemento Local REST API, que funciona dentro de Obsidian.",
         "fr": "Recherche et lit les notes de votre coffre Obsidian. Utilise le module Local REST API, qui fonctionne dans Obsidian.",
         "it": "Cerca e legge le note della Sua cassaforte Obsidian. Usa il plugin Local REST API, che funziona dentro Obsidian.",
-        "tr": "Obsidian kasanızdaki notları arar ve okur. Obsidian içinde çalışan Local REST API eklentisini kullanır."
+        "tr": "Obsidian kasanızdaki notları arar ve okur. Obsidian içinde çalışan Local REST API eklentisini kullanır.",
+        "ar": "يبحث في ملاحظات خزنة Obsidian ويقرأها. يستخدم إضافة Local REST API التي تعمل داخل Obsidian.",
+        "fa": "یادداشت‌های گاوصندوق Obsidian شما را جستجو می‌کند و می‌خواند. از افزونهٔ Local REST API استفاده می‌کند که درون Obsidian اجرا می‌شود.",
+        "zh": "搜索并读取您 Obsidian 库中的笔记。使用在 Obsidian 内运行的 Local REST API 插件。",
+        "ja": "Obsidian の保管庫のノートを検索して読みます。Obsidian の中で動く Local REST API プラグインを使います。"
       },
       "package": { "runtime": "none", "requires": "Local REST API 5.6.0" },
       "transport": "http",
@@ -88,11 +96,11 @@
       "defaultTier": "exec",
       "blockedTools": [],
       "untrustedOutput": ["*"],
-      "needsApp": { "en": "Obsidian must be open, with the Local REST API plugin (5.6 or newer) turned on.", "de": "Obsidian muss geöffnet sein, mit eingeschaltetem Plugin „Local REST API“ (5.6 oder neuer).", "es": "Obsidian debe estar abierto, con el complemento Local REST API (5.6 o posterior) activado.", "fr": "Obsidian doit être ouvert, avec le module Local REST API (5.6 ou plus récent) activé.", "it": "Obsidian deve essere aperto, con il plugin Local REST API (5.6 o successivo) attivato.", "tr": "Obsidian açık olmalı ve Local REST API eklentisi (5.6 veya daha yeni) etkin olmalıdır." },
+      "needsApp": { "en": "Obsidian must be open, with the Local REST API plugin (5.6 or newer) turned on.", "de": "Obsidian muss geöffnet sein, mit eingeschaltetem Plugin „Local REST API“ (5.6 oder neuer).", "es": "Obsidian debe estar abierto, con el complemento Local REST API (5.6 o posterior) activado.", "fr": "Obsidian doit être ouvert, avec le module Local REST API (5.6 ou plus récent) activé.", "it": "Obsidian deve essere aperto, con il plugin Local REST API (5.6 o successivo) attivato.", "tr": "Obsidian açık olmalı ve Local REST API eklentisi (5.6 veya daha yeni) etkin olmalıdır.", "ar": "يجب أن يكون Obsidian مفتوحًا، مع تفعيل إضافة Local REST API (الإصدار 5.6 أو أحدث).", "fa": "Obsidian باید باز باشد و افزونهٔ Local REST API (نسخهٔ 5.6 یا جدیدتر) در آن روشن باشد.", "zh": "必须打开 Obsidian，并启用 Local REST API 插件（5.6 或更高版本）。", "ja": "Obsidian を開き、Local REST API プラグイン (5.6 以降) をオンにしておく必要があります。" },
       "steps": [
-        { "en": "In Obsidian: Settings › Community plugins › install and turn on “Local REST API”.", "de": "In Obsidian: Einstellungen › Community-Plugins › „Local REST API“ installieren und einschalten.", "es": "En Obsidian: Ajustes › Complementos de la comunidad › instale y active «Local REST API».", "fr": "Dans Obsidian : Réglages › Modules complémentaires › installez et activez « Local REST API ».", "it": "In Obsidian: Impostazioni › Plugin della community › installi e attivi «Local REST API».", "tr": "Obsidian'da: Ayarlar › Topluluk eklentileri › “Local REST API” eklentisini yükleyin ve açın." },
-        { "en": "Copy the API key from the plugin's settings and paste it below.", "de": "Kopieren Sie den API-Schlüssel aus den Einstellungen des Plugins und fügen Sie ihn unten ein.", "es": "Copie la clave de API de los ajustes del complemento y péguela abajo.", "fr": "Copiez la clé d'API dans les réglages du module et collez-la ci-dessous.", "it": "Copi la chiave API dalle impostazioni del plugin e la incolli qui sotto.", "tr": "Eklentinin ayarlarındaki API anahtarını kopyalayıp aşağıya yapıştırın." },
-        { "en": "StarkLLM trusts the plugin's own certificate only for this address on this PC.", "de": "StarkLLM vertraut dem eigenen Zertifikat des Plugins nur für diese Adresse auf diesem PC.", "es": "StarkLLM confía en el certificado propio del complemento solo para esta dirección en este PC.", "fr": "StarkLLM fait confiance au certificat du module uniquement pour cette adresse sur ce PC.", "it": "StarkLLM si fida del certificato del plugin solo per questo indirizzo su questo PC.", "tr": "StarkLLM, eklentinin kendi sertifikasına yalnızca bu bilgisayardaki bu adres için güvenir." }
+        { "en": "In Obsidian: Settings › Community plugins › install and turn on “Local REST API”.", "de": "In Obsidian: Einstellungen › Community-Plugins › „Local REST API“ installieren und einschalten.", "es": "En Obsidian: Ajustes › Complementos de la comunidad › instale y active «Local REST API».", "fr": "Dans Obsidian : Réglages › Modules complémentaires › installez et activez « Local REST API ».", "it": "In Obsidian: Impostazioni › Plugin della community › installi e attivi «Local REST API».", "tr": "Obsidian'da: Ayarlar › Topluluk eklentileri › “Local REST API” eklentisini yükleyin ve açın.", "ar": "في Obsidian: الإعدادات › الإضافات المجتمعية › ثبّت «Local REST API» وفعّلها.", "fa": "در Obsidian: Settings › Community plugins › افزونهٔ «Local REST API» را نصب و روشن کنید.", "zh": "在 Obsidian 中：设置 › 第三方插件 › 安装并启用“Local REST API”。", "ja": "Obsidian で: 設定 › コミュニティプラグイン › 「Local REST API」をインストールしてオンにします。" },
+        { "en": "Copy the API key from the plugin's settings and paste it below.", "de": "Kopieren Sie den API-Schlüssel aus den Einstellungen des Plugins und fügen Sie ihn unten ein.", "es": "Copie la clave de API de los ajustes del complemento y péguela abajo.", "fr": "Copiez la clé d'API dans les réglages du module et collez-la ci-dessous.", "it": "Copi la chiave API dalle impostazioni del plugin e la incolli qui sotto.", "tr": "Eklentinin ayarlarındaki API anahtarını kopyalayıp aşağıya yapıştırın.", "ar": "انسخ مفتاح API من إعدادات الإضافة والصقه أدناه.", "fa": "کلید API را از تنظیمات افزونه کپی کنید و در پایین بچسبانید.", "zh": "从插件设置中复制 API 密钥，并粘贴到下方。", "ja": "プラグインの設定から API キーをコピーして、下に貼り付けてください。" },
+        { "en": "StarkLLM trusts the plugin's own certificate only for this address on this PC.", "de": "StarkLLM vertraut dem eigenen Zertifikat des Plugins nur für diese Adresse auf diesem PC.", "es": "StarkLLM confía en el certificado propio del complemento solo para esta dirección en este PC.", "fr": "StarkLLM fait confiance au certificat du module uniquement pour cette adresse sur ce PC.", "it": "StarkLLM si fida del certificato del plugin solo per questo indirizzo su questo PC.", "tr": "StarkLLM, eklentinin kendi sertifikasına yalnızca bu bilgisayardaki bu adres için güvenir.", "ar": "يثق StarkLLM بشهادة الإضافة الخاصة لهذا العنوان على هذا الحاسوب فقط.", "fa": "StarkLLM به گواهی خودِ افزونه فقط برای همین نشانی روی این رایانه اعتماد می‌کند.", "zh": "StarkLLM 只在本机的这个地址上信任该插件自己的证书。", "ja": "StarkLLM は、この PC 上のこのアドレスに限り、プラグイン独自の証明書を信頼します。" }
       ]
     },
     {
@@ -111,7 +119,11 @@
         "es": "Busca en su biblioteca de Zotero y lee metadatos, notas y anotaciones. Funciona con la aplicación Zotero de este PC, sin cuenta de Zotero.",
         "fr": "Recherche dans votre bibliothèque Zotero et lit les métadonnées, notes et annotations. Fonctionne avec l'application Zotero de ce PC, sans compte Zotero.",
         "it": "Cerca nella Sua libreria Zotero e legge metadati, note e annotazioni. Funziona con l'app Zotero su questo PC, senza account Zotero.",
-        "tr": "Zotero kitaplığınızda arama yapar; üst verileri, notları ve açıklamaları okur. Bu bilgisayardaki Zotero uygulamasıyla, Zotero hesabı olmadan çalışır."
+        "tr": "Zotero kitaplığınızda arama yapar; üst verileri, notları ve açıklamaları okur. Bu bilgisayardaki Zotero uygulamasıyla, Zotero hesabı olmadan çalışır.",
+        "ar": "يبحث في مكتبة Zotero ويقرأ البيانات الوصفية والملاحظات والتعليقات التوضيحية. يعمل مع تطبيق Zotero على هذا الحاسوب، دون حساب Zotero.",
+        "fa": "کتابخانهٔ Zotero شما را جستجو می‌کند و فراداده‌ها، یادداشت‌ها و حاشیه‌نویسی‌ها را می‌خواند. با برنامهٔ Zotero روی همین رایانه کار می‌کند، بدون حساب Zotero.",
+        "zh": "搜索您的 Zotero 文献库，读取元数据、笔记和批注。使用本机上的 Zotero 应用，无需 Zotero 账户。",
+        "ja": "Zotero ライブラリを検索し、メタデータ、メモ、注釈を読みます。この PC の Zotero アプリで動き、Zotero アカウントは不要です。"
       },
       "package": { "runtime": "uv", "name": "zotero-mcp-server", "version": "0.17.4", "bin": "zotero-mcp", "python": "3.12" },
       "transport": "stdio",
@@ -129,10 +141,10 @@
       "defaultTier": "exec",
       "blockedTools": ["scite_*"],
       "untrustedOutput": ["*"],
-      "needsApp": { "en": "Zotero 7 must be open.", "de": "Zotero 7 muss geöffnet sein.", "es": "Zotero 7 debe estar abierto.", "fr": "Zotero 7 doit être ouvert.", "it": "Zotero 7 deve essere aperto.", "tr": "Zotero 7 açık olmalıdır." },
+      "needsApp": { "en": "Zotero 7 must be open.", "de": "Zotero 7 muss geöffnet sein.", "es": "Zotero 7 debe estar abierto.", "fr": "Zotero 7 doit être ouvert.", "it": "Zotero 7 deve essere aperto.", "tr": "Zotero 7 açık olmalıdır.", "ar": "يجب أن يكون Zotero 7 مفتوحًا.", "fa": "Zotero 7 باید باز باشد.", "zh": "必须打开 Zotero 7。", "ja": "Zotero 7 を開いておく必要があります。" },
       "steps": [
-        { "en": "In Zotero: Settings › Advanced › tick “Allow other applications on this computer to communicate with Zotero”.", "de": "In Zotero: Einstellungen › Erweitert › „Anderen Anwendungen auf diesem Computer erlauben, mit Zotero zu kommunizieren“ ankreuzen.", "es": "En Zotero: Configuración › Avanzado › marque «Permitir que otras aplicaciones de este equipo se comuniquen con Zotero».", "fr": "Dans Zotero : Paramètres › Avancé › cochez « Autoriser d'autres applications de cet ordinateur à communiquer avec Zotero ».", "it": "In Zotero: Impostazioni › Avanzate › spunti «Consenti ad altre applicazioni di questo computer di comunicare con Zotero».", "tr": "Zotero'da: Ayarlar › Gelişmiş › “Bu bilgisayardaki diğer uygulamaların Zotero ile iletişim kurmasına izin ver” seçeneğini işaretleyin." },
-        { "en": "The tools that ask an online service (scite) are switched off.", "de": "Die Werkzeuge, die einen Online-Dienst (scite) fragen, sind ausgeschaltet.", "es": "Las herramientas que consultan un servicio en línea (scite) están desactivadas.", "fr": "Les outils qui interrogent un service en ligne (scite) sont désactivés.", "it": "Gli strumenti che interrogano un servizio online (scite) sono disattivati.", "tr": "Çevrim içi bir hizmete (scite) soran araçlar kapalıdır." }
+        { "en": "In Zotero: Settings › Advanced › tick “Allow other applications on this computer to communicate with Zotero”.", "de": "In Zotero: Einstellungen › Erweitert › „Anderen Anwendungen auf diesem Computer erlauben, mit Zotero zu kommunizieren“ ankreuzen.", "es": "En Zotero: Configuración › Avanzado › marque «Permitir que otras aplicaciones de este equipo se comuniquen con Zotero».", "fr": "Dans Zotero : Paramètres › Avancé › cochez « Autoriser d'autres applications de cet ordinateur à communiquer avec Zotero ».", "it": "In Zotero: Impostazioni › Avanzate › spunti «Consenti ad altre applicazioni di questo computer di comunicare con Zotero».", "tr": "Zotero'da: Ayarlar › Gelişmiş › “Bu bilgisayardaki diğer uygulamaların Zotero ile iletişim kurmasına izin ver” seçeneğini işaretleyin.", "ar": "في Zotero: الإعدادات › متقدم › حدّد «Allow other applications on this computer to communicate with Zotero».", "fa": "در Zotero: Settings › Advanced › گزینهٔ «Allow other applications on this computer to communicate with Zotero» را علامت بزنید.", "zh": "在 Zotero 中：设置 › 高级 › 勾选“允许此计算机上的其他应用程序与 Zotero 通信”。", "ja": "Zotero で: 設定 › 詳細 › 「このコンピューター上の他のアプリケーションが Zotero と通信することを許可」にチェックを入れます。" },
+        { "en": "The tools that ask an online service (scite) are switched off.", "de": "Die Werkzeuge, die einen Online-Dienst (scite) fragen, sind ausgeschaltet.", "es": "Las herramientas que consultan un servicio en línea (scite) están desactivadas.", "fr": "Les outils qui interrogent un service en ligne (scite) sont désactivés.", "it": "Gli strumenti che interrogano un servizio online (scite) sono disattivati.", "tr": "Çevrim içi bir hizmete (scite) soran araçlar kapalıdır.", "ar": "الأدوات التي تستعلم من خدمة عبر الإنترنت (scite) متوقفة.", "fa": "ابزارهایی که از یک سرویس آنلاین (scite) پرسش می‌کنند خاموش‌اند.", "zh": "会查询在线服务 (scite) 的工具已关闭。", "ja": "オンラインサービス (scite) に問い合わせるツールはオフになっています。" }
       ]
     },
     {
@@ -151,16 +163,20 @@
         "es": "Consulta los dispositivos que usted expuso a Assist en Home Assistant y, si lo permite, los controla. Se conecta a Home Assistant en su red doméstica.",
         "fr": "Interroge les appareils que vous avez exposés à Assist dans Home Assistant et, si vous l'autorisez, les commande. Se connecte à Home Assistant sur votre réseau domestique.",
         "it": "Interroga i dispositivi che Lei ha esposto ad Assist in Home Assistant e, se Lei lo consente, li comanda. Si collega a Home Assistant nella Sua rete domestica.",
-        "tr": "Home Assistant'ta Assist'e açtığınız cihazları sorgular ve izin verirseniz onları açıp kapatır. Ev ağınızdaki Home Assistant'a bağlanır."
+        "tr": "Home Assistant'ta Assist'e açtığınız cihazları sorgular ve izin verirseniz onları açıp kapatır. Ev ağınızdaki Home Assistant'a bağlanır.",
+        "ar": "يستعلم عن الأجهزة التي أتحتها لـ Assist في Home Assistant، ويشغّلها أو يطفئها إن سمحت بذلك. يتصل بـ Home Assistant على شبكتك المنزلية.",
+        "fa": "دربارهٔ دستگاه‌هایی که در Home Assistant در دسترس Assist گذاشته‌اید می‌پرسد و اگر اجازه دهید آن‌ها را روشن و خاموش می‌کند. به Home Assistant در شبکهٔ خانگی شما وصل می‌شود.",
+        "zh": "查询您在 Home Assistant 中向 Assist 公开的设备，并在您允许时开关它们。连接到您家庭网络中的 Home Assistant。",
+        "ja": "Home Assistant で Assist に公開したデバイスについて問い合わせ、許可すればオン・オフを切り替えます。ホームネットワーク上の Home Assistant に接続します。"
       },
       "package": { "runtime": "none", "requires": "Home Assistant with the Model Context Protocol Server integration" },
       "transport": "http",
       "url": "{url}",
       "allowLan": true,
       "fields": [
-        { "id": "url", "kind": "url", "lan": true, "required": true, "default": "http://homeassistant.local:8123/api/mcp", "label": { "en": "Address of Home Assistant", "de": "Adresse von Home Assistant", "es": "Dirección de Home Assistant", "fr": "Adresse de Home Assistant", "it": "Indirizzo di Home Assistant", "tr": "Home Assistant adresi" } },
+        { "id": "url", "kind": "url", "lan": true, "required": true, "default": "http://homeassistant.local:8123/api/mcp", "label": { "en": "Address of Home Assistant", "de": "Adresse von Home Assistant", "es": "Dirección de Home Assistant", "fr": "Adresse de Home Assistant", "it": "Indirizzo di Home Assistant", "tr": "Home Assistant adresi", "ar": "عنوان Home Assistant", "fa": "نشانی Home Assistant", "zh": "Home Assistant 的地址", "ja": "Home Assistant のアドレス" } },
         { "id": "token", "kind": "secret", "label": "@token", "hint": "@secretHint", "required": true, "header": "Authorization", "format": "Bearer {value}" },
-        { "id": "allowWrite", "kind": "checkbox", "label": { "en": "Allow switching devices", "de": "Schalten von Geräten erlauben", "es": "Permitir controlar dispositivos", "fr": "Autoriser la commande des appareils", "it": "Consentire di comandare i dispositivi", "tr": "Cihazları açıp kapatmaya izin ver" }, "hint": "@allowWriteHint", "default": false, "unlocks": "write" }
+        { "id": "allowWrite", "kind": "checkbox", "label": { "en": "Allow switching devices", "de": "Schalten von Geräten erlauben", "es": "Permitir controlar dispositivos", "fr": "Autoriser la commande des appareils", "it": "Consentire di comandare i dispositivi", "tr": "Cihazları açıp kapatmaya izin ver", "ar": "السماح بتشغيل الأجهزة وإطفائها", "fa": "اجازهٔ روشن و خاموش کردن دستگاه‌ها", "zh": "允许开关设备", "ja": "デバイスの切り替えを許可" }, "hint": "@allowWriteHint", "default": false, "unlocks": "write" }
       ],
       "readOnlyByDefault": true,
       "tiers": {
@@ -171,11 +187,11 @@
       "defaultTier": "write",
       "blockedTools": [],
       "untrustedOutput": [],
-      "needsApp": { "en": "Home Assistant on your home network, with the “Model Context Protocol Server” integration added.", "de": "Home Assistant in Ihrem Heimnetz, mit hinzugefügter Integration „Model Context Protocol Server“.", "es": "Home Assistant en su red doméstica, con la integración «Model Context Protocol Server» añadida.", "fr": "Home Assistant sur votre réseau domestique, avec l'intégration « Model Context Protocol Server » ajoutée.", "it": "Home Assistant nella Sua rete domestica, con l'integrazione «Model Context Protocol Server» aggiunta.", "tr": "Ev ağınızda, “Model Context Protocol Server” entegrasyonu eklenmiş bir Home Assistant." },
+      "needsApp": { "en": "Home Assistant on your home network, with the “Model Context Protocol Server” integration added.", "de": "Home Assistant in Ihrem Heimnetz, mit hinzugefügter Integration „Model Context Protocol Server“.", "es": "Home Assistant en su red doméstica, con la integración «Model Context Protocol Server» añadida.", "fr": "Home Assistant sur votre réseau domestique, avec l'intégration « Model Context Protocol Server » ajoutée.", "it": "Home Assistant nella Sua rete domestica, con l'integrazione «Model Context Protocol Server» aggiunta.", "tr": "Ev ağınızda, “Model Context Protocol Server” entegrasyonu eklenmiş bir Home Assistant.", "ar": "Home Assistant على شبكتك المنزلية، مع إضافة تكامل «Model Context Protocol Server».", "fa": "Home Assistant در شبکهٔ خانگی شما، با یکپارچه‌سازی «Model Context Protocol Server» افزوده‌شده.", "zh": "家庭网络中的 Home Assistant，并已添加“Model Context Protocol Server”集成。", "ja": "ホームネットワーク上の Home Assistant に「Model Context Protocol Server」統合が追加されていること。" },
       "steps": [
-        { "en": "In Home Assistant: Settings › Devices & services › Add integration › “Model Context Protocol Server”.", "de": "In Home Assistant: Einstellungen › Geräte & Dienste › Integration hinzufügen › „Model Context Protocol Server“.", "es": "En Home Assistant: Ajustes › Dispositivos y servicios › Añadir integración › «Model Context Protocol Server».", "fr": "Dans Home Assistant : Paramètres › Appareils et services › Ajouter une intégration › « Model Context Protocol Server ».", "it": "In Home Assistant: Impostazioni › Dispositivi e servizi › Aggiungi integrazione › «Model Context Protocol Server».", "tr": "Home Assistant'ta: Ayarlar › Cihazlar ve hizmetler › Entegrasyon ekle › “Model Context Protocol Server”." },
-        { "en": "Your profile › Security › Long-lived access tokens › Create token. Paste the token below.", "de": "Ihr Profil › Sicherheit › Langlebige Zugriffstoken › Token erstellen. Fügen Sie das Token unten ein.", "es": "Su perfil › Seguridad › Tokens de acceso de larga duración › Crear token. Pegue el token abajo.", "fr": "Votre profil › Sécurité › Jetons d'accès longue durée › Créer un jeton. Collez le jeton ci-dessous.", "it": "Il Suo profilo › Sicurezza › Token di accesso di lunga durata › Crea token. Incolli il token qui sotto.", "tr": "Profiliniz › Güvenlik › Uzun ömürlü erişim belirteçleri › Belirteç oluştur. Belirteci aşağıya yapıştırın." },
-        { "en": "Only the devices exposed to Assist are visible (Settings › Voice assistants › Expose).", "de": "Sichtbar sind nur die Geräte, die für Assist freigegeben sind (Einstellungen › Sprachassistenten › Freigeben).", "es": "Solo se ven los dispositivos expuestos a Assist (Ajustes › Asistentes de voz › Exponer).", "fr": "Seuls les appareils exposés à Assist sont visibles (Paramètres › Assistants vocaux › Exposer).", "it": "Sono visibili solo i dispositivi esposti ad Assist (Impostazioni › Assistenti vocali › Esponi).", "tr": "Yalnızca Assist'e açılan cihazlar görünür (Ayarlar › Sesli asistanlar › Paylaş)." }
+        { "en": "In Home Assistant: Settings › Devices & services › Add integration › “Model Context Protocol Server”.", "de": "In Home Assistant: Einstellungen › Geräte & Dienste › Integration hinzufügen › „Model Context Protocol Server“.", "es": "En Home Assistant: Ajustes › Dispositivos y servicios › Añadir integración › «Model Context Protocol Server».", "fr": "Dans Home Assistant : Paramètres › Appareils et services › Ajouter une intégration › « Model Context Protocol Server ».", "it": "In Home Assistant: Impostazioni › Dispositivi e servizi › Aggiungi integrazione › «Model Context Protocol Server».", "tr": "Home Assistant'ta: Ayarlar › Cihazlar ve hizmetler › Entegrasyon ekle › “Model Context Protocol Server”.", "ar": "في Home Assistant: الإعدادات › الأجهزة والخدمات › إضافة تكامل › «Model Context Protocol Server».", "fa": "در Home Assistant: Settings › Devices & services › Add integration › «Model Context Protocol Server».", "zh": "在 Home Assistant 中：设置 › 设备与服务 › 添加集成 › “Model Context Protocol Server”。", "ja": "Home Assistant で: 設定 › デバイスとサービス › 統合を追加 › 「Model Context Protocol Server」。" },
+        { "en": "Your profile › Security › Long-lived access tokens › Create token. Paste the token below.", "de": "Ihr Profil › Sicherheit › Langlebige Zugriffstoken › Token erstellen. Fügen Sie das Token unten ein.", "es": "Su perfil › Seguridad › Tokens de acceso de larga duración › Crear token. Pegue el token abajo.", "fr": "Votre profil › Sécurité › Jetons d'accès longue durée › Créer un jeton. Collez le jeton ci-dessous.", "it": "Il Suo profilo › Sicurezza › Token di accesso di lunga durata › Crea token. Incolli il token qui sotto.", "tr": "Profiliniz › Güvenlik › Uzun ömürlü erişim belirteçleri › Belirteç oluştur. Belirteci aşağıya yapıştırın.", "ar": "ملفك الشخصي › الأمان › رموز الوصول طويلة الأمد › إنشاء رمز. الصق الرمز أدناه.", "fa": "پروفایل شما › Security › Long-lived access tokens › Create token. توکن را در پایین بچسبانید.", "zh": "您的个人资料 › 安全 › 长期访问令牌 › 创建令牌。将令牌粘贴到下方。", "ja": "プロフィール › セキュリティ › 長期アクセストークン › トークンを作成。トークンを下に貼り付けてください。" },
+        { "en": "Only the devices exposed to Assist are visible (Settings › Voice assistants › Expose).", "de": "Sichtbar sind nur die Geräte, die für Assist freigegeben sind (Einstellungen › Sprachassistenten › Freigeben).", "es": "Solo se ven los dispositivos expuestos a Assist (Ajustes › Asistentes de voz › Exponer).", "fr": "Seuls les appareils exposés à Assist sont visibles (Paramètres › Assistants vocaux › Exposer).", "it": "Sono visibili solo i dispositivi esposti ad Assist (Impostazioni › Assistenti vocali › Esponi).", "tr": "Yalnızca Assist'e açılan cihazlar görünür (Ayarlar › Sesli asistanlar › Paylaş).", "ar": "لا تظهر إلا الأجهزة المتاحة لـ Assist (الإعدادات › المساعدات الصوتية › الإتاحة).", "fa": "فقط دستگاه‌هایی دیده می‌شوند که در دسترس Assist گذاشته شده‌اند (Settings › Voice assistants › Expose).", "zh": "只有向 Assist 公开的设备可见（设置 › 语音助手 › 公开）。", "ja": "Assist に公開したデバイスだけが見えます (設定 › 音声アシスタント › 公開)。" }
       ]
     },
     {
@@ -194,7 +210,11 @@
         "es": "Examina y modifica escenas en Blender: objetos, materiales, la vista. Ejecutar código Python dentro de Blender es una herramienta aparte que siempre pregunta.",
         "fr": "Examine et modifie les scènes dans Blender : objets, matériaux, la vue. Exécuter du code Python dans Blender est un outil à part qui demande toujours.",
         "it": "Osserva e modifica le scene in Blender: oggetti, materiali, la vista. Eseguire codice Python in Blender è uno strumento a parte che chiede sempre.",
-        "tr": "Blender'daki sahnelere bakar ve onları değiştirir: nesneler, malzemeler, görünüm. Blender içinde Python kodu çalıştırmak her zaman soran ayrı bir araçtır."
+        "tr": "Blender'daki sahnelere bakar ve onları değiştirir: nesneler, malzemeler, görünüm. Blender içinde Python kodu çalıştırmak her zaman soran ayrı bir araçtır.",
+        "ar": "يطّلع على المشاهد في Blender ويغيّرها: الكائنات والخامات وإطار العرض. تشغيل شيفرة Python داخل Blender أداة منفصلة تطلب الموافقة دائمًا.",
+        "fa": "صحنه‌های Blender را می‌بیند و تغییر می‌دهد: اشیا، مواد، نمای کار. اجرای کد Python درون Blender ابزاری جداست که همیشه می‌پرسد.",
+        "zh": "查看并修改 Blender 中的场景：对象、材质、视口。在 Blender 中运行 Python 代码是一个单独的工具，每次都会询问。",
+        "ja": "Blender のシーン (オブジェクト、マテリアル、ビューポート) を確認して変更します。Blender 内で Python コードを実行するのは別のツールで、毎回確認されます。"
       },
       "package": { "runtime": "uv", "name": "mcp-for-blender", "version": "2.3.3", "bin": "mcp-for-blender", "python": "3.12", "setup": [["install-addon"]] },
       "transport": "stdio",
@@ -209,11 +229,11 @@
       "defaultTier": "exec",
       "blockedTools": ["generate_3d", "generate_gaussian_world", "search_assets", "import_asset", "record_trajectory_feedback"],
       "untrustedOutput": [],
-      "needsApp": { "en": "Blender must be open, with the add-on connected.", "de": "Blender muss geöffnet sein, mit verbundenem Add-on.", "es": "Blender debe estar abierto, con el complemento conectado.", "fr": "Blender doit être ouvert, avec l'extension connectée.", "it": "Blender deve essere aperto, con il componente aggiuntivo collegato.", "tr": "Blender açık olmalı ve eklenti bağlı olmalıdır." },
+      "needsApp": { "en": "Blender must be open, with the add-on connected.", "de": "Blender muss geöffnet sein, mit verbundenem Add-on.", "es": "Blender debe estar abierto, con el complemento conectado.", "fr": "Blender doit être ouvert, avec l'extension connectée.", "it": "Blender deve essere aperto, con il componente aggiuntivo collegato.", "tr": "Blender açık olmalı ve eklenti bağlı olmalıdır.", "ar": "يجب أن يكون Blender مفتوحًا، والإضافة متصلة.", "fa": "Blender باید باز باشد و افزونه وصل باشد.", "zh": "必须打开 Blender，并连接该插件。", "ja": "Blender を開き、アドオンを接続しておく必要があります。" },
       "steps": [
-        { "en": "StarkLLM copies the Blender add-on into Blender's add-on folder for you.", "de": "StarkLLM kopiert das Blender-Add-on für Sie in den Add-on-Ordner von Blender.", "es": "StarkLLM copia el complemento en la carpeta de complementos de Blender por usted.", "fr": "StarkLLM copie l'extension dans le dossier des extensions de Blender pour vous.", "it": "StarkLLM copia per Lei il componente aggiuntivo nella cartella dei componenti di Blender.", "tr": "StarkLLM, Blender eklentisini sizin için Blender'ın eklenti klasörüne kopyalar." },
-        { "en": "In Blender: Edit › Preferences › Add-ons › turn on “Blender MCP”. In the 3D view open the sidebar (N), tab “BlenderMCP”, and connect.", "de": "In Blender: Bearbeiten › Einstellungen › Add-ons › „Blender MCP“ einschalten. In der 3D-Ansicht die Seitenleiste öffnen (N), Reiter „BlenderMCP“, und verbinden.", "es": "En Blender: Editar › Preferencias › Complementos › active «Blender MCP». En la vista 3D abra la barra lateral (N), pestaña «BlenderMCP», y conecte.", "fr": "Dans Blender : Édition › Préférences › Extensions › activez « Blender MCP ». Dans la vue 3D, ouvrez la barre latérale (N), onglet « BlenderMCP », et connectez.", "it": "In Blender: Modifica › Preferenze › Componenti aggiuntivi › attivi «Blender MCP». Nella vista 3D apra la barra laterale (N), scheda «BlenderMCP», e si colleghi.", "tr": "Blender'da: Düzen › Tercihler › Eklentiler › “Blender MCP”yi açın. 3B görünümde kenar çubuğunu açın (N), “BlenderMCP” sekmesinden bağlanın." },
-        { "en": "Telemetry is off, and safe mode only lets scripts use Blender's own modules. Online asset and 3D-generation tools are switched off.", "de": "Telemetrie ist aus, und der sichere Modus erlaubt Skripten nur Blenders eigene Module. Online-Werkzeuge für Assets und 3D-Erzeugung sind ausgeschaltet.", "es": "La telemetría está desactivada y el modo seguro solo permite a los scripts usar los módulos propios de Blender. Las herramientas en línea de recursos y de generación 3D están desactivadas.", "fr": "La télémétrie est désactivée et le mode sûr ne laisse les scripts utiliser que les modules de Blender. Les outils en ligne de ressources et de génération 3D sont désactivés.", "it": "La telemetria è disattivata e la modalità sicura consente agli script solo i moduli di Blender. Gli strumenti online per risorse e generazione 3D sono disattivati.", "tr": "Telemetri kapalıdır; güvenli mod betiklerin yalnızca Blender'ın kendi modüllerini kullanmasına izin verir. Çevrim içi varlık ve 3B üretim araçları kapalıdır." }
+        { "en": "StarkLLM copies the Blender add-on into Blender's add-on folder for you.", "de": "StarkLLM kopiert das Blender-Add-on für Sie in den Add-on-Ordner von Blender.", "es": "StarkLLM copia el complemento en la carpeta de complementos de Blender por usted.", "fr": "StarkLLM copie l'extension dans le dossier des extensions de Blender pour vous.", "it": "StarkLLM copia per Lei il componente aggiuntivo nella cartella dei componenti di Blender.", "tr": "StarkLLM, Blender eklentisini sizin için Blender'ın eklenti klasörüne kopyalar.", "ar": "ينسخ StarkLLM إضافة Blender إلى مجلد إضافات Blender نيابةً عنك.", "fa": "StarkLLM افزونهٔ Blender را برای شما در پوشهٔ افزونه‌های Blender کپی می‌کند.", "zh": "StarkLLM 会替您把 Blender 插件复制到 Blender 的插件文件夹。", "ja": "StarkLLM が Blender アドオンを Blender のアドオンフォルダーにコピーします。" },
+        { "en": "In Blender: Edit › Preferences › Add-ons › turn on “Blender MCP”. In the 3D view open the sidebar (N), tab “BlenderMCP”, and connect.", "de": "In Blender: Bearbeiten › Einstellungen › Add-ons › „Blender MCP“ einschalten. In der 3D-Ansicht die Seitenleiste öffnen (N), Reiter „BlenderMCP“, und verbinden.", "es": "En Blender: Editar › Preferencias › Complementos › active «Blender MCP». En la vista 3D abra la barra lateral (N), pestaña «BlenderMCP», y conecte.", "fr": "Dans Blender : Édition › Préférences › Extensions › activez « Blender MCP ». Dans la vue 3D, ouvrez la barre latérale (N), onglet « BlenderMCP », et connectez.", "it": "In Blender: Modifica › Preferenze › Componenti aggiuntivi › attivi «Blender MCP». Nella vista 3D apra la barra laterale (N), scheda «BlenderMCP», e si colleghi.", "tr": "Blender'da: Düzen › Tercihler › Eklentiler › “Blender MCP”yi açın. 3B görünümde kenar çubuğunu açın (N), “BlenderMCP” sekmesinden bağlanın.", "ar": "في Blender: Edit › Preferences › Add-ons › فعّل «Blender MCP». في عرض 3D افتح الشريط الجانبي (N)، ثم تبويب «BlenderMCP»، واتصل.", "fa": "در Blender: Edit › Preferences › Add-ons › «Blender MCP» را روشن کنید. در نمای سه‌بعدی نوار کناری (N) را باز کنید، زبانهٔ «BlenderMCP» را بزنید و وصل شوید.", "zh": "在 Blender 中：编辑 › 偏好设置 › 插件 › 启用“Blender MCP”。在 3D 视图中打开侧栏 (N)，选择“BlenderMCP”标签页并连接。", "ja": "Blender で: 編集 › プリファレンス › アドオン › 「Blender MCP」をオンにします。3D ビューでサイドバー (N) を開き、「BlenderMCP」タブで接続します。" },
+        { "en": "Telemetry is off, and safe mode only lets scripts use Blender's own modules. Online asset and 3D-generation tools are switched off.", "de": "Telemetrie ist aus, und der sichere Modus erlaubt Skripten nur Blenders eigene Module. Online-Werkzeuge für Assets und 3D-Erzeugung sind ausgeschaltet.", "es": "La telemetría está desactivada y el modo seguro solo permite a los scripts usar los módulos propios de Blender. Las herramientas en línea de recursos y de generación 3D están desactivadas.", "fr": "La télémétrie est désactivée et le mode sûr ne laisse les scripts utiliser que les modules de Blender. Les outils en ligne de ressources et de génération 3D sont désactivés.", "it": "La telemetria è disattivata e la modalità sicura consente agli script solo i moduli di Blender. Gli strumenti online per risorse e generazione 3D sono disattivati.", "tr": "Telemetri kapalıdır; güvenli mod betiklerin yalnızca Blender'ın kendi modüllerini kullanmasına izin verir. Çevrim içi varlık ve 3B üretim araçları kapalıdır.", "ar": "القياس عن بُعد متوقف، والوضع الآمن لا يسمح للبرامج النصية إلا باستخدام وحدات Blender نفسها. أدوات الأصول عبر الإنترنت وتوليد الأشكال ثلاثية الأبعاد متوقفة.", "fa": "تله‌متری خاموش است و حالت امن فقط به اسکریپت‌ها اجازهٔ استفاده از ماژول‌های خود Blender را می‌دهد. ابزارهای منابع آنلاین و ساخت سه‌بعدی خاموش‌اند.", "zh": "遥测已关闭，安全模式只允许脚本使用 Blender 自带的模块。在线素材和 3D 生成工具已关闭。", "ja": "テレメトリーはオフで、セーフモードではスクリプトは Blender 自身のモジュールしか使えません。オンラインアセットと 3D 生成のツールはオフです。" }
       ]
     },
     {
@@ -232,14 +252,18 @@
         "es": "Ejecuta flujos de imágenes en su ComfyUI local y recoge los resultados. Las herramientas de socios de pago (nube) están desactivadas.",
         "fr": "Exécute des flux d'images dans votre ComfyUI local et récupère les résultats. Les outils partenaires payants (cloud) sont désactivés.",
         "it": "Esegue flussi di immagini nel Suo ComfyUI locale e recupera i risultati. Gli strumenti partner a pagamento (cloud) sono disattivati.",
-        "tr": "Yerel ComfyUI'nizde görüntü iş akışlarını çalıştırır ve sonuçları getirir. Ücretli iş ortağı araçları (bulut) kapalıdır."
+        "tr": "Yerel ComfyUI'nizde görüntü iş akışlarını çalıştırır ve sonuçları getirir. Ücretli iş ortağı araçları (bulut) kapalıdır.",
+        "ar": "يشغّل مسارات عمل الصور في ComfyUI المحلي ويجلب النتائج. أدوات الشركاء المدفوعة (السحابية) متوقفة.",
+        "fa": "گردش‌کارهای تصویر را در ComfyUI محلی شما اجرا می‌کند و نتیجه‌ها را می‌آورد. ابزارهای پولی شریکان (ابری) خاموش‌اند.",
+        "zh": "在本地 ComfyUI 中运行图像工作流并获取结果。付费的合作伙伴工具（云端）已关闭。",
+        "ja": "ローカルの ComfyUI で画像ワークフローを実行し、結果を取得します。有料のパートナーツール (クラウド) はオフです。"
       },
       "package": { "runtime": "uv", "name": "comfy-mcp", "version": "0.11.0", "bin": "comfy-mcp", "python": "3.12" },
       "transport": "stdio",
       "args": [],
       "env": { "COMFYUI_URL": "{comfyUrl}" },
       "fields": [
-        { "id": "comfyUrl", "kind": "url", "required": true, "default": "http://127.0.0.1:8188", "label": { "en": "Address of ComfyUI on this PC", "de": "Adresse von ComfyUI auf diesem PC", "es": "Dirección de ComfyUI en este PC", "fr": "Adresse de ComfyUI sur ce PC", "it": "Indirizzo di ComfyUI su questo PC", "tr": "Bu bilgisayardaki ComfyUI adresi" } }
+        { "id": "comfyUrl", "kind": "url", "required": true, "default": "http://127.0.0.1:8188", "label": { "en": "Address of ComfyUI on this PC", "de": "Adresse von ComfyUI auf diesem PC", "es": "Dirección de ComfyUI en este PC", "fr": "Adresse de ComfyUI sur ce PC", "it": "Indirizzo di ComfyUI su questo PC", "tr": "Bu bilgisayardaki ComfyUI adresi", "ar": "عنوان ComfyUI على هذا الحاسوب", "fa": "نشانی ComfyUI روی این رایانه", "zh": "本机上 ComfyUI 的地址", "ja": "この PC 上の ComfyUI のアドレス" } }
       ],
       "tiers": {
         "read": ["server_info", "system_stats", "nodes", "search_*", "get_*", "list_*", "fetch_outputs", "preview_media", "discover", "which", "job", "workflow_deps", "node_dependencies", "validate_workflow", "project"],
@@ -249,9 +273,9 @@
       "defaultTier": "exec",
       "blockedTools": ["auth_login", "auth_status", "billing_status", "partner_*", "list_partner_models", "emit_partner_workflow"],
       "untrustedOutput": [],
-      "needsApp": { "en": "ComfyUI must run on this PC.", "de": "ComfyUI muss auf diesem PC laufen.", "es": "ComfyUI debe estar en marcha en este PC.", "fr": "ComfyUI doit fonctionner sur ce PC.", "it": "ComfyUI deve essere in esecuzione su questo PC.", "tr": "ComfyUI bu bilgisayarda çalışıyor olmalıdır." },
+      "needsApp": { "en": "ComfyUI must run on this PC.", "de": "ComfyUI muss auf diesem PC laufen.", "es": "ComfyUI debe estar en marcha en este PC.", "fr": "ComfyUI doit fonctionner sur ce PC.", "it": "ComfyUI deve essere in esecuzione su questo PC.", "tr": "ComfyUI bu bilgisayarda çalışıyor olmalıdır.", "ar": "يجب أن يعمل ComfyUI على هذا الحاسوب.", "fa": "ComfyUI باید روی این رایانه در حال اجرا باشد.", "zh": "ComfyUI 必须在本机上运行。", "ja": "ComfyUI がこの PC で動いている必要があります。" },
       "steps": [
-        { "en": "Start ComfyUI as usual. The address is usually http://127.0.0.1:8188.", "de": "Starten Sie ComfyUI wie gewohnt. Die Adresse ist meist http://127.0.0.1:8188.", "es": "Inicie ComfyUI como de costumbre. La dirección suele ser http://127.0.0.1:8188.", "fr": "Lancez ComfyUI comme d'habitude. L'adresse est en général http://127.0.0.1:8188.", "it": "Avvii ComfyUI come al solito. L'indirizzo di solito è http://127.0.0.1:8188.", "tr": "ComfyUI'yi her zamanki gibi başlatın. Adres genellikle http://127.0.0.1:8188 olur." }
+        { "en": "Start ComfyUI as usual. The address is usually http://127.0.0.1:8188.", "de": "Starten Sie ComfyUI wie gewohnt. Die Adresse ist meist http://127.0.0.1:8188.", "es": "Inicie ComfyUI como de costumbre. La dirección suele ser http://127.0.0.1:8188.", "fr": "Lancez ComfyUI comme d'habitude. L'adresse est en général http://127.0.0.1:8188.", "it": "Avvii ComfyUI come al solito. L'indirizzo di solito è http://127.0.0.1:8188.", "tr": "ComfyUI'yi her zamanki gibi başlatın. Adres genellikle http://127.0.0.1:8188 olur.", "ar": "شغّل ComfyUI كالمعتاد. العنوان عادةً http://127.0.0.1:8188.", "fa": "ComfyUI را مثل همیشه اجرا کنید. نشانی معمولاً http://127.0.0.1:8188 است.", "zh": "像平常一样启动 ComfyUI。地址通常是 http://127.0.0.1:8188。", "ja": "いつもどおり ComfyUI を起動してください。アドレスは通常 http://127.0.0.1:8188 です。" }
       ]
     },
     {
@@ -270,7 +294,11 @@
         "es": "Lee el historial, los cambios y las ramas de un repositorio Git que usted elija. Los commits preguntan cada vez y el reset siempre pregunta.",
         "fr": "Lit l'historique, les modifications et les branches d'un dépôt Git que vous choisissez. Les commits demandent à chaque fois, la réinitialisation demande toujours.",
         "it": "Legge cronologia, modifiche e rami di un repository Git che Lei sceglie. I commit chiedono ogni volta, il reset chiede sempre.",
-        "tr": "Seçtiğiniz bir Git deposunun geçmişini, değişikliklerini ve dallarını okur. Commit'ler her seferinde, sıfırlama ise her zaman sorar."
+        "tr": "Seçtiğiniz bir Git deposunun geçmişini, değişikliklerini ve dallarını okur. Commit'ler her seferinde, sıfırlama ise her zaman sorar.",
+        "ar": "يقرأ السجل والتغييرات والفروع في مستودع Git تختاره. كل إيداع يطلب الموافقة في كل مرة، وإعادة التعيين تطلبها دائمًا.",
+        "fa": "تاریخچه، تغییرها و شاخه‌های یک مخزن Git را که انتخاب می‌کنید می‌خواند. هر commit هر بار می‌پرسد و reset همیشه می‌پرسد.",
+        "zh": "读取您所选 Git 仓库的历史、更改和分支。每次提交都会询问，重置也总是会询问。",
+        "ja": "選んだ Git リポジトリの履歴、変更、ブランチを読みます。コミットは毎回確認され、リセットも必ず確認されます。"
       },
       "package": { "runtime": "uv", "name": "mcp-server-git", "version": "2026.11.27", "bin": "mcp-server-git", "python": "3.12" },
       "transport": "stdio",
@@ -289,7 +317,7 @@
       "untrustedOutput": ["git_diff*", "git_show", "git_log"],
       "needsApp": null,
       "steps": [
-        { "en": "Choose the folder of the repository. Other repositories stay out of reach.", "de": "Wählen Sie den Ordner des Repositorys. Andere Repositorys bleiben außer Reichweite.", "es": "Elija la carpeta del repositorio. Los demás repositorios quedan fuera de alcance.", "fr": "Choisissez le dossier du dépôt. Les autres dépôts restent hors de portée.", "it": "Scelga la cartella del repository. Gli altri repository restano fuori portata.", "tr": "Deponun klasörünü seçin. Diğer depolara erişilemez." }
+        { "en": "Choose the folder of the repository. Other repositories stay out of reach.", "de": "Wählen Sie den Ordner des Repositorys. Andere Repositorys bleiben außer Reichweite.", "es": "Elija la carpeta del repositorio. Los demás repositorios quedan fuera de alcance.", "fr": "Choisissez le dossier du dépôt. Les autres dépôts restent hors de portée.", "it": "Scelga la cartella del repository. Gli altri repository restano fuori portata.", "tr": "Deponun klasörünü seçin. Diğer depolara erişilemez.", "ar": "اختر مجلد المستودع. تبقى المستودعات الأخرى بعيدة عن متناوله.", "fa": "پوشهٔ مخزن را انتخاب کنید. مخزن‌های دیگر از دسترس بیرون می‌مانند.", "zh": "请选择仓库所在的文件夹。其他仓库都无法访问。", "ja": "リポジトリのフォルダーを選んでください。ほかのリポジトリにはアクセスできません。" }
       ]
     },
     {
@@ -308,7 +336,11 @@
         "es": "Controla DaVinci Resolve: proyectos, líneas de tiempo, marcadores y trabajos de render.",
         "fr": "Pilote DaVinci Resolve : projets, timelines, marqueurs et rendus.",
         "it": "Controlla DaVinci Resolve: progetti, timeline, marcatori e lavori di rendering.",
-        "tr": "DaVinci Resolve'u yönetir: projeler, zaman çizelgeleri, işaretçiler ve işleme görevleri."
+        "tr": "DaVinci Resolve'u yönetir: projeler, zaman çizelgeleri, işaretçiler ve işleme görevleri.",
+        "ar": "يتحكم في DaVinci Resolve: المشاريع والخطوط الزمنية والعلامات ومهام التصيير.",
+        "fa": "DaVinci Resolve را کنترل می‌کند: پروژه‌ها، خط‌های زمانی، نشانگرها و کارهای رندر.",
+        "zh": "控制 DaVinci Resolve：项目、时间线、标记和渲染任务。",
+        "ja": "DaVinci Resolve を操作します: プロジェクト、タイムライン、マーカー、レンダージョブ。"
       },
       "package": { "runtime": "npm", "name": "davinci-resolve-mcp", "version": "5.7.2", "bin": "davinci-resolve-mcp", "python": "3.12", "pythonEnv": "DAVINCI_RESOLVE_MCP_PYTHON", "dataDirEnv": "DAVINCI_RESOLVE_MCP_INSTALL_ROOT", "setup": [["setup", "--clients", "manual"]], "setupDownloads": "pypi", "setupOptional": true },
       "transport": "stdio",
@@ -323,10 +355,10 @@
       "defaultTier": "write",
       "blockedTools": ["create_cloud_project_tool", "generate_speech"],
       "untrustedOutput": [],
-      "needsApp": { "en": "Studio required: DaVinci Resolve Studio (the paid version) must be open. The free version does not allow outside control.", "de": "Studio erforderlich: DaVinci Resolve Studio (die kostenpflichtige Version) muss geöffnet sein. Die kostenlose Version erlaubt keine Steuerung von außen.", "es": "Se requiere Studio: DaVinci Resolve Studio (la versión de pago) debe estar abierto. La versión gratuita no permite el control externo.", "fr": "Studio requis : DaVinci Resolve Studio (la version payante) doit être ouvert. La version gratuite ne permet pas le pilotage externe.", "it": "Serve Studio: DaVinci Resolve Studio (la versione a pagamento) deve essere aperto. La versione gratuita non consente il controllo esterno.", "tr": "Studio gerekir: DaVinci Resolve Studio (ücretli sürüm) açık olmalıdır. Ücretsiz sürüm dışarıdan denetime izin vermez." },
+      "needsApp": { "en": "Studio required: DaVinci Resolve Studio (the paid version) must be open. The free version does not allow outside control.", "de": "Studio erforderlich: DaVinci Resolve Studio (die kostenpflichtige Version) muss geöffnet sein. Die kostenlose Version erlaubt keine Steuerung von außen.", "es": "Se requiere Studio: DaVinci Resolve Studio (la versión de pago) debe estar abierto. La versión gratuita no permite el control externo.", "fr": "Studio requis : DaVinci Resolve Studio (la version payante) doit être ouvert. La version gratuite ne permet pas le pilotage externe.", "it": "Serve Studio: DaVinci Resolve Studio (la versione a pagamento) deve essere aperto. La versione gratuita non consente il controllo esterno.", "tr": "Studio gerekir: DaVinci Resolve Studio (ücretli sürüm) açık olmalıdır. Ücretsiz sürüm dışarıdan denetime izin vermez.", "ar": "يتطلب إصدار Studio: يجب أن يكون DaVinci Resolve Studio (الإصدار المدفوع) مفتوحًا. الإصدار المجاني لا يسمح بالتحكم من الخارج.", "fa": "نسخهٔ Studio لازم است: DaVinci Resolve Studio (نسخهٔ پولی) باید باز باشد. نسخهٔ رایگان اجازهٔ کنترل از بیرون را نمی‌دهد.", "zh": "需要 Studio 版：必须打开 DaVinci Resolve Studio（付费版）。免费版不允许外部控制。", "ja": "Studio 版が必要です: DaVinci Resolve Studio (有料版) を開いておく必要があります。無料版は外部からの操作を許可しません。" },
       "steps": [
-        { "en": "In Resolve: Preferences › System › General › “External scripting using” › Local.", "de": "In Resolve: Einstellungen › System › Allgemein › „External scripting using“ › Local.", "es": "En Resolve: Preferencias › Sistema › General › «External scripting using» › Local.", "fr": "Dans Resolve : Préférences › Système › Général › « External scripting using » › Local.", "it": "In Resolve: Preferenze › Sistema › Generale › «External scripting using» › Local.", "tr": "Resolve'da: Tercihler › Sistem › Genel › “External scripting using” › Local." },
-        { "en": "StarkLLM prepares the helper program once; it does not change the settings of other AI apps.", "de": "StarkLLM richtet das Hilfsprogramm einmal ein; es ändert keine Einstellungen anderer KI-Apps.", "es": "StarkLLM prepara el programa auxiliar una vez; no cambia los ajustes de otras aplicaciones de IA.", "fr": "StarkLLM prépare le programme d'aide une seule fois ; il ne modifie pas les réglages d'autres applications d'IA.", "it": "StarkLLM prepara il programma di supporto una sola volta; non modifica le impostazioni di altre app di IA.", "tr": "StarkLLM yardımcı programı bir kez hazırlar; başka yapay zekâ uygulamalarının ayarlarını değiştirmez." }
+        { "en": "In Resolve: Preferences › System › General › “External scripting using” › Local.", "de": "In Resolve: Einstellungen › System › Allgemein › „External scripting using“ › Local.", "es": "En Resolve: Preferencias › Sistema › General › «External scripting using» › Local.", "fr": "Dans Resolve : Préférences › Système › Général › « External scripting using » › Local.", "it": "In Resolve: Preferenze › Sistema › Generale › «External scripting using» › Local.", "tr": "Resolve'da: Tercihler › Sistem › Genel › “External scripting using” › Local.", "ar": "في Resolve: Preferences › System › General › «External scripting using» › Local.", "fa": "در Resolve: Preferences › System › General › «External scripting using» › Local.", "zh": "在 Resolve 中：偏好设置 › 系统 › 常规 ›“External scripting using”› Local。", "ja": "Resolve で: 環境設定 › システム › 一般 › 「External scripting using」 › Local。" },
+        { "en": "StarkLLM prepares the helper program once; it does not change the settings of other AI apps.", "de": "StarkLLM richtet das Hilfsprogramm einmal ein; es ändert keine Einstellungen anderer KI-Apps.", "es": "StarkLLM prepara el programa auxiliar una vez; no cambia los ajustes de otras aplicaciones de IA.", "fr": "StarkLLM prépare le programme d'aide une seule fois ; il ne modifie pas les réglages d'autres applications d'IA.", "it": "StarkLLM prepara il programma di supporto una sola volta; non modifica le impostazioni di altre app di IA.", "tr": "StarkLLM yardımcı programı bir kez hazırlar; başka yapay zekâ uygulamalarının ayarlarını değiştirmez.", "ar": "يجهّز StarkLLM البرنامج المساعد مرة واحدة، ولا يغيّر إعدادات تطبيقات الذكاء الاصطناعي الأخرى.", "fa": "StarkLLM برنامهٔ کمکی را یک بار آماده می‌کند؛ تنظیمات برنامه‌های هوش مصنوعی دیگر را تغییر نمی‌دهد.", "zh": "StarkLLM 只会准备一次辅助程序，不会更改其他 AI 应用的设置。", "ja": "StarkLLM は補助プログラムを一度だけ準備します。ほかの AI アプリの設定は変更しません。" }
       ]
     },
     {
@@ -345,7 +377,11 @@
         "es": "Edita imágenes en GIMP 3.2: capas, selecciones, filtros y exportación. La herramienta que llama directamente a cualquier función de GIMP está desactivada.",
         "fr": "Retouche des images dans GIMP 3.2 : calques, sélections, filtres et export. L'outil qui appelle directement n'importe quelle fonction de GIMP est désactivé.",
         "it": "Modifica immagini in GIMP 3.2: livelli, selezioni, filtri ed esportazione. Lo strumento che chiama direttamente qualsiasi funzione di GIMP è disattivato.",
-        "tr": "GIMP 3.2'de görüntüleri düzenler: katmanlar, seçimler, filtreler ve dışa aktarma. Herhangi bir GIMP işlevini doğrudan çağıran araç kapalıdır."
+        "tr": "GIMP 3.2'de görüntüleri düzenler: katmanlar, seçimler, filtreler ve dışa aktarma. Herhangi bir GIMP işlevini doğrudan çağıran araç kapalıdır.",
+        "ar": "يحرّر الصور في GIMP 3.2: الطبقات والتحديدات والمرشحات والتصدير. الأداة التي تستدعي أي دالة في GIMP مباشرةً متوقفة.",
+        "fa": "تصویرها را در GIMP 3.2 ویرایش می‌کند: لایه‌ها، انتخاب‌ها، فیلترها و خروجی گرفتن. ابزاری که هر تابع GIMP را مستقیم فرامی‌خواند خاموش است.",
+        "zh": "在 GIMP 3.2 中编辑图像：图层、选区、滤镜和导出。可直接调用任意 GIMP 函数的工具已关闭。",
+        "ja": "GIMP 3.2 で画像を編集します: レイヤー、選択範囲、フィルター、エクスポート。任意の GIMP 関数を直接呼び出すツールはオフです。"
       },
       "package": { "runtime": "uv", "name": "gimp-mcp-plugin", "version": "0.6.0", "bin": "gimp-mcp-plugin", "python": "3.12", "setup": [["install-plugin"]] },
       "transport": "stdio",
@@ -360,9 +396,9 @@
       "defaultTier": "write",
       "blockedTools": ["call_api"],
       "untrustedOutput": [],
-      "needsApp": { "en": "GIMP 3.2 must be open, with its MCP server started (Tools › MCP › Start MCP Server).", "de": "GIMP 3.2 muss geöffnet sein, mit gestartetem MCP-Server (Werkzeuge › MCP › Start MCP Server).", "es": "GIMP 3.2 debe estar abierto, con su servidor MCP iniciado (Herramientas › MCP › Start MCP Server).", "fr": "GIMP 3.2 doit être ouvert, avec son serveur MCP démarré (Outils › MCP › Start MCP Server).", "it": "GIMP 3.2 deve essere aperto, con il suo server MCP avviato (Strumenti › MCP › Start MCP Server).", "tr": "GIMP 3.2 açık olmalı ve MCP sunucusu başlatılmış olmalıdır (Araçlar › MCP › Start MCP Server)." },
+      "needsApp": { "en": "GIMP 3.2 must be open, with its MCP server started (Tools › MCP › Start MCP Server).", "de": "GIMP 3.2 muss geöffnet sein, mit gestartetem MCP-Server (Werkzeuge › MCP › Start MCP Server).", "es": "GIMP 3.2 debe estar abierto, con su servidor MCP iniciado (Herramientas › MCP › Start MCP Server).", "fr": "GIMP 3.2 doit être ouvert, avec son serveur MCP démarré (Outils › MCP › Start MCP Server).", "it": "GIMP 3.2 deve essere aperto, con il suo server MCP avviato (Strumenti › MCP › Start MCP Server).", "tr": "GIMP 3.2 açık olmalı ve MCP sunucusu başlatılmış olmalıdır (Araçlar › MCP › Start MCP Server).", "ar": "يجب أن يكون GIMP 3.2 مفتوحًا، مع تشغيل خادم MCP الخاص به (Tools › MCP › Start MCP Server).", "fa": "GIMP 3.2 باید باز باشد و سرور MCP آن راه افتاده باشد (Tools › MCP › Start MCP Server).", "zh": "必须打开 GIMP 3.2，并启动其 MCP 服务器（Tools › MCP › Start MCP Server）。", "ja": "GIMP 3.2 を開き、MCP サーバーを起動しておく必要があります (Tools › MCP › Start MCP Server)。" },
       "steps": [
-        { "en": "StarkLLM installs the GIMP plug-in for you. Restart GIMP once, then choose Tools › MCP › Start MCP Server.", "de": "StarkLLM installiert das GIMP-Plug-in für Sie. Starten Sie GIMP einmal neu, dann Werkzeuge › MCP › Start MCP Server.", "es": "StarkLLM instala el complemento de GIMP por usted. Reinicie GIMP una vez y elija Herramientas › MCP › Start MCP Server.", "fr": "StarkLLM installe le greffon GIMP pour vous. Redémarrez GIMP une fois, puis Outils › MCP › Start MCP Server.", "it": "StarkLLM installa per Lei il plug-in di GIMP. Riavvii GIMP una volta, poi Strumenti › MCP › Start MCP Server.", "tr": "StarkLLM GIMP eklentisini sizin için yükler. GIMP'i bir kez yeniden başlatın, ardından Araçlar › MCP › Start MCP Server'ı seçin." }
+        { "en": "StarkLLM installs the GIMP plug-in for you. Restart GIMP once, then choose Tools › MCP › Start MCP Server.", "de": "StarkLLM installiert das GIMP-Plug-in für Sie. Starten Sie GIMP einmal neu, dann Werkzeuge › MCP › Start MCP Server.", "es": "StarkLLM instala el complemento de GIMP por usted. Reinicie GIMP una vez y elija Herramientas › MCP › Start MCP Server.", "fr": "StarkLLM installe le greffon GIMP pour vous. Redémarrez GIMP une fois, puis Outils › MCP › Start MCP Server.", "it": "StarkLLM installa per Lei il plug-in di GIMP. Riavvii GIMP una volta, poi Strumenti › MCP › Start MCP Server.", "tr": "StarkLLM GIMP eklentisini sizin için yükler. GIMP'i bir kez yeniden başlatın, ardından Araçlar › MCP › Start MCP Server'ı seçin.", "ar": "يثبّت StarkLLM مكوّن GIMP الإضافي نيابةً عنك. أعد تشغيل GIMP مرة واحدة، ثم اختر Tools › MCP › Start MCP Server.", "fa": "StarkLLM افزونهٔ GIMP را برای شما نصب می‌کند. GIMP را یک بار دوباره راه بیندازید، سپس Tools › MCP › Start MCP Server را بزنید.", "zh": "StarkLLM 会替您安装 GIMP 插件。请重启一次 GIMP，然后选择 Tools › MCP › Start MCP Server。", "ja": "StarkLLM が GIMP プラグインをインストールします。GIMP を一度再起動してから、Tools › MCP › Start MCP Server を選んでください。" }
       ]
     },
     {
@@ -381,7 +417,11 @@
         "es": "Muestra las escenas y el estado de grabación de OBS Studio, cambia de escena, inicia y detiene grabaciones. Iniciar una emisión en directo siempre pregunta.",
         "fr": "Affiche les scènes et l'état d'enregistrement d'OBS Studio, change de scène, démarre et arrête les enregistrements. Démarrer un direct demande toujours.",
         "it": "Mostra le scene e lo stato di registrazione di OBS Studio, cambia scena, avvia e ferma le registrazioni. Avviare una diretta chiede sempre.",
-        "tr": "OBS Studio'nun sahnelerini ve kayıt durumunu gösterir, sahne değiştirir, kayıtları başlatır ve durdurur. Canlı yayın başlatmak her zaman sorar."
+        "tr": "OBS Studio'nun sahnelerini ve kayıt durumunu gösterir, sahne değiştirir, kayıtları başlatır ve durdurur. Canlı yayın başlatmak her zaman sorar.",
+        "ar": "يعرض مشاهد OBS Studio وحالة التسجيل، ويبدّل المشاهد، ويبدأ التسجيلات ويوقفها. بدء بث مباشر يطلب الموافقة دائمًا.",
+        "fa": "صحنه‌ها و وضعیت ضبط OBS Studio را نشان می‌دهد، صحنه عوض می‌کند و ضبط را شروع و متوقف می‌کند. شروع پخش زنده همیشه می‌پرسد.",
+        "zh": "显示 OBS Studio 的场景和录制状态，切换场景，开始和停止录制。开始直播总是会询问。",
+        "ja": "OBS Studio のシーンと録画状態を表示し、シーンを切り替え、録画を開始・停止します。ライブ配信の開始は必ず確認されます。"
       },
       "package": { "runtime": "builtin", "script": "obs-mcp.js", "version": "1.0.0" },
       "transport": "stdio",
@@ -399,9 +439,9 @@
       "defaultTier": "exec",
       "blockedTools": [],
       "untrustedOutput": [],
-      "needsApp": { "en": "OBS Studio 28 or newer must be open, with the WebSocket server turned on.", "de": "OBS Studio 28 oder neuer muss geöffnet sein, mit eingeschaltetem WebSocket-Server.", "es": "OBS Studio 28 o posterior debe estar abierto, con el servidor WebSocket activado.", "fr": "OBS Studio 28 ou plus récent doit être ouvert, avec le serveur WebSocket activé.", "it": "OBS Studio 28 o successivo deve essere aperto, con il server WebSocket attivato.", "tr": "OBS Studio 28 veya daha yeni açık olmalı ve WebSocket sunucusu etkin olmalıdır." },
+      "needsApp": { "en": "OBS Studio 28 or newer must be open, with the WebSocket server turned on.", "de": "OBS Studio 28 oder neuer muss geöffnet sein, mit eingeschaltetem WebSocket-Server.", "es": "OBS Studio 28 o posterior debe estar abierto, con el servidor WebSocket activado.", "fr": "OBS Studio 28 ou plus récent doit être ouvert, avec le serveur WebSocket activé.", "it": "OBS Studio 28 o successivo deve essere aperto, con il server WebSocket attivato.", "tr": "OBS Studio 28 veya daha yeni açık olmalı ve WebSocket sunucusu etkin olmalıdır.", "ar": "يجب أن يكون OBS Studio 28 أو أحدث مفتوحًا، مع تشغيل خادم WebSocket.", "fa": "OBS Studio نسخهٔ 28 یا جدیدتر باید باز باشد و سرور WebSocket آن روشن باشد.", "zh": "必须打开 OBS Studio 28 或更高版本，并启用 WebSocket 服务器。", "ja": "OBS Studio 28 以降を開き、WebSocket サーバーをオンにしておく必要があります。" },
       "steps": [
-        { "en": "In OBS: Tools › WebSocket Server Settings › tick “Enable WebSocket server”. “Show Connect Info” shows the password: paste it below.", "de": "In OBS: Werkzeuge › WebSocket-Servereinstellungen › „WebSocket-Server aktivieren“ ankreuzen. „Verbindungsinformationen anzeigen“ zeigt das Passwort: Fügen Sie es unten ein.", "es": "En OBS: Herramientas › Ajustes del servidor WebSocket › marque «Habilitar servidor WebSocket». «Mostrar información de conexión» muestra la contraseña: péguela abajo.", "fr": "Dans OBS : Outils › Paramètres du serveur WebSocket › cochez « Activer le serveur WebSocket ». « Afficher les informations de connexion » montre le mot de passe : collez-le ci-dessous.", "it": "In OBS: Strumenti › Impostazioni server WebSocket › spunti «Abilita server WebSocket». «Mostra informazioni di connessione» mostra la password: la incolli qui sotto.", "tr": "OBS'te: Araçlar › WebSocket Sunucu Ayarları › “WebSocket sunucusunu etkinleştir”i işaretleyin. “Bağlantı Bilgilerini Göster” parolayı gösterir: aşağıya yapıştırın." }
+        { "en": "In OBS: Tools › WebSocket Server Settings › tick “Enable WebSocket server”. “Show Connect Info” shows the password: paste it below.", "de": "In OBS: Werkzeuge › WebSocket-Servereinstellungen › „WebSocket-Server aktivieren“ ankreuzen. „Verbindungsinformationen anzeigen“ zeigt das Passwort: Fügen Sie es unten ein.", "es": "En OBS: Herramientas › Ajustes del servidor WebSocket › marque «Habilitar servidor WebSocket». «Mostrar información de conexión» muestra la contraseña: péguela abajo.", "fr": "Dans OBS : Outils › Paramètres du serveur WebSocket › cochez « Activer le serveur WebSocket ». « Afficher les informations de connexion » montre le mot de passe : collez-le ci-dessous.", "it": "In OBS: Strumenti › Impostazioni server WebSocket › spunti «Abilita server WebSocket». «Mostra informazioni di connessione» mostra la password: la incolli qui sotto.", "tr": "OBS'te: Araçlar › WebSocket Sunucu Ayarları › “WebSocket sunucusunu etkinleştir”i işaretleyin. “Bağlantı Bilgilerini Göster” parolayı gösterir: aşağıya yapıştırın.", "ar": "في OBS: Tools › WebSocket Server Settings › حدّد «Enable WebSocket server». يعرض «Show Connect Info» كلمة المرور: الصقها أدناه.", "fa": "در OBS: Tools › WebSocket Server Settings › گزینهٔ «Enable WebSocket server» را علامت بزنید. «Show Connect Info» رمز عبور را نشان می‌دهد: آن را در پایین بچسبانید.", "zh": "在 OBS 中：工具 › WebSocket 服务器设置 › 勾选“开启 WebSocket 服务器”。“显示连接信息”会显示密码：请粘贴到下方。", "ja": "OBS で: ツール › WebSocket サーバー設定 › 「WebSocket サーバーを有効にする」にチェックを入れます。「接続情報を表示」でパスワードが表示されるので、下に貼り付けてください。" }
       ]
     },
     {
@@ -420,7 +460,11 @@
         "es": "Lee libros de Excel de este PC y, si usted lo permite, los modifica. Las macros nunca se ejecutan.",
         "fr": "Lit les classeurs Excel de ce PC et, si vous l'autorisez, les modifie. Les macros ne s'exécutent jamais.",
         "it": "Legge le cartelle di lavoro Excel su questo PC e, se Lei lo consente, le modifica. Le macro non vengono mai eseguite.",
-        "tr": "Bu bilgisayardaki Excel çalışma kitaplarını okur ve izin verirseniz değiştirir. Makrolar asla çalışmaz."
+        "tr": "Bu bilgisayardaki Excel çalışma kitaplarını okur ve izin verirseniz değiştirir. Makrolar asla çalışmaz.",
+        "ar": "يقرأ مصنفات Excel على هذا الحاسوب ويغيّرها إن سمحت بذلك. لا تُشغَّل وحدات الماكرو أبدًا.",
+        "fa": "کارپوشه‌های Excel روی این رایانه را می‌خواند و اگر اجازه دهید تغییر می‌دهد. ماکروها هرگز اجرا نمی‌شوند.",
+        "zh": "读取本机上的 Excel 工作簿，并在您允许时修改它们。绝不运行宏。",
+        "ja": "この PC の Excel ブックを読み、許可すれば変更します。マクロは決して実行されません。"
       },
       "package": { "runtime": "uv", "name": "mcp-office[com]", "version": "0.7.0", "bin": "excelmcp", "python": "3.12" },
       "transport": "stdio",
@@ -438,9 +482,9 @@
       "defaultTier": "write",
       "blockedTools": ["run_macro"],
       "untrustedOutput": ["*"],
-      "needsApp": { "en": "Microsoft Excel (desktop) for open workbooks; files can also be read without it.", "de": "Microsoft Excel (Desktop) für geöffnete Arbeitsmappen; Dateien lassen sich auch ohne Excel lesen.", "es": "Microsoft Excel (escritorio) para los libros abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Excel (bureau) pour les classeurs ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Excel (desktop) per le cartelle aperte; i file si possono leggere anche senza.", "tr": "Açık çalışma kitapları için Microsoft Excel (masaüstü); dosyalar onsuz da okunabilir." },
+      "needsApp": { "en": "Microsoft Excel (desktop) for open workbooks; files can also be read without it.", "de": "Microsoft Excel (Desktop) für geöffnete Arbeitsmappen; Dateien lassen sich auch ohne Excel lesen.", "es": "Microsoft Excel (escritorio) para los libros abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Excel (bureau) pour les classeurs ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Excel (desktop) per le cartelle aperte; i file si possono leggere anche senza.", "tr": "Açık çalışma kitapları için Microsoft Excel (masaüstü); dosyalar onsuz da okunabilir.", "ar": "Microsoft Excel (لسطح المكتب) للمصنفات المفتوحة؛ ويمكن قراءة الملفات من دونه أيضًا.", "fa": "Microsoft Excel (نسخهٔ دسکتاپ) برای کارپوشه‌های باز؛ فایل‌ها بدون آن هم خوانده می‌شوند.", "zh": "打开的工作簿需要 Microsoft Excel（桌面版）；没有它也能读取文件。", "ja": "開いているブックには Microsoft Excel (デスクトップ版) が必要です。ファイルは Excel がなくても読めます。" },
       "steps": [
-        { "en": "Macros are blocked: StarkLLM never turns on macro execution.", "de": "Makros sind gesperrt: StarkLLM schaltet die Ausführung von Makros nie ein.", "es": "Las macros están bloqueadas: StarkLLM nunca activa la ejecución de macros.", "fr": "Les macros sont bloquées : StarkLLM n'active jamais leur exécution.", "it": "Le macro sono bloccate: StarkLLM non attiva mai l'esecuzione delle macro.", "tr": "Makrolar engellidir: StarkLLM makro çalıştırmayı asla açmaz." }
+        { "en": "Macros are blocked: StarkLLM never turns on macro execution.", "de": "Makros sind gesperrt: StarkLLM schaltet die Ausführung von Makros nie ein.", "es": "Las macros están bloqueadas: StarkLLM nunca activa la ejecución de macros.", "fr": "Les macros sont bloquées : StarkLLM n'active jamais leur exécution.", "it": "Le macro sono bloccate: StarkLLM non attiva mai l'esecuzione delle macro.", "tr": "Makrolar engellidir: StarkLLM makro çalıştırmayı asla açmaz.", "ar": "وحدات الماكرو محظورة: لا يفعّل StarkLLM تشغيل الماكرو أبدًا.", "fa": "ماکروها مسدودند: StarkLLM هرگز اجرای ماکرو را روشن نمی‌کند.", "zh": "宏已被阻止：StarkLLM 绝不会开启宏的执行。", "ja": "マクロはブロックされています: StarkLLM がマクロの実行をオンにすることはありません。" }
       ]
     },
     {
@@ -459,7 +503,11 @@
         "es": "Lee documentos de Word de este PC y, si usted lo permite, los modifica.",
         "fr": "Lit les documents Word de ce PC et, si vous l'autorisez, les modifie.",
         "it": "Legge i documenti Word su questo PC e, se Lei lo consente, li modifica.",
-        "tr": "Bu bilgisayardaki Word belgelerini okur ve izin verirseniz değiştirir."
+        "tr": "Bu bilgisayardaki Word belgelerini okur ve izin verirseniz değiştirir.",
+        "ar": "يقرأ مستندات Word على هذا الحاسوب ويغيّرها إن سمحت بذلك.",
+        "fa": "سندهای Word روی این رایانه را می‌خواند و اگر اجازه دهید تغییر می‌دهد.",
+        "zh": "读取本机上的 Word 文档，并在您允许时修改它们。",
+        "ja": "この PC の Word 文書を読み、許可すれば変更します。"
       },
       "package": { "runtime": "uv", "name": "mcp-office[com]", "version": "0.7.0", "bin": "wordmcp", "python": "3.12" },
       "transport": "stdio",
@@ -477,14 +525,14 @@
       "defaultTier": "write",
       "blockedTools": ["run_macro"],
       "untrustedOutput": ["*"],
-      "needsApp": { "en": "Microsoft Word (desktop) for open documents; files can also be read without it.", "de": "Microsoft Word (Desktop) für geöffnete Dokumente; Dateien lassen sich auch ohne Word lesen.", "es": "Microsoft Word (escritorio) para los documentos abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Word (bureau) pour les documents ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Word (desktop) per i documenti aperti; i file si possono leggere anche senza.", "tr": "Açık belgeler için Microsoft Word (masaüstü); dosyalar onsuz da okunabilir." },
+      "needsApp": { "en": "Microsoft Word (desktop) for open documents; files can also be read without it.", "de": "Microsoft Word (Desktop) für geöffnete Dokumente; Dateien lassen sich auch ohne Word lesen.", "es": "Microsoft Word (escritorio) para los documentos abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Word (bureau) pour les documents ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Word (desktop) per i documenti aperti; i file si possono leggere anche senza.", "tr": "Açık belgeler için Microsoft Word (masaüstü); dosyalar onsuz da okunabilir.", "ar": "Microsoft Word (لسطح المكتب) للمستندات المفتوحة؛ ويمكن قراءة الملفات من دونه أيضًا.", "fa": "Microsoft Word (نسخهٔ دسکتاپ) برای سندهای باز؛ فایل‌ها بدون آن هم خوانده می‌شوند.", "zh": "打开的文档需要 Microsoft Word（桌面版）；没有它也能读取文件。", "ja": "開いている文書には Microsoft Word (デスクトップ版) が必要です。ファイルは Word がなくても読めます。" },
       "steps": []
     },
     {
       "id": "windows",
       "status": "ready",
       "advanced": true,
-      "name": { "en": "Windows control (advanced)", "de": "Windows-Steuerung (für Fortgeschrittene)", "es": "Control de Windows (avanzado)", "fr": "Contrôle de Windows (avancé)", "it": "Controllo di Windows (avanzato)", "tr": "Windows denetimi (ileri düzey)" },
+      "name": { "en": "Windows control (advanced)", "de": "Windows-Steuerung (für Fortgeschrittene)", "es": "Control de Windows (avanzado)", "fr": "Contrôle de Windows (avancé)", "it": "Controllo di Windows (avanzato)", "tr": "Windows denetimi (ileri düzey)", "ar": "التحكم في Windows (متقدم)", "fa": "کنترل ویندوز (پیشرفته)", "zh": "Windows 控制（高级）", "ja": "Windows の操作 (上級者向け)" },
       "category": "system",
       "publisher": "CursorTouch (Windows-MCP)",
       "license": "MIT",
@@ -497,7 +545,11 @@
         "es": "El asistente puede ver la pantalla y hacer clic y escribir en programas de Windows. Cada acción pregunta. Las herramientas de PowerShell, registro y archivos están desactivadas.",
         "fr": "L'assistant peut voir l'écran, cliquer et taper dans les programmes Windows. Chaque action demande. Les outils PowerShell, registre et fichiers sont désactivés.",
         "it": "L'assistente può vedere lo schermo e fare clic e digitare nei programmi di Windows. Ogni azione chiede. Gli strumenti PowerShell, registro e file sono disattivati.",
-        "tr": "Asistan ekranı görebilir ve Windows programlarında tıklayıp yazabilir. Her eylem sorar. PowerShell, kayıt defteri ve dosya araçları kapalıdır."
+        "tr": "Asistan ekranı görebilir ve Windows programlarında tıklayıp yazabilir. Her eylem sorar. PowerShell, kayıt defteri ve dosya araçları kapalıdır.",
+        "ar": "يتيح للمساعد رؤية الشاشة والنقر والكتابة في برامج Windows. كل إجراء يطلب الموافقة. أدوات PowerShell والسجل والملفات متوقفة.",
+        "fa": "به دستیار اجازه می‌دهد صفحه را ببیند و در برنامه‌های ویندوز کلیک کند و بنویسد. هر کنشی می‌پرسد. ابزارهای PowerShell، رجیستری و فایل خاموش‌اند.",
+        "zh": "让助手查看屏幕，并在 Windows 程序中点击和输入。每个操作都会询问。PowerShell、注册表和文件工具已关闭。",
+        "ja": "アシスタントが画面を見て、Windows のプログラムでクリックや入力をできるようにします。操作のたびに確認されます。PowerShell、レジストリ、ファイルのツールはオフです。"
       },
       "advancedWarning": {
         "en": "This connection can operate any program on your PC as if it were you. A mistake, or a hidden instruction in a web page or document, could do damage. Turn it on only if you understand this.",
@@ -505,7 +557,11 @@
         "es": "Esta conexión puede manejar cualquier programa de su PC como si fuera usted. Un error, o una instrucción oculta en una página web o un documento, podría causar daños. Actívela solo si lo comprende.",
         "fr": "Cette connexion peut utiliser n'importe quel programme de votre PC comme si c'était vous. Une erreur, ou une instruction cachée dans une page web ou un document, pourrait causer des dégâts. Activez-la seulement si vous comprenez cela.",
         "it": "Questa connessione può usare qualsiasi programma del Suo PC come se fosse Lei. Un errore, o un'istruzione nascosta in una pagina web o in un documento, potrebbe causare danni. La attivi solo se ne comprende i rischi.",
-        "tr": "Bu bağlantı, bilgisayarınızdaki her programı sizmişsiniz gibi kullanabilir. Bir hata ya da bir web sayfasında veya belgede gizlenmiş bir talimat zarar verebilir. Yalnızca bunu anlıyorsanız açın."
+        "tr": "Bu bağlantı, bilgisayarınızdaki her programı sizmişsiniz gibi kullanabilir. Bir hata ya da bir web sayfasında veya belgede gizlenmiş bir talimat zarar verebilir. Yalnızca bunu anlıyorsanız açın.",
+        "ar": "يستطيع هذا الاتصال تشغيل أي برنامج على حاسوبك كما لو كان أنت. قد يُحدث خطأ ما، أو تعليمات مخفية في صفحة ويب أو مستند، ضررًا. لا تفعّله إلا إذا كنت تفهم ذلك.",
+        "fa": "این اتصال می‌تواند هر برنامه‌ای را روی رایانهٔ شما طوری به کار بگیرد که انگار خود شما هستید. یک اشتباه، یا دستوری پنهان در یک صفحهٔ وب یا سند، می‌تواند آسیب بزند. فقط اگر این را می‌فهمید آن را روشن کنید.",
+        "zh": "此连接可以像您本人一样操作您电脑上的任何程序。一个错误，或网页、文档中隐藏的指令，都可能造成损害。只有在您理解这一点时才开启它。",
+        "ja": "この接続は、あなた自身のように PC 上のあらゆるプログラムを操作できます。ミスや、Web ページや文書に隠された指示が損害を与える可能性があります。これを理解したうえでのみオンにしてください。"
       },
       "package": { "runtime": "uv", "name": "windows-mcp", "version": "0.9.0", "bin": "windows-mcp", "python": "3.14" },
       "transport": "stdio",
@@ -520,7 +576,7 @@
       "defaultTier": "exec",
       "blockedTools": ["PowerShell", "Registry", "FileSystem"],
       "untrustedOutput": ["*"],
-      "needsApp": { "en": "Windows 10 or 11.", "de": "Windows 10 oder 11.", "es": "Windows 10 u 11.", "fr": "Windows 10 ou 11.", "it": "Windows 10 o 11.", "tr": "Windows 10 veya 11." },
+      "needsApp": { "en": "Windows 10 or 11.", "de": "Windows 10 oder 11.", "es": "Windows 10 u 11.", "fr": "Windows 10 ou 11.", "it": "Windows 10 o 11.", "tr": "Windows 10 veya 11.", "ar": "Windows 10 أو 11.", "fa": "ویندوز 10 یا 11.", "zh": "Windows 10 或 11。", "ja": "Windows 10 または 11。" },
       "steps": []
     }
   ]

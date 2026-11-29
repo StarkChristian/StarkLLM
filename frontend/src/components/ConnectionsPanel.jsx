@@ -5,6 +5,8 @@ import McpServers, { TierBadge } from './McpServers';
 import { t, language, locale } from '../i18n';
 import { connectionsBridge, initialValues, missingRequired, formatBytes } from '../utils/connections';
 import { mcpBridge } from '../utils/mcpBridge';
+import { day } from '../utils/locale';
+import { isolate } from '../utils/bidi';
 
 // Settings › Connections (docs/connections.md): popular apps through MCP with a few clicks. The desktop app installs
 // the pinned package with its own runtimes, keeps secrets in Windows Credential Manager and starts the server with all
@@ -166,8 +168,8 @@ function BundlePreview({ preview, onDone, onCancel }) {
       <strong>{m.name}</strong> <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{t('Version {version}', { version: m.version })}</span>
       {m.description && <p style={{ margin: '0.3rem 0', fontSize: '0.88rem' }}>{m.description}</p>}
       <ul style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0.3rem 0', paddingInlineStart: '1.1rem' }}>
-        {m.author && <li>{t('From: {author}', { author: m.author })}</li>}
-        {m.license && <li>{t('Licence: {license}', { license: m.license })}</li>}
+        {m.author && <li>{t('From: {author}', { author: isolate(m.author) })}</li>}
+        {m.license && <li>{t('Licence: {license}', { license: isolate(m.license) })}</li>}
         <li>{t('Runs with: {type}', { type: m.serverType })} · <code>{[m.command, ...m.args].join(' ').slice(0, 200)}</code></li>
         <li>{t('{count} files, {size} unpacked', { count: m.fileCount, size: formatBytes(m.unpackedSize) })}</li>
       </ul>
@@ -306,8 +308,8 @@ export default function ConnectionsPanel() {
             </div>
             <span style={{ fontSize: '0.86rem' }}>{e.description}</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              {t('Publisher: {name}', { name: e.publisher })} · {t('Licence: {license}', { license: e.license })}
-              {e.lastUpdate ? ` · ${t('Last update: {date}', { date: e.lastUpdate })}` : ''}
+              {t('Publisher: {name}', { name: isolate(e.publisher) })} · {t('Licence: {license}', { license: isolate(e.license) })}
+              {e.lastUpdate ? ` · ${t('Last update: {date}', { date: day(e.lastUpdate) || e.lastUpdate })}` : ''}
             </span>
             {e.needsApp && <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{t('Needs: {app}', { app: e.needsApp })}</span>}
             <div style={{ marginTop: 'auto', paddingTop: 6, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>

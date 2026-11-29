@@ -27,8 +27,10 @@ const FAKE = path.join(__dirname, '..', 'testdata', 'fake-mcp-server.js');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-conn-'));
 
 // ── catalog ──
-test('the catalog is valid: pinned versions, six languages, tiers, no 0.0.0.0', () => {
+test('the catalog is valid: pinned versions, every UI language, tiers, no 0.0.0.0', () => {
   assert.deepEqual(core.validateCatalog(catalog), []);
+  // the ten UI languages (frontend/src/i18n): in Arabic, Persian, Chinese and Japanese the catalog was English (§53)
+  assert.deepEqual([...core.LANGS].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']);
   assert.ok(catalog.entries.length >= 12);
   for (const e of catalog.entries) {
     for (const lang of core.LANGS) {
@@ -37,6 +39,16 @@ test('the catalog is valid: pinned versions, six languages, tiers, no 0.0.0.0', 
     }
     if (['npm', 'uv'].includes(e.package.runtime)) assert.match(e.package.version, core.EXACT_VERSION, e.id);
   }
+});
+
+test('the catalog view is in the UI language, also right to left and in CJK (§53)', () => {
+  const fa = core.catalogView(catalog, 'fa').find((e) => e.id === 'files');
+  assert.match(fa.name, /پوشه/);
+  assert.match(fa.description, /دستیار/);
+  assert.doesNotMatch(fa.description, /[يك]/); // Persian ی and ک, not the Arabic letters
+  const ja = core.catalogView(catalog, 'ja').find((e) => e.id === 'davinci-resolve');
+  assert.match(ja.needsApp, /Studio 版/);
+  assert.equal(core.catalogView(catalog, 'zh').find((e) => e.id === 'files').fields[0].label, '文件夹');
 });
 
 test('the catalog keeps the safety settings of each app', () => {

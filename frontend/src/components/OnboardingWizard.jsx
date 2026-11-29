@@ -71,7 +71,7 @@ export default function OnboardingWizard({ token, onComplete }) {
           scheduleRetry();
         } else {
           setIsStarting(false);
-          setErrorMsg(t('Server returned {status}. The backend did not start within {seconds} seconds.', { status: res.status, seconds: STARTUP_RETRY_TIMEOUT_SEC }));
+          setErrorMsg(t('Server returned {status}. The backend did not start within {seconds} seconds.', { status: String(res.status), seconds: STARTUP_RETRY_TIMEOUT_SEC }));
         }
       } else {
         if (!mountedRef.current) return;

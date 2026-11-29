@@ -45,7 +45,7 @@ function StepDetails({ s }) {
   if (s.action === 'command') {
     return (
       <details className={styles.output}>
-        <summary>{x.timedOut ? t('Stopped after the time limit') : t('Exit code {code}', { code: x.code })}</summary>
+        <summary>{x.timedOut ? t('Stopped after the time limit') : t('Exit code {code}', { code: String(x.code) })}</summary>
         {x.output ? <pre>{x.output}</pre> : null}
       </details>
     );

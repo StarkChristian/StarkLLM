@@ -7,7 +7,9 @@ import EmptyState from './EmptyState';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
 import MeetingTasks from './MeetingTasks';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, count } from '../utils/locale';
+import { KIND_LABEL } from '../utils/letterKinds';
+import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
 import { accountLabel } from '../utils/accounts';
 import AmbiguousDate, { ChosenDate } from './AmbiguousDate';
@@ -21,27 +23,7 @@ import { tabKeys } from '../utils/menuKeys';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 
-const TYPE_LABEL = {
-  debt_collection: t('Debt collection'),
-  reminder: t('Reminder'),
-  fine: t('Fine'),
-  tax_notice: t('Tax notice'),
-  payslip: t('Payslip'),
-  termination: t('Cancellation'),
-  statement: t('Statement'),
-  invoice: t('Invoice'),
-  job_offer: t('Job offer'),
-  contract: t('Contract'),
-  invitation: t('Invitation'),
-  medical: t('Medical letter'),
-  price_change: t('Change of terms'),
-  rent_increase: t('Rent increase'),
-  payment_notice: t('Direct debit notice'),
-  notice: t('Official notice'),
-  insurance: t('Insurance'),
-  prize: t('Prize notice'),
-  message: t('Text message'),
-};
+const TYPE_LABEL = KIND_LABEL;
 
 const REFERENCE_LABEL = {
   customer_number: t('Customer number'),
@@ -61,10 +43,21 @@ const DATE_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment
 const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(UI_LOCALE) : '');
 
 // "Stadtwerke Rheinstadt · Reminder · 06.11.2026", or the file name when nothing was understood
-export function suggestedTitle(doc) {
+function titleParts(doc) {
   const f = doc.facts || {};
   const parts = [f.sender?.value, f.type ? TYPE_LABEL[f.type.value] : null, f.date ? fmtDate(f.date.value) : null].filter(Boolean);
-  return parts.length >= 2 ? parts.join(' · ') : doc.filename;
+  return parts.length >= 2 ? parts : [doc.filename];
+}
+
+export function suggestedTitle(doc) {
+  return titleParts(doc).join(' · ');
+}
+
+// the title on screen: a sender or file name keeps its own direction in the Arabic and Persian UI (§53: "A.S." was
+// shown as ".A.S" and "01-...png" as "...png-01")
+function TitleText({ doc }) {
+  if (doc.title) return <bdi>{doc.title}</bdi>;
+  return titleParts(doc).map((part, i) => <React.Fragment key={i}>{i > 0 && ' · '}<bdi>{part}</bdi></React.Fragment>);
 }
 
 export default function Inbox({ token, onViewChange, onCountChange, workspace = null, includeKb = false }) {
@@ -152,7 +145,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
   // plain render functions, not components: a component defined in here is new on every render, and the title field
   // lost its focus after each key
   const factLink = (doc, fact, children, key) => (
-    <button key={key} dir="auto" className={styles.fact} onClick={() => open(doc, fact)} title={t('Show on page {page}: {text}', { page: fact.page, text: fact.text })}>
+    <button key={key} dir="auto" className={styles.fact} onClick={() => open(doc, fact)} title={t('Show on page {page}: {text}', { page: fact.page, text: isolate(fact.text) })}>
       {children}
     </button>
   );
@@ -187,15 +180,15 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
               </form>
             ) : (
               <button className={styles.docTitle} onClick={() => open(doc, f.type || f.sender)}>
-                {doc.title || suggestedTitle(doc)}
+                <TitleText doc={doc} />
               </button>
             )}
             <span className={styles.docMeta}>
-              {doc.filename}
-              {doc.scope === 'kb' ? ` · ${t('Knowledge base')}` : doc.workspace ? ` · ${doc.workspace}` : ''}
+              <bdi>{doc.filename}</bdi>
+              {doc.scope === 'kb' ? ` · ${t('Knowledge base')}` : doc.workspace ? <> · <bdi>{doc.workspace}</bdi></> : ''}
               {doc.added ? ` · ${t('added {date}', { date: new Date(doc.added).toLocaleDateString(UI_LOCALE) })}` : ''}
-              {doc.shared && doc.added_by ? ` · ${t('Added by {name}', { name: doc.added_by })}` : ''}
-              {doc.shared && doc.status_by && doc.status === 'done' ? ` · ${t('Marked done by {name}', { name: doc.status_by })}` : ''}
+              {doc.shared && doc.added_by ? ` · ${t('Added by {name}', { name: isolate(doc.added_by) })}` : ''}
+              {doc.shared && doc.status_by && doc.status === 'done' ? ` · ${t('Marked done by {name}', { name: isolate(doc.status_by) })}` : ''}
             </span>
           </div>
           <div className={styles.docActions}>
@@ -225,7 +218,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           {doc.suspicious && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('Possible scam: do not pay before you checked it with the sender')}</span>}
           {doc.ai_note && !doc.suspicious && <span className={styles.badgeCaution}><ShieldAlert size={13} /> {t('Check before paying: the letter contains a note to AI assistants or hidden text')}</span>}
           {doc.replaced && <span className={styles.badgeMuted}>{t('Replaced by a newer letter')}</span>}
-          {doc.duplicate_of && <span className={styles.badgeMuted}><Copy size={12} /> {t('Same letter as {file}', { file: doc.duplicate_of.filename })}</span>}
+          {doc.duplicate_of && <span className={styles.badgeMuted}><Copy size={12} /> {t('Same letter as {file}', { file: isolate(doc.duplicate_of.filename) })}</span>}
         </div>
         {replyActionFor(doc) === 'scam' && (
           <p className={styles.scamNote}>{t('No reply letter: this letter shows signs of a scam. Contact the sender only through an address or phone number you already know.')}</p>
@@ -282,16 +275,16 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
 
       <div className={styles.tabs} role="tablist" aria-label={t('Inbox')} onKeyDown={tabKeys}>
         <button role="tab" aria-selected={tab === 'new'} className={tab === 'new' ? styles.tabActive : styles.tab} onClick={() => setTab('new')}>
-          {t('New')} {newDocs.length > 0 && <span className={styles.count}>{newDocs.length}</span>}
+          {t('New')} {newDocs.length > 0 && <span className={styles.count}>{count(newDocs.length)}</span>}
         </button>
         <button role="tab" aria-selected={tab === 'cases'} className={tab === 'cases' ? styles.tabActive : styles.tab} onClick={() => setTab('cases')}>
-          {t('Cases')} {cases.length > 0 && <span className={styles.countMuted}>{cases.length}</span>}
+          {t('Cases')} {cases.length > 0 && <span className={styles.countMuted}>{count(cases.length)}</span>}
         </button>
         <button role="tab" aria-selected={tab === 'deadlines'} className={tab === 'deadlines' ? styles.tabActive : styles.tab} onClick={() => setTab('deadlines')}>
           {t('Deadlines')}
         </button>
         <button role="tab" aria-selected={tab === 'all'} className={tab === 'all' ? styles.tabActive : styles.tab} onClick={() => setTab('all')}>
-          {t('All documents')} {docs.length > 0 && <span className={styles.countMuted}>{docs.length}</span>}
+          {t('All documents')} {docs.length > 0 && <span className={styles.countMuted}>{count(docs.length)}</span>}
         </button>
       </div>
 
@@ -320,7 +313,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                 <li key={c.key} className={styles.case}>
                   <button className={styles.caseHead} onClick={() => setOpenCase(isOpen ? null : c.key)} aria-expanded={isOpen}>
                     {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-                    <span className={styles.caseName}>{c.name || c.key}</span>
+                    <bdi className={styles.caseName}>{c.name || c.key}</bdi>
                     <span className={styles.caseCount}>{c.documents.length === 1 ? t('1 document') : t('{count} documents', { count: c.documents.length })}</span>
                     {c.suspicious > 0 && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('{count} suspicious', { count: c.suspicious })}</span>}
                     {c.next && (
@@ -331,7 +324,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                   </button>
                   {c.references.length > 0 && (
                     <div className={styles.caseRefs}>
-                      {c.references.slice(0, 4).map((r, i) => <span key={i}>{REFERENCE_LABEL[r.kind] || t('Reference')}: <span className={styles.mono}>{r.value}</span></span>)}
+                      {c.references.slice(0, 4).map((r, i) => <span key={i}>{REFERENCE_LABEL[r.kind] || t('Reference')}: <bdi className={styles.mono}>{r.value}</bdi></span>)}
                     </div>
                   )}
                   {isOpen && <ul className={styles.list}>{members.map((d) => renderDoc(d))}</ul>}
