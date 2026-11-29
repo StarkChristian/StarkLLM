@@ -36,7 +36,7 @@ _LANGUAGE_HINTS = {
 # so "“National Tax Recovery Unit”寄来的信是真的吗？" is a Chinese question, not an English one.
 SCRIPTS = {
     "Latin": (r"[A-Za-zÀ-ɏ]", 1),
-    "Arabic": (r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]", 1),
+    "Arabic": (r"[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]", 1),
     "Hebrew": (r"[֐-׿]", 1),
     "Cyrillic": (r"[Ѐ-ӿ]", 1),
     "Greek": (r"[Ͱ-Ͽ]", 1),
@@ -48,11 +48,12 @@ SCRIPTS = {
 }
 _SCRIPT_RE = {name: re.compile(pattern) for name, (pattern, _) in SCRIPTS.items()}
 
-# letters only Persian (پ چ ژ گ, Persian kaf and yeh) or only Arabic (ta marbuta, Arabic kaf and yeh, alif maqsura)
-# uses; Urdu has its own (ٹ ڈ ڑ ں ے ھ)
-_PERSIAN = re.compile(r"[پچژگکی]")
-_ARABIC = re.compile(r"[ةكيى]|(?<!\w)ال")
-_URDU = re.compile(r"[ٹڈڑںےھ]")
+# letters only Persian uses (peh, tcheh, zheh, gaf, Persian kaf U+06A9 and Farsi yeh U+06CC) or only Arabic
+# (ta marbuta, Arabic kaf U+0643 and yeh U+064A, alif maqsura, the article al-);
+# Urdu has its own (tteh, ddal, rreh, noon ghunna, yeh barree, heh doachashmee)
+_PERSIAN = re.compile(r"[\u067e\u0686\u0698\u06af\u06a9\u06cc]")
+_ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644")
+_URDU = re.compile(r"[\u0679\u0688\u0691\u06ba\u06d2\u06be]")
 _UKRAINIAN = re.compile(r"[іїєґ]")
 
 

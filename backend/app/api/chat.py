@@ -343,8 +343,10 @@ def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
     """(the text to search with, the workspace files to prefer) for a follow-up question: the question before it and
     the documents its answer used (services/follow_up.py). The messages after the question being answered now (a first
     answer when two models are compared) are not looked at."""
+    # newest first by time, then by id: messages saved within one clock tick share a time (Windows CI), and their order
+    # was then arbitrary, so the question before the follow-up could be missed
     rows = (db.query(models.Message).filter(models.Message.chat_id == chat_id)
-            .order_by(models.Message.created_at.desc()).limit(12).all())
+            .order_by(models.Message.created_at.desc(), models.Message.id.desc()).limit(12).all())
     rows.reverse()
     cut = next((i for i in range(len(rows) - 1, -1, -1) if rows[i].role == "user" and rows[i].content == message),
                len(rows))

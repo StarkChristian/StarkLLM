@@ -126,8 +126,8 @@ an installed qwen3-embedding, bge-m3 or embeddinggemma over nomic on a fresh pro
 ### "No good source" for these questions
 
 In §49, ar-03 invented "€150 from 1 March 2026". Its passages were all from the e-book, and the notice did not fire:
-`source_quality.about_documents` did not see a question in "؟" (Arabic question mark), and the similarity of the e-book
-passages (0.48) was above the threshold (0.45). Now the question marks ؟ and ？ count, a few possessive and document
+`source_quality.about_documents` did not see a question ending in U+061F (the Arabic question mark), and the similarity of the e-book
+passages (0.48) was above the threshold (0.45). Now the Arabic and the full-width question marks (U+061F, U+FF1F) count, a few possessive and document
 words of ar/fa/zh/ja count, and the translation's words count as shared words. With the bridge the right letter is
 found, so the notice has nothing to do on the 11 answerable questions (fired wrongly on none of the 53 answerable
 questions in any variant with the bridge).
@@ -142,7 +142,7 @@ no notice from similarity alone (a wrong notice hides a correct answer).
 ### Answers end to end (`intl_answers.py`, qwen2.5:7b on the test server's CPU, English interface)
 
 The 12 questions through the real chat endpoint, read by hand (the script's own amount check expects "£", the answers
-write "جنيه إسترليني", "پوند", "英镑", "ポンド"):
+write "pound sterling" and "pound" in Arabic and Persian, "英镑", "ポンド"):
 
 | id | §49 (2.6.1, MSI) | this branch | note |
 |---|---|---|---|

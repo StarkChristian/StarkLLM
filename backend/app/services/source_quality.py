@@ -54,8 +54,8 @@ _PERSONAL = {
     "tr": r"\b(benim|bizim)\b|\b\w{3,}(?:ım|im|um|üm|m)(?:ın|in|un|ün|ı|i|u|ü)?\b",
     # 2.7: questions in other scripts about the user's letters (scenario test §49). Chinese and Japanese have no
     # spaces, so no word boundaries there.
-    "ar": r"(?<!\w)(لي|عندي|علي|عليّ)(?!\w)",
-    "fa": r"(?<!\w)(من|ما)(?!\w)|\u200cام(?!\w)",
+    "ar": r"(?<!\w)(\u0644\u064a|\u0639\u0646\u062f\u064a|\u0639\u0644\u064a|\u0639\u0644\u064a\u0651)(?!\w)",
+    "fa": r"(?<!\w)(\u0645\u0646|\u0645\u0627)(?!\w)|\u200c\u0627\u0645(?!\w)",
     "zh": r"我",
     "ja": r"私|僕|わたし|うち",
 }
@@ -66,13 +66,13 @@ _DOCUMENT_WORDS = (
     r"documento|documentos|archivo|carta|factura|contrato|nómina|nomina|póliza|"
     r"documenti|lettera|fattura|bolletta|contratto|polizza|busta|"
     r"belge|belgeler|dosya|mektup|fatura|sözleşme|poliçe|bordro)\b"
-    r"|(رسالة|الرسالة|فاتورة|الفاتورة|عقد|وثيقة|مستند|خطاب|نامه|قبض|سند|قرارداد|بیمه|مالیات"
+    r"|(\u0631\u0633\u0627\u0644\u0629|\u0627\u0644\u0631\u0633\u0627\u0644\u0629|\u0641\u0627\u062a\u0648\u0631\u0629|\u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629|\u0639\u0642\u062f|\u0648\u062b\u064a\u0642\u0629|\u0645\u0633\u062a\u0646\u062f|\u062e\u0637\u0627\u0628|\u0646\u0627\u0645\u0647|\u0642\u0628\u0636|\u0633\u0646\u062f|\u0642\u0631\u0627\u0631\u062f\u0627\u062f|\u0628\u06cc\u0645\u0647|\u0645\u0627\u0644\u06cc\u0627\u062a"
     r"|信|账单|帳單|文件|合同|发票|發票|保险|保險|請求書|書類|手紙|契約|保険)"
     r"|(rechnung|vertrag|bescheid|schreiben|abrechnung|versicherungsschein|police\b)"
 )
 _TURKISH = re.compile(r"[ışğ]|\b(mı|mi|mu|mü|ne|kaç|nasıl|hangi|nerede|neden)\b")
 _QUESTION = re.compile(
-    r"[?？؟]|^\s*(what|when|where|who|which|how|why|is|are|do|does|did|can|could|should|"
+    r"[?？\u061f]|^\s*(what|when|where|who|which|how|why|is|are|do|does|did|can|could|should|"
     r"was|wann|wo|wer|wie|welche\w*|warum|ist|sind|muss|kann|darf|habe|hat|"
     r"que|quel\w*|quand|où|qui|comment|combien|pourquoi|est-ce|"
     r"qué|cuándo|dónde|quién|cómo|cuánt\w*|cuál\w*|por qué|"
