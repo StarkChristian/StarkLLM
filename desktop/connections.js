@@ -155,6 +155,8 @@ async function installCatalog(id, values, { acknowledged = false, lang = 'en', o
     catalogId: entry.id,
     version: (entry.package && entry.package.version) || '',
     args: form.args,
+    // the folders the connection may read: named to the model, and the path of a call that has none (§52)
+    roots: (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]),
     env,
     url: form.url || '',
     secretRefs,

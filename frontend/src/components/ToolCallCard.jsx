@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ToolCallCard.module.css';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
+import { toolResultMessage, shouldSendResult, filledArguments } from '../utils/toolResult';
 import { t } from '../i18n';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { TierBadge } from './McpServers';
@@ -59,6 +60,11 @@ export default function ToolCallCard({
   const [checked, setChecked] = useState(false);
   const [allowForSession, setAllowForSession] = useState(false);
   const [autoRun, setAutoRun] = useState(false);
+  // a required path the model left out, filled by the desktop app with the connection's only folder (§52)
+  const [filledNote, setFilledNote] = useState(null);
+  // the result goes to the assistant by itself after the run (§52); the button stays for a failed send
+  const [sent, setSent] = useState(false);
+  const sentRef = useRef(false);
 
   const toolName = parsedCall?.name || '';
   // a tool of one of the user's MCP servers (R6): run by the desktop app after the yes below, not by the engine
@@ -68,8 +74,16 @@ export default function ToolCallCard({
     if (!external || isBrokenJson) return;
     const b = mcpBridge();
     if (!b || !b.check) return;
-    b.check(toolName, chatId).then((r) => { if (r && r.ok) setPolicy(r); }).catch(() => {});
-  }, [external, isBrokenJson, toolName, chatId]);
+    b.check(toolName, chatId, (parsedCall && parsedCall.arguments) || {}).then((r) => {
+      if (!r || !r.ok) return;
+      const filled = filledArguments(r);
+      if (filled) {
+        setEditedArgs(filled.text);
+        setFilledNote(filled);
+      }
+      setPolicy(r);
+    }).catch(() => {});
+  }, [external, isBrokenJson, toolName, chatId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const runRef = useRef(null);
   useEffect(() => {
@@ -191,6 +205,7 @@ export default function ToolCallCard({
       setExecResult(r.result);
       setStatus('executed');
       if (onToolExecuted) onToolExecuted(toolName, argsObj, r.result);
+      sendResult(r.result);
       return;
     }
 
@@ -226,6 +241,7 @@ export default function ToolCallCard({
       if (onToolExecuted) {
         onToolExecuted(toolName, argsObj, data.result);
       }
+      sendResult(data.result);
     } catch (err) {
       setExecError(err.message || t('Execution error'));
       setStatus('error');
@@ -236,15 +252,20 @@ export default function ToolCallCard({
   const tier = external && policy ? policy.tier : '';
   const blockedByCheck = Boolean(policy && policy.needsCheck && !checked);
 
-  const handleSendToChat = () => {
-    if (onSendToolResult && execResult) {
-      // the result as the user's next message: a short line in the user's language, then the result
-      const label = external ? externalToolLabel(toolName) : toolName;
-      const body = typeof execResult === 'string' ? execResult : `\`\`\`json\n${JSON.stringify(execResult, null, 2)}\n\`\`\``;
-      const formatted = `${t('Result of the tool {tool}:', { tool: label })}\n\n${body}`;
-      onSendToolResult(formatted);
+  // the result as the user's next message: a short line in the user's language, then the result. It goes on by
+  // itself after the run the user confirmed (§52: a second click was needed before); once only.
+  function sendResult(result) {
+    if (!shouldSendResult({ executed: true, hasResult: result !== undefined && result !== null && result !== '', canSend: Boolean(onSendToolResult), alreadySent: sentRef.current })) return;
+    sentRef.current = true;
+    const label = external ? externalToolLabel(toolName) : toolName;
+    try {
+      onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: label }), result));
+      setSent(true);
+    } catch (err) {
+      sentRef.current = false; // the button below sends it again
     }
-  };
+  }
+  const handleSendToChat = () => { if (execResult) sendResult(execResult); };
 
   return (
     <div className={styles.toolCard}>
@@ -291,6 +312,13 @@ export default function ToolCallCard({
             rows={Math.min(8, editedArgs.split('\n').length + 1)}
             disabled={!external && gatePending}
           />
+          {filledNote && (
+            <div className={styles.argsLabelNote}>
+              {filledNote.folder
+                ? t('The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}', { folder: filledNote.folder })
+                : t('The assistant left out {args}. StarkLLM filled it in.', { args: filledNote.filled.join(', ') })}
+            </div>
+          )}
           {jsonError && <div className={styles.argsError} role="alert">{jsonError}</div>}
           {execError && <div className={styles.argsError} role="alert">{execError}</div>}
           {tier === 'exec' && (
@@ -342,7 +370,12 @@ export default function ToolCallCard({
           <div className={styles.resultBox}>
             {typeof execResult === 'object' ? JSON.stringify(execResult, null, 2) : String(execResult)}
           </div>
-          {onSendToolResult && (
+          {onSendToolResult && sent && (
+            <div className={styles.argsLabelNote} style={{ marginTop: '0.4rem' }}>
+              <Check size={12} /> {t('The result was sent to the assistant.')}
+            </div>
+          )}
+          {onSendToolResult && !sent && (
             <div className={styles.btnRow} style={{ marginTop: '0.6rem' }}>
               <button className={styles.confirmBtn} onClick={handleSendToChat}>
                 <Send size={13} /> {t('Send the result to the assistant')}

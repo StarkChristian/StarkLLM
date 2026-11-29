@@ -15,11 +15,13 @@ _LANGUAGE_HINTS = {
     # out: in "La lettera del pacco è autentica?" the French "la" and "è" outweighed Italian (N52). "è" alone is
     # Italian (French writes "est"); French "ç" only before a/o/u, Turkish "ç" anywhere ("gerçek").
     "German": (r"\b(ich|du|wer|hallo|und|der|die|das|ist|nicht|mein\w*|wie|was|wann|bis|kann|muss|habe|bitte|für|mir|"
-               r"mich|ein\w*|im|von|mit|zu|echt|bezahlen)\b", r"[äöüß]"),
+               r"mich|ein\w*|im|von|mit|zu|echt|bezahlen|"
+               # §52: "Welche Dateien liegen in dem Ordner?" had none of the words above and was answered in English
+               r"welch\w*|dem|den|sind|gibt|liegt|liegen|auf|oder|noch|auch|zum|zur|warum|wo|dies\w*)\b", r"[äöüß]"),
     "English": (r"\b(i|the|and|is|my|what|when|how|can|do|does|have|please|you|to|of|by|which|until|are|it|will)\b",
                 None),
     "Turkish": (r"\b(ve|bir|bu|ne|nedir|zaman|mı|mi|mu|mü|için|ile|benim|gitmezsem|olur|nasıl|kadar|gerekiyor|"
-                r"edebilirim|var|yok|geç)\b", r"[çğışöü]"),
+                r"edebilirim|var|yok|geç|hangi|neler|nerede|içinde)\b", r"[çğışöü]"),
     "French": (r"\b(je|j|le|les|est|et|mon|ma|mes|quand|comment|pourquoi|que|qu|une|des|pour|du|dois|puis|peux|elle|"
                r"au|aux|jusqu|où|quel|quelle|cette|avec|ici)\b", r"[êâîûœë]|ç[aou]|(?<!\w)à(?!\w)"),
     "Spanish": (r"\b(yo|el|los|las|es|y|mi|cuándo|cómo|qué|una|para|tengo|puedo|del|hasta|cuánto|cuál|dónde|por|"
