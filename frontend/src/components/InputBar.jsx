@@ -400,7 +400,9 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </div>
         ) : (
           <textarea
-            dir="auto"
+            // empty: the direction of the UI, so the placeholder reads right-to-left in Arabic and Persian; with text:
+            // the direction of what is typed
+            dir={text ? 'auto' : undefined}
             ref={textareaRef}
             className={styles.textarea}
             value={text}

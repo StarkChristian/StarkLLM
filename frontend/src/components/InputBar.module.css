@@ -69,10 +69,14 @@
   line-height: calc(1.6 * var(--lh-scale, 1));
   padding: 6px 4px;
   align-self: center;
+  /* each line takes its direction from its own first letters: a Persian or Arabic line with a Latin name
+     (StarkLLM) stays right-to-left, its full stop and dots at the left end */
+  unicode-bidi: plaintext;
 }
 
 .textarea::placeholder {
   color: var(--text-secondary);
+  unicode-bidi: plaintext;
 }
 
 .actions {

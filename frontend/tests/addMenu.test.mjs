@@ -104,3 +104,11 @@ test('the rounded message box draws the focus ring itself, not a square around t
   assert.match(css, /\.inputWrapper:has\(\.textarea:focus-visible\) \{[^}]*outline: 2px solid/);
   assert.match(css, /\.inputWrapper\.multiline \{[^}]*border-radius/);
 });
+
+test("the placeholder reads right-to-left in Arabic and Persian, dots at the left end", () => {
+  const jsx = read("components/InputBar.jsx");
+  assert.match(jsx, /dir=\{text \? .auto. : undefined\}/);
+  const css = read("components/InputBar.module.css");
+  assert.match(css, /\.textarea \{[^}]*unicode-bidi: plaintext/);
+  assert.match(css, /\.textarea::placeholder \{[^}]*unicode-bidi: plaintext/);
+});
