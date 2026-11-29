@@ -39,8 +39,12 @@ KEYS = [
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
     "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
     "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_at",
-    "src_ocr", "src_vision",
+    "src_ocr", "src_vision", "no_deadlines", "state_overdue", "state_today", "state_soon", "state_upcoming", "state_done",
+    "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
 ]
+
+# texts with a number (Android <plurals>): the catalog's plural variations
+PLURALS = ["deadline_in_days"]
 
 # Info.plist texts (InfoPlist.xcstrings): iOS key -> Android name
 INFOPLIST_KEYS = {
@@ -103,10 +107,35 @@ def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def read_plurals(folder: str) -> dict:
+    path = RES / folder / "strings.xml"
+    if not path.exists():
+        return {}
+    return {el.get("name"): {i.get("quantity"): ios_text("".join(i.itertext())).replace("%d", "%lld") for i in el}
+            for el in ET.parse(path).getroot().iter("plurals")}
+
+
+def import_plurals(missing: list) -> None:
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    for key in PLURALS:
+        localizations = {}
+        for lang, folder in LANGUAGES.items():
+            forms = read_plurals(folder).get(key)
+            if not forms:
+                missing.append(f"{lang}:{key}")
+                continue
+            localizations[lang] = {"variations": {"plural": {
+                quantity: {"stringUnit": {"state": "translated", "value": rtl_start(text) if lang in RTL else text}}
+                for quantity, text in forms.items()}}}
+        catalog["strings"][key] = {"extractionState": "manual", "localizations": localizations}
+    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     texts = {lang: read(folder) for lang, folder in LANGUAGES.items()}
     missing: list = []
     import_into(CATALOG, {k: k for k in KEYS}, texts, missing)
+    import_plurals(missing)
     import_into(INFOPLIST_CATALOG, INFOPLIST_KEYS, texts, missing)
     if missing:
         print("not translated yet:", ", ".join(missing))

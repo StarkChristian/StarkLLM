@@ -20,6 +20,7 @@ final class PCModel {
     private(set) var workspaces: [Workspace]?
     private(set) var recent: [RecentChat] = []
     private(set) var chats: [Int: [ChatSummary]] = [:]
+    private(set) var deadlines: [Deadline]?
     private(set) var models: [String] = []
     private(set) var busy = false
     var notice: String?
@@ -122,6 +123,7 @@ final class PCModel {
             let list = try await service.workspaces()
             workspaces = list
             if let m = try? await service.models() { models = m }
+            if let d = try? await service.deadlines() { deadlines = d.deadlines }
             await loadRecent()
         }
     }
@@ -150,6 +152,25 @@ final class PCModel {
             try await service.deleteChat(chatID: chat.id)
             chats[workspace.id]?.removeAll { $0.id == chat.id }
             recent.removeAll { $0.chat.id == chat.id }
+        }
+    }
+
+    // MARK: deadlines
+
+    func loadDeadlines() async {
+        await request { deadlines = try await service.deadlines().deadlines }
+    }
+
+    /// the deadline moves only after the PC agreed
+    func setDone(_ d: Deadline, _ done: Bool) async {
+        await request {
+            do {
+                try await service.setDeadlineDone(key: d.key, done: done)
+            } catch {
+                if let now = try? await service.deadlines() { deadlines = now.deadlines }     // the PC is the authority
+                throw error
+            }
+            if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
         }
     }
 

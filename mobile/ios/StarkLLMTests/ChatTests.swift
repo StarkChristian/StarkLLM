@@ -140,6 +140,8 @@ final class FakeChat: ChatService, @unchecked Sendable {
 
     private let lock = NSLock()
     private var _asked: [ChatRequest] = []
+    private var _done: [String] = []
+    var done: [String] { lock.withLock { _done } }
     var mode = Mode.answer
     var helloFails: Problem?
     var deleteFails = false
@@ -158,6 +160,13 @@ final class FakeChat: ChatService, @unchecked Sendable {
             SessionMessage(role: "user", content: "How much?"),
             SessionMessage(role: "assistant", content: "52 euros", sources: Self.sources),
         ])
+    }
+    func deadlines() async throws -> Deadlines {
+        try JSONDecoder().decode(Deadlines.self, from: Data(#"{"deadlines":[{"key":"a","date":"2026-12-15","state":"soon","days":3}]}"#.utf8))
+    }
+    func setDeadlineDone(key: String, done: Bool) async throws {
+        if deleteFails { throw APIError(.notAllowed) }
+        lock.withLock { _done.append("\(key) \(done)") }
     }
     func deleteChat(chatID: Int) async throws { if deleteFails { throw APIError(.notAllowed) } }
 

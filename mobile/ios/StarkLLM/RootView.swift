@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
     let store: LinkStore
     @State private var pc: PCModel?
+    @State private var tab = Tab.home
     /// why the PC is gone (it said that this device is no longer paired)
     @State private var unpairedNotice: String?
 
@@ -13,27 +14,35 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             Group {
                 if let pc {
-                    HomeView(pc: pc) { forget(pc) }.id(ObjectIdentifier(pc))
+                    HomeView(pc: pc, onDeadlines: { tab = .deadlines }) { forget(pc) }.id(ObjectIdentifier(pc))
                 } else {
                     NavigationStack { PairIntroView(store: store, onPaired: connect) }
                 }
             }
                 .tabItem { Label("nav_home", systemImage: "house") }
-            NavigationStack { Placeholder(title: "nav_deadlines") }
+                .tag(Tab.home)
+            NavigationStack {
+                if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
+            }
                 .tabItem { Label("nav_deadlines", systemImage: "calendar") }
+                .tag(Tab.deadlines)
             NavigationStack { Placeholder(title: "nav_this_pc") }
                 .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
+                .tag(Tab.pc)
             NavigationStack { Placeholder(title: "nav_settings") }
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
+                .tag(Tab.settings)
         }
         .onAppear { if pc == nil { connect() } }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
         }
     }
+
+    private enum Tab { case home, deadlines, pc, settings }
 
     private func connect() {
         #if DEBUG

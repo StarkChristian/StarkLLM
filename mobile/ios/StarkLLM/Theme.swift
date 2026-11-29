@@ -6,6 +6,9 @@ enum Brand {
     static let violet = Color("BrandViolet")
     static let navy = Color("BrandNavy")
     static let logo = Image("Logo")
+    /// amber that is readable as text in light and in dark mode
+    static let amber = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.8, blue: 0.4, alpha: 1)
+        : UIColor(red: 0.48, green: 0.29, blue: 0, alpha: 1) })
 
     /// the sRGB values in the asset catalog, as hex (checked by ThemeTests)
     static let violetHex = 0x8C14FC
