@@ -20,7 +20,9 @@ final class PCModel {
     private(set) var workspaces: [Workspace]?
     private(set) var recent: [RecentChat] = []
     private(set) var chats: [Int: [ChatSummary]] = [:]
-    private(set) var deadlines: [Deadline]?
+    private(set) var deadlines: [Deadline]? { didSet { if let deadlines { onDeadlines?(deadlines) } } }
+    /// the deadlines were read or changed (the widget)
+    var onDeadlines: (([Deadline]) -> Void)?
     private(set) var models: [String] = []
     private(set) var busy = false
     var notice: String?
