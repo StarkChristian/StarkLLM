@@ -69,6 +69,42 @@ struct PhoneLinkTests {
         #expect(pc.requests.first?.method == .POST)
     }
 
+    @Test func chatsAreListedReadAndDeleted() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.chats(workspaceID: 1).map(\.title) == ["Strom"])
+        #expect(try await link.session(chatID: 42).lines == [ChatLine(role: "user", text: "Hallo")])
+        try await link.deleteChat(chatID: 42)
+        #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
+    }
+
+    @Test func aQuestionThatWentOutIsNeverSentTwice() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        // two addresses of the same PC: the second must not get the question again
+        let link = try PhoneLink(addresses: ["127.0.0.1", "localhost"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        var question = try LinkRequest.json(.POST, "/api/v1/chat/", ChatRequest(workspaceID: 1, message: "Hallo"))
+        question.headers.append(("X-Test-Drop", "1"))
+        await #expect {
+            _ = try await link.send(question)
+        } throws: { ($0 as? APIError)?.problem == .unreachable }
+        #expect(pc.requests.count == 1)
+    }
+
+    @Test func stopEndsAQuestionThatHasNoAnswerYet() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        var question = try LinkRequest.json(.POST, "/api/v1/chat/", ChatRequest(workspaceID: 1, message: "Hallo"))
+        question.headers.append(("X-Test-Hang", "1"))
+        let task = Task { [question] in try await link.send(question) }
+        for _ in 0..<100 where pc.requests.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+        task.cancel()
+        await #expect(throws: CancellationError.self) { _ = try await task.value }
+        #expect(pc.requests.count == 1)
+    }
+
     // MARK: the direct way
 
     let keyID = (1...8).map(UInt8.init)

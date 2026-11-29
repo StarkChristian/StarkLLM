@@ -110,12 +110,20 @@ public actor PhoneLink {
                         break
                     }
                     last = error
-                    if way == .direct { direct = nil; break }
+                    if way == .direct { direct = nil }
+                    // the request went out, then the connection broke: the PC may be working on it already. Only a
+                    // read is asked again; a question is never sent twice (plan, section 2.4)
+                    if outcome.wasSent, request.method != .GET { throw unreachable(error) }
+                    if way == .direct { break }
                 }
             }
         }
         if otherDevice { throw APIError(.wrongPC) }
-        throw APIError(relayURL != nil ? .unreachableAway : .unreachable, last.map { "\($0)" } ?? "")
+        throw unreachable(last)
+    }
+
+    private func unreachable(_ error: Error?) -> APIError {
+        APIError(relayURL != nil ? .unreachableAway : .unreachable, error.map { "\($0)" } ?? "")
     }
 
     private func transport(for way: Way) -> Transport? {
@@ -163,6 +171,7 @@ public actor PhoneLink {
                 channel.write(HTTPClientRequestPart.body(.byteBuffer(channel.allocator.buffer(bytes: data))), promise: nil)
             }
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
+            outcome.sent()
             // a large model can take a while before the first word of an answer
             let timer = channel.eventLoop.scheduleTask(in: .minutes(5)) { channel.close(promise: nil) }
             let responseHead = try await withTaskCancellationHandler {
@@ -215,6 +224,14 @@ public actor PhoneLink {
 
     public func workspaces() async throws -> [Workspace] { try await get("/api/v1/workspaces/") }
 
+    public func chats(workspaceID: Int) async throws -> [ChatSummary] { try await get("/api/v1/chat/sessions/\(workspaceID)") }
+
+    public func session(chatID: Int) async throws -> ChatSession { try await get("/api/v1/chat/session/\(chatID)") }
+
+    public func deleteChat(chatID: Int) async throws {
+        _ = try await checked(LinkRequest(.DELETE, "/api/v1/chat/session/\(chatID)"))
+    }
+
     public func models() async throws -> [String] {
         try await get("/api/v1/chat/models", as: ModelList.self).models.filter(isChatModel)
     }
@@ -247,6 +264,8 @@ public actor PhoneLink {
         } onCancel: {
             response.cancel()
         }
+        // a cancelled stream just ends: "Stop" is not a complete answer
+        try Task.checkCancellation()
         text.finish()
         onText(text.text)
         return chatID

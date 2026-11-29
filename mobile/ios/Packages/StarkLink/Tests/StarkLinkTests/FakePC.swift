@@ -116,6 +116,14 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
         case "/phone/v1/forget-me":
             send(context, .forbidden, #"{"error":"not-paired"}"#)
+        case "/api/v1/chat/sessions/1":
+            send(context, .ok, #"[{"id":42,"title":"Strom","created_at":"2026-11-29T10:00:00"}]"#)
+        case "/api/v1/chat/session/42":
+            send(context, .ok, #"{"chat_id":42,"title":"Strom","messages":[{"role":"user","content":"Hallo"}]}"#)
+        case "/api/v1/chat/" where head.headers.contains(name: "X-Test-Drop"):
+            context.close(promise: nil)    // the request arrived, then the connection broke
+        case "/api/v1/chat/" where head.headers.contains(name: "X-Test-Hang"):
+            break
         case "/api/v1/chat/":
             // the answer streams in, a character split between two pieces ("ü" is 0xC3 0xBC)
             var h = HTTPResponseHead(version: .http1_1, status: .ok)

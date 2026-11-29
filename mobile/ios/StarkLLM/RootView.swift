@@ -4,20 +4,21 @@ import SwiftUI
 /// until a PC is paired, Home shows how to pair.
 struct RootView: View {
     let store: LinkStore
-    @State private var current: PairedPC?
+    @State private var pc: PCModel?
+    /// why the PC is gone (it said that this device is no longer paired)
+    @State private var unpairedNotice: String?
 
     init(store: LinkStore = .live()) {
         self.store = store
-        _current = State(initialValue: store.current)
     }
 
     var body: some View {
         TabView {
-            NavigationStack {
-                if let current {
-                    ConnectedView(pc: current) { try? store.remove(current.id); self.current = store.current }
+            Group {
+                if let pc {
+                    HomeView(pc: pc) { forget(pc) }.id(ObjectIdentifier(pc))
                 } else {
-                    PairIntroView(store: store) { current = store.current }
+                    NavigationStack { PairIntroView(store: store, onPaired: connect) }
                 }
             }
                 .tabItem { Label("nav_home", systemImage: "house") }
@@ -28,6 +29,31 @@ struct RootView: View {
             NavigationStack { Placeholder(title: "nav_settings") }
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
         }
+        .onAppear { if pc == nil { connect() } }
+        .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
+            Button("close") {}
+        }
+    }
+
+    private func connect() {
+        #if DEBUG
+        if DemoChatService.isOn {
+            pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard)
+            return
+        }
+        #endif
+        guard let current = store.current else { pc = nil; return }
+        pc = PCModel.live(current, store: store) {
+            guard let pc else { return }
+            unpairedNotice = pc.notice
+            forget(pc)
+        }
+    }
+
+    private func forget(_ old: PCModel) {
+        old.forgetChoices()
+        try? store.remove(old.pc.id)
+        connect()
     }
 }
 
@@ -72,32 +98,6 @@ struct PairIntroView: View {
         }
         .sheet(isPresented: $pairing) {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: onPaired)
-        }
-    }
-}
-
-/// A PC is paired: its name, and unpairing (the screens of the PC come in later pull requests)
-struct ConnectedView: View {
-    let pc: PairedPC
-    var onUnpair: () -> Void
-    @State private var confirmUnpair = false
-
-    var body: some View {
-        List {
-            Section {
-                Label(pc.pcName, systemImage: "desktopcomputer")
-            } header: {
-                Text("connected")
-            }
-            Section {
-                Button("unpair", role: .destructive) { confirmUnpair = true }
-            }
-        }
-        .navigationTitle(Text("nav_home"))
-        .confirmationDialog(Text("unpair"), isPresented: $confirmUnpair, titleVisibility: .visible) {
-            Button("unpair", role: .destructive, action: onUnpair)
-        } message: {
-            Text("unpair_confirm")
         }
     }
 }

@@ -1,0 +1,46 @@
+#if DEBUG
+import Foundation
+import StarkCore
+
+/// A PC that is not there: demo data for looking at the screens in the Simulator (`-StarkDemo YES`). Debug builds only,
+/// and no connection is made.
+struct DemoChatService: ChatService {
+    static let pc = PairedPC(pcName: "Demo-PC", addresses: [], port: 1, fingerprint: "demo", deviceID: "demo")
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: "StarkDemo") }
+
+    let answer = """
+        ## Electricity
+        The **additional payment** is 52.40 euros.
+
+        - due on *15 December 2026*
+        - new monthly amount: 81.00 euros
+
+        > Please transfer the amount by 15 December.
+        """
+
+    func hello() async throws -> Hello { Hello(pcName: "Demo-PC", version: "2.7.0", signedIn: true, via: "home") }
+    func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
+    func models() async throws -> [String] { ["llama3.2:3b", "qwen3:8b"] }
+    func chats(workspaceID: Int) async throws -> [ChatSummary] {
+        workspaceID == 1 ? [ChatSummary(id: 42, title: "Electricity bill", createdAt: "2026-11-29")] : []
+    }
+    func session(chatID: Int) async throws -> ChatSession {
+        ChatSession(chatID: 42, title: "Electricity bill", messages: [
+            SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
+            SessionMessage(role: "assistant", content: answer, sources: AnswerSources(
+                documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
+        ])
+    }
+    func deleteChat(chatID: Int) async throws {}
+    func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
+        try await Task.sleep(for: .seconds(2))
+        onChat(42)
+        for n in stride(from: 0, through: answer.count, by: 8) {
+            onText(String(answer.prefix(n)))
+            try await Task.sleep(for: .milliseconds(80))
+        }
+        onText(answer)
+        return 42
+    }
+}
+#endif

@@ -34,6 +34,12 @@ KEYS = [
     "error_unreachable", "error_unreachable_away", "error_wrong_pc", "error_code_closed", "error_wrong_code",
     "error_too_many", "error_unpaired", "error_pc_offline", "error_server", "error_not_allowed", "error_away_off",
     "error_pair_at_home", "several_accounts",
+    "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
+    "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
+    "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
+    "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
+    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_at",
+    "src_ocr", "src_vision",
 ]
 
 # Info.plist texts (InfoPlist.xcstrings): iOS key -> Android name
