@@ -187,7 +187,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85rem;
   color: #d1d5db;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
 }
 
 .actionableText svg {

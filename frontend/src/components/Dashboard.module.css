@@ -104,7 +104,7 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
   max-width: 440px;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   word-break: break-word;
   overflow-wrap: break-word;
 }
@@ -430,7 +430,7 @@
   margin: 0;
   font-size: 0.88rem;
   color: var(--text-secondary);
-  line-height: 1.55;
+  line-height: calc(1.55 * var(--lh-scale, 1));
 }
 .homeHint {
   margin: 0;
@@ -482,7 +482,7 @@
   border: 1px solid var(--border-color);
   font-variant-numeric: tabular-nums;
 }
-.dateDay { font-size: 1.35rem; font-weight: 700; line-height: 1.1; }
+.dateDay { font-size: 1.35rem; font-weight: 700; line-height: calc(1.1 * var(--lh-scale, 1)); }
 .dateMonth { font-size: 0.7rem; color: var(--text-secondary); text-align: center; }
 
 .dateBody {
@@ -519,7 +519,7 @@
 }
 .dateText {
   font-size: 0.86rem;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
   color: var(--text-primary);
   overflow-wrap: anywhere;
 }

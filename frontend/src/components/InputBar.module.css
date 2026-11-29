@@ -42,7 +42,7 @@
   max-height: 200px;
   min-height: 28px;
   outline: none;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   padding: 2px 0;
 }
 

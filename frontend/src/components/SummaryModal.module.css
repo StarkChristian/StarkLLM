@@ -170,14 +170,14 @@
   color: var(--text-muted);
   font-size: 0.82rem;
   max-width: 380px;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 /* Summary content */
 .summaryContent {
   color: var(--text-primary);
   font-size: 0.9rem;
-  line-height: 1.75;
+  line-height: calc(1.75 * var(--lh-scale, 1));
 }
 
 .summaryContent ul,
@@ -189,7 +189,7 @@
 }
 
 .summaryContent li {
-  line-height: 1.65;
+  line-height: calc(1.65 * var(--lh-scale, 1));
 }
 
 .summaryContent p {

@@ -14,7 +14,7 @@
 
 .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--text-2xl); color: var(--text-primary); }
-.subtitle { margin: 6px 0 0; max-width: 70ch; color: var(--text-secondary); line-height: 1.5; }
+.subtitle { margin: 6px 0 0; max-width: 70ch; color: var(--text-secondary); line-height: calc(1.5 * var(--lh-scale, 1)); }
 .headerActions { display: flex; gap: 8px; flex-wrap: wrap; }
 
 .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-color); }
@@ -139,4 +139,4 @@
   background: transparent; color: var(--accent-bright); border: 1px solid var(--border-color);
 }
 .replyBtn:hover { background: var(--bg-hover); border-color: var(--accent-bright); }
-.scamNote { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--danger); }
+.scamNote { margin: 0; font-size: 0.82rem; line-height: calc(1.45 * var(--lh-scale, 1)); color: var(--danger); }

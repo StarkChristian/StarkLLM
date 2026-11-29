@@ -328,7 +328,7 @@
 .dialogueText {
   color: #e4e4e7;
   font-size: 0.92rem;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   margin: 0;
 }
 
@@ -381,14 +381,14 @@
   border-radius: 0 8px 8px 0;
   color: #d1fae5;
   font-size: 0.88rem;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   margin: 0;
 }
 
 /* Markdown Content Area */
 .markdownContent {
   color: #e4e4e7;
-  line-height: 1.7;
+  line-height: calc(1.7 * var(--lh-scale, 1));
   font-size: 0.95rem;
 }
 

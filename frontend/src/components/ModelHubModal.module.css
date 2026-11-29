@@ -282,7 +282,7 @@
 .description {
   font-size: 0.82rem;
   color: var(--text-secondary);
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
   margin: 0 0 12px 0;
 }
 
@@ -463,7 +463,7 @@
   background: rgba(140, 20, 252, 0.08);
   border: 1px solid rgba(140, 20, 252, 0.25);
   font-size: 0.85rem;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
   color: var(--text-secondary);
 }
 

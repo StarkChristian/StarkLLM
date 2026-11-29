@@ -9,7 +9,7 @@
   border: 1px solid rgba(140, 20, 252, 0.25);
   color: var(--text-secondary);
   font-size: 0.88rem;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
 }
 
 .icon {

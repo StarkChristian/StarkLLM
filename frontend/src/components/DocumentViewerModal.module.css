@@ -168,7 +168,7 @@
   overflow-y: auto;
   padding: 1.4rem;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  line-height: 1.7;
+  line-height: calc(1.7 * var(--lh-scale, 1));
   color: #e4e4e7;
   font-size: 0.92rem;
   white-space: pre-wrap;
