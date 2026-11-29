@@ -416,7 +416,7 @@ TYPES = [
     ("invitation", {
         "de": r"einladung|vorladung", "en": r"invitation|appointment\b",
         "fr": r"convocation|invitation|rendez-vous", "es": r"citación|invitación|cita previa",
-        "it": r"convocazione|invito|appuntamento", "tr": r"davet\w*|randevu\w*|çağrı"}),
+        "it": r"convocazione|invito|appuntamento", "tr": r"davet\w*|randevu\w*|çağrı(?!\s*merkez)"}),
     ("medical", {
         "de": r"arztbrief|befundbericht|befund|diagnose|entlassungsbericht", "en": r"medical report|diagnosis|discharge summary",
         "fr": rf"compte rendu médical|ordonnance|résultats d{_A}analyses|certificat médical",

@@ -59,9 +59,23 @@ def _type_in(line: str):
     return min(hits, key=lambda h: (h[0], h[1])) if hits else None
 
 
+# the legal form at the end of a firm's name: "Kalkan Sigorta A.Ş.", "Harbourline Insurance plc", "Luminia Energía, S.L."
+LEGAL_FORM = re.compile(r"(?<!\w)(?:gmbh|ag|eg|kg|ohg|e\.\s?v\.|ltd\.?|limited|plc|llc|inc\.?|corp\.?|bank|"
+                        r"a\.\s?[şs]\.?|ltd\.?\s?şti\.?|s\.\s?a\.?|s\.\s?l\.?|s\.\s?a\.\s?s\.?|sarl|sas|"
+                        r"s\.\s?r\.\s?l\.?|s\.\s?p\.\s?a\.?|spa|srl)(?!\w)", re.IGNORECASE)
+
+
 def _is_title(line: str) -> bool:
     """A first line that is the document's title ("Wohnraummietvertrag"), not a sender."""
-    return len(line.split()) <= 3 and bool(_type_in(line)) and not re.search(r"\b(gmbh|ag|eg|e\.v\.|ltd|inc|bank)\b", line, re.I)
+    return len(line.split()) <= 3 and bool(_type_in(line)) and not LEGAL_FORM.search(line)
+
+
+def _firm_line(line: str) -> bool:
+    """A short line that ends in a firm's legal form: "Harbourline Insurance plc", "Kalkan Sigorta A.Ş."."""
+    m = None
+    for m in LEGAL_FORM.finditer(line):
+        pass
+    return bool(m) and len(line.split()) <= 7 and not line[m.end():].strip(" .,") and m.start() > 0
 
 
 def doc_type(pages: Dict[int, str]) -> Optional[Dict]:
@@ -117,6 +131,12 @@ def sender(pages: Dict[int, str]) -> Optional[Dict]:
             m = BETWEEN.match(line)
             if m:
                 return _fact(m.group("name").strip()[:80], first_page, line[:200])
+        # a letterhead whose short name looks like a title ("Harbourline Insurance"), the full name below it
+        # ("Harbourline Insurance plc"): the full name is the sender (§50)
+        first_word = lines[0].split()[0].lower()
+        for line in lines[1:4]:
+            if _firm_line(line) and line.split()[0].lower() == first_word:
+                return _fact(line[:80], first_page, line[:200])
         return None
     if _not_a_name(lines[0]):
         return None
@@ -144,7 +164,8 @@ _NOT_A_NAME = re.compile(r"^\s*([#<{\[|>*=\"']|(sheet|tabelle|feuille|hoja|fogli
 def _not_a_name(line: str) -> bool:
     """A first line that cannot be a sender: markup, a log line, a photo description or a whole sentence."""
     words = line.split()
-    return bool(_NOT_A_NAME.match(line)) or len(words) > 8 or (len(words) >= 5 and line.rstrip().endswith("."))
+    return bool(_NOT_A_NAME.match(line)) or len(words) > 8 or (
+        len(words) >= 5 and line.rstrip().endswith(".") and not _firm_line(line))
 
 
 def written_on(pages: Dict[int, str]) -> Optional[Dict]:
