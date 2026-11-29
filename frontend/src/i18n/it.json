@@ -1985,5 +1985,8 @@
   "a document": "un documento",
   "For example: Our home": "Per esempio: Casa nostra",
   "Name of the new shared workspace": "Nome della nuova area di lavoro condivisa",
-  "Create shared workspace": "Crea area di lavoro condivisa"
+  "Create shared workspace": "Crea area di lavoro condivisa",
+  "Objection deadline": "Termine per il ricorso",
+  "Letters of the workspace {name}": "Lettere dell’area di lavoro {name}",
+  "Letters of the workspace {name} and of the knowledge base": "Lettere dell’area di lavoro {name} e della base di conoscenza"
 }

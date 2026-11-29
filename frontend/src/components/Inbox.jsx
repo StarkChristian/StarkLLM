@@ -55,7 +55,7 @@ const REFERENCE_LABEL = {
   reference: t('Reference'),
 };
 
-const DATE_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), change: t('Change') };
+const DATE_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), change: t('Change'), objection: t('Objection deadline') };
 
 const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString(UI_LOCALE) : '');
 
@@ -66,7 +66,7 @@ export function suggestedTitle(doc) {
   return parts.length >= 2 ? parts.join(' · ') : doc.filename;
 }
 
-export default function Inbox({ token, onViewChange, onCountChange }) {
+export default function Inbox({ token, onViewChange, onCountChange, workspace = null, includeKb = false }) {
   const headers = { Authorization: `Bearer ${token}` };
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
@@ -249,7 +249,7 @@ export default function Inbox({ token, onViewChange, onCountChange }) {
                   <AmbiguousDate date={d} onChoose={(reading) => chooseDate(doc, d, reading)} onOpen={() => open(doc, d)} />
                 ) : factLink(doc, d, (
                   <>
-                    <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
+                    <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice || d.cancel ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
                     <strong>{fmtDate(d.value)}</strong>
                     <span className={styles.dateWhen}>{whenText(d.value)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}{d.notice ? ` · ${t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}` : ''}</span>
                     {d.amount && <span>{d.amount}</span>}
@@ -297,7 +297,7 @@ export default function Inbox({ token, onViewChange, onCountChange }) {
       {tab === 'deadlines' ? (
         <>
           <MeetingTasks token={token} onOpen={openDeadline} />
-          <Deadlines token={token} onOpen={openDeadline} />
+          <Deadlines token={token} onOpen={openDeadline} workspaceId={workspace?.id ?? null} workspaceName={workspace?.name || ''} includeKb={includeKb} />
         </>
       ) : !data ? (
         <p className={styles.note}>{error ? t('The inbox could not be loaded. Is StarkLLM running?') : t('Looking through your documents…')}</p>

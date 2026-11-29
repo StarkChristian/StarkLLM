@@ -14,6 +14,7 @@ from app.api.auth import get_current_user
 from app.services.deadlines_service import ics_text as _ics_text, ics_fold as _ics_fold
 from app.core import netguard
 import asyncio
+import json
 import re
 import requests
 from app.core.protection import protection
@@ -299,18 +300,20 @@ def _pages_by_where(collection, where: dict) -> dict:
 _DATES_CACHE: dict = {}
 
 
-def _dates_cached(text: str, order_hint=None):
+def _dates_cached(text: str, order_hint=None, written=None):
     """find_dates for a page text, computed once per text (the home page is opened often, letters rarely change).
-    order_hint: how the whole document writes slash dates, when the page alone does not show it."""
+    order_hint: how the whole document writes slash dates, when the page alone does not show it. written: the date the
+    letter was written (ISO, from its first page), so page 2 also leaves out what happened before the letter."""
     from app.services.dates_service import find_dates
     import hashlib
     from datetime import date
     # a date without a year ("bis zum 15.12.") is read relative to today when the letter has no date of its own
-    key = date.today().isoformat() + str(order_hint) + hashlib.sha1(text.encode("utf-8", "ignore")).hexdigest()
+    key = (date.today().isoformat() + str(order_hint) + str(written)
+           + hashlib.sha1(text.encode("utf-8", "ignore")).hexdigest())
     if key not in _DATES_CACHE:
         if len(_DATES_CACHE) > 20000:
             _DATES_CACHE.clear()
-        _DATES_CACHE[key] = find_dates(text, order_hint=order_hint)
+        _DATES_CACHE[key] = find_dates(text, order_hint=order_hint, written=written)
     return _DATES_CACHE[key]
 
 
@@ -416,12 +419,21 @@ def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool 
     """Newest documents and the dates found in them (deadlines, payments, appointments), oldest date first.
     workspace_id limits the search to one workspace (and the knowledge base when include_kb). Used by the home page
     and by the chat, which hands these dates to the model for questions like "what is due in the next two weeks?"."""
-    from datetime import date, timedelta
+    from datetime import date
+    items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
+    today = date.today()
+    dates = dates_of_letters(items, pages_of, date_choices(db, user_id), today, past_days)
+    return today, items, dates
+
+
+def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_days: int = HOME_PAST_DAYS) -> list:
+    """The dates of document_dates for these documents (items as documents_with_pages gives them, with their pages):
+    marks each item (replaced, suspicious, is_letter, duplicate, sender, kind, amounts) and returns the dates, oldest
+    first. No database: the tests run it over the letters of the scenario kit."""
+    from datetime import timedelta
     from app.services.document_checks import findings
     from app.services.facts_service import is_long_document, is_machine_document
 
-    items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
-    today = date.today()
     first = today - timedelta(days=past_days)
 
     # a corrected letter ("ersetzt die Abrechnung vom 20.10.2026") replaces the earlier one from the same sender: the
@@ -431,7 +443,6 @@ def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool 
     from app.services.deadlines_service import counts_as_letter, same_deadline, _norm_ref
     from app.services.facts_service import document_facts_cached
     dates, seen_fp = [], {}
-    choices = date_choices(db, user_id)
     replaced = replaced_documents(pages_of)
     order = sorted(range(len(items)), key=lambda i: (items[i]["added"] or "", items[i]["scope"], items[i]["id"]))
     for i in order:
@@ -470,10 +481,11 @@ def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool 
         if fp:
             seen_fp[fp] = i
         refs = {_norm_ref(r["value"]) for r in facts.get("references", [])}
-        from app.services.dates_service import choose_reading, date_order_evidence
+        from app.services.dates_service import choose_reading, date_order_evidence, letter_date
         hint = date_order_evidence(full)
+        written = letter_date(full)
         for page, text in sorted(pages.items()):
-            for f in _dates_cached(text, hint):
+            for f in _dates_cached(text, hint, written):
                 d = choose_reading({**f.__dict__}, choices.get((item["scope"], item["id"], f.literal)))
                 latest = max([d["date"], *(d.get("readings") or {}).values()])  # an open date counts by its later reading
                 if latest < first.isoformat():
@@ -489,7 +501,7 @@ def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool 
     for d in dates:
         d.pop("_reading")
     dates.sort(key=lambda d: (d["date"], d["filename"]))
-    return today, items, dates
+    return dates
 
 
 @router.get("/home")
@@ -505,7 +517,7 @@ def get_document_home(
 
 INBOX_NEW_DAYS = 30  # documents without a decision count as new when added in the last 30 days (older ones were
                      # there before the inbox existed; they are in their cases, not in the list of new letters)
-CASE_KINDS = ("deadline", "payment", "appointment")
+CASE_KINDS = ("deadline", "payment", "appointment", "objection")
 # (user id, scope, document id) -> whether the document is a letter (facts_service: "letter"). Filled by
 # document_inbox, read by the sidebar count, which runs every 30 s and should not read every document's text.
 _IS_LETTER: dict = {}
@@ -743,14 +755,15 @@ def dates_calendar(today, dates, stamp: str) -> str:
     import hashlib
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//StarkLLM//Document dates//EN", "CALSCALE:GREGORIAN",
              "X-WR-CALNAME:StarkLLM"]
-    names = {"deadline": "Deadline", "payment": "Payment", "appointment": "Appointment", "change": "Change"}
+    names = {"deadline": "Deadline", "payment": "Payment", "appointment": "Appointment", "change": "Change",
+             "objection": "Objection deadline"}
     for d in dates:
         if d.get("passed"):
             continue
         if d.get("ambiguous"):
             continue  # no calendar entry or reminder for a date the user has not read for us
         day = d["date"].replace("-", "")
-        title = f"{'Last day to give notice' if d.get('notice') else names.get(d['kind'], 'Date')}: {d['filename']}" + (f" ({d['amount']})" if d.get("amount") else "")
+        title = f"{'Last day to give notice' if d.get('notice') or d.get('cancel') else names.get(d['kind'], 'Date')}: {d['filename']}" + (f" ({d['amount']})" if d.get("amount") else "")
         uid = hashlib.sha256(f"{d['filename']}|{d['date']}|{d['kind']}".encode()).hexdigest()[:24] + "@starkllm.local"
         lines += ["BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{stamp}"]
         if d["kind"] == "appointment" and d.get("time"):
@@ -784,10 +797,36 @@ def get_dates_calendar(
 
 # ---------------------------------------------------------------- deadlines, reminders, calendar (inbox step B5)
 
-def _deadlines(db, user_id: int):
-    """(today, deadlines with their reminders) for the user's inbox letters."""
-    from app.services.deadlines_service import add_done, add_reminders, build_deadlines
+def _kb_folders(db, user_id: int, workspace_id: int, include_kb: bool):
+    """Which knowledge-base documents count for a workspace's deadlines (deadlines_service.in_workspace): None when the
+    knowledge base is off, else ({document id: folder id}, the folders the workspace uses or None for all). The same
+    rule as the chat: the owner's folder choice for the workspace, an empty choice means no knowledge base."""
+    if not include_kb:
+        return None
+    ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, household.ws_visible(user_id)).first()
+    active = None
+    if ws is not None and ws.active_kb_dir_ids and ws.user_id == user_id:
+        try:
+            chosen = json.loads(ws.active_kb_dir_ids)
+            if isinstance(chosen, list):
+                if not chosen:
+                    return None
+                active = set(chosen)
+        except ValueError:
+            active = None
+    folder_of = dict(db.query(models.KnowledgeBaseDocument.id, models.KnowledgeBaseDocument.folder_id)
+                     .join(models.KnowledgeBaseFolder, models.KnowledgeBaseDocument.folder_id == models.KnowledgeBaseFolder.id)
+                     .filter(models.KnowledgeBaseFolder.user_id == user_id).all())
+    return folder_of, active
+
+
+def _deadlines(db, user_id: int, workspace_id: int = None, include_kb: bool = False):
+    """(today, deadlines with their reminders) for the user's inbox letters; with workspace_id only that workspace's
+    letters (and the knowledge base's when include_kb, as in that workspace's chat)."""
+    from app.services.deadlines_service import add_done, add_reminders, build_deadlines, in_workspace
     inbox = document_inbox(db, user_id)
+    if workspace_id is not None:
+        inbox = in_workspace(inbox, workspace_id, _kb_folders(db, user_id, workspace_id, include_kb))
     # reminders are personal; a done mark on a shared letter is the household's ("Marked done by Anna")
     rows = db.query(models.DeadlineReminder).filter(models.DeadlineReminder.user_id == user_id).all()
     done = db.query(models.DeadlineDone).filter(household.decisions_visible(models.DeadlineDone, user_id)).all()
@@ -799,14 +838,17 @@ def _deadlines(db, user_id: int):
 
 @router.get("/deadlines")
 def get_deadlines(
+    workspace_id: Optional[int] = Query(default=None),
+    include_kb: bool = Query(default=False),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
     """Every deadline, payment and appointment of the inbox letters, oldest first, each with the sentence it was read
     from, its page and line, what is due, and the reminders the user set. State: overdue, today, soon (within a
     week) or upcoming. Deadlines the user marked done are in the list with done=true (so the mark can be undone) and
-    are not counted. Found by fixed rules in the document text; no model is asked."""
-    today, deadlines = _deadlines(db, current_user.id)
+    are not counted. Found by fixed rules in the document text; no model is asked. workspace_id: only the letters of
+    the workspace the user has open (the knowledge base's too with include_kb, as in its chat); without it, all."""
+    today, deadlines = _deadlines(db, current_user.id, workspace_id, include_kb)
     open_ones = [d for d in deadlines if not d["done"]]
     counts = {s: sum(1 for d in open_ones if d["state"] == s) for s in ("overdue", "today", "soon", "upcoming")}
     counts["done"] = len(deadlines) - len(open_ones)
@@ -939,6 +981,8 @@ def set_deadline_done(
 def get_deadlines_calendar(
     key: list[str] = Query(default=[]),
     lang: str = Query("en", pattern="^(en|de|es|fr|it|tr)$"),
+    workspace_id: Optional[int] = Query(default=None),
+    include_kb: bool = Query(default=False),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -948,7 +992,7 @@ def get_deadlines_calendar(
     from datetime import datetime, timezone
     from fastapi.responses import Response
     from app.services.deadlines_service import deadlines_calendar
-    today, deadlines = _deadlines(db, current_user.id)
+    today, deadlines = _deadlines(db, current_user.id, workspace_id, include_kb)
     deadlines = [d for d in deadlines if not d["done"]]
     if key:
         chosen = [d for d in deadlines if d["key"] in set(key)]
