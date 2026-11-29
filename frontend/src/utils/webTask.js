@@ -124,7 +124,18 @@ export const isEventOf = (taskId, e) => Boolean(e) && (!taskId || !e.id || e.id 
 export function webTaskElsewhere({ task, stray, activeChatId }) {
   if (task) {
     if (task.chatId == null || String(task.chatId) === String(activeChatId)) return null; // its chat has the stop button
-    return { waiting: Boolean(task.waiting), chatId: task.chatId, stray: false };
+    return { waiting: Boolean(task.waiting), chatId: task.chatId, stray: false, terminal: Boolean(task.terminal) };
   }
-  return stray ? { waiting: false, chatId: null, stray: true } : null;
+  return stray ? { waiting: false, chatId: null, stray: true, terminal: false } : null;
 }
+
+// A task with the terminal (a project folder) is a terminal task. The terminal and web tasks share the one task runner
+// of the desktop app (desktop/webtask.js: one task at a time), so a terminal task that waits for "Apply" blocks a new
+// web task; the bar and the "already running" message then name the terminal task, not a web task (2.7.0 rc4 §53:
+// a waiting terminal change was shown as "A web task in another chat is waiting", and every web task was refused).
+export const isTerminalTask = ({ useTerminal, terminalFolder }) => Boolean(useTerminal && terminalFolder);
+
+// A new chat starts with every mode switch off: Terminal, Compare models and Web task (2.7.0 rc4 §53: they stayed on
+// in a new chat, where the next question went to the terminal or to two models unnoticed). The project folder of the
+// terminal is kept for the workspace; only the switch goes off.
+export const NEW_CHAT_MODES = Object.freeze({ useWebTask: false, useTerminal: false, compareModel: '' });

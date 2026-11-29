@@ -1,0 +1,14 @@
+/* a tool result StarkLLM sent to the assistant (§53): a folded system-style card, not a bubble of the user */
+.wrapper { display: flex; justify-content: center; width: 100%; max-width: 850px; }
+.note {
+  width: 100%; border: 1px dashed var(--border-color, var(--accent)); border-radius: 8px;
+  background: transparent; color: var(--text-secondary); font-size: 0.82rem;
+}
+.summary {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 6px 12px; cursor: pointer; list-style: revert;
+}
+.hint { font-style: italic; opacity: 0.8; margin-inline-start: auto; }
+.body {
+  margin: 0; padding: 8px 12px; max-height: 16rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  border-top: 1px solid var(--border-color, var(--accent)); color: var(--text-primary); font-size: 0.78rem;
+}

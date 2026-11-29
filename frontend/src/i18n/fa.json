@@ -2026,5 +2026,12 @@
   "Stop the web task": "متوقف کردن کار وب",
   "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "دستیار هیچ پوشه‌ای مشخص نکرد. StarkLLM پوشهٔ این اتصال را وارد کرد: {folder}",
   "The assistant left out {args}. StarkLLM filled it in.": "دستیار {args} را جا انداخت. StarkLLM آن را تکمیل کرد.",
-  "The result was sent to the assistant.": "نتیجه برای دستیار فرستاده شد."
+  "The result was sent to the assistant.": "نتیجه برای دستیار فرستاده شد.",
+  "A terminal task in another chat is waiting for your answer.": "یک کار ترمینال در گفتگوی دیگری منتظر پاسخ شماست.",
+  "A terminal task is running in another chat.": "یک کار ترمینال در گفتگوی دیگری در حال اجراست.",
+  "Go to the terminal task": "رفتن به کار ترمینال",
+  "Stop the terminal task": "متوقف کردن کار ترمینال",
+  "A terminal task is already running or waiting for your answer. Wait for it or stop it.": "یک کار ترمینال در حال اجراست یا منتظر پاسخ شماست. منتظر بمانید یا آن را متوقف کنید.",
+  "StarkLLM sent this tool result to the assistant:": "StarkLLM این نتیجهٔ ابزار را برای دستیار فرستاد:",
+  "Sent to the assistant by StarkLLM": "فرستاده‌شده برای دستیار توسط StarkLLM"
 }

@@ -2026,5 +2026,12 @@
   "Stop the web task": "Web-Aufgabe anhalten",
   "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "Der Assistent hat keinen Ordner angegeben. StarkLLM hat den Ordner dieser Verbindung eingesetzt: {folder}",
   "The assistant left out {args}. StarkLLM filled it in.": "Der Assistent hat {args} weggelassen. StarkLLM hat es ergänzt.",
-  "The result was sent to the assistant.": "Das Ergebnis wurde an den Assistenten gesendet."
+  "The result was sent to the assistant.": "Das Ergebnis wurde an den Assistenten gesendet.",
+  "A terminal task in another chat is waiting for your answer.": "Eine Terminal-Aufgabe in einem anderen Chat wartet auf Ihre Antwort.",
+  "A terminal task is running in another chat.": "In einem anderen Chat läuft eine Terminal-Aufgabe.",
+  "Go to the terminal task": "Zur Terminal-Aufgabe",
+  "Stop the terminal task": "Terminal-Aufgabe anhalten",
+  "A terminal task is already running or waiting for your answer. Wait for it or stop it.": "Eine Terminal-Aufgabe läuft bereits oder wartet auf Ihre Antwort. Warten Sie darauf oder halten Sie sie an.",
+  "StarkLLM sent this tool result to the assistant:": "StarkLLM hat dieses Werkzeugergebnis an den Assistenten gesendet:",
+  "Sent to the assistant by StarkLLM": "Von StarkLLM an den Assistenten gesendet"
 }

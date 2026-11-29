@@ -2026,5 +2026,12 @@
   "Stop the web task": "Web タスクを停止",
   "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "アシスタントはフォルダーを指定しませんでした。StarkLLM がこの接続のフォルダーを入力しました: {folder}",
   "The assistant left out {args}. StarkLLM filled it in.": "アシスタントは {args} を省略しました。StarkLLM が補いました。",
-  "The result was sent to the assistant.": "結果をアシスタントに送信しました。"
+  "The result was sent to the assistant.": "結果をアシスタントに送信しました。",
+  "A terminal task in another chat is waiting for your answer.": "別のチャットのターミナルタスクがあなたの回答を待っています。",
+  "A terminal task is running in another chat.": "別のチャットでターミナルタスクが実行中です。",
+  "Go to the terminal task": "ターミナルタスクへ移動",
+  "Stop the terminal task": "ターミナルタスクを停止",
+  "A terminal task is already running or waiting for your answer. Wait for it or stop it.": "ターミナルタスクがすでに実行中か、あなたの回答を待っています。終わるまで待つか、停止してください。",
+  "StarkLLM sent this tool result to the assistant:": "StarkLLM がこのツールの結果をアシスタントに送信しました:",
+  "Sent to the assistant by StarkLLM": "StarkLLM がアシスタントに送信"
 }

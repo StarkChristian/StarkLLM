@@ -2026,5 +2026,12 @@
   "Stop the web task": "Web görevini durdur",
   "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "Asistan bir klasör belirtmedi. StarkLLM bu bağlantının klasörünü ekledi: {folder}",
   "The assistant left out {args}. StarkLLM filled it in.": "Asistan {args} bilgisini vermedi. StarkLLM bunu tamamladı.",
-  "The result was sent to the assistant.": "Sonuç asistana gönderildi."
+  "The result was sent to the assistant.": "Sonuç asistana gönderildi.",
+  "A terminal task in another chat is waiting for your answer.": "Başka bir sohbetteki terminal görevi yanıtınızı bekliyor.",
+  "A terminal task is running in another chat.": "Başka bir sohbette bir terminal görevi çalışıyor.",
+  "Go to the terminal task": "Terminal görevine git",
+  "Stop the terminal task": "Terminal görevini durdur",
+  "A terminal task is already running or waiting for your answer. Wait for it or stop it.": "Zaten çalışan ya da yanıtınızı bekleyen bir terminal görevi var. Bitmesini bekleyin ya da durdurun.",
+  "StarkLLM sent this tool result to the assistant:": "StarkLLM bu araç sonucunu asistana gönderdi:",
+  "Sent to the assistant by StarkLLM": "StarkLLM tarafından asistana gönderildi"
 }

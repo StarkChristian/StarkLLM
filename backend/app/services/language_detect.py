@@ -57,6 +57,9 @@ _PERSIAN = re.compile(r"[\u067e\u0686\u0698\u06af\u06a9\u06cc]")
 _ARABIC = re.compile(r"[\u0629\u0643\u064a\u0649]|(?<!\w)\u0627\u0644")
 _URDU = re.compile(r"[\u0679\u0688\u0691\u06ba\u06d2\u06be]")
 _UKRAINIAN = re.compile(r"[іїєґ]")
+# kana proper: hiragana and katakana without the middle dot (U+30FB) and the long-vowel mark (U+30FC), which Chinese
+# text uses too ("迈克尔・杰克逊")
+_KANA = re.compile("[ぁ-ゖゝゞァ-ヺヽヾㇰ-ㇿ]")
 
 
 def script_weights(text: str) -> Dict[str, int]:
@@ -82,7 +85,10 @@ def main_script(text: str) -> Optional[str]:
 
 def script_language(message: str) -> Optional[str]:
     """The language of a message written mostly in a non-Latin script, by its letters; None for Latin text or when
-    the other script is only a quoted name (under a third of the weighted letters)."""
+    the other script is only a quoted name (under a third of the weighted letters). Any kana makes it Japanese, also
+    in a question of mostly kanji or with English names (§53, ja-02 was answered in Chinese once)."""
+    if _KANA.search(message or ""):
+        return "Japanese"
     weights = script_weights(message)
     total = sum(weights.values())
     if not total:
@@ -90,8 +96,9 @@ def script_language(message: str) -> Optional[str]:
     other = {k: v for k, v in weights.items() if k != "Latin"}
     if not other or sum(other.values()) < total / 3:
         return None
-    if "Kana" in other:
-        return "Japanese"
+    other.pop("Kana", None)  # only the middle dot or the long-vowel mark (kana proper returned above)
+    if not other:
+        return None
     script = max(other, key=other.get)
     text = message or ""
     if script == "Arabic":
