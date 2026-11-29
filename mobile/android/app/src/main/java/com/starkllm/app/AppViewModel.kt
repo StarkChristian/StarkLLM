@@ -126,7 +126,8 @@ private const val RETRY_MS = 30_000L
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val store = LinkStore(app)
     private val prefs = AppPrefs(app)
-    private val questions = QuestionQueue.of(app)
+    // a question still "sending" from the last run may have reached the PC: failed, never sent again on its own
+    private val questions = QuestionQueue.of(app).also { it.failInterrupted() }
     private var flushing: Job? = null
     private var retry: Job? = null
     private val _state = MutableStateFlow(UiState())
@@ -512,6 +513,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { s -> s.copy(queue = s.link?.let { questions.forPc(it.id) }.orEmpty()) }
     }
 
+    /** "Send again" on a failed question: by the user's hand only; it is sent once, as soon as the PC can be reached */
+    fun sendAgain(id: String) {
+        questions.sendAgain(id)
+        _state.update { s -> s.copy(queue = s.link?.let { questions.forPc(it.id) }.orEmpty()) }
+        if (_state.value.hello != null) sendWaiting() else waitForPc()
+    }
+
     fun openAnswered(a: Answered) {
         _state.update { s -> s.copy(answered = s.answered.filter { it.id != a.id }) }
         openChat(a.workspace, ChatSummary(a.chatId, a.question))
@@ -556,36 +564,38 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // cancelled (or sent) meanwhile (the list above is the one from the start)
                 if (questions.toSend(link.id).none { it.id == q.id }) continue
                 _state.update { it.copy(queueSending = q.id) }
-                var askedIn: Int? = q.chatId
+                var chatId = q.chatId ?: 0
                 try {
                     val request = ChatRequest(q.workspaceId, q.chatId, q.text, language = q.language, model = q.model,
                         useKnowledgeBase = q.useKnowledgeBase)
-                    val chatId = a.ask(request, onChat = { askedIn = it }) { }
-                    questions.remove(q.id)
-                    val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
-                    _state.update { s ->
-                        s.copy(queue = questions.forPc(link.id), answered = s.answered + Answered(q.id, ws, chatId, q.text))
+                    // stored as "sending" first: a question that went out is never sent again on its own
+                    val outcome = questions.send(q) {
+                        try {
+                            chatId = a.ask(request) { }
+                            QuestionQueue.Outcome.ANSWERED
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            when {
+                                wasSent(e) -> QuestionQueue.Outcome.INTERRUPTED      // failed; "Send again" by hand
+                                keepsForLater(e) -> QuestionQueue.Outcome.NOT_SENT
+                                else -> QuestionQueue.Outcome.REFUSED
+                            }
+                        }
                     }
-                    // the chat that is open on the screen shows the answer at once
-                    val open = _state.value.screen as? Screen.Chat
-                    if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    if (wasSent(e)) {
-                        // it went to the PC: marked as sent, never sent again; its answer is fetched later (settleSent)
-                        questions.markSent(q.id, askedIn)
-                        _state.update { it.copy(queue = questions.forPc(link.id), hello = null) }
-                        waitForPc()
-                        break
-                    }
-                    if (keepsForLater(e)) {
+                    _state.update { it.copy(queue = questions.forPc(link.id)) }
+                    if (outcome == QuestionQueue.Outcome.INTERRUPTED || outcome == QuestionQueue.Outcome.NOT_SENT) {
                         _state.update { it.copy(hello = null) }
                         waitForPc()
                         break
                     }
-                    questions.markFailed(q.id)
-                    _state.update { it.copy(queue = questions.forPc(link.id)) }
+                    if (outcome == QuestionQueue.Outcome.ANSWERED) {
+                        val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
+                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text)) }
+                        // the chat that is open on the screen shows the answer at once
+                        val open = _state.value.screen as? Screen.Chat
+                        if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
+                    }
                 } finally {
                     _state.update { it.copy(queueSending = null) }
                 }

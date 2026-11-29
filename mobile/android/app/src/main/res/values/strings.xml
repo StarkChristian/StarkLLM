@@ -224,6 +224,8 @@
     <string name="queue_waiting">Waiting for the PC; sent when it can be reached</string>
     <string name="queue_sending">Sending to the PC…</string>
     <string name="queue_failed">The PC did not accept this question.</string>
+    <string name="queue_interrupted">Sending was interrupted. The PC may have it already, so it is not sent again on its own.</string>
+    <string name="queue_send_again">Send again</string>
     <string name="queue_cancel">Cancel this question</string>
     <string name="queue_saved">The PC cannot be reached. Your question stays on this phone and is sent as soon as the PC can be reached.</string>
     <string name="queue_answered">Answered</string>

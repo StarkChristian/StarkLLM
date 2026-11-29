@@ -223,6 +223,8 @@
     <string name="queue_waiting">در انتظار رایانه؛ وقتی در دسترس باشد ارسال می‌شود</string>
     <string name="queue_sending">در حال ارسال به رایانه…</string>
     <string name="queue_failed">رایانه این پرسش را نپذیرفت.</string>
+    <string name="queue_interrupted">ارسال قطع شد. ممکن است رایانه پرسش را دریافت کرده باشد، برای همین خودکار دوباره ارسال نمی‌شود.</string>
+    <string name="queue_send_again">ارسال دوباره</string>
     <string name="queue_cancel">لغو این پرسش</string>
     <string name="queue_saved">دسترسی به رایانه ممکن نیست. پرسش شما روی این گوشی می‌ماند و به محض در دسترس بودن رایانه ارسال می‌شود.</string>
     <string name="queue_answered">پاسخ داده شد</string>

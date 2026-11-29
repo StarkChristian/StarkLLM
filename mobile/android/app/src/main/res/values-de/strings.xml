@@ -223,6 +223,8 @@
     <string name="queue_waiting">Wartet auf den PC; wird gesendet, sobald er erreichbar ist</string>
     <string name="queue_sending">Wird an den PC gesendet…</string>
     <string name="queue_failed">Der PC hat diese Frage nicht angenommen.</string>
+    <string name="queue_interrupted">Das Senden wurde unterbrochen. Der PC hat die Frage vielleicht schon, deshalb wird sie nicht von selbst noch einmal gesendet.</string>
+    <string name="queue_send_again">Erneut senden</string>
     <string name="queue_cancel">Diese Frage verwerfen</string>
     <string name="queue_saved">Der PC ist nicht erreichbar. Ihre Frage bleibt auf diesem Telefon und wird gesendet, sobald der PC erreichbar ist.</string>
     <string name="queue_answered">Beantwortet</string>

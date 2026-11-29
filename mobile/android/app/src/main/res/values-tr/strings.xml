@@ -223,6 +223,8 @@
     <string name="queue_waiting">Bilgisayar bekleniyor; ulaşılabilir olduğunda gönderilecek</string>
     <string name="queue_sending">Bilgisayara gönderiliyor…</string>
     <string name="queue_failed">Bilgisayar bu soruyu kabul etmedi.</string>
+    <string name="queue_interrupted">Gönderme yarıda kesildi. Bilgisayar soruyu zaten almış olabilir, bu yüzden kendiliğinden yeniden gönderilmez.</string>
+    <string name="queue_send_again">Yeniden gönder</string>
     <string name="queue_cancel">Bu soruyu iptal edin</string>
     <string name="queue_saved">Bilgisayara ulaşılamıyor. Sorunuz bu telefonda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir.</string>
     <string name="queue_answered">Yanıtlandı</string>

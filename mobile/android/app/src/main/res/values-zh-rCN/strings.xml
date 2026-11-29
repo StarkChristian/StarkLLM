@@ -221,6 +221,8 @@
     <string name="queue_waiting">正在等待电脑；可以连接时发送</string>
     <string name="queue_sending">正在发送到电脑…</string>
     <string name="queue_failed">电脑未接受此问题。</string>
+    <string name="queue_interrupted">发送被中断。电脑可能已经收到，因此不会自动再次发送。</string>
+    <string name="queue_send_again">再次发送</string>
     <string name="queue_cancel">取消此问题</string>
     <string name="queue_saved">无法连接电脑。您的问题会保留在这部手机上，并在可以连接电脑时立即发送。</string>
     <string name="queue_answered">已回答</string>

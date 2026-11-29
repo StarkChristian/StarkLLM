@@ -224,6 +224,8 @@
     <string name="queue_waiting">Esperando al PC; se enviará cuando esté disponible</string>
     <string name="queue_sending">Enviando al PC…</string>
     <string name="queue_failed">El PC no aceptó esta pregunta.</string>
+    <string name="queue_interrupted">El envío se interrumpió. Puede que el PC ya la tenga, por eso no se vuelve a enviar sola.</string>
+    <string name="queue_send_again">Enviar de nuevo</string>
     <string name="queue_cancel">Cancelar esta pregunta</string>
     <string name="queue_saved">No se puede acceder al PC. Su pregunta se queda en este teléfono y se enviará en cuanto el PC esté disponible.</string>
     <string name="queue_answered">Respondida</string>

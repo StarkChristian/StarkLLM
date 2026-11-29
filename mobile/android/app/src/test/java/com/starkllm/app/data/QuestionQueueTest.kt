@@ -4,6 +4,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.util.Base64
 
@@ -49,33 +54,90 @@ class QuestionQueueTest {
         assertNull("an empty queue leaves nothing behind", stored)
     }
 
+    /** what the app does whenever the PC can be reached: send every question that is to be sent, one after the other */
+    private fun flush(attempt: (QueuedQuestion) -> QuestionQueue.Outcome): List<String> {
+        val tried = mutableListOf<String>()
+        runBlocking {
+            for (q in queue.toSend("pc1")) queue.send(q) { tried += it.id; attempt(it) }
+        }
+        return tried
+    }
+
     @Test
-    fun aQuestionMarkedAsSentIsNeverSentAgain() {
+    fun aQuestionSentThenBrokenOffIsFailedAndNotRetried() {
+        queue.add(q("a"))
+        assertEquals(listOf("a"), flush { QuestionQueue.Outcome.INTERRUPTED })
+        val a = queue.forPc("pc1").single()
+        assertTrue(a.failed)
+        assertTrue("the PC may have it", a.interrupted)
+        assertFalse(a.sending)
+        assertEquals("never sent again on its own", emptyList<String>(), flush { QuestionQueue.Outcome.ANSWERED })
+        assertEquals(1, queue.forPc("pc1").size)
+    }
+
+    @Test
+    fun aQuestionTheAppEndedWhileSendingIsFailedOnTheNextStart() {
         queue.add(q("a"))
         queue.add(q("b"))
-        queue.add(q("c"))
-        queue.markSent("a", chatId = 42)
-        queue.markFailed("c")
-        assertEquals("only b is still to be sent", listOf("b"), queue.toSend("pc1").map { it.id })
-        val sent = queue.sentTo("pc1").single()
-        assertEquals("a", sent.id)
-        assertEquals("its chat is kept, so that its answer can be fetched", 42, sent.chatId)
-        // the phone restarts: the mark is stored with the question
-        val again = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
-        assertEquals(listOf("b"), again.toSend("pc1").map { it.id })
-        assertTrue(again.forPc("pc1").first { it.id == "a" }.sent)
-        // a chat the question already had stays when the PC named none
-        queue.add(q("d", chat = 7))
-        queue.markSent("d", chatId = null)
-        assertEquals(7, queue.sentTo("pc1").first { it.id == "d" }.chatId)
-        assertFalse(queue.toSend("pc1").any { it.sent || it.failed })
+        // the app ends while "a" is on its way: the coroutine is cancelled in the middle of the request
+        runBlocking {
+            val job = launch(start = CoroutineStart.UNDISPATCHED) { queue.send(queue.toSend("pc1").first()) { awaitCancellation() } }
+            job.cancelAndJoin()
+        }
+        assertTrue(queue.forPc("pc1").first { it.id == "a" }.sending)
+        // the next start
+        val next = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
+        next.failInterrupted()
+        val a = next.forPc("pc1").first { it.id == "a" }
+        assertTrue(a.failed && a.interrupted && !a.sending)
+        assertEquals("only the one that never started is sent", listOf("b"), next.toSend("pc1").map { it.id })
+    }
+
+    @Test
+    fun aQuestionNotSentYetIsStillRetriedOnItsOwn() {
+        queue.add(q("a"))
+        assertEquals(listOf("a"), flush { QuestionQueue.Outcome.NOT_SENT })
+        assertFalse(queue.forPc("pc1").single().let { it.failed || it.sending })
+        assertEquals("tried again when the PC can be reached", listOf("a"), flush { QuestionQueue.Outcome.ANSWERED })
+        assertEquals(emptyList<QueuedQuestion>(), queue.all())
+    }
+
+    @Test
+    fun sendAgainByHandSendsItOnce() {
+        queue.add(q("a"))
+        flush { QuestionQueue.Outcome.INTERRUPTED }
+        queue.sendAgain("a")
+        var sends = 0
+        // the app may try to send at several moments (a refresh, the half-minute check): the question goes out once
+        flush { sends++; QuestionQueue.Outcome.ANSWERED }
+        flush { sends++; QuestionQueue.Outcome.ANSWERED }
+        assertEquals(1, sends)
+        assertEquals(emptyList<QueuedQuestion>(), queue.all())
+    }
+
+    @Test
+    fun aQuestionBeingSentIsNotPickedUpASecondTime() {
+        queue.add(q("a"))
+        runBlocking {
+            queue.send(queue.toSend("pc1").single()) {
+                assertEquals("a second flush meanwhile finds nothing to send", emptyList<QueuedQuestion>(), queue.toSend("pc1"))
+                QuestionQueue.Outcome.ANSWERED
+            }
+        }
+    }
+
+    @Test
+    fun aQuestionThatWentOutFromTheChatWaitsForItsAnswerNotToBeSent() {
+        queue.add(q("a").copy(sent = true, chatId = 42))
+        assertEquals(emptyList<QueuedQuestion>(), queue.toSend("pc1"))
+        assertEquals(42, queue.sentTo("pc1").single().chatId)
     }
 
     @Test
     fun aQuestionStoredBeforeTheSentMarkIsStillToBeSent() {
-        // a queue stored by an older version has no "sent": it reads as not sent
+        // a queue stored by an older version has no "sent", "sending" or "interrupted": it reads as still to be sent
         val old = json.decodeFromString(QueuedQuestion.serializer(), "{\"id\":\"old\",\"pcId\":\"pc1\",\"workspaceId\":1,\"text\":\"Frage\"}")
-        assertFalse(old.sent)
+        assertFalse(old.sent || old.sending || old.interrupted || old.failed)
     }
 
     @Test

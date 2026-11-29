@@ -221,6 +221,8 @@
     <string name="queue_waiting">PC を待っています。接続でき次第送信します</string>
     <string name="queue_sending">PC に送信中…</string>
     <string name="queue_failed">PC がこの質問を受け付けませんでした。</string>
+    <string name="queue_interrupted">送信が中断されました。PC がすでに受け取っている可能性があるため、自動では再送信しません。</string>
+    <string name="queue_send_again">もう一度送信</string>
     <string name="queue_cancel">この質問をキャンセル</string>
     <string name="queue_saved">PC に接続できません。質問はこのスマートフォンに保存され、PC に接続でき次第送信されます。</string>
     <string name="queue_answered">回答あり</string>

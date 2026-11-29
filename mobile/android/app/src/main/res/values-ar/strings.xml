@@ -231,6 +231,8 @@
     <string name="queue_waiting">في انتظار الكمبيوتر؛ سيُرسَل عندما يمكن الوصول إليه</string>
     <string name="queue_sending">جارٍ الإرسال إلى الكمبيوتر…</string>
     <string name="queue_failed">لم يقبل الكمبيوتر هذا السؤال.</string>
+    <string name="queue_interrupted">انقطع الإرسال. ربما وصل السؤال إلى الكمبيوتر بالفعل، لذلك لن يُعاد إرساله تلقائيًا.</string>
+    <string name="queue_send_again">إرسال مرة أخرى</string>
     <string name="queue_cancel">إلغاء هذا السؤال</string>
     <string name="queue_saved">تعذّر الوصول إلى الكمبيوتر. يبقى سؤالك على هذا الهاتف ويُرسَل فور إمكانية الوصول إلى الكمبيوتر.</string>
     <string name="queue_answered">تمت الإجابة</string>
