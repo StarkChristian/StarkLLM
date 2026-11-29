@@ -41,7 +41,7 @@ struct WaitingSection: View {
             } header: {
                 Text("queue_title")
             } footer: {
-                if !pc.waiting.isEmpty { Text("queue_hint") }
+                if !pc.waiting.isEmpty { Text("queue_hint_ios") }
             }
         }
     }
@@ -73,7 +73,7 @@ struct WaitingRow: View {
     }
 
     private var status: String {
-        let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? "queue_failed" : "queue_waiting")
+        let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? "queue_failed_ios" : "queue_waiting")
         return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(question.workspaceName) · \(state)") : state
     }
 }

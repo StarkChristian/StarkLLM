@@ -71,7 +71,7 @@ struct ChatTests {
         chat.send()
         await until { !chat.isAnswering }
         #expect(chat.lines.isEmpty && chat.input == "How much?")
-        #expect(pc.notice == String(localized: "error_unreachable"))
+        #expect(pc.notice == String(localized: "error_unreachable_ios"))
     }
 
     @Test func aCutOffAnswerIsReadFromThePcLater() async {
@@ -84,7 +84,7 @@ struct ChatTests {
         chat.send()
         await until { !chat.isAnswering }
         await until { chat.lines.last == ChatLine(role: "assistant", text: "52", failed: true) }
-        #expect(pc.notice == String(localized: "error_unreachable"))
+        #expect(pc.notice == String(localized: "error_unreachable_ios"))
         service.sessionFails = false
         await chat.recover()
         #expect(chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false && pc.notice == nil)
@@ -110,7 +110,7 @@ struct ChatTests {
         let chat = pc.chats[1]![0]
         service.deleteFails = true
         await pc.delete(chat, in: letters)
-        #expect(pc.chats[1]?.count == 1 && pc.notice == String(localized: "error_not_allowed"))
+        #expect(pc.chats[1]?.count == 1 && pc.notice == String(localized: "error_not_allowed_ios"))
         service.deleteFails = false
         await pc.delete(chat, in: letters)
         #expect(pc.chats[1]?.isEmpty == true && pc.recent.isEmpty)

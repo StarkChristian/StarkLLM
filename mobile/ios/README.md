@@ -27,7 +27,9 @@ CI: `.github/workflows/ios.yml` runs the same on every pull request that changes
 
 `StarkLLM/Resources/Localizable.xcstrings` holds the ten UI languages (en, de, es, fr, it, tr, ar, fa, zh-Hans, ja).
 The keys are the Android app's `strings.xml` names; `scripts/import-android-strings.py` copies the texts of the keys it
-lists from Android, with a right-to-left mark in front of Arabic and Persian texts. A text the app needs that Android
+lists from Android, with a right-to-left mark in front of Arabic and Persian texts. Texts that say "phone" on
+Android have a key of their own (`..._ios`) that says "device", for iPhone and iPad; `Settings > Phone` stays, it is the
+name of the place on the PC. A text the app needs that Android
 does not have yet is added in the catalog in all ten languages (or marked "new", which shows English until it is
 translated). Arabic and Persian script is allowed only in this catalog (`scripts/check-languages.py`, rule R2).
 

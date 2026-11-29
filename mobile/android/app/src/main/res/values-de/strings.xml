@@ -33,6 +33,7 @@
     <string name="error_unpaired">Dieses Telefon ist nicht mehr mit dem PC gekoppelt. Koppeln Sie es erneut.</string>
     <string name="error_pc_offline">StarkLLM auf dem PC ist vollständig offline und nimmt das Telefon gerade nicht an.</string>
     <string name="error_server">StarkLLM auf dem PC konnte das nicht ausführen. Versuchen Sie es gleich noch einmal.</string>
+    <string name="error_sent">Die Verbindung brach ab, nachdem dies an den PC gesendet wurde. Es wird kein zweites Mal gesendet; prüfen Sie, sobald der PC wieder erreichbar ist, ob es angekommen ist.</string>
     <string name="several_accounts">StarkLLM auf dem PC hat für dieses Telefon kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem PC und melden Sie sich an. Hat der PC mehrere Konten, koppeln Sie das Telefon erneut, während Ihr Konto auf dem PC angemeldet ist.</string>
     <string name="workspaces">Arbeitsbereiche</string>
     <string name="no_workspaces">Noch keine Arbeitsbereiche. Legen Sie einen in StarkLLM auf Ihrem PC an.</string>
@@ -47,6 +48,7 @@
     <string name="stop">Stopp</string>
     <string name="thinking">Dokumente werden gelesen…</string>
     <string name="answer_failed">Die Antwort wurde abgebrochen.</string>
+    <string name="answer_sent_waiting">Gesendet, die Antwort folgt…</string>
     <string name="unverified_quotes">StarkLLM hat diese zitierten Worte in den Dokumenten nicht gefunden. Prüfen Sie sie, bevor Sie sich darauf verlassen:</string>
     <string name="pc_version">StarkLLM %1$s auf dem PC</string>
     <string name="unpair">Dieses Telefon entkoppeln</string>
@@ -221,6 +223,8 @@
     <string name="queue_waiting">Wartet auf den PC; wird gesendet, sobald er erreichbar ist</string>
     <string name="queue_sending">Wird an den PC gesendet…</string>
     <string name="queue_failed">Der PC hat diese Frage nicht angenommen.</string>
+    <string name="queue_interrupted">Das Senden wurde unterbrochen. Der PC hat die Frage vielleicht schon, deshalb wird sie nicht von selbst noch einmal gesendet.</string>
+    <string name="queue_send_again">Erneut senden</string>
     <string name="queue_cancel">Diese Frage verwerfen</string>
     <string name="queue_saved">Der PC ist nicht erreichbar. Ihre Frage bleibt auf diesem Telefon und wird gesendet, sobald der PC erreichbar ist.</string>
     <string name="queue_answered">Beantwortet</string>

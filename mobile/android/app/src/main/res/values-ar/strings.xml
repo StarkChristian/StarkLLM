@@ -33,6 +33,7 @@
     <string name="error_unpaired">لم يعد هذا الهاتف مقترنًا بالكمبيوتر. أعد إقرانه.</string>
     <string name="error_pc_offline">StarkLLM على الكمبيوتر في وضع دون اتصال بالكامل، لذلك لا يقبل الهاتف حاليًا.</string>
     <string name="error_server">تعذّر على StarkLLM على الكمبيوتر تنفيذ ذلك. حاول مرة أخرى بعد لحظة.</string>
+    <string name="error_sent">انقطع الاتصال بعد إرسال هذا إلى الكمبيوتر. لن يُرسَل مرة ثانية؛ عندما يصبح الكمبيوتر متاحًا مجددًا، تحقّق مما إذا كان قد وصل.</string>
     <string name="several_accounts">لا يوجد في StarkLLM على الكمبيوتر حساب مسجَّل الدخول لهذا الهاتف. افتح StarkLLM على الكمبيوتر وسجّل الدخول. إذا كان على الكمبيوتر عدة حسابات، فأعد إقران هذا الهاتف أثناء تسجيل دخول حسابك على الكمبيوتر.</string>
     <string name="workspaces">مساحات العمل</string>
     <string name="no_workspaces">لا توجد مساحات عمل بعد. أنشئ واحدة في StarkLLM على جهاز الكمبيوتر.</string>
@@ -47,6 +48,7 @@
     <string name="stop">إيقاف</string>
     <string name="thinking">جارٍ قراءة المستندات…</string>
     <string name="answer_failed">انقطعت الإجابة.</string>
+    <string name="answer_sent_waiting">تم الإرسال، بانتظار الإجابة…</string>
     <string name="unverified_quotes">لم يجد StarkLLM هذه الكلمات المقتبسة في المستندات. تحقّق منها قبل أن تعتمد عليها:</string>
     <string name="pc_version">StarkLLM %1$s على الكمبيوتر</string>
     <string name="unpair">إلغاء إقران هذا الهاتف</string>
@@ -229,6 +231,8 @@
     <string name="queue_waiting">في انتظار الكمبيوتر؛ سيُرسَل عندما يمكن الوصول إليه</string>
     <string name="queue_sending">جارٍ الإرسال إلى الكمبيوتر…</string>
     <string name="queue_failed">لم يقبل الكمبيوتر هذا السؤال.</string>
+    <string name="queue_interrupted">انقطع الإرسال. ربما وصل السؤال إلى الكمبيوتر بالفعل، لذلك لن يُعاد إرساله تلقائيًا.</string>
+    <string name="queue_send_again">إرسال مرة أخرى</string>
     <string name="queue_cancel">إلغاء هذا السؤال</string>
     <string name="queue_saved">تعذّر الوصول إلى الكمبيوتر. يبقى سؤالك على هذا الهاتف ويُرسَل فور إمكانية الوصول إلى الكمبيوتر.</string>
     <string name="queue_answered">تمت الإجابة</string>

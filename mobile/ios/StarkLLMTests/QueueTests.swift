@@ -99,7 +99,7 @@ struct QueueTests {
         chat.send()
         await until { !chat.isAnswering }
         #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.closes)
-        #expect(pc.waiting.map(\.text) == ["How much?"] && pc.info == String(localized: "queue_saved") && pc.notice == nil)
+        #expect(pc.waiting.map(\.text) == ["How much?"] && pc.info == String(localized: "queue_saved_ios") && pc.notice == nil)
         service.mode = .answer
         await until { pc.waiting.isEmpty && !pc.answered.isEmpty }
         #expect(pc.answered.map(\.chatID) == [42] && pc.answered[0].question == "How much?")
