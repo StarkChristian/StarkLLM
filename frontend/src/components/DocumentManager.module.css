@@ -132,7 +132,7 @@
 }
 
 .docItemActive {
-  background: rgba(99, 102, 241, 0.08) !important;
+  background: rgba(140, 20, 252, 0.08) !important;
   border-inline-start-color: var(--accent-bright);
 }
 
@@ -150,7 +150,7 @@
 }
 
 .docItemActive .docItemIconWrap {
-  background: rgba(99, 102, 241, 0.15);
+  background: rgba(140, 20, 252, 0.15);
   color: var(--accent-bright);
 }
 

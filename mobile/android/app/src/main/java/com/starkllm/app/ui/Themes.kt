@@ -44,14 +44,14 @@ data class AppTheme(
 )
 
 val THEMES = listOf(
-    AppTheme("dark", Color(0xFF05070A), Color(0xFF121622), Color(0xFF4F46E5), Color(0xFF818CF8), listOf(Color(0xFF6366F1), Color(0xFF8B5CF6))),
+    AppTheme("dark", Color(0xFF05070A), Color(0xFF121622), Color(0xFF8C14FC), Color(0xFFB78CFF), listOf(Color(0xFF8C14FC), Color(0xFF6A0DC4))),
     AppTheme("pink", Color(0xFF0A040B), Color(0xFF220F28), Color(0xFFF43F5E), Color(0xFFFB7185), listOf(Color(0xFFEC4899), Color(0xFFF43F5E))),
     AppTheme("black", Color(0xFF000000), Color(0xFF101010), Color(0xFF0284C7), Color(0xFF38BDF8), listOf(Color(0xFF0284C7), Color(0xFF38BDF8))),
     AppTheme("glass", Color(0xFF070B16), Color(0xFF162036), Color(0xFF8B5CF6), Color(0xFFA78BFA), listOf(Color(0xFFA855F7), Color(0xFF38BDF8))),
     AppTheme("emerald", Color(0xFF030C08), Color(0xFF0D281E), Color(0xFF10B981), Color(0xFF34D399), listOf(Color(0xFF10B981), Color(0xFF06B6D4))),
     AppTheme("amber", Color(0xFF0B0602), Color(0xFF26190B), Color(0xFFF59E0B), Color(0xFFFBBF24), listOf(Color(0xFFF59E0B), Color(0xFFEA580C))),
     AppTheme("nord", Color(0xFF060F18), Color(0xFF152C43), Color(0xFF0891B2), Color(0xFF22D3EE), listOf(Color(0xFF06B6D4), Color(0xFF3B82F6))),
-    AppTheme("light", Color(0xFFF0F2F8), Color(0xFFFFFFFF), Color(0xFF4F46E5), Color(0xFF6366F1), listOf(Color(0xFF6366F1), Color(0xFF8B5CF6)), light = true),
+    AppTheme("light", Color(0xFFF0F2F8), Color(0xFFFFFFFF), Color(0xFF8C14FC), Color(0xFF7A10E0), listOf(Color(0xFF8C14FC), Color(0xFF6A0DC4)), light = true),
     AppTheme("doodle", Color(0xFFEFE6DC), Color(0xFFFFFDF9), Color(0xFF0F766E), Color(0xFF0D9488), listOf(Color(0xFF0D9488), Color(0xFF14B8A6)), light = true, pattern = Pattern.DOODLE),
     AppTheme("doodle-night", Color(0xFF0B141A), Color(0xFF1F2C33), Color(0xFF14B8A6), Color(0xFF2DD4BF), listOf(Color(0xFF14B8A6), Color(0xFF06B6D4)), pattern = Pattern.DOODLE),
     AppTheme("flowers", Color(0xFFFDF2F6), Color(0xFFFFFFFF), Color(0xFFDB2777), Color(0xFFEC4899), listOf(Color(0xFFEC4899), Color(0xFFF59E0B)), light = true, pattern = Pattern.FLOWERS),

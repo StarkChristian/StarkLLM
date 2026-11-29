@@ -55,7 +55,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
       }
       draw() {
         // Use CSS accent color if available
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4f46e5';
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8c14fc';
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fillStyle = accentColor;
@@ -69,7 +69,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
     const particles = Array.from({ length: particleCount }, () => new Particle());
 
     const drawLines = () => {
-      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4f46e5';
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8c14fc';
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
@@ -207,7 +207,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
             />
           </div>
         </div>
-        <img src="/Logo.png" alt="" className={styles.heroLogo} />
+        <img src="/logo-f.svg" alt="" className={styles.heroLogo} />
       </div>
 
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}

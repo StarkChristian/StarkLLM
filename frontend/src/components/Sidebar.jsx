@@ -379,7 +379,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <img src="/Logo.png" alt="" className={styles.brandLogo} />
+        <img src="/logo-f.svg" alt="" className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 
@@ -702,7 +702,7 @@ export default function Sidebar({
             className={styles.modelHubBtn}
             onClick={onOpenStudio}
             title={t('Open AI Studio - Podcast, Briefing, Study Guide')}
-            style={{ background: 'linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(192,132,252,0.12) 100%)', borderColor: 'rgba(99,102,241,0.3)' }}
+            style={{ background: 'linear-gradient(135deg, rgba(140, 20, 252,0.12) 0%, rgba(192,132,252,0.12) 100%)', borderColor: 'rgba(140, 20, 252,0.3)' }}
           >
             <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon, #c084fc)' }} />
             <div className={styles.modelDetails}>

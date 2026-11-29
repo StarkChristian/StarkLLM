@@ -323,7 +323,7 @@ export default function StudioModal({
                 </>
               ) : (
                 <div className={styles.emptyState}>
-                  <Headphones size={48} color="#6366f1" />
+                  <Headphones size={48} color="#9a3cff" />
                   <h3>{t('Offline Audio Overview')}</h3>
                   <p style={{ maxWidth: 460 }}>
                     {t('Transform your workspace documents into an engaging 2-speaker podcast discussion (Alex & Taylor) completely offline.')}
@@ -356,7 +356,7 @@ export default function StudioModal({
                 </div>
               ) : (
                 <div className={styles.emptyState}>
-                  <FileText size={48} color="#818cf8" />
+                  <FileText size={48} color="#b78cff" />
                   <h3>{t('Executive Strategic Briefing')}</h3>
                   <p style={{ maxWidth: 460 }}>
                     {t('Synthesizes all workspace files into an executive briefing covering Strategic Highlights, Risk Matrix, and Action Items.')}
@@ -396,7 +396,7 @@ export default function StudioModal({
                     {results.study_guide.quiz.map((q, idx) => (
                       <div key={idx} className={styles.quizCard}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase' }}>Question {idx + 1}</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>Question {idx + 1}</span>
                           <button
                             className={styles.revealBtn}
                             onClick={() => setRevealedQuiz(prev => ({ ...prev, [idx]: !prev[idx] }))}

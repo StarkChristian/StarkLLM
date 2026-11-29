@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The window behind Compose (start and while the first frame draws); Compose draws everything else. -->
+    <!-- The window behind Compose (start and while the first frame draws); Compose draws everything else.
+         values-v31/themes.xml repeats this style with the start-screen colours: keep both in step. -->
     <style name="Theme.StarkLLM" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/window_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

@@ -138,7 +138,7 @@
 }
 
 .kbToggleOn:hover {
-  background-color: rgba(99, 102, 241, 0.22);
+  background-color: rgba(140, 20, 252, 0.22);
   color: var(--kb-on-hover-text, #fff);
   border-color: var(--accent-bright);
 }
@@ -160,7 +160,7 @@
 .kbSettingsBtn:hover {
   border-color: var(--accent-color);
   color: var(--accent-color);
-  background: rgba(99, 102, 241, 0.05);
+  background: rgba(140, 20, 252, 0.05);
 }
 
 @keyframes fadeIn {

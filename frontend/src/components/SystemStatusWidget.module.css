@@ -15,8 +15,8 @@
 }
 
 .expanded {
-  border-color: rgba(99, 102, 241, 0.2);
-  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.08);
+  border-color: rgba(140, 20, 252, 0.2);
+  box-shadow: 0 0 0 1px rgba(140, 20, 252, 0.08);
 }
 
 /* ── Header ── */
@@ -58,7 +58,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(99, 102, 241, 0.15);
+  background: rgba(140, 20, 252, 0.15);
   color: var(--icon-color, var(--accent-bright));
   flex-shrink: 0;
 }
@@ -312,8 +312,8 @@
 }
 
 .modelPillActive {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(140, 20, 252, 0.15);
+  border-color: rgba(140, 20, 252, 0.3);
   color: var(--accent-bright);
 }
 

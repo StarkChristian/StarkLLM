@@ -10,7 +10,6 @@ import {
   Sparkles, 
   Layers, 
   AlertCircle,
-  Loader2,
   CheckCircle2
 } from 'lucide-react';
 import { useToast } from './Toast';
@@ -19,6 +18,7 @@ import { t } from '../i18n';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sortForThisPc, sizeText } from '../utils/modelFit';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
+import KnotSpinner from './KnotSpinner';
 
 export default function ModelHubModal({ isOpen, onClose, token, currentModel, onModelSelect }) {
   const toast = useToast();
@@ -291,7 +291,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
             <div className={styles.progressBanner}>
               <div className={styles.progressHeader}>
                 <span className={styles.progressTitle}>
-                  <Loader2 size={16} className="animate-spin" />
+                  <KnotSpinner size={18} />
                   {t('Downloading {model}...', { model: pullingModel })}
                 </span>
                 <span className={styles.progressPercent}>{pullProgress.percent}%</span>

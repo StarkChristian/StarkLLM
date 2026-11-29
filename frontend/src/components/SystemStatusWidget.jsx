@@ -193,7 +193,7 @@ export default function SystemStatusWidget({ token }) {
         <div className={styles.detail}>
           <StatusRow
             icon={Server}
-            iconColor="#6366f1"
+            iconColor="#9a3cff"
             label={t('StarkLLM engine')}
             sublabel={t('On this PC')}
             status={data?.backend?.status ?? 'online'}

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 
 // The dark tile of the StarkLLM mark (launcher icon), the same in every theme
-internal val Night = Color(0xFF07060B)
+internal val Night = Color(0xFF0A0D14)  // the app navy, as behind the mark F in the launcher icon
 
 /** Amber of the "check this quotation" note, as on the PC */
 val Amber = Color(0xFFB45309)

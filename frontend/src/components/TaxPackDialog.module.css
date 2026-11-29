@@ -127,7 +127,7 @@
 }
 .badgeDanger { background: var(--danger-bg, rgba(220, 38, 38, 0.15)); color: var(--danger, #dc2626); }
 .badgeMuted { background: var(--bg-hover); color: var(--text-secondary); }
-.badgeAi { background: var(--accent-soft, rgba(99, 102, 241, 0.15)); color: var(--accent-bright); }
+.badgeAi { background: var(--accent-soft, rgba(140, 20, 252, 0.15)); color: var(--accent-bright); }
 
 .protect {
   display: flex;

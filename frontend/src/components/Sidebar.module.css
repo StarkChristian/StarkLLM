@@ -38,8 +38,8 @@
 }
 
 .brandLogo {
-  width: 52px;
-  height: auto;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   filter: drop-shadow(0 0 12px var(--accent-glow));
 }
@@ -71,8 +71,8 @@
 }
 
 .globalSearchBtn:hover {
-  background: rgba(99, 102, 241, 0.1);
-  border-color: rgba(99, 102, 241, 0.25);
+  background: rgba(140, 20, 252, 0.1);
+  border-color: rgba(140, 20, 252, 0.25);
 }
 
 .globalSearchIcon {
@@ -328,7 +328,7 @@
 }
 
 .searchBox:focus-within {
-  border-color: rgba(99, 102, 241, 0.4);
+  border-color: rgba(140, 20, 252, 0.4);
   background: var(--field-bg-focus, rgba(255, 255, 255, 0.06));
   box-shadow: 0 0 0 2px var(--accent-glow);
 }
@@ -609,8 +609,8 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--accent-bright);
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: rgba(140, 20, 252, 0.12);
+  border: 1px solid rgba(140, 20, 252, 0.25);
   border-radius: 4px;
   padding: 1px 5px 1px 4px;
   line-height: 1.4;
@@ -649,7 +649,7 @@
 
 .renameInput:focus {
   border-color: var(--accent-bright);
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 0 0 2px rgba(140, 20, 252, 0.15);
 }
 
 /* ── Delete Confirmation (shared) ── */
@@ -994,7 +994,7 @@
 .themePopoverItemActive {
   background: var(--bg-active);
   color: var(--accent-bright);
-  border-color: rgba(99, 102, 241, 0.3);
+  border-color: rgba(140, 20, 252, 0.3);
   font-weight: 600;
 }
 
@@ -1096,7 +1096,7 @@
 .langPopoverItemActive {
   background: var(--bg-active);
   color: var(--accent-bright);
-  border-color: rgba(99, 102, 241, 0.3);
+  border-color: rgba(140, 20, 252, 0.3);
   font-weight: 600;
 }
 

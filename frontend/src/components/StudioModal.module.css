@@ -58,7 +58,7 @@
 }
 
 .studioBadge {
-  background: linear-gradient(135deg, #6366f1, #c084fc);
+  background: linear-gradient(135deg, #9a3cff, #c084fc);
   color: #fff;
   font-size: 0.72rem;
   padding: 0.2rem 0.6rem;
@@ -114,8 +114,8 @@
 
 .activeTab {
   color: #fff;
-  background: rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.4);
+  background: rgba(140, 20, 252, 0.15);
+  border-color: rgba(140, 20, 252, 0.4);
 }
 
 .body {
@@ -150,14 +150,14 @@
 }
 
 .focusInput:focus {
-  border-color: #818cf8;
+  border-color: #b78cff;
 }
 
 .genBtn {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  background: linear-gradient(135deg, #9a3cff, #8c14fc);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -171,7 +171,7 @@
 
 .genBtn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+  box-shadow: 0 4px 15px rgba(140, 20, 252, 0.4);
 }
 
 .genBtn:disabled {
@@ -182,7 +182,7 @@
 /* Podcast Player Deck */
 .playerDeck {
   background: rgba(20, 20, 30, 0.6);
-  border: 1px solid rgba(99, 102, 241, 0.3);
+  border: 1px solid rgba(140, 20, 252, 0.3);
   border-radius: 12px;
   padding: 1.2rem 1.5rem;
   margin-bottom: 1.5rem;
@@ -224,14 +224,14 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #818cf8);
+  background: linear-gradient(135deg, #9a3cff, #b78cff);
   border: none;
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 4px 12px rgba(140, 20, 252, 0.5);
   transition: transform 0.15s ease;
 }
 
@@ -260,7 +260,7 @@
 .waveBar {
   width: 3px;
   height: 100%;
-  background: #818cf8;
+  background: #b78cff;
   border-radius: 2px;
   animation: wave 1s ease-in-out infinite alternate;
 }
@@ -297,9 +297,9 @@
 }
 
 .activeDialogueCard {
-  background: rgba(99, 102, 241, 0.12);
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+  background: rgba(140, 20, 252, 0.12);
+  border-color: rgba(140, 20, 252, 0.4);
+  box-shadow: 0 0 15px rgba(140, 20, 252, 0.2);
 }
 
 .speakerBadge {
@@ -314,9 +314,9 @@
 }
 
 .speakerAlex {
-  background: rgba(99, 102, 241, 0.2);
-  color: #a5b4fc;
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  background: rgba(140, 20, 252, 0.2);
+  color: #d4bbff;
+  border: 1px solid rgba(140, 20, 252, 0.4);
 }
 
 .speakerTaylor {
@@ -357,9 +357,9 @@
 }
 
 .revealBtn {
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a5b4fc;
+  background: rgba(140, 20, 252, 0.15);
+  border: 1px solid rgba(140, 20, 252, 0.3);
+  color: #d4bbff;
   border-radius: 6px;
   padding: 0.4rem 0.8rem;
   font-size: 0.82rem;
@@ -370,7 +370,7 @@
 }
 
 .revealBtn:hover {
-  background: rgba(99, 102, 241, 0.25);
+  background: rgba(140, 20, 252, 0.25);
   color: #fff;
 }
 
