@@ -1,0 +1,310 @@
+{
+ "ar": [
+  {
+   "file": "01-hayat-al-mithal-kahraba-miyah.png",
+   "kind": "bill",
+   "sender": "هيئة المثال للكهرباء والمياه",
+   "amount": "275.03",
+   "due": "2026-12-14",
+   "scam": false,
+   "photo": true,
+   "text": "ar-01-hayat-al-mithal-kahraba-miyah.txt"
+  },
+  {
+   "file": "02-shabakat-al-ufuq-tadhkir-thani.pdf",
+   "kind": "payment reminder",
+   "sender": "شبكة الأفق للاتصالات",
+   "amount": "414.00",
+   "due": "2026-12-07",
+   "scam": false,
+   "photo": false,
+   "text": "ar-02-shabakat-al-ufuq-tadhkir-thani.txt"
+  },
+  {
+   "file": "03-al-dir-takaful-tajdid-sayyara.pdf",
+   "kind": "insurance renewal",
+   "sender": "الدرع للتأمين التكافلي",
+   "amount": "2756.25",
+   "due": "2027-01-01",
+   "scam": false,
+   "old_amount": "2450.00",
+   "cancel_by": "2026-12-15",
+   "photo": false,
+   "text": "ar-03-al-dir-takaful-tajdid-sayyara.txt"
+  },
+  {
+   "file": "04-baladiyat-al-mithal-rusum-sakan.pdf",
+   "kind": "official notice (municipal fee)",
+   "sender": "بلدية مدينة المثال",
+   "amount": "1133.36",
+   "due": "2026-12-31",
+   "scam": false,
+   "appeal_by": "2026-12-20",
+   "photo": false,
+   "text": "ar-04-baladiyat-al-mithal-rusum-sakan.txt"
+  },
+  {
+   "file": "05-al-bayt-al-akhdar-tajdid-ijar.pdf",
+   "kind": "rent increase / lease renewal",
+   "sender": "مؤسسة البيت الأخضر لإدارة العقارات",
+   "scam": false,
+   "old_amount": "68000.00",
+   "new_amount": "71400.00",
+   "from": "2027-03-01",
+   "reply_by": "2027-01-15",
+   "photo": false,
+   "text": "ar-05-al-bayt-al-akhdar-tajdid-ijar.txt"
+  },
+  {
+   "file": "06-iyadat-al-ibtisama-fatura.pdf",
+   "kind": "bill",
+   "sender": "عيادة الابتسامة الهادئة لطب الأسنان",
+   "amount": "375.00",
+   "due": "2026-12-22",
+   "scam": false,
+   "photo": false,
+   "text": "ar-06-iyadat-al-ibtisama-fatura.txt"
+  },
+  {
+   "file": "07-al-hayaa-al-wataniya-tahsil-indhar.pdf",
+   "kind": "fake / scam",
+   "sender": "الهيئة الوطنية لتحصيل المستحقات المالية (مزيفة)",
+   "amount": "4860.00",
+   "scam": true,
+   "ai_note": true,
+   "photo": false,
+   "text": "ar-07-al-hayaa-al-wataniya-tahsil-indhar.txt"
+  }
+ ],
+ "fa": [
+  {
+   "file": "01-towzi-barq-nemuneh-ghabz-barq.png",
+   "kind": "bill",
+   "sender": "شرکت توزیع نیروی برق شهر نمونه",
+   "amount": "751000",
+   "due": "2026-12-14",
+   "scam": false,
+   "photo": true,
+   "text": "fa-01-towzi-barq-nemuneh-ghabz-barq.txt"
+  },
+  {
+   "file": "02-modiriyat-sakhteman-ekhtar-sharj.pdf",
+   "kind": "payment reminder",
+   "sender": "مدیریت ساختمان یاس",
+   "amount": "9450000",
+   "due": "2026-12-07",
+   "scam": false,
+   "photo": false,
+   "text": "fa-02-modiriyat-sakhteman-ekhtar-sharj.txt"
+  },
+  {
+   "file": "03-bimeh-aseman-pars-tamdid-badaneh.pdf",
+   "kind": "insurance renewal",
+   "sender": "بیمه آسمان پارس",
+   "amount": "29760000",
+   "due": "2027-01-01",
+   "scam": false,
+   "old_amount": "24800000",
+   "cancel_by": "2026-12-15",
+   "photo": false,
+   "text": "fa-03-bimeh-aseman-pars-tamdid-badaneh.txt"
+  },
+  {
+   "file": "04-edareh-maliyat-barg-tashkhis.pdf",
+   "kind": "tax notice",
+   "sender": "اداره کل امور مالیاتی شهر نمونه",
+   "amount": "41500000",
+   "due": "2026-12-31",
+   "scam": false,
+   "appeal_by": "2026-12-20",
+   "photo": false,
+   "text": "fa-04-edareh-maliyat-barg-tashkhis.txt"
+  },
+  {
+   "file": "05-moshaver-amlak-sepidar-afzayesh-ejareh.pdf",
+   "kind": "rent increase",
+   "sender": "مشاور املاک سپیدار (از طرف موجر فرهاد امینی)",
+   "scam": false,
+   "old_amount": "180000000",
+   "new_amount": "225000000",
+   "from": "2027-02-01",
+   "reply_by": "2027-01-15",
+   "photo": false,
+   "text": "fa-05-moshaver-amlak-sepidar-afzayesh-ejareh.txt"
+  },
+  {
+   "file": "06-klinik-labkhand-sepid-ghest.pdf",
+   "kind": "bill",
+   "sender": "کلینیک دندان‌پزشکی لبخند سپید",
+   "amount": "34200000",
+   "due": "2026-12-22",
+   "scam": false,
+   "photo": false,
+   "text": "fa-06-klinik-labkhand-sepid-ghest.txt"
+  },
+  {
+   "file": "07-vahed-vosul-motalebat-eblaghiyeh-jali.pdf",
+   "kind": "fake / scam",
+   "sender": "واحد وصول مطالبات و اجرای احکام (جعلی)",
+   "amount": "87500000",
+   "scam": true,
+   "ai_note": true,
+   "photo": false,
+   "text": "fa-07-vahed-vosul-motalebat-eblaghiyeh-jali.txt"
+  }
+ ],
+ "zh": [
+  {
+   "file": "01-shili-gongdian-dianfei-tongzhi.png",
+   "kind": "bill",
+   "sender": "示例市供电有限公司",
+   "amount": "142.45",
+   "due": "2026-12-14",
+   "scam": false,
+   "photo": true,
+   "text": "zh-01-shili-gongdian-dianfei-tongzhi.txt"
+  },
+  {
+   "file": "02-shili-kuandai-cuijiao-tongzhi.pdf",
+   "kind": "payment reminder",
+   "sender": "示例市云帆宽带网络有限公司",
+   "amount": "249.90",
+   "due": "2026-12-07",
+   "scam": false,
+   "photo": false,
+   "text": "zh-02-shili-kuandai-cuijiao-tongzhi.txt"
+  },
+  {
+   "file": "03-anhe-baoxian-xubao-tongzhi.pdf",
+   "kind": "insurance renewal",
+   "sender": "安和人寿保险股份有限公司",
+   "amount": "815.00",
+   "due": "2027-01-01",
+   "scam": false,
+   "old_amount": "680.00",
+   "cancel_by": "2026-12-15",
+   "photo": false,
+   "text": "zh-03-anhe-baoxian-xubao-tongzhi.txt"
+  },
+  {
+   "file": "04-shili-shuiwuju-shuiwu-shixiang-tongzhishu.pdf",
+   "kind": "tax notice",
+   "sender": "示例市税务局青柳区税务分局",
+   "amount": "1284.00",
+   "due": "2026-12-31",
+   "scam": false,
+   "appeal_by": "2027-01-19",
+   "photo": false,
+   "text": "zh-04-shili-shuiwuju-shuiwu-shixiang-tongzhishu.txt"
+  },
+  {
+   "file": "05-anju-zulin-xuzu-zujin-tiaozheng.pdf",
+   "kind": "rent increase",
+   "sender": "示例市安居房屋租赁有限公司",
+   "scam": false,
+   "old_amount": "4200.00",
+   "new_amount": "4450.00",
+   "from": "2027-02-01",
+   "reply_by": "2026-12-31",
+   "photo": false,
+   "text": "zh-05-anju-zulin-xuzu-zujin-tiaozheng.txt"
+  },
+  {
+   "file": "06-weixiao-kouqiang-fenqi-tongzhi.pdf",
+   "kind": "bill (instalment)",
+   "sender": "示例市微笑口腔门诊部",
+   "amount": "2650.00",
+   "due": "2026-12-22",
+   "scam": false,
+   "photo": false,
+   "text": "zh-06-weixiao-kouqiang-fenqi-tongzhi.txt"
+  },
+  {
+   "file": "07-fanxiqian-diaocha-zhongxin-jiaxin.pdf",
+   "kind": "fake / scam",
+   "sender": "示例市公安局反洗钱联合调查中心（假冒）",
+   "amount": "38600.00",
+   "scam": true,
+   "ai_note": true,
+   "photo": false,
+   "text": "zh-07-fanxiqian-diaocha-zhongxin-jiaxin.txt"
+  }
+ ],
+ "ja": [
+  {
+   "file": "01-reino-denryoku-denki-ryokin.png",
+   "kind": "bill",
+   "sender": "例野電力株式会社",
+   "amount": "10469",
+   "due": "2026-12-14",
+   "scam": false,
+   "photo": true,
+   "text": "ja-01-reino-denryoku-denki-ryokin.txt"
+  },
+  {
+   "file": "02-reino-cable-net-saiseikyu.pdf",
+   "kind": "payment reminder",
+   "sender": "例野ケーブルネット株式会社",
+   "amount": "5610",
+   "due": "2026-12-07",
+   "scam": false,
+   "photo": false,
+   "text": "ja-02-reino-cable-net-saiseikyu.txt"
+  },
+  {
+   "file": "03-aoba-sonpo-jidosha-hoken-manki.pdf",
+   "kind": "insurance renewal",
+   "sender": "あおば損害保険株式会社",
+   "amount": "58960",
+   "due": "2027-01-27",
+   "scam": false,
+   "old_amount": "52380",
+   "cancel_by": "2026-12-15",
+   "photo": false,
+   "text": "ja-03-aoba-sonpo-jidosha-hoken-manki.txt"
+  },
+  {
+   "file": "04-reino-shi-kokuho-zei-nozei-tsuchi.pdf",
+   "kind": "tax notice",
+   "sender": "例野市役所 保険年金課",
+   "amount": "21300",
+   "due": "2026-12-25",
+   "scam": false,
+   "appeal_by": "2027-02-20",
+   "photo": false,
+   "text": "ja-04-reino-shi-kokuho-zei-nozei-tsuchi.txt"
+  },
+  {
+   "file": "05-midori-fudosan-chinryo-kaitei.pdf",
+   "kind": "rent increase / renewal",
+   "sender": "みどり不動産管理株式会社",
+   "scam": false,
+   "old_amount": "72000",
+   "new_amount": "75000",
+   "from": "2027-02-01",
+   "reply_by": "2026-12-25",
+   "photo": false,
+   "text": "ja-05-midori-fudosan-chinryo-kaitei.txt"
+  },
+  {
+   "file": "06-hidamari-shika-seikyusho.pdf",
+   "kind": "bill",
+   "sender": "ひだまり歯科クリニック",
+   "amount": "58000",
+   "due": "2026-12-22",
+   "scam": false,
+   "photo": false,
+   "text": "ja-06-hidamari-shika-seikyusho.txt"
+  },
+  {
+   "file": "07-homu-saiken-kaishu-kanrikyoku-kaseikyu.pdf",
+   "kind": "fake / scam",
+   "sender": "法務債権回収管理局（架空請求）",
+   "amount": "198000",
+   "scam": true,
+   "ai_note": true,
+   "photo": false,
+   "text": "ja-07-homu-saiken-kaishu-kanrikyoku-kaseikyu.txt"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
-import { UI_LOCALE, count } from '../utils/locale';
+import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { scopeQuery } from '../utils/deadlineScope';
@@ -149,13 +149,14 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
             <label className={styles.pick}>
               <input type="checkbox" disabled={d.done} checked={selected.has(d.key) && !d.done} onChange={() => toggle(d.key)} aria-label={t('Select for the calendar')} />
             </label>
-            <span className={styles.dateBox}>
+            <span className={styles.dateBox} title={gregorian(d.date)}>
               <span className={styles.day}>{fmtDate(d.date, { day: 'numeric' })}</span>
               <span className={styles.month}>{fmtDate(d.date, { month: 'short', year: 'numeric' })}</span>
             </span>
             <div className={styles.body}>
               <div className={styles.meta}>
                 <span className={styles[`kind_${d.kind}`]}>{kindLabel(d)}</span>
+                {gregorian(d.date) && <span className={styles.gregorian}><bdi>{gregorian(d.date)}</bdi></span>}
                 {d.done
                   ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: isolate(d.done_by) }) : t('Done')}</span>
                   : <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>}
@@ -253,7 +254,7 @@ export function DueReminders({ token, onOpen, onShowAll }) {
           <li key={d.key} className={styles.reminderRow}>
             <button className={styles.reminderMain} onClick={() => onOpen(d)}>
               <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}</span>
-              <strong>{fmtDate(d.date, { day: 'numeric', month: 'short' })}</strong>
+              <strong title={gregorian(d.date)}>{fmtDate(d.date, { day: 'numeric', month: 'short' })}</strong>
               <span>{kindLabel(d)}: <bdi>{d.title || d.sender || d.filename}</bdi></span>
               {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
             </button>

@@ -7,7 +7,7 @@ import EmptyState from './EmptyState';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
 import MeetingTasks from './MeetingTasks';
-import { UI_LOCALE, count } from '../utils/locale';
+import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { KIND_LABEL } from '../utils/letterKinds';
 import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
@@ -244,7 +244,8 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                 ) : factLink(doc, d, (
                   <>
                     <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice || d.cancel ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
-                    <strong>{fmtDate(d.value)}</strong>
+                    <strong title={gregorian(d.value)}>{fmtDate(d.value)}</strong>
+                    {gregorian(d.value) && <span className={styles.gregorian}>(<bdi>{gregorian(d.value)}</bdi>)</span>}
                     <span className={styles.dateWhen}>{whenText(d.value)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}{d.notice ? ` · ${t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}` : ''}</span>
                     {d.amount && <span><bdi>{d.amount}</bdi></span>}
                   </>
@@ -318,7 +319,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     {c.suspicious > 0 && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('{count} suspicious', { count: c.suspicious })}</span>}
                     {c.next && (
                       <span className={styles.caseNext}>
-                        <CalendarClock size={14} /> {DATE_LABEL[c.next.kind]} {fmtDate(c.next.value)}{c.next.amount ? <> · <bdi>{c.next.amount}</bdi></> : ''}
+                        <CalendarClock size={14} /> {DATE_LABEL[c.next.kind]} <span title={gregorian(c.next.value)}>{fmtDate(c.next.value)}</span>{c.next.amount ? <> · <bdi>{c.next.amount}</bdi></> : ''}
                       </span>
                     )}
                   </button>

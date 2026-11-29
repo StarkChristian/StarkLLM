@@ -107,6 +107,8 @@
 
 .dates { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
 .dateWhen { color: var(--text-secondary); }
+/* the Gregorian date of the letter next to a deadline in the Persian (Solar Hijri) calendar */
+.gregorian { color: var(--text-secondary); font-size: 0.85em; }
 .kind_deadline, .kind_payment, .kind_appointment, .kind_change, .kind_objection { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
 .kind_deadline, .kind_objection { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
 .kind_payment { background: rgba(56, 189, 248, 0.14); color: var(--info); }
