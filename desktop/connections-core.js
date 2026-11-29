@@ -319,8 +319,55 @@ function catalogView(cat, lang = 'en') {
   }));
 }
 
+// ── the arguments of a tool call (§52) ──
+// The folders a connection may read: the answers to the folder fields of its form, kept at installation. Connections
+// installed before 2.7.0 rc4 have none kept: their absolute arguments are the folders (catalog arguments come from
+// the form, and only a folder field must be an absolute path).
+function rootsOf(server) {
+  const s = server || {};
+  const list = Array.isArray(s.roots) ? s.roots : s.kind === 'catalog' ? (s.args || []).filter((a) => ABSOLUTE.test(String(a))) : [];
+  return [...new Set(list.map((r) => String(r || '').trim()).filter(Boolean))].slice(0, 10);
+}
+
+// required arguments that name a folder: filled with the connection's folder when it has exactly one
+const PATH_ARGS = ['path', 'directory'];
+const isEmpty = (v) => v === undefined || v === null || (typeof v === 'string' && !v.trim());
+
+// A required argument the model left out (list_directory without "path" in §52, try 1): a path or directory is filled
+// with the only folder of the connection; anything else is reported as missing, so the tool does not run with it.
+// -> { args, filled: [names], missing: [names] }
+function fillToolArgs(parameters, args, roots) {
+  const schema = parameters && typeof parameters === 'object' ? parameters : {};
+  const props = schema.properties && typeof schema.properties === 'object' ? schema.properties : {};
+  const required = Array.isArray(schema.required) ? schema.required.filter((r) => typeof r === 'string') : [];
+  const out = args && typeof args === 'object' && !Array.isArray(args) ? { ...args } : {};
+  const only = Array.isArray(roots) && roots.length === 1 ? roots[0] : '';
+  const filled = [];
+  const missing = [];
+  for (const key of required) {
+    if (!isEmpty(out[key])) continue;
+    const type = props[key] && props[key].type;
+    if (only && PATH_ARGS.includes(key.toLowerCase()) && (type === undefined || type === 'string')) {
+      out[key] = only;
+      filled.push(key);
+    } else {
+      missing.push(key);
+    }
+  }
+  return { args: out, filled, missing };
+}
+
+// the result the model gets instead of a run: what is missing and what it may use, so it can call again
+function missingArgsText(tool, missing, roots) {
+  const list = (roots || []).length ? ` The folders this tool may read: ${roots.join('; ')}.` : '';
+  return `Error: the tool ${tool} did not run because the required argument${missing.length > 1 ? 's' : ''} ` +
+    `${missing.map((m) => `"${m}"`).join(', ')} ${missing.length > 1 ? 'are' : 'is'} missing.${list} ` +
+    'Call the tool again with every required argument, or ask the user.';
+}
+
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
   tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, comparePins, canonical, catalogView, glob,
+  rootsOf, fillToolArgs, missingArgsText, PATH_ARGS,
 };

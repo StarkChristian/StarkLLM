@@ -681,6 +681,36 @@ def _t(lang: str) -> Dict:
     return TEXTS[lang_code(lang)]
 
 
+# the texts above with a count, for one document (§52: Summary_2027.docx said "1 documents"). Turkish keeps the
+# singular after a number, so it needs none; French also writes the singular for 0.
+TEXTS_ONE = {
+    "en": {"made": "Created on {date}. {count} document.", "left_duplicate": "{count} duplicate",
+           "left_missing": "{count} file could not be read"},
+    "de": {"made": "Erstellt am {date}. {count} Dokument.", "left_duplicate": "{count} Duplikat",
+           "left_missing": "{count} Datei konnte nicht gelesen werden"},
+    "es": {"made": "Creado el {date}. {count} documento.", "left_duplicate": "{count} duplicado",
+           "left_user": "{count} excluido por usted", "left_missing": "{count} archivo no se pudo leer",
+           "left_replaced": "{count} sustituido por una carta más reciente",
+           "left_next_year": "{count} vence el año próximo (en el paquete {next})"},
+    "fr": {"made": "Créé le {date}. {count} document.", "left_duplicate": "{count} doublon",
+           "left_user": "{count} exclu par vous", "left_missing": "{count} fichier n'a pas pu être lu",
+           "left_replaced": "{count} remplacé par un courrier plus récent"},
+    "it": {"made": "Creato il {date}. {count} documento.", "left_duplicate": "{count} duplicato",
+           "left_user": "{count} escluso da Lei", "left_missing": "{count} file non ha potuto essere letto",
+           "left_replaced": "{count} sostituito da una lettera più recente",
+           "left_not_financial": "{count} non riguarda denaro"},
+    "tr": {},
+}
+
+
+def counted(lang: str, key: str, count: int, **values) -> str:
+    """The text `key` for `count` documents, in the singular for one (French: also for none)."""
+    lang = lang_code(lang)
+    one = count in (0, 1) if lang == "fr" else count == 1
+    text = (TEXTS_ONE.get(lang, {}).get(key) if one else None) or TEXTS[lang][key]
+    return text.format(count=count, **values)
+
+
 def _local_date(iso: Optional[str], lang: str) -> str:
     if not iso:
         return ""
@@ -841,7 +871,7 @@ def summary_docx(rows: List[Dict], lang: str, year: int, today: str, left_out: D
     run.bold = True
     doc.add_paragraph(tx["ai_note"].format(model=tx["model_note"] if model_used else ""))
     included = [r for r in rows if r["included"]]
-    doc.add_paragraph(tx["made"].format(date=_local_date(today, lang), count=len(included)))
+    doc.add_paragraph(counted(lang, "made", len(included), date=_local_date(today, lang)))
     doc.add_heading(tx["totals"], level=2)
     sums = totals(rows)
     table = doc.add_table(rows=1, cols=3)
@@ -858,7 +888,7 @@ def summary_docx(rows: List[Dict], lang: str, year: int, today: str, left_out: D
         cells[2].text = "\n".join(parts) or "–"
     if any(len(t["sums"]) > 1 for t in sums):
         doc.add_paragraph(tx["mixed"])
-    lines = [tx[f"left_{k}"].format(count=v, next=year + 1) for k, v in left_out.items() if v and f"left_{k}" in tx]
+    lines = [counted(lang, f"left_{k}", v, next=year + 1) for k, v in left_out.items() if v and f"left_{k}" in tx]
     if lines:
         doc.add_heading(tx["left_out"], level=2)
         for line in lines:

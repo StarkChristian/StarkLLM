@@ -2023,5 +2023,8 @@
   "A web task in another chat is waiting for your answer.": "Eine Web-Aufgabe in einem anderen Chat wartet auf Ihre Antwort.",
   "A web task is running in another chat.": "In einem anderen Chat läuft eine Web-Aufgabe.",
   "Go to the web task": "Zur Web-Aufgabe",
-  "Stop the web task": "Web-Aufgabe anhalten"
+  "Stop the web task": "Web-Aufgabe anhalten",
+  "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "Der Assistent hat keinen Ordner angegeben. StarkLLM hat den Ordner dieser Verbindung eingesetzt: {folder}",
+  "The assistant left out {args}. StarkLLM filled it in.": "Der Assistent hat {args} weggelassen. StarkLLM hat es ergänzt.",
+  "The result was sent to the assistant.": "Das Ergebnis wurde an den Assistenten gesendet."
 }

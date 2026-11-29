@@ -143,3 +143,86 @@ def test_without_turned_on_tools_the_document_rules_stay_as_they_were(env):
     assert "ext__" not in prompt
     assert "LOCAL TOOLS (see above) are turned on" not in prompt
     assert "STRICT DOCUMENT RAG MODE" in prompt
+
+
+# ---------------------------------------------------------------- §52 (2.7.0 rc3)
+
+ROOTED = dict(LIST_DIR, roots=["C:\\StarkLLM-test\\watch"])
+
+
+@pytest.mark.parametrize("question, language, native", [
+    ("Welche Dateien liegen in dem Ordner?", "German", "Antworten Sie auf Deutsch."),
+    ("Klasörde hangi dosyalar var?", "Turkish", "Türkçe yanıt verin."),
+    ("\u0686\u0647 \u0641\u0627\u06cc\u0644\u200c\u0647\u0627\u06cc\u06cc \u062f\u0631 \u0627\u06cc\u0646 "
+     "\u067e\u0648\u0634\u0647 \u0647\u0633\u062a\u061f", "Persian", None),
+    ("このフォルダにはどんなファイルがありますか？", "Japanese", "日本語で回答してください。"),
+])
+def test_the_answer_to_a_tool_result_is_in_the_language_of_the_question(env, question, language, native):
+    """§52 step 2: "Welche Dateien liegen in dem Ordner?" got an English answer after the tool ran (2 of 2): the result
+    message starts with "Result of the tool ..." in the interface language, and the question had no German word the
+    detection knew. The result turn now takes the language of the user's question before it."""
+    from app.api.chat import NATIVE_REMINDERS
+    ask, model, _ = env
+    _, chat_id = ask(question)
+    ask("Result of the tool list_directory:\n\n[FILE] a.pdf\n[FILE] notes.txt", chat_id=chat_id)
+    prompt = model.prompts[-1]
+    messages = model.messages[-1]
+    assert "TOOL RESULT" in prompt
+    assert f"in the language of that question ({language})" in prompt
+    assert f"The user's question was: \"{question}\" ({language})" in prompt
+    assert f"The user's message is in {language}" in prompt
+    # the last line the model reads, in the question's language
+    native = native or NATIVE_REMINDERS[language]
+    assert messages[-1]["role"] == "system" and f"Write your answer in {language}." in messages[-1]["content"]
+    assert native in messages[-1]["content"]
+    assert messages[-2]["role"] == "user" and messages[-2]["content"].startswith("Result of the tool")
+    assert native in messages[-2]["content"]
+
+
+def test_an_error_result_asks_the_model_to_retry_in_the_language_of_the_question(env):
+    """Try 1 of §52: the call had no path and the result was an input error. The model is told to call again with
+    corrected arguments, and the answer stays German."""
+    ask, model, _ = env
+    _, chat_id = ask("Welche Dateien liegen in dem Ordner?")
+    ask("Result of the tool list_directory:\n\nInput validation error: path: expected string, received undefined",
+        chat_id=chat_id)
+    prompt = model.prompts[-1]
+    assert "call the tool again with corrected arguments" in prompt
+    assert "in the language of that question (German)" in prompt
+
+
+def test_the_tool_schema_with_required_arguments_and_the_allowed_folder_reach_the_model(env):
+    """§52 step 2, try 1: list_directory was called without its path. The model now sees the whole schema with the
+    required list, and the folder the connection may read."""
+    ask, model, _ = env
+    ask("Welche Dateien liegen in dem Ordner?", tools=(ROOTED,))
+    prompt = model.prompts[-1]
+    assert '"required": ["path"]' in prompt
+    assert "Required arguments: path (always give them)" in prompt
+    assert "Folders this tool may read: C:\\StarkLLM-test\\watch." in prompt
+
+
+def test_external_tool_entries_are_checked():
+    from app.api.chat import _external_tools
+    tools = _external_tools([
+        dict(LIST_DIR, roots=["C:\\Docs", "bad`root", "x" * 400, "", 5]),
+        {"name": "ext__c1ab2cd__read_file", "description": "Read",
+         "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path", "nope", 3]}},
+        {"name": "not-a-tool", "parameters": {}},
+    ])
+    assert [t["name"] for t in tools] == ["ext__c1ab2cd__list_directory", "ext__c1ab2cd__read_file"]
+    assert tools[0]["roots"] == ["C:\\Docs", "5"]
+    assert tools[0]["parameters"]["required"] == ["path"]
+    assert tools[1]["parameters"]["required"] == ["path"] and tools[1]["roots"] == []
+
+
+@pytest.mark.parametrize("question, language", [
+    ("Welche Dateien liegen in dem Ordner?", "German"),
+    ("Welche Dateien sind im Ordner?", "German"),
+    ("Klasörde hangi dosyalar var?", "Turkish"),
+    ("このフォルダにはどんなファイルがありますか？", "Japanese"),
+    ("Which files are in the folder?", "English"),
+])
+def test_the_language_of_short_folder_questions(question, language):
+    from app.services.language_detect import language_of
+    assert language_of(question) == language

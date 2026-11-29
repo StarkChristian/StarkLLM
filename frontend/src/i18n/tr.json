@@ -2023,5 +2023,8 @@
   "A web task in another chat is waiting for your answer.": "Başka bir sohbetteki web görevi yanıtınızı bekliyor.",
   "A web task is running in another chat.": "Başka bir sohbette bir web görevi çalışıyor.",
   "Go to the web task": "Web görevine git",
-  "Stop the web task": "Web görevini durdur"
+  "Stop the web task": "Web görevini durdur",
+  "The assistant gave no folder. StarkLLM filled in the folder of this connection: {folder}": "Asistan bir klasör belirtmedi. StarkLLM bu bağlantının klasörünü ekledi: {folder}",
+  "The assistant left out {args}. StarkLLM filled it in.": "Asistan {args} bilgisini vermedi. StarkLLM bunu tamamladı.",
+  "The result was sent to the assistant.": "Sonuç asistana gönderildi."
 }
