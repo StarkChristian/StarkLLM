@@ -27,6 +27,7 @@ const browser = require('./browser-core');
 const { PAGE_SCRIPT } = require('./webtask-page');
 const { getShared } = require('./netguard');
 const { t, language } = require('./i18n');
+const contextSize = require('./context-size');
 
 const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
 const PARTITION = 'persist:starkllm-web';
@@ -941,15 +942,27 @@ function stopCommands() {
   for (const child of running) killTree(child);
 }
 
+// The context window per model (context-size.js: the model's limit, the video memory, STARKLLM_CONTEXT_MAX), shared by
+// all web tasks of this run so the size per model only grows.
+let sizer = null;
+function contextSizer() {
+  if (!sizer) {
+    const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC): the context size of a model for a web task');
+    sizer = contextSize.createContextSizer({ post, ollamaUrl: OLLAMA_URL, hardwareFile: contextSize.hardwareFileIn(app.getPath('userData')) });
+  }
+  return sizer;
+}
+
 // The local AI model (Ollama on this PC). Recorded by the network layer like every connection of the app.
 function ollamaChat(model, abortSignal) {
   const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) chooses the next step of a web task');
   return async (messages, tools) => {
+    const numCtx = await contextSizer().numCtx(model, messages, tools);
     const res = await post(OLLAMA_URL + '/api/chat', {
       method: 'POST',
       signal: abortSignal,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, tools, stream: false, think: false, options: { num_ctx: 16384, temperature: 0.1 } }),
+      body: JSON.stringify({ model, messages, tools, stream: false, think: false, options: { num_ctx: numCtx, temperature: 0.1 } }),
     });
     if (!res.ok) {
       const detail = await res.text().catch(() => '');

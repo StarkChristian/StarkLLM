@@ -1,0 +1,334 @@
+"""How much of a chat the model sees (context management, step 1: proposals P1, P3, P4 of 29 Nov 2026).
+
+Until 2.7 the chat history was "the last 20 messages" and every model got at most a 16384-token window. A longer
+prompt was cut by Ollama from the *front* without an error, so the system prompt with the document passages was lost
+first. This module makes the prompt fit on purpose:
+
+- context size per model (`max_context`): min(the model's own limit from Ollama's /api/show, what fits in the video
+  memory next to the model (model_fit's hardware), the configured maximum CONTEXT_MAX_TOKENS). It never goes below
+  the 16384 every PC got before, unless the model itself cannot do more; when /api/show fails it is 16384.
+- a cheap, language-aware token estimate (`estimate_tokens`): no tokenizer, no model call.
+- the history to a token budget (`fit_chat_messages`): the system prompt and the language reminder are never cut. When
+  the history does not fit, old bulky messages are shortened first (old tool results become a short pointer, long old
+  letters and answers keep their beginning and end), then the oldest messages are left out. The stored messages are
+  not changed; only the prompt of this answer is.
+"""
+import logging
+import math
+import re
+import time
+
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_CONTEXT = 16384    # what every model got before; also the answer when Ollama cannot tell more
+MIN_CONTEXT = 2048
+ANSWER_TOKENS = 1024       # room kept for the answer when the request sets no num_predict
+MESSAGE_OVERHEAD = 4       # role markers and separators of one message in the chat template
+
+# ------------------------------------------------------------------------------------------------ token estimate
+
+# Han, kana, hangul, CJK punctuation and full-width forms: about one token per character
+_CJK = re.compile("[⺀-⿟　-ヿ㄀-ㇿ㐀-䶿一-鿿ꥠ-꥿"
+                  "가-퟿豈-﫿＀-￯\U00020000-\U0003134f]")
+# other scripts (Cyrillic, Greek, Arabic, Persian, Hebrew, Devanagari, Thai, ...): about 2.5 characters per token
+_OTHER_SCRIPT = re.compile("[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-﷿ﹰ-ﻼ]")
+# digits: many local models (Qwen) make one token of every digit; amounts, IBANs and dates are full of them
+_DIGIT = re.compile(r"\d")
+LATIN_CHARS_PER_TOKEN = 3.5
+OTHER_CHARS_PER_TOKEN = 2.5
+
+
+def estimate_tokens(text) -> int:
+    """A cheap token estimate that errs on the large side: CJK ~1 token/char, digits 1, other scripts chars/2.5,
+    Latin text and everything else chars/3.5."""
+    s = str(text or "")
+    if not s:
+        return 0
+    cjk = len(_CJK.findall(s))
+    other = len(_OTHER_SCRIPT.findall(s))
+    digits = len(_DIGIT.findall(s))
+    rest = max(0, len(s) - cjk - other - digits)
+    return int(math.ceil(cjk + digits + other / OTHER_CHARS_PER_TOKEN + rest / LATIN_CHARS_PER_TOKEN))
+
+
+def estimate_messages(messages) -> int:
+    return sum(estimate_tokens((m or {}).get("content")) + MESSAGE_OVERHEAD for m in messages or [])
+
+
+def answer_tokens(num_predict) -> int:
+    return num_predict if isinstance(num_predict, int) and not isinstance(num_predict, bool) and num_predict > 0 else ANSWER_TOKENS
+
+
+def safety_margin(window: int) -> int:
+    return 256 + int(window) // 32
+
+
+def needed_window(messages, num_predict=None, extra_tokens: int = 0) -> int:
+    """Tokens a request needs: its prompt, the answer and a margin for the estimate."""
+    return estimate_messages(messages) + int(extra_tokens or 0) + answer_tokens(num_predict) + 256
+
+
+# ------------------------------------------------------------------------------------------------ size per model
+
+def configured_max() -> int:
+    try:
+        value = int(getattr(settings, "CONTEXT_MAX_TOKENS", 32768))
+    except (TypeError, ValueError):
+        value = 32768
+    return max(MIN_CONTEXT, value)
+
+
+def model_info_value(show: dict, suffix: str):
+    """A value of /api/show's model_info whose key ends with suffix ("context_length", "block_count", ...)."""
+    info = (show or {}).get("model_info") or {}
+    if not isinstance(info, dict):
+        return None
+    arch = str(info.get("general.architecture") or "")
+    if arch and f"{arch}.{suffix}" in info:
+        return info[f"{arch}.{suffix}"]
+    for key, value in info.items():
+        if str(key).endswith("." + suffix):
+            return value
+    return None
+
+
+def _positive_int(value):
+    if isinstance(value, list):  # some models give one value per layer
+        value = max([v for v in value if isinstance(v, (int, float))] or [0])
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
+        return int(value)
+    return None
+
+
+def model_context_length(show: dict):
+    """The context length the model was made for, or None."""
+    return _positive_int(model_info_value(show, "context_length"))
+
+
+def kv_bytes_per_token(show: dict):
+    """Memory of the context cache per token (16-bit cache), from the model's shape; None when unknown."""
+    layers = _positive_int(model_info_value(show, "block_count"))
+    heads = _positive_int(model_info_value(show, "attention.head_count"))
+    kv_heads = _positive_int(model_info_value(show, "attention.head_count_kv")) or heads
+    key_len = _positive_int(model_info_value(show, "attention.key_length"))
+    value_len = _positive_int(model_info_value(show, "attention.value_length"))
+    if not (key_len and value_len):
+        embed = _positive_int(model_info_value(show, "embedding_length"))
+        if not (embed and heads):
+            return None
+        key_len = value_len = embed // heads
+    if not (layers and kv_heads):
+        return None
+    return layers * kv_heads * (key_len + value_len) * 2
+
+
+GIB = 1024 ** 3
+GPU_USABLE = 0.9          # as model_fit: the rest is for the screen and the driver
+WORK_BUFFERS = 0.75 * GIB  # Ollama's compute buffers next to the model and the cache
+CACHE_SLACK = 1.2          # the cache is not the only thing that grows with the window
+STEP = 8192
+
+
+def memory_cap(hw: dict, model_bytes, kv_per_token) -> int:
+    """The largest window that fits in the video memory next to the model, never below DEFAULT_CONTEXT.
+
+    Only a graphics card of its own makes a larger window worth it: on the processor (and integrated graphics) a long
+    prompt takes minutes, so those PCs stay at DEFAULT_CONTEXT, as before."""
+    from app.services import model_fit
+    card = model_fit.graphics_card(hw or {})
+    if not card or not model_bytes or not kv_per_token:
+        return DEFAULT_CONTEXT
+    free = card["vram_total"] * GPU_USABLE - float(model_bytes) - WORK_BUFFERS
+    tokens = int(free / (kv_per_token * CACHE_SLACK)) if free > 0 else 0
+    tokens = (tokens // STEP) * STEP
+    return max(DEFAULT_CONTEXT, tokens)
+
+
+def choose_context(model_limit, mem_cap: int, config_max: int) -> int:
+    """min(model limit, memory cap, configured maximum); DEFAULT_CONTEXT when the model's limit is unknown."""
+    limit = model_limit if model_limit else DEFAULT_CONTEXT
+    return max(MIN_CONTEXT, min(int(limit), int(mem_cap), int(config_max)))
+
+
+_cache: dict = {}
+CACHE_SECONDS = 600
+FAILED_CACHE_SECONDS = 60
+
+
+def _show(model: str) -> dict:
+    from app.core import netguard
+    from app.services.llm_service import llm_service
+    r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json={"model": model}, timeout=5)
+    r.raise_for_status()
+    data = r.json()
+    return data if isinstance(data, dict) else {}
+
+
+def _model_bytes(model: str):
+    from app.services.llm_service import llm_service
+    for m in llm_service.get_detailed_models() or []:
+        if isinstance(m, dict) and m.get("name") == model:
+            return _positive_int(m.get("size"))
+    return None
+
+
+def _hardware() -> dict:
+    from app.services import model_fit
+    return model_fit.detect_hardware()
+
+
+def max_context(model: str, now: float = None) -> int:
+    """The largest window this model gets on this PC (cached; DEFAULT_CONTEXT when Ollama cannot tell)."""
+    now = time.time() if now is None else now
+    hit = _cache.get(model)
+    if hit and now - hit[1] < hit[2]:
+        return hit[0]
+    try:
+        show = _show(model)
+        limit = model_context_length(show)
+        kv = kv_bytes_per_token(show)
+        cap = memory_cap(_hardware(), _model_bytes(model), kv) if kv else DEFAULT_CONTEXT
+        size = choose_context(limit, cap, configured_max())
+        logger.info(f"Context size for {model}: {size} tokens (model {limit}, memory {cap}, setting {configured_max()})")
+        _cache[model] = (size, now, CACHE_SECONDS)
+    except Exception as e:
+        size = min(DEFAULT_CONTEXT, configured_max())
+        logger.warning(f"Context size of {model} unknown ({type(e).__name__}); using {size}")
+        _cache[model] = (size, now, FAILED_CACHE_SECONDS)
+    return size
+
+
+def window_for(model: str, provider: str = "ollama", base_url: str = None) -> int:
+    """The window a chat request may fill: per model for the local Ollama, the configured maximum for other servers."""
+    from app.services.llm_service import uses_openai_compatible
+    if uses_openai_compatible(provider or "ollama", base_url):
+        return configured_max()
+    return max_context(model)
+
+
+# ------------------------------------------------------------------------------------------------ shortening (P4)
+
+KEEP_TOOL_RESULTS = 3   # the newest tool results stay whole
+KEEP_RECENT = 4         # the newest messages are never shortened
+LONG_CHARS = 3000       # an older message longer than this keeps only its beginning and end
+HEAD_CHARS, TAIL_CHARS = 800, 400
+
+_TOOL_NAME = re.compile(r"(?:tool|Werkzeugs|herramienta|outil|strumento)\s+[`\"'“„«]?([\w.:/-]+)", re.I)
+_TOOL_NAME_TR = re.compile(r"^\s*[`\"']?([\w.:/-]+)[`\"']?\s+arac", re.I)
+
+
+def _kb(text: str) -> str:
+    return f"{len(text.encode('utf-8')) / 1000:.1f} kB"
+
+
+def _is_tool_result(text: str) -> bool:
+    from app.services.memory_service import is_tool_result
+    return is_tool_result(text)
+
+
+def tool_name(text: str) -> str:
+    first = str(text or "").lstrip().split("\n", 1)[0]
+    m = _TOOL_NAME.search(first) or _TOOL_NAME_TR.search(first)
+    name = m.group(1).rstrip(":") if m else ""
+    return name if name and name.lower() not in ("tool", "the") else "tool"
+
+
+def tool_pointer(text: str) -> str:
+    return f"[tool result {tool_name(text)}, {_kb(text)}, shortened]"
+
+
+def head_and_tail(text: str) -> str:
+    s = str(text or "")
+    if len(s) <= HEAD_CHARS + TAIL_CHARS + 200:
+        return s
+    left_out = s[HEAD_CHARS:len(s) - TAIL_CHARS]
+    return f"{s[:HEAD_CHARS]}\n[... {_kb(left_out)} shortened ...]\n{s[len(s) - TAIL_CHARS:]}"
+
+
+def shorten_old(history: list) -> tuple:
+    """History with old bulky messages shortened: tool results except the newest KEEP_TOOL_RESULTS become a pointer,
+    other messages longer than LONG_CHARS outside the newest KEEP_RECENT keep their beginning and end.
+    Returns (new list, number of shortened messages). No model call; the input is not changed."""
+    out = [dict(m) for m in history]
+    tool_idx = [i for i, m in enumerate(out) if m.get("role") == "user" and _is_tool_result(m.get("content"))]
+    keep_tools = set(tool_idx[-KEEP_TOOL_RESULTS:]) if KEEP_TOOL_RESULTS > 0 else set()
+    recent_from = len(out) - KEEP_RECENT
+    shortened = 0
+    for i, m in enumerate(out):
+        if i >= recent_from:
+            break
+        text = str(m.get("content") or "")
+        if i in tool_idx and i not in keep_tools:
+            new = tool_pointer(text)
+        elif i not in tool_idx and len(text) > LONG_CHARS:
+            new = head_and_tail(text)
+        else:
+            continue
+        if len(new) < len(text):
+            m["content"] = new
+            shortened += 1
+    return out, shortened
+
+
+# ------------------------------------------------------------------------------------------------ the budget (P1)
+
+def _starts_badly(m: dict) -> bool:
+    """A first history message without its question: an answer, or a tool result whose call was left out."""
+    return m.get("role") != "user" or _is_tool_result(m.get("content"))
+
+
+def fit_history(history: list, budget: int) -> tuple:
+    """The newest part of the history that fits in budget tokens. Returns (messages, report)."""
+    report = {"before": len(history), "shortened": 0, "dropped": 0, "tokens": estimate_messages(history), "budget": budget}
+    if report["tokens"] <= budget or not history:
+        return list(history), report
+    work, report["shortened"] = shorten_old(history)
+    if estimate_messages(work) > budget:
+        # the current turn is always kept: the question, and a tool call with its result right after it
+        q = max([i for i, m in enumerate(work) if not _starts_badly(m)] or [len(work) - 1])
+        if len(work) - q > 3:
+            q = len(work) - 1
+        kept = work[q:]
+        used = estimate_messages(kept)
+        older = []
+        for m in reversed(work[:q]):  # newest first
+            cost = estimate_tokens(m.get("content")) + MESSAGE_OVERHEAD
+            if used + cost > budget:
+                break
+            older.append(m)
+            used += cost
+        older.reverse()
+        while older and _starts_badly(older[0]):
+            older.pop(0)
+        report["dropped"] = len(work) - len(older) - len(kept)
+        work = older + kept
+    report["tokens"] = estimate_messages(work)
+    return work, report
+
+
+def fit_chat_messages(messages: list, window: int, num_predict=None) -> list:
+    """messages = [system prompt, history..., optional trailing system reminder]: the history made to fit the window.
+
+    The system prompt and the reminder are never cut. Room is kept for the answer and a margin for the estimate."""
+    if not messages:
+        return messages
+    head_n = 1 if messages[0].get("role") == "system" else 0
+    tail_n = 0
+    while len(messages) - tail_n > head_n and messages[len(messages) - 1 - tail_n].get("role") == "system":
+        tail_n += 1
+    head, history = messages[:head_n], messages[head_n:len(messages) - tail_n]
+    tail = messages[len(messages) - tail_n:]
+    fixed = estimate_messages(head) + estimate_messages(tail)
+    budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
+    fitted, report = fit_history(history, max(0, budget))
+    if report["shortened"] or report["dropped"]:
+        logger.info(
+            f"Chat context: window {window}, system {fixed} tokens, history budget {budget}: "
+            f"{report['shortened']} old message(s) shortened, {report['dropped']} of {report['before']} left out, "
+            f"history now ~{report['tokens']} tokens")
+    if report["tokens"] > max(0, budget):
+        logger.warning(f"Chat context: the newest message alone (~{report['tokens']} tokens) is larger than the "
+                       f"history budget ({budget}); the window will be full")
+    return head + fitted + tail
