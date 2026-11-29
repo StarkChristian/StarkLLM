@@ -1,0 +1,120 @@
+import CoreGraphics
+import Foundation
+import StarkCore
+import Testing
+@testable import StarkLLM
+
+/// Pairing as far as the Simulator can go: QR codes made in the test and read from a picture (the live camera waits
+/// for the test on a real device), the paired PCs with their tokens in the Keychain, and the pairing flow against a
+/// stand-in for the PC.
+@MainActor
+struct PairingTests {
+    let fp = String(repeating: "A", count: 43)
+    var code: String {
+        "starkllm://pair?v=1&n=GEEKOM+PC&a=192.168.0.47%2C10.0.0.5&p=47615&f=\(fp)&c=\(String(repeating: "B", count: 22))"
+            + "&r=wss%3A%2F%2Frelay.starkllm.com&i=\(String(repeating: "C", count: 22))"
+    }
+
+    @Test func aQrCodeOfThePcIsReadFromAPicture() throws {
+        let image = try #require(QRCode.image(of: code))
+        let texts = try QRCode.texts(in: image)
+        #expect(texts == [code])
+        let first = try #require(texts.first)
+        let info = try #require(PairingInfo.parse(first))
+        #expect(info.pcName == "GEEKOM PC" && info.port == 47615 && info.relayURL == "wss://relay.starkllm.com")
+    }
+
+    @Test func anotherQrCodeIsNotTaken() throws {
+        let model = PairingModel(store: store(), service: FakeService(), deviceName: "iPhone")
+        let image = try #require(QRCode.image(of: "https://www.starkllm.com/"))
+        let text = try #require(try QRCode.texts(in: image).first)
+        model.scanned(text)
+        #expect(model.state == .failed(String(localized: "not_a_starkllm_code")))
+    }
+
+    @Test func pairingAsksFirstThenKeepsTheTokenInTheVault() async throws {
+        let vault = MemoryVault()
+        let links = store(vault: vault)
+        let service = FakeService()
+        let model = PairingModel(store: links, service: service, deviceName: "iPhone von Anna")
+        model.scanned(code)
+        guard case .confirm(let info) = model.state else { Issue.record("no confirmation: \(model.state)"); return }
+        #expect(info.pcName == "GEEKOM PC")
+        #expect(service.paired.isEmpty, "nothing is sent before the user confirms")
+        await model.confirm()
+        #expect(model.state == .paired(pcName: "GEEKOM", version: "2.7.0"))
+        #expect(service.paired == ["iPhone von Anna"])
+        let pc = try #require(links.current)
+        #expect(pc.deviceID == "d1" && pc.addresses == ["192.168.0.47", "10.0.0.5"] && pc.relayID == String(repeating: "C", count: 22))
+        #expect(links.token(for: pc) == "TOKEN-1")
+        // the token is not in the file, only in the vault
+        let file = try String(contentsOf: links.fileForTesting, encoding: .utf8)
+        #expect(!file.contains("TOKEN-1"))
+
+        // the same PC again: the PC is told which pairing this replaces
+        let again = PairingModel(store: links, service: service, deviceName: "iPhone von Anna")
+        again.scanned(code)
+        await again.confirm()
+        #expect(service.replaced == ["d1"])
+        #expect(links.all.count == 1)
+
+        try links.remove(pc.id)
+        #expect(links.all.isEmpty && vault.count == 0)
+    }
+
+    @Test func theProblemIsShownInWords() async throws {
+        let model = PairingModel(store: store(), service: FakeService(fail: .codeClosed), deviceName: "iPhone")
+        model.scanned(code)
+        await model.confirm()
+        #expect(model.state == .failed(String(localized: "error_code_closed")))
+        #expect(PairingModel.text(for: .wrongPC) == String(localized: "error_wrong_pc"))
+    }
+
+    @Test func theKeychainKeepsTokensPerPc() throws {
+        let vault = KeychainVault(service: "com.starkllm.app.tests.\(UUID().uuidString)")
+        try vault.setToken("one", for: "pc1")
+        try vault.setToken("two", for: "pc1")
+        #expect(vault.token(for: "pc1") == "two")
+        #expect(vault.token(for: "pc2") == nil)
+        vault.removeToken(for: "pc1")
+        #expect(vault.token(for: "pc1") == nil)
+    }
+
+    @Test func theAddressThatAnsweredGoesFirst() throws {
+        let links = store()
+        try links.save(PairedPC(pcName: "PC", addresses: ["192.168.0.47", "10.0.0.5"], port: 1, fingerprint: fp, deviceID: "d"),
+                       token: "T")
+        try links.preferAddress("10.0.0.5", for: fp)
+        #expect(links.current?.addresses == ["10.0.0.5", "192.168.0.47"])
+        try links.preferAddress("8.8.8.8", for: fp)       // not one of the PC's addresses: ignored
+        #expect(links.current?.addresses == ["10.0.0.5", "192.168.0.47"])
+    }
+
+    private func store(vault: TokenVault = MemoryVault()) -> LinkStore {
+        LinkStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), vault: vault)
+    }
+}
+
+final class FakeService: PairingService, @unchecked Sendable {
+    private let lock = NSLock()
+    private var _paired: [String] = []
+    private var _replaced: [String] = []
+    let fail: Problem?
+
+    init(fail: Problem? = nil) { self.fail = fail }
+
+    var paired: [String] { lock.withLock { _paired } }
+    var replaced: [String] { lock.withLock { _replaced } }
+
+    func pair(_ info: PairingInfo, deviceName: String, earlier: PairedPC?, earlierToken: String?) async throws -> PairResponse {
+        if let fail { throw APIError(fail) }
+        lock.withLock {
+            _paired.append(deviceName)
+            if let earlier { _replaced.append(earlier.deviceID) }
+        }
+        let json = #"{"device_id":"d1","token":"TOKEN-1","pc_name":"GEEKOM","version":"2.7.0"}"#
+        return try JSONDecoder().decode(PairResponse.self, from: Data(json.utf8))
+    }
+
+    func hello(_ pc: PairedPC, token: String) async throws -> Hello { Hello(pcName: "GEEKOM", version: "2.7.0") }
+}
