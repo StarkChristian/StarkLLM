@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 
-const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '..', 'webtask.js'), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout has CRLF
 
 test('closing the window ends a paused task too and tells the chat', () => {
   const closed = src.slice(src.indexOf("win.on('closed'"), src.indexOf("win.on('closed'") + 1200);
