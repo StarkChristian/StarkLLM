@@ -20,6 +20,18 @@ const electron = {
   shell: {}, Menu: {}, clipboard: {}, net: {},
   safeStorage: { isEncryptionAvailable: () => true, encryptString: (s) => Buffer.from(s), decryptString: (b) => String(b) },
 };
+// no program is started and nothing is contacted by these tests: a stand-in records the start and fails it
+const { EventEmitter } = require('events');
+const { PassThrough } = require('stream');
+const childProcess = require('child_process');
+const started = [];
+childProcess.spawn = (command) => {
+  started.push(String(command));
+  const child = Object.assign(new EventEmitter(), { stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough(), exitCode: null, kill() {} });
+  setImmediate(() => { child.emit('error', new Error('stand-in')); child.emit('close', -1); });
+  return child;
+};
+globalThis.fetch = async () => { throw new Error('stand-in'); };
 const load = Module._load;
 Module._load = function (name, ...rest) { return name === 'electron' ? electron : load.call(this, name, ...rest); };
 
@@ -49,7 +61,7 @@ function handlers(t, platform) {
 
 const REFUSED = { error: 'not-on-mac' };
 
-test('macOS: web tasks and the terminal are refused', async (t) => {
+test('macOS: web tasks and the terminal are refused', { timeout: 30000 }, async (t) => {
   const call = await handlers(t, 'darwin');
   assert.deepEqual(await call('webtask:start', { task: 'look', model: 'm' }), REFUSED);
   assert.deepEqual(await call('webtask:start', { task: 'look', model: 'm', folder: os.tmpdir() }), REFUSED);
@@ -65,7 +77,7 @@ test('macOS: web tasks and the terminal are refused', async (t) => {
   assert.deepEqual(await call('webtask:clear-data'), { ok: true });
 });
 
-test('Windows: the same calls go on as before', async (t) => {
+test('Windows: the same calls go on as before', { timeout: 30000 }, async (t) => {
   const call = await handlers(t, 'win32');
   assert.deepEqual(await call('webtask:start', { task: '', model: 'm' }), { error: 'empty' });
   assert.deepEqual(await call('webtask:start', { task: 'look', model: 'm', folder: '/not/chosen' }), { error: 'folder' });
@@ -75,7 +87,7 @@ test('Windows: the same calls go on as before', async (t) => {
   assert.notDeepEqual(await call('webtask:schedule-run', 'x'), REFUSED);
 });
 
-test('macOS: connections that start a program are neither installed nor started; nothing is spawned', async (t) => {
+test('macOS: connections that start a program are neither installed nor started; nothing is spawned', { timeout: 30000 }, async (t) => {
   const call = await handlers(t, 'darwin');
   const cat = core.loadCatalog();
   let refused = 0;
@@ -84,6 +96,7 @@ test('macOS: connections that start a program are neither installed nor started;
     if (core.startsProgram(e)) { refused++; assert.deepEqual(r, REFUSED, e.id); } else assert.notDeepEqual(r, REFUSED, e.id);
   }
   assert.ok(refused >= 3);
+  assert.deepEqual(started, [], 'no program was started');
   assert.deepEqual(await call('connections:preview-bundle', path.join(userData, 'x.mcpb')), REFUSED);
   assert.deepEqual(await call('connections:install-bundle', 'token', {}), REFUSED);
   let spawned = 0;
@@ -103,10 +116,11 @@ test('macOS: connections that start a program are neither installed nor started;
   for (const e of entries) assert.equal(e.offHere, core.startsProgram(cat.entries.find((x) => x.id === e.id)), e.id);
 });
 
-test('Windows: connections as before', async (t) => {
+test('Windows: connections as before', { timeout: 30000 }, async (t) => {
   const call = await handlers(t, 'win32');
   const cat = core.loadCatalog();
   for (const e of cat.entries.filter((x) => x.status === 'ready')) assert.notDeepEqual(await call('connections:install', e.id, {}, {}), REFUSED, e.id);
+  assert.ok(started.length >= 1, 'a connection that needs no settings is started');
   assert.deepEqual(await call('connections:preview-bundle', path.join(userData, 'x.mcpb')), { error: 'not-a-bundle' });
   assert.deepEqual(await call('connections:install-bundle', 'token', {}), { error: 'expired' });
   const { entries } = await call('connections:catalog', 'en');
