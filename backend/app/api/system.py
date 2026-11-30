@@ -242,11 +242,14 @@ CODE_RUNNER_OFF = ("Running code is off in StarkLLM without Docker: the runner n
                    "container. It comes back when StarkLLM has its own sandbox.")
 
 
-def code_runner_enabled(platform: str = sys.platform) -> bool:
+RUNNER_PLATFORM = sys.platform
+
+
+def code_runner_enabled(platform: Optional[str] = None) -> bool:
     """Off in the engine without Docker (the desktop app sets STARKLLM_CODE_RUNNER=off, owner decision 2026-11-16):
     there the runner would run with the user's rights on the PC itself, and the memory/time limits are POSIX only.
     Never on macOS, whatever the variable says: it has no Docker engine there, and macOS does not enforce the memory limit."""
-    if platform == "darwin":
+    if (platform or RUNNER_PLATFORM) == "darwin":
         return False
     return os.getenv("STARKLLM_CODE_RUNNER", "").strip().lower() not in ("off", "0", "false", "no")
 

@@ -11,13 +11,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.system import ExecuteCodeRequest, check_code, execute_code
 
 
-@pytest.fixture(autouse=True)
-def _runner_is_on(monkeypatch, request):
-    # macOS: the runner is always off (test_off_on_macos); its own code is still tested there
-    if sys.platform == "darwin" and "off" not in request.node.name:
-        monkeypatch.setattr("app.api.system.code_runner_enabled", lambda *a, **k: True)
-
-
 def run(code, timeout=5, language="python"):
     return execute_code(ExecuteCodeRequest(code=code, language=language, timeout_seconds=timeout), current_user=None)
 
@@ -65,10 +58,11 @@ def test_off_on_macos_whatever_the_setting_says(monkeypatch):
         monkeypatch.setenv("STARKLLM_CODE_RUNNER", value)
         assert code_runner_enabled("darwin") is False
         assert code_runner_enabled("linux") is True
-    if sys.platform == "darwin":
-        with pytest.raises(HTTPException) as e:
-            run("print(1)")
-        assert e.value.status_code == 403
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+    monkeypatch.setattr("app.api.system.RUNNER_PLATFORM", "darwin")
+    with pytest.raises(HTTPException) as e:
+        run("print(1)")
+    assert e.value.status_code == 403
 
 
 @pytest.mark.skipif(os.name != "posix", reason="memory limit uses resource.setrlimit")
