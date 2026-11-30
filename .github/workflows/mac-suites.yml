@@ -1,0 +1,98 @@
+name: All tests on macOS
+
+# The complete backend, frontend and desktop tests on Apple Silicon (docs/macos-test-plan.md, M1), and the engine package
+# on the newest macOS image. The backend tests run with the Python, the packages and the Tesseract of the engine package,
+# the ones the Mac app would use. GitHub has no macOS 14 image any more (the minimum of the app): check_macho.py checks
+# that every program file is built for it, running on it needs a real Mac.
+# Not on every push: macOS runners are few. Started by hand, and for changes to what is built for the Mac.
+
+on:
+  pull_request:
+    paths:
+      - 'backend/requirements.txt'
+      - 'backend/serve_native.py'
+      - 'packaging/macos/**'
+      - '.github/workflows/engine-package-mac.yml'
+      - '.github/workflows/mac-suites.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-suites-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    uses: ./.github/workflows/engine-package-mac.yml
+
+  backend:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: starkllm-engine-mac-arm64
+          path: engine-package
+
+      - uses: actions/setup-python@v5   # only to fetch pytest: the package has no pip
+        with:
+          python-version: '3.11'
+
+      - name: Engine package on this macOS
+        if: matrix.os != 'macos-15'   # engine-package-mac.yml did it there
+        run: |
+          sw_vers
+          packaging/macos/smoke-engine.sh engine-package/*.tar.gz
+
+      - name: Backend tests
+        run: |
+          set -o pipefail   # the tests decide, not tee
+          sw_vers
+          mkdir engine && tar -xzf engine-package/*.tar.gz -C engine
+          python -m pip install --quiet --target "$RUNNER_TEMP/pytest" pytest
+          export STARKLLM_TESSERACT="$PWD/engine/tesseract/tesseract" TESSDATA_PREFIX="$PWD/engine/tesseract/tessdata"
+          export STARKLLM_RERANKER_DIR="$PWD/engine/models" STARKLLM_REQUIRE_OCR=1
+          export PYTHONPATH="$RUNNER_TEMP/pytest" PYTHONPYCACHEPREFIX="$RUNNER_TEMP/pycache" PYTHONUTF8=1
+          cd backend
+          ../engine/runtime/bin/python3 -c "import app; print('tested code:', list(app.__path__))"
+          ../engine/runtime/bin/python3 -m pytest -q -rs tests --ignore=tests/run_rigorous_e2e.py -p no:cacheprovider 2>&1 | tee "$RUNNER_TEMP/backend.txt"
+          { echo "### Backend tests on ${{ matrix.os }}"; echo; tail -1 "$RUNNER_TEMP/backend.txt"; } >>"$GITHUB_STEP_SUMMARY"
+
+  frontend-and-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Frontend
+        working-directory: frontend
+        run: |
+          sw_vers
+          npm ci --no-audit --no-fund
+          node scripts/check-i18n.mjs
+          npm test
+          npm run build
+
+      - name: Desktop
+        if: always()
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
