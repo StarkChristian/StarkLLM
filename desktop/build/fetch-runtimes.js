@@ -3,13 +3,15 @@
 // against the SHA-256 written here before it is unpacked. Run by "npm run dist" (predist) on the build PC, not on the
 // user's PC. Output: build/runtime/uv/uv.exe and build/runtime/node/{node.exe, node_modules/npm} (package.json
 // extraResources -> resources/runtime).
-//   node build/fetch-runtimes.js           Windows x64 (the release)
+// macOS (arm64, run on a Mac): build/runtime/uv/uv and build/runtime/node/{bin/node, lib/node_modules/npm}.
+//   node build/fetch-runtimes.js           Windows x64 (the release); on a Mac the macOS arm64 runtimes
 //   node build/fetch-runtimes.js --check   only verify what is already there
 //   node build/fetch-runtimes.js --force   download and unpack again
 //   node build/fetch-runtimes.js --check-app <app>/resources
 //                                          the built app carries the runtimes (fails the release build if not:
 //                                          2.7.0 rc1 shipped without them, every uv/npm connection said "runtime missing")
 const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -37,6 +39,31 @@ const RUNTIMES = [
     check: 'node.exe',
   },
 ];
+
+// the same versions for Apple Silicon
+const MAC_RUNTIMES = [
+  {
+    name: 'uv',
+    version: '0.13.10',
+    url: 'https://github.com/astral-sh/uv/releases/download/0.13.10/uv-aarch64-apple-darwin.tar.gz',
+    sha256: 'e419bf07533bdbf48795fc793601c834dd79db57a8c49ce8e25cfe3a8639958d',
+    dir: 'uv',
+    strip: 'uv-aarch64-apple-darwin',
+    keep: ['uv'],
+    check: 'uv',
+  },
+  {
+    name: 'node',
+    version: '24.22.3',
+    url: 'https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-arm64.tar.gz',
+    sha256: 'ff6e17d4874b76d272212b908cc020d6e815fba5a6c7eaaa06add725840307fd',
+    dir: 'node',
+    strip: 'node-v24.22.3-darwin-arm64',
+    keep: ['bin/node', 'LICENSE', 'lib/node_modules/npm'],
+    check: 'bin/node',
+  },
+];
+const runtimesFor = (platform = process.platform) => (platform === 'darwin' ? MAC_RUNTIMES : RUNTIMES);
 
 const OUT = path.join(__dirname, 'runtime');
 
@@ -77,24 +104,13 @@ async function fetchOne(rt) {
     if (got !== rt.sha256) throw new Error(`${rt.name}: SHA-256 ${got} is not the pinned ${rt.sha256}`);
     const unpack = path.join(tmp, 'x');
     fs.mkdirSync(unpack);
-    // StarkLLM's own ZIP reader (the one for .mcpb bundles): the same on every build PC, nothing outside the folder
-    const archive = readZip(fs.readFileSync(zip));
-    const prefix = rt.strip ? `${rt.strip}/` : '';
-    for (const e of archive.entries.values()) {
-      const rel = safeRelative(e.name);
-      if (!rel) throw new Error(`${rt.name}: a file of the archive points outside it: ${e.name}`);
-      const inner = rel.startsWith(prefix) ? rel.slice(prefix.length) : rel;
-      if (!rt.keep.some((k) => (k.endsWith('/') ? inner.startsWith(k) : inner === k))) continue;
-      const target = path.join(unpack, rel);
-      if (rel.endsWith('/')) { fs.mkdirSync(target, { recursive: true }); continue; }
-      fs.mkdirSync(path.dirname(target), { recursive: true });
-      fs.writeFileSync(target, archive.extract(e.name));
-    }
+    if (zip.endsWith('.tar.gz')) unpackTar(zip, unpack, rt);
+    else unpackZip(zip, unpack, rt);
     const src = rt.strip ? path.join(unpack, rt.strip) : unpack;
     const dest = path.join(OUT, rt.dir);
     fs.rmSync(dest, { recursive: true, force: true });
     fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.cpSync(src, dest, { recursive: true });
+    fs.cpSync(src, dest, { recursive: true, verbatimSymlinks: true });
     if (!fs.existsSync(path.join(dest, rt.check))) throw new Error(`${rt.name}: ${rt.check} missing after unpacking`);
     fs.writeFileSync(stampOf(rt), JSON.stringify({ version: rt.version, sha256: rt.sha256, url: rt.url }, null, 1));
     console.log(`${rt.name} ${rt.version}: ok`);
@@ -103,10 +119,31 @@ async function fetchOne(rt) {
   }
 }
 
-// the files Settings › Connections needs in <resources>/runtime (desktop/runtimes.js, Windows): [] when all are there
-function missingInApp(resourcesPath) {
+// macOS: its own tar, only the parts that are kept; the archive is the one whose SHA-256 is written here
+function unpackTar(file, unpack, rt) {
+  execFileSync('/usr/bin/tar', ['-xzf', file, '-C', unpack, ...rt.keep.map((k) => `${rt.strip}/${k}`)], { stdio: 'inherit' });
+}
+
+function unpackZip(zip, unpack, rt) {
+  // StarkLLM's own ZIP reader (the one for .mcpb bundles): the same on every build PC, nothing outside the folder
+  const archive = readZip(fs.readFileSync(zip));
+  const prefix = rt.strip ? `${rt.strip}/` : '';
+  for (const e of archive.entries.values()) {
+    const rel = safeRelative(e.name);
+    if (!rel) throw new Error(`${rt.name}: a file of the archive points outside it: ${e.name}`);
+    const inner = rel.startsWith(prefix) ? rel.slice(prefix.length) : rel;
+    if (!rt.keep.some((k) => (k.endsWith('/') ? inner.startsWith(k) : inner === k))) continue;
+    const target = path.join(unpack, rel);
+    if (rel.endsWith('/')) { fs.mkdirSync(target, { recursive: true }); continue; }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, archive.extract(e.name));
+  }
+}
+
+// the files Settings › Connections needs in <resources>/runtime (desktop/runtimes.js): [] when all are there
+function missingInApp(resourcesPath, platform = process.platform === 'darwin' ? 'darwin' : 'win32') {
   const { runtimePaths } = require('../runtimes');
-  const p = runtimePaths({ resourcesPath, userData: os.tmpdir(), platform: 'win32' });
+  const p = runtimePaths({ resourcesPath, userData: os.tmpdir(), platform });
   return [p.uv, p.node, p.npmCli].filter((f) => !fs.existsSync(f)).map((f) => path.relative(resourcesPath, f));
 }
 
@@ -127,7 +164,7 @@ async function main() {
     return;
   }
   if (process.argv.includes('--check')) {
-    const missing = RUNTIMES.filter((rt) => !upToDate(rt)).map((rt) => `${rt.name} ${rt.version}`);
+    const missing = runtimesFor().filter((rt) => !upToDate(rt)).map((rt) => `${rt.name} ${rt.version}`);
     if (missing.length) {
       console.error(`missing or outdated runtimes: ${missing.join(', ')} (run: npm run fetch-runtimes)`);
       process.exit(1);
@@ -135,7 +172,7 @@ async function main() {
     console.log('runtimes ok');
     return;
   }
-  for (const rt of RUNTIMES) await fetchOne(rt);
+  for (const rt of runtimesFor()) await fetchOne(rt);
 }
 
 if (require.main === module) {
@@ -145,4 +182,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { RUNTIMES, missingInApp };
+module.exports = { RUNTIMES, MAC_RUNTIMES, runtimesFor, missingInApp };
