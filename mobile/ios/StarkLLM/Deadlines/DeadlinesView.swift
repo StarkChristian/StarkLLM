@@ -56,10 +56,10 @@ private struct DeadlineCard: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            // beside each other when they fit, under each other at large text sizes
+            // beside each other when both fit on one line, else under each other (long words, large text)
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { actions }.fixedSize()
-                VStack(alignment: .leading, spacing: 4) { actions }
+                HStack(spacing: 12) { actions.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 6) { actions }
             }
             .font(.footnote)
             .buttonStyle(.bordered)
@@ -70,10 +70,20 @@ private struct DeadlineCard: View {
     @ViewBuilder
     private var actions: some View {
         if !deadline.done, deadline.day != nil {
-            Button("add_to_calendar", systemImage: "calendar.badge.plus", action: toCalendar)
+            button("add_to_calendar", image: "calendar.badge.plus", action: toCalendar)
         }
         if canChange {
-            Button(deadline.done ? "reopen" : "mark_done", systemImage: deadline.done ? "arrow.uturn.backward" : "checkmark", action: toggle)
+            button(deadline.done ? "reopen" : "mark_done", image: deadline.done ? "arrow.uturn.backward" : "checkmark", action: toggle)
+        }
+    }
+
+    /// no Label: in a list its icon takes a column of its own
+    private func button(_ title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: image).accessibilityHidden(true)
+                Text(title)
+            }
         }
     }
 }

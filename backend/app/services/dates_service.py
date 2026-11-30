@@ -81,7 +81,14 @@ def _numbers():
 
 
 NUMBER = _numbers()
-_AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY})\s?(?P<n1>{NUMBER}))|(?:(?P<n2>{NUMBER})\s?(?P<c2>{CURRENCY}))",
+# Chinese and Japanese count large sums in ten thousands: "200\u4e07\u5143" is 2,000,000 CNY, "70\u4e07\u5186" 700,000 JPY (and
+# \u4ebf/\u5104, a hundred million). The sign stands between the number and the currency (release test \u00a755, zh/03, ja/03).
+CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\u5104": 100_000_000}
+_MULTIPLIER = "[" + "".join(CJK_MULTIPLIERS) + "]"
+# a currency and its number stand on one line: "\u5143\n200" is the end of one table cell and the start of the next
+_GAP = r"[^\S\n]?"
+_AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY}){_GAP}(?P<n1>{NUMBER})(?P<x1>{_MULTIPLIER})?)|"
+                             rf"(?:(?P<n2>{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
                              re.IGNORECASE)
 
 # "Electricity October 2026 GBP 129.40", "Water Q3 2026 CHF 64.70", "Abschlag November 2026 EUR 58,10": the year of the
@@ -218,6 +225,71 @@ def _count(word: str) -> Optional[int]:
     return int(word) if word.isdigit() else NUMBER_WORDS.get(word.lower())
 
 
+# Chinese and Japanese numbers in words: \u516d\u5341 (60), \u5341\u4e94 (15), \u4e09 (3), \u4e00\u767e\u4e8c\u5341 (120)
+_CJK_DIGITS = {"\u3007": 0, "\u96f6": 0, "\u4e00": 1, "\u4e8c": 2, "\u4e24": 2, "\u5169": 2, "\u4e09": 3, "\u56db": 4,
+               "\u4e94": 5, "\u516d": 6, "\u4e03": 7, "\u516b": 8, "\u4e5d": 9}
+_CJK_TENS = {"\u5341": 10, "\u767e": 100}
+
+
+def cjk_number(word: str) -> Optional[int]:
+    """"60", "\u516d\u5341" -> 60; None when the word is no number."""
+    word = (word or "").strip()
+    if word.isdigit():
+        return int(word)
+    total, digit = 0, None
+    for ch in word:
+        if ch in _CJK_DIGITS:
+            digit = _CJK_DIGITS[ch]
+        elif ch in _CJK_TENS:
+            total += (1 if digit is None else digit) * _CJK_TENS[ch]
+            digit = None
+        else:
+            return None
+    return (total + (digit or 0)) or None
+
+
+def _receipt_period():
+    """"\u81ea\u6536\u5230\u672c\u901a\u77e5\u4e66\u4e4b\u65e5\u8d77\u516d\u5341\u65e5\u5185" (within sixty days from the day this notice was received), and in Japanese
+    "\u3053\u306e\u901a\u77e5\u3092\u53d7\u3051\u305f\u65e5\u306e\u7fcc\u65e5\u304b\u3089\u8d77\u7b97\u3057\u3066\u0033\u304b\u6708\u4ee5\u5185": a period counted from the day of receipt (locale_data rules
+    receipt_from, period_days/weeks/months). None when no language has these words."""
+    parts = [rule(name) for name in ("receipt_from", "period_days", "period_weeks", "period_months")]
+    if not all(parts):
+        return None
+    start, days, weeks, months = parts
+    number = "\\d{1,3}|[" + "".join(_CJK_DIGITS) + "".join(_CJK_TENS) + "]{1,5}"
+    return re.compile(rf"(?:{start})\s*(?P<n>{number})\s*(?:(?P<months>{months})|(?P<weeks>{weeks})|(?P<days>{days}))",
+                      re.IGNORECASE)
+
+
+RECEIPT_PERIOD = _receipt_period()
+# right after the date: the day the notice counts as received ("\uff08\u672c\u901a\u77e5\u4ee52026\u5e7411\u670820\u65e5\u9001\u8fbe\u8ba1\uff09", zh/04 of the 2.6.1 kit)
+SERVED_AFTER = re.compile(rf"^\s*(?:{rule('served_after')})", re.IGNORECASE) if rule("served_after") else None
+
+
+def plus_period(day: date, count: int, unit: str) -> date:
+    """day plus count days, weeks or months (31 January plus one month is 28 February)."""
+    if unit == "days":
+        return day + timedelta(days=count)
+    if unit == "weeks":
+        return day + timedelta(weeks=count)
+    year, month = divmod(day.year * 12 + day.month - 1 + count, 12)
+    return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
+
+
+def receipt_deadline(sentence: str, end: int, when: date) -> Optional[date]:
+    """When the date at sentence[:end] is the day a notice counts as received and the sentence gives a period from
+    that day ("\u81ea\u6536\u5230\u672c\u901a\u77e5\u4e66\u4e4b\u65e5\u8d77\u516d\u5341\u65e5\u5185 \u2026 \uff08\u672c\u901a\u77e5\u4ee52026\u5e7411\u670820\u65e5\u9001\u8fbe\u8ba1\uff09"), the last day of the period (the day of
+    receipt not counted: 20 November + 60 days = 19 January); else None."""
+    if not RECEIPT_PERIOD or not SERVED_AFTER or not SERVED_AFTER.match(sentence[end:end + 10]):
+        return None
+    hit = RECEIPT_PERIOD.search(sentence)
+    count = cjk_number(hit.group("n")) if hit else None
+    if not count:
+        return None
+    unit = "months" if hit.group("months") else ("weeks" if hit.group("weeks") else "days")
+    return plus_period(when, count, unit)
+
+
 def _unit(word: str) -> Optional[str]:
     return next((k for k, rx in PERIOD_UNITS.items() if re.fullmatch(rx, word, re.IGNORECASE)), None)
 
@@ -267,10 +339,31 @@ def parse_number(text: str) -> Optional[str]:
         return None
 
 
-def amount_parts(a) -> Tuple[str, Optional[str], str]:
-    """(the number as written, its value "1234.56", the ISO currency code) of an AMOUNT match."""
-    written = (a.group("n1") or a.group("n2") or "").replace(" ", " ").replace(" ", " ").strip()
-    return written, parse_number(written), currency_code(a.group("c1") or a.group("c2"))
+# "\u00a5" and "\uffe5" are the sign of the Japanese yen and of the Chinese yuan alike: a Japanese text has kana, a Chinese
+# one only Han characters (release test \u00a755, zh/01: "\u00a5142.45" was read as 142.45 JPY)
+_YEN_SIGNS = ("\u00a5", "\uffe5")
+_KANA = re.compile("[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]")
+_HAN = re.compile("[\u4e00-\u9fff]")
+
+
+def yen_currency(text: str) -> str:
+    """The currency of a bare yen sign in this text: CNY for Chinese text (Han characters, no kana), JPY otherwise."""
+    return "CNY" if text and _HAN.search(text) and not _KANA.search(text) else "JPY"
+
+
+def amount_parts(a, text: Optional[str] = None) -> Tuple[str, Optional[str], str]:
+    """(the number as written, its value "1234.56", the ISO currency code) of an AMOUNT match. text is the document
+    the match was found in (default: the string searched), which decides what a bare yen sign stands for."""
+    written = (a.group("n1") or a.group("n2") or "").replace("\u00a0", " ").replace("\u202f", " ").strip()
+    sign = (a.group("c1") or a.group("c2") or "").strip()
+    code = yen_currency(text if text is not None else a.string) if sign in _YEN_SIGNS else currency_code(sign)
+    value = parse_number(written)
+    factor = CJK_MULTIPLIERS.get(a.group("x1") or a.group("x2") or "")
+    if factor and value is not None:  # "200\u4e07" -> 2000000.00, written out as "2,000,000"
+        full = Decimal(value) * factor
+        value = f"{full:.2f}"
+        written = f"{full:,.2f}".removesuffix(".00")
+    return written, value, code
 
 
 # "2026-11-14 08:00:01 INFO started", "[2026-11-14T08:00:01Z] ERROR ...", "2026-11-14 WARN ...": a log line starts with a
@@ -293,8 +386,8 @@ def without_log_lines(text: str) -> str:
     return "\n".join("" if is_log_line(line) else line for line in (text or "").split("\n"))
 
 
-def _amount_text(a) -> str:
-    written, _, code = amount_parts(a)
+def _amount_text(a, text: Optional[str] = None) -> str:
+    written, _, code = amount_parts(a, text)
     return f"{written} {code}"
 
 
@@ -400,6 +493,31 @@ def _clock(m) -> str:
     elif ampm == "am" and hour == 12:
         hour = 0
     return f"{hour:02d}:{minute}"
+
+
+_TABLE_RULE = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$")
+_TABLE_ROW = re.compile(r"^\s*\|(?P<cells>.*)\|\s*$")
+_EMPHASIS = re.compile(r"\*{1,3}(?=\S)|(?<=\S)\*{1,3}|(?<!\w)_{2,3}(?=\S)|(?<=\S)_{2,3}(?!\w)")
+
+
+def plain_markup(text: str) -> str:
+    """The text without the Markdown a vision model writes when it describes a photo of a letter, line for line:
+    "- **\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629:** 18/11/2026" -> "- \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 18/11/2026", a table row "| Invoice date | 18/11/2026 |" ->
+    "Invoice date: 18/11/2026", its rule line "|---|---|" empty. With the stars or bars, the label of a date was not
+    seen and the invoice date of a photographed bill became a payment, shown as overdue (release test \u00a755, ar/01)."""
+    out = []
+    for line in (text or "").split("\n"):
+        if "|" in line and _TABLE_RULE.match(line):
+            line = ""
+        else:
+            row = _TABLE_ROW.match(line)
+            if row:
+                cells = [c.strip() for c in row.group("cells").split("|")]
+                line = f"{cells[0].rstrip(':')}: {cells[1]}" if len(cells) == 2 and cells[0] else "   ".join(cells)
+            if "*" in line or "__" in line:
+                line = _EMPHASIS.sub("", line)
+        out.append(line)
+    return "\n".join(out)
 
 
 def _sentences(text: str) -> List[str]:
@@ -562,7 +680,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     before the letter (the treatment, the offence, the earlier invoice, a council resolution) are left out when the
     letter has a date to act on, so they never become "overdue" items."""
     found, positions, history = [], {}, set()
-    text = normalize_digits(text)  # Persian, Arabic-Indic and full-width digits
+    text = plain_markup(normalize_digits(text))  # Persian, Arabic-Indic and full-width digits; no Markdown
     written = written or letter_date(text or "")
     text = without_log_lines(text or "")  # a timestamp in a log is no date to act on
     text = OCR_GLUED.sub(r"\1 \2", text)  # "Please payby 11 December 2026" (OCR of a photo, §50 en-01)
@@ -624,6 +742,11 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             notice = notice_deadline(sentence, m.start(), m.end(), when)
             if notice:
                 when = date.fromisoformat(notice["date"])
+            # "\u2026\u81ea\u6536\u5230\u672c\u901a\u77e5\u4e66\u4e4b\u65e5\u8d77\u516d\u5341\u65e5\u5185\u2026\u7533\u8bf7\u884c\u653f\u590d\u8bae\uff08\u672c\u901a\u77e5\u4ee52026\u5e7411\u670820\u65e5\u9001\u8fbe\u8ba1\uff09": the date written is the
+            # day of receipt, the deadline is 60 days later (release test \u00a755, zh/04: shown as 20 November)
+            received = None if notice else receipt_deadline(sentence, m.end(), when)
+            if received:
+                when = received
             pays = bool(PAY_VERB.search(ctx))
             if notice:
                 kind = "deadline"
@@ -680,13 +803,13 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 if total is False:
                     total = letter_total(text)
                 chosen = total
-            amount = _amount_text(chosen) if chosen else None
+            amount = _amount_text(chosen, text) if chosen else None
             if kind in ("appointment", "objection") or notice or cancel:
                 amount = None  # an appeal date or the last day to opt out is never the day an amount is due
             elif kind == "change":
                 # "ab dem 01.02.2027 beträgt der Beitrag 6,90 EUR": the new amount follows the date
                 after = [a for a in AMOUNT.finditer(sentence) if a.start() > m.end() and not is_rate(sentence, a)]
-                amount = _amount_text(after[0]) if after else None
+                amount = _amount_text(after[0], text) if after else None
             item = FoundDate(date=when.isoformat(), kind=kind, text=_window(sentence, m.start(), m.end()),
                              amount=amount, time=time_of_day if kind == "appointment" else None,
                              line=_line_number(text or "", m.group(0), sentence), cancel=cancel)
@@ -742,7 +865,8 @@ def _without_year(day: int, month: int, reference: date) -> Optional[date]:
 # "Diese korrigierte Abrechnung ersetzt die Abrechnung vom 20.10.2026", "replaces our letter of 20 October 2026",
 # "remplace la facture du 20/10/2026", "sustituye a la factura del 20/10/2026", "sostituisce la fattura del 20/10/2026"
 REPLACES = re.compile(rf"\b(?:{rule('replaces')})\b[^.]{{0,80}}?\b(?:{rule('replaces_of')})\s+", re.IGNORECASE)
-LETTER_DATE_LINE = re.compile(rf"^[ \t]*(?:{rule('letter_date_label')})[ \t]*:?\s*(?P<rest>[^\n]*\d[^\n]*)$",
+# (a list mark in front: "- Invoice date: 18/11/2026" in a vision model's description of a photo)
+LETTER_DATE_LINE = re.compile(rf"^[ \t]*(?:[-*\u2022][ \t]+)?(?:{rule('letter_date_label')})[ \t]*:?\s*(?P<rest>[^\n]*\d[^\n]*)$",
                               re.IGNORECASE | re.MULTILINE)
 
 
@@ -776,7 +900,7 @@ INLINE_DATE_LINES = 30
 def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
     """(the date the letter was written, ISO; the line it was read from): "Datum: 05.11.2026", "Date: 11/05/2026",
     or the place and date under the letterhead ("Rheinstadt, 03.11.2026", "Paris, le 3 novembre 2026")."""
-    text = normalize_digits(text)
+    text = plain_markup(normalize_digits(text))
     order = date_order(text)
     for m in LETTER_DATE_LINE.finditer(text):
         d = _first_date(m.group("rest"), order)

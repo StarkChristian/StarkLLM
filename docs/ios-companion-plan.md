@@ -379,6 +379,9 @@ CI (proposed, in PR 2): `.github/workflows/ios.yml` on a macOS runner.
 
 ## 7. Open items for later
 
+- **Reminders on a locked device.** The token stays readable only while the device is unlocked (§3.2), so a background
+  refresh on a locked device does nothing. Reading it after the first unlock would make reminders more reliable and the
+  token less protected; that is the owner's decision.
 - **Uploads that take longer than about 30 s after the app is left.** iOS ends the app's time in the background, so such
   an upload fails and has to be sent again. A background `URLSession` could go on, but it cannot run the pinned TLS over
   the relay or the direct way (§3.1), so it would help on the home network only.

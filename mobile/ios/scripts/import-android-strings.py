@@ -44,12 +44,15 @@ KEYS = [
     "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
     "queue_title", "queue_waiting", "queue_sending", "queue_cancel", "queue_answered",
     "queue_open", "hold_to_talk", "recording", "transcribing", "dictation_empty",
+    "lock_title", "unlock", "app_lock", "confirm_action", "about", "about_open_source",
+    "widget_name", "widget_description",
+    "reminders", "reminder_public_title", "reminder_public_text",
 ]
 
 # Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
 
 # texts with a number (Android <plurals>): the catalog's plural variations
-PLURALS = ["deadline_in_days"]
+PLURALS = ["deadline_in_days", "widget_locked"]
 
 # Info.plist texts (InfoPlist.xcstrings): iOS key -> Android name
 INFOPLIST_KEYS = {

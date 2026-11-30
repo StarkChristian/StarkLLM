@@ -584,6 +584,16 @@ RULES: Dict[str, Dict[str, str]] = {
         "it": r"periodo(?: di (?:fatturazione|riferimento|consumo))?|data (?:di )?lettura|lettura",
         "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
     },
+    # a question whether letters are scams ("Which of these letters is a scam?"): the chat then checks every letter of
+    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh)
+    "scam_question": {
+        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake",
+        "en": r"scams?|scammers?|fraud\w*|fake",
+        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?",
+        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?",
+        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi",
+        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte",
+    },
 }
 for _code, _d in DATA.items():
     for _name, _fragment in (_d.get("rules") or {}).items():

@@ -34,6 +34,14 @@ extension LinkStore {
     }
 }
 
+extension LinkStore {
+    /// the connection at home only, without the relay (the reminders)
+    func homeLink(to pc: PairedPC) -> PhoneLink? {
+        guard let token = token(for: pc) else { return nil }
+        return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token)
+    }
+}
+
 /// Wi-Fi <-> mobile data: the way to the PC is found again (home network, direct, relay; docs/phone-away.md)
 final class NetworkWatch: Sendable {
     private let monitor = NWPathMonitor()
