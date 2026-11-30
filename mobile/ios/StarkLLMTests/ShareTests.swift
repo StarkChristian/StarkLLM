@@ -112,6 +112,43 @@ struct ShareTests {
         #expect(AppGroup.lockIsOn(shared), "a lock of an earlier version")
     }
 
+    @Test func aLeftoverIsRemovedAtTheNextShareUnlessAnotherIsOpen() throws {
+        let uploads = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("uploads")
+        let left = uploads.appendingPathComponent("a/brief.pdf")
+        func leave() throws {
+            try FileManager.default.createDirectory(at: left.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data("%PDF".utf8).write(to: left)
+        }
+        func isThere() -> Bool { FileManager.default.fileExists(atPath: left.path) }
+
+        try leave()         // just now: its age does not matter
+        var first = ShareCopies(uploads)
+        #expect(first != nil && !isThere())
+        try leave()         // the copy of the share that is open
+        var second = ShareCopies(uploads)
+        #expect(second != nil && isThere())
+        first = nil
+        var third = ShareCopies(uploads)
+        #expect(third != nil && isThere(), "the second is still open")
+        second = nil
+        third = nil         // as when iOS ended them: the lock is gone, the copy is there
+        #expect(isThere())
+        let last = ShareCopies(uploads)
+        #expect(last != nil && !isThere())
+    }
+
+    @Test func withoutALockNothingIsCopied() throws {
+        let blocked = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data().write(to: blocked)
+        #expect(ShareCopies(blocked.appendingPathComponent("uploads")) == nil)
+    }
+
+    @Test func theCopyIsNotInBackups() throws {
+        let file = try file()
+        defer { file.delete() }
+        #expect(try file.url.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+    }
+
     @Test func aLargePhotoIsMadeSmaller() throws {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 200), format: {
             let f = UIGraphicsImageRendererFormat()

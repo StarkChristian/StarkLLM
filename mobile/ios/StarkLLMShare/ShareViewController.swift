@@ -8,14 +8,16 @@ import UniformTypeIdentifiers
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
     private var model: ShareModel?
+    /// as long as the sheet is open
+    private var copies: ShareCopies?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        UploadFile.clear(olderThan: 3600)
+        copies = ShareCopies()
         let store = LinkStore.shared()
         let pc = store?.current
         let provider = (extensionContext?.inputItems as? [NSExtensionItem])?.flatMap { $0.attachments ?? [] }.first
-        let box = ProviderBox(provider)
+        let box = ProviderBox(copies == nil ? nil : provider)
         var name = pc?.pcName ?? ""
         var service: ChatService? = pc.flatMap { store?.link(to: $0, readsOnly: true, onRoute: { _ in }) }
         #if DEBUG
@@ -58,7 +60,7 @@ private struct ProviderBox: @unchecked Sendable {
                 guard let url else { return done.resume(returning: .failure(.unreadable)) }
                 do {
                     // an extension has little memory: a photo that must be converted is made smaller first
-                    done.resume(returning: .success(try UploadFile.from(url, maxPixels: 4096)))
+                    done.resume(returning: .success(try UploadFile.from(url, maxPixels: 4096, protection: .complete)))
                 } catch {
                     done.resume(returning: .failure((error as? UploadFile.Refused) ?? .unreadable))
                 }
