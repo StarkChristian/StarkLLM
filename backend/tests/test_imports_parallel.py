@@ -83,6 +83,51 @@ def test_different_letters_at_once_are_all_stored(space):
     assert out == [False] * 6 and stored(space.ws) == 6
 
 
+def at_one_moment(monkeypatch):
+    """The clock of Windows moves in steps of about 15 ms; here it stands still, so every import is in the same step."""
+    monkeypatch.setattr(D.time, "time", lambda: 1_800_000_000.0)
+
+
+def test_one_letter_twice_in_the_same_moment_is_stored_once(space, monkeypatch):
+    at_one_moment(monkeypatch)
+    source = space.tmp / "letter.txt"
+    source.write_bytes(b"the same letter")
+    out = in_parallel(4, lambda db, i: D.add_file_from_disk(db, space.ws, space.user, str(source), "letter.txt")[1])
+    assert sorted(out) == [False, True, True, True] and stored(space.ws) == 1
+    db = SessionLocal()
+    try:
+        path = db.query(models.Document).filter_by(workspace_id=space.ws).one().filepath
+    finally:
+        db.close()
+    with open(path, "rb") as f:                         # the removed copies were not the one that stays
+        assert f.read() == b"the same letter"
+
+
+def test_different_letters_with_one_name_in_the_same_moment_keep_their_content(space, monkeypatch):
+    at_one_moment(monkeypatch)
+    for i in range(4):
+        (space.tmp / str(i)).mkdir()
+        (space.tmp / str(i) / "scan.txt").write_bytes(f"letter {i}".encode())
+    in_parallel(4, lambda db, i: D.add_file_from_disk(db, space.ws, space.user, str(space.tmp / str(i) / "scan.txt"), "scan.txt"))
+    with_client = [("photo.txt", b"photo 1"), ("photo.txt", b"photo 2")]
+    from fastapi.testclient import TestClient
+    for name, data in with_client:
+        r = TestClient(app).post(f"/api/v1/documents/{space.ws}/upload", files={"file": (name, data)})
+        assert r.status_code == 200 and not r.json().get("duplicate")
+    for text in ("first note", "second note"):
+        assert TestClient(app).post(f"/api/v1/documents/{space.ws}/ingest-note", json={"title": "Note", "content": text}).status_code == 200
+    db = SessionLocal()
+    try:
+        paths = [d.filepath for d in db.query(models.Document).filter_by(workspace_id=space.ws).all()]
+    finally:
+        db.close()
+    contents = []
+    for path in paths:
+        with open(path, "rb") as f:
+            contents.append(f.read())
+    assert len(set(paths)) == 8 and len(set(contents)) == 8
+
+
 def test_another_workspace_does_not_wait(space):
     assert D._adding_to(1) is D._adding_to(1) and D._adding_to(1) is not D._adding_to(2)
 

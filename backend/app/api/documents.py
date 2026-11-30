@@ -146,11 +146,24 @@ def _disk_name(prefix: str, display: str) -> str:
     return f"{prefix}_{display}"
 
 
+def _new_prefix() -> str:
+    """The eight characters in front of a stored file's name, new for every file. They were made from the time of day,
+    which on Windows moves in steps of about 15 ms: two files with the same name in one step got the same path, the
+    second was written over the first, and the same-bytes check took both for one file."""
+    import secrets
+    while True:
+        prefix = secrets.token_hex(4)
+        try:
+            if not any(name.startswith(prefix) for name in os.listdir(settings.UPLOAD_DIR)):
+                return prefix
+        except FileNotFoundError:
+            return prefix
+
+
 _HASHES: dict = {}  # path -> (size, mtime, sha256): files are hashed once
 
 
 def _sha256(path: str) -> str:
-    import hashlib
     stat = os.stat(path)
     cached = _HASHES.get(path)
     if cached and cached[:2] == (stat.st_size, stat.st_mtime):
@@ -230,11 +243,10 @@ def add_file_from_disk(db, workspace_id: int, user_id: int, source_path: str, di
     """A file on this PC into the workspace, like an upload (watched folders, services/watch_service.py): a copy in
     the upload folder, encrypted while protection is on, then _register_saved_file. The file itself is only read.
     Returns (document, duplicate)."""
-    import hashlib
     display_name = os.path.basename(display_name)
     ext = os.path.splitext(display_name)[1].lower().lstrip(".")
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}_{display_name}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_path = os.path.join(settings.UPLOAD_DIR, _disk_name(unique_prefix, display_name))
     try:
         with open(source_path, "rb") as src, vault.open_write(file_path, workspace_id) as out:
@@ -251,12 +263,10 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
     stored protected while protection is on, a document of the workspace with the same bytes is kept instead
     (duplicate), otherwise a new document is read like an upload (text, OCR, facts, the checks for scams and for notes
     to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate)."""
-    import hashlib
-    import secrets as _secrets
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     display = os.path.basename((filename or "").replace("\\", "/")) or "attachment"
     ext = (display.rsplit(".", 1)[-1] if "." in display else "").lower()
-    prefix = hashlib.md5(f"{workspace_id}_{time.time()}_{_secrets.token_hex(4)}".encode()).hexdigest()[:8]
+    prefix = _new_prefix()
     file_path = os.path.join(settings.UPLOAD_DIR, _disk_name(prefix, display))
     try:
         vault.write_bytes(file_path, data, workspace_id)   # encrypted on disk while protection is on
@@ -304,10 +314,9 @@ def upload_document(
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 
     # Sanitize filename to avoid path traversal and collisions
-    import hashlib, time
     safe_name = os.path.basename(file.filename)
     # Add a short hash to avoid overwriting files with the same name
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     safe_name = _disk_name(unique_prefix, safe_name)
     file_path = os.path.join(settings.UPLOAD_DIR, safe_name)
 
@@ -393,8 +402,6 @@ def ingest_url(
         raise HTTPException(status_code=400, detail="Invalid URL. Must begin with http:// or https://")
 
     # Fetch webpage content
-    import hashlib
-    import time
     from urllib.parse import urlparse
 
     try:
@@ -427,7 +434,7 @@ def ingest_url(
 
     # Save to upload dir as Markdown
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     safe_filename = f"{page_title or 'webpage'}.md"
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
@@ -502,13 +509,11 @@ def ingest_page(
     if len(clean_text) < 30:
         raise HTTPException(status_code=400, detail="The page contains no text to keep.")
 
-    import hashlib
-    import time
     from urllib.parse import urlparse
 
     page_title = re.sub(r'[\\/*?:"<>|\r\n\t]', "", (req.title or "").strip())[:60] or urlparse(target_url).netloc[:60]
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     safe_filename = f"{page_title or 'webpage'}.md"
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
@@ -584,8 +589,6 @@ def ingest_youtube(
         raise HTTPException(status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
 
     import json
-    import hashlib
-    import time
 
     # Fetch title & author via YouTube oEmbed
     video_title = f"YouTube Video {video_id}"
@@ -643,7 +646,7 @@ def ingest_youtube(
 
     safe_title = re.sub(r'[\\/*?:"<>|]', "", video_title)[:60].strip() or f"youtube_{video_id}"
     safe_filename = f"{safe_title}.md"
-    unique_prefix = hashlib.md5(f"yt_{video_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
 
@@ -745,8 +748,6 @@ def ingest_github(
         )
 
     import json
-    import hashlib
-    import time
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Agent/1.0",
@@ -875,7 +876,7 @@ def ingest_github(
 
     safe_title = f"{owner}_{repo_name}_repo"
     safe_filename = f"{safe_title}.md"
-    unique_prefix = hashlib.md5(f"gh_{owner}_{repo_name}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
 
@@ -947,12 +948,10 @@ def ingest_note(
     if not content:
         raise HTTPException(status_code=400, detail="Note content cannot be empty.")
 
-    import hashlib
-    import time
 
     safe_title = re.sub(r'[\\/*?:"<>|]', "", title)[:60].strip() or "note"
     safe_filename = f"{safe_title}.md"
-    unique_prefix = hashlib.md5(f"note_{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
 
