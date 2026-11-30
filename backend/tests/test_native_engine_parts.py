@@ -44,3 +44,44 @@ def test_python_cache_goes_to_the_users_folder():
     assert serve_native.use_pycache_folder({}, fake) is False and fake.pycache_prefix is None
     assert serve_native.use_pycache_folder({"STARKLLM_PYCACHE": r"C:\\Users\\u\\AppData\\Local\\StarkLLM\\engine\\pycache"}, fake) is True
     assert fake.pycache_prefix.endswith("pycache")
+
+
+class _Limits:
+    RLIMIT_NOFILE = 8
+    RLIM_INFINITY = 2 ** 63 - 1
+
+    def __init__(self, soft, hard, most):
+        self.soft, self.hard, self.most = soft, hard, most
+
+    def getrlimit(self, what):
+        return self.soft, self.hard
+
+    def setrlimit(self, what, limits):
+        if limits[0] > self.most:
+            raise ValueError("current limit exceeds maximum limit")
+        self.soft = limits[0]
+
+
+def test_open_files_limit_is_raised_on_macos_only():
+    raised = lambda r, platform="darwin": serve_native.raise_open_files_limit(platform, r)
+    finder = _Limits(256, _Limits.RLIM_INFINITY, 10 ** 6)
+    assert raised(finder) == 10240 and finder.soft == 10240
+    assert raised(_Limits(256, _Limits.RLIM_INFINITY, 9000)) == 8192      # kern.maxfilesperproc refuses 10240
+    assert raised(_Limits(256, 4096, 10 ** 6)) == 4096                    # the hard limit
+    assert raised(_Limits(256, 1024, 10 ** 6)) == 256                     # nothing fits: as it was
+    unlimited = _Limits(_Limits.RLIM_INFINITY, _Limits.RLIM_INFINITY, 10 ** 6)
+    assert raised(unlimited) == _Limits.RLIM_INFINITY                     # never lowered
+    windows = _Limits(256, _Limits.RLIM_INFINITY, 10 ** 6)
+    assert raised(windows, "win32") is None and windows.soft == 256
+
+
+def test_bundled_tesseract_is_found_on_windows_and_macos(tmp_path):
+    for name in ("tesseract.exe", "tesseract"):
+        package = tmp_path / name.replace(".", "-")
+        (package / "tesseract").mkdir(parents=True)
+        (package / "tesseract" / name).write_text("")
+        env = {}
+        assert serve_native.use_bundled_tesseract(str(package), env) is True
+        assert env["STARKLLM_TESSERACT"] == str(package / "tesseract" / name)
+        assert env["TESSDATA_PREFIX"] == str(package / "tesseract" / "tessdata")
+    assert serve_native.use_bundled_tesseract(str(tmp_path / "none"), {}) is False
