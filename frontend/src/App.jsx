@@ -37,7 +37,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
-import { t, language } from './i18n';
+import { t, language, calendar } from './i18n';
 import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
@@ -190,6 +190,8 @@ export default function App() {
 
   const getHeaders = (extraHeaders = {}) => ({
     'Authorization': `Bearer ${token}`,
+    // the dates of an answer follow the user's calendar (backend: payments_overview.format_date)
+    'X-StarkLLM-Calendar': calendar(),
     ...extraHeaders
   });
 

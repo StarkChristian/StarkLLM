@@ -114,3 +114,15 @@ test('the installer speaks the languages of the app', () => {
 });
 
 module.exports = { collectKeys };
+
+test('the calendar of dates is the language\'s own until the user chooses one', () => {
+  i18n.setLanguage('fa');
+  assert.equal(i18n.dateLocale(), 'fa-u-ca-persian');
+  assert.equal(i18n.setCalendar('gregory'), true);
+  assert.equal(i18n.dateLocale(), 'fa-u-ca-gregory');
+  assert.equal(i18n.setCalendar('gregory'), false); // nothing changed
+  assert.equal(i18n.setCalendar('mayan'), false);
+  i18n.setCalendar('auto');
+  i18n.setLanguage('en');
+  assert.equal(i18n.dateLocale(), 'en');
+});

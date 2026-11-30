@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar } from '../src/i18n/locales.js';
+import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar, CALENDARS, calendarLocale } from '../src/i18n/locales.js';
 
 const flat = (s) => s.replace(/[  ]/g, ' ');
 const I18N = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'i18n');
@@ -204,4 +204,24 @@ test('no component formats a number or a date in the system locale instead of th
   const bare = fs.readdirSync(dir).filter((f) => f.endsWith('.jsx'))
     .filter((f) => /\.toLocale(String|DateString|TimeString)\(\)/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
   assert.deepEqual(bare, []);
+});
+
+test('the user can choose the calendar: a Persian interface with Gregorian dates, and the other way round', () => {
+  assert.deepEqual(CALENDARS, ['auto', 'gregory', 'persian', 'islamic-umalqura']);
+  const day = (locale) => formatDay('2026-11-30', locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  assert.equal(localeFor('fa', [], 'auto'), localeFor('fa', []));
+  assert.equal(localeFor('fa', [], 'gregory'), 'fa-u-ca-gregory');
+  assert.match(day(localeFor('fa', [], 'gregory')), /\u06f2\u06f0\u06f2\u06f6/); // 2026 in Persian digits
+  assert.match(day(localeFor('fa', [], 'auto')), /\u06f1\u06f4\u06f0\u06f5/); // 1405
+  assert.equal(localeFor('de', ['de-AT'], 'persian'), 'de-AT-u-ca-persian');
+  assert.match(day(localeFor('de', [], 'persian')), /1405/);
+  assert.match(day(localeFor('ar', [], 'islamic-umalqura')), /144\d/);
+  assert.equal(localeFor('de', [], 'mayan'), 'de'); // unknown: the language's own
+});
+
+test('a calendar the system names is replaced by the choice, also one of two parts', () => {
+  assert.equal(calendarLocale('ar-SA-u-ca-islamic-umalqura', 'gregory'), 'ar-SA-u-ca-gregory');
+  assert.equal(calendarLocale('fa-IR-u-nu-latn', 'persian'), 'fa-IR-u-nu-latn-ca-persian');
+  assert.equal(gregorianDay('2026-12-14', localeFor('fa', [], 'gregory')), ''); // no second date beside a Gregorian one
+  assert.notEqual(gregorianDay('2026-12-14', localeFor('de', [], 'persian')), '');
 });
