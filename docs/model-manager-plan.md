@@ -119,8 +119,7 @@ recommendation is computed from the catalog (PR 3). The desktop app reads the sa
 
 ### First models
 
-The curated list is decided in PR 3 after measuring. Candidates whose manifest exists today (size from the manifest; all
-read as Apache 2.0 from the license layer in the registry):
+The curated list is decided in PR 3 after measuring. Candidates whose manifest exists today (size from the manifest):
 
 | Model | Download | Role |
 |---|---|---|
@@ -131,7 +130,7 @@ read as Apache 2.0 from the license layer in the registry):
 | ministral-3:8b | 6.0 GB | chat |
 | gpt-oss:20b | 13.8 GB | chat, reasoning |
 
-License layers were read for qwen3:4b, qwen3:8b, qwen3.5 (all three), gemma4 (both), qwen3-vl:8b, ministral-3:8b and
+The license layer in the registry says Apache 2.0 for qwen3:4b, qwen3:8b, qwen3.5 (all three), gemma4 (both), qwen3-vl:8b, ministral-3:8b and
 gpt-oss:20b; qwen3:14b is still to be read. Existing entries with their own license terms (Gemma 3, Llama 3.2) keep their
 entry only with that license shown.
 
@@ -194,8 +193,7 @@ Disk: `download + 2 GB` must be free where Ollama stores models, checked before 
 Two values, and the page always says which one it shows:
 
 - **Estimate** before the model was used: `memory bandwidth ÷ bytes read per token × 0.6`, shown as a word and a range
-  ("fast, about 30 to 50 words per minute of reading" is *not* used; it is "about 20 to 40 tokens per second, faster than
-  you read"). Bandwidth comes from a table of common cards by name in the app; for unknown cards and the processor only the
+  ("fast, about 20 to 40 tokens per second"). Bandwidth comes from a table of common cards by name in the app; for unknown cards and the processor only the
   word is shown (fast / usable / slow). Bytes per token use `active_params_b`, so mixture models are not judged too slow.
   The factor 0.6 is a starting value; PR 4 compares it with real runs before it is shown.
 - **Measured**: Ollama returns `eval_count` and `eval_duration` with every answer. The median of the last answers per
@@ -328,7 +326,7 @@ download: the IP address and which model. New rows in [privacy-network.md](priva
 | What | Host | When | Feature | Offline |
 |---|---|---|---|---|
 | Check of the model's manifest (by the engine) | `registry.ollama.ai` or `huggingface.co` | Install pressed | `model_manifest` | refused |
-| Model download by the local Ollama | `registry.ollama.ai` or `huggingface.co`, and the file host each one redirects to | Install or Continue pressed | `model_download` (exists; host corrected) | refused, running jobs pause |
+| Model download by the local Ollama | `registry.ollama.ai` or, for Hugging Face models, `hf.co` / `huggingface.co`, and the file host each one redirects to | Install or Continue pressed | `model_download` (exists; host corrected) | refused, running jobs pause |
 | Newer list (PR 9) | `github.com` and its file host | "Look for a newer list" pressed | `model_catalog` | refused |
 
 Ollama downloads outside StarkLLM's network layer, as today: StarkLLM announces and records the host it asked for, and the
