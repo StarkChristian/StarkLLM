@@ -386,6 +386,9 @@ test('a phone set to "ask" can read and ask, but not change anything', async (t)
   assert.strictEqual(s.engine.seen.length, seenBefore);
   const ok = await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: { [DEVICE_HEADER]: s.token, 'content-type': 'application/json' }, body: { workspace_id: 1, message: 'x' } });
   assert.strictEqual(ok.status, 200);
+  // its own Stop reaches the engine (closing the connection no longer stops an answer)
+  const stop = await request(s.port, { method: 'POST', path: '/api/v1/chat/session/4/stop', headers: { [DEVICE_HEADER]: s.token } });
+  assert.strictEqual(stop.status, 200);
 });
 
 test('a phone set to "manage" runs the actions of the desktop app; the level survives a restart', async (t) => {
@@ -420,6 +423,9 @@ test('levels of the allow-list', () => {
   assert.strictEqual(neededLevel('POST', '/api/v1/voice/transcribe'), 'ask');
   assert.strictEqual(neededLevel('POST', '/api/v1/documents/3/upload'), 'work');
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/save-partial'), 'work');
+  assert.strictEqual(neededLevel('POST', '/api/v1/chat/session/12/stop'), 'ask');   // the phones' Stop
+  assert.strictEqual(neededLevel('GET', '/api/v1/chat/session/12/stop'), null);
+  assert.strictEqual(neededLevel('POST', '/api/v1/chat/session/x/stop'), null);
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/models/pull'), null);
   assert.strictEqual(neededLevel('GET', '/api/v1/system/backup'), null);
 });

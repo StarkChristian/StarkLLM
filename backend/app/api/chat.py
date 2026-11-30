@@ -22,6 +22,8 @@ from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
 from app.services import answer_guard
+from app.services import answer_runs
+from app.services import answer_runs
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
@@ -1157,15 +1159,58 @@ def save_partial_message(
     if not content:
         content = "*[Generation stopped]*"
 
+    # The answer is written by a worker that goes on without its asker (services/answer_runs.py): the Stop ends it,
+    # and the text the user saw is saved instead of the worker's, once. An answer the worker had saved already (it was
+    # complete before the Stop came) is kept as it is.
+    for run in answer_runs.stop_chat(chat_obj.id, "stopped by the user"):
+        if run.compare:
+            continue
+        with run.lock:
+            if run.message_id is not None:
+                return {"status": "saved", "message_id": run.message_id}
+            run.skip_save = True
+    run = answer_runs.latest(chat_obj.id)
+    if run is not None and run.message_id is not None and run.question_id == _last_question_id(db, chat_obj.id):
+        # the answer was complete and saved just before the Stop came: it is kept, not saved a second time
+        return {"status": "saved", "message_id": run.message_id}
     ast_msg = models.Message(
         chat_id=chat_obj.id,
         role="assistant",
         content=content,
+        status=answer_runs.STOPPED,
     )
     db.add(ast_msg)
     db.commit()
     db.refresh(ast_msg)
     return {"status": "saved", "message_id": ast_msg.id}
+
+
+def _last_question_id(db, chat_id: int):
+    row = (db.query(models.Message.id)
+           .filter(models.Message.chat_id == chat_id, models.Message.role == "user")
+           .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+    return row[0] if row else None
+
+
+@router.post("/session/{chat_id}/stop")
+def stop_answer(
+    chat_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Stops the answer being written in the chat (the phones' Stop: closing the connection no longer stops it). What
+    was written so far is saved with status "stopped"; nothing to stop is no error."""
+    chat_obj = (
+        db.query(models.Chat)
+        .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
+        .filter(models.Chat.id == chat_id, household.chat_visible(current_user.id))
+        .first()
+    )
+    if not chat_obj:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    runs = answer_runs.stop_chat(chat_obj.id, "stopped by the user", wait=5.0)
+    saved = [r.message_id for r in runs if r.message_id is not None]
+    return {"stopped": bool(runs), "message_id": saved[-1] if saved else None, **answer_runs.answer_state(chat_obj.id)}
 
 
 @router.post("/")
@@ -1215,6 +1260,16 @@ async def chat(
             db.add(chat_obj)
             db.commit()
             db.refresh(chat_obj)
+
+        # ---- An answer still being written in this chat (its asker left without Stop) ends with what it has and is
+        # saved before the new question, so it stands under its own question (services/answer_runs.py)
+        if req.chat_id and not req.compare and answer_runs.active(chat_obj.id):
+            await asyncio.to_thread(answer_runs.stop_chat, chat_obj.id, "new question", 5.0)
+
+        # ---- An answer still being written in this chat (its asker left without Stop) ends with what it has and is
+        # saved before the new question, so it stands under its own question (services/answer_runs.py)
+        if req.chat_id and not req.compare and answer_runs.active(chat_obj.id):
+            await asyncio.to_thread(answer_runs.stop_chat, chat_obj.id, "new question", 5.0)
 
         # ---- Persist user message (a comparison asks the question that is saved already)
         if not req.compare:
@@ -2072,13 +2127,24 @@ LANGUAGE & WRITING QUALITY
                                              _answer_code, _top_source)
 
         if req.stream:
-            def generate():
-                full_response = ""
+            # The model is read by a worker of its own that always writes the answer to the end and saves it (unless
+            # the user stops it): a phone that loses its connection or goes to the background fetches the whole answer
+            # from the chat later (services/answer_runs.py, docs/phone-answer-api.md). The response relays the pieces.
+            question_id = None
+            if not req.compare:
+                last_q = (db.query(models.Message.id)
+                          .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
+                          .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+                question_id = last_q[0] if last_q else None
+            chat_id_ = chat_obj.id
+
+            def produce(run):
                 # the model's reasoning and copies of the instructions never reach the user (2.7.0 rc1 §50), nor a raw
                 # passage or a tool result the model wrote itself (§54)
                 clean = _answer_stream()
+                stream_ = None
                 try:
-                    for chunk in llm_service.generate_chat(
+                    stream_ = llm_service.generate_chat(
                         model_name,
                         messages,
                         stream=True,
@@ -2086,66 +2152,111 @@ LANGUAGE & WRITING QUALITY
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
                         base_url=req.base_url
-                    ):
-                        out = clean.feed(chunk)
-                        if out:
-                            full_response += out
-                            yield out
-                    out = clean.finish()
-                    if out:
-                        full_response += out
-                        yield out
+                    )
+                    cut = False
+                    for chunk in stream_:
+                        if run.stopped:
+                            cut = True
+                            break
+                        if run.over_time():
+                            run.stop("time limit")
+                            logger.warning("answer of chat %s stopped after %.0f s (the time limit)", chat_id_,
+                                           run.max_seconds)
+                            cut = True
+                            break
+                        run.emit(clean.feed(chunk))
+                    if cut:
+                        # what the sanitizer still holds back of the text so far, checked as at an error
+                        out = clean.sanitizer.finish()
+                        if clean.guard:
+                            out = clean.guard.feed(out) + clean.guard.finish()
+                        run.emit(out)
+                        run.status = answer_runs.STOPPED
+                    else:
+                        run.emit(clean.finish())
+                        run.status = answer_runs.COMPLETE
                 except Exception as e:
                     out = clean.sanitizer.finish()
                     if clean.guard:
                         out = clean.guard.feed(out) + clean.guard.finish()
-                    if out:
-                        full_response += out
-                        yield out
-                    yield f"\n\nError generating response: {str(e)}"
+                    run.emit(out)
+                    run.error = str(e)
+                    run.status = answer_runs.ERROR
+                    # shown to the asker, not saved (an error must not be replayed into later prompts)
+                    run.emit(f"\n\nError generating response: {str(e)}", keep=False)
                 finally:
-                    if full_response:
-                        from app.db.session import SessionLocal
-                        local_db = SessionLocal()
+                    close = getattr(stream_, "close", None)
+                    if close:
                         try:
-                            # Check if the frontend already saved a partial message
-                            existing = (
-                                local_db.query(models.Message)
-                                .filter(
-                                    models.Message.chat_id == chat_obj.id,
-                                    models.Message.role == "assistant",
-                                )
-                                .order_by(models.Message.created_at.desc())
-                                .first()
+                            close()   # a stopped answer: the connection to the model is closed, Ollama stops too
+                        except Exception:
+                            pass
+                    _save_answer(run)
+
+            def _save_answer(run):
+                full_response = run.text
+                if not full_response:
+                    return
+                if req.compare:
+                    return  # a second answer to compare is not saved ("Keep this answer" saves it)
+                from app.db.session import SessionLocal
+                with run.lock:
+                    if run.skip_save:
+                        logger.info("Skipping save — /save-partial saved the stopped answer of chat %s.", chat_id_)
+                        return
+                    local_db = SessionLocal()
+                    try:
+                        # Check if the frontend already saved a partial message
+                        existing = (
+                            local_db.query(models.Message)
+                            .filter(
+                                models.Message.chat_id == chat_id_,
+                                models.Message.role == "assistant",
                             )
-                            # Get the last user message to compare ordering
-                            last_user = (
-                                local_db.query(models.Message)
-                                .filter(
-                                    models.Message.chat_id == chat_obj.id,
-                                    models.Message.role == "user",
-                                )
-                                .order_by(models.Message.created_at.desc())
-                                .first()
+                            .order_by(models.Message.created_at.desc())
+                            .first()
+                        )
+                        # Get the last user message to compare ordering
+                        last_user = (
+                            local_db.query(models.Message)
+                            .filter(
+                                models.Message.chat_id == chat_id_,
+                                models.Message.role == "user",
                             )
-                            # Only save if no assistant message exists after the last user message
-                            if req.compare:
-                                pass  # a second answer to compare is not saved ("Keep this answer" saves it)
-                            elif not existing or (last_user and existing.created_at < last_user.created_at):
-                                ast_msg = models.Message(
-                                    chat_id=chat_obj.id,
-                                    role="assistant",
-                                    content=full_response,
-                                    sources=_sources_used(sources_json, full_response, [ws_context, kb_context]),
-                                )
-                                local_db.add(ast_msg)
-                                local_db.commit()
-                            else:
-                                logger.info("Skipping duplicate save — assistant message already exists (likely saved by /save-partial).")
-                        except Exception as save_err:
-                            logger.error(f"Failed to save assistant message: {save_err}")
-                        finally:
-                            local_db.close()
+                            .order_by(models.Message.created_at.desc(), models.Message.id.desc())
+                            .first()
+                        )
+                        if last_user and question_id is not None and last_user.id != question_id:
+                            # a newer question came meanwhile: this answer would stand under it
+                            logger.warning("Not saving the answer of chat %s: a newer question was asked meanwhile.",
+                                           chat_id_)
+                        # Only save if no assistant message exists after the last user message
+                        elif not existing or (last_user and existing.created_at < last_user.created_at):
+                            ast_msg = models.Message(
+                                chat_id=chat_id_,
+                                role="assistant",
+                                content=full_response,
+                                sources=_sources_used(sources_json, full_response, [ws_context, kb_context]),
+                                status=None if run.status == answer_runs.COMPLETE else run.status,
+                            )
+                            local_db.add(ast_msg)
+                            local_db.commit()
+                            run.message_id = ast_msg.id
+                            if run.status != answer_runs.COMPLETE:
+                                logger.info("Saved the %s answer of chat %s (%s).", run.status, chat_id_,
+                                            run.stop_reason or run.error or "")
+                        else:
+                            logger.info("Skipping duplicate save — assistant message already exists (likely saved by /save-partial).")
+                    except Exception as save_err:
+                        logger.error(f"Failed to save assistant message: {save_err}")
+                    finally:
+                        local_db.close()
+
+            run = answer_runs.AnswerRun(chat_id_, compare=bool(req.compare), question_id=question_id).start(produce)
+
+            def generate():
+                # leaving this early (the client went away) does not stop the answer: the worker goes on and saves it
+                yield from run.pieces()
 
             return StreamingResponse(
                 generate(),
@@ -2555,18 +2666,42 @@ def get_session(
     if not chat_obj:
         raise HTTPException(status_code=404, detail="Chat not found")
 
+    # the state before the messages: an answer saved in between is then in the messages, not lost
+    state = answer_runs.answer_state(chat_obj.id)
+    run = answer_runs.latest(chat_obj.id)
     messages = (
         db.query(models.Message)
         .filter(models.Message.chat_id == chat_id)
         .order_by(models.Message.created_at.asc())
         .all()
     )
+    out = [{"role": m.role, "content": m.content, "timestamp": m.created_at.isoformat(), "id": m.id, "feedback": m.feedback,
+            "sources": json.loads(m.sources) if m.sources else None, "status": m.status or answer_runs.COMPLETE}
+           for m in messages]
+    if state["generating"] and run is not None and _not_answered(messages, run.question_id):
+        # the answer being written, as far as it is (docs/phone-answer-api.md): no id yet, it is saved when done
+        out.append({"role": "assistant", "content": run.text, "timestamp": None, "id": None, "feedback": None,
+                    "sources": None, "status": answer_runs.GENERATING})
     return {
         "chat_id": chat_obj.id,
         "title": chat_obj.title or "Untitled Chat",
-        "messages": [{"role": m.role, "content": m.content, "timestamp": m.created_at.isoformat(), "id": m.id, "feedback": m.feedback,
-                      "sources": json.loads(m.sources) if m.sources else None} for m in messages],
+        "messages": out,
+        **state,
     }
+
+
+def _not_answered(messages, question_id) -> bool:
+    """No assistant message after the question (the newest user message when its id is not known)."""
+    seen = question_id is None
+    answered = False
+    for m in messages:
+        if m.role == "user":
+            if question_id is None or m.id == question_id:
+                seen, answered = True, False
+            continue
+        if seen and m.role == "assistant":
+            answered = True
+    return seen and not answered
 
 
 @router.post("/sessions/{workspace_id}")
@@ -2752,6 +2887,7 @@ def get_chat_messages(
             "content": m.content,
             "created_at": m.created_at.isoformat() if m.created_at else None,
             "feedback": m.feedback,
+            "status": m.status or answer_runs.COMPLETE,
         }
         for m in messages
     ]
