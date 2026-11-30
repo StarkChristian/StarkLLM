@@ -75,6 +75,8 @@ struct PhoneLinkTests {
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
         #expect(try await link.chats(workspaceID: 1).map(\.title) == ["Strom"])
         #expect(try await link.session(chatID: 42).lines == [ChatLine(role: "user", text: "Hallo")])
+        try await link.stopAnswer(chatID: 42)
+        #expect(pc.requests.last?.method == .POST && pc.requests.last?.uri == "/api/v1/chat/session/42/stop")
         try await link.deleteChat(chatID: 42)
         #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
     }

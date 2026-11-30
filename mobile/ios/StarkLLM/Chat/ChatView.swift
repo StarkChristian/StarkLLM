@@ -36,7 +36,7 @@ struct ChatView: View {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
                 WaitingInChat(pc: pc, chat: model)
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping, send: { model.send() }, stop: model.stop)
             }
             .bottomBar()
         }
@@ -44,12 +44,15 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AskOptions(pc: pc) }
         .toolbar(.hidden, for: .tabBar)
-        .task { await model.load() }
+        .task { await model.appear() }
         .onAppear { pc.shownChat = model }
-        .onDisappear { if pc.shownChat === model { pc.shownChat = nil } }
+        .onDisappear {
+            if pc.shownChat === model { pc.shownChat = nil }
+            model.leave()
+        }
         .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.recover() } }
+            if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
     }
 
@@ -113,6 +116,14 @@ private struct AnswerView: View {
             } else {
                 MarkdownView(text: line.text)
             }
+            if line.streaming && !line.text.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -200,6 +211,7 @@ struct InputBar: View {
     let workspace: Workspace?
     @Binding var text: String
     let answering: Bool
+    var stopping = false
     let send: () -> Void
     let stop: () -> Void
     @State private var dictation = DictationModel()
@@ -234,7 +246,7 @@ struct InputBar: View {
                 .lineLimit(1...6)
                 .padding(.vertical, 11)
             if answering {
-                round("stop.fill", label: "stop", action: stop)
+                round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
             } else if empty {
                 HoldToTalk(dictation: dictation) {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
