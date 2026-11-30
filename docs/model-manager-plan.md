@@ -1,7 +1,6 @@
 # Plan: the "Models" section
 
-Status: **plan, one point open for the owner** (30 November 2026, after 2.7.0; see [Open and answered](#open-and-answered)):
-the file formats of the first version.
+Status: **plan, the owner's decisions are settled** (30 November 2026, after 2.7.0; see [Decisions](#decisions)).
 
 The goal: a person who knows nothing about AI models opens Settings › Models, sees which models really run on this PC
 and how fast, reads what each is good and bad at, presses Install, and can use it. Nothing about the PC is sent anywhere.
@@ -14,6 +13,7 @@ Decisions by the owner (30 November 2026):
 4. Download with progress and resume, then automatic setup.
 5. Abliterated models are only the user's own choice: the app does not introduce, list or recommend them.
 6. Installing and deleting the shared models is for the administrator only.
+7. The first version installs GGUF only.
 
 The NPU (#195) is not used here for now. The section shows it when that work reports one, and does not count it in the
 hardware rules.
@@ -237,7 +237,8 @@ twice and its own resume code, so it is not built.
 Models outside the catalog stay possible in "All models" (the present field), as **unverified**:
 `name[:tag]` of the Ollama library, or `hf.co/<owner>/<repo>[:<quantization>]`. Names with another registry stay
 accepted as today: a user may install any model, and the network log names the host. Manifest, license, disk and fit are
-shown as far as they can be read; the file format rule is open (see the end). The digest is recorded after the download and shown, because there is no list to compare with.
+shown as far as they can be read; only GGUF is installed (a manifest with another
+model format is refused with a message that says so). The digest is recorded after the download and shown, because there is no list to compare with.
 
 **Search in Hugging Face is not part of this plan**: it would send what the user types, and its results are not curated.
 
@@ -245,8 +246,8 @@ shown as far as they can be read; the file format rule is open (see the end). Th
 
 | Rule | How it is enforced |
 |---|---|
-| Only GGUF (and safetensors as a format without code); never pickle, `.bin`, `.pt`, archives | an allow-list on the manifest's layer types and, for Hugging Face, on the file name; the GGUF magic is Ollama's check on import |
-| Safetensors | allowed by the rule, **proposal: not offered in the first version** (open, owner decision: narrower than his): Ollama's current safetensors import is tied to MLX quantization, and GGUF exists for the models considered. The message says so |
+| Only GGUF; never safetensors (first version), pickle, `.bin`, `.pt`, archives | an allow-list on the manifest's layer types and, for Hugging Face, on the file name; the GGUF magic is Ollama's check on import |
+| Safetensors | not in the first version (decision by the owner): Ollama's current safetensors import is tied to MLX quantization, and GGUF exists for the models considered. The message says so |
 | No remote code | StarkLLM and Ollama run no Python of a model repository. Templates and parameters come with the model and are pinned for catalog models |
 | Pinned files | the digest in the signed catalog; Hugging Face entries also pin the commit, and gated or private repositories are not listed (no tokens are stored) |
 | License before download | name, link and "commercial use: yes / with conditions / no" on the card; a tick is needed where the license has conditions |
@@ -341,12 +342,13 @@ In this order; each is small, tested and useful alone. Class as in `CHANGES.md`.
 | 7 | Hugging Face entries in the catalog (`hf.co/...` pulls with pinned digest) and unverified `hf.co` names | R |
 | 8 | not in the first version: "Look for a newer list" | R |
 
-## Open and answered
+## Decisions
 
-Open, owner decision: **file formats of the first version** (GGUF only, or safetensors too).
+Decided by the owner on 30 November 2026:
 
-Decided by the owner on 30 November 2026: abliterated models only as the user's own choice (not introduced, listed or
-recommended); install and delete for the administrator only.
+- **Abliterated models**: only the user's own choice (not introduced, listed or recommended).
+- **Install and delete**: administrator only.
+- **File format**: GGUF only in the first version.
 
 Answered by the coordinator on 30 November 2026:
 
