@@ -1217,6 +1217,7 @@
   "The web task was stopped.": "La tarea web se detuvo.",
   "The web task was not finished.": "La tarea web no se terminó.",
   "Web tasks are off while StarkLLM is fully offline": "Las tareas web están desactivadas mientras StarkLLM está totalmente sin conexión",
+  "Web tasks and the terminal are not available on the Mac yet.": "Las tareas web y el terminal todavía no están disponibles en Mac.",
   "StarkLLM does the task on websites in its own browser window": "StarkLLM hace la tarea en sitios web en su propia ventana de navegador",
   "Web task ON": "Tarea web ACTIVADA",
   "Web task": "Tarea web",

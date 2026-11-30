@@ -1217,6 +1217,7 @@
   "The web task was stopped.": "网页任务已停止。",
   "The web task was not finished.": "网页任务未完成。",
   "Web tasks are off while StarkLLM is fully offline": "StarkLLM 完全离线时，网页任务已关闭",
+  "Web tasks and the terminal are not available on the Mac yet.": "网页任务和终端目前在 Mac 上尚不可用。",
   "StarkLLM does the task on websites in its own browser window": "StarkLLM 在自己的浏览器窗口中于网站上完成任务",
   "Web task ON": "网页任务已开启",
   "Web task": "网页任务",

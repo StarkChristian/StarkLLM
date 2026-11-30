@@ -1217,6 +1217,7 @@
   "The web task was stopped.": "تم إيقاف مهمة الويب.",
   "The web task was not finished.": "لم تكتمل مهمة الويب.",
   "Web tasks are off while StarkLLM is fully offline": "مهام الويب متوقفة أثناء وضع StarkLLM دون اتصال بالكامل",
+  "Web tasks and the terminal are not available on the Mac yet.": "مهام الويب والطرفية غير متاحة على أجهزة Mac بعد.",
   "StarkLLM does the task on websites in its own browser window": "ينفّذ StarkLLM المهمة على المواقع في نافذة المتصفح الخاصة به",
   "Web task ON": "مهمة الويب مفعّلة",
   "Web task": "مهمة ويب",

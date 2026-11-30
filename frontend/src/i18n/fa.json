@@ -1217,6 +1217,7 @@
   "The web task was stopped.": "کار وب متوقف شد.",
   "The web task was not finished.": "کار وب تمام نشد.",
   "Web tasks are off while StarkLLM is fully offline": "تا وقتی StarkLLM کاملاً آفلاین است، کارهای وب خاموش هستند",
+  "Web tasks and the terminal are not available on the Mac yet.": "وظایف وب و ترمینال هنوز روی مک در دسترس نیستند.",
   "StarkLLM does the task on websites in its own browser window": "StarkLLM کار را در وب‌سایت‌ها در پنجرهٔ مرورگر خودش انجام می‌دهد",
   "Web task ON": "کار وب روشن",
   "Web task": "کار وب",

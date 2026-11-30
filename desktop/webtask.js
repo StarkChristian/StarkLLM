@@ -27,6 +27,7 @@ const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const { PAGE_SCRIPT } = require('./webtask-page');
 const { getShared } = require('./netguard');
+const { featureOn } = require('./platform-features');
 const { t, language } = require('./i18n');
 
 const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
@@ -625,6 +626,7 @@ function registerBar() {
 
 // open StarkLLM's browser for the user's own use (no task): the start page in a tab
 function openBrowserForUser() {
+  if (!featureOn('webTasks')) return { error: 'not-on-mac' };
   const w = openWindow();
   if (!tabs.count) newTab('user', START_PAGE);
   w.show();
@@ -913,6 +915,7 @@ function killTree(child) {
 // one command in the project folder: PowerShell on Windows, bash elsewhere; no input; ends after the time limit,
 // when the task is stopped, or when StarkLLM quits (with every program it started)
 function runCommand(command, { cwd, timeoutMs, signal }) {
+  if (!featureOn('terminal')) return Promise.reject(new Error('the terminal is off on this system'));
   return new Promise((resolve) => {
     const win32 = process.platform === 'win32';
     const child = win32
@@ -995,6 +998,7 @@ async function stopScheduledRun() {
 
 // One scheduled task, in a hidden window, looking only: every question is answered "no" by itself.
 async function runScheduled(id, { log = () => {}, notify = true } = {}) {
+  if (!featureOn('webTasks')) return { error: 'not-on-mac' };
   const s = readSchedules().find((x) => x.id === id);
   if (!s) return { error: 'unknown' };
   if (current || userStarting) return { error: 'busy' };
@@ -1064,7 +1068,7 @@ function shutdown() {
 }
 
 function startScheduler(log) {
-  if (scheduleTimer) return;
+  if (scheduleTimer || !featureOn('webTasks')) return;
   const tick = async () => {
     if (current || getShared().isOffline()) return;
     const due = schedule.dueSchedules(readSchedules(), new Date());
@@ -1089,6 +1093,8 @@ function register(ipcMain, { fromApp, log = () => {} }) {
   ipcMain.handle('webtask:start', allowed(async (event, opts = {}) => {
     const task = String(opts.task || '').trim().slice(0, 2000);
     const model = String(opts.model || '').trim();
+    // a terminal task is a web task with a folder: neither starts where its feature is off (platform-features.js)
+    if (!featureOn('webTasks') || (opts.folder && !featureOn('terminal'))) return { error: 'not-on-mac' };
     if (!task) return { error: 'empty' };
     if (!model) return { error: 'no-model' };
     if (current && current.scheduled) {
@@ -1177,6 +1183,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
 
   // The terminal: the user chooses the project folder in the system's folder dialog (StarkLLM never picks one itself)
   ipcMain.handle('webtask:choose-folder', allowed(async (event) => {
+    if (!featureOn('terminal')) return { error: 'not-on-mac' };
     const parent = BrowserWindow.fromWebContents(event.sender);
     const r = await dialog.showOpenDialog(parent, { title: t('Choose the project folder for the terminal'), properties: ['openDirectory'] });
     if (r.canceled || !r.filePaths || !r.filePaths[0]) return { canceled: true };
@@ -1202,6 +1209,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     return { schedules: readSchedules() };
   }));
   ipcMain.handle('webtask:schedule-add', allowed(async (_event, opts = {}) => {
+    if (!featureOn('webTasks')) return { error: 'not-on-mac' };
     const list = readSchedules();
     if (list.length >= schedule.MAX_SCHEDULES) return { error: 'too-many' };
     const s = schedule.makeSchedule(opts);
