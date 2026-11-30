@@ -1,8 +1,7 @@
 # Plan: the "Models" section
 
-Status: **plan, three points open for the owner** (30 November 2026, after 2.7.0; see [Open and answered](#open-and-answered)):
-abliterated models, administrator-only install and delete, GGUF only in the first version. Nothing of these three is built.
-Only plain bug fixes go on.
+Status: **plan, one point open for the owner** (30 November 2026, after 2.7.0; see [Open and answered](#open-and-answered)):
+the file formats of the first version.
 
 The goal: a person who knows nothing about AI models opens Settings › Models, sees which models really run on this PC
 and how fast, reads what each is good and bad at, presses Install, and can use it. Nothing about the PC is sent anywhere.
@@ -13,8 +12,8 @@ Decisions by the owner (30 November 2026):
 2. A curated, signed catalog that is updated with releases: size, languages, strengths and weaknesses, license.
 3. Sources: the Ollama library and Hugging Face. Only safe formats (GGUF, safetensors; never pickle), checksum verified.
 4. Download with progress and resume, then automatic setup.
-5. Abliterated models only in a separate "Advanced" part with a clear warning, never recommended automatically.
-   **Open, owner decision:** his agreement rested on a wrong summary and is asked again.
+5. Abliterated models are only the user's own choice: the app does not introduce, list or recommend them.
+6. Installing and deleting the shared models is for the administrator only.
 
 The NPU (#195) is not used here for now. The section shows it when that work reports one, and does not count it in the
 hardware rules.
@@ -44,9 +43,9 @@ From reading the code; each gets a test that fails before the fix.
   with `qwen3:4b` installed, `qwen3:14b` counts as installed. The "Active" mark in the dialog has the same fault.
 - **The network log can name the wrong host.** Ollama accepts names such as `hf.co/owner/repo:tag` or another
   registry's address. The field takes any name, and the pull is always recorded as `registry.ollama.ai`. The fix
-  corrects the log; refusing other registries (below) changes what users can do, so it is a proposal for PR 5.
-- **Any signed-in account can download and delete models** that all accounts share. (Open, owner decision: a limit changes
-  what existing accounts can do.)
+  corrects the log; which names are accepted does not change.
+- **Any signed-in account can download and delete models** that all accounts share. (Now the
+  administrator only.)
 - **The free disk space is the one of the app start**, so after a few downloads the fit rules use a number that is too
   large.
 - Success and delete messages in the dialog are English only.
@@ -103,7 +102,6 @@ recommendation is computed from the catalog (PR 3). The desktop app reads the sa
       "strengths": ["documents", "many_languages"],
       "weaknesses": ["no_images"],
       "capabilities": ["tools", "thinking"],
-      "section": "standard",
       "quality": { "chat": 70, "evidence": "eval/<run>" },
       "min_ollama": "<version tested>"
     }
@@ -117,7 +115,6 @@ recommendation is computed from the catalog (PR 3). The desktop app reads the sa
   `{ "type": "huggingface", "repo": "Qwen/Qwen3-8B-GGUF", "revision": "<commit>", "file": "Qwen3-8B-Q4_K_M.gguf", "tag": "Q4_K_M" }`.
 - **model_digest**: SHA-256 of the model file, checked before and after the download. Further layers that change what
   the model does (image projector, template, parameters, adapter) are pinned in `layers` as `{ type: digest }`.
-- **section**: `standard` or `advanced`. Only `standard` can be recommended; the code checks it and so does a test.
 - **strengths, weaknesses**: codes from a fixed list (`documents`, `images`, `fast`, `careful`, `code`, `maths`,
   `many_languages`, `small_vocabulary`, `slow_without_gpu`, `no_images`, `weak_in_languages`, `no_tools`, `thinks_long` ...).
   Each code is one sentence in all languages, so a new model needs no new translation and nobody writes advertising text.
@@ -152,7 +149,7 @@ entry only with that license shown.
   one script, `desktop/build/sign-catalog.js`, run on the owner's PC with the release. CI only verifies.
 - The app ships the catalog of its release. An unsigned, changed or malformed file is refused with a clear message, and
   the section then shows the installed models only. There is no setting to skip the check.
-- **Updates come with app releases.** As a later option (PR 9): a "Look for a newer list" button that fetches the two files
+- **Updates come with app releases.** As a later option (PR 8): a "Look for a newer list" button that fetches the two files
   of the newest release from `github.com`, only on click, off while fully offline. It accepts only a valid signature and a
   **higher serial** than both the shipped and the stored one, so an old list cannot be played back.
 - A catalog holds data only. Names, digests and hosts are checked against strict patterns; no HTML, no URLs other than
@@ -168,7 +165,7 @@ The rules in `model_fit.py` stay; three things change.
    `file + bytes_per_token × context + 0.5 GB`, with the context StarkLLM would use for that model. Without
    `bytes_per_token` (models not in the catalog) the 15 % rule stays. PR 211 (context per model) touches the same numbers,
    so PR 2 comes after it or uses its function.
-2. **The recommendation is computed**, not read from a tier table: among `standard`, measured models with fit "good" and
+2. **The recommendation is computed**, not read from a tier table: among the measured models of the catalog with fit "good" and
    room for the context, the highest quality for the role; a model with fit "tight" only when none is good, and it says so.
    For a 16 GB card this may give a larger model than today's tier; that needs the measurements first.
 3. **Free memory** (video and main) is a warning ("close other programs"), not a reason to refuse: it changes all the time.
@@ -238,9 +235,9 @@ twice and its own resume code, so it is not built.
    If the test answer fails for lack of memory, the page says so and offers the next smaller model.
 
 Models outside the catalog stay possible in "All models" (the present field), as **unverified**:
-`name[:tag]` of the Ollama library, or `hf.co/<owner>/<repo>[:<quantization>]`. Other registries and addresses are refused
-(today they are accepted). The same limits apply: manifest first, only GGUF layers, license shown, disk and fit checked. The
-digest is recorded after the download and shown, because there is no list to compare with.
+`name[:tag]` of the Ollama library, or `hf.co/<owner>/<repo>[:<quantization>]`. Names with another registry stay
+accepted as today: a user may install any model, and the network log names the host. Manifest, license, disk and fit are
+shown as far as they can be read; the file format rule is open (see the end). The digest is recorded after the download and shown, because there is no list to compare with.
 
 **Search in Hugging Face is not part of this plan**: it would send what the user types, and its results are not curated.
 
@@ -254,49 +251,18 @@ digest is recorded after the download and shown, because there is no list to com
 | Pinned files | the digest in the signed catalog; Hugging Face entries also pin the commit, and gated or private repositories are not listed (no tokens are stored) |
 | License before download | name, link and "commercial use: yes / with conditions / no" on the card; a tick is needed where the license has conditions |
 | Cloud models (`:cloud`) | never in the list; the existing offline and phone rules stay |
-| Who may (open, owner decision) | install, delete, change the advanced switch: administrator (the first account). Choosing an installed model: everyone |
+| Who may | install and delete: administrator (the first account; on a PC that started without sign-up and got accounts later, the first account that can sign in). Choosing an installed model: everyone |
 | A model file is still data read by a C++ program | GGUF parsers had security faults in the past. So: a minimum Ollama version, a hint when it is older, and no files from unknown addresses |
 | Delete | a confirmation naming the model and size; the model in use and the search (embedding) model of an existing index cannot be deleted without choosing another first |
 
-## Advanced: abliterated models
+## Models outside the list
 
-**Open, owner decision.** This part is a proposal and on hold: no catalog entries, no section, no warning text and no rule
-about tools is built until the owner has decided again.
+Decision by the owner (30 November 2026): the app does not introduce, list or recommend abliterated models (community
+copies with the refusals weakened or removed). A user may install any model, by its name in "All models", like any other
+model outside the catalog. There is no section, text or rule of its own for them.
 
-What they are: community copies in which the part of the model that refuses requests was weakened or removed. What users
-gain: fewer refusals for legitimate subjects such as medicine, law or fiction. What they lose: the publisher's safety
-training, and often some accuracy; nobody who published the original model checked the copy.
-
-- A separate part, "Advanced: models without refusals", closed by default and reachable only after an administrator has
-  switched it on once per installation, with the warning read and ticked. It is off for a new household member too: other
-  accounts can choose such a model only if the administrator allows it ("also for other accounts", off by default).
-- Never recommended, never in the first start, never chosen when another model is missing (`isModified` in `models.js`
-  stays; the same list goes to the engine and the test covers both). Never sorted above a standard model.
-- A lasting mark "Without refusals" on the card, in the model menu and in the chat header, in every language.
-- **Tools, terminal, connections and web tasks are off with such a model.** Documents and web pages can hold
-  instructions meant for the assistant. A model that refuses less is more likely to follow them, and those features act
-  on the PC. Chat and questions about documents work. (Open, owner decision.)
-- Detection for models the user installed elsewhere: the name pattern, or the base-model field of the GGUF when present. It is
-  a hint and can miss renamed copies; the page does not claim otherwise.
-- Same checks as for all models: GGUF, pinned digest, license, fit. At most three entries, each the abliterated copy
-  of a model that is in the standard list, so the comparison is visible. Candidates to look at (by downloads on Hugging Face
-  today; nothing about their quality was checked): `huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF`,
-  `mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF`.
-- Links, descriptions and examples stay neutral: no "uncensored" advertising, no example requests.
-
-Warning text (English source; translated and reviewed like every text):
-
-> **Models without refusals**
-> These are changed copies of well-known models. Their publisher removed most of the safety training, so they answer
-> requests that the original model refuses.
-> - Answers can be wrong, harmful or illegal to follow, and sound just as sure as correct ones.
-> - The company that made the original model did not check this copy.
-> - You are responsible for what you ask for and how you use the answers. They are not suitable for children.
-> - Tools, the terminal, connections and web tasks are switched off with these models.
->
-> For letters and documents the recommended models are the better choice.
->
-> ☐ I am an adult and have understood this.
+What exists stays: such a model is never chosen automatically (`isModified` in `desktop/models.js`). The catalog has none,
+and a test keeps it so.
 
 ## User interface
 
@@ -313,13 +279,12 @@ model hub dialog becomes a shortcut to it (side bar, search, first start), so th
    Use, Delete. Total disk use.
 5. **Downloads**: progress, pause, continue, cancel; also a small line in the side bar while one runs.
 6. **All models**: the field for a name, with the "unverified" note.
-7. **Advanced**: as above.
 
 The card: name, publisher, size, fit badge (existing), speed, "Good at" and "Weak at" (two or three sentences each from the
 codes), languages, license, details (quantization, digest, source, context).
 
 Keyboard and screen reader as in `docs/accessibility.md`: progress announced at most every 10 %, the fit never by colour
-alone. A normal account sees the page without Install, Delete and Advanced and with "Ask the administrator".
+alone. A normal account sees the page without Install and Delete and with "Ask the administrator".
 
 ## Languages
 
@@ -339,7 +304,7 @@ download: the IP address and which model. New rows in [privacy-network.md](priva
 |---|---|---|---|---|
 | Check of the model's manifest (by the engine) | `registry.ollama.ai` or `huggingface.co` | Install pressed | `model_manifest` | refused |
 | Model download by the local Ollama | `registry.ollama.ai` or, for Hugging Face models, `hf.co` / `huggingface.co`, and the file host each one redirects to | Install or Continue pressed | `model_download` (exists; host corrected) | refused, running jobs pause |
-| Newer list (PR 9) | `github.com` and its file host | "Look for a newer list" pressed | `model_catalog` | refused |
+| Newer list (PR 8) | `github.com` and its file host | "Look for a newer list" pressed | `model_catalog` | refused |
 
 Ollama downloads outside StarkLLM's network layer, as today: StarkLLM announces and records the host it asked for, and the
 page says that the file host is chosen by the publisher's server. License links open in the user's browser.
@@ -347,16 +312,15 @@ The website's privacy page and `verify-privacy.md` get the same lines in PR 5.
 
 ## Tests
 
-- **Catalog**: schema, patterns, unique ids, every code translated, only `standard` recommended, sizes and digests present;
+- **Catalog**: schema, patterns, unique ids, every code translated, sizes and digests present;
   signature good / changed byte / wrong key / missing / older serial, in Python and Node with the same test vectors. CI
   fails when the catalog changed without a valid signature (a test key in pull requests, the real key on release).
 - **Fit**: the table above as fixtures (no card 8/16/32, integrated, 6, 8, 12, 16, 24 GB; AMD; unknown card), new context
-  rule, recommended model per profile, "never recommends fit no, unmeasured or advanced".
+  rule, recommended model per profile, "never recommends fit no or an unmeasured model", no catalog name that `isModified` matches.
 - **Download** against a fake Ollama and registry on this PC: progress, pause, resume, cancel, restart of the engine,
   network error, changed manifest (nothing pulled), wrong digest (deleted), disk full, offline, two jobs, not an
-  administrator, names that point to other hosts, a layer type that is not GGUF.
+  administrator, a name with another host (logged as that host), a layer type that is not allowed.
 - **UI**: failed pull is not success, installed by exact name, RTL runs, normal account, warning must be ticked.
-- **Advanced**: not in the recommendation, the first start or a fallback; tools refused in the engine, not only hidden.
 - **Network**: `test_network_layer.py` and `netguard.test.js` with the new hosts; the run with `--network none`.
 - **Real runs before release**: a Windows PC without a graphics card and one with, engine native and in Docker, one
   Ollama and one Hugging Face model, interrupted once. Graphics-card runs are scheduled with the coordinator.
@@ -368,28 +332,25 @@ In this order; each is small, tested and useful alone. Class as in `CHANGES.md`.
 | PR | Content | Class |
 |---|---|---|
 | 0 | this plan | S |
-| 1 | the faults found above, each on its own: failed pull and translated messages [2.7.1]; exact "installed"; host in the network log; free disk space of now. On hold: administrator for install and delete | F |
+| 1 | the faults found above, each on its own: failed pull and translated messages [2.7.1]; exact "installed"; host in the network log; free disk space of now.; administrator for install and delete | F |
 | 2 | fit rules: context per model, warning for free memory; new fixtures (after PR 211 or on its function, because both need the same context size) | F |
 | 3 | catalog file, schema, Ed25519 check in engine and desktop, `sign-catalog.js`, codes and translations; the recommendation computed; `RECOMMENDED_MODELS` and tiers removed; first measured list | A |
 | 4 | speed: measured values stored, bandwidth table, estimate compared with real runs | F |
 | 5 | download jobs: manifest check, pause / resume / cancel, verification, setup; privacy rows; minimum Ollama version; Windows test | R |
 | 6 | Settings › Models page; the model hub becomes a shortcut; downloads in the side bar | F |
 | 7 | Hugging Face entries in the catalog (`hf.co/...` pulls with pinned digest) and unverified `hf.co` names | R |
-| 8 | on hold (owner decision): Advanced part: warning, switch, marks, tools off, entries | R |
-| 9 | not in the first version: "Look for a newer list" | R |
+| 8 | not in the first version: "Look for a newer list" | R |
 
 ## Open and answered
 
-Open, owner decision:
+Open, owner decision: **file formats of the first version** (GGUF only, or safetensors too).
 
-1. **Abliterated models**: everything about them (entries, section, warning, tools off).
-2. **Install and delete for the administrator only.** To consider: on a PC that started without sign-up and got accounts
-   later, nobody can sign in as the first ("local") account any more, so a plain rule would leave nobody who can install.
-3. **GGUF only in the first version** (safetensors later).
+Decided by the owner on 30 November 2026: abliterated models only as the user's own choice (not introduced, listed or
+recommended); install and delete for the administrator only.
 
 Answered by the coordinator on 30 November 2026:
 
 - **Catalog key**: on the owner's PC, used only with a release. The owner makes it; the pull request of the catalog brings
   the documented step and only a test key. No session creates the real key.
 - **Measurements**: on the MSI laptop, only in a slot the coordinator gives.
-- **Catalog updates**: only with app releases in the first version; PR 9 is not planned.
+- **Catalog updates**: only with app releases in the first version; PR 8 is not planned.
