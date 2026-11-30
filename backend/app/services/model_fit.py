@@ -18,6 +18,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -198,6 +199,12 @@ def _memory():
         except Exception:
             pass
         return 0, None
+    if sys.platform == "darwin":
+        # free memory stays unknown: macOS fills unused memory with its file cache, "free pages" say nothing (hardware.js)
+        try:
+            return int(os.sysconf("SC_PAGE_SIZE")) * int(os.sysconf("SC_PHYS_PAGES")), None
+        except (OSError, ValueError):
+            return 0, None
     try:
         info = {}
         with open("/proc/meminfo", encoding="utf-8") as f:
