@@ -33,7 +33,7 @@ MESSAGE_OVERHEAD = 4       # role markers and separators of one message in the c
 _CJK = re.compile("[⺀-⿟　-ヿ㄀-ㇿ㐀-䶿一-鿿ꥠ-꥿"
                   "가-퟿豈-﫿＀-￯\U00020000-\U0003134f]")
 # other scripts (Cyrillic, Greek, Arabic, Persian, Hebrew, Devanagari, Thai, ...): about 2.5 characters per token
-_OTHER_SCRIPT = re.compile("[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-﷿ﹰ-ﻼ]")
+_OTHER_SCRIPT = re.compile("[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-\ufdff\ufe70-\ufefc]")
 # digits: many local models (Qwen) make one token of every digit; amounts, IBANs and dates are full of them
 _DIGIT = re.compile(r"\d")
 LATIN_CHARS_PER_TOKEN = 3.5

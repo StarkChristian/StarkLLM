@@ -20,7 +20,7 @@ const CACHE_MS = 10 * 60 * 1000;
 const FAILED_CACHE_MS = 60 * 1000;
 
 const CJK = /[⺀-⿟　-ヿ㄀-ㇿ㐀-䶿一-鿿ꥠ-꥿가-퟿豈-﫿＀-￯]|[\ud840-\ud8bf][\udc00-\udfff]/g;
-const OTHER_SCRIPT = /[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-﷿ﹰ-ﻼ]/g;
+const OTHER_SCRIPT = /[Ͱ-῿Ⰰ-ⷿꙀ-ꣿיִ-\ufdff\ufe70-\ufefc]/g;
 const DIGIT = /\d/g;
 
 // The same estimate as context_budget.estimate_tokens: CJK 1 token/char, digits 1, other scripts chars/2.5, the rest chars/3.5.

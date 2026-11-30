@@ -17,7 +17,7 @@ test('the estimate matches the engine: CJK 1/char, digits 1, Latin chars/3.5', (
   assert.strictEqual(cs.estimateTokens('a'.repeat(350)), 100);
   assert.strictEqual(cs.estimateTokens('请问这封信是什么意思'), 10);
   assert.strictEqual(cs.estimateTokens('1234567890'), 10);
-  assert.strictEqual(cs.estimateTokens('ب'.repeat(25)), 10);
+  assert.strictEqual(cs.estimateTokens('\u0628'.repeat(25)), 10);
 });
 
 test('model limit, cache size and memory cap', () => {
