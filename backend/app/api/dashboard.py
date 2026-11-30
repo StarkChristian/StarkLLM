@@ -300,20 +300,21 @@ def _pages_by_where(collection, where: dict) -> dict:
 _DATES_CACHE: dict = {}
 
 
-def _dates_cached(text: str, order_hint=None, written=None):
+def _dates_cached(text: str, order_hint=None, written=None, reference=None):
     """find_dates for a page text, computed once per text (the home page is opened often, letters rarely change).
     order_hint: how the whole document writes slash dates, when the page alone does not show it. written: the date the
-    letter was written (ISO, from its first page), so page 2 also leaves out what happened before the letter."""
+    letter was written (ISO, from its first page), so page 2 also leaves out what happened before the letter. reference:
+    the day a date without a year is counted from (dates_service.letter_dates)."""
     from app.services.dates_service import find_dates
     import hashlib
     from datetime import date
-    # a date without a year ("bis zum 15.12.") is read relative to today when the letter has no date of its own
-    key = (date.today().isoformat() + str(order_hint) + str(written)
+    # a date without a year ("bis zum 15.12.") is read relative to today only when nothing else is known
+    key = (str(reference or date.today()) + str(order_hint) + str(written)
            + hashlib.sha1(text.encode("utf-8", "ignore")).hexdigest())
     if key not in _DATES_CACHE:
         if len(_DATES_CACHE) > 20000:
             _DATES_CACHE.clear()
-        _DATES_CACHE[key] = find_dates(text, order_hint=order_hint, written=written)
+        _DATES_CACHE[key] = find_dates(text, reference, order_hint, written)
     return _DATES_CACHE[key]
 
 
@@ -326,6 +327,7 @@ def date_choices(db, user_id: int) -> dict:
 def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb: bool = True):
     """The user's indexed documents, newest first, each with its indexed text per page: (items, pages_of).
     workspace_id limits it to one workspace (and the knowledge base when include_kb)."""
+    from app.services.dates_service import day_of
     from app.services.rag_service import rag_service
 
     q = (db.query(models.Document, models.Workspace)
@@ -349,12 +351,14 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
     for doc, ws in ws_docs:
         items.append({"scope": "ws", "id": doc.id, "workspace_id": ws.id, "workspace": ws.name, "filename": doc.filename,
                       "file_type": doc.file_type, "added": doc.created_at.isoformat() if doc.created_at else None,
+                      "day": day_of(doc.created_at),
                       "shared": bool(ws.shared), "added_by_id": doc.added_by,
                       "_where": ("ws", ws.id, {"source": doc.filepath})})
     for doc in kb_docs:
         added = doc.indexed_at or doc.created_at
         items.append({"scope": "kb", "id": doc.id, "workspace_id": None, "workspace": None, "filename": doc.file_name,
                       "file_type": doc.file_type, "added": added.isoformat() if added else None,
+                      "day": day_of(doc.created_at),  # not indexed_at: that moves with every re-indexing
                       "_where": ("kb", None, {"document_id": doc.id})})
     # newest first; at the same time stamp the later row first (Windows clocks tick in steps of about 15 ms, so two
     # documents added together can carry the same time on the engine without Docker)
@@ -446,7 +450,7 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
             # the amount it asked for is void: the chat's payment overview names it as such (§50 de-01: the old
             # dentist bill 286,83 EUR was listed next to the corrected 217,88 EUR)
             try:
-                old = document_facts_cached(pages, item["filename"])
+                old = document_facts_cached(pages, item["filename"], item.get("day"))
                 item["sender"] = (old.get("sender") or {}).get("value")
                 item["void_amount"] = letter_amount(old)
             except Exception:
@@ -462,7 +466,7 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
             item["ai_note"] = True  # the note is ignored: the letter's own dates and amounts stay (MSI §43)
         if "scam_signs" in kinds:
             item["suspicious"] = True  # a scam's "deadline" is not something to do
-            facts = document_facts_cached(pages, item["filename"])
+            facts = document_facts_cached(pages, item["filename"], item.get("day"))
             _describe_letter(item, facts, pages)
             item["is_letter"] = bool(facts.get("letter"))
             # the sum asked for: the labelled total comes first, a fee only when nothing else is asked, never a price per unit
@@ -470,7 +474,7 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
             item["asked_amount"] = next((a["value"] for a in asked if not a.get("role")), asked[0]["value"] if asked else None)
             item["excerpt"] = (pages.get(item["first_page"]) or "")[:700]
             continue
-        facts = document_facts_cached(pages, item["filename"])
+        facts = document_facts_cached(pages, item["filename"], item.get("day"))
         _describe_letter(item, facts, pages)
         if not counts_as_letter({"facts": facts, "file_type": item.get("file_type")}):
             continue
@@ -483,23 +487,20 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
         if fp:
             seen_fp[fp] = i
         refs = {_norm_ref(r["value"]) for r in facts.get("references", [])}
-        from app.services.dates_service import choose_reading, date_order_evidence, letter_date
-        hint = date_order_evidence(full)
-        written = letter_date(full)
-        for page, text in sorted(pages.items()):
-            for f in _dates_cached(text, hint, written):
-                d = choose_reading({**f.__dict__}, choices.get((item["scope"], item["id"], f.literal)))
-                latest = max([d["date"], *(d.get("readings") or {}).values()])  # an open date counts by its later reading
-                if latest < first.isoformat():
-                    continue
-                entry = {**d, "page": page, "passed": latest < today.isoformat(),
-                         "scope": item["scope"], "document_id": item["id"], "workspace_id": item["workspace_id"],
-                         "filename": item["filename"]}
-                reading = {"kind": d["kind"], "date": d["date"], "amount": d.get("amount"), "case": facts.get("case"), "refs": refs,
-                           "notice": bool(d.get("notice"))}
-                if any(same_deadline(reading, x["_reading"]) for x in dates):
-                    continue  # the photo of a letter, read slightly differently
-                dates.append({**entry, "_reading": reading})
+        from app.services.dates_service import choose_reading, letter_dates
+        for page, f in letter_dates(pages, item.get("day"), _dates_cached):
+            d = choose_reading({**f.__dict__}, choices.get((item["scope"], item["id"], f.literal)))
+            latest = max([d["date"], *(d.get("readings") or {}).values()])  # an open date counts by its later reading
+            if latest < first.isoformat():
+                continue
+            entry = {**d, "page": page, "passed": latest < today.isoformat(),
+                     "scope": item["scope"], "document_id": item["id"], "workspace_id": item["workspace_id"],
+                     "filename": item["filename"]}
+            reading = {"kind": d["kind"], "date": d["date"], "amount": d.get("amount"), "case": facts.get("case"), "refs": refs,
+                       "notice": bool(d.get("notice"))}
+            if any(same_deadline(reading, x["_reading"]) for x in dates):
+                continue  # the photo of a letter, read slightly differently
+            dates.append({**entry, "_reading": reading})
     for d in dates:
         d.pop("_reading")
     dates.sort(key=lambda d: (d["date"], d["filename"]))
@@ -548,7 +549,7 @@ def document_inbox(db, user_id: int) -> dict:
     choices = date_choices(db, user_id)
     docs = []
     for item, pages, is_replaced in zip(items, pages_of, replaced_documents(pages_of)):
-        facts = document_facts_cached(pages, item["filename"])
+        facts = document_facts_cached(pages, item["filename"], item.get("day"))
         if any(d.get("ambiguous") for d in facts.get("dates", [])):  # the user's choice is not part of the cached facts
             from app.services.dates_service import choose_reading
             facts = {**facts, "dates": [choose_reading(d, choices.get((item["scope"], item["id"], d.get("literal"))))
