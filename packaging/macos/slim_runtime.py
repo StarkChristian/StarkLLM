@@ -9,7 +9,7 @@ import shutil
 import sys
 
 PACKAGES = ("kubernetes", "piper/hebrew", "pandas/tests", "numpy/tests", "chromadb/test")  # must be there
-INSTALLERS = ("pip", "pip-*.dist-info", "setuptools", "setuptools-*.dist-info", "_distutils_hack", "distutils-precedence.pth")
+INSTALLERS = ("pip", "pip-*.dist-info", "setuptools", "setuptools-*.dist-info", "_distutils_hack", "distutils-precedence.pth", "bin")
 STDLIB = ("test", "idlelib", "tkinter", "turtledemo", "ensurepip", "lib2to3", "config-3.11-darwin", "lib-dynload/_tkinter*.so", "lib-dynload/_test*.so")
 OTHER = ("include", "share", "lib/pkgconfig", "lib/tcl*", "lib/tk*", "lib/itcl*", "lib/thread*", "lib/libtcl*", "lib/libtk*")
 
