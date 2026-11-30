@@ -5,6 +5,7 @@ on Windows is simulated too: renaming the folder fails, and one file in it canno
 import os
 import shutil
 import sqlite3
+import threading
 from datetime import datetime, timedelta
 
 import pytest
@@ -91,13 +92,17 @@ def staged(tmp_path, backup, name="live"):
 
 
 def cut_power(monkeypatch, at, after):
-    """Cut the power at the n-th file operation: before it happens, or right after it happened."""
-    count = {"n": 0}
+    """Cut the power at the n-th file operation: before it happens, or right after it happened. Only the operations of
+    the restore itself count, that is of this thread: a background job of an earlier test (the chroma scrubber also
+    syncs files) took the cut for itself, and the restore ran through uncut."""
+    count, me = {"n": 0}, threading.get_ident()
 
     def wrap(module, name):
         real = getattr(module, name)
 
         def step(*args, **kwargs):
+            if threading.get_ident() != me:
+                return real(*args, **kwargs)
             count["n"] += 1
             mine = count["n"]
             if mine == at and not after:
@@ -114,9 +119,10 @@ def cut_power(monkeypatch, at, after):
 
 def apply_until_cut(monkeypatch, live, at, after):
     with monkeypatch.context() as m:
-        cut_power(m, at, after)
+        count = cut_power(m, at, after)
         try:
             bk.apply_pending_restore(live.paths)
+            assert count["n"] < at, f"the power was not cut at step {at}"       # else the test would prove nothing
             return False
         except Power:
             return True
@@ -124,8 +130,12 @@ def apply_until_cut(monkeypatch, live, at, after):
 
 @pytest.mark.parametrize("after", [False, True], ids=["before", "after"])
 def test_power_cut_at_every_step_the_next_start_finishes_the_restore(tmp_path, backup, monkeypatch, after):
+    uncut = staged(tmp_path, backup, "uncut")
+    with monkeypatch.context() as m:
+        total = cut_power(m, 0, after)
+        bk.apply_pending_restore(uncut.paths)
     steps = 0
-    for at in range(1, 400):
+    for at in range(1, total["n"] + 2):
         live = staged(tmp_path, backup, f"live{at}")
         if not apply_until_cut(monkeypatch, live, at, after):
             break
@@ -142,7 +152,37 @@ def test_power_cut_at_every_step_the_next_start_finishes_the_restore(tmp_path, b
         con.close()
         assert bk.discard_undo(live.paths) is True and live.everything() == BACKED_UP
         shutil.rmtree(live.root)
-    assert steps > 10
+    # every operation of a whole restore was a cut, not only a few of them: one per move and note at least
+    assert steps == total["n"] > 4 * len([c for c in bk._component_paths(uncut.paths).values() if c])
+
+
+@pytest.mark.parametrize("after", [False, True], ids=["before", "after"])
+def test_other_threads_do_not_take_the_cut(tmp_path, backup, monkeypatch, after):
+    """As in the whole suite, where the scrubber of an earlier test is still at work."""
+    stop, errors = threading.Event(), []
+    noise = open(tmp_path / "noise", "w")
+
+    def work():
+        while not stop.is_set():
+            try:
+                os.fsync(noise.fileno())
+                os.makedirs(tmp_path / "noise-folder", exist_ok=True)
+            except BaseException as e:
+                errors.append(e)
+                return
+    thread = threading.Thread(target=work)
+    thread.start()
+    try:
+        for at in (1, 5, 9):
+            live = staged(tmp_path, backup, f"noisy{at}")
+            assert apply_until_cut(monkeypatch, live, at, after) is True
+            bk.apply_pending_restore(live.paths)
+            assert live.everything() == BACKED_UP
+    finally:
+        stop.set()
+        thread.join()
+        noise.close()
+    assert errors == []
 
 
 def test_two_power_cuts_in_a_row(tmp_path, backup, monkeypatch):
