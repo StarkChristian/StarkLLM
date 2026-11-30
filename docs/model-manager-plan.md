@@ -1,7 +1,8 @@
 # Plan: the "Models" section
 
-Status: **approved in general by the coordinator** (30 November 2026, after 2.7.0; answers at the end). The fixes of PR 1 are
-split into small pull requests.
+Status: **plan, three points open for the owner** (30 November 2026, after 2.7.0; see [Open and answered](#open-and-answered)):
+abliterated models, administrator-only install and delete, GGUF only in the first version. Nothing of these three is built.
+Only plain bug fixes go on.
 
 The goal: a person who knows nothing about AI models opens Settings › Models, sees which models really run on this PC
 and how fast, reads what each is good and bad at, presses Install, and can use it. Nothing about the PC is sent anywhere.
@@ -13,6 +14,7 @@ Decisions by the owner (30 November 2026):
 3. Sources: the Ollama library and Hugging Face. Only safe formats (GGUF, safetensors; never pickle), checksum verified.
 4. Download with progress and resume, then automatic setup.
 5. Abliterated models only in a separate "Advanced" part with a clear warning, never recommended automatically.
+   **Open, owner decision:** his agreement rested on a wrong summary and is asked again.
 
 The NPU (#195) is not used here for now. The section shows it when that work reports one, and does not count it in the
 hardware rules.
@@ -41,8 +43,10 @@ From reading the code; each gets a test that fails before the fix.
 - **"Installed" is wrong for other sizes.** `get_recommended_catalog()` compares only the part before the colon:
   with `qwen3:4b` installed, `qwen3:14b` counts as installed. The "Active" mark in the dialog has the same fault.
 - **The network log can name the wrong host.** Ollama accepts names such as `hf.co/owner/repo:tag` or another
-  registry's address. The field takes any name, and the pull is always recorded as `registry.ollama.ai`.
-- **Any signed-in account can download and delete models** that all accounts share.
+  registry's address. The field takes any name, and the pull is always recorded as `registry.ollama.ai`. The fix
+  corrects the log; refusing other registries (below) changes what users can do, so it is a proposal for PR 5.
+- **Any signed-in account can download and delete models** that all accounts share. (Open, owner decision: a limit changes
+  what existing accounts can do.)
 - **The free disk space is the one of the app start**, so after a few downloads the fit rules use a number that is too
   large.
 - Success and delete messages in the dialog are English only.
@@ -245,16 +249,19 @@ digest is recorded after the download and shown, because there is no list to com
 | Rule | How it is enforced |
 |---|---|
 | Only GGUF (and safetensors as a format without code); never pickle, `.bin`, `.pt`, archives | an allow-list on the manifest's layer types and, for Hugging Face, on the file name; the GGUF magic is Ollama's check on import |
-| Safetensors | allowed by the rule, **not offered in the first version**: Ollama's current safetensors import is tied to MLX quantization, and GGUF exists for the models considered. The message says so |
+| Safetensors | allowed by the rule, **proposal: not offered in the first version** (open, owner decision: narrower than his): Ollama's current safetensors import is tied to MLX quantization, and GGUF exists for the models considered. The message says so |
 | No remote code | StarkLLM and Ollama run no Python of a model repository. Templates and parameters come with the model and are pinned for catalog models |
 | Pinned files | the digest in the signed catalog; Hugging Face entries also pin the commit, and gated or private repositories are not listed (no tokens are stored) |
 | License before download | name, link and "commercial use: yes / with conditions / no" on the card; a tick is needed where the license has conditions |
 | Cloud models (`:cloud`) | never in the list; the existing offline and phone rules stay |
-| Who may | install, delete, change the advanced switch: administrator (the first account). Choosing an installed model: everyone |
+| Who may (open, owner decision) | install, delete, change the advanced switch: administrator (the first account). Choosing an installed model: everyone |
 | A model file is still data read by a C++ program | GGUF parsers had security faults in the past. So: a minimum Ollama version, a hint when it is older, and no files from unknown addresses |
 | Delete | a confirmation naming the model and size; the model in use and the search (embedding) model of an existing index cannot be deleted without choosing another first |
 
 ## Advanced: abliterated models
+
+**Open, owner decision.** This part is a proposal and on hold: no catalog entries, no section, no warning text and no rule
+about tools is built until the owner has decided again.
 
 What they are: community copies in which the part of the model that refuses requests was weakened or removed. What users
 gain: fewer refusals for legitimate subjects such as medicine, law or fiction. What they lose: the publisher's safety
@@ -268,7 +275,7 @@ training, and often some accuracy; nobody who published the original model check
 - A lasting mark "Without refusals" on the card, in the model menu and in the chat header, in every language.
 - **Tools, terminal, connections and web tasks are off with such a model.** Documents and web pages can hold
   instructions meant for the assistant. A model that refuses less is more likely to follow them, and those features act
-  on the PC. Chat and questions about documents work. (Approved.)
+  on the PC. Chat and questions about documents work. (Open, owner decision.)
 - Detection for models the user installed elsewhere: the name pattern, or the base-model field of the GGUF when present. It is
   a hint and can miss renamed copies; the page does not claim otherwise.
 - Same checks as for all models: GGUF, pinned digest, license, fit. At most three entries, each the abliterated copy
@@ -361,24 +368,28 @@ In this order; each is small, tested and useful alone. Class as in `CHANGES.md`.
 | PR | Content | Class |
 |---|---|---|
 | 0 | this plan | S |
-| 1 | the faults found above, each on its own: failed pull and translated messages [2.7.1]; administrator for install and delete [2.7.1]; exact "installed"; host in the network log and refused addresses; free disk space of now | F |
+| 1 | the faults found above, each on its own: failed pull and translated messages [2.7.1]; exact "installed"; host in the network log; free disk space of now. On hold: administrator for install and delete | F |
 | 2 | fit rules: context per model, warning for free memory; new fixtures (after PR 211 or on its function, because both need the same context size) | F |
 | 3 | catalog file, schema, Ed25519 check in engine and desktop, `sign-catalog.js`, codes and translations; the recommendation computed; `RECOMMENDED_MODELS` and tiers removed; first measured list | A |
 | 4 | speed: measured values stored, bandwidth table, estimate compared with real runs | F |
 | 5 | download jobs: manifest check, pause / resume / cancel, verification, setup; privacy rows; minimum Ollama version; Windows test | R |
 | 6 | Settings › Models page; the model hub becomes a shortcut; downloads in the side bar | F |
 | 7 | Hugging Face entries in the catalog (`hf.co/...` pulls with pinned digest) and unverified `hf.co` names | R |
-| 8 | Advanced part: warning, switch, marks, tools off, entries | R |
+| 8 | on hold (owner decision): Advanced part: warning, switch, marks, tools off, entries | R |
 | 9 | not in the first version: "Look for a newer list" | R |
 
-## Answers (coordinator, 30 November 2026)
+## Open and answered
 
-1. **Catalog key**: on the owner's PC, used only with a release. The owner makes it; the pull request of the catalog brings
-   the documented step and only a test key. No session creates the real key.
-2. **Safetensors**: GGUF only in the first version.
-3. **Abliterated models**: tools, terminal, connections and web tasks are off with them.
-4. **Install and delete**: administrator only. On a PC that started without sign-up and got accounts later, nobody can sign
-   in as the first ("local") account any more; there the first account that can sign in counts (decided while building,
-   to be confirmed).
-5. **Measurements**: on the MSI laptop, only in a slot the coordinator gives.
-6. **Catalog updates**: only with app releases in the first version; PR 9 is not planned.
+Open, owner decision:
+
+1. **Abliterated models**: everything about them (entries, section, warning, tools off).
+2. **Install and delete for the administrator only.** To consider: on a PC that started without sign-up and got accounts
+   later, nobody can sign in as the first ("local") account any more, so a plain rule would leave nobody who can install.
+3. **GGUF only in the first version** (safetensors later).
+
+Answered by the coordinator on 30 November 2026:
+
+- **Catalog key**: on the owner's PC, used only with a release. The owner makes it; the pull request of the catalog brings
+  the documented step and only a test key. No session creates the real key.
+- **Measurements**: on the MSI laptop, only in a slot the coordinator gives.
+- **Catalog updates**: only with app releases in the first version; PR 9 is not planned.
