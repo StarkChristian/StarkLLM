@@ -291,9 +291,9 @@ test('macOS: the engine runs the package\'s own Python, isolated, in its own pro
   assert.strictEqual(calls[1].cmd, path.join('/pkg', 'runtime', 'python.exe'));
   assert.deepStrictEqual(calls[1].args, [path.join('/pkg', 'backend', 'serve_native.py'), '--port', '5173'], 'Windows as before');
   assert.ok(!('detached' in calls[1].opts));
-  const win = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/c', env: { PYTHONPATH: 'C:\x' }, platform: 'win32' });
+  const win = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/c', env: { PYTHONPATH: 'D:/py' }, platform: 'win32' });
   assert.ok(!('PYTHONPYCACHEPREFIX' in win));
-  assert.strictEqual(win.PYTHONPATH, 'C:\x', 'Windows as before');
+  assert.strictEqual(win.PYTHONPATH, 'D:/py', 'Windows as before');
   assert.deepStrictEqual(pythonArgs('win32'), []);
 });
 
