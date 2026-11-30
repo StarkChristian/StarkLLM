@@ -1,4 +1,4 @@
-// StarkLLM without Docker Desktop (roadmap phase 1; the default on Windows since 2.2).
+// StarkLLM without Docker Desktop (roadmap phase 1; the default on Windows since 2.2, and on macOS).
 // The engine package (StarkLLM-engine-v<version>-win-x64.zip, built by .github/workflows/native-engine-package.yml and
 // attached to every release) holds its own Python, the backend and the built web UI. The installer carries it unpacked
 // (resources\engine-native). Builds without it download the package of their version once, check its SHA-256, unpack
@@ -7,6 +7,7 @@
 // %APPDATA%\StarkLLM\data, the same folder the Docker engine uses, so chats and documents are the same in both.
 // No Electron here, so the tests can use it directly.
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn, execFile, execFileSync } = require('child_process');
@@ -17,20 +18,34 @@ const { t } = require('./i18n');
 
 const RELEASES = process.env.STARKLLM_RELEASES_URL || 'https://github.com/StarkChristian/StarkLLM/releases/download';
 
-function packageName(version) {
-  return `StarkLLM-engine-v${version}-win-x64.zip`;
+// The package of this system: Windows on x64, macOS on Apple Silicon.
+function packageName(version, platform = process.platform) {
+  return platform === 'darwin' ? `StarkLLM-engine-v${version}-mac-arm64.tar.gz` : `StarkLLM-engine-v${version}-win-x64.zip`;
 }
 
-function packageUrl(version) {
-  return `${RELEASES}/v${version}/${packageName(version)}`;
+function packageUrl(version, platform = process.platform) {
+  return `${RELEASES}/v${version}/${packageName(version, platform)}`;
+}
+
+// The package's own Python.
+function pythonPath(dir, platform = process.platform) {
+  return platform === 'darwin' ? path.join(dir, 'runtime', 'bin', 'python3') : path.join(dir, 'runtime', 'python.exe');
+}
+
+// Where unpacked packages and Python's cache live: never inside the installed program folder or the .app (a new file
+// there breaks its signature).
+function engineBase({ platform = process.platform, env = process.env, home = os.homedir() } = {}) {
+  if (platform === 'darwin') return path.join(home, 'Library', 'Caches', 'StarkLLM', 'engine');
+  return path.join(env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'StarkLLM', 'engine');
 }
 
 // "native": use the engine package. Since 2.2 (owner decision 2026-11-16) it is the default on Windows for everyone, new
 // and existing installs, with or without Docker Desktop; Docker is an advanced choice (tray menu, saved as "engine" in
-// settings.json). STARKLLM_ENGINE=native/docker overrides both. Other systems keep Docker: the package is for Windows.
+// settings.json). STARKLLM_ENGINE=native/docker overrides both. macOS has the same default and no Docker entry in the menu.
+// Other systems keep Docker: there is no package for them.
 function engineMode({ env = process.env, platform = process.platform, choice = null } = {}) {
   if (env.STARKLLM_ENGINE === 'native' || env.STARKLLM_ENGINE === 'docker') return env.STARKLLM_ENGINE;
-  if (platform !== 'win32') return 'docker';
+  if (platform !== 'win32' && platform !== 'darwin') return 'docker';
   return choice === 'docker' ? 'docker' : 'native';
 }
 
@@ -56,10 +71,10 @@ function writeEngineChoice(settingsFile, choice) {
 // The installer ships the unpacked engine package in resources\engine-native (built by native-engine-package.yml in
 // the release pipeline), so the engine works right after the install, without a download. Returns that folder or null
 // (development builds and builds without the package: then the package is downloaded as before).
-function bundledPackage(resourcesPath) {
+function bundledPackage(resourcesPath, platform = process.platform) {
   if (!resourcesPath) return null;
   const dir = path.join(resourcesPath, 'engine-native');
-  return fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(path.join(dir, 'runtime', 'python.exe')) ? dir : null;
+  return fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir, platform)) ? dir : null;
 }
 
 function packageVersion(dir) {
@@ -92,9 +107,10 @@ function readText(url, deps, onHop) {
   });
 }
 
-function unzip(zip, dir) {
+// tar.exe is part of Windows, /usr/bin/tar part of macOS; both are bsdtar and read .zip and .tar.gz.
+function unzip(zip, dir, platform = process.platform) {
   return new Promise((resolve, reject) => {
-    execFile('tar.exe', ['-xf', zip, '-C', dir], { windowsHide: true, timeout: 20 * 60 * 1000 }, (err, stdout, stderr) => {
+    execFile(platform === 'darwin' ? '/usr/bin/tar' : 'tar.exe', ['-xf', zip, '-C', dir], { windowsHide: true, timeout: 20 * 60 * 1000 }, (err, stdout, stderr) => {
       if (err) reject(new Error(`could not unpack the engine (${String(stderr).trim() || err.message})`));
       else resolve();
     });
@@ -117,7 +133,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     return bundled;
   }
   const dir = path.join(baseDir, version);
-  if (fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(path.join(dir, 'runtime', 'python.exe'))) return dir;
+  if (fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir))) return dir;
 
   fs.mkdirSync(baseDir, { recursive: true });
   let zip = env.STARKLLM_ENGINE_PACKAGE;
@@ -189,7 +205,7 @@ function removeDownloadedPackages(baseDir, log = () => {}) {
   for (const e of entries) {
     const p = path.join(baseDir, e.name);
     const isVersion = e.isDirectory() && /^\d+\.\d+\.\d+/.test(e.name);
-    const isPart = e.isFile() && /^StarkLLM-engine-v.+\.zip(\.part)?$/.test(e.name);
+    const isPart = e.isFile() && /^StarkLLM-engine-v.+\.(zip|tar\.gz)(\.part)?$/.test(e.name);
     if (isVersion || isPart) {
       try {
         fs.rmSync(p, { recursive: true, force: true });
@@ -202,13 +218,19 @@ function removeDownloadedPackages(baseDir, log = () => {}) {
 }
 
 // The same settings docker-compose.yml gives the Docker engine (except TZ: see engine.js startNativeEngine).
-// Two differences on purpose:
+// Differences on purpose:
 // - STARKLLM_CODE_RUNNER=off: the chat's "Run" button for Python needs the isolation of the Docker container. Without
 //   Docker it is off until a real sandbox exists (owner decision 2026-11-16).
 // - STARKLLM_PYCACHE: Python's cache goes to the user's folder, never into the installed (signed) program folder
 //   (serve_native.py sets sys.pycache_prefix: the package's python311._pth makes Python ignore PYTHON* variables).
-function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline = false, kbSync = '', pycache = null, env = process.env }) {
+// - macOS: the engine starts its Python with -I (startNative), but the programs it starts itself (read-aloud) read the
+//   PYTHON* variables: they get the cache folder too and nothing of a Python the user has set up.
+function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline = false, kbSync = '', pycache = null, env = process.env, platform = process.platform }) {
   const extra = pycache ? { STARKLLM_PYCACHE: pycache } : {};
+  if (platform === 'darwin') {
+    if (pycache) extra.PYTHONPYCACHEPREFIX = pycache;
+    Object.assign(extra, { PYTHONPATH: '', PYTHONHOME: '', PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' });
+  }
   return {
     ...env,
     ...extra,
@@ -247,15 +269,24 @@ function lastRun(lines) {
   return i >= 0 ? all.slice(i + 1) : all;
 }
 
+// What comes before the script's path. Windows: the package's python311._pth isolates Python. macOS has no such file:
+// -I (no user packages, no PYTHON* variables), UTF-8 whatever the locale, and the cache outside the .app from the first
+// import on.
+function pythonArgs(env = {}, platform = process.platform) {
+  if (platform !== 'darwin') return [];
+  return ['-I', '-u', '-X', 'utf8', ...(env.STARKLLM_PYCACHE ? ['-X', `pycache_prefix=${env.STARKLLM_PYCACHE}`] : [])];
+}
+
 // Starts serve_native.py from the package; the engine's output goes to engine-native.log in the user folder.
-function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn }) {
+function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, platform = process.platform }) {
   const out = fs.openSync(logFile, 'a');
   try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch (e) { /* log not writable */ }
-  const child = spawnImpl(path.join(dir, 'runtime', 'python.exe'), [path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
+  const child = spawnImpl(pythonPath(dir, platform), [...pythonArgs(env, platform), path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
     cwd: userDir,
     env,
     windowsHide: true,
-    stdio: ['ignore', out, out]
+    stdio: ['ignore', out, out],
+    ...(platform === 'darwin' ? { detached: true } : {}) // its own process group: stopped as a whole (stopNative)
   });
   engineProcess = child;
   child.on('exit', () => {
@@ -278,14 +309,38 @@ function stopNative() {
     } catch (e) {
       // already gone, or taskkill timed out: nothing more to do here
     }
-  } else child.kill();
+  } else if (process.platform === 'darwin') stopGroup(child.pid);
+  else child.kill();
+}
+
+// macOS: ends the engine and the programs it started (OCR, read-aloud), and waits for it like taskkill on Windows: an
+// engine that still answers while the app starts again would be taken for the running one. Asked first, forced after 3 s.
+function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 20 } = {}) {
+  const send = (signal) => { try { kill(-pid, signal); return true; } catch (e) { return false; } };
+  if (!send('SIGTERM')) return;
+  for (let i = 0; i < tries; i++) {
+    const s = state(pid);
+    if (!s || s.startsWith('Z')) break; // gone, or ended and not yet collected by Node (which waits here)
+    pause(150);
+  }
+  send('SIGKILL'); // what is left of the group; nothing left: refused, and that is fine
+}
+
+// "S", "R+", "Z" ... or '' when there is no such process
+function processState(pid) {
+  try {
+    return String(execFileSync('/bin/ps', ['-o', 'stat=', '-p', String(pid)], { timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] })).trim();
+  } catch (e) {
+    return '';
+  }
 }
 
 // What the engine's log says about a failed start. Windows refuses to load a program file it does not trust
 // (Smart App Control, or another application control rule): Python then reports
 //   ImportError: DLL load failed while importing _ext: An Application Control policy has blocked this file.
 // in the language of Windows. Returns the blocked package and module ("ctranslate2 / _ext"), or null.
-const APP_CONTROL = /Anwendungssteuerungsrichtlinie|Application Control policy|application control|WinError 4551/i;
+// macOS says so from the dynamic linker: a library with a broken or foreign signature, or one the system policy refuses.
+const APP_CONTROL = /Anwendungssteuerungsrichtlinie|Application Control policy|application control|WinError 4551|code signature (invalid|in <|not valid)|library load (denied|disallowed) by system policy/i;
 function blockedFile(lines) {
   const text = [].concat(lines || []);
   const hit = text.findIndex((l) => APP_CONTROL.test(l));
@@ -299,4 +354,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
+module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };

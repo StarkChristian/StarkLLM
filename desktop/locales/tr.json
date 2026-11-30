@@ -208,5 +208,6 @@
   "Cut": "Kes",
   "Copy": "Kopyala",
   "Paste": "Yapıştır",
-  "Select all": "Tümünü seç"
+  "Select all": "Tümünü seç",
+  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS, StarkLLM motorunun bir program dosyasını engelledi ({file}). Lütfen bunu GitHub'daki StarkLLM sayfasında bildirin. Ayrıntılar {log} dosyasında."
 }
