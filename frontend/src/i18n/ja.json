@@ -918,6 +918,7 @@
   "Protection is on": "保護はオンです",
   "Protection is off": "保護はオフです",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "キーがまだ StarkLLM に渡されていません。渡されるまで、保護されたドキュメントは開けません。",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "この PC の鍵が見つかりませんが、回復キーは以前に作成されています。回復キーを入力してください。新しい鍵では、以前の鍵でロックされたデータを開けません。",
   "New documents and messages are stored locked.": "新しいドキュメントとメッセージはロックして保存されます。",
   "Your documents and chats are stored as ordinary files and text.": "ドキュメントとチャットは通常のファイルとテキストとして保存されます。",
   "Unlock": "ロック解除",

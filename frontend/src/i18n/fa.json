@@ -918,6 +918,7 @@
   "Protection is on": "محافظت روشن است",
   "Protection is off": "محافظت خاموش است",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "کلید هنوز به StarkLLM داده نشده است. تا آن زمان اسناد محافظت‌شده باز نمی‌شوند.",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "کلید این رایانه پیدا نیست، اما کلید بازیابی آن پیش‌تر ساخته شده است. کلید بازیابی را وارد کنید: کلید تازه نمی‌تواند داده‌هایی را که با کلید قبلی قفل شده‌اند باز کند.",
   "New documents and messages are stored locked.": "اسناد و پیام‌های جدید به صورت قفل‌شده ذخیره می‌شوند.",
   "Your documents and chats are stored as ordinary files and text.": "اسناد و گفتگوهای شما به صورت فایل و متن معمولی ذخیره می‌شوند.",
   "Unlock": "باز کردن قفل",

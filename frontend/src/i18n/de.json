@@ -918,6 +918,7 @@
   "Protection is on": "Schutz ist eingeschaltet",
   "Protection is off": "Schutz ist ausgeschaltet",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "StarkLLM hat den Schlüssel noch nicht erhalten. Geschützte Dokumente lassen sich erst danach öffnen.",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "Der Schlüssel dieses PCs fehlt, sein Wiederherstellungsschlüssel wurde aber früher erstellt. Geben Sie den Wiederherstellungsschlüssel ein: Ein neuer Schlüssel könnte Daten nicht öffnen, die mit dem alten gesperrt wurden.",
   "New documents and messages are stored locked.": "Neue Dokumente und Nachrichten werden verschlossen gespeichert.",
   "Your documents and chats are stored as ordinary files and text.": "Ihre Dokumente und Chats werden als normale Dateien und Texte gespeichert.",
   "Unlock": "Entsperren",

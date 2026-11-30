@@ -918,6 +918,7 @@
   "Protection is on": "الحماية مفعّلة",
   "Protection is off": "الحماية متوقفة",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "لم يُسلَّم المفتاح إلى StarkLLM بعد. لا يمكن فتح المستندات المحمية حتى يتم ذلك.",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "مفتاح هذا الحاسوب مفقود، لكن مفتاح الاسترداد الخاص به أُنشئ سابقًا. أدخل مفتاح الاسترداد: لا يمكن لمفتاح جديد فتح البيانات المقفلة بالمفتاح القديم.",
   "New documents and messages are stored locked.": "تُخزَّن المستندات والرسائل الجديدة مقفلة.",
   "Your documents and chats are stored as ordinary files and text.": "تُخزَّن مستنداتك ومحادثاتك كملفات ونصوص عادية.",
   "Unlock": "إلغاء القفل",

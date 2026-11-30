@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Lock, Unlock, ShieldCheck, ShieldAlert, Loader, CheckCircle, Copy } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t } from '../i18n';
+import { needsRecoveryKey, showsUnlock } from '../utils/protectionKey';
 
 // Settings > Protection (B6, docs/encryption-design.md). The key is made and kept by the desktop app (window.starkllmDesktop.protection);
 // this page only asks for it, shows the recovery key once, and starts the migration in the engine.
@@ -48,6 +49,7 @@ export default function ProtectionSettings({ token }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [recoveryInput, setRecoveryInput] = useState('');
+  const [needRecovery, setNeedRecovery] = useState(false); // the key file is gone, its recovery envelope is there
   const [pass, setPass] = useState('');
   const [pass2, setPass2] = useState('');
   const [passCurrent, setPassCurrent] = useState('');
@@ -110,6 +112,10 @@ export default function ProtectionSettings({ token }) {
         setPlan(await call('/plan', { method: 'POST', body: JSON.stringify({ direction: 'enable' }) }));
       } else {
         const r = await bridge().createKey();
+        if (needsRecoveryKey(r)) {
+          setNeedRecovery(true);
+          throw new Error(t('The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.'));
+        }
         if (r.error) throw new Error(r.message);
         setRecoveryKey(r.recoveryKey);
         setSaved(false);
@@ -147,6 +153,7 @@ export default function ProtectionSettings({ token }) {
       const r = recoveryInput ? await bridge().recover(recoveryInput) : await bridge().unlock();
       if (r.error) throw new Error(r.message);
       setRecoveryInput('');
+      setNeedRecovery(false);
       await refresh();
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
@@ -221,10 +228,10 @@ export default function ProtectionSettings({ token }) {
 
       {error && <div style={note(false)}>{error}</div>}
 
-      {locked && (
+      {showsUnlock({ locked, needRecovery }) && (
         <div style={card}>
           <h4 style={{ margin: 0 }}>{t('Unlock')}</h4>
-          {keyInfo && keyInfo.passphrase ? (
+          {needRecovery && !locked ? null : keyInfo && keyInfo.passphrase ? (
             <>
               <input type="password" autoComplete="off" value={passCurrent} onChange={(e) => setPassCurrent(e.target.value)} placeholder={t('Passphrase')} />
               <button className="btn-primary" disabled={busy || !passCurrent} style={{ width: 'fit-content' }}

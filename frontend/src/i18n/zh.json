@@ -918,6 +918,7 @@
   "Protection is on": "保护已开启",
   "Protection is off": "保护已关闭",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "密钥尚未交给 StarkLLM。在此之前，受保护的文档无法打开。",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "此电脑的密钥缺失，但之前已创建其恢复密钥。请输入恢复密钥：新密钥无法打开用旧密钥锁定的数据。",
   "New documents and messages are stored locked.": "新的文档和消息将以锁定方式存储。",
   "Your documents and chats are stored as ordinary files and text.": "您的文档和对话以普通文件和文本形式存储。",
   "Unlock": "解锁",
