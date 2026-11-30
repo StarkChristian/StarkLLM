@@ -341,8 +341,14 @@ final class PCModel {
         info = nil
         do {
             let ok = try await service.action(name)
-            info = name == "go-offline" ? String(localized: "action_offline_done_ios")
-                : String(localized: ok ? "action_backup_done" : "action_backup_failed")
+            if name == "go-offline" {
+                // the PC answers before it switches: only that it accepted is known here
+                if ok { info = String(localized: "action_offline_accepted_ios") } else { notice = String(localized: "action_offline_failed_ios") }
+            } else if ok {
+                info = String(localized: "action_backup_done")
+            } else {
+                notice = String(localized: "action_backup_failed")
+            }
             if name == "backup-now", let s = try? await service.pcStatus() { status = s }
         } catch {
             failed(error)
