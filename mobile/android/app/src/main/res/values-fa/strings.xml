@@ -157,6 +157,12 @@
     <string name="theme_matrix">کد ماتریکس</string>
     <string name="theme_stars">شب پرستاره</string>
     <string name="theme_system">خودکار</string>
+    <string name="calendar">تقویم</string>
+    <string name="calendar_auto">خودکار، بر اساس زبان</string>
+    <string name="calendar_gregory">میلادی</string>
+    <string name="calendar_persian">هجری شمسی (ایران، افغانستان)</string>
+    <string name="calendar_islamic">هجری قمری</string>
+    <string name="calendar_hint">تقویم تاریخ‌هایی که StarkLLM می‌نویسد. زبان و سندهای شما تغییر نمی‌کند.</string>
     <string name="appearance">ظاهر</string>
     <string name="nav_guide">راهنما</string>
     <string name="lucy">Lucy، ربات StarkLLM</string>

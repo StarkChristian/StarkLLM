@@ -157,6 +157,12 @@
     <string name="theme_matrix">Código Matrix</string>
     <string name="theme_stars">Noche estrellada</string>
     <string name="theme_system">Automático</string>
+    <string name="calendar">Calendario</string>
+    <string name="calendar_auto">Automático, según el idioma</string>
+    <string name="calendar_gregory">Gregoriano</string>
+    <string name="calendar_persian">Hégira solar (Irán, Afganistán)</string>
+    <string name="calendar_islamic">Islámico (Hégira)</string>
+    <string name="calendar_hint">El calendario de las fechas que escribe StarkLLM. Su idioma y sus documentos no cambian.</string>
     <string name="appearance">Apariencia</string>
     <string name="nav_guide">Ayuda y guía</string>
     <string name="lucy">Lucy, el robot de StarkLLM</string>

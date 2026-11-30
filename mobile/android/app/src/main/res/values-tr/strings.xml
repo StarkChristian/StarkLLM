@@ -157,6 +157,12 @@
     <string name="theme_matrix">Matrix Kodu</string>
     <string name="theme_stars">Yıldızlı Gece</string>
     <string name="theme_system">Otomatik</string>
+    <string name="calendar">Takvim</string>
+    <string name="calendar_auto">Otomatik, dile göre</string>
+    <string name="calendar_gregory">Miladi</string>
+    <string name="calendar_persian">Hicri şemsi (İran, Afganistan)</string>
+    <string name="calendar_islamic">Hicri kameri</string>
+    <string name="calendar_hint">StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır.</string>
     <string name="appearance">Görünüm</string>
     <string name="nav_guide">Yardım ve rehber</string>
     <string name="lucy">StarkLLM robotu Lucy</string>

@@ -157,6 +157,12 @@
     <string name="theme_matrix">Matrix-Code</string>
     <string name="theme_stars">Sternennacht</string>
     <string name="theme_system">Automatisch</string>
+    <string name="calendar">Kalender</string>
+    <string name="calendar_auto">Automatisch, nach Sprache</string>
+    <string name="calendar_gregory">Gregorianisch</string>
+    <string name="calendar_persian">Sonnen-Hidschri (Iran, Afghanistan)</string>
+    <string name="calendar_islamic">Islamisch (Hidschri)</string>
+    <string name="calendar_hint">Der Kalender der Daten, die StarkLLM schreibt. Ihre Sprache und Ihre Dokumente bleiben, wie sie sind.</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="nav_guide">Hilfe &amp; Anleitung</string>
     <string name="lucy">Lucy, der StarkLLM-Roboter</string>

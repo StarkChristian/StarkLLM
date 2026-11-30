@@ -157,6 +157,12 @@
     <string name="theme_matrix">矩阵代码</string>
     <string name="theme_stars">星空</string>
     <string name="theme_system">自动</string>
+    <string name="calendar">日历</string>
+    <string name="calendar_auto">自动（按语言）</string>
+    <string name="calendar_gregory">公历</string>
+    <string name="calendar_persian">伊朗历（伊朗、阿富汗）</string>
+    <string name="calendar_islamic">伊斯兰历</string>
+    <string name="calendar_hint">StarkLLM 书写日期时使用的日历。您的语言和文档保持不变。</string>
     <string name="appearance">外观</string>
     <string name="nav_guide">帮助与指南</string>
     <string name="lucy">Lucy，StarkLLM 机器人</string>
