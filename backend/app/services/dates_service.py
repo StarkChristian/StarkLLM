@@ -11,7 +11,8 @@ from decimal import Decimal, InvalidOperation
 from typing import List, Optional, Tuple
 
 from app.services.locale_rules import (
-    CONTRACT_START, CURRENCY, ERAS, JALALI_MONTH_PATTERN, MONTHS, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
+    CONTRACT_START, CURRENCY, ERAS, JALALI_LATIN_PATTERN, JALALI_MONTH_PATTERN, JALALI_MONTH_WORD, JALALI_YEAR_WORD,
+    MONTHS, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
     PERIOD_BEFORE, PERIOD_UNITS, WB, bounded, compiled, currency_code, jalali_month_number, jalali_to_gregorian, month_number,
     normalize_digits, rule,
 )
@@ -41,7 +42,10 @@ DATE_PATTERNS = [
     re.compile(rf"(?:(?P<era>{'|'.join(ERAS)})\s*(?P<ey>元|\d{{1,2}})|(?<!\d)(?P<y>\d{{4}}))\s*年\s*(?P<m>\d{{1,2}})\s*月\s*"
                rf"(?P<d>\d{{1,2}})\s*日"),
     # Persian, Solar Hijri: \u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5 (the digits are Latin by then: 23 \u0622\u0630\u0631 1405); 1405/09/23 is the second pattern
-    re.compile(rf"(?<!\d)(?P<d>\d{{1,2}})\s*(?P<jmn>{JALALI_MONTH_PATTERN})\s*(?P<y>1[34]\d\d)(?!\d)"),
+    re.compile(rf"(?<!\d)(?P<d>\d{{1,2}})\s*(?P<jmn>{JALALI_MONTH_PATTERN})(?:[\s\u200c]*(?:{JALALI_MONTH_WORD}))?\s*"
+               rf"(?:(?:{JALALI_YEAR_WORD})\s*)?(?P<y>1[34]\d\d)(?!\d)"),
+    # the same in Latin letters: "27 Aban 1405"
+    re.compile(rf"{_DAY}\s+(?P<jmn>{JALALI_LATIN_PATTERN}),?\s+(?P<y>1[34]\d\d)(?!\d)", re.IGNORECASE),
 ]
 SLASH_DATE = DATE_PATTERNS[2]
 # a year of the Solar Hijri calendar in a date in figures ("1405/09/23"): no letter of today speaks of 1300-1500 AD
@@ -193,6 +197,9 @@ FROM_DATE_AFTER = re.compile(rf"^\s*(?:{rule('from_date_after')}){_END}", re.IGN
 NO_YEAR = re.compile(r"(?<![\d.])(?P<d>\d{1,2})\.(?P<m>\d{1,2})\.(?!\s?\d)")
 # "bis zum 15. Dezember", "avant le 15 décembre", "hasta el 15 de diciembre"
 NO_YEAR_NAMED = re.compile(rf"{_DAY}\s+{_OF}(?P<mn>{_MONTH_NAMES})(?![\w])(?!\.?\s*(?:de\s+)?\d{{4}})", re.IGNORECASE)
+# a Solar Hijri day and month in Persian letters with no year behind ("19 Azar"); see find_dates
+SOLAR_NO_YEAR = re.compile(rf"(?<![\d.,/])(?P<d>\d{{1,2}})[ \u200c]*(?P<jmn>{JALALI_MONTH_PATTERN})(?:[ \u200c]*(?:{JALALI_MONTH_WORD}))?"
+                           rf"(?![\u0621-\u064a\u066e-\u06d3])(?!\s*[,\u060c]?\s*(?:(?:{JALALI_YEAR_WORD})\s*)?\d{{4}})")
 # "Zeitraum 01.01.2025 bis 31.12.2025", "du 01/01/2026 au 31/12/2026": the end of a period, not a deadline
 PERIOD_END = re.compile(rf"(?:\d{{2,4}}|\d{{1,2}}\s*日)\s*(?:{rule('period_join')})\s*$", re.IGNORECASE)
 # "Fatura Dönemi 15.10.2026 - 14.11.2026", "Abrechnungszeitraum: 01.11.2025 bis 31.10.2026": the start of a period (a
@@ -429,6 +436,8 @@ def _parse(m, order: str = "dmy") -> Optional[date]:
             return date(y, month_number(g["mn"]), int(g["d"]))
         if g.get("a") is not None:
             a, b = int(g["a"]), int(g["b"])
+            if y in JALALI_YEARS:  # 27/08/1405
+                return jalali_to_gregorian(y, b, a)
             d, mo = (a, b) if order == "dmy" else (b, a)
             if mo > 12 >= d:
                 d, mo = mo, d
@@ -682,8 +691,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     found, positions, history = [], {}, set()
     text = plain_markup(normalize_digits(text))  # Persian, Arabic-Indic and full-width digits; no Markdown
     written = written or letter_date(text or "")
+    letter_day = date.fromisoformat(written) if written else None  # (of the whole letter, also on its second page)
     text = without_log_lines(text or "")  # a timestamp in a log is no date to act on
     text = OCR_GLUED.sub(r"\1 \2", text)  # "Please payby 11 December 2026" (OCR of a photo, §50 en-01)
+    from app.services.solar_hijri import weekday_before, year_from
     sentences = _sentences(text)
     # order_hint: what the whole document says about slash dates, when text is only one page of it
     order = order_hint or date_order(text)
@@ -702,6 +713,15 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 month = int(m.group("m")) if "m" in m.re.groupindex else month_number(m.group("mn"))
                 when = _without_year(int(m.group("d")), month, reference) if month else None
                 if when:
+                    matches.append((m, when))
+        # "19 Azar" in Persian letters, without a year: the next such day after the date of the letter. A letter without
+        # a date names no year at all, and today's is never taken for it.
+        for m in SOLAR_NO_YEAR.finditer(sentence) if letter_day else ():
+            meeting = APPOINTMENT_WORDS.search(sentence) and TIME_OF_DAY.search(sentence[m.end():m.end() + 40])
+            if meeting or BY_DATE.search(sentence[max(0, m.start() - 22):m.start()]):
+                when = year_from(jalali_month_number(m.group("jmn")), int(m.group("d")), letter_day,
+                                 weekday_before(sentence, m.start()))
+                if when and when >= letter_day:
                     matches.append((m, when))
         # "Ihre Kündigung zum 31.12.2026 muss uns bis zum 30.11.2026 vorliegen": with several dates, the one right after
         # "bis zum" / "by" is the deadline, the others only describe it
