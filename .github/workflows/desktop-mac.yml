@@ -1,7 +1,7 @@
 name: Desktop app (macOS)
 
 # Builds the desktop app for Apple Silicon with the engine package inside and starts it once on the runner
-# (.github/scripts/mac-first-start.mjs). For tests only: signed ad-hoc, not notarized, kept 3 days as a CI artifact,
+# (.github/scripts/mac-first-start.mjs). For tests only: signed ad-hoc, not notarized (desktop/build/mac/adhoc-sign.js), kept 3 days as a CI artifact,
 # never attached to a release. A build for users is signed with a Developer ID and notarized (docs/macos-port-plan.md,
 # P2). The runner is a virtual machine without Metal: this proves that the app works, not how fast it is.
 
@@ -64,6 +64,10 @@ jobs:
           mkdir -p build/engine-native
           tar -xzf ../engine-package/*.tar.gz -C build/engine-native
           npm run dist:mac-test
+          codesign --verify --deep --strict dist/mac-arm64/StarkLLM.app
+          # ditto keeps links, permissions and signatures (the next step checks the app that comes out of it again)
+          name="StarkLLM-v$(node -p "require('./package.json').version")-mac-arm64.zip"
+          ditto -c -k --keepParent dist/mac-arm64/StarkLLM.app "dist/$name"
           ls -la dist
           node build/fetch-runtimes.js --check-app dist/mac-arm64/StarkLLM.app/Contents/Resources
 
@@ -74,7 +78,16 @@ jobs:
           app="$RUNNER_TEMP/Programs/StarkLLM.app"
           echo "APP=$app" >>"$GITHUB_ENV"
           codesign --verify --deep --strict "$app"
-          codesign -dv "$app" 2>&1 | grep -E 'Identifier|Signature|flags'
+          # every program that is started has the hardened runtime, as in a release
+          r="$app/Contents/Resources"
+          for f in "$app" "$app/Contents/Frameworks/StarkLLM Helper (Renderer).app" "$r/engine-native/runtime/bin/python3.11" "$r/engine-native/tesseract/tesseract" "$r/runtime/node/bin/node" "$r/runtime/uv/uv"; do
+            codesign --verify --strict "$f"
+            info=$(codesign -dv "$f" 2>&1)
+            echo "$(basename "$f"): $(grep -oE 'flags=[^ ]+' <<<"$info"), $(grep -E '^Signature=' <<<"$info")"
+            grep -q 'flags=.*runtime' <<<"$info"
+            grep -q '^Signature=adhoc' <<<"$info"
+          done
+          codesign -d --entitlements - --xml "$app" 2>/dev/null | plutil -p -
           python3 packaging/macos/check_macho.py "$app"
           plist="$app/Contents/Info.plist"
           for k in CFBundleIdentifier CFBundleShortVersionString LSMinimumSystemVersion NSMicrophoneUsageDescription; do echo "$k: $(plutil -extract "$k" raw "$plist")"; done
