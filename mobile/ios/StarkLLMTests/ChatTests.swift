@@ -151,6 +151,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var actionOK = true
     var level = "work"
     var statusFails: Problem?
+    var homeFails = false
     var statuses: [String] = []
     var uploadFails: Problem?
     var uploadHangs = false
@@ -198,6 +199,14 @@ final class FakeChat: ChatService, @unchecked Sendable {
         if let askFails { throw APIError(askFails) }
         lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(language ?? "") \(audio.count)") }
         return transcript
+    }
+    func home() async throws -> Home {
+        if homeFails { throw APIError(.server) }
+        return try JSONDecoder().decode(Home.self, from: Data(#"{"recent":[{"id":1,"filename":"r.pdf","sender":"Debt Ltd","asked_amount":"148.90 GBP","suspicious":true},{"id":2,"filename":"e.png","sender":"Eaux","ai_note":true},{"id":3,"filename":"c.pdf"}]}"#.utf8))
+    }
+    func inboxCount() async throws -> Int {
+        if homeFails { throw APIError(.server) }
+        return 3
     }
     func pcStatus() async throws -> PCStatus {
         if let statusFails { throw APIError(statusFails) }

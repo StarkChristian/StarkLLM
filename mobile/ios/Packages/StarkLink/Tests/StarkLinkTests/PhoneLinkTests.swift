@@ -117,6 +117,14 @@ struct PhoneLinkTests {
         #expect(pc.requests.map { $0.headers.first(name: "X-StarkLLM-Calendar") } == [nil, "gregory"])
     }
 
+    @Test func theNewDocumentsAndTheirCount() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.home().recent.map(\.warning) == [.scam])
+        #expect(try await link.inboxCount() == 3)
+    }
+
     @Test func theStatusAndAnAction() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }

@@ -23,6 +23,9 @@ final class PCModel {
     private(set) var deadlines: [Deadline]? { didSet { if let deadlines { onDeadlines?(deadlines) } } }
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
+    /// the newest documents, and how many the user has not seen on the PC
+    private(set) var home: Home?
+    private(set) var inboxCount: Int?
     private(set) var status: PCStatus?
     private(set) var engine: EngineStatus?
     /// the action on the PC that is running
@@ -166,6 +169,8 @@ final class PCModel {
             let list = try await service.workspaces()
             workspaces = list
             if let m = try? await service.models() { models = m }
+            if let h = try? await service.home() { home = h }
+            if let n = try? await service.inboxCount() { inboxCount = n }
             if let d = try? await service.deadlines() { deadlines = d.deadlines }
             await loadRecent()
             Task { await sendWaiting() }
@@ -376,6 +381,8 @@ final class PCModel {
 
     /// after a new document was read; without a notice when it does not work
     func refreshDeadlines() async {
+        if let h = try? await service.home() { home = h }
+        if let n = try? await service.inboxCount() { inboxCount = n }
         if let d = try? await service.deadlines() { deadlines = d.deadlines }
     }
 

@@ -17,6 +17,8 @@ protocol ChatService: Sendable {
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult
     func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String
+    func home() async throws -> Home
+    func inboxCount() async throws -> Int
     func pcStatus() async throws -> PCStatus
     func engineStatus() async throws -> EngineStatus
     func action(_ name: String) async throws -> Bool

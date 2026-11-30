@@ -46,6 +46,7 @@ struct HomeView: View {
                         }
                     }
                 }
+                NewDocumentsSection(pc: pc)
                 if pc.recent.isEmpty, pc.workspace != nil {
                     Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
                 }

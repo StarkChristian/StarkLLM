@@ -34,6 +34,15 @@ struct DemoChatService: ChatService {
     /// `-StarkDemoLevel manage`
     private var level: String { UserDefaults.standard.string(forKey: "StarkDemoLevel") ?? "work" }
 
+    func home() async throws -> Home {
+        try JSONDecoder().decode(Home.self, from: Data(#"""
+        {"today":"2026-11-30","recent":[
+        {"id":1,"filename":"reminder.pdf","sender":"Global Debt Recovery Services","letter_kind":"reminder","asked_amount":"148.90 GBP","suspicious":true},
+        {"id":2,"filename":"eaux.png","sender":"Eaux de Paris","letter_kind":"invoice","letter_amount":"63,40 EUR","ai_note":true},
+        {"id":3,"filename":"rent.pdf","sender":"Housing Association","letter_kind":"rent_increase","letter_amount":"812,40 EUR"}]}
+        """#.utf8))
+    }
+    func inboxCount() async throws -> Int { 3 }
     func pcStatus() async throws -> PCStatus {
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
