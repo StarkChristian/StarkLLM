@@ -15,7 +15,9 @@ mkdir -p "$DIR" "$USER_DIR" "$ROOT/kb" "$ROOT/home" "$ROOT/pycache"
 /usr/bin/tar -xzf "$ARCHIVE" -C "$DIR"
 PY=$DIR/runtime/bin/python3
 CLEAN=(env -i PATH=/usr/bin:/bin "HOME=$ROOT/home" "TMPDIR=${TMPDIR:-/tmp}" "PYTHONPYCACHEPREFIX=$ROOT/pycache")
-RUN=("$PY" -I -X utf8 -u -X "pycache_prefix=$ROOT/pycache")
+# As the desktop app starts it (native-engine.js): not -I, because a child that Python starts itself (multiprocessing)
+# takes -I over, then ignores PYTHONPYCACHEPREFIX and writes its bytecode into the package.
+RUN=("$PY" -s -P -X utf8 -u)
 file_list() { (cd "$DIR" && find . -type f | sort); }
 file_list >"$ROOT/before.txt"
 
