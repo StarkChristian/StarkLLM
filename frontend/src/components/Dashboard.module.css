@@ -1,7 +1,8 @@
 .page {
   flex: 1;
   overflow-y: auto;
-  padding: 32px;
+  /* on very wide windows the cards stay readable instead of stretching across the whole screen */
+  padding: 32px max(32px, calc((100% - 1760px) / 2));
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -50,6 +51,8 @@
   .widgetsRow {
     grid-template-columns: 1fr 1fr;
   }
+  /* the third card fills the second row instead of leaving a gap */
+  .widgetsRow > :last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 768px) {
