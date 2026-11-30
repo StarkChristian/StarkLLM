@@ -32,6 +32,9 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
   const [hardware, setHardware] = useState(null);
   const [recommendation, setRecommendation] = useState(null);
+  // the models are shared by all accounts: only the administrator installs and deletes them (the engine refuses everyone
+  // else). null while unknown, so the buttons do not flash up for an account that may not use them.
+  const [canManage, setCanManage] = useState(null);
 
   // Pull progress state
   const [pullingModel, setPullingModel] = useState(null);
@@ -66,6 +69,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
         const hwData = await hwRes.json();
         setHardware(hwData.hardware || null);
         setRecommendation(hwData.recommendation || null);
+        setCanManage(hwData.can_manage === true);
       }
 
       if (instRes.ok) {
@@ -113,7 +117,9 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to initiate pull: ${response.statusText}`);
+        throw new Error(response.status === 403
+          ? t('Only the administrator of this StarkLLM can install or delete AI models.')
+          : `Failed to initiate pull: ${response.statusText}`);
       }
 
       const reader = response.body.getReader();
@@ -181,6 +187,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       if (res.ok) {
         toast.success(`Model ${modelName} deleted.`);
         await loadData();
+      } else if (res.status === 403) {
+        toast.error(t('Only the administrator of this StarkLLM can install or delete AI models.'));
       } else {
         const err = await res.json();
         toast.error(t('Delete failed: {error}', { error: err.detail || t('Unknown error') }));
@@ -321,8 +329,12 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
 
           {activeTab === 'explore' && (
             <>
+              {canManage === false && (
+                <p className={styles.pcHardware}>{t('Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.')}</p>
+              )}
+
               {/* Custom Model Pull Bar */}
-              <div className={styles.customPullBox}>
+              {canManage && <div className={styles.customPullBox}>
                 <input 
                   type="text"
                   placeholder={t('Enter any Ollama model tag (e.g. llama3.1:8b, mistral-nemo, codellama)...')}
@@ -340,7 +352,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                   <Download size={15} />
                   <span>{t('Pull Model')}</span>
                 </button>
-              </div>
+              </div>}
 
               {/* Category Filter Pills */}
               <div className={styles.categoryBar}>
@@ -400,8 +412,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                         >
                           <CheckCircle2 size={14} /> {t('Select as Active')}
                         </button>
-                      ) : (
-                        <button 
+                      ) : canManage && (
+                        <button
                           className={styles.installBtn}
                           onClick={() => handlePullModel(model.name)}
                           disabled={!!pullingModel}
@@ -480,14 +492,16 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                           >
                             <Check size={14} /> {t('Use This Model')}
                           </button>
-                          <button 
-                            className={styles.deleteBtn}
-                            onClick={() => handleDeleteModel(m.name)}
-                            disabled={!!pullingModel}
-                            title={t('Delete model from disk')}
-                          >
-                            <Trash2 size={14} /> {t('Delete')}
-                          </button>
+                          {canManage && (
+                            <button
+                              className={styles.deleteBtn}
+                              onClick={() => handleDeleteModel(m.name)}
+                              disabled={!!pullingModel}
+                              title={t('Delete model from disk')}
+                            >
+                              <Trash2 size={14} /> {t('Delete')}
+                            </button>
+                          )}
                         </div>
                       </div>
                     );

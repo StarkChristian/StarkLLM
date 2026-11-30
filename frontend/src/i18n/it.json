@@ -408,6 +408,8 @@
   "Note saved and queued for indexing!": "Nota salvata e messa in coda per l'indicizzazione!",
   "Note:": "Nota:",
   "Notes": "Note",
+  "Only the administrator of this StarkLLM can install or delete AI models.": "Solo l’amministratore di questo StarkLLM può installare o eliminare modelli di IA.",
+  "Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.": "Chieda all’amministratore di questo StarkLLM di installare un modello. Può scegliere tra quelli installati.",
   "Now using {model}": "Ora in uso: {model}",
   "Off by default: StarkLLM keeps your data on this PC. Turning this on contacts CoinGecko and Yahoo Finance from now on to fetch prices (they can see that your IP address uses StarkLLM).": "Disattivato per impostazione predefinita: StarkLLM conserva i Suoi dati su questo PC. Se lo attiva, da ora StarkLLM contatterà CoinGecko e Yahoo Finance per recuperare i prezzi (che potranno vedere che il Suo indirizzo IP usa StarkLLM).",
   "Official Website": "Sito web ufficiale",

@@ -191,5 +191,7 @@ def test_the_model_hub_gets_fit_size_and_recommendation(monkeypatch):
     assert all(m["fit"]["fit"] in ("good", "tight", "no") for m in catalog["catalog"])
     detailed = {m["name"]: m["fit"]["fit"] for m in models_router.get_detailed_models()["models"]}
     assert detailed == {"qwen3:8b": "good", "huge:70b": "no"}
-    hw = models_router.get_hardware()
+    monkeypatch.setattr(models_router, "can_manage_models", lambda user, db: True)
+    hw = models_router.get_hardware(current_user=None, db=None)
+    assert hw["can_manage"] is True
     assert hw["recommendation"]["tier"] == "gpu_12" and hw["hardware"]["ram_total"] == 32 * GIB

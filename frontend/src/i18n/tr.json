@@ -408,6 +408,8 @@
   "Note saved and queued for indexing!": "Not kaydedildi ve dizinleme için sıraya alındı!",
   "Note:": "Not:",
   "Notes": "Notlar",
+  "Only the administrator of this StarkLLM can install or delete AI models.": "Yapay zekâ modellerini yalnızca bu StarkLLM’in yöneticisi yükleyebilir veya silebilir.",
+  "Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.": "Bir model yüklemesi için bu StarkLLM’in yöneticisine başvurun. Yüklü olanlar arasından seçim yapabilirsiniz.",
   "Now using {model}": "Şimdi kullanılan model: {model}",
   "Off by default: StarkLLM keeps your data on this PC. Turning this on contacts CoinGecko and Yahoo Finance from now on to fetch prices (they can see that your IP address uses StarkLLM).": "Varsayılan olarak kapalı: StarkLLM verilerinizi bu PC'de tutar. Bunu açarsanız, bundan sonra fiyatları almak için CoinGecko ve Yahoo Finance ile iletişim kurulur (IP adresinizin StarkLLM kullandığını görebilirler).",
   "Official Website": "Resmi Web Sitesi",

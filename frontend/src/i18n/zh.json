@@ -408,6 +408,8 @@
   "Note saved and queued for indexing!": "笔记已保存并加入索引队列！",
   "Note:": "注意：",
   "Notes": "笔记",
+  "Only the administrator of this StarkLLM can install or delete AI models.": "只有此 StarkLLM 的管理员可以安装或删除 AI 模型。",
+  "Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.": "请让此 StarkLLM 的管理员安装模型。您可以在已安装的模型中选择。",
   "Now using {model}": "当前使用 {model}",
   "Off by default: StarkLLM keeps your data on this PC. Turning this on contacts CoinGecko and Yahoo Finance from now on to fetch prices (they can see that your IP address uses StarkLLM).": "默认关闭：StarkLLM 会将您的数据保留在这台电脑上。开启后，将从现在起连接 CoinGecko 和 Yahoo Finance 获取价格（它们可以看到您的 IP 地址在使用 StarkLLM）。",
   "Official Website": "官方网站",

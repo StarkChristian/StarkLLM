@@ -408,6 +408,8 @@
   "Note saved and queued for indexing!": "تم حفظ الملاحظة وإضافتها إلى قائمة انتظار الفهرسة!",
   "Note:": "ملاحظة:",
   "Notes": "الملاحظات",
+  "Only the administrator of this StarkLLM can install or delete AI models.": "لا يمكن تثبيت نماذج الذكاء الاصطناعي أو حذفها إلا لمدير StarkLLM هذا.",
+  "Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.": "اطلبوا من مدير StarkLLM هذا تثبيت نموذج. يمكنكم الاختيار من بين النماذج المثبتة.",
   "Now using {model}": "يُستخدم الآن {model}",
   "Off by default: StarkLLM keeps your data on this PC. Turning this on contacts CoinGecko and Yahoo Finance from now on to fetch prices (they can see that your IP address uses StarkLLM).": "معطّل افتراضيًا: يحتفظ StarkLLM ببياناتك على هذا الكمبيوتر. تفعيل هذا الخيار يجعله يتصل من الآن فصاعدًا بـ CoinGecko وYahoo Finance لجلب الأسعار (ويمكنهما معرفة أن عنوان IP الخاص بك يستخدم StarkLLM).",
   "Official Website": "الموقع الرسمي",
