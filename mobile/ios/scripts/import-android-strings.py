@@ -49,6 +49,11 @@ KEYS = [
     "ai_model", "status_ready", "status_not_ready", "backup", "backup_off", "backup_on", "backup_last", "backup_next",
     "backup_error", "protection", "protection_on", "protection_off", "level_ask", "level_work", "level_manage", "actions",
     "action_backup", "action_offline", "action_offline_go", "action_backup_done", "action_backup_failed", "paired_pcs",
+    "recent_documents", "inbox_new", "tag_scam", "tag_scam_hint", "tag_check", "tag_check_hint",
+    "kind_debt_collection", "kind_reminder", "kind_fine", "kind_tax_notice", "kind_payslip", "kind_termination",
+    "kind_statement", "kind_invoice", "kind_job_offer", "kind_contract", "kind_invitation", "kind_medical",
+    "kind_price_change", "kind_rent_increase", "kind_payment_notice", "kind_notice", "kind_insurance", "kind_prize",
+    "kind_message",
     "reminders", "reminder_public_title", "reminder_public_text",
 ]
 
@@ -69,6 +74,7 @@ def ios_text(android: str) -> str:
         s = s[1:-1]
     s = s.replace("\\n", "\n").replace("\\'", "'").replace('\\"', '"').replace("\\@", "@").replace("\\?", "?")
     s = re.sub(r"%(\d+)\$s", r"%\1$@", s)
+    s = re.sub(r"%(\d+)\$d", r"%\1$lld", s)
     return s.replace("%s", "%@")
 
 

@@ -309,6 +309,8 @@ public actor PhoneLink {
 
     public func home() async throws -> Home { try await get("/api/v1/dashboard/home") }
 
+    public func inboxCount() async throws -> Int { try await get("/api/v1/dashboard/inbox/count", as: InboxCount.self).newCount }
+
     public func setDeadlineDone(key: String, done: Bool) async throws {
         _ = try await checked(.json(.PUT, "/api/v1/dashboard/deadlines/done", DoneRequest(key: key, done: done)))
     }
