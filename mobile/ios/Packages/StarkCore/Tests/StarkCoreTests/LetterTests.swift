@@ -51,6 +51,26 @@ struct LetterTests {
         #expect(try doc(#","sender":" ""#).summary(kind: nil, deadlines: try deadlines()) == "Rechnung.pdf · 52,40 EUR")
     }
 
+    @Test func aRowThatCannotBeReadIsSkippedAndTheOthersStay() throws {
+        let home = try JSONDecoder().decode(Home.self, from: Data(#"""
+        {"today":"t","recent":[{"id":1,"filename":"a.pdf","suspicious":true},{"filename":"no id"},"odd",null,[1],{"id":"x"},
+        {"id":2,"filename":["b"]},{"id":3,"filename":"c.pdf","ai_note":true}]}
+        """#.utf8))
+        #expect(home.recent.map(\.id) == [1, 3] && home.recent.map(\.warning) == [.scam, .check])
+        #expect(try JSONDecoder().decode(Home.self, from: Data(#"{"recent":null}"#.utf8)).recent.isEmpty)
+    }
+
+    @Test func aFlagThatIsNeitherTrueNorFalseWarns() throws {
+        for odd in ["1", "0", #""yes""#, #""""#, "{}", "[]", "0.5"] {
+            #expect(try doc(#","suspicious":\#(odd)"#).warning == .scam, "\(odd)")
+            #expect(try doc(#","ai_note":\#(odd)"#).warning == .check, "\(odd)")
+        }
+        for unset in ["false", "null"] {
+            #expect(try doc(#","suspicious":\#(unset),"ai_note":\#(unset)"#).warning == nil)
+        }
+        #expect(try doc(#","suspicious":"high","letter_amount":"9 EUR""#).summary(kind: nil, deadlines: []) == "Rechnung.pdf", "and no amount")
+    }
+
     @Test func aPcWithoutFlagsAndANewerPcWithOthers() throws {
         #expect(try doc("").warning == nil)
         let newer = try JSONDecoder().decode(Home.self, from: Data(#"{"today":"t","recent":[{"id":1,"filename":"a.pdf","warning":"phishing","tags":["x"],"letter_kind":"hologram"},{"id":2,"filename":"b.pdf","suspicious":true}]}"#.utf8))
