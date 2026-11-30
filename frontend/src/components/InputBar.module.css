@@ -138,14 +138,23 @@
   50% { opacity: 0.7; }
 }
 
+/* The switches above the message box. They wrap onto more lines instead of running off the window (2.7.0 rc7,
+   layout 55: with Web task, Terminal and the Compare picker on, the picker and its × were outside the window and
+   the hints were squeezed into columns a word wide). Above the start page and the messages, so nothing that
+   scrolls there can cover them. */
 .toolbar {
+  position: relative;
+  z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-bottom: 8px;
   padding-inline-start: 4px;
   width: 100%;
   max-width: 850px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .kbToggle {
@@ -161,6 +170,35 @@
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition-fast);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* a long folder or model name ends in "…" instead of widening the chip past the window */
+.chipText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the Compare picker (the list of models and its ×): one unit that wraps as a whole and never leaves the row */
+.comparePicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+.comparePicker select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: min(280px, 100%);
+  text-overflow: ellipsis;
+}
+.comparePicker button {
+  flex-shrink: 0;
 }
 
 .kbToggle:hover {
@@ -328,11 +366,15 @@
 }
 
 /* Shown while a request leaves this PC (web search, cloud model provider). */
+/* after all switches (order), each on its own line of the full width, so it never shrinks to a narrow column */
 .onlineNote {
+  order: 1;
   align-self: center;
-  flex-basis: 100%;
+  flex: 1 1 100%;
+  min-width: 0;
   font-size: 0.75rem;
   color: var(--text-secondary);
+  text-align: start;
 }
 
 .cloudBadge {

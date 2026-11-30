@@ -41,11 +41,18 @@ public enum Problem: String, Error, Sendable {
 public struct APIError: Error, Sendable, CustomStringConvertible {
     public let problem: Problem
     public let detail: String
+    /// the whole request went out before the connection broke: the PC may have it, so it must not be sent again
+    public let sent: Bool
 
-    public init(_ problem: Problem, _ detail: String = "") {
+    public init(_ problem: Problem, _ detail: String = "", sent: Bool = false) {
         self.problem = problem
         self.detail = detail
+        self.sent = sent
     }
+
+    /// the PC could not be reached at all (not: it refused, or another device answered at its address): a question may
+    /// wait and be sent later
+    public var keepsForLater: Bool { !sent && [.unreachable, .unreachableAway, .pcOffline].contains(problem) }
 
     public var description: String { "\(problem.rawValue) \(detail)" }
 }

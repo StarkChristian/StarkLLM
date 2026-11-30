@@ -28,11 +28,16 @@ enum PinnedTLS {
     }
 }
 
-/// Whether the TLS handshake met a certificate with another fingerprint
+/// Whether the TLS handshake met a certificate with another fingerprint, and whether the request went out
 final class PinOutcome: @unchecked Sendable {
     private let lock = NSLock()
     private var _mismatch = false
+    private var _sent = false
 
     func mismatch() { lock.withLock { _mismatch = true } }
     var wasMismatch: Bool { lock.withLock { _mismatch } }
+
+    /// the whole request was written over the pinned TLS
+    func sent() { lock.withLock { _sent = true } }
+    var wasSent: Bool { lock.withLock { _sent } }
 }

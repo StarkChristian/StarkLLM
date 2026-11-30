@@ -1,0 +1,113 @@
+import StarkCore
+import SwiftUI
+
+/// The deadlines the PC read from the letters: overdue, today, this week, later, done (the Android app's DeadlinesScreen)
+struct DeadlinesView: View {
+    @Bindable var pc: PCModel
+    @State private var toCalendar: Deadline?
+
+    var body: some View {
+        List {
+            if let all = pc.deadlines {
+                let groups = groupedDeadlines(all)
+                if groups.isEmpty { Text("no_deadlines").foregroundStyle(.secondary) }
+                ForEach(groups, id: \.state) { group in
+                    Section {
+                        ForEach(group.deadlines) { d in
+                            DeadlineCard(deadline: d, canChange: pc.canSend, toCalendar: { toCalendar = d }) {
+                                Task { await pc.setDone(d, !d.done) }
+                            }
+                        }
+                    } header: {
+                        Text(LocalizedStringKey("state_" + group.state))
+                    }
+                }
+            } else {
+                Text(pc.connectionText).foregroundStyle(.secondary)
+            }
+            Section {} footer: { Text("deadlines_hint") }
+        }
+        .refreshable { await pc.loadDeadlines() }
+        .navigationTitle(Text("nav_deadlines"))
+        .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
+        .onAppear { Task { await pc.loadDeadlines() } }
+        .sheet(item: $toCalendar) { d in
+            CalendarEditor(deadline: d) { toCalendar = nil }.ignoresSafeArea()
+        }
+    }
+}
+
+private struct DeadlineCard: View {
+    let deadline: Deadline
+    let canChange: Bool
+    let toCalendar: () -> Void
+    let toggle: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                DeadlineWhen(deadline: deadline)
+                if !deadline.what.isEmpty { Text(verbatim: deadline.what) }
+                if !deadline.text.isEmpty {
+                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                }
+                if let file = deadline.filename {
+                    Label(file, systemImage: "doc.text").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            // beside each other when both fit on one line, else under each other (long words, large text)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { actions.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 6) { actions }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if !deadline.done, deadline.day != nil {
+            button("add_to_calendar", image: "calendar.badge.plus", action: toCalendar)
+        }
+        if canChange {
+            button(deadline.done ? "reopen" : "mark_done", image: deadline.done ? "arrow.uturn.backward" : "checkmark", action: toggle)
+        }
+    }
+
+    /// no Label: in a list its icon takes a column of its own
+    private func button(_ title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: image).accessibilityHidden(true)
+                Text(title)
+            }
+        }
+    }
+}
+
+/// The date and how urgent it is, in its colour
+struct DeadlineWhen: View {
+    let deadline: Deadline
+
+    var body: some View {
+        let relative = deadline.relativeText
+        let date = Dates.deadline(deadline.date)
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+            (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// overdue red, this week amber, later neutral
+    private var color: Color {
+        switch deadline.urgency {
+        case .overdue: .red
+        case .thisWeek: Brand.amber
+        case .later, .done: .secondary
+        }
+    }
+}

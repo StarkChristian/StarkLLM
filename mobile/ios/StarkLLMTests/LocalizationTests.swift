@@ -20,7 +20,8 @@ struct LocalizationTests {
     func infoPlistTexts(language: String) throws {
         let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
         let bundle = try #require(Bundle(path: path))
-        for key in ["NSCameraUsageDescription", "NSLocalNetworkUsageDescription"] {
+        for key in ["NSCameraUsageDescription", "NSLocalNetworkUsageDescription", "NSMicrophoneUsageDescription",
+                    "NSFaceIDUsageDescription"] {
             let text = bundle.localizedString(forKey: key, value: "\u{0}missing", table: "InfoPlist")
             #expect(text != "\u{0}missing" && text != key && !text.isEmpty, "\(language): \(key)")
         }
@@ -50,6 +51,24 @@ struct LocalizationTests {
             let first = try #require(bundle.localizedString(forKey: key, value: nil, table: nil).unicodeScalars.first)
             let arabicScript = (0x0600...0x06FF).contains(first.value) || (0xFB50...0xFEFF).contains(first.value)
             #expect(first == "\u{200F}" || arabicScript, "\(language): \(key)")
+        }
+    }
+
+    /// iPhone and iPad: no text says "phone", except the name of the place on the PC ("Settings > Phone")
+    @Test(arguments: languages)
+    func textsAreDeviceNeutral(language: String) throws {
+        // Arabic script from code points (scripts/check-languages.py)
+        let words = ["en": ["phone"], "de": ["telefon", "handy"], "es": ["tel\u{e9}fono"], "fr": ["t\u{e9}l\u{e9}phone"],
+                     "it": ["telefon"], "tr": ["telefon"], "ar": ["\u{647}\u{627}\u{62a}\u{641}", "\u{647}\u{648}\u{627}\u{62a}\u{641}"],
+                     "fa": ["\u{6af}\u{648}\u{634}\u{6cc}", "\u{62a}\u{644}\u{641}\u{646}"], "zh-Hans": ["\u{624b}\u{673a}"],
+                     "ja": ["\u{30b9}\u{30de}\u{30fc}\u{30c8}\u{30d5}\u{30a9}\u{30f3}"]]
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        for key in Self.keys {
+            // the microphone is no phone; "> Phone" is the PC's own menu
+            let text = bundle.localizedString(forKey: key, value: nil, table: nil).lowercased()
+                .replacing("microphone", with: "").replacing(#/>\s*\w+/#, with: "")
+            for word in try #require(words[language]) { #expect(!text.contains(word), "\(language) \(key): \(text)") }
         }
     }
 

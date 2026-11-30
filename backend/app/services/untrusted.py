@@ -95,6 +95,19 @@ def sanitize_passage(text: str) -> str:
     return out.strip()
 
 
+# the frame of the data in the prompt, as a model may repeat it in its answer: "<<<BEGIN_DOCUMENT_DATA>>>",
+# "<<< END_DOCUMENT_DATA >>>", any "<<<BEGIN_...>>>" / "<<<END_...>>>", and the bare names of ours (release test \u00a755: an
+# Arabic answer began with "<<<BEGIN_DOCUMENT_DATA>>>")
+_ANSWER_MARKERS = re.compile(rf"<<<\s*(?:BEGIN|END)_[A-Z0-9_]*\s*>>>|\b(?:{BEGIN_DATA}|{END_DATA})\b", re.IGNORECASE)
+
+
+def strip_markers(text: str) -> str:
+    """Model output without the internal delimiters of the prompt; nothing else changes."""
+    if not text or ("<<<" not in text and "_DATA" not in text.upper()):
+        return text
+    return _ANSWER_MARKERS.sub("", text)
+
+
 def frame(label: str, text: str) -> str:
     """One passage inside the data frame the prompt explains ("everything between the markers is data")."""
     return f"[{label}]\n{sanitize_passage(text)}"
@@ -140,14 +153,69 @@ def _span_text(span) -> str:
     return span["text"] if "text" in span else "".join(c.get("c", "") for c in span.get("chars", []))
 
 
+_SYNTHETIC = 4  # MuPDF's FZ_STEXT_SYNTHETIC: a space MuPDF added for a gap, not drawn by the PDF
+
+
+def _made_up_space(c, zero_x) -> bool:
+    """A space MuPDF put into a gap next to a glyph without width, where the PDF draws no space."""
+    if not c.get("synthetic"):
+        return False
+    x0, x1 = c["bbox"][0], c["bbox"][2]
+    return any(abs(x0 - z) < 0.05 or abs(x1 - z) < 0.05 for z in zero_x)
+
+
+def _xml_info(page) -> dict:
+    """The page's text as get_text("rawdict") gives it (blocks, lines, spans with font, size, colour, alpha and
+    bbox, characters with origin and bbox, and whether MuPDF made them up), read from MuPDF's XML output. PyMuPDF's
+    rawdict leaves out some characters of right-to-left text that MuPDF has (release test \u00a755, ar/02: the first
+    letter of "\u0634\u0628\u0643\u0629" and of nine other words, given in the PDF as ActualText of two glyphs)."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(page.get_text("xml"))
+    blocks = []
+    for b in root.iter("block"):
+        lines = []
+        for ln in b.iter("line"):
+            spans = []
+            for font in ln.iter("font"):
+                chars = []
+                color, alpha = 0, 255
+                for ch in font.iter("char"):
+                    q = [float(v) for v in ch.get("quad", "0 0 0 0 0 0 0 0").split()]
+                    xs, ys = q[0::2], q[1::2]
+                    color = int((ch.get("color") or "#000000").lstrip("#")[:6] or "0", 16)
+                    alpha = int((ch.get("alpha") or "#ff").lstrip("#") or "ff", 16)
+                    chars.append({"c": ch.get("c", ""), "origin": (float(ch.get("x", xs[0])), float(ch.get("y", ys[0]))),
+                                  "bbox": (min(xs), min(ys), max(xs), max(ys)),
+                                  "synthetic": bool(int(ch.get("flags", "0")) & _SYNTHETIC)})
+                if not chars:
+                    continue
+                bbox = (min(c["bbox"][0] for c in chars), min(c["bbox"][1] for c in chars),
+                        max(c["bbox"][2] for c in chars), max(c["bbox"][3] for c in chars))
+                spans.append({"font": font.get("name", ""), "size": float(font.get("size", "12")), "color": color,
+                              "alpha": alpha, "bbox": bbox, "chars": chars})
+            box = [float(v) for v in (ln.get("bbox") or "0 0 0 0").split()]
+            lines.append({"bbox": tuple(box), "spans": spans})
+        blocks.append({"type": 0, "lines": lines})
+    return {"blocks": blocks}
+
+
 def rtl_line(spans) -> str:
     """The text of a right-to-left line in reading order, from the positions of its characters (PyMuPDF "rawdict"
     spans). PyMuPDF gives the characters of such a line in the order they are drawn: with some fonts (Chromium's
     Type 3 fonts, for example) that is neither the reading order nor the order on the page, so Arabic words came
     out with their last letter in front and the numbers on the wrong side of their label ("\u0622\u062e\u0631 \u0645\u0648\u0639\u062f2026 \u062f\u064a\u0633\u0645\u0628\u06317" for
     "\u0622\u062e\u0631 \u0645\u0648\u0639\u062f 7 \u062f\u064a\u0633\u0645\u0628\u0631 2026"; scenario kit 2.6.1, ar/fa letters). The characters are put from right to left, and
-    what is written from left to right (digits, Latin words) is turned back."""
+    what is written from left to right (digits, Latin words) is turned back.
+
+    A letter with dots is drawn by some generators as two glyphs, the dots without width and the letter's body, with
+    the letter in the PDF's ActualText. MuPDF gives the letter at the dots' place and fills the body's place with a
+    space of its own, so words fell apart ("\u0627\u0644\u0647\u064a\u0626 \u0629 \u0627\u0644\u0648\u0637 \u0646 \u064a \u0629"
+    for "\u0627\u0644\u0647\u064a\u0626\u0629 \u0627\u0644\u0648\u0637\u0646\u064a\u0629", release test \u00a755, ar letters 02, 05, 07). Such a space next to a glyph without width is left
+    out: MuPDF marks it as made up ("synthetic"), a space the PDF draws is kept."""
     chars = [c for s in spans for c in s.get("chars", []) if c.get("c")]
+    zero_x = [c["bbox"][0] for c in chars if not c["c"].isspace() and c["bbox"][2] - c["bbox"][0] < 0.01]
+    if zero_x:
+        chars = [c for c in chars if not (c["c"].isspace() and _made_up_space(c, zero_x))]
     # A ligature glyph (lam-alef) comes as two letters: the alef with no width at the right edge of the glyph,
     # the lam over the whole glyph. Read from the right they were turned around ("\u0627\u0637\u0627\u0644\u0639\u0627\u062a" for "\u0627\u0637\u0644\u0627\u0639\u0627\u062a"):
     # the alef is put right behind the lam.
@@ -170,6 +238,14 @@ def rtl_line(spans) -> str:
     return _LTR_RUN.sub(lambda m: m.group(0)[::-1], "".join(out)).strip()
 
 
+def _same_row(a, b) -> bool:
+    """Two line boxes on one row of text: they overlap by most of the lower one's height and nearly touch."""
+    overlap = min(a[3], b[3]) - max(a[1], b[1])
+    height = min(a[3] - a[1], b[3] - b[1])
+    gap = max(a[0], b[0]) - min(a[2], b[2])
+    return height > 0 and overlap >= 0.6 * height and gap < 2 * height
+
+
 def pdf_page_text(page) -> Tuple[str, int]:
     """The text of a PDF page without hidden parts, and how many parts were left out. A page without hidden text
     and without right-to-left script gives exactly what ``page.get_text("text")`` gives. Hidden: a font smaller than
@@ -178,7 +254,13 @@ def pdf_page_text(page) -> Tuple[str, int]:
     plain = page.get_text("text")
     rtl = bool(_RTL_LETTER.search(plain))
     try:
-        info = page.get_text("rawdict" if rtl else "dict")
+        if rtl:
+            try:
+                info = _xml_info(page)
+            except Exception:  # MuPDF's XML could not be read: PyMuPDF's own characters
+                info = page.get_text("rawdict")
+        else:
+            info = page.get_text("dict")
         rect = page.rect
         dark_fills = []
         for d in page.get_drawings():
@@ -209,6 +291,7 @@ def pdf_page_text(page) -> Tuple[str, int]:
     for block in info.get("blocks", []):
         if block.get("type") != 0:
             continue
+        rows = []  # [bbox, shown spans]
         for line in block.get("lines", []):
             shown = []
             for span in line.get("spans", []):
@@ -216,6 +299,15 @@ def pdf_page_text(page) -> Tuple[str, int]:
                     count += 1
                 else:
                     shown.append(span)
+            if rtl and rows and _same_row(rows[-1][0], line["bbox"]) and _RTL_LETTER.search(
+                    "".join(_span_text(s) for s in rows[-1][1] + shown)):
+                # MuPDF broke one line of right-to-left text in two ("\u0625\u0646\u062a\u0631\u0646" put on a line of its own, \u00a755)
+                bbox = rows[-1][0]
+                rows[-1] = [(min(bbox[0], line["bbox"][0]), min(bbox[1], line["bbox"][1]),
+                             max(bbox[2], line["bbox"][2]), max(bbox[3], line["bbox"][3])), rows[-1][1] + shown]
+            else:
+                rows.append([tuple(line["bbox"]), shown])
+        for _, shown in rows:
             text = "".join(_span_text(s) for s in shown)
             if rtl and _RTL_LETTER.search(text):
                 text = rtl_line(shown)

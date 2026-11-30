@@ -94,6 +94,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
     typealias OutboundOut = HTTPServerResponsePart
     private let record: (HTTPRequestHead) -> Void
     private var head: HTTPRequestHead?
+    private var received = 0
+    private var refused = false
 
     init(record: @escaping (HTTPRequestHead) -> Void) { self.record = record }
 
@@ -102,10 +104,15 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
         case .head(let h):
             head = h
             record(h)
-        case .body:
-            break
+        case .body(let buffer):
+            received += buffer.readableBytes
+            if head?.uri == "/api/v1/documents/9/upload", !refused, let head {
+                refused = true
+                send(context, .payloadTooLarge, #"{"error":"too-large"}"#)
+                _ = head
+            }
         case .end:
-            guard let head else { return }
+            guard let head, !refused else { return }
             respond(context, head)
         }
     }
@@ -116,6 +123,20 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
         case "/phone/v1/forget-me":
             send(context, .forbidden, #"{"error":"not-paired"}"#)
+        case "/api/v1/voice/transcribe":
+            send(context, .ok, #"{"text":" \#(received) "}"#)
+        case "/api/v1/documents/1/upload":
+            send(context, .ok, #"{"id":7,"filename":"\#(received)","status":"extracting"}"#)
+        case "/api/v1/documents/1/documents/7/status":
+            send(context, .ok, #"{"id":7,"status":"indexed","error_message":null}"#)
+        case "/api/v1/chat/sessions/1":
+            send(context, .ok, #"[{"id":42,"title":"Strom","created_at":"2026-11-29T10:00:00"}]"#)
+        case "/api/v1/chat/session/42":
+            send(context, .ok, #"{"chat_id":42,"title":"Strom","messages":[{"role":"user","content":"Hallo"}]}"#)
+        case "/api/v1/chat/" where head.headers.contains(name: "X-Test-Drop"):
+            context.close(promise: nil)    // the request arrived, then the connection broke
+        case "/api/v1/chat/" where head.headers.contains(name: "X-Test-Hang"):
+            break
         case "/api/v1/chat/":
             // the answer streams in, a character split between two pieces ("ü" is 0xC3 0xBC)
             var h = HTTPResponseHead(version: .http1_1, status: .ok)

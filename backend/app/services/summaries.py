@@ -296,7 +296,7 @@ def _ask(instruction, text, max_words, stop=None):
     result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
                                        options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
     _rest(time.time() - started, stop)
-    answer = ((result or {}).get("message") or {}).get("content", "").strip()
+    answer = untrusted.strip_markers(((result or {}).get("message") or {}).get("content", "")).strip()
     if not answer:
         raise RuntimeError("the model returned an empty summary")
     return answer

@@ -18,7 +18,7 @@ from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
-from app.services.locale_rules import LANGUAGE_NAMES, language_name
+from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
 from app.services import answer_guard
@@ -623,6 +623,27 @@ _AUTHENTICITY = {
     "fausse", "arnaque", "auténtica", "auténtico", "verdadera", "falsa", "estafa", "autentica", "autentico", "vera",
     "truffa", "gerçek", "sahte", "dolandırıcılık",
 }
+# "Which of these letters is a scam?", "\u0623\u064a \u0631\u0633\u0627\u0644\u0629 \u0627\u062d\u062a\u064a\u0627\u0644\u064a\u0629\u061f", "\u54ea\u5c01\u4fe1\u662f\u8bc8\u9a97\uff1f": a question about scams among the letters, in any language
+# of locale_rules (rule "scam_question")
+SCAM_QUESTION = compiled("scam_question")
+
+
+def is_scam_question(message: str) -> bool:
+    return bool(SCAM_QUESTION.search(message or ""))
+
+
+def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> list:
+    """The letters with the inbox's scam badge (dashboard.dates_of_letters: "suspicious"), as passages {"file", "text"}
+    with their whole text. Release test \u00a755 (ar-02, zh-02): "Which letters are scams?" retrieved only an unrelated
+    letter, so the red box for the fake letter that the inbox marks did not appear."""
+    from datetime import date as _date
+    from app.api.dashboard import documents_with_pages, dates_of_letters, date_choices
+    items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
+    dates_of_letters(items, pages_of, date_choices(db, user_id), _date.today())
+    return [{"file": item["filename"], "text": "\n".join(text for _, text in sorted(pages.items()))}
+            for item, pages in zip(items, pages_of) if item.get("suspicious") and not item.get("replaced")]
+
+
 # acronyms a question may contain that name no letter in particular
 _COMMON_ACRONYMS = {"iban", "bic", "eur", "usd", "gbp", "try", "pdf", "png", "jpg", "kdv", "iva", "tva", "vat", "mwst"}
 _WORD = r"[^\W\d_]"
@@ -724,13 +745,19 @@ def _mentions(message: str, file: str, text: str) -> bool:
 
 
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
-                       web_answered: bool = False, listed=()) -> list:
+                       web_answered: bool = False, listed=(), flagged=()) -> list:
     """Rule-based warnings about the retrieved passages (see document_checks). When a passage asks for payment to an
     account, the other letters of the same sender in the workspace are looked up too, so a fake letter is compared
     with the real ones even if those were not retrieved for this question. listed: files the answer is given as a
-    whole besides the passages (the letters of the payment overview); a warning about one of them is kept."""
+    whole besides the passages (the letters of the payment overview); a warning about one of them is kept.
+    flagged: the letters with the inbox's scam badge as passages {"file", "text"}, for a question about scams
+    (is_scam_question): their warning is kept unless the question names another letter and not them."""
+    flagged = [p for p in (flagged or []) if p.get("file")]
+    flagged_files = {p["file"] for p in flagged}
     passages = [{"file": _citation_filename(r.get("metadata") or {}), "text": r.get("content") or ""}
                 for r in list(ws_results or []) + list(kb_results or [])]
+    # a flagged letter is checked in full, not only in the passage the search may have brought of it
+    passages = [p for p in passages if p["file"] not in flagged_files] + [dict(p) for p in flagged]
     try:
         senders = {(p["text"].strip().splitlines() or [""])[0][:60] for p in passages if ibans(p["text"])}
         if senders:
@@ -754,7 +781,7 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         texts[p["file"]] = texts.get(p["file"], "") + "\n" + p["text"]
     ranked = [_citation_filename(r.get("metadata") or {}) for r in list(ws_results or []) + list(kb_results or [])]
     top = ranked[:1]
-    retrieved = set(ranked)  # documents found only to compare bank accounts are not sources of the answer
+    retrieved = set(ranked) | flagged_files  # documents found only to compare bank accounts are not sources of the answer
 
     others = list(texts.items())
 
@@ -762,6 +789,9 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         text = texts.get(file, "")
         if file in listed or _is_about(message, file, text, others):
             return True
+        if file in flagged_files:
+            # "Which letters are scams?": the letters the inbox marks, unless the question names another letter
+            return not any(_is_about(message, f, t, others) for f, t in others if f not in flagged_files)
         # with web results, the best document match of a web question (VAT rate, weather) is no reason for a warning
         if file not in top or web_answered:
             return False
@@ -1562,10 +1592,17 @@ async def chat(
                 target = kb_sources if e["scope"] == "kb" else ws_sources
                 if e["ui"] not in target:
                     target.append(e["ui"])
+        flagged = []
+        if docs_available and is_scam_question(req.message):
+            try:
+                flagged = await asyncio.to_thread(_flagged_letters, db, current_user.id, req.workspace_id,
+                                                  bool(req.use_knowledge_base))
+            except Exception as e:  # never blocks the answer
+                logger.warning(f"flagged letters skipped: {e}")
         warnings = (await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
                                         req.message, bool(getattr(req, "use_web_search", False)),
-                                        {r["filename"] for r in overview_rows or []})
-                    if (ws_results or kb_results) else [])
+                                        {r["filename"] for r in overview_rows or []}, flagged)
+                    if (ws_results or kb_results or flagged) else [])
         if no_source:
             warnings = warnings + [no_source]
 

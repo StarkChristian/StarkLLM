@@ -4,30 +4,108 @@ import SwiftUI
 /// until a PC is paired, Home shows how to pair.
 struct RootView: View {
     let store: LinkStore
-    @State private var current: PairedPC?
+    let reminders: Reminders
+    @State private var pc: PCModel?
+    @State private var tab = Tab.home
+    @State private var queue: QuestionQueue
+    @State private var lock: AppLock
+    @State private var widget: WidgetFeed
+    @Environment(\.scenePhase) private var scenePhase
+    /// why the PC is gone (it said that this device is no longer paired)
+    @State private var unpairedNotice: String?
 
-    init(store: LinkStore = .live()) {
+    init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
+         lock: @autoclosure () -> AppLock = AppLock(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
         self.store = store
-        _current = State(initialValue: store.current)
+        self.reminders = reminders
+        _lock = State(initialValue: lock())
+        _widget = State(initialValue: widget())
+        _queue = State(initialValue: queue())
     }
 
     var body: some View {
-        TabView {
-            NavigationStack {
-                if let current {
-                    ConnectedView(pc: current) { try? store.remove(current.id); self.current = store.current }
+        TabView(selection: $tab) {
+            Group {
+                if let pc {
+                    HomeView(pc: pc, onDeadlines: { tab = .deadlines }) { forget(pc) }.id(ObjectIdentifier(pc))
                 } else {
-                    PairIntroView(store: store) { current = store.current }
+                    NavigationStack { PairIntroView(store: store, onPaired: connect) }
                 }
             }
                 .tabItem { Label("nav_home", systemImage: "house") }
-            NavigationStack { Placeholder(title: "nav_deadlines") }
+                .tag(Tab.home)
+            NavigationStack {
+                if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
+            }
                 .tabItem { Label("nav_deadlines", systemImage: "calendar") }
+                .tag(Tab.deadlines)
             NavigationStack { Placeholder(title: "nav_this_pc") }
                 .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
-            NavigationStack { Placeholder(title: "nav_settings") }
+                .tag(Tab.pc)
+            NavigationStack { SettingsView(lock: lock, reminders: reminders) }
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
+                .tag(Tab.settings)
         }
+        // the first frame, before the lock's own window is there
+        .overlay { if lock.locked { Color(.systemBackground).ignoresSafeArea() } }
+        .background(LockWindow(lock: lock))
+        .onAppear {
+            if pc == nil { connect() }
+            lock.onSwitch = { on in
+                if on {
+                    widget.lock()
+                    reminders.hideShown()
+                } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
+            }
+        }
+        // a tap on the widget
+        .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
+        .onChange(of: scenePhase) { _, phase in
+            // started in the background while the device was locked: the PC's token can be read only now
+            if phase == .active, pc == nil { connect() }
+            if phase == .background { reminders.plan() }
+            pc?.setActive(phase == .active)
+        }
+        // a tap on a reminder
+        .onChange(of: ReminderTaps.shared.count) { if pc != nil { tab = .deadlines } }
+        .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
+            Button("close") {}
+        }
+    }
+
+    private enum Tab { case home, deadlines, pc, settings }
+
+    private func connect() {
+        #if DEBUG
+        if DemoChatService.isOn {
+            pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard,
+                         queue: QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent("demo-queue"),
+                                              keys: MemoryQueueKey()))
+            feedWidget()
+            return
+        }
+        #endif
+        guard let current = store.current else { pc = nil; return }
+        pc = PCModel.live(current, store: store, queue: queue) {
+            guard let pc else { return }
+            unpairedNotice = pc.notice
+            forget(pc)
+        }
+        feedWidget()
+    }
+
+    private func feedWidget() {
+        pc?.onDeadlines = { widget.update($0, locked: lock.isOn) }
+    }
+
+    private func forget(_ old: PCModel) {
+        old.onDeadlines = nil
+        old.forgetChoices()
+        widget.clear()
+        reminders.forget()
+        try? store.remove(old.pc.id)
+        if store.all.isEmpty { queue.destroy() }
+        connect()
     }
 }
 
@@ -50,13 +128,13 @@ struct PairIntroView: View {
                 Text("pair_title")
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                Text("pair_subtitle")
+                Text("pair_subtitle_ios")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 14) {
                     Step(number: 1, text: "pair_step1")
                     Step(number: 2, text: "pair_step2")
-                    Step(number: 3, text: "pair_step3")
+                    Step(number: 3, text: "pair_step3_ios")
                 }
                 Button {
                     pairing = true
@@ -72,32 +150,6 @@ struct PairIntroView: View {
         }
         .sheet(isPresented: $pairing) {
             PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: onPaired)
-        }
-    }
-}
-
-/// A PC is paired: its name, and unpairing (the screens of the PC come in later pull requests)
-struct ConnectedView: View {
-    let pc: PairedPC
-    var onUnpair: () -> Void
-    @State private var confirmUnpair = false
-
-    var body: some View {
-        List {
-            Section {
-                Label(pc.pcName, systemImage: "desktopcomputer")
-            } header: {
-                Text("connected")
-            }
-            Section {
-                Button("unpair", role: .destructive) { confirmUnpair = true }
-            }
-        }
-        .navigationTitle(Text("nav_home"))
-        .confirmationDialog(Text("unpair"), isPresented: $confirmUnpair, titleVisibility: .visible) {
-            Button("unpair", role: .destructive, action: onUnpair)
-        } message: {
-            Text("unpair_confirm")
         }
     }
 }
@@ -141,5 +193,7 @@ private struct Placeholder: View {
 }
 
 #Preview {
-    RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()))
+    RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()),
+             reminders: Reminders(read: { nil }),
+             queue: QuestionQueue(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()))
 }

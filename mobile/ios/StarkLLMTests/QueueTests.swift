@@ -1,0 +1,194 @@
+import Foundation
+import StarkCore
+import Testing
+@testable import StarkLLM
+
+/// Questions that wait for the PC: the Android app's QuestionQueueTest.kt, and sending them
+@MainActor
+struct QueueTests {
+    let letters = Workspace(id: 1, name: "Letters")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let keys = MemoryQueueKey()
+
+    private var queue: QuestionQueue { QuestionQueue(directory: directory, keys: keys) }
+    private var file: URL { directory.appendingPathComponent("waiting-questions.sealed") }
+
+    private func q(_ id: String, pc: String = "f") -> QueuedQuestion {
+        QueuedQuestion(id: id, pcID: pc, workspaceID: 1, workspaceName: "Letters", text: "Question \(id)")
+    }
+
+    // MARK: storage
+
+    @Test func questionsAreKeptSealedAndInOrder() throws {
+        #expect(queue.add(q("a")) && queue.add(q("b")))
+        #expect(queue.forPC("f").map(\.id) == ["a", "b"])
+        let raw = try Data(contentsOf: file)
+        #expect(raw.range(of: Data("Question a".utf8)) == nil, "not stored in clear text")
+        #expect(try file.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+    }
+
+    @Test func cancelFailAndUnpair() {
+        let queue = queue
+        _ = [q("a"), q("b", pc: "other"), q("c")].map(queue.add)
+        queue.remove("a")
+        queue.markFailed("c")
+        #expect(queue.forPC("f").map(\.id) == ["c"] && queue.forPC("f")[0].failed)
+        queue.removePC("other")
+        queue.remove("c")
+        #expect(!FileManager.default.fileExists(atPath: file.path), "an empty queue leaves nothing behind")
+    }
+
+    @Test func atMostTwentyWait() {
+        let queue = queue
+        for i in 0..<QuestionQueue.max { #expect(queue.add(q("\(i)"))) }
+        #expect(!queue.add(q("one more")))
+        #expect(queue.forPC("f").count == QuestionQueue.max)
+    }
+
+    @Test func withoutItsKeyNothingIsRead() {
+        _ = queue.add(q("a"))
+        keys.destroy()
+        #expect(queue.forPC("f").isEmpty)
+        _ = queue.add(q("b"))
+        queue.destroy()
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test func aChangedFileIsNotRead() throws {
+        _ = queue.add(q("a"))
+        var raw = try Data(contentsOf: file)
+        raw[raw.count - 1] ^= 1
+        try raw.write(to: file)
+        #expect(queue.forPC("f").isEmpty)
+    }
+
+    @Test func aLockedDeviceDoesNotLoseTheQuestions() {
+        let queue = queue
+        _ = queue.add(q("a"))
+        keys.locked = true
+        #expect(queue.forPC("f").isEmpty && !queue.add(q("b")) && !queue.setSending("a", true))
+        keys.locked = false
+        #expect(queue.forPC("f").map(\.id) == ["a"])
+    }
+
+    @Test func whatWasBeingSentWhenTheAppEndedIsNotSentAgain() {
+        _ = queue.add(q("a"))
+        #expect(queue.setSending("a", true))     // each `queue` is a fresh start of the app
+        let found = queue.forPC("f")[0]
+        #expect(found.failed && !found.sending)
+    }
+
+    @Test func theKeyInTheKeychain() throws {
+        let key = KeychainQueueKey(service: "com.starkllm.app.tests.\(UUID().uuidString)")
+        #expect(try key.key() == nil)
+        let made = try key.create()
+        #expect(try key.key() == made)
+        key.destroy()
+        #expect(try key.key() == nil)
+    }
+
+    // MARK: asking and sending
+
+    @Test func aQuestionWaitsAndIsSentWhenThePcAnswers() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let queue = queue
+        let pc = model(service, queue)
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering }
+        #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.closes)
+        #expect(pc.waiting.map(\.text) == ["How much?"] && pc.info == String(localized: "queue_saved_ios") && pc.notice == nil)
+        service.mode = .answer
+        await until { pc.waiting.isEmpty && !pc.answered.isEmpty }
+        #expect(pc.answered.map(\.chatID) == [42] && pc.answered[0].question == "How much?")
+        #expect(service.asked.count == 2 && service.asked[1].language == PCModel.language)
+        #expect(queue.forPC("f").isEmpty && pc.queueSending == nil)
+    }
+
+    @Test func aQuestionThatWentOutDoesNotWait() async {
+        let service = FakeChat()
+        service.mode = .sentThenLost
+        let pc = model(service, queue)
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering }
+        #expect(pc.waiting.isEmpty && chat.lines.last?.failed == true && chat.lines.first?.text == "How much?")
+    }
+
+    @Test func aWaitingQuestionThatWentOutIsNotSentAgain() async {
+        let service = FakeChat()
+        service.mode = .sentThenLost
+        let queue = queue
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.sendWaiting()
+        #expect(pc.waiting.first?.failed == true)
+        service.mode = .answer
+        await pc.sendWaiting()
+        #expect(service.asked.count == 1)
+    }
+
+    @Test func aRefusedQuestionIsNotTriedAgainAndTheNextOneIsSent() async {
+        let service = FakeChat()
+        service.askFails = .notAllowed
+        let queue = queue
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.sendWaiting()
+        service.askFails = nil
+        _ = queue.add(q("b"))
+        await pc.sendWaiting()
+        #expect(pc.waiting.map(\.id) == ["a"] && pc.answered.map(\.id) == ["b"])
+    }
+
+    @Test func aCutOffAnswerCountsAsArrived() async {
+        let service = FakeChat()
+        service.mode = .cutOff
+        let queue = queue
+        _ = queue.add(q("a"))
+        let pc = model(service, queue)
+        await pc.sendWaiting()
+        #expect(pc.waiting.isEmpty && pc.answered.map(\.chatID) == [42] && service.asked.count == 1)
+    }
+
+    @Test func nothingIsSentWhileTheAppIsLeftOrAnotherPcIsUsed() async {
+        let service = FakeChat()
+        let queue = queue
+        _ = queue.add(q("a"))
+        _ = queue.add(q("b", pc: "other"))
+        let pc = model(service, queue, every: .seconds(60))
+        pc.setActive(false)
+        await pc.sendWaiting()
+        #expect(service.asked.isEmpty)
+        pc.setActive(true)
+        await until { pc.waiting.isEmpty }
+        #expect(service.asked.map(\.message) == ["Question a"])
+        #expect(queue.forPC("other").count == 1)
+    }
+
+    @Test func cancelAndUnpairDropTheQuestions() async {
+        let service = FakeChat()
+        let queue = queue
+        _ = queue.add(q("a"))
+        _ = queue.add(q("b"))
+        let pc = model(service, queue, every: .seconds(60))
+        pc.cancelWaiting("a")
+        #expect(pc.waiting.map(\.id) == ["b"])
+        pc.forgetChoices()
+        await pc.sendWaiting()
+        #expect(queue.forPC("f").isEmpty && service.asked.isEmpty)
+    }
+
+    private func model(_ service: FakeChat, _ queue: QuestionQueue, every: Duration = .milliseconds(30)) -> PCModel {
+        PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
+                prefs: UserDefaults(suiteName: UUID().uuidString)!, queue: queue, retryEvery: every)
+    }
+
+    private func until(_ done: () -> Bool) async {
+        for _ in 0..<300 where !done() { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(done())
+    }
+}

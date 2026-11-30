@@ -1,0 +1,215 @@
+import Foundation
+import StarkCore
+import Testing
+@testable import StarkLLM
+
+/// Asking and reading chats against a stand-in for the PC
+@MainActor
+struct ChatTests {
+    let letters = Workspace(id: 1, name: "Letters")
+
+    @Test func aQuestionGetsItsStreamedAnswerAndThenItsSources() async throws {
+        let service = FakeChat()
+        let pc = model(service)
+        await pc.refresh()
+        #expect(pc.workspace == letters && pc.hello?.pcName == "PC" && pc.models == ["m1"])
+        pc.model = "m1"
+        pc.useKnowledgeBase = true
+        let chat = pc.newChat(in: letters)
+        chat.input = "  How much?  "
+        #expect(chat.send())
+        #expect(chat.input.isEmpty && chat.isAnswering)
+        #expect(chat.lines.map(\.text) == ["How much?", ""])
+        await until { !chat.isAnswering }
+        #expect(chat.chatID == 42 && chat.title == "Bill")
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "52 euros", sources: FakeChat.sources))
+        let sent = try #require(service.asked.first)
+        #expect(sent.workspaceID == 1 && sent.chatID == nil && sent.message == "How much?" && sent.stream)
+        #expect(sent.model == "m1" && sent.useKnowledgeBase && sent.language == PCModel.language)
+        #expect(pc.recent.map(\.chat.title) == ["Bill"])
+
+        // the next question belongs to the same chat
+        chat.input = "And by when?"
+        chat.send()
+        await until { !chat.isAnswering }
+        #expect(service.asked.last?.chatID == 42)
+    }
+
+    @Test func theLanguageIsACodeThePcKnows() {
+        let language = PCModel.language ?? ""
+        #expect(language.count == 2 && language == language.lowercased())
+    }
+
+    @Test func oneAnswerAtATime() async {
+        let service = FakeChat()
+        service.mode = .hang
+        let pc = model(service)
+        let first = pc.newChat(in: letters)
+        first.input = "one"
+        first.send()
+        let second = pc.newChat(in: letters)
+        second.input = "two"
+        #expect(!second.send())
+        #expect(second.input == "two" && pc.notice == String(localized: "answer_running"))
+        await until { first.chatID == 42 }
+        // the chat whose answer comes in is shown as it stands when it is opened again
+        #expect(pc.open(ChatSummary(id: 42, title: "Bill"), in: letters) === first)
+        first.stop()
+        await until { pc.answering == nil }
+        #expect(first.lines.last == ChatLine(role: "assistant", text: "52"))
+        #expect(service.asked.count == 1)
+    }
+
+    @Test func aQuestionThePcNeverGotComesBackIntoTheField() async {
+        let service = FakeChat()
+        service.mode = .unreachable
+        let pc = model(service)
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering }
+        #expect(chat.lines.isEmpty && chat.input == "How much?")
+        #expect(pc.notice == String(localized: "error_unreachable_ios"))
+    }
+
+    @Test func aCutOffAnswerIsReadFromThePcLater() async {
+        let service = FakeChat()
+        service.mode = .cutOff
+        let pc = model(service)
+        let chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { !chat.isAnswering }
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "52", failed: true))
+        await chat.recover()
+        #expect(chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false && pc.notice == nil)
+    }
+
+    @Test func onlyNotPairedRemovesThePairing() async {
+        for (problem, gone) in [(Problem.unpaired, true), (.wrongPC, false), (.unreachable, false), (.server, false)] {
+            let service = FakeChat()
+            service.helloFails = problem
+            var unpaired = false
+            let pc = model(service) { unpaired = true }
+            await pc.refresh()
+            #expect(unpaired == gone, "\(problem)")
+            #expect(pc.notice != nil)
+        }
+    }
+
+    @Test func deletingAChatNeedsThePcsYes() async {
+        let service = FakeChat()
+        let pc = model(service)
+        await pc.refresh()
+        await pc.loadChats(letters)
+        let chat = pc.chats[1]![0]
+        service.deleteFails = true
+        await pc.delete(chat, in: letters)
+        #expect(pc.chats[1]?.count == 1 && pc.notice == String(localized: "error_not_allowed_ios"))
+        service.deleteFails = false
+        await pc.delete(chat, in: letters)
+        #expect(pc.chats[1]?.isEmpty == true && pc.recent.isEmpty)
+    }
+
+    @Test func unpairingForgetsTheChoices() throws {
+        let prefs = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let pc = PCModel(pc: Self.paired, service: FakeChat(), prefs: prefs)
+        pc.model = "m1"
+        pc.workspaceID = 2
+        #expect(PCModel(pc: Self.paired, service: FakeChat(), prefs: prefs).workspaceID == 2)
+        pc.forgetChoices()
+        let again = PCModel(pc: Self.paired, service: FakeChat(), prefs: prefs)
+        #expect(again.model == nil && again.workspaceID == 0)
+    }
+
+    private static let paired = PairedPC(pcName: "PC", addresses: ["192.168.0.2"], port: 1, fingerprint: "f", deviceID: "d")
+
+    private func model(_ service: FakeChat, onUnpaired: @escaping () -> Void = {}) -> PCModel {
+        PCModel(pc: Self.paired, service: service, prefs: UserDefaults(suiteName: UUID().uuidString)!, onUnpaired: onUnpaired)
+    }
+
+    private func until(_ done: () -> Bool) async {
+        for _ in 0..<300 where !done() { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(done())
+    }
+}
+
+final class FakeChat: ChatService, @unchecked Sendable {
+    enum Mode { case answer, hang, unreachable, cutOff, sentThenLost }
+    static let sources = AnswerSources(documents: ["bill.pdf"], unverifiedQuotes: [])
+
+    private let lock = NSLock()
+    private var _asked: [ChatRequest] = []
+    private var _done: [String] = []
+    private var _uploaded: [String] = []
+    private var _statusCalls = 0
+    private var _transcribed: [String] = []
+    var transcribed: [String] { lock.withLock { _transcribed } }
+    var transcript = "how much"
+    var statuses: [String] = []
+    var uploadFails: Problem?
+    var uploadHangs = false
+    var uploaded: [String] { lock.withLock { _uploaded } }
+    var statusCalls: Int { lock.withLock { _statusCalls } }
+    var done: [String] { lock.withLock { _done } }
+    var mode = Mode.answer
+    var helloFails: Problem?
+    var askFails: Problem?
+    var deleteFails = false
+
+    var asked: [ChatRequest] { lock.withLock { _asked } }
+
+    func hello() async throws -> Hello {
+        if let helloFails { throw APIError(helloFails) }
+        return Hello(pcName: "PC", version: "2.7.0", signedIn: true, via: "home")
+    }
+    func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
+    func models() async throws -> [String] { ["m1"] }
+    func chats(workspaceID: Int) async throws -> [ChatSummary] { workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : [] }
+    func session(chatID: Int) async throws -> ChatSession {
+        ChatSession(chatID: chatID, title: "Bill", messages: [
+            SessionMessage(role: "user", content: "How much?"),
+            SessionMessage(role: "assistant", content: "52 euros", sources: Self.sources),
+        ])
+    }
+    func deadlines() async throws -> Deadlines {
+        try JSONDecoder().decode(Deadlines.self, from: Data(#"{"deadlines":[{"key":"a","date":"2026-12-15","state":"soon","days":3}]}"#.utf8))
+    }
+    func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
+                onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
+        lock.withLock { _uploaded.append("\(workspaceID) \(fileName) \(mimeType)") }
+        if let uploadFails { throw APIError(uploadFails) }
+        onProgress(0.5)
+        if uploadHangs { try await Task.sleep(for: .seconds(60)) }
+        return UploadResult(id: 7, status: "uploading")
+    }
+    func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult {
+        lock.withLock {
+            _statusCalls += 1
+            return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
+        }
+    }
+    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+        if let askFails { throw APIError(askFails) }
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(language ?? "") \(audio.count)") }
+        return transcript
+    }
+    func setDeadlineDone(key: String, done: Bool) async throws {
+        if deleteFails { throw APIError(.notAllowed) }
+        lock.withLock { _done.append("\(key) \(done)") }
+    }
+    func deleteChat(chatID: Int) async throws { if deleteFails { throw APIError(.notAllowed) } }
+
+    func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
+        lock.withLock { _asked.append(request) }
+        if mode == .unreachable { throw APIError(.unreachable) }
+        if mode == .sentThenLost { throw APIError(.unreachable, sent: true) }
+        if let askFails { throw APIError(askFails) }
+        onChat(42)
+        onText("52")
+        if mode == .hang { try await Task.sleep(for: .seconds(60)) }
+        if mode == .cutOff { throw APIError(.unreachable) }
+        onText("52 euros")
+        return 42
+    }
+}

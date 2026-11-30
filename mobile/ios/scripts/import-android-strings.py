@@ -28,13 +28,31 @@ LANGUAGES = {
 
 KEYS = [
     "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
-    "pair_title", "pair_subtitle", "pair_step1", "pair_step2", "pair_step3",
+    "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
-    "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "unpair", "unpair_confirm", "add_pc",
-    "error_unreachable", "error_unreachable_away", "error_wrong_pc", "error_code_closed", "error_wrong_code",
-    "error_too_many", "error_unpaired", "error_pc_offline", "error_server", "error_not_allowed", "error_away_off",
-    "error_pair_at_home", "several_accounts",
+    "confirm_pair_body", "pair_button", "pairing_progress", "pc_version", "add_pc",
+    "error_wrong_pc", "error_code_closed", "error_wrong_code",
+    "error_server",
+    "refresh", "loading", "not_connected", "connected_away", "connected_away_direct", "greeting_morning", "greeting_day",
+    "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
+    "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
+    "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
+    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_at",
+    "src_ocr", "src_vision", "no_deadlines", "state_overdue", "state_today", "state_soon", "state_upcoming", "state_done",
+    "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
+    "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
+    "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
+    "queue_title", "queue_waiting", "queue_sending", "queue_cancel", "queue_answered",
+    "queue_open", "hold_to_talk", "recording", "transcribing", "dictation_empty",
+    "lock_title", "unlock", "app_lock", "confirm_action", "about", "about_open_source",
+    "widget_name", "widget_description",
+    "reminders", "reminder_public_title", "reminder_public_text",
 ]
+
+# Texts that say "phone" on Android have a key of their own here (..._ios, "device"; iPhone and iPad) and are not imported.
+
+# texts with a number (Android <plurals>): the catalog's plural variations
+PLURALS = ["deadline_in_days", "widget_locked"]
 
 # Info.plist texts (InfoPlist.xcstrings): iOS key -> Android name
 INFOPLIST_KEYS = {
@@ -97,10 +115,35 @@ def import_into(path: Path, keys: dict, texts: dict, missing: list) -> None:
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def read_plurals(folder: str) -> dict:
+    path = RES / folder / "strings.xml"
+    if not path.exists():
+        return {}
+    return {el.get("name"): {i.get("quantity"): ios_text("".join(i.itertext())).replace("%d", "%lld") for i in el}
+            for el in ET.parse(path).getroot().iter("plurals")}
+
+
+def import_plurals(missing: list) -> None:
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    for key in PLURALS:
+        localizations = {}
+        for lang, folder in LANGUAGES.items():
+            forms = read_plurals(folder).get(key)
+            if not forms:
+                missing.append(f"{lang}:{key}")
+                continue
+            localizations[lang] = {"variations": {"plural": {
+                quantity: {"stringUnit": {"state": "translated", "value": rtl_start(text) if lang in RTL else text}}
+                for quantity, text in forms.items()}}}
+        catalog["strings"][key] = {"extractionState": "manual", "localizations": localizations}
+    CATALOG.write_text(json.dumps(catalog, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     texts = {lang: read(folder) for lang, folder in LANGUAGES.items()}
     missing: list = []
     import_into(CATALOG, {k: k for k in KEYS}, texts, missing)
+    import_plurals(missing)
     import_into(INFOPLIST_CATALOG, INFOPLIST_KEYS, texts, missing)
     if missing:
         print("not translated yet:", ", ".join(missing))

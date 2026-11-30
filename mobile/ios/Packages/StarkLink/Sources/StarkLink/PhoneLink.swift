@@ -110,12 +110,20 @@ public actor PhoneLink {
                         break
                     }
                     last = error
-                    if way == .direct { direct = nil; break }
+                    if way == .direct { direct = nil }
+                    // the request went out, then the connection broke: the PC may be working on it already. Only a
+                    // read is asked again; a question is never sent twice (plan, section 2.4)
+                    if outcome.wasSent, request.method != .GET { throw unreachable(error, sent: true) }
+                    if way == .direct { break }
                 }
             }
         }
         if otherDevice { throw APIError(.wrongPC) }
-        throw APIError(relayURL != nil ? .unreachableAway : .unreachable, last.map { "\($0)" } ?? "")
+        throw unreachable(last)
+    }
+
+    private func unreachable(_ error: Error?, sent: Bool = false) -> APIError {
+        APIError(relayURL != nil ? .unreachableAway : .unreachable, error.map { "\($0)" } ?? "", sent: sent)
     }
 
     private func transport(for way: Way) -> Transport? {
@@ -157,12 +165,14 @@ public actor PhoneLink {
             head.headers.add(name: "Accept", value: "application/json")
             if let token { head.headers.add(name: deviceHeader, value: token) }
             for (name, value) in request.headers { head.headers.add(name: name, value: value) }
-            head.headers.add(name: "Content-Length", value: String(request.body?.count ?? 0))
-            channel.write(HTTPClientRequestPart.head(head), promise: nil)
-            if let data = request.body, !data.isEmpty {
-                channel.write(HTTPClientRequestPart.body(.byteBuffer(channel.allocator.buffer(bytes: data))), promise: nil)
+            head.headers.add(name: "Content-Length", value: String(try request.contentLength()))
+            let requestHead = head
+            try await withTaskCancellationHandler {
+                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult)
+            } onCancel: {
+                channel.close(promise: nil)
             }
-            try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
+            outcome.sent()
             // a large model can take a while before the first word of an answer
             let timer = channel.eventLoop.scheduleTask(in: .minutes(5)) { channel.close(promise: nil) }
             let responseHead = try await withTaskCancellationHandler {
@@ -175,6 +185,38 @@ public actor PhoneLink {
         } catch {
             channel.close(promise: nil)
             throw error
+        }
+    }
+
+    /// Writes the request; a file goes piece by piece, each when the connection took the one before (so the relay's
+    /// limit on waiting bytes is kept and the progress is real).
+    private func write(_ request: LinkRequest, head: HTTPRequestHead, to channel: Channel,
+                       answered: EventLoopFuture<HTTPResponseHead>) async throws {
+        func part(_ data: Data) -> HTTPClientRequestPart { .body(.byteBuffer(channel.allocator.buffer(bytes: data))) }
+        channel.write(HTTPClientRequestPart.head(head), promise: nil)
+        if let data = request.body, !data.isEmpty { channel.write(part(data), promise: nil) }
+        guard let file = request.file else {
+            try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
+            return
+        }
+        let handle = try FileHandle(forReadingFrom: file)
+        defer { try? handle.close() }
+        let total = max(1, try request.contentLength() - (request.body?.count ?? 0) - (request.tail?.count ?? 0))
+        var sent = 0
+        do {
+            while let data = try handle.read(upToCount: LinkRequest.piece), !data.isEmpty {
+                try Task.checkCancellation()
+                try await channel.writeAndFlush(part(data)).get()
+                sent += data.count
+                request.onProgress?(min(1, Double(sent) / Double(total)))
+            }
+            if let tail = request.tail { channel.write(part(tail), promise: nil) }
+            try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
+        } catch {
+            if Task.isCancelled { throw CancellationError() }
+            // the PC may refuse before it read everything (too large, not allowed): its answer says why
+            channel.eventLoop.scheduleTask(in: .seconds(2)) { channel.close(promise: nil) }
+            guard (try? await answered.get()) != nil else { throw error }
         }
     }
 
@@ -215,6 +257,34 @@ public actor PhoneLink {
 
     public func workspaces() async throws -> [Workspace] { try await get("/api/v1/workspaces/") }
 
+    public func chats(workspaceID: Int) async throws -> [ChatSummary] { try await get("/api/v1/chat/sessions/\(workspaceID)") }
+
+    public func session(chatID: Int) async throws -> ChatSession { try await get("/api/v1/chat/session/\(chatID)") }
+
+    public func deleteChat(chatID: Int) async throws {
+        _ = try await checked(LinkRequest(.DELETE, "/api/v1/chat/session/\(chatID)"))
+    }
+
+    /// a document or photo into a workspace; the PC reads it like any other upload
+    public func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
+                       onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
+        let data = try await checked(.upload("/api/v1/documents/\(workspaceID)/upload", file: file, fileName: fileName,
+                                             mimeType: mimeType, onProgress: onProgress))
+        return try JSONDecoder().decode(UploadResult.self, from: data)
+    }
+
+    /// how far the PC is with reading a document
+    public func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult {
+        try await get("/api/v1/documents/\(workspaceID)/documents/\(documentID)/status")
+    }
+
+    /// Dictation: the recording is turned into text by the speech model on the PC, not by an online service
+    public func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+        let data = try await checked(.multipart("/api/v1/voice/transcribe", file: audio, fileName: fileName, mimeType: mimeType,
+                                                fields: language.map { [("language", $0)] } ?? []))
+        return try JSONDecoder().decode(Transcription.self, from: data).text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     public func models() async throws -> [String] {
         try await get("/api/v1/chat/models", as: ModelList.self).models.filter(isChatModel)
     }
@@ -247,6 +317,8 @@ public actor PhoneLink {
         } onCancel: {
             response.cancel()
         }
+        // a cancelled stream just ends: "Stop" is not a complete answer
+        try Task.checkCancellation()
         text.finish()
         onText(text.text)
         return chatID

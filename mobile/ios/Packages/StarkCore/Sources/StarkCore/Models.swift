@@ -94,9 +94,14 @@ public struct Hello: Decodable, Equatable, Sendable {
     }
 }
 
-public struct Workspace: Codable, Equatable, Identifiable, Sendable {
+public struct Workspace: Codable, Hashable, Identifiable, Sendable {
     public var id: Int
     public var name: String
+
+    public init(id: Int, name: String) {
+        self.id = id
+        self.name = name
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -112,6 +117,10 @@ public struct ChatSummary: Decodable, Equatable, Identifiable, Sendable {
     public var createdAt: String
 
     enum CodingKeys: String, CodingKey { case id, title, pinned = "is_pinned", createdAt = "created_at" }
+
+    public init(id: Int, title: String, pinned: Bool = false, createdAt: String = "") {
+        (self.id, self.title, self.pinned, self.createdAt) = (id, title, pinned, createdAt)
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -260,6 +269,19 @@ public struct UploadResult: Decodable, Equatable, Sendable {
     public var filename: String
     public var status: String
     enum CodingKeys: String, CodingKey { case id, filename, status }
+
+    public init(id: Int, filename: String = "", status: String) {
+        (self.id, self.filename, self.status) = (id, filename, status)
+    }
+
+    /// nil while the PC is still reading the document, else whether it could
+    public var readable: Bool? {
+        switch status {
+        case "indexed": true
+        case "failed", "missing": false
+        default: nil
+        }
+    }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.value(.id, 0)

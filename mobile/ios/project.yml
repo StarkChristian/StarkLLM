@@ -32,9 +32,25 @@ targets:
     platform: iOS
     sources:
       - path: StarkLLM
+      - path: Shared
+    # the keys Xcode cannot generate from build settings; the rest is generated (INFOPLIST_KEY_...)
+    info:
+      path: StarkLLM/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # the reminders (off by default)
+        BGTaskSchedulerPermittedIdentifiers: [com.starkllm.app.deadlines]
+        UIBackgroundModes: [fetch]
+    entitlements:
+      path: StarkLLM/StarkLLM.entitlements
+      properties:
+        # the widget's data (the real group needs the owner's team; the Simulator does not)
+        com.apple.security.application-groups: [group.com.starkllm.app]
     dependencies:
       - package: StarkCore
       - package: StarkLink
+      - target: StarkLLMWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app
@@ -48,6 +64,8 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         # the English texts; the translations are in InfoPlist.xcstrings
         INFOPLIST_KEY_NSCameraUsageDescription: "StarkLLM uses the camera only when you tap: to read your PC's QR code or to photograph a letter for your PC. Nothing is recorded in the background."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "StarkLLM uses Face ID to unlock the app when you turn on the app lock."
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "StarkLLM uses the microphone only while you hold the button. The recording goes to your PC, which writes down what you said."
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "StarkLLM connects to StarkLLM on your PC in your home network. It reaches only the PC you paired."
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         # all four on iPad, so the app can run in Split View and Slide Over
@@ -55,6 +73,43 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.debug
+  # the home-screen widget: the app's last data, no network
+  StarkLLMWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: StarkLLMWidget
+      - path: Shared
+      - path: StarkLLM/Theme.swift
+      - path: StarkLLM/Deadlines/Dates.swift
+      - path: StarkLLM/Resources/Localizable.xcstrings
+      - path: StarkLLM/Resources/Assets.xcassets
+      - path: StarkLLM/Resources/PrivacyInfo.xcprivacy
+    entitlements:
+      path: StarkLLMWidget/StarkLLMWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.starkllm.app]
+    info:
+      path: StarkLLMWidget/Info.plist
+      properties:
+        CFBundleDisplayName: StarkLLM
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    dependencies:
+      - package: StarkCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.debug.widget
   StarkLLMTests:
     type: bundle.unit-test
     platform: iOS
