@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mayShine } from '../src/utils/brandMark.js';
+import { mayShine, nextShine } from '../src/utils/brandMark.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const css = read('../src/index.css');
@@ -16,6 +16,11 @@ test('the light stays off in a hidden window and with reduced motion', () => {
   assert.equal(mayShine({ hidden: false }, win(true)), false);
 });
 
+test('the light comes after 9 to 14 seconds', () => {
+  assert.equal(nextShine(() => 0), 9000);
+  assert.equal(nextShine(() => 1), 14000);
+});
+
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const lum = (h) => {
   const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(h.slice(i, i + 2), 16) / 255));
@@ -26,7 +31,7 @@ const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 const colours = (svg) => [...new Set([...svg.matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0].toLowerCase()))];
-const violetRule = css.match(/([^{}\n]+)\{ --brand-mark: url\("\/logo-f\.svg"\); \}/);
+const violetRule = css.match(/([^{}\n]+)\{ --brand-mark: url\("\/logo-f\.svg"\);/);
 const violetThemes = [...violetRule[1].matchAll(/data-theme="([a-z-]+)"/g)].map((m) => m[1]);
 
 test('all 13 themes are read', () => assert.equal(THEMES.length, 13));

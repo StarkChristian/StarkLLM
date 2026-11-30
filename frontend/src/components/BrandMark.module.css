@@ -1,5 +1,6 @@
-/* The mark is a background image, so the theme can change it (--brand-mark). The light is a band that crosses a layer
-   masked with the same picture: only transform is animated, and only for the time of one run. */
+/* The mark is a background image, so the theme can change it (--brand-mark). The light is a wide soft band with a narrow
+   bright core that crosses a layer masked with the same picture. Only transform and opacity are animated, and only for
+   the time of one run. */
 .mark {
   position: relative;
   display: inline-block;
@@ -17,19 +18,40 @@
   pointer-events: none;
 }
 
-/* its end removes the layer (onAnimationEnd in BrandMark.jsx) */
 .light::before {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 251, 232, 0.95) 50%, transparent 70%);
-  animation: brandMarkLight 1.4s ease-in-out both;
+  inset: -20%;
+  background: linear-gradient(112deg,
+    transparent 30%, rgba(255, 255, 255, 0.22) 42%, rgba(255, 255, 255, 0.96) 49%, rgba(255, 255, 255, 0.96) 51%,
+    rgba(255, 255, 255, 0.22) 58%, transparent 70%);
+  animation: brandMarkLight 1.5s cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+
+/* a four-pointed star where the top of the knot catches the light */
+.star {
+  position: absolute;
+  left: 46%;
+  top: 8.5%;
+  width: 44%;
+  height: 44%;
+  margin: -22% 0 0 -22%;
+  background: radial-gradient(circle, #ffffff 0%, #ffffff 35%, #fff0c8 100%);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  pointer-events: none;
+  animation: brandMarkStar 0.9s ease-out 0.62s both;
 }
 
 @keyframes brandMarkLight {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(100%); }
+  from { transform: translateX(-75%); }
+  to   { transform: translateX(75%); }
 }
 
-@media (prefers-reduced-motion: reduce) { .light { display: none; } }
-@media print { .light { display: none; } }
+@keyframes brandMarkStar {
+  0%   { transform: scale(0) rotate(0deg); opacity: 0; }
+  35%  { transform: scale(1) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0) rotate(90deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { .light, .star { display: none; } }
+@media print { .light, .star { display: none; } }
