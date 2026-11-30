@@ -221,5 +221,6 @@
   "Copy": "کپی",
   "Paste": "چسباندن",
   "Select all": "انتخاب همه",
-  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS یک فایل برنامهٔ موتور StarkLLM را مسدود کرد ({file}). لطفاً این را در صفحهٔ StarkLLM در GitHub گزارش دهید. جزئیات در {log} است."
+  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS یک فایل برنامهٔ موتور StarkLLM را مسدود کرد ({file}). لطفاً این را در صفحهٔ StarkLLM در GitHub گزارش دهید. جزئیات در {log} است.",
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "StarkLLM برای مک به مکی با تراشهٔ اپل (M1 یا جدیدتر) نیاز دارد."
 }

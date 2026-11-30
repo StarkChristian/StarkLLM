@@ -591,6 +591,11 @@ async function ensureOllama(status, progress, warnings) {
 // program file once. On a busy PC that took more than 3 minutes (2.2.0 test), so it gets 10.
 const NATIVE_ANSWER_MS = Number(process.env.STARKLLM_ENGINE_ANSWER_MS) || 600000;
 async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, guard = getShared() }) {
+  // before Ollama and its models are looked for or downloaded
+  if (native.unsupportedMac()) {
+    log(`no engine for this Mac (${process.arch}): it is for Apple silicon`);
+    return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).') };
+  }
   const port = Number(new URL(appUrl).port) || 5173;
   nativeApiUrl = `http://127.0.0.1:${port}`;
   log('no Docker: using the StarkLLM engine without Docker');
