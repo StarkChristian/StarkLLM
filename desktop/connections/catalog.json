@@ -447,6 +447,7 @@
     {
       "id": "excel",
       "status": "ready",
+      "platforms": ["win32"],
       "name": "Excel",
       "category": "office",
       "publisher": "Delyan Dosev (mcp-office)",
@@ -490,6 +491,7 @@
     {
       "id": "word",
       "status": "ready",
+      "platforms": ["win32"],
       "name": "Word",
       "category": "office",
       "publisher": "Delyan Dosev (mcp-office)",
@@ -531,6 +533,7 @@
     {
       "id": "windows",
       "status": "ready",
+      "platforms": ["win32"],
       "advanced": true,
       "name": { "en": "Windows control (advanced)", "de": "Windows-Steuerung (für Fortgeschrittene)", "es": "Control de Windows (avanzado)", "fr": "Contrôle de Windows (avancé)", "it": "Controllo di Windows (avanzato)", "tr": "Windows denetimi (ileri düzey)", "ar": "التحكم في Windows (متقدم)", "fa": "کنترل ویندوز (پیشرفته)", "zh": "Windows 控制（高级）", "ja": "Windows の操作 (上級者向け)" },
       "category": "system",

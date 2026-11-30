@@ -1,7 +1,9 @@
 // Secrets of connections (API keys, tokens, passwords) live in Windows Credential Manager, never in a settings file
 // (docs/connections.md). Windows: the PasswordVault of Windows (Credential Manager › Web credentials), reached through
-// Windows PowerShell; the secret travels on the program's input, never on its command line. Other systems (a run from
-// source on Linux): sealed with Electron's safeStorage into a file, or refused when that is not available.
+// Windows PowerShell; the secret travels on the program's input, never on its command line. macOS: sealed into a file
+// with Electron's safeStorage, whose key is in the login Keychain ("StarkLLM Safe Storage"); /usr/bin/security is not
+// used, because it takes a secret on its command line. Other systems (a run from source on Linux): the sealed file too,
+// or refused when that is not available.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');

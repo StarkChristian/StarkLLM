@@ -12,6 +12,7 @@ const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
 const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
 const NETWORK = ['offline', 'lan', 'cloud'];
 const RUNTIMES = ['npm', 'uv', 'builtin', 'none'];
+const PLATFORMS = ['win32', 'darwin', 'linux']; // an entry with "platforms" is offered only there
 const CATALOG_FILE = path.join(__dirname, 'connections', 'catalog.json');
 const CONNECTORS_DIR = path.join(__dirname, 'connectors');
 // an exact version: 1.2.3, 2026.11.27, 1.0.0-rc.1 (no ranges, no "latest")
@@ -93,6 +94,7 @@ function validateCatalog(cat) {
     if (e.lastUpdate && !/^\d{4}-\d{2}-\d{2}$/.test(e.lastUpdate)) err(id, 'lastUpdate is YYYY-MM-DD');
     if (e.needsApp != null && !isLocalized(e.needsApp, texts)) err(id, 'needsApp needs six languages');
     for (const s of e.steps || []) if (!isLocalized(s, texts)) err(id, 'a step needs six languages');
+    if (e.platforms !== undefined && (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p)))) err(id, 'platforms');
     if (e.advanced && !isLocalized(e.advancedWarning, texts)) err(id, 'an advanced entry needs a warning in six languages');
     if (e.status === 'planned') continue;
     const p = e.package || {};
@@ -248,7 +250,7 @@ function tierOf(entry, toolName) {
 
 const EXEC_WORDS = new Set(['delete', 'remove', 'rm', 'unlink', 'send', 'exec', 'execute', 'run', 'eval', 'shell', 'command', 'cmd', 'script',
   'code', 'post', 'publish', 'email', 'mail', 'drop', 'kill', 'format', 'install', 'uninstall', 'reset', 'push', 'purge', 'destroy', 'transfer',
-  'pay', 'payment', 'tweet', 'sms', 'call', 'powershell', 'bash', 'terminal', 'sudo', 'wipe', 'truncate']);
+  'pay', 'payment', 'tweet', 'sms', 'call', 'powershell', 'bash', 'zsh', 'osascript', 'applescript', 'terminal', 'sudo', 'wipe', 'truncate']);
 const READ_VERBS = new Set(['get', 'list', 'read', 'search', 'find', 'fetch', 'show', 'describe', 'query', 'view', 'count', 'status', 'lookup',
   'inspect', 'preview', 'browse', 'ls', 'info', 'stat', 'check']);
 
@@ -294,10 +296,13 @@ function comparePins(pins, rawTools) {
   return { changed, added, removed, current: now };
 }
 
+// false for an app that exists only on another system (Windows control, Excel and Word through COM)
+const onPlatform = (entry, platform = process.platform) => !entry.platforms || entry.platforms.includes(platform);
+
 // the catalog as the Settings page shows it, in one language
-function catalogView(cat, lang = 'en') {
+function catalogView(cat, lang = 'en', platform = process.platform) {
   const texts = cat.texts || {};
-  return cat.entries.map((e) => ({
+  return cat.entries.filter((e) => onPlatform(e, platform)).map((e) => ({
     id: e.id,
     status: e.status,
     advanced: Boolean(e.advanced),
@@ -368,6 +373,6 @@ function missingArgsText(tool, missing, roots) {
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, comparePins, canonical, catalogView, glob,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, comparePins, canonical, catalogView, onPlatform, glob,
   rootsOf, fillToolArgs, missingArgsText, PATH_ARGS,
 };
