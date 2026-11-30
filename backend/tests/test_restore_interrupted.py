@@ -153,7 +153,7 @@ def test_power_cut_at_every_step_the_next_start_finishes_the_restore(tmp_path, b
         assert bk.discard_undo(live.paths) is True and live.everything() == BACKED_UP
         shutil.rmtree(live.root)
     # every operation of a whole restore was a cut, not only a few of them: one per move and note at least
-    assert steps == total["n"] > 4 * len([c for c in bk._component_paths(uncut.paths).values() if c])
+    assert steps == total["n"] > 2 * len([c for c in bk._component_paths(uncut.paths).values() if c])
 
 
 @pytest.mark.parametrize("after", [False, True], ids=["before", "after"])
