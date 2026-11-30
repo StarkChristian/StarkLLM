@@ -162,6 +162,26 @@ struct PhoneLinkTests {
         #expect(try await link.documentStatus(workspaceID: 1, documentID: 7).readable == true)
     }
 
+    /// locked while it is sent: gone before the start, or (a folder cannot be read as a file) when its bytes are read
+    @Test(arguments: [true, false])
+    func aFileThatCannotBeReadIsSaidAndNotTriedAgain(gone: Bool) async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1", "localhost"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        if !gone { try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true) }
+        defer { try? FileManager.default.removeItem(at: file) }
+        do {
+            _ = try await link.upload(workspaceID: 1, file: file, fileName: "a.pdf", mimeType: "application/pdf") { _ in }
+            Issue.record("must not succeed")
+        } catch LinkError.fileUnreadable {
+        } catch {
+            Issue.record("\(error)")
+        }
+        #expect(try await link.hello().pcName == "Demo-PC", "the link goes on")
+        #expect(pc.requests.filter { $0.uri.contains("upload") }.isEmpty)
+    }
+
     @Test func theFormIsTheSameAsFromMemory() throws {
         let file = try tempFile(10)
         defer { try? FileManager.default.removeItem(at: file) }

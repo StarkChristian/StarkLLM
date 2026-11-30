@@ -16,7 +16,7 @@ struct RootView: View {
     @State private var unpairedNotice: String?
 
     init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
-         lock: @autoclosure () -> AppLock = AppLock(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
+         lock: @autoclosure () -> AppLock = .live(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
         self.store = store
         self.reminders = reminders
         _lock = State(initialValue: lock())
@@ -72,6 +72,7 @@ struct RootView: View {
         .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
         .onChange(of: scenePhase) { _, phase in
             // started in the background while the device was locked: the PC's token can be read only now
+            if phase == .active { store.migrate() }
             if phase == .active, pc == nil { connect() }
             if phase == .background { reminders.plan() }
             pc?.setActive(phase == .active)
@@ -109,6 +110,8 @@ struct RootView: View {
 
     private func connect() {
         #if DEBUG
+        // the share extension shows the same demo
+        AppGroup.defaults?.set(DemoChatService.isOn, forKey: "StarkDemo")
         if DemoChatService.isOn {
             pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard,
                          queue: QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent("demo-queue"),

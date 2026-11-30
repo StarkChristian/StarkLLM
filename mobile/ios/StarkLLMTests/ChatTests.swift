@@ -1,5 +1,6 @@
 import Foundation
 import StarkCore
+import StarkLink
 import Testing
 @testable import StarkLLM
 
@@ -155,6 +156,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var statuses: [String] = []
     var uploadFails: Problem?
     var uploadHangs = false
+    var fileLost = false
     var uploaded: [String] { lock.withLock { _uploaded } }
     var statusCalls: Int { lock.withLock { _statusCalls } }
     var done: [String] { lock.withLock { _done } }
@@ -184,6 +186,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
         lock.withLock { _uploaded.append("\(workspaceID) \(fileName) \(mimeType)") }
+        if fileLost { throw LinkError.fileUnreadable }
         if let uploadFails { throw APIError(uploadFails) }
         onProgress(0.5)
         if uploadHangs { try await Task.sleep(for: .seconds(60)) }

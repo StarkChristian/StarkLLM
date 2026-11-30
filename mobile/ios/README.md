@@ -28,7 +28,15 @@ CI: `.github/workflows/ios.yml` runs the same on every pull request that changes
 
 `StarkLLMWidget` shows what the app last wrote into the App Group `group.com.starkllm.app` (`Shared/WidgetData.swift`).
 On a real device the group needs the owner's development team; without it the widget stays empty and the app works.
-`*.entitlements` and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
+
+## Share extension
+
+`StarkLLMShare` sends one file or photo from another app to the paired PC (`StarkLLM/Share`). It finds the PCs in the App
+Group and the token in the Keychain group `com.starkllm.app.shared` (`Shared/AppGroup.swift`, plan 3.2); on a real device
+both need the owner's development team. A photo in a format the PC does not read is made at most 4096 pixels wide or high,
+because an extension has little memory. To look at it without a PC: start the app once with `-StarkDemo YES` (Debug).
+
+`*.entitlements`, the share extension's and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
 
 ## Texts
 
