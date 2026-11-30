@@ -355,6 +355,18 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     return LLMBackendError("The service could not answer" + (f" (HTTP {status})" if status else "") + ".", "server_error", 502)
 
 
+def model_host(name: str) -> str:
+    """The host Ollama contacts to download this model, for the network log. Same rule as Ollama: name and owner/name
+    come from the Ollama library, host/owner/name from that host (hf.co/owner/name: Hugging Face)."""
+    parts = (name or "").strip().split("://")[-1].split("/")
+    if len(parts) < 3:
+        return "registry.ollama.ai"
+    host = parts[0].rsplit("@", 1)[-1].lower()
+    if host.startswith("["):  # [::1]:5000
+        return host[1:].split("]")[0]
+    return host.split(":")[0] or "registry.ollama.ai"
+
+
 class LLMService:
     def __init__(self):
         self.base_url = settings.OLLAMA_BASE_URL
@@ -402,7 +414,9 @@ class LLMService:
         url = f"{self.base_url}/api/pull"
         payload = {"name": model_name, "stream": True}
         try:
-            with netguard.post(url, feature="model_download", via="registry.ollama.ai", json=payload, stream=True, timeout=1800) as response:
+            if netguard.is_offline() and netguard.classify(model_host(model_name)) == "this_pc":
+                raise netguard.OfflineBlocked(model_host(model_name), "model_download")  # no download at all while offline
+            with netguard.post(url, feature="model_download", via=model_host(model_name), json=payload, stream=True, timeout=1800) as response:
                 response.raise_for_status()
                 for line in response.iter_lines():
                     if line:
