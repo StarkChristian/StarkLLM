@@ -24,7 +24,7 @@ test('every upload note in the chat isolates its file names', () => {
 
 test('an isolated file name keeps its digits in front in a right-to-left sentence', () => {
   const name = '01-hayat-al-mithal-kahraba-miyah.png';
-  const note = '{name} جاهز.'.replace('{name}', isolate(name));
+  const note = '{name} \u062c\u0627\u0647\u0632.'.replace('{name}', isolate(name));
   assert.equal(note.indexOf(FSI), 0);
   assert.equal(note.slice(1, 1 + name.length), name);
   assert.equal(note[1 + name.length], PDI);
