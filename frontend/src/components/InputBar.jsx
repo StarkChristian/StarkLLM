@@ -8,7 +8,7 @@ import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
 import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge, terminalChip } from '../utils/webTask';
-import { boxDirection, pageDirection, splitAround } from '../utils/bidi';
+import { boxDirection, isolate, pageDirection, splitAround } from '../utils/bidi';
 
 // the entry of the second-model list that turns comparing off (no model has this name)
 const COMPARE_OFF = ' off';
@@ -119,7 +119,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           await onFileUpload(file);
         } catch (error) {
           console.error("File upload failed", error);
-          toast.error(t('Failed to upload {file}: {error}', { file: file.name, error: error.message }));
+          toast.error(t('Failed to upload {file}: {error}', { file: isolate(file.name), error: error.message }));
         }
       }
     } finally {

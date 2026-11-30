@@ -14,6 +14,7 @@ import re
 from typing import Iterable, Iterator, Optional
 
 from app.services.language_detect import script_weights
+from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
 
@@ -107,7 +108,7 @@ class AnswerSanitizer:
         if not self.started and self.dropped:
             # the whole answer looked like reasoning: better a cleaned answer than none
             rest = "".join(self.dropped)
-            rest = rest.replace(_OPEN, "").replace(_CLOSE, "")
+            rest = strip_markers(rest.replace(_OPEN, "").replace(_CLOSE, ""))
             kept = [ln for ln in rest.split("\n") if ln.strip() and not self._echo(ln) and not _STRONG.match(ln)]
             out += "\n".join(kept).strip() or ""
             self.started = bool(out.strip())
@@ -168,6 +169,9 @@ class AnswerSanitizer:
         return "".join(out)
 
     def _unit(self, unit: str) -> str:
+        # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
+        # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
+        unit = strip_markers(unit)
         at_line_start = self.line_start
         if at_line_start:
             self.line_shown = self.line_cut = False
@@ -318,7 +322,7 @@ def sanitize_answer(text: str, instructions: str = "", language: Optional[str] =
         return out.strip()
     if s.copied:
         return ""
-    return text.replace(_OPEN, "").replace(_CLOSE, "").strip()
+    return strip_markers(text.replace(_OPEN, "").replace(_CLOSE, "")).strip()
 
 
 def instructions_only(system_prompt: str, data_parts) -> str:

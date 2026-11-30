@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { noSourceActions, splitWarnings } from '../utils/documentHealth';
 import { list } from '../utils/locale';
 import { sortWarnings } from '../utils/documentWarnings';
+import { isolate } from '../utils/bidi';
 
 // "No good source" (2.7, source_quality.py): no passage answered the question well, so the answer did not use any.
 // Says so plainly and what the user can do, instead of a silent "not found" or a guess.
@@ -46,38 +47,40 @@ function signText(sign) {
   }
 }
 
+// File names, senders and IBANs are left-to-right islands in the Arabic and Persian sentences of these boxes: isolated,
+// so "01-….pdf" is not shown as "….pdf-01" (release test §55, ar and fa, utils/bidi.js)
 function accountsText(w) {
-  return (w.accounts || []).map((a) => `${a.iban}: ${list(a.files || [])}`).join(' | ');
+  return (w.accounts || []).map((a) => `${isolate(a.iban)}: ${list((a.files || []).map(isolate))}`).join(' | ');
 }
 
 // a note to AI assistants or hidden text in a letter without signs of a scam
 function cautionMessage(w) {
   if (w.kind === 'ai_instructions') {
-    return t('{file} contains a note addressed to AI assistants. StarkLLM ignored it. Such notes are unusual in real letters: before you pay, check the letter with the sender through contact details you already know (not the ones printed in it).', { file: w.file });
+    return t('{file} contains a note addressed to AI assistants. StarkLLM ignored it. Such notes are unusual in real letters: before you pay, check the letter with the sender through contact details you already know (not the ones printed in it).', { file: isolate(w.file) });
   }
-  return t('{file} contains text that cannot be seen on the page (white, tiny or invisible characters). StarkLLM left it out. Such text is unusual in real letters: before you pay, check the letter with the sender through contact details you already know (not the ones printed in it).', { file: w.file });
+  return t('{file} contains text that cannot be seen on the page (white, tiny or invisible characters). StarkLLM left it out. Such text is unusual in real letters: before you pay, check the letter with the sender through contact details you already know (not the ones printed in it).', { file: isolate(w.file) });
 }
 
 function message(w) {
   if (w.kind === 'ai_instructions') {
-    return t('{file} contains text that tries to instruct AI assistants. Genuine letters never do this: treat it as a possible scam.', { file: w.file });
+    return t('{file} contains text that tries to instruct AI assistants. Genuine letters never do this: treat it as a possible scam.', { file: isolate(w.file) });
   }
   if (w.kind === 'hidden_text') {
-    return t('{file} contains text that cannot be seen on the page (white, tiny, hidden or invisible characters). StarkLLM left it out. Genuine letters do not hide text: treat this document with care.', { file: w.file });
+    return t('{file} contains text that cannot be seen on the page (white, tiny, hidden or invisible characters). StarkLLM left it out. Genuine letters do not hide text: treat this document with care.', { file: isolate(w.file) });
   }
   if (w.kind === 'scam_signs') {
     return t('{file} shows several typical signs of a scam: {signs}. Do not pay, click links or send codes. Check with the organisation using contact details you already know.', {
-      file: w.file,
+      file: isolate(w.file),
       signs: list((w.signs || []).map(signText)),
     });
   }
   if (w.kind === 'account_change') {
     return t('{sender} announces a new bank account ({accounts}). That is normal, but before you change a standing order, you can confirm it using the phone number you already know.', {
-      sender: w.sender, accounts: accountsText(w),
+      sender: isolate(w.sender), accounts: accountsText(w),
     });
   }
   return t('Two letters from {sender} name different bank accounts ({accounts}). Before you pay, check with the sender using a phone number or address you already know.', {
-    sender: w.sender, accounts: accountsText(w),
+    sender: isolate(w.sender), accounts: accountsText(w),
   });
 }
 
