@@ -92,7 +92,8 @@
     <string name="dictation_empty">No se entendió nada. Mantenga pulsado el botón mientras habla.</string>
     <string name="action_backup_done">La copia de seguridad en el PC está hecha y comprobada.</string>
     <string name="action_backup_failed">La copia de seguridad en el PC no funcionó. Mire Ajustes &gt; Copia de seguridad en el PC.</string>
-    <string name="action_offline_done">StarkLLM en el PC está ahora completamente sin conexión. El teléfono volverá a acceder cuando lo cambie en el PC.</string>
+    <string name="action_offline_started">El PC está pasando StarkLLM a completamente sin conexión. Compruébelo en el PC.</string>
+    <string name="action_offline_failed">StarkLLM en el PC no pasó a sin conexión. Mire Ajustes &gt; Privacidad y red en el PC.</string>
     <string name="state_overdue">Vencidos</string>
     <string name="state_today">Hoy</string>
     <string name="state_soon">Esta semana</string>
