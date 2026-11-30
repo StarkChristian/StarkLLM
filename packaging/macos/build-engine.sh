@@ -42,7 +42,7 @@ echo "== backend packages (wheels only: a package without an arm64 wheel stops t
 
 echo "== leave out what the engine never loads"
 "$PY" -I -B "$HERE/slim_runtime.py" "$PKG/runtime"
-# like python311._pth on Windows: the backend code is importable without PYTHONPATH (Python runs with -I)
+# like python311._pth on Windows: the backend code is importable without PYTHONPATH (Python runs with -s -P)
 echo ../../../../backend >"$PKG/runtime/lib/python3.11/site-packages/starkllm-backend.pth"
 
 echo "== search reranker model"

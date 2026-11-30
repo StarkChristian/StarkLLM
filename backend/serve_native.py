@@ -3,7 +3,7 @@
 The desktop app runs it with the bundled Python of the engine package:
 
     runtime\\python.exe backend\\serve_native.py --port 8000               (Windows)
-    runtime/bin/python3 -I -X utf8 backend/serve_native.py --port 8000   (macOS)
+    runtime/bin/python3 -s -P -X utf8 backend/serve_native.py --port 8000   (macOS)
 
 It does what the Docker container does at start (create the tables, run the migrations, start uvicorn). The working
 directory is the user's StarkLLM folder (%APPDATA%\\StarkLLM; macOS: ~/Library/Application Support/StarkLLM): the engine keeps its data in .\\data there, which is the
