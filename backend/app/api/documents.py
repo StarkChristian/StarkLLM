@@ -97,15 +97,13 @@ def resume_interrupted_indexing():
                             "on this PC. Delete this entry and upload the file again.")
             continue
         logger.info(f"Document {doc_id}: indexing was interrupted when StarkLLM closed; indexing it again")
-        try:
-            rag_service.get_or_create_collection(workspace_id, user_id).delete(where={"source": path})
-        except Exception as e:
-            logger.warning(f"Could not remove partial vectors of document {doc_id}: {e}")
+        # what it has in the index stays until the new passages are embedded (Ollama may not be running yet)
         _index_document_background(doc_id, workspace_id, user_id, path)
 
 
-def _index_document_background(doc_id: int, workspace_id: int, user_id: int, file_path: str):
-    """Background thread: runs the full indexing pipeline with status updates."""
+def _index_document_background(doc_id: int, workspace_id: int, user_id: int, file_path: str, rebuild: bool = False):
+    """Background thread: runs the full indexing pipeline with status updates. rebuild: the user pressed "Re-index"
+    (see rag_service.replace_passages)."""
     try:
         _set_doc_status(doc_id, DocStatus.EXTRACTING)
         # rag_service.add_document handles extraction, chunking, embedding internally.
@@ -114,7 +112,8 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         _set_doc_status(doc_id, DocStatus.EMBEDDING)
 
         # Run the synchronous rag_service call
-        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id))
+        more = {"rebuild": True} if rebuild else {}
+        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id), **more)
         if not _document_exists(doc_id):
             # deleted while it was being indexed (Delete is no longer disabled then): no vectors may stay behind
             try:
@@ -1133,19 +1132,11 @@ async def reindex_document(
     from app.services import summaries
     summaries.remove(doc.filepath)  # written again after the new index
 
-    # 1. Remove old vectors
-    try:
-        collection = await asyncio.to_thread(
-            rag_service.get_or_create_collection, workspace_id, current_user.id
-        )
-        await asyncio.to_thread(collection.delete, where={"source": doc.filepath})
-    except Exception as e:
-        logger.warning(f"Could not remove old vectors for {doc.filepath} during reindex: {e}")
-
-    # 2. Re-index in background thread
+    # Re-index in background thread; the old passages are replaced when the new ones are embedded
     thread = threading.Thread(
         target=_index_document_background,
         args=(doc.id, workspace_id, current_user.id, doc.filepath),
+        kwargs={"rebuild": True},
         daemon=True,
     )
     thread.start()

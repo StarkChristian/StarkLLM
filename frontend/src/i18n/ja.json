@@ -768,6 +768,8 @@
   "Payment": "支払い",
   "Untitled chat": "無題のチャット",
   "Upcoming dates": "今後の予定",
+  "StarkLLM could not read its search index": "StarkLLM は検索インデックスを読み取れませんでした",
+  "The dates of some documents are missing here, so this list is not complete. Your documents are still on this PC. Close StarkLLM completely and open it again. If this message stays, restore a backup (Settings > Backup & Restore).": "一部の文書の日付がここにないため、この一覧は完全ではありません。文書はこの PC に残っています。StarkLLM を完全に閉じてから、もう一度開いてください。このメッセージが消えない場合は、バックアップを復元してください（設定 > バックアップと復元）。",
   "Your documents": "あなたのドキュメント",
   "in {days} days": "{days} 日後",
   "passed": "期限切れ",

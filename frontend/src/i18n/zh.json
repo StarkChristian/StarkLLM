@@ -768,6 +768,8 @@
   "Payment": "付款",
   "Untitled chat": "无标题对话",
   "Upcoming dates": "即将到来的日期",
+  "StarkLLM could not read its search index": "StarkLLM 无法读取其搜索索引",
+  "The dates of some documents are missing here, so this list is not complete. Your documents are still on this PC. Close StarkLLM completely and open it again. If this message stays, restore a backup (Settings > Backup & Restore).": "这里缺少部分文档的日期，因此此列表不完整。您的文档仍在这台电脑上。请完全关闭 StarkLLM 后重新打开。如果此消息仍然出现，请还原一个备份（设置 > 备份与还原）。",
   "Your documents": "您的文档",
   "in {days} days": "{days} 天后",
   "passed": "已过期",

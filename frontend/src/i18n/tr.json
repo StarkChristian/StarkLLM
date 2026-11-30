@@ -768,6 +768,8 @@
   "Payment": "Ödeme",
   "Untitled chat": "Adsız sohbet",
   "Upcoming dates": "Yaklaşan tarihler",
+  "StarkLLM could not read its search index": "StarkLLM arama dizinini okuyamadı",
+  "The dates of some documents are missing here, so this list is not complete. Your documents are still on this PC. Close StarkLLM completely and open it again. If this message stays, restore a backup (Settings > Backup & Restore).": "Bazı belgelerin tarihleri burada eksik, bu yüzden bu liste tam değil. Belgeleriniz hâlâ bu bilgisayarda. StarkLLM'i tamamen kapatıp yeniden açın. Bu mesaj kalırsa bir yedeği geri yükleyin (Ayarlar > Yedekleme ve Geri Yükleme).",
   "Your documents": "Belgeleriniz",
   "in {days} days": "{days} gün içinde",
   "passed": "geçti",

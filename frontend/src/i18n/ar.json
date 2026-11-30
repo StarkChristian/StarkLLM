@@ -768,6 +768,8 @@
   "Payment": "دفعة",
   "Untitled chat": "محادثة بلا عنوان",
   "Upcoming dates": "التواريخ القادمة",
+  "StarkLLM could not read its search index": "تعذّر على StarkLLM قراءة فهرس البحث الخاص به",
+  "The dates of some documents are missing here, so this list is not complete. Your documents are still on this PC. Close StarkLLM completely and open it again. If this message stays, restore a backup (Settings > Backup & Restore).": "تواريخ بعض المستندات ناقصة هنا، لذا فإن هذه القائمة غير كاملة. مستنداتك ما زالت على هذا الحاسوب. أغلق StarkLLM تمامًا ثم افتحه من جديد. إذا بقيت هذه الرسالة فاستعد نسخة احتياطية (الإعدادات > النسخ الاحتياطي والاستعادة).",
   "Your documents": "مستنداتك",
   "in {days} days": "بعد {days} أيام",
   "passed": "انقضى",

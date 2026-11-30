@@ -4,6 +4,7 @@ import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
 import { replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
+import IndexProblem from './IndexProblem';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
 import MeetingTasks from './MeetingTasks';
@@ -274,6 +275,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         </div>
       </header>
 
+      {tab !== 'deadlines' && <IndexProblem index={data?.index} />}
       <div className={styles.tabs} role="tablist" aria-label={t('Inbox')} onKeyDown={tabKeys}>
         <button role="tab" aria-selected={tab === 'new'} className={tab === 'new' ? styles.tabActive : styles.tab} onClick={() => setTab('new')}>
           {t('New')} {newDocs.length > 0 && <span className={styles.count}>{count(newDocs.length)}</span>}

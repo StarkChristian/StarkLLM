@@ -438,7 +438,7 @@ async def index_document(
         )
 
     # Index document
-    success = await asyncio.to_thread(kb_service.index_document, db=db, document_id=document_id)
+    success = await asyncio.to_thread(kb_service.index_document, db=db, document_id=document_id, rebuild=True)
     if success:
         return IndexDocumentResponse(
             status="success",

@@ -768,6 +768,8 @@
   "Payment": "پرداخت",
   "Untitled chat": "گفتگوی بی‌عنوان",
   "Upcoming dates": "تاریخ‌های پیش رو",
+  "StarkLLM could not read its search index": "StarkLLM نتوانست نمایهٔ جست‌وجوی خود را بخواند",
+  "The dates of some documents are missing here, so this list is not complete. Your documents are still on this PC. Close StarkLLM completely and open it again. If this message stays, restore a backup (Settings > Backup & Restore).": "تاریخ‌های بعضی از سندها اینجا نیست، پس این فهرست کامل نیست. سندهای شما همچنان روی این رایانه هستند. StarkLLM را کاملاً ببندید و دوباره باز کنید. اگر این پیام باقی ماند، یک نسخهٔ پشتیبان را بازیابی کنید (تنظیمات > پشتیبان‌گیری و بازیابی).",
   "Your documents": "اسناد شما",
   "in {days} days": "{days} روز دیگر",
   "passed": "گذشته",

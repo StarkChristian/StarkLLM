@@ -768,6 +768,8 @@
   "Payment": "Paiement",
   "Untitled chat": "Conversation sans titre",
   "Upcoming dates": "Prochaines dates",
+  "StarkLLM could not read its search index": "StarkLLM n'a pas pu lire son index de recherche",
+  "The dates of some documents are missing here, so this list is not complete. Your documents are still on this PC. Close StarkLLM completely and open it again. If this message stays, restore a backup (Settings > Backup & Restore).": "Les dates de certains documents manquent ici, cette liste n'est donc pas complète. Vos documents sont toujours sur ce PC. Fermez complètement StarkLLM et rouvrez-le. Si ce message reste, restaurez une sauvegarde (Paramètres > Sauvegarde et restauration).",
   "Your documents": "Vos documents",
   "in {days} days": "dans {days} jours",
   "passed": "dépassé",

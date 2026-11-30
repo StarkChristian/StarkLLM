@@ -7,7 +7,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
@@ -15,12 +15,14 @@ from app.services.deadlines_service import ics_text as _ics_text, ics_fold as _i
 from app.core import netguard
 import asyncio
 import json
+import logging
 import re
 import requests
 from app.core.protection import protection
 from app.services import household
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.get("/stats")
@@ -325,7 +327,10 @@ def date_choices(db, user_id: int) -> dict:
 
 def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb: bool = True):
     """The user's indexed documents, newest first, each with its indexed text per page: (items, pages_of).
-    workspace_id limits it to one workspace (and the knowledge base when include_kb)."""
+    workspace_id limits it to one workspace (and the knowledge base when include_kb).
+    A document whose search index cannot be read has item["unreadable"] = True: its dates are unknown, which is not
+    the same as none (see index_state)."""
+    from app.core.protection import ProtectionLocked
     from app.services.rag_service import rag_service
 
     q = (db.query(models.Document, models.Workspace)
@@ -339,7 +344,9 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         kb_docs = (
             db.query(models.KnowledgeBaseDocument)
             .join(models.KnowledgeBaseFolder, models.KnowledgeBaseDocument.folder_id == models.KnowledgeBaseFolder.id)
-            .filter(models.KnowledgeBaseFolder.user_id == user_id, models.KnowledgeBaseDocument.status == "indexed")
+            .filter(models.KnowledgeBaseFolder.user_id == user_id,
+                    # a changed file that waits to be read again keeps its old text, and so its deadlines
+                    or_(models.KnowledgeBaseDocument.status == "indexed", models.KnowledgeBaseDocument.indexed_at.isnot(None)))
             .order_by(models.KnowledgeBaseDocument.indexed_at.desc())
             .limit(HOME_SCAN)
             .all()
@@ -355,7 +362,7 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
         added = doc.indexed_at or doc.created_at
         items.append({"scope": "kb", "id": doc.id, "workspace_id": None, "workspace": None, "filename": doc.file_name,
                       "file_type": doc.file_type, "added": added.isoformat() if added else None,
-                      "_where": ("kb", None, {"document_id": doc.id})})
+                      "_waits": doc.status != "indexed", "_where": ("kb", None, {"document_id": doc.id})})
     # newest first; at the same time stamp the later row first (Windows clocks tick in steps of about 15 ms, so two
     # documents added together can carry the same time on the engine without Docker)
     items.sort(key=lambda i: (i["added"] or "", i["id"]), reverse=True)
@@ -364,21 +371,46 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
     # one read per collection, not one per document: the home page stayed limited to the newest 60 documents, and a
     # household with more letters lost their deadlines (long test with 120 letters: 65 of 127 dates missing)
     pages_by_collection = {}
-    pages_of = []
+    pages_of, kept = [], []
     for item in items:
         scope, ws_id, where = item.pop("_where")
+        waits = item.pop("_waits", False)
         key = (scope, ws_id)
         if key not in pages_by_collection:
             try:
                 col = (rag_service.get_or_create_kb_collection(user_id) if scope == "kb"
                        else rag_service.get_or_create_collection(ws_id, user_id))
                 pages_by_collection[key] = _pages_by_document(col)
-            except Exception:
-                pages_by_collection[key] = ({}, {})
-        by_source, by_doc_id = pages_by_collection[key]
+            except ProtectionLocked:
+                raise
+            except Exception as e:
+                logger.error(f"The search index of {scope} {ws_id or user_id} cannot be read: {e}")
+                pages_by_collection[key] = None
+        read = pages_by_collection[key]
+        if read is None:
+            item["unreadable"] = True
+        by_source, by_doc_id = read or ({}, {})
         field, value = next(iter(where.items()))
-        pages_of.append((by_doc_id if field == "document_id" else by_source).get(value, {}))
-    return items, pages_of
+        pages = (by_doc_id if field == "document_id" else by_source).get(value, {})
+        if waits and not pages:
+            continue  # nothing of it is in the index
+        kept.append(item)
+        pages_of.append(pages)
+    return kept, pages_of
+
+
+def index_state(items) -> dict:
+    """Whether the dates of these documents could be read: {"state": "ok" | "unreadable", "documents": how many not}.
+    "unreadable": the vector store is damaged or cannot be opened. The lists then say so instead of "nothing due"."""
+    missing = sum(1 for i in items if i.get("unreadable"))
+    return {"state": "unreadable" if missing else "ok", "documents": missing}
+
+
+def _readable_or_503(index: dict):
+    """A calendar file without the dates of some documents would look complete."""
+    if index["state"] != "ok":
+        raise HTTPException(status_code=503, detail="The search index could not be read, so dates are missing. "
+                            "Close StarkLLM and open it again.")
 
 
 def replaced_documents(pages_of) -> list:
@@ -514,7 +546,8 @@ def get_document_home(
     """The newest documents (workspaces and knowledge-base folders) and the deadlines and payment dates in them.
     Dates come from fixed rules over the indexed text, so each one is in the document, with its sentence and page."""
     today, items, dates = document_dates(db, current_user.id)
-    return {"today": today.isoformat(), "recent": items[:HOME_RECENT], "dates": dates[:HOME_DATES]}
+    return {"today": today.isoformat(), "recent": items[:HOME_RECENT], "dates": dates[:HOME_DATES],
+            "index": index_state(items)}
 
 
 INBOX_NEW_DAYS = 30  # documents without a decision count as new when added in the last 30 days (older ones were
@@ -602,7 +635,8 @@ def document_inbox(db, user_id: int) -> dict:
         c["suspicious"] += 1 if doc["suspicious"] else 0
         c["latest"] = max(filter(None, [c["latest"], doc["added"]]), default=None)
     ordered = sorted(cases.values(), key=lambda c: ((c["next"] or {}).get("value") or "9999", -(len(c["documents"]))))
-    return {"today": today, "documents": docs, "cases": ordered, "new_count": sum(1 for d in docs if d["status"] == "new")}
+    return {"today": today, "documents": docs, "cases": ordered, "new_count": sum(1 for d in docs if d["status"] == "new"),
+            "index": index_state(items)}
 
 
 @router.get("/inbox")
@@ -791,7 +825,8 @@ def get_dates_calendar(
     Made on this PC; nothing is sent anywhere."""
     from datetime import datetime, timezone
     from fastapi.responses import Response
-    today, _, dates = document_dates(db, current_user.id, past_days=0)
+    today, items, dates = document_dates(db, current_user.id, past_days=0)
+    _readable_or_503(index_state(items))
     body = dates_calendar(today, dates, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
     return Response(body, media_type="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="StarkLLM-dates.ics"'})
@@ -825,6 +860,12 @@ def _kb_folders(db, user_id: int, workspace_id: int, include_kb: bool):
 def _deadlines(db, user_id: int, workspace_id: int = None, include_kb: bool = False):
     """(today, deadlines with their reminders) for the user's inbox letters; with workspace_id only that workspace's
     letters (and the knowledge base's when include_kb, as in that workspace's chat)."""
+    today, deadlines, _ = _deadlines_and_index(db, user_id, workspace_id, include_kb)
+    return today, deadlines
+
+
+def _deadlines_and_index(db, user_id: int, workspace_id: int = None, include_kb: bool = False):
+    """_deadlines, and whether the search index of these letters could be read (index_state)."""
     from app.services.deadlines_service import add_done, add_reminders, build_deadlines, in_workspace
     inbox = document_inbox(db, user_id)
     if workspace_id is not None:
@@ -835,7 +876,7 @@ def _deadlines(db, user_id: int, workspace_id: int = None, include_kb: bool = Fa
     shared_ids = {d["id"] for d in inbox["documents"] if d.get("shared")}
     who = household.names(db, [r.actor_id for r in done if r.scope == "ws" and r.document_id in shared_ids])
     deadlines = add_reminders(build_deadlines(inbox, inbox["today"]), rows, inbox["today"])
-    return inbox["today"], add_done(deadlines, done, who)
+    return inbox["today"], add_done(deadlines, done, who), index_state(inbox["documents"])
 
 
 @router.get("/deadlines")
@@ -850,11 +891,11 @@ def get_deadlines(
     week) or upcoming. Deadlines the user marked done are in the list with done=true (so the mark can be undone) and
     are not counted. Found by fixed rules in the document text; no model is asked. workspace_id: only the letters of
     the workspace the user has open (the knowledge base's too with include_kb, as in its chat); without it, all."""
-    today, deadlines = _deadlines(db, current_user.id, workspace_id, include_kb)
+    today, deadlines, index = _deadlines_and_index(db, current_user.id, workspace_id, include_kb)
     open_ones = [d for d in deadlines if not d["done"]]
     counts = {s: sum(1 for d in open_ones if d["state"] == s) for s in ("overdue", "today", "soon", "upcoming")}
     counts["done"] = len(deadlines) - len(open_ones)
-    return {"today": today, "deadlines": deadlines, "counts": counts,
+    return {"today": today, "deadlines": deadlines, "counts": counts, "index": index,
             "reminders_due": sum(1 for d in deadlines if d["reminder_active"])}
 
 
@@ -994,14 +1035,16 @@ def get_deadlines_calendar(
     from datetime import datetime, timezone
     from fastapi.responses import Response
     from app.services.deadlines_service import deadlines_calendar
-    today, deadlines = _deadlines(db, current_user.id, workspace_id, include_kb)
+    today, deadlines, index = _deadlines_and_index(db, current_user.id, workspace_id, include_kb)
     deadlines = [d for d in deadlines if not d["done"]]
     if key:
         chosen = [d for d in deadlines if d["key"] in set(key)]
         if not chosen:
+            _readable_or_503(index)
             raise HTTPException(status_code=404, detail="Deadline not found")
         name = "StarkLLM-deadline.ics" if len(chosen) == 1 else "StarkLLM-deadlines.ics"
     else:
+        _readable_or_503(index)
         chosen = [d for d in deadlines if d["state"] != "overdue"]
         name = "StarkLLM-deadlines.ics"
     body = deadlines_calendar(chosen, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), lang)
