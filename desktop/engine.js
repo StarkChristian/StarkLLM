@@ -18,6 +18,7 @@ const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
 const { createPullProgress, createModelProgress, createSpeedMeter, durationParts, throttle, formatBytes } = require('./progress');
 const native = require('./native-engine');
+const ollamaMac = require('./ollama-mac');
 
 const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
 const TEXT_MODEL = process.env.DEFAULT_TEXT_MODEL || 'qwen2.5:7b';
@@ -26,6 +27,7 @@ const PROJECT = 'starkllm';
 const CONTAINERS = ['starkllm-backend', 'starkllm-frontend'];
 
 const IS_WIN = process.platform === 'win32';
+const IS_MAC = process.platform === 'darwin';
 const PROGRAM_FILES = process.env.ProgramFiles || 'C:\\Program Files';
 const LOCAL_APP_DATA = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
 const DOCKER_FALLBACK = path.join(PROGRAM_FILES, 'Docker', 'Docker', 'resources', 'bin', 'docker.exe');
@@ -333,6 +335,7 @@ function duration(seconds) {
 // The one sentence that explains the model chosen at the first start, by hardware tier (model_tiers.json).
 function whyThisModel(tier, model, hw) {
   const card = modelTiers.graphicsCard(hw);
+  if (tier.kind === 'unified') return t('StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: `${Math.round(hw.ram_total / 1024 ** 3)} GB` });
   const vram = card ? `${Math.round(card.vram_total / 1024 ** 3)} GB` : ''; // video memory as the card is sold: 12 GB
   if (tier.kind === 'gpu' && tier.gpu_gb >= 20) return t('StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
   if (tier.kind === 'gpu') return t('StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
@@ -510,7 +513,7 @@ async function pullWithRetry(name, onStatus, { pull = pullModel, wait = sleep, d
 async function ensureOllama(status, progress, warnings) {
   status('Checking Ollama (the local AI runtime)...');
   let models = await ollamaModels();
-  if (models === null && IS_WIN && launchDetached(OLLAMA_APP)) {
+  if (models === null && ((IS_WIN && launchDetached(OLLAMA_APP)) || (IS_MAC && ollamaMac.startOllama({ log })))) {
     status('Starting Ollama...');
     await waitFor(async () => (models = await ollamaModels()) !== null, 45000);
   }
@@ -612,7 +615,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   try {
     // the download goes through the network layer (feature engine_download): recorded, and refused while offline
     // the installer carries the package (resources\engine-native); only builds without it download it
-    dir = await native.ensurePackage(app.getVersion(), path.join(LOCAL_APP_DATA, 'StarkLLM', 'engine'), {
+    dir = await native.ensurePackage(app.getVersion(), native.engineBase(), {
       onStatus: (text, fraction) => onStatus(text, fraction), log, deps: { guard },
       bundled: app.isPackaged ? native.bundledPackage(process.resourcesPath) : null
     });
@@ -632,7 +635,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     ollamaUrl: OLLAMA_URL,
     offline: guard.isOffline(),
     kbSync: cloudSync(paths.kb) || '',
-    pycache: path.join(LOCAL_APP_DATA, 'StarkLLM', 'engine', 'pycache')
+    pycache: path.join(native.engineBase(), 'pycache')
   });
   const logFile = path.join(app.getPath('userData'), 'engine-native.log');
   // the working directory is the folder that holds data\ (paths.data), the same folder the Docker engine mounts
@@ -652,14 +655,16 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     try { lines = native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { /* no log yet */ }
     const blocked = native.blockedFile(lines);
     let detail;
-    if (blocked) {
+    if (blocked && IS_MAC) {
+      detail = t('macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.', { file: blocked, log: logFile });
+    } else if (blocked) {
       detail = t('Windows blocked a program file of the StarkLLM engine ({file}). Smart App Control or another application control rule on this PC does not allow it. Please report this on the StarkLLM page on GitHub; a newer version of StarkLLM fixes it. The details are in {log}.', { file: blocked, log: logFile });
     } else if (timedOut) {
       detail = t('The StarkLLM engine did not answer within {minutes} minutes. Its log is in {log}.', { minutes: Math.round(NATIVE_ANSWER_MS / 60000), log: logFile });
     } else {
       detail = t('The StarkLLM engine did not start. Its log is in {log}.', { log: logFile });
     }
-    log(`the engine without Docker did not start: ${blocked ? `Windows blocked ${blocked}` : timedOut ? 'no answer in time' : `exit code ${exited}`}`);
+    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : timedOut ? 'no answer in time' : `exit code ${exited}`}`);
     return { ok: false, native: true, stage: 'engine', detail, log: lines.slice(-12) };
   }
   status('Ready.');
@@ -758,7 +763,7 @@ async function startEngine(appUrl, onStatus) {
   const paths = userPaths();
   log(`--- start, app ${app.getVersion()}, engine ${engineDir()}`);
 
-  // the engine without Docker is the default on Windows (owner decision 2026-11-16); Docker is the advanced choice
+  // the engine without Docker is the default on Windows (owner decision 2026-11-16) and macOS; Docker is the advanced choice
   const choice = native.readEngineChoice(engineSettingsFile());
   if (native.engineMode({ choice }) === 'native') {
     log(`engine without Docker (${process.env.STARKLLM_ENGINE ? 'STARKLLM_ENGINE' : choice ? 'chosen in the tray menu' : 'default'})`);

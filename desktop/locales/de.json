@@ -165,6 +165,7 @@
   "StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.": "StarkLLM hat {model} gewählt, weil Ihre Grafikkarte mit {vram} ein größeres Modell fasst, das sorgfältigere Antworten gibt.",
   "StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.": "StarkLLM hat {model} gewählt, weil es vollständig in die {vram} Ihrer Grafikkarte passt und schnell antwortet.",
   "StarkLLM chose {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.": "StarkLLM hat {model} gewählt, ein kleines Modell, das auf dem Prozessor schnell antwortet, weil dieser PC keine eigene Grafikkarte für KI hat.",
+  "StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).": "StarkLLM hat {model} gewählt, weil es in den Arbeitsspeicher passt, den sich Prozessor und Grafik dieses Mac teilen ({ram}).",
   "Save the download": "Download speichern",
   "{name} can run programs or change your PC.": "{name} kann Programme ausführen oder Ihren PC verändern.",
   "Only save it if you trust {site}.": "Speichern Sie die Datei nur, wenn Sie {site} vertrauen.",
@@ -219,5 +220,6 @@
   "Cut": "Ausschneiden",
   "Copy": "Kopieren",
   "Paste": "Einfügen",
-  "Select all": "Alles auswählen"
+  "Select all": "Alles auswählen",
+  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS hat eine Programmdatei der StarkLLM-Engine blockiert ({file}). Bitte melden Sie das auf der StarkLLM-Seite bei GitHub. Die Einzelheiten stehen in {log}."
 }
