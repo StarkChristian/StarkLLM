@@ -40,9 +40,10 @@ struct ThisPCTests {
         #expect(service.actions == ["backup-now"] && pc.info == String(localized: "action_backup_done") && pc.actionRunning == nil)
         service.actionOK = false
         await pc.runAction("backup-now", check: check)
-        #expect(pc.info == String(localized: "action_backup_failed"))
+        #expect(pc.notice == String(localized: "action_backup_failed") && pc.info == nil)
+        service.actionOK = true
         await pc.runAction("go-offline", check: check)
-        #expect(pc.info == String(localized: "action_offline_done_ios"))
+        #expect(pc.notice == nil)
         await pc.runAction("delete-everything", check: check)
         #expect(service.actions == ["backup-now", "backup-now", "go-offline"], "only the two actions")
 
@@ -50,6 +51,21 @@ struct ThisPCTests {
         await pc.refresh()
         await pc.runAction("backup-now", check: check)
         #expect(service.actions.count == 3)
+    }
+
+    /// the PC answers before it acts: the app must not say that it is offline
+    @Test func goingOfflineIsOnlyAccepted() async {
+        let service = FakeChat(), check = FakeCheck()
+        service.level = "manage"
+        let pc = model(service)
+        await pc.refresh()
+        await pc.runAction("go-offline", check: check)
+        #expect(pc.info == String(localized: "action_offline_accepted_ios") && pc.notice == nil)
+        #expect(pc.info != "action_offline_accepted_ios", "the text exists")
+        service.actionOK = false
+        await pc.runAction("go-offline", check: check)
+        #expect(pc.info == nil && pc.notice == String(localized: "action_offline_failed_ios"))
+        #expect(pc.notice != "action_offline_failed_ios")
     }
 
     @Test func withoutAPasscodeNoAction() async {

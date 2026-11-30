@@ -391,6 +391,72 @@
         }
       }
     },
+    "action_offline_accepted_ios": {
+      "comment": "New on iOS: the PC answers before it acts. Translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يتحول الكمبيوتر إلى وضع دون اتصال بالكامل. تحقق من ذلك على الكمبيوتر؛ يمكن لهذا الجهاز الوصول إليه مجددًا عندما تعيد تشغيل الاتصال هناك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC schaltet vollständig offline. Prüfen Sie es auf dem PC; dieses Gerät erreicht ihn wieder, wenn Sie es dort zurückschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC is switching fully offline. Check it on the PC; this device can reach it again when you switch it back there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El PC está pasando a estar completamente sin conexión. Compruébelo en el PC; este dispositivo volverá a acceder cuando lo cambie allí."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در حال رفتن به حالت کاملاً آفلاین است. آن را روی رایانه بررسی کنید؛ وقتی آنجا دوباره روشنش کنید، این دستگاه دوباره به آن دسترسی پیدا می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC passe entièrement hors ligne. Vérifiez-le sur le PC ; cet appareil pourra le joindre quand vous le rétablirez là-bas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC sta passando completamente offline. Verificatelo sul PC; questo dispositivo lo raggiungerà di nuovo quando lo riattiverete lì."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC は完全オフラインに切り替え中です。PC で確認してください。PC で元に戻すと、このデバイスから再び接続できます。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar tamamen çevrimdışı duruma geçiyor. Bunu bilgisayarda kontrol edin; orada geri açtığınızda bu cihaz yeniden ulaşabilir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑正在切换为完全离线。请在电脑上确认；在电脑上重新开启后，这台设备即可再次连接。"
+          }
+        }
+      }
+    },
     "action_offline_confirm_ios": {
       "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
@@ -457,68 +523,68 @@
         }
       }
     },
-    "action_offline_done_ios": {
-      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+    "action_offline_failed_ios": {
+      "comment": "New on iOS: the PC answers before it acts. Translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏أصبح StarkLLM على الكمبيوتر الآن في وضع دون اتصال بالكامل. يمكن للجهاز الوصول إليه مجددًا عندما تعيد تشغيل الاتصال على الكمبيوتر."
+            "value": "‏لم يتحول الكمبيوتر إلى وضع دون اتصال. حاول مجددًا، أو غيّر ذلك على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC ist jetzt vollständig offline. Das Gerät erreicht ihn wieder, wenn Sie es auf dem PC zurückschalten."
+            "value": "Der PC hat nicht offline geschaltet. Versuchen Sie es noch einmal, oder schalten Sie es auf dem PC um (Einstellungen > Datenschutz & Netzwerk)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC is now fully offline. The device can reach it again when you switch it back on the PC."
+            "value": "The PC did not switch offline. Try again, or switch it on the PC (Settings > Privacy & network)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM en el PC está ahora completamente sin conexión. El dispositivo volverá a acceder cuando lo cambie en el PC."
+            "value": "El PC no pasó a estar sin conexión. Inténtelo de nuevo o cámbielo en el PC (Ajustes > Privacidad y red)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه اکنون کاملاً آفلاین است. وقتی آن را روی رایانه دوباره روشن کنید، دستگاه دوباره به آن دسترسی پیدا می‌کند."
+            "value": "‏رایانه آفلاین نشد. دوباره تلاش کنید یا آن را روی رایانه تغییر دهید (تنظیمات > حریم خصوصی و شبکه)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC est maintenant entièrement hors ligne. L’appareil pourra le joindre quand vous le rétablirez sur le PC."
+            "value": "Le PC n’est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC è ora completamente offline. Il dispositivo lo raggiungerà di nuovo quando lo riattiverete sul PC."
+            "value": "Il PC non è passato offline. Riprovate, oppure cambiatelo sul PC (Impostazioni > Privacy e rete)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC の StarkLLM は完全オフラインになりました。PC で元に戻すと、デバイスから再び接続できます。"
+            "value": "PC はオフラインに切り替わりませんでした。もう一度試すか、PC で切り替えてください (設定 > プライバシーとネットワーク)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM şimdi tamamen çevrimdışı. Bilgisayarda geri açtığınızda cihaz yeniden ulaşabilir."
+            "value": "Bilgisayar çevrimdışı duruma geçmedi. Yeniden deneyin veya bilgisayarda değiştirin (Ayarlar > Gizlilik ve ağ)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑上的 StarkLLM 现在处于完全离线状态。在电脑上重新开启后，设备即可再次连接。"
+            "value": "电脑未切换为离线。请重试，或在电脑上切换（设置 > 隐私与网络）。"
           }
         }
       }
