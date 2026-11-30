@@ -13,8 +13,8 @@ const [appPath, letters, out = 'out-safety'] = process.argv.slice(2);
 const kb = path.join(os.homedir(), 'Documents', 'StarkLLM Knowledge Base');
 const db = () => path.join(userData(), 'data', 'starkllm.db');
 const integrity = () => sh('/usr/bin/sqlite3', db(), 'PRAGMA integrity_check;');
-// Persian letters as escapes (docs/RULES.md, R2): a name written from right to left
-const PERSIAN = 'نامه ۱';
+// Persian letters as code points (docs/RULES.md, R2): a name written from right to left
+const PERSIAN = String.fromCodePoint(0x646, 0x627, 0x645, 0x647, 0x20, 0x6f1);
 const NFC = 'Größe Übung'.normalize('NFC');
 const NFD = NFC.normalize('NFD');
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
