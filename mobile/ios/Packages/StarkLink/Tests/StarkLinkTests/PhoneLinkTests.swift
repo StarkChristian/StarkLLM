@@ -105,6 +105,16 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    @Test func theStatusAndAnAction() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.pcStatus().level == "manage")
+        #expect(try await link.engineStatus().textModel?.status == "online")
+        #expect(try await link.action("backup-now"))
+        #expect(pc.requests.last?.method == .POST && pc.requests.last?.uri == "/phone/v1/actions/backup-now")
+    }
+
     @Test func aRecordingBecomesText() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }

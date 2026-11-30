@@ -6,10 +6,8 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var pc: PCModel
     var onDeadlines: () -> Void = {}
-    var onUnpair: () -> Void
     @State private var path = NavigationPath()
     @State private var input = ""
-    @State private var confirmUnpair = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -67,9 +65,6 @@ struct HomeView: View {
                         }
                     }
                 }
-                Section {
-                    Button("unpair_ios", role: .destructive) { confirmUnpair = true }
-                }
             }
             .refreshable { await pc.refresh() }
             .navigationTitle(Text("nav_home"))
@@ -80,11 +75,6 @@ struct HomeView: View {
                 ChatsView(pc: pc, workspace: ws) { path.append($0) }
             }
             .navigationDestination(for: ChatModel.self) { ChatView(model: $0, pc: pc) }
-            .confirmationDialog(Text("unpair_ios"), isPresented: $confirmUnpair, titleVisibility: .visible) {
-                Button("unpair_ios", role: .destructive, action: onUnpair)
-            } message: {
-                Text("unpair_confirm_ios")
-            }
         }
         .task { if pc.workspaces == nil { await pc.refresh() } }
     }
