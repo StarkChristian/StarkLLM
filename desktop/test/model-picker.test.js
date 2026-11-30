@@ -19,7 +19,7 @@ const igpu = (gb) => ({ name: 'AMD Radeon 780M Graphics', vendor: 'AMD', kind: '
 
 test('the tiers come from the one data file of the engine', () => {
   assert.ok(TIERS, 'backend/app/core/model_tiers.json was not found');
-  assert.deepStrictEqual(TIERS.map((t) => t.id), ['cpu', 'gpu_8', 'gpu_12', 'gpu_24']);
+  assert.deepStrictEqual(TIERS.map((t) => t.id), ['cpu', 'gpu_8', 'gpu_12', 'gpu_24', 'unified', 'unified_16', 'unified_32']);
   assert.ok(TIERS.every((t) => t.text && t.vision), 'every tier names a chat model and an image model');
 });
 
@@ -52,6 +52,46 @@ test('a missing or broken tier file keeps the older defaults', () => {
   const c = chooseModels({ installed: [], hw: { ramBytes: 16 * GIB }, recommended: null });
   assert.strictEqual(c.text, 'qwen2.5:7b');
   assert.strictEqual(c.recommendedText, false);
+});
+
+// ------------------------------------------------------------------ Macs with Apple Silicon
+
+const fakeMac = (ramGb, model, arch = 'arm64') => hardware.detectHardware({
+  run: async (cmd) => { throw new Error(`no program is run on a Mac: ${cmd}`); },
+  platform: 'darwin', arch, env: {}, statfs: () => ({ bavail: 100, bsize: 4096 }),
+  osmod: { totalmem: () => ramGb * GIB, freemem: () => 0.1 * GIB, cpus: () => Array(8).fill({ model }), homedir: () => '/Users/a' },
+});
+
+test('a Mac with Apple Silicon has one memory: the graphics are a part of it, never more memory', async () => {
+  const m16 = await fakeMac(16, 'Apple M2');
+  assert.deepStrictEqual(m16.gpus, [{ name: 'Apple M2', vendor: 'Apple', kind: 'unified', vram_total: Math.round(16 * GIB * 2 / 3), vram_free: null }]);
+  assert.strictEqual(m16.ram_free, null);
+  assert.deepStrictEqual(hardware.forModelChoice(m16), { ramBytes: 16 * GIB, vramBytes: Math.round(16 * GIB * 2 / 3) });
+  const m8 = await fakeMac(8, 'Apple M1');
+  assert.strictEqual(hardware.forModelChoice(m8).vramBytes, 4 * GIB, 'what is left for models is less than what Metal allows');
+  const m64 = await fakeMac(64, 'Apple M3 Max');
+  assert.strictEqual(hardware.forModelChoice(m64).vramBytes, 48 * GIB);
+  assert.strictEqual(tiers.graphicsCard(m64), null, 'not a card of its own');
+});
+
+test('Intel Macs and virtual Macs count as processor only', async () => {
+  for (const m of [await fakeMac(32, 'Intel(R) Core(TM) i7', 'x64'), await fakeMac(7, 'Apple M1 (Virtual)')]) {
+    assert.deepStrictEqual(m.gpus, []);
+    assert.strictEqual(tiers.chooseTier(m, TIERS).id, 'cpu');
+  }
+});
+
+test('the tiers of Macs go by memory and the models fit into the one pool', async () => {
+  const tier = async (gb) => tiers.chooseTier(await fakeMac(gb, 'Apple M2'), TIERS);
+  for (const [gb, id] of [[8, 'unified'], [16, 'unified_16'], [24, 'unified_16'], [32, 'unified_32'], [128, 'unified_32']]) assert.strictEqual((await tier(gb)).id, id);
+  // without Mac tiers in the file the processor tier applies, never a graphics card tier
+  assert.strictEqual(tiers.chooseTier(await fakeMac(64, 'Apple M2'), TIERS.filter((t) => t.kind !== 'unified')).id, 'cpu');
+  // sizes on disk in GB (llm_service.py RECOMMENDED_MODELS)
+  const size = { 'qwen3:4b': 2.5, 'qwen3:8b': 5.2, 'qwen3:14b': 9.3 };
+  for (const gb of [8, 16, 24, 32, 64]) {
+    const m = await fakeMac(gb, 'Apple M2');
+    assert.ok(size[(await tier(gb)).text] * 1e9 * 1.25 <= hardware.forModelChoice(m).vramBytes, `${gb} GB`);
+  }
 });
 
 // ------------------------------------------------------------------ first start

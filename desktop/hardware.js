@@ -10,6 +10,8 @@
 //   window, no admin rights (reg.exe reads HKLM).
 // - integrated graphics (AMD Radeon 780M, Intel Iris/Arc 140V ...) share the PC's memory: they count only when Ollama
 //   uses them (igpu.js), with the share of the memory the model choice allows them.
+// - Macs with Apple Silicon have one memory for everything: one entry of kind "unified" whose vram_total is the part of
+//   the memory Metal lets the graphics use. It is a limit inside ram_total, never memory on top of it.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -100,11 +102,24 @@ function modelsDiskFree({ env = process.env, home = os.homedir(), statfs = fs.st
   return null;
 }
 
+// Memory Metal lets the graphics of a Mac use (recommendedMaxWorkingSetSize): about 2/3, above 36 GB about 3/4.
+// An assumption from Apple's published behaviour until it is measured on Macs (docs/macos-port-plan.md).
+function unifiedGraphicsMemory(ramTotal) {
+  return Math.round(ramTotal * (ramTotal > 36 * GIB ? 3 / 4 : 2 / 3));
+}
+
+// The graphics of a Mac. None on Intel Macs (Ollama runs on the processor there) and in virtual machines, which have no
+// Metal for AI ("Apple M1 (Virtual)").
+function macGraphics({ arch, cpuName, ramTotal }) {
+  if (arch !== 'arm64' || /virtual/i.test(cpuName)) return [];
+  return [{ name: cpuName || 'Apple Silicon', vendor: 'Apple', kind: 'unified', vram_total: unifiedGraphicsMemory(ramTotal), vram_free: null }];
+}
+
 /**
  * deps.run(cmd, args, opts) -> { code, lines }; deps.integrated: { name, totalBytes } Ollama uses (igpu.js) or null.
  * Returns { source, detected_at, ram_total, ram_free, cpu: { name, cores }, gpus: [...], disk_free }.
  */
-async function detectHardware({ run, integrated = null, platform = process.platform, env = process.env, osmod = os, statfs, now = () => new Date() } = {}) {
+async function detectHardware({ run, integrated = null, platform = process.platform, arch = process.arch, env = process.env, osmod = os, statfs, now = () => new Date() } = {}) {
   const ramTotal = osmod.totalmem();
   const cpus = osmod.cpus() || [];
   const hw = {
@@ -116,6 +131,13 @@ async function detectHardware({ run, integrated = null, platform = process.platf
     gpus: [],
     disk_free: modelsDiskFree({ env, home: osmod.homedir(), statfs }),
   };
+  if (platform === 'darwin') {
+    // macOS counts only unused pages as free, and it uses nearly all of them for its file cache: not the memory a model
+    // could get, so it is unknown here
+    hw.ram_free = null;
+    hw.gpus = macGraphics({ arch, cpuName: hw.cpu.name, ramTotal });
+    return hw;
+  }
   const smi = await run('nvidia-smi', ['--query-gpu=name,memory.total,memory.free', '--format=csv,noheader,nounits'], { timeoutMs: 8000 });
   if (smi.code === 0) hw.gpus.push(...parseNvidiaSmi(smi.lines));
   if (platform === 'win32') {
@@ -136,8 +158,16 @@ async function detectHardware({ run, integrated = null, platform = process.platf
   return hw;
 }
 
+// Memory left for models: the rest (4 GB or a quarter) is for the system, the app and the engine (model_fit.py ram_budget).
+function modelMemory(ramTotal) {
+  return Math.max(0, ramTotal - Math.max(4 * GIB, ramTotal / 4));
+}
+
 // What the older model choice (models.js) needs: the memory and the video memory the models can use.
 function forModelChoice(hw) {
+  // one pool: what the graphics may use, and never more than what is left for models in the memory
+  const shared = hw.gpus.find((g) => g.kind === 'unified');
+  if (shared) return { ramBytes: hw.ram_total, vramBytes: Math.min(shared.vram_total, modelMemory(hw.ram_total)) };
   const cards = hw.gpus.filter((g) => g.kind !== 'integrated').map((g) => g.vram_total);
   const igpu = hw.gpus.filter((g) => g.kind === 'integrated').map((g) => g.vram_total);
   return { ramBytes: hw.ram_total, vramBytes: Math.max(0, ...cards) || Math.max(0, ...igpu) };
@@ -148,4 +178,4 @@ function writeHardwareFile(dataDir, hw) {
   fs.writeFileSync(path.join(dataDir, 'hardware.json'), JSON.stringify(hw, null, 2));
 }
 
-module.exports = { detectHardware, parseNvidiaSmi, parseDisplayAdapters, parseRegQuery, regNumber, isIntegrated, modelsDiskFree, forModelChoice, writeHardwareFile, DISPLAY_CLASS };
+module.exports = { detectHardware, macGraphics, unifiedGraphicsMemory, modelMemory, parseNvidiaSmi, parseDisplayAdapters, parseRegQuery, regNumber, isIntegrated, modelsDiskFree, forModelChoice, writeHardwareFile, DISPLAY_CLASS };

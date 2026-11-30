@@ -154,6 +154,7 @@
   "StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.": "StarkLLM 选择了 {model}，因为您 {vram} 的显卡可以容纳更大的模型，回答会更细致。",
   "StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.": "StarkLLM 选择了 {model}，因为它可以完全放入您显卡的 {vram} 中，并能快速回答。",
   "StarkLLM chose {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.": "StarkLLM 选择了 {model}，这是一个能在处理器上快速回答的小模型，因为这台电脑没有专门用于 AI 的显卡。",
+  "StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).": "StarkLLM 选择了 {model}，因为它适合这台 Mac 的处理器与图形共用的内存（{ram}）。",
   "Save the download": "保存下载",
   "{name} can run programs or change your PC.": "{name} 可以运行程序或更改您的电脑。",
   "Only save it if you trust {site}.": "仅在您信任 {site} 时才保存。",
