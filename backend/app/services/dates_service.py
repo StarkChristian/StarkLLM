@@ -267,10 +267,25 @@ def parse_number(text: str) -> Optional[str]:
         return None
 
 
-def amount_parts(a) -> Tuple[str, Optional[str], str]:
-    """(the number as written, its value "1234.56", the ISO currency code) of an AMOUNT match."""
-    written = (a.group("n1") or a.group("n2") or "").replace(" ", " ").replace(" ", " ").strip()
-    return written, parse_number(written), currency_code(a.group("c1") or a.group("c2"))
+# "\u00a5" and "\uffe5" are the sign of the Japanese yen and of the Chinese yuan alike: a Japanese text has kana, a Chinese
+# one only Han characters (release test \u00a755, zh/01: "\u00a5142.45" was read as 142.45 JPY)
+_YEN_SIGNS = ("\u00a5", "\uffe5")
+_KANA = re.compile("[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]")
+_HAN = re.compile("[\u4e00-\u9fff]")
+
+
+def yen_currency(text: str) -> str:
+    """The currency of a bare yen sign in this text: CNY for Chinese text (Han characters, no kana), JPY otherwise."""
+    return "CNY" if text and _HAN.search(text) and not _KANA.search(text) else "JPY"
+
+
+def amount_parts(a, text: Optional[str] = None) -> Tuple[str, Optional[str], str]:
+    """(the number as written, its value "1234.56", the ISO currency code) of an AMOUNT match. text is the document
+    the match was found in (default: the string searched), which decides what a bare yen sign stands for."""
+    written = (a.group("n1") or a.group("n2") or "").replace("\u00a0", " ").replace("\u202f", " ").strip()
+    sign = (a.group("c1") or a.group("c2") or "").strip()
+    code = yen_currency(text if text is not None else a.string) if sign in _YEN_SIGNS else currency_code(sign)
+    return written, parse_number(written), code
 
 
 # "2026-11-14 08:00:01 INFO started", "[2026-11-14T08:00:01Z] ERROR ...", "2026-11-14 WARN ...": a log line starts with a
@@ -293,8 +308,8 @@ def without_log_lines(text: str) -> str:
     return "\n".join("" if is_log_line(line) else line for line in (text or "").split("\n"))
 
 
-def _amount_text(a) -> str:
-    written, _, code = amount_parts(a)
+def _amount_text(a, text: Optional[str] = None) -> str:
+    written, _, code = amount_parts(a, text)
     return f"{written} {code}"
 
 
@@ -680,13 +695,13 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 if total is False:
                     total = letter_total(text)
                 chosen = total
-            amount = _amount_text(chosen) if chosen else None
+            amount = _amount_text(chosen, text) if chosen else None
             if kind in ("appointment", "objection") or notice or cancel:
                 amount = None  # an appeal date or the last day to opt out is never the day an amount is due
             elif kind == "change":
                 # "ab dem 01.02.2027 beträgt der Beitrag 6,90 EUR": the new amount follows the date
                 after = [a for a in AMOUNT.finditer(sentence) if a.start() > m.end() and not is_rate(sentence, a)]
-                amount = _amount_text(after[0]) if after else None
+                amount = _amount_text(after[0], text) if after else None
             item = FoundDate(date=when.isoformat(), kind=kind, text=_window(sentence, m.start(), m.end()),
                              amount=amount, time=time_of_day if kind == "appointment" else None,
                              line=_line_number(text or "", m.group(0), sentence), cancel=cancel)

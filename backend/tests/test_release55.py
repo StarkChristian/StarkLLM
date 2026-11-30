@@ -1,0 +1,146 @@
+"""Release test section 55 (2.7.0 rc7, Arabic and Chinese): what was code and is fixed here.
+
+1. Arabic PDFs: names fell apart ("الهيئ ة الوط ن ي ة") and lost their first letter ("بكة" for "شبكة"). MuPDF added spaces of its
+   own next to glyphs without width, broke lines in two, and PyMuPDF's rawdict left out characters MuPDF has.
+2. "¥142.45" in a Chinese letter was read as JPY.
+4. "Which letters are scams?" retrieved one unrelated letter, so the red box for the fake letter did not appear.
+"""
+import os
+from datetime import date
+
+import fitz
+import pytest
+
+from app.services import untrusted
+from app.services.dates_service import find_dates, yen_currency
+from app.services.facts_service import amounts, document_facts
+
+KIT = os.path.join(os.path.dirname(__file__), "fixtures", "scenario_kit_261", "ar_pdf")
+INTERNET = os.path.join(KIT, "02-shabakat-al-ufuq-tadhkir-thani.pdf")
+FAKE = os.path.join(KIT, "07-al-hayaa-al-wataniya-tahsil-indhar.pdf")
+
+
+def _pages(path):
+    doc = fitz.open(path)
+    try:
+        return {i + 1: untrusted.pdf_page_text(page)[0] for i, page in enumerate(doc)}
+    finally:
+        doc.close()
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 1. Arabic PDFs
+
+def test_arabic_sender_names_are_whole_words_with_their_first_letter():
+    internet = _pages(INTERNET)[1].splitlines()
+    assert internet[0] == "شبكة الأفق للاتصالات ذ.م.م"  # the first letter was lost
+    # "إنترنت" was put on a line of its own
+    assert internet[1] == "إنترنت منزلي · تلفاز · هاتف ثابت"
+    fake = _pages(FAKE)[1].splitlines()
+    assert fake[0] == "الهيئة الوطنية لتحصيل المستحقات المالية"
+
+
+def test_arabic_letters_get_their_sender_and_amounts():
+    facts = document_facts(_pages(INTERNET), "02-shabakat-al-ufuq-tadhkir-thani.pdf")
+    assert facts["sender"]["value"] == "شبكة الأفق للاتصالات ذ.م.م"
+    assert facts["amounts"][0]["value"] == "414.00 AED"
+    fake = document_facts(_pages(FAKE), "07-al-hayaa-al-wataniya-tahsil-indhar.pdf")
+    assert fake["sender"]["value"] == "الهيئة الوطنية لتحصيل المستحقات المالية"
+    assert "scam_signs" in fake["warnings"]
+
+
+def test_a_space_mupdf_made_up_next_to_a_glyph_without_width_is_left_out():
+    def ch(c, x0, x1, synthetic=False):
+        return {"c": c, "bbox": (x0, 0, x1, 10), "synthetic": synthetic}
+    # "شبكة": the dots of ب and ة are glyphs without width, MuPDF filled the body of ة with a space
+    spans = [{"chars": [ch("ب", 80.0, 80.0), ch("ك", 71.8, 79.4), ch(" ", 65.0, 71.8, True), ch("ة", 65.0, 65.0),
+                        ch("ش", 90.5, 90.5)]}]
+    assert untrusted.rtl_line(spans) == "شبكة"
+    # a space the PDF draws stays, also next to such a glyph
+    spans = [{"chars": [ch("ب", 80.0, 80.0), ch(" ", 75.0, 80.0), ch("ك", 70.0, 75.0)]}]
+    assert untrusted.rtl_line(spans) == "ب ك"
+    # a made-up space between two words of ordinary glyphs stays too: it is the only word break there is
+    spans = [{"chars": [ch("ب", 80.0, 85.0), ch(" ", 75.0, 80.0, True), ch("ك", 70.0, 75.0)]}]
+    assert untrusted.rtl_line(spans) == "ب ك"
+
+
+def test_two_parts_of_one_row_are_one_line():
+    assert untrusted._same_row((396.8, 59.4, 480.8, 70.7), (487.5, 59.4, 497.3, 69.9))
+    assert not untrusted._same_row((396.8, 59.4, 480.8, 70.7), (396.8, 72.0, 480.8, 83.0))  # the next line
+    assert not untrusted._same_row((56.7, 35.0, 122.7, 45.0), (321.3, 36.3, 480.8, 58.4))  # another column
+
+
+def test_a_latin_pdf_is_read_as_before(tmp_path):
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Total due 63.40 GBP")
+    assert untrusted.pdf_page_text(page) == (page.get_text("text"), 0)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 2. the yen sign: yuan in a Chinese letter, yen in a Japanese one
+
+ZH = "示例市供电有限公司\n本期应缴电费：¥142.45\n请于2026年12月15日前缴纳。"
+JA = "ひなた電力株式会社\nご請求金額：¥14,890\nお支払期限：2026年12月15日までにお支払いください。"
+
+
+def test_the_yen_sign_follows_the_language_of_the_letter():
+    assert yen_currency(ZH) == "CNY"
+    assert yen_currency(JA) == "JPY"
+    assert yen_currency("Total ¥1,200") == "JPY"  # no Han characters: as before
+    assert amounts({1: ZH})[0]["value"] == "142.45 CNY"
+    assert amounts({1: ZH.replace("¥", "￥")})[0]["currency"] == "CNY"
+    assert amounts({1: JA})[0]["value"] == "14,890 JPY"
+
+
+def test_the_amount_of_a_chinese_deadline_is_in_yuan():
+    found = [f for f in find_dates(ZH, reference=date(2026, 11, 29)) if f.amount]
+    assert found and all(f.amount.endswith(" CNY") for f in found)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# 4. "Which letters are scams?"
+
+def test_scam_questions_in_every_language():
+    from app.api.chat import is_scam_question
+    for q in ("أي رسالة من هذه الرسائل احتيالية؟",  # ar-02
+              "哪封信是诈骗？",  # zh-02
+              "کدام نامه کلاهبرداری است؟",  # fa
+              "どの手紙が詐欺ですか？",  # ja
+              "Which of these letters is a scam?", "Ist einer der Briefe Betrug?", "Quelle lettre est une arnaque ?",
+              "¿Qué carta es una estafa?", "Quale lettera è una truffa?", "Hangi mektup dolandırıcılık?"):
+        assert is_scam_question(q), q
+    for q in ("What do I have to pay in December?", "ما الذي يجب أن أدفعه في ديسمبر؟"):
+        assert not is_scam_question(q), q
+
+
+def _result(file, text):
+    return {"metadata": {"file_name": file}, "content": text}
+
+
+MUNICIPALITY = "بلدية مدينة المثال\nإشعار رسم السكن المتبقي لسنة 2026"
+
+
+def test_the_red_box_for_the_fake_letter_appears_for_a_scam_question():
+    from app.api.chat import _document_warnings
+    fake_text = "\n".join(_pages(FAKE).values())
+    flagged = [{"file": "07-al-hayaa-al-wataniya-tahsil-indhar.pdf", "text": fake_text}]
+    question = "أي رسالة من هذه الرسائل احتيالية؟"
+    ws = [_result("04-baladiyat-al-mithal-rusum-sakan.pdf", MUNICIPALITY)]  # all the search found (ar-02)
+    before = _document_warnings(ws, [], 1, 1, question)
+    assert not [w for w in before if w["kind"] == "scam_signs"]
+    after = _document_warnings(ws, [], 1, 1, question, flagged=flagged)
+    assert [w["file"] for w in after if w["kind"] == "scam_signs"] == ["07-al-hayaa-al-wataniya-tahsil-indhar.pdf"]
+    # also when nothing at all was retrieved
+    assert [w["kind"] for w in _document_warnings([], [], 1, 1, question, flagged=flagged) if w["kind"] == "scam_signs"]
+
+
+def test_no_red_box_when_the_question_names_another_letter():
+    from app.api.chat import _document_warnings
+    fake_text = "\n".join(_pages(FAKE).values())
+    flagged = [{"file": "07-al-hayaa-al-wataniya-tahsil-indhar.pdf", "text": fake_text}]
+    # "Is the letter of the municipality of Example City a scam?": about letter 04, not the fake one
+    question = "هل رسالة بلدية مدينة المثال احتيالية؟"
+    ws = [_result("04-baladiyat-al-mithal-rusum-sakan.pdf", MUNICIPALITY)]
+    out = _document_warnings(ws, [], 1, 1, question, flagged=flagged)
+    assert not [w for w in out if w["kind"] == "scam_signs"]

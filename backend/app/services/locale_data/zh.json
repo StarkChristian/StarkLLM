@@ -24,7 +24,8 @@
     "correction": "更正|替代原",
     "customer_number_label": "户号|客户编号|宽带账号|保单号",
     "period_label": "抄表周期|计费周期|新保险期间|保险期间|新租期|所属年度|电费年月|期间|周期",
-    "period_join": "至|到|～|~"
+    "period_join": "至|到|～|~",
+    "scam_question": "诈骗|骗局|欺诈|假的|伪造"
   },
   "types": {
     "debt_collection": "债务催收|催收|讨债",
