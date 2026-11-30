@@ -1550,7 +1550,7 @@ export default function App() {
         try {
           await upload(f);
         } catch (err) {
-          toast.error(t('Failed to upload {file}: {error}', { file: f.name, error: err.message }));
+          toast.error(t('Failed to upload {file}: {error}', { file: isolate(f.name), error: err.message }));
         }
       }
     };

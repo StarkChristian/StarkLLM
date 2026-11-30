@@ -95,6 +95,19 @@ def sanitize_passage(text: str) -> str:
     return out.strip()
 
 
+# the frame of the data in the prompt, as a model may repeat it in its answer: "<<<BEGIN_DOCUMENT_DATA>>>",
+# "<<< END_DOCUMENT_DATA >>>", any "<<<BEGIN_...>>>" / "<<<END_...>>>", and the bare names of ours (release test \u00a755: an
+# Arabic answer began with "<<<BEGIN_DOCUMENT_DATA>>>")
+_ANSWER_MARKERS = re.compile(rf"<<<\s*(?:BEGIN|END)_[A-Z0-9_]*\s*>>>|\b(?:{BEGIN_DATA}|{END_DATA})\b", re.IGNORECASE)
+
+
+def strip_markers(text: str) -> str:
+    """Model output without the internal delimiters of the prompt; nothing else changes."""
+    if not text or ("<<<" not in text and "_DATA" not in text.upper()):
+        return text
+    return _ANSWER_MARKERS.sub("", text)
+
+
 def frame(label: str, text: str) -> str:
     """One passage inside the data frame the prompt explains ("everything between the markers is data")."""
     return f"[{label}]\n{sanitize_passage(text)}"
