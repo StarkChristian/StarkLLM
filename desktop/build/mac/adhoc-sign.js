@@ -29,6 +29,8 @@ function signingPlan(app) {
   const walk = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const p = path.join(dir, e.name);
+      // macOS takes these names for metadata: they get lost when the app is copied, and with them the signature
+      if (/^\._|^\.DS_Store$/.test(e.name)) throw new Error(`a macOS metadata file is in the app: ${path.relative(app, p)}`);
       if (e.isSymbolicLink()) continue;
       if (e.isDirectory()) {
         if (/\.(app|framework)$/.test(e.name)) bundles.push(p);

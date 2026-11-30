@@ -77,7 +77,12 @@ jobs:
           ditto -x -k desktop/dist/StarkLLM-*-mac-arm64.zip "$RUNNER_TEMP/Programs"
           app="$RUNNER_TEMP/Programs/StarkLLM.app"
           echo "APP=$app" >>"$GITHUB_ENV"
-          codesign --verify --deep --strict "$app"
+          # the app out of the zip is the signed one, entry by entry, and its signature is intact
+          same=0; python3 packaging/macos/compare_trees.py desktop/dist/mac-arm64/StarkLLM.app "$app" || same=1
+          for a in desktop/dist/mac-arm64/StarkLLM.app "$app"; do
+            codesign --verify --deep --strict "$a" || { same=1; codesign --verify --deep --strict --verbose=4 "$a" 2>&1 | grep -v ': valid on disk' | tail -40; }
+          done
+          [ $same = 0 ]
           # every program that is started has the hardened runtime, as in a release
           r="$app/Contents/Resources"
           for f in "$app" "$app/Contents/Frameworks/StarkLLM Helper (Renderer).app" "$r/engine-native/runtime/bin/python3.11" "$r/engine-native/tesseract/tesseract" "$r/runtime/node/bin/node" "$r/runtime/uv/uv"; do

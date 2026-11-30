@@ -39,6 +39,14 @@ test('signing goes inside-out: program files, helpers and frameworks, then the a
   assert.deepEqual([kind('Helper.app'), kind('node'), kind('python3.11'), kind('Electron Framework.framework'), plan.at(-1).entitlements], ['app', 'node', 'none', 'none', 'app']);
 });
 
+test('an app with macOS metadata files is not signed: they get lost when it is copied', () => {
+  for (const name of ['._config.json', '.DS_Store']) {
+    const app = fakeApp();
+    fs.writeFileSync(path.join(app, 'Contents', 'Resources', name), 'x');
+    assert.throws(() => signingPlan(app), /metadata file/);
+  }
+});
+
 test('every signature has the hardened runtime; library validation is off only in this test signature', () => {
   const calls = [];
   const seen = new Set();
