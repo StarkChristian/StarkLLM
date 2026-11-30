@@ -36,7 +36,7 @@
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: calc(1.2 * var(--lh-scale, 1));
 }
 
 .subtitle {
@@ -175,7 +175,7 @@
 }
 
 .retryBtn {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: transparent;
   border: 1px solid rgba(239, 68, 68, 0.4);
   color: #f87171;
@@ -480,7 +480,7 @@
 
 .required {
   color: #f87171;
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 .optional {
@@ -513,7 +513,7 @@
   margin: -6px 0 0;
   font-size: 0.76rem;
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 .hint code {
   background: rgba(255,255,255,0.06);
@@ -536,7 +536,7 @@
   padding: 12px 14px;
   font-size: 0.85rem;
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 .winPathWarning code {
   background: rgba(239, 68, 68, 0.15);
@@ -599,7 +599,7 @@
 
 .searchIcon {
   color: var(--text-muted);
-  margin-right: 8px;
+  margin-inline-end: 8px;
   flex-shrink: 0;
 }
 
@@ -646,7 +646,7 @@
 
 .docSearchIcon {
   color: var(--text-muted);
-  margin-right: 6px;
+  margin-inline-end: 6px;
   flex-shrink: 0;
 }
 
@@ -729,7 +729,7 @@
 .browserEntry {
   display: flex; align-items: center; gap: 8px; padding: 7px 10px;
   border-radius: var(--radius-sm); border: none; background: transparent;
-  width: 100%; text-align: left; font-size: 0.85rem; font-family: var(--font-main); transition: background 0.1s;
+  width: 100%; text-align: start; font-size: 0.85rem; font-family: var(--font-main); transition: background 0.1s;
 }
 .browserEntryDir { color: var(--text-primary); cursor: pointer; }
 .browserEntryDir:hover { background: var(--bg-hover); }
@@ -806,7 +806,7 @@
   margin: 0 0 1rem 0;
   font-size: 0.9rem;
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
 }
 .kbHelperPathWrap {
   display: flex;
@@ -858,7 +858,7 @@
   background: rgba(234, 179, 8, 0.10);
   color: var(--text-primary);
   font-size: 0.86rem;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
 }
 
 /* ── The workspace's knowledge base window (WorkspaceKBModal.jsx) and the edit modal: classes it used without a style ── */
@@ -889,7 +889,7 @@
 }
 .closeBtn:hover { background-color: rgba(255,255,255,0.08); color: var(--text-primary); }
 .iconAccent { color: var(--accent-color); flex-shrink: 0; }
-.modalDesc { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; margin: 8px 0 0; }
+.modalDesc { color: var(--text-secondary); font-size: 0.88rem; line-height: calc(1.5 * var(--lh-scale, 1)); margin: 8px 0 0; }
 .error {
   background-color: rgba(239, 68, 68, 0.1);
   border: 1px solid rgba(239, 68, 68, 0.3);

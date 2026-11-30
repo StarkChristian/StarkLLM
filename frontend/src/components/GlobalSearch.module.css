@@ -29,7 +29,7 @@
   border-radius: 16px;
   box-shadow:
     0 32px 96px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(99, 102, 241, 0.12),
+    0 0 0 1px rgba(140, 20, 252, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
@@ -151,7 +151,7 @@
 }
 
 .groupCount {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: rgba(255, 255, 255, 0.06);
   border-radius: 99px;
   padding: 1px 7px;
@@ -170,17 +170,17 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition: background 0.1s ease;
 }
 
 .resultItem:hover,
 .resultSelected {
-  background: rgba(99, 102, 241, 0.12);
+  background: rgba(140, 20, 252, 0.12);
 }
 
 .resultSelected {
-  background: rgba(99, 102, 241, 0.15) !important;
+  background: rgba(140, 20, 252, 0.15) !important;
 }
 
 .resultIcon {
@@ -215,7 +215,7 @@
 .contentSnippet {
   color: var(--text-muted);
   font-size: 0.75rem;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -234,7 +234,7 @@
 
 .matchBadge {
   padding: 1px 6px;
-  background: rgba(99, 102, 241, 0.15);
+  background: rgba(140, 20, 252, 0.15);
   color: var(--accent-bright);
   border-radius: 99px;
   font-size: 0.68rem;
@@ -289,7 +289,7 @@
   color: var(--text-muted);
   font-size: 0.82rem;
   max-width: 320px;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 .errorState {

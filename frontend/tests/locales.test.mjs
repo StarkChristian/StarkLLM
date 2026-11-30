@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, SOURCE_LANGUAGE } from '../src/i18n/locales.js';
+import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar } from '../src/i18n/locales.js';
 
 const flat = (s) => s.replace(/[  ]/g, ' ');
 const I18N = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'i18n');
@@ -83,6 +83,115 @@ test('French is offered and named in French', () => {
   const fr = languageList(FILES).find((l) => l.code === 'fr');
   assert.equal(fr.name, 'French');
   assert.equal(fr.nativeName, 'français');
+});
+
+// ── Arabic, Persian, Chinese and Japanese (option 14) ──
+
+test('the app has Arabic, Persian, Chinese and Japanese, each with the same texts as German', () => {
+  const de = JSON.parse(fs.readFileSync(path.join(I18N, 'de.json'), 'utf8'));
+  const placeholders = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
+  for (const code of ['ar', 'fa', 'zh', 'ja']) {
+    assert.ok(FILES.includes(code), `${code}.json is missing`);
+    const dict = JSON.parse(fs.readFileSync(path.join(I18N, `${code}.json`), 'utf8'));
+    assert.deepEqual(Object.keys(dict).sort(), Object.keys(de).sort(), `${code}: other texts than German`);
+    for (const [k, v] of Object.entries(dict)) {
+      assert.ok(v.trim(), `${code}: empty translation of ${k}`);
+      assert.equal(placeholders(v), placeholders(k), `${code}: placeholders differ in ${k}`);
+    }
+  }
+});
+
+test('Persian uses Persian letters, not the Arabic forms of ye and kaf', () => {
+  const fa = JSON.parse(fs.readFileSync(path.join(I18N, 'fa.json'), 'utf8'));
+  const arabicForms = Object.values(fa).filter((v) => /[يك]/.test(v));
+  assert.deepEqual(arabicForms, []);
+});
+
+test('Arabic and Persian are right to left, Chinese and Japanese left to right, named in their own script', () => {
+  const list = languageList(['ar', 'fa', 'zh', 'ja']);
+  const by = Object.fromEntries(list.map((l) => [l.code, l]));
+  assert.equal(by.ar.dir, 'rtl');
+  assert.equal(by.fa.dir, 'rtl');
+  assert.equal(by.zh.dir, 'ltr');
+  assert.equal(by.ja.dir, 'ltr');
+  assert.equal(by.ar.nativeName, 'العربية');
+  assert.equal(by.fa.nativeName, 'فارسی');
+  assert.equal(by.ja.nativeName, '日本語');
+  assert.equal(directionOf('ar-EG'), 'rtl');
+  assert.equal(directionOf('fa_IR'), 'rtl');
+  assert.equal(directionOf('de'), 'ltr');
+});
+
+test('a right-to-left language sets dir="rtl" on the page, and going back to English sets it to ltr', () => {
+  const doc = { documentElement: { lang: '', dir: '' } };
+  applyLanguage(doc, 'ar');
+  assert.deepEqual(doc.documentElement, { lang: 'ar', dir: 'rtl' });
+  applyLanguage(doc, 'fa');
+  assert.deepEqual(doc.documentElement, { lang: 'fa', dir: 'rtl' });
+  applyLanguage(doc, 'ja');
+  assert.deepEqual(doc.documentElement, { lang: 'ja', dir: 'ltr' });
+  applyLanguage(doc, 'zh');
+  assert.equal(doc.documentElement.dir, 'ltr');
+  applyLanguage(doc, 'en');
+  assert.deepEqual(doc.documentElement, { lang: 'en', dir: 'ltr' });
+  applyLanguage(undefined, 'ar'); // no page (tests, workers): nothing happens
+});
+
+test('the system language picks Arabic, Persian, Chinese or Japanese', () => {
+  const codes = ['en', 'de', 'ar', 'fa', 'zh', 'ja'];
+  assert.equal(pickLanguage(null, ['ar-SA'], codes), 'ar');
+  assert.equal(pickLanguage(null, ['fa-IR', 'en'], codes), 'fa');
+  assert.equal(pickLanguage(null, ['zh-CN'], codes), 'zh');
+  assert.equal(pickLanguage(null, ['zh-Hans-CN'], codes), 'zh');
+  assert.equal(pickLanguage(null, ['ja-JP'], codes), 'ja');
+  assert.equal(pickLanguage('de', ['ja-JP'], codes), 'de'); // the choice in Settings wins
+});
+
+test('Persian dates are Solar Hijri, Arabic dates stay Gregorian, in the digits of the locale', () => {
+  // owner's decision of 29 Nov 2026: the Persian UI writes "۸ آذر ۱۴۰۵"; Arabic letters and bills are Gregorian
+  assert.equal(localeFor('fa', []), 'fa-u-ca-persian');
+  assert.equal(localeFor('fa', ['fa-IR']), 'fa-IR-u-ca-persian');
+  assert.equal(localeFor('ar', ['ar-SA']), 'ar-SA-u-ca-gregory');
+  assert.equal(localeFor('ar', ['ar-SA-u-ca-islamic']), 'ar-SA-u-ca-islamic'); // a calendar the system names is kept
+  assert.equal(localeFor('zh', ['zh-CN']), 'zh-CN');
+  assert.equal(localeFor('ja', []), 'ja');
+  const strip = (s) => s.replace(/[‎‏؜]/g, '');
+  const fa = localeFor('fa', []);
+  assert.equal(strip(formatDay('2026-12-15', fa)), '۱۴۰۵/۹/۲۴');
+  assert.equal(formatDay('2026-11-29', fa, { day: 'numeric', month: 'long', year: 'numeric' }), '۸ آذر ۱۴۰۵');
+  assert.equal(formatDay('2026-12-14', fa, { dateStyle: 'long' }), '۲۳ آذر ۱۴۰۵');
+  assert.equal(formatDay('2027-03-21', fa, { dateStyle: 'long' }), '۱ فروردین ۱۴۰۶'); // Nowruz
+  assert.equal(strip(formatDay('2026-12-15', localeFor('ar', ['ar-SA']))), '١٥/١٢/٢٠٢٦');
+  assert.equal(formatDay('2026-12-15', 'ja', { dateStyle: 'long' }), '2026年12月15日');
+  assert.equal(formatDay('2026-12-15', 'zh-CN', { dateStyle: 'long' }), '2026年12月15日');
+  assert.equal(flat(strip(formatMoney(1234.56, 'EUR', localeFor('fa', [])))), '€۱٬۲۳۴٫۵۶');
+  assert.equal(formatMoney(1234.56, 'JPY', 'ja', 0), '￥1,235');
+});
+
+test('a deadline from a letter shows the letter\'s Gregorian date next to the Solar Hijri one, and only in Persian', () => {
+  const fa = localeFor('fa', []);
+  assert.equal(gregorianLocale(fa), 'fa-u-ca-gregory');
+  assert.equal(gregorianLocale('fa-IR'), 'fa-IR-u-ca-gregory');
+  assert.equal(gregorianLocale('ar-SA-u-ca-islamic'), 'ar-SA-u-ca-gregory');
+  assert.equal(ownCalendar(fa), true);
+  for (const tag of [localeFor('ar', ['ar-SA']), 'en-GB', 'de', 'zh-CN', 'ja']) assert.equal(ownCalendar(tag), false, tag);
+  assert.equal(gregorianDay('2026-12-14', fa), '۱۴ دسامبر ۲۰۲۶'); // "۲۳ آذر ۱۴۰۵" is shown, this next to it
+  assert.equal(gregorianDay('2026-12-14', localeFor('ar', ['ar-SA'])), '');
+  assert.equal(gregorianDay('2026-12-14', 'de'), '');
+  assert.equal(gregorianDay('', fa), '');
+  assert.equal(gregorianDay('2026-12-14', 'ar-SA-u-ca-islamic'), '١٤ ديسمبر ٢٠٢٦'); // a system calendar the user chose
+});
+
+test('dates of the UI go through the locale of the UI language, so the Persian calendar reaches every date', () => {
+  // the components format dates with UI_LOCALE (utils/locale.js): deadlines, inbox, dashboard, chat, tax preview
+  const src = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'components');
+  for (const name of ['Deadlines.jsx', 'Inbox.jsx', 'Dashboard.jsx', 'TaxPackDialog.jsx', 'ChatArea.jsx', 'Sidebar.jsx']) {
+    const code = fs.readFileSync(path.join(src, name), 'utf8');
+    assert.match(code, /UI_LOCALE/, name);
+  }
+  for (const name of ['Deadlines.jsx', 'Inbox.jsx', 'Dashboard.jsx']) {
+    assert.match(fs.readFileSync(path.join(src, name), 'utf8'), /gregorian\(/, `${name} shows the letter's Gregorian date`);
+  }
 });
 
 test('counts in the English UI use English separators, whatever the system language (1,901 not 1.901)', () => {

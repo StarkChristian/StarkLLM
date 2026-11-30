@@ -46,13 +46,13 @@
   align-items: center;
   gap: 8px;
   margin-top: 4px;
-  padding-left: 52px;
+  padding-inline-start: 52px;
 }
 
 .messageWrapper.user .metaRow {
   justify-content: flex-end;
-  padding-left: 0;
-  padding-right: 52px;
+  padding-inline-start: 0;
+  padding-inline-end: 52px;
 }
 
 .timestamp {
@@ -107,7 +107,7 @@
   padding: 16px 20px;
   border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) 4px;
   max-width: 85%;
-  line-height: 1.9;
+  line-height: calc(1.9 * var(--lh-scale, 1));
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
   font-size: 1.2rem;
@@ -132,7 +132,7 @@
 .messageActions {
   position: absolute;
   top: -12px;
-  right: -10px;
+  inset-inline-end: -10px;
   display: flex;
   gap: 6px;
   opacity: 0;
@@ -166,8 +166,8 @@
 
 .actionBtn:hover.playing {
   color: var(--accent-bright) !important;
-  background: rgba(99, 102, 241, 0.1) !important;
-  border-color: rgba(99, 102, 241, 0.3) !important;
+  background: rgba(140, 20, 252, 0.1) !important;
+  border-color: rgba(140, 20, 252, 0.3) !important;
 }
 
 /* Chat Error Box */
@@ -226,7 +226,7 @@
   align-items: center;
   gap: 6px;
   background-color: var(--chip-bg, var(--bg-tertiary));
-  border: 1px solid var(--chip-border, rgba(99, 102, 241, 0.2));
+  border: 1px solid var(--chip-border, rgba(140, 20, 252, 0.2));
   color: var(--text-secondary);
   font-size: 0.75rem;
   padding: 4px 12px;
@@ -248,7 +248,7 @@ button.sourceGroup:focus-visible {
   border-color: var(--accent-bright);
   color: var(--text-primary);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+  box-shadow: 0 4px 12px rgba(140, 20, 252, 0.15);
 }
 
 .sourceIcon {
@@ -297,7 +297,7 @@ button.sourceGroup:focus-visible {
 /* ── RTL & BiDi Support ── */
 .rtl {
   direction: rtl;
-  text-align: right;
+  text-align: end;
   unicode-bidi: plaintext;
 }
 
@@ -305,7 +305,7 @@ button.sourceGroup:focus-visible {
 .rtl pre,
 .rtl code {
   direction: ltr;
-  text-align: left;
+  text-align: start;
   unicode-bidi: embed;
 }
 
@@ -315,8 +315,8 @@ button.sourceGroup:focus-visible {
 
 /* Move message actions to the left side in RTL message bubbles */
 .rtl .messageActions {
-  right: auto;
-  left: -10px;
+  inset-inline-end: auto;
+  inset-inline-start: -10px;
 }
 
 /* ── Thinking Animation ── */
@@ -344,21 +344,29 @@ button.sourceGroup:focus-visible {
 }
 
 /* ── Centered Welcome Branding Area ── */
+/* The start page keeps to the space above the message box and scrolls there when it is taller (upload notes, a
+   small window, a message box of several lines). Before, it grew past its box and, being inside the positioned
+   chat area, was drawn over the switches above the message box (2.7.0 rc7, layout 55: the cards covered
+   "Knowledge base", "Web search", … while typing and took their clicks). "safe center": centred while it fits,
+   from the top when it does not, so the logo is never cut off above. */
 .welcomeContainer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
   text-align: center;
   padding: 40px;
   gap: 16px;
-  margin: auto;
   animation: fadeIn 0.4s ease;
 }
 
 .welcomeLogo {
-  width: 140px;
+  width: 112px;
   height: auto;
   object-fit: contain;
   opacity: 0.9;
@@ -379,7 +387,7 @@ button.sourceGroup:focus-visible {
   font-size: 1.15rem;
   color: var(--text-secondary);
   max-width: 460px;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
 }
 
 /* the AI notice of the start page (EU AI Act, Article 50(1)): calm, readable, not a warning */
@@ -387,7 +395,7 @@ button.sourceGroup:focus-visible {
   font-size: 0.85rem;
   color: var(--text-muted);
   max-width: 520px;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
   margin-top: -4px;
 }
 
@@ -411,7 +419,7 @@ button.sourceGroup:focus-visible {
   border: 1px solid var(--soft-border, rgba(255, 255, 255, 0.08));
   border-radius: var(--radius-md);
   padding: 14px 16px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
@@ -425,8 +433,8 @@ button.sourceGroup:focus-visible {
 
 .suggestionCard:hover,
 .suggestionCard:focus-visible {
-  background: rgba(99, 102, 241, 0.08);
-  border-color: rgba(99, 102, 241, 0.35);
+  background: rgba(140, 20, 252, 0.08);
+  border-color: rgba(140, 20, 252, 0.35);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
@@ -448,7 +456,7 @@ button.sourceGroup:focus-visible {
 .suggestionDesc {
   font-size: 0.78rem;
   color: var(--text-muted);
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
 }
 
 @keyframes fadeIn {
@@ -473,7 +481,7 @@ button.sourceGroup:focus-visible {
   padding: 12px;
   font-family: inherit;
   font-size: 1.05rem;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   resize: vertical;
   outline: none;
   min-height: 80px;
@@ -522,7 +530,7 @@ button.sourceGroup:focus-visible {
 .exportFloating {
   position: absolute;
   top: 16px;
-  right: 24px;
+  inset-inline-end: 24px;
   z-index: 10;
   display: flex;
   align-items: center;
@@ -555,7 +563,7 @@ button.sourceGroup:focus-visible {
 .exportMenu {
   position: absolute;
   top: 100%;
-  right: 0;
+  inset-inline-end: 0;
   margin-top: 8px;
   background: var(--menu-bg, rgba(10, 13, 20, 0.85));
   backdrop-filter: blur(20px) saturate(1.5);
@@ -574,7 +582,7 @@ button.sourceGroup:focus-visible {
   border: none;
   color: var(--text-secondary);
   padding: 8px 12px;
-  text-align: left;
+  text-align: start;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: var(--transition-fast);
@@ -608,7 +616,7 @@ button.sourceGroup:focus-visible {
   background: rgba(239, 68, 68, 0.10);
   color: var(--text-primary);
   font-size: 0.88rem;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
 }
 .docWarning p { margin: 0; }
 .docWarning p + p { margin-top: 6px; }
@@ -624,7 +632,7 @@ button.sourceGroup:focus-visible {
   background: rgba(234, 179, 8, 0.10);
   color: var(--text-primary);
   font-size: 0.88rem;
-  line-height: 1.45;
+  line-height: calc(1.45 * var(--lh-scale, 1));
 }
 .docNotice p { margin: 0; }
 .docNotice p + p { margin-top: 6px; }
@@ -651,8 +659,11 @@ button.sourceGroup:focus-visible {
 .compareHead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.9em; margin-bottom: 6px; color: var(--text-secondary, inherit); }
 .compareHead strong { color: var(--text-primary, inherit); }
 .compareButtons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
-.compareButtons button { padding: 5px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color, #888); background: transparent; color: inherit; font-size: 0.9em; }
-.compareButtons .comparePrimary { background: var(--accent-color, #6d5dfc); color: #fff; border: none; }
+/* both buttons name their colours (no inherit, no fixed white): the second one was an empty white box in 2.7.0 rc6,
+   and white on the accent of Amber, Starry Night, Emerald, ... has less than 4.5:1 (a11y.css, --on-accent) */
+.compareButtons button { padding: 5px 10px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border-color, #888); background: transparent; color: var(--text-primary, inherit); font-size: 0.9em; }
+.compareButtons button.comparePrimary { background: var(--accent, #8c14fc); color: var(--on-accent, #fff); border: 1px solid var(--accent, #8c14fc); font-weight: 600; }
+.compareButtons button.comparePrimary:hover { filter: brightness(1.08); }
 .compareNote { font-size: 0.8em; color: var(--text-secondary, inherit); margin-top: 4px; }
 
 /* the marked feedback button (its colours are set inline) */
@@ -660,6 +671,6 @@ button.sourceGroup:focus-visible {
 
 /* the memories an answer used (2.8) */
 .memorySource {
-  background-color: rgba(99, 102, 241, 0.06);
-  border-color: rgba(99, 102, 241, 0.25);
+  background-color: rgba(140, 20, 252, 0.06);
+  border-color: rgba(140, 20, 252, 0.25);
 }

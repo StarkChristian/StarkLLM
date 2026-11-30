@@ -3,7 +3,7 @@ import { FolderOpen, FolderPlus, RefreshCw, Zap, ChevronDown, ChevronRight, File
 import styles from './KnowledgeBase.module.css';
 import EmptyState from './EmptyState';
 import { serverDate } from '../utils/time';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
@@ -13,14 +13,6 @@ function formatDate(dateStr) {
   if (!dateStr) return '—';
   const d = serverDate(dateStr);
   return d.toLocaleString(UI_LOCALE, { dateStyle: 'medium', timeStyle: 'short' });
-}
-
-function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }
 
 const STATUS_META = {
@@ -197,13 +189,13 @@ function FolderBrowser({ token, onSelect }) {
                 const newPath = `${browseData.path}/${entry.name}`.replace(/\/+/g, '/');
                 browse(newPath);
               }}
-              title={entry.is_dir ? `Double-click to open ${entry.name}` : entry.name}
+              title={entry.is_dir ? t('Double-click to open {name}', { name: entry.name }) : entry.name}
             >
               {entry.is_dir
                 ? <FolderOpen size={14} style={{ color: 'var(--accent-bright)', flexShrink: 0 }} />
                 : <File size={13} style={{ opacity: 0.45, flexShrink: 0 }} />
               }
-              <span className={styles.browserEntryName}>{entry.name}</span>
+              <span className={styles.browserEntryName} dir="auto">{entry.name}</span>
               {entry.is_dir && (
                 <button 
                   className={styles.browserOpenBtn}
@@ -531,7 +523,7 @@ function FolderRow({ folder, token, onRefresh }) {
             onClick={handleDeleteFolder}
             disabled={indexing || scanning}
             title={t('Remove folder from Knowledge Base')}
-            style={{ marginLeft: 8 }}
+            style={{ marginInlineStart: 8 }}
           >
             <Trash2 size={14} /> {t('Delete Folder')}
           </button>
@@ -588,7 +580,7 @@ function FolderRow({ folder, token, onRefresh }) {
               <File size={14} className={styles.docIcon} />
               <div className={styles.docInfo}>
                 <span className={styles.docName}>{doc.file_name}</span>
-                <span className={styles.docMeta}>{formatBytes(doc.file_size)} · {doc.file_type.toUpperCase()}</span>
+                <span className={styles.docMeta}>{bytes(doc.file_size)} · {doc.file_type.toUpperCase()}</span>
               </div>
               <StatusBadge status={doc.status} />
               {doc.status === 'failed' && doc.error_message && (
@@ -892,7 +884,7 @@ export default function KnowledgeBase({ token }) {
             <div className={styles.modalBody} style={{ maxHeight: '60vh', overflowY: 'auto' }}>
               {previewLoading ? (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px', color: 'var(--text-secondary)' }}>
-                  <Loader size={20} className={styles.spin} style={{ marginRight: '8px' }} /> {t('Loading preview...')}
+                  <Loader size={20} className={styles.spin} style={{ marginInlineEnd: '8px' }} /> {t('Loading preview...')}
                 </div>
               ) : (
                 <pre style={{ 

@@ -124,7 +124,52 @@ export const isEventOf = (taskId, e) => Boolean(e) && (!taskId || !e.id || e.id 
 export function webTaskElsewhere({ task, stray, activeChatId }) {
   if (task) {
     if (task.chatId == null || String(task.chatId) === String(activeChatId)) return null; // its chat has the stop button
-    return { waiting: Boolean(task.waiting), chatId: task.chatId, stray: false };
+    return { waiting: Boolean(task.waiting), chatId: task.chatId, stray: false, terminal: Boolean(task.terminal) };
   }
-  return stray ? { waiting: false, chatId: null, stray: true } : null;
+  return stray ? { waiting: false, chatId: null, stray: true, terminal: false } : null;
+}
+
+// A task with the terminal (a project folder) is a terminal task. The terminal and web tasks share the one task runner
+// of the desktop app (desktop/webtask.js: one task at a time), so a terminal task that waits for "Apply" blocks a new
+// web task; the bar and the "already running" message then name the terminal task, not a web task (2.7.0 rc4 §53:
+// a waiting terminal change was shown as "A web task in another chat is waiting", and every web task was refused).
+export const isTerminalTask = ({ useTerminal, terminalFolder }) => Boolean(useTerminal && terminalFolder);
+
+// A new chat starts with every mode switch off: Terminal, Compare models and Web task (2.7.0 rc4 §53: they stayed on
+// in a new chat, where the next question went to the terminal or to two models unnoticed). The project folder of the
+// terminal is kept for the workspace; only the switch goes off.
+// 2.7.0 rc6 §54: the compare picker ("Second model…") lived inside the message box and stayed open in a new chat, and
+// the terminal's folder chip ("Terminal: invoice-project") looked switched on although it was off. The picker is one
+// of the modes now (comparePicking), and an off terminal shows as the plain "Terminal" button (terminalChip).
+export const NEW_CHAT_MODES = Object.freeze({ useWebTask: false, useTerminal: false, compareModel: '', comparePicking: false });
+
+// Every mode switch off, through the setters of the app: { useWebTask, useTerminal, compareModel, comparePicking }.
+export function resetChatModes(set) {
+  for (const [mode, off] of Object.entries(NEW_CHAT_MODES)) {
+    if (typeof set[mode] !== 'function') throw new Error(`no setter for the mode ${mode}`);
+    set[mode](off);
+  }
+}
+
+// "+" (a new chat): the engine makes the chat, the chat list gets it, and every mode switch goes off. The handler of
+// App.jsx is this function, so a test runs the same way (tests/chatModes54.test.mjs).
+//   deps: { workspace, fetch, headers, abort, onUnauthorized, onCreated(chat), modes: setters for resetChatModes }
+export async function createNewChat({ workspace, fetch: fetchImpl, headers, abort, onUnauthorized, onCreated, modes }) {
+  if (!workspace) return null;
+  if (abort) abort();
+  const res = await fetchImpl(`/api/v1/chat/sessions/${workspace.id}`, { method: 'POST', headers });
+  if (res.status === 401) { if (onUnauthorized) onUnauthorized(); return null; }
+  if (!res.ok) return null;
+  const chat = await res.json();
+  resetChatModes(modes);
+  if (onCreated) onCreated(chat);
+  return chat;
+}
+
+// What the terminal shows in the row of switches: 'choose' (no folder yet: "Terminal" opens the folder dialog), 'off'
+// (a folder is kept for the workspace, the switch is off: the plain "Terminal" button turns it on in that folder) or
+// 'on' ("Terminal ON: <folder>" with its ×).
+export function terminalChip({ terminalFolder, useTerminal }) {
+  if (!terminalFolder) return 'choose';
+  return useTerminal ? 'on' : 'off';
 }

@@ -95,7 +95,7 @@ export default function LoginSignup({ onLoginSuccess }) {
       <div className={styles.card}>
         {/* Logo + brand */}
         <div className={styles.brand}>
-          <img src="/Logo.png" alt="StarkLLM" className={styles.logo} />
+          <img src="/logo-f.svg" alt="StarkLLM" className={styles.logo} />
           <h1 className={styles.brandName}>StarkLLM</h1>
           <p className={styles.brandTagline}>{t('Your private AI assistant')}</p>
         </div>

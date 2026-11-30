@@ -47,7 +47,11 @@ test('every desktop text has a translation in every language, with the same plac
 test('a language is chosen from the saved choice, else from Windows, else English', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-lang-'));
   assert.equal(i18n.init(dir, 'de-DE'), 'de');
-  assert.equal(i18n.init(dir, 'ja'), 'en');
+  assert.equal(i18n.init(dir, 'pt-BR'), 'en');
+  assert.equal(i18n.init(dir, 'ja-JP'), 'ja');
+  assert.equal(i18n.init(dir, 'ar-SA'), 'ar');
+  assert.equal(i18n.init(dir, 'fa-IR'), 'fa');
+  assert.equal(i18n.init(dir, 'zh-CN'), 'zh');
   assert.equal(i18n.init(dir, 'tr'), 'tr');
   assert.equal(i18n.init(dir, undefined), 'en');
   assert.equal(i18n.save(dir, 'fr'), true);
@@ -71,6 +75,42 @@ test('texts are translated, values are filled in, and a missing translation show
 
 test('the log keeps English while the screen shows the language', () => {
   assert.equal(i18n.format('Using {model} (already installed)', { model: 'qwen' }), 'Using qwen (already installed)');
+});
+
+test('Arabic and Persian pages of the desktop app are right to left, the others left to right', () => {
+  assert.equal(i18n.direction('ar'), 'rtl');
+  assert.equal(i18n.direction('fa'), 'rtl');
+  for (const code of ['en', 'de', 'zh', 'ja', 'tr']) assert.equal(i18n.direction(code), 'ltr');
+  i18n.setLanguage('fa');
+  assert.equal(i18n.direction(), 'rtl');
+  i18n.setLanguage('en');
+  assert.equal(i18n.direction(), 'ltr');
+  // the start screen, the problems page, the unlock page and the browser bar set dir from the language
+  const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  assert.match(read('main.js'), /documentElement\.dir = \$\{JSON\.stringify\(i18n\.direction\(\)\)\}/);
+  assert.match(read('diagnostics.js'), /<html lang="\$\{language\(\)\}" dir="\$\{direction\(\)\}">/);
+  assert.match(read('unlock.html'), /documentElement\.dir = \['ar', 'fa'\]\.includes\(lang\) \? 'rtl' : 'ltr'/);
+  assert.match(read('webtask-bar.js'), /documentElement\.dir = \['ar', 'fa', 'he', 'ur'\]\.includes\(s\.lang\) \? 'rtl' : 'ltr'/);
+});
+
+test('the unlock page has its texts in every language of the app', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'unlock.html'), 'utf8');
+  const block = html.slice(html.indexOf('const TEXT = {'), html.indexOf('// the language of the interface comes with the page'));
+  const TEXT = new Function(`${block}; return TEXT;`)();
+  const shape = (o) => Object.keys(o).sort().join() + '|' + Object.keys(o.errors).sort().join();
+  for (const code of i18n.LANGUAGES) {
+    assert.ok(TEXT[code], `unlock.html has no ${code}`);
+    assert.equal(shape(TEXT[code]), shape(TEXT.en), `${code}: other texts than English`);
+  }
+});
+
+test('the installer speaks the languages of the app', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const langs = pkg.build.nsis.installerLanguages.map((l) => l.split('_')[0]);
+  // Persian: electron-builder asks NSIS for Persian.nlf, which NSIS names Farsi.nlf, so fa_IR breaks the build; the
+  // installer shows English to Persian users, the app itself is in Persian.
+  for (const code of i18n.LANGUAGES.filter((c) => c !== 'fa')) assert.ok(langs.includes(code), `installer without ${code}`);
+  assert.ok(!langs.includes('fa'), 'fa_IR breaks the NSIS build (no Persian.nlf)');
 });
 
 module.exports = { collectKeys };

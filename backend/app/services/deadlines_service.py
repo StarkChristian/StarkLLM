@@ -38,6 +38,14 @@ LABELS = {
     "tr": {"deadline": "Son tarih", "payment": "Ödeme", "appointment": "Randevu", "date": "Tarih",
            "objection": "İtiraz süresi",
            "notice": "Fesih bildirimi için son gün", "source": "Kaynak: {file}, sayfa {page}", "line": ", satır {line}"},
+    "ar": {"deadline": "موعد نهائي", "payment": "دفعة", "appointment": "موعد", "date": "تاريخ",
+           "notice": "آخر يوم لتقديم الإلغاء", "source": "المصدر: {file}، الصفحة {page}", "line": "، السطر {line}"},
+    "fa": {"deadline": "مهلت", "payment": "پرداخت", "appointment": "قرار ملاقات", "date": "تاریخ",
+           "notice": "آخرین روز برای اعلام فسخ", "source": "منبع: {file}، صفحهٔ {page}", "line": "، خط {line}"},
+    "zh": {"deadline": "截止日期", "payment": "付款", "appointment": "预约", "date": "日期",
+           "notice": "提出解约的最后一天", "source": "来源：{file}，第 {page} 页", "line": "，第 {line} 行"},
+    "ja": {"deadline": "期限", "payment": "支払い", "appointment": "予約", "date": "日付",
+           "notice": "解約を申し出る最終日", "source": "出典：{file}、{page} ページ", "line": "、{line} 行目"},
 }
 
 

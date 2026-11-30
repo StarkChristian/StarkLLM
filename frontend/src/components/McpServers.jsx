@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Plus, Play, Square, Trash2, AlertTriangle, CheckCircle } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t } from '../i18n';
+import { list } from '../utils/locale';
 import { mcpBridge } from '../utils/mcpBridge';
 import { connectionsBridge, serversOfKinds, sortTools } from '../utils/connections';
 import { webTaskErrorText } from '../utils/webTaskText';
@@ -92,7 +93,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
               <strong>{s.name}</strong>{' '}
               <span style={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
                 {s.kind === 'manual' ? (s.transport === 'http' ? s.url : `${s.command} ${s.args.join(' ')}`) : s.transport === 'http' ? s.url : ''}
-                {s.kind === 'manual' && s.envNames.length ? ` · ${t('variables: {names}', { names: s.envNames.join(', ') })}` : ''}
+                {s.kind === 'manual' && s.envNames.length ? ` · ${t('variables: {names}', { names: list(s.envNames) })}` : ''}
                 {s.readOnly ? ` · ${t('read-only')}` : ''}
                 {s.allowLan ? ` · ${t('home network')}` : ''}
               </span>
@@ -107,7 +108,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
           {s.error && <p style={{ color: 'var(--danger)', fontSize: '0.85rem', margin: '0.4rem 0 0' }}>{webTaskErrorText(s.error)}</p>}
           {s.changedTools.length > 0 && (
             <div className={styles.infoBox} style={{ margin: '0.5rem 0' }}>
-              <AlertTriangle size={14} /> {t('Some tools of this connection changed since it was installed: {tools}. They are off until you have looked at them.', { tools: s.changedTools.join(', ') })}
+              <AlertTriangle size={14} /> {t('Some tools of this connection changed since it was installed: {tools}. They are off until you have looked at them.', { tools: list(s.changedTools) })}
               {s.running && (
                 <div style={{ marginTop: 6 }}>
                   <button type="button" className="btn-secondary" onClick={async () => after(await bridge.acceptChanges(s.id))}><CheckCircle size={14} /> {t('I have reviewed the changes')}</button>

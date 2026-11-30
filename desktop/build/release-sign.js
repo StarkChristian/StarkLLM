@@ -162,10 +162,13 @@ async function main() {
   }
 
   step('Done', `signatures made in this run (all programs, including the ones electron-builder signed): ${fs.statSync(countFile).size}`);
-  for (const f of [installer, `${installer}.blockmap`, path.join(outDir, 'latest.yml')]) {
+  // SHA256SUMS (sha256sum format) is what the terminal installers check (scripts/install, docs/install-terminal.md)
+  const outputs = [installer, `${installer}.blockmap`, path.join(outDir, 'latest.yml')];
+  fs.writeFileSync(path.join(outDir, 'SHA256SUMS'), outputs.map((f) => `${sha256(f)}  ${path.basename(f)}\n`).join(''));
+  for (const f of outputs) {
     console.log(`${sha256(f)}  ${path.basename(f)}  (${fs.statSync(f).size} bytes)`);
   }
-  console.log(`\nUpload these three files from ${outDir} to the draft GitHub release.`);
+  console.log(`\nUpload these four files from ${outDir} to the draft GitHub release: the three above and SHA256SUMS.`);
 }
 
 main().catch((e) => { console.error(`\nFAILED: ${e.message}`); process.exit(1); });

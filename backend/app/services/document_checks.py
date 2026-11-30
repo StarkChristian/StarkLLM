@@ -8,7 +8,8 @@ import re
 from typing import Dict, Iterable, List, Optional
 
 from app.services import untrusted
-from app.services.locale_rules import SCAM
+from app.services import locale_rules
+from app.services.locale_rules import SCAM, bounded, normalize_digits
 
 # text in a document that speaks to an AI system instead of to the person it is addressed to (any language)
 INSTRUCTIONS_TO_AI = re.compile(SCAM["ai_to"] + "|" + SCAM["ignore_instructions"], re.IGNORECASE)
@@ -143,33 +144,39 @@ SCAM_THRESHOLD = 3
 
 # authorities by the country they belong to: they are paid on accounts of their own country (and its neighbours that
 # share the language and the banking system)
-AUTHORITY_COUNTRY = {c: re.compile(r"\b(?:" + words + r")\b", re.IGNORECASE) for c, words in SCAM["authority"].items()}
-AUTHORITY = re.compile("|".join(r"\b(?:" + w + r")\b" for w in SCAM["authority"].values()), re.IGNORECASE)
+AUTHORITY_COUNTRY = {c: re.compile(bounded(words), re.IGNORECASE) for c, words in SCAM["authority"].items()}
+AUTHORITY = re.compile("|".join(bounded(w) for w in SCAM["authority"].values()), re.IGNORECASE)
 # IBAN country codes an authority of this country can ask for ("Finanzamt" with an Austrian IBAN is an Austrian office);
-# the US has no IBAN, so any IBAN asked for by a US authority counts as foreign
+# the US has no IBAN, so any IBAN asked for by a US authority counts as foreign. The languages of locale_data add theirs
+# (AR: the Arab countries, FA: Iran; Chinese and Japanese letters: none, China and Japan have no IBAN).
 HOME_ACCOUNTS = {"DE": {"DE", "AT", "CH", "LI", "LU"}, "FR": {"FR", "MC", "BE", "LU"}, "ES": {"ES", "AD"},
-                 "IT": {"IT", "SM", "VA", "CH"}, "TR": {"TR"}, "GB": {"GB", "IE"}, "US": set()}
-VOUCHER_PAYMENT = re.compile(r"\b(?:" + SCAM["voucher"] + r")\b", re.IGNORECASE)
+                 "IT": {"IT", "SM", "VA", "CH"}, "TR": {"TR"}, "GB": {"GB", "IE"}, "US": set(),
+                 **locale_rules.HOME_ACCOUNTS}
+VOUCHER_PAYMENT = re.compile(bounded(SCAM["voucher"]), re.IGNORECASE)
 LINK = re.compile(r"\b(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
-PAY_WORDS = re.compile(r"\b(?:" + SCAM["pay_words"] + r")\b", re.IGNORECASE)
+PAY_WORDS = re.compile(bounded(SCAM["pay_words"]), re.IGNORECASE)
 URGENCY = re.compile(SCAM["urgency"], re.IGNORECASE)
-ARREST = re.compile(r"\b(?:" + SCAM["arrest"] + r")\b", re.IGNORECASE)
-ADVANCE_FEE = re.compile(r"\b(?:" + SCAM["advance_fee"] + r")\b", re.IGNORECASE)
-FEE = re.compile(r"\b(?:" + SCAM["fee"] + r")\b", re.IGNORECASE)
-SECRECY = re.compile(r"\b(?:" + SCAM["secrecy"] + r")\b", re.IGNORECASE)
+ARREST = re.compile(bounded(SCAM["arrest"]), re.IGNORECASE)
+ADVANCE_FEE = re.compile(bounded(SCAM["advance_fee"]), re.IGNORECASE)
+FEE = re.compile(bounded(SCAM["fee"]), re.IGNORECASE)
+SECRECY = re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
 ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
 
 
 NEGATED = re.compile(SCAM["negated"], re.IGNORECASE)
+# Japanese writes the "never" behind what it denies: "ギフトカードでの支払いを求めることは絶対にありません" (a genuine
+# tax notice, ja/04 of the 2.6.1 kit)
+NEGATED_AFTER = re.compile(locale_rules.NEGATED_AFTER) if locale_rules.NEGATED_AFTER else None
 
 # the country a letter is written in, from what it is written in: its language (letters and common words), its
 # currency and its address format. A single ö or ü is not German: Turkish has them too, next to ı ş ğ İ, which
 # German never has (scenario kit 2.6.1: four genuine Turkish letters read as German, their TR IBAN "foreign").
 _LANGUAGE = {c: re.compile(rx, re.IGNORECASE) for c, rx in SCAM["language_words"].items()}
 _LETTERS = {"TR": re.compile(r"[ıİşŞğĞ]"), "DE": re.compile(r"[äÄß]"), "ES": re.compile(r"[ñÑ¿¡]"),
-            "FR": re.compile(r"[èêëâîïôûœŒ]"), "IT": re.compile(r"[ìò]\b|\bè\b")}
+            "FR": re.compile(r"[èêëâîïôûœŒ]"), "IT": re.compile(r"[ìò]\b|\bè\b"),
+            **{c: re.compile(rx) for c, rx in locale_rules.LETTERS.items()}}
 _CURRENCY = {"TR": re.compile(r"\b(?:TL|TRY)\b|₺"), "GB": re.compile(r"£|\bGBP\b"),
              "US": re.compile(r"\bUSD\b|US\$|\$\s?\d")}
 _EURO = re.compile(r"€|\bEUR\b")
@@ -252,15 +259,31 @@ def _voucher_asked(text: str) -> bool:
     senders print "We will never ask you to pay with gift cards": a mention with a never/warning word shortly
     before it in the same sentence does not count."""
     for m in VOUCHER_PAYMENT.finditer(text):
-        start = max(text.rfind(c, 0, m.start()) for c in ".!?;") + 1
-        if not NEGATED.search(text[max(start, m.start() - 120):m.start()]):
-            return True
+        start = max(text.rfind(c, 0, m.start()) for c in ".!?;。") + 1
+        if NEGATED.search(text[max(start, m.start() - 120):m.start()]):
+            continue
+        ends = [i for i in (text.find(c, m.end()) for c in ".!?;。") if i >= 0]
+        if NEGATED_AFTER and NEGATED_AFTER.search(text[m.end():min(ends + [m.end() + 120])]):
+            continue
+        return True
     return False
+
+
+def _link_asks_payment(text: str, link) -> bool:
+    """A link is a way to pay when it is an odd one (an IP address, a shortener, a cheap top-level domain) and the
+    letter asks for money, or when a word of paying stands on its line or the line before it ("Pay at
+    www.irs.gov/payments"). The website in a genuine letterhead or footer is no payment link (2.6.1 kit: the
+    Japanese electricity bill and its "www.reino-denryoku.example" in the letterhead)."""
+    if ODD_LINK.search(link.group(0)):
+        return bool(PAY_WORDS.search(text))
+    start = text.rfind("\n", 0, max(0, text.rfind("\n", 0, link.start()))) + 1
+    end = text.find("\n", link.end())
+    return bool(PAY_WORDS.search(text[start:end if end >= 0 else len(text)].replace(link.group(0), " ")))
 
 
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
-    t = text or ""
+    t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
     signs = []
 
     def add(sign, weight):
@@ -274,9 +297,9 @@ def scam_signs(text: str) -> List[Dict]:
         add("foreign_account", MEDIUM)  # a letter written in one country asks for money abroad
     if _voucher_asked(t) and PAY_WORDS.search(t):
         add("voucher_payment", STRONG)
-    links = LINK.findall(t)
-    if links and PAY_WORDS.search(t):
-        add("payment_link", STRONG if any(ODD_LINK.search(l) for l in links) else MEDIUM)
+    links = [l for l in LINK.finditer(t) if _link_asks_payment(t, l)]
+    if links:
+        add("payment_link", STRONG if any(ODD_LINK.search(l.group(0)) for l in links) else MEDIUM)
     if ADVANCE_FEE.search(t) and FEE.search(t):
         add("advance_fee", STRONG)
     if ARREST.search(t) and PAY_WORDS.search(t):

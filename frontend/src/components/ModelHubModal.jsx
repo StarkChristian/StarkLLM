@@ -10,15 +10,16 @@ import {
   Sparkles, 
   Layers, 
   AlertCircle,
-  Loader2,
   CheckCircle2
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
 import { t } from '../i18n';
+import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sortForThisPc, sizeText } from '../utils/modelFit';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
+import KnotSpinner from './KnotSpinner';
 
 export default function ModelHubModal({ isOpen, onClose, token, currentModel, onModelSelect }) {
   const toast = useToast();
@@ -190,14 +191,6 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
     }
   };
 
-  const formatBytes = (bytes) => {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-  };
-
   if (!isOpen) return null;
 
   // the catalog of the engine (llm_service.RECOMMENDED) describes its models in English
@@ -272,7 +265,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
           >
             <Sparkles size={16} />
             <span>{t('Recommended Models')}</span>
-            <span className={styles.countBadge}>{catalog.length}</span>
+            <span className={styles.countBadge}>{count(catalog.length)}</span>
           </button>
           <button 
             className={`${styles.tabBtn} ${activeTab === 'installed' ? styles.tabBtnActive : ''}`}
@@ -280,7 +273,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
           >
             <HardDrive size={16} />
             <span>{t('Installed Local Models')}</span>
-            <span className={styles.countBadge}>{installedModels.length}</span>
+            <span className={styles.countBadge}>{count(installedModels.length)}</span>
           </button>
         </div>
 
@@ -291,10 +284,10 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
             <div className={styles.progressBanner}>
               <div className={styles.progressHeader}>
                 <span className={styles.progressTitle}>
-                  <Loader2 size={16} className="animate-spin" />
+                  <KnotSpinner size={18} />
                   {t('Downloading {model}...', { model: pullingModel })}
                 </span>
-                <span className={styles.progressPercent}>{pullProgress.percent}%</span>
+                <span className={styles.progressPercent}>{count(pullProgress.percent)}%</span>
               </div>
               <div className={styles.progressBarTrack}>
                 <div 
@@ -308,8 +301,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                   <span>
                     {/* the size from the start; the time left only once the first seconds of this download measured the speed */}
                     {pullProgress.secondsLeft == null
-                      ? t('{done} of {total}', { done: sizeText(pullProgress.completed), total: sizeText(pullProgress.total) })
-                      : t('{done} of {total}, about {time} left', { done: sizeText(pullProgress.completed), total: sizeText(pullProgress.total), time: durationText(pullProgress.secondsLeft) })}
+                      ? t('{done} of {total}', { done: sizeText(pullProgress.completed, UI_LOCALE), total: sizeText(pullProgress.total, UI_LOCALE) })
+                      : t('{done} of {total}, about {time} left', { done: sizeText(pullProgress.completed, UI_LOCALE), total: sizeText(pullProgress.total, UI_LOCALE), time: durationText(pullProgress.secondsLeft) })}
                   </span>
                 )}
               </div>
@@ -454,7 +447,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                           </div>
                           <div className={styles.metaRow} style={{ marginTop: 10 }}>
                             <span className={styles.metaBadge}>
-                              <HardDrive size={12} /> {formatBytes(m.size)}
+                              <HardDrive size={12} /> {bytes(m.size)}
                             </span>
                             {m.details?.parameter_size && (
                               <span className={styles.metaBadge}>

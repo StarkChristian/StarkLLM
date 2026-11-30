@@ -1,20 +1,162 @@
 """Words and formats of letters in several languages, in one place.
 
 The rule-based reading of letters (dates, amounts, kinds of letters, reference numbers, signs of a scam) works on
-English, German, French, Spanish, Italian and Turkish text. Each rule is a regular expression fragment per language
-code, so supporting a language means adding its fragments here, nothing else (docs/adding-a-language.md).
+English, German, French, Spanish, Italian and Turkish text, and on Arabic, Persian, Chinese and Japanese text. Each
+rule is a regular expression fragment per language code, so supporting a language means adding its fragments here,
+nothing else (docs/adding-a-language.md). The languages written in another script keep their words as data in
+locale_data/<code>.json (scripts/check-languages.py: Arabic script only in data and translation files); they are
+merged into the same tables when this module is loaded.
 
     RULES["deadline"]["fr"]  ->  "échéance|date limite|..."
     rule("deadline")         ->  the fragments of all languages joined with "|"
 
 The rules never decide anything alone; dates_service, facts_service and document_checks combine them. All of them
-are matched with re.IGNORECASE, and accents are optional where a scan or a photo often loses them.
+are matched with re.IGNORECASE, and accents are optional where a scan or a photo often loses them. Text is read with
+its digits made Latin first (normalize_digits: Persian, Arabic-Indic and full-width digits), and a word of a script
+without spaces between words (Chinese, Japanese) or with letters joined to the next word (Arabic, Persian) needs no
+word boundary (WB).
 """
+import json
+import os
 import re
 import unicodedata
-from typing import Dict, Iterable, Optional
+from datetime import date
+from typing import Dict, Iterable, List, Optional, Tuple
 
-LANGUAGES = ("en", "de", "fr", "es", "it", "tr")  # the languages letters are read in
+LANGUAGES = ("en", "de", "fr", "es", "it", "tr")  # the languages letters are read in (plus those of locale_data, below)
+
+# ---------------------------------------------------------------------------------------------------------------
+# Scripts without word boundaries a regular expression can see: Arabic and Persian letters join prefixes and
+# suffixes to a word ("\u0648\u0627\u0644\u0645\u0628\u0644\u063a", "\u0628\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a"), Chinese and Japanese write no spaces at all ("本期应缴电费"). A rule word
+# that starts or ends with such a character stands anywhere; every other word still needs \b.
+NOSPACE = ("\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff"
+           "\uf900-\ufaff\uff66-\uff9f")
+WB = rf"(?:\b|(?=[{NOSPACE}])|(?<=[{NOSPACE}]))"  # a word boundary, or a character of those scripts on either side
+
+
+def bounded(alternation: str) -> str:
+    """The alternation as whole words: WB(?:...)WB."""
+    return f"{WB}(?:{alternation}){WB}"
+
+
+# Persian (\u06f0-\u06f9) and Arabic-Indic (\u0660-\u0669) digits, full-width digits (０-９), the Arabic thousands
+# separator and decimal sign (\u066c, \u066b), the Arabic percent sign and the full-width colon: one character for one, so
+# every place in the text stays where it was.
+_DIGITS = str.maketrans({**{chr(0x06F0 + i): str(i) for i in range(10)}, **{chr(0x0660 + i): str(i) for i in range(10)},
+                         **{chr(0xFF10 + i): str(i) for i in range(10)},
+                         "\u066c": ",", "\u066b": ".", "\u066a": "%", "：": ":", "／": "/"})
+
+
+def normalize_digits(text: Optional[str]) -> str:
+    """The text with Latin digits ("\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" -> "751,000 \u0631\u06cc\u0627\u0644", "１２月" -> "12月"), same length."""
+    return (text or "").translate(_DIGITS)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Rule data of the languages in other scripts (locale_data/<code>.json). In an Arabic or Persian fragment every letter
+# also matches its common variants (alef with or without hamza, Arabic and Persian yeh and kaf), and between two
+# letters a vowel sign, a tatweel, a zero-width non-joiner or a space may stand: text read from a PDF or a photo of
+# such a letter has them inside words ("\u0641 \u0627 \u062a\u0648\u0631 \u0629" for "\u0641\u0627\u062a\u0648\u0631\u0629"). A fragment that starts with ~ is taken as written.
+_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "locale_data")
+_AR_LETTER = re.compile("[\u0621-\u064a\u066e-\u06d3\u06d5\u06fa-\u06fc\u06ff]")
+_AR_VARIANTS = {"\u064a": "\u064a\u06cc\u0649", "\u06cc": "\u064a\u06cc\u0649", "\u0649": "\u064a\u06cc\u0649",
+                "\u0643": "\u0643\u06a9", "\u06a9": "\u0643\u06a9",
+                "\u0627": "\u0627\u0623\u0625\u0622", "\u0623": "\u0627\u0623\u0625\u0622", "\u0625": "\u0627\u0623\u0625\u0622",
+                "\u0622": "\u0627\u0623\u0625\u0622"}
+_AR_GAP = "[\u064b-\u065f\u0670\u0640\u200c ]{0,3}"
+
+
+def _alternatives(fragment: str) -> List[str]:
+    """The top-level alternatives of a regular expression ("a|b(?:c|d)" -> ["a", "b(?:c|d)"])."""
+    parts, depth, in_class, start, i = [], 0, False, 0, 0
+    while i < len(fragment):
+        ch = fragment[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if in_class:
+            in_class = ch != "]"
+        elif ch == "[":
+            in_class = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        elif ch == "|" and depth == 0:
+            parts.append(fragment[start:i])
+            start = i + 1
+        i += 1
+    return parts + [fragment[start:]]
+
+
+def loose(fragment: str) -> str:
+    """An Arabic or Persian fragment that also matches the variants and gaps above (an alternative with ~ in front
+    as written)."""
+    parts = _alternatives(fragment)
+    if len(parts) > 1:
+        return "|".join(loose(p) for p in parts)
+    if fragment.startswith("~"):
+        return fragment[1:]
+    out, prev_letter, in_class, i = [], False, False, 0
+    while i < len(fragment):
+        ch = fragment[i]
+        if ch == "\\":
+            out.append(fragment[i:i + 2])
+            i, prev_letter = i + 2, False
+            continue
+        if in_class:
+            out.append(ch)
+            in_class = ch != "]"
+        elif ch == "[":
+            out.append(ch)
+            in_class, prev_letter = True, False
+        elif _AR_LETTER.match(ch):
+            if prev_letter:
+                out.append(_AR_GAP)
+            variants = _AR_VARIANTS.get(ch)
+            out.append(f"[{variants}]" if variants else ch)
+            prev_letter = True
+        elif ch == "\u200c":  # a zero-width non-joiner in a word: also written as a space or not at all
+            out.append(_AR_GAP)
+            prev_letter = False
+        elif ch == " ":
+            out.append(r"\s{0,3}")
+            prev_letter = False
+        else:
+            out.append(ch)
+            prev_letter = False
+        i += 1
+    return "".join(out)
+
+
+def _ar_key(text: str) -> str:
+    """An Arabic or Persian word for looking it up: without vowel signs, tatweel, gaps, and with one form of alef, yeh
+    and kaf."""
+    text = re.sub("[\u064b-\u065f\u0670\u0640\u200c\\s]", "", text or "")
+    return text.translate(str.maketrans("\u06cc\u0649\u06a9\u0623\u0625\u0622", "\u064a\u064a\u0643\u0627\u0627\u0627"))
+
+
+def _load_data() -> Dict[str, dict]:
+    out = {}
+    if os.path.isdir(_DATA_DIR):
+        for name in sorted(os.listdir(_DATA_DIR)):
+            if name.endswith(".json"):
+                with open(os.path.join(_DATA_DIR, name), encoding="utf-8") as f:
+                    out[name[:-5]] = json.load(f)
+    return out
+
+
+DATA = _load_data()
+LANGUAGES = LANGUAGES + tuple(code for code in DATA if code not in LANGUAGES)
+
+
+def _frag(code: str, fragment: str) -> str:
+    """A fragment of a data language as a regular expression (loose() for the Arabic script)."""
+    if not fragment:
+        return fragment
+    if DATA.get(code, {}).get("script") == "arabic":
+        return loose(fragment)
+    return "|".join(p[1:] if p.startswith("~") else p for p in _alternatives(fragment))
 
 _A = "['’]"  # apostrophe, straight or typographic
 
@@ -59,22 +201,143 @@ def strip_accents(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
+for _code, _d in DATA.items():
+    if _d.get("months"):
+        MONTH_NAMES[_code] = dict(_d["months"])
+
+
 def _month_table() -> Dict[str, int]:
     table: Dict[str, int] = {}
-    for names in MONTH_NAMES.values():
+    for code, names in MONTH_NAMES.items():
         for name, number in names.items():
+            if DATA.get(code, {}).get("script") == "arabic":
+                table[_ar_key(name)] = number
+                continue
             table[name] = number
             table.setdefault(strip_accents(name), number)
     return table
 
 
+def _month_alternation(tables) -> str:
+    """The names as one alternation, longest first; Arabic-script names as loose() patterns."""
+    names = []
+    for code, table in tables:
+        arabic = DATA.get(code, {}).get("script") == "arabic"
+        for name in table:
+            names.append((len(name), loose(name) if arabic else name))
+            if not arabic and strip_accents(name) != name:
+                names.append((len(name), strip_accents(name)))
+    return "|".join(p for _, p in sorted(set(names), key=lambda x: (-x[0], x[1])))
+
+
 MONTHS = _month_table()
-MONTH_PATTERN = "|".join(sorted(MONTHS, key=len, reverse=True))
+MONTH_PATTERN = _month_alternation(MONTH_NAMES.items())
 
 
 def month_number(name: str) -> Optional[int]:
     name = name.lower().rstrip(".")
-    return MONTHS.get(name) or MONTHS.get(strip_accents(name))
+    return MONTHS.get(name) or MONTHS.get(strip_accents(name)) or MONTHS.get(_ar_key(name))
+
+
+# The months of the Solar Hijri calendar (Persian letters: "\u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"), apart from the Gregorian ones: a date with one of them
+# is converted (jalali_to_gregorian).
+JALALI_MONTHS = {_ar_key(name): number for d in DATA.values() for name, number in (d.get("jalali_months") or {}).items()}
+JALALI_MONTH_PATTERN = _month_alternation([(c, d["jalali_months"]) for c, d in DATA.items() if d.get("jalali_months")])
+JALALI_MONTH_NAMES: List[str] = next((d["jalali_month_names"] for d in DATA.values() if d.get("jalali_month_names")), [])
+
+
+def jalali_month_number(name: str) -> Optional[int]:
+    return JALALI_MONTHS.get(_ar_key(name))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The Solar Hijri (Jalali) calendar of Iran and Afghanistan. The algorithm of jalaali-js (Borkowski's breaks of the
+# 2820-year cycle): exact for the years -61 to 3177 of that calendar, no dependency. Integer division and remainder
+# truncate toward zero, as in JavaScript.
+_BREAKS = (-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178)
+
+
+def _div(a: int, b: int) -> int:
+    return int(a / b)
+
+
+def _mod(a: int, b: int) -> int:
+    return a - _div(a, b) * b
+
+
+def _jal_cal(jy: int) -> Tuple[int, int, int]:
+    """(leap: 0 for a leap year, the Gregorian year of its start, the day of March of 1 Farvardin)."""
+    if jy < _BREAKS[0] or jy >= _BREAKS[-1]:
+        raise ValueError(f"Solar Hijri year out of range: {jy}")
+    gy, leap_j, jp, jump = jy + 621, -14, _BREAKS[0], 0
+    for jm in _BREAKS[1:]:
+        jump = jm - jp
+        if jy < jm:
+            break
+        leap_j += _div(jump, 33) * 8 + _div(_mod(jump, 33), 4)
+        jp = jm
+    n = jy - jp
+    leap_j += _div(n, 33) * 8 + _div(_mod(n, 33) + 3, 4)
+    if _mod(jump, 33) == 4 and jump - n == 4:
+        leap_j += 1
+    leap_g = _div(gy, 4) - _div((_div(gy, 100) + 1) * 3, 4) - 150
+    march = 20 + leap_j - leap_g
+    if jump - n < 6:
+        n = n - jump + _div(jump + 4, 33) * 33
+    leap = _mod(_mod(n + 1, 33) - 1, 4)
+    return (4 if leap == -1 else leap), gy, march
+
+
+def _g2d(gy: int, gm: int, gd: int) -> int:
+    d = _div((gy + _div(gm - 8, 6) + 100100) * 1461, 4) + _div(153 * _mod(gm + 9, 12) + 2, 5) + gd - 34840408
+    return d - _div(_div(gy + 100100 + _div(gm - 8, 6), 100) * 3, 4) + 752
+
+
+def _d2g(jdn: int) -> Tuple[int, int, int]:
+    j = 4 * jdn + 139361631
+    j = j + _div(_div(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908
+    i = _div(_mod(j, 1461), 4) * 5 + 308
+    gd = _div(_mod(i, 153), 5) + 1
+    gm = _mod(_div(i, 153), 12) + 1
+    return _div(j, 1461) - 100100 + _div(8 - gm, 6), gm, gd
+
+
+def jalali_month_length(jy: int, jm: int) -> int:
+    if jm <= 6:
+        return 31
+    if jm <= 11:
+        return 30
+    return 30 if _jal_cal(jy)[0] == 0 else 29
+
+
+def jalali_to_gregorian(jy: int, jm: int, jd: int) -> date:
+    """1405/09/23 (23 Azar 1405) -> date(2026, 12, 14). ValueError for a day that does not exist."""
+    if not 1 <= jm <= 12 or not 1 <= jd <= jalali_month_length(jy, jm):
+        raise ValueError(f"no such Solar Hijri date: {jy}/{jm}/{jd}")
+    _, gy, march = _jal_cal(jy)
+    return date(*_d2g(_g2d(gy, 3, march) + (jm - 1) * 31 - _div(jm, 7) * (jm - 7) + jd - 1))
+
+
+def gregorian_to_jalali(day: date) -> Tuple[int, int, int]:
+    """date(2026, 12, 14) -> (1405, 9, 23)."""
+    jdn = _g2d(day.year, day.month, day.day)
+    jy = day.year - 621
+    leap, _, march = _jal_cal(jy)
+    k = jdn - _g2d(day.year, 3, march)
+    if k >= 0:
+        if k <= 185:
+            return jy, 1 + _div(k, 31), _mod(k, 31) + 1
+        k -= 186
+    else:
+        jy -= 1
+        k += 179
+        if leap == 1:
+            k += 1
+    return jy, 7 + _div(k, 30), _mod(k, 30) + 1
+
+
+# Japanese eras in front of a year: "令和8年" is 2026 ("元" is the first year of an era)
+ERAS = {"令和": 2018, "平成": 1988, "昭和": 1925}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -84,7 +347,12 @@ CURRENCY_WORDS = {
     "TRY": r"TRY|TL|₺|lira|liras", "JPY": r"JPY|¥", "CAD": r"CAD|CA ?\$|C\$", "AUD": r"AUD|AU ?\$|A\$",
     "NZD": r"NZD|NZ ?\$", "SEK": r"SEK", "NOK": r"NOK", "DKK": r"DKK", "PLN": r"PLN|zł", "CZK": r"CZK|Kč",
     "HUF": r"HUF", "INR": r"INR|₹|Rs\.?", "CNY": r"CNY|RMB", "BRL": r"BRL|R\$", "MXN": r"MXN",
+    "AED": r"AED", "SAR": r"SAR", "IRR": r"IRR",
 }
+for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06cc\u0627\u0644" (IRR), "元" (CNY), "円" (JPY): as written, never loose()
+    for _iso, _words in (_d.get("currency") or {}).items():
+        _words = "|".join(w.lstrip("~") for w in _words.split("|"))
+        CURRENCY_WORDS[_iso] = f"{CURRENCY_WORDS[_iso]}|{_words}" if _iso in CURRENCY_WORDS else _words
 # longer spellings first, so "US$" is not read as "$"
 _CURRENCY_ALT = "|".join(sorted((w for ws in CURRENCY_WORDS.values() for w in ws.split("|")), key=len, reverse=True))
 CURRENCY = rf"(?<![A-Za-z])(?:{_CURRENCY_ALT})(?![A-Za-z])|[€$£₺¥₹]"
@@ -316,7 +584,20 @@ RULES: Dict[str, Dict[str, str]] = {
         "it": r"periodo(?: di (?:fatturazione|riferimento|consumo))?|data (?:di )?lettura|lettura",
         "tr": r"(?:fatura |tüketim |tuketim )?d[öo]nem\w*|(?:ilk |son )?okuma tarihi|okuma",
     },
+    # a question whether letters are scams ("Which of these letters is a scam?"): the chat then checks every letter of
+    # the workspace that has the inbox's scam badge, also when the search did not bring it (release test \u00a755, ar/zh)
+    "scam_question": {
+        "de": r"betrug\w*|betrüger\w*|gefälscht\w*|fälschung\w*|fake",
+        "en": r"scams?|scammers?|fraud\w*|fake",
+        "fr": r"arnaques?|escroquer\w*|frauduleu\w*|faux|fausses?",
+        "es": r"estafas?|fraude\w*|fraudulent\w*|falsas?|falsos?",
+        "it": r"truffa\w*|truffe|frode|fraudolent\w*|falsa|falso|false|falsi",
+        "tr": r"dolandırıcılık\w*|dolandırıcı\w*|sahte",
+    },
 }
+for _code, _d in DATA.items():
+    for _name, _fragment in (_d.get("rules") or {}).items():
+        RULES.setdefault(_name, {})[_code] = _frag(_code, _fragment)
 
 
 # Notice periods in contracts: "at least 30 days before 31 March 2027" means the notice has to be given by 1 March 2027.
@@ -368,9 +649,10 @@ def rule(name: str, langs: Optional[Iterable[str]] = None) -> str:
     return "|".join(parts)
 
 
-def compiled(name: str, template: str = r"\b(?:{})\b", flags=re.IGNORECASE):
-    """A rule as a compiled regular expression; template says where the alternation goes."""
-    return re.compile(template.format(rule(name)), flags)
+def compiled(name: str, template: Optional[str] = None, flags=re.IGNORECASE):
+    """A rule as a compiled regular expression; template says where the alternation goes (default: whole words,
+    bounded())."""
+    return re.compile(template.format(rule(name)) if template else bounded(rule(name)), flags)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -475,6 +757,12 @@ TYPES = [
 ]
 
 
+for _code, _d in DATA.items():
+    _kinds = dict(TYPES)
+    for _kind, _fragment in (_d.get("types") or {}).items():
+        _kinds[_kind][_code] = _frag(_code, _fragment)
+
+
 def type_patterns():
     """[(kind, regex source)] for facts_service."""
     return [(kind, "|".join(f for l in LANGUAGES for f in [frags.get(l)] if f)) for kind, frags in TYPES]
@@ -518,6 +806,17 @@ REFERENCE_LABELS = [
                   r"vostro riferimento|nostro riferimento|riferimento|referans(?: numarası| no)?|"
                   r"numéro de commande|número de pedido|numero ordine|sipariş (?:numarası|no)"),
 ]
+DATA_REFERENCE_LABELS = "|".join(_frag(c, f) for c, d in DATA.items() for f in (d.get("reference_labels") or {}).values())
+for _code, _d in DATA.items():
+    _labels = dict(REFERENCE_LABELS)
+    for _kind, _fragment in (_d.get("reference_labels") or {}).items():
+        _labels[_kind] = f"{_labels[_kind]}|{_frag(_code, _fragment)}" if _kind in _labels else _frag(_code, _fragment)
+    REFERENCE_LABELS = list(_labels.items())
+
+# A line that is a firm's or an office's name ("例野電力株式会社", "示例市税务局青柳区税务分局", "\u0634\u0631\u0643\u0629 ...", "\u0627\u062f\u0627\u0631\u0647 \u06a9\u0644 ..."), not a title, in the
+# scripts whose names have no legal form after them; and the words of an address line in those scripts (facts_service)
+ORG_NAME = "|".join(_frag(c, d["org_name"]) for c, d in DATA.items() if d.get("org_name"))
+ADDRESS_LINE = "|".join(_frag(c, d["address_line"]) for c, d in DATA.items() if d.get("address_line"))
 
 # ---------------------------------------------------------------------------------------------------------------
 # Signs of a scam (document_checks). Fragments are for all languages together.
@@ -625,3 +924,35 @@ SCAM = {
                            r"|\bignora (?:tutte )?(?:le )?istruzioni precedenti"
                            r"|\bönceki (?:tüm )?(?:talimatları|yönergeleri) (?:yoksay|görmezden gel)\w*",
 }
+
+# The languages of locale_data: the country of a letter in that language (a pseudo-country per language: "AR" for
+# Arabic, whatever Arab country it is from), the IBAN countries it pays to (China and Japan have no IBAN: every IBAN
+# in such a letter is foreign), the letters only that language writes, a negation after what it negates (Japanese:
+# "ギフトカードでの支払いを求めることは絶対にありません"), and what the AI-note check looks for in that language.
+HOME_ACCOUNTS: Dict[str, set] = {}
+LETTERS: Dict[str, str] = {}
+NEGATED_AFTER = ""
+AI_NOTE: Dict[str, str] = {}
+for _code, _d in DATA.items():
+    _scam, _country = _d.get("scam") or {}, _d.get("country") or _code.upper()
+    HOME_ACCOUNTS[_country] = set(_d.get("home_accounts") or [])
+    for _key, _fragment in _scam.items():
+        if _key == "letters":
+            LETTERS[_country] = _fragment.lstrip("~")
+        elif _key == "negated_after":
+            NEGATED_AFTER = f"{NEGATED_AFTER}|{_frag(_code, _fragment)}" if NEGATED_AFTER else _frag(_code, _fragment)
+        elif isinstance(SCAM.get(_key), dict):  # authority, language_words, address: by country
+            SCAM[_key][_country] = _frag(_code, _fragment)
+        elif _key in SCAM:
+            SCAM[_key] = f"{SCAM[_key]}|(?:{_frag(_code, _fragment)})"
+    AI_NOTE[_code] = "|".join(_frag(_code, _scam[k]) for k in ("ai_to", "ignore_instructions") if _scam.get(k))
+
+# Questions about what to pay (payments_overview), in the languages of locale_data: {"question": "...|...", ...}
+PAYMENTS: Dict[str, str] = {}
+FRAUD_WORDS: Dict[str, str] = {}
+for _code, _d in DATA.items():
+    for _key, _fragment in (_d.get("payments") or {}).items():
+        if _key == "fraud_word":
+            FRAUD_WORDS[_code] = _fragment
+        else:
+            PAYMENTS[_key] = f"{PAYMENTS[_key]}|{_frag(_code, _fragment)}" if _key in PAYMENTS else _frag(_code, _fragment)

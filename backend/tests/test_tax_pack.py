@@ -272,7 +272,7 @@ def test_summary_is_labelled_ai_assisted_with_totals():
     text = "\n".join(p.text for p in doc.paragraphs)
     cells = "\n".join(c.text for t in doc.tables for row in t.rows for c in row.cells)
     assert "KI-gestützt" in text and "Unterlagen für die Steuerberatung 2025" in text
-    assert "1 mit Anzeichen für Betrug" in text and "1 Duplikate" in text
+    assert "1 mit Anzeichen für Betrug" in text and "1 Duplikat" in text and "1 Duplikate" not in text
     assert "Steuer" in cells and "412,00 EUR" in cells and "2.310,45 EUR" in cells
 
 
@@ -464,3 +464,35 @@ def test_api_model_suggestion_is_kept_apart_from_the_rules(tmp_path, monkeypatch
 
 def test_api_needs_login():
     assert client.post("/api/v1/taxpack/preview", json={"year": 2025}).status_code == 401
+
+
+@pytest.mark.parametrize("lang, one, many", [
+    ("en", "1 document.", "2 documents."),
+    ("de", "1 Dokument.", "2 Dokumente."),
+    ("es", "1 documento.", "2 documentos."),
+    ("fr", "1 document.", "2 documents."),
+    ("it", "1 documento.", "2 documenti."),
+    ("tr", "1 belge.", "2 belge."),
+])
+def test_the_summary_counts_one_document_in_the_singular(lang, one, many):
+    """§52 step 5: Summary_2027.docx said "1 documents"."""
+    assert tax_pack.counted(lang, "made", 1, date="x").endswith(one)
+    assert tax_pack.counted(lang, "made", 2, date="x").endswith(many)
+    rows = _included()
+    first = next(r for r in rows if r["included"])
+    single = [dict(r, included=r is first) for r in rows]
+    raw = tax_pack.summary_docx(single, lang, 2025, "2026-11-28", tax_pack.left_out_counts(single), False)
+    text = "\n".join(p.text for p in DocxDocument(io.BytesIO(raw)).paragraphs)
+    assert one in text
+
+
+def test_left_out_lines_for_one_document_are_singular():
+    assert tax_pack.counted("en", "left_duplicate", 1) == "1 duplicate"
+    assert tax_pack.counted("en", "left_duplicate", 2) == "2 duplicates"
+    assert tax_pack.counted("de", "left_missing", 1) == "1 Datei konnte nicht gelesen werden"
+    assert tax_pack.counted("es", "left_user", 1) == "1 excluido por usted"
+    assert tax_pack.counted("fr", "made", 0, date="x").endswith("0 document.")
+    assert tax_pack.counted("it", "left_replaced", 3) == "3 sostituiti da una lettera più recente"
+    for lang, texts in tax_pack.TEXTS_ONE.items():
+        for key in texts:
+            assert key in tax_pack.TEXTS[lang], (lang, key)

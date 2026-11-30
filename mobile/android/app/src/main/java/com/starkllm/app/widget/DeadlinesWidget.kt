@@ -12,9 +12,7 @@ import com.starkllm.app.MainActivity
 import com.starkllm.app.R
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Deadline
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
+import com.starkllm.app.ui.Dates
 
 /**
  * Home-screen widget: the next three open deadlines, from what the app last read from the PC (no network here). With
@@ -36,7 +34,7 @@ class DeadlinesWidget : AppWidgetProvider() {
         }
 
         fun line(context: Context, d: Deadline): String {
-            val date = runCatching { LocalDate.parse(d.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrDefault(d.date)
+            val date = Dates.deadline(d.date, context.resources.configuration.locales[0])
             val what = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
             val mark = if (d.state == "overdue" || d.state == "today") "● " else ""
             return "$mark$date  $what"

@@ -22,8 +22,20 @@ data class QueuedQuestion(
     val useKnowledgeBase: Boolean = false,
     val language: String? = null,
     val askedAt: Long = 0,
-    /** the PC answered, but refused it (the workspace is gone, the phone may no longer ask): not tried again */
+    /**
+     * not sent again on its own: the PC refused it (the workspace is gone, the phone may no longer ask), or its sending
+     * was interrupted ([interrupted]). The user can send it again by hand ([QuestionQueue.sendAgain]).
+     */
     val failed: Boolean = false,
+    /** being sent right now; stored before the request starts, so that an app that ends meanwhile knows it on its next start */
+    val sending: Boolean = false,
+    /** failed because the request went out (completely, or the app ended while sending): the PC may have it already */
+    val interrupted: Boolean = false,
+    /**
+     * it went to the PC, but the connection broke before the answer was in (Problem.SENT): never sent again. The PC
+     * finishes the answer on its own; the app shows it when the PC can be reached again.
+     */
+    val sent: Boolean = false,
 )
 
 @Serializable
@@ -47,6 +59,12 @@ class QuestionQueue(
 
     fun forPc(pcId: String): List<QueuedQuestion> = all().filter { it.pcId == pcId }
 
+    /** the questions of this PC that are sent on their own: only those that never started to be sent (and not failed) */
+    fun toSend(pcId: String): List<QueuedQuestion> = forPc(pcId).filter { !it.failed && !it.sent && !it.sending }
+
+    /** the questions of this PC that went out while the connection broke: their answers are fetched, never asked again */
+    fun sentTo(pcId: String): List<QueuedQuestion> = forPc(pcId).filter { it.sent }
+
     /** false: the queue is full */
     fun add(q: QueuedQuestion): Boolean {
         val now = all()
@@ -58,6 +76,43 @@ class QuestionQueue(
     fun remove(id: String) = save(all().filter { it.id != id })
 
     fun markFailed(id: String) = save(all().map { if (it.id == id) it.copy(failed = true) else it })
+
+    /**
+     * On the app's start: a question still marked as being sent was being sent when the app ended. It may have reached
+     * the PC, so it is never sent again on its own: it is failed, and the user may send it again by hand.
+     */
+    fun failInterrupted() {
+        val now = all()
+        if (now.none { it.sending }) return
+        save(now.map { if (it.sending) it.copy(sending = false, failed = true, interrupted = true) else it })
+    }
+
+    /** "Send again" (by hand) on a failed question: it goes back into the automatic queue, once */
+    fun sendAgain(id: String) =
+        save(all().map { if (it.id == id && it.failed) it.copy(failed = false, interrupted = false, sending = false) else it })
+
+    /**
+     * Sends one waiting question with [attempt]. Its state is stored as "sending" before the request starts; then:
+     * answered: it leaves the queue; not sent (the PC could not be reached before anything went out): it stays in the
+     * automatic queue; sent but broken off: failed, never sent again on its own; refused by the PC: failed. When the app
+     * ends during [attempt], it stays "sending" and [failInterrupted] makes it failed on the next start.
+     */
+    suspend fun send(q: QueuedQuestion, attempt: suspend (QueuedQuestion) -> Outcome): Outcome {
+        update(q.id) { it.copy(sending = true) }
+        val outcome = attempt(q)
+        when (outcome) {
+            Outcome.ANSWERED -> remove(q.id)
+            Outcome.NOT_SENT -> update(q.id) { it.copy(sending = false) }
+            Outcome.INTERRUPTED -> update(q.id) { it.copy(sending = false, failed = true, interrupted = true) }
+            Outcome.REFUSED -> update(q.id) { it.copy(sending = false, failed = true) }
+        }
+        return outcome
+    }
+
+    /** how one try of [send] ended */
+    enum class Outcome { ANSWERED, NOT_SENT, INTERRUPTED, REFUSED }
+
+    private fun update(id: String, change: (QueuedQuestion) -> QueuedQuestion) = save(all().map { if (it.id == id) change(it) else it })
 
     /** the PC was unpaired: its questions are dropped */
     fun removePc(pcId: String) = save(all().filter { it.pcId != pcId })

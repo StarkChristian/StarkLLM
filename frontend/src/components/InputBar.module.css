@@ -8,27 +8,51 @@
   align-items: center;
 }
 
+/* The message box: a pill while it holds one line, softly rounded corners once it grows to more lines
+   (owner, 29 Nov 2026: the box looked square with sharp edges). The ring of the focus is drawn by the box itself and
+   follows its rounded shape; the field inside does not draw its own (square) ring any more. */
 .inputWrapper {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-end;
   /* theme colours: a fixed dark glass stayed dark on the light themes */
   background-color: var(--input-bg, var(--glass-bg));
   border: 1px solid var(--glass-border);
-  border-radius: 30px;
-  padding: 16px 26px;
+  border-radius: 32px;
+  padding: 12px 14px;
   box-shadow: var(--shadow-lg), var(--glass-highlight, inset 0 1px 0 rgba(255,255,255,0.1));
   backdrop-filter: var(--input-backdrop, blur(40px) saturate(1.6));
   -webkit-backdrop-filter: var(--input-backdrop, blur(40px) saturate(1.6));
-  gap: 16px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 12px;
+  transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 0.25s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
   max-width: 850px;
+}
+
+.inputWrapper.multiline {
+  border-radius: 24px;
 }
 
 .inputWrapper:focus-within {
   border-color: var(--accent-bright);
   box-shadow: var(--shadow-lg), 0 0 0 4px var(--accent-glow);
   transform: translateY(-2px);
+}
+
+/* the keyboard focus ring (a11y.css, WCAG 2.4.7) around the whole rounded box instead of a square around the field */
+.inputWrapper .textarea:focus-visible {
+  outline: none !important;
+}
+.inputWrapper:has(.textarea:focus-visible) {
+  outline: 2px solid var(--focus-ring, var(--accent-bright));
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inputWrapper { transition: none; }
+  .inputWrapper:focus-within { transform: none; }
 }
 
 .textarea {
@@ -42,12 +66,23 @@
   max-height: 200px;
   min-height: 28px;
   outline: none;
-  line-height: 1.6;
-  padding: 2px 0;
+  line-height: calc(1.6 * var(--lh-scale, 1));
+  padding: 6px 4px;
+  align-self: center;
+  /* the direction comes from dir (most of the typed words, InputBar.jsx and utils/bidi.js): a Persian or Arabic
+     line with a Latin name in front (StarkLLM) stays right-to-left, its question mark at the left end */
+  unicode-bidi: isolate;
+}
+
+/* every line's first letter agrees with that line's own words: each line keeps its own direction (a Persian line,
+   an English line below it) */
+.textarea.perLine {
+  unicode-bidi: plaintext;
 }
 
 .textarea::placeholder {
   color: var(--text-secondary);
+  unicode-bidi: plaintext;
 }
 
 .actions {
@@ -64,8 +99,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  flex-shrink: 0;
   transition: var(--transition-fast);
 }
 
@@ -100,14 +138,23 @@
   50% { opacity: 0.7; }
 }
 
+/* The switches above the message box. They wrap onto more lines instead of running off the window (2.7.0 rc7,
+   layout 55: with Web task, Terminal and the Compare picker on, the picker and its × were outside the window and
+   the hints were squeezed into columns a word wide). Above the start page and the messages, so nothing that
+   scrolls there can cover them. */
 .toolbar {
+  position: relative;
+  z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-bottom: 8px;
-  padding-left: 4px;
+  padding-inline-start: 4px;
   width: 100%;
   max-width: 850px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .kbToggle {
@@ -117,12 +164,41 @@
   background-color: transparent;
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: 6px 12px;
+  border-radius: 999px;
+  padding: 6px 14px;
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition-fast);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* a long folder or model name ends in "…" instead of widening the chip past the window */
+.chipText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the Compare picker (the list of models and its ×): one unit that wraps as a whole and never leaves the row */
+.comparePicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+.comparePicker select {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: min(280px, 100%);
+  text-overflow: ellipsis;
+}
+.comparePicker button {
+  flex-shrink: 0;
 }
 
 .kbToggle:hover {
@@ -138,7 +214,7 @@
 }
 
 .kbToggleOn:hover {
-  background-color: rgba(99, 102, 241, 0.22);
+  background-color: rgba(140, 20, 252, 0.22);
   color: var(--kb-on-hover-text, #fff);
   border-color: var(--accent-bright);
 }
@@ -149,8 +225,8 @@
   animation: fadeIn 0.2s ease;
   background: transparent;
   border: 1px dashed var(--border-color);
-  border-radius: 4px;
-  padding: 2px 6px;
+  border-radius: 999px;
+  padding: 3px 10px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -160,7 +236,7 @@
 .kbSettingsBtn:hover {
   border-color: var(--accent-color);
   color: var(--accent-color);
-  background: rgba(99, 102, 241, 0.05);
+  background: rgba(140, 20, 252, 0.05);
 }
 
 @keyframes fadeIn {
@@ -205,7 +281,7 @@
   align-items: center;
   gap: 3px;
   height: 16px;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 
 .waveformBars span {
@@ -270,7 +346,7 @@
   font-size: 0.72rem;
   color: var(--text-muted);
   margin-top: 4px;
-  padding-left: 4px;
+  padding-inline-start: 4px;
   width: 100%;
   max-width: 850px;
   animation: fadeIn 0.15s ease;
@@ -290,11 +366,15 @@
 }
 
 /* Shown while a request leaves this PC (web search, cloud model provider). */
+/* after all switches (order), each on its own line of the full width, so it never shrinks to a narrow column */
 .onlineNote {
+  order: 1;
   align-self: center;
-  flex-basis: 100%;
+  flex: 1 1 100%;
+  min-width: 0;
   font-size: 0.75rem;
   color: var(--text-secondary);
+  text-align: start;
 }
 
 .cloudBadge {
@@ -312,16 +392,16 @@
 
 /* the image of the next question (docs/roadmap-2026-12.md, R2) */
 .imageChip {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 10px;
+  display: flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 8px; border-radius: 16px;
   border: 1px solid var(--border-color, rgba(127,127,127,0.3)); background: var(--bg-secondary, rgba(127,127,127,0.06)); font-size: 0.85em;
   color: var(--text-secondary, inherit);
 }
-.imageChip img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; }
+.imageChip img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; }
 .imageChip span { flex: 1; }
 .imageChip button { background: none; border: none; color: inherit; cursor: pointer; display: inline-flex; padding: 4px; }
 
 /* the microphone while it records */
 .recordingBtn { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
 /* the dictation button while recording: a red square and the word "Stop" */
-.recordingBtn { gap: 4px; padding: 6px 10px; border-radius: 999px; }
+.recordingBtn { gap: 4px; padding: 6px 12px; border-radius: 999px; width: auto; }
 .recordingStopLabel { font-size: 0.85rem; font-weight: 600; color: #ef4444; }

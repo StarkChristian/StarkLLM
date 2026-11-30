@@ -251,4 +251,6 @@ data class ChatLine(
     val sources: AnswerSources = AnswerSources.NONE,
     val streaming: Boolean = false,
     val failed: Boolean = false,
+    /** the question went to the PC, but the connection broke before the answer was in: the answer is fetched later */
+    val waiting: Boolean = false,
 )

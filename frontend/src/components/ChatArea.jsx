@@ -12,18 +12,28 @@ import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
+import ToolResultNote from './ToolResultNote';
+import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
 import { citedSources, readableSource } from '../utils/sources';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
-import { t, language } from '../i18n';
+import { isolate, isolateLtrRuns, pageDirection, paragraphDirections, splitAround, textDirection } from '../utils/bidi';
+import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
+import { cjkEmphasis } from '../utils/markdownCjk';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+
+// the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
+// "tax-…-09.pdf" was shown as "tax--09")
+function SourceNames({ labels }) {
+  return labels.map((l, i) => <React.Fragment key={i}>{i > 0 && ' | '}<bdi>{readableSource(l)}</bdi></React.Fragment>);
+}
 
 // The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
 // documents of this workspace.
@@ -93,6 +103,12 @@ const md = new MarkdownIt({
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
 blockRemoteImages(md);
+cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
+// a paragraph that starts with a word of the other direction ("StarkLLM" in front of a Persian question) takes the
+// direction of most of its words, like the message box (utils/bidi.js)
+paragraphDirections(md);
+// file names, web addresses, paths, Latin dates and versions in an Arabic or Persian answer stay in their order (§54)
+isolateLtrRuns(md);
 
 
 // Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default
@@ -108,12 +124,21 @@ async function voicesFor(token) {
   return voiceList;
 }
 
+// "Result of the tool {tool}:" in every UI language: a tool result written while the interface had another language
+// is still shown as a tool result (§53)
+const TOOL_RESULT_HEADINGS = translationsOf('Result of the tool {tool}:');
+
+// a message bubble is right-to-left by the same rule as the message box: most of its words (utils/bidi.js)
 function isRTL(text) {
   if (!text) return false;
-  const rtlRegex = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
-  const ltrMatches = text.match(/[a-zA-Z]/g) || [];
-  const rtlMatches = text.match(rtlRegex) || [];
-  return rtlMatches.length > 0 && rtlMatches.length >= ltrMatches.length;
+  return textDirection(text, pageDirection()) === 'rtl';
+}
+
+// "Keep the first answer (qwen3:8b)": the model name in <bdi>, so its brackets and colon stay with it in Arabic and
+// Persian
+function withModel(template, model) {
+  const [before, after] = splitAround(template, 'model');
+  return <>{before}<bdi>{model}</bdi>{after}</>;
 }
 
 function parseContentWithToolCalls(content) {
@@ -193,7 +218,8 @@ const ChatMessageRenderer = React.memo(({
   onRemember,
   onOpenMemory,
   chatId,
-  isLatest
+  isLatest,
+  toolResult
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
   const contentSegments = msg.role === 'assistant' ? parseContentWithToolCalls(msg.content) : null;
@@ -216,6 +242,9 @@ const ChatMessageRenderer = React.memo(({
   }, [msg.id, token, localFeedback, onFeedback]);
 
   const shown = citedSources(msg);
+
+  // a tool result StarkLLM sent to the assistant: not a bubble of the user ("You wrote: …", §53), but a folded card
+  if (toolResult) return <ToolResultNote tool={toolResult.tool} body={toolResult.body} />;
 
   return (
     <div className={`${styles.messageWrapper} ${msg.role === 'user' ? styles.user : ''} ${msg.role === 'system' ? styles.system : ''}`}>
@@ -279,30 +308,34 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
-              {msg.answeredBy && <div className={styles.compareNote}>{t('Answer of {model}', { model: msg.answeredBy })}</div>}
+              {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
                 <div className={styles.compareBox}>
                   <div className={styles.compareHead}>
-                    <strong>{t('Second answer: {model}', { model: msg.compare.model })}</strong>
-                    {msg.compare.status === 'done' && <span>{t('{sec} s · {speed} tok/s', { sec: msg.compare.timeSec, speed: msg.compare.tokPerSec })}</span>}
+                    <strong>{withModel(t('Second answer: {model}'), msg.compare.model)}</strong>
+                    {msg.compare.status === 'done' && <span>{t('{sec} s · {speed} tok/s', { sec: Number(msg.compare.timeSec), speed: Number(msg.compare.tokPerSec) })}</span>}
                     {msg.compare.status === 'running' && !msg.compare.content && <span>{t('Waiting for the second model…')}</span>}
                     {msg.compare.status === 'error' && <span>{t('The second model did not answer.')}</span>}
                     {msg.compare.status === 'stopped' && <span>{t('Stopped')}</span>}
                   </div>
-                  {msg.compare.content && <div dangerouslySetInnerHTML={{ __html: md.render(msg.compare.content) }} />}
+                  {msg.compare.content && <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.compare.content) }} />}
                   {msg.compare.status !== 'running' && onKeepCompared && (
                     <div className={styles.compareButtons}>
                       <button type="button" onClick={() => onKeepCompared(i, false)}>
-                        {msg.compare.primaryModel ? t('Keep the first answer ({model})', { model: msg.compare.primaryModel }) : t('Keep the first answer')}
+                        {msg.compare.primaryModel ? withModel(t('Keep the first answer ({model})'), msg.compare.primaryModel) : t('Keep the first answer')}
                       </button>
+                      {/* 2.7.0 rc6: this button was an empty white box (white text on a light accent); its text now
+                          names the second model and uses the text colour of each theme for the accent (--on-accent) */}
                       {msg.compare.status === 'done' && (
-                        <button type="button" className={styles.comparePrimary} onClick={() => onKeepCompared(i, true)}>{t('Keep this answer')}</button>
+                        <button type="button" className={styles.comparePrimary} onClick={() => onKeepCompared(i, true)}>
+                          {msg.compare.model ? withModel(t('Keep the second answer ({model})'), msg.compare.model) : t('Keep the second answer')}
+                        </button>
                       )}
                     </div>
                   )}
@@ -325,7 +358,7 @@ const ChatMessageRenderer = React.memo(({
                   {msg.cloudHost && (
                     <div className={styles.sourceGroup} title={t('This answer was generated by a cloud model provider, not on this PC')}>
                       <Cloud size={11} className={styles.sourceIcon} />
-                      <span>{t('Answered by {host} (cloud)', { host: msg.cloudHost })}</span>
+                      <span>{t('Answered by {host} (cloud)', { host: isolate(msg.cloudHost) })}</span>
                     </div>
                   )}
                   {shown.ws && shown.ws.length > 0 && (
@@ -336,7 +369,7 @@ const ChatMessageRenderer = React.memo(({
                       onClick={() => onInspectSources && onInspectSources(msg, shown.ws)}
                     >
                       <Database size={11} className={styles.sourceIcon} />
-                      <span>{t('Documents')}: {shown.ws.map((l) => readableSource(l)).join(' | ')}</span>
+                      <span>{t('Documents')}: <SourceNames labels={shown.ws} /></span>
                     </button>
                   )}
                   {shown.kb && shown.kb.length > 0 && (
@@ -347,7 +380,7 @@ const ChatMessageRenderer = React.memo(({
                       onClick={() => onInspectSources && onInspectSources(msg, shown.kb)}
                     >
                       <Database size={11} className={styles.sourceIcon} />
-                      <span>{t('Knowledge base')}: {shown.kb.map((l) => readableSource(l)).join(' | ')}</span>
+                      <span>{t('Knowledge base')}: <SourceNames labels={shown.kb} /></span>
                     </button>
                   )}
                   {msg.webSources && msg.webSources.length > 0 && (
@@ -366,8 +399,8 @@ const ChatMessageRenderer = React.memo(({
                           title={url}
                         >
                           <Globe size={11} />
-                          <span className={styles.webSourceTitle}>{title}</span>
-                          {domain && <span className={styles.webSourceDomain}>{domain}</span>}
+                          <span className={styles.webSourceTitle} dir="auto">{title}</span>
+                          {domain && <bdi className={styles.webSourceDomain}>{domain}</bdi>}
                         </a>
                       ) : (
                         <div key={si} className={styles.sourceGroup} style={{ backgroundColor: 'rgba(16, 185, 129, 0.06)', borderColor: 'rgba(16, 185, 129, 0.2)', color: 'var(--success)' }}>
@@ -511,18 +544,18 @@ const ChatMessageRenderer = React.memo(({
             </span>
           )}
           {msg.speedStats && msg.role === 'assistant' && (
-            <span className={styles.speedBadge} title={`Speed: ${msg.speedStats.tokPerSec} tok/s | ~${msg.speedStats.tokens} tokens generated in ${msg.speedStats.timeSec}s`}>
+            <span className={styles.speedBadge} title={t('Speed: {speed} tok/s, about {tokens} tokens in {sec} s', { speed: Number(msg.speedStats.tokPerSec), tokens: Number(msg.speedStats.tokens), sec: Number(msg.speedStats.timeSec) })}>
               <Zap size={11} className={styles.speedZap} />
-              <span>{msg.speedStats.tokPerSec} tok/s</span>
+              <bdi>{t('{speed} tok/s', { speed: Number(msg.speedStats.tokPerSec) })}</bdi>
               <span className={styles.speedDot}>•</span>
-              <span>{msg.speedStats.tokens} tok</span>
+              <bdi>{t('{count} tok', { count: Number(msg.speedStats.tokens) })}</bdi>
             </span>
           )}
           {msg.role === 'assistant' && msg.content && (() => {
             const wordCount = msg.content.trim().split(/\s+/).filter(Boolean).length;
             if (wordCount < 80) return null;
             return (
-              <span className={styles.speedBadge} style={{ background: 'rgba(99,102,241,0.08)', borderColor: 'rgba(99,102,241,0.2)', color: 'var(--accent-bright)' }}>
+              <span className={styles.speedBadge} style={{ background: 'rgba(140, 20, 252,0.08)', borderColor: 'rgba(140, 20, 252,0.2)', color: 'var(--accent-bright)' }}>
                 {t('{count} words', { count: wordCount.toLocaleString(UI_LOCALE) })}
               </span>
             );
@@ -821,7 +854,7 @@ export default function ChatArea({
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
         <div className={styles.welcomeContainer}>
-          <img src="/Logo.png" alt="StarkLLM" className={styles.welcomeLogo} />
+          <img src="/logo-f.svg" alt="StarkLLM" className={styles.welcomeLogo} />
           <h1 className={styles.welcomeTitle}>StarkLLM</h1>
           <p className={styles.welcomeSubtitle}>
             {t('Your private assistant for letters and documents, on this PC.')}
@@ -963,6 +996,7 @@ export default function ChatArea({
               onOpenMemory={onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
+              toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
             />
           ))}
           <div ref={messagesEndRef} />

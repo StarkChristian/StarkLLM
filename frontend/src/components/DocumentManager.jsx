@@ -13,18 +13,11 @@ import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
 import { serverDate } from '../utils/time';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
 /* --- Formatting Helpers --- */
-function formatBytes(bytes) {
-  if (!bytes || bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-}
 
 function formatRelativeDate(isoString) {
   if (!isoString) return t('Unknown');
@@ -529,7 +522,7 @@ export default function DocumentManager({
         {activeConnector === 'web' && (
           <form onSubmit={handleIngestUrl} style={{
             padding: '12px 24px',
-            background: 'rgba(99, 102, 241, 0.08)',
+            background: 'rgba(140, 20, 252, 0.08)',
             borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             gap: '10px',
@@ -707,7 +700,7 @@ export default function DocumentManager({
               background: 'var(--bg-hover)'
             }}>
               <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-                <Search size={13} color="var(--text-muted)" style={{ position: 'absolute', left: '10px' }} />
+                <Search size={13} color="var(--text-muted)" style={{ position: 'absolute', insetInlineStart: '10px' }} />
                 <input
                   type="text"
                   placeholder={t('Search documents by name...')}
@@ -715,7 +708,7 @@ export default function DocumentManager({
                   onChange={e => setSearchQuery(e.target.value)}
                   style={{
                     width: '100%',
-                    padding: '6px 10px 6px 30px',
+                    paddingBlock: '6px', paddingInlineStart: '30px', paddingInlineEnd: '10px',
                     background: 'var(--bg-primary)',
                     border: '1px solid var(--border-color)',
                     borderRadius: '6px',
@@ -728,7 +721,7 @@ export default function DocumentManager({
                     onClick={() => setSearchQuery('')}
                     style={{
                       position: 'absolute',
-                      right: '8px',
+                      insetInlineEnd: '8px',
                       background: 'transparent',
                       border: 'none',
                       color: '#8b949e',
@@ -788,14 +781,14 @@ export default function DocumentManager({
                   >
                     <div className={styles.docItemIconWrap}>
                       <FileText size={18} className={styles.docItemIcon} />
-                      <div style={{ position: 'absolute', bottom: -2, right: -2 }}>
+                      <div style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2 }}>
                         <StatusDot status={doc.status} />
                       </div>
                     </div>
                     <div className={styles.docItemBody}>
-                      <span className={styles.docItemName} title={doc.filename}>{doc.filename}</span>
+                      <span className={styles.docItemName} title={doc.filename} dir="auto">{doc.filename}</span>
                       <div className={styles.docItemMeta}>
-                        <span>{formatBytes(doc.file_size)}</span>
+                        <span>{bytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
                         <span>{formatRelativeDate(doc.created_at)}</span>
                         {isInProgress(doc) && (
@@ -830,7 +823,7 @@ export default function DocumentManager({
                 {/* Details Header & Actions */}
                 <div className={styles.detailsHeader}>
                   <div className={styles.detailsTitleWrap}>
-                    <h3 className={styles.detailsTitle}>{selectedDoc.filename}</h3>
+                    <h3 className={styles.detailsTitle} dir="auto">{selectedDoc.filename}</h3>
                     <StatusBadge status={selectedDoc.status} />
                   </div>
 
@@ -931,7 +924,7 @@ export default function DocumentManager({
                     <HardDrive size={14} className={styles.metaIcon} />
                     <div className={styles.metaData}>
                       <span className={styles.metaLabel}>{t('Size')}</span>
-                      <span className={styles.metaValue}>{formatBytes(selectedDoc.file_size)}</span>
+                      <span className={styles.metaValue}>{bytes(selectedDoc.file_size)}</span>
                     </div>
                   </div>
                   <div className={styles.metaItem}>

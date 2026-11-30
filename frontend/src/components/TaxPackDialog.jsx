@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, Briefcase, ShieldAlert, Sparkles, Lock } from 'lucide-react';
 import { t, language } from '../i18n';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, year as yearText } from '../utils/locale';
+import { kindLabel, CATEGORY_LABEL } from '../utils/letterKinds';
+import { isolate } from '../utils/bidi';
 import { useEscape } from '../utils/useEscape';
 import {
   MIN_PASSWORD, CATEGORY_IDS, defaultYear, yearChoices, effectiveRows, overridesFrom, passwordProblem, counts,
@@ -101,7 +103,12 @@ export default function TaxPackDialog({ token, onClose }) {
 
   const rows = useMemo(() => effectiveRows(data?.rows, changes), [data, changes]);
   const total = counts(rows);
+  // the engine names kinds and folders in the package's language (one of six); in that language the preview shows the
+  // same words as the files, in any other UI language (Arabic, Persian, Chinese, Japanese) the UI's own (§53)
+  const sameLanguage = data?.lang === language();
   const categoryName = Object.fromEntries((data?.categories || []).map((c) => [c.id, c.name]));
+  const categoryText = (c) => (sameLanguage && categoryName[c]) || CATEGORY_LABEL[c] || c;
+  const kindText = (r) => (sameLanguage && r.kind_label) || kindLabel(r.kind);
   const problem = passwordProblem(password, repeated);
 
   const change = (key, patch) => setChanges((all) => ({ ...all, [key]: { ...(all[key] || {}), ...patch } }));
@@ -161,14 +168,14 @@ export default function TaxPackDialog({ token, onClose }) {
             <label className={styles.field}>
               <span>{t('Year')}</span>
               <select value={year} onChange={(e) => { yearPicked.current = true; setYear(Number(e.target.value)); }}>
-                {years.map((y) => <option key={y} value={y}>{y}</option>)}
+                {years.map((y) => <option key={y} value={y}>{yearText(y)}</option>)}
               </select>
             </label>
             <fieldset className={styles.spaces}>
               <legend>{t('Workspaces')}</legend>
               {(workspaces || []).map((w) => (
                 <label key={w.id} className={styles.check}>
-                  <input type="checkbox" checked={chosen.includes(w.id)} onChange={() => toggleSpace(w.id)} /> {w.name}
+                  <input type="checkbox" checked={chosen.includes(w.id)} onChange={() => toggleSpace(w.id)} /> <bdi>{w.name}</bdi>
                 </label>
               ))}
               <label className={styles.check}>
@@ -212,12 +219,12 @@ export default function TaxPackDialog({ token, onClose }) {
                   </thead>
                   <tbody>
                     {rows.map((r) => (
-                      <tr key={r.key} className={r.included ? '' : styles.excluded} title={r.included && r.new_name ? t('Name in the package: {name}', { name: r.new_name }) : r.filename}>
+                      <tr key={r.key} className={r.included ? '' : styles.excluded} title={r.included && r.new_name ? t('Name in the package: {name}', { name: isolate(r.new_name) }) : r.filename}>
                         <td>
                           <input
                             type="checkbox"
                             checked={r.included}
-                            aria-label={t('Put {file} into the package', { file: r.filename })}
+                            aria-label={t('Put {file} into the package', { file: isolate(r.filename) })}
                             onChange={(e) => change(r.key, { included: e.target.checked })}
                           />
                         </td>
@@ -225,16 +232,16 @@ export default function TaxPackDialog({ token, onClose }) {
                           {fmtDate(r.date)}
                           {r.date_source === 'added' && <span className={styles.muted}> · {t('date when added')}</span>}
                         </td>
-                        <td>{r.sender || r.filename}</td>
-                        <td>{r.kind_label}</td>
-                        <td className={styles.amount}>{fmtAmount(r)}</td>
+                        <td><bdi>{r.sender || r.filename}</bdi></td>
+                        <td>{kindText(r)}</td>
+                        <td className={styles.amount}><bdi>{fmtAmount(r)}</bdi></td>
                         <td>
                           <select
                             value={r.category}
-                            aria-label={t('Category of {file}', { file: r.filename })}
+                            aria-label={t('Category of {file}', { file: isolate(r.filename) })}
                             onChange={(e) => change(r.key, { category: e.target.value, source: 'user' })}
                           >
-                            {CATEGORY_IDS.map((c) => <option key={c} value={c}>{categoryName[c] || c}</option>)}
+                            {CATEGORY_IDS.map((c) => <option key={c} value={c}>{categoryText(c)}</option>)}
                           </select>
                         </td>
                         <td className={styles.reason}>
@@ -250,7 +257,7 @@ export default function TaxPackDialog({ token, onClose }) {
                             <span className={styles.badgeAi}><Sparkles size={12} /> {t('Category suggested by the AI model')}</span>
                           )}
                           {r.category_source === 'rules' && r.category_reason && (
-                            <span className={styles.muted}>{t('Sorted by the word "{word}" on page {page}', { word: r.category_reason.word, page: r.category_reason.page })}</span>
+                            <span className={styles.muted}>{t('Sorted by the word "{word}" on page {page}', { word: isolate(r.category_reason.word), page: r.category_reason.page })}</span>
                           )}
                         </td>
                       </tr>

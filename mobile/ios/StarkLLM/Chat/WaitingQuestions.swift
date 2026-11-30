@@ -1,0 +1,91 @@
+import StarkCore
+import SwiftUI
+
+/// A waiting question the PC has answered meanwhile: Home offers to open its chat
+struct Answered: Identifiable, Equatable {
+    let id: String
+    let workspace: Workspace
+    let chatID: Int
+    let question: String
+}
+
+/// On Home: the questions that wait for the PC, and the ones it answered meanwhile
+struct WaitingSection: View {
+    @Bindable var pc: PCModel
+    let open: (ChatModel) -> Void
+
+    var body: some View {
+        if !pc.waiting.isEmpty || !pc.answered.isEmpty {
+            Section {
+                ForEach(pc.answered) { a in
+                    HStack {
+                        Button {
+                            pc.answered.removeAll { $0.id == a.id }
+                            open(pc.open(ChatSummary(id: a.chatID, title: a.question), in: a.workspace))
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: a.question).lineLimit(2).foregroundStyle(Color.primary)
+                                (Text("queue_answered") + Text(verbatim: " · ") + Text("queue_open")).font(.footnote)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        Button { pc.answered.removeAll { $0.id == a.id } } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                            .tint(.secondary)
+                            .accessibilityLabel(Text("close"))
+                    }
+                    .buttonStyle(.borderless)
+                }
+                ForEach(pc.waiting) { WaitingRow(pc: pc, question: $0, showsWorkspace: true) }
+            } header: {
+                Text("queue_title")
+            } footer: {
+                if !pc.waiting.isEmpty { Text("queue_hint_ios") }
+            }
+        }
+    }
+}
+
+/// One waiting question with its state and Cancel
+struct WaitingRow: View {
+    @Bindable var pc: PCModel
+    let question: QueuedQuestion
+    var showsWorkspace = false
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: question.text).lineLimit(3)
+                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Color.red : Color.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            if pc.queueSending == question.id {
+                ProgressView().frame(width: 44, height: 44)
+            } else {
+                Button { pc.cancelWaiting(question.id) } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                    .buttonStyle(.borderless)
+                    .tint(.secondary)
+                    .accessibilityLabel(Text("queue_cancel"))
+            }
+        }
+    }
+
+    private var status: String {
+        let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? "queue_failed_ios" : "queue_waiting")
+        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(question.workspaceName) · \(state)") : state
+    }
+}
+
+/// In a chat: its waiting questions, above the field
+struct WaitingInChat: View {
+    @Bindable var pc: PCModel
+    let chat: ChatModel
+
+    var body: some View {
+        ForEach(pc.waiting.filter { chat.chatID != nil && $0.chatID == chat.chatID && $0.workspaceID == chat.workspace.id }) { q in
+            WaitingRow(pc: pc, question: q)
+                .padding(.leading, 12)
+                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+        }
+    }
+}

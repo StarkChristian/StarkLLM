@@ -27,8 +27,10 @@ const FAKE = path.join(__dirname, '..', 'testdata', 'fake-mcp-server.js');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-conn-'));
 
 // ── catalog ──
-test('the catalog is valid: pinned versions, six languages, tiers, no 0.0.0.0', () => {
+test('the catalog is valid: pinned versions, every UI language, tiers, no 0.0.0.0', () => {
   assert.deepEqual(core.validateCatalog(catalog), []);
+  // the ten UI languages (frontend/src/i18n): in Arabic, Persian, Chinese and Japanese the catalog was English (§53)
+  assert.deepEqual([...core.LANGS].sort(), ['ar', 'de', 'en', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']);
   assert.ok(catalog.entries.length >= 12);
   for (const e of catalog.entries) {
     for (const lang of core.LANGS) {
@@ -37,6 +39,16 @@ test('the catalog is valid: pinned versions, six languages, tiers, no 0.0.0.0', 
     }
     if (['npm', 'uv'].includes(e.package.runtime)) assert.match(e.package.version, core.EXACT_VERSION, e.id);
   }
+});
+
+test('the catalog view is in the UI language, also right to left and in CJK (§53)', () => {
+  const fa = core.catalogView(catalog, 'fa').find((e) => e.id === 'files');
+  assert.match(fa.name, /\u067E\u0648\u0634\u0647/);
+  assert.match(fa.description, /\u062F\u0633\u062A\u06CC\u0627\u0631/);
+  assert.doesNotMatch(fa.description, /[\u064A\u0643]/); // Persian \u06CC and \u06A9, not the Arabic letters
+  const ja = core.catalogView(catalog, 'ja').find((e) => e.id === 'davinci-resolve');
+  assert.match(ja.needsApp, /Studio 版/);
+  assert.equal(core.catalogView(catalog, 'zh').find((e) => e.id === 'files').fields[0].label, '文件夹');
 });
 
 test('the catalog keeps the safety settings of each app', () => {
@@ -551,4 +563,50 @@ test('a connector or bundle sees no secret of the user\'s environment, only its 
   assert.equal(env.OPENAI_API_KEY, undefined);
   assert.equal(env.OBS_WEBSOCKET_PASSWORD, 'obs-pass');
   delete process.env.OPENAI_API_KEY;
+});
+
+// §52 (2.7.0 rc3, step 2, try 1): list_directory was called without its path ("expected string, received undefined").
+test('a missing path is filled with the connection\'s only folder; anything else missing is reported for the model', () => {
+  const schema = { type: 'object', properties: { path: { type: 'string' }, depth: { type: 'number' } }, required: ['path'] };
+  const one = ['C:\\StarkLLM-test\\watch'];
+  assert.deepEqual(core.fillToolArgs(schema, {}, one), { args: { path: 'C:\\StarkLLM-test\\watch' }, filled: ['path'], missing: [] });
+  assert.deepEqual(core.fillToolArgs(schema, { path: '  ' }, one).filled, ['path']);
+  // a path the model gave stays as it is
+  assert.deepEqual(core.fillToolArgs(schema, { path: 'C:\\StarkLLM-test\\watch\\sub' }, one), { args: { path: 'C:\\StarkLLM-test\\watch\\sub' }, filled: [], missing: [] });
+  // two folders, or none: not guessed
+  assert.deepEqual(core.fillToolArgs(schema, {}, ['C:\\A', 'C:\\B']), { args: {}, filled: [], missing: ['path'] });
+  assert.deepEqual(core.fillToolArgs(schema, {}, []).missing, ['path']);
+  // "directory" too; other names and other types are never filled
+  assert.deepEqual(core.fillToolArgs({ properties: { directory: { type: 'string' } }, required: ['directory'] }, {}, one).filled, ['directory']);
+  assert.deepEqual(core.fillToolArgs({ properties: { query: { type: 'string' } }, required: ['query'] }, {}, one).missing, ['query']);
+  assert.deepEqual(core.fillToolArgs({ properties: { path: { type: 'array' } }, required: ['path'] }, {}, one).missing, ['path']);
+  // no schema, no required list: nothing to do
+  assert.deepEqual(core.fillToolArgs(undefined, { a: 1 }, one), { args: { a: 1 }, filled: [], missing: [] });
+  const msg = core.missingArgsText('list_directory', ['path'], ['C:\\A', 'C:\\B']);
+  assert.match(msg, /did not run because the required argument "path" is missing/);
+  assert.match(msg, /may read: C:\\A; C:\\B\./);
+  assert.match(msg, /Call the tool again/);
+});
+
+test('the folders of a connection: kept at installation, else the absolute arguments of a catalog entry', () => {
+  assert.deepEqual(core.rootsOf({ kind: 'catalog', roots: ['C:\\Docs'], args: ['C:\\Docs'] }), ['C:\\Docs']);
+  assert.deepEqual(core.rootsOf({ kind: 'catalog', args: ['C:\\StarkLLM-test\\watch', '--flag'] }), ['C:\\StarkLLM-test\\watch']);
+  assert.deepEqual(core.rootsOf({ kind: 'manual', args: ['C:\\tools\\server.js'] }), []);
+  assert.deepEqual(core.rootsOf(null), []);
+  // the Files entry: its form answer is the folder
+  const form = core.applyForm(entry('files'), { folder: 'C:\\StarkLLM-test\\watch' });
+  assert.deepEqual(form.args, ['C:\\StarkLLM-test\\watch']);
+  assert.deepEqual(core.rootsOf({ kind: 'catalog', args: form.args }), ['C:\\StarkLLM-test\\watch']);
+});
+
+test('the desktop app fills the path before the call and names the folders to the model', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'mcp.js'), 'utf8');
+  const call = src.slice(src.indexOf("ipcMain.handle('mcp:call'"), src.indexOf("ipcMain.handle('mcp:stop-all'"));
+  assert.ok(call.indexOf('core.fillToolArgs(') < call.indexOf('client.callTool('));
+  assert.match(call, /if \(fill\.missing\.length\)[\s\S]*missingArgsText[\s\S]*client\.callTool/);
+  assert.match(src, /parameters: t\.parameters, roots: core\.rootsOf\(s\)/);
+  const check = src.slice(src.indexOf("ipcMain.handle('mcp:check'"), src.indexOf("ipcMain.handle('mcp:allow-session'"));
+  assert.match(check, /fillToolArgs\(toolSchema\(l\), args, roots\)/);
+  const install = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
+  assert.match(install, /roots: \(entry\.fields \|\| \[\]\)\.filter\(\(f\) => f\.kind === 'folder'/);
 });

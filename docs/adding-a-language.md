@@ -13,7 +13,33 @@ be wired together by hand.
 | 5. Studio | headings of generated documents in the language | optional: a block in `HEADINGS` in `backend/app/api/studio.py` |
 | 6. Desktop app | dialogs, tray menu, start screen and start-up problems of the Windows app | one file `desktop/locales/<code>.json` and the code in `LANGUAGES` in `desktop/i18n.js` |
 
-The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian and Turkish.
+The owner decides which interface languages are offered (docs/RULES.md, R2): today English, German, Spanish, French, Italian, Turkish,
+Arabic, Persian, Simplified Chinese and Japanese (Android: `values-ar`, `values-fa`, `values-zh-rCN`, `values-ja`).
+
+**Arabic, Persian, Chinese and Japanese** (option 14): the interface, the desktop dialogs and the Android app are
+translated; Arabic and Persian are laid out from right to left (`dir="rtl"`, CSS logical properties such as
+`margin-inline-start`, mirrored arrows; code, paths, IBANs and amounts stay left to right). Fonts are the system fonts
+of Windows (Segoe UI for Arabic and Persian, Microsoft YaHei, Yu Gothic UI), so nothing is added to the installer.
+**Calendars** (owner's decision, 29 Nov 2026): the Persian UI writes its dates in the Solar Hijri calendar
+(`fa-u-ca-persian`, for example "8 Azar 1405" in Persian digits and letters) everywhere a date is shown: deadlines, the inbox, chat timestamps, the
+dashboard, the tax preview. A deadline taken from a letter also shows the Gregorian date the letter writes, so it can be
+found on the page: next to it in the inbox and in the deadline list, in the tooltip of the date tiles
+(`gregorianDay` in `frontend/src/i18n/locales.js`, `gregorian()` in `utils/locale.js`). Arabic stays Gregorian
+(`ar-u-ca-gregory`: bills and letters in Arab countries are Gregorian; `ar-SA` alone would be the Islamic calendar); a
+calendar the system locale names is kept. `localeFor` picks the calendar, so every `toLocaleDateString(UI_LOCALE)`
+follows it; Electron's Chromium has the ICU data of the Persian calendar (Node too, the tests use it). The chat block
+of what to pay (`payments_overview.format_date`) gives a Persian answer the Solar Hijri date with the Gregorian one in
+brackets ("23 Azar 1405 (2026/12/14)", the month in Persian). The backend converts with its own algorithm (`locale_rules.jalali_to_gregorian`,
+the one of jalaali-js), the same days as ICU from 1990 to 2100 (40,177 days compared).
+**One digit system per language** (§53, `formatCount` in `frontend/src/i18n/locales.js`): every number the app writes
+itself (counts, pages, days, years, sizes, and every number passed to `t()`) uses the locale's digits, the same as the
+dates: Persian digits (U+06F0 to U+06F9) in the Persian UI, also in the Persian texts that hold counts, Latin digits in the Arabic UI (`ar`,
+as the dates since #196). Text from a document or typed by someone keeps its digits: file names, IDs, reference
+numbers, code, and amounts quoted from a letter. Such left-to-right values sit in `<bdi>` (or `isolate()` of
+`utils/bidi.js` inside a text) so the right-to-left layout does not reorder them, and the text of a document takes the
+direction of its own paragraphs (`dir="auto"`, class `doc-text`). Letters in these four languages are read by the
+rules of part 2 (data files in `backend/app/services/locale_data/`). Not done yet: the tax-pack export (its file names
+are ASCII, so it stays English) and the question words in `source_quality.py`.
 
 **Native-speaker review is wanted.** The Spanish, French, Italian and Turkish interface texts were drafted by an AI
 assistant and have not been read by native speakers. Wrong or stiff wording is a bug: please open a pull request that
@@ -29,7 +55,10 @@ the English text otherwise. So a missing translation shows English, never a key.
 1. Copy `frontend/src/i18n/fr.json` (or `de.json`) to `frontend/src/i18n/<code>.json` (the code is the ISO 639-1 letter code: `fr`,
    `es`, `it`, `tr`, ...). The key stays English, the value is the translation. `{name}` placeholders must stay the same.
 2. Run `cd frontend && npm run i18n:check`. It checks every file in `src/i18n` against every `t('...')` in the code:
-   missing translations, texts that are not used any more, placeholders that differ.
+   missing translations, texts that are not used any more, placeholders that differ. It also fails on English written
+   into a component without `t()`, on a network feature without a name on the privacy page, and on a text of the
+   connections catalog (`desktop/connections/catalog.json`) without the new language: add it there and to `LANGS` in
+   `desktop/connections-core.js`.
 3. That is all. The language appears in Settings > Language & Locale with its name in English and in itself (the
    browser knows the names), and it is chosen automatically when the system language is that language. Right-to-left
    languages (`ar`, `fa`, `he`, `ur`) set the page direction by themselves.
@@ -58,6 +87,34 @@ All words are in `backend/app/services/locale_rules.py`, one fragment (a regular
   secrecy, announcements of a new bank account, and text that gives instructions to an AI.
 * `CURRENCY_WORDS`: what is written next to an amount and the ISO code it means.
 * `LANGUAGE_NAMES`: the English name of the language, used in prompts ("Write your answer in French").
+
+**Languages in another script** (Arabic, Persian, Chinese, Japanese) keep the same rules as data in
+`backend/app/services/locale_data/<code>.json`, because Arabic script may only stand in data and translation files
+(`scripts/check-languages.py` allows `locale_data/ar.json`, `locale_data/fa.json` and the kit fixtures in
+`backend/tests/fixtures/intl4/`; Python code writes Arabic letters as `\u` escapes). `locale_rules.py` merges each file
+into the tables above when it is loaded: `months` (and `jalali_months` for the Solar Hijri months), `currency`,
+`rules`, `types`, `reference_labels`, `scam` (`ai_to` and `ignore_instructions` also feed the AI-note check of
+`untrusted.py`; `negated_after` for a "never" written behind what it denies, as in Japanese; `letters` and
+`language_words` tell the language of a letter), `home_accounts` (the IBAN countries a letter in that language pays
+to; none for Chinese and Japanese), `org_name` and `address_line` (the sender line), and `payments` (the question
+words, "this month", "end of the year" and the word for fraud of the chat's payment overview). Details:
+
+* Text is read with Latin digits (`normalize_digits`: Persian digits U+06F0 to U+06F9, Arabic-Indic U+0660 to U+0669,
+  full-width ０-９, the Arabic thousands separator U+066C and decimal sign U+066B), one character for one, so every
+  page and line stays where it was.
+* In an Arabic or Persian fragment every letter also matches its variants (alef with or without hamza, Arabic and
+  Persian yeh and kaf), and vowel signs, tatweel, zero-width non-joiners and spaces may stand between letters (PDFs and
+  photos put them inside words); an alternative that starts with `~` is taken as written.
+* Chinese and Japanese have no spaces and Arabic letters join prefixes to a word, so a word of these scripts needs no
+  word boundary (`WB`, `bounded()`).
+* Dates: `2026年12月14日`, the Japanese eras (`令和8年` = 2026, `ERAS`), "23 Azar 1405" and `1405/09/23` (a Solar
+  Hijri year in a date in figures), Arabic month names of the Gulf (Disambir) and of the Levant (Kanun al-Awwal),
+  Persian names of the Gregorian months (Desambr). A date with the same day in another calendar in brackets behind it
+  is one date.
+* PDFs: lines in Arabic script are put in reading order from the places of their characters (`untrusted.rtl_line`).
+
+Tests for these four: `backend/tests/test_intl4_letters.py` runs the 28 letters of the scenario kit 2.6.1
+(`tests/fixtures/intl4/`, the text the app reads from the kit's PDFs) against the kit's expected facts.
 
 A date format that is not day-month-year or month-day-year, a number format that is not covered by
 `dates_service.parse_number`, or a bank format that is not an IBAN (`document_checks.bank_accounts`) needs a change in

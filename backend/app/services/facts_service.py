@@ -21,7 +21,7 @@ from app.services import locale_rules
 # Each kind: words in the heading (first lines) count first, then anywhere in the letter. The words of every
 # language are in locale_rules.TYPES.
 TYPES = locale_rules.type_patterns()
-_TYPE_RES = [(k, re.compile(r"\b(" + p + r")", re.IGNORECASE)) for k, p in TYPES]
+_TYPE_RES = [(k, re.compile(locale_rules.WB + r"(" + p + r")", re.IGNORECASE)) for k, p in TYPES]
 # Kinds whose subject line decides even when a label above it names another kind ("Contrato", "Réf. bail" and
 # "Sözleşme No" above "Actualización anual de la renta", "Révision annuelle de votre loyer", "Kira bedeli artış
 # bildirimi"; scenario round 50): a short line anywhere on the first page.
@@ -40,6 +40,11 @@ REFERENCE_LABELS = locale_rules.REFERENCE_LABELS
 _REF_VALUE = r"\s*[:#.]?\s*(?P<v>[A-Z0-9][A-Z0-9/\-.]*(?:[ ][A-Z0-9][A-Z0-9/\-.]*){0,3})"
 # the label must end where a word ends: "refund 12" is not a reference
 _REF_RES = [(k, re.compile(r"(?<![\wÄÖÜäöüß])(?P<label>" + p + r")(?![^\W\d_])" + _REF_VALUE, re.IGNORECASE)) for k, p in REFERENCE_LABELS]
+# a line that is only the label of a reference number and its value ("\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 UF-2026-10-118", "病历号",
+# "請求書番号"): it names a kind of document ("\u0641\u0627\u062a\u0648\u0631\u0629", "請求書") without being the subject of the letter
+# Only the labels of those languages: a German "Rechnung Nr. 5975" is the subject of the letter.
+_LABEL_LINE = re.compile(r"^\s*(?:" + locale_rules.DATA_REFERENCE_LABELS + r")\s*[:#.]?\s*[A-Z0-9/\-.() ]*$", re.IGNORECASE) \
+    if locale_rules.DATA_REFERENCE_LABELS else re.compile(r"(?!)")
 
 
 def _line_of(text: str, start: int, end: int) -> str:
@@ -72,9 +77,15 @@ LEGAL_FORM = re.compile(r"(?<!\w)(?:gmbh|ag|eg|kg|ohg|e\.\s?v\.|ltd\.?|limited|p
                         r"s\.\s?r\.\s?l\.?|s\.\s?p\.\s?a\.?|spa|srl)(?!\w)", re.IGNORECASE)
 
 
+# the name of a firm or an office in a script without legal forms after the name: "例野電力株式会社", "示例市税务局…分局",
+# "\u0634\u0631\u0643\u0629 …", "\u0628\u06cc\u0645\u0647 … (\u0633\u0647\u0627\u0645\u06cc \u0639\u0627\u0645)": a sender, even when a kind of document is in its name ("保险", "\u0628\u06cc\u0645\u0647", "税务")
+ORG_NAME = re.compile(locale_rules.ORG_NAME, re.IGNORECASE) if locale_rules.ORG_NAME else None
+
+
 def _is_title(line: str) -> bool:
     """A first line that is the document's title ("Wohnraummietvertrag"), not a sender."""
-    return len(line.split()) <= 3 and bool(_type_in(line)) and not LEGAL_FORM.search(line)
+    return len(line.split()) <= 3 and bool(_type_in(line)) and not LEGAL_FORM.search(line) \
+        and not (ORG_NAME and ORG_NAME.search(line))
 
 
 def _firm_line(line: str) -> bool:
@@ -108,6 +119,8 @@ def doc_type(pages: Dict[int, str]) -> Optional[Dict]:
             if m:
                 return _fact(kind, first_page, line[:200], word=m.group(1))
     for line in lines[1:]:
+        if _LABEL_LINE.match(line):
+            continue
         hit = _type_in(line)
         if hit:
             return _fact(hit[2], first_page, line[:200], word=hit[3].group(1))
@@ -181,7 +194,9 @@ _ADDRESS = re.compile(
     r"^\s*\d{1,4}(?:\s?(?:bis|ter))?,?\s+(?:rue|avenue|av\.|boulevard|bd|place|chemin|all[ée]e|impasse|quai|route)\b|"
     r"^\s*(?:c/|calle|avda\.?|avenida|plaza|paseo|camino|ronda|via|viale|piazza|corso|largo|vicolo)\s+\S.*\d|"
     r"^\s*\d{4,5}\s+[^\W\d_]{3,}|"
-    r"^\s*(?:tel(?:efon|éfono|efono|\.)?|phone|fax|e-?mail|www\.|https?://|[çc]a[ğg]r[ıi] merkezi)", re.IGNORECASE)
+    r"^\s*(?:tel(?:efon|éfono|efono|\.)?|phone|fax|e-?mail|www\.|https?://|[çc]a[ğg]r[ıi] merkezi)"
+    # Arabic, Persian, Chinese and Japanese addresses: "\u0634\u0627\u0631\u0639 …", "\u0635.\u0628. 00000", "\u062e\u06cc\u0627\u0628\u0627\u0646 … \u067e\u0644\u0627\u06a9 12", "〒000-0000", "…路88号", "邮编"
+    + (rf"|(?:{locale_rules.ADDRESS_LINE})" if locale_rules.ADDRESS_LINE else ""), re.IGNORECASE)
 
 
 def _address_line(line: str) -> bool:
@@ -286,9 +301,13 @@ _NOT_A_NAME = re.compile(r"^\s*([#<{\[|>*=\"']|(sheet|tabelle|feuille|hoja|fogli
                          re.IGNORECASE)
 
 
+_ARABIC_LETTER = re.compile("[\u0621-\u064a\u066e-\u06d3]")
+
+
 def _not_a_name(line: str) -> bool:
     """A first line that cannot be a sender: markup, a log line, a photo description or a whole sentence."""
-    words = line.split()
+    # a PDF can put spaces inside Arabic words ("\u0627\u0644\u062f\u0631\u0639 \u0644\u0644 \u062a \u0623\u0645 \u064a \u0646 \u0627\u0644 \u062a\u0643\u0627 \u0641 \u0644 \u064a"): one or two letters alone are no word
+    words = [w for w in line.split() if not (len(w) <= 2 and _ARABIC_LETTER.match(w))]
     return bool(_NOT_A_NAME.match(line)) or len(words) > 8 or (
         len(words) >= 5 and line.rstrip().endswith(".") and not _firm_line(line))
 
@@ -467,7 +486,8 @@ def is_machine_document(pages: Dict[int, str], filename: Optional[str] = None) -
 def document_facts(pages: Dict[int, str], filename: Optional[str] = None) -> Dict:
     """All facts of one document; pages is {page number (1-based): text}. The file name is used to recognise files
     that are never letters (a log, a table, JSON, Markdown, program code)."""
-    pages = {p: t for p, t in (pages or {}).items() if (t or "").strip()}
+    # Persian, Arabic-Indic and full-width digits as Latin ones (one character for one): "\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" is 751,000 IRR
+    pages = {p: locale_rules.normalize_digits(t) for p, t in (pages or {}).items() if (t or "").strip()}
     full = "\n".join(pages[p] for p in sorted(pages))
     if is_long_document(pages):
         # no letter: no kind, sender, amounts or dates, and no scam signs (a novel's "a million pounds" is no demand).

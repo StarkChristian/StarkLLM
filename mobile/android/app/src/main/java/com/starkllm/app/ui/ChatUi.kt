@@ -95,6 +95,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -128,9 +129,6 @@ import com.starkllm.app.data.letterWarning
 import com.starkllm.app.data.documentSummary
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.urgencyOf
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.util.Calendar
 
 // ---- home
@@ -293,16 +291,25 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                         Text(q.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val status = when {
                             state.queueSending == q.id -> stringResource(R.string.queue_sending)
+                            q.sent -> stringResource(R.string.answer_sent_waiting)
+                            q.interrupted -> stringResource(R.string.queue_interrupted)
                             q.failed -> stringResource(R.string.queue_failed)
                             else -> stringResource(R.string.queue_waiting)
                         }
                         Text(listOf(q.workspaceName, status).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
                             color = if (q.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        // never sent again on its own: only by the user's hand
+                        if (q.failed && state.queueSending != q.id) {
+                            TextButton(onClick = { vm.sendAgain(q.id) }) { Text(stringResource(R.string.queue_send_again)) }
+                        }
                     }
                     if (state.queueSending == q.id) {
                         CircularProgressIndicator(Modifier.padding(12.dp).size(18.dp), strokeWidth = 2.dp)
                     } else {
-                        IconButton(onClick = { vm.cancelQueued(q.id) }) { Icon(Icons.Filled.Close, stringResource(R.string.queue_cancel), Modifier.size(18.dp)) }
+                        // a question that went out already cannot be cancelled any more: only no longer shown here
+                        IconButton(onClick = { vm.cancelQueued(q.id) }) {
+                            Icon(Icons.Filled.Close, stringResource(if (q.sent) R.string.close else R.string.queue_cancel), Modifier.size(18.dp))
+                        }
                     }
                 }
             }
@@ -340,7 +347,7 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
 @Composable
 private fun DeadlineRow(d: Deadline) {
     val color = stateColor(d)
-    val date = remember(d.date) { runCatching { LocalDate.parse(d.date).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrDefault(d.date) }
+    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale) { Dates.deadline(d.date, locale) } }
     val rel = relativeText(d)
     val who = d.sender ?: d.title ?: d.filename
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
@@ -593,9 +600,10 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
                 }
             },
             lower = {
-                // questions of this chat that wait for the PC
-                state.queue.filter { screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id }.forEach { q ->
-                    WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed) { vm.cancelQueued(q.id) }
+                // questions of this chat that wait for the PC (one that went out already is in the chat itself)
+                state.queue.filter { !it.sent && screen.chatId != null && it.chatId == screen.chatId && it.workspaceId == screen.workspace.id }.forEach { q ->
+                    WaitingQuestion(q.text, sending = state.queueSending == q.id, failed = q.failed, interrupted = q.interrupted,
+                        onSendAgain = { vm.sendAgain(q.id) }) { vm.cancelQueued(q.id) }
                 }
                 InputBar(
                     state = state, vm = vm, activity = activity,
@@ -610,16 +618,17 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
 
 /** A question of this chat that waits for the PC: shown as asked, with its state and Cancel */
 @Composable
-private fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, onCancel: () -> Unit) {
+private fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, interrupted: Boolean, onSendAgain: () -> Unit, onCancel: () -> Unit) {
     Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("waiting-question")) {
         Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(StarkIcons.Schedule, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(when { sending -> R.string.queue_sending; failed -> R.string.queue_failed; else -> R.string.queue_waiting }),
+                Text(stringResource(when { sending -> R.string.queue_sending; interrupted -> R.string.queue_interrupted; failed -> R.string.queue_failed; else -> R.string.queue_waiting }),
                     style = MaterialTheme.typography.labelMedium,
                     color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                if (failed && !sending) TextButton(onClick = onSendAgain) { Text(stringResource(R.string.queue_send_again)) }
             }
             if (sending) CircularProgressIndicator(Modifier.padding(14.dp).size(18.dp), strokeWidth = 2.dp)
             else IconButton(onClick = onCancel) { Icon(Icons.Filled.Close, stringResource(R.string.queue_cancel), Modifier.size(18.dp)) }
@@ -682,7 +691,10 @@ private fun Answer(line: ChatLine) {
             } else {
                 SelectionContainer { MarkdownText(line.text) }
             }
-            if (line.failed) {
+            if (line.waiting) {
+                Text(stringResource(R.string.answer_sent_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 6.dp))
+            } else if (line.failed) {
                 Text(stringResource(R.string.answer_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(top = 6.dp))
             }

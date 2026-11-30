@@ -1,0 +1,15 @@
+import Foundation
+
+/// Texts with placeholders. The catalog's keys are the Android names and their values carry `%1$@` (Android's `%1$s`),
+/// so the text is looked up by its key first and then filled in.
+enum L {
+    /// A line that may start with a Latin name ("letter.pdf · ..."): in Arabic and Persian it would be laid out left to
+    /// right, so a right-to-left mark goes in front.
+    static func line(_ text: String) -> String {
+        ["ar", "fa"].contains(PCModel.language ?? "") ? "\u{200F}" + text : text
+    }
+
+    static func format(_ key: String.LocalizationValue, _ args: any CVarArg...) -> String {
+        String(format: String(localized: key), locale: .current, arguments: args)
+    }
+}

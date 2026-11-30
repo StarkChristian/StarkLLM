@@ -1,0 +1,307 @@
+import StarkCore
+import SwiftUI
+
+/// One chat: the questions and answers, and the question field
+struct ChatView: View {
+    @Bindable var model: ChatModel
+    @Bindable var pc: PCModel
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    if model.lines.isEmpty {
+                        if model.loading { ProgressView().frame(maxWidth: .infinity) } else if model.chatID == nil { emptyChat }
+                    }
+                    ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
+                        Group {
+                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line) }
+                        }
+                        .id(i)
+                    }
+                    Color.clear.frame(height: 1).id("end")
+                }
+                .padding(16)
+                .frame(maxWidth: Layout.readableWidth)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: model.lines.count) { scroll.scrollTo("end", anchor: .bottom) }
+            .onChange(of: model.lines.last?.text) { scroll.scrollTo("end", anchor: .bottom) }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                NoticeCard(pc: pc)
+                UploadCard(pc: pc)
+                WaitingInChat(pc: pc, chat: model)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
+            }
+            .bottomBar()
+        }
+        .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { AskOptions(pc: pc) }
+        .toolbar(.hidden, for: .tabBar)
+        .task { await model.load() }
+        .onAppear { pc.shownChat = model }
+        .onDisappear { if pc.shownChat === model { pc.shownChat = nil } }
+        .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.recover() } }
+        }
+    }
+
+    private var emptyChat: some View {
+        VStack(spacing: 10) {
+            Brand.logo.resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
+            Text("empty_chat_hint").foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.bottom, 8)
+            Suggestions { model.input = $0; model.send() }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
+    }
+}
+
+/// Three questions to start with
+struct Suggestions: View {
+    let ask: (String) -> Void
+
+    var body: some View {
+        ForEach(["suggestion_1", "suggestion_2", "suggestion_3"], id: \.self) { key in
+            let text = String(localized: String.LocalizationValue(key))
+            Button { ask(text) } label: {
+                Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+            }
+            .buttonStyle(.bordered)
+            .tint(.primary)
+        }
+    }
+}
+
+private struct QuestionView: View {
+    let line: ChatLine
+    @Environment(\.layoutDirection) private var appDirection
+
+    var body: some View {
+        Text(verbatim: line.text)
+            .environment(\.layoutDirection, MarkdownView.direction(of: line.text, app: appDirection))
+            .foregroundStyle(.white)
+            .textSelection(.enabled)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            // the light mode's violet in dark mode too: white text is readable on it
+            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.violet).environment(\.colorScheme, .light) }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.leading, 40)
+    }
+}
+
+private struct AnswerView: View {
+    let line: ChatLine
+    @State private var copied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if line.text.isEmpty && line.streaming {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("thinking").foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                MarkdownView(text: line.text)
+            }
+            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(.red) }
+            if !line.sources.documents.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(line.sources.documents, id: \.self) { name in
+                        Label(Self.readable(name), systemImage: "doc.text")
+                            .font(.footnote)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
+                    }
+                }
+            }
+            if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
+            if !line.streaming && !line.text.isEmpty {
+                Button {
+                    UIPasteboard.general.string = line.text
+                    copied = true
+                } label: {
+                    Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").font(.footnote)
+                        .frame(minHeight: 44)
+                }
+                .tint(.secondary)
+                .task(id: copied) {
+                    guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+                    copied = false
+                }
+            }
+        }
+    }
+
+    /// "letter.pdf · Page 2, read from the image"
+    static func readable(_ name: String) -> String {
+        let label = SourceLabel(name)
+        let place: String? = switch label.place {
+        case .page(let n): L.format("src_page", n)
+        case .photo: String(localized: "src_photo")
+        case .part(let n): L.format("src_part", n)
+        case .time(let t): L.format("src_at", t)
+        case .other(let text): text
+        case nil: nil
+        }
+        let how: String? = switch label.how {
+        case .ocr: String(localized: "src_ocr")
+        case .vision: String(localized: "src_vision")
+        case nil: nil
+        }
+        let detail = [place, how].compactMap { $0 }.joined(separator: ", ")
+        return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
+    }
+}
+
+/// Quoted words the PC did not find in the documents
+private struct UnverifiedQuotes: View {
+    let quotes: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label("unverified_quotes", systemImage: "exclamationmark.triangle.fill")
+            ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
+        }
+        .font(.footnote)
+        .foregroundStyle(Brand.amber)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.14), in: .rect(cornerRadius: 10))
+    }
+}
+
+extension View {
+    /// the bar at the bottom: it takes the taps beside its buttons, else they would reach the list behind it
+    func bottomBar() -> some View {
+        padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: Layout.readableWidth)
+            .frame(maxWidth: .infinity)
+            .background {
+                Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+            }
+    }
+}
+
+/// The question field with Send, or Stop while the answer comes in
+struct InputBar: View {
+    let pc: PCModel
+    let workspace: Workspace?
+    @Binding var text: String
+    let answering: Bool
+    let send: () -> Void
+    let stop: () -> Void
+    @State private var dictation = DictationModel()
+    @Environment(\.openURL) private var openURL
+
+    private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if dictation.state == .transcribing {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("transcribing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .padding(.leading, 12)
+                .accessibilityElement(children: .combine)
+            }
+            field
+        }
+        .alert("permission_title", isPresented: $dictation.denied) {
+            Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+            Button("cancel", role: .cancel) {}
+        } message: {
+            Text("permission_mic_ios")
+        }
+    }
+
+    private var field: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            AttachMenu(pc: pc, workspace: workspace)
+            TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
+                .lineLimit(1...6)
+                .padding(.vertical, 11)
+            if answering {
+                round("stop.fill", label: "stop", action: stop)
+            } else if empty {
+                HoldToTalk(dictation: dictation) {
+                    dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
+                }
+            } else {
+                round("arrow.up", label: "send", action: send)
+            }
+        }
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+    }
+
+    private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: image).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34)
+                .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+}
+
+/// The model and the knowledge base for the next questions
+struct AskOptions: ToolbarContent {
+    @Bindable var pc: PCModel
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Picker("model", selection: $pc.model) {
+                    Text("model_default").tag(String?.none)
+                    ForEach(pc.models, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
+                }
+                Toggle(isOn: $pc.useKnowledgeBase) {
+                    Text("use_kb")
+                    Text("use_kb_hint")
+                }
+            } label: {
+                Image(systemName: "slider.horizontal.3").accessibilityLabel(Text("model"))
+            }
+        }
+    }
+}
+
+/// What went wrong, with a button to close it
+struct NoticeCard: View {
+    @Bindable var pc: PCModel
+
+    var body: some View {
+        if let notice = pc.notice {
+            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12)) { pc.notice = nil }
+        }
+        if let info = pc.info {
+            card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
+        }
+    }
+
+    private func card(_ text: String, image: String, color: Color, close: @escaping () -> Void) -> some View {
+        HStack(alignment: .top) {
+            Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
+                .accessibilityLabel(Text("close"))
+                .tint(.secondary)
+        }
+        .padding(10)
+        .background(color, in: .rect(cornerRadius: 12))
+    }
+}

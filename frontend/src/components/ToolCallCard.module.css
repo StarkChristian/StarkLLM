@@ -46,7 +46,7 @@
   font-size: 0.85rem;
   color: var(--text-secondary, #a1a1aa);
   margin-bottom: 0.8rem;
-  line-height: 1.4;
+  line-height: calc(1.4 * var(--lh-scale, 1));
 }
 
 .argsLabel {

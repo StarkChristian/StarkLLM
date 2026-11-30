@@ -29,7 +29,7 @@
   border-radius: 18px;
   box-shadow:
     0 32px 80px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(99, 102, 241, 0.1),
+    0 0 0 1px rgba(140, 20, 252, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
@@ -65,8 +65,8 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: linear-gradient(135deg, rgba(140, 20, 252, 0.2), rgba(139, 92, 246, 0.2));
+  border: 1px solid rgba(140, 20, 252, 0.25);
   color: var(--accent-bright);
   flex-shrink: 0;
 }
@@ -170,26 +170,26 @@
   color: var(--text-muted);
   font-size: 0.82rem;
   max-width: 380px;
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 /* Summary content */
 .summaryContent {
   color: var(--text-primary);
   font-size: 0.9rem;
-  line-height: 1.75;
+  line-height: calc(1.75 * var(--lh-scale, 1));
 }
 
 .summaryContent ul,
 .summaryContent ol {
-  padding-left: 1.4rem;
+  padding-inline-start: 1.4rem;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
 }
 
 .summaryContent li {
-  line-height: 1.65;
+  line-height: calc(1.65 * var(--lh-scale, 1));
 }
 
 .summaryContent p {
@@ -221,8 +221,8 @@
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.25);
+  background: rgba(140, 20, 252, 0.12);
+  border: 1px solid rgba(140, 20, 252, 0.25);
   border-radius: 8px;
   color: var(--accent-bright);
   font-size: 0.82rem;
@@ -233,7 +233,7 @@
 }
 
 .copyBtn:hover {
-  background: rgba(99, 102, 241, 0.2);
+  background: rgba(140, 20, 252, 0.2);
 }
 
 .copyBtn.copied {

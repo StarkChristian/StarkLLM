@@ -404,7 +404,7 @@ def _ask_model(window_text: str) -> str:
                 {"role": "user", "content": f"{SUMMARY_INSTRUCTION}\n\n{untrusted.data_block(window_text)}"}]
     result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
                                        options={"temperature": 0.1, "num_predict": 1500})
-    return ((result or {}).get("message") or {}).get("content", "")
+    return untrusted.strip_markers(((result or {}).get("message") or {}).get("content", ""))
 
 
 def summarize(text: str, meeting_day: date, ask: Callable[[str], str] = None) -> Dict:

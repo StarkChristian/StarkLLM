@@ -7,7 +7,9 @@
 const fs = require('fs');
 const path = require('path');
 
-const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'tr'];
+const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
+// languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
+const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';
 const cache = {};
 
@@ -31,6 +33,11 @@ function supported(tag) {
 
 function language() {
   return current;
+}
+
+/** 'rtl' for Arabic and Persian, else 'ltr': the dir of the desktop app's own pages. */
+function direction(code = current) {
+  return RIGHT_TO_LEFT.has(code) ? 'rtl' : 'ltr';
 }
 
 function setLanguage(code) {
@@ -72,4 +79,4 @@ function t(text, values) {
   return format((dict && dict[text]) || text, values);
 }
 
-module.exports = { t, format, init, save, language, setLanguage, supported, LANGUAGES };
+module.exports = { t, format, init, save, language, direction, setLanguage, supported, LANGUAGES };

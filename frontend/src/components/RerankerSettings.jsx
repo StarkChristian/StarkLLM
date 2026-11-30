@@ -3,6 +3,7 @@ import { Download, Trash2, Loader, CheckCircle } from 'lucide-react';
 import styles from './Settings.module.css';
 import { useToast } from './Toast';
 import { megabytes, downloadPercent } from '../utils/documentHealth';
+import { UI_LOCALE } from '../utils/locale';
 import { t } from '../i18n';
 
 // Settings > Document search: the optional multilingual reranker (engine: services/reranker.py). It is downloaded only
@@ -55,7 +56,7 @@ export default function RerankerSettings({ token }) {
   };
 
   if (!info) return null;
-  const size = megabytes(info.download_bytes);
+  const size = megabytes(info.download_bytes, UI_LOCALE);
   const percent = downloadPercent(info.download);
   // only the PC owner may download or remove it (the model is shared by every account); older engines do not say
   const canManage = info.can_manage !== false;

@@ -263,6 +263,7 @@ function render() {
   lastPanel = s.panel;
   showPanel(s);
   document.documentElement.lang = s.lang || 'en';
+  document.documentElement.dir = ['ar', 'fa', 'he', 'ur'].includes(s.lang) ? 'rtl' : 'ltr';
 }
 
 $('newTab').onclick = () => bar.act('new-tab');

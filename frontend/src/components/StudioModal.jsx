@@ -10,6 +10,7 @@ import { t, language } from '../i18n';
 import { speechLanguage } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
 import { blockRemoteImages } from '../utils/markdown';
+import { cjkEmphasis } from '../utils/markdownCjk';
 import DialogBox from './DialogBox';
 
 // Written out per tab so the German check sees every text (a template with the tab id was never translated).
@@ -20,7 +21,7 @@ const focusPlaceholder = (tab) => ({
   comparison: t('Optional: a question or angle for this comparison...'),
 })[tab] || t('Optional: a question or angle for this briefing...');
 
-const md = blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true }));
+const md = cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true })));
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
 
@@ -295,8 +296,8 @@ export default function StudioModal({
                           <option value="1.2">{t('1.2x Speed')}</option>
                           <option value="1.4">{t('1.4x Fast')}</option>
                         </select>
-                        <button className={styles.playPauseBtn} onClick={togglePlayPodcast} title={isPlaying ? "Pause" : "Play"}>
-                          {isPlaying ? <Pause size={20} /> : <Play size={20} style={{ marginLeft: 2 }} />}
+                        <button className={styles.playPauseBtn} onClick={togglePlayPodcast} title={isPlaying ? t('Pause') : t('Play')}>
+                          {isPlaying ? <Pause size={20} /> : <Play size={20} style={{ marginInlineStart: 2 }} />}
                         </button>
                       </div>
                     </div>
@@ -323,7 +324,7 @@ export default function StudioModal({
                 </>
               ) : (
                 <div className={styles.emptyState}>
-                  <Headphones size={48} color="#6366f1" />
+                  <Headphones size={48} color="#9a3cff" />
                   <h3>{t('Offline Audio Overview')}</h3>
                   <p style={{ maxWidth: 460 }}>
                     {t('Transform your workspace documents into an engaging 2-speaker podcast discussion (Alex & Taylor) completely offline.')}
@@ -356,7 +357,7 @@ export default function StudioModal({
                 </div>
               ) : (
                 <div className={styles.emptyState}>
-                  <FileText size={48} color="#818cf8" />
+                  <FileText size={48} color="#b78cff" />
                   <h3>{t('Executive Strategic Briefing')}</h3>
                   <p style={{ maxWidth: 460 }}>
                     {t('Synthesizes all workspace files into an executive briefing covering Strategic Highlights, Risk Matrix, and Action Items.')}
@@ -396,7 +397,7 @@ export default function StudioModal({
                     {results.study_guide.quiz.map((q, idx) => (
                       <div key={idx} className={styles.quizCard}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#818cf8', textTransform: 'uppercase' }}>Question {idx + 1}</span>
+                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#b78cff', textTransform: 'uppercase' }}>Question {idx + 1}</span>
                           <button
                             className={styles.revealBtn}
                             onClick={() => setRevealedQuiz(prev => ({ ...prev, [idx]: !prev[idx] }))}

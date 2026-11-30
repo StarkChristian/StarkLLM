@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Plug, Download, FolderOpen, AlertTriangle, CheckCircle, Loader, OctagonX, Package, ListChecks } from 'lucide-react';
 import styles from './Settings.module.css';
 import McpServers, { TierBadge } from './McpServers';
-import { t, language } from '../i18n';
+import { t, language, locale } from '../i18n';
 import { connectionsBridge, initialValues, missingRequired, formatBytes } from '../utils/connections';
 import { mcpBridge } from '../utils/mcpBridge';
+import { day, UI_LOCALE } from '../utils/locale';
+import { isolate } from '../utils/bidi';
 
 // Settings › Connections (docs/connections.md): popular apps through MCP with a few clicks. The desktop app installs
 // the pinned package with its own runtimes, keeps secrets in Windows Credential Manager and starts the server with all
@@ -165,11 +167,11 @@ function BundlePreview({ preview, onDone, onCancel }) {
     <div style={{ border: '1px solid var(--border-color)', borderRadius: 8, padding: '0.8rem', marginTop: '0.6rem' }}>
       <strong>{m.name}</strong> <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{t('Version {version}', { version: m.version })}</span>
       {m.description && <p style={{ margin: '0.3rem 0', fontSize: '0.88rem' }}>{m.description}</p>}
-      <ul style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0.3rem 0', paddingLeft: '1.1rem' }}>
-        {m.author && <li>{t('From: {author}', { author: m.author })}</li>}
-        {m.license && <li>{t('Licence: {license}', { license: m.license })}</li>}
+      <ul style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', margin: '0.3rem 0', paddingInlineStart: '1.1rem' }}>
+        {m.author && <li>{t('From: {author}', { author: isolate(m.author) })}</li>}
+        {m.license && <li>{t('Licence: {license}', { license: isolate(m.license) })}</li>}
         <li>{t('Runs with: {type}', { type: m.serverType })} · <code>{[m.command, ...m.args].join(' ').slice(0, 200)}</code></li>
-        <li>{t('{count} files, {size} unpacked', { count: m.fileCount, size: formatBytes(m.unpackedSize) })}</li>
+        <li>{t('{count} files, {size} unpacked', { count: m.fileCount, size: formatBytes(m.unpackedSize, UI_LOCALE) })}</li>
       </ul>
       {m.tools.length > 0 && (
         <>
@@ -203,7 +205,7 @@ function AuditLog() {
     const r = await mcp.audit(100);
     setRows((r && r.entries) || []);
   };
-  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes) }) : e.outcome === 'refused' ? t('refused') : t('error'));
+  const outcome = (e) => (e.outcome === 'ok' ? t('{size} returned', { size: formatBytes(e.resultBytes, UI_LOCALE) }) : e.outcome === 'refused' ? t('refused') : t('error'));
   return (
     <div style={{ marginTop: '0.8rem' }}>
       <button type="button" className="btn-secondary" onClick={toggle}><ListChecks size={14} /> {rows ? t('Hide the call log') : t('Show the call log')}</button>
@@ -216,7 +218,7 @@ function AuditLog() {
             <tbody>
               {rows.map((e, i) => (
                 <tr key={`${e.time}-${i}`} style={{ borderTop: '1px solid var(--border-color)' }}>
-                  <td style={{ padding: '2px 6px', whiteSpace: 'nowrap' }}>{new Date(e.time).toLocaleString(language())}</td>
+                  <td style={{ padding: '2px 6px', whiteSpace: 'nowrap' }}>{new Date(e.time).toLocaleString(locale())}</td>
                   <td style={{ padding: '2px 6px' }}>{e.server}</td>
                   <td style={{ padding: '2px 6px' }}><code>{e.tool}</code></td>
                   <td style={{ padding: '2px 6px' }}><TierBadge tier={e.tier} /></td>
@@ -306,8 +308,8 @@ export default function ConnectionsPanel() {
             </div>
             <span style={{ fontSize: '0.86rem' }}>{e.description}</span>
             <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              {t('Publisher: {name}', { name: e.publisher })} · {t('Licence: {license}', { license: e.license })}
-              {e.lastUpdate ? ` · ${t('Last update: {date}', { date: e.lastUpdate })}` : ''}
+              {t('Publisher: {name}', { name: isolate(e.publisher) })} · {t('Licence: {license}', { license: isolate(e.license) })}
+              {e.lastUpdate ? ` · ${t('Last update: {date}', { date: day(e.lastUpdate) || e.lastUpdate })}` : ''}
             </span>
             {e.needsApp && <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{t('Needs: {app}', { app: e.needsApp })}</span>}
             <div style={{ marginTop: 'auto', paddingTop: 6, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>

@@ -94,7 +94,7 @@
 /* ── Master List (Left) ── */
 .masterList {
   width: 320px;
-  border-right: 1px solid var(--border-color);
+  border-inline-end: 1px solid var(--border-color);
   background: var(--bg-hover);
   display: flex;
   flex-direction: column;
@@ -123,7 +123,7 @@
   padding: 14px 20px;
   cursor: pointer;
   transition: all 0.15s ease;
-  border-left: 3px solid transparent;
+  border-inline-start: 3px solid transparent;
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 }
 
@@ -132,8 +132,8 @@
 }
 
 .docItemActive {
-  background: rgba(99, 102, 241, 0.08) !important;
-  border-left-color: var(--accent-bright);
+  background: rgba(140, 20, 252, 0.08) !important;
+  border-inline-start-color: var(--accent-bright);
 }
 
 .docItemIconWrap {
@@ -150,14 +150,14 @@
 }
 
 .docItemActive .docItemIconWrap {
-  background: rgba(99, 102, 241, 0.15);
+  background: rgba(140, 20, 252, 0.15);
   color: var(--accent-bright);
 }
 
 .statusDotIndexed, .statusDotMissing {
   position: absolute;
   bottom: -2px;
-  right: -2px;
+  inset-inline-end: -2px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -429,7 +429,7 @@
   word-break: break-word;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85rem;
-  line-height: 1.6;
+  line-height: calc(1.6 * var(--lh-scale, 1));
   color: var(--text-secondary);
 }
 

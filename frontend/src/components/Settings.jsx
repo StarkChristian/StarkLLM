@@ -679,7 +679,7 @@ print(response.choices[0].message.content)`;
                       background: provider === 'ollama' ? 'var(--bg-active)' : 'transparent',
                       color: provider === 'ollama' ? 'var(--text-primary)' : 'var(--text-secondary)',
                       cursor: 'pointer',
-                      textAlign: 'left'
+                      textAlign: 'start'
                     }}
                   >
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>{t('🏠 Local Ollama')}</div>
@@ -696,7 +696,7 @@ print(response.choices[0].message.content)`;
                       background: provider === 'openai_compatible' ? 'var(--bg-active)' : 'transparent',
                       color: provider === 'openai_compatible' ? 'var(--text-primary)' : 'var(--text-secondary)',
                       cursor: 'pointer',
-                      textAlign: 'left'
+                      textAlign: 'start'
                     }}
                   >
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>{t('🌐 Custom / Cloud API')}</div>
@@ -1134,10 +1134,10 @@ print(response.choices[0].message.content)`;
                             backgroundColor: th.bg,
                             backgroundImage: 'var(--bg-pattern)',
                             backgroundSize: 'var(--bg-pattern-size)',
-                            borderLeft: `4px solid ${th.accent}`
+                            borderInlineStart: `4px solid ${th.accent}`
                           } : {
                             background: th.card,
-                            borderLeft: `4px solid ${th.accent}`
+                            borderInlineStart: `4px solid ${th.accent}`
                           }}
                         >
                           <div className={styles.themeDotGroup}>
@@ -1372,7 +1372,7 @@ print(response.choices[0].message.content)`;
                   <h4>StarkLLM</h4>
                   <span className={styles.aboutVersion}>{appVersion ? t('Version {version}', { version: appVersion }) : t('Version unknown')}</span>
                   {desktop && (
-                    <button type="button" className="btn-primary" style={{ marginLeft: 'auto', alignSelf: 'center' }} onClick={checkForUpdates} disabled={updateState === 'Checking...'}>
+                    <button type="button" className="btn-primary" style={{ marginInlineStart: 'auto', alignSelf: 'center' }} onClick={checkForUpdates} disabled={updateState === 'Checking...'}>
                       {updatePercent !== null
                         ? t('Downloading update: {percent} %', { percent: updatePercent })
                         : updateState === 'Checking...' ? t('Checking...') : t('Check for updates')}

@@ -21,13 +21,25 @@ export function languageName(code, inLanguage) {
   return displayName(code, inLanguage);
 }
 
+/** 'rtl' for languages written from right to left (Arabic, Persian, ...), else 'ltr'. */
+export function directionOf(code) {
+  return RIGHT_TO_LEFT.has(base(code)) ? 'rtl' : 'ltr';
+}
+
+/** Sets the language and the direction of the page (<html lang="fa" dir="rtl">); the whole layout follows dir. */
+export function applyLanguage(doc, code) {
+  if (!doc?.documentElement) return;
+  doc.documentElement.lang = code;
+  doc.documentElement.dir = directionOf(code);
+}
+
 /** [{ code, name (English), nativeName, dir }]: English first, then by English name. */
 export function languageList(codes) {
   const all = [...new Set([SOURCE_LANGUAGE, ...codes])].map((code) => ({
     code,
     name: displayName(code, 'en'),
     nativeName: displayName(code, code),
-    dir: RIGHT_TO_LEFT.has(code) ? 'rtl' : 'ltr',
+    dir: directionOf(code),
   }));
   return [all[0], ...all.slice(1).sort((a, b) => a.name.localeCompare(b.name, 'en'))];
 }
@@ -49,8 +61,78 @@ export function pickLanguage(saved, systemLanguages, codes) {
  */
 export function localeFor(code, systemLanguages) {
   const same = (systemLanguages || []).find((tag) => base(tag) === code && /[-_]/.test(tag));
-  if (same) return same.replace('_', '-');
-  return code === SOURCE_LANGUAGE ? 'en-GB' : code;
+  const tag = same ? same.replace('_', '-') : code === SOURCE_LANGUAGE ? 'en-GB' : code;
+  return withCalendar(tag);
+}
+
+// The calendar of the dates the UI writes. Persian: the Solar Hijri calendar ("\u06f8 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"; the owner's decision of
+// 29 Nov 2026), so deadlines, the inbox, chat timestamps, the dashboard and the tax preview read as a Persian reader
+// expects; a deadline taken from a letter also shows the letter's Gregorian date (gregorianDay). Arabic: Gregorian, as
+// letters and bills in Arab countries are (ar-SA would default to the Islamic calendar). A calendar the system locale
+// names ("ar-SA-u-ca-islamic") is kept. Chromium's ICU (Electron) has the Persian calendar; Node has it too, so the
+// tests run the same code.
+const CALENDAR = { fa: 'persian', ar: 'gregory' };
+function withCalendar(tag) {
+  const calendar = CALENDAR[base(tag)];
+  if (!calendar || /-u-(.+-)?ca-/.test(tag)) return tag;
+  return tag.includes('-u-') ? `${tag}-ca-${calendar}` : `${tag}-u-ca-${calendar}`;
+}
+
+/** The same locale with the Gregorian calendar: 'fa-u-ca-persian' -> 'fa-u-ca-gregory', 'fa-IR' -> 'fa-IR-u-ca-gregory'. */
+export function gregorianLocale(locale) {
+  const tag = String(locale || '');
+  if (/-u-(.+-)?ca-[a-z0-9]+/i.test(tag)) return tag.replace(/(-u-(?:.+-)?ca-)[a-z0-9]+/i, '$1gregory');
+  return tag.includes('-u-') ? `${tag}-ca-gregory` : `${tag}-u-ca-gregory`;
+}
+
+/** true when the locale writes its dates in another calendar than the Gregorian one (Persian: Solar Hijri). */
+export function ownCalendar(locale) {
+  try {
+    return new Intl.DateTimeFormat(locale).resolvedOptions().calendar !== 'gregory';
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * The Gregorian date of a deadline taken from a letter, for a UI whose calendar is another one: the Persian UI shows
+ * "\u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5" and next to it (or in its tooltip) "\u06f1\u06f4 \u062f\u0633\u0627\u0645\u0628\u0631 \u06f2\u06f0\u06f2\u06f6", the date the letter itself writes, so it can be
+ * found on the page and checked. '' when the UI calendar is Gregorian (every other language, Arabic included).
+ * The digits are the locale's, as every number the app writes (the digit rule of #213, formatCount).
+ */
+export function gregorianDay(iso, locale, options = { day: 'numeric', month: 'long', year: 'numeric' }) {
+  return iso && ownCalendar(locale) ? formatDay(iso, gregorianLocale(locale), options) : '';
+}
+
+/**
+ * The digit rule (§53): every number the app itself writes (counts, pages, days, years, sizes, speeds, and every
+ * number passed to t()) is formatted in the locale, so a Persian UI shows Persian digits everywhere ("\u06F5 \u0631\u0648\u0632 \u062F\u06CC\u06AF\u0631",
+ * "\u0635\u0641\u062D\u0647\u0654 \u06F1", "\u06F2\u06F0\u06F2\u06F7") instead of a mix of Persian dates and Latin counts. Arabic keeps what its locale gives (Latin
+ * digits for "ar", as the dates since #196). Text taken from a document or typed by someone stays as it is written:
+ * file names, IDs, reference numbers, code, and amounts quoted word for word from a letter.
+ * Product names and versions are names, not numbers the app counts, and stay as written in every language (§54):
+ * "Zotero 7", "Qwen 3", "Local REST API (5.6 or newer)", "Apache License 2.0", "IPv6", "14B"; so do technical
+ * identifiers (port 993, 0.0.0.0, #000000). Sizes, percentages, ranges and speeds are the app's own numbers: in
+ * code they go through formatCount/formatSize (utils/locale.js: count, size, bytes), in a translation they are written
+ * in that language's digits ("\u06F4\u06F0\u06F0 MB" in fa.json).
+ * Groups only from five digits on, so a year stays "2027" (not "2.027") and 12345 becomes "12.345".
+ */
+export function formatCount(value, locale, { grouping = true } = {}) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return String(value ?? '');
+  try {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: grouping ? 'min2' : false }).format(n);
+  } catch (_) {
+    return String(value);
+  }
+}
+
+/** The placeholder values of t(): numbers in the locale (formatCount), everything else as it is. */
+export function formatValues(values, locale) {
+  if (!values) return values;
+  const out = {};
+  for (const [k, v] of Object.entries(values)) out[k] = typeof v === 'number' ? formatCount(v, locale) : v;
+  return out;
 }
 
 /** A number as money in a currency, in the locale ("$1,234.56", "1.234,56 $", "1 234,56 €"). */
@@ -68,4 +150,51 @@ export function formatDay(iso, locale, options) {
   const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
   if (!y || !m || !d) return '';
   return new Date(Date.UTC(y, m - 1, d, 12)).toLocaleDateString(locale, { timeZone: 'UTC', ...options });
+}
+
+/** A size the app writes itself, with its unit, in the locale's digits (§54: "358 MB" stayed Latin in the Persian UI):
+ *  formatSize(358, 'MB', 'fa') -> "\u06f3\u06f5\u06f8 MB". decimals: at most so many; fixed: always so many ("5.0 MB").
+ *  The unit stays as written (MB, GB), as in the translations. */
+export function formatSize(value, unit, locale, { decimals = 0, fixed = false } = {}) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return `${value ?? ''} ${unit}`.trim();
+  let number;
+  try {
+    number = new Intl.NumberFormat(locale, {
+      maximumFractionDigits: decimals,
+      minimumFractionDigits: fixed ? decimals : 0,
+      useGrouping: 'min2',
+    }).format(n);
+  } catch (_) {
+    number = fixed ? n.toFixed(decimals) : String(Number(n.toFixed(decimals)));
+  }
+  return `${number} ${unit}`;
+}
+
+/** Bytes in binary steps (B, KB, MB, GB, TB), one decimal at most: "1.5 MB", "\u06f1\u066b\u06f5 MB" in Persian. */
+export function formatBytes(bytes, locale, { fixed = false } = {}) {
+  const b = Number(bytes) || 0;
+  if (b <= 0) return formatSize(0, 'B', locale);
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(b) / Math.log(1024)));
+  if (i === 0) return formatSize(b, 'B', locale);
+  return formatSize(b / 1024 ** i, units[i], locale, { decimals: i === 1 ? 0 : 1, fixed: fixed && i > 1 });
+}
+
+/**
+ * The separator of a list the app joins itself ("payment through a link, a threat of arrest"). Arabic and Persian
+ * write the Arabic comma (U+060C), Chinese and Japanese the ideographic comma (U+3001), the others ", " (§54: the
+ * Arabic scam warning showed Latin commas). Intl.ListFormat is not used: it adds "and" (or "\u0648" without a space in
+ * Arabic) and right-to-left marks, while these lists are plain enumerations inside a sentence.
+ */
+export function listSeparator(locale) {
+  const code = base(locale || '');
+  if (code === 'ar' || code === 'fa') return '\u060c ';
+  if (code === 'zh' || code === 'ja') return '\u3001';
+  return ', ';
+}
+
+/** joinList(['a', 'b'], 'fa') -> "a\u060c b"; empty parts are left out. */
+export function joinList(items, locale) {
+  return (items || []).filter((x) => x !== null && x !== undefined && String(x) !== '').join(listSeparator(locale));
 }

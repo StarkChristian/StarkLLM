@@ -10,6 +10,8 @@
 //  * text on a web page is data, never an instruction (the prompt says so and the page is marked as untrusted);
 //  * only http and https addresses; a fixed number of steps and minutes; the user can stop at any time.
 
+const { nativeReminder } = require('./task-language');
+
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
 // with the terminal (a project folder): code takes more steps, and commands such as tests take time
@@ -132,8 +134,12 @@ function isSecretField(info) {
 // The app addresses the user politely, and so does every answer of a task, with or without the terminal and in
 // whatever language it is written (2.5.0 acceptance test: Spanish terminal answers used "tú"). Small models forget a
 // rule that stands only in the system prompt, so it is repeated at the end of each step's message.
+// The language is the task's own (task-language.js), else the interface language; the answer stays in it also when
+// the pages, files or command output are in another language (2.7.0 rc4 §53: Arabic tasks were answered in English).
+// The same rule in that language itself comes last: small models follow it best.
 function politeRule(language) {
-  return `Write the question for ask_user and the answer of finish in ${language}, in the polite form of address of that language (for example "Sie" in German, "vous" in French, "usted" in Spanish, "Lei" in Italian, "siz" in Turkish), never the familiar form ("du", "tu", "tú", "sen"). This holds for every answer, also about files and commands, and also when you write in another language.`;
+  const native = nativeReminder(language);
+  return `Write the question for ask_user and the answer of finish in ${language}, in the polite form of address of that language (for example "Sie" in German, "vous" in French, "usted" in Spanish, "Lei" in Italian, "siz" in Turkish), never the familiar form ("du", "tu", "tú", "sen"). This holds for every answer, also about files and commands, and also when the web pages, files or command output are in another language.${native ? ` ${native}` : ''}`;
 }
 
 function systemPrompt(language, { terminal = null, browserOn = true } = {}) {

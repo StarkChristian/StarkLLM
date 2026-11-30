@@ -1,4 +1,5 @@
 // Settings › Connections (docs/connections.md): only in the desktop app, which installs and starts the connections.
+import { formatBytes as formatBytesIn } from '../i18n/locales.js';
 export const connectionsBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.connections) || null;
 export const hasConnections = () => Boolean(connectionsBridge());
 
@@ -18,13 +19,9 @@ export function missingRequired(fields, values) {
   return (fields || []).filter((f) => f.required && f.kind !== 'checkbox' && !String((values || {})[f.id] ?? '').trim()).map((f) => f.id);
 }
 
-// 12345 -> "12 KB"
-export function formatBytes(n) {
-  const b = Number(n) || 0;
-  if (b < 1024) return `${b} B`;
-  if (b < 1024 * 1024) return `${Math.round(b / 1024)} KB`;
-  if (b < 1024 * 1024 * 1024) return `${(b / 1024 / 1024).toFixed(1)} MB`;
-  return `${(b / 1024 / 1024 / 1024).toFixed(1)} GB`;
+// 12345 -> "12 KB", in the locale's digits
+export function formatBytes(n, locale = 'en') {
+  return formatBytesIn(n, locale, { fixed: true });
 }
 
 // the order of the tool list: what reads first, what runs or deletes last, what is always off at the end

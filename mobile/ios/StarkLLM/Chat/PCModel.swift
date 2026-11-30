@@ -1,0 +1,352 @@
+import Foundation
+import Observation
+import StarkCore
+import StarkLink
+
+/// A chat with the workspace it belongs to (the home screen's "Recent")
+struct RecentChat: Identifiable, Equatable, Sendable {
+    let workspace: Workspace
+    let chat: ChatSummary
+    var id: Int { chat.id }
+}
+
+/// The paired PC in use: whether it answers, its workspaces and chats, and the choices for asking (the Android app's
+/// `AppViewModel.kt`, the parts for home and chat).
+@MainActor @Observable
+final class PCModel {
+    let pc: PairedPC
+    let service: ChatService
+    private(set) var hello: Hello?
+    private(set) var workspaces: [Workspace]?
+    private(set) var recent: [RecentChat] = []
+    private(set) var chats: [Int: [ChatSummary]] = [:]
+    private(set) var deadlines: [Deadline]? { didSet { if let deadlines { onDeadlines?(deadlines) } } }
+    /// the deadlines were read or changed (the widget)
+    var onDeadlines: (([Deadline]) -> Void)?
+    private(set) var models: [String] = []
+    private(set) var busy = false
+    var notice: String?
+    /// a short confirmation (not an error)
+    var info: String?
+    /// the questions that wait for this PC, oldest first
+    private(set) var waiting: [QueuedQuestion] = []
+    /// the waiting question that is being sent right now
+    private(set) var queueSending: String?
+    /// waiting questions the PC answered since the app was opened
+    var answered: [Answered] = []
+    /// the chat on the screen: an answer to one of its waiting questions is shown at once
+    weak var shownChat: ChatModel?
+    /// the chat whose answer is coming in: one at a time, and it goes on when its screen is left
+    var answering: ChatModel?
+
+    /// the document or photo that is being sent, one at a time
+    var upload: UploadModel?
+
+    var workspaceID: Int { didSet { prefs.set(workspaceID, forKey: key("workspace")) } }
+    var model: String? { didSet { prefs.set(model, forKey: key("model")) } }
+    var useKnowledgeBase: Bool { didSet { prefs.set(useKnowledgeBase, forKey: key("kb")) } }
+
+    private let prefs: UserDefaults
+    private let onUnpaired: () -> Void
+    private let queue: QuestionQueue?
+    private let retryEvery: Duration
+    private var retry: Task<Void, Never>?
+    private var active = true
+    private var gone = false
+    private var loads = 0
+    /// kept as long as the model lives
+    var networkWatch: NetworkWatch?
+
+    init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
+         retryEvery: Duration = .seconds(30), onUnpaired: @escaping () -> Void = {}) {
+        self.pc = pc
+        self.queue = queue
+        self.retryEvery = retryEvery
+        self.service = service
+        self.prefs = prefs
+        self.onUnpaired = onUnpaired
+        workspaceID = prefs.integer(forKey: "ask.workspace.\(pc.id)")
+        model = prefs.string(forKey: "ask.model.\(pc.id)")
+        useKnowledgeBase = prefs.bool(forKey: "ask.kb.\(pc.id)")
+        waiting = queue?.forPC(pc.id) ?? []
+        waitForPC()
+    }
+
+    /// the model of a paired PC with its real connection
+    static func live(_ pc: PairedPC, store: LinkStore, queue: QuestionQueue, onUnpaired: @escaping () -> Void) -> PCModel? {
+        let box = WeakModel()
+        guard let link = store.link(to: pc, onRoute: { route in Task { @MainActor in box.model?.routeChanged(route) } })
+        else { return nil }
+        let model = PCModel(pc: pc, service: link, queue: queue, onUnpaired: onUnpaired)
+        box.model = model
+        model.networkWatch = NetworkWatch(link)
+        return model
+    }
+
+    @MainActor private final class WeakModel { weak var model: PCModel? }
+
+    private func key(_ name: String) -> String { "ask.\(name).\(pc.id)" }
+
+    var workspace: Workspace? { workspaces?.first { $0.id == workspaceID } ?? workspaces?.first }
+
+    /// "ask" phones may ask; deleting a chat needs "work" or "manage"
+    var canSend: Bool { hello?.level == "work" || hello?.level == "manage" }
+
+    /// the PC answers: how it is reached, for the line under its name
+    var connectionText: String {
+        guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
+        switch hello.route {
+        case .home: return String(localized: "connected")
+        case .direct: return String(localized: "connected_away_direct")
+        case .relay: return String(localized: "connected_away")
+        }
+    }
+
+    func routeChanged(_ route: Route) {
+        hello?.via = route.rawValue
+        hello?.viaRelay = route == .relay
+    }
+
+    /// the pairing ends: nothing of this PC stays in the settings, and its waiting questions are dropped
+    func forgetChoices() {
+        gone = true
+        retry?.cancel()
+        queue?.removePC(pc.id)
+        answering?.stop()
+        upload?.cancel()
+        for name in ["workspace", "model", "kb"] { prefs.removeObject(forKey: key(name)) }
+    }
+
+    // MARK: loading
+
+    private func request(_ block: () async throws -> Void) async {
+        loads += 1
+        busy = true
+        notice = nil
+        do {
+            try await block()
+        } catch {
+            failed(error)
+        }
+        loads -= 1
+        busy = loads > 0
+    }
+
+    func failed(_ error: Error) {
+        if error is CancellationError || Task.isCancelled { return }
+        let problem = (error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)
+        notice = PairingModel.text(for: problem)
+        if [.unreachable, .unreachableAway, .wrongPC].contains(problem) { hello = nil }
+        // only the paired PC's own "not-paired" removes the pairing; another device at its address does not
+        if problem.removesPairing { onUnpaired() }
+    }
+
+    func refresh() async {
+        await request {
+            let h = try await service.hello()
+            hello = h
+            guard h.signedIn else {
+                notice = PairingModel.text(for: .notSignedIn)
+                return
+            }
+            let list = try await service.workspaces()
+            workspaces = list
+            if let m = try? await service.models() { models = m }
+            if let d = try? await service.deadlines() { deadlines = d.deadlines }
+            await loadRecent()
+            Task { await sendWaiting() }
+        }
+    }
+
+    /// the newest chats of all workspaces (at most 8 workspaces are asked)
+    func loadRecent() async {
+        guard let workspaces else { return }
+        let service = self.service
+        let found = await withTaskGroup(of: [RecentChat].self) { group in
+            for ws in workspaces.prefix(8) {
+                group.addTask { ((try? await service.chats(workspaceID: ws.id)) ?? []).map { RecentChat(workspace: ws, chat: $0) } }
+            }
+            var all: [RecentChat] = []
+            for await list in group { all += list }
+            return all
+        }
+        recent = Array(found.sorted { $0.chat.createdAt > $1.chat.createdAt }.prefix(8))
+    }
+
+    func loadChats(_ workspace: Workspace) async {
+        await request { chats[workspace.id] = try await service.chats(workspaceID: workspace.id) }
+    }
+
+    func delete(_ chat: ChatSummary, in workspace: Workspace) async {
+        await request {
+            try await service.deleteChat(chatID: chat.id)
+            chats[workspace.id]?.removeAll { $0.id == chat.id }
+            recent.removeAll { $0.chat.id == chat.id }
+        }
+    }
+
+    // MARK: questions that wait for the PC
+
+    private func readWaiting() { waiting = queue?.forPC(pc.id) ?? [] }
+
+    /// false: there is no queue, or it is full (the question then stays in the field)
+    func keep(_ request: ChatRequest, in workspace: Workspace) -> Bool {
+        let q = QueuedQuestion(pcID: pc.id, workspaceID: workspace.id, workspaceName: workspace.name, chatID: request.chatID,
+                               text: request.message, model: request.model, useKnowledgeBase: request.useKnowledgeBase,
+                               language: request.language)
+        guard !gone, queue?.add(q) == true else { return false }
+        readWaiting()
+        hello = nil
+        notice = nil
+        info = String(localized: "queue_saved_ios")
+        waitForPC()
+        return true
+    }
+
+    func cancelWaiting(_ id: String) {
+        if queueSending == id { return }      // on its way already: the answer comes as usual
+        queue?.remove(id)
+        readWaiting()
+    }
+
+    /// The app is open or left. Nothing is sent while it is left; open again, the PC is asked at once.
+    func setActive(_ now: Bool) {
+        guard now != active else { return }
+        active = now
+        guard now else { return }
+        queue?.recoverInterrupted(except: queueSending)
+        readWaiting()
+        waitForPC()
+        if waiting.contains(where: { !$0.failed }) { Task { await tryWaiting() } }
+    }
+
+    /// While questions wait and the app is open: asks the PC every half minute whether it can be reached again (only the
+    /// small hello, to the paired PC); then everything is read again and the questions are sent.
+    private func waitForPC() {
+        guard retry == nil, !gone, waiting.contains(where: { !$0.failed }) else { return }
+        let every = retryEvery
+        retry = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: every)
+                guard let self, !Task.isCancelled, self.waiting.contains(where: { !$0.failed }) else { break }
+                await self.tryWaiting()
+            }
+            self?.retry = nil
+        }
+    }
+
+    private func tryWaiting() async {
+        guard active, !gone else { return }
+        if hello != nil { return await sendWaiting() }
+        guard (try? await service.hello()) != nil, !gone else { return }
+        await refresh()
+    }
+
+    /// Sends the waiting questions of this PC, one after the other; stops when the PC cannot be reached again
+    func sendWaiting() async {
+        guard let queue, queueSending == nil else { return }
+        for q in queue.forPC(pc.id) where !q.failed {
+            // one answer at a time: the PC's model is busy while another answer is coming in (the next round goes on)
+            guard active, !gone, answering == nil, queueSending == nil else { break }
+            // cancelled meanwhile (the list is the one from the start)
+            guard queue.forPC(pc.id).contains(where: { $0.id == q.id }) else { continue }
+            // written down first: if the app ends while it is being sent, it is not sent a second time
+            guard queue.setSending(q.id, true) else { break }
+            queueSending = q.id
+            let reached = ChatIDBox()
+            var goOn = true
+            do {
+                let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
+                                          model: q.model, useKnowledgeBase: q.useKnowledgeBase)
+                let id = try await service.ask(request, onChat: { reached.set($0) }, onText: { _ in })
+                await arrived(q, chatID: id)
+            } catch {
+                let problem = error as? APIError
+                if let id = reached.value, id > 0 {
+                    await arrived(q, chatID: id)      // the PC has the question; its chat shows how far the answer came
+                } else if problem?.keepsForLater == true {
+                    _ = queue.setSending(q.id, false)
+                    hello = nil
+                    goOn = false
+                } else {
+                    queue.markFailed(q.id)
+                    if problem?.problem.removesPairing == true { failed(error); goOn = false }
+                }
+            }
+            queueSending = nil
+            if gone { return }
+            readWaiting()
+            if !goOn { break }
+        }
+        waitForPC()
+    }
+
+    private func arrived(_ q: QueuedQuestion, chatID: Int) async {
+        guard !gone else { return }
+        queue?.remove(q.id)
+        let ws = workspaces?.first { $0.id == q.workspaceID } ?? Workspace(id: q.workspaceID, name: q.workspaceName)
+        answered.append(Answered(id: q.id, workspace: ws, chatID: chatID, question: q.text))
+        if let shownChat, shownChat.chatID == chatID { await shownChat.reload() }
+        await loadRecent()
+    }
+
+    /// the chat's id as soon as the PC answered
+    private final class ChatIDBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var id: Int?
+        func set(_ v: Int) { lock.withLock { id = v } }
+        var value: Int? { lock.withLock { id } }
+    }
+
+    // MARK: deadlines
+
+    func loadDeadlines() async {
+        await request { deadlines = try await service.deadlines().deadlines }
+    }
+
+    /// the deadline moves only after the PC agreed
+    func setDone(_ d: Deadline, _ done: Bool) async {
+        await request {
+            do {
+                try await service.setDeadlineDone(key: d.key, done: done)
+            } catch {
+                if let now = try? await service.deadlines() { deadlines = now.deadlines }     // the PC is the authority
+                throw error
+            }
+            if let i = deadlines?.firstIndex(where: { $0.key == d.key }) { deadlines?[i].done = done }
+        }
+    }
+
+    /// after a new document was read; without a notice when it does not work
+    func refreshDeadlines() async {
+        if let d = try? await service.deadlines() { deadlines = d.deadlines }
+    }
+
+    // MARK: sending documents and photos
+
+    func send(_ file: UploadFile, to workspace: Workspace) {
+        guard upload?.isSending != true else {
+            file.delete()
+            return
+        }
+        upload?.cancel()      // the one before was sent; the PC goes on reading it
+        let next = UploadModel(name: file.name, workspace: workspace)
+        upload = next
+        next.start(file, pc: self)
+    }
+
+    // MARK: chats
+
+    func newChat(in workspace: Workspace) -> ChatModel { ChatModel(pc: self, workspace: workspace) }
+
+    /// the chat as it is on the PC; the one whose answer is coming in is shown as it stands
+    func open(_ chat: ChatSummary, in workspace: Workspace) -> ChatModel {
+        if let answering, answering.chatID == chat.id { return answering }
+        return ChatModel(pc: self, workspace: workspace, chatID: chat.id, title: chat.title)
+    }
+
+    /// the language of the app: the PC answers in the language of the question, else in this one
+    nonisolated static var language: String? {
+        Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" }) }
+    }
+}

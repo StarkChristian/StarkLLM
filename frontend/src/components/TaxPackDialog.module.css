@@ -68,7 +68,7 @@
   gap: 14px;
 }
 
-.note, .summary, .hint { margin: 0; color: var(--text-secondary); line-height: 1.5; }
+.note, .summary, .hint { margin: 0; color: var(--text-secondary); line-height: calc(1.5 * var(--lh-scale, 1)); }
 .summary { color: var(--text-primary); font-weight: 600; }
 .hint { font-size: 0.8rem; color: var(--text-muted); }
 .muted { color: var(--text-muted); font-size: 0.78rem; }
@@ -105,13 +105,13 @@
 .tableWrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .table th,
-.table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+.table td { padding: 6px 8px; text-align: start; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
 .table th { color: var(--text-secondary); font-weight: 600; background: var(--bg-card); position: sticky; top: 0; }
 .table tr:last-child td { border-bottom: none; }
 .excluded td { color: var(--text-muted); }
 .excluded td:nth-child(3) { text-decoration: line-through; }
 .nowrap { white-space: nowrap; }
-.amount { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.amount { white-space: nowrap; text-align: end; font-variant-numeric: tabular-nums; }
 .reason { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
 
 .badgeDanger,
@@ -127,7 +127,7 @@
 }
 .badgeDanger { background: var(--danger-bg, rgba(220, 38, 38, 0.15)); color: var(--danger, #dc2626); }
 .badgeMuted { background: var(--bg-hover); color: var(--text-secondary); }
-.badgeAi { background: var(--accent-soft, rgba(99, 102, 241, 0.15)); color: var(--accent-bright); }
+.badgeAi { background: var(--accent-soft, rgba(140, 20, 252, 0.15)); color: var(--accent-bright); }
 
 .protect {
   display: flex;
@@ -139,12 +139,12 @@
   background: var(--bg-card);
 }
 
-.warning { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--warning, #b45309); line-height: 1.5; }
+.warning { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--warning, #b45309); line-height: calc(1.5 * var(--lh-scale, 1)); }
 .warning svg { flex-shrink: 0; margin-top: 3px; }
 .error { margin: 0; color: var(--danger, #dc2626); }
 .success { margin: 0; color: var(--success, #15803d); }
 
-.actions { display: flex; gap: 8px; margin-left: auto; }
+.actions { display: flex; gap: 8px; margin-inline-start: auto; }
 
 .srOnly {
   position: absolute;

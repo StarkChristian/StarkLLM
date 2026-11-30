@@ -14,6 +14,7 @@ import re
 from typing import Iterable, Iterator, Optional
 
 from app.services.language_detect import script_weights
+from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
 
@@ -52,13 +53,19 @@ _LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
 _WORD = re.compile(r"[^\W_]+", re.U)
 _CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿가-힯]")
 
+# the label the prompt puts before each retrieved passage (api/chat.py): "[Document: a.pdf (Page 1)]",
+# "[Personal KB Document: ...]", "[Summary of a.pdf, ...]"; at the start of a line it begins a raw copy of the context
+_PASSAGE_LABEL = re.compile(r"^[\s>*_\-•]*\[(?:Personal KB Document|Document|Summary of)\b[^\]\n]*\]\s*")
+
 # the end of a sentence: the unit the sanitizer decides on (a streamed answer comes out sentence by sentence)
-_UNIT_END = re.compile(r"\n|[.!?:](?=\s)|[。！？]")
+# (not the colon of a passage label "[Document: a.pdf]": the label and its text are one unit, §54)
+_UNIT_END = re.compile(r"\n|(?<!\[Document)[.!?:](?=\s)|[。！？]")
 
 ECHO_MIN_WORDS = 8          # a sentence this long (in words) is checked against the instructions
 ECHO_MIN_CJK = 16           # ...or this long in Chinese, Japanese or Korean characters
 SHINGLE = 5                 # words per shingle
 ECHO_SHARE = 0.6            # this share of its shingles in the instructions: the sentence is copied from them
+COPY_SHARE = 0.85           # ...after a passage label: this share of its shingles in the passages (the copy goes on)
 
 
 def _norm(text: str) -> str:
@@ -70,12 +77,17 @@ def _shingles(words, n=SHINGLE):
 
 
 class AnswerSanitizer:
-    def __init__(self, instructions: str = "", language: Optional[str] = None):
+    def __init__(self, instructions: str = "", language: Optional[str] = None, passages: str = ""):
         """instructions: the instruction text of the prompt WITHOUT the user's documents, web results or memory (an
-        answer may quote those); language: the answer language ("Chinese"), or None."""
+        answer may quote those); language: the answer language ("Chinese"), or None; passages: the document passages
+        of the prompt (a raw copy of them is not an answer, §54)."""
         self.language = language
         self.instructions = _norm(instructions)
         self.inst_shingles = _shingles(self.instructions.split()) if self.instructions else set()
+        self.passages = _norm(passages)
+        self._passage_shingles = None
+        self.copying = False       # inside a copy of a passage ("[Document: ...]" and its text)
+        self.copied = False        # something was left out as a raw copy of a passage
         self.buf = ""
         self.in_think = False
         self.started = False       # something of the answer was given out
@@ -96,7 +108,7 @@ class AnswerSanitizer:
         if not self.started and self.dropped:
             # the whole answer looked like reasoning: better a cleaned answer than none
             rest = "".join(self.dropped)
-            rest = rest.replace(_OPEN, "").replace(_CLOSE, "")
+            rest = strip_markers(rest.replace(_OPEN, "").replace(_CLOSE, ""))
             kept = [ln for ln in rest.split("\n") if ln.strip() and not self._echo(ln) and not _STRONG.match(ln)]
             out += "\n".join(kept).strip() or ""
             self.started = bool(out.strip())
@@ -157,6 +169,9 @@ class AnswerSanitizer:
         return "".join(out)
 
     def _unit(self, unit: str) -> str:
+        # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
+        # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
+        unit = strip_markers(unit)
         at_line_start = self.line_start
         if at_line_start:
             self.line_shown = self.line_cut = False
@@ -172,6 +187,11 @@ class AnswerSanitizer:
                 self.blank += unit
             else:
                 self.dropped.append(unit)
+            return ""
+        if self._copy(body, at_line_start):
+            # a raw passage is never part of the answer, and never its fallback either (not in self.dropped)
+            self.copied = True
+            self.line_cut = True
             return ""
         if self._drop(body, at_line_start):
             self.dropped.append(unit)
@@ -222,6 +242,38 @@ class AnswerSanitizer:
             return True
         return bool(_STRONG.match(text) or _META.search(text))
 
+    def _from_passages(self, text: str, min_words: int = 3, share: float = ECHO_SHARE) -> bool:
+        """A sentence copied word for word from the document passages of the prompt"""
+        if not self.passages:
+            return False
+        norm = _norm(text)
+        words = norm.split()
+        if len(words) < min_words and len(_CJK.findall(text)) < ECHO_MIN_CJK:
+            return False
+        if norm and norm in self.passages:
+            return True
+        if self._passage_shingles is None:
+            self._passage_shingles = _shingles(self.passages.split())
+        sh = _shingles(words)
+        return bool(sh) and len(sh & self._passage_shingles) / len(sh) >= share
+
+    def _copy(self, body: str, at_line_start: bool) -> bool:
+        """A raw copy of a retrieved passage instead of an answer (2.7.0 rc6 §54, ja-02: a Japanese question got
+        "[Document: 04-harbourline-insurance-renewal.pdf (Page 1)] This year (2026) Next year ..." in English)."""
+        label = _PASSAGE_LABEL.match(body) if at_line_start else None
+        if label:
+            rest = body[label.end():].strip()
+            if not rest or self._from_passages(rest, 1, COPY_SHARE) or self._foreign(rest):
+                self.copying = True
+                return True
+        if self.copying:
+            if self._from_passages(body, 1, COPY_SHARE) or self._foreign(body):
+                return True
+            self.copying = False
+            return False
+        # before the answer has started: a sentence of the documents in another script than the answer's
+        return not self.started and self._foreign(body) and self._from_passages(body)
+
     def _echo(self, text: str) -> bool:
         """A sentence copied from the instructions (a long word-for-word overlap)"""
         if not self.inst_shingles:
@@ -248,8 +300,9 @@ def _partial_tag(text: str, tag: str) -> int:
     return 0
 
 
-def sanitize_stream(chunks: Iterable[str], instructions: str = "", language: Optional[str] = None) -> Iterator[str]:
-    s = AnswerSanitizer(instructions, language)
+def sanitize_stream(chunks: Iterable[str], instructions: str = "", language: Optional[str] = None,
+                    passages: str = "") -> Iterator[str]:
+    s = AnswerSanitizer(instructions, language, passages)
     for chunk in chunks:
         out = s.feed(chunk)
         if out:
@@ -259,12 +312,17 @@ def sanitize_stream(chunks: Iterable[str], instructions: str = "", language: Opt
         yield out
 
 
-def sanitize_answer(text: str, instructions: str = "", language: Optional[str] = None) -> str:
+def sanitize_answer(text: str, instructions: str = "", language: Optional[str] = None, passages: str = "") -> str:
+    """The cleaned answer; "" when it was only a raw copy of a passage (the caller shows a note instead, §54)."""
     if not text:
         return text
-    s = AnswerSanitizer(instructions, language)
+    s = AnswerSanitizer(instructions, language, passages)
     out = s.feed(text) + s.finish()
-    return out.strip() if out.strip() else text.replace(_OPEN, "").replace(_CLOSE, "").strip()
+    if out.strip():
+        return out.strip()
+    if s.copied:
+        return ""
+    return strip_markers(text.replace(_OPEN, "").replace(_CLOSE, "")).strip()
 
 
 def instructions_only(system_prompt: str, data_parts) -> str:

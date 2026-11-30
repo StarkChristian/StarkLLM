@@ -1,14 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Paperclip, Mic, Send, Square, Loader, Database, Globe, FileCode, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot } from 'lucide-react';
+import { Mic, Send, Square, Loader, Database, Globe, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
+import AddMenu from './AddMenu';
 import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE } from '../utils/locale';
-import { t } from '../i18n';
-import { isWebTaskTemplate, webTaskBridge } from '../utils/webTask';
+import { t, language } from '../i18n';
+import { isSingular } from '../utils/taxPack';
+import { isWebTaskTemplate, webTaskBridge, terminalChip } from '../utils/webTask';
+import { boxDirection, isolate, pageDirection, splitAround } from '../utils/bidi';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
+// the entry of the second-model list that turns comparing off (no model has this name)
+const COMPARE_OFF = ' off';
+
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
@@ -16,7 +21,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
-  const [comparePicking, setComparePicking] = useState(false);
+  // the picker of the second model is a mode of the chat (App.jsx): a new chat closes it (§54)
+  const setComparePicking = onSetComparePicking;
   const [installedModels, setInstalledModels] = useState([]);
   const openComparePicker = async () => {
     setComparePicking(true);
@@ -37,6 +43,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const recordingTimerRef = useRef(null);
+  // more than one line in the message box: the pill shape softens to rounded corners
+  const [multiline, setMultiline] = useState(false);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -44,9 +52,13 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     if (!el) return;
     el.style.height = 'auto';
     el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+    setMultiline(el.scrollHeight > 44);
   }, [text]);
 
   const estimatedTokens = Math.max(1, Math.round(text.length / 4));
+  // the direction of what is typed: most of its words decide, not the first letter (utils/bidi.js, boxDirection);
+  // empty or without letters: the direction of the UI, so the placeholder reads right-to-left in Arabic and Persian
+  const typed = boxDirection(text, pageDirection());
 
   const formatDuration = (sec) => {
     const m = Math.floor(sec / 60);
@@ -107,7 +119,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           await onFileUpload(file);
         } catch (error) {
           console.error("File upload failed", error);
-          toast.error(t('Failed to upload {file}: {error}', { file: file.name, error: error.message }));
+          toast.error(t('Failed to upload {file}: {error}', { file: isolate(file.name), error: error.message }));
         }
       }
     } finally {
@@ -215,7 +227,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
                 }
               })()
             : t('Searching all knowledge base folders')}
-            <Settings size={14} style={{ marginLeft: '6px' }} />
+            <Settings size={14} style={{ marginInlineStart: '6px' }} />
           </button>
         )}
         <button
@@ -273,16 +285,29 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             {t('Terminal')}
           </button>
         )}
-        {terminalFolder && (
-          <span className={`${styles.kbToggle} ${useTerminal ? styles.kbToggleOn : ''}`} title={terminalFolder.folder}>
-            <button type="button" onClick={onToggleTerminal} aria-pressed={Boolean(useTerminal)}
-              title={useTerminal ? t('Terminal on: click to turn it off') : t('Terminal off: click to work in this folder')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, font: 'inherit' }}>
-              <TerminalSquare size={16} />
-              {useTerminal ? t('Terminal ON: {folder}', { folder: terminalFolder.name }) : t('Terminal: {folder}', { folder: terminalFolder.name })}
+        {terminalChip({ terminalFolder, useTerminal }) === 'off' && (
+          // §54: off looks like every other switch that is off; the kept folder is in the tooltip and is used on a click
+          <button
+            className={styles.kbToggle}
+            onClick={onToggleTerminal}
+            aria-pressed={false}
+            title={`${t('Terminal off: click to work in this folder')}\n${terminalFolder.folder}`}
+            type="button"
+          >
+            <TerminalSquare size={16} />
+            {t('Terminal')}
+          </button>
+        )}
+        {terminalChip({ terminalFolder, useTerminal }) === 'on' && (
+          <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} title={terminalFolder.folder}>
+            <button type="button" onClick={onToggleTerminal} aria-pressed={true}
+              title={t('Terminal on: click to turn it off')}
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 0, font: 'inherit', minWidth: 0 }}>
+              <TerminalSquare size={16} style={{ flexShrink: 0 }} />
+              <span className={styles.chipText}>{t('Terminal ON: {folder}', { folder: terminalFolder.name })}</span>
             </button>
             <button type="button" onClick={onClearTerminalFolder} title={t('Stop using this folder')} aria-label={t('Stop using this folder')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginLeft: 4 }}>
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
               <X size={14} />
             </button>
           </span>
@@ -302,24 +327,36 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </button>
         )}
         {onSetCompareModel && !compareModel && comparePicking && (
-          <select
-            className={styles.kbToggle}
-            autoFocus
-            value=""
-            aria-label={t('Second model')}
-            onChange={(e) => { onSetCompareModel(e.target.value); setComparePicking(false); }}
-            onBlur={() => setComparePicking(false)}
-          >
-            <option value="" disabled>{t('Second model…')}</option>
-            {installedModels.map(m => <option key={m} value={m}>{m}</option>)}
-          </select>
+          // §54: with no model chosen yet the picker had no way off; now "Turn comparing off" in the list, the × and Esc
+          <span className={styles.comparePicker}>
+            <select
+              className={styles.kbToggle}
+              autoFocus
+              value=""
+              aria-label={t('Second model')}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (v && v !== COMPARE_OFF) onSetCompareModel(v);
+                setComparePicking(false);
+              }}
+              onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setComparePicking(false); } }}
+            >
+              <option value="" disabled>{t('Second model…')}</option>
+              <option value={COMPARE_OFF}>{t('Turn comparing off')}</option>
+              {installedModels.map(m => <option key={m} value={m}>{m}</option>)}
+            </select>
+            <button type="button" className={styles.kbToggle} onClick={() => setComparePicking(false)}
+              title={t('Turn comparing off')} aria-label={t('Turn comparing off')}>
+              <X size={14} />
+            </button>
+          </span>
         )}
         {compareModel && (
           <span className={`${styles.kbToggle} ${styles.kbToggleOn}`} role="status">
-            <Columns2 size={16} />
-            {t('Compare with {model}', { model: compareModel })}
+            <Columns2 size={16} style={{ flexShrink: 0 }} />
+            {(() => { const [before, after] = splitAround(t('Compare with {model}'), 'model'); return <span className={styles.chipText}>{before}<bdi>{compareModel}</bdi>{after}</span>; })()}
             <button type="button" onClick={() => onSetCompareModel('')} title={t('Stop comparing')} aria-label={t('Stop comparing')}
-              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginLeft: 4 }}>
+              style={{ background: 'none', border: 'none', color: 'inherit', cursor: 'pointer', display: 'inline-flex', padding: 0, marginInlineStart: 4 }}>
               <X size={14} />
             </button>
           </span>
@@ -353,20 +390,14 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           )}
         </div>
       )}
-      <div className={styles.inputWrapper}>
-        <div style={{ display: 'flex', gap: '4px' }}>
-          <button className={styles.iconBtn} onClick={() => setIsTemplatesOpen(true)} title={t('Prompt Templates')} aria-label={t('Prompt Templates')}>
-            <FileCode size={24} />
-          </button>
-          <button className={styles.iconBtn} onClick={handleFileClick} disabled={isUploading} aria-label={t('Attach files')} title={t('Attach files (PDF, Word, Excel, CSV, Markdown, text, JSON, XML, HTML, images) or drop them on the window')}>
-            {isUploading ? <Loader size={24} className="spinner" /> : <Paperclip size={24} />}
-          </button>
-          {onSendImage && (
-            <button className={styles.iconBtn} onClick={() => imageInputRef.current?.click()} aria-label={t('Ask about an image')} title={t('Ask about an image (or paste a screenshot into the message box)')}>
-              <ImagePlus size={24} />
-            </button>
-          )}
-        </div>
+      <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
+        {/* one "+" for everything that adds to the question: files, an image, a prompt template (AddMenu.jsx) */}
+        <AddMenu
+          uploading={isUploading}
+          onAddFile={handleFileClick}
+          onAddImage={onSendImage ? () => imageInputRef.current?.click() : undefined}
+          onAddTemplate={() => setIsTemplatesOpen(true)}
+        />
         <input
           type="file"
           ref={imageInputRef}
@@ -402,8 +433,11 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </div>
         ) : (
           <textarea
+            // empty: the direction of the UI; with text: the direction of most typed words, each line its own when
+            // its first letter agrees (perLine)
+            dir={typed.dir || undefined}
             ref={textareaRef}
-            className={styles.textarea}
+            className={`${styles.textarea} ${typed.perLine ? styles.perLine : ''}`}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -443,11 +477,13 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {/* Character / token counter */}
       {text.length > 0 && (
         <div className={styles.charCounter}>
-          <span className={text.length > 8000 ? styles.charCounterWarn : ''}>
-            {text.length.toLocaleString(UI_LOCALE)} chars
-          </span>
+          {/* in the UI language, the numbers in its digits (t() formats them); each part isolated, so "~" and the
+              number stay together in Arabic and Persian */}
+          <bdi className={text.length > 8000 ? styles.charCounterWarn : ''}>
+            {isSingular(text.length, language()) ? t('{count} character', { count: text.length }) : t('{count} characters', { count: text.length })}
+          </bdi>
           <span className={styles.charCounterDot}>·</span>
-          <span>~{estimatedTokens.toLocaleString(UI_LOCALE)} tokens</span>
+          <bdi>{isSingular(estimatedTokens, language()) ? t('~{count} token', { count: estimatedTokens }) : t('~{count} tokens', { count: estimatedTokens })}</bdi>
           {text.length > 8000 && (
             <span className={styles.charCounterOverLimit}> {t('· Long message — consider splitting')}</span>
           )}

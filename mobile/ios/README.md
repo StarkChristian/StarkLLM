@@ -1,0 +1,46 @@
+# StarkLLM for iPhone
+
+The iPhone companion app of StarkLLM. What it does, the protocol it speaks and the plan of the work are in
+[docs/ios-companion-plan.md](../../docs/ios-companion-plan.md).
+
+## Build and test
+
+Needs Xcode (iOS 17 SDK or later) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.49.0. The Xcode project is
+generated from `project.yml` and is not in git.
+
+```
+cd mobile/ios
+xcodegen generate
+xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+```
+
+Or open `StarkLLM.xcodeproj` in Xcode after `xcodegen generate` and run the `StarkLLM` scheme in a Simulator. A real
+iPhone needs the owner's development team in Signing & Capabilities.
+
+To look at the home and chat screens without a PC, start a debug build with the launch argument `-StarkDemo YES`
+(demo data, no connection); with `-StarkDemoOffline YES` too, questions wait as if the PC could not be reached.
+
+CI: `.github/workflows/ios.yml` runs the same on every pull request that changes `mobile/ios/`.
+
+## Widget
+
+`StarkLLMWidget` shows what the app last wrote into the App Group `group.com.starkllm.app` (`Shared/WidgetData.swift`).
+On a real device the group needs the owner's development team; without it the widget stays empty and the app works.
+`*.entitlements` and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
+
+## Texts
+
+`StarkLLM/Resources/Localizable.xcstrings` holds the ten UI languages (en, de, es, fr, it, tr, ar, fa, zh-Hans, ja).
+The keys are the Android app's `strings.xml` names; `scripts/import-android-strings.py` copies the texts of the keys it
+lists from Android, with a right-to-left mark in front of Arabic and Persian texts. Texts that say "phone" on
+Android have a key of their own (`..._ios`) that says "device", for iPhone and iPad; `Settings > Phone` stays, it is the
+name of the place on the PC. A text the app needs that Android
+does not have yet is added in the catalog in all ten languages (or marked "new", which shows English until it is
+translated). Arabic and Persian script is allowed only in this catalog (`scripts/check-languages.py`, rule R2).
+
+## Brand
+
+Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
+`Theme.swift`). The logo is `frontend/public/logo-f.svg`; the app icon is made from it with
+`scripts/make-icon.swift` (see the file).

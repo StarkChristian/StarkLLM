@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, gregorian } from '../utils/locale';
 import styles from './Dashboard.module.css';
 import DateTimeWidget from './DateTimeWidget';
 import MarketPricesWidget from './MarketPricesWidget';
@@ -55,7 +55,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
       }
       draw() {
         // Use CSS accent color if available
-        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4f46e5';
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8c14fc';
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
         ctx.fillStyle = accentColor;
@@ -69,7 +69,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
     const particles = Array.from({ length: particleCount }, () => new Particle());
 
     const drawLines = () => {
-      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#4f46e5';
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8c14fc';
       for (let i = 0; i < particles.length; i++) {
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
@@ -207,7 +207,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
             />
           </div>
         </div>
-        <img src="/Logo.png" alt="" className={styles.heroLogo} />
+        <img src="/logo-f.svg" alt="" className={styles.heroLogo} />
       </div>
 
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}
@@ -243,7 +243,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
               {dates.map((d, i) => (
                 <li key={i}>
                   <button className={`${styles.dateRow} ${d.passed ? styles.datePassed : ''}`} onClick={() => openDoc(d)}>
-                    <span className={styles.dateBox}>
+                    <span className={styles.dateBox} title={d.ambiguous ? undefined : gregorian(d.date)}>
                       <span className={styles.dateDay}>{d.ambiguous ? '?' : fmtDate(d.date, { day: 'numeric' })}</span>
                       <span className={styles.dateMonth}>{d.ambiguous ? d.literal : fmtDate(d.date, { month: 'short', year: 'numeric' })}</span>
                     </span>
@@ -253,10 +253,10 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                           {d.notice || d.cancel ? t('Last day to give notice') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
                         </span>
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
-                        {d.amount && <strong>{d.amount}</strong>}
+                        {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
                       </span>
-                      <span className={styles.dateText}>{d.text}</span>
-                      <span className={styles.dateSource}>{d.filename} · {t('Page {page}', { page: d.page })}</span>
+                      <span className={styles.dateText} dir="auto">{d.text}</span>
+                      <span className={styles.dateSource}><bdi>{d.filename}</bdi> · {t('Page {page}', { page: d.page })}</span>
                     </span>
                   </button>
                 </li>
@@ -289,12 +289,12 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                 <li key={`${doc.scope}-${doc.id}`}>
                   <button className={styles.docRow} onClick={() => openDoc({ ...doc, document_id: doc.id })}>
                     <span className={styles.docIcon}>{IMAGE_TYPES.has((doc.file_type || '').toLowerCase()) ? <Image size={16} /> : <FileText size={16} />}</span>
-                    <span className={styles.docName}>{doc.filename}</span>
+                    <span className={styles.docName} dir="auto">{doc.filename}</span>
                     {doc.replaced && <span className={styles.docReplaced}>{t('Replaced by a newer letter')}</span>}
                     {doc.suspicious && <span className={styles.docSuspicious}>{t('Possible scam')}</span>}
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
                     <span className={styles.docWhere}>
-                      {doc.scope === 'kb' ? t('Knowledge base') : doc.workspace}
+                      {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
                       {doc.added ? ` · ${new Date(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
                     </span>
                   </button>

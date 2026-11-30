@@ -3,6 +3,7 @@ import { X, Stethoscope, Loader, AlertTriangle, CheckCircle2 } from 'lucide-reac
 import styles from './DocumentHealthModal.module.css';
 import { useEscape } from '../utils/useEscape';
 import { pageList } from '../utils/documentHealth';
+import { joinList } from '../i18n/locales.js';
 import { t, locale } from '../i18n';
 
 // "Document health" (2.7): what StarkLLM could read from one document and what may be missing, so a weak answer can be
@@ -17,14 +18,14 @@ function warningText(w) {
     case 'encrypted':
       return t('The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password and upload it again.');
     case 'empty_pages':
-      return t('No text was found on {count} page(s): {pages}. If these pages are scans, check the reading languages in Settings > Reading photos and scans, then re-index the document.', { count: w.count, pages: pageList(w.pages) });
+      return t('No text was found on {count} page(s): {pages}. If these pages are scans, check the reading languages in Settings > Reading photos and scans, then re-index the document.', { count: w.count, pages: pageList(w.pages, 12, locale()) });
     case 'little_text':
       return t('Very little text was found ({chars} characters). Answers from this document may be incomplete.', { chars: Number(w.chars).toLocaleString(locale()) });
     case 'tracked_changes':
       return t('The Word file contains {count} tracked change(s) that were not accepted. The text StarkLLM read may differ from what you see. Accept or reject the changes in Word and upload the file again.', { count: w.count });
     case 'tables_flattened':
       return (w.pages && w.pages.length)
-        ? t('Tables were found on page(s) {pages}. Their cells were read as plain text and the column layout is lost: check answers about values from these tables.', { pages: pageList(w.pages) })
+        ? t('Tables were found on page(s) {pages}. Their cells were read as plain text and the column layout is lost: check answers about values from these tables.', { pages: pageList(w.pages, 12, locale()) })
         : t('{count} table(s) were read row by row as plain text and the column layout is lost: check answers about values from these tables.', { count: w.count });
     case 'hidden_text':
       return t('Hidden text (white, tiny or invisible) was found and left out.');
@@ -98,16 +99,16 @@ export default function DocumentHealthModal({ workspaceId, documentId, token, on
                 <Row label={t('Text recognition (OCR)')}>
                   {ocr.used ? (
                     <>
-                      {t('Used on page(s) {pages}', { pages: pageList(ocr.pages) })}
+                      {t('Used on page(s) {pages}', { pages: pageList(ocr.pages, 12, locale()) })}
                       {ocr.languages.length > 0
-                        ? ` · ${t('Languages: {languages}', { languages: ocr.languages.join(', ') })}`
+                        ? ` · ${t('Languages: {languages}', { languages: joinList(ocr.languages, locale()) })}`
                         : ` · ${t('Language not recorded (indexed before version 2.7)')}`}
                       {ocr.confidence != null && ` · ${t('Confidence: {value} %', { value: ocr.confidence })}`}
                     </>
                   ) : t('Not used')}
                 </Row>
                 {data.vision_pages.length > 0 && (
-                  <Row label={t('Described by the image model')}>{t('Page(s) {pages}', { pages: pageList(data.vision_pages) })}</Row>
+                  <Row label={t('Described by the image model')}>{t('Page(s) {pages}', { pages: pageList(data.vision_pages, 12, locale()) })}</Row>
                 )}
               </div>
               <h4 className={styles.subTitle}>{t('Extracted text (first part)')}</h4>

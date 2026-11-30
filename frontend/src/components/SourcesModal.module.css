@@ -66,7 +66,7 @@
   margin: 0;
   font-size: 0.85rem;
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }
 
 .source {
@@ -115,7 +115,7 @@
   background: var(--bg-secondary);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-size: 0.86rem;
-  line-height: 1.55;
+  line-height: calc(1.55 * var(--lh-scale, 1));
   color: var(--text-secondary);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

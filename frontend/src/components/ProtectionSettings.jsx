@@ -251,11 +251,11 @@ export default function ProtectionSettings({ token }) {
               messages: summary.messages.protected, chats: summary.messages.total })}
           </div>
           <strong style={{ fontSize: '0.85rem' }}>{t('Protected')}</strong>
-          <ul style={{ margin: 0, paddingLeft: 20, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+          <ul style={{ margin: 0, paddingInlineStart: 20, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             {summary.protects.map((p) => <li key={p}>{engineText(p)}</li>)}
           </ul>
           <strong style={{ fontSize: '0.85rem' }}>{t('Not protected')}</strong>
-          <ul style={{ margin: 0, paddingLeft: 20, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+          <ul style={{ margin: 0, paddingInlineStart: 20, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             {summary.does_not_protect.map((p) => <li key={p}>{engineText(p)}</li>)}
           </ul>
         </div>

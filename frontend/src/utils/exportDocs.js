@@ -137,7 +137,7 @@ export function printableHtml(title, items, words, dateText, lang = 'en', dir = 
   .meta { color: #666; font-size: 9pt; margin-bottom: 14pt; }
   section { border-top: 1px solid #ddd; padding: 8pt 0; page-break-inside: auto; }
   .who { font-weight: 600; color: #059669; margin-bottom: 4pt; }
-  .user .who { color: #4f46e5; }
+  .user .who { color: #8c14fc; }
   .time { color: #888; font-weight: 400; font-size: 9pt; }
   .text p { margin: 0 0 6pt; }
   pre { background: #f3f4f6; padding: 6pt 8pt; border-radius: 4pt; white-space: pre-wrap; font-size: 9pt; }

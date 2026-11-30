@@ -30,14 +30,16 @@ import { exportChat } from './utils/chatExport';
 import { webTaskErrorText } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
-import { UI_LOCALE } from './utils/locale';
+import { UI_LOCALE, list } from './utils/locale';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
 import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
+import { isolate } from './utils/bidi';
 import { t, language } from './i18n';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf } from './utils/webTask';
+import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
 
@@ -127,6 +129,10 @@ export default function App() {
   const [useWebSearch, setUseWebSearch] = useState(false);
   // a second local model that answers the same question, to compare (docs/roadmap-2026-12.md, R4); '' is off
   const [compareModel, setCompareModel] = useState('');
+  // the picker of the second model is open ("Second model…"); a mode of the chat like the others (§54)
+  const [comparePicking, setComparePicking] = useState(false);
+  // ...and it closes when the user goes to another chat
+  useEffect(() => { setComparePicking(false); }, [activeChatId]);
   // Web tasks (docs/web-tasks.md): only in the desktop app, which has the browser window
   const [useWebTask, setUseWebTask] = useState(false);
   // the terminal of tasks: a project folder the user chose in the folder dialog of the desktop app
@@ -507,8 +513,8 @@ export default function App() {
         changed = true;
         const name = d.filename || '';
         return d.status === 'failed'
-          ? { role: 'system', content: t('{name} could not be read: {error}', { name, error: d.error_message || t('unknown error') }) }
-          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name }) };
+          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: d.error_message || t('unknown error') }) }
+          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
       });
       return changed ? next : prev;
     });
@@ -545,23 +551,23 @@ export default function App() {
   };
 
   const handleNewChat = async () => {
-    if (!activeWorkspace) return;
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
     try {
-      const res = await fetch(`/api/v1/chat/sessions/${activeWorkspace.id}`, {
-        method: 'POST',
-        headers: getHeaders()
+      // every mode switch is off in a new chat (§53, §54): Terminal, Compare models with its picker, Web task
+      await createNewChat({
+        workspace: activeWorkspace,
+        fetch: (...a) => fetch(...a),
+        headers: getHeaders(),
+        abort: () => { if (abortControllerRef.current) abortControllerRef.current.abort(); },
+        onUnauthorized: handleLogout,
+        modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
+        onCreated: (newChat) => {
+          setChats(prev => [newChat, ...prev]);
+          setActiveChatId(newChat.id);
+          setImageFollowUp(null);
+          setActiveView('chat');
+          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
+        },
       });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const newChat = await res.json();
-      setChats(prev => [newChat, ...prev]);
-      setActiveChatId(newChat.id);
-      setImageFollowUp(null);
-      setActiveView('chat');
-      setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
     } catch (err) {
       console.error('Error creating chat:', err);
     }
@@ -740,7 +746,8 @@ export default function App() {
     if (webTaskRunningRef.current) {
       // one task at a time; the running one (maybe in another chat) keeps its card
       setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() },
-        { role: 'assistant', content: t('A web task is already running. Wait for it or stop it.'), timestamp: new Date() }]);
+        { role: 'assistant', content: webTaskRunningRef.current === 'terminal' ? t('A terminal task is already running or waiting for your answer. Wait for it or stop it.')
+          : t('A web task is already running. Wait for it or stop it.'), timestamp: new Date() }]);
       return;
     }
     const messagesBefore = messages;
@@ -792,8 +799,10 @@ export default function App() {
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
-    setWebTaskBusy({ chatId: taskChatId });
-    webTaskRunningRef.current = true;
+    // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
+    const terminalTask = isTerminalTask({ useTerminal, terminalFolder });
+    setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
+    webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
     let state = initialWebTask();
     let off = () => {};
     let taskId = '';
@@ -1433,7 +1442,7 @@ export default function App() {
     setImageFollowUp(null);
     const formData = new FormData();
     formData.append('file', file);
-    setMessages(prev => [...prev, { role: 'system', content: t('Uploading {name}…', { name: file.name }) }]);
+    setMessages(prev => [...prev, { role: 'system', content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
     if (isRecording(file.name)) {
       // the speech model writes the recording down on this PC: that takes a while
       setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this PC by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
@@ -1451,7 +1460,7 @@ export default function App() {
       const errorMsg = t('No connection to the StarkLLM engine ({error}). Try again in a moment.', { error: networkErr.message });
       setMessages(prev => {
         const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: file.name, error: errorMsg }) };
+        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
         return msgs;
       });
       throw new Error(errorMsg);
@@ -1462,10 +1471,10 @@ export default function App() {
       let errorMsg = t('Upload failed');
       // Determine a human-readable error based on HTTP status
       if (response.status === 413) {
-        const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+        const sizeMB = Math.round(file.size / (1024 * 1024) * 10) / 10;
         errorMsg = t('The file is too large ({size} MB). Files can be up to 100 MB.', { size: sizeMB });
       } else if (response.status === 502 || response.status === 503 || response.status === 504) {
-        errorMsg = t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: response.status });
+        errorMsg = t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: String(response.status) });
       } else {
         // Try to parse JSON detail from the backend
         const err = await response.json().catch(() => null);
@@ -1474,12 +1483,12 @@ export default function App() {
         } else {
           // Fallback: try to read the raw text body for clues
           const rawText = err ? JSON.stringify(err) : await response.text().catch(() => '');
-          errorMsg = t('Upload failed (HTTP {status})', { status: response.status }) + (rawText ? ': ' + rawText.substring(0, 200) : '');
+          errorMsg = t('Upload failed (HTTP {status})', { status: String(response.status) }) + (rawText ? ': ' + rawText.substring(0, 200) : '');
         }
       }
       setMessages(prev => {
         const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: file.name, error: errorMsg }) };
+        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
         return msgs;
       });
       throw new Error(errorMsg);
@@ -1491,7 +1500,7 @@ export default function App() {
     if (newDoc.duplicate) {
       setMessages(prev => {
         const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: file.name, existing: newDoc.filename }) };
+        msgs[msgs.length - 1] = { role: 'system', content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) };
         return msgs;
       });
       return newDoc;
@@ -1512,7 +1521,7 @@ export default function App() {
       msgs[msgs.length - 1] = {
         role: 'system',
         uploadId: newDoc.id,
-        content: t('Reading {name}… You can keep chatting meanwhile.', { name: file.name })
+        content: t('Reading {name}… You can keep chatting meanwhile.', { name: isolate(file.name) })
       };
       return msgs;
     });
@@ -1536,12 +1545,12 @@ export default function App() {
         return;
       }
       const skipped = files.filter((f) => !isUploadable(f.name));
-      if (skipped.length) toast.warning(t('Not supported: {files}', { files: skipped.map((f) => f.name).join(', ') }));
+      if (skipped.length) toast.warning(t('Not supported: {files}', { files: list(skipped.map((f) => f.name)) }));
       for (const f of files.filter((f) => isUploadable(f.name))) {
         try {
           await upload(f);
         } catch (err) {
-          toast.error(t('Failed to upload {file}: {error}', { file: f.name, error: err.message }));
+          toast.error(t('Failed to upload {file}: {error}', { file: isolate(f.name), error: err.message }));
         }
       }
     };
@@ -1649,8 +1658,8 @@ export default function App() {
         flexDirection: 'column', gap: '1.5rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/Logo.png" alt="StarkLLM" style={{ width: 144, height: 'auto', marginBottom: 12 }} />
-        <h3 style={{ color: '#ffffff', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connecting to StarkLLM backend...')}</h3>
+        <KnotSpinner size={112} />
+        <h3 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connecting to StarkLLM backend...')}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', fontWeight: 500 }}>{t('Please wait a moment while components load.')}</p>
       </div>
     );
@@ -1665,7 +1674,7 @@ export default function App() {
         flexDirection: 'column', gap: '1.5rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/Logo.png" alt="StarkLLM" style={{ width: 144, height: 'auto', marginBottom: 12 }} />
+        <img src="/logo-f.svg" alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12 }} />
         <h3 style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connection Failed')}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', textAlign: 'center', maxWidth: 400, lineHeight: 1.6, padding: '0 1rem' }}>
           {workspacesError}
@@ -1693,7 +1702,7 @@ export default function App() {
         flexDirection: 'column', gap: '1.25rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/Logo.png" alt="StarkLLM" style={{ width: 144, height: 'auto', marginBottom: 12 }} />
+        <img src="/logo-f.svg" alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12 }} />
         <h2 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.75rem' }}>{t('Welcome to StarkLLM!')}</h2>
         {/* EU AI Act, Article 50(1): the user knows from the start that this is an AI */}
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 520, textAlign: 'center', margin: 0 }}>
@@ -1803,7 +1812,7 @@ export default function App() {
         )}
 
         {activeView === 'chat' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
             <OfflineBanner offline={offline} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
@@ -1849,6 +1858,8 @@ export default function App() {
               onClearImageFollowUp={() => setImageFollowUp(null)}
               compareModel={compareModel}
               onSetCompareModel={setCompareModel}
+              comparePicking={comparePicking}
+              onSetComparePicking={setComparePicking}
               onSendMessage={handleSendMessage} 
               onFileUpload={handleFileUpload}
               useKb={useKb}

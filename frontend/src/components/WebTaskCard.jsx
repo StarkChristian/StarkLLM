@@ -3,7 +3,7 @@ import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, Shie
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
 import { webTaskErrorText } from '../utils/webTaskText';
-import { UI_LOCALE } from '../utils/locale';
+import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
 
@@ -45,7 +45,7 @@ function StepDetails({ s }) {
   if (s.action === 'command') {
     return (
       <details className={styles.output}>
-        <summary>{x.timedOut ? t('Stopped after the time limit') : t('Exit code {code}', { code: x.code })}</summary>
+        <summary>{x.timedOut ? t('Stopped after the time limit') : t('Exit code {code}', { code: String(x.code) })}</summary>
         {x.output ? <pre>{x.output}</pre> : null}
       </details>
     );
@@ -311,7 +311,7 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
       )}
       {!running && files.length > 0 && onUndo && (
         <div className={styles.saveRow}>
-          <span className={styles.hint}>{files.length === 1 ? t('1 file changed: {files}', { files: files[0] }) : t('{count} files changed: {files}', { count: files.length, files: files.join(', ') })}</span>
+          <span className={styles.hint}>{files.length === 1 ? t('1 file changed: {files}', { files: files[0] }) : t('{count} files changed: {files}', { count: files.length, files: list(files) })}</span>
           <button type="button" className={styles.secondary} onClick={undo} disabled={undone === 'working' || undone === 'done'}>
             <Undo2 size={14} /> {t('Undo the file changes')}
           </button>
