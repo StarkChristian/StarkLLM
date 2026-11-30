@@ -246,8 +246,22 @@ JALALI_MONTH_PATTERN = _month_alternation([(c, d["jalali_months"]) for c, d in D
 JALALI_MONTH_NAMES: List[str] = next((d["jalali_month_names"] for d in DATA.values() if d.get("jalali_month_names")), [])
 
 
+# "27 Aban 1405" in Latin letters; the words for month and year that may stand between the month's name and the year, and
+# the weekdays (0 is Monday)
+JALALI_MONTHS_LATIN = {name: number for d in DATA.values() for name, number in (d.get("jalali_months_latin") or {}).items()}
+JALALI_LATIN_PATTERN = "|".join(sorted(JALALI_MONTHS_LATIN, key=len, reverse=True)) or "(?!)"
+JALALI_MONTH_WORD = "|".join(loose(d["jalali_month_word"]) for d in DATA.values() if d.get("jalali_month_word")) or "(?!)"
+JALALI_YEAR_WORD = "|".join(loose(d["jalali_year_word"]) for d in DATA.values() if d.get("jalali_year_word")) or "(?!)"
+_JALALI_WEEKDAYS = {_ar_key(name): number for d in DATA.values() for name, number in (d.get("jalali_weekdays") or {}).items()}
+JALALI_WEEKDAY_PATTERN = _month_alternation([(c, d["jalali_weekdays"]) for c, d in DATA.items() if d.get("jalali_weekdays")]) or "(?!)"
+
+
 def jalali_month_number(name: str) -> Optional[int]:
-    return JALALI_MONTHS.get(_ar_key(name))
+    return JALALI_MONTHS.get(_ar_key(name)) or JALALI_MONTHS_LATIN.get(name.lower())
+
+
+def jalali_weekday(name: str) -> Optional[int]:
+    return _JALALI_WEEKDAYS.get(_ar_key(name))
 
 
 # ---------------------------------------------------------------------------------------------------------------
