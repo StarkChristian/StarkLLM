@@ -1,0 +1,35 @@
+/* The mark is a background image, so the theme can change it (--brand-mark). The light is a band that crosses a layer
+   masked with the same picture: only transform is animated, and only for the time of one run. */
+.mark {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  background: var(--brand-mark) center / contain no-repeat;
+}
+
+.light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: var(--brand-mark) center / contain no-repeat;
+  mask: var(--brand-mark) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* its end removes the layer (onAnimationEnd in BrandMark.jsx) */
+.light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 251, 232, 0.95) 50%, transparent 70%);
+  animation: brandMarkLight 1.4s ease-in-out both;
+}
+
+@keyframes brandMarkLight {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) { .light { display: none; } }
+@media print { .light { display: none; } }

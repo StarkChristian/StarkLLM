@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import BrandMark from './BrandMark';
 import styles from './LoginSignup.module.css';
 import { t } from '../i18n';
 
@@ -95,7 +96,7 @@ export default function LoginSignup({ onLoginSuccess }) {
       <div className={styles.card}>
         {/* Logo + brand */}
         <div className={styles.brand}>
-          <img src="/logo-f.svg" alt="StarkLLM" className={styles.logo} />
+          <BrandMark label="StarkLLM" className={styles.logo} />
           <h1 className={styles.brandName}>StarkLLM</h1>
           <p className={styles.brandTagline}>{t('Your private AI assistant')}</p>
         </div>

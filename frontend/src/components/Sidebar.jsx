@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import BrandMark from './BrandMark';
 import styles from './Sidebar.module.css';
 import {
   LayoutDashboard, MessageSquare, Database, Settings,
@@ -381,7 +382,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <img src="/logo-f.svg" alt="" className={styles.brandLogo} />
+        <BrandMark className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 

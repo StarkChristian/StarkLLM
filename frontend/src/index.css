@@ -7,6 +7,7 @@
 :root {
   /* --- Core Palette --- */
   --bg-primary:    #05070a;
+  --brand-mark:    url("/logo-gold.svg");  /* BrandMark.jsx; violet on the light themes below */
   --bg-secondary:  #0a0d14;
   --bg-tertiary:   #0f131c;
   --bg-card:       #121622;
@@ -93,6 +94,8 @@
    ========================================================= */
 
 /* ── 1. Light Theme ── */
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] { --brand-mark: url("/logo-f.svg"); }
+
 [data-theme="light"] {
   --bg-primary:    #f0f2f8;
   --bg-secondary:  #ffffff;
