@@ -22,6 +22,7 @@ restore (a restore of a file that fails the test is refused).
 """
 import base64
 import contextlib
+import errno
 import gc
 import gzip
 import hashlib
@@ -34,6 +35,7 @@ import sqlite3
 import struct
 import tarfile
 import tempfile
+import time
 import zlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -499,23 +501,233 @@ def create_and_test(out_path: str, passphrase: str, **kwargs) -> dict:
 
 # --- Restore ---------------------------------------------------------------------------------------------------------
 
-COMPONENTS = ("database", "uploads", "chroma", "secure", "protection")
+# The parts of the data folder, in the order they are exchanged. The old database's write-ahead log goes aside with it:
+# it must not meet the new database, and it can hold the last changes of the old one.
+COMPONENTS = ("database", "database-wal", "database-shm", "uploads", "chroma", "secure", "protection")
+JOURNAL = "journal.json"
+MOVE_TRIES, MOVE_PAUSE = 3, 0.3                    # a virus scanner or indexer lets go of a file after a moment
 
 
 def _component_paths(paths: Paths) -> dict:
-    return {"database": paths.database, "uploads": paths.uploads, "chroma": paths.chroma,
+    return {"database": paths.database, "database-wal": paths.database and paths.database + "-wal",
+            "database-shm": paths.database and paths.database + "-shm", "uploads": paths.uploads, "chroma": paths.chroma,
             "secure": paths.secure_index, "protection": paths.protection_dir}
 
 
 def _staged_component_paths(stage: str) -> dict:
-    return {"database": os.path.join(stage, "db", "starkllm.db"), "uploads": os.path.join(stage, "uploads"),
-            "chroma": os.path.join(stage, "chroma"), "secure": os.path.join(stage, "secure"),
-            "protection": os.path.join(stage, "protection")}
+    return {"database": os.path.join(stage, "db", "starkllm.db"), "database-wal": "", "database-shm": "",
+            "uploads": os.path.join(stage, "uploads"), "chroma": os.path.join(stage, "chroma"),
+            "secure": os.path.join(stage, "secure"), "protection": os.path.join(stage, "protection")}
+
+
+# --- Written so that a power cut leaves the old or the new state ---
+
+def _sync_dir(path: str):
+    with contextlib.suppress(OSError):                             # Windows cannot sync a folder
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+
+def _sync_file(path: str):
+    with open(path, "r+b") as f:
+        os.fsync(f.fileno())
+
+
+def _sync_tree(root: str):
+    for base, _dirs, files in os.walk(root):
+        for name in files:
+            _sync_file(os.path.join(base, name))
+        _sync_dir(base)
+
+
+def _write_durably(path: str, text: str):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    _sync_dir(os.path.dirname(path))
+
+
+def _remove(path: str):
+    if os.path.isdir(path):
+        shutil.rmtree(path, ignore_errors=True)
+    else:
+        with contextlib.suppress(OSError):
+            os.remove(path)
+
+
+def _move(src: str, dst: str):
+    """Move a file or folder as a whole or not at all. A rename is one step; on Windows it fails, and changes nothing,
+    while a file in the folder is open. (shutil.move copied instead and stopped half way through deleting the
+    original.) Between two drives: a complete copy first, the original goes only when the copy is in place."""
+    for attempt in range(MOVE_TRIES):
+        try:
+            os.rename(src, dst)
+            break
+        except OSError as e:
+            if e.errno == errno.EXDEV:
+                _move_between_drives(src, dst)
+                break
+            if not isinstance(e, PermissionError) or attempt == MOVE_TRIES - 1:
+                raise
+            time.sleep(MOVE_PAUSE)
+    _sync_dir(os.path.dirname(src))
+    _sync_dir(os.path.dirname(dst))
+
+
+def _move_between_drives(src: str, dst: str):
+    part, old = dst + ".restore-part", src + ".restore-old"
+    _remove(part)
+    _remove(old)
+    try:
+        if os.path.isdir(src):
+            shutil.copytree(src, part)
+            _sync_tree(part)
+        else:
+            shutil.copy2(src, part)
+            _sync_file(part)
+        os.rename(part, dst)
+        try:
+            os.rename(src, old)                                    # an open file shows here, before anything is deleted
+        except OSError:
+            _remove(dst)
+            raise
+    finally:
+        _remove(part)
+    _remove(old)
+
+
+def _load_journal(paths: Paths) -> Optional[dict]:
+    try:
+        with open(os.path.join(paths.staging, JOURNAL), "r", encoding="utf-8") as f:
+            journal = json.load(f)
+        journal["undo"], journal["parts"], journal["finished"], journal["direction"]
+        return journal
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _save_journal(paths: Paths, journal: dict):
+    _write_durably(os.path.join(paths.staging, JOURNAL), json.dumps(journal, indent=2))
+
+
+def _backup_has(manifest: dict, comp: str) -> bool:
+    if comp in ("uploads", "chroma"):                              # stage_restore makes these folders always
+        return True
+    top = {"database": "db/", "secure": "secure/", "protection": "protection/"}.get(comp)
+    return bool(top) and any(f.startswith(top) for f in manifest.get("files", {}))
+
+
+def _start_journal(paths: Paths) -> dict:
+    """The plan of a restore, written before the first move: for every part whether there is data to put aside (had) and
+    whether the backup brings its own (new). Also for a restore an older version (without a journal) stopped in."""
+    current, staged = _component_paths(paths), _staged_component_paths(paths.staging)
+    manifest = {}
+    with contextlib.suppress(OSError, ValueError):
+        with open(os.path.join(paths.staging, "manifest.json"), "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+    new = {c: bool(staged[c]) and (os.path.exists(staged[c]) or _backup_has(manifest, c)) for c in COMPONENTS}
+    in_place = {c: new[c] and not os.path.exists(staged[c]) for c in COMPONENTS}
+    begun = any(in_place[c] for c in COMPONENTS if current[c])
+    earlier = sorted(os.listdir(paths.undo)) if begun and os.path.isdir(paths.undo) else []
+    if earlier:                                                    # go on with the folder that start had made
+        name = earlier[-1]
+    else:
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        name, n = stamp, 2
+        while os.path.exists(os.path.join(paths.undo, name)):
+            name, n = f"{stamp}-{n}", n + 1
+    undo = os.path.join(paths.undo, name)
+    parts = {}
+    for c in COMPONENTS:
+        if current[c]:                                             # else not configured (no SQLite file, no encrypted index)
+            parts[c] = {"had": os.path.exists(os.path.join(undo, c)) or (os.path.exists(current[c]) and not in_place[c]),
+                        "new": new[c]}
+    journal = {"undo": name, "direction": "forward", "parts": parts, "finished": []}
+    _save_journal(paths, journal)
+    return journal
+
+
+def _set_aside(path: str, undo: str, comp: str):
+    """Something that appeared where a part was already moved away (the engine ran in between): kept, not deleted."""
+    if os.path.isdir(path) and not os.listdir(path):
+        os.rmdir(path)
+        return
+    n = 1
+    while os.path.exists(os.path.join(undo, f"{comp}.made-in-between-{n}")):
+        n += 1
+    _move(path, os.path.join(undo, f"{comp}.made-in-between-{n}"))
+
+
+def _put_in_place(paths: Paths, journal: dict):
+    """Exchange every part that is not exchanged yet. Every move is one step, so what was done shows in the folders:
+    a part of the backup that is no longer in staging is in place."""
+    current, staged = _component_paths(paths), _staged_component_paths(paths.staging)
+    undo = os.path.join(paths.undo, journal["undo"])
+    os.makedirs(undo, exist_ok=True)
+    _sync_dir(paths.undo)
+    for comp, part in journal["parts"].items():
+        dst, src, away = current[comp], staged[comp], os.path.join(undo, comp)
+        if comp in journal["finished"] and not (part["new"] and os.path.exists(src))                 and not (part["had"] and not os.path.exists(away)):    # else it was put back since: the folders count
+            continue
+        if not (part["new"] and not os.path.exists(src)):          # else: in place, only the note was missing
+            if part["had"] and not os.path.exists(away) and os.path.exists(dst):
+                _move(dst, away)
+            elif os.path.exists(dst):
+                _set_aside(dst, undo, comp)
+            if part["new"]:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                _move(src, dst)
+            elif comp in ("uploads", "chroma"):
+                os.makedirs(dst, exist_ok=True)
+        journal["finished"].append(comp)
+        _save_journal(paths, journal)
+
+
+def _put_back(paths: Paths, journal: dict):
+    """Undo a restore that could not be put in place: the parts of the backup go back to staging (the next start tries
+    again), the data that was put aside goes back to its place. Raises BackupError("restore_incomplete") if not
+    everything could be moved; the journal stays, and the next start goes on here."""
+    current, staged = _component_paths(paths), _staged_component_paths(paths.staging)
+    undo = os.path.join(paths.undo, journal["undo"])
+    failed = []
+    for comp, part in reversed(list(journal["parts"].items())):
+        dst, src, away = current[comp], staged[comp], os.path.join(undo, comp)
+        try:
+            if part["new"] and not os.path.exists(src) and os.path.exists(dst):
+                os.makedirs(os.path.dirname(src), exist_ok=True)
+                _move(dst, src)
+            if part["had"] and os.path.exists(away):
+                if os.path.exists(dst):
+                    _set_aside(dst, undo, comp)
+                _move(away, dst)
+        except OSError as e:
+            logger.error("Restore: the part '%s' could not be put back: %s", comp, e)
+            failed.append(comp)
+    if failed:
+        raise BackupError("restore_incomplete", "A restore was interrupted and these files are in use: "
+                          f"{', '.join(failed)}. Close StarkLLM completely and open it again to finish it. "
+                          "Nothing was deleted.")
+    with contextlib.suppress(OSError):
+        os.remove(os.path.join(paths.staging, JOURNAL))
+    _sync_dir(paths.staging)
+    for folder in (undo, paths.undo):                              # only when empty
+        with contextlib.suppress(OSError):
+            os.rmdir(folder)
 
 
 def stage_restore(path: str, passphrase: str, paths: Paths = None) -> dict:
     """Test the backup, then unpack it next to the data, ready to be put in place. Refuses a backup that fails the test."""
     paths = paths or default_paths()
+    if pending_restore(paths) and _load_journal(paths):
+        # half of an earlier restore is in place: staging holds the other half
+        raise BackupError("restore_pending", "An earlier restore is not finished yet. Close StarkLLM completely and open "
+                          "it again, then restore this backup.")
     shutil.rmtree(paths.staging, ignore_errors=True)
     os.makedirs(paths.staging)
     try:
@@ -523,8 +735,8 @@ def stage_restore(path: str, passphrase: str, paths: Paths = None) -> dict:
         report = _check_against_manifest(paths.staging, manifest)    # the restore test, on the staged files
         for part in ("uploads", "chroma"):
             os.makedirs(os.path.join(paths.staging, part), exist_ok=True)
-        with open(os.path.join(paths.staging, "READY"), "w") as f:
-            f.write(manifest.get("created", ""))
+        _sync_tree(paths.staging)                                    # on the disk before anything is moved away for it
+        _write_durably(os.path.join(paths.staging, "READY"), manifest.get("created") or "")
     except Exception:
         shutil.rmtree(paths.staging, ignore_errors=True)
         raise
@@ -580,61 +792,49 @@ def close_vector_stores(under: Optional[str] = None) -> int:
 
 def apply_pending_restore(paths: Paths = None) -> Optional[dict]:
     """Put a staged restore in place. The current data is moved to restore-undo/<time>, not deleted. If a move fails
-    (a locked file on Windows) everything is moved back and the restore stays pending for the next start."""
+    (a locked file on Windows) everything is moved back and the restore stays pending for the next start.
+
+    A power cut at any point: the journal in the staging folder says what was planned and what is done, and the next
+    start goes on with it (the same undo folder; a part that is in place is never moved away again)."""
     paths = paths or default_paths()
     if not pending_restore(paths):
         return None
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    undo = os.path.join(paths.undo, stamp)
-    current, staged = _component_paths(paths), _staged_component_paths(paths.staging)
     close_vector_stores(paths.root)                                # Windows: open index files cannot be moved
-    done = []                                                      # (component, moved-away-to or None)
+    journal = _load_journal(paths)
+    if journal and journal["direction"] == "back":                 # the cut came while putting back: finish that first
+        _put_back(paths, journal)
+        journal = None
     try:
-        os.makedirs(undo, exist_ok=True)
-        for comp in COMPONENTS:
-            dst, src = current[comp], staged[comp]
-            if not dst:                                            # not configured (no SQLite file, no encrypted index)
-                continue
-            away = os.path.join(undo, comp)
-            had = os.path.exists(dst)
-            if had:
-                shutil.move(dst, away)
-            done.append([comp, away if had else None, False])
-            if os.path.exists(src):
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.move(src, dst)
-                done[-1][2] = True
-            elif comp in ("uploads", "chroma"):
-                os.makedirs(dst, exist_ok=True)
-        for side in ("-wal", "-shm"):                              # leftovers of the old database must not meet the new one
-            with contextlib.suppress(OSError):
-                os.remove(paths.database + side)
+        journal = journal or _start_journal(paths)
+        _put_in_place(paths, journal)
     except OSError as e:
         logger.error("Restore could not be put in place (%s); putting the current data back", e)
-        for comp, away, moved_in in reversed(done):
-            dst = current[comp]
+        if journal:
+            journal["direction"], journal["finished"] = "back", []
             with contextlib.suppress(OSError):
-                if moved_in:                                       # back to staging: the next start uses it
-                    shutil.move(dst, staged[comp])
-                elif os.path.exists(dst):
-                    shutil.rmtree(dst) if os.path.isdir(dst) else os.remove(dst)
-            if away and os.path.exists(away):
-                with contextlib.suppress(OSError):
-                    shutil.move(away, dst)
+                _save_journal(paths, journal)
+            _put_back(paths, journal)
         raise BackupError("locked_files", "The data files are in use. StarkLLM will put the backup in place the next "
                           "time it starts; close it completely and open it again.")
-    shutil.rmtree(paths.staging, ignore_errors=True)
-    result = {"applied": True, "undo": undo, "data_key": None}
+    result = {"applied": True, "undo": os.path.join(paths.undo, journal["undo"]), "data_key": None}
     key_file = os.path.join(paths.protection_dir, "data-key.b64")
     if os.path.exists(key_file):                                   # the data key comes from the backup, never stays on disk
         with open(key_file, "rb") as f:
             result["data_key"] = f.read().decode("ascii")
         os.remove(key_file)
+    os.remove(os.path.join(paths.staging, "READY"))                # last: until here the next start comes back to this
+    _sync_dir(paths.staging)
+    shutil.rmtree(paths.staging, ignore_errors=True)
     return result
 
 
 def discard_undo(paths: Paths = None) -> bool:
+    """Delete the data that restores replaced. Refused while a restore is not finished: then this folder holds the
+    only copy of data that still has to go back to its place."""
     paths = paths or default_paths()
+    if pending_restore(paths) or (paths.database and os.path.isdir(paths.undo) and not os.path.exists(paths.database)):
+        raise BackupError("restore_pending", "A restore is not finished yet. Close StarkLLM completely and open it "
+                          "again; after that you can delete the copy.")
     existed = os.path.isdir(paths.undo)
     shutil.rmtree(paths.undo, ignore_errors=True)
     return existed

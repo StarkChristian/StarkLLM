@@ -1,6 +1,10 @@
+import logging
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
 from app.core.config import settings
+logger = logging.getLogger(__name__)
+
 # A restore that could not be put in place while the engine ran (locked files) is finished now, before anything
 # opens the database or the vector store.
 try:
@@ -9,9 +13,12 @@ try:
     if _restored and _restored.get("data_key"):
         from app.core.protection import protection as _protection
         _protection.set_key(__import__("base64").b64decode(_restored["data_key"]))
-except Exception as _e:  # never stop the engine from starting
-    import logging as _logging
-    _logging.getLogger(__name__).error("Pending restore could not be applied: %s", _e)
+except Exception as _e:
+    logger.error("Pending restore could not be applied: %s", _e)
+    # never stop the engine from starting, with one exception: part of the data is not in its place and could not be
+    # moved (files in use). Started now, the app would show an empty database and the user would begin again in it.
+    if getattr(_e, "code", "") == "restore_incomplete":
+        raise
 
 from app.db.session import engine, Base
 from app.api import api_router
@@ -21,32 +28,9 @@ from sqlalchemy.exc import StatementError
 from app.services import vault
 import os
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
-
-# Add columns to existing tables if they don't exist
-from sqlalchemy import text
-_migrations = [
-    "ALTER TABLE chats ADD COLUMN folder_id INTEGER REFERENCES chat_folders(id) ON DELETE SET NULL",
-    "ALTER TABLE workspaces ADD COLUMN system_prompt TEXT",
-    "ALTER TABLE messages ADD COLUMN feedback TEXT",
-    "ALTER TABLE documents ADD COLUMN summary_status TEXT",
-    # shared household workspaces (services/household.py)
-    "ALTER TABLE workspaces ADD COLUMN shared INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE workspaces ADD COLUMN key_version INTEGER",
-    "ALTER TABLE chats ADD COLUMN user_id INTEGER",
-    "ALTER TABLE chat_folders ADD COLUMN user_id INTEGER",
-    "ALTER TABLE documents ADD COLUMN added_by INTEGER",
-    "ALTER TABLE document_reviews ADD COLUMN actor_id INTEGER",
-    "ALTER TABLE date_choices ADD COLUMN actor_id INTEGER",
-    "ALTER TABLE deadline_done ADD COLUMN actor_id INTEGER",
-]
-for _sql in _migrations:
-    try:
-        with engine.begin() as conn:
-            conn.execute(text(_sql))
-    except Exception:
-        pass  # Column already exists or table doesn't exist
+# Create database tables, and add columns to existing tables if they don't exist
+from app.db.schema import ensure_schema
+ensure_schema(engine)
 
 # Decrypted scratch copies of protected documents never survive a restart
 vault.wipe_temp()
@@ -235,6 +219,9 @@ def on_startup():
             _db.close()
     except Exception as e:
         logger.warning(f"Could not clean up decisions of deleted documents: {e}")
+    # the search index of a protection change that was cut off is put back in its place before anything uses it
+    from app.services import protection_migration
+    protection_migration.finish_interrupted_swaps()
     from app.core.protection import protection
     if protection.enabled:
         # index files created by an earlier run can still hold uncleared memory (app.core.chroma_store)
