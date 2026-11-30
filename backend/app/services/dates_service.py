@@ -66,6 +66,8 @@ TIME_OF_DAY = re.compile(
     r"|\b(?:a las|a la|alle ore|alle|ore|saat)\s+(?P<h5>[01]?\d|2[0-3])(?:[:.](?P<min5>[0-5]\d))?\b",
     re.IGNORECASE,
 )
+# between a date and its time of day: "on 9 December 2026 at 10:30", "am 18.11.2026 um 10:30 Uhr", "le 9 décembre 2026 à 10h30"
+CLOCK_JOIN = re.compile(r"^\s*(?:[,(]\s*)?(?:at|um|gegen|ab|à|a|from)?\s*", re.IGNORECASE)
 # the label of the date of the letter ("Datum:"), or of an earlier document ("Rechnung vom"): not something to do
 LETTER_DATE = re.compile(rf"{WB}(?:{rule('letter_date_label')}|{rule('document_date_ref')})\s*:?\s*$", re.IGNORECASE)
 # "Due date: 15.12.2026" and "Zahlungsziel" are deadlines even though they end in "date"
@@ -179,6 +181,8 @@ TOTAL_BEFORE = re.compile(rf"{_START}(?<!ara )(?:{rule('total')}){_NOT_WORD}[ \t
                           r"(?:of|von|de|di|du|:|=)?[ \t]*:?[ \t]*$", re.IGNORECASE)
 # a sentence about paying or a due day ("Due by: 12 December 2026"); see find_dates
 PAY_DUE = compiled("pay_due")
+# a sentence that asks for an answer, a consent, a reading or a paper, not for money
+ASKS_ANSWER = compiled("asks_answer")
 # "you can appeal by 20 December 2026", "Einspruch bis", "recours avant", "ricorso entro": an objection deadline
 OBJECTION = compiled("objection")
 # "if you do not want to renew, tell us by 31 December 2026", "Kündigung bis", "disdetta entro": the last day to opt out
@@ -666,6 +670,12 @@ def _line_number(text: str, literal: str, sentence: str) -> Optional[int]:
 OCR_GLUED = re.compile(r"\b(pay|payable|due)(by|on|before|until)\b", re.IGNORECASE)
 
 
+def _has_clock(sentence: str, end: int) -> bool:
+    """A time of day right after a date that ends at `end`: "9 December 2026 at 10:30"."""
+    rest = sentence[end:end + 40]
+    return bool(TIME_OF_DAY.match(rest[CLOCK_JOIN.match(rest).end():])) or bool(TIME_OF_DAY.match(rest.lstrip(" ,(")))
+
+
 def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None,
                written: Optional[str] = None) -> List[FoundDate]:
     """Deadlines, payments, appointments, objection deadlines and changes in a document's text, in the order they
@@ -708,7 +718,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
         marked = [x for x in matches if BY_DATE.search(sentence[max(0, x[0].start() - 22):x[0].start()])
                   or BY_DATE_AFTER.search(sentence[x[0].end():x[0].end() + 30])]
         if marked and len(matches) > 1:
-            matches = marked
+            # a date with a time of day is a date of its own: "booked for 9 December 2026 at 10:30. If you cannot
+            # attend, please cancel by 7 December 2026" (n8n trial, 2.7.0: the appointment was missing)
+            matches = marked + [x for x in matches if x not in marked and _has_clock(sentence, x[0].end())]
         for m, when in sorted(matches, key=lambda x: x[0].start()):
             if not when or not (2000 <= when.year <= 2100):
                 continue
@@ -764,6 +776,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "change"
             elif PAYMENT_WORDS.search(ctx):
                 kind = "payment"
+            elif _has_clock(sentence, m.end()) and when > reference and when.isoformat() > (written or ""):
+                kind = "appointment"  # a day with a time of day, after the letter was written: something takes place then
             else:
                 continue
             if kind in ("deadline", "payment") and not notice and not pays and VALID_UNTIL.search(ctx):
@@ -775,6 +789,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             cancel = kind in ("deadline", "payment") and not notice and not pays and bool(opt_out)
             if cancel:
                 kind = "deadline"
+            # "If you cannot attend, please cancel by 7 December": the appointment is cancelled, no contract ends, so
+            # the date is not called the last day to give notice (and it has no amount either)
+            call_off = cancel and bool(APPOINTMENT_WORDS.search(ctx))
             key = (when.isoformat(), kind)
             if key in positions and found[positions[key]].amount:
                 continue
@@ -786,7 +803,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # a Chinese, Japanese, Arabic or Persian sentence (it ends with its end mark; a row of a table does not)
             # that says nothing about money takes no amount of the sentences before it: "请于2026年12月31日前告知是否续租。"
             # after "押金不变（4,200.00元）" (2.6.1 kit, zh/05)
-            about_money = not (_NOSPACE_CHAR.search(sentence) and re.search(r"[.!?。！？]$", sentence)) or bool(
+            # in the other languages when it asks for an answer: "Ihre Kaltmiete beträgt 780,00 EUR. Bitte senden Sie uns
+            # Ihre Zustimmung bis zum 18.12.2026." (n8n trial, 2.7.0: 780,00 EUR stood beside the consent)
+            about_money = not (re.search(r"[.!?。！？]$", sentence) and (
+                _NOSPACE_CHAR.search(sentence) or kind == "deadline" and ASKS_ANSWER.search(sentence))) or bool(
                 PAYMENT_WORDS.search(ctx) or PAY_DUE.search(ctx) or PAY_VERB.search(ctx))
             for back in (1, 2) if about_money else ():  # "beträgt 687,12 EUR. … Der Betrag wird am 01.01.2027 eingezogen."
                 if index >= back:
@@ -812,7 +832,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 amount = _amount_text(after[0], text) if after else None
             item = FoundDate(date=when.isoformat(), kind=kind, text=_window(sentence, m.start(), m.end()),
                              amount=amount, time=time_of_day if kind == "appointment" else None,
-                             line=_line_number(text or "", m.group(0), sentence), cancel=cancel)
+                             line=_line_number(text or "", m.group(0), sentence), cancel=cancel and not call_off)
             if key in positions:
                 if not amount:
                     continue
