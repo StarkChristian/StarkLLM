@@ -333,6 +333,7 @@ function duration(seconds) {
 // The one sentence that explains the model chosen at the first start, by hardware tier (model_tiers.json).
 function whyThisModel(tier, model, hw) {
   const card = modelTiers.graphicsCard(hw);
+  if (tier.kind === 'unified') return t('StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: `${Math.round(hw.ram_total / 1024 ** 3)} GB` });
   const vram = card ? `${Math.round(card.vram_total / 1024 ** 3)} GB` : ''; // video memory as the card is sold: 12 GB
   if (tier.kind === 'gpu' && tier.gpu_gb >= 20) return t('StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
   if (tier.kind === 'gpu') return t('StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });

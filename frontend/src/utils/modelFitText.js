@@ -19,6 +19,8 @@ export function fitReason(fit) {
   switch (fit.reason) {
     case 'gpu': return t('Needs about {need}; your graphics card has {vram}.', { need, vram });
     case 'igpu': return t('Needs about {need}; the integrated graphics may use {vram} of the memory.', { need, vram });
+    case 'unified': return t('Needs about {need}; AI models may use up to {pool} of the {ram} of memory.', { need, pool: memoryText(fit.pool_bytes, UI_LOCALE), ram });
+    case 'unified_split': return t('Needs about {need}; that is more than the graphics of this Mac may use, so a part runs on the processor and is slower.', { need });
     case 'cpu': return t('Needs about {need}; runs on the processor with {ram} of memory.', { need, ram });
     case 'split': return t('Needs about {need}; your graphics card has {vram}, the rest runs on the processor and is slower.', { need, vram });
     case 'cpu_slow': return t('Needs about {need}; without a suitable graphics card it runs on the processor and is slower.', { need });
@@ -51,6 +53,7 @@ export function recommendationSentence(recommendation, hardware, current) {
   const vram = card ? memoryText(card.vram_total, UI_LOCALE) : '';
   if (tier === 'gpu_24') return t('StarkLLM recommends {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
   if (tier.startsWith('gpu')) return t('StarkLLM recommends {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
+  if (tier.startsWith('unified')) return t('StarkLLM recommends {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: memoryText(hardware?.ram_total, UI_LOCALE) });
   return t('StarkLLM recommends {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.', { model });
 }
 
@@ -60,7 +63,9 @@ export function hardwareSummary(hw) {
   const parts = [];
   if (hw.ram_total) parts.push(t('{ram} of memory', { ram: memoryText(hw.ram_total, UI_LOCALE) }));
   const gpu = mainGraphics(hw);
-  if (gpu) parts.push(t('{gpu} with {vram}', { gpu: gpu.name || t('graphics card'), vram: memoryText(gpu.vram_total, UI_LOCALE) }));
+  // a Mac: the graphics use a part of the memory that is already named
+  if (gpu?.kind === 'unified') parts.push(gpu.name);
+  else if (gpu) parts.push(t('{gpu} with {vram}', { gpu: gpu.name || t('graphics card'), vram: memoryText(gpu.vram_total, UI_LOCALE) }));
   else parts.push(t('no graphics card for AI'));
   if (hw.disk_free != null) parts.push(t('{free} free disk space', { free: sizeText(hw.disk_free, UI_LOCALE) }));
   return list(parts);

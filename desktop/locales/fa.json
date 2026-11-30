@@ -154,6 +154,7 @@
   "StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.": "StarkLLM مدل {model} را انتخاب کرد، چون کارت گرافیک شما با {vram} حافظه جای مدل بزرگ‌تری را دارد که پاسخ‌های دقیق‌تری می‌دهد.",
   "StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.": "StarkLLM مدل {model} را انتخاب کرد، چون کاملاً در {vram} حافظهٔ کارت گرافیک شما جا می‌شود و سریع پاسخ می‌دهد.",
   "StarkLLM chose {model}, a small model that answers quickly on the processor, because this PC has no graphics card of its own for AI.": "StarkLLM مدل {model} را انتخاب کرد؛ مدلی کوچک که روی پردازنده سریع پاسخ می‌دهد، چون این رایانه کارت گرافیک جداگانه‌ای برای هوش مصنوعی ندارد.",
+  "StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).": "StarkLLM مدل {model} را انتخاب کرد، چون در حافظه‌ای که پردازنده و گرافیک این مک با هم به اشتراک می‌گذارند ({ram}) جا می‌شود.",
   "Save the download": "ذخیرهٔ فایل دانلودی",
   "{name} can run programs or change your PC.": "{name} می‌تواند برنامه اجرا کند یا رایانه شما را تغییر دهد.",
   "Only save it if you trust {site}.": "فقط اگر به {site} اعتماد دارید آن را ذخیره کنید.",
