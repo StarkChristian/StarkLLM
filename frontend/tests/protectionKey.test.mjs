@@ -22,7 +22,7 @@ test('the recovery key field is shown while locked and after the refusal', () =>
 test('"Turn on protection" follows it: create, refusal, message and field, recovery', () => {
   const src = read('components/ProtectionSettings.jsx');
   const begin = src.slice(src.indexOf('const begin = async'), src.indexOf('const afterKey'));
-  assert.match(begin, /createKey\(\);\s+if \(needsRecoveryKey\(r\)\) \{\s+setNeedRecovery\(true\);\s+throw new Error\(t\('The key of this PC is missing/);
+  assert.match(begin, /createKey\(\{ keepOld \}\);\s+if \(needsRecoveryKey\(r\)\) \{\s+setNeedRecovery\(true\);\s+throw new Error\(t\('The key of this PC is missing/);
   assert.match(src, /\{showsUnlock\(\{ locked, needRecovery \}\) && \(/);
   const card = src.slice(src.indexOf('{showsUnlock('), src.indexOf("t('Unlock with recovery key')"));
   assert.match(card, /value=\{recoveryInput\}/);
@@ -37,4 +37,17 @@ test('the sentence is there in every language', () => {
     const key = Object.keys(d).find((k) => k.startsWith('The key of this PC is missing'));
     assert.ok(key && d[key] && d[key] !== key, c);
   }
+});
+
+test('a new key without the recovery key needs a second, explicit yes, and is offered only after the refusal', () => {
+  const src = read('components/ProtectionSettings.jsx');
+  assert.match(src, /\{needRecovery && !locked && \(\s+<button[\s\S]*?window\.confirm\(t\('Make a new key without the recovery key\?[\s\S]*?begin\(\{ keepOld: true \}\)[\s\S]*?t\('I do not have the recovery key'\)/);
+  assert.match(src, /onClick=\{\(\) => begin\(\)\}/, 'the ordinary button never passes keepOld (nor the click event)');
+  assert.equal((src.match(/keepOld: true/g) || []).length, 1);
+});
+
+test('the page says which data a recovery key opens', () => {
+  const src = read('components/ProtectionSettings.jsx');
+  assert.match(src, /r\.error === 'older-data'[\s\S]*?belongs to data that was locked before \{date\}/);
+  assert.match(src, /r\.opens === 'older'[\s\S]*?opened data that was locked before \{date\}/);
 });
