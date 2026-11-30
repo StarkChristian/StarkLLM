@@ -299,6 +299,9 @@ function comparePins(pins, rawTools) {
 // false for an app that exists only on another system (Windows control, Excel and Word through COM)
 const onPlatform = (entry, platform = process.platform) => !entry.platforms || entry.platforms.includes(platform);
 
+// true for an entry that downloads or starts a program; false for one that only talks to an address
+const startsProgram = (entry) => entry.transport === 'stdio' || ['npm', 'uv', 'builtin'].includes((entry.package || {}).runtime);
+
 // the catalog as the Settings page shows it, in one language
 function catalogView(cat, lang = 'en', platform = process.platform) {
   const texts = cat.texts || {};
@@ -373,6 +376,6 @@ function missingArgsText(tool, missing, roots) {
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, comparePins, canonical, catalogView, onPlatform, glob,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, comparePins, canonical, catalogView, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, missingArgsText, PATH_ARGS,
 };

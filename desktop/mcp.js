@@ -11,6 +11,7 @@ const client = require('./mcp-client');
 const core = require('./connections-core');
 const { createPolicy } = require('./tool-policy');
 const { getShared } = require('./netguard');
+const { featureOn } = require('./platform-features');
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -116,6 +117,7 @@ async function readSecrets(entry) {
 
 async function start(entry) {
   stop(entry.id);
+  if (entry.transport !== 'http' && !featureOn('programConnections')) throw new Error('not-on-mac');
   if (isOffline()) throw new Error('StarkLLM is fully offline: tool servers are off.');
   const bind = core.checkBinding({ args: entry.args || [], env: entry.env || {}, url: entry.url || '', allowLan: Boolean(entry.allowLan) });
   if (bind) throw new Error(bind === 'binds-all' ? 'refused: this server would listen on every network interface (0.0.0.0)' : `refused: ${bind}`);
@@ -228,6 +230,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (list.length >= MAX_SERVERS) return { error: 'too-many' };
     const entry = cleanServer(input, `s${Date.now().toString(36)}`);
     if (!entry) return { error: 'invalid' };
+    if (entry.transport !== 'http' && !featureOn('programConnections')) return { error: 'not-on-mac' };
     writeServers([...list, entry]);
     log(`MCP server added: ${entry.name} (${entry.transport})`);
     try { await start(entry); } catch (e) { /* shown in the list */ }
