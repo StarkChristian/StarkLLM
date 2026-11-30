@@ -177,31 +177,44 @@ def _same_document(db, workspace_id: int, path: str, size: int):
     return None
 
 
+_ADD_LOCKS: dict = {}               # workspace -> lock: the same-bytes check and the new entry are one step
+_ADD_LOCKS_GUARD = threading.Lock()
+
+
+def _adding_to(workspace_id: int):
+    with _ADD_LOCKS_GUARD:
+        return _ADD_LOCKS.setdefault(workspace_id, threading.Lock())
+
+
+def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
+    """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
+    copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
+    at once was stored several times."""
+    with _adding_to(workspace_id):
+        same = _same_document(db, workspace_id, file_path, size)
+        if same is not None:
+            os.remove(file_path)
+            return same, True
+        doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display_name, filepath=file_path,
+                              file_type=ext, status=DocStatus.UPLOADING)
+        db.add(doc)
+        db.commit()
+    db.refresh(doc)
+    household.note_document_added(db, doc, user_id)   # "Added by Anna" in a shared workspace
+    return doc, False
+
+
 def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
     """The second half of an upload, once the copy is in the upload folder: the same-bytes check, the document entry
     and the background indexing (text and OCR; facts, deadlines and the checks read the indexed text).
     Returns (document, duplicate). An upload and a letter from a watched folder both go through here."""
     # The same letter twice (uploaded again, or from the phone and the scanner) would be read twice and show its
     # dates and answers twice. Same bytes in this workspace: keep the one that is there.
-    same = _same_document(db, workspace_id, file_path, size)
-    if same is not None:
-        os.remove(file_path)
-        logger.info(f"'{display_name}' is the same file as document {same.id} ('{same.filename}'); not added again")
-        return same, True
-
-    # Create DB record immediately with UPLOADING status
-    doc = models.Document(
-        workspace_id=workspace_id,
-        added_by=user_id,
-        filename=display_name,  # Keep original name for display
-        filepath=file_path,
-        file_type=ext,
-        status=DocStatus.UPLOADING,
-    )
-    db.add(doc)
-    db.commit()
-    db.refresh(doc)
-    household.note_document_added(db, doc, user_id)   # "Added by Anna" in a shared workspace
+    # A new one gets its entry at once, with status UPLOADING.
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display_name, ext, size)
+    if duplicate:
+        logger.info(f"'{display_name}' is the same file as document {doc.id} ('{doc.filename}'); not added again")
+        return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
     thread = threading.Thread(
@@ -251,23 +264,18 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
         if os.path.exists(file_path):
             os.remove(file_path)
         raise
-    size = vault.size(file_path)
-    same = _same_document(db, workspace_id, file_path, size)
-    if same is not None:
-        os.remove(file_path)
-        return same, True
-    doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display, filepath=file_path,
-                          file_type=ext, status=DocStatus.UPLOADING)
-    db.add(doc)
-    db.commit()
-    db.refresh(doc)
-    household.note_document_added(db, doc, user_id)   # "Added by Anna" in a shared workspace
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
+    if duplicate:
+        return doc, True
     _index_document_background(doc.id, workspace_id, user_id, file_path)
     return doc, False
 
 
+# The handlers that save, fetch or import a document are plain functions: FastAPI runs them in a worker thread. As
+# "async def" their network and disk work stopped every other request and every running answer (they await nothing).
+
 @router.post("/{workspace_id}/upload")
-async def upload_document(
+def upload_document(
     workspace_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -363,7 +371,7 @@ class IngestUrlRequest(BaseModel):
 
 
 @router.post("/{workspace_id}/ingest-url")
-async def ingest_url(
+def ingest_url(
     workspace_id: int,
     req: IngestUrlRequest,
     db: Session = Depends(get_db),
@@ -469,7 +477,7 @@ class IngestPageRequest(BaseModel):
 
 
 @router.post("/{workspace_id}/ingest-page")
-async def ingest_page(
+def ingest_page(
     workspace_id: int,
     req: IngestPageRequest,
     db: Session = Depends(get_db),
@@ -554,7 +562,7 @@ def _extract_youtube_id(url: str):
 
 
 @router.post("/{workspace_id}/ingest-youtube")
-async def ingest_youtube(
+def ingest_youtube(
     workspace_id: int,
     req: IngestYoutubeRequest,
     db: Session = Depends(get_db),
@@ -711,7 +719,7 @@ def _parse_github_repo(url: str):
 
 
 @router.post("/{workspace_id}/ingest-github")
-async def ingest_github(
+def ingest_github(
     workspace_id: int,
     req: IngestGithubRequest,
     db: Session = Depends(get_db),
@@ -918,7 +926,7 @@ class IngestNoteRequest(BaseModel):
 
 
 @router.post("/{workspace_id}/ingest-note")
-async def ingest_note(
+def ingest_note(
     workspace_id: int,
     req: IngestNoteRequest,
     db: Session = Depends(get_db),
