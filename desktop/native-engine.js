@@ -223,16 +223,18 @@ function removeDownloadedPackages(baseDir, log = () => {}) {
 //   Docker it is off until a real sandbox exists (owner decision 2026-11-16).
 // - STARKLLM_PYCACHE: Python's cache goes to the user's folder, never into the installed (signed) program folder
 //   (serve_native.py sets sys.pycache_prefix: the package's python311._pth makes Python ignore PYTHON* variables).
-// - macOS: the engine starts its Python with -I (startNative), but the programs it starts itself (read-aloud) read the
-//   PYTHON* variables: they get the cache folder too and nothing of a Python the user has set up.
+// - macOS: the PYTHON* variables of the user are left out and Python's cache folder is set as one, so that every Python
+//   the engine starts (read-aloud, multiprocessing) is as isolated as the engine itself and writes nothing into the .app.
 function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline = false, kbSync = '', pycache = null, env = process.env, platform = process.platform }) {
   const extra = pycache ? { STARKLLM_PYCACHE: pycache } : {};
+  let base = env;
   if (platform === 'darwin') {
+    base = Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('PYTHON')));
     if (pycache) extra.PYTHONPYCACHEPREFIX = pycache;
-    Object.assign(extra, { PYTHONPATH: '', PYTHONHOME: '', PYTHONNOUSERSITE: '1', PYTHONUTF8: '1' });
+    Object.assign(extra, { PYTHONNOUSERSITE: '1', PYTHONSAFEPATH: '1', PYTHONUTF8: '1' });
   }
   return {
-    ...env,
+    ...base,
     ...extra,
     STARKLLM_CODE_RUNNER: 'off',
     STARKLLM_STATIC_DIR: path.join(dir, 'ui'),
@@ -270,18 +272,17 @@ function lastRun(lines) {
 }
 
 // What comes before the script's path. Windows: the package's python311._pth isolates Python. macOS has no such file:
-// -I (no user packages, no PYTHON* variables), UTF-8 whatever the locale, and the cache outside the .app from the first
-// import on.
-function pythonArgs(env = {}, platform = process.platform) {
-  if (platform !== 'darwin') return [];
-  return ['-I', '-u', '-X', 'utf8', ...(env.STARKLLM_PYCACHE ? ['-X', `pycache_prefix=${env.STARKLLM_PYCACHE}`] : [])];
+// no user packages, no working directory on the path, UTF-8 whatever the locale. Not -I: a Python started by
+// multiprocessing takes it over, then ignores PYTHONPYCACHEPREFIX and writes its bytecode into the .app.
+function pythonArgs(platform = process.platform) {
+  return platform === 'darwin' ? ['-s', '-P', '-u', '-X', 'utf8'] : [];
 }
 
 // Starts serve_native.py from the package; the engine's output goes to engine-native.log in the user folder.
 function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, platform = process.platform }) {
   const out = fs.openSync(logFile, 'a');
   try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch (e) { /* log not writable */ }
-  const child = spawnImpl(pythonPath(dir, platform), [...pythonArgs(env, platform), path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
+  const child = spawnImpl(pythonPath(dir, platform), [...pythonArgs(platform), path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
     cwd: userDir,
     env,
     windowsHide: true,

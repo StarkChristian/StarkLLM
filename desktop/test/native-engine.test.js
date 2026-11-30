@@ -277,22 +277,24 @@ test('only the last start of the engine is read: an old error in the log is not 
 test('macOS: the engine runs the package\'s own Python, isolated, in its own process group', () => {
   const dir = tmp();
   const calls = [];
-  const env = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/cache/pyc', env: { PYTHONPATH: '/evil', PYTHONHOME: '/evil' }, platform: 'darwin' });
-  assert.strictEqual(env.PYTHONPATH, '');
-  assert.strictEqual(env.PYTHONHOME, '');
-  assert.strictEqual(env.PYTHONPYCACHEPREFIX, '/cache/pyc', 'read-aloud starts Python again: no cache files in the .app');
+  const env = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/cache/pyc', env: { PYTHONPATH: '/evil', PYTHONHOME: '/evil', PYTHONDONTWRITEBYTECODE: '', HOME: '/Users/a' }, platform: 'darwin' });
+  for (const k of ['PYTHONPATH', 'PYTHONHOME', 'PYTHONDONTWRITEBYTECODE']) assert.ok(!(k in env), k);
+  assert.strictEqual(env.HOME, '/Users/a');
+  assert.strictEqual(env.PYTHONPYCACHEPREFIX, '/cache/pyc', 'every Python the engine starts: no cache files in the .app');
   const spawnImpl = (cmd, args, opts) => { calls.push({ cmd, args, opts }); return { on() {}, exitCode: 0 }; };
   startNative('/pkg', { port: 5173, userDir: dir, env, logFile: path.join(dir, 'engine.log'), spawnImpl, platform: 'darwin' });
   startNative('/pkg', { port: 5173, userDir: dir, env: {}, logFile: path.join(dir, 'engine.log'), spawnImpl, platform: 'win32' });
   assert.strictEqual(calls[0].cmd, path.join('/pkg', 'runtime', 'bin', 'python3'));
-  assert.deepStrictEqual(calls[0].args.slice(0, 6), ['-I', '-u', '-X', 'utf8', '-X', 'pycache_prefix=/cache/pyc']);
+  assert.deepStrictEqual(calls[0].args.slice(0, 5), ['-s', '-P', '-u', '-X', 'utf8']);
+  assert.ok(!calls[0].args.includes('-I'), 'a child started by multiprocessing would write into the .app');
   assert.strictEqual(calls[0].opts.detached, true);
   assert.strictEqual(calls[1].cmd, path.join('/pkg', 'runtime', 'python.exe'));
   assert.deepStrictEqual(calls[1].args, [path.join('/pkg', 'backend', 'serve_native.py'), '--port', '5173'], 'Windows as before');
   assert.ok(!('detached' in calls[1].opts));
-  const win = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/c', env: {}, platform: 'win32' });
-  assert.ok(!('PYTHONPYCACHEPREFIX' in win) && !('PYTHONPATH' in win));
-  assert.deepStrictEqual(pythonArgs({}, 'win32'), []);
+  const win = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/c', env: { PYTHONPATH: 'C:\x' }, platform: 'win32' });
+  assert.ok(!('PYTHONPYCACHEPREFIX' in win));
+  assert.strictEqual(win.PYTHONPATH, 'C:\x', 'Windows as before');
+  assert.deepStrictEqual(pythonArgs('win32'), []);
 });
 
 test('the engine folder is outside the program folder on every system', () => {
