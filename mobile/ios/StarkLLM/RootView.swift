@@ -4,6 +4,7 @@ import SwiftUI
 /// until a PC is paired, Home shows how to pair.
 struct RootView: View {
     let store: LinkStore
+    let reminders: Reminders
     @State private var pc: PCModel?
     @State private var tab = Tab.home
     @State private var queue: QuestionQueue
@@ -13,9 +14,10 @@ struct RootView: View {
     /// why the PC is gone (it said that this device is no longer paired)
     @State private var unpairedNotice: String?
 
-    init(store: LinkStore = .live(), queue: @autoclosure () -> QuestionQueue = .live(),
+    init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
          lock: @autoclosure () -> AppLock = AppLock(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
         self.store = store
+        self.reminders = reminders
         _lock = State(initialValue: lock())
         _widget = State(initialValue: widget())
         _queue = State(initialValue: queue())
@@ -40,7 +42,7 @@ struct RootView: View {
             NavigationStack { Placeholder(title: "nav_this_pc") }
                 .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
                 .tag(Tab.pc)
-            NavigationStack { SettingsView(lock: lock) }
+            NavigationStack { SettingsView(lock: lock, reminders: reminders) }
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
@@ -50,12 +52,22 @@ struct RootView: View {
         .onAppear {
             if pc == nil { connect() }
             lock.onSwitch = { on in
-                if on { widget.lock() } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
+                if on {
+                    widget.lock()
+                    reminders.hideShown()
+                } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
             }
         }
         // a tap on the widget
         .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
-        .onChange(of: scenePhase) { _, phase in pc?.setActive(phase == .active) }
+        .onChange(of: scenePhase) { _, phase in
+            // started in the background while the device was locked: the PC's token can be read only now
+            if phase == .active, pc == nil { connect() }
+            if phase == .background { reminders.plan() }
+            pc?.setActive(phase == .active)
+        }
+        // a tap on a reminder
+        .onChange(of: ReminderTaps.shared.count) { if pc != nil { tab = .deadlines } }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
         }
@@ -90,6 +102,7 @@ struct RootView: View {
         old.onDeadlines = nil
         old.forgetChoices()
         widget.clear()
+        reminders.forget()
         try? store.remove(old.pc.id)
         if store.all.isEmpty { queue.destroy() }
         connect()
@@ -181,5 +194,6 @@ private struct Placeholder: View {
 
 #Preview {
     RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()),
+             reminders: Reminders(read: { nil }),
              queue: QuestionQueue(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()))
 }

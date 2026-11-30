@@ -39,6 +39,9 @@ final class AppLock {
     static let grace = Duration.seconds(30)
     private static let key = "appLock"
 
+    /// for what runs without the app's screens (the reminders)
+    static var isSwitchedOn: Bool { UserDefaults.standard.bool(forKey: key) }
+
     /// `now` goes on while the device sleeps
     init(prefs: UserDefaults = .standard, check: PersonCheck = DeviceOwnerCheck(),
          now: @escaping () -> ContinuousClock.Instant = { ContinuousClock.now }) {
