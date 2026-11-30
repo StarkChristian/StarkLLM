@@ -83,6 +83,7 @@ app = FastAPI(
 # ---------------------------------------------------------------------------
 @app.middleware("http")
 async def cors_middleware(request: Request, call_next):
+    CALENDAR.set("gregory" if request.headers.get("x-starkllm-calendar") == "gregory" else "auto")
     origin = request.headers.get("origin", "")
 
     # Handle preflight (OPTIONS) immediately — don't even call the route
@@ -292,6 +293,7 @@ from fastapi import Header
 from pydantic import BaseModel as _BM
 from app.db.session import SessionLocal as _SL
 from app.db.models import User as _User
+from app.services.payments_overview import CALENDAR
 
 
 class _LauncherFolderReq(_BM):

@@ -447,6 +447,21 @@
   transform: translateY(-2px);
 }
 
+.calendarTitle {
+  margin: 24px 0 4px;
+  font-size: var(--text-lg);
+}
+
+.calendarCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+
 .languageCardActive {
   border-color: var(--accent);
   background: var(--bg-active);

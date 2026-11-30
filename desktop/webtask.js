@@ -27,7 +27,7 @@ const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const { PAGE_SCRIPT } = require('./webtask-page');
 const { getShared } = require('./netguard');
-const { t, language } = require('./i18n');
+const { t, language, dateLocale } = require('./i18n');
 
 const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
 const PARTITION = 'persist:starkllm-web';
@@ -316,6 +316,7 @@ function barState() {
     found: ui.found,
     heights: browser.HEIGHTS,
     lang: language(),
+    dateLocale: dateLocale(),
     words: words(),
   };
 }

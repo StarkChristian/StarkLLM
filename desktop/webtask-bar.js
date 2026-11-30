@@ -147,7 +147,7 @@ function dayOf(ts) {
   const diff = Math.round((start(today) - start(d)) / 86400000);
   if (diff === 0) return words.today;
   if (diff === 1) return words.yesterday;
-  return d.toLocaleDateString(state.lang || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(state.dateLocale || state.lang || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 let historyList = [];
