@@ -7,6 +7,10 @@ optional helper for letters the rules put into "Other"; its suggestion is marked
 category or leave any document out before the export. Scams and duplicates are left out unless the user takes them
 back in. Nothing is sent anywhere: the API hands the ZIP to the page, which saves it where the user chooses.
 
+Amounts (quality review, 30 Nov 2026): refunds and payslips are summed apart from what is to pay; a bill and its reminder
+(the same invoice number) are added up once; letters that only may be about one bill stay apart, marked "possibly the
+same" (bill_identity).
+
 The year: a document belongs to the year it was written, except a bill whose amount is due in a later year, which
 belongs to that year (paid then: see BILL_KINDS). The summary lists every document left out with its reason, and
 bills of the year that are due next year as "due next year".
@@ -16,11 +20,11 @@ import io
 import re
 import unicodedata
 import zipfile
-from datetime import date
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
-from app.services import locale_rules
+from app.services import bill_identity, locale_rules
 
 LANGS = ("en", "de", "es", "fr", "it", "tr")
 CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
@@ -81,6 +85,9 @@ KIND_NAMES = {
 TEXTS = {
     "en": {"columns": ["Date", "Sender", "Kind", "Category", "Amount", "Currency", "Due date", "Status", "File name",
                        "Page", "Original file"],
+           "refund": "refund", "refunds": "Refunds (money received)", "income": "Pay (money received)",
+           "same_bill": "same bill as {file}, counted once", "possibly_same": "possibly the same bill as {file}",
+           "bill_note": "Letters about the same bill (a bill and its reminder) are added up once. Letters that are only possibly the same are all added up: please check them.",
            "status": {"paid": "paid", "done": "done", "open": "open", "": "not marked"},
            "package": "Tax_documents_{year}", "overview": "Overview_{year}", "summary_file": "Summary_{year}",
            "sheet": "Documents", "totals_sheet": "Totals",
@@ -103,6 +110,9 @@ TEXTS = {
            "mixed": "Amounts in different currencies are added up separately."},
     "de": {"columns": ["Datum", "Absender", "Art", "Kategorie", "Betrag", "Währung", "Fällig am", "Status", "Dateiname",
                        "Seite", "Originaldatei"],
+           "refund": "Erstattung", "refunds": "Erstattungen (Geldeingang)", "income": "Gehalt (Geldeingang)",
+           "same_bill": "dieselbe Rechnung wie {file}, einmal gezählt", "possibly_same": "möglicherweise dieselbe Rechnung wie {file}",
+           "bill_note": "Schreiben über dieselbe Rechnung (Rechnung und Mahnung) sind einmal addiert. Schreiben, die nur möglicherweise dieselbe Rechnung betreffen, sind alle addiert: bitte prüfen.",
            "status": {"paid": "bezahlt", "done": "erledigt", "open": "offen", "": "nicht markiert"},
            "package": "Steuerunterlagen_{year}", "overview": "Uebersicht_{year}", "summary_file": "Zusammenfassung_{year}",
            "sheet": "Dokumente", "totals_sheet": "Summen",
@@ -125,6 +135,9 @@ TEXTS = {
            "mixed": "Beträge in verschiedenen Währungen werden getrennt addiert."},
     "es": {"columns": ["Fecha", "Remitente", "Tipo", "Categoría", "Importe", "Moneda", "Vencimiento", "Estado",
                        "Nombre del archivo", "Página", "Archivo original"],
+           "refund": "reembolso", "refunds": "Reembolsos (dinero recibido)", "income": "Nómina (dinero recibido)",
+           "same_bill": "la misma factura que {file}, sumada una vez", "possibly_same": "posiblemente la misma factura que {file}",
+           "bill_note": "Las cartas sobre la misma factura (la factura y su recordatorio) se suman una sola vez. Las que solo posiblemente son la misma se suman todas: compruébelas.",
            "status": {"paid": "pagado", "done": "hecho", "open": "pendiente", "": "sin marcar"},
            "package": "Documentos_fiscales_{year}", "overview": "Resumen_{year}", "summary_file": "Sintesis_{year}",
            "sheet": "Documentos", "totals_sheet": "Totales",
@@ -147,6 +160,9 @@ TEXTS = {
            "mixed": "Los importes en distintas monedas se suman por separado."},
     "fr": {"columns": ["Date", "Expéditeur", "Type", "Catégorie", "Montant", "Devise", "Échéance", "Statut",
                        "Nom du fichier", "Page", "Fichier d'origine"],
+           "refund": "remboursement", "refunds": "Remboursements (argent reçu)", "income": "Salaire (argent reçu)",
+           "same_bill": "même facture que {file}, comptée une fois", "possibly_same": "peut-être la même facture que {file}",
+           "bill_note": "Les courriers concernant la même facture (la facture et son rappel) sont comptés une seule fois. Ceux qui concernent peut-être la même facture sont tous comptés : veuillez les vérifier.",
            "status": {"paid": "payé", "done": "traité", "open": "en attente", "": "non marqué"},
            "package": "Documents_fiscaux_{year}", "overview": "Apercu_{year}", "summary_file": "Synthese_{year}",
            "sheet": "Documents", "totals_sheet": "Totaux",
@@ -169,6 +185,9 @@ TEXTS = {
            "mixed": "Les montants en devises différentes sont additionnés séparément."},
     "it": {"columns": ["Data", "Mittente", "Tipo", "Categoria", "Importo", "Valuta", "Scadenza", "Stato",
                        "Nome del file", "Pagina", "File originale"],
+           "refund": "rimborso", "refunds": "Rimborsi (denaro ricevuto)", "income": "Stipendio (denaro ricevuto)",
+           "same_bill": "stessa fattura di {file}, contata una volta", "possibly_same": "forse la stessa fattura di {file}",
+           "bill_note": "Le lettere sulla stessa fattura (la fattura e il suo sollecito) sono sommate una sola volta. Quelle che forse riguardano la stessa fattura sono tutte sommate: verificarle.",
            "status": {"paid": "pagato", "done": "fatto", "open": "aperto", "": "non segnato"},
            "package": "Documenti_fiscali_{year}", "overview": "Riepilogo_{year}", "summary_file": "Sintesi_{year}",
            "sheet": "Documenti", "totals_sheet": "Totali",
@@ -191,6 +210,9 @@ TEXTS = {
            "mixed": "Gli importi in valute diverse sono sommati separatamente."},
     "tr": {"columns": ["Tarih", "Gönderen", "Tür", "Kategori", "Tutar", "Para birimi", "Son ödeme tarihi", "Durum",
                        "Dosya adı", "Sayfa", "Orijinal dosya"],
+           "refund": "iade", "refunds": "İadeler (alınan para)", "income": "Maaş (alınan para)",
+           "same_bill": "{file} ile aynı fatura, bir kez sayıldı", "possibly_same": "{file} ile aynı fatura olabilir",
+           "bill_note": "Aynı faturayla ilgili mektuplar (fatura ve hatırlatması) bir kez toplanır. Yalnızca aynı olabilecek mektupların hepsi toplanır: lütfen kontrol ediniz.",
            "status": {"paid": "ödendi", "done": "tamamlandı", "open": "açık", "": "işaretlenmedi"},
            "package": "Vergi_belgeleri_{year}", "overview": "Genel_bakis_{year}", "summary_file": "Ozet_{year}",
            "sheet": "Belgeler", "totals_sheet": "Toplamlar",
@@ -356,6 +378,14 @@ def _number(value) -> Optional[Decimal]:
         return None
 
 
+def same_amount(a: Dict, written: Optional[str]) -> bool:
+    """Amount a of the facts is the one written ("112,00 EUR"): the same number and currency. Never by the text: "2,00
+    EUR" stands inside "112,00 EUR" (A10)."""
+    from app.services.money_direction import amount_value
+    value = amount_value(written)
+    return bool(value) and _number(a.get("number")) == _number(value[0]) and a.get("currency") == value[1]
+
+
 def main_amount(facts: Dict) -> Optional[Dict]:
     """The amount the letter is about: the new amount of a rent increase or change of prices, else the one named with
     its payment date, else the last one on a total line ("Gesamtbetrag", "Net pay"), else the largest. Fees and
@@ -369,7 +399,7 @@ def main_amount(facts: Dict) -> Optional[Dict]:
         return None
     for d in facts.get("dates", []):
         if d.get("kind") in ("payment", "deadline") and d.get("amount"):
-            hit = next((a for a in amounts if a["value"] == d["amount"] or a["value"] in d["amount"]), None)
+            hit = next((a for a in amounts if same_amount(a, d["amount"])), None)
             if hit:
                 return hit
     totals = [a for a in amounts if TOTAL_LINE.search(_fold(a.get("text") or ""))]
@@ -402,9 +432,24 @@ def pay_date(facts: Dict, amount: Optional[Dict]) -> Optional[str]:
     for d in sorted(facts.get("dates", []), key=lambda d: d.get("value") or ""):
         if (d.get("kind") in ("payment", "deadline") and d.get("amount") and not d.get("ambiguous")
                 and not d.get("notice") and not d.get("cancel")
-                and (amount["value"] == d["amount"] or amount["value"] in d["amount"])):
+                and same_amount(amount, d["amount"])):
             return d.get("value")
     return None
+
+
+def direction(kind: Optional[str], amount: Optional[Dict], facts: Dict, pages: Dict[int, str]) -> str:
+    """"income" for a payslip, "refund" for money the sender pays to the user, else "pay"."""
+    if kind == "payslip":
+        return "income"
+    if not amount:
+        return "pay"
+    from app.services.money_direction import date_is_incoming, is_incoming
+    dated = [d for d in facts.get("dates", []) if d.get("kind") in ("payment", "deadline") and same_amount(amount, d.get("amount"))]
+    if dated:
+        page = {p: locale_rules.normalize_digits(t) for p, t in pages.items()}
+        return "refund" if all(date_is_incoming(d) or is_incoming(d.get("text"), d["amount"], page.get(d.get("page")))
+                               for d in dated) else "pay"
+    return "refund" if is_incoming(amount.get("text"), amount["value"], pages.get(amount.get("page"))) else "pay"
 
 
 def book_year(kind: Optional[str], day: str, paid: Optional[str]) -> int:
@@ -433,7 +478,19 @@ def doc_day(facts: Dict, added: Optional[str]) -> Tuple[Optional[str], str]:
     written = (facts.get("date") or {}).get("value")
     if written:
         return written, "letter"
-    return ((added or "")[:10] or None), "added"
+    return _local_day(added), "added"
+
+
+def _local_day(added: Optional[str]) -> Optional[str]:
+    """The day on this PC a document was added: the engine stores UTC without a zone, and just after midnight the UTC
+    day is still the day before (1 January became 31 December, the package of the wrong year; A30)."""
+    try:
+        when = datetime.fromisoformat(added) if added and len(added) > 10 else None
+    except ValueError:
+        when = None
+    if when is None:
+        return (added or "")[:10] or None
+    return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).astimezone().date().isoformat()
 
 
 def status_of(facts: Dict, done_kinds: Iterable[str], today: str) -> str:
@@ -516,13 +573,13 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
     letters of each year (the dialog opens on the year with the most).
 
     Left out by default (included=False, excluded_reason): letters with signs of a scam, the same letter twice (same
-    text, or same sender, date, kind and amount: the photo and the PDF of a letter), letters replaced by a correction
+    text, or same sender, date, kind, amount and number: the photo and the PDF of a letter), letters replaced by a correction
     and letters that are not about money (an invitation, a job offer). Notes, logs, tables and books are no rows."""
     from app.services.facts_service import is_long_document, is_machine_document
     lang = lang_code(lang)
     workspaces = set(workspaces or [])
     done = done or {}
-    rows, years, seen_fp, seen_same = [], set(), {}, {}
+    rows, years, seen_fp, seen_same, entries = [], set(), {}, {}, []
     order = sorted(range(len(items)), key=lambda i: (items[i].get("added") or "", items[i]["scope"], items[i]["id"]))
     for i in order:
         item, pages = items[i], pages_of[i]
@@ -559,13 +616,16 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
         same = (facts.get("case"), day, kind, (amount or {}).get("number")) if facts.get("case") and amount else None
         duplicate_of = seen_fp.get(fp) if fp else None
         if duplicate_of is None and same:
-            duplicate_of = seen_same.get(same)
+            # only with the same number; another number is another bill (two children, one day and amount; A11), and
+            # without one to compare nothing is dropped: "possibly the same" below
+            own = bill_identity.numbers(facts)
+            duplicate_of = next((k for k, n in seen_same.get(same, []) if bill_identity.compare(own, n) == "same"), None)
         key = f"{item['scope']}-{item['id']}"
         if duplicate_of is None:
             if fp:
                 seen_fp[fp] = key
             if same:
-                seen_same[same] = key
+                seen_same.setdefault(same, []).append((key, bill_identity.numbers(facts)))
         next_year = booked > int(year) and int(day[:4]) == int(year)
         if booked != int(year) and not next_year:
             continue
@@ -586,6 +646,10 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
         done_kinds = set(done.get((item["scope"], item["id"]), set()))
         if duplicate_of:
             done_kinds |= done.get(tuple([duplicate_of.split("-")[0], int(duplicate_of.split("-")[1])]), set())
+        way = direction(kind, amount, facts, pages)
+        if way == "pay" and reason_out is None and amount:
+            entries.append(bill_identity.entry(key, facts, kind, day, amount.get("number"), amount.get("currency"),
+                                               paid or due_date(facts)))
         rows.append({
             "key": key, "scope": item["scope"], "id": item["id"], "workspace_id": item.get("workspace_id"),
             "workspace": item.get("workspace"), "filename": item.get("filename"),
@@ -597,12 +661,34 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
             "currency": (amount or {}).get("currency"), "amount_text": (amount or {}).get("text"),
             "due": paid or due_date(facts), "status": status_of(facts, done_kinds, today), "page": page,
             "included": reason_out is None, "excluded_reason": reason_out,
-            "duplicate_of": duplicate_of, "book_year": booked,
+            "duplicate_of": duplicate_of, "book_year": booked, "direction": way,
+            "bill_group": None, "bill_numbers": sorted(bill_identity.numbers(facts)["bill"]), "possibly_same": [],
             "name_hint": None if sender else file_label(item.get("filename")),
         })
+    groups, possible = bill_identity.relations(entries)
+    for r in rows:
+        r["bill_group"], r["possibly_same"] = groups.get(r["key"]), possible.get(r["key"], [])
     rows.sort(key=lambda r: (r["date"], (r["sender"] or "").lower(), r["key"]))
+    mark_counted(rows)
     name_rows(rows, lang)
     return rows, sorted(years, reverse=True)
+
+
+def mark_counted(rows: List[Dict]) -> List[Dict]:
+    """Set "same_bill_as" (the key of the letter that is added up instead) on included letters whose bill is already
+    counted with another included letter. Called again after the user's changes."""
+    groups: Dict[str, List[Dict]] = {}
+    for r in rows:
+        r["same_bill_as"] = None
+        if r.get("included") and r.get("bill_group") and _number(r.get("number")) is not None:
+            groups.setdefault(r["bill_group"], []).append(r)
+    for members in groups.values():
+        keys = bill_identity.counted([{"key": r["key"], "kind": r["kind"], "number": _number(r["number"]),
+                                       "bill": set(r.get("bill_numbers") or [])} for r in members])
+        for r in members:
+            if r["key"] not in keys:
+                r["same_bill_as"] = next(k["key"] for k in members if k["key"] in keys)
+    return rows
 
 
 def name_rows(rows: List[Dict], lang: str) -> List[Dict]:
@@ -640,6 +726,7 @@ def apply_overrides(rows: List[Dict], overrides: Iterable[Dict], lang: str) -> L
                 r["user_choice"] = True
                 if not wanted and not r["excluded_reason"]:
                     r["excluded_reason"] = "user"
+    mark_counted(rows)
     return name_rows(rows, lang)
 
 
@@ -731,16 +818,31 @@ def _local_number(number, lang: str) -> str:
 
 
 def _kind(row: Dict, lang: str) -> str:
-    return KIND_NAMES[lang].get(row.get("kind"), KIND_NAMES[lang][None])
+    name = KIND_NAMES[lang].get(row.get("kind"), KIND_NAMES[lang][None])
+    return f"{name} ({_t(lang)['refund']})" if row.get("direction") == "refund" else name
+
+
+def _status(row: Dict, rows: List[Dict], lang: str) -> str:
+    """The status, and whether another document of the package is (or may be) about the same bill."""
+    tx = _t(lang)
+    parts = [tx["status"].get(row.get("status") or "", "")]
+    names = {r["key"]: r.get("filename") or "" for r in rows if r["included"]}
+    same = names.get(row.get("same_bill_as"))
+    if same:
+        parts.append(tx["same_bill"].format(file=same))
+    else:
+        maybe = sorted(names[k] for k in row.get("possibly_same") or [] if k in names)
+        if maybe:
+            parts.append(tx["possibly_same"].format(file=", ".join(maybe)))
+    return "; ".join(p for p in parts if p)
 
 
 def overview_rows(rows: List[Dict], lang: str) -> List[List]:
     """The overview's rows as text, in the order of TEXTS[lang]["columns"]."""
     lang = lang_code(lang)
-    status = _t(lang)["status"]
     return [[_local_date(r["date"], lang), r.get("sender") or "", _kind(r, lang), CATEGORY_NAMES[lang][r["category"]],
              _local_number(r.get("number"), lang), r.get("currency") or "", _local_date(r.get("due"), lang),
-             status.get(r.get("status") or "", ""), r["path"], r.get("page") or "", r.get("filename") or ""]
+             _status(r, rows, lang), r["path"], r.get("page") or "", r.get("filename") or ""]
             for r in rows if r["included"]]
 
 
@@ -763,22 +865,28 @@ def _csv_safe(value):
 
 
 def totals(rows: List[Dict]) -> List[Dict]:
-    """Per category: the number of documents, the sum per currency and how many have no amount."""
+    """Per category: the number of documents, the sums per currency of what is to pay ("sums"), of refunds ("refunds")
+    and of pay ("income"), and how many have no amount. A letter about a bill that is counted already adds nothing."""
     out = []
     for cat in CATEGORIES:
         mine = [r for r in rows if r["included"] and r["category"] == cat]
         if not mine:
             continue
-        sums: Dict[str, Decimal] = {}
+        sums: Dict[str, Dict[str, Decimal]] = {"pay": {}, "refund": {}, "income": {}}
         missing = 0
         for r in mine:
             n = _number(r.get("number"))
             if n is None:
                 missing += 1
                 continue
+            if r.get("same_bill_as"):
+                continue
             cur = r.get("currency") or "?"
-            sums[cur] = sums.get(cur, Decimal("0")) + n
-        out.append({"category": cat, "count": len(mine), "sums": dict(sorted(sums.items())), "without_amount": missing})
+            part = sums[r.get("direction") or "pay"]
+            part[cur] = part.get(cur, Decimal("0")) + n
+        out.append({"category": cat, "count": len(mine), "sums": dict(sorted(sums["pay"].items())),
+                    "refunds": dict(sorted(sums["refund"].items())), "income": dict(sorted(sums["income"].items())),
+                    "without_amount": missing})
     return out
 
 
@@ -796,12 +904,11 @@ def xlsx_bytes(rows: List[Dict], lang: str, year: int) -> bytes:
     ws.append(tx["columns"])
     for cell in ws[1]:
         cell.font = Font(bold=True)
-    status = tx["status"]
     for r in [r for r in rows if r["included"]]:
         n = _number(r.get("number"))
         ws.append([_xl_date(r["date"]), _xl_text(r.get("sender") or ""), _kind(r, lang),
                    CATEGORY_NAMES[lang][r["category"]], float(n) if n is not None else None, r.get("currency") or "",
-                   _xl_date(r.get("due")), status.get(r.get("status") or "", ""), r["path"], r.get("page") or None,
+                   _xl_date(r.get("due")), _status(r, rows, lang), r["path"], r.get("page") or None,
                    _xl_text(r.get("filename") or "")])
         line = ws.max_row
         for col in (1, 7):
@@ -828,6 +935,12 @@ def xlsx_bytes(rows: List[Dict], lang: str, year: int) -> bytes:
             sheet.append([CATEGORY_NAMES[lang][t["category"]] if j == 0 else "", t["count"] if j == 0 else None,
                           float(value), cur])
             sheet.cell(sheet.max_row, 3).number_format = "#,##0.00"
+        for part in ("refunds", "income"):  # money received, never added to what is to pay
+            for cur, value in t[part].items():
+                sheet.append([f"{CATEGORY_NAMES[lang][t['category']]}: {tx[part]}", None, float(value), cur])
+                sheet.cell(sheet.max_row, 3).number_format = "#,##0.00"
+    if any(r["included"] and (r.get("same_bill_as") or r.get("possibly_same")) for r in rows):
+        sheet.append([tx["bill_note"]])
     for i, w in enumerate([22, 12, 16, 10], start=1):
         sheet.column_dimensions[get_column_letter(i)].width = w
     buf = io.BytesIO()
@@ -883,11 +996,20 @@ def summary_docx(rows: List[Dict], lang: str, year: int, today: str, left_out: D
         cells[0].text = CATEGORY_NAMES[lang][t["category"]]
         cells[1].text = str(t["count"])
         parts = [f"{_money(v, lang)} {cur}" for cur, v in t["sums"].items()]
+        for part in ("refunds", "income"):
+            parts += [f"{tx[part]}: {_money(v, lang)} {cur}" for cur, v in t[part].items()]
         if t["without_amount"]:
             parts.append(tx["no_amount"].format(count=t["without_amount"]))
         cells[2].text = "\n".join(parts) or "–"
-    if any(len(t["sums"]) > 1 for t in sums):
+    if any(len(t[p]) > 1 for t in sums for p in ("sums", "refunds", "income")):
         doc.add_paragraph(tx["mixed"])
+    listed = [r for r in included if r.get("same_bill_as") or r.get("possibly_same")]
+    if listed:
+        doc.add_paragraph(tx["bill_note"])
+        for r in listed:
+            note = _status({**r, "status": None}, rows, lang).removeprefix(f"{tx['status']['']}; ")
+            if note != tx["status"][""]:
+                doc.add_paragraph(f"{r.get('filename') or ''}: {note}", style="List Bullet")
     lines = [counted(lang, f"left_{k}", v, next=year + 1) for k, v in left_out.items() if v and f"left_{k}" in tx]
     if lines:
         doc.add_heading(tx["left_out"], level=2)
@@ -967,6 +1089,7 @@ def build_package(rows: List[Dict], read_file: Callable[[Dict], Optional[bytes]]
             r["included"], r["excluded_reason"] = False, "missing"
             continue
         files.append((r["path"], data))
+    mark_counted(rows)  # a file that could not be read is no longer counted for its bill
     model_used = any(r["included"] and r["category_source"] == "model" for r in rows)
     files.append((f"{tx['overview'].format(year=year)}.csv", csv_bytes(rows, lang)))
     files.append((f"{tx['overview'].format(year=year)}.xlsx", xlsx_bytes(rows, lang, year)))

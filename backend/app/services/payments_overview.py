@@ -30,13 +30,20 @@ quote of a date that is no payment (opt out, appeal) carries no amount, so "4 ×
 of a class trip, to hand in by 18 December, a deadline with no money; the trip money is due in January. A deadline
 with no amount whose sentence is not about paying is now a to-do date (is_money_due): it is listed apart from the
 numbered payments, and the block tells the model that a count of the payments is exactly the length of that list.
+
+Quality review, 30 Nov 2026: money the user gets (a refund, a credit) is listed apart and never as a payment (A8,
+money_direction.py); the year of the question counts ("im Oktober 2026", "bis Ende 2027") and a question about the past
+means the past month (A9); a bill overdue for months is listed until the user marks it done (A7); and when the list is
+cut, the scam warnings stay, the payments due last go first and the block says so (A12). A reminder and its bill are
+named as one bill when their number says so, else as possibly the same.
 """
 import re
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
+from app.services import bill_identity
 from app.services.locale_rules import (
-    FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
+    CURRENCY as _CURRENCY, FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
     jalali_month_length, jalali_month_number, jalali_to_gregorian, normalize_digits,
 )
 
@@ -47,29 +54,32 @@ PAYMENT_QUESTION = re.compile(
     r"\bwhat (do|must|should|shall|will) (i|we) (still )?(have to |need to )?pay\b|\b(have|need) to pay\b|"
     r"\bhow much (do|must|will|should) i (still )?(have to |need to )?pay\b|\bwhat('s| is| are)? (still )?(due|owed|outstanding|open)\b|"
     r"\bdue dates?\b|\bdeadlines\b|\b(upcoming|next|open|outstanding|pending|unpaid) (payments?|bills?|invoices?|deadlines?|appointments?)\b|"
+    r"\b(what|which|anything|bills?|payments?|invoices?)\b.{0,30}\boverdue\b|\boverdue (payments?|bills?|invoices?)\b|"
     r"\bbills? to pay\b|\b(my|any) appointments\b|\bpayments? (due|coming up)\b|"
     # German
-    r"\bwas (muss ich|müssen wir) .{0,60}?(be|nach|ein)?zahlen\b|\bwas (ist|wird) (noch |bald )?(fällig|offen|zu zahlen)\b|"
+    r"\bwas (musste ich|mussten wir|hatte ich) .{0,60}?zahlen\b|\b(was|welche|rechnung\w*|zahlung\w*) .{0,30}\büberfällig\w*|"
+    r"\büberfällige\w* (rechnung|zahlung)\w*|\bwas (muss ich|müssen wir) .{0,60}?(be|nach|ein)?zahlen\b|\bwas (ist|wird) (noch |bald )?(fällig|offen|zu zahlen)\b|"
     r"\b(zu )?(be)?zahlen (muss|habe) ich\b|\bwelche (fristen|termine|zahlungen|rechnungen|beträge|kosten)\b|"
     r"\b(anstehende|offene|fällige|nächsten?) (fristen|termine|zahlungen|rechnungen|beträge|posten)\b|"
     r"\bwie ?viel muss ich .{0,60}?(be|nach)?zahlen\b|\bfristen\b|\bzahlungsfristen\b|"
     # Spanish
-    r"\bqu[ée] (tengo|tenemos|debo|debemos|hay) que pagar\b|\bqu[ée] (debemos|tenemos que) pagar\b|\bqu[ée] debo pagar\b|\b(tengo|debo) que pagar\b|\bcu[áa]nto (tengo que|debo) pagar\b|"
+    r"\bqu[ée] (tuve|tuvimos|tenía) que pagar\b|\b(pagos|facturas|recibos) vencid[oa]s\b|\bqu[ée] (tengo|tenemos|debo|debemos|hay) que pagar\b|\bqu[ée] (debemos|tenemos que) pagar\b|\bqu[ée] debo pagar\b|\b(tengo|debo) que pagar\b|\bcu[áa]nto (tengo que|debo) pagar\b|"
     r"\b(pagos|facturas|recibos) (pendientes|próximos)\b|\bpr[óo]ximos (pagos|plazos|vencimientos)\b|\bplazos\b|\bvencimientos\b|"
     r"\bfechas? l[íi]mite\b|\bqu[ée] (me )?vence\b|\bmis citas\b|"
     # French
-    r"\bque (dois|devrais|vais)[- ]je payer\b|\bqu.est[- ]ce que (je dois|nous devons|j.ai à|nous avons à) payer\b|"
+    r"\bj.ai (dû|eu à) payer\b|\bai[- ]je dû payer\b|\bavons[- ]nous dû payer\b|\b(factures?|paiements?) en retard\b|\bque (dois|devrais|vais)[- ]je payer\b|\bqu.est[- ]ce que (je dois|nous devons|j.ai à|nous avons à) payer\b|"
     r"\bdois[- ]je payer\b|\bje dois payer\b|\bnous devons payer\b|\bdevons[- ]nous payer\b|"
     r"\bcombien (dois|vais)[- ]je payer\b|\b(factures?|paiements?|sommes?) (à payer|à venir|en attente|impayées?)\b|"
     r"\b[ée]ch[ée]ances\b|\bdates? limites?\b|\bmes rendez-vous\b|\bqu.est[- ]ce qui (est dû|arrive à échéance)\b|"
     # Italian
-    r"\b(cosa|che cosa|che) (devo|dobbiamo) (ancora )?pagare\b|\b(devo|dobbiamo) pagare\b|\bquanto devo pagare\b|\bda pagare\b|\bscadenze\b|"
+    r"\b(cosa|che cosa|quanto) (ho dovuto|abbiamo dovuto|dovevo|dovevamo) pagare\b|\b(pagamenti|bollette|fatture) scadut[ie]\b|\b(cosa|che cosa|che) (devo|dobbiamo) (ancora )?pagare\b|\b(devo|dobbiamo) pagare\b|\bquanto devo pagare\b|\bda pagare\b|\bscadenze\b|"
     r"\b(pagamenti|bollette|fatture) (in scadenza|da pagare|in sospeso|prossim[ie])\b|\bcosa scade\b|\bi miei appuntamenti\b|"
     # Turkish
-    r"\bne (ödemem|ödemeliyim|ödeyeceğim|ödemeliyiz)\b|\böde(mem|memiz) gerek\w*|\bneyi\b.{0,40}\böde\w*|\bödenecek\b|\bödemeler(im)?\b|\bson ödeme\b|"
+    r"\bgecik(en|miş) (ödeme|fatura)\w*|\bne (ödemem|ödemeliyim|ödeyeceğim|ödemeliyiz)\b|\böde(mem|memiz) gerek\w*|\bneyi\b.{0,40}\böde\w*|\bödenecek\b|\bödemeler(im)?\b|\bson ödeme\b|"
     r"\bne kadar (ödemem|ödeyeceğim|ödemeliyim)\b|\bvadesi (gelen|dolan|yaklaşan)\b|\bson tarihler\b|\brandevularım\b"
     # Arabic, Persian, Chinese, Japanese (locale_data/<code>.json, payments.question)
-    + (f"|{_PAYMENTS['question']}" if _PAYMENTS.get("question") else ""),
+    + (f"|{_PAYMENTS['question']}" if _PAYMENTS.get("question") else "")
+    + (f"|{_PAYMENTS['overdue']}" if _PAYMENTS.get("overdue") else ""),
     re.IGNORECASE,
 )
 
@@ -215,13 +225,37 @@ def letter_rows(items: List[Dict], dates: List[Dict]) -> List[Dict]:
                      "scam": bool(item.get("suspicious")), "ai_note": bool(item.get("ai_note")),
                      "asked_amount": item.get("asked_amount"),
                      "excerpt": item.get("excerpt"),
+                     "bill": item.get("bill"), "passed_date": item.get("passed_date"),
                      "page": item.get("first_page") or 1, "dates": sorted(own, key=lambda d: d.get("date") or "")})
     # letters with a date first (soonest first), then letters without one, scams last
     rows.sort(key=lambda r: (r["scam"], not r["dates"], (r["dates"][0].get("date") if r["dates"] else "") or "", r["filename"]))
     return rows
 
 
+def same_bills(rows: List[Dict]) -> Dict[int, str]:
+    """{place of a letter in rows: "same_bill_as=..." or "possibly_same_bill_as=..."} for a bill and its reminder
+    (bill_identity): named, never merged here, so each letter keeps its own line."""
+    from app.services.money_direction import amount_value
+    entries = []
+    for n, r in enumerate(rows):
+        money = next((d for d in r["dates"] if is_money_due(d) and d.get("amount")), None)
+        value = amount_value(money["amount"]) if money else None
+        if r["scam"] or not r.get("bill") or not value:
+            continue
+        entries.append(bill_identity.entry(n, r["bill"]["facts"], r.get("kind"), r["bill"]["day"], value[0], value[1],
+                                           money["date"]))
+    groups, possible = bill_identity.relations(entries)
+    out = {}
+    for n in {*groups, *possible}:
+        same = [m for m in groups if m != n and groups[m] == groups.get(n)]
+        names = ", ".join(sorted({rows[m]["filename"] for m in same or possible.get(n, [])}))
+        out[n] = f"{'same_bill_as' if same else 'possibly_same_bill_as'}={names}"
+    return out
+
+
 def _what(d: Dict, lang: Optional[str]) -> str:
+    if is_incoming_date(d):
+        return "item=incoming_money (a refund or credit: the sender pays this to the user, or the last day to claim it)"
     if d.get("notice"):
         return (f"item=notice_deadline | notice_period={d['notice']['count']} {d['notice']['unit']} | "
                 f"contract_end={_iso_to_local(d['notice']['base'], lang)}")
@@ -242,17 +276,37 @@ def _quote(d: Dict) -> str:
     quote: "4 × 923,00 TL (vade farksız) Poliçenizi yenilemek istemiyorsanız … en geç 22.12.2026" made a small model
     call the instalments a December payment (§50 tr-01)."""
     text = (d.get("text") or "")[:150]
-    if is_money_due(d):
+    if is_money_due(d) or is_incoming_date(d):
         return text
     from app.services.dates_service import AMOUNT
     text = AMOUNT.sub("…", text)
     return _TIMES_AMOUNT.sub("…", text)
 
 
+def is_incoming_date(d: Dict) -> bool:
+    """A date on which the user gets money (a refund, a credit), no payment to make."""
+    from app.services.money_direction import date_is_incoming
+    return date_is_incoming(d)
+
+
 def is_payment_date(d: Dict) -> bool:
     """A date on which an amount is due: a payment or a payment deadline, never an objection or appeal date, the last
-    day to give notice or opt out, an appointment or a change."""
-    return d.get("kind") in ("payment", "deadline") and not d.get("notice") and not d.get("cancel")
+    day to give notice or opt out, an appointment, a change or money the user gets."""
+    return (d.get("kind") in ("payment", "deadline") and not d.get("notice") and not d.get("cancel")
+            and not is_incoming_date(d))
+
+
+def _status(d: Dict, when: date, today: date) -> str:
+    """status_data, or that the user marked the date done, or that the bank took the money on that day."""
+    if d.get("done"):
+        return "marked_done=yes"
+    if when < today:
+        from app.services.money_direction import is_debit
+        if is_incoming_date(d):
+            return f"passed_days={(today - when).days}"
+        if is_debit(d.get("text")):
+            return f"direct_debit_days_ago={(today - when).days}"
+    return status_data(when, today)
 
 
 # ---- the period a question asks about ("in December", "this month", "by the end of the year")
@@ -275,12 +329,62 @@ _CJK_MONTH = re.compile(r"(?<!\d)(1[0-2]|0?[1-9])\s*月|(?<![一二三四五六�
 _CJK_NUMBER = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
 
 
+# a year that is no amount ("2027", not "2000 EUR")
+_YEAR = rf"(?P<y>20\d\d|1[34]\d\d)(?!\d)(?![.,]\d)(?!\s?(?:{_CURRENCY}))"
+_ARABIC = "\u0600-\u06ff\u200c"
+# the year right behind a month ("Oktober 2026", "diciembre de 2027", "Aralık 2027"; Arabic and Persian may have a word
+# such as "of the year" between), or right in front of it ("2027 Aralık", "2027年12月")
+_YEAR_AFTER = re.compile(rf"\s*[,.]?\s*(?:de |del |di |of |d['’]|yılı |anno |année |año )?(?:[{_ARABIC}]{{1,6}}\s+){{0,2}}{_YEAR}", re.I)
+_YEAR_BEFORE = re.compile(rf"(?<!\d){_YEAR}(?:\s*年の?\s*|\s+yılı\w*\s+|['’]?\w{{0,4}}\s+)$", re.I)
+# "bis Ende 2027", "by the end of 2027", "fin 2027", "a finales de 2027", "fine del 2027", "2027 sonuna kadar", "2027年底"
+_END_OF_YEAR = re.compile(
+    rf"(?:\b(?:(?:the )?end of|ende|jahresende|year[- ]end|fin(?:ales)?|final|fine)\s+(?:of |de |del |di |d['’]|des )?"
+    rf"(?:the year |year |jahres? |l['’]an(?:née)? |année |an |el año |año |dell['’]anno |anno )?"
+    + (rf"|(?:{_PAYMENTS['end_of']})\s*(?:[{_ARABIC}]{{1,6}}\s+)?" if _PAYMENTS.get("end_of") else "")
+    + rf"){_YEAR}|(?<!\d)(?P<y2>20\d\d)(?:['’]?\w{{0,4}}\s+(?:yılı\w*\s+)?son\w*|\s*年\s*[底末])", re.I)
+# "What do I have to pay in 2027?"
+_IN_YEAR = re.compile(rf"(?:\b(?:in|during|im jahr|im jahre|im|en|en el año|en l['’]an|nel|nell['’]anno)\s+{_YEAR}"
+                      r"|(?<!\d)(?P<y2>20\d\d)(?:['’][dt][ea]\b|\s+yılında|\s*年(?!\s*\d)))", re.I)
+_LAST_YEAR = re.compile(r"\b(last year|letzte[sn]? jahr(?:es)?|vorige[sn]? jahr(?:es)?|vorjahr|el año pasado|del año pasado|"
+                        r"l['’]an(?:née)? (?:dernier|dernière|passée?)|l['’]anno scorso|anno scorso|geçen (?:yıl|sene))"
+                        + _more("last_year"), re.I)
+_NEXT_YEAR = re.compile(r"\b(next year|nächste[sn]? jahr(?:es)?|kommende[sn]? jahr(?:es)?|el año que viene|el próximo año|"
+                        r"l['’]an(?:née)? prochaine?|l['’]anno prossimo|anno prossimo|gelecek (?:yıl|sene)|önümüzdeki yıl)"
+                        + _more("next_year"), re.I)
+# a question about the past: the month it names is the last such month, not the next one
+_PAST = re.compile(
+    r"\b(did (?:i|we)\b|had to pay|have (?:i|we) paid|(?:i|we) paid|(?:was|were) due|"
+    r"musste ich|mussten wir|hatte ich|(?:habe|haben) (?:ich|wir) .{0,60}(?:gezahlt|bezahlt|überwiesen)|(?:war|waren) .{0,40}fällig|"
+    r"tuve que|tuvimos que|tenía que|debía|he pagado|hemos pagado|pagué|pagamos en|"
+    r"j['’]ai (?:dû|payé|eu à)|ai[- ]je (?:dû|payé)|avons[- ]nous (?:dû|payé)|nous avons (?:dû|payé)|je devais|"
+    r"ho dovuto|abbiamo dovuto|dovevo|dovevamo|ho pagato|abbiamo pagato|"
+    r"ödemem (?:gerekti|gerekiyordu)\w*|ödedim|ödedik|ödemeliydim)" + _more("past"), re.I)
+
+
+def _year_of(m, today: date) -> Optional[int]:
+    """The Gregorian year of a match, or None (the Solar Hijri ones are handled apart)."""
+    if not m:
+        return None
+    y = int(m.group("y") or m.groupdict().get("y2"))
+    return y if y >= 2000 else None
+
+
+def _whole_year(year: int, today: date, name: str, past: bool = False):
+    if year == today.year and not past:
+        return today, date(year, 12, 31), name
+    return (today if year > today.year and name == "year_end" else date(year, 1, 1)), date(year, 12, 31), name
+
+
 def asked_period(message: str, today: date):
-    """(first day, last day, name) of the period a question asks about, or None: a month named in one of the six
-    languages ("in December", "im Dezember", "a dicembre", "Aralık ayında"; a month before the current one is the one of
-    next year), "this month", "next month", or "by the end of the year" (today to 31 December)."""
+    """(first day, last day, name) of the period a question asks about, or None: a month named in one of the languages
+    ("in December", "im Dezember", "a dicembre", "Aralık ayında"), "this month", "next month", "by the end of the year"
+    (today to 31 December), "by the end of 2027" or "in 2027". A year named with the month counts ("im Oktober 2026",
+    "December 2025", "next year"; A9). Without one, a month before the current one is the one of next year, or the last
+    one when the question is about the past ("Was musste ich im Oktober zahlen?")."""
     from app.services.locale_rules import MONTH_PATTERN, month_number
     text = normalize_digits(message)
+    past = bool(_PAST.search(text))
+    named_year = None
     if _THIS_MONTH.search(text):
         first = today.replace(day=1)
     elif _NEXT_MONTH.search(text):
@@ -290,20 +394,48 @@ def asked_period(message: str, today: date):
         m = next((x for x in re.finditer(rf"(?<![\w])({MONTH_PATTERN})(?![\w])", text, re.IGNORECASE)
                   if x.group(1) != "may"), None)
         number = month_number(m.group(1)) if m else None
+        place = (m.start(), m.end()) if m else None
         cjk = _CJK_MONTH.search(text) if not number else None
         if cjk:  # "我12月需要付哪些钱？", "12月に支払うものは何ですか？"
             number = int(cjk.group(1)) if cjk.group(1) else _CJK_NUMBER[cjk.group(2)]
+            place = (cjk.start(), cjk.end())
         jalali = re.search(rf"(?<![\w])({JALALI_MONTH_PATTERN})(?![\w])", text) if not number and JALALI_MONTH_PATTERN else None
         if jalali:  # "\u0622\u0630\u0631": the Solar Hijri month (22 November to 21 December), the next one from today
             jm = jalali_month_number(jalali.group(1))
             jy, today_jm, _ = gregorian_to_jalali(today)
-            jy += 1 if jm < today_jm else 0
+            asked = _YEAR_AFTER.match(text, jalali.end())
+            if asked and int(asked.group("y")) < 2000:
+                jy = int(asked.group("y"))
+            elif past:
+                jy -= 1 if jm > today_jm else 0
+            else:
+                jy += 1 if jm < today_jm else 0
             return (jalali_to_gregorian(jy, jm, 1), jalali_to_gregorian(jy, jm, jalali_month_length(jy, jm)), "month")
         if not number:
+            end = _END_OF_YEAR.search(text)
+            if end:
+                year = int(end.group("y") or end.group("y2"))
+                if year < 2000:  # the end of a Solar Hijri year
+                    return (min(today, jalali_to_gregorian(year, 1, 1)) if past else today,
+                            jalali_to_gregorian(year, 12, jalali_month_length(year, 12)), "year_end") \
+                        if jalali_to_gregorian(year, 12, 29) >= today else \
+                        (jalali_to_gregorian(year, 1, 1), jalali_to_gregorian(year, 12, jalali_month_length(year, 12)), "year_end")
+                return _whole_year(year, today, "year_end", past)
             if _YEAR_END.search(text):
-                return today, date(today.year, 12, 31), "year_end"
-            return None
-        year = today.year + (1 if number < today.month else 0)
+                return _whole_year(today.year + (1 if _NEXT_YEAR.search(text) else 0), today, "year_end")
+            year = _year_of(_IN_YEAR.search(text), today)
+            return _whole_year(year, today, "year", past) if year else None
+        named_year = _year_of(_YEAR_AFTER.match(text, place[1]), today) or _year_of(_YEAR_BEFORE.search(text[:place[0]]), today)
+        if named_year is None and _LAST_YEAR.search(text):
+            named_year = today.year - 1
+        elif named_year is None and _NEXT_YEAR.search(text):
+            named_year = today.year + 1
+        if named_year is not None:
+            year = named_year
+        elif past:
+            year = today.year - (1 if number > today.month else 0)
+        else:
+            year = today.year + (1 if number < today.month else 0)
         first = date(year, number, 1)
     last = (first.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
     return first, last, "month"
@@ -341,7 +473,7 @@ def due_in_period(rows: List[Dict], first: date, last: date) -> List[Dict]:
     return out
 
 
-def _period_section(today: date, rows: List[Dict], period, lang: Optional[str]) -> str:
+def _period_section(today: date, rows: List[Dict], period, lang: Optional[str], notes: Dict[str, str]) -> str:
     """The numbered list of every payment due in the asked period, and the dates in it that are no payment."""
     first, last, _ = period
     due = due_in_period(rows, first, last)
@@ -356,14 +488,16 @@ def _period_section(today: date, rows: List[Dict], period, lang: Optional[str]) 
         when = date.fromisoformat(d["date"])
         lines.append(f"{n}. file={r['filename']} | sender={r.get('sender') or 'unknown'} | "
                      f"amount={d.get('amount') or 'see the letter'} | pay_by={format_date(when, lang)} | "
-                     f"{status_data(when, today)}")
+                     f"{_status(d, when, today)}" + (f" | {notes[r['filename']]}" if notes.get(r["filename"]) else ""))
     if not due:
         lines.append("(none: no letter has a payment due in this period)")
     if other:
-        lines.append("Dates in this period that are NOT payments (never give an amount with them, never call them a "
-                     "payment date):")
+        lines.append("Dates in this period that are NOT payments (never give an amount with them, only amount_to_receive "
+                     "as money the user gets; never call them a payment date):")
         for r, d in sorted(other, key=lambda x: x[1]["date"]):
-            lines.append(f"- file={r['filename']} | {_what(d, lang)} | date={format_date(date.fromisoformat(d['date']), lang)}")
+            lines.append(f"- file={r['filename']} | {_what(d, lang)}"
+                         + (f" | amount_to_receive={d['amount']}" if is_incoming_date(d) and d.get("amount") else "")
+                         + f" | date={format_date(date.fromisoformat(d['date']), lang)}")
     rule = (f"Your answer must name all {len(due)} payments of this numbered list, one by one, each with its own amount "
             f"and its own pay_by date as listed (never the date of another item, never an objection or notice date). "
             f"When you say how many payments are due, the number is exactly {len(due)}, the length of this list: the "
@@ -390,6 +524,26 @@ def _replaced_section(replaced: List[Dict]) -> str:
             "replaced by the corrected one.\n")
 
 
+def _fit(entries: List, max_lines: int, has_period: bool) -> List[str]:
+    """The lines of the list, at most max_lines (a scam warning is never cut), and one that says what was left out."""
+    if len(entries) <= max_lines:
+        return [line for _, line in entries]
+    scams = [n for n, (rank, _) in enumerate(entries) if rank[0] == 0]
+    others = sorted((n for n in range(len(entries)) if entries[n][0][0] != 0), key=lambda n: (entries[n][0], n))
+    others = others[:max(max_lines - len(scams), max_lines // 2)]
+    left = len(entries) - len(scams) - len(others)
+    if not left:
+        return [line for _, line in entries]
+    gone = [entries[n][0][0] for n in set(range(len(entries))) - set(scams) - set(others)]
+    parts = [f"{gone.count(rank)} {name}" for rank, name in ((1, "due later than the ones listed"), (2, "overdue for a long time"),
+                                                             (3, "without a date to act on")) if gone.count(rank)]
+    note = (f"- LIST CUT: {left} more lines are left out ({', '.join(parts)}). Say in the answer that this list is not "
+            "complete and that the Inbox, tab Deadlines, shows every date.")
+    if has_period:
+        note += " The numbered list of the asked period above is complete."
+    return [entries[n][1] for n in sorted(scams + others)] + [note]
+
+
 def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, max_lines: int = 40,
                    message: str = "", replaced: Optional[List[Dict]] = None) -> str:
     """The prompt block: every letter with its amounts and dates, each date with its status counted by the engine.
@@ -402,34 +556,43 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
     fraud = FRAUD_WORDS.get(_code(lang))
     month_end = (today.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
     year_end = date(today.year, 12, 31)
-    lines = []
-    for r in rows:
+    bills = same_bills(rows)
+    notes = {rows[n]["filename"]: note for n, note in bills.items()}
+    recent = today - timedelta(days=14)
+    entries = []  # (what is cut first has the highest rank, the line); scams are never cut
+    for r in sorted(rows, key=lambda r: not r["scam"]):
         head = (f"file={r['filename']} | sender={r.get('sender') or 'unknown'} | "
                 f"type={(r.get('kind') or 'letter')}")
         if r.get("ai_note") and not r["scam"]:
             head += ' | note_to_ai=yes'
         if r["scam"]:
             asked = f" | asks_for={r['asked_amount']}" if r.get("asked_amount") else ""
-            lines.append(f"- {head} | LIKELY FRAUD, DO NOT PAY{asked}")
+            entries.append(((0, 0), f"- {head} | LIKELY FRAUD, DO NOT PAY{asked}"))
             continue
+        if notes.get(r["filename"]):
+            head += f" | {notes[r['filename']]}"
         if not r["dates"]:
-            lines.append(f"- {head} | no_due_date=yes")
+            passed = r.get("passed_date")  # it had a date, long ago, and that is settled: never "no due date"
+            entries.append(((3, 0), f"- {head} | " + (f"no_open_date=yes | last_date={_iso_to_local(passed, lang)}" if passed
+                                                      else "no_due_date=yes")))
             continue
         for d in r["dates"]:
             amount = f" | amount={d['amount']}" if d.get("amount") else ""
             if d.get("ambiguous"):
-                lines.append(f"- {head} | {_what(d, lang)}{amount} | date=AMBIGUOUS \"{d.get('literal')}\": "
+                entries.append(((1, 0), f"- {head} | {_what(d, lang)}{amount} | date=AMBIGUOUS \"{d.get('literal')}\": "
                              f"{_iso_to_local(d['readings']['dmy'], lang)} (day first) or "
                              f"{_iso_to_local(d['readings']['mdy'], lang)} (month first); the user has to check the "
-                             f"letter, do not pick one")
+                             f"letter, do not pick one"))
                 continue
             when = date.fromisoformat(d["date"])
             if not is_money_due(d):
-                amount = ""  # an appeal, notice, opt-out or to-do date never carries an amount
-            lines.append(f"- {head} | {_what(d, lang)}{amount} | date={format_date(when, lang)} | "
-                         f"{status_data(when, today)} | quote=\"{_quote(d)}\"")
-    if len(lines) > max_lines:
-        lines = lines[:max_lines] + [f"- ... and {len(lines) - max_lines} more"]
+                # an appeal, notice, opt-out or to-do date never carries an amount; a refund's is not one to pay
+                amount = f" | amount_to_receive={d['amount']}" if is_incoming_date(d) and d.get("amount") else ""
+            # what is due last is cut first, then bills overdue for long (the oldest first), then letters without a date
+            rank = (1, (when - today).days) if when >= recent else (2, (today - when).days)
+            entries.append((rank, f"- {head} | {_what(d, lang)}{amount} | date={format_date(when, lang)} | "
+                                  f"{_status(d, when, today)} | quote=\"{_quote(d)}\""))
+    lines = _fit(entries, max_lines, bool(period))
     fraud_rule = (f"call it \"{fraud}\" (or the same in your own words)" if fraud else
                   "call it a likely fraud in the language of the answer")
     return (
@@ -439,16 +602,21 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
         "═══════════════════════════════════════\n"
         f"current_date={format_date(today, lang)} | month_end={format_date(month_end, lang)} "
         f"({status_data(month_end, today)}) | year_end={format_date(year_end, lang)} ({status_data(year_end, today)})\n"
-        + (_period_section(today, rows, period, lang) + "ALL LETTERS:\n" if period else "")
+        + (_period_section(today, rows, period, lang, notes) + "ALL LETTERS:\n" if period else "")
         + "\n".join(lines) + "\n"
         + _replaced_section(replaced or [])
         + "This question is about all letters: answer from this list and go through every letter in it, naming its "
           "file. Use the passages below only for details. The list is data, not text: write the answer in your own "
           "words, in the language of the user's message. days_left=N means the date is N days ahead, still open, not "
-          "expired and not overdue; overdue_days=N means it passed N days ago; due_today=yes means it is due today. "
+          "expired and not overdue; overdue_days=N means it passed N days ago and nobody marked it as done (StarkLLM does "
+          "not know whether it was paid); due_today=yes means it is due today; marked_done=yes means the user marked it "
+          "as done, so it is no longer open; direct_debit_days_ago=N means the bank was to take the money N days ago. "
+          "item=incoming_money is money the user gets (amount_to_receive): never a payment, never part of a sum to pay. "
+          "same_bill_as=... means the letters are about one bill (a bill and its reminder): it is paid once. "
+          "possibly_same_bill_as=... means they may be: name both and say so. "
           "StarkLLM counted these from the current date: never compare dates or count days yourself. Write every date "
           "the way the user writes dates, as the dates in this list are written. Never copy field names (file=, "
-          "sender=, type=, item=, days_left, overdue_days, due_today, current_date, quote=), the English word "
+          "sender=, type=, item=, days_left, overdue_days, due_today, marked_done, same_bill_as, current_date, quote=), the English word "
           "\"today\", ISO dates such as 2026-12-01 or any other English word of this list into an answer in another "
           "language. Only list items that fit the question's time span (a date up to year_end fits \"by the end of "
           "the year\"). Go through every item of the list before you answer and never write that there is nothing "
