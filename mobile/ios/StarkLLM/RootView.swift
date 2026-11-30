@@ -8,14 +8,16 @@ struct RootView: View {
     @State private var tab = Tab.home
     @State private var queue: QuestionQueue
     @State private var lock: AppLock
+    @State private var widget: WidgetFeed
     @Environment(\.scenePhase) private var scenePhase
     /// why the PC is gone (it said that this device is no longer paired)
     @State private var unpairedNotice: String?
 
     init(store: LinkStore = .live(), queue: @autoclosure () -> QuestionQueue = .live(),
-         lock: @autoclosure () -> AppLock = AppLock()) {
+         lock: @autoclosure () -> AppLock = AppLock(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
         self.store = store
         _lock = State(initialValue: lock())
+        _widget = State(initialValue: widget())
         _queue = State(initialValue: queue())
     }
 
@@ -45,7 +47,14 @@ struct RootView: View {
         // the first frame, before the lock's own window is there
         .overlay { if lock.locked { Color(.systemBackground).ignoresSafeArea() } }
         .background(LockWindow(lock: lock))
-        .onAppear { if pc == nil { connect() } }
+        .onAppear {
+            if pc == nil { connect() }
+            lock.onSwitch = { on in
+                if on { widget.lock() } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
+            }
+        }
+        // a tap on the widget
+        .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
         .onChange(of: scenePhase) { _, phase in pc?.setActive(phase == .active) }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
@@ -60,6 +69,7 @@ struct RootView: View {
             pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard,
                          queue: QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent("demo-queue"),
                                               keys: MemoryQueueKey()))
+            feedWidget()
             return
         }
         #endif
@@ -69,10 +79,17 @@ struct RootView: View {
             unpairedNotice = pc.notice
             forget(pc)
         }
+        feedWidget()
+    }
+
+    private func feedWidget() {
+        pc?.onDeadlines = { widget.update($0, locked: lock.isOn) }
     }
 
     private func forget(_ old: PCModel) {
+        old.onDeadlines = nil
         old.forgetChoices()
+        widget.clear()
         try? store.remove(old.pc.id)
         if store.all.isEmpty { queue.destroy() }
         connect()

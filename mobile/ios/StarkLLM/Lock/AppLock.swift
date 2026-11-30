@@ -26,6 +26,9 @@ final class AppLock {
     private(set) var covered = false
     private(set) var asking = false
 
+    /// the lock was switched on or off (the widget)
+    var onSwitch: ((Bool) -> Void)?
+
     private let prefs: UserDefaults
     private let check: PersonCheck
     private let now: () -> ContinuousClock.Instant
@@ -58,6 +61,7 @@ final class AppLock {
         prefs.set(on, forKey: Self.key)
         isOn = on
         if !on { covered = false }
+        onSwitch?(on)
     }
 
     /// Face ID, Touch ID or the passcode opens the app; without a passcode on the device it stays locked

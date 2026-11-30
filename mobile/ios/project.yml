@@ -32,9 +32,16 @@ targets:
     platform: iOS
     sources:
       - path: StarkLLM
+      - path: Shared
+    entitlements:
+      path: StarkLLM/StarkLLM.entitlements
+      properties:
+        # the widget's data (the real group needs the owner's team; the Simulator does not)
+        com.apple.security.application-groups: [group.com.starkllm.app]
     dependencies:
       - package: StarkCore
       - package: StarkLink
+      - target: StarkLLMWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app
@@ -57,6 +64,43 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.debug
+  # the home-screen widget: the app's last data, no network
+  StarkLLMWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: StarkLLMWidget
+      - path: Shared
+      - path: StarkLLM/Theme.swift
+      - path: StarkLLM/Deadlines/Dates.swift
+      - path: StarkLLM/Resources/Localizable.xcstrings
+      - path: StarkLLM/Resources/Assets.xcassets
+      - path: StarkLLM/Resources/PrivacyInfo.xcprivacy
+    entitlements:
+      path: StarkLLMWidget/StarkLLMWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.starkllm.app]
+    info:
+      path: StarkLLMWidget/Info.plist
+      properties:
+        CFBundleDisplayName: StarkLLM
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    dependencies:
+      - package: StarkCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.debug.widget
   StarkLLMTests:
     type: bundle.unit-test
     platform: iOS
