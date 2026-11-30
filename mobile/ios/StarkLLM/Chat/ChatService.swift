@@ -30,7 +30,7 @@ extension PhoneLink: ChatService {}
 
 extension LinkStore {
     /// the connection to a paired PC; nil when its token is gone
-    func link(to pc: PairedPC, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
+    func link(to pc: PairedPC, readsOnly: Bool = false, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
         guard let token = token(for: pc) else { return nil }
         return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
                               relayURL: pc.relayURL, relayID: pc.relayID,
@@ -39,7 +39,7 @@ extension LinkStore {
                                   let choice = CalendarChoice.current
                                   return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
                               },
-                              onAddressWorked: { [self] in try? preferAddress($0, for: pc.id) }, onRouteChanged: onRoute)
+                              onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } }, onRouteChanged: onRoute)
     }
 }
 

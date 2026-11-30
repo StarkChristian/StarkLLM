@@ -29,15 +29,25 @@ struct UploadFile: Sendable {
     /// at a fresh start of the app: copies left over (the app was ended while one was sent)
     static func clear() { try? FileManager.default.removeItem(at: directory) }
 
+    /// the share extension: only old ones, another share may be on its way
+    static func clear(olderThan age: TimeInterval) {
+        let folders = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.creationDateKey])) ?? []
+        for folder in folders {
+            let made = (try? folder.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
+            if Date().timeIntervalSince(made) > age { try? FileManager.default.removeItem(at: folder) }
+        }
+    }
+
     /// a file the user chose; a photo in a format the PC does not read (HEIC) becomes a JPEG
-    static func from(_ source: URL) throws -> UploadFile {
+    static func from(_ source: URL, maxPixels: Int? = nil) throws -> UploadFile {
         let scoped = source.startAccessingSecurityScopedResource()
         defer { if scoped { source.stopAccessingSecurityScopedResource() } }
         let ext = source.pathExtension.lowercased()
         if !extensions.contains(ext) {
             guard UTType(filenameExtension: ext)?.conforms(to: .image) == true else { throw Refused.unreadable }
             try check(source)
-            return try from(imageData: try Data(contentsOf: source), name: source.deletingPathExtension().lastPathComponent)
+            return try from(imageData: try Data(contentsOf: source), name: source.deletingPathExtension().lastPathComponent,
+                            maxPixels: maxPixels)
         }
         try check(source)
         return try write(name: source.lastPathComponent) { try FileManager.default.copyItem(at: source, to: $0) }
@@ -50,13 +60,19 @@ struct UploadFile: Sendable {
     }
 
     /// a photo of the library, in its own format when the PC reads it, else as JPEG
-    static func from(imageData data: Data, name: String? = nil) throws -> UploadFile {
+    static func from(imageData data: Data, name: String? = nil, maxPixels: Int? = nil) throws -> UploadFile {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil), let id = CGImageSourceGetType(source),
               let ext = UTType(id as String)?.preferredFilenameExtension else { throw Refused.unreadable }
         let base = name ?? photoName()
         if extensions.contains(ext) {
             if data.count > maxSize { throw Refused.tooLarge }
             return try write(name: "\(base).\(ext == "jpeg" ? "jpg" : ext)") { try data.write(to: $0) }
+        }
+        if let maxPixels {
+            let options = [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+                           kCGImageSourceThumbnailMaxPixelSize: maxPixels] as CFDictionary
+            guard let small = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { throw Refused.unreadable }
+            return try from(image: UIImage(cgImage: small), name: base)
         }
         guard let image = UIImage(data: data) else { throw Refused.unreadable }
         return try from(image: image, name: base)

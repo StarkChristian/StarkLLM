@@ -1,0 +1,120 @@
+import Foundation
+import Observation
+import StarkCore
+
+/// "Share" from another app: one PDF, photo or document into a workspace of the paired PC, by the app's own upload. With the
+/// app lock on, the person is asked first; until then neither the PC nor its workspaces are shown or asked.
+@MainActor @Observable
+final class ShareModel {
+    enum State: Equatable {
+        case starting, locked
+        /// no PC is paired, or this file cannot be sent
+        case refused(String)
+        case choosing
+        case sending(Double)
+        case sent(String)
+        case failed(String)
+    }
+
+    private(set) var state: State = .starting
+    private(set) var workspaces: [Workspace] = []
+    private(set) var fileName = ""
+    var workspaceID = 0
+
+    let pcName: String
+    private let service: ChatService?
+    private let lockIsOn: Bool
+    private let check: PersonCheck
+    private let load: @Sendable () async -> Result<UploadFile, UploadFile.Refused>
+    private var file: UploadFile?
+    private var task: Task<Void, Never>?
+    private var asking = false
+    private var closed = false
+
+    init(pcName: String, service: ChatService?, lockIsOn: Bool, check: PersonCheck = DeviceOwnerCheck(),
+         load: @escaping @Sendable () async -> Result<UploadFile, UploadFile.Refused>) {
+        self.pcName = pcName
+        self.service = service
+        self.lockIsOn = lockIsOn
+        self.check = check
+        self.load = load
+    }
+
+    var workspace: Workspace? { workspaces.first { $0.id == workspaceID } ?? workspaces.first }
+
+    func start() async {
+        guard state == .starting || state == .locked, !asking, !closed else { return }
+        if lockIsOn {
+            asking = true
+            defer { asking = false }
+            state = .locked
+            guard await check.confirm(String(localized: "confirm_action")), !closed else { return }
+        }
+        state = .starting
+        guard let service else {
+            state = .refused(String(localized: "share_not_paired_ios"))
+            return
+        }
+        switch await load() {
+        case .failure(let refused):
+            state = .refused(String(localized: refused == .tooLarge ? "upload_too_large" : "upload_unreadable"))
+            return
+        case .success(let f):
+            guard !closed else { return f.delete() }
+            file = f
+            fileName = f.name
+        }
+        do {
+            let hello = try await service.hello()
+            guard hello.signedIn else { return end(.failed(Problem.notSignedIn.text)) }
+            guard ["work", "manage"].contains(hello.level) else { return end(.failed(Problem.notAllowed.text)) }
+            workspaces = try await service.workspaces()
+            guard !closed else { return }
+            guard !workspaces.isEmpty else { return end(.failed(String(localized: "no_workspaces"))) }
+            state = .choosing
+        } catch {
+            end(.failed(Self.text(error)))
+        }
+    }
+
+    func send() {
+        guard state == .choosing, let service, let file, let workspace else { return }
+        state = .sending(0)
+        task = Task {
+            do {
+                _ = try await service.upload(workspaceID: workspace.id, file: file.url, fileName: file.name, mimeType: file.mimeType) { part in
+                    Task { @MainActor [weak self] in self?.progress(part) }
+                }
+                end(.sent(L.format("uploaded", workspace.name)))
+            } catch {
+                if Task.isCancelled { return end(.failed("")) }
+                end(.failed(Self.text(error)))
+            }
+        }
+    }
+
+    /// the sheet closes: nothing more is sent and no copy stays
+    func cancel() {
+        closed = true
+        task?.cancel()
+        remove()
+    }
+
+    private func progress(_ part: Double) {
+        if case .sending(let before) = state, !closed, part > before { state = .sending(part) }
+    }
+
+    private func end(_ s: State) {
+        state = s
+        remove()
+    }
+
+    private func remove() {
+        file?.delete()
+        file = nil
+    }
+
+    private static func text(_ error: Error) -> String {
+        ((error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)).text
+    }
+}

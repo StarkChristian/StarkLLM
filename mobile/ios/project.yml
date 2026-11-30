@@ -42,15 +42,20 @@ targets:
         # the reminders (off by default)
         BGTaskSchedulerPermittedIdentifiers: [com.starkllm.app.deadlines]
         UIBackgroundModes: [fetch]
+        # where the device tokens are (AppGroup.swift); the prefix is the team's, empty in the Simulator
+        StarkKeychainGroup: $(AppIdentifierPrefix)com.starkllm.app.shared
     entitlements:
       path: StarkLLM/StarkLLM.entitlements
       properties:
-        # the widget's data (the real group needs the owner's team; the Simulator does not)
+        # the widget's data and the paired PCs (the real group needs the owner's team; the Simulator does not)
         com.apple.security.application-groups: [group.com.starkllm.app]
+        # the app's own group first: what names no group stays there (the key of the waiting questions)
+        keychain-access-groups: [$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER), $(AppIdentifierPrefix)com.starkllm.app.shared]
     dependencies:
       - package: StarkCore
       - package: StarkLink
       - target: StarkLLMWidget
+      - target: StarkLLMShare
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app
@@ -110,6 +115,61 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.debug.widget
+  # "Share" from other apps: a file to the paired PC
+  StarkLLMShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: StarkLLMShare
+      - path: Shared
+      - path: StarkLLM/Share
+      - path: StarkLLM/Theme.swift
+      - path: StarkLLM/L.swift
+      - path: StarkLLM/Deadlines/Dates.swift
+      - path: StarkLLM/Lock/PersonCheck.swift
+      - path: StarkLLM/Pairing/ProblemText.swift
+      - path: StarkLLM/Store/LinkStore.swift
+      - path: StarkLLM/Store/TokenVault.swift
+      - path: StarkLLM/Chat/ChatService.swift
+      - path: StarkLLM/Chat/DemoChat.swift
+      - path: StarkLLM/Upload/UploadFile.swift
+      - path: StarkLLM/Resources/Localizable.xcstrings
+      - path: StarkLLM/Resources/InfoPlist.xcstrings
+      - path: StarkLLM/Resources/Assets.xcassets
+      - path: StarkLLM/Resources/PrivacyInfo.xcprivacy
+    entitlements:
+      path: StarkLLMShare/StarkLLMShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.starkllm.app]
+        keychain-access-groups: [$(AppIdentifierPrefix)com.starkllm.app.shared]
+    info:
+      path: StarkLLMShare/Info.plist
+      properties:
+        CFBundleDisplayName: StarkLLM
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        StarkKeychainGroup: $(AppIdentifierPrefix)com.starkllm.app.shared
+        NSFaceIDUsageDescription: "StarkLLM uses Face ID to unlock the app when you turn on the app lock."
+        NSLocalNetworkUsageDescription: "StarkLLM connects to StarkLLM on your PC in your home network. It reaches only the PC you paired."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsFileWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 1
+    dependencies:
+      - package: StarkCore
+      - package: StarkLink
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.share
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.debug.share
   StarkLLMTests:
     type: bundle.unit-test
     platform: iOS

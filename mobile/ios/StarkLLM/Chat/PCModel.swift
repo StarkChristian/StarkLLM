@@ -410,7 +410,5 @@ final class PCModel {
     }
 
     /// the language of the app: the PC answers in the language of the question, else in this one
-    nonisolated static var language: String? {
-        Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" }) }
-    }
+    nonisolated static var language: String? { L.language }
 }
