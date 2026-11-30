@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StarkCore
+import StarkLink
 
 /// "Share" from another app: one PDF, photo or document into a workspace of the paired PC, by the app's own upload. With the
 /// app lock on, the person is asked first; until then neither the PC nor its workspaces are shown or asked.
@@ -115,6 +116,7 @@ final class ShareModel {
     }
 
     private static func text(_ error: Error) -> String {
-        ((error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)).text
+        if case LinkError.fileUnreadable = error { return String(localized: "upload_lost") }
+        return ((error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)).text
     }
 }

@@ -61,7 +61,10 @@ extension LinkRequest {
     /// the size of the whole body
     func contentLength() throws -> Int {
         var n = (body?.count ?? 0) + (tail?.count ?? 0)
-        if let file { n += try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int ?? 0 }
+        if let file {
+            guard let size = try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int else { throw LinkError.fileUnreadable }
+            n += size
+        }
         return n
     }
 
@@ -100,6 +103,8 @@ public enum LinkError: Error, Sendable {
     case relayRefused(String)
     /// the PC said no to a direct connection (or the key expired)
     case directRefused(String)
+    /// the file to send cannot be read (any more), e.g. the device was locked: the PC is not to blame, nothing is tried again
+    case fileUnreadable
 }
 
 /// The end of the pipeline: hands the response head to `head` and its body to the stream.

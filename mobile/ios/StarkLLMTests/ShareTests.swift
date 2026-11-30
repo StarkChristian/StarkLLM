@@ -68,6 +68,25 @@ struct ShareTests {
         #expect(!exists(second))
     }
 
+    @Test func lockedWhileSendingIsSaid() async throws {
+        let service = FakeChat(), file = try file()
+        service.fileLost = true
+        let model = model(service, file: file)
+        await model.start()
+        model.send()
+        await until { model.state == .failed(String(localized: "upload_lost")) }
+        #expect(!exists(file))
+
+        var unpaired = false
+        let pc = PCModel(pc: PairedPC(pcName: "PC", addresses: [], port: 1, fingerprint: "f", deviceID: "d"), service: service,
+                         prefs: UserDefaults(suiteName: UUID().uuidString)!) { unpaired = true }
+        await pc.refresh()
+        let upload = UploadModel(name: "a.pdf", workspace: Workspace(id: 1, name: "Letters"))
+        upload.start(try self.file(), pc: pc)
+        await until { upload.phase == .failed(String(localized: "upload_lost")) }
+        #expect(!unpaired && pc.hello != nil && pc.notice == nil, "the PC is there, and paired")
+    }
+
     @Test func closingWhileSendingStopsAndLeavesNothing() async throws {
         let service = FakeChat(), file = try file()
         service.uploadHangs = true

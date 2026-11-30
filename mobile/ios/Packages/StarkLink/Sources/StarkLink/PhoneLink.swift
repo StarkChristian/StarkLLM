@@ -113,6 +113,7 @@ public actor PhoneLink {
                         otherDevice = true
                         break
                     }
+                    if case LinkError.fileUnreadable = error { throw error }
                     last = error
                     if way == .direct { direct = nil }
                     // the request went out, then the connection broke: the PC may be working on it already. Only a
@@ -204,12 +205,15 @@ public actor PhoneLink {
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
             return
         }
-        let handle = try FileHandle(forReadingFrom: file)
+        guard let handle = try? FileHandle(forReadingFrom: file) else { throw LinkError.fileUnreadable }
         defer { try? handle.close() }
         let total = max(1, try request.contentLength() - (request.body?.count ?? 0) - (request.tail?.count ?? 0))
         var sent = 0
         do {
-            while let data = try handle.read(upToCount: LinkRequest.piece), !data.isEmpty {
+            while true {
+                let next: Data?
+                do { next = try handle.read(upToCount: LinkRequest.piece) } catch { throw LinkError.fileUnreadable }
+                guard let data = next, !data.isEmpty else { break }
                 try Task.checkCancellation()
                 try await channel.writeAndFlush(part(data)).get()
                 sent += data.count
@@ -219,6 +223,7 @@ public actor PhoneLink {
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
         } catch {
             if Task.isCancelled { throw CancellationError() }
+            if case LinkError.fileUnreadable = error { throw error }
             // the PC may refuse before it read everything (too large, not allowed): its answer says why
             channel.eventLoop.scheduleTask(in: .seconds(2)) { channel.close(promise: nil) }
             guard (try? await answered.get()) != nil else { throw error }

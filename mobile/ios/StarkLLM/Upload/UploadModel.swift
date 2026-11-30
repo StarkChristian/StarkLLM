@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StarkCore
+import StarkLink
 import UIKit
 
 /// One document or photo on its way into a workspace: sent in pieces, then the PC reads it
@@ -55,6 +56,10 @@ final class UploadModel {
             }
         } catch {
             if error is CancellationError || Task.isCancelled { return }
+            if case LinkError.fileUnreadable = error {
+                phase = .failed(String(localized: "upload_lost"))
+                return
+            }
             pc.failed(error)
             phase = .failed(pc.notice ?? PairingModel.text(for: .server))
             pc.notice = nil     // the card says it

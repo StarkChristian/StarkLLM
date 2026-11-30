@@ -12191,6 +12191,72 @@
         }
       }
     },
+    "upload_lost": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يُرسَل الملف: لم يعد هذا الجهاز قادرًا على قراءته، مثلًا لأنه كان مقفلًا. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wurde nicht gesendet: Dieses Gerät konnte sie nicht mehr lesen, zum Beispiel weil es gesperrt war. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not sent: this device could not read it any more, for example because it was locked. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo no se ha enviado: este dispositivo ya no podía leerlo, por ejemplo porque estaba bloqueado. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏فایل فرستاده نشد: این دستگاه دیگر نمی‌توانست آن را بخواند، مثلاً چون قفل شده بود. لطفاً دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le fichier n'a pas été envoyé : cet appareil ne pouvait plus le lire, par exemple parce qu'il était verrouillé. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il file non è stato inviato: questo dispositivo non riusciva più a leggerlo, ad esempio perché era bloccato. Riprovate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルは送信されませんでした。デバイスがロックされたなどの理由で、ファイルを読み取れなくなりました。もう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosya gönderilmedi: bu cihaz dosyayı artık okuyamadı, örneğin kilitlendiği için. Lütfen yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文件未发送：此设备无法再读取该文件，例如因为设备已锁定。请重试。"
+          }
+        }
+      }
+    },
     "upload_ready": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
