@@ -10,6 +10,7 @@
     "start": "electron .",
     "pack": "electron-builder --dir",
     "dist": "electron-builder --win --x64",
+    "dist:mac-test": "node build/fetch-runtimes.js && electron-builder --config build/mac/test-config.js --mac dir --arm64 --publish never",
     "test": "node --test",
     "fetch-runtimes": "node build/fetch-runtimes.js",
     "predist": "node build/fetch-runtimes.js"
@@ -43,6 +44,25 @@
         ".dll",
         ".node"
       ]
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": ["arm64"]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "assets/Logo.png",
+      "minimumSystemVersion": "14.0",
+      "artifactName": "StarkLLM-v${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "StarkLLM uses the microphone for voice input and meeting recordings. The sound stays on this Mac.",
+        "NSLocalNetworkUsageDescription": "StarkLLM can talk to your phone and to devices on your home network when you turn this on.",
+        "NSDocumentsFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose.",
+        "NSDesktopFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose.",
+        "NSDownloadsFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose."
+      }
     },
     "nsis": {
       "oneClick": false,

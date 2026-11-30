@@ -221,5 +221,6 @@
   "Copy": "Kopyala",
   "Paste": "Yapıştır",
   "Select all": "Tümünü seç",
-  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS, StarkLLM motorunun bir program dosyasını engelledi ({file}). Lütfen bunu GitHub'daki StarkLLM sayfasında bildirin. Ayrıntılar {log} dosyasında."
+  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS, StarkLLM motorunun bir program dosyasını engelledi ({file}). Lütfen bunu GitHub'daki StarkLLM sayfasında bildirin. Ayrıntılar {log} dosyasında.",
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac için StarkLLM, Apple çipli bir Mac (M1 veya daha yeni) gerektirir."
 }

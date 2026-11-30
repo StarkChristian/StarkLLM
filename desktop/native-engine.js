@@ -27,6 +27,11 @@ function packageUrl(version, platform = process.platform) {
   return `${RELEASES}/v${version}/${packageName(version, platform)}`;
 }
 
+// The engine package for macOS is for Apple silicon only: nothing is downloaded or started on an Intel Mac.
+function unsupportedMac({ platform = process.platform, arch = process.arch } = {}) {
+  return platform === 'darwin' && arch !== 'arm64';
+}
+
 // The package's own Python.
 function pythonPath(dir, platform = process.platform) {
   return platform === 'darwin' ? path.join(dir, 'runtime', 'bin', 'python3') : path.join(dir, 'runtime', 'python.exe');
@@ -355,4 +360,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
+module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };

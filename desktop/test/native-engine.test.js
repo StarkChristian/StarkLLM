@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, pythonPath, pythonArgs, engineBase, stopGroup, startNative } = require('../native-engine');
+const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, startNative } = require('../native-engine');
 const { createGuard } = require('../netguard');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'native-engine-'));
@@ -322,4 +322,14 @@ test('a library macOS refuses is named like a file Windows blocks', () => {
   const lines = ['  File "/Applications/StarkLLM.app/Contents/Resources/engine-native/runtime/lib/python3.11/site-packages/ctranslate2/__init__.py", line 1, in <module>',
     'ImportError: dlopen(/x/_ext.so, 0x0002): tried: /x/_ext.so (code signature invalid in <1> /x/_ext.so (errno=1))'];
   assert.strictEqual(blockedFile(lines), 'ctranslate2');
+});
+
+test('an Intel Mac is told that it needs Apple silicon, before anything is downloaded', () => {
+  assert.strictEqual(unsupportedMac({ platform: 'darwin', arch: 'x64' }), true);
+  assert.strictEqual(unsupportedMac({ platform: 'darwin', arch: 'arm64' }), false);
+  assert.strictEqual(unsupportedMac({ platform: 'win32', arch: 'x64' }), false);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
+  const start = src.slice(src.indexOf('async function startNativeEngine('), src.indexOf('// Going back to the previous engine'));
+  const at = start.indexOf('native.unsupportedMac()');
+  assert.ok(at > 0 && at < start.indexOf('ensureOllama(') && at < start.indexOf('ensurePackage('), 'no model and no package is fetched first');
 });
