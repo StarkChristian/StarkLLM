@@ -36,6 +36,7 @@ import { connectionsBridge } from './utils/connections';
 import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
+import { isolate } from './utils/bidi';
 import { t, language } from './i18n';
 import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
@@ -512,8 +513,8 @@ export default function App() {
         changed = true;
         const name = d.filename || '';
         return d.status === 'failed'
-          ? { role: 'system', content: t('{name} could not be read: {error}', { name, error: d.error_message || t('unknown error') }) }
-          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name }) };
+          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: d.error_message || t('unknown error') }) }
+          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
       });
       return changed ? next : prev;
     });
@@ -1441,7 +1442,7 @@ export default function App() {
     setImageFollowUp(null);
     const formData = new FormData();
     formData.append('file', file);
-    setMessages(prev => [...prev, { role: 'system', content: t('Uploading {name}…', { name: file.name }) }]);
+    setMessages(prev => [...prev, { role: 'system', content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
     if (isRecording(file.name)) {
       // the speech model writes the recording down on this PC: that takes a while
       setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this PC by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
@@ -1459,7 +1460,7 @@ export default function App() {
       const errorMsg = t('No connection to the StarkLLM engine ({error}). Try again in a moment.', { error: networkErr.message });
       setMessages(prev => {
         const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: file.name, error: errorMsg }) };
+        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
         return msgs;
       });
       throw new Error(errorMsg);
@@ -1487,7 +1488,7 @@ export default function App() {
       }
       setMessages(prev => {
         const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: file.name, error: errorMsg }) };
+        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
         return msgs;
       });
       throw new Error(errorMsg);
@@ -1499,7 +1500,7 @@ export default function App() {
     if (newDoc.duplicate) {
       setMessages(prev => {
         const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: file.name, existing: newDoc.filename }) };
+        msgs[msgs.length - 1] = { role: 'system', content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) };
         return msgs;
       });
       return newDoc;
@@ -1520,7 +1521,7 @@ export default function App() {
       msgs[msgs.length - 1] = {
         role: 'system',
         uploadId: newDoc.id,
-        content: t('Reading {name}… You can keep chatting meanwhile.', { name: file.name })
+        content: t('Reading {name}… You can keep chatting meanwhile.', { name: isolate(file.name) })
       };
       return msgs;
     });

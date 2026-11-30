@@ -31,7 +31,8 @@
     "correction": "اصلاحیه|اصلاح‌شده|جایگزین",
     "customer_number_label": "شماره اشتراک|شناسه قبض|شماره بیمه‌نامه|شماره پرونده",
     "period_label": "دوره مصرف|دوره جدید|دوره|کارکرد",
-    "period_join": "تا"
+    "period_join": "تا",
+    "scam_question": "کلاهبرداری|جعلی|تقلبی"
   },
   "types": {
     "debt_collection": "وصول مطالبات",
