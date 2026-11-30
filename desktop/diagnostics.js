@@ -58,8 +58,10 @@ async function diagnose(engine = {}) {
     : [];
   // Ollama's own per-user install location on Windows: if it is not there, the page offers to install it
   const ollamaApp = path.join(process.env.LOCALAPPDATA || path.join(require('os').homedir(), 'AppData', 'Local'), 'Programs', 'Ollama', 'ollama app.exe');
-  const ollamaInstalled = process.platform !== 'win32' || require('fs').existsSync(ollamaApp);
-  return { docker, ollama: ollama.ok, ollamaInstalled, missingModels, backend: backend.ok, engine };
+  let ollamaInstalled = process.platform !== 'win32' || require('fs').existsSync(ollamaApp);
+  if (process.platform === 'darwin') ollamaInstalled = Boolean(require('./ollama-mac').findOllama());
+  // "Install Ollama for me" (ollama-install.js) is for Windows; elsewhere the page links to ollama.com
+  return { docker, ollama: ollama.ok, ollamaInstalled, ollamaInstaller: process.platform === 'win32', missingModels, backend: backend.ok, engine };
 }
 
 const { t, language, direction } = require('./i18n');
@@ -93,7 +95,14 @@ function buildRows(d) {
     });
   }
 
-  if (!d.ollama && d.ollamaInstalled === false) {
+  if (!d.ollama && d.ollamaInstalled === false && d.ollamaInstaller === false) {
+    rows.push({
+      ok: false,
+      title: t('Ollama is not installed'),
+      detail: t('Install and start Ollama on this PC. StarkLLM expects it at 127.0.0.1:11434.'),
+      link: { href: LINKS.ollama, label: t('Download Ollama') }
+    });
+  } else if (!d.ollama && d.ollamaInstalled === false) {
     rows.push({
       ok: false,
       title: t('Ollama is not installed'),

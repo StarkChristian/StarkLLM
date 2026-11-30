@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv } = require('../native-engine');
+const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, pythonPath, pythonArgs, engineBase, stopGroup, startNative } = require('../native-engine');
 const { createGuard } = require('../netguard');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'native-engine-'));
@@ -26,8 +26,8 @@ function fakeDeps({ zipText = 'zip-bytes', shaText, unzipOk = true, hop = null }
       },
       unzip: async (zip, dir) => {
         if (!unzipOk) return;
-        fs.mkdirSync(path.join(dir, 'runtime'), { recursive: true });
-        fs.writeFileSync(path.join(dir, 'runtime', 'python.exe'), '');
+        fs.mkdirSync(path.dirname(pythonPath(dir)), { recursive: true });
+        fs.writeFileSync(pythonPath(dir), '');
         fs.writeFileSync(path.join(dir, 'engine.json'), '{"version":"2.1.0"}');
       }
     }
@@ -35,8 +35,9 @@ function fakeDeps({ zipText = 'zip-bytes', shaText, unzipOk = true, hop = null }
 }
 
 test('package name and URL follow the release', () => {
-  assert.strictEqual(packageName('2.1.0'), 'StarkLLM-engine-v2.1.0-win-x64.zip');
-  assert.match(packageUrl('2.1.0'), /\/releases\/download\/v2\.1\.0\/StarkLLM-engine-v2\.1\.0-win-x64\.zip$/);
+  assert.strictEqual(packageName('2.1.0', 'win32'), 'StarkLLM-engine-v2.1.0-win-x64.zip');
+  assert.strictEqual(packageName('2.1.0', 'darwin'), 'StarkLLM-engine-v2.1.0-mac-arm64.tar.gz');
+  assert.match(packageUrl('2.1.0', 'win32'), /\/releases\/download\/v2\.1\.0\/StarkLLM-engine-v2\.1\.0-win-x64\.zip$/);
 });
 
 test('without Docker on Windows the engine runs without Docker', () => {
@@ -45,7 +46,9 @@ test('without Docker on Windows the engine runs without Docker', () => {
   assert.strictEqual(engineMode({ env: {}, platform: 'win32', choice: null }), 'native', 'existing Docker installs switch too');
   assert.strictEqual(engineMode({ env: {}, platform: 'win32', choice: 'docker' }), 'docker', 'Docker is the advanced choice');
   assert.strictEqual(engineMode({ env: {}, platform: 'win32', choice: 'native' }), 'native');
-  assert.strictEqual(engineMode({ env: {}, platform: 'linux' }), 'docker', 'the package is for Windows');
+  assert.strictEqual(engineMode({ env: {}, platform: 'linux' }), 'docker', 'there is no package for Linux');
+  assert.strictEqual(engineMode({ env: {}, platform: 'darwin' }), 'native', 'macOS never falls back to Docker by itself');
+  assert.strictEqual(engineMode({ env: { STARKLLM_ENGINE: 'docker' }, platform: 'darwin' }), 'docker');
   assert.strictEqual(engineMode({ env: { STARKLLM_ENGINE: 'native' }, platform: 'win32', choice: 'docker' }), 'native');
   assert.strictEqual(engineMode({ env: { STARKLLM_ENGINE: 'docker' }, platform: 'win32', choice: 'native' }), 'docker');
 });
@@ -69,8 +72,8 @@ test('the engine choice is kept in settings.json next to the other settings', ()
 
 function fakeBundle(resources, version = '9.9.9') {
   const dir = path.join(resources, 'engine-native');
-  fs.mkdirSync(path.join(dir, 'runtime'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'runtime', 'python.exe'), 'exe');
+  fs.mkdirSync(path.dirname(pythonPath(dir)), { recursive: true });
+  fs.writeFileSync(pythonPath(dir), 'exe');
   fs.writeFileSync(path.join(dir, 'engine.json'), JSON.stringify({ version }));
   return dir;
 }
@@ -81,7 +84,7 @@ test('the engine package inside the installer is found, an incomplete one is not
   assert.strictEqual(bundledPackage(null), null);
   const dir = fakeBundle(resources);
   assert.strictEqual(bundledPackage(resources), dir);
-  fs.rmSync(path.join(dir, 'runtime', 'python.exe'));
+  fs.rmSync(pythonPath(dir));
   assert.strictEqual(bundledPackage(resources), null, 'no python.exe: not usable');
 });
 
@@ -271,3 +274,50 @@ test('only the last start of the engine is read: an old error in the log is not 
   assert.deepEqual(lastRun(['a', 'b']), ['a', 'b'], 'a log from before the marker: everything');
 });
 
+test('macOS: the engine runs the package\'s own Python, isolated, in its own process group', () => {
+  const dir = tmp();
+  const calls = [];
+  const env = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/cache/pyc', env: { PYTHONPATH: '/evil', PYTHONHOME: '/evil' }, platform: 'darwin' });
+  assert.strictEqual(env.PYTHONPATH, '');
+  assert.strictEqual(env.PYTHONHOME, '');
+  assert.strictEqual(env.PYTHONPYCACHEPREFIX, '/cache/pyc', 'read-aloud starts Python again: no cache files in the .app');
+  const spawnImpl = (cmd, args, opts) => { calls.push({ cmd, args, opts }); return { on() {}, exitCode: 0 }; };
+  startNative('/pkg', { port: 5173, userDir: dir, env, logFile: path.join(dir, 'engine.log'), spawnImpl, platform: 'darwin' });
+  startNative('/pkg', { port: 5173, userDir: dir, env: {}, logFile: path.join(dir, 'engine.log'), spawnImpl, platform: 'win32' });
+  assert.strictEqual(calls[0].cmd, path.join('/pkg', 'runtime', 'bin', 'python3'));
+  assert.deepStrictEqual(calls[0].args.slice(0, 6), ['-I', '-u', '-X', 'utf8', '-X', 'pycache_prefix=/cache/pyc']);
+  assert.strictEqual(calls[0].opts.detached, true);
+  assert.strictEqual(calls[1].cmd, path.join('/pkg', 'runtime', 'python.exe'));
+  assert.deepStrictEqual(calls[1].args, [path.join('/pkg', 'backend', 'serve_native.py'), '--port', '5173'], 'Windows as before');
+  assert.ok(!('detached' in calls[1].opts));
+  const win = nativeEnv('/pkg', { kbDir: '/kb', secret: 's', build: 'b', ollamaUrl: 'u', pycache: '/c', env: {}, platform: 'win32' });
+  assert.ok(!('PYTHONPYCACHEPREFIX' in win) && !('PYTHONPATH' in win));
+  assert.deepStrictEqual(pythonArgs({}, 'win32'), []);
+});
+
+test('the engine folder is outside the program folder on every system', () => {
+  assert.strictEqual(engineBase({ platform: 'darwin', home: '/Users/a' }), path.join('/Users/a', 'Library', 'Caches', 'StarkLLM', 'engine'));
+  assert.strictEqual(engineBase({ platform: 'win32', env: { LOCALAPPDATA: '/lad' }, home: '/h' }), path.join('/lad', 'StarkLLM', 'engine'));
+});
+
+test('macOS: stopping asks the whole process group first and forces what is left', () => {
+  const run = (states) => {
+    const sent = [];
+    let i = 0;
+    let waited = 0;
+    stopGroup(42, { kill: (pid, sig) => { sent.push([pid, sig]); }, state: () => states[Math.min(i++, states.length - 1)], pause: () => { waited += 1; } });
+    return { sent, waited };
+  };
+  assert.deepStrictEqual(run(['S', 'S', 'Z']), { sent: [[-42, 'SIGTERM'], [-42, 'SIGKILL']], waited: 2 });
+  assert.strictEqual(run(['']).waited, 0, 'already gone');
+  assert.strictEqual(run(['S']).waited, 20, 'never longer than 3 seconds');
+  const sent = [];
+  stopGroup(42, { kill: (pid, sig) => { sent.push(sig); throw new Error('ESRCH'); }, state: () => 'S', pause: () => assert.fail('nothing to wait for') });
+  assert.deepStrictEqual(sent, ['SIGTERM']);
+});
+
+test('a library macOS refuses is named like a file Windows blocks', () => {
+  const lines = ['  File "/Applications/StarkLLM.app/Contents/Resources/engine-native/runtime/lib/python3.11/site-packages/ctranslate2/__init__.py", line 1, in <module>',
+    'ImportError: dlopen(/x/_ext.so, 0x0002): tried: /x/_ext.so (code signature invalid in <1> /x/_ext.so (errno=1))'];
+  assert.strictEqual(blockedFile(lines), 'ctranslate2');
+});

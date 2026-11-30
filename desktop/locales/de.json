@@ -208,5 +208,6 @@
   "Cut": "Ausschneiden",
   "Copy": "Kopieren",
   "Paste": "Einfügen",
-  "Select all": "Alles auswählen"
+  "Select all": "Alles auswählen",
+  "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS hat eine Programmdatei der StarkLLM-Engine blockiert ({file}). Bitte melden Sie das auf der StarkLLM-Seite bei GitHub. Die Einzelheiten stehen in {log}."
 }
