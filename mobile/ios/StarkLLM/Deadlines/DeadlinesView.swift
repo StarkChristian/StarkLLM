@@ -91,10 +91,12 @@ private struct DeadlineCard: View {
 /// The date and how urgent it is, in its colour
 struct DeadlineWhen: View {
     let deadline: Deadline
+    /// read here, so the date changes at once when the user chooses another calendar
+    @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
 
     var body: some View {
         let relative = deadline.relativeText
-        let date = Dates.deadline(deadline.date)
+        let date = Dates.deadline(deadline.date, calendar: .of(calendar))
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
             (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())

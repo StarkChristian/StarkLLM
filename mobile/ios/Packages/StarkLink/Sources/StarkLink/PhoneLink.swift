@@ -13,6 +13,8 @@ public actor PhoneLink {
     public let port: Int
     public let fingerprint: String
     private let token: String?
+    /// more headers of every request, asked each time (the user's calendar)
+    private let moreHeaders: @Sendable () -> [(String, String)]
     private var relayURL: URL?
     private var relayPlainForTesting = false
     private let group: EventLoopGroup
@@ -27,12 +29,14 @@ public actor PhoneLink {
 
     public init(addresses: [String], port: Int, fingerprint: String, token: String?, relayURL: String? = nil,
                 relayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
+                moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
                 onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }) throws {
         self.addresses = addresses
         self.port = port
         self.fingerprint = fingerprint
         self.token = token
+        self.moreHeaders = moreHeaders
         if let relayURL, let relayID, Relay.isValidURL(relayURL), Relay.isValidID(relayID) {
             self.relayURL = Relay.phoneURL(relayURL: relayURL, id: relayID)
         } else {
@@ -164,6 +168,7 @@ public actor PhoneLink {
             head.headers.add(name: "Host", value: hostHeader(way))
             head.headers.add(name: "Accept", value: "application/json")
             if let token { head.headers.add(name: deviceHeader, value: token) }
+            for (name, value) in moreHeaders() { head.headers.add(name: name, value: value) }
             for (name, value) in request.headers { head.headers.add(name: name, value: value) }
             head.headers.add(name: "Content-Length", value: String(try request.contentLength()))
             let requestHead = head

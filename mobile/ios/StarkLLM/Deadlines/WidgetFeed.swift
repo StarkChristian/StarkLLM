@@ -19,8 +19,9 @@ final class WidgetFeed {
     /// The app lock was switched. On: what the widget shows goes at once, also when the PC cannot be reached. Off: the
     /// deadlines come back with the next `update`.
     func lock() {
-        guard let now = file.read() else { return }
-        save(WidgetData(count: now.count, items: nil))
+        guard var now = file.read() else { return }
+        now.items = nil
+        save(now)
     }
 
     /// the PC was unpaired or another one is used

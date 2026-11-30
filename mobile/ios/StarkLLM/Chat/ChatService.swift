@@ -32,6 +32,11 @@ extension LinkStore {
         guard let token = token(for: pc) else { return nil }
         return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
                               relayURL: pc.relayURL, relayID: pc.relayID,
+                              // the PC writes its dates in the user's calendar; "auto" is what it does anyway
+                              moreHeaders: {
+                                  let choice = CalendarChoice.current
+                                  return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
+                              },
                               onAddressWorked: { [self] in try? preferAddress($0, for: pc.id) }, onRouteChanged: onRoute)
     }
 }
