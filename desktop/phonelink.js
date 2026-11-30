@@ -74,7 +74,7 @@ const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
 const VOICE = /^\/api\/v1\/voice\/transcribe$/;
-const FORWARDED_HEADERS = ['content-type', 'content-length', 'accept', 'accept-language', 'authorization'];
+const FORWARDED_HEADERS = ['content-type', 'content-length', 'accept', 'accept-language', 'authorization', 'x-starkllm-calendar'];
 const HOP_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'set-cookie']);
 
 // The level an engine call needs, or null when no phone may make it
