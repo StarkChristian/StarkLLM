@@ -98,10 +98,12 @@ function startInstaller(file, args, spawn = nodeSpawn) {
 // onStatus({ phase, percent }) tells the page what happens while the download runs: 'downloading' with a percent,
 // then 'done'. Without it, Settings showed "Checking..." for the whole download (2.0.12 on Windows).
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
-  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared() }) {
+  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform }) {
+  // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
+  // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
+  const noUpdates = platform === 'darwin';
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
-  // On macOS it can once the app is signed and notarized (docs/macos-port-plan.md, P3).
-  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && process.platform !== 'darwin');
+  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
   if (selfUpdate) {
     autoUpdater.autoDownload = false;
     // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe
@@ -158,6 +160,12 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
         dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM is fully offline.'), detail: t('It does not look for updates. Turn off "Fully offline" in Settings > Privacy to check for a new version.') }).catch(() => {});
       }
       return { error: 'offline' };
+    }
+    if (noUpdates) {
+      const note = t('There are no StarkLLM updates for Mac yet.');
+      log('update check skipped: there is no Mac release');
+      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: note }).catch(() => {});
+      return { show: false, note };
     }
     let release;
     try {
@@ -291,7 +299,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
 
   // On every start: ask once whether checking is OK, then check if the user agreed.
   async function onStart() {
-    if (process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
+    if (noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
     let s = readSettings();
     if (typeof s.updateCheck !== 'boolean') {
       const { response } = await dialog.showMessageBox(parent(), {

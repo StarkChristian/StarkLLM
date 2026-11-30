@@ -179,7 +179,7 @@ function initApp() {
   ipcMain.handle('updates:check', async (event) => {
     if (!event.senderFrame || !sameOrigin(event.senderFrame.url, APP_URL)) return { error: 'not allowed' };
     const r = await updater.check({ manual: true, inPage: true }); // the page shows the result: no message box
-    return { latest: r && r.latest, error: r && r.error, upToDate: Boolean(r && !r.error && !r.show) };
+    return { latest: r && r.latest, error: r && r.error, note: r && r.note, upToDate: Boolean(r && !r.error && !r.note && !r.show) };
   });
   // Electron grants every permission to every page unless told otherwise: only the app's own page, only what it uses
   // "Record a meeting" with the sound of this PC (Windows): the page arms one screen capture through the bridge right
@@ -215,8 +215,7 @@ function initApp() {
   createTray();
   // Also when the engine cannot start: an old version is often the reason.
   // After the offline question of the first start (see offlineQuestionAnswered).
-  // There is no Mac release to update to yet (docs/macos-port-plan.md, P3).
-  if (process.platform !== 'darwin') offlineQuestionAnswered
+  offlineQuestionAnswered
     .then(() => new Promise((resolve) => setTimeout(resolve, 3000)))
     .then(() => updater.onStart())
     .catch((e) => logLine(`update check: ${e.message}`));
