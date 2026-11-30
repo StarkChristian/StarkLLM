@@ -1,7 +1,7 @@
 # Plan: the "Models" section
 
-Status: **plan, nothing built yet** (30 November 2026, after 2.7.0). Each step in [Pull requests](#pull-requests) starts
-after this plan has been approved.
+Status: **approved in general by the coordinator** (30 November 2026, after 2.7.0; answers at the end). The fixes of PR 1 are
+split into small pull requests.
 
 The goal: a person who knows nothing about AI models opens Settings › Models, sees which models really run on this PC
 and how fast, reads what each is good and bad at, presses Install, and can use it. Nothing about the PC is sent anywhere.
@@ -43,8 +43,13 @@ From reading the code; each gets a test that fails before the fix.
 - **The network log can name the wrong host.** Ollama accepts names such as `hf.co/owner/repo:tag` or another
   registry's address. The field takes any name, and the pull is always recorded as `registry.ollama.ai`.
 - **Any signed-in account can download and delete models** that all accounts share.
-- **A 16 GB card gets the 12 GB recommendation**, although the fit rules call `qwen3:14b` good there (tier gap).
+- **The free disk space is the one of the app start**, so after a few downloads the fit rules use a number that is too
+  large.
 - Success and delete messages in the dialog are English only.
+
+Corrected after the first version of this plan: a 16 GB card gets the 8B model on purpose (`model_tiers.json` and its
+test say "12 to 16 GB: 8 to 9B"), so that is a decision and no fault. It changes only together with the computed
+recommendation and measurements (PR 3).
 
 ## What was checked on 30 November 2026
 
@@ -161,7 +166,7 @@ The rules in `model_fit.py` stay; three things change.
    so PR 2 comes after it or uses its function.
 2. **The recommendation is computed**, not read from a tier table: among `standard`, measured models with fit "good" and
    room for the context, the highest quality for the role; a model with fit "tight" only when none is good, and it says so.
-   This closes the 16 GB gap.
+   For a 16 GB card this may give a larger model than today's tier; that needs the measurements first.
 3. **Free memory** (video and main) is a warning ("close other programs"), not a reason to refuse: it changes all the time.
 
 What the present rules say (`model_fit.assess`, run for this plan; 4-bit models; video memory / memory in GB):
@@ -263,7 +268,7 @@ training, and often some accuracy; nobody who published the original model check
 - A lasting mark "Without refusals" on the card, in the model menu and in the chat header, in every language.
 - **Tools, terminal, connections and web tasks are off with such a model.** Documents and web pages can hold
   instructions meant for the assistant. A model that refuses less is more likely to follow them, and those features act
-  on the PC. Chat and questions about documents work. (Proposal: needs OK, see the questions.)
+  on the PC. Chat and questions about documents work. (Approved.)
 - Detection for models the user installed elsewhere: the name pattern, or the base-model field of the GGUF when present. It is
   a hint and can miss renamed copies; the page does not claim otherwise.
 - Same checks as for all models: GGUF, pinned digest, license, fit. At most three entries, each the abliterated copy
@@ -356,25 +361,24 @@ In this order; each is small, tested and useful alone. Class as in `CHANGES.md`.
 | PR | Content | Class |
 |---|---|---|
 | 0 | this plan | S |
-| 1 | the faults found above: failed pull, exact "installed", host in the network log and refused addresses, administrator for install and delete, translated messages | F |
-| 2 | fit rules: context per model, free disk refreshed, warning for free memory; new fixtures (after PR 211 or on its function) | F |
+| 1 | the faults found above, each on its own: failed pull and translated messages [2.7.1]; administrator for install and delete [2.7.1]; exact "installed"; host in the network log and refused addresses; free disk space of now | F |
+| 2 | fit rules: context per model, warning for free memory; new fixtures (after PR 211 or on its function, because both need the same context size) | F |
 | 3 | catalog file, schema, Ed25519 check in engine and desktop, `sign-catalog.js`, codes and translations; the recommendation computed; `RECOMMENDED_MODELS` and tiers removed; first measured list | A |
 | 4 | speed: measured values stored, bandwidth table, estimate compared with real runs | F |
 | 5 | download jobs: manifest check, pause / resume / cancel, verification, setup; privacy rows; minimum Ollama version; Windows test | R |
 | 6 | Settings › Models page; the model hub becomes a shortcut; downloads in the side bar | F |
 | 7 | Hugging Face entries in the catalog (`hf.co/...` pulls with pinned digest) and unverified `hf.co` names | R |
 | 8 | Advanced part: warning, switch, marks, tools off, entries | R |
-| 9 | optional: "Look for a newer list" | R |
+| 9 | not in the first version: "Look for a newer list" | R |
 
-PRs 1 and 2 need no decision beyond this plan. PR 3 needs questions 1 and 5 answered.
+## Answers (coordinator, 30 November 2026)
 
-## Questions for the approval
-
-1. **Catalog key**: the Ed25519 key pair is made and kept on the owner's PC next to the release signing. Is that where it
-   belongs, and who signs when the owner is away? (Proposal: yes, with the release only.)
-2. **Safetensors**: allowed by the rule but not offered in the first version. OK?
-3. **Abliterated models and tools**: tools, terminal, connections and web tasks off with them. OK? (Proposal: yes.)
-4. **Administrator only** for install and delete. Today every account may. OK?
-5. **Languages of a model**: only what we measured is shown as "good". Measuring ten languages for about ten models takes
-   time on a graphics card; which PC may be used, and when?
-6. **Newer list between releases** (PR 9): wanted, or only with releases?
+1. **Catalog key**: on the owner's PC, used only with a release. The owner makes it; the pull request of the catalog brings
+   the documented step and only a test key. No session creates the real key.
+2. **Safetensors**: GGUF only in the first version.
+3. **Abliterated models**: tools, terminal, connections and web tasks are off with them.
+4. **Install and delete**: administrator only. On a PC that started without sign-up and got accounts later, nobody can sign
+   in as the first ("local") account any more; there the first account that can sign in counts (decided while building,
+   to be confirmed).
+5. **Measurements**: on the MSI laptop, only in a slot the coordinator gives.
+6. **Catalog updates**: only with app releases in the first version; PR 9 is not planned.
