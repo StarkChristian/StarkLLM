@@ -201,6 +201,9 @@ class DataKeyManager {
   create() {
     this.requireKeyStore();
     if (this.status().hasKey) throw new DataKeyError('exists', 'There is already a key.');
+    // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A
+    // new key would replace the envelope, and the recovery key the user wrote down would open nothing any more.
+    if (this.status().hasRecovery) throw new DataKeyError('recovery-exists', 'The key of this PC is missing. Use your recovery key.');
     return this.install(crypto.randomBytes(KEY_BYTES));
   }
 
