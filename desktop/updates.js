@@ -100,7 +100,8 @@ function startInstaller(file, args, spawn = nodeSpawn) {
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
   spawn = nodeSpawn, quit = () => app.quit(), guard = getShared() }) {
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
-  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR);
+  // On macOS it can once the app is signed and notarized (docs/macos-port-plan.md, P3).
+  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && process.platform !== 'darwin');
   if (selfUpdate) {
     autoUpdater.autoDownload = false;
     // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe

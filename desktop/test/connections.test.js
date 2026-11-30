@@ -610,3 +610,32 @@ test('the desktop app fills the path before the call and names the folders to th
   const install = fs.readFileSync(path.join(__dirname, '..', 'connections.js'), 'utf8');
   assert.match(install, /roots: \(entry\.fields \|\| \[\]\)\.filter\(\(f\) => f\.kind === 'folder'/);
 });
+
+// ── other systems than Windows ──
+test('entries for Windows programs are offered on Windows only', () => {
+  const ids = (platform) => core.catalogView(catalog, 'en', platform).map((e) => e.id);
+  assert.deepEqual(ids('win32'), catalog.entries.map((e) => e.id), 'Windows shows everything');
+  assert.deepEqual(ids('win32').filter((id) => !ids('darwin').includes(id)).sort(), ['excel', 'windows', 'word']);
+  assert.equal(core.onPlatform({ platforms: ['win32'] }, 'darwin'), false);
+  assert.equal(core.onPlatform({}, 'darwin'), true);
+  for (const platforms of [[], ['mac'], 'win32']) {
+    const bad = JSON.parse(JSON.stringify(catalog));
+    bad.entries[0].platforms = platforms;
+    assert.ok(core.validateCatalog(bad).some((m) => /platforms/.test(m)), JSON.stringify(platforms));
+  }
+  for (const name of ['run_osascript', 'zsh', 'applescript_do']) assert.equal(core.guessTier(name), 'exec');
+});
+
+test('macOS: secrets are sealed (the key is in the Keychain), never plain, and refused without it', async () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-secrets-')), 'secrets.json');
+  const seal = (text) => Buffer.from(text).reverse().toString('base64');
+  const unseal = (d) => Buffer.from(d, 'base64').reverse().toString();
+  const store = createSecretStore({ platform: 'darwin', file, seal, unseal, run: () => { throw new Error('no program is started'); } });
+  assert.equal(store.kind, 'sealed-file');
+  await store.set('c1/apiKey', 'sk-secret');
+  assert.equal(await store.get('c1/apiKey'), 'sk-secret');
+  assert.ok(!fs.readFileSync(file, 'utf8').includes('sk-secret'));
+  const none = createSecretStore({ platform: 'darwin', file, seal: null, unseal: null });
+  assert.equal(none.kind, 'none');
+  await assert.rejects(none.set('c1/apiKey', 'x'), /no protected place/);
+});

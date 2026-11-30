@@ -25,6 +25,7 @@ const { qrMatrix } = require('./qr');
 const exportPdf = require('./export-pdf');
 const mcp = require('./mcp');
 const connections = require('./connections');
+const { macMenuTemplate } = require('./mac-menu');
 
 let mainWindow = null;
 let tray = null;
@@ -60,7 +61,27 @@ if (!gotTheLock) {
     }
   });
 
+  // macOS hands over an opened .mcpb file this way (Windows: argv), also before the app is ready
+  app.on('open-file', (event, file) => {
+    event.preventDefault();
+    if (!connections.openBundleFile(file, mainWindow) || !app.isReady()) return;
+    openMainWindow();
+  });
+
   app.whenReady().then(initApp);
+}
+
+// The main window in front; a new one when it was closed (macOS keeps the app running without it).
+function openMainWindow() {
+  if (!mainWindow || mainWindow.isDestroyed()) return createMainWindow();
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+}
+
+// The menu bar of macOS (copy and paste need it); Windows has none.
+function refreshMacMenu() {
+  if (process.platform === 'darwin') Menu.setApplicationMenu(Menu.buildFromTemplate(macMenuTemplate({ openWindow: openMainWindow })));
 }
 
 // The network layer (netguard.js): records every connection of the main process and of the window, and holds the
@@ -98,6 +119,7 @@ function initApp() {
     i18n.setLanguage(code);
     if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop'));
     refreshTrayMenu();
+    refreshMacMenu();
     try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
   });
   // Settings > About in the web UI (only the app's own page may ask)
@@ -188,23 +210,19 @@ function initApp() {
       .then((sources) => (sources.length ? callback({ video: sources[0], audio: 'loopback' }) : callback({})))
       .catch((e) => { logLine(`meeting: no screen source for the sound of this PC (${e.message})`); callback({}); });
   });
+  refreshMacMenu();
   createMainWindow();
   createTray();
   // Also when the engine cannot start: an old version is often the reason.
   // After the offline question of the first start (see offlineQuestionAnswered).
-  offlineQuestionAnswered
+  // There is no Mac release to update to yet (docs/macos-port-plan.md, P3).
+  if (process.platform !== 'darwin') offlineQuestionAnswered
     .then(() => new Promise((resolve) => setTimeout(resolve, 3000)))
     .then(() => updater.onStart())
     .catch((e) => logLine(`update check: ${e.message}`));
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createMainWindow();
-    } else if (mainWindow) {
-      mainWindow.show();
-      mainWindow.focus();
-    }
-  });
+  // macOS: a click on the Dock icon. Also when only another window (a scheduled web task) is open.
+  app.on('activate', openMainWindow);
 }
 
 function createMainWindow() {
@@ -217,7 +235,7 @@ function createMainWindow() {
     minHeight: 700,
     title: 'StarkLLM',
     backgroundColor: '#0a0d14',
-    icon: iconPath,
+    ...(process.platform === 'darwin' ? {} : { icon: iconPath }), // macOS takes the icon of the app
     show: true,
     autoHideMenuBar: true,
     webPreferences: {
@@ -756,7 +774,9 @@ function retryConnection() {
 
 function createTray() {
   try {
-    const iconPath = path.join(__dirname, 'assets', 'icon.ico');
+    // macOS: a template image (black with transparency), drawn in the colour of the menu bar
+    const mac = process.platform === 'darwin';
+    const iconPath = path.join(__dirname, 'assets', mac ? 'trayTemplate.png' : 'icon.ico');
     let trayIcon = nativeImage.createFromPath(iconPath);
     if (trayIcon.isEmpty()) {
       // tray.png is the hinted 16 px mark; Electron takes tray@2x.png (32 px) on 200 % displays
@@ -767,7 +787,8 @@ function createTray() {
     tray.setToolTip(t('StarkLLM — Local AI Desktop'));
     refreshTrayMenu();
 
-    tray.on('double-click', () => {
+    // on macOS a click opens the menu
+    if (!mac) tray.on('double-click', () => {
       if (mainWindow) {
         mainWindow.show();
         mainWindow.focus();
@@ -887,7 +908,8 @@ function refreshTrayMenu() {
       checked: integratedGpu.readSetting(engineSettingsFile()).mode !== 'off',
       click: (item) => chooseIntegratedGpu(item.checked).catch((e) => logLine(`integrated graphics: ${e.message}`))
     }] : []),
-    {
+    // no Mac release to update to yet (docs/macos-port-plan.md, P3)
+    ...(process.platform === 'darwin' ? [] : [{
       label: t('Check for Updates...'),
       enabled: !(guard && guard.isOffline()),
       click: () => updater.check({ manual: true }).catch((e) => logLine(`update check: ${e.message}`))
@@ -900,7 +922,7 @@ function refreshTrayMenu() {
         updater.setEnabled(item.checked);
         refreshTrayMenu();
       }
-    },
+    }]),
     { type: 'separator' },
     {
       label: t('Quit StarkLLM'),

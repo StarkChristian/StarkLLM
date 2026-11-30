@@ -117,7 +117,7 @@ const newId = () => `c${Date.now().toString(36)}${crypto.randomBytes(2).toString
 
 async function installCatalog(id, values, { acknowledged = false, lang = 'en', onProgress = () => {} } = {}) {
   const entry = findEntry(String(id));
-  if (!entry || entry.status !== 'ready') return { error: 'unknown' };
+  if (!entry || entry.status !== 'ready' || !core.onPlatform(entry)) return { error: 'unknown' };
   if (entry.advanced && acknowledged !== true) return { error: 'needs-acknowledgement' };
   if (mcp.readServers().length >= mcp.MAX_SERVERS) return { error: 'too-many' };
   const form = core.applyForm(entry, values || {});
