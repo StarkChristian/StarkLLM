@@ -414,6 +414,26 @@ test('a phone set to "manage" runs the actions of the desktop app; the level sur
   assert.strictEqual(again.status().devices[0].level, 'manage');
 });
 
+test('the status of the PC never takes the place of what the link says about the phone', async (t) => {
+  const s = await paired(t, { link: { pcStatus: () => ({ offline: false, network_level: 'connected', level: 'connected', actions: [], pc_name: 'x', version: 'x' }) } });
+  for (const level of LEVELS) {
+    s.link.setLevel(s.deviceId, level);
+    const st = await request(s.port, { path: '/phone/v1/status', headers: { [DEVICE_HEADER]: s.token } });
+    assert.strictEqual(st.json.level, level);
+    assert.deepStrictEqual(st.json.actions, level === 'manage' ? ['backup-now', 'go-offline'] : []);
+    assert.notStrictEqual(st.json.pc_name, 'x');
+    assert.notStrictEqual(st.json.version, 'x');
+    assert.strictEqual(st.json.network_level, 'connected');
+    assert.strictEqual(st.json.offline, false);
+  }
+  // and the app itself uses a name of its own
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  const at = main.indexOf('pcStatus: () => {');
+  const body = main.slice(at, main.indexOf('// phones at the level "manage"', at));
+  assert.match(body, /\bnetwork_level: guard\.level\(\)/);
+  for (const own of ['level', 'actions', 'pc_name', 'version']) assert.doesNotMatch(body, new RegExp(`(^|[\\s{,])${own}:`), own);
+});
+
 test('levels of the allow-list', () => {
   assert.deepStrictEqual(LEVELS, ['ask', 'work', 'manage']);
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/'), 'ask');
