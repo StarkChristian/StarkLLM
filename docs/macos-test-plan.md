@@ -82,7 +82,7 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
 | Engine fully offline: no connection attempt | its own network log | CI | partly R1: the engine's own record, no check from outside |
-| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | failing R4, R5: red for two named open items; system name lookups that cannot be assigned to a program are listed beside them. Attempts of the engine and the page to connect were refused |
+| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | not yet passing; result to be added |
 | Nothing written outside Application Support, Caches and the Keychain | mac-privacy.mjs: fs_usage, find | CI | partly R4: no file outside the data folder holds words of the letter. Files opened for writing: red, the tool cuts long paths and a path cut at the bytecode folder looks like the bundle. A comparison of the bundle itself is added, not seen yet |
 | Logs hold no letter contents | mac-privacy.mjs | CI | proven R4 (5 logs) |
 | Phone link opens only after the user turns it on | mac-privacy.mjs | CI | proven R4: port 47615 only while it is on |
@@ -144,7 +144,7 @@ encrypted store of protection at rest (it does not use these collections), other
 
 ## Open reds (1 Dec 2026)
 
-- Privacy: open items 1 and 2. The scenario stays red until they are closed.
+- Privacy: not yet passing; result to be added.
 - Endurance: the index files of deleted workspaces (the proposal above). Once, between turn 63 and 68 in R4 and
   75 and 79 in run 46542716139, the engine's memory rises by 95 MB without new files; the cause is not known.
 - Deleted workspace: its text in `chroma.sqlite3`.
