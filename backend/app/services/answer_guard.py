@@ -20,8 +20,6 @@ import logging
 import re
 from typing import Optional
 
-from app.services.corrections import VoidNotes
-
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -240,7 +238,6 @@ class AnswerStream:
         self.guard = guard
         self.code = language_code
         self.source = source
-        self.notes = VoidNotes()  # the notes in the text of a replaced letter are for the model only
         self.shown = ""
         self.noted = False   # the no-answer note was given
 
@@ -251,10 +248,10 @@ class AnswerStream:
         return out
 
     def feed(self, chunk: str) -> str:
-        return self._pass(self.sanitizer.feed(self.notes.feed(chunk)))
+        return self._pass(self.sanitizer.feed(chunk))
 
     def finish(self) -> str:
-        out = self._pass(self.sanitizer.feed(self.notes.finish()) + self.sanitizer.finish())
+        out = self._pass(self.sanitizer.finish())
         if self.guard:
             rest = self.guard.finish()
             self.shown += rest

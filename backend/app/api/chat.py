@@ -33,7 +33,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
-from app.services import corrections
+from app.services import replaced_notice
 from app.services import household
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
@@ -157,7 +157,7 @@ EVIDENCE_CHARS = 700
 EVIDENCE_PER_SOURCE = 3
 
 
-def _sources_used(sources_json: str, answer: str, passages=None) -> str:
+def _sources_used(sources_json: str, answer: str, passages=None, always=()) -> str:
     """The saved sources of an answer: the workspace and knowledge-base sources reduced to the documents the answer
     used (services/answer_sources.py, N36); everything retrieved stays under "searched". passages: the text the
     answer was given; quotations of the answer that are not in it are listed under "unverified_quotes" (N44)."""
@@ -167,6 +167,7 @@ def _sources_used(sources_json: str, answer: str, passages=None) -> str:
         data = json.loads(sources_json)
         evidence = data.get("evidence") or []
         used = set(used_labels(answer, evidence))
+        used |= {e.get("ui") or e.get("label") for e in evidence if e.get("file") in always}
         known = {e.get("ui") or e.get("label") for e in evidence}
         for key in ("ws", "kb"):
             listed = data.get(key) or []
@@ -177,8 +178,7 @@ def _sources_used(sources_json: str, answer: str, passages=None) -> str:
         if passages is not None:
             # a quotation may carry the Gregorian date written behind a Solar Hijri one for the model
             data["unverified_quotes"] = quote_check.unverified(
-                corrections.strip_void(solar_hijri.strip(answer)),
-                [corrections.strip_void(solar_hijri.strip(p)) for p in passages])
+                solar_hijri.strip(answer), [solar_hijri.strip(p) for p in passages])
         return json.dumps(data)
     except Exception as e:  # the sources line must never cost the answer
         logger.warning(f"sources of the answer not reduced: {e}")
@@ -263,7 +263,7 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
 
 def _passage_text(r, written: dict) -> str:
     """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py)."""
-    return solar_hijri.annotate(_strip_tool_fences(r["content"]), written.get(_source_of(r)))
+    return solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
 
 
 NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
@@ -304,36 +304,31 @@ def _with_neighbours(results, workspace_id: int, user_id: int, budget: int = NEI
         return results
 
 
-def _document_rows(col, sources) -> dict:
-    """{source: [(id, text, metadata) of every passage, in the order of the document]} for the given files."""
-    rows = {}
-    got = col.get(where={"source": {"$in": sorted(sources)}}, include=["documents", "metadatas"])
-    for cid, text, meta in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or []):
-        rows.setdefault((meta or {}).get("source"), []).append((cid, text or "", meta or {}))
-    for source in rows:
-        rows[source].sort(key=lambda r: (r[2].get("page") or 0, r[2].get("chunk") or 0))
-    return rows
-
-
-def _letter_text(rows) -> str:
-    """The whole text of a letter from its passages; "" for a book or report, which is not judged as one letter."""
+def _letter_texts(col, sources) -> dict:
+    """{source: whole text of the letter, from its passages in their order}; "" for a book or report, which is not judged
+    as one letter."""
     from app.services.facts_service import is_long_document
-    pages = {}
-    for _, text, meta in rows or []:
-        pages.setdefault(meta.get("page") or 0, []).append(text)
-    if not pages or is_long_document({p + 1: "\n".join(t) for p, t in pages.items()}):
-        return ""
-    return "\n".join(text for _, text, _ in rows)
+    rows, out = {}, {}
+    got = col.get(where={"source": {"$in": sorted(sources)}}, include=["documents", "metadatas"])
+    for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
+        rows.setdefault((meta or {}).get("source"), []).append((text or "", meta or {}))
+    for source, found in rows.items():
+        found.sort(key=lambda r: (r[1].get("page") or 0, r[1].get("chunk") or 0))
+        pages = {}
+        for text, meta in found:
+            pages.setdefault((meta.get("page") or 0) + 1, []).append(text)
+        out[source] = "" if is_long_document({n: "\n".join(t) for n, t in pages.items()}) else "\n".join(t for t, _ in found)
+    return out
 
 
-def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
+def _mark_replaced(results, workspace_id: int, user_id: int):
     """Letters a later letter of the same sender replaces ("ersetzt die Abrechnung vom 20.10.2026", "annule et remplace
     la facture n° FB-2611-30482") are marked, and the replacing letter is added when it was not retrieved, so the
-    answer uses the valid one. Decided per letter, from its whole text: decided per passage, only the one with the
-    number and the amount was left out, and of a letter the question named the address and the bank account remained
-    ("06 names no amount and no date"). A replaced letter the question names stays complete and is marked
-    ("replaced_named"). Returns the new list."""
-    from app.services.corrections import INDEX_WORDS, correction, lists_several, replaces_letter, replaces_passage
+    answer uses the valid one. Decided per letter, from its whole text ("replaced_text"): decided per passage, only the
+    one with the number and the amount was left out, and of a letter the question named the address and the bank account
+    remained ("06 names no amount and no date"). A list of several bills (a statement, a reminder) is no such letter: only
+    its passage is judged, as before. Returns the new list."""
+    from app.services.corrections import INDEX_WORDS, correction, letter, lists_several, replaces, replaces_passage
     if not results:
         return results
     try:
@@ -345,8 +340,7 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
                      if correction(text)]
         if not replacing:
             return results
-        rows = _document_rows(col, {_source_of(r) for r in results + replacing} - {""})
-        texts = {source: _letter_text(rows.get(source)) for source in rows}
+        texts = _letter_texts(col, {_source_of(r) for r in results + replacing} - {""})
 
         def newer_than(source, passage):
             """(the correction that replaces this letter, whether the whole letter is replaced)"""
@@ -355,64 +349,30 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
                 other = texts.get(_source_of(n)) or n["content"]
                 if _source_of(n) == source:
                     continue
-                # a list of several bills (a statement, a reminder) is not one of them: only its passage is judged
                 if whole and not lists_several(whole, other):
-                    if replaces_letter(other, whole):
+                    if replaces(letter(other), letter(whole)):
                         return n, True
                 elif replaces_passage(n["content"], passage):
                     return n, False
             return None, False
 
-        out, have, whole_letters = list(results), {_source_of(r) for r in results}, {}
+        out, have, decided = list(results), {_source_of(r) for r in results}, {}
         for r in results:
-            newer, whole = newer_than(_source_of(r), r.get("content") or "")
-            if newer:
-                r["replaced_by"] = _citation_filename(newer["metadata"])
-                if whole:
-                    whole_letters[_source_of(r)] = r["replaced_by"]
-                if _source_of(newer) not in have:
-                    out.insert(0, dict(newer))
-                    have.add(_source_of(newer))
-        asked = named_files.named(message, {_citation_filename(r.get("metadata") or {}) for r in out}) if message else set()
-        from app.services.query_bridge import question_script
-        latin = question_script(message) in (None, "Latin")
-        done = set()
-        final = []
-        for r in out:
             source = _source_of(r)
-            by = whole_letters.get(source) or r.get("replaced_by")
-            if not by or _citation_filename(r.get("metadata") or {}) not in asked:
-                final.append(r)
+            newer, whole = decided.get(source) or newer_than(source, r.get("content") or "")
+            if not newer:
                 continue
-            if not latin:
-                # a question in another script: the letter is left out, the prompt only says that it was replaced. With
-                # its amounts in the prompt a small model called them payable in Persian (3 of 9 answers)
-                r["replaced_by"], r["asked_for"] = by, True
-                final.append(r)
-                continue
-            r.pop("replaced_by", None)
-            r["replaced_named"] = by
-            r["_whole_letter"] = texts.get(source) or ""
-            if not texts.get(source) or len(texts[source]) > NEIGHBOUR_BUDGET:
-                final.append(r)
-            elif source not in done:  # the question is about this letter: all of it, in its order
-                done.add(source)
-                final += [{**r, "id": cid, "content": text, "metadata": {**r["metadata"], **meta}}
-                          for cid, text, meta in rows[source]]
-        return final
+            r["replaced_by"] = _citation_filename(newer["metadata"])
+            if whole:
+                decided[source] = newer, True
+                r["replaced_text"] = texts[source]
+            if _source_of(newer) not in have:
+                out.insert(0, dict(newer))
+                have.add(_source_of(newer))
+        return out
     except Exception as e:  # never block an answer
         logger.warning(f"replaced-letter check skipped: {e}")
         return results
-
-
-def _ws_passage(r, written: dict) -> str:
-    """A workspace passage with its label, as the model reads it."""
-    by = r.get("replaced_named")
-    mark = f" (REPLACED by {by}, no longer valid: nothing in it is to be paid or done)" if by else ""
-    text = _passage_text(r, written)
-    if by:
-        text = corrections.mark_void(text, r.get("_whole_letter") or "")
-    return f"[Document: {_build_citation_label(r)[0]}]{mark}\n{text}"
 
 
 # questions about what is due when: the model then gets the dates found by rules in all letters, not only the few
@@ -1490,8 +1450,7 @@ async def chat(
         # ---- Concurrent Data Fetching (RAG, Web, Memory)
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
 
-        replaced_asked = {}    # {replaced letter named in a question of another script: the letter that replaced it}
-        replaced_info = {}     # {replaced letter the question names: the note for the prompt}
+        replaced_named = {}    # {replaced letter the question names: (the letter that replaced it, its whole text)}
         letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
         search_status = {}     # what did not work in the search (rag_service.query_merged)
 
@@ -1554,29 +1513,29 @@ async def chat(
                 )
                 
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
-                ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id, req.message)
+                ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
                 # a replaced letter's text is left out: small models still quoted its old amount when it was only
                 # labelled outdated; the note keeps the model aware that it exists
                 replaced_notes = sorted({f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the "
                                          f"later letter {r['replaced_by']}; its amounts and dates are no longer valid."
                                          for r in ws_res if r.get("replaced_by")})
-                replaced_asked.update({_citation_filename(r.get("metadata") or {}): r["replaced_by"]
-                                       for r in ws_res if r.get("asked_for")})
-                ws_res = [r for r in ws_res if not r.get("replaced_by")]
-                # except a replaced letter the question names: it is what the user asks about
                 for r in ws_res:
-                    if not r.get("replaced_named"):
-                        continue
-                    replaced_info[_citation_filename(r.get("metadata") or {})] = (
-                        f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the later letter "
-                        f"{r['replaced_named']} and is no longer valid. The question names it, so its text is given below. "
-                        f"Answer what it says (amount, dates, deadline), and say in the same answer that "
-                        f"{r['replaced_named']} replaced it: its amount is no longer due and its deadline no longer "
-                        f"applies. Never write that its amount must be paid or that its deadline is still running.")
-                replaced_notes += [replaced_info[f] for f in sorted(replaced_info)]
+                    if r.get("replaced_text"):
+                        replaced_named[_citation_filename(r.get("metadata") or {})] = (r["replaced_by"], r["replaced_text"])
+                ws_res = [r for r in ws_res if not r.get("replaced_by")]
+                # only a letter the question names gets the notice in front of the answer (services/replaced_notice.py)
+                for file in set(replaced_named) - named_files.named(
+                        req.message, set(replaced_named) | {_citation_filename(r.get("metadata") or {}) for r in ws_res}):
+                    replaced_named.pop(file)
                 written = await asyncio.to_thread(_solar_letter_dates, ws_res, kb_res, req.workspace_id, current_user.id)
                 letter_dates.update(written)
-                ws_ctx = "\n\n".join(replaced_notes + [_ws_passage(r, written) for r in ws_res])
+                for r in ws_res:  # the valid letter often repeats the old amount; the model does not read it there either
+                    for by, old_text in replaced_named.values():
+                        if by == _citation_filename(r.get("metadata") or {}):
+                            r["for_model"] = replaced_notice.without_old_amount(r.get("for_model") or r["content"], old_text,
+                                                                                r["content"])
+                ws_ctx = "\n\n".join(replaced_notes + [
+                    f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
                 # a question about a whole document (summary, ending, all people ...): its layered summaries first
                 if summaries.is_whole_document_question(req.message):
                     summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
@@ -1717,16 +1676,12 @@ async def chat(
             # it names, and yet it is about that letter. The other passages are left out all the same.
             asked = named_files.named(req.message, {_citation_filename(r.get("metadata") or {})
                                                     for r in list(ws_results or []) + list(kb_results or [])})
-            # a replaced letter stays together with the letter that replaced it (also when only that one is in the prompt)
-            asked |= set(replaced_asked.values())
-            asked |= {r["replaced_named"] for r in ws_results or [] if r.get("replaced_named")
-                      and _citation_filename(r.get("metadata") or {}) in asked}
+            asked |= {by for by, _ in replaced_named.values()}  # the valid letter instead of the replaced one it names
             ws_results, kb_results = ([r for r in (results or []) if _citation_filename(r.get("metadata") or {}) in asked]
                                       for results in (ws_results, kb_results))
-            ws_context = "\n\n".join([note for file, note in replaced_info.items() if file in asked]
-                                     + [_ws_passage(r, letter_dates) for r in ws_results])
-            kb_context = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, letter_dates)}"
-                                     for r in kb_results)
+            ws_context, kb_context = ("\n\n".join(
+                f"[{prefix}: {_build_citation_label(r)[0]}]\n{_passage_text(r, letter_dates)}" for r in results)
+                for prefix, results in (("Document", ws_results), ("Personal KB Document", kb_results)))
             logger.info(f"No good source: best {no_source['signal']} score {no_source['score']}; passages left out"
                         + (f" except those of {len(asked)} named file(s)" if ws_results or kb_results else ""))
             if ws_results or kb_results:
@@ -2187,7 +2142,7 @@ LANGUAGE & WRITING QUALITY
                                                           dates_section, overview_section, missing_section, safety_section])
         messages = [{"role": "system", "content": system_prompt}]
         for msg in history:
-            messages.append({"role": msg.role, "content": msg.content})
+            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant" else msg.content})
         reminder = []
         if _lang:
             reminder.append(f"Write your answer in {_lang}.")
@@ -2202,19 +2157,11 @@ LANGUAGE & WRITING QUALITY
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
                             "not answer the question, do not say that the documents do not contain it: say that the search "
                             "did not work fully this time and that the user can ask again in a moment.")
-        # the last thing a small model reads: the letter it is asked about is replaced
-        for file, by in sorted(replaced_asked.items()):
-            reminder.append(f"{file} was replaced by {by} and is no longer valid. Begin the answer with that. Give no amount "
-                            f"and no deadline for {file}; what {by} says is valid.")
-        asked_replaced = {_citation_filename(r.get("metadata") or {}): r for r in ws_results or [] if r.get("replaced_named")}
-        for file, r in sorted(asked_replaced.items()):
-            by = r["replaced_named"]
-            amounts, deadlines = corrections.void_facts(r.get("_whole_letter") or "")
-            said = "; ".join(x for x in (f"amount {', '.join(amounts)}" if amounts else "",
-                                         f"deadline {', '.join(deadlines)}" if deadlines else "") if x)
-            reminder.append(f"{file} was replaced by {by}. Begin the answer with that. "
-                            + (f"Then give what {file} said ({said}) and call it no longer due. " if said else "")
-                            + f"Nothing of {file} is to be paid or done any more. {by} is valid: what it asks for stays due.")
+        for file, (by, _) in sorted(replaced_named.items()):
+            # the app itself tells the user what the old letter asked for (replaced_notice): no model states void facts
+            reminder.append(f"{file} was replaced by {by} and is no longer valid; the user is told so above your answer. Answer "
+                            f"the question for {by} instead, with its own amount, date, number and deadline as they stand in "
+                            f"it. State nothing about the content of {file}.")
         if web_empty:
             # the last thing a small model reads before it answers (round 5: it named only the documents)
             reminder.append(("The web search did not work this time (the search services did not answer). If the documents "
@@ -2252,7 +2199,7 @@ LANGUAGE & WRITING QUALITY
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
-        _passages = corrections.strip_void("\n\n".join(p for p in (ws_context, kb_context) if p))
+        _passages = "\n\n".join(p for p in (ws_context, kb_context) if p)
         _answer_code = answer_language_code(_tool_question or req.message, req.language)
         _top_source = (ws_sources or kb_sources or [None])[0]
         _known_results = answer_guard.known_tool_results(messages)
@@ -2269,9 +2216,16 @@ LANGUAGE & WRITING QUALITY
             return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _lang, _passages), _tool_guard(),
                                              _answer_code, _top_source)
 
+        # written by rule in front of the answer, in the interface language; with the first words of the answer, so an
+        # answer that fails is not saved as a notice alone
+        _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
+                                         (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+        _valid = {by for by, _ in replaced_named.values()}
+
         if req.stream:
             def generate():
                 full_response = ""
+                notice = _notice
                 # the model's reasoning and copies of the instructions never reach the user (2.7.0 rc1 §50), nor a raw
                 # passage or a tool result the model wrote itself (§54)
                 clean = _answer_stream()
@@ -2287,17 +2241,20 @@ LANGUAGE & WRITING QUALITY
                     ):
                         out = clean.feed(chunk)
                         if out:
+                            out, notice = notice + out, ""
                             full_response += out
                             yield out
                     out = clean.finish()
                     if out:
+                        out, notice = notice + out, ""
                         full_response += out
                         yield out
                 except Exception as e:
-                    out = clean.sanitizer.feed(clean.notes.finish()) + clean.sanitizer.finish()
+                    out = clean.sanitizer.finish()
                     if clean.guard:
                         out = clean.guard.feed(out) + clean.guard.finish()
                     if out:
+                        out, notice = notice + out, ""
                         full_response += out
                         yield out
                     yield f"\n\nError generating response: {str(e)}"
@@ -2334,7 +2291,7 @@ LANGUAGE & WRITING QUALITY
                                     chat_id=chat_obj.id,
                                     role="assistant",
                                     content=full_response,
-                                    sources=_sources_used(sources_json, full_response, [ws_context, kb_context]),
+                                    sources=_sources_used(sources_json, full_response, [ws_context, kb_context], _valid),
                                 )
                                 local_db.add(ast_msg)
                                 local_db.commit()
@@ -2376,8 +2333,8 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(corrections.strip_void(llm_response.get("message", {}).get("content", "")),
-                                          _instructions, _lang, _passages)
+                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang,
+                                          _passages)
                 guard = _tool_guard()
                 if guard:
                     content = (guard.feed(content) + guard.finish()).strip()
@@ -2395,7 +2352,8 @@ LANGUAGE & WRITING QUALITY
                     raise HTTPException(status_code=e.http_status, detail=str(e))
                 raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
-            saved_sources = _sources_used(sources_json, content, [ws_context, kb_context])
+            content = _notice + content
+            saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(
                     chat_id=chat_obj.id, role="assistant", content=content, sources=saved_sources
@@ -2463,7 +2421,7 @@ async def summarize_chat(
     # Build a compact transcript (skip empty content)
     lines = []
     for msg in history:
-        content = (msg.content or "").strip()
+        content = replaced_notice.strip(msg.content or "").strip()
         if content:
             role_label = "User" if msg.role == "user" else "Assistant"
             # Truncate very long messages to keep context manageable
@@ -2539,7 +2497,7 @@ async def trigger_summarization(
             return {"status": "No history to summarize"}
 
         # suggestions only (from the user's own messages): nothing becomes memory before the user accepts it
-        added = memory_service.suggest_from_conversation([(m.role, m.content) for m in history],
+        added = memory_service.suggest_from_conversation([(m.role, replaced_notice.strip(m.content)) for m in history],
                                                      household.memory_scope(ws, current_user.id), chat_obj.id)
         return {"status": "Memory suggestions updated", "suggestions": added}
     except HTTPException:
