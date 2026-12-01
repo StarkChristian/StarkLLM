@@ -11,11 +11,18 @@ saw it.
 
 The fix: raise the stdio limit of the C runtime that Python and ChromaDB's bindings really use (ucrtbase, the files
 of persisted HNSW indexes are opened there) and size the pool from that limit the same way ChromaDB does. That gives
-1638 indexes, 25 per shard."""
+1638 indexes, 25 per shard.
+
+The same number is the most on every system. ChromaDB keeps the index of a deleted collection in the pool (four open
+files and about 2.6 MB each) until it is pushed out, and with the file limits of Docker and of an app started by Electron
+(about a million) the pool held 200000 indexes: nothing was ever pushed out. Newer Docker versions (seen with 29.8) give a
+container a soft limit of 1024 files, which is 204 indexes, three per shard: the same "Nothing found on disk" as on
+Windows. So the soft limit is raised to the same 8192 files where the system allows it."""
 import contextlib
 import ctypes
 import logging
 import os
+import pathlib
 import platform
 import sqlite3
 import struct
@@ -30,6 +37,7 @@ logger = logging.getLogger(__name__)
 
 STDIO_LIMIT = 8192            # the most the Universal CRT allows
 _FILES_PER_INDEX = 5          # what ChromaDB reckons per HNSW index (4 data files and the metadata)
+MOST_INDEXES = STDIO_LIMIT // _FILES_PER_INDEX    # 1638
 _prepared = False
 
 
@@ -38,24 +46,35 @@ def _hnsw_pool_size() -> int:
 
 
 def prepare() -> None:
-    """Make ChromaDB's index pool big enough on Windows. Idempotent; does nothing on other systems."""
+    """Make ChromaDB's index pool big enough on Windows, and not endless anywhere. Idempotent."""
     global _prepared
-    if _prepared or platform.system() != "Windows":
-        _prepared = True
+    if _prepared:
         return
     _prepared = True
-    try:
-        ucrt = ctypes.cdll.ucrtbase
-        if ucrt._getmaxstdio() < STDIO_LIMIT and ucrt._setmaxstdio(STDIO_LIMIT) == -1:
-            logger.warning("Could not raise the open file limit to %s.", STDIO_LIMIT)
-    except (OSError, AttributeError) as e:
-        logger.warning("Could not raise the open file limit: %s", e)
-        return
+    windows = platform.system() == "Windows"
+    if windows:
+        try:
+            ucrt = ctypes.cdll.ucrtbase
+            if ucrt._getmaxstdio() < STDIO_LIMIT and ucrt._setmaxstdio(STDIO_LIMIT) == -1:
+                logger.warning("Could not raise the open file limit to %s.", STDIO_LIMIT)
+        except (OSError, AttributeError) as e:
+            logger.warning("Could not raise the open file limit: %s", e)
+            windows = False
+    else:
+        try:
+            import resource
+            soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+            most = STDIO_LIMIT if hard == resource.RLIM_INFINITY else min(STDIO_LIMIT, hard)
+            if soft != resource.RLIM_INFINITY and soft < most:
+                resource.setrlimit(resource.RLIMIT_NOFILE, (most, hard))
+        except (ImportError, OSError, ValueError) as e:
+            logger.warning("Could not raise the open file limit: %s", e)
     original = RustBindingsAPI.__init__
 
     def __init__(self, system):
         original(self, system)
-        self.hnsw_cache_size = max(self.hnsw_cache_size, _hnsw_pool_size())
+        size = max(self.hnsw_cache_size, _hnsw_pool_size()) if windows else self.hnsw_cache_size
+        self.hnsw_cache_size = min(size, MOST_INDEXES)
 
     RustBindingsAPI.__init__ = __init__
 
@@ -104,6 +123,24 @@ def _zero_file(path: str) -> None:
         os.fsync(f.fileno())
 
 
+def _unused_lengths(con) -> set:
+    """Vector segments whose length.bin means nothing. It holds the lengths of the vectors, for the cosine distance only;
+    with the others (StarkLLM's collections use l2) hnswlib writes the uncleared buffer, also for a persisted index, and
+    never reads it. Only where no setting of the collection says cosine."""
+    said = {}
+    for sql in ("SELECT id, COALESCE(config_json_str, '') || COALESCE(schema_str, '') FROM collections",
+                "SELECT collection_id, COALESCE(str_value, '') FROM collection_metadata",
+                "SELECT s.collection, COALESCE(m.str_value, '') FROM segment_metadata m JOIN segments s ON s.id = m.segment_id"):
+        try:
+            rows = con.execute(sql).fetchall()
+        except sqlite3.OperationalError:                      # another version of ChromaDB: not known
+            return set()
+        for collection, text in rows:
+            said[collection] = said.get(collection, "") + text.lower()
+    return {seg for seg, collection in con.execute("SELECT id, collection FROM segments WHERE scope = 'VECTOR'")
+            if collection in said and "cosine" not in said[collection]}
+
+
 # Collections below this many vectors have never written vectors into their index files: ChromaDB persists an HNSW
 # index from hnsw:sync_threshold (1000, StarkLLM never changes it) on. Below it, zeroing data_level0.bin/length.bin
 # cannot touch real data, even if ChromaDB writes to the collection at the same time.
@@ -120,23 +157,27 @@ def _small_vector_segments(con) -> set:
     return {seg for seg, n in rows if n < SAFE_BELOW}
 
 
-def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
+def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False, con=None) -> bool:
     """Remove readable leftovers from the HNSW files of the store in `chroma_dir`:
     - the folders of deleted collections: every file is overwritten with zeros, then deleted (if ChromaDB still holds
       a file open, Windows keeps the zeroed file until ChromaDB lets go);
     - indexes that have not written any vector yet: their data_level0.bin and length.bin hold nothing but the
       uncleared buffer and are overwritten with zeros (the vectors live in memory and in ChromaDB's log until the
-      index is persisted, which writes them again).
+      index is persisted, which writes them again);
+    - not while in use: length.bin of a persisted index where it means nothing (_unused_lengths).
     Returns False if a file could not be overwritten."""
     if not os.path.isdir(chroma_dir):
         return True
+    own = con is None                                         # else the caller has the file open, and locked
     try:
-        con = sqlite3.connect(f"file:{os.path.join(chroma_dir, 'chroma.sqlite3')}?mode=ro", uri=True, timeout=5)
+        con = con if not own else sqlite3.connect(pathlib.Path(chroma_dir, "chroma.sqlite3").absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
         try:
             live = {row[0] for row in con.execute("SELECT id FROM segments")}
             small = _small_vector_segments(con) if while_in_use else None
+            unused_lengths = set() if while_in_use else _unused_lengths(con)
         finally:
-            con.close()
+            if own:
+                con.close()
     except sqlite3.Error as e:
         logger.warning("Could not read the segments of %s: %s", chroma_dir, e)
         return False
@@ -149,8 +190,21 @@ def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
         if not entry.is_dir():
             continue
         orphan = entry.name not in live
-        if not orphan and _persisted_elements(entry.path) != 0:
-            continue                                          # persisted vectors (or unknown format): leave it
+        if not orphan and (_persisted_elements(entry.path) != 0
+                           or os.path.exists(os.path.join(entry.path, "index_metadata.pickle"))):
+            if not while_in_use and entry.name in unused_lengths and _persisted_elements(entry.path):
+                try:
+                    path = os.path.join(entry.path, "length.bin")
+                    with open(path, "rb") as f:
+                        dirty = any(block.strip(b"\0") for block in iter(lambda: f.read(1 << 20), b""))
+                    if dirty:
+                        _zero_file(path)
+                except FileNotFoundError:
+                    pass
+                except OSError as e:
+                    logger.warning("Could not overwrite %s: %s", entry.path, e)
+                    ok = False
+            continue                                          # persisted vectors (or unknown format): leave them
         if not orphan and small is not None and entry.name not in small:
             continue                                          # in use and near its first save: next time
         for name in os.listdir(entry.path) if orphan else _SLACK_FILES:

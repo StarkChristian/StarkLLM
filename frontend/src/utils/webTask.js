@@ -87,7 +87,11 @@ export const isUntitledChat = (title) => !title || title === 'New Chat' || title
 export const chatTitleOf = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, 50);
 
 // Can this page start web tasks? Only in the desktop app, which has the browser window and the bridge.
-export const webTaskBridge = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.webTask) || null;
+// available === false: the desktop app has it switched off on this system (macOS); then there is no web task and no
+// terminal, and the message box says so (webTasksOffHere).
+const desktopWebTask = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.webTask) || null;
+export const webTaskBridge = () => { const b = desktopWebTask(); return b && b.available !== false ? b : null; };
+export const webTasksOffHere = () => { const b = desktopWebTask(); return Boolean(b && b.available === false); };
 
 // Where a question goes: 'task' (the web task / terminal of the desktop app) or 'chat'. Only the switches above the
 // message box decide it, nothing left over from an earlier task (2.7.0 rc1 §50: questions went on to the task runner

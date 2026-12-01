@@ -7,7 +7,7 @@ python-multipart==0.0.32
 chromadb==1.5.9
 faster-whisper==1.2.1
 piper-tts==1.8.0
-pymupdf==2.0
+pypdfium2==5.15.2
 requests==2.34.2
 pytesseract==0.3.13
 Pillow==13.0.0

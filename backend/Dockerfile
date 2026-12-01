@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies required for pymupdf and audio
+# Install system dependencies required for OCR and audio
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpoppler-cpp-dev \

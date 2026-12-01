@@ -1,0 +1,6 @@
+.box {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+  border: 1px solid var(--danger); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-primary);
+}
+.icon { flex-shrink: 0; margin-top: 2px; color: var(--danger); }
+.text { margin: 4px 0 0; color: var(--text-secondary); font-size: 0.88rem; line-height: calc(1.45 * var(--lh-scale, 1)); }
