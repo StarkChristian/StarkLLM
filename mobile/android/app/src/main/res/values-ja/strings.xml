@@ -73,7 +73,7 @@
     <string name="loading">読み込み中…</string>
     <string name="no_deadlines">未完了の期限はありません。</string>
     <string name="recent_documents">新しいドキュメント</string>
-    <string name="inbox_new">新着 %1$d 件</string>
+    <string name="inbox_new">新着：%1$d</string>
     <string name="attach">追加</string>
     <string name="recording">録音中… 指を離すと終了</string>
     <string name="hold_to_talk">押したまま話す</string>
@@ -136,7 +136,7 @@
     <string name="shortcuts">ショートカット</string>
     <string name="shortcuts_hint">クイック設定に「StarkLLM に質問」タイルを、ホーム画面に「StarkLLM の期限」ウィジェットを追加できます。他のアプリから PDF や写真を StarkLLM に共有できます。</string>
     <string name="about">このアプリについて</string>
-    <string name="about_open_source">無料のオープンソースです。ドキュメントは PC に残ります。</string>
+    <string name="about_open_source">無料のオープンソースです。PC の StarkLLM がドキュメントを読み取り、回答します。</string>
     <string name="channel_deadlines">期限</string>
     <string name="widget_name">StarkLLM の期限</string>
     <string name="widget_description">手紙に書かれた直近の期限</string>
