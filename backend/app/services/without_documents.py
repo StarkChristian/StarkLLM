@@ -10,6 +10,8 @@ Rules only, no model call; the ten languages of the app.
 """
 import re
 
+from app.services import locale_rules
+
 _FILE = re.compile(r"\.(pdf|docx?|odt|rtf|txt|md|csv|xlsx?|pptx?|epub|eml|msg|png|jpe?g|tiff?|webp)\b", re.IGNORECASE)
 
 # nothing comes after the noun that chooses some of the documents
@@ -42,16 +44,12 @@ _RULES = [re.compile(p, re.IGNORECASE) for p in (
     rf"\bsenza\s+(?:usare|utilizzare|consultare|leggere)\s+(?:i|le|la|alcun|(?:i )?miei|(?:le )?mie)?\s*{_IT}{_END}",
     # Turkish: "belgeleri kullanma(yın)", "belgelerimi kullanmadan"
     r"(?:^|[.!?,;:]\s*|\b(?:hiçbir|hiç|lütfen|cevap verirken|yanıtlarken)\s+)(?:belge|doküman|dosya|mektup)\w*\s+kullanma(?:yın|yınız|dan)?\b",
-    # Persian
-    r"از\s+(?:هیچ\s+)?(?:اسناد|سند|سندها|مدارک|مدرک|فایل[\u200c\s]?ها|پرونده[\u200c\s]?ها|نامه[\u200c\s]?ها)(?:ی)?(?:\s+(?:من|خودم|ی))?\s+استفاده\s+(?:نکن|نکنید|نشود)",
-    r"بدون\s+استفاده\s+از\s+(?:هیچ\s+)?(?:اسناد|سند|سندها|مدارک|فایل[\u200c\s]?ها|پرونده[\u200c\s]?ها|نامه[\u200c\s]?ها)(?:ی)?(?:\s+(?:من|خودم))?(?=\s*(?:$|[.،؛!؟,:]|پاسخ|جواب|بگو|بنویس))",
-    # Arabic
-    r"لا\s+تستخدم(?:وا|ي)?\s+(?:أي\s+)?(?:المستندات|مستنداتي|مستندات|الوثائق|وثائقي|الملفات|ملفاتي|ملفات|الرسائل)(?=\s*(?:$|[.،؛!؟,:]|هنا|في الإجابة|للإجابة))",
-    r"(?:دون|بدون)\s+استخدام\s+(?:أي\s+)?(?:المستندات|مستنداتي|مستندات|الوثائق|وثائقي|الملفات|ملفاتي|ملفات)(?=\s*(?:$|[.،؛!؟,:]))",
     # Chinese
     r"(?:不要|请勿|别|不用|无需|请不要)(?:使用|用|参考|查阅|搜索|引用)(?:任何|我的|这些|所有)?(?:文档|文件|资料|信件|知识库)(?=\s*(?:$|[。，,.！!？?；;：:]|来|回答))",
     # Japanese
     r"(?:文書|ドキュメント|書類|ファイル|資料|手紙)(?:は|を|には)?(?:一切|いっさい)?(?:使わないで|使わずに|使用しないで|使用せずに|参照しないで|参照せずに|見ないで|検索しないで)",
+    # Persian and Arabic: locale_data/<code>.json (no other file may hold that script)
+    *(p for data in locale_rules.DATA.values() for p in data.get("without_documents") or []),
 )]
 
 
