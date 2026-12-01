@@ -349,8 +349,6 @@ _ENDS = re.compile(r"(?<!\w)(?:end(?:s|et|ed)?|expires?|prend fin|termina|finali
 
 def _bad_letter_date(letter: Letter, spot: dict) -> bool:
     before, ctx, after = _around(spot["index"], letter, spot)
-    if D.BY_DATE.search(before[-22:]) or D.BY_DATE_AFTER.search(after[:30]):
-        return True
     labelled = _OWN_LABEL.search(before[-34:]) and not D.NOT_LETTER_DATE.search(before[-34:])
     if D.LETTER_DATE.search(before[-34:]) and not labelled:
         return True  # "unsere Rechnung vom", "our letter of": an earlier letter
@@ -689,7 +687,15 @@ def same_name(a: str, b: str) -> bool:
     a, b = re.sub(r"[\W_]", "", norm_text(a)), re.sub(r"[\W_]", "", norm_text(b))
     if not a or not b:
         return False
-    return a == b or ((a in b or b in a) and 2 * min(len(a), len(b)) >= max(len(a), len(b)))
+    if a == b or ((a in b or b in a) and 2 * min(len(a), len(b)) >= max(len(a), len(b))):
+        return True
+    # "Hartnell & Osgo0d" in the letterhead, "Hartnell & Osgood" in the signature: one name, read twice by the OCR
+    row = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        last, row = row, [i]
+        for j, y in enumerate(b, 1):
+            row.append(min(last[j] + 1, row[-1] + 1, last[j - 1] + (x != y)))
+    return min(len(a), len(b)) >= 8 and row[-1] <= max(len(a), len(b)) // 10
 
 
 def compare(facts: dict, fields: Optional[dict], pages: Dict[int, str]) -> List[dict]:
