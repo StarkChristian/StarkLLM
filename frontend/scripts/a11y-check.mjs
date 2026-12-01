@@ -82,6 +82,11 @@ function api(url, method) {
   if (p.endsWith('/dashboard/inbox')) return inbox;
   if (p.endsWith('/dashboard/deadlines')) return { today, deadlines, items: deadlines };
   if (p.endsWith('/version')) return { version: '2.7.0' };
+  if (p.includes('/privacy/what-works')) return {
+    level: 'connected', shown: 'confidential', ollama: true, can_manage: true, parts: { image_model: { present: false }, ocr_language: { present: false, code: 'fra', name: 'French', bytes: 4e6 } },
+    plan: { chat_model: { name: 'qwen3:4b', bytes: 2.5e9 }, image_model: { name: 'gemma3:4b', bytes: 3.3e9 }, disk_free: 5e10 },
+    rows: [['ask', 'works'], ['scans', 'partly', [], ['ocr_language']], ['pictures', 'missing', ['image_model']], ['mail', 'waits'], ['web', 'off'], ['dates', 'unknown']].map(([key, state, missing = [], better = []]) => ({ key, state, missing, better })),
+  };
   if (p.includes('/privacy/network-log')) return { entries: [{ time: now, host: 'example.org', outcome: 'blocked', reason: 'offline', source: 'engine' }], status: 'ok', features: {} };
   if (p.includes('/count')) return { count: 0 };
   if (p.includes('/documents/1') && !p.includes('/documents/1/')) return [{ id: 5, filename: 'letter-5.png', status: 'indexed', file_type: 'png', created_at: now, chunk_count: 3 }];

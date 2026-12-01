@@ -32,6 +32,8 @@ test('while closed the level in force is asked for, while connected the closed o
 test('an error of the engine is an error of the list', async () => {
   globalThis.fetch = async () => ({ ok: false, status: 500 });
   await assert.rejects(loadWhatWorks('tok', { offline: true, language: 'de' }));
+  globalThis.fetch = async () => ({ ok: true, json: async () => [] });
+  await assert.rejects(loadWhatWorks('tok', { offline: true, language: 'de' }), /not a list/);
 });
 
 test('the state is a sign and a word, and a border of its own for partly, waiting and missing', () => {
