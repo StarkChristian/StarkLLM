@@ -188,7 +188,8 @@ def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
         if not entry.is_dir():
             continue
         orphan = entry.name not in live
-        if not orphan and _persisted_elements(entry.path) != 0:
+        if not orphan and (_persisted_elements(entry.path) != 0
+                           or os.path.exists(os.path.join(entry.path, "index_metadata.pickle"))):
             if not while_in_use and entry.name in unused_lengths and _persisted_elements(entry.path):
                 try:
                     path = os.path.join(entry.path, "length.bin")

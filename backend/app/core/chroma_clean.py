@@ -80,12 +80,14 @@ def _number(value):
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-def _applied(con) -> list:
+def _applied(con, chroma_dir: str) -> list:
     """(topic, number up to which the collection's texts are applied, whether its vectors were ever saved)."""
-    seen = {}
+    seen, folders = {}, {}
     for segment, scope, collection, seq in con.execute(
             "SELECT s.id, s.scope, s.collection, m.seq_id FROM segments s LEFT JOIN max_seq_id m ON m.segment_id = s.id"):
         seen.setdefault(collection, {})[scope] = seq
+        if scope == "VECTOR":
+            folders[collection] = segment
     out = []
     for (topic,) in con.execute("SELECT DISTINCT topic FROM embeddings_queue").fetchall():
         scopes = seen.get(topic.rsplit("/", 1)[-1])
@@ -93,14 +95,17 @@ def _applied(con) -> list:
             continue                                        # not a collection as we know them: leave it
         upto = _number(scopes.get("METADATA"))
         if upto is not None:
-            out.append((topic, upto, scopes["VECTOR"] is not None))
+            # saved: noted, or (killed while it was being saved for the first time) the files are there without the note
+            saved = scopes["VECTOR"] is not None or os.path.exists(
+                os.path.join(chroma_dir, folders[topic.rsplit("/", 1)[-1]], "index_metadata.pickle"))
+            out.append((topic, upto, saved))
     return out
 
 
-def clean_log(con) -> int:
+def clean_log(con, chroma_dir: str) -> int:
     """Take the text of replaced and deleted passages out of ChromaDB's log. Returns how many rows ChromaDB has not
     applied yet (after a crash); they and everything they need stay as they are."""
-    applied = _applied(con)
+    applied = _applied(con, chroma_dir)
     waiting = con.execute("SELECT COUNT(*) FROM embeddings_queue WHERE topic != ?", (PLACEHOLDER,)).fetchone()[0]
     dropped = 0
     for topic, upto, saved in applied:
@@ -162,7 +167,7 @@ def clean(chroma_dir: str, max_seconds: float = MAX_SECONDS, max_bytes: int = MA
             try:
                 con.execute("PRAGMA secure_delete = ON")
                 _check(con)
-                waiting = clean_log(con)
+                waiting = clean_log(con, chroma_dir)
                 con.execute("INSERT INTO embedding_fulltext_search (embedding_fulltext_search) VALUES ('optimize')")
                 con.execute("COMMIT")
             except BaseException:
