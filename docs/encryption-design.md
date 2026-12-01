@@ -174,7 +174,10 @@ All from reviewed libraries; nothing home-made.
 
 **Rollback.** Every reader accepts plain and protected values, so a migration can stop at any point (error, crash, power
 loss) and the app keeps working; running it again continues. A failed "turn on" is rolled back automatically (everything
-converted back, protection off). "Turn off" is the same engine in reverse. The safety copy of the database stays until the
+converted back, protection off). If that rollback finds the database damaged (a value that no longer decrypts), the safety
+copy is checked and put back by SQLite in one transaction; the damaged file is kept, encrypted, as `damaged-database.db.enc`.
+A vector collection is exchanged with a note in `state.json` first, so a cut between deleting the old one and renaming the copy
+loses nothing, also when the app was used in between. "Turn off" is the same engine in reverse. The safety copy of the database stays until the
 user presses "Delete the safety copy". Documents are not duplicated (that would double the disk use and leave plain copies).
 
 ## 6. Encrypted backup (B7)
@@ -196,7 +199,10 @@ user presses "Delete the safety copy". Documents are not duplicated (that would 
   (< 12 characters), documents still processing, engine locked, unsafe names inside the archive (path traversal, absolute paths).
 * **Restore** stages the tested files next to the data, then swaps them in; the previous data is moved to `data/restore-undo/`,
   not deleted, until the user deletes it. If a move fails (a locked file on Windows) everything is moved back and the restore stays
-  staged; the engine finishes it the next time it starts, before it opens any file.
+  staged; the engine finishes it the next time it starts, before it opens any file. The swap keeps a journal
+  (`restore-staging/journal.json`: what was planned, what is done) and moves every part with one rename, so after a power cut the
+  next start goes on where it stopped. If files are in use and neither way is possible, the engine does not start: an empty
+  app would be worse. The copy of the old data cannot be deleted before the restore is finished.
 * The old plain `.zip` backup is refused while protection is on (it would not contain the key).
 
 ### 6.1 Automatic weekly backup
