@@ -127,3 +127,12 @@ def test_the_prompt_says_that_the_search_was_limited(monkeypatch, fails):
                                    "stream": False, "model": "m", "language": "en"})
     assert r.status_code == 200, r.text
     assert ("search in the documents did not work fully" in prompts[-1][-1]["content"]) is fails
+
+
+def test_a_named_file_still_comes_first(monkeypatch, workspace):
+    monkeypatch.setattr(ls.llm_service, "base_url", "http://127.0.0.1:9")
+    ws_id, user_id = workspace
+    monkeypatch.setattr(rag_service, "ranker", None)
+    ws, _ = rag_service.query_merged(ws_id, user_id, "Nachzahlung Stadtwerke in b-Brief?", use_kb=False, translate_model="",
+                                     use_query_rewriting=False, named_sources=["/data/b.pdf"])
+    assert ws[0]["metadata"]["file_name"] == "b.pdf"
