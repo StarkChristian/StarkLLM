@@ -16,6 +16,7 @@ import contextlib
 import ctypes
 import logging
 import os
+import pathlib
 import platform
 import shutil
 import sqlite3
@@ -150,7 +151,7 @@ def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
     if not os.path.isdir(chroma_dir):
         return True
     try:
-        con = sqlite3.connect(f"file:{os.path.join(chroma_dir, 'chroma.sqlite3')}?mode=ro", uri=True, timeout=5)
+        con = sqlite3.connect(pathlib.Path(chroma_dir, "chroma.sqlite3").absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
         try:
             live = {row[0] for row in con.execute("SELECT id FROM segments")}
             small = _small_vector_segments(con) if while_in_use else None
