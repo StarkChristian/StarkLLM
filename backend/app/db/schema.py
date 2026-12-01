@@ -23,6 +23,8 @@ ADDED_COLUMNS = [
     "ALTER TABLE deadline_done ADD COLUMN actor_id INTEGER",
     # the question an answer belongs to (services/answer_runs.py)
     "ALTER TABLE messages ADD COLUMN question_id INTEGER",
+    # how an answer ended when not normally (services/answer_runs.py)
+    "ALTER TABLE messages ADD COLUMN status TEXT",
 ]
 
 

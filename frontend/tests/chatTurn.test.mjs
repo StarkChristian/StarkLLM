@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createAnswers, messageKey, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from '../src/utils/chatTurn.js';
+import { answerEnd, createAnswers, messageKey, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from '../src/utils/chatTurn.js';
 
 const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const deferred = () => { let resolve; const promise = new Promise((r) => { resolve = r; }); return { promise, resolve }; };
@@ -105,6 +105,17 @@ test('a stored message and one that is not stored yet never have the same key', 
   const list = [{ id: 1 }, { role: 'user' }, { turnId: 'a' }, { id: 3 }, { turnId: 'b', id: 2 }, { role: 'system' }];
   assert.equal(new Set(list.map(messageKey)).size, list.length);
   assert.match(readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8'), /key=\{messageKey\(msg, i\)\}/);
+});
+
+test('the note under an answer that is not whole', () => {
+  const a = (over) => answerEnd({ role: 'assistant', content: 'text', ...over });
+  assert.equal(a({}), null);
+  assert.equal(a({ status: null }), null);
+  assert.equal(a({ status: 'complete' }), null);
+  for (const s of ['stopped', 'incomplete', 'error', 'generating']) assert.equal(a({ status: s }), s);
+  assert.equal(a({ content: STOPPED_MARK }), 'stopped-before');           // also one stored before there was a status
+  assert.equal(a({ status: 'error', isError: true }), null);              // the error itself is shown
+  assert.equal(answerEnd({ role: 'user', status: 'stopped' }), null);
 });
 
 // ── the engine ──
