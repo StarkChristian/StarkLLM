@@ -134,7 +134,53 @@ data class InboxCount(@SerialName("new_count") val newCount: Int = 0)
 data class ModelList(val models: List<String> = emptyList())
 
 @Serializable
-data class Transcription(val text: String = "")
+data class Transcription(
+    val text: String = "",
+    /** the fields below come from a PC that chooses among the user's languages; a PC from before sends only the text */
+    val language: String? = null,
+    /** the PC was not sure between two of the user's languages */
+    val uncertain: Boolean = false,
+    /** a language the user did not name on the PC, heard clearly */
+    val outside: Boolean = false,
+    val alternatives: List<String> = emptyList(),
+    /** the recording in the PC's memory (two minutes): for "write it down in another language" */
+    val id: String? = null,
+    val empty: Boolean = false,
+    /** why there is no text: "no_speech" or "unclear" */
+    val reason: String? = null,
+) {
+    /** whether the other language is offered under the question field */
+    val offersOther: Boolean get() = id != null && language != null && (uncertain || outside) && alternatives.isNotEmpty()
+}
+
+@Serializable
+data class DictationAgain(val id: String, val language: String)
+
+@Serializable
+data class DictationDone(val id: String, val kept: Boolean)
+
+@Serializable
+data class DictationDoneAnswer(val propose: String? = null)
+
+/**
+ * Whether a dictated text is still (mostly) in the question that is sent: only then its language counts as used on
+ * the PC. Small corrections do not matter; a text that was deleted or rewritten does.
+ */
+fun dictationKept(question: String, dictated: String): Boolean {
+    fun words(s: String) = s.lowercase().split(Regex("[\\s\\p{P}]+")).filter { it.isNotEmpty() }
+    val said = words(dictated)
+    if (said.isEmpty()) return false
+    val sent = words(question).toSet()
+    return said.count { it in sent } * 10 >= said.size * 6
+}
+
+/** The same recording written down again: the new text takes the place of the old one; typed text is never lost. */
+fun replaceDictated(text: String, before: String, after: String): String {
+    val old = before.trim()
+    val at = if (old.isEmpty()) -1 else text.lastIndexOf(old)
+    if (at < 0) return listOf(text.trim(), after.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+    return text.substring(0, at) + after.trim() + text.substring(at + old.length)
+}
 
 @Serializable
 data class BackupInfo(

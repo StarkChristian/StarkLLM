@@ -93,6 +93,11 @@
     <string name="use_kb_hint">Also search the knowledge base folders</string>
     <string name="uploaded">Sent to \"%1$s\". The PC is reading it now.</string>
     <string name="dictation_empty">Nothing was understood. Hold the button while you speak.</string>
+    <string name="dictation_written_as">Written down as %1$s.</string>
+    <string name="dictation_change_to">Change to %1$s</string>
+    <string name="dictation_keep">Keep</string>
+    <string name="dictation_unclear">The recording could not be understood. Please try again.</string>
+    <string name="dictation_gone">The PC no longer has the recording. Please dictate again.</string>
     <string name="action_backup_done">The backup on the PC is done and tested.</string>
     <string name="action_backup_failed">The backup on the PC did not work. Look at Settings &gt; Backup on the PC.</string>
     <string name="action_offline_started">The PC is switching StarkLLM fully offline. Please check it on the PC.</string>

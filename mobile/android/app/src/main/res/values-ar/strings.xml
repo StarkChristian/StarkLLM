@@ -92,6 +92,11 @@
     <string name="use_kb_hint">البحث أيضًا في مجلدات قاعدة المعرفة</string>
     <string name="uploaded">أُرسل إلى «%1$s». الكمبيوتر يقرؤه الآن.</string>
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
+    <string name="dictation_written_as">كُتب على أنه: %1$s.</string>
+    <string name="dictation_change_to">غيّر إلى: %1$s</string>
+    <string name="dictation_keep">إبقاء</string>
+    <string name="dictation_unclear">تعذّر فهم التسجيل. يُرجى المحاولة مرة أخرى.</string>
+    <string name="dictation_gone">لم يعد التسجيل موجودًا على الكمبيوتر. يُرجى الإملاء من جديد.</string>
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
     <string name="action_backup_failed">لم ينجح النسخ الاحتياطي على الكمبيوتر. راجع الإعدادات &gt; النسخ الاحتياطي على الكمبيوتر.</string>
     <string name="action_offline_started">يحوّل الكمبيوتر StarkLLM إلى وضع دون اتصال بالكامل. يُرجى التحقق من ذلك على الكمبيوتر.</string>

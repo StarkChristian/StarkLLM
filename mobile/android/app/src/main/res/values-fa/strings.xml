@@ -92,6 +92,11 @@
     <string name="use_kb_hint">جستجو در پوشه‌های پایگاه دانش هم انجام شود</string>
     <string name="uploaded">به «%1$s» ارسال شد. رایانه اکنون در حال خواندن آن است.</string>
     <string name="dictation_empty">چیزی فهمیده نشد. هنگام صحبت دکمه را نگه دارید.</string>
+    <string name="dictation_written_as">به این زبان نوشته شد: %1$s.</string>
+    <string name="dictation_change_to">تغییر به: %1$s</string>
+    <string name="dictation_keep">بماند</string>
+    <string name="dictation_unclear">صدای ضبط‌شده قابل فهم نبود. لطفاً دوباره امتحان کنید.</string>
+    <string name="dictation_gone">صدای ضبط‌شده دیگر روی رایانه نیست. لطفاً دوباره دیکته کنید.</string>
     <string name="action_backup_done">پشتیبان‌گیری روی رایانه انجام و آزمایش شد.</string>
     <string name="action_backup_failed">پشتیبان‌گیری روی رایانه انجام نشد. روی رایانه به تنظیمات &gt; نسخهٔ پشتیبان نگاه کنید.</string>
     <string name="action_offline_started">رایانه دارد StarkLLM را کاملاً آفلاین می‌کند. لطفاً آن را روی رایانه بررسی کنید.</string>
