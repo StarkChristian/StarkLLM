@@ -27,10 +27,15 @@ https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 (Apache License
 2.0) as exported for FlashRank by Prithiviraj Damodaran
 (https://huggingface.co/prithivida/flashrank, CC BY-SA 4.0).
 
-The voices for reading aloud come from
-https://huggingface.co/rhasspy/piper-voices (revision
-2f8dbe0bb0dde986411632bf014a13cdbe6596e7); their model cards name the data they
-were made with.
+The voices for reading aloud, de_DE-thorsten-medium and en_US-mike-medium, come
+from https://huggingface.co/rhasspy/piper-voices (MIT, revision
+4564f994a916fb1ff316c1024ecabd80283247ab). Their data is CC0-1.0 (text:
+backend/app/voices-CC0-1.0.txt; model cards: backend/app/*.MODEL_CARD):
+- Thorsten-Voice, Thorsten Müller and Dominik Kreutz,
+  https://github.com/thorstenMueller/Thorsten-Voice
+- Open Home Foundation, "Open Home Foundation Voice", datasets of Home Assistant
+  Voice Contributors, https://github.com/OHF-Voice/voice-datasets
+- base voice nl_BE-rdh: https://github.com/r-dh/dutch-vl-tts
 
 The iPhone app (mobile/ios) includes, through Swift Package Manager
 (mobile/ios/Packages/StarkLink/Package.swift and Package.resolved):
