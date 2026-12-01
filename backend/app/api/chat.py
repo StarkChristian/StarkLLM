@@ -34,6 +34,7 @@ from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
+from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
@@ -1343,8 +1344,12 @@ async def chat(
 
         # ---- Intent Classification (Routing)
         is_rag_intent = False
+        # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
+        no_documents = not tool_result_turn and asked_without_documents(req.message)
         if tool_result_turn:
             logger.info("Intent Classification: TOOL RESULT")
+        elif no_documents and not getattr(req, "use_web_search", False):
+            logger.info("Intent Classification: GENERAL (the user asks not to use the documents)")
         elif not getattr(req, "use_web_search", False):
             _msg_lower = req.message.lower()
             # Keyword heuristic — catches document/file-related queries instantly
@@ -1382,7 +1387,7 @@ async def chat(
         # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
         # sources and invented an amount)
         retrieval_query = req.message
-        if req.chat_id and not tool_result_turn and is_follow_up(req.message):
+        if req.chat_id and not tool_result_turn and not no_documents and is_follow_up(req.message):
             try:
                 retrieval_query, matched_filepaths = _follow_up_context(db, chat_obj.id, req.workspace_id, req.message)
                 if matched_filepaths:
@@ -1410,7 +1415,7 @@ async def chat(
                 .order_by(models.KnowledgeBaseDocument.indexed_at.desc())
                 .all()
             )
-        docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn
+        docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn and not no_documents
         missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                                  bool(req.use_knowledge_base)) if docs_available else [])
         # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
@@ -1456,6 +1461,8 @@ async def chat(
 
         async def fetch_rag():
             summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
+            if no_documents:
+                return [], [], "", ""
             if not (is_rag_intent or matched_filepaths or docs_available):
                 logger.info("Skipped RAG vector search: GENERAL intent and no indexed documents.")
                 return [], [], "", ""
