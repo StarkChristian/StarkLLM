@@ -499,7 +499,7 @@ def test_after_the_time_limit_it_is_tried_once_a_day(dirty, monkeypatch):
     with monkeypatch.context() as m:
         m.setattr(chroma_clean, "clean", lambda folder: (_ for _ in ()).throw(sqlite3.OperationalError("interrupted")))
         assert clean_at_start(dirty).startswith("failed")
-    assert clean_at_start(dirty).startswith("skipped: the last attempt took too long")
+    assert clean_at_start(dirty).startswith("skipped: the last attempt did not come to its end")
     real = time.time
     monkeypatch.setattr(chroma_clean.time, "time", lambda: real() + chroma_clean.TRY_AGAIN + 1)
     assert clean_at_start(dirty) == "done"
@@ -519,6 +519,42 @@ def test_a_full_disk_leaves_the_store_as_it_is(dirty, room):
     assert chroma_clean.needed(dirty) and os.path.getsize(os.path.join(dirty, "chroma.sqlite3")) <= size
     assert dump(dirty)[0] == want
     assert clean_at_start(dirty) == "done" and dump(dirty)[0] == want and traces(dirty, f"letter {DOC}") == []
+
+
+def test_an_attempt_that_never_ended_is_not_repeated_at_every_start(dirty, monkeypatch):
+    tried = os.path.join(dirty, chroma_clean.TRIED)
+    with monkeypatch.context() as m:
+        m.setattr(chroma_clean, "clean", lambda folder: (_ for _ in ()).throw(AssertionError if not os.path.exists(tried) else MemoryError()))
+        assert clean_at_start(dirty).startswith("failed")                 # an error it can tell: tried again at the next start
+    assert not os.path.exists(tried)
+    run(f"import sys, os; sys.path.insert(0, {BACKEND!r}); from app.core import chroma_clean as c; "
+        f"c.clean = lambda folder: os._exit(0); c.clean_at_start({dirty!r})")    # killed in it, as by the kernel
+    assert os.path.exists(tried)
+    assert clean_at_start(dirty).startswith("skipped: the last attempt did not come to its end")
+    os.remove(tried)
+    assert clean_at_start(dirty) == "done" and not os.path.exists(tried)
+
+
+def test_the_folders_are_wiped_while_the_file_is_locked(dirty, monkeypatch):
+    from app.core import chroma_store
+    real, seen = chroma_store.wipe_index_leftovers, []
+
+    def watched(folder, while_in_use=False, con=None):
+        other = sqlite3.connect(os.path.join(folder, "chroma.sqlite3"), timeout=0, isolation_level=None)
+        try:
+            other.execute("BEGIN IMMEDIATE")
+            seen.append("open")
+        except sqlite3.OperationalError as e:
+            seen.append(str(e))
+        finally:
+            other.close()
+        return real(folder, while_in_use, con=con)
+    monkeypatch.setattr(chroma_store, "wipe_index_leftovers", watched)
+    assert clean_at_start(dirty) == "done" and seen == ["database is locked"]
+
+
+def test_the_size_limit_is_a_gigabyte():
+    assert chroma_clean.MAX_BYTES == 1 << 30
 
 
 def test_a_store_of_another_kind_or_a_damaged_one_never_stops_the_start(tmp_path):

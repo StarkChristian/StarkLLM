@@ -12,7 +12,7 @@ of SQLite, and two copies in one process do not see each other's file locks. SQL
 power cut, a full disk or a time limit leaves the store as it was, and the next start tries again.
 
 Only log rows that ChromaDB has applied are touched. After a crash the log can hold additions and deletions it has not
-applied yet; they are the only place these exist in. Nothing here imports chromadb."""
+applied yet; they are the only place these exist in."""
 import contextlib
 import json
 import logging
@@ -26,10 +26,10 @@ import time
 logger = logging.getLogger(__name__)
 
 MARK = ".deleted-text-removed"            # in the folder of the store: nothing was deleted since the last clean-up
-TRIED = ".deleted-text-tried"             # the last attempt ran into the time limit
-MAX_BYTES = 2 << 30                       # a bigger index is left alone: the start would take too long
+TRIED = ".deleted-text-tried"             # an attempt began and did not end: too slow, killed, out of memory
+MAX_BYTES = 1 << 30                       # a bigger index is left alone: the start would take too long
 MAX_SECONDS = 60.0                        # looked at between steps; the desktop app waits 180 s for the Docker engine
-TRY_AGAIN = 24 * 3600                     # after the time limit: once a day, not at every start
+TRY_AGAIN = 24 * 3600                     # then once a day, not at every start
 SPACE = 2.2                               # VACUUM needs a copy and a journal
 # collections in the middle of being exchanged (protection_migration, rag_service)
 UNDER_WAY = ("__protecting", "__newmodel", "__oldmodel")
@@ -146,6 +146,7 @@ def clean(chroma_dir: str, max_seconds: float = MAX_SECONDS, max_bytes: int = MA
     path = os.path.join(chroma_dir, "chroma.sqlite3")
     if _open_in_this_process(chroma_dir):
         raise Skipped("the store is open already")
+    from app.core.chroma_store import wipe_index_leftovers   # before the file is ours: it takes a moment to import
     size = os.path.getsize(path)
     if size > max_bytes:
         raise Skipped(f"the index is too big ({size >> 20} MB)")
@@ -176,12 +177,18 @@ def clean(chroma_dir: str, max_seconds: float = MAX_SECONDS, max_bytes: int = MA
                     con.execute("ROLLBACK")
                 raise
             con.execute("VACUUM")
+            # the folders beside it, while the file is still ours alone: an engine that started meanwhile (it would wait)
+            # must not make an index in a folder that counts as left over
+            con.set_progress_handler(None, 0)
+            con.execute("BEGIN EXCLUSIVE")
+            wiped = wipe_index_leftovers(chroma_dir, con=con)
+            con.execute("COMMIT")
         finally:
             con.close()
     finally:
         for name, value in before.items():
             os.environ.pop(name, None) if value is None else os.environ.update({name: value})
-    return waiting == 0
+    return waiting == 0 and wiped
 
 
 def clean_at_start(chroma_dir: str, *, restore_pending: bool = False, protection_state: dict = None, say=print) -> str:
@@ -199,26 +206,27 @@ def clean_at_start(chroma_dir: str, *, restore_pending: bool = False, protection
         with contextlib.suppress(OSError, ValueError):
             with open(tried, encoding="utf-8") as f:
                 if 0 <= time.time() - float(json.load(f)["at"]) < TRY_AGAIN:
-                    raise Skipped("the last attempt took too long; it is tried again tomorrow")
+                    raise Skipped("the last attempt did not come to its end; it is tried again tomorrow")
         path = os.path.join(chroma_dir, "chroma.sqlite3")
         size, begin = os.path.getsize(path), time.monotonic()
         say(f"Search index: removing what deleted documents left in its files ({size >> 20} MB, at most {MAX_SECONDS:.0f} s) ...",
             flush=True)
+        _write(tried, json.dumps({"at": time.time()}))       # before it begins: a start that is killed in it is not repeated
+        slow = False
         try:
             whole = clean(chroma_dir)
         except sqlite3.OperationalError as e:
-            if "interrupt" in str(e):
-                _write(tried, json.dumps({"at": time.time()}))
+            slow = "interrupt" in str(e)
             raise
-        from app.core.chroma_store import wipe_index_leftovers
-        wiped = wipe_index_leftovers(chroma_dir)
-        if whole and wiped:
+        finally:
+            if not slow:
+                with contextlib.suppress(OSError):
+                    os.remove(tried)
+        if whole:
             _write(os.path.join(chroma_dir, MARK), "1")
-        with contextlib.suppress(OSError):
-            os.remove(tried)
         say(f"Search index: done in {time.monotonic() - begin:.1f} s, now {os.path.getsize(path) >> 20} MB"
-            + ("" if whole and wiped else "; the next start goes on"), flush=True)
-        return "done" if whole and wiped else "again"
+            + ("" if whole else "; the next start goes on"), flush=True)
+        return "done" if whole else "again"
     except Skipped as e:
         say(f"Search index: deleted text stays in its files for now, {e}.", flush=True)
         return f"skipped: {e}"

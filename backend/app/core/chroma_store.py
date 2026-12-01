@@ -157,7 +157,7 @@ def _small_vector_segments(con) -> set:
     return {seg for seg, n in rows if n < SAFE_BELOW}
 
 
-def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
+def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False, con=None) -> bool:
     """Remove readable leftovers from the HNSW files of the store in `chroma_dir`:
     - the folders of deleted collections: every file is overwritten with zeros, then deleted (if ChromaDB still holds
       a file open, Windows keeps the zeroed file until ChromaDB lets go);
@@ -168,14 +168,16 @@ def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
     Returns False if a file could not be overwritten."""
     if not os.path.isdir(chroma_dir):
         return True
+    own = con is None                                         # else the caller has the file open, and locked
     try:
-        con = sqlite3.connect(pathlib.Path(chroma_dir, "chroma.sqlite3").absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
+        con = con if not own else sqlite3.connect(pathlib.Path(chroma_dir, "chroma.sqlite3").absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
         try:
             live = {row[0] for row in con.execute("SELECT id FROM segments")}
             small = _small_vector_segments(con) if while_in_use else None
             unused_lengths = set() if while_in_use else _unused_lengths(con)
         finally:
-            con.close()
+            if own:
+                con.close()
     except sqlite3.Error as e:
         logger.warning("Could not read the segments of %s: %s", chroma_dir, e)
         return False
