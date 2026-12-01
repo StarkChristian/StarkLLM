@@ -98,6 +98,10 @@ await scenario(out, async (start) => {
   const per = (k) => ((mean(rows.slice(-5), k) - mean(rows.slice(third, third + 5), k)) / Math.max(1, rows.at(-3).turns - rows[third + 2].turns)).toFixed(2);
   say(`per turn after the first third: memory of the engine ${per('engineMB')} MB, open files ${per('engineFiles')}`);
   say(`${MINUTES} minutes, ${turn} turns, ${failed} failed, ${wrong} answers without the amount; quit after ${(await app.quit()).toFixed(1)} s`);
+  // open item (docs/macos-test-plan.md): ChromaDB keeps four index files for each deleted workspace. Named, not accepted
+  const index = (n) => Object.entries(n || {}).filter(([k]) => /chroma\/<id>\//.test(k)).reduce((x, [, v]) => x + v, 0);
+  const all = (n) => Object.values(n || {}).reduce((x, v) => x + v, 0);
+  say(`open files since turn 8: index files of the vector store ${index(early)} -> ${index(late)} (${Math.floor(turn / 10)} workspaces deleted), all others ${all(early) - index(early)} -> ${all(late) - index(late)}`);
   must(rows.length >= 9, 'too few samples');
   must(turn >= MINUTES / 2, `only ${turn} turns`);
   must(!grown.length, `grows without a bound: ${grown.join('; ')}`);
