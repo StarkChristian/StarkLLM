@@ -84,7 +84,16 @@ await scenario(out, async (start) => {
   fs.writeFileSync(path.join(out, 'offline-ours.txt'), packets.join('\n'));
   say(`fully offline: ${cap.all()} packets of the machine captured, ${packets.length} of our programs, ${seen.size} sockets to other machines`);
   must(cap.all() > 20, 'the capture saw nothing at all');
-  must(!packets.length && !seen.size, `there were connections: ${[...packets.slice(0, 5), ...seen].join(' | ')}`);
+  // who and where, not only that: one line per program and address. It fails at the end, so that the rest is seen too
+  const who = {};
+  for (const l of packets) {
+    const m = l.match(/proc ([^:,)]+):(\d+).*? IP6? (\S+) > (\S+):/);
+    const k = m ? `${m[1]} (${m[2]}) ${[m[3], m[4]].find((a) => !/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|fe80|fd)/.test(a)) || m[4]}` : l.slice(0, 100);
+    who[k] = (who[k] || 0) + 1;
+  }
+  const engines = engineProcesses().map((e) => e.pid).join();
+  for (const [k, n] of Object.entries(who)) console.log(`  connection while fully offline: ${k}, ${n} packets (engine is process ${engines})`);
+  const broken = packets.length || seen.size ? `connections while fully offline: ${Object.keys(who).join('; ')}` : '';
   const blocked = await app.page('starkllmDesktop.getNetworkLog(500)');
   say(`the app's own list while offline: ${blocked.length} entries, all blocked: ${blocked.every((e) => e.outcome === 'blocked')}`);
 
@@ -144,4 +153,5 @@ await scenario(out, async (start) => {
   say(`files changed since the start outside the data folder: ${newer.length}; with the words of the letter: ${spread.join(', ') || 'none'}`);
   must(!spread.length, `letter contents outside the data folder: ${spread}`);
   must(!written.size, `files written outside: ${[...written].slice(0, 15)}`);
+  must(!broken, broken);
 });
