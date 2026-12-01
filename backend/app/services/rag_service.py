@@ -22,6 +22,7 @@ from app .services .vision_service import vision_service
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
 from app .services import untrusted 
+from app .services import named_files 
 from app .services import reranker as ml_reranker 
 try :
     import pymupdf as fitz 
@@ -213,6 +214,10 @@ class HTMLTextExtractor (HTMLParser ):
     def get_data (self ):
         text ="".join (self .fed )
         return " ".join (text .split ())
+
+
+# passages of a file named in the question that join the candidates when the searches did not bring them
+NAMED_FILE_CHUNKS =10 
 
 
 class RAGService :
@@ -1079,6 +1084,7 @@ class RAGService :
     n_results :int =5 ,
     filters :Dict [str ,Any ]=None ,
     preferred_sources :list =None ,
+    named_sources :list =None ,
     use_hybrid_search :Optional [bool ]=None ,
     use_query_rewriting :Optional [bool ]=None ,
     use_context_compression :Optional [bool ]=None ,
@@ -1099,9 +1105,9 @@ class RAGService :
 
         status ={}if status is None else status
 
-        def search (collection ,q ,flt ):
+        def search (collection ,q ,flt ,named =None ):
             if use_hybrid :
-                return self ._hybrid_query (collection ,q ,n_candidates ,flt ,preferred_sources ,status )
+                return self ._hybrid_query (collection ,q ,n_candidates ,flt ,preferred_sources ,named ,query_text ,status )
             found =self ._raw_query (collection ,q ,n_candidates ,flt ,status )
             # vector search only was chosen, but it did not work this time: better the words than nothing
             return found if found or not status .get ("embedding_failed")else self ._keyword_query (collection ,q ,n_candidates ,flt )
@@ -1129,7 +1135,7 @@ class RAGService :
 # ---- Workspace collection search
             try :
                 ws_collection =self .get_or_create_collection (workspace_id ,user_id )
-                q_ws =search (ws_collection ,q ,ws_filters )
+                q_ws =search (ws_collection ,q ,ws_filters ,named_sources )
                 for r in q_ws :
                     r .setdefault ("metadata",{})["_collection_type"]="workspace"
                 ws_lists .append ((q_ws ,weight ))
@@ -1583,22 +1589,36 @@ class RAGService :
 
     def _hybrid_query (
     self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None ,
-    status :Optional [dict ]=None 
+    named_sources :list =None ,question :str =None ,status :Optional [dict ]=None 
     )->List [Dict [str ,Any ]]:
         """
         Reciprocal Rank Fusion (RRF) of vector similarity and keyword overlap results.
         Falls back to vector-only if keyword retrieval returns nothing, and to keywords only when the question could
         not be embedded (status["embedding_failed"]).
+        named_sources: files of this collection the question names. question: the question as the user wrote it; the
+        search text may be its translation, in which a file name is no longer the same.
         """
         k =60 # RRF constant
         status ={}if status is None else status
         vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters ,status )
         keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters )
 
-        if not vector_cands :
-            return keyword_cands [:n_candidates ]
-        if not keyword_cands :
-            return vector_cands [:n_candidates ]
+        # a file the question names is a candidate even when neither search found it (a name in another script)
+        if named_sources and (vector_cands or keyword_cands ):
+            have ={c .get ("id")for c in vector_cands +keyword_cands }
+            try :
+                got =collection .get (where ={"source":{"$in":list (named_sources )}},include =["documents","metadatas"],limit =NAMED_FILE_CHUNKS )
+                keyword_cands =keyword_cands +[
+                {"content":text ,"metadata":meta or {},"id":cid }
+                for cid ,text ,meta in zip (got .get ("ids")or [],got .get ("documents")or [],got .get ("metadatas")or [])
+                if cid not in have ]
+            except ProtectionLocked :
+                raise
+            except Exception as e :
+                logger .warning (f"RAG [hybrid-query]: passages of the named file not read ({e })")
+
+        if not vector_cands and not keyword_cands :
+            return []
 
             # Assign RRF scores
         rrf_scores :Dict [str ,float ]={}
@@ -1616,6 +1636,12 @@ class RAGService :
             rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+1.0 /(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
 
+        def cand_name (cand ):
+            meta =cand .get ("metadata")or {}
+            return meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (meta .get ("source")or meta .get ("file_path")or ""))
+        names ={cand_name (c )for c in all_by_id .values ()}
+        named =named_files .named (query_text ,names )|(named_files .named (question ,names )if question else set ())
+
         # Boost candidates whose filename is explicitly mentioned in the query
         for cid ,cand in all_by_id .items ():
             meta =cand .get ("metadata",{})
@@ -1625,16 +1651,10 @@ class RAGService :
             if preferred_sources and source in preferred_sources:
                 rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+50.0 
             
-            # 2. Fallback heuristic string match boost. Uploads are stored as '<8 hex>_<name>', so compare
-            #    with the uploaded name: a question naming 'Project card.md' must find that file.
-            filename =meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (source ))
-            if filename :
-                query_lower =query_text .lower ()
-                file_lower =filename .lower ()
-                def norm(n): return re.sub(r'[^a-z0-9]', '', n)
-                norm_file = norm(os.path.splitext(file_lower)[0])
-                if norm_file and len(norm_file) >= 3 and norm_file in norm(query_lower):
-                    rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+10.0 
+            # 2. The question names the file: 'Project card.md', "06-zahnarzt" (named_files.py). Uploads are stored as
+            #    '<8 hex>_<name>', so the uploaded name is compared.
+            if cand_name (cand )in named or (named_sources and source in named_sources ):
+                rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+10.0
 
         sorted_cids =sorted (rrf_scores ,key =lambda x :rrf_scores [x ],reverse =True )
         results =[all_by_id [cid ]for cid in sorted_cids [:n_candidates ]]
