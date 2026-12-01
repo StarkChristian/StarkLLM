@@ -8,8 +8,11 @@ It does what the Docker container does at start (create the tables, run the migr
 directory is the user's StarkLLM folder (%APPDATA%\\StarkLLM): the engine keeps its data in .\\data there, which is the
 same folder the Docker engine uses as its volume, so chats and documents carry over between the two.
 """
-import argparse
 import os
+
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (app/core/onnx_quiet.py)
+
+import argparse
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

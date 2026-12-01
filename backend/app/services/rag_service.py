@@ -28,6 +28,8 @@ except ImportError :
 logger =logging .getLogger (__name__ )
 
 try :
+    from app.core import onnx_quiet
+    onnx_quiet.quiet()
     from flashrank import Ranker ,RerankRequest 
 except ImportError :
     Ranker ,RerankRequest =None ,None 

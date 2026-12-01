@@ -35,6 +35,8 @@ def _recording_model():
     if not name or name == "base":
         return None, ""
     try:
+        from app.core import onnx_quiet
+        onnx_quiet.quiet()
         from faster_whisper import WhisperModel
     except Exception as e:  # the native libraries could not load: the dictation model will say so too
         logger.warning(f"Recording: faster_whisper not available: {e}")

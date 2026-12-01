@@ -1,3 +1,4 @@
+from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
 from app.core.config import settings

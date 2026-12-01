@@ -14,6 +14,9 @@ RUN apt-get update && apt-get install -y \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# onnxruntime reports nothing to its maker (app/core/onnx_quiet.py), also while the image is built
+ENV ORT_DISABLE_TELEMETRY=1
+
 # Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
