@@ -60,7 +60,7 @@ async function setup(t, opts = {}) {
   const engine = await fakeEngine(opts.engine);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phonelink-'));
   const guard = createGuard({ dir: null });
-  const api = { url: engine.url, token: 'LOCAL-SESSION' };
+  const api = { url: opts.engineUrl || engine.url, token: 'LOCAL-SESSION' };
   const calls = { refresh: 0 };
   const make = () => createPhoneLink({
     dir, guard, getApi: () => api, refreshToken: async () => { calls.refresh += 1; }, version: '2.4.0', pcName: 'GEEKOM',
@@ -257,6 +257,73 @@ test('a phone signed in as another account keeps its own sign-in; a 401 renews t
   const r = await request(s.port, { path: '/api/v1/auth/me', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(r.status, 401);
   assert.strictEqual(s.calls.refresh, 1);
+});
+
+test('an answer that the engine breaks off ends at the phone as well', async (t) => {
+  const net = require('node:net');
+  let how = '';
+  const engine = net.createServer((c) => {
+    c.on('error', () => {});
+    c.once('data', () => {
+      const head = 'HTTP/1.1 200 OK\r\ncontent-type: application/json\r\n';
+      if (how === 'chunked') { c.write(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n'); setTimeout(() => c.destroy(), 100); }
+      if (how === 'half') { c.write(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n'); setTimeout(() => c.end(), 100); }
+      if (how === 'reset') { c.write(head + 'content-length: 50\r\n\r\n{"models"'); setTimeout(() => (c.resetAndDestroy ? c.resetAndDestroy() : c.destroy()), 100); }
+      if (how === 'nothing') setTimeout(() => c.destroy(), 100);
+      if (how === 'silent') c.write(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n');
+      if (how === 'whole') c.end(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n0\r\n\r\n');
+      if (how === 'length') c.end(head + 'content-length: 2\r\n\r\n{}');
+    });
+  });
+  await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  t.after(() => engine.close());
+  const s = await paired(t, { engineUrl: `http://127.0.0.1:${engine.address().port}` });
+  const ask = (p, method = 'GET', body = null) => new Promise((resolve) => {
+    const t0 = Date.now();
+    let text = '';
+    const done = (what) => resolve({ what, text, ms: Date.now() - t0 });
+    const req = https.request({ host: '127.0.0.1', port: s.port, method, path: p, headers: { [DEVICE_HEADER]: s.token, ...(body ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) } : {}) }, rejectUnauthorized: false, agent: false }, (res) => {
+      res.on('data', (c) => { text += c; });
+      res.on('end', () => done(res.complete ? `whole ${res.statusCode}` : 'broken'));
+      res.on('error', () => done('broken'));
+      res.on('aborted', () => done('broken'));
+    });
+    req.on('error', () => done('broken'));
+    req.setTimeout(6000, () => { req.destroy(); done('WAITED'); });
+    req.end(body || undefined);
+  });
+  const chat = () => ask('/api/v1/chat/', 'POST', JSON.stringify({ workspace_id: 1, message: 'x' }));
+  for (const [h, want, text] of [['chunked', 'broken', 'Hello'], ['half', 'broken', 'Hello'], ['nothing', 'whole 502', ''], ['whole', 'whole 200', 'Hello'], ['length', 'whole 200', '{}']]) {
+    how = h;
+    for (const call of [chat, () => ask('/api/v1/auth/me')]) {
+      const r = await call();
+      assert.equal(r.what, want, h);
+      if (text) assert.equal(r.text, text, h);
+      assert.ok(r.ms < 3000, `${h}: ${r.ms} ms`);
+    }
+  }
+  for (const h of ['reset', 'nothing']) { how = h; assert.equal((await ask('/api/v1/chat/models')).what, 'whole 502', h); }
+});
+
+test('an engine that sends nothing any more does not keep the phone waiting for good', async () => {
+  const { spawnSync } = require('node:child_process');
+  const script = `
+    const net = require('net'), https = require('https'), fs = require('fs'), os = require('os'), path = require('path');
+    const { createPhoneLink, DEVICE_HEADER } = require('./phonelink'); const { createGuard } = require('./netguard');
+    const engine = net.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.write('HTTP/1.1 200 OK\\r\\ntransfer-encoding: chunked\\r\\n\\r\\n5\\r\\nHello\\r\\n')); });
+    engine.listen(0, '127.0.0.1', async () => {
+      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1' });
+      await link.setEnabled(true);
+      const q = new URL(link.startPairing().uri).searchParams, port = link.status().port;
+      const req = (p, method, headers, body, done) => { const r = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => { let x = ''; res.on('data', (c) => { x += c; }); res.on('end', () => done(x)); res.on('error', () => done('BROKEN ' + x)); }); r.on('error', () => done('BROKEN')); r.end(body); };
+      req('/phone/v1/pair', 'POST', {}, JSON.stringify({ code: q.get('c'), name: 'x' }), (x) => {
+        const t0 = Date.now();
+        req('/api/v1/auth/me', 'GET', { [DEVICE_HEADER]: JSON.parse(x).token }, undefined, (y) => { console.log(y, Date.now() - t0); process.exit(0); });
+      });
+    });
+    setTimeout(() => { console.log('WAITED'); process.exit(0); }, 5000);`;
+  const r = spawnSync(process.execPath, ['-e', script], { cwd: path.join(__dirname, '..'), env: { ...process.env, STARKLLM_PHONE_SILENT_MS: '400' }, encoding: 'utf8', timeout: 20000 });
+  assert.match(r.stdout, /^BROKEN Hello \d{3,4}\n$/, r.stdout + r.stderr);
 });
 
 test('a removed phone is refused at once', async (t) => {
