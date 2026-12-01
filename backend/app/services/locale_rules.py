@@ -897,6 +897,46 @@ SCAM = {
                r"amazon[- ]gutschein\w*|bitcoin\w*|krypto\w*|crypto\w*|western union|moneygram|gift ?cards?|"
                r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buono regalo|carta regalo|ricarica postepay|"
                r"hediye (?:kartı|çeki)|zelle|venmo|cash ?app|wire transfer",
+    # The gift card scam without a word of paying: buy cards and give the sender their codes ("kaufen Sie Google Play
+    # Gutscheinkarten ... senden Sie uns die Codes"). gift_card: the cards; gift_buy: the reader is to buy them;
+    # gift_send: the reader is to give the codes to the sender (never "we send you the code" or "enter the code at the
+    # checkout"); gift_help: help with a card that is being redeemed or does not work, where a shop asks for its code;
+    # gift_not: such a sentence is denied ("senden Sie uns niemals ...").
+    "gift_card": r"gutschein\w*|\w*guthabenkarte\w*|geschenkkarte\w*|prepaid[- ]?karte\w*|\w+[- ](?:geschenk|guthaben)karten?|"
+                 r"google[- ]play(?:[- ]\w+)?|paysafe\w*|itunes\w*|apple[- ](?:gift[- ])?(?:card|karte)\w*|steam[- ](?:card|karte|code)\w*|"
+                 r"gift[- ]?cards?|gift vouchers?|vouchers?|prepaid cards?|"
+                 r"cartes? cadeaux?|cartes? prépayées?|coupons? (?:pcs|transcash|neosurf|toneo)\w*|transcash|neosurf|"
+                 r"tarjetas? (?:de )?regalo|tarjetas? (?:de )?prepago|"
+                 r"buon[oi] regalo|cart[ae] regalo|cart[ae] prepagat[ae]|gift card|"
+                 r"hediye (?:kart|çek)\w*|ön ödemeli kart\w*",
+    "gift_buy": r"kaufen sie|besorgen sie|erwerben sie|(?:zu|müssen sie|sollen sie) (?:kaufen|besorgen|erwerben)|gekauft haben|"
+                r"buy|purchase|pick up|get (?:\w+ ){0,3}from (?:a|any|the) (?:\w+ )?(?:shop|store)|"
+                r"achetez|acheter|procurez[- ]vous|vous procurer|"
+                r"compren?|adquieran?|comprar|adquirir|"
+                r"acquisti|acquistate|acquistare|compri|comprate|comprare|"
+                r"satın al(?:ın|ınız|manız|malısınız|arak|ıp)\w*|temin ed(?:in|iniz|erek|ip)\w*",
+    "gift_send": r"(?:senden|schicken|übermitteln|mailen|nennen|geben|teilen|fotografieren) sie (?:uns|mir)\b.{0,60}?(?:code|pin)\w*|"
+                 r"(?:code|pin)\w*.{0,40}?(?:an uns|an mich|uns|mir) (?:zu )?(?:senden|schicken|übermitteln|mitteilen|durchgeben|nennen)|"
+                 r"(?:senden|schicken|übermitteln) sie .{0,40}?(?:code|pin)\w* .{0,20}?(?:an uns|an mich|an die (?:nummer|adresse)|per (?:sms|whatsapp|e-?mail|telegram))|"
+                 r"(?:send|text|e-?mail|give|tell|read|forward|whatsapp) (?:us|me)\b.{0,60}?(?:codes?|pins?|numbers on the back)|"
+                 r"(?<!we )(?<!will )(?<!to )(?:send|text|e-?mail|give|read|forward|whatsapp) (?!you|it to you).{0,40}?(?:codes?|pins?|numbers on the back) .{0,25}?(?:to (?:us|me|this|the following|our)|by (?:text|sms|whatsapp|e-?mail)|over the phone)|"
+                 r"reply with the .{0,20}?(?:codes?|pins?)|(?:photos?|pictures?) of the (?:\w+ )?codes? to (?:us|me)|"
+                 r"(?:envoyez|transmettez|communiquez|donnez)[- ](?:nous|moi)\b.{0,60}?codes?|(?:nous|me) (?:envoyer|transmettre|communiquer|donner)\b.{0,60}?codes?|"
+                 r"(?:envoyez|transmettez|communiquez) .{0,40}?codes? .{0,25}?(?:par (?:sms|whatsapp|e-?mail|mail|courriel|téléphone)|au (?:numéro|\d)|à l[’']adresse)|"
+                 r"(?:env[ií]e|mande|m[áa]nde|d[ií]ga|comun[ií]que|facil[ií]te)n?(?:nos|me)\b.{0,60}?códigos?|(?:enviar|mandar|comunicar|facilitar)(?:nos|me)\b.{0,60}?códigos?|"
+                 r"(?:env[ií]en?|manden?) .{0,40}?códigos? .{0,25}?(?:por (?:sms|whatsapp|correo|mensaje)|al? (?:número|nosotros|esta dirección))|"
+                 r"(?:ci|mi) (?:invi|mandi|comunichi|fornisca|trasmetta)\w* .{0,60}?codic[ei]|(?:invia|manda|comunica|forni|trasmette)(?:te|r)(?:ci|mi)\b.{0,60}?codic[ei]|"
+                 r"(?:invii|inviate|inviare|mandi|mandate) .{0,40}?codic[ei] .{0,25}?(?:(?:via|per|tramite) (?:sms|whatsapp|e-?mail|telefono)|al numero|all[’']indirizzo)|"
+                 r"(?:kod|şifre)\w* .{0,50}?(?:bize|bana|tarafımıza|whatsapp\w*|sms\w*) .{0,30}?(?:gönderin|gönderme|ilet(?:in|me)|bildirin|bildirme|yollayın|söyleyin)\w*|"
+                 r"(?:bize|bana|tarafımıza) .{0,50}?(?:kod|şifre)\w* .{0,30}?(?:gönderin|gönderme|ilet(?:in|me)|bildirin|bildirme|yollayın|söyleyin)\w*",
+    "gift_help": r"einlös\w*|eingelöst|funktionier\w*|defekt\w*|verloren|ungültig\w*|problem\w*|erstatt\w*|stornier\w*|"
+                 r"redeem\w*|not work\w*|doesn[’']t work|damaged|lost|invalid|refund\w*|"
+                 r"utiliser votre|fonctionne pas|défectueu\w*|perdue?s?|problèmes?|rembours\w*|"
+                 r"canje\w*|no funciona\w*|perdid[oa]s?|problemas?|reembols\w*|"
+                 r"riscatt\w*|non funzion\w*|difettos\w*|smarrit\w*|problem[ai]|rimbors\w*|"
+                 r"çalışmıyor\w*|kullanmak için|kayıp|sorun\w*|iade\w*",
+    "gift_not": r"nicht|kein\w*|niemals|nie|never|not|don[’']t|won[’']t|ne|n[’']|jamais|no|nunca|jamás|non|mai|asla|"
+                r"gönderme(?:yin|yiniz)\w*|iletmeyin\w*|bildirmeyin\w*|paylaşmayın\w*",
     # a gift card / crypto / wire mention after one of these in the same sentence is a warning, not a demand:
     # "We will never ask you to pay with gift cards" (genuine authorities print it)
     "negated": r"\b(?:never|niemals|nie|jamais|nunca|jam[áa]s|asla|hi[çc]bir (?:zaman|şekilde|koşulda)|"
