@@ -25,6 +25,7 @@ from app.services import answer_guard
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
+from app.services import solar_hijri
 from app.services import untrusted
 from app.services import source_quality
 from app.services.follow_up import is_follow_up, previous_turn, search_text
@@ -172,7 +173,9 @@ def _sources_used(sources_json: str, answer: str, passages=None) -> str:
             data[key] = [l for l in listed if l in used or l not in known]
         data["used"] = True
         if passages is not None:
-            data["unverified_quotes"] = quote_check.unverified(answer, passages)
+            # a quotation may carry the Gregorian date written behind a Solar Hijri one for the model
+            data["unverified_quotes"] = quote_check.unverified(
+                solar_hijri.strip(answer), [solar_hijri.strip(p) for p in passages])
         return json.dumps(data)
     except Exception as e:  # the sources line must never cost the answer
         logger.warning(f"sources of the answer not reduced: {e}")
@@ -227,6 +230,39 @@ def _strip_tool_fences(text: str) -> str:
 
 
 _CHUNK_ID = re.compile(r"^(?P<prefix>.+_p\d+_c)(?P<n>\d+)$")
+
+
+def _source_of(r) -> str:
+    return str((r.get("metadata") or {}).get("source") or "")
+
+
+def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int) -> dict:
+    """{source: date of the letter, ISO} for the documents whose passages hold a Solar Hijri date without a year: read
+    from their passages, else (workspace) from the first piece of the document. No other document is looked up."""
+    from app.services.dates_service import letter_date
+    out = {}
+    try:
+        results = list(ws_results or []) + list(kb_results or [])
+        for source in {_source_of(r) for r in results if solar_hijri.has_open_year(r.get("content") or "")} - {""}:
+            own = [r for r in results if _source_of(r) == source]
+            found = next(filter(None, (letter_date(r.get("content") or "") for r in own)), None)
+            if not found and own[0] in (ws_results or []):
+                stem = re.sub(r"(?:_p\d+)?_c\d+$", "", str(own[0].get("id") or ""))
+                got = rag_service.get_or_create_collection(workspace_id, user_id).get(
+                    ids=[f"{stem}{n}" for n in ("_p0_c0", "_p1_c0", "_c0")], include=["documents"])
+                found = letter_date("\n".join(got.get("documents") or []))
+            if found:
+                out[source] = found
+    except Exception as e:  # without the letter's date the year stays open; never block an answer
+        logger.warning(f"letter dates for Solar Hijri dates skipped: {e}")
+    return out
+
+
+def _passage_text(r, written: dict) -> str:
+    """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py)."""
+    return solar_hijri.annotate(_strip_tool_fences(r["content"]), written.get(_source_of(r)))
+
+
 NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
 
 
@@ -428,6 +464,11 @@ def _dates_block(today: date, dates: list) -> str:
     """The dates found in the user's letters as lines for the prompt, each with its relative time."""
     lines = []
     for d in dates:
+        if d.get("impossible") and d.get("ambiguous"):  # "31.6.2026": no such day
+            lines.append(f"- IMPOSSIBLE date {d.get('literal')}: the letter names a day that does not exist ({d['readings']['dmy']} or "
+                         f"{d['readings']['mdy']} may be meant); do not pick one, tell the user to check the letter "
+                         f"| {d['filename']}: \"{d['text'][:170]}\"")
+            continue
         if d.get("ambiguous"):  # never one reading as fact: the model says that the letter does not settle it
             lines.append(f"- AMBIGUOUS date {d.get('literal')}: either {d['readings']['dmy']} (day first) or {d['readings']['mdy']} "
                          f"(month first), the user has not chosen; do not pick one, tell the user to check the letter "
@@ -1421,13 +1462,14 @@ async def chat(
                                          f"later letter {r['replaced_by']}; its amounts and dates are no longer valid."
                                          for r in ws_res if r.get("replaced_by")})
                 ws_res = [r for r in ws_res if not r.get("replaced_by")]
+                written = await asyncio.to_thread(_solar_letter_dates, ws_res, kb_res, req.workspace_id, current_user.id)
                 ws_ctx = "\n\n".join(replaced_notes + [
-                    f"[Document: {_build_citation_label(r)[0]}]\n{_strip_tool_fences(r['content'])}" for r in ws_res])
+                    f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
                 # a question about a whole document (summary, ending, all people ...): its layered summaries first
                 if summaries.is_whole_document_question(req.message):
                     summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
                     if summary_ctx:
-                        ws_ctx = summary_ctx + ("\n\n" + ws_ctx if ws_ctx else "")
+                        ws_ctx = solar_hijri.annotate(summary_ctx) + ("\n\n" + ws_ctx if ws_ctx else "")
                         summary_sources.extend(labels)
                 elif ws_res:
                     # any other question about a large document: its short overview first (what it is, who is who),
@@ -1435,8 +1477,8 @@ async def chat(
                     overview = await asyncio.to_thread(
                         summaries.overview_for, req.workspace_id, [(r.get("metadata") or {}).get("source") for r in ws_res])
                     if overview:
-                        ws_ctx = overview + "\n\n" + ws_ctx
-                kb_ctx = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_strip_tool_fences(r['content'])}" for r in kb_res)
+                        ws_ctx = solar_hijri.annotate(overview) + "\n\n" + ws_ctx
+                kb_ctx = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in kb_res)
                 
                 logger.info(f"DEBUG: RAG merged → {len(ws_res)} workspace ({len(ws_ctx)} chars) + {len(kb_res)} KB ({len(kb_ctx)} chars) result(s)")
                 return ws_res, kb_res, ws_ctx, kb_ctx
@@ -1727,6 +1769,8 @@ USER CUSTOM INSTRUCTIONS & PERSONA
         tool_rule = ("- LOCAL TOOLS (see above) are turned on. If the question is about something such a tool reaches and the\n"
                      "  passages do not answer it (for example which files are in a folder on this PC), write the tool call\n"
                      "  block instead of saying that it is not in the documents.\n") if ext_tools else ""
+        # only with such dates in the passages: without them the prompt stays what it was
+        solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ws_context}\n{kb_context}") else ""
         web_answers = bool(getattr(req, "use_web_search", False) and web_context)
         if web_answers:
             # web search on and results found: the web results are a valid source next to the documents
@@ -1766,7 +1810,7 @@ STRICT DOCUMENT RAG MODE
   them for questions about the whole document (what it is about, what happens, how it ends, who appears); for exact
   quotes, numbers and details prefer the document's own passages. Name the file and the pages they cover.
 {DEADLINE_RULES}
-
+{solar_rule}
 ═══════════════════════════════════════
 RAG — DOCUMENT CONTEXT
 ═══════════════════════════════════════
@@ -1805,7 +1849,7 @@ DOCUMENT-AWARE MODE
   them for questions about the whole document (what it is about, what happens, how it ends, who appears); for exact
   quotes, numbers and details prefer the document's own passages. Name the file and the pages they cover.
 {DEADLINE_RULES}
-- If the message asks for facts about the user's own company, files, people, products, contracts or data that only their documents could contain, and the passages do not contain the answer, reply that you could not find it in the provided documents (in the user's language). Do NOT guess and do NOT answer from general knowledge in that case.
+{solar_rule}- If the message asks for facts about the user's own company, files, people, products, contracts or data that only their documents could contain, and the passages do not contain the answer, reply that you could not find it in the provided documents (in the user's language). Do NOT guess and do NOT answer from general knowledge in that case.
 - For greetings, chit-chat, general knowledge, coding or writing tasks that have nothing to do with the documents, answer normally and do not mention the documents.
 
 --- Available files in this workspace ---

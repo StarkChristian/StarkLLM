@@ -1023,6 +1023,7 @@
   "Documents are still being processed. The backup will be tried again later.": "ドキュメントの処理がまだ終わっていません。バックアップは後で再試行されます。",
   "StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.": "StarkLLM はロックされています。「設定 > 保護」でロックを解除してください。バックアップは後で再試行されます。",
   "The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.": "フォルダー内のバックアップコピーが復元テストに合格しませんでした。ドライブやフォルダーに問題がある可能性があります。古いコピーは残してあります。",
+  "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "バックアップは保存されましたが、StarkLLM は保存したコピーをまだテストできませんでした。コピーは残し、後でテストします。",
   "This PC has no safe place for the passphrase (the Windows key store is not available).": "この PC にはパスフレーズを安全に保管する場所がありません (Windows のキーストアを利用できません)。",
   "A backup is already running.": "バックアップはすでに実行中です。",
   "The backup could not be made.": "バックアップを作成できませんでした。",

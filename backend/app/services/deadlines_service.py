@@ -5,8 +5,11 @@ line). Nothing here reads a model's output or invents a date. The functions are 
 in the inbox and the stored reminders.
 """
 import hashlib
+import re
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
+
+from app.services.dates_service import amount_value
 
 # the only dates that can be due or overdue: payments, deadlines (including the last day to give notice or to opt out),
 # objection and appeal deadlines and appointments. The date of an invoice, a treatment, an offence or a council
@@ -51,15 +54,22 @@ LABELS = {
 
 # ---------------------------------------------------------------- identity of a deadline
 
-def deadline_key(scope: str, document_id: int, due: str, kind: str) -> str:
+def deadline_key(scope: str, document_id: int, due: str, kind: str, amount: Optional[str] = None) -> str:
     """"ws:12:2026-12-15:deadline": the document and the date and kind in it. The same text always gives the same key,
-    so a reminder survives re-indexing."""
-    return f"{scope}:{document_id}:{due}:{kind}"
+    so a reminder survives re-indexing. With an amount ("ws:12:2026-12-15:deadline:45.00EUR") when the document has several
+    amounts of that kind due that day; the key without one is then the first amount's (build_deadlines)."""
+    return f"{scope}:{document_id}:{due}:{kind}" + (f":{amount}" if amount else "")
+
+
+def plain_kind(kind: str) -> str:
+    """The kind of a stored mark or reminder, whose kind column may hold the amount as well ("payment:45.00EUR")."""
+    return (kind or "").split(":")[0]
 
 
 def parse_key(key: str) -> Optional[Dict]:
-    """The parts of a key, or None when it is not one (a bad scope, a document that is not a number, no such day)."""
-    parts = (key or "").split(":")
+    """The parts of a key, or None when it is not one (a bad scope, a document that is not a number, no such day). The
+    kind includes the amount of a key that has one ("payment:45.00EUR"): marks and reminders are stored under it."""
+    parts = (key or "").split(":", 3)
     if len(parts) != 4:
         return None
     scope, doc, due, kind = parts
@@ -68,7 +78,9 @@ def parse_key(key: str) -> Optional[Dict]:
         document_id = int(doc)
     except ValueError:
         return None
-    if scope not in ("ws", "kb") or kind not in DEADLINE_KINDS:
+    if scope not in ("ws", "kb") or plain_kind(kind) not in DEADLINE_KINDS:
+        return None
+    if kind != plain_kind(kind) and not re.fullmatch(r"[\w.,]{1,40}", kind.partition(":")[2]):
         return None
     return {"scope": scope, "document_id": document_id, "due": due, "kind": kind}
 
@@ -107,7 +119,7 @@ def same_deadline(a: Dict, b: Dict) -> bool:
     """Two readings of one deadline: the same kind, due date and amount, from the same sender (case), and no
     reference number that contradicts the other (a copy or a photo may have lost one). Without a sender nothing is
     merged here; identical copies are merged by their document group instead."""
-    return (a["kind"] == b["kind"] and a["date"] == b["date"] and (a.get("amount") or "") == (b.get("amount") or "")
+    return (a["kind"] == b["kind"] and a["date"] == b["date"] and amount_value(a.get("amount")) == amount_value(b.get("amount"))
             and bool(a.get("notice")) == bool(b.get("notice"))
             and bool(a.get("case")) and a.get("case") == b.get("case")
             and (not a["refs"] or not b["refs"] or bool(a["refs"] & b["refs"])))
@@ -148,7 +160,9 @@ def in_workspace(inbox: Dict, workspace_id: Optional[int], kb_folders=None) -> D
 def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
     """The deadlines, payments and appointments of the inbox letters, oldest date first. One deadline stands for a
     letter and all its copies: the PDF, a second copy and the photo of it are one entry that lists the documents it
-    comes from (`sources`) and all their keys (`keys`).
+    comes from (`sources`) and all their keys (`keys`). Two amounts due on one day in a letter (income tax 500,00 EUR and
+    church tax 45,00 EUR) are two entries, each with its amount in its key; the first also answers to the key without an
+    amount, under which marks and reminders were stored before.
 
     Left out: documents that are not letters (notes, log and data files), letters a newer letter replaced, letters with
     scam signs (a scam's "deadline" is nothing to do), and, for a date that has passed, deadlines whose letters were all
@@ -163,42 +177,54 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
         kind_of_letter = (facts.get("type") or {}).get("value")
         refs = {_norm_ref(r["value"]) for r in facts.get("references", [])}
         group = _group_of(doc)
+        amounts = {}  # the different amounts of a kind due on a day, in the order of the letter
+        for f in facts.get("dates", []):
+            if f.get("amount") and not f.get("ambiguous"):
+                listed = amounts.setdefault((f.get("kind"), f["value"]), [])
+                if amount_value(f["amount"]) not in listed:
+                    listed.append(amount_value(f["amount"]))
         for f in facts.get("dates", []):
             if f.get("kind") not in DEADLINE_KINDS:
                 continue
             if f.get("ambiguous"):
                 continue  # "03/04/2026": no deadline, reminder or calendar entry until the user has chosen a reading
             days = (date.fromisoformat(f["value"]) - now).days
-            key = deadline_key(doc["scope"], doc["id"], f["value"], f["kind"])
+            listed = amounts.get((f["kind"], f["value"]), [])
+            amount = amount_value(f.get("amount")) or (listed[0] if listed else "")
+            plain = deadline_key(doc["scope"], doc["id"], f["value"], f["kind"])
+            key = deadline_key(doc["scope"], doc["id"], f["value"], f["kind"], amount) if len(listed) > 1 else plain
+            own_keys = [key] if key == plain or amount != listed[0] else [key, plain]
             source = {"key": key, "scope": doc["scope"], "document_id": doc["id"], "workspace_id": doc.get("workspace_id"),
                       "filename": doc["filename"], "page": f.get("page"), "line": f.get("line")}
             reading = {"kind": f["kind"], "date": f["value"], "amount": f.get("amount"), "case": facts.get("case"),
                        "refs": refs,
                        "notice": bool(f.get("notice"))}
             mine = next((d for d in out if d["kind"] == f["kind"] and d["date"] == f["value"]
-                         and (group in d["_groups"] or same_deadline(reading, d["_reading"]))), None)
+                         and ((group in d["_groups"] and (not amount or not d["_amount"] or amount == d["_amount"]))
+                              or same_deadline(reading, d["_reading"]))), None)
             if mine:
+                mine["amount"], mine["_amount"] = mine["amount"] or f.get("amount"), mine["_amount"] or amount
                 if key not in mine["keys"]:
-                    mine["keys"].append(key)
+                    mine["keys"] += [k for k in own_keys if k not in mine["keys"]]
                     mine["sources"].append(source)
                 mine["_groups"].add(group)
                 mine["_new"] = mine["_new"] or doc.get("status") == "new"
                 continue
             out.append({
-                "key": key, "keys": [key], "sources": [source],
+                "key": key, "keys": own_keys, "sources": [source],
                 "scope": doc["scope"], "document_id": doc["id"], "workspace_id": doc.get("workspace_id"),
                 "filename": doc["filename"], "title": doc.get("title"), "sender": sender, "type": kind_of_letter,
                 "kind": f["kind"], "date": f["value"], "time": f.get("time"), "amount": f.get("amount"),
                 "notice": f.get("notice"), "cancel": bool(f.get("cancel")),
                 "text": f.get("text"), "page": f.get("page"), "line": f.get("line"),
                 "days": days, "state": _state(days), "reminders": [], "reminder_active": False, "done": False,
-                "_groups": {group}, "_reading": reading, "_new": doc.get("status") == "new",
+                "_groups": {group}, "_reading": reading, "_amount": amount, "_new": doc.get("status") == "new",
             })
     kept = []
     for d in out:
         if d["days"] < 0 and not d["_new"]:
             continue
-        for private in ("_groups", "_reading", "_new"):
+        for private in ("_groups", "_reading", "_amount", "_new"):
             d.pop(private)
         kept.append(d)
     kept.sort(key=lambda d: (d["date"], d.get("time") or "", d["filename"]))
@@ -283,7 +309,9 @@ def deadlines_calendar(deadlines: List[Dict], stamp: str, lang: str = "en") -> s
                  + (f" ({d['amount']})" if d.get("amount") else ""))
         source = words["source"].format(file=d["filename"], page=d.get("page") or 1) \
             + (words["line"].format(line=d["line"]) if d.get("line") else "")
-        uid = hashlib.sha256(d["key"].encode()).hexdigest()[:24] + "@starkllm.local"
+        # the first of several amounts keeps the entry it had in calendars before the amount was part of the key
+        plain = ":".join(d["key"].split(":")[:4])
+        uid = hashlib.sha256((plain if plain in d.get("keys", []) else d["key"]).encode()).hexdigest()[:24] + "@starkllm.local"
         lines += ["BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{stamp}"]
         if timed:
             hh, mm = d["time"].split(":")

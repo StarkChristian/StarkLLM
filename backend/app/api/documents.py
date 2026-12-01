@@ -145,11 +145,24 @@ def _disk_name(prefix: str, display: str) -> str:
     return f"{prefix}_{display}"
 
 
+def _new_prefix() -> str:
+    """The eight characters in front of a stored file's name, new for every file. They were made from the time of day,
+    which on Windows moves in steps of about 15 ms: two files with the same name in one step got the same path, the
+    second was written over the first, and the same-bytes check took both for one file."""
+    import secrets
+    while True:
+        prefix = secrets.token_hex(4)
+        try:
+            if not any(name.startswith(prefix) for name in os.listdir(settings.UPLOAD_DIR)):
+                return prefix
+        except FileNotFoundError:
+            return prefix
+
+
 _HASHES: dict = {}  # path -> (size, mtime, sha256): files are hashed once
 
 
 def _sha256(path: str) -> str:
-    import hashlib
     stat = os.stat(path)
     cached = _HASHES.get(path)
     if cached and cached[:2] == (stat.st_size, stat.st_mtime):
@@ -176,31 +189,44 @@ def _same_document(db, workspace_id: int, path: str, size: int):
     return None
 
 
+_ADD_LOCKS: dict = {}               # workspace -> lock: the same-bytes check and the new entry are one step
+_ADD_LOCKS_GUARD = threading.Lock()
+
+
+def _adding_to(workspace_id: int):
+    with _ADD_LOCKS_GUARD:
+        return _ADD_LOCKS.setdefault(workspace_id, threading.Lock())
+
+
+def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
+    """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
+    copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
+    at once was stored several times."""
+    with _adding_to(workspace_id):
+        same = _same_document(db, workspace_id, file_path, size)
+        if same is not None:
+            os.remove(file_path)
+            return same, True
+        doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display_name, filepath=file_path,
+                              file_type=ext, status=DocStatus.UPLOADING)
+        db.add(doc)
+        db.commit()
+    db.refresh(doc)
+    household.note_document_added(db, doc, user_id)   # "Added by Anna" in a shared workspace
+    return doc, False
+
+
 def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
     """The second half of an upload, once the copy is in the upload folder: the same-bytes check, the document entry
     and the background indexing (text and OCR; facts, deadlines and the checks read the indexed text).
     Returns (document, duplicate). An upload and a letter from a watched folder both go through here."""
     # The same letter twice (uploaded again, or from the phone and the scanner) would be read twice and show its
     # dates and answers twice. Same bytes in this workspace: keep the one that is there.
-    same = _same_document(db, workspace_id, file_path, size)
-    if same is not None:
-        os.remove(file_path)
-        logger.info(f"'{display_name}' is the same file as document {same.id} ('{same.filename}'); not added again")
-        return same, True
-
-    # Create DB record immediately with UPLOADING status
-    doc = models.Document(
-        workspace_id=workspace_id,
-        added_by=user_id,
-        filename=display_name,  # Keep original name for display
-        filepath=file_path,
-        file_type=ext,
-        status=DocStatus.UPLOADING,
-    )
-    db.add(doc)
-    db.commit()
-    db.refresh(doc)
-    household.note_document_added(db, doc, user_id)   # "Added by Anna" in a shared workspace
+    # A new one gets its entry at once, with status UPLOADING.
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display_name, ext, size)
+    if duplicate:
+        logger.info(f"'{display_name}' is the same file as document {doc.id} ('{doc.filename}'); not added again")
+        return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
     thread = threading.Thread(
@@ -216,11 +242,10 @@ def add_file_from_disk(db, workspace_id: int, user_id: int, source_path: str, di
     """A file on this PC into the workspace, like an upload (watched folders, services/watch_service.py): a copy in
     the upload folder, encrypted while protection is on, then _register_saved_file. The file itself is only read.
     Returns (document, duplicate)."""
-    import hashlib
     display_name = os.path.basename(display_name)
     ext = os.path.splitext(display_name)[1].lower().lstrip(".")
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}_{display_name}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_path = os.path.join(settings.UPLOAD_DIR, _disk_name(unique_prefix, display_name))
     try:
         with open(source_path, "rb") as src, vault.open_write(file_path, workspace_id) as out:
@@ -237,12 +262,10 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
     stored protected while protection is on, a document of the workspace with the same bytes is kept instead
     (duplicate), otherwise a new document is read like an upload (text, OCR, facts, the checks for scams and for notes
     to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate)."""
-    import hashlib
-    import secrets as _secrets
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     display = os.path.basename((filename or "").replace("\\", "/")) or "attachment"
     ext = (display.rsplit(".", 1)[-1] if "." in display else "").lower()
-    prefix = hashlib.md5(f"{workspace_id}_{time.time()}_{_secrets.token_hex(4)}".encode()).hexdigest()[:8]
+    prefix = _new_prefix()
     file_path = os.path.join(settings.UPLOAD_DIR, _disk_name(prefix, display))
     try:
         vault.write_bytes(file_path, data, workspace_id)   # encrypted on disk while protection is on
@@ -250,23 +273,18 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
         if os.path.exists(file_path):
             os.remove(file_path)
         raise
-    size = vault.size(file_path)
-    same = _same_document(db, workspace_id, file_path, size)
-    if same is not None:
-        os.remove(file_path)
-        return same, True
-    doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display, filepath=file_path,
-                          file_type=ext, status=DocStatus.UPLOADING)
-    db.add(doc)
-    db.commit()
-    db.refresh(doc)
-    household.note_document_added(db, doc, user_id)   # "Added by Anna" in a shared workspace
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
+    if duplicate:
+        return doc, True
     _index_document_background(doc.id, workspace_id, user_id, file_path)
     return doc, False
 
 
+# The handlers that save, fetch or import a document are plain functions: FastAPI runs them in a worker thread. As
+# "async def" their network and disk work stopped every other request and every running answer (they await nothing).
+
 @router.post("/{workspace_id}/upload")
-async def upload_document(
+def upload_document(
     workspace_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -295,10 +313,9 @@ async def upload_document(
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 
     # Sanitize filename to avoid path traversal and collisions
-    import hashlib, time
     safe_name = os.path.basename(file.filename)
     # Add a short hash to avoid overwriting files with the same name
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     safe_name = _disk_name(unique_prefix, safe_name)
     file_path = os.path.join(settings.UPLOAD_DIR, safe_name)
 
@@ -362,7 +379,7 @@ class IngestUrlRequest(BaseModel):
 
 
 @router.post("/{workspace_id}/ingest-url")
-async def ingest_url(
+def ingest_url(
     workspace_id: int,
     req: IngestUrlRequest,
     db: Session = Depends(get_db),
@@ -384,8 +401,6 @@ async def ingest_url(
         raise HTTPException(status_code=400, detail="Invalid URL. Must begin with http:// or https://")
 
     # Fetch webpage content
-    import hashlib
-    import time
     from urllib.parse import urlparse
 
     try:
@@ -418,7 +433,7 @@ async def ingest_url(
 
     # Save to upload dir as Markdown
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     safe_filename = f"{page_title or 'webpage'}.md"
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
@@ -468,7 +483,7 @@ class IngestPageRequest(BaseModel):
 
 
 @router.post("/{workspace_id}/ingest-page")
-async def ingest_page(
+def ingest_page(
     workspace_id: int,
     req: IngestPageRequest,
     db: Session = Depends(get_db),
@@ -493,13 +508,11 @@ async def ingest_page(
     if len(clean_text) < 30:
         raise HTTPException(status_code=400, detail="The page contains no text to keep.")
 
-    import hashlib
-    import time
     from urllib.parse import urlparse
 
     page_title = re.sub(r'[\\/*?:"<>|\r\n\t]', "", (req.title or "").strip())[:60] or urlparse(target_url).netloc[:60]
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-    unique_prefix = hashlib.md5(f"{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     safe_filename = f"{page_title or 'webpage'}.md"
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
@@ -553,7 +566,7 @@ def _extract_youtube_id(url: str):
 
 
 @router.post("/{workspace_id}/ingest-youtube")
-async def ingest_youtube(
+def ingest_youtube(
     workspace_id: int,
     req: IngestYoutubeRequest,
     db: Session = Depends(get_db),
@@ -575,8 +588,6 @@ async def ingest_youtube(
         raise HTTPException(status_code=400, detail="Invalid YouTube URL. Please provide a valid video link or video ID.")
 
     import json
-    import hashlib
-    import time
 
     # Fetch title & author via YouTube oEmbed
     video_title = f"YouTube Video {video_id}"
@@ -634,7 +645,7 @@ async def ingest_youtube(
 
     safe_title = re.sub(r'[\\/*?:"<>|]', "", video_title)[:60].strip() or f"youtube_{video_id}"
     safe_filename = f"{safe_title}.md"
-    unique_prefix = hashlib.md5(f"yt_{video_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
 
@@ -710,7 +721,7 @@ def _parse_github_repo(url: str):
 
 
 @router.post("/{workspace_id}/ingest-github")
-async def ingest_github(
+def ingest_github(
     workspace_id: int,
     req: IngestGithubRequest,
     db: Session = Depends(get_db),
@@ -736,8 +747,6 @@ async def ingest_github(
         )
 
     import json
-    import hashlib
-    import time
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Agent/1.0",
@@ -866,7 +875,7 @@ async def ingest_github(
 
     safe_title = f"{owner}_{repo_name}_repo"
     safe_filename = f"{safe_title}.md"
-    unique_prefix = hashlib.md5(f"gh_{owner}_{repo_name}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
 
@@ -917,7 +926,7 @@ class IngestNoteRequest(BaseModel):
 
 
 @router.post("/{workspace_id}/ingest-note")
-async def ingest_note(
+def ingest_note(
     workspace_id: int,
     req: IngestNoteRequest,
     db: Session = Depends(get_db),
@@ -938,12 +947,10 @@ async def ingest_note(
     if not content:
         raise HTTPException(status_code=400, detail="Note content cannot be empty.")
 
-    import hashlib
-    import time
 
     safe_title = re.sub(r'[\\/*?:"<>|]', "", title)[:60].strip() or "note"
     safe_filename = f"{safe_title}.md"
-    unique_prefix = hashlib.md5(f"note_{workspace_id}_{time.time()}".encode()).hexdigest()[:8]
+    unique_prefix = _new_prefix()
     file_disk_name = _disk_name(unique_prefix, safe_filename)
     file_path = os.path.join(settings.UPLOAD_DIR, file_disk_name)
 
@@ -1281,7 +1288,7 @@ async def get_document_facts(
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
     return {"id": doc.id, "filename": doc.filename,
-            "facts": document_facts_cached(_indexed_pages(workspace_id, current_user.id, doc.filepath), doc.filename)}
+            "facts": document_facts_cached(_indexed_pages(workspace_id, current_user.id, doc.filepath), doc.filename, doc.created_at)}
 
 
 @router.get("/{workspace_id}/documents/{document_id}/health")

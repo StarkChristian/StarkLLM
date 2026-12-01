@@ -994,6 +994,7 @@
   "Documents are still being processed. The backup will be tried again later.": "Los documentos aún se están procesando. La copia de seguridad se intentará de nuevo más tarde.",
   "StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.": "StarkLLM está bloqueado. Desbloquéelo en Ajustes > Protección; la copia de seguridad se intentará de nuevo más tarde.",
   "The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.": "La copia de seguridad de la carpeta no superó la prueba de restauración. Es posible que la unidad o la carpeta estén dañadas; se conservaron las copias anteriores.",
+  "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "La copia de seguridad se guardó, pero StarkLLM aún no pudo comprobar la copia guardada. La copia se conserva y se comprobará más tarde.",
   "This PC has no safe place for the passphrase (the Windows key store is not available).": "Este PC no tiene un lugar seguro para la frase de contraseña (el almacén de claves de Windows no está disponible).",
   "A backup is already running.": "Ya hay una copia de seguridad en curso.",
   "The backup could not be made.": "No se pudo realizar la copia de seguridad.",
