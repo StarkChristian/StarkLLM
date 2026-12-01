@@ -7,6 +7,8 @@ import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
 import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
 import DialogBox from './DialogBox';
+import { isolate } from '../utils/bidi';
+import { WIN_PATH, crumbs, insideFolder, isOwnFolder, joinPath, lastPart } from '../utils/kbPath';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -101,17 +103,7 @@ function FolderBrowser({ token, onSelect }) {
   // Build breadcrumb parts from current path
   const breadcrumbs = useMemo(() => {
     if (!browseData) return [];
-    const parts = browseData.path.replace(/\\/g, '/').split('/').filter(Boolean);
-    const roots = (browseData.roots || []).map(r => r.replace(/\\/g, '/'));
-    const crumbs = [];
-    let accumulated = '';
-    for (const part of parts) {
-      accumulated = accumulated ? `${accumulated}/${part}` : `/${part}`;
-      // only show from first matching root onwards
-      const inRoot = roots.some(r => accumulated.startsWith(r) || r.startsWith(accumulated));
-      if (inRoot || crumbs.length > 0) crumbs.push({ label: part, path: accumulated });
-    }
-    return crumbs;
+    return crumbs(browseData.path, browseData.roots);
   }, [browseData]);
 
   if (!browseData && browseLoading) {
@@ -170,7 +162,8 @@ function FolderBrowser({ token, onSelect }) {
           <div className={styles.browserEmpty}><FolderOpen size={20} />{t('This folder is empty')}</div>
         )}
         {!browseLoading && !browseError && browseData && browseData.entries.map(entry => {
-          const isSelected = selectedPath === `${browseData.path}/${entry.name}`.replace(/\/+/g, '/');
+          const newPath = joinPath(browseData.path, entry.name);
+          const isSelected = selectedPath === newPath;
           return (
             <div
               key={entry.name}
@@ -181,13 +174,11 @@ function FolderBrowser({ token, onSelect }) {
               ].filter(Boolean).join(' ')}
               onClick={() => {
                 if (!entry.is_dir) return;
-                const newPath = `${browseData.path}/${entry.name}`.replace(/\/+/g, '/');
                 setSelectedPath(newPath);
                 onSelect(newPath); // Immediately update parent state
               }}
               onDoubleClick={() => {
                 if (!entry.is_dir) return;
-                const newPath = `${browseData.path}/${entry.name}`.replace(/\/+/g, '/');
                 browse(newPath);
               }}
               title={entry.is_dir ? t('Double-click to open {name}', { name: entry.name }) : entry.name}
@@ -202,7 +193,6 @@ function FolderBrowser({ token, onSelect }) {
                   className={styles.browserOpenBtn}
                   onClick={(e) => {
                     e.stopPropagation();
-                    const newPath = `${browseData.path}/${entry.name}`.replace(/\/+/g, '/');
                     browse(newPath);
                   }}
                   title={t('Open folder')}
@@ -220,26 +210,34 @@ function FolderBrowser({ token, onSelect }) {
 
 // ─── Add Folder Modal ────────────────────────────────────────────────────────
 
-const WIN_PATH_RE = /^[A-Za-z]:[/\\]/;
-
-function AddFolderModal({ onClose, onAdd, loading, error, token }) {
+function AddFolderModal({ onClose, onAdd, loading, error, token, root }) {
   const [path, setPath]     = useState('');
   const [name, setName]     = useState('');
   const [manualMode, setManualMode] = useState(false);
 
-  const isWindowsPath = WIN_PATH_RE.test(path.trim());
+  // without Docker the engine runs on this PC and knows its paths; inside a container it does not
+  const own = isOwnFolder(root);
+  const isWindowsPath = !own && WIN_PATH.test(path.trim());
+  const outside = own && Boolean(path.trim()) && !insideFolder(path, root);
+  const desktop = typeof window !== 'undefined' ? window.starkllmDesktop : null;
+
+  const choose = async () => {
+    try {
+      const r = await desktop.chooseFolder();
+      if (r && r.folder) handleBrowseSelect(r.folder);
+    } catch { /* the path can be typed instead */ }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!path.trim() || isWindowsPath) return;
+    if (!path.trim() || isWindowsPath || outside) return;
     onAdd(path.trim(), name.trim() || null);
   };
 
   const handleBrowseSelect = (selectedPath) => {
     setPath(selectedPath);
     // Auto-fill name from the last path segment
-    const segment = selectedPath.replace(/\\/g, '/').split('/').filter(Boolean).pop() || '';
-    setName(prev => prev || segment);
+    setName(prev => prev || lastPart(selectedPath));
   };
 
   return (
@@ -274,7 +272,9 @@ function AddFolderModal({ onClose, onAdd, loading, error, token }) {
           {/* Mode toggle */}
           <div className={styles.modeToggle}>
             <span className={styles.modeToggleLabel}>
-              {manualMode ? t('Entering container path manually.') : t('Browse /kb_data to select a sub-folder:')}
+              {own
+                ? t('Choose a folder inside your knowledge base folder:')
+                : manualMode ? t('Entering container path manually.') : t('Browse /kb_data to select a sub-folder:')}
             </span>
             <button type="button" className={styles.modeToggleBtn} onClick={() => setManualMode(m => !m)}>
               {manualMode ? t('← Back to browser') : t('Enter path manually')}
@@ -287,25 +287,39 @@ function AddFolderModal({ onClose, onAdd, loading, error, token }) {
           ) : (
             <>
               <label className={styles.label} htmlFor="kb-field-1">
-                {t('Container Folder Path')} <span className={styles.required}>*</span>
+                {own ? t('Folder path') : t('Container Folder Path')} <span className={styles.required}>*</span>
               </label>
               <input id="kb-field-1"
                 className={`${styles.input} ${isWindowsPath ? styles.inputError : ''}`}
                 type="text"
-                placeholder="/kb_data/my-documents"
+                placeholder={own ? root : '/kb_data/my-documents'}
+                dir={own ? 'ltr' : undefined}
                 value={path}
                 onChange={e => setPath(e.target.value)}
                 autoFocus
                 required
               />
+              {own && desktop?.chooseFolder && (
+                <button type="button" className={styles.modeToggleBtn} style={{ marginTop: 8 }} onClick={choose}>
+                  <FolderOpen size={13} /> {t('Choose folder…')}
+                </button>
+              )}
               <p className={styles.hint}>
-                {t('Enter the path as seen inside the container; it must start with /kb_data/. To index a Windows folder, use start.exe, which mirrors it automatically.')}
+                {own
+                  ? t('The folder must be inside {folder}.', { folder: isolate(root) })
+                  : t('Enter the path as seen inside the container; it must start with /kb_data/. To index a Windows folder, use start.exe, which mirrors it automatically.')}
               </p>
             </>
           )}
 
           {/* Selected path preview & Name input */}
-          {path && !isWindowsPath && (
+          {outside && (
+            <div className={styles.winPathWarning} role="alert">
+              <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+              <div>{t('Only folders inside {folder} can be added here. Copy the files into it, or read letters from any other folder with Settings > Letters from a folder.', { folder: isolate(root) })}</div>
+            </div>
+          )}
+          {path && !isWindowsPath && !outside && (
             <div style={{ marginTop: 16, padding: 12, background: 'var(--bg-tertiary)', borderRadius: 8, border: '1px solid var(--border-color)' }}>
               <p className={styles.hint} style={{ margin: '0 0 12px 0' }}>
                 {t('Selected Path:')} <code style={{ color: 'var(--accent-bright)' }}>{path}</code>
@@ -868,6 +882,7 @@ export default function KnowledgeBase({ token }) {
           loading={addLoading}
           error={addError}
           token={token}
+          root={kbConfig && kbConfig.container_kb_path}
         />
       )}
 

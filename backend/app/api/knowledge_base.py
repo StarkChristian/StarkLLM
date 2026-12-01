@@ -201,6 +201,11 @@ def browse_directory(
     )
 
 
+def in_docker() -> bool:
+    """Without Docker (the Windows and the Mac app) nothing may speak of containers, start.exe or /kb_data."""
+    return os.path.exists("/.dockerenv")
+
+
 def _same_folder(a: str, b: str) -> bool:
     """The disk says whether two paths are the same folder; a folder that is not there is the same as no other."""
     try:
@@ -253,14 +258,15 @@ def register_folder(
         raise HTTPException(
             status_code=403,
             detail=f"Only folders inside {settings.KB_DATA_DIR} can be added to the Knowledge Base. "
-                   "Copy your files into the knowledge_base_data folder of the StarkLLM project first."
+                   + ("Copy your files into the knowledge_base_data folder of the StarkLLM project first." if in_docker()
+                      else "Copy your files into it first, or use Settings > Letters from a folder.")
         )
 
-    # Verify physical path exists inside the container
+    # Verify that the folder exists (in Docker: inside the container)
     if not os.path.exists(folder_path_cleaned):
         raise HTTPException(
             status_code=400,
-            detail=(
+            detail=f"The folder '{folder_path_cleaned}' does not exist." if not in_docker() else (
                 f"The path '{folder_path_cleaned}' does not exist inside the container. "
                 "Container-visible paths start with /kb_data/. "
                 "Use start.exe to add a Windows folder automatically."
