@@ -81,4 +81,30 @@ every recording: Persian spoken on a German iPhone is written as German words.
 
 ## What was measured
 
-MEASURED
+`python -m tools.measure_dictation` on the build server (2026-12-01): Whisper "base" (int8, CPU), 12 invented
+sentences per language spoken by the built-in voices (German thorsten, English mike), each whole (about 3 s) and cut
+to its first 2 s. Synthetic speech is clean and easy: these numbers are an upper bound, not what a person at a
+laptop microphone gets.
+
+| language right | German, whole | German, 2 s | English, whole | English, 2 s |
+|---|---|---|---|---|
+| among all languages (before) | 12/12 | 12/12 | 12/12 | 12/12 |
+| among de, en | 12/12 | 12/12 | 12/12 | 12/12 |
+| among fa, ar, de, en | 12/12 | 12/12 | 12/12 | 12/12 |
+| among de, en, with a history of 100 uses of the other language | 12/12 | 12/12 | 12/12 | 12/12 |
+| user named only the other language (rule 4) | 9/12 taken as heard | 0/12 (by design: too short) | 7/12 taken as heard | 0/12 (by design) |
+
+- So for clean German and English the restriction changes nothing measurable; what is shown is that it does no harm
+  and that a history never flipped a sentence (48 of 48).
+- Rule 4 is strict: of 24 whole sentences in a language the user had not named, 16 were written in the language
+  heard and 8 in the user's only language (below three seconds of speech, or the model under 0.90).
+- Silence, noise, loud noise and a 50 Hz hum (4 s each): empty with `no_speech`, 4 of 4. Before, silence gave the
+  invented text "You".
+- German, English, German in one recording with pauses of 1.2 s: written as three passages, each in its language.
+  Before, the English sentence was missing from the text altogether.
+- Finding the language takes about 0.6 s per recording on two CPU cores, on top of writing the text.
+
+**Not measured:** Persian, Arabic, Spanish, French, Italian, Turkish, Chinese, Japanese (no freely usable speech in
+these languages on the server and nothing was downloaded), real voices, real microphones, the larger model, and the
+case the change is made for: a short Persian sentence that the model takes for Arabic. That has to be tried by a
+person on the real app.

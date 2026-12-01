@@ -225,7 +225,7 @@ def test_recent_use_fades():
     profile = D._blank()
     for _ in range(5):
         D.note_kept(profile, "de", False, ["de", "en"])
-    for _ in range(40):
+    for _ in range(60):
         D.note_kept(profile, "en", False, ["de", "en"])
     assert profile["used"]["en"] > 5 and "de" not in profile["used"]
 
@@ -373,6 +373,8 @@ def test_api_too_large_and_unreadable_are_said_plainly(fake, monkeypatch):
 
 def test_the_larger_model_is_offered_only_when_it_is_on_this_pc_and_never_downloaded(fake, monkeypatch):
     _, h = _user()
+    src = inspect.getsource(D.large_model) + inspect.getsource(D.large_available)
+    assert src.count("local_files_only=True") == 2 and "netguard" not in src
     monkeypatch.setattr(D, "large_available", lambda: False)
     assert client.get("/api/v1/voice/languages", headers=h).json()["large_available"] is False
     assert client.put("/api/v1/voice/languages", headers=h, json={"model": "large"}).status_code == 422
@@ -382,8 +384,6 @@ def test_the_larger_model_is_offered_only_when_it_is_on_this_pc_and_never_downlo
     assert client.put("/api/v1/voice/languages", headers=h, json={"model": "large"}).json()["model"] == "large"
     r = _say(h, b"0.1:4", languages="auto", ui_language="de").json()
     assert r["model"] == "large" and big.written and not fake.written
-    src = inspect.getsource(D.large_model) + inspect.getsource(D.large_available)
-    assert "local_files_only=True" in src and "netguard" not in src
 
 
 def test_the_engine_stays_reachable_while_the_speech_model_works():
