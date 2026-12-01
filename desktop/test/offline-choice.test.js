@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { createGuard } = require('../netguard');
-const { askOfflineChoice, question } = require('../offline-choice');
+const { askOfflineChoice, askBeforeOpening, question } = require('../offline-choice');
 const i18n = require('../i18n');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-ask-'));
@@ -96,4 +96,19 @@ test('the engine of the first start is started with the answer', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
   assert.ok(main.indexOf('askOfflineChoice({') < main.indexOf('startAndLoad();', main.indexOf('askOfflineChoice({')));
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8'), /STARKLLM_OFFLINE: guard\.isOffline\(\) \? '1' : ''/);
+});
+
+test('opening from the tray asks, and only a clear yes opens; closing never asks', async () => {
+  for (const code of i18n.LANGUAGES) {
+    i18n.setLanguage(code);
+    const seen = [];
+    assert.strictEqual(await askBeforeOpening({ dialog: { showMessageBox: async (o) => { seen.push(o); return { response: 0 }; } } }), false);
+    assert.strictEqual(seen[0].defaultId, 0, 'the focus is on "keep closed"');
+    assert.strictEqual(seen[0].cancelId, 0, 'Escape keeps it closed');
+    if (code !== 'en') assert.notStrictEqual(seen[0].message, 'Connect StarkLLM again?', code);
+  }
+  i18n.setLanguage('en');
+  assert.strictEqual(await askBeforeOpening({ dialog: dialogAnswering(1), parent: {} }), true);
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  assert.match(main, /if \(!on && !\(await askBeforeOpening\(\{ dialog, parent \}\)\)\) return refreshTrayMenu\(\);/);
 });

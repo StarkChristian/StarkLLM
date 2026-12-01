@@ -434,6 +434,19 @@ test('the status of the PC never takes the place of what the link says about the
   for (const own of ['level', 'actions', 'pc_name', 'version']) assert.doesNotMatch(body, new RegExp(`(^|[\\s{,])${own}:`), own);
 });
 
+test('a phone can only close the PC further, never open it; every paired phone reads the level', () => {
+  // the one action about the network is "go-offline" (level confidential, phones at "manage"); the routes of the switch
+  // itself are not on the allow-list at any level (the status test above reads network_level at every level)
+  for (const p of ['/api/v1/privacy/level', '/api/v1/privacy/level/desktop', '/api/v1/privacy/offline', '/api/v1/privacy/offline/desktop']) {
+    for (const m of ['PUT', 'POST', 'PATCH']) assert.strictEqual(neededLevel(m, p), null, `${m} ${p}`);
+  }
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  assert.ok(main.includes("'go-offline': () => switchAppAndEngineOffline(true, 'phone')"));
+  assert.ok(main.includes("const switchAppAndEngineOffline = (on, from) => switchAppAndEngineLevel(on ? 'confidential' : 'connected', from);"));
+  const actions = main.slice(main.indexOf('// phones at the level "manage"'));
+  assert.deepStrictEqual([...actions.slice(0, actions.indexOf('});')).matchAll(/^ *'([a-z-]+)':/gm)].map((m) => m[1]), ['backup-now', 'go-offline']);
+});
+
 test('levels of the allow-list', () => {
   assert.deepStrictEqual(LEVELS, ['ask', 'work', 'manage']);
   assert.strictEqual(neededLevel('POST', '/api/v1/chat/'), 'ask');

@@ -18,7 +18,7 @@ const i18n = require('./i18n');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
-const { askOfflineChoice } = require('./offline-choice');
+const { askOfflineChoice, askBeforeOpening } = require('./offline-choice');
 const { desktopKey, setEngineLevel, switchLevel } = require('./engine-offline');
 const { LEVELS } = require('./netlevel');
 const { createPhoneLink } = require('./phonelink');
@@ -900,7 +900,12 @@ function refreshTrayMenu() {
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
       click: (item) => {
-        switchAppAndEngineOffline(item.checked, 'tray menu').catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
+        const on = item.checked;
+        (async () => {
+          const parent = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() ? mainWindow : null;
+          if (!on && !(await askBeforeOpening({ dialog, parent }))) return refreshTrayMenu(); // the mark goes back
+          return switchAppAndEngineOffline(on, 'tray menu');
+        })().catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
       }
     },
     ...(process.platform === 'win32' ? [{

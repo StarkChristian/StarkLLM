@@ -7,6 +7,7 @@ import { readOffline, setOffline, lastStopped, onOfflineChange, readNetworkLog, 
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
 import WhatWorks from './WhatWorks';
+import ConfirmDialog from './ConfirmDialog';
 
 // Settings > Privacy & network (roadmap phase 3, "provable privacy"): the fully offline switch and the list of every
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
@@ -85,7 +86,10 @@ export default function PrivacyPanel({ token }) {
     return () => clearInterval(timer);
   }, [load, live]);
 
-  const toggle = async () => {
+  const [asking, setAsking] = useState(false); // closing acts at once, opening asks first
+  const toggle = () => (offline ? setAsking(true) : change());
+  const change = async () => {
+    setAsking(false);
     setError('');
     setStopped([]);
     try {
@@ -161,6 +165,14 @@ export default function PrivacyPanel({ token }) {
         )}
       </div>
       {error && <p className={styles.error}>{error}</p>}
+      {asking && (
+        <ConfirmDialog
+          title={t('Connect StarkLLM again?')}
+          message={t('Update checks, downloads, web search, online AI and the phone become possible again, as far as you turned them on.')}
+          confirmLabel={t('Connect')} cancelLabel={t('Keep closed')} danger={false}
+          onConfirm={change} onCancel={() => setAsking(false)}
+        />
+      )}
       <p className={styles.notice} role="status" hidden={!(offline && stopped.length)}>
         {offline && stopped.length > 0 && t('Ended just now: {list}', { list: stopped.map(featureLabel).join(', ') })}
       </p>

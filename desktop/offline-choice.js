@@ -38,4 +38,20 @@ async function askOfflineChoice({ dialog, guard, parent, log = () => {}, env = p
   return true;
 }
 
-module.exports = { askOfflineChoice, question };
+// Opening asks (closing never does): from the tray one wrong click must not connect again. Escape and closing the
+// window keep it closed. -> true when the user wants to connect.
+async function askBeforeOpening({ dialog, parent = null }) {
+  const options = {
+    type: 'question',
+    title: 'StarkLLM',
+    message: t('Connect StarkLLM again?'),
+    detail: t('Update checks, downloads, web search, online AI and the phone become possible again, as far as you turned them on.'),
+    buttons: [t('Keep closed'), t('Connect')],
+    defaultId: 0,
+    cancelId: 0
+  };
+  const { response } = await (parent ? dialog.showMessageBox(parent, options) : dialog.showMessageBox(options));
+  return response === 1;
+}
+
+module.exports = { askOfflineChoice, askBeforeOpening, question };
