@@ -15,12 +15,12 @@
 //    that folder only, each change and command after the user's yes, the file changes can be undone afterwards.
 //    Commands run as the user, with the user's rights, without the secrets of StarkLLM's own environment;
 //  * scheduled web tasks (schedule-core.js) run in a hidden window and only look.
-const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage, systemPreferences } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
-const { runTask } = require('./webtask-core');
+const { runTask, isRisky, isSecretField } = require('./webtask-core');
 const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
@@ -289,7 +289,8 @@ function placeShield() {
     trySeeThrough(shield);
   }
   // until it has shown that it is see-through: a few pixels of the frame's space, never over the page
-  shield.setBounds(shieldState === 'ok' ? at : { x: 0, y: at.y, width: frame.EDGE, height: frame.EDGE });
+  const to = shieldState === 'ok' ? at : { x: 0, y: at.y, width: frame.EDGE, height: frame.EDGE };
+  if (JSON.stringify(shield.getBounds()) !== JSON.stringify(to)) { hidePointer(); shield.setBounds(to); }
   const kids = win.contentView.children;
   if (kids[kids.length - 1] !== shield) win.contentView.addChildView(shield); // on top
   return undefined;
@@ -316,7 +317,43 @@ async function trySeeThrough(view) {
 }
 
 function dropShield() {
+  hidePointer();
   if (shield && win && !win.isDestroyed() && win.contentView.children.includes(shield)) win.contentView.removeChildView(shield);
+}
+
+// ── The AI's pointer: where the next click or text goes, drawn in the shield (the real pointer is not touched) ──
+let pointer = null; // the point it is at, in px of the page view; null: not shown
+
+function sendPointer(p) {
+  if (shield && !shield.webContents.isDestroyed()) shield.webContents.send('weboverlay:pointer', p);
+}
+
+function hidePointer() {
+  if (pointer) sendPointer({ type: 'hide' });
+  pointer = null;
+}
+
+// only in a page in which the user sees the AI work (not in scheduled runs, a hidden window or another tab)
+function pointerOn(wc) {
+  return Boolean(frameNow().shield && wc === activePage() && shield && shieldState === 'ok' && win.isVisible() && !win.isMinimized());
+}
+
+function reducedMotion() {
+  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch (e) { return false; }
+}
+
+// at: the middle of the element as the page measures it (CSS px). Returns how long the glide takes.
+function movePointer(wc, at, jump = false) {
+  if (!pointerOn(wc)) return 0;
+  const to = at && browser.pointOf(at, wc.getZoomFactor());
+  const size = shield.getBounds();
+  if (!frame.inView(to, size)) { hidePointer(); return 0; }
+  const from = pointer || { x: Math.round(size.width / 2), y: Math.round(size.height / 2) };
+  if (pointer && from.x === to.x && from.y === to.y) return 0;
+  const ms = jump ? 0 : frame.glideMs(from, to, reducedMotion());
+  pointer = to;
+  sendPointer({ type: 'move', ...to, fromX: from.x, fromY: from.y, ms });
+  return ms;
 }
 
 function nudge() {
@@ -895,6 +932,15 @@ function electronBrowser(getWindow = null, signal = null) {
   const userHasIt = () => Boolean(signal && (signal.stopped || (signal.paused && !hidden)));
   const mayAct = () => { if (userHasIt()) throw Object.assign(new Error('the user took over'), { code: 'STARKLLM_USER' }); };
   const w = () => (hidden ? getWindow().webContents : taskPage());
+  // the AI's pointer glides to a field; its place is measured again at the end, hidden when something covers it
+  const pointAt = async (wc, i) => {
+    if (!pointerOn(wc)) return;
+    const r = await inPage(wc, `window.__starkllm.rect(${Number(i)})`);
+    if (!r) return hidePointer();
+    await sleep(movePointer(wc, r));
+    const h = await inPage(wc, `window.__starkllm.hit(${Number(i)})`);
+    if (h && h.ok) movePointer(wc, h, true); else hidePointer();
+  };
   return {
     // a follow-up task continues on the page of the task before (its tab, if the user did not close it)
     hasPage: () => {
@@ -904,6 +950,7 @@ function electronBrowser(getWindow = null, signal = null) {
     },
     async open(url) {
       mayAct();
+      if (!hidden) hidePointer();
       const wc = w();
       if (!hidden && win && !win.isVisible()) win.show();
       await wc.loadURL(url).catch((e) => {
@@ -922,18 +969,22 @@ function electronBrowser(getWindow = null, signal = null) {
       const wc = w();
       const r = await inPage(wc, `window.__starkllm.rect(${Number(i)})`);
       if (!r) throw new Error('the element is no longer on the page');
-      await sleep(150); // scrolling into view
+      await sleep(Math.max(150, hidden ? 0 : movePointer(wc, r))); // scrolling into view, and the AI's pointer glides there
       const h = await inPage(wc, `window.__starkllm.hit(${Number(i)})`);
+      // another thing than the one that was chosen (and answered with yes or no) is there now
+      if (h && h.label !== r.label && isRisky(h.label)) throw new Error('the element is no longer on the page');
       const before = wc.getURL();
       const link = await inPage(wc, `window.__starkllm.linkOf(${Number(i)})`).catch(() => null);
       if (h && h.ok) {
         // the page reader measures in CSS pixels; a zoomed tab needs window pixels
         const { x, y } = browser.pointOf(h, wc.getZoomFactor());
         mayAct();
+        if (!hidden) { movePointer(wc, h, true); if (pointer) sendPointer({ type: 'click' }); }
         sendInput(wc, { type: 'mouseMove', x, y }, { type: 'mouseDown', x, y, button: 'left', clickCount: 1 }, { type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
       } else {
         // something else is at that point (a banner, a page still scrolling): click the element itself
         mayAct();
+        if (!hidden) hidePointer(); // the place of this click is not known
         if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) throw new Error('the element is no longer on the page');
       }
       await settle(wc);
@@ -947,24 +998,32 @@ function electronBrowser(getWindow = null, signal = null) {
     async focusInfo(i) { return inPage(w(), `window.__starkllm.focusField(${Number(i)})`); },
     async type(i, text, enter) {
       const wc = w();
+      if (!hidden) await pointAt(wc, i);
       const info = await inPage(wc, `window.__starkllm.focusField(${Number(i)})`);
-      if (!info) throw new Error('the field is no longer on the page');
+      // gone, or a field for the user now (a password): the model looks at the page again
+      if (!info || isSecretField(info)) throw new Error('the field is no longer on the page');
       mayAct();
+      if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
       wc.insertText(String(text));
       if (enter) sendInput(wc, { type: 'keyDown', keyCode: 'Enter' }, { type: 'char', keyCode: '\r' }, { type: 'keyUp', keyCode: 'Enter' });
       await settle(wc);
+      if (!hidden) sendPointer({ type: 'typing', on: false });
       return info;
     },
     async select(i, option) {
       mayAct();
       const wc = w();
+      if (!hidden) await pointAt(wc, i);
+      mayAct();
+      if (pointer && !hidden) sendPointer({ type: 'click' });
       const v = await inPage(wc, `window.__starkllm.choose(${Number(i)}, ${JSON.stringify(String(option))})`);
       await settle(wc);
       return v;
     },
-    async scroll(dir) { mayAct(); const wc = w(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
+    async scroll(dir) { mayAct(); const wc = w(); if (!hidden) hidePointer(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
     async back() {
       mayAct();
+      if (!hidden) hidePointer();
       const wc = w();
       const h = wc.navigationHistory;
       if (h && h.canGoBack()) { h.goBack(); await settle(wc); }

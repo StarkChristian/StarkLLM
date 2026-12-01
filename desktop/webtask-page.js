@@ -150,7 +150,7 @@ function pageScript() {
     const y = Math.round(r.top + r.height / 2);
     const inView = r.width > 0 && r.height > 0 && x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight;
     const at = inView ? document.elementFromPoint(x, y) : null;
-    return { x, y, ok: Boolean(at && (at === el || el.contains(at) || at.contains(el))) };
+    return { x, y, ok: Boolean(at && (at === el || el.contains(at) || at.contains(el))), kind: kindOf(el), label: labelOf(el) };
   }
 
   // the address a click on element i leads to, when it is (inside) a link to another page; null otherwise

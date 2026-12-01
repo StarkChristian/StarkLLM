@@ -2,6 +2,8 @@
 // stand-in for the local AI model on an invented page that is answered here (no internet). On a PC or under Xvfb:
 //   xvfb-run -a -s "-screen 0 1280x1000x24" electron tools/webtask-frame-try.js
 // SHOT_DIR=folder saves pictures of the screen; TRY_LANG=fa, TRY_DARK=1 and TRY_WIDTH=560 change how it looks.
+// TRY_HOLD=60: the AI "thinks" for 60 seconds, so a person can click, type, scroll, touch and drag in the page by hand;
+// nothing of it may reach the page (do not use Esc or "Take over" meanwhile).
 // TRY_OPAQUE=1: the shield is not see-through, the page must stay in sight without it.
 // TRY_CLICK=program: a program that clicks with the real mouse at the screen point it gets ("x y"); then the user's
 // clicks are real ones. Prints "CHECK <name> ok|FAILED <detail>" per check; exits with 1 when a check failed.
@@ -34,7 +36,7 @@ async function until(fn, ms = 20000) {
 const PAGE = `<!doctype html><meta charset="utf-8"><title>Garden shop</title>
 <body style="font:16px sans-serif;margin:32px;background:#fff;color:#222"><h1>Garden shop</h1>
 <p>Everything for the garden. Orders arrive in two days.</p>
-<p><label>Search <input id="q" style="font:inherit;padding:6px"></label> <button id="find">Find</button></p>
+<p><label>Search <input id="q" style="font:inherit;padding:6px"></label> <button id="find">Find</button> <button id="more">Delivery</button></p>
 <p><label>Sort <select id="sort"><option>Name</option><option>Price</option></select></label></p>
 <div style="height:900px;background:linear-gradient(#eef6ee,#cfe6cf);margin:16px 0"></div>
 <p><button id="far">Show opening hours</button></p><div style="height:600px"></div>
@@ -109,6 +111,16 @@ app.whenReady().then(async () => {
     await reached('open');
     await thinking();
   };
+  // the tip of the AI's pointer in the window, or null
+  const tip = () => shield().webContents.executeJavaScript("(() => { const p = document.getElementById('pointer'); if (p.classList.contains('hide')) return null; const r = p.getBoundingClientRect(); return { x: r.left, y: r.top }; })()");
+  const boxOf = (id) => inPage(`(() => { const r = document.getElementById('${id}').getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
+  const pointsAt = async (id) => {
+    await sleep(100);
+    const [p, b, z] = [await tip(), await boxOf(id), page().webContents.getZoomFactor()];
+    return { ok: Boolean(p) && p.x >= b.l * z && p.x <= b.r * z && p.y >= b.t * z && p.y <= b.b * z, detail: JSON.stringify({ p, b, z }) };
+  };
+  const checkPointer = async (name, id) => { const r = await pointsAt(id); check(`the pointer is inside ${name}`, r.ok, r.detail); };
+  const onClick = async () => { const l = await inPage('last'); const p = await tip(); const z = page().webContents.getZoomFactor(); return { ok: Boolean(p) && Math.abs(p.x - l.x * z) <= 1 && Math.abs(p.y - l.y * z) <= 1, detail: JSON.stringify({ l, p, z }) }; };
   const ended = () => until(() => events.some((e) => e.type === 'ended'));
 
   try {
@@ -150,6 +162,13 @@ app.whenReady().then(async () => {
     check('nothing of it is in the page', await inPage("!document.documentElement.outerHTML.includes('aiFrame') && document.styleSheets.length === 0"));
     await shot('1-working.png');
 
+    if (process.env.TRY_HOLD) {
+      await inPage('seen.length = 0; 1');
+      console.log(`HOLD ${process.env.TRY_HOLD} s: click, type, scroll, touch and drag in the page now`);
+      await sleep(Number(process.env.TRY_HOLD) * 1000);
+      check('by hand: nothing reached the page', (await inPage('seen.join()')) === '' && await inPage('scrollY') === 0, await inPage('seen.join()'));
+    }
+
     // ── the user's clicks and keys do not reach the page, the task's do ──
     await inPage('seen.length = 0; document.activeElement.blur(); 1');
     page().webContents.focus();
@@ -165,14 +184,21 @@ app.whenReady().then(async () => {
     await shot('2-nudge.png');
     check('the user\'s click and key did not reach the page', (await inPage('seen.join()')) === '', await inPage('seen.join()'));
     next.push({ name: 'type_text', label: 'Search', args: { text: 'spade', press_enter: true } });
+    await until(() => shield().webContents.executeJavaScript("document.getElementById('pointer').classList.contains('typing')"), 5000);
+    await checkPointer('the field while the AI types', 'q');
+    await shot('6-typing.png');
     await reached('type');
     const typed = await inPage("document.getElementById('q').value + '|' + seen.join()");
     check('the task types, with Enter, under the shield', /^spade\|/.test(typed) && /keydown q Enter/.test(typed), typed);
     next.push({ name: 'click', label: 'Find', args: {} });
     await reached('click');
+    { const r = await onClick(); check('the pointer is where the click was', r.ok, r.detail); }
+    await checkPointer('the button', 'find');
+    await shot('7-clicked.png');
     check('the task clicks under the shield, inside the element', await inPage("last && last.id === 'find' && last.inside"), JSON.stringify(await inPage('last')));
     next.push({ name: 'select_option', label: 'Sort', args: { option: 'Price' } });
     await reached('select');
+    await checkPointer('the list', 'sort');
     check('the task selects', await inPage("document.getElementById('sort').value") === 'Price');
     page().webContents.setZoomFactor(1.5);
     next.push({ name: 'scroll', args: { direction: 'down' } });
@@ -180,11 +206,28 @@ app.whenReady().then(async () => {
     next.push({ name: 'click', label: 'opening hours', args: {} });
     await reached('click', 2);
     check('after scrolling, at 150 % zoom: the click is inside the element', await inPage("last && last.id === 'far' && last.inside"), JSON.stringify(await inPage('last')));
+    { const r = await onClick(); check('the pointer is where the click was, scrolled and zoomed', r.ok, r.detail); }
+    await checkPointer('the button, scrolled and zoomed', 'far');
     page().webContents.setZoomFactor(1);
+    await inPage("document.documentElement.dir = 'rtl'; document.getElementById('far').style.marginInlineEnd = '300px'; 1");
+    next.push({ name: 'click', label: 'opening hours', args: {} });
+    await reached('click', 3);
+    { const r = await onClick(); check('the pointer is where the click was, right to left', r.ok, r.detail); }
+    await checkPointer('the button, right to left', 'far');
+    await inPage("scrollTo(0, 0); document.body.insertAdjacentHTML('beforeend', '<div id=cover style=\"position:fixed;inset:0;background:#fffc\"></div>'); 1");
+    next.push({ name: 'read_page', args: {} }); // the AI looks at the page again
+    await reached('read');
+    next.push({ name: 'click', label: 'Delivery', args: {} });
+    await reached('click', 4);
+    check('something covers the button: no pointer', await tip() === null, JSON.stringify(await tip()));
+    await inPage("document.getElementById('cover').remove(); document.documentElement.dir = ''; 1");
     check('no layout jump between the steps', JSON.stringify(page().getBounds()) === JSON.stringify(b));
 
     // ── the keyboard: Tab goes to the strip, Esc takes over ──
     await inPage('scrollTo(0, 0); 1');
+    next.push({ name: 'read_page', args: {} });
+    await reached('read', 2);
+    await thinking();
     page().webContents.focus();
     keyTo(page().webContents, 'Tab');
     check('Tab goes to "Take over"', await until(() => inBar("document.activeElement.id === 'aiTake'"), 3000), await inBar('document.activeElement.id'));
@@ -217,7 +260,7 @@ app.whenReady().then(async () => {
 
     // ── another tab ──
     ipcMain.emit('webbar:open', { sender: win().webContents }, 'other.example', true);
-    next.push({ name: 'read_page', args: {} });
+    next.push({ name: 'go_back', args: {} });
     check('another tab: no frame, no shield', await until(async () => kids().filter((v) => !isShield(v)).length === 2 && await mode() === 'off' && !shield(), 25000), await mode());
     ipcMain.emit('webbar:act', { sender: win().webContents }, 'next-tab', {});
     check('back in the tab of the task: your turn', await until(async () => await mode() === 'user', 5000), await mode());

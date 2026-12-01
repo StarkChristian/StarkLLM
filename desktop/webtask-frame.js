@@ -42,6 +42,14 @@ function keyRule(input) {
   return 'block';
 }
 
+// The AI's pointer glides to the place of the next click: how long, in ms (0: it jumps, reduced motion)
+function glideMs(from, to, reduced = false) {
+  return reduced ? 0 : Math.round(Math.min(500, 300 + Math.hypot(to.x - from.x, to.y - from.y) / 4));
+}
+
+// is the point on the page the user sees? Outside it there is no pointer (no invented place).
+const inView = (p, size) => Boolean(p) && p.x >= 0 && p.y >= 0 && p.x < size.width && p.y < size.height;
+
 // Is a picture of the (empty) shield see-through? A bitmap has four bytes per pixel, the fourth is the opacity.
 function seeThrough(bitmap) {
   if (!bitmap || bitmap.length < 4) return null; // no picture: not known
@@ -49,4 +57,4 @@ function seeThrough(bitmap) {
   return true;
 }
 
-module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough };
+module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView };

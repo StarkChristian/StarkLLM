@@ -55,6 +55,12 @@ decisions are in `desktop/webtask-frame.js` (tested in `desktop/test/webtask-fra
   frame and strip stay, and the user's keys and clicks are held back without it (only the wheel is free then).
   `STARKLLM_NO_SHIELD=1` switches it off. In every other state clicks and
   keys reach the page as usual.
+- The AI's pointer (a violet arrow with the robot's mark) glides to the element before each click, text or choice, with a
+  ripple at a click and dots while text is entered. It is drawn in the same transparent view; the user's own pointer is
+  not moved. Its place is the measured box of the element, measured again after the glide; when the place is not known,
+  out of sight or covered there is no pointer. Hidden runs and minimised windows do not wait for it. Reduced motion: it
+  jumps. A button that became another, risky one during the glide is not clicked, a field that became a password field
+  is not typed into.
 - A step the AI chose before *Take over* or *Stop* is not done after it.
 - Reduced motion: a steady frame. High contrast: system colours and a thick line. Said once by screen readers, not at
   every step.
