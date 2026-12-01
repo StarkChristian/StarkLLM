@@ -46,7 +46,8 @@
     /* the mark F (trefoil band knot) and a light that travels along the band, passing under at each crossing */
     .mark { position: relative; width: min(176px, 30vw); aspect-ratio: 1; }
     .mark img, .mark .sweep { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .mark img { filter: drop-shadow(0 14px 34px rgba(140, 20, 252, .42)); }
+    /* the thin light edge: the dark violet of the band alone is 1.2:1 on this background */
+    .mark img { filter: drop-shadow(1px 0 0 #ece2ff) drop-shadow(-1px 0 0 #ece2ff) drop-shadow(0 1px 0 #ece2ff) drop-shadow(0 -1px 0 #ece2ff) drop-shadow(0 14px 34px rgba(140, 20, 252, .42)); }
     .sweep { mix-blend-mode: screen; overflow: visible; }
     .sweep .sw {
       fill: none; stroke: #f6efff; stroke-linecap: round; stroke-linejoin: round;
