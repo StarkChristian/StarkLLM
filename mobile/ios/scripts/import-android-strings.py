@@ -44,7 +44,7 @@ KEYS = [
     "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
     "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
     "queue_title", "queue_waiting", "queue_sending", "queue_cancel", "queue_answered",
-    "queue_open", "hold_to_talk", "recording", "transcribing", "dictation_empty",
+    "queue_open", "hold_to_talk", "recording", "transcribing",
     "lock_title", "unlock", "app_lock", "confirm_action", "about",
     "widget_name", "widget_description",
     "ai_model", "status_ready", "status_not_ready", "backup", "backup_off", "backup_on", "backup_last", "backup_next",

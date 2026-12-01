@@ -25,7 +25,7 @@ struct HoldToTalk: View {
             .sensoryFeedback(.impact, trigger: recording)
             .accessibilityElement()
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(recording ? "recording" : "hold_to_talk"))
+            .accessibilityLabel(Text(recording ? "dictation_stop_ios" : "dictation_start_ios"))
             .accessibilityAction { if recording { release() } else { dictation.press(pc: pc) } }
     }
 }

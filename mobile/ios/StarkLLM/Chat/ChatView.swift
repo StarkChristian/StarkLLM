@@ -7,6 +7,7 @@ struct ChatView: View {
     @Bindable var pc: PCModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
     /// the end is shown as an answer grows, until the user scrolls up to read
     @State private var follows = true
 
@@ -36,11 +37,21 @@ struct ChatView: View {
                 follows = true
                 for wait in [0, 60, 200] {
                     guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
-                    scroll.scrollTo("end", anchor: .bottom)
+                    toEnd(scroll)
                 }
             }
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
-            .onChange(of: model.lines.last?.text) { if follows { scroll.scrollTo("end", anchor: .bottom) } }
+            .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
+            // the device was turned: a chat that showed its end shows it again, once the new width is laid out
+            .onChange(of: height) {
+                guard follows else { return }
+                Task {
+                    for wait in [60, 300] {
+                        try? await Task.sleep(for: .milliseconds(wait))
+                        toEnd(scroll)
+                    }
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
@@ -64,6 +75,12 @@ struct ChatView: View {
         }
     }
 
+    /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
+    /// of everything else, and a chat with large text on a low screen stayed empty.
+    private func toEnd(_ scroll: ScrollViewProxy) {
+        if model.lines.isEmpty { scroll.scrollTo("end", anchor: .bottom) } else { scroll.scrollTo(model.lines.count - 1, anchor: .bottom) }
+    }
+
     private var emptyChat: some View {
         VStack(spacing: 10) {
             Brand.logo.resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
@@ -83,7 +100,7 @@ struct Suggestions: View {
         ForEach(["suggestion_1", "suggestion_2", "suggestion_3"], id: \.self) { key in
             let text = String(localized: String.LocalizationValue(key))
             Button { ask(text) } label: {
-                Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                Text(text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
             .tint(.primary)
@@ -103,7 +120,7 @@ private struct QuestionView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             // the light mode's violet in dark mode too: white text is readable on it
-            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.violet).environment(\.colorScheme, .light) }
+            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.fill) }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.leading, 40)
     }
@@ -171,7 +188,8 @@ private struct AnswerView: View {
         case nil: nil
         }
         let detail = [place, how].compactMap { $0 }.joined(separator: L.comma)
-        return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
+        let file = L.fileName(label.file)
+        return detail.isEmpty ? file : L.line("\(file) · \(detail)")
     }
 }
 
@@ -263,7 +281,7 @@ struct InputBar: View {
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             FieldIcon(name: image, weight: .bold).foregroundStyle(.white).frame(width: 34, height: 34)
-                .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
+                .background { Circle().fill(Brand.fill) }
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }
@@ -309,14 +327,24 @@ struct NoticeCard: View {
 
     var body: some View {
         if let notice = pc.notice {
-            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12), again: pc.tryAgain) { pc.notice = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(notice, image: "exclamationmark.circle", again: pc.tryAgain) { pc.notice = nil } }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color.red.opacity(0.12), in: .rect(cornerRadius: 12))
         }
         if let info = pc.info {
-            card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(info, image: "clock") { pc.info = nil } }.scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
         }
     }
 
-    private func card(_ text: String, image: String, color: Color, again: (@MainActor () async -> Void)? = nil,
+    /// the most a notice takes of the screen; a longer one is scrolled. Two on a low screen share it.
+    private var most: CGFloat { height == .compact ? (pc.notice != nil && pc.info != nil ? 70 : 90) : 170 }
+
+    private func card(_ text: String, image: String, again: (@MainActor () async -> Void)? = nil,
                       close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
@@ -331,8 +359,21 @@ struct NoticeCard: View {
                 .tint(Brand.quiet)
         }
         .padding(10)
-        .background(color, in: .rect(cornerRadius: 12))
         // it must not push the screen away, nor its own close button off it
         .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
+    }
+}
+
+/// As high as its content, at most so high (a scroll view then scrolls)
+private struct AtMostHigh: SwiftUI.Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

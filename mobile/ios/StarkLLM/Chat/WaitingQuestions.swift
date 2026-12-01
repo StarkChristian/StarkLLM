@@ -27,6 +27,7 @@ struct WaitingSection: View {
                                 Text(verbatim: a.question).lineLimit(2).foregroundStyle(Color.primary)
                                 (Text("queue_answered") + Text(verbatim: " · ") + Text("queue_open")).font(.footnote)
                             }
+                            .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Button { pc.answered.removeAll { $0.id == a.id } } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }

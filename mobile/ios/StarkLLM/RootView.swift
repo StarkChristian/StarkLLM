@@ -191,7 +191,7 @@ struct PairIntroView: View {
                 } label: {
                     Label("scan_button", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).tint(Brand.fill)
                 .controlSize(.large)
             }
             .padding(24)
@@ -220,7 +220,7 @@ private struct Step: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
-                .background(Circle().fill(Brand.violet))
+                .background(Circle().fill(Brand.fill))
                 .accessibilityHidden(true)
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)

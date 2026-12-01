@@ -49,6 +49,12 @@ jobs:
             xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
               -derivedDataPath build/DerivedData -resultBundlePath "build/StarkLLM-$kind.xcresult"
           done
+      # the app itself right to left: layouts that only go wrong there
+      - name: Low screen, right to left
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
+          xcodebuild test-without-building -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
+            -derivedDataPath build/DerivedData -only-testing:StarkLLMTests/LowScreenTests -testLanguage fa
       # the packages on macOS too: there the relay test runs against relay/server.js and desktop/phonelink.js with
       # Node (the Simulator cannot start programs)
       - uses: actions/setup-node@v4

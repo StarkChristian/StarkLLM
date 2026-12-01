@@ -6,9 +6,14 @@ enum Brand {
     static let violet = Color("BrandViolet")
     static let navy = Color("BrandNavy")
     static let logo = Image("Logo")
+    /// behind white text, in dark mode too (there white on the lighter violet is only 2.6 to 1)
+    static let fill = Color(red: 0x8C / 255.0, green: 0x14 / 255.0, blue: 0xFC / 255.0)
     /// amber that is readable as text in light and in dark mode
     static let amber = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.8, blue: 0.4, alpha: 1)
         : UIColor(red: 0.48, green: 0.29, blue: 0, alpha: 1) })
+
+    /// green that stands out from its background (iOS's green in light mode does not)
+    static let green = Color(UIColor { $0.userInterfaceStyle == .dark ? .systemGreen : UIColor(red: 0.10, green: 0.50, blue: 0.22, alpha: 1) })
 
     /// red that is readable as text, also on its own light background (iOS's red is not, at these sizes)
     static let red = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.5, blue: 0.47, alpha: 1)
@@ -35,6 +40,15 @@ extension Section where Parent == QuietText, Content: View, Footer == EmptyView 
     @MainActor init(quiet key: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         let header = QuietText(key)
         self.init(content: content, header: { header })
+    }
+}
+
+/// A large title of one long word is cut off with the largest text on a small screen
+struct TitleSize: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        content.navigationBarTitleDisplayMode(size.isAccessibilitySize ? .inline : .automatic)
     }
 }
 

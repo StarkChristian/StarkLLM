@@ -30,6 +30,7 @@ struct DeadlinesView: View {
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadDeadlines() }
         .navigationTitle(Text("nav_deadlines"))
+        .modifier(TitleSize())
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
         .onAppear { Task { await pc.loadDeadlines() } }
         .sheet(item: $toCalendar) { d in
@@ -55,7 +56,7 @@ private struct DeadlineCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(file, systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
+                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -99,14 +100,27 @@ struct DeadlineWhen: View {
     let deadline: Deadline
     /// read here, so the date changes at once when the user chooses another calendar
     @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let relative = deadline.relativeText
         let date = Dates.deadline(deadline.date, calendar: .of(calendar))
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-            (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
+            if size.isAccessibilitySize {
+                // a date without a space is not broken in two
+                VStack(alignment: .leading) {
+                    // the letter's own date gets a line of its own
+                    ForEach(Dates.lines(date), id: \.self) { line in
+                        Text(verbatim: line).bold().lineLimit(Dates.breaks(line) ? nil : 1).minimumScaleFactor(0.6)
+                    }
+                    if !relative.isEmpty { Text(verbatim: relative).bold().foregroundStyle(color) }
+                }
                 .fixedSize(horizontal: false, vertical: true)
+            } else {
+                (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
