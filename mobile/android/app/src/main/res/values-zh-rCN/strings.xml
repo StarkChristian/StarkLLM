@@ -289,4 +289,33 @@
     <string name="helper_scam_title">请停一下。这听起来像骗局。</string>
     <string name="helper_scam">没有哪个正规的人会在电话里要求您这样做。银行、政府机关、微软、谷歌和真正的客服都不会要求您安装应用、让他们进入您的手机、念出验证码或购买礼品卡。请挂断电话。然后用您本来就知道的号码，打给您信任的人。</string>
     <string name="helper_never">StarkLLM 绝不会打开以下页面：安装未知应用、开发者选项、设备管理员、无障碍或悬浮窗权限、账号、密码或银行。</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">和我一起看（实验性）</string>
+    <string name="look_intro">StarkLLM 可以查看您屏幕的单张图片，并告诉您下一步。每次开始前，Android 都会先询问您。只有在您点按“下一步”后五秒，才会拍下一张图片。图片只发送到您自己的电脑，电脑回答后就会删除。每一次点按都由您自己完成。3 分钟后或屏幕锁定时会自动结束。</string>
+    <string name="look_people">您的屏幕上可能有其他人的姓名或消息。请先关闭聊天和邮件。</string>
+    <string name="look_only_home">只能在家里、与电脑处于同一网络时使用，并且需要在电脑上开启。</string>
+    <string name="look_start">开始“和我一起看”</string>
+    <string name="look_stop">停止查看</string>
+    <string name="look_next">下一步：5 秒后拍图</string>
+    <string name="look_next_short">下一步</string>
+    <string name="look_countdown">现在请显示您需要帮助的屏幕。%1$s 秒后拍图。</string>
+    <string name="look_waiting">您的电脑正在查看图片…</string>
+    <string name="look_time_left">%1$s:%2$s 后自动结束</string>
+    <string name="look_blank">图片是黑色的或受保护的，因此没有发送。</string>
+    <string name="look_no_picture">没能拍下图片。请再点一次“下一步”。</string>
+    <string name="look_refuse_sensitive">StarkLLM 不会在含有密码、验证码、银行或支付的屏幕上提供帮助。没有保留任何内容。请自己完成这一步，或请您信任的人帮忙。</string>
+    <string name="look_refuse_unsure">您的电脑对这个屏幕没有把握。它宁可什么都不显示，也不乱猜。请换一个屏幕再试。</string>
+    <string name="look_no_model">您的电脑没有能看图片的本地 AI 模型。请在电脑的模型列表中安装一个。</string>
+    <string name="look_failed">您的电脑没有回应。没有保留任何内容。</string>
+    <string name="look_ended_time">“和我一起看”已在 3 分钟后结束。</string>
+    <string name="look_ended_lock">屏幕已锁定，“和我一起看”已结束。</string>
+    <string name="look_ended_stop">“和我一起看”已停止。</string>
+    <string name="look_ended_system">Android 结束了“和我一起看”。</string>
+    <string name="look_notification">只有在您点按“下一步”时，才会拍下您的屏幕图片。</string>
+    <string name="look_notification_soon">5 秒后拍图。请关闭此面板并显示相关屏幕。</string>
+    <string name="look_ready">下一步已准备好。请打开 StarkLLM。</string>
+    <string name="look_marker">您的屏幕图片，已标出要点按的位置</string>
+    <string name="look_setting_hint">让“这部手机的帮助”查看您屏幕的单张图片，每次都要先在 Android 自己的对话框中得到您的同意。在您开启之前保持关闭。</string>
+    <string name="channel_look">和我一起看</string>
 </resources>

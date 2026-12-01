@@ -36,6 +36,8 @@ import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
+import com.starkllm.app.look.Look
+import com.starkllm.app.look.LookService
 import com.starkllm.app.reminders.Reminders
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
@@ -162,6 +164,8 @@ data class UiState(
     val answered: List<Answered> = emptyList(),
     /** "Help with this phone" */
     val helper: HelperState = HelperState(),
+    /** "Look with me" (experimental) is turned on in the settings */
+    val lookWithMe: Boolean = false,
 ) {
     val level: String get() = hello?.level ?: "work"
     val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
@@ -199,6 +203,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         loads = 0
         // a question that was on its way to that PC may have arrived: never sent again on its own
         questions.failInterrupted()
+        // a look session belongs to the PC it was started with
+        lookStop()
         // the widget and the reminders show the deadlines of the PC in use
         prefs.cachedDeadlines = emptyList()
         DeadlinesWidget.update(getApplication())
@@ -209,7 +215,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update {
             it.copy(appLock = prefs.appLock, reminders = prefs.reminders, model = prefs.model, workspaceId = prefs.workspaceId,
                 theme = prefs.theme, calendar = prefs.calendar, introSeen = prefs.introSeen,
-                useKnowledgeBase = prefs.useKnowledgeBase)
+                useKnowledgeBase = prefs.useKnowledgeBase, lookWithMe = prefs.lookWithMe)
         }
         store.current()?.let { link ->
             connect(link)
@@ -839,6 +845,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** one of the "or did you mean" entries */
     fun helperChoose(id: String) {
         if (HelperCatalog.knows(id)) _state.update { it.copy(helper = HelperState(result = HelperResult.Found(id))) }
+    }
+
+    // ---- "Look with me" (docs/phone-helper.md, stage 2; experimental, off by default)
+
+    fun setLookWithMe(on: Boolean) {
+        prefs.lookWithMe = on
+        _state.update { it.copy(lookWithMe = on) }
+        if (!on) lookStop()
+    }
+
+    /**
+     * After Android's consent dialog said yes ([code], [consent]): one session. Its pictures go to the PC in use, over
+     * the home network only, with the user's [goal]; the model named is the one chosen in the app (the PC takes it
+     * only when it is a local model that can see pictures).
+     */
+    fun lookStart(code: Int, consent: android.content.Intent, goal: String) {
+        val a = api ?: return
+        if (!_state.value.lookWithMe || _state.value.hello?.look != true) return
+        Look.goal = goal.trim().take(300)
+        Look.send = { jpeg, text -> a.helperLook(jpeg, text, Helper.language(), _state.value.model) }
+        LookService.start(getApplication(), code, consent)
+    }
+
+    fun lookNext() = LookService.next(getApplication())
+
+    fun lookStop() {
+        LookService.stop(getApplication())
+        Look.send = null
     }
 
     // ---- dictation

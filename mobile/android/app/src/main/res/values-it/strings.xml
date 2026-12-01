@@ -292,4 +292,33 @@
     <string name="helper_scam_title">Alt. Sembra un inganno.</string>
     <string name="helper_scam">Nessuna persona onesta le chiede questo al telefono. Nessuna banca, nessuna autorità, né Microsoft, né Google, né una vera assistenza le chiede di installare un\'app, di farla entrare nel suo telefono, di leggere un codice o di comprare carte regalo. Riattacchi. Poi chiami una persona di fiducia, a un numero che conosce già.</string>
     <string name="helper_never">StarkLLM non apre mai pagine per installare app sconosciute, opzioni sviluppatore, amministratori del dispositivo, autorizzazioni di accessibilità o di sovrapposizione, account, password o servizi bancari.</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">Guarda con me (sperimentale)</string>
+    <string name="look_intro">StarkLLM può guardare singole immagini del suo schermo e dirle il passo successivo. Android glielo chiede ogni volta prima di iniziare. Un\'immagine viene presa solo quando tocca «Passo successivo», cinque secondi dopo. Va soltanto al suo PC, che la elimina dopo la risposta. Ogni tocco lo fa lei. Termina da solo dopo 3 minuti o quando lo schermo viene bloccato.</string>
+    <string name="look_people">Sullo schermo possono esserci nomi o messaggi di altre persone. Chiuda prima chat ed e-mail.</string>
+    <string name="look_only_home">Funziona solo a casa, nella stessa rete del suo PC, e solo se è attivato lì.</string>
+    <string name="look_start">Avvia Guarda con me</string>
+    <string name="look_stop">Smetti di guardare</string>
+    <string name="look_next">Passo successivo: immagine tra 5 secondi</string>
+    <string name="look_next_short">Passo successivo</string>
+    <string name="look_countdown">Mostri ora la schermata per cui le serve aiuto. Immagine tra %1$s secondi.</string>
+    <string name="look_waiting">Il suo PC sta guardando l\'immagine…</string>
+    <string name="look_time_left">Termina da solo tra %1$s:%2$s</string>
+    <string name="look_blank">L\'immagine era nera o protetta, perciò non è stata inviata.</string>
+    <string name="look_no_picture">Non è stato possibile prendere l\'immagine. Tocchi di nuovo «Passo successivo».</string>
+    <string name="look_refuse_sensitive">StarkLLM non aiuta nelle schermate con password, codici, banca o pagamenti. Non è stato conservato nulla. Faccia questo passo da solo o con una persona di fiducia.</string>
+    <string name="look_refuse_unsure">Il suo PC non è sicuro su questa schermata. Preferisce non mostrare nulla piuttosto che tirare a indovinare. Riprovi da un\'altra schermata.</string>
+    <string name="look_no_model">Il suo PC non ha un proprio modello di IA che possa vedere le immagini. Ne installi uno nell\'elenco dei modelli sul PC.</string>
+    <string name="look_failed">Il suo PC non ha risposto. Non è stato conservato nulla.</string>
+    <string name="look_ended_time">Guarda con me è terminato dopo 3 minuti.</string>
+    <string name="look_ended_lock">Guarda con me è terminato perché lo schermo è stato bloccato.</string>
+    <string name="look_ended_stop">Guarda con me è stato interrotto.</string>
+    <string name="look_ended_system">Android ha terminato Guarda con me.</string>
+    <string name="look_notification">Un\'immagine del suo schermo viene presa solo quando tocca «Passo successivo».</string>
+    <string name="look_notification_soon">Immagine tra 5 secondi. Chiuda questo pannello e mostri la schermata in questione.</string>
+    <string name="look_ready">Il passo successivo è pronto. Apra StarkLLM.</string>
+    <string name="look_marker">Immagine del suo schermo con il punto da toccare evidenziato</string>
+    <string name="look_setting_hint">Permette ad «Aiuto con questo telefono» di guardare singole immagini del suo schermo, ogni volta dopo il suo consenso nella finestra di Android. Disattivato finché non lo attiva.</string>
+    <string name="channel_look">Guarda con me</string>
 </resources>

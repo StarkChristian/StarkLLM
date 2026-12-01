@@ -647,7 +647,9 @@ function phone() {
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
       // "Help with this phone" (docs/phone-helper.md): a model of the local Ollama picks an entry of a fixed list
       helper: require('./phone-helper').createHelper({
-        ollama: require('./phone-helper').localOllama(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434'), log: logLine }),
+        ollama: require('./phone-helper').localOllama(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434'), log: logLine,
+        // "Look with me" (stage 2): experimental, off unless the app is started with STARKLLM_PHONE_LOOK=1
+        look: process.env.STARKLLM_PHONE_LOOK === '1' }),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
       seal: (text) => {
         if (!phoneSealAvailable()) throw new Error('Windows encryption is not available');

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -348,6 +349,10 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                     notifyPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else vm.setReminders(on)
+            }
+            // "Look with me" (experimental): only in builds that have it, and off until it is turned on here
+            if (BuildConfig.LOOK_WITH_ME) {
+                SettingSwitch(Icons.Filled.Warning, stringResource(R.string.look_title), stringResource(R.string.look_setting_hint), state.lookWithMe) { on -> vm.setLookWithMe(on) }
             }
             SectionLabel(stringResource(R.string.shortcuts), start = 4.dp)
             Text(stringResource(R.string.shortcuts_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

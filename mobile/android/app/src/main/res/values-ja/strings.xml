@@ -289,4 +289,33 @@
     <string name="helper_scam_title">待ってください。詐欺の可能性があります。</string>
     <string name="helper_scam">まともな相手が電話でこのようなことを頼むことはありません。銀行、役所、マイクロソフト、Google、本物のサポートが、アプリのインストール、スマートフォンへの接続の許可、コードの読み上げ、ギフトカードの購入を求めることはありません。電話を切ってください。そのあと、信頼できる人に、すでに知っている番号で電話してください。</string>
     <string name="helper_never">StarkLLM は、不明なアプリのインストール、開発者向けオプション、デバイス管理アプリ、ユーザー補助や他のアプリの上に重ねて表示する権限、アカウント、パスワード、銀行のページを開くことは決してありません。</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">いっしょに見る（試験的）</string>
+    <string name="look_intro">StarkLLM が画面の写真を 1 枚ずつ見て、次の手順をお伝えします。開始前に毎回 Android が確認します。写真は「次の手順」をタップしたときだけ、その 5 秒後に撮影されます。写真はご自身の PC にだけ送られ、PC は回答後に削除します。タップはすべてご自身で行います。3 分後、または画面がロックされると自動的に終了します。</string>
+    <string name="look_people">画面にほかの人の名前やメッセージが表示されていることがあります。先にチャットやメールを閉じてください。</string>
+    <string name="look_only_home">自宅で PC と同じネットワークにいるとき、かつ PC 側でオンになっているときだけ使えます。</string>
+    <string name="look_start">「いっしょに見る」を開始</string>
+    <string name="look_stop">見るのをやめる</string>
+    <string name="look_next">次の手順：5 秒後に撮影</string>
+    <string name="look_next_short">次の手順</string>
+    <string name="look_countdown">助けが必要な画面を表示してください。%1$s 秒後に撮影します。</string>
+    <string name="look_waiting">PC が写真を見ています…</string>
+    <string name="look_time_left">%1$s:%2$s 後に自動的に終了</string>
+    <string name="look_blank">写真が真っ黒か保護されていたため、送信しませんでした。</string>
+    <string name="look_no_picture">写真を撮影できませんでした。もう一度「次の手順」をタップしてください。</string>
+    <string name="look_refuse_sensitive">StarkLLM は、パスワード、コード、銀行、支払いの画面ではお手伝いしません。何も保存していません。この手順はご自身で、または信頼できる人と行ってください。</string>
+    <string name="look_refuse_unsure">PC はこの画面について確信が持てません。推測で示すよりも、何も表示しません。別の画面からもう一度お試しください。</string>
+    <string name="look_no_model">PC に、画像を見られる PC 上の AI モデルがありません。PC のモデル一覧からインストールしてください。</string>
+    <string name="look_failed">PC から応答がありませんでした。何も保存していません。</string>
+    <string name="look_ended_time">「いっしょに見る」は 3 分で終了しました。</string>
+    <string name="look_ended_lock">画面がロックされたため、「いっしょに見る」を終了しました。</string>
+    <string name="look_ended_stop">「いっしょに見る」を停止しました。</string>
+    <string name="look_ended_system">Android が「いっしょに見る」を終了しました。</string>
+    <string name="look_notification">画面の写真は「次の手順」をタップしたときだけ撮影されます。</string>
+    <string name="look_notification_soon">5 秒後に撮影します。このパネルを閉じて、対象の画面を表示してください。</string>
+    <string name="look_ready">次の手順の準備ができました。StarkLLM を開いてください。</string>
+    <string name="look_marker">タップする場所に印を付けた画面の写真</string>
+    <string name="look_setting_hint">「このスマートフォンのヘルプ」が画面の写真を 1 枚ずつ見られるようにします。毎回、Android の確認画面で同意した後に限ります。オンにするまではオフです。</string>
+    <string name="channel_look">いっしょに見る</string>
 </resources>

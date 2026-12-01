@@ -305,14 +305,15 @@ class StarkApi(
      * that breaks after that throws SENT at once, so that the PC never gets it twice. A PC that takes a read and is
      * silent twice ([silence]) throws NO_ANSWER: another address would meet the same PC.
      */
-    private fun execute(method: String, path: String, body: RequestBody? = null, silence: Silence = Silence(), register: (Call) -> Unit = {}): Response {
+    private fun execute(method: String, path: String, body: RequestBody? = null, silence: Silence = Silence(), register: (Call) -> Unit = {}, homeOnly: Boolean = false): Response {
         // the home addresses first, then the direct way, then the relay (when the PC named one); the way that worked last
         // goes first
         val away = current == WAY_RELAY || current == WAY_DIRECT
         // back home: after a minute away from home the home addresses are tried first again (review M5)
         val homeAgain = away && System.currentTimeMillis() - lastHomeTry > 60_000
         if (homeAgain || !away) lastHomeTry = System.currentTimeMillis()
-        val order = routeOrder(addresses, directClient != null, relayClient != null, current, homeAgain)
+        // a screen picture goes over the home network or not at all (docs/phone-helper.md)
+        val order = routeOrder(addresses, directClient != null, relayClient != null, current, homeAgain).let { if (homeOnly) homeWays(it) else it }
         var last: Exception? = null
         var otherDevice: SSLException? = null
         for (address in order) {
@@ -483,6 +484,30 @@ class StarkApi(
     suspend fun helperPick(text: String, language: String, model: String?): String =
         post("/phone/v1/helper/pick", json.encodeToString(HelperPickRequest.serializer(), HelperPickRequest(text, language, model)), HelperPick.serializer()).id
 
+    /**
+     * "Look with me": one picture of the screen for the PC's local vision model, over the home network only (never
+     * the relay or the direct way). When the coroutine is cancelled ("Stop", the screen lock, the end of the session)
+     * the connection is closed at once, and the PC drops the picture.
+     */
+    suspend fun helperLook(jpeg: ByteArray, goal: String, language: String, model: String?): LookWire = coroutineScope {
+        val calls = Calls()
+        val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                calls.cancel()
+            }
+        }
+        try {
+            withContext(Dispatchers.IO) {
+                val body = json.encodeToString(LookRequest.serializer(), LookRequest(java.util.Base64.getEncoder().encodeToString(jpeg), goal, language, model)).toRequestBody(JSON_TYPE)
+                check(execute("POST", "/phone/v1/helper/look", body, register = calls::add, homeOnly = true)).use { afterSent { json.decodeFromString(LookWire.serializer(), it.body.string()) } }
+            }
+        } finally {
+            watcher.cancel()
+        }
+    }
+
     /** A photo or document into a workspace; the PC reads it (OCR for photos) like any other upload. */
     suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody): UploadResult = withContext(Dispatchers.IO) {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("file", fileName, file).build()
@@ -573,3 +598,6 @@ class StarkApi(
         }
     }
 }
+
+/** the ways of the home network only: what must not pass the relay or the open internet is tried on these, or not sent */
+internal fun homeWays(order: List<String>): List<String> = order.filter { it != WAY_RELAY && it != WAY_DIRECT }
