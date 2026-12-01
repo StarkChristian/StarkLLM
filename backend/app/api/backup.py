@@ -117,6 +117,13 @@ def _reopen_live_state(data_key_b64: Optional[str]):
     from app.core.chroma_store import open_chroma
     from app.services.memory_service import memory_service
     from app.services.rag_service import rag_service
+    # Somebody else (a background thread, another request) may have opened the old files again while they were replaced.
+    # On macOS and Linux the replacement succeeds all the same, and such a connection stays on the replaced file: what is
+    # read from it is old, and what is written through it is lost. So nothing opened before this point is used again.
+    from app.db.session import engine as live_engine
+    from app.services import secure_index
+    live_engine.dispose()
+    secure_index.release()
     protection._state_cache = None
     protection.clear_key()
     if data_key_b64:
