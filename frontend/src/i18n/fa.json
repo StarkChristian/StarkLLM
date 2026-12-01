@@ -1021,6 +1021,7 @@
   "Documents are still being processed. The backup will be tried again later.": "اسناد هنوز در حال پردازش هستند. تهیهٔ نسخهٔ پشتیبان بعداً دوباره امتحان می‌شود.",
   "StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.": "StarkLLM قفل است. آن را در تنظیمات > محافظت باز کنید؛ تهیهٔ نسخهٔ پشتیبان بعداً دوباره امتحان می‌شود.",
   "The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.": "نسخهٔ پشتیبان داخل پوشه از آزمون بازیابی سربلند بیرون نیامد. ممکن است درایو یا پوشه مشکل داشته باشد؛ نسخه‌های قدیمی‌تر نگه داشته شدند.",
+  "The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.": "نسخهٔ پشتیبان ذخیره شد، اما StarkLLM هنوز نتوانست نسخهٔ ذخیره‌شده را آزمایش کند. نسخه نگه داشته می‌شود و بعداً آزمایش می‌شود.",
   "This PC has no safe place for the passphrase (the Windows key store is not available).": "این رایانه جای امنی برای عبارت عبور ندارد (انبار کلید Windows در دسترس نیست).",
   "A backup is already running.": "یک پشتیبان‌گیری از قبل در حال انجام است.",
   "The backup could not be made.": "نسخهٔ پشتیبان ساخته نشد.",
