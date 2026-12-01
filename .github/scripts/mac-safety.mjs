@@ -26,7 +26,9 @@ function holders(dir, texts) {
       const p = path.join(d, e.name);
       if (e.isDirectory()) walk(p);
       else if (e.isFile()) {
-        const b = fs.readFileSync(p);
+        let b;
+        // gone since it was listed (a journal of the running database): it holds nothing any more
+        try { b = fs.readFileSync(p); } catch (x) { if (x.code === 'ENOENT') continue; throw x; }
         for (const t of texts) if (b.includes(t) || b.includes(Buffer.from(t, 'utf16le'))) found.push(`${path.relative(dir, p)} (${t})`);
       }
     }
