@@ -11,7 +11,13 @@ saw it.
 
 The fix: raise the stdio limit of the C runtime that Python and ChromaDB's bindings really use (ucrtbase, the files
 of persisted HNSW indexes are opened there) and size the pool from that limit the same way ChromaDB does. That gives
-1638 indexes, 25 per shard."""
+1638 indexes, 25 per shard.
+
+The same number is the most on every system. ChromaDB keeps the index of a deleted collection in the pool (four open
+files and about 2.6 MB each) until it is pushed out, and with the file limits of Docker and of an app started by Electron
+(about a million) the pool held 200000 indexes: nothing was ever pushed out. Newer Docker versions (seen with 29.8) give a
+container a soft limit of 1024 files, which is 204 indexes, three per shard: the same "Nothing found on disk" as on
+Windows. So the soft limit is raised to the same 8192 files where the system allows it."""
 import contextlib
 import ctypes
 import logging
@@ -30,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 STDIO_LIMIT = 8192            # the most the Universal CRT allows
 _FILES_PER_INDEX = 5          # what ChromaDB reckons per HNSW index (4 data files and the metadata)
+MOST_INDEXES = STDIO_LIMIT // _FILES_PER_INDEX    # 1638
 _prepared = False
 
 
@@ -38,24 +45,35 @@ def _hnsw_pool_size() -> int:
 
 
 def prepare() -> None:
-    """Make ChromaDB's index pool big enough on Windows. Idempotent; does nothing on other systems."""
+    """Make ChromaDB's index pool big enough on Windows, and not endless anywhere. Idempotent."""
     global _prepared
-    if _prepared or platform.system() != "Windows":
-        _prepared = True
+    if _prepared:
         return
     _prepared = True
-    try:
-        ucrt = ctypes.cdll.ucrtbase
-        if ucrt._getmaxstdio() < STDIO_LIMIT and ucrt._setmaxstdio(STDIO_LIMIT) == -1:
-            logger.warning("Could not raise the open file limit to %s.", STDIO_LIMIT)
-    except (OSError, AttributeError) as e:
-        logger.warning("Could not raise the open file limit: %s", e)
-        return
+    windows = platform.system() == "Windows"
+    if windows:
+        try:
+            ucrt = ctypes.cdll.ucrtbase
+            if ucrt._getmaxstdio() < STDIO_LIMIT and ucrt._setmaxstdio(STDIO_LIMIT) == -1:
+                logger.warning("Could not raise the open file limit to %s.", STDIO_LIMIT)
+        except (OSError, AttributeError) as e:
+            logger.warning("Could not raise the open file limit: %s", e)
+            windows = False
+    else:
+        try:
+            import resource
+            soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+            most = STDIO_LIMIT if hard == resource.RLIM_INFINITY else min(STDIO_LIMIT, hard)
+            if soft != resource.RLIM_INFINITY and soft < most:
+                resource.setrlimit(resource.RLIMIT_NOFILE, (most, hard))
+        except (ImportError, OSError, ValueError) as e:
+            logger.warning("Could not raise the open file limit: %s", e)
     original = RustBindingsAPI.__init__
 
     def __init__(self, system):
         original(self, system)
-        self.hnsw_cache_size = max(self.hnsw_cache_size, _hnsw_pool_size())
+        size = max(self.hnsw_cache_size, _hnsw_pool_size()) if windows else self.hnsw_cache_size
+        self.hnsw_cache_size = min(size, MOST_INDEXES)
 
     RustBindingsAPI.__init__ = __init__
 

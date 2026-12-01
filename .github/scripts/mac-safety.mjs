@@ -260,7 +260,12 @@ await scenario(out, async (start) => {
   await s.indexed(w2, two.id);
   must((await s.text(w2, one.id)).includes('Nummer 1 ') && (await s.text(w2, two.id)).includes('Nummer 2 '), 'a.txt and A.txt are mixed up on a case-sensitive disk');
   const st = fs.statfsSync('/Volumes/SmallDisk');
-  fs.writeFileSync('/Volumes/SmallDisk/filler', Buffer.alloc(Math.max(0, Number(st.bavail) * Number(st.bsize) - 3e6)));
+  // in pieces, until it is full: APFS takes less than it says is free
+  const filler = fs.openSync('/Volumes/SmallDisk/filler', 'w');
+  let filled = 0;
+  try { while (filled < Number(st.bavail) * Number(st.bsize) - 3e6) filled += fs.writeSync(filler, Buffer.alloc(2e5)); } catch (e) { must(e.code === 'ENOSPC', `filling the small disk: ${e.message}`); }
+  fs.closeSync(filler);
+  must(filled > 5e6, `the small disk took only ${filled} bytes`);
   const full = await s.call('POST', `/api/v1/documents/${w2}/upload`, { expect: true, form: (() => { const f = new FormData(); f.append('file', new Blob([Buffer.alloc(12e6, 'Text ')]), 'gross.txt'); return f; })() });
   await sleep(3000);
   app.alive();
