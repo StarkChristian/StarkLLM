@@ -165,6 +165,10 @@ GIFT_NEAR = 80   # letters between "buy" and the card
 PAYING = re.compile(bounded(SCAM["paying"]), re.IGNORECASE)
 GIFT_OWN = re.compile(bounded(SCAM["gift_own"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
 GIFT_OURS = re.compile(bounded(SCAM["gift_ours"]), re.IGNORECASE)
+GIFT_ASK = re.compile(bounded(SCAM["gift_ask"]), re.IGNORECASE)
+GIFT_GET = re.compile(bounded(SCAM["gift_get"]), re.IGNORECASE)
+GIFT_WITH = re.compile(bounded(SCAM["gift_with"]), re.IGNORECASE)
+GIFT_BILL = re.compile(bounded(SCAM["gift_bill"]), re.IGNORECASE)
 GIFT_MAY = re.compile(bounded(SCAM["gift_may"]), re.IGNORECASE)
 GIFT_LESS = re.compile(bounded(SCAM["gift_less"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
 GIFT_DEBT = re.compile(bounded(SCAM["gift_debt"]), re.IGNORECASE)
@@ -330,11 +334,19 @@ def _voucher_asked(text: str) -> bool:
             if PAY_WAYS.search(before) and PAYING.search(before):
                 return True
             around = sentence[max(0, v.start() - GIFT_NEAR):v.end() + 140]
+            # a request between persons: "Kannst du Paysafecards holen und damit meine Rechnung bezahlen?", also in two sentences
+            rest = sentence[v.end():] + " " + (sentences[n + 1] if n + 1 < len(sentences) else "")
+            if (GIFT_ASK.search(sentence) and GIFT_GET.search(around) and not GIFT_OURS.search(sentence)
+                    and PAYING.search(rest[:200]) and (GIFT_WITH.search(rest[:200]) or GIFT_BILL.search(rest[:200])
+                                                       or GIFT_DEBT.search(rest[:200]))):
+                return True
             if not GIFT_BUY.search(around) or GIFT_HELP.search(around):
                 continue
-            # "Buy gift cards and use them to pay your debt": what is paid and that it is paid, behind the cards
+            # "Buy gift cards and use them to pay your debt": that it is paid, behind the cards, and a debt there or before
+            # ("You owe a fine. Buy gift cards and pay with them")
             behind = sentence[v.end():v.end() + 140]
-            if PAYING.search(behind) and GIFT_DEBT.search(behind) and not GIFT_OURS.search(sentence):
+            if PAYING.search(behind) and not GIFT_OURS.search(sentence) and (
+                    GIFT_DEBT.search(behind) or (GIFT_WITH.search(behind) and GIFT_DEBT.search(before))):
                 return True
             if CODE_SEND.search(around) and (PAYING.search(sentence) or PAYING.search(before)):
                 return True
