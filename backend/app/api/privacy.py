@@ -1,6 +1,7 @@
 """Settings > Privacy: the fully offline switch and the list of outgoing connections (roadmap phase 3)."""
 import csv
 import io
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import Response
@@ -8,7 +9,7 @@ from pydantic import BaseModel
 
 from app.api.auth import desktop_key_valid, get_current_user
 from app.api.system import is_admin
-from app.core import netguard
+from app.core import netguard, netlevel
 from app.db import models
 from app.db.session import get_db
 
@@ -38,8 +39,7 @@ def put_offline(body: OfflineSwitch, current_user: models.User = Depends(get_cur
     # more than before it did). When it came from the desktop app or STARKLLM_OFFLINE (set_by None), only the
     # administrator, or the desktop app through /offline/desktop.
     if not body.enabled and netguard.is_offline():
-        set_by = netguard.offline_set_by()
-        if not (is_admin(current_user, db) or (set_by is not None and set_by == current_user.id)):
+        if not (is_admin(current_user, db) or netguard.may_open("connected", current_user.id)):
             raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
     netguard.set_offline(body.enabled, set_by=current_user.id)
     return netguard.status()
@@ -52,6 +52,34 @@ def put_offline_desktop(body: OfflineSwitch, x_desktop_key: str = Header(default
     if not desktop_key_valid(x_desktop_key):
         raise HTTPException(status_code=403, detail="Not allowed")
     netguard.set_offline(body.enabled, set_by=None)
+    return netguard.status()
+
+
+class LevelSwitch(BaseModel):
+    level: Literal["connected", "home", "confidential"]
+
+
+class DesktopLevelSwitch(LevelSwitch):
+    tighten: bool = False   # never open anything: the stricter of this level and the one in force
+
+
+@router.put("/level")
+def put_level(body: LevelSwitch, current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
+    """The connection level. Closing further is for every account; opening for the administrator and for the account
+    that closed it (netguard.may_open)."""
+    if netlevel.rank(body.level) < netlevel.rank(netguard.level()):
+        if not (is_admin(current_user, db) or netguard.may_open(body.level, current_user.id)):
+            raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
+    netguard.set_level(body.level, set_by=current_user.id)
+    return netguard.status()
+
+
+@router.put("/level/desktop")
+def put_level_desktop(body: DesktopLevelSwitch, x_desktop_key: str = Header(default="")):
+    """The level of the desktop app on this PC, authorised like /offline/desktop."""
+    if not desktop_key_valid(x_desktop_key):
+        raise HTTPException(status_code=403, detail="Not allowed")
+    netguard.set_level(body.level, set_by=None, only_tighter=body.tighten)
     return netguard.status()
 
 

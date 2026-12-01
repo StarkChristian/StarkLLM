@@ -230,7 +230,7 @@ function removeDownloadedPackages(baseDir, log = () => {}) {
 //   (serve_native.py sets sys.pycache_prefix: the package's python311._pth makes Python ignore PYTHON* variables).
 // - macOS: the PYTHON* variables of the user are left out and Python's cache folder is set as one, so that every Python
 //   the engine starts (read-aloud, multiprocessing) is as isolated as the engine itself and writes nothing into the .app.
-function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline = false, kbSync = '', pycache = null, env = process.env, platform = process.platform }) {
+function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline = false, level = '', kbSync = '', pycache = null, env = process.env, platform = process.platform }) {
   const extra = pycache ? { STARKLLM_PYCACHE: pycache } : {};
   let base = env;
   if (platform === 'darwin') {
@@ -250,6 +250,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
     STARKLLM_ENGINE_BUILD: build,
     // the "fully offline" switch: the engine starts with it on and refuses every connection except to this PC
     STARKLLM_OFFLINE: offline ? '1' : '',
+    STARKLLM_NETWORK: level,
     STARKLLM_KB_SYNC: kbSync || '',
     DEFAULT_TEXT_MODEL: models.text || env.DEFAULT_TEXT_MODEL || 'qwen2.5:7b',
     DEFAULT_VISION_MODEL: models.vision || env.DEFAULT_VISION_MODEL || 'llava',

@@ -10,6 +10,7 @@
 //        online anyway, so nobody is locked out of the download; the page reconciles the two when the engine runs.
 // Whatever happens to the engine is in the returned state (engine, engineError), never silently dropped.
 const crypto = require('crypto');
+const netlevel = require('./netlevel');
 
 const OFFLINE_PATH = '/api/v1/privacy/offline/desktop';
 
@@ -60,6 +61,59 @@ async function switchOffline({ guard, on, setEngine }) {
   };
 }
 
+// ---- the connection levels (netlevel.js): the same rule, with "the stricter one wins" instead of "offline wins" ----
+const LEVEL_PATH = '/api/v1/privacy/level/desktop';
+
+// -> { ok: true, offline, level } | { ok: false, reason, status, error }. tighten: the engine never opens anything.
+// An engine without levels (an older one in Docker) answers 404: it is told on or off.
+async function setEngineLevel({ fetchFn, apiUrl, key, level, tighten = false, timeoutMs = 5000 }) {
+  let res;
+  try {
+    res = await fetchFn(`${apiUrl}${LEVEL_PATH}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Desktop-Key': key },
+      body: JSON.stringify({ level, tighten }),
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+  } catch (e) {
+    return { ok: false, reason: 'unreachable', status: null, error: String((e && e.message) || e) };
+  }
+  if (res.status === 404) {
+    const r = await setEngineOffline({ fetchFn, apiUrl, key, on: level !== 'connected', timeoutMs });
+    return r.ok ? { ...r, level: r.offline ? 'confidential' : 'connected' } : r;
+  }
+  let body = null;
+  try {
+    body = await res.json();
+  } catch (e) {
+    // no JSON: the status says enough
+  }
+  if (!res.ok) return { ok: false, reason: 'refused', status: res.status, error: (body && body.detail) || `HTTP ${res.status}` };
+  return { ok: true, offline: Boolean(body && body.offline), level: netlevel.known(body && body.level) };
+}
+
+// setEngine(level, tighten) -> what setEngineLevel returns. Closing (or the same level): the app at once, then the
+// engine, and the app follows an engine that is stricter. Opening: the engine is asked first (see above).
+async function switchLevel({ guard, level, setEngine }) {
+  let r;
+  if (level !== 'connected' && netlevel.rank(level) >= netlevel.rank(guard.level())) {
+    guard.setLevel(level);
+    r = await safely((l) => setEngine(l, true), level);
+    if (r.ok) guard.setLevel(netlevel.stricter(level, r.level));
+  } else {
+    r = await safely((l) => setEngine(l, false), level);
+    if (r.ok || r.reason === 'unreachable') guard.setLevel(level);
+  }
+  return {
+    level: guard.level(),
+    offline: guard.isOffline(),
+    engine: r.ok ? r.offline : null,
+    engineLevel: r.ok ? r.level : null,
+    engineError: r.ok ? null : r.reason,
+    engineDetail: r.ok ? null : r.error || null
+  };
+}
+
 async function safely(setEngine, on) {
   try {
     return await setEngine(on);
@@ -68,4 +122,4 @@ async function safely(setEngine, on) {
   }
 }
 
-module.exports = { desktopKey, setEngineOffline, switchOffline, OFFLINE_PATH };
+module.exports = { desktopKey, setEngineOffline, switchOffline, OFFLINE_PATH, setEngineLevel, switchLevel, LEVEL_PATH };

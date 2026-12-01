@@ -107,6 +107,24 @@ Any new online feature must use `app/core/netguard.py` (the backend test then co
    owns the PC. If the engine cannot be reached, the app says so; turning it on still takes effect in the app at once,
    and turning it off is allowed in the app so that a first start that chose "offline" can still download the engine.
 
+### Connection levels (the rules under the switch)
+
+Since 2.8 the state behind the switch is a level: **connected**, **home** (home network only) or **confidential**. The
+rules are in `backend/app/core/netlevel.py` and `desktop/netlevel.js`; one table checks that both are the same
+(`tests/network-levels.json`).
+
+- "Fully offline" is the level **confidential**: StarkLLM refuses new connections to every other device. A saved
+  `"offline": true` of an older version is read as confidential. A state that cannot be read counts as confidential too.
+- **home** refuses the internet, and other devices too unless they belong to a home network the user confirmed. Nothing
+  confirms one yet, so for now home refuses the same as confidential, and the settings do not offer it.
+- If the app and the engine differ, the stricter one wins. Closing further is for every account (and for a phone at
+  "manage"); opening is for the administrator and for the account that closed that step, or the desktop app.
+- `privacy.json` keeps `"offline": true` at every level but connected, so an older version stays closed after a
+  downgrade. `STARKLLM_NETWORK=connected|home|confidential` sets the level at start, `STARKLLM_OFFLINE=1` alone means
+  confidential; neither of them opens a level that was saved as closed.
+- API: `GET /api/v1/privacy/status` (`level`), `PUT /api/v1/privacy/level`, `PUT /api/v1/privacy/level/desktop`.
+  A paired phone reads it as `network_level` in `/phone/v1/status` (`level` there is what the phone may do).
+
 Limits, honestly: the guard cannot stop a client that is written in another language and does not go through
 `socket` (the search library's own client is wrapped by `netguard.external()`, so it is stopped before it starts), and
 it cannot control other programs (Ollama, Docker, Windows). The proof that the engine itself makes no connection is the

@@ -12,6 +12,7 @@
 // No Electron here: the session is passed in, so CI can test everything with fakes.
 const fs = require('fs');
 const path = require('path');
+const netlevel = require('./netlevel');
 
 const FEATURES = {
   mcp: 'A tool server (MCP) on this PC that the user added: the tool calls the user allowed',
@@ -68,7 +69,7 @@ const csvCell = (v) => {
  * dir: the folder for privacy.json and network-log.jsonl (null: keep everything in memory, for tests).
  */
 function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 * 1024, maxKeep = 3000 } = {}) {
-  let offline = false;
+  let level = 'connected'; // the connection level (netlevel.js); "offline" means any level but this one
   let asked = false; // the user has been asked once (first start) whether to go fully offline
   let memory = []; // used when there is no folder
   const localCounts = {};
@@ -78,13 +79,23 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
   const logPath = dir && path.join(dir, 'network-log.jsonl');
 
   if (statePath) {
+    let text = null; // first start: connected, as before
     try {
-      const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-      offline = saved.offline === true;
-      asked = saved.asked === true;
+      text = fs.readFileSync(statePath, 'utf8');
     } catch (e) {
-      // first start: online, as before
+      if (e.code !== 'ENOENT') text = ''; // there is a state, and it cannot be read: the safe reading
     }
+    ({ level, asked } = netlevel.readState(text));
+  }
+
+  // Is this device in a home network the user confirmed? Nothing confirms one yet.
+  const atHome = () => false;
+  // Does the level refuse this feature this host?
+  function refused(feature, host) {
+    if (level === 'connected') return false;
+    let zone = classify(host);
+    if (zone === 'lan' && atHome(host)) zone = 'home';
+    return !netlevel.allows(level, zone, feature);
   }
 
   function readAll() {
@@ -127,18 +138,25 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     if (!statePath) return;
     try {
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(statePath, JSON.stringify({ offline, asked }));
+      fs.writeFileSync(`${statePath}.tmp`, netlevel.saveState({ level, asked }));
+      fs.renameSync(`${statePath}.tmp`, statePath); // never half a state
     } catch (e) {
       // kept in memory for this run
     }
   }
 
   const guard = {
-    isOffline: () => offline,
+    isOffline: () => level !== 'connected',
     setOffline(value) {
-      offline = Boolean(value);
+      guard.setLevel(value ? 'confidential' : 'connected');
+      return guard.isOffline();
+    },
+    level: () => level,
+    setLevel(value) {
+      if (!netlevel.LEVELS.includes(value)) throw new TypeError(`unknown connection level: ${value}`);
+      level = value;
       saveState();
-      return offline;
+      return level;
     },
     hasAsked: () => asked,
     markAsked() {
@@ -151,7 +169,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     // Throws OfflineError (and records the attempt) when the switch is on and the destination is not this PC.
     check(feature, url, purpose = '') {
       const host = hostOf(url);
-      if (offline && classify(host) !== 'this_pc') {
+      if (refused(feature, host)) {
         guard.record({ feature, host, purpose, outcome: 'blocked', error: 'offline mode', scheme: schemeOf(url) });
         throw new OfflineError(host, feature);
       }
@@ -191,7 +209,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       const viaHost = via ? hostOf(via) : '';
       if (viaHost) {
         // a local service (Ollama) contacts the destination for us: that destination is what counts
-        if (offline && classify(viaHost) !== 'this_pc') {
+        if (refused(feature, viaHost)) {
           guard.record({ feature, host: viaHost, purpose, outcome: 'blocked', error: 'offline mode' });
           throw new OfflineError(viaHost, feature);
         }
@@ -226,7 +244,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     // otherwise recorded like an outgoing connection, with the method "IN".
     inbound(feature, address, purpose = '') {
       const host = String(address || '').replace(/^::ffff:/i, '');
-      if (offline) {
+      if (level !== 'connected' && (classify(host) === 'this_pc' || refused(feature, host))) {
         guard.record({ feature, host, purpose, method: 'IN', outcome: 'blocked', error: 'offline mode' });
         throw new OfflineError(host, feature);
       }
@@ -287,7 +305,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
           return callback({});
         }
         if (!blockLocal && announced.has(details.url)) return callback({});   // already recorded by begin()
-        if (offline) {
+        if (refused(feature, host)) {
           guard.record({ feature, host, purpose: feature === 'ui' ? 'Blocked request of the app window' : 'Blocked request of the StarkLLM browser window', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: 'offline mode' });
           return callback({ cancel: true });
         }

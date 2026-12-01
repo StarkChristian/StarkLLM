@@ -1,0 +1,38 @@
+{
+  "about": "The connection levels, one table for the engine (backend/tests/test_network_levels.py) and the desktop app (desktop/test/network-levels.test.js). zones: this_pc; home = a device of a home network the user confirmed; lan = another device on a local network; internet. A value is 'all', 'none' or the list of features that may connect.",
+  "allowed": {
+    "connected":    { "this_pc": "all", "home": "all", "lan": "all", "internet": "all" },
+    "home":         { "this_pc": "all", "home": ["cloud_llm", "phone_link"], "lan": "none", "internet": "none" },
+    "confidential": { "this_pc": "all", "home": "none", "lan": "none", "internet": "none" }
+  },
+  "states": [
+    { "file": null, "level": "connected", "why": "first start: nothing saved yet" },
+    { "file": "{\"offline\": false}", "level": "connected", "why": "an older version, switch off" },
+    { "file": "{\"offline\": false, \"asked\": true}", "level": "connected", "why": "an older desktop app, switch off" },
+    { "file": "{\"offline\": true}", "level": "confidential", "why": "an older version, 'Fully offline' on" },
+    { "file": "{\"offline\": true, \"set_by\": 2}", "level": "confidential", "why": "an older engine, 'Fully offline' on, turned on by an account" },
+    { "file": "{\"offline\": true, \"asked\": true}", "level": "confidential", "why": "an older desktop app, 'Fully offline' on" },
+    { "file": "{\"offline\": true, \"level\": \"home\"}", "level": "home", "why": "this version" },
+    { "file": "{\"offline\": true, \"level\": \"confidential\"}", "level": "confidential", "why": "this version" },
+    { "file": "{\"offline\": false, \"level\": \"connected\"}", "level": "connected", "why": "this version" },
+    { "file": "{\"offline\": false, \"level\": \"home\"}", "level": "home", "why": "the two do not fit: the stricter one" },
+    { "file": "{\"offline\": true, \"level\": \"connected\"}", "level": "confidential", "why": "the two do not fit: the stricter one" },
+    { "file": "{\"offline\": true, \"level\": \"later\"}", "level": "confidential", "why": "a level this version does not know" },
+    { "file": "{\"offline\": false, \"level\": \"later\"}", "level": "confidential", "why": "a level this version does not know" },
+    { "file": "{\"offline\": \"no\"}", "level": "confidential", "why": "not a yes or no" },
+    { "file": "{}", "level": "confidential", "why": "says nothing" },
+    { "file": "[]", "level": "confidential", "why": "not a state" },
+    { "file": "", "level": "confidential", "why": "empty" },
+    { "file": "{\"offline\": tr", "level": "confidential", "why": "cut off while it was written" }
+  ],
+  "env": [
+    { "STARKLLM_OFFLINE": "", "STARKLLM_NETWORK": "", "level": "connected" },
+    { "STARKLLM_OFFLINE": "1", "STARKLLM_NETWORK": "", "level": "confidential" },
+    { "STARKLLM_OFFLINE": "", "STARKLLM_NETWORK": "connected", "level": "connected" },
+    { "STARKLLM_OFFLINE": "", "STARKLLM_NETWORK": "home", "level": "home" },
+    { "STARKLLM_OFFLINE": "1", "STARKLLM_NETWORK": "home", "level": "home" },
+    { "STARKLLM_OFFLINE": "", "STARKLLM_NETWORK": "Confidential", "level": "confidential" },
+    { "STARKLLM_OFFLINE": "1", "STARKLLM_NETWORK": "connected", "level": "confidential" },
+    { "STARKLLM_OFFLINE": "", "STARKLLM_NETWORK": "someday", "level": "confidential" }
+  ]
+}

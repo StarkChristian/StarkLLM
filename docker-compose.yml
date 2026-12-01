@@ -20,7 +20,8 @@ services:
       - STARKLLM_ENGINE_BUILD=${STARKLLM_ENGINE_BUILD:-}   # set by the desktop app: which engine files this container was built from
       - TZ=${STARKLLM_TZ:-UTC}   # the PC's time zone (set by the desktop app): "today" and "overdue" follow the user's day
       - STARKLLM_KB_SYNC=${STARKLLM_KB_SYNC:-}   # "OneDrive" etc. when the knowledge base folder is synced to a cloud
-      - STARKLLM_OFFLINE=${STARKLLM_OFFLINE:-}   # 1: the "fully offline" switch of the desktop app is on (nothing leaves this PC)
+      - STARKLLM_OFFLINE=${STARKLLM_OFFLINE:-}   # 1: the "fully offline" switch of the desktop app is on (new connections are refused)
+      - STARKLLM_NETWORK=${STARKLLM_NETWORK:-}   # the connection level of the desktop app: connected, home or confidential
       - OLLAMA_THINK=${OLLAMA_THINK:-false}   # true: let thinking models (qwen3, deepseek-r1) think first
       # Security & Privacy: Disable telemetry globally
       - HF_HUB_DISABLE_TELEMETRY=1
