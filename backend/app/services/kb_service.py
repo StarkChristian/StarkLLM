@@ -35,6 +35,7 @@ except ImportError:
 from app.core.config import settings
 from app.db import models
 from app.db.models import KnowledgeBaseFolder, KnowledgeBaseDocument, KBDocStatus
+from app.core.index_retry import retry_locked
 from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
@@ -263,13 +264,11 @@ class KBService:
             docs = db.query(KnowledgeBaseDocument).filter(KnowledgeBaseDocument.folder_id == folder_id).all()
             if docs:
                 doc_ids = [doc.id for doc in docs]
-                try:
-                    collection = rag_service.get_or_create_kb_collection(user_id)
-                    # Delete by finding all document IDs
-                    collection.delete(where={"document_id": {"$in": doc_ids}})
-                    logger.info(f"Purged {len(doc_ids)} documents from ChromaDB for folder ID {folder_id}")
-                except Exception as e:
-                    logger.warning(f"Failed to purge chunks for deleted folder {folder_id}: {e}")
+                # if this is not possible now, the folder stays and the user can try again: without its records nothing
+                # would ever delete the text (an error was logged and forgotten here)
+                collection = rag_service.get_or_create_kb_collection(user_id)
+                retry_locked(lambda: collection.delete(where={"document_id": {"$in": doc_ids}}))
+                logger.info(f"Purged {len(doc_ids)} documents from ChromaDB for folder ID {folder_id}")
 
             # 2. Delete document records from DB (cascade typically handles this, but we do it explicitly to be safe if cascade isn't set up)
             from app.db.models import forget_documents
@@ -400,10 +399,13 @@ class KBService:
                 logger.info(f"File deleted from disk: {abs_filepath}")
                 try:
                     collection = rag_service.get_or_create_kb_collection(folder.user_id)
-                    collection.delete(where={"document_id": doc_to_delete.id})
+                    retry_locked(lambda: collection.delete(where={"document_id": doc_to_delete.id}), pauses=(0.2, 0.5, 1.0))
                 except Exception as e:
-                    logger.warning(f"Failed to purge chunks for deleted doc {doc_to_delete.id}: {e}")
-                
+                    logger.warning(f"Could not purge the text of deleted document {doc_to_delete.id}, trying again later: {e}")
+                    self._missing_since[doc_to_delete.id] = now - MISSING_SECONDS
+                    waiting = True                          # its record stays until its text is gone
+                    continue
+
                 db.delete(doc_to_delete)
                 deleted_count += 1
                 

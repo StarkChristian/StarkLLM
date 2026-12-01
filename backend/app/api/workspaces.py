@@ -79,6 +79,15 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     log = logging.getLogger(__name__)
     from app.services.rag_service import rag_service
     from app.services.memory_service import memory_service
+    # The search index first: if it cannot be deleted now, nothing is deleted and the user can try again. (It was logged
+    # and forgotten, and the text of the documents stayed in an index that nothing pointed to any more.)
+    from app.core.index_retry import not_there, retry_locked
+    try:
+        retry_locked(lambda: rag_service.vector_client().delete_collection(f"user_{user_id}_workspace_{ws.id}"))
+    except Exception as e:
+        if not not_there(e):
+            log.error(f"The search index of workspace {ws.id} could not be deleted: {e}")
+            raise HTTPException(status_code=503, detail="The search index is in use, so nothing was deleted. Try again in a moment.")
     for d in db.query(models.Document).filter(models.Document.workspace_id == ws.id).all():
         try:
             if d.filepath:
@@ -102,11 +111,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     try:
-        rag_service.vector_client().delete_collection(f"user_{user_id}_workspace_{ws.id}")
-    except Exception as e:
-        log.warning(f"No vector collection to delete for workspace {ws.id}: {e}")
-    try:
-        memory_service.clear_memories(ws.id)
+        retry_locked(lambda: memory_service.clear_memories(ws.id))
     except Exception as e:
         log.warning(f"Could not clear memories of workspace {ws.id}: {e}")
 
