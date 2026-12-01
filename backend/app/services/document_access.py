@@ -80,7 +80,9 @@ def dates(user_id: int, days: int = 30) -> Dict:
     return {"today": today.isoformat(),
             "dates": [{k: d.get(k) for k in ("date", "kind", "time", "amount", "incoming", "filename", "text", "page")} for d in upcoming],
             "possible_scams": [i["filename"] for i in items if i.get("suspicious")],
-            "replaced_letters": [i["filename"] for i in items if i.get("replaced")]}
+            "replaced_letters": [i["filename"] for i in items if i.get("replaced")],
+            # their search index cannot be read: their dates are missing here, not "none"
+            "unreadable_documents": [i["filename"] for i in items if i.get("unreadable")]}
 
 
 def ask(user_id: int, question: str, model: str = None) -> Dict:
