@@ -639,6 +639,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     build,
     ollamaUrl: OLLAMA_URL,
     offline: guard.isOffline(),
+    level: guard.level(),
     kbSync: cloudSync(paths.kb) || '',
     pycache: path.join(native.engineBase(), 'pycache')
   });
@@ -847,7 +848,8 @@ async function startEngine(appUrl, onStatus) {
     // the knowledge base folder is in OneDrive (or another synced folder): the knowledge base page says so
     STARKLLM_KB_SYNC: cloudSync(paths.kb) || '',
     // the "fully offline" switch: the engine starts with it on and refuses every connection except to this PC
-    STARKLLM_OFFLINE: guard.isOffline() ? '1' : ''
+    STARKLLM_OFFLINE: guard.isOffline() ? '1' : '',
+    STARKLLM_NETWORK: guard.level()
   };
   let up = null;
   let builds = [];

@@ -83,6 +83,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   // Settings > Privacy: the fully offline switch of the app and the list of its outgoing connections
   getPrivacy: () => ipcRenderer.invoke('privacy:get'),
   setOffline: (on) => ipcRenderer.invoke('privacy:set-offline', Boolean(on)),
+  // the connection level: "connected", "home" or "confidential" (netlevel.js)
+  setNetworkLevel: (level) => ipcRenderer.invoke('privacy:set-level', String(level)),
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,

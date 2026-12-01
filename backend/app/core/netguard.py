@@ -35,6 +35,8 @@ from urllib.parse import urlparse
 
 import requests
 
+from app.core import netlevel
+
 logger = logging.getLogger(__name__)
 
 DATA_DIR = "data"
@@ -72,7 +74,7 @@ class OfflineBlocked(requests.exceptions.ConnectionError):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# state: the offline switch
+# state: the connection level (netlevel.py); "offline" means any level but "connected"
 # ---------------------------------------------------------------------------------------------------------------
 _lock = threading.RLock()
 _state: Optional[Dict] = None
@@ -86,27 +88,27 @@ def _log_path() -> str:
     return os.path.join(DATA_DIR, LOG_FILE)
 
 
-def _env_offline() -> bool:
-    return os.getenv("STARKLLM_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on")
-
-
 def _load_state() -> Dict:
     global _state
     with _lock:
         if _state is None:
-            data = {}
             try:
                 with open(_state_path(), encoding="utf-8") as f:
-                    data = json.load(f)
+                    text = f.read()
+            except FileNotFoundError:
+                text = None   # nothing saved yet
             except (OSError, ValueError):
-                pass
-            offline = bool(isinstance(data, dict) and data.get("offline"))
-            set_by = data.get("set_by") if offline and isinstance(data.get("set_by"), int) else None
-            _state = {"offline": offline, "set_by": set_by}
-            if _env_offline() and not _state["offline"]:
-                # the desktop app starts the engine offline when the user left the switch on: that sticks. Nobody
-                # signed in did it, so set_by stays None (only the administrator or the desktop app turn it off).
-                _state["offline"] = True
+                text = ""     # there is a state, and it cannot be read: the safe reading
+            data = netlevel.read_state(text)
+            level = data["level"]
+            who = lambda key: data[key] if level != "connected" and isinstance(data.get(key), int) else None  # noqa: E731
+            _state = {"level": level, "set_by": who("set_by"),
+                      "confidential_by": who("confidential_by") if "confidential_by" in data else who("set_by")}
+            wanted = netlevel.from_env(os.environ)
+            if netlevel.rank(wanted) > netlevel.rank(level):
+                # the desktop app starts the engine with the level the user left: that sticks. Nobody signed in did
+                # it, so nobody is kept for it (only the administrator or the desktop app open it again).
+                _state.update(level=wanted, confidential_by=None)
                 _save_state()
         return _state
 
@@ -115,9 +117,14 @@ def _save_state() -> None:
     try:
         os.makedirs(DATA_DIR or ".", exist_ok=True)
         tmp = _state_path() + ".tmp"
-        saved = {"offline": bool(_state["offline"])}
-        if _state["offline"] and _state.get("set_by") is not None:
+        level = _state["level"]
+        saved = {"offline": level != "connected"}
+        if level == "home":
+            saved["level"] = level
+        if level != "connected" and _state["set_by"] is not None:
             saved["set_by"] = _state["set_by"]
+        if level == "confidential" and _state["confidential_by"] != _state["set_by"]:
+            saved["confidential_by"] = _state["confidential_by"]
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(saved, f)
         os.replace(tmp, _state_path())
@@ -126,28 +133,62 @@ def _save_state() -> None:
 
 
 def is_offline() -> bool:
-    return _load_state()["offline"]
+    return _load_state()["level"] != "connected"
+
+
+def level() -> str:
+    """The connection level of the engine: "connected", "home" or "confidential"."""
+    return _load_state()["level"]
+
+
+def set_level(value: str, set_by: Optional[int] = None, only_tighter: bool = False) -> str:
+    """Sets the connection level and returns the level that is in force. set_by is the account that does it (None: the
+    desktop app or the environment). Who closed it first stays the one who did (a second account cannot take it over
+    and then open it); going from home to confidential keeps its own account, see may_open."""
+    if value not in netlevel.LEVELS:
+        raise ValueError(f"unknown connection level: {value!r}")
+    with _lock:
+        state = _load_state()
+        old, new = netlevel.rank(state["level"]), netlevel.rank(value)
+        if only_tighter and new <= old:
+            return state["level"]
+        if old == 0 and new > 0:
+            state["set_by"] = set_by
+        if new == 2 and old < 2:
+            state["confidential_by"] = set_by
+        if new < 2:
+            state["confidential_by"] = None
+        if new == 0:
+            state["set_by"] = None
+        state["level"] = value
+        _save_state()
+        return value
+
+
+def may_open(value: str, account: int) -> bool:
+    """May this account (not the administrator, who always may) go from the level in force to this more open one? Only
+    when it closed every step in between itself."""
+    state = _load_state()
+    old, new = netlevel.rank(state["level"]), netlevel.rank(value)
+    steps = [state["set_by"]] if old >= 1 > new else []
+    if old == 2 > new:
+        steps.append(state["confidential_by"])
+    return all(by is not None and by == account for by in steps)
 
 
 def offline_set_by() -> Optional[int]:
     """The id of the account that turned the switch on; None when it is off, or when it came from STARKLLM_OFFLINE or
     the desktop app on this PC."""
     state = _load_state()
-    return state.get("set_by") if state["offline"] else None
+    return state["set_by"] if state["level"] != "connected" else None
 
 
 def set_offline(value: bool, set_by: Optional[int] = None) -> bool:
-    """Turns the fully offline switch on or off and returns the new state. STARKLLM_OFFLINE=1 at start turns it on.
+    """Turns the fully offline switch on (level "confidential") or off and returns the new state. STARKLLM_OFFLINE=1 at
+    start turns it on.
     set_by is the account that turns it on (None: the desktop app or the environment). Turning on a switch that is
     already on keeps who turned it on first, so a second account cannot take it over and then turn it off."""
-    with _lock:
-        state = _load_state()
-        if value and not state["offline"]:
-            state["set_by"] = set_by
-        elif not value:
-            state["set_by"] = None
-        state["offline"] = bool(value)
-        _save_state()
+    set_level("confidential" if value else "connected", set_by=set_by)
     return is_offline()
 
 
@@ -221,6 +262,22 @@ def classify(host: str) -> str:
     if ip.is_private or ip.is_link_local:
         return "lan"
     return "internet"
+
+
+def _at_home(host: str) -> bool:
+    """Is this device in a home network the user confirmed? Nothing confirms one yet."""
+    return False
+
+
+def refused(host: str, feature: str = "") -> bool:
+    """Does the connection level refuse this feature this host?"""
+    current = level()
+    if current == "connected":
+        return False
+    zone = classify(host)
+    if zone == "lan" and _at_home(host):
+        zone = "home"
+    return not netlevel.allows(current, zone, feature)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -310,7 +367,7 @@ def local_counts() -> Dict[str, int]:
 
 
 def status() -> Dict:
-    return {"offline": is_offline(), "set_by": offline_set_by(), "local_requests": local_counts(),
+    return {"offline": is_offline(), "level": level(), "set_by": offline_set_by(), "local_requests": local_counts(),
             "log_entries": len(entries(100000))}
 
 
@@ -375,7 +432,7 @@ def request(method: str, url: str, *, feature: str, purpose: str = "", via: str 
     shown = via or host  # where the data really goes
     if via:
         port = None
-    if is_offline() and classify(shown) != "this_pc":
+    if refused(shown, feature):
         record(feature, shown, purpose=purpose, scheme=scheme, port=port, method=method, outcome="blocked", bytes_out=0,
                error="offline mode")
         raise OfflineBlocked(shown, feature)
@@ -428,7 +485,7 @@ def delete(url, *, feature, purpose="", via="", **kw):
 def external(feature: str, host: str, *, purpose: str = "", scheme: str = "https", port: int = 443) -> Iterator[Dict]:
     """For a library that makes its own connection (web search, YouTube transcripts, model downloads): refuses while
     offline, otherwise records the connection (its size is not known) and lets the library run."""
-    if is_offline() and classify(host) != "this_pc":
+    if refused(host, feature):
         record(feature, host, purpose=purpose, scheme=scheme, port=port, outcome="blocked", error="offline mode")
         raise OfflineBlocked(host, feature)
     entry = record(feature, host, purpose=purpose, scheme=scheme, port=port, bytes_out=None, bytes_in=None)
@@ -486,7 +543,7 @@ def imap(host: str, port: int, *, security: str, feature: str = "mail_import", p
     if security not in IMAP_SECURITY:
         raise PlainTextRefused("Only encrypted connections (IMAPS or STARTTLS) are allowed.")
     scheme = "imaps" if security == "ssl" else "imap+starttls"
-    if is_offline() and classify(host) != "this_pc":
+    if refused(host, feature):
         record(feature, host, purpose=purpose, scheme=scheme, port=port, outcome="blocked", error="offline mode")
         raise OfflineBlocked(host, feature)
     entry = record(feature, host, purpose=purpose, scheme=scheme, port=port, bytes_out=None, bytes_in=None)
@@ -526,7 +583,7 @@ def _guard_address(sock, address) -> None:
     if classify(host) == "this_pc":
         return
     name = _names.get(host, host)
-    if is_offline():
+    if refused(host, (_ctx.get() or ("",))[0]):
         record("unattributed", name, purpose="Blocked at the socket layer", port=address[1], outcome="blocked",
                error="offline mode")
         raise OfflineBlocked(name, "unattributed")
@@ -549,7 +606,7 @@ def _guarded_connect_ex(self, address):
 
 def _guarded_getaddrinfo(host, *args, **kwargs):
     name = host.decode() if isinstance(host, bytes) else host
-    if name is not None and is_offline() and classify(str(name)) != "this_pc":
+    if name is not None and refused(str(name), (_ctx.get() or ("",))[0]):
         try:
             ipaddress.ip_address(str(name).strip("[]"))  # a number needs no lookup; connect() decides about it
         except ValueError:

@@ -19,7 +19,8 @@ const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
 const { askOfflineChoice } = require('./offline-choice');
-const { desktopKey, setEngineOffline, switchOffline } = require('./engine-offline');
+const { desktopKey, setEngineLevel, switchLevel } = require('./engine-offline');
+const { LEVELS } = require('./netlevel');
 const { createPhoneLink } = require('./phonelink');
 const { qrMatrix } = require('./qr');
 const exportPdf = require('./export-pdf');
@@ -153,13 +154,18 @@ function initApp() {
   connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine });
   for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, null);
   app.on('will-quit', () => mcp.stopAll());
-  const privacyState = () => ({ offline: guard.isOffline(), localCounts: guard.localCounts() });
+  const privacyState = () => ({ offline: guard.isOffline(), level: guard.level(), localCounts: guard.localCounts() });
   ipcMain.handle('privacy:get', (event) => (fromApp(event) ? privacyState() : { error: 'not allowed' }));
   // sets the app and the engine (engine-offline.js); the answer says what the engine did
   ipcMain.handle('privacy:set-offline', async (event, on) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     const r = await switchAppAndEngineOffline(Boolean(on), 'settings');
     return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail };
+  });
+  ipcMain.handle('privacy:set-level', async (event, level) => {
+    if (!fromApp(event) || !LEVELS.includes(level)) return { error: 'not allowed' };
+    const r = await switchAppAndEngineLevel(level, 'settings');
+    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail };
   });
   ipcMain.handle('privacy:log', (event, limit) => (fromApp(event) ? guard.list(Math.min(Number(limit) || 500, 5000)) : { error: 'not allowed' }));
   ipcMain.handle('privacy:clear-log', (event) => {
@@ -664,7 +670,8 @@ function phone() {
           backup: { enabled: Boolean(b.enabled), running: Boolean(b.running), lastSuccess: b.lastSuccess || null, nextDue: b.nextDue || null,
             lastError: b.lastError ? { code: b.lastError.code || 'failed', at: b.lastError.at || null } : null },
           protection: { enabled: Boolean(p.hasKey), passphrase: Boolean(p.passphrase) },
-          offline: guard.isOffline()
+          offline: guard.isOffline(),
+          level: guard.level()
         };
       },
       // phones at the level "manage" (Settings > Phone)
@@ -800,15 +807,18 @@ function createTray() {
 
 // The switch lives in the app and in the engine; Settings and the tray menu set both (engine-offline.js: "offline"
 // wins, and the engine accepts the desktop app with the key derived from its SECRET_KEY, whoever is signed in).
-async function switchAppAndEngineOffline(on, from) {
+const switchAppAndEngineOffline = (on, from) => switchAppAndEngineLevel(on ? 'confidential' : 'connected', from);
+
+async function switchAppAndEngineLevel(level, from) {
+  const on = level !== 'connected';
   if (on) webtask.stopForOffline(); // a web task that runs ends with the switch
   if (on) mcp.stopEverything(); // tool servers end with the offline switch (and read tools allowed for the session)
-  const setEngine = (value) => setEngineOffline({
+  const setEngine = (value, tighten) => setEngineLevel({
     fetchFn: guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', 'Fully offline switch of the engine on this PC'),
-    apiUrl: apiUrl(), key: desktopKey(engineSecret()), on: value
+    apiUrl: apiUrl(), key: desktopKey(engineSecret()), level: value, tighten
   });
-  const r = await switchOffline({ guard, on, setEngine });
-  logLine(`fully offline: ${r.offline ? 'on' : 'off'} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : (r.engine ? 'on' : 'off')}`);
+  const r = await switchLevel({ guard, level, setEngine });
+  logLine(`connection level: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   applyOffline();
   refreshTrayMenu();
   // fully offline closes the phone link; back online, it opens again if the user turned it on

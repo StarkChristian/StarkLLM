@@ -31,12 +31,66 @@ async function engineSet(token, enabled) {
   return res.json();
 }
 
+// ---- the connection levels: connected, home, confidential (backend/app/core/netlevel.py, desktop/netlevel.js) ----
+export const LEVELS = ['connected', 'home', 'confidential'];
+const rank = (level) => (LEVELS.includes(level) ? LEVELS.indexOf(level) : 2);
+export const stricter = (a, b) => (rank(a) >= rank(b) ? a : b);
+// the level an engine or app says; one without levels says only "offline", which is confidential
+const levelOf = (s) => (s ? (LEVELS.includes(s.level) ? s.level : s.offline ? 'confidential' : 'connected') : null);
+
+async function engineSetLevel(token, level) {
+  const res = await fetch('/api/v1/privacy/level', { method: 'PUT', headers: auth(token), body: JSON.stringify({ level }) });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new OfflineSwitchError(res.status === 403 ? 'not_allowed' : 'failed', body.detail || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+// The level that is in force: the stricter one of the engine and the desktop app; the other one is told to follow.
+// -> { level, engine, desktop } (each a level; engine and desktop null when not known)
+export async function readLevel(token) {
+  let engine = null;
+  let app = null;
+  const d = desktop();
+  try { engine = levelOf(await engineStatus(token)); } catch (_) { /* engine not reachable */ }
+  try { if (d && d.getPrivacy) { const p = await d.getPrivacy(); app = p && !p.error ? levelOf(p) : null; } } catch (_) { /* browser */ }
+  const level = stricter(engine || 'connected', app || 'connected');
+  try {
+    if (d && d.setNetworkLevel && ((app && app !== level) || (engine && engine !== level))) {
+      const r = await d.setNetworkLevel(level); // sets the app and, as the owner of this PC, the engine
+      if (r && !r.error) { app = levelOf(r); engine = r.engineLevel || engine; }
+    }
+  } catch (_) { /* tried again at the next reading */ }
+  return { level, engine, desktop: app };
+}
+
+// Sets the level and returns the one in force; throws an OfflineSwitchError like setOffline.
+export async function setLevel(token, level) {
+  const d = desktop();
+  if (d && d.setNetworkLevel) {
+    const r = await d.setNetworkLevel(level);
+    if (!r || r.error) throw new OfflineSwitchError('failed', (r && r.error) || 'no answer from the desktop app');
+    announce(Boolean(r.offline));
+    if (r.engineError) throw new OfflineSwitchError(r.engineError === 'unreachable' ? 'engine_unreachable' : 'failed', r.engineDetail || r.engineError);
+    return levelOf(r);
+  }
+  const s = await engineSetLevel(token, level);
+  announce(levelOf(s) !== 'connected');
+  return levelOf(s);
+}
+
 function announce(offline) {
   window.dispatchEvent(new CustomEvent(OFFLINE_EVENT, { detail: offline }));
 }
 
 // Reads both sides and makes them equal; returns { offline, desktop (bool or null), engine (bool or null) }.
 export async function readOffline(token) {
+  const bridge = desktop();
+  if (bridge && bridge.setNetworkLevel) {
+    const s = await readLevel(token);
+    return { offline: s.level !== 'connected', desktop: s.desktop && s.desktop !== 'connected', engine: s.engine && s.engine !== 'connected' };
+  }
   let engine = null;
   let app = null;
   try { const s = await engineStatus(token); engine = s ? Boolean(s.offline) : null; } catch (_) { /* engine not reachable */ }
