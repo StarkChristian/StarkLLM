@@ -136,4 +136,15 @@ def overview(level: Optional[str] = None, language: str = "en", desktop: bool = 
     wanted = netlevel.known(level) if level else now
     have = parts(language)
     return {"level": now, "shown": wanted, "rows": rows(wanted, have, desktop), "parts": have,
-            "ollama": have["chat_model"]["present"] is not None}
+            "ollama": have["chat_model"]["present"] is not None, "plan": plan(have)}
+
+
+def plan(have: Dict[str, Dict]) -> Dict:
+    """For "Prepare": which models are recommended for this PC, and how much room there is."""
+    from app.services import model_fit
+    from app.services.llm_service import RECOMMENDED_MODELS
+    sizes = {m["name"]: model_fit.parse_size(m.get("size")) for m in RECOMMENDED_MODELS}
+    hw = model_fit.detect_hardware()
+    rec = model_fit.recommendation(hw, sizes)
+    item = lambda name: {"name": name, "bytes": sizes.get(name, 0)}  # noqa: E731
+    return {"chat_model": item(rec["text"]["name"]), "image_model": item(rec["vision"]["name"]), "disk_free": hw.get("disk_free")}

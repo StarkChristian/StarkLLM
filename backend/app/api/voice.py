@@ -4,6 +4,8 @@ import traceback
 import logging
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, BackgroundTasks
 from app.api.auth import get_current_user
+from app.core import netguard
+from app.services import speech_models
 from app.services.voice_service import voice_service, SpeechModelMissing, mark_ai_generated, AI_MARK, available_voices, voice_for_language
 from pydantic import BaseModel
 from typing import Optional
@@ -29,6 +31,22 @@ def remove_file(path: str):
 def voices():
     """The voices that can be spoken here, each with the language it speaks."""
     return {"voices": available_voices()}
+
+
+@router.get("/models")
+def speech_model_status():
+    """The speech models (dictation, meetings): on this PC or not, and whether one is being downloaded."""
+    return speech_models.status()
+
+
+@router.post("/models/{key}/install")
+def install_speech_model(key: str):
+    if key not in speech_models.SPEECH:
+        raise HTTPException(status_code=404, detail="This speech model is not offered.")
+    if netguard.is_offline():
+        raise HTTPException(status_code=409, detail={"code": "offline"})
+    speech_models.start(key)
+    return speech_models.status()
 
 
 @router.post("/transcribe")

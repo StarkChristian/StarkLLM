@@ -128,6 +128,9 @@ rules are in `backend/app/core/netlevel.py` and `desktop/netlevel.js`; one table
   host, an address of this PC and, for an engine in a container, a neighbour on Docker's network count as this PC.
 - Settings > Privacy & network shows what works at the level in force and what is missing on this PC; while connected, it
   shows the same for the closed level (`GET /api/v1/privacy/what-works`, table in `backend/app/services/what_works.py`).
+  Below it, "Prepare" downloads the missing parts one after another while connected (the same downloads as in the model
+  hub and the other settings pages; speech models: feature `speech_model_download`, huggingface.co) and can turn the
+  switch on afterwards, only when everything chosen is here.
 - `privacy.json` keeps `"offline": true` at every level but connected, so an older version stays closed after a
   downgrade. `STARKLLM_NETWORK=connected|home|confidential` sets the level at start, `STARKLLM_OFFLINE=1` alone means
   confidential; neither of them opens a level that was saved as closed.
