@@ -49,3 +49,11 @@ test('web, video, repository and model downloads are off while offline, with a s
   const app = read('App.jsx');
   for (const c of ['<DocumentManager', '<ModelHubModal']) assert.match(app.slice(app.indexOf(c), app.indexOf(c) + 700), /offline=\{offline\}/, c);
 });
+
+test('closing acts at once, opening asks first with the focus on "keep closed"', () => {
+  const p = read('components/PrivacyPanel.jsx');
+  assert.match(p, /const toggle = \(\) => \(offline \? setAsking\(true\) : change\(\)\);/);
+  assert.match(p, /onConfirm=\{change\} onCancel=\{\(\) => setAsking\(false\)\}/);
+  assert.match(p, /cancelLabel=\{t\('Keep closed'\)\}/);
+  assert.match(read('components/ConfirmDialog.jsx'), /onClick=\{onCancel\} data-autofocus/);
+});

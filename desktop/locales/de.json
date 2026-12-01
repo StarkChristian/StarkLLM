@@ -1,7 +1,10 @@
 {
+  "Connect": "Verbinden",
+  "Connect StarkLLM again?": "StarkLLM wieder verbinden?",
   "Fully offline: on (new connections refused)": "Vollständig offline: an (neue Verbindungen werden abgelehnt)",
   "Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this PC is used. Other programs and the operating system are not controlled by this switch.": "Vollständig offline: StarkLLM lehnt neue Verbindungen zum Internet und zu anderen Geräten ab. Keine Update-Prüfung, keine Downloads, keine Websuche, keine Online-KI-Anbieter, kein Handy; es wird nur die KI-Engine auf diesem PC genutzt. Andere Programme und das Betriebssystem steuert dieser Schalter nicht.",
   "Go fully offline": "Vollständig offline",
+  "Keep closed": "Geschlossen lassen",
   "Should StarkLLM be fully offline?": "Soll StarkLLM vollständig offline arbeiten?",
   "StarkLLM — Local AI Desktop": "StarkLLM — Lokale KI für den Desktop",
   "Desktop": "Desktop",
@@ -22,6 +25,7 @@
   "Show All": "Alle einblenden",
   "Undo": "Widerrufen",
   "Redo": "Wiederholen",
+  "Update checks, downloads, web search, online AI and the phone become possible again, as far as you turned them on.": "Update-Prüfung, Downloads, Websuche, Online-KI und das Handy sind dann wieder möglich, soweit Sie sie eingeschaltet haben.",
   "Window": "Fenster",
   "Minimize": "Im Dock ablegen",
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "Sie können das jederzeit unter Einstellungen > Datenschutz & Netzwerk ändern. Dort steht auch alles, womit sich StarkLLM verbindet.",
