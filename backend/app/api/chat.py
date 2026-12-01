@@ -1871,7 +1871,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
 STRICT DOCUMENT RAG MODE
 ═══════════════════════════════════════
 - The user is asking a question about their documents, files, or data.
-- You MUST answer STRICTLY based on the 'Retrieved Workspace Context' provided below{" and the web search results above" if web_answers else ""}.
+- You MUST answer STRICTLY based on the passages from the user's documents below{" and the web search results above" if web_answers else ""}.
 {strict_refusal}
 {tool_rule}- You MUST explicitly cite the source {"(file name or web site)" if web_answers else "filename"} for every claim you make (e.g., "According to [report.pdf]...").
 - Do NOT hallucinate facts, numbers, or details that are not explicitly written in the context.
@@ -1903,7 +1903,7 @@ Each chunk is prefixed with [Document: <filename>] so you know which file it cam
 
 --- Available files in this workspace ---
 {ws_file_list if ws_file_list else "  (none: there are no files in this workspace yet)"}{kb_file_list_section}
---- Retrieved Workspace Context ---
+--- Passages from the user's documents ---
 {ws_block or no_passages}
 {kb_section}
 """
@@ -1938,7 +1938,7 @@ DOCUMENT-AWARE MODE
 
 --- Available files in this workspace ---
 {ws_file_list if ws_file_list else "  (none: there are no files in this workspace yet)"}{kb_file_list_section}
---- Retrieved Workspace Context ---
+--- Passages from the user's documents ---
 {ws_block or no_passages}
 {kb_section}
 """
