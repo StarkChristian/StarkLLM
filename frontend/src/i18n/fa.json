@@ -244,6 +244,7 @@
   "GitHub": "GitHub",
   "GitHub repository queued for indexing!": "مخزن GitHub در صف نمایه‌سازی قرار گرفت!",
   "Give your workspace a name to get started.": "برای شروع، یک نام برای فضای کاری خود انتخاب کنید.",
+  "There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.": "فضای کاری‌ای با نام «{name}» از پیش وجود دارد. می‌توانید این یکی را هم بسازید، اما هر دو در فهرست یکسان دیده می‌شوند.",
   "Global Knowledge Base": "پایگاه دانش سراسری",
   "Global Search (Ctrl+K)": "جستجوی سراسری (Ctrl+K)",
   "Go to Dashboard": "رفتن به پیشخوان",

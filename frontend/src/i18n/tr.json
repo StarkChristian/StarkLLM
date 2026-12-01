@@ -244,6 +244,7 @@
   "GitHub": "GitHub",
   "GitHub repository queued for indexing!": "GitHub deposu dizinleme için sıraya alındı!",
   "Give your workspace a name to get started.": "Başlamak için çalışma alanınıza bir ad verin.",
+  "There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.": "“{name}” adlı bir çalışma alanı zaten var. Bunu da oluşturabilirsiniz, ancak ikisi listede aynı görünür.",
   "Global Knowledge Base": "Genel Bilgi Tabanı",
   "Global Search (Ctrl+K)": "Genel Arama (Ctrl+K)",
   "Go to Dashboard": "Gösterge Paneline Git",

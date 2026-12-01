@@ -244,6 +244,7 @@
   "GitHub": "GitHub",
   "GitHub repository queued for indexing!": "تمت إضافة مستودع GitHub إلى قائمة انتظار الفهرسة!",
   "Give your workspace a name to get started.": "أعطِ مساحة عملك اسمًا للبدء.",
+  "There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.": "توجد بالفعل مساحة عمل باسم «{name}». يمكنك إنشاء هذه أيضًا، لكن الاثنتين تبدوان متشابهتين في القائمة.",
   "Global Knowledge Base": "قاعدة المعرفة العامة",
   "Global Search (Ctrl+K)": "البحث الشامل (Ctrl+K)",
   "Go to Dashboard": "الانتقال إلى لوحة المعلومات",

@@ -244,6 +244,7 @@
   "GitHub": "GitHub",
   "GitHub repository queued for indexing!": "¡Repositorio de GitHub puesto en cola para indexar!",
   "Give your workspace a name to get started.": "Dé un nombre a su espacio de trabajo para empezar.",
+  "There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.": "Ya hay un espacio de trabajo llamado «{name}». Puede crear también este, pero los dos se ven igual en la lista.",
   "Global Knowledge Base": "Base de conocimiento global",
   "Global Search (Ctrl+K)": "Búsqueda global (Ctrl+K)",
   "Go to Dashboard": "Ir al panel",
