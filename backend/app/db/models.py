@@ -542,6 +542,31 @@ def _forget_deleted_documents(session, _context):
         forget_documents(session.connection(), "kb", kb)
 
 
+def fill_missing_days(session) -> int:
+    """The day a document was added is what a date without a year is counted from in a letter without a date
+    (dates_service.letter_dates), so every document needs one that stays. A document of an old version without it gets
+    it once, stored: the day of its file, else the day of the next document added after it, else a day before the list of
+    new letters starts (a document does not become new by this). Returns how many rows were filled."""
+    import os
+    from datetime import timedelta
+    filled = 0
+    for doc in session.query(Document).filter(Document.created_at.is_(None)).order_by(Document.id).all():
+        day = None
+        try:
+            day = datetime.utcfromtimestamp(os.path.getmtime(doc.filepath)) if doc.filepath else None
+        except (OSError, ValueError, OverflowError):
+            pass
+        if day is None:
+            later = (session.query(Document.created_at).filter(Document.id > doc.id, Document.created_at.isnot(None))
+                     .order_by(Document.id).first())
+            day = later[0] if later else datetime.utcnow() - timedelta(days=31)
+        doc.created_at = day
+        filled += 1
+    if filled:
+        session.commit()
+    return filled
+
+
 def forget_orphans(session) -> int:
     """Remove decisions about documents that no longer exist; returns how many rows went."""
     removed = 0

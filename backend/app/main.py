@@ -235,6 +235,17 @@ def on_startup():
             _db.close()
     except Exception as e:
         logger.warning(f"Could not clean up decisions of deleted documents: {e}")
+    try:  # a document without the day it was added gets one, once (what "bis zum 15.12." is counted from)
+        from app.db.models import fill_missing_days
+        from app.db.session import SessionLocal
+        _db = SessionLocal()
+        try:
+            fill_missing_days(_db)
+        finally:
+            _db.close()
+    except Exception as e:
+        import logging as _days_logging
+        _days_logging.getLogger(__name__).warning("Could not fill the day of documents without one: %s", e)
     from app.core.protection import protection
     if protection.enabled:
         # index files created by an earlier run can still hold uncleared memory (app.core.chroma_store)
