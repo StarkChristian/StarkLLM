@@ -47,11 +47,11 @@ for folder in sys.argv[2:]:
             g = c.get(include=["documents", "metadatas", "embeddings"])
             rows = sorted(zip(g["ids"], g["documents"], (json.dumps(m, sort_keys=True) for m in g["metadatas"]), [[round(float(x), 4) for x in e] for e in g["embeddings"]]))
             n = c.count()
-            # the nearest one, and that the search finds exactly the passages that are there (the graph is built anew at
-            # every start, by several threads: the order of equally near ones may differ)
+            # the nearest one, and that the search finds passages that are there, with their text (the graph is approximate
+            # and built anew at every start: two untouched copies differ in a few of the farthest ones)
             found = [c.query(query_embeddings=[[float(k), 2.0, 1.0] + [0.5] * 5], n_results=n) for k in (1, 6, 12)] if n else []
             near = [round(q["distances"][0][0], 3) for q in found]
-            every = all(set(q["ids"][0]) == set(g["ids"]) and all(q["documents"][0]) for q in found) if n <= 600 else True
+            every = all(set(q["ids"][0]) <= set(g["ids"]) and len(q["ids"][0]) >= 0.8 * n and all(q["documents"][0]) for q in found)
             return [n, rows, near, every]
         state[c.name] = read()
         if sys.argv[1] == "write":   # the engine goes on working

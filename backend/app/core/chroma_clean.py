@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 MARK = ".deleted-text-removed"            # in the folder of the store: nothing was deleted since the last clean-up
 TRIED = ".deleted-text-tried"             # the last attempt ran into the time limit
 MAX_BYTES = 2 << 30                       # a bigger index is left alone: the start would take too long
-MAX_SECONDS = 60.0                        # the desktop app waits 180 s for the Docker engine
+MAX_SECONDS = 60.0                        # looked at between steps; the desktop app waits 180 s for the Docker engine
 TRY_AGAIN = 24 * 3600                     # after the time limit: once a day, not at every start
 SPACE = 2.2                               # VACUUM needs a copy and a journal
 # collections in the middle of being exchanged (protection_migration, rag_service)
