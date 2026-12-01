@@ -120,7 +120,7 @@ NEGATIVE = {
 POSITIVE = {
     "by-number": (bill("ZW-2026-0614"), REAL),
     "by-date": ("Hausverwaltung Kurpfalz GmbH\nDatum: 20.10.2026\nNachzahlung 318,40 Euro bis zum 10.12.2026.",
-                "Hausverwaltung Kurpfalz GmbH\nDatum: 05.11.2026\nDiese korrigierte Abrechnung ersetzt die Abrechnung vom 20.10.2026 vollständig. Die übrigen Bedingungen Ihres Vertrags bleiben unverändert."),
+                "Hausverwaltung Kurpfalz GmbH\nDatum: 05.11.2026\nDiese korrigierte Abrechnung ersetzt die Abrechnung vom 20.10.2026 vollständig. Die Nachzahlung beträgt 268,40 Euro. Die übrigen Bedingungen Ihres Vertrags bleiben unverändert."),
     "english": (NEGATIVE["english-address-correction"][0], f"{E}Date: 26 October 2026\nThis corrected invoice replaces invoice ES-2026-3471 of 12 October 2026. Please pay £58.00."),
 }
 

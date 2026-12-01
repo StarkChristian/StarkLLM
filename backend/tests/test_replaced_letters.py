@@ -86,3 +86,13 @@ def test_the_correction_itself_is_never_left_out(index):
     add(n06_zahnarzt=OLD, n07_storno=NEW)
     out = mark("n07-storno.pdf_p0_c0", "n06-zahnarzt.pdf_p0_c1", message="Was steht in n07-storno?")
     assert out[0].get("replaced_by") is None and out[1]["replaced_by"] == "n07-storno.pdf"
+
+
+def test_a_question_in_another_script_gets_the_note_without_the_old_amounts(index):
+    add, mark = index
+    add(n06_zahnarzt=OLD, n07_storno=NEW)
+    out = mark("n06-zahnarzt.pdf_p0_c0", "n06-zahnarzt.pdf_p0_c1",
+               message="\u062f\u0631 n06-zahnarzt \u0686\u0647 \u0622\u0645\u062f\u0647\u061f")
+    old = [r for r in out if r["metadata"]["file_name"] == "n06-zahnarzt.pdf"]
+    assert old and all(r["replaced_by"] == "n07-storno.pdf" and r["asked_for"] and not r.get("replaced_named") for r in old)
+    assert any(r["metadata"]["file_name"] == "n07-storno.pdf" and not r.get("replaced_by") for r in out)

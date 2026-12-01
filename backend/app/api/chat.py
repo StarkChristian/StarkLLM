@@ -333,8 +333,7 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
     number and the amount was left out, and of a letter the question named the address and the bank account remained
     ("06 names no amount and no date"). A replaced letter the question names stays complete and is marked
     ("replaced_named"). Returns the new list."""
-    from app.services.corrections import (INDEX_WORDS, LEAVES_IT_DUE, correction, lists_several, replaces_letter,
-                                          replaces_passage)
+    from app.services.corrections import INDEX_WORDS, correction, lists_several, replaces_letter, replaces_passage
     if not results:
         return results
     try:
@@ -360,7 +359,7 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
                 if whole and not lists_several(whole, other):
                     if replaces_letter(other, whole):
                         return n, True
-                elif not LEAVES_IT_DUE.search(other) and replaces_passage(n["content"], passage):
+                elif replaces_passage(n["content"], passage):
                     return n, False
             return None, False
 
@@ -375,12 +374,20 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
                     out.insert(0, dict(newer))
                     have.add(_source_of(newer))
         asked = named_files.named(message, {_citation_filename(r.get("metadata") or {}) for r in out}) if message else set()
+        from app.services.query_bridge import question_script
+        latin = question_script(message) in (None, "Latin")
         done = set()
         final = []
         for r in out:
             source = _source_of(r)
             by = whole_letters.get(source) or r.get("replaced_by")
             if not by or _citation_filename(r.get("metadata") or {}) not in asked:
+                final.append(r)
+                continue
+            if not latin:
+                # a question in another script: the letter is left out, the prompt only says that it was replaced. With
+                # its amounts in the prompt a small model called them payable in Persian (3 of 9 answers)
+                r["replaced_by"], r["asked_for"] = by, True
                 final.append(r)
                 continue
             r.pop("replaced_by", None)
@@ -1483,6 +1490,7 @@ async def chat(
         # ---- Concurrent Data Fetching (RAG, Web, Memory)
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
 
+        replaced_asked = {}    # {replaced letter named in a question of another script: the letter that replaced it}
         replaced_info = {}     # {replaced letter the question names: the note for the prompt}
         letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
         search_status = {}     # what did not work in the search (rag_service.query_merged)
@@ -1552,6 +1560,8 @@ async def chat(
                 replaced_notes = sorted({f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the "
                                          f"later letter {r['replaced_by']}; its amounts and dates are no longer valid."
                                          for r in ws_res if r.get("replaced_by")})
+                replaced_asked.update({_citation_filename(r.get("metadata") or {}): r["replaced_by"]
+                                       for r in ws_res if r.get("asked_for")})
                 ws_res = [r for r in ws_res if not r.get("replaced_by")]
                 # except a replaced letter the question names: it is what the user asks about
                 for r in ws_res:
@@ -1707,7 +1717,8 @@ async def chat(
             # it names, and yet it is about that letter. The other passages are left out all the same.
             asked = named_files.named(req.message, {_citation_filename(r.get("metadata") or {})
                                                     for r in list(ws_results or []) + list(kb_results or [])})
-            # a replaced letter stays together with the letter that replaced it
+            # a replaced letter stays together with the letter that replaced it (also when only that one is in the prompt)
+            asked |= set(replaced_asked.values())
             asked |= {r["replaced_named"] for r in ws_results or [] if r.get("replaced_named")
                       and _citation_filename(r.get("metadata") or {}) in asked}
             ws_results, kb_results = ([r for r in (results or []) if _citation_filename(r.get("metadata") or {}) in asked]
@@ -2192,6 +2203,9 @@ LANGUAGE & WRITING QUALITY
                             "not answer the question, do not say that the documents do not contain it: say that the search "
                             "did not work fully this time and that the user can ask again in a moment.")
         # the last thing a small model reads: the letter it is asked about is replaced
+        for file, by in sorted(replaced_asked.items()):
+            reminder.append(f"{file} was replaced by {by} and is no longer valid. Begin the answer with that. Give no amount "
+                            f"and no deadline for {file}; what {by} says is valid.")
         asked_replaced = {_citation_filename(r.get("metadata") or {}): r for r in ws_results or [] if r.get("replaced_named")}
         for file, r in sorted(asked_replaced.items()):
             by = r["replaced_named"]

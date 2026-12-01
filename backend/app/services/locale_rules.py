@@ -610,6 +610,80 @@ RULES: Dict[str, Dict[str, str]] = {
         "it": r"rettificativa|rettifica|corretta|sostituisce|annulla e sostituisce|sostituisce e annulla",
         "tr": r"düzeltme|düzeltilmiş|düzeltilen|yerine geçer\w*|yerine geçmektedir",
     },
+    # A bill is replaced (services/corrections.py). Only the verb together with a bill counts: "ersetzt die Rechnung", not
+    # "ersetzt die Zahlungsfrist der Rechnung" or "ersetzen Ihnen die Gebühr zur Rechnung". The number follows ...
+    "replaces_bill": {
+        "de": r"ersetz(?:t|en) (?:(?:die|das|den|der|unsere[nrs]?|ihre[nrs]?|diese[nrs]?|bisherige[nrs]?|vorherige[nrs]?|"
+              r"frühere[nrs]?|alte[nrs]?|fehlerhafte[nrs]?|falsche[nrs]?|ursprüngliche[nrs]?|vorangegangene[nrs]?|"
+              r"vorläufige[nrs]?) ){0,3}\w*(?:rechnung|bescheid)",
+        "en": r"(?:replac(?:es|ing)|supersed(?:es|ing)) (?:(?:the|our|your|any|all|previous|earlier|original|incorrect|old|last|"
+              r"prior|former) ){0,3}(?:\w+ )?(?:bill|invoice|statement)|"
+              r"(?:please )?(?:disregard|do not pay) (?:(?:the|our|your|previous|earlier|original|incorrect|old|last) ){0,3}"
+              r"(?:bill|invoice|statement)",
+        "fr": r"annule et remplace (?:le )?n°|(?:annule(?: et remplace)?|remplace) (?:(?:la|le|les|notre|votre|précédente?|ancienne) ){0,3}(?:facture|relevé)",
+        "es": r"(?:(?:anula y )?(?:sustituye|reemplaza)) (?:a )?(?:(?:la|el|nuestra|su|anterior) ){0,3}(?:factura|recibo)",
+        "it": r"(?:(?:annulla e )?sostituisce(?: e annulla)?) (?:(?:la|il|nostra|vostra|precedente) ){0,3}(?:fattura|bolletta)",
+    },
+    # ... or stands in front of the verb: "Die Rechnung 4711 wird durch diese Rechnung ersetzt", "4711 numaralı faturanın
+    # yerine geçer". (?P<bill>...) is the place where it stands.
+    "bill_replaced": {
+        "de": r"\w*(?:rechnung|bescheid)\b(?P<bill>(?:[^.!?]|\.(?=\S)|(?<=nr)\.)"
+              r"{1,90}?)(?:wird|wurde|ist) (?:hiermit )?(?:storniert und (?:hiermit )?)?durch (?:(?:diese|dieses|die|das|beiliegende|vorliegende|"
+              r"neue|berichtigte|korrigierte|anliegende)[nrs]? ){0,3}\w*(?:rechnung|bescheid|korrektur|schreiben)(?: [\w./-]+){0,6} ersetzt",
+        "en": r"(?:bill|invoice|statement)\b(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)(?:is|was|has been) (?:hereby |now )?"
+              r"(?:cancelled and )?(?:replaced|superseded) by (?:this|the (?:enclosed|attached|new|following)|a new|our new)",
+        "fr": r"(?:facture|relevé)\b(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)(?:est|a été) (?:annulée? et )?remplacée? par "
+              r"(?:la|le|cette|ce|une)",
+        "es": r"(?:factura|recibo)\b(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)(?:queda|es|ha sido) (?:anulad[ao] y )?"
+              r"(?:sustituid[ao]|reemplazad[ao]) por (?:la|el|esta|este)|hemos anulado la factura (?P<bill2>[^.!?]{1,60}?)"
+              r" y emitido la presente en su lugar",
+        "it": r"(?:fattura|bolletta)\b(?P<bill>(?:[^.!?]|\.(?=\S)|(?<=\bn)\.){1,90}?)(?:è|viene|è stata) "
+              r"(?:annullata (?:[^.!?]{1,60} )?e )?sostituita (?:dalla|da)",
+        "tr": r"(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)fatura\w* (?:yerine geç(?:er|mektedir|miştir)|iptal edil\w+ "
+              r"(?:\w+ )?yerine)",
+    },
+    # the letter calls itself a corrected bill
+    "corrected_bill": {
+        "de": r"(?:korrigierte|berichtigte) \w*(?:rechnung|bescheid)|rechnungskorrektur|korrekturrechnung|"
+              r"\w*rechnung \(?korrigiert|korrektur (?:der|zur|ihrer|unserer) \w*rechnung",
+        "en": r"(?:corrected|amended|revised) (?:bill|invoice|statement)|"
+              r"correction (?:of|to) (?:(?:the|your|our) )?(?:bill|invoice|statement)",
+        "fr": r"facture (?:rectificative|rectifiée|corrigée)|(?:correction|rectification) de (?:la|notre|votre) facture",
+        "es": r"factura (?:rectificativa|rectificada|corregida)",
+        "it": r"(?:bolletta|fattura) (?:rettificativa|rettificata|corretta)",
+        "tr": r"düzeltme faturas[ıi]|düzeltilmiş fatura",
+    },
+    # what a corrected bill says about the old one in a further sentence: "Please disregard invoice 4711"
+    "disregard_bill": {
+        "de": r"gegenstandslos|ungültig|storniert|nicht mehr gültig|betrachten|ignorieren",
+        "en": r"disregard|ignore|cancelled|void|no longer valid|do not pay",
+        "fr": r"annulée?|ne tenez pas compte|sans objet", "es": r"anulada|no tenga en cuenta|sin efecto",
+        "it": r"annullata|non tenga conto|non è più valida", "tr": r"iptal|geçersiz|dikkate almayın",
+    },
+    # a "not" in front of, or behind, the words above (languages of locale_data)
+    "not_before": {},
+    "not_behind": {},
+    # a bill the letter names only to say that nothing changes about it
+    "bill_not_meant": {
+        "de": r"nicht betroffen|nicht berührt|bleibt davon unberührt|bleibt wie angegeben", "en": r"not affected|unaffected",
+        "fr": r"pas concernée?|n'est pas affectée?", "es": r"no (?:se ve|está|queda) afectad[ao]", "it": r"non è interessata|resta invariata",
+        "tr": r"etkilenmez|etkilenmemiştir",
+    },
+    # the old bill stays due all the same: a part is credited, it is paid in instalments, or the letter says so
+    "bill_stays_due": {
+        "de": r"teilgutschrift|teilweise gutgeschrieben|teilkorrektur|ratenplan|ratenzahlung\w*|ratenvereinbarung|"
+              r"(?:rechnung|rechnungsbetrag|betrag|forderung)\b[^.]{0,60}?\b(?:bleibt|bleiben|ist weiter(?:hin)?|sind weiter(?:hin)?)\b"
+              r"[^.]{0,40}?(?:bestehen|gültig|fällig|unverändert|zu (?:be)?zahlen)|weiter(?:hin)? zu (?:be)?zahlen",
+        "en": r"partial(?:ly)? credit\w*|part credit|instal?lment plan|(?:paid|payment|pay) (?:in|by) instal?lments|payment plan|"
+              r"(?:invoice|bill|amount)\b[^.]{0,60}?\b(?:remains?|stays?|is still)\b[^.]{0,30}?(?:due|payable|valid|unchanged|unpaid|to be paid)",
+        "fr": r"avoir partiel|correction partielle|échéancier|paiement échelonné|"
+              r"(?:facture|montant|solde)\b[^.]{0,60}?\breste\b[^.]{0,30}?(?:due?|à payer|valable|inchangée?|exigible)",
+        "es": r"abono parcial|plan de pagos|pago a plazos|(?:factura|importe)\b[^.]{0,60}?\b(?:sigue|permanece)\b[^.]{0,30}?"
+              r"(?:pendiente|válid[ao]|sin cambios)",
+        "it": r"nota di credito parziale|rettifica parziale|rateizzazione|piano di pagamento|"
+              r"(?:fattura|bolletta|importo)\b[^.]{0,60}?\b(?:resta|rimane)\b[^.]{0,30}?(?:dovut[ao]|valid[ao]|invariat[ao])",
+        "tr": r"kısmi iade|taksitlendirme|taksit planı|(?:fatura|tutar)\w*[^.]{0,40}?(?:değişmedi|geçerliliğini korur|aynen geçerlidir)",
+    },
     # the label of the customer or account number: the same on every letter of one sender to one customer
     "customer_number_label": {
         "de": r"kundennummer|kunden-nr\.?|kundennr\.?|kunden-nummer|vertragsnummer|vertragskonto|mitgliedsnummer|"
