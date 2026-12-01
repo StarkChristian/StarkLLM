@@ -15,6 +15,7 @@ import { useToast } from './Toast';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
+import { indexingError } from '../utils/indexingError';
 import DialogBox from './DialogBox';
 
 /* --- Formatting Helpers --- */
@@ -894,7 +895,7 @@ export default function DocumentManager({
                     color: '#ef4444',
                     marginBottom: 12,
                   }}>
-                    <strong>{t('Indexing error:')}</strong> {selectedDoc.error_message}
+                    <strong>{t('Indexing error:')}</strong> {indexingError(selectedDoc.error_message)}
                   </div>
                 )}
 
