@@ -251,6 +251,11 @@ def on_startup():
         # index files created by an earlier run can still hold uncleared memory (app.core.chroma_store)
         from app.core.chroma_store import scrub_soon
         scrub_soon(settings.CHROMA_PERSIST_DIRECTORY, delay=1.0)
+    # what deleted documents left in the files of the search index, not while an answer is being written
+    from app.core import chroma_store
+    from app.services.summaries import _wait_until_quiet
+    chroma_store.wait_until_quiet = _wait_until_quiet
+    chroma_store.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY)
     kb_service.start_background_watcher()
     # watched folders for letters: the first look imports what arrived while StarkLLM was closed (2.7, option 8)
     from app.services.watch_service import watcher as _folder_watcher

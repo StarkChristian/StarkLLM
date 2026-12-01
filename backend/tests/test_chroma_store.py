@@ -117,6 +117,7 @@ def test_writes_ask_for_a_clean_up_only_while_protection_is_on(monkeypatch):
     from app.services import protected_collection as pc
 
     calls = []
+    monkeypatch.setattr(chroma_store, "deleted_since_start", False)
     monkeypatch.setattr(chroma_store, "scrub_soon", lambda path, delay=None: calls.append(path))
 
     class Inner:
