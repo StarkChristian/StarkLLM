@@ -296,7 +296,7 @@ def test_without_a_letter_date_the_earliest_date_is_no_deadline():
 @pytest.mark.parametrize("text", [
     "Our invoice of 5 June 2027 over $10.00 is open.", "The meter was read on 5 June 2027.",
     "Please pay by 5 June 2027.", "Due date: 5 June 2027", "On 5 June 2027\nyour car was parked without a ticket.",
-    "by 5 June 2027", "Your letter dated 5 June 2027", "Delivery: 5 June 2027", "Rent $10.00 5 June 2027",
+    "by 5 June 2027", "Meeting 5 June 2027", "Your letter dated 5 June 2027", "Delivery: 5 June 2027", "Rent $10.00 5 June 2027",
     "Information for all the tenants of 5 June 2027 and the neighbours", "\n" + "Line\n" * 20 + "5 June 2027\n" + "Line\n" * 10,
 ])
 def test_dates_that_are_not_the_letters_own(text):
@@ -481,6 +481,15 @@ def test_disagreement_shows_both_and_replaces_nothing():
     assert [(i["field"], i["status"]) for i in items] == [("amount_due", "conflict")]
     assert items[0]["number"] == "400.00" and items[0]["rule"][0]["value"] == "483.88 USD"
     assert S.rule_amount(facts, {1: text})["number"] == "483.88"
+
+
+@pytest.mark.parametrize("a,b,same", [
+    ("Hartnell & Osgo0d Solicitors", "Hartnell & Osgood Solicitors", True), ("STADTWERKE RHEINSTADT", "Stadtwerke Rheinstadt GmbH", True),
+    ("Hartnell Ltd", "Harwell Ltd", False), ("Stadtwerke Rheinstadt", "Stadtwerke Neustadt", False), ("AOK", "AOL", False),
+    ("Rheinstadt", "Finanzamt Rheinstadt Vollstreckungsstelle", False),
+])
+def test_the_same_name_up_to_the_ocr(a, b, same):
+    assert S.same_name(a, b) is same and S.same_name(b, a) is same
 
 
 def test_deadlines_that_do_not_meet_are_a_conflict_and_extra_ones_are_new():
