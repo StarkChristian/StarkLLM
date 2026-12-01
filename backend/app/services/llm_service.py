@@ -159,6 +159,10 @@ RECOMMENDED_MODELS = [
     }
 ]
 
+# the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
+SMALL_MODEL = "qwen3:4b"
+
+
 class ModelNotFoundError(Exception):
     """The requested model is not installed in Ollama."""
 
@@ -315,8 +319,9 @@ def _ollama_error_text(response) -> str:
 def explain_ollama_error(model: str, detail: str, status: int | None = None) -> LLMBackendError:
     if _OUT_OF_MEMORY.search(detail or ""):
         return LLMBackendError(
-            f"Not enough free memory to run model '{model}'. Close other programs, or choose a smaller model "
-            f"(for example run 'ollama pull qwen2.5:3b' and select it in the chat), then try again.",
+            f"Not enough free memory to run model '{model}'. Close other programs, or choose a smaller model"
+            + (f" (for example run 'ollama pull {SMALL_MODEL}' and select it in the chat)" if model != SMALL_MODEL else "")
+            + ", then try again.",
             "out_of_memory", 503,
         )
     where = f" (HTTP {status})" if status else ""
