@@ -671,7 +671,7 @@ function phone() {
             lastError: b.lastError ? { code: b.lastError.code || 'failed', at: b.lastError.at || null } : null },
           protection: { enabled: Boolean(p.hasKey), passphrase: Boolean(p.passphrase) },
           offline: guard.isOffline(),
-          level: guard.level()
+          network_level: guard.level() // not "level": that is what this phone may do (phonelink.js)
         };
       },
       // phones at the level "manage" (Settings > Phone)
