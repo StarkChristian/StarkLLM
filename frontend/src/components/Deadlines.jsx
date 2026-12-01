@@ -17,7 +17,8 @@ import styles from './Deadlines.module.css';
 
 const KIND_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), objection: t('Objection deadline') };
 // the last day to give notice, or to cancel or refuse a renewal, is no payment
-export const kindLabel = (d) => (d.notice || d.cancel ? t('Last day to give notice') : (KIND_LABEL[d.kind] || d.kind));
+// and a refund or credit is money the user gets
+export const kindLabel = (d) => (d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : (KIND_LABEL[d.kind] || d.kind));
 const REMINDER_CHOICES = [7, 3, 1, 0];  // days before; 0 = on the day
 const STATE_CLASS = { overdue: 'stateOverdue', today: 'stateToday', soon: 'stateSoon', upcoming: 'stateUpcoming' };
 

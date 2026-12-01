@@ -74,6 +74,20 @@ export function passwordProblem(password, repeated) {
   return null;
 }
 
+// What the list says about a letter whose bill another document of the package is about: { same: file } when the
+// numbers prove it (the amount is added up once), { maybe: files } when they do not (both are added up), else null.
+// Only documents that are in the package count: the bill of a reminder the user left out is no longer counted.
+export function billNote(row, rows) {
+  if (!row || !row.included) return null;
+  const others = (rows || []).filter((r) => r.included && r.key !== row.key);
+  if (row.bill_group) {
+    const same = others.find((r) => r.bill_group === row.bill_group);
+    if (same) return { same: same.filename };
+  }
+  const maybe = others.filter((r) => (row.possibly_same || []).includes(r.key)).map((r) => r.filename);
+  return maybe.length ? { maybe: maybe.join(', ') } : null;
+}
+
 // How many documents go into the package, per category, and how many stay out.
 export function counts(rows) {
   const byCategory = Object.fromEntries(CATEGORY_IDS.map((c) => [c, 0]));

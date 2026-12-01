@@ -11,7 +11,8 @@ import ModelIntro from './ModelIntro';
 import EmptyState from './EmptyState';
 import { DueReminders } from './Deadlines';
 import { LucyGuide, LucyHelper } from './Lucy';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
+import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
 import { indexUnreadable } from '../utils/indexState';
 
@@ -150,7 +151,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
   };
   // All upcoming dates as a calendar file (Outlook, Google, Apple, phone); made on this PC
   const downloadCalendar = async () => {
-    const res = await fetch('/api/v1/dashboard/dates.ics', { headers: getHeaders() });
+    const res = await fetch(`/api/v1/dashboard/dates.ics?lang=${language()}`, { headers: getHeaders() });
     if (!res.ok) return;
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
@@ -253,7 +254,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                     <span className={styles.dateBody}>
                       <span className={styles.dateMeta}>
                         <span className={KIND_STYLE[d.kind] ? styles[KIND_STYLE[d.kind]] : styles.kindPayment}>
-                          {d.notice || d.cancel ? t('Last day to give notice') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
+                          {d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
                         </span>
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
                         {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
@@ -298,7 +299,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
                     <span className={styles.docWhere}>
                       {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
-                      {doc.added ? ` · ${new Date(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
+                      {doc.added ? ` · ${serverDate(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
                     </span>
                   </button>
                 </li>

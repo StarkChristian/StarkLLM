@@ -416,9 +416,13 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     A question about what to pay or what is due over all letters ("What do I have to pay by the end of the year?")
     gets every letter with its amounts, dates, status and scam flag (payments_overview.overview_block); its letters
     are returned so they become sources of the answer. Any other date question gets the dates list."""
-    from app.api.dashboard import document_dates, index_state
+    from app.api.dashboard import HOME_PAST_DAYS, document_dates, index_state
+    asked = asked_period(message, today or date.today()) if payment_question and message else None
+    # "Was musste ich im Oktober zahlen?": the dates of that month are read too, also the ones marked done
+    more = ({"with_overdue": True, "past_days": max(HOME_PAST_DAYS, (date.today() - asked[0]).days if asked else 0)}
+            if payment_question else {})
     try:
-        engine_today, items, dates = document_dates(db, user_id, workspace_id=workspace_id, include_kb=include_kb)
+        engine_today, items, dates = document_dates(db, user_id, workspace_id=workspace_id, include_kb=include_kb, **more)
     except Exception as e:
         logger.warning(f"dates for the prompt skipped: {e}")
         return "", []
