@@ -18,6 +18,15 @@ function tree(root) {
   for (let grew = true; grew;) { grew = false; for (const [pid, ppid] of rows) if (own.has(ppid) && !own.has(pid)) { own.add(pid); grew = true; } }
   return rows.filter(([pid]) => own.has(pid));
 }
+// the open files of a process by what they are: folders of ids and numbers are one kind
+const kinds = (pid) => {
+  const n = {};
+  for (const l of sh('/usr/sbin/lsof', '-nP', '-F', 'ftn', '-p', String(pid)).split('\n').filter((x) => x.startsWith('n'))) {
+    const k = l.slice(1).replace(os.homedir(), '~').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, '<id>').replace(/->.*/, '->').replace(/:\d+/g, ':<port>').replace(/0x[0-9a-f]+/g, '<n>').slice(0, 110);
+    n[k] = (n[k] || 0) + 1;
+  }
+  return n;
+};
 const files = (pid) => sh('/usr/sbin/lsof', '-nP', '-p', String(pid)).split('\n').length - 1;
 
 await scenario(out, async (start) => {
@@ -42,6 +51,7 @@ await scenario(out, async (start) => {
       engineFiles: files(engine.pid), appFiles: files(app.child.pid), appProcs: t.length, engineProcs: e.length, cacheMB: Math.round(kb(cache) / 1024), dataMB: Math.round(kb(path.join(userData(), 'data')) / 1024) });
   };
   sample();
+  let early = null;
   let nextSample = Date.now() + 60000;
   while (Date.now() < end) {
     app.alive();
@@ -66,8 +76,12 @@ await scenario(out, async (start) => {
       await sleep(3000);
     }
     if (Date.now() > nextSample) { sample(); nextSample += 60000; }
+    if (!early && turn === 8) early = kinds(engineProcesses()[0].pid);
   }
   sample();
+  const late = kinds(engineProcesses()[0].pid);
+  console.log('open files of the engine that became more or fewer since turn 8:');
+  for (const k of Object.keys({ ...early, ...late }).sort((x, y) => Math.abs((late[y] || 0) - (early[y] || 0)) - Math.abs((late[x] || 0) - (early[x] || 0))).slice(0, 14)) if ((late[k] || 0) !== (early[k] || 0)) console.log(`  ${early[k] || 0} -> ${late[k] || 0}  ${k}`);
   fs.writeFileSync(path.join(out, 'samples.json'), JSON.stringify(rows, null, 1));
   console.log(Object.keys(rows[0]).join('\t'));
   for (const r of rows) console.log(Object.values(r).join('\t'));
@@ -81,6 +95,8 @@ await scenario(out, async (start) => {
     say(`${k}: second third ${b.toFixed(1)}, last third ${c.toFixed(1)}`);
     if (c > b * (1 + share) + plus) grown.push(`${k} ${b.toFixed(1)} -> ${c.toFixed(1)}`);
   }
+  const per = (k) => ((mean(rows.slice(-5), k) - mean(rows.slice(third, third + 5), k)) / Math.max(1, rows.at(-3).turns - rows[third + 2].turns)).toFixed(2);
+  say(`per turn after the first third: memory of the engine ${per('engineMB')} MB, open files ${per('engineFiles')}`);
   say(`${MINUTES} minutes, ${turn} turns, ${failed} failed, ${wrong} answers without the amount; quit after ${(await app.quit()).toFixed(1)} s`);
   must(rows.length >= 9, 'too few samples');
   must(turn >= MINUTES / 2, `only ${turn} turns`);
