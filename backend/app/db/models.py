@@ -84,6 +84,8 @@ class Message(Base):
     # JSON {"kb_used", "kb", "ws", "web": [{"title", "url"}]}: the source chips of an answer, shown again when the
     # chat is reopened (they used to exist only in the headers of the live response).
     sources = Column(ProtectedText("messages.sources"), nullable=True)
+    # an answer: the user message it answers (services/answer_runs.py); None for questions and older answers
+    question_id = Column(Integer, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     chat = relationship("Chat", back_populates="messages")

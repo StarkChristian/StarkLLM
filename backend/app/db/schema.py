@@ -21,6 +21,8 @@ ADDED_COLUMNS = [
     "ALTER TABLE document_reviews ADD COLUMN actor_id INTEGER",
     "ALTER TABLE date_choices ADD COLUMN actor_id INTEGER",
     "ALTER TABLE deadline_done ADD COLUMN actor_id INTEGER",
+    # the question an answer belongs to (services/answer_runs.py)
+    "ALTER TABLE messages ADD COLUMN question_id INTEGER",
 ]
 
 
