@@ -173,6 +173,17 @@
     <string name="upload_no_space">Le fichier n\'a pas été envoyé : il n\'y a pas assez d\'espace libre sur cet appareil pour le préparer.</string>
     <string name="queue_full">Le PC est injoignable et %1$s questions attendent déjà. Votre question est toujours dans le champ ; annulez-en une en attente pour la garder.</string>
     <string name="queue_not_kept">Le PC est injoignable et ce téléphone n\'a pas pu garder votre question pour plus tard, par exemple faute d\'espace libre. Elle est toujours dans le champ.</string>
+    <string name="netlevel_title">Niveau de connexion</string>
+    <string name="netlevel_connected">Connecté</string>
+    <string name="netlevel_home">Réseau domestique seulement</string>
+    <string name="netlevel_confidential">Confidentiel</string>
+    <string name="netlevel_connected_note">Ce que vous avez activé peut se connecter</string>
+    <string name="netlevel_home_note">Internet fermé, votre réseau domestique ouvert</string>
+    <string name="netlevel_confidential_note">Les nouvelles connexions depuis ce PC sont refusées</string>
+    <string name="netlevel_scope">Cet interrupteur ne contrôle ni les autres programmes ni le système d’exploitation.</string>
+    <string name="netlevel_home_here">Votre téléphone et les appareils de votre réseau domestique fonctionnent.</string>
+    <string name="netlevel_phone">Ce téléphone peut seulement rendre le niveau plus strict. Pour l\'assouplir, utilisez le PC.</string>
+    <string name="netlevel_last">Dernier connu : %1$s, %2$s</string>
     <string name="appearance">Apparence</string>
     <string name="nav_guide">Aide et guide</string>
     <string name="lucy">Lucy, le robot de StarkLLM</string>

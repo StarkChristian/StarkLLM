@@ -173,6 +173,17 @@
     <string name="upload_no_space">Il file non è stato inviato: su questo dispositivo non c\'è abbastanza spazio libero per prepararlo.</string>
     <string name="queue_full">Il PC non è raggiungibile e ci sono già %1$s domande in attesa. La vostra domanda è ancora nel campo; annullatene una in attesa per conservarla.</string>
     <string name="queue_not_kept">Il PC non è raggiungibile e questo telefono non ha potuto conservare la vostra domanda per dopo, ad esempio perché non c\'è spazio libero. È ancora nel campo.</string>
+    <string name="netlevel_title">Livello di connessione</string>
+    <string name="netlevel_connected">Connesso</string>
+    <string name="netlevel_home">Solo rete di casa</string>
+    <string name="netlevel_confidential">Riservato</string>
+    <string name="netlevel_connected_note">Ciò che avete attivato può connettersi</string>
+    <string name="netlevel_home_note">Internet chiuso, la vostra rete di casa aperta</string>
+    <string name="netlevel_confidential_note">Le nuove connessioni da questo PC sono rifiutate</string>
+    <string name="netlevel_scope">Questo interruttore non controlla gli altri programmi né il sistema operativo.</string>
+    <string name="netlevel_home_here">Il telefono e i dispositivi della rete di casa funzionano.</string>
+    <string name="netlevel_phone">Questo telefono può solo rendere il livello più severo. Per allentarlo, usate il PC.</string>
+    <string name="netlevel_last">Ultimo noto: %1$s, %2$s</string>
     <string name="appearance">Aspetto</string>
     <string name="nav_guide">Aiuto e guida</string>
     <string name="lucy">Lucy, il robot di StarkLLM</string>

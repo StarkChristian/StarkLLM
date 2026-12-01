@@ -121,6 +121,11 @@ class Dictation(private val context: Context) {
     }
 }
 
+/** whether the phone can confirm a person at all (fingerprint, face or its own PIN) */
+fun hasScreenLock(context: Context): Boolean = androidx.biometric.BiometricManager.from(context).canAuthenticate(
+    if (Build.VERSION.SDK_INT >= 30) BIOMETRIC_STRONG or DEVICE_CREDENTIAL else BIOMETRIC_WEAK or DEVICE_CREDENTIAL
+) == androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+
 /**
  * Asks for the fingerprint (or face, or the phone's PIN) before something that matters: unlocking the app, an action on
  * the PC. onOk runs only after the phone confirmed the person.

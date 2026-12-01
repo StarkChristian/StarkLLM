@@ -1,5 +1,11 @@
 package com.starkllm.app.screens
 
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import android.app.Application
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -66,7 +72,7 @@ class StatesTest : ScreenTest() {
         // buttons and headings must be whole; long letters' texts end with "…" by design
         val texts = listOf(R.string.mark_done, R.string.add_to_calendar, R.string.home_photo, R.string.nav_deadlines, R.string.recent_documents,
             R.string.action_backup, R.string.action_offline, R.string.unpair, R.string.add_pc, R.string.app_lock, R.string.reminders,
-            R.string.calendar_auto, R.string.calendar_islamic, R.string.new_chat, R.string.queue_send_again, R.string.copy).map { activity.getString(it) }
+            R.string.calendar_auto, R.string.calendar_islamic, R.string.netlevel_home, R.string.netlevel_confidential, R.string.new_chat, R.string.queue_send_again, R.string.copy).map { activity.getString(it) }
         cutTexts().filter { c -> texts.any { c.endsWith(": $it") } }.forEach { problems += "$name cut: $it" }
     }
 
@@ -89,6 +95,89 @@ class StatesTest : ScreenTest() {
     @Test fun t06_thisPc() = everywhere("pc", false) { a, vm -> ThisPcScreen(Demo.state(level = "manage").copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
     @Test fun t07_settings() = everywhere("settings", false) { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
     @Test fun t08_workspaces() = everywhere("workspaces", false) { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
+
+    private fun withLevel(level: String?, role: String = "manage", actions: List<String> = listOf("backup-now", "go-offline")) =
+        Demo.state(level = role).copy(screen = Screen.ThisPc, pc = com.starkllm.app.data.PcStatus(level = role, actions = if (role == "manage") actions else emptyList(), networkLevel = level))
+
+    @Test fun t24_theLevels() = everywhere("levels", false) { a, vm -> ThisPcScreen(withLevel("home"), vm, a, openDrawer = {}) }
+    @Test fun t25_theLevelsSideways() = everywhere("levels", true) { a, vm -> ThisPcScreen(withLevel("connected"), vm, a, openDrawer = {}) }
+
+    @Test
+    fun t26_theLevelInForceIsMarkedAndOnlyAStricterOneCanBeChosen() {
+        fun check(level: String, role: String, choose: Set<String>) {
+            show { a, vm -> ThisPcScreen(withLevel(level, role), vm, a, openDrawer = {}) }
+            for (l in listOf("connected", "home", "confidential")) {
+                val n = compose.onNodeWithTag("level-$l").performScrollTo()
+                if (l == level) n.assertIsSelected() else n.assertIsNotSelected()
+                if (l == level || l in choose) n.assertIsEnabled() else n.assertIsNotEnabled()
+            }
+            assertTrue("the old button is gone", nodesWithText(activity.getString(R.string.action_offline)).isEmpty())
+            close()
+        }
+        check("connected", "manage", setOf("confidential"))
+        check("home", "manage", setOf("confidential"))
+        check("confidential", "manage", emptySet())
+        for (role in listOf("ask", "work")) check("connected", role, emptySet())
+    }
+
+    @Test
+    fun t27_anOlderPcKeepsItsButtonAndShowsNoLevel() {
+        for (level in listOf(null, "cosmic")) {
+            show { a, vm -> ThisPcScreen(withLevel(level), vm, a, openDrawer = {}) }
+            compose.onNodeWithTag("levels").assertDoesNotExist()
+            assertTrue(nodesWithText(activity.getString(R.string.action_offline)).isNotEmpty())
+            close()
+        }
+    }
+
+    @Test
+    fun t28_confidentialAsksAndNeedsAScreenLock() {
+        val lock = org.robolectric.shadow.api.Shadow.extract<org.robolectric.shadows.ShadowBiometricManager>(
+            app.getSystemService(android.hardware.biometrics.BiometricManager::class.java))
+        lock.setCanAuthenticate(false)
+        show { a, vm -> ThisPcScreen(withLevel("connected").copy(queue = Demo.queue), vm, a, openDrawer = {}) }
+        compose.onNodeWithTag("level-confidential").performScrollTo().performClick()
+        compose.waitForIdle()
+        // the phone of the test has no screen lock: nothing is asked, and it is said why
+        assertTrue(nodesWithText(activity.getString(R.string.action_offline_confirm)).isEmpty())
+        assertEquals(R.string.app_lock_unavailable, vm.state.value.info?.text)
+        close()
+        shadowOf(app.getSystemService(android.app.KeyguardManager::class.java)).setIsDeviceSecure(true)
+        lock.setCanAuthenticate(true)
+        show { a, vm -> ThisPcScreen(withLevel("connected").copy(queue = Demo.queue), vm, a, openDrawer = {}) }
+        compose.onNodeWithTag("level-confidential").performScrollTo().performClick()
+        compose.waitForIdle()
+        assertTrue(nodesWithText(activity.getString(R.string.action_offline_confirm)).isNotEmpty())
+        assertTrue("what waits is said", nodesWithText("${activity.getString(R.string.queue_title)}: 2").isNotEmpty())
+        assertEquals("nothing happened yet", null, vm.state.value.actionRunning)
+        screenshot("level-confirm")
+    }
+
+    @Test
+    fun t29_aPcThatIsNotReachedShowsWhatWasKnownWithTheTime() {
+        val at = System.currentTimeMillis()
+        for ((l, digits) in listOf("de" to "0123456789", "fa" to (0x06F0..0x06F9).joinToString("") { it.toChar().toString() })) {
+            val state = withLevel("home").copy(hello = null, knownLevel = com.starkllm.app.data.KnownLevel(com.starkllm.app.data.NetworkLevel.HOME, at))
+            show(device = FLIP5.replaceFirst("de-", "$l-")) { a, vm -> ThisPcScreen(state, vm, a, openDrawer = {}) }
+            val texts = nodesWithText(activity.getString(R.string.netlevel_home)).flatMap { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text] }.map { it.text }
+            assertTrue("$l $texts", texts.any { t -> t.count { it in digits } >= 3 })
+            compose.onNodeWithTag("levels").assertDoesNotExist()
+            screenshot("level-last-known-$l")
+            close()
+        }
+        // not reached, and nothing known: nothing is claimed
+        show { a, vm -> ThisPcScreen(withLevel(null).copy(hello = null), vm, a, openDrawer = {}) }
+        assertTrue(listOf(R.string.netlevel_home, R.string.netlevel_confidential).all { nodesWithText(activity.getString(it)).isEmpty() })
+    }
+
+    @Test
+    fun t30_homeSaysTheLevelOnlyWhenItIsNotConnected() {
+        show { a, vm -> HomeScreen(withLevel("home").copy(screen = Screen.Home), vm, a, openDrawer = {}, focusAsk = 0) }
+        assertTrue(nodesWithText("· ${activity.getString(R.string.netlevel_home)}").isNotEmpty())
+        close()
+        show { a, vm -> HomeScreen(withLevel("connected").copy(screen = Screen.Home), vm, a, openDrawer = {}, focusAsk = 0) }
+        assertTrue(nodesWithText("· ${activity.getString(R.string.netlevel_connected)}").isEmpty())
+    }
 
     // ---- the app as a whole
 

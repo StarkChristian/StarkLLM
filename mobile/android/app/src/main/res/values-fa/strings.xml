@@ -173,6 +173,17 @@
     <string name="upload_no_space">فایل فرستاده نشد: فضای خالی کافی برای آماده‌کردن آن در این دستگاه نیست.</string>
     <string name="queue_full">رایانه در دسترس نیست و %1$s پرسش از پیش در انتظار است. پرسش شما هنوز در کادر است؛ برای نگه‌داشتن آن، یکی از پرسش‌های در انتظار را لغو کنید.</string>
     <string name="queue_not_kept">رایانه در دسترس نیست و این گوشی نتوانست پرسش شما را برای بعد نگه دارد، مثلاً چون فضای خالی ندارد. پرسش هنوز در کادر است.</string>
+    <string name="netlevel_title">درجهٔ اتصال</string>
+    <string name="netlevel_connected">متصل</string>
+    <string name="netlevel_home">فقط شبکهٔ خانه</string>
+    <string name="netlevel_confidential">محرمانه</string>
+    <string name="netlevel_connected_note">آنچه روشن کرده‌اید می‌تواند وصل شود</string>
+    <string name="netlevel_home_note">اینترنت بسته، شبکهٔ خانهٔ شما باز</string>
+    <string name="netlevel_confidential_note">اتصال تازه به بیرون از این رایانه رد می‌شود</string>
+    <string name="netlevel_scope">برنامه‌های دیگر و سیستم‌عامل زیر فرمان این کلید نیستند.</string>
+    <string name="netlevel_home_here">گوشی و دستگاه‌های شبکهٔ خانهٔ شما کار می‌کنند.</string>
+    <string name="netlevel_phone">این گوشی فقط می‌تواند درجه را سخت‌گیرانه‌تر کند. برای بازتر کردن آن از رایانه استفاده کنید.</string>
+    <string name="netlevel_last">آخرین وضعیت شناخته‌شده: %1$s، %2$s</string>
     <string name="appearance">ظاهر</string>
     <string name="nav_guide">راهنما</string>
     <string name="lucy">Lucy، ربات StarkLLM</string>

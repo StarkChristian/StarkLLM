@@ -1,5 +1,8 @@
 package com.starkllm.app
 
+import com.starkllm.app.data.ROLES
+import com.starkllm.app.data.NetworkLevel
+import com.starkllm.app.data.KnownLevel
 import android.app.Application
 import android.net.ConnectivityManager
 import android.net.Network
@@ -123,6 +126,8 @@ data class UiState(
     val workspaceId: Int = 0,
     val useKnowledgeBase: Boolean = false,
     val pc: PcStatus? = null,
+    /** the connection level the PC said last, and when; null: not known (an older PC, or it was just asked to change) */
+    val knownLevel: KnownLevel? = null,
     val engine: EngineStatus? = null,
     val actionRunning: String? = null,
     val uploading: Boolean = false,
@@ -151,6 +156,8 @@ data class UiState(
     val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
     val canSend: Boolean get() = level == "work" || level == "manage"
     val canManage: Boolean get() = level == "manage"
+    /** the level as the PC says it now; null while it is not reached, or it does not say one */
+    val networkLevel: NetworkLevel? get() = if (hello == null) null else NetworkLevel.of(pc?.networkLevel)
     val workspace: Workspace? get() = workspaces?.firstOrNull { it.id == workspaceId } ?: workspaces?.firstOrNull()
 }
 
@@ -197,7 +204,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         store.current()?.let { link ->
             connect(link)
-            _state.update { it.copy(link = link, links = store.all(), screen = Screen.Home, queue = questions.forPc(link.id)) }
+            _state.update { it.copy(link = link, links = store.all(), screen = Screen.Home, queue = questions.forPc(link.id), knownLevel = prefs.knownLevel(link.id)) }
             refreshAll()
             if (_state.value.queue.isNotEmpty()) waitForPc()
         }
@@ -319,7 +326,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         connect(link)
         _state.update {
             UiState(link = link, links = store.all(), screen = Screen.Home, appLock = it.appLock, reminders = it.reminders, theme = it.theme,
-                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, queue = questions.forPc(link.id))
+                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, queue = questions.forPc(link.id),
+                knownLevel = prefs.knownLevel(link.id))
         }
         prefs.model = null
         prefs.workspaceId = 0
@@ -341,6 +349,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun removePc(id: String) {
+        prefs.setKnownLevel(id, null)
         // another PC than the one in use: what runs for that one goes on
         if (id != _state.value.link?.id) {
             store.remove(id)
@@ -375,6 +384,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         sendWaiting()
         coroutineScope {
             launch { loadDashboard(a) }
+            launch { optional { a.pcStatus() }?.let { statusRead(it) } }
             launch { optional { a.models() }?.let { m -> _state.update { it.copy(models = m) } } }
             launch { loadRecent(a, list) }
         }
@@ -852,8 +862,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (e.problem != Problem.SERVER) throw e
             null
         }
-        if (pc != null) _state.update { it.copy(pc = pc, hello = it.hello?.copy(level = pc.level)) }
+        if (pc != null) statusRead(pc)
         optional { a.engineStatus() }?.let { e -> _state.update { it.copy(engine = e) } }
+    }
+
+    /** The PC's own state: what this phone may do there, and (apart from that) the PC's connection level */
+    private fun statusRead(pc: PcStatus) {
+        val id = _state.value.link?.id ?: return
+        val known = NetworkLevel.of(pc.networkLevel)?.let { KnownLevel(it, System.currentTimeMillis()) }
+        prefs.setKnownLevel(id, known)
+        _state.update { s -> s.copy(pc = pc, knownLevel = known, hello = s.hello?.let { if (pc.level in ROLES) it.copy(level = pc.level) else it }) }
     }
 
     /** runs after the fingerprint was confirmed on the phone (ThisPcScreen) */
@@ -864,7 +882,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val r = a.action(name)
                 _state.update { it.copy(info = Info(actionText(name, r.ok))) }
-                if (name != "go-offline") runCatching { _state.update { it.copy(pc = a.pcStatus()) } }
+                if (name == "go-offline" && r.ok) {
+                    // accepted, not more: what the PC said before is not its level any more, and the next one is not known
+                    _state.value.link?.let { prefs.setKnownLevel(it.id, null) }
+                    _state.update { it.copy(knownLevel = null, pc = it.pc?.copy(networkLevel = null)) }
+                } else if (name != "go-offline") optional { a.pcStatus() }?.let { statusRead(it) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

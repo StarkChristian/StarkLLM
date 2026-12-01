@@ -189,6 +189,9 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                         Column(Modifier.padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(link.pcName, style = MaterialTheme.typography.titleMedium)
                             StatusLine(state)
+                            lastKnownText(state)?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("last-known"))
+                            }
                             val version = pc?.version?.takeIf { it.isNotBlank() } ?: state.hello?.version
                             if (!version.isNullOrBlank()) Text(stringResource(R.string.pc_version, version), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -211,6 +214,10 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                 InfoRow(StarkIcons.Shield, stringResource(R.string.protection), stringResource(if (p.enabled) R.string.protection_on else R.string.protection_off))
             }
             InfoRow(Icons.Filled.Lock, stringResource(R.string.this_phone_may), stringResource(levelText(state.level)))
+            LevelsCard(state) {
+                // without a screen lock nobody could confirm it
+                if (hasScreenLock(activity)) confirmOffline = true else vm.say(R.string.app_lock_unavailable)
+            }
 
             SectionLabel(stringResource(R.string.actions), start = 4.dp)
             if (state.canManage) {
@@ -224,7 +231,8 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     else Icon(StarkIcons.Backup, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_backup), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
                 }
-                OutlinedButton(
+                // an older PC, which does not say its level: the one step it has (the levels above take its place)
+                if (state.networkLevel == null) OutlinedButton(
                     onClick = { confirmOffline = true },
                     enabled = state.actionRunning == null,
                     shape = RoundedCornerShape(14.dp),
@@ -255,15 +263,23 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
         }
     }
     if (confirmOffline) {
+        val levels = state.networkLevel != null
         AlertDialog(
             onDismissRequest = { confirmOffline = false },
-            title = { Text(stringResource(R.string.action_offline), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(stringResource(R.string.action_offline_confirm), style = MaterialTheme.typography.bodyMedium) },
+            title = { Text(stringResource(if (levels) R.string.netlevel_confidential else R.string.action_offline), style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.action_offline_confirm), style = MaterialTheme.typography.bodyMedium)
+                    val waiting = state.queue.count { !it.failed }
+                    if (waiting > 0) Text("${stringResource(R.string.queue_title)}: ${Words.number("$waiting", LocalConfiguration.current.locales[0])}",
+                        style = MaterialTheme.typography.bodyMedium)
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmOffline = false
-                    confirmPerson(activity, confirmTitle, activity.getString(R.string.action_offline)) { vm.runAction("go-offline") }
-                }) { Text(stringResource(R.string.action_offline_go), color = MaterialTheme.colorScheme.error) }
+                    confirmPerson(activity, confirmTitle, activity.getString(if (levels) R.string.netlevel_confidential else R.string.action_offline)) { vm.runAction("go-offline") }
+                }) { Text(stringResource(if (levels) R.string.netlevel_confidential else R.string.action_offline_go), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmOffline = false }) { Text(stringResource(R.string.cancel)) } },
         )

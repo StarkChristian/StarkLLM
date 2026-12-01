@@ -173,6 +173,17 @@
     <string name="upload_no_space">لم يُرسَل الملف: لا توجد مساحة خالية كافية على هذا الجهاز لتحضيره.</string>
     <string name="queue_full">لا يمكن الوصول إلى جهاز الكمبيوتر، وهناك %1$s سؤالًا في الانتظار بالفعل. لا يزال سؤالك في الحقل؛ ألغِ سؤالًا منتظرًا للاحتفاظ به.</string>
     <string name="queue_not_kept">لا يمكن الوصول إلى جهاز الكمبيوتر، ولم يتمكن هذا الهاتف من حفظ سؤالك لوقت لاحق، مثلًا لعدم وجود مساحة خالية. لا يزال السؤال في الحقل.</string>
+    <string name="netlevel_title">مستوى الاتصال</string>
+    <string name="netlevel_connected">متصل</string>
+    <string name="netlevel_home">شبكة المنزل فقط</string>
+    <string name="netlevel_confidential">سري</string>
+    <string name="netlevel_connected_note">ما فعّلته يمكنه الاتصال</string>
+    <string name="netlevel_home_note">الإنترنت مغلق وشبكة منزلك مفتوحة</string>
+    <string name="netlevel_confidential_note">تُرفض الاتصالات الجديدة من هذا الكمبيوتر</string>
+    <string name="netlevel_scope">البرامج الأخرى ونظام التشغيل لا يتحكم فيها هذا المفتاح.</string>
+    <string name="netlevel_home_here">يعمل هاتفك والأجهزة في شبكة منزلك.</string>
+    <string name="netlevel_phone">يمكن لهذا الهاتف جعل المستوى أكثر صرامة فقط. لتخفيفه، استخدم الكمبيوتر.</string>
+    <string name="netlevel_last">آخر ما هو معروف: %1$s، %2$s</string>
     <string name="appearance">المظهر</string>
     <string name="nav_guide">المساعدة والدليل</string>
     <string name="lucy">Lucy، روبوت StarkLLM</string>
