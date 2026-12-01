@@ -41,7 +41,7 @@
   width: 40px;
   height: 40px;
   object-fit: contain;
-  filter: drop-shadow(0 0 12px var(--accent-glow));
+  filter: var(--logo-outline-small) drop-shadow(0 0 12px var(--accent-glow));
 }
 
 .brandName {
