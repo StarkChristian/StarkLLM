@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import StarkLLM
 
 /// Every UI language of StarkLLM is in the app, and every text of the catalog is there in each of them.
 struct LocalizationTests {
@@ -70,6 +71,23 @@ struct LocalizationTests {
                 .replacing("microphone", with: "").replacing(#/>\s*\w+/#, with: "")
             for word in try #require(words[language]) { #expect(!text.contains(word), "\(language) \(key): \(text)") }
         }
+    }
+
+    /// "StarkLLM 2.7.0": iOS isolates the inserted number, so the name must be in the same left-to-right part
+    @Test(arguments: ["ar", "fa"])
+    func aNameAndItsNumberStayTogether(language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        for key in Self.keys {
+            let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+            #expect(!text.contains("StarkLLM %1$@") || text.contains("\u{2066}StarkLLM %1$@\u{2069}"), "\(language): \(key)")
+        }
+        #expect(bundle.localizedString(forKey: "pc_version", value: nil, table: nil).contains("\u{2066}StarkLLM %1$@\u{2069}"))
+    }
+
+    @Test func numbersOfThePcAreInTheDigitsOfTheLanguage() {
+        #expect(L.number("12", locale: Locale(identifier: "fa")) == "\u{6F1}\u{6F2}")
+        #expect(L.number("1200", locale: Locale(identifier: "de")) == "1200" && L.number("2-3", locale: Locale(identifier: "fa")) == "2-3")
     }
 
     @Test func rightToLeftLanguages() {

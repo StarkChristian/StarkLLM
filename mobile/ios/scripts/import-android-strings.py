@@ -85,6 +85,8 @@ RLM = "\u200f"
 def rtl_start(text: str) -> str:
     """A right-to-left text that starts with a Latin word ("StarkLLM ...") would be laid out left to right, because
     iOS takes a paragraph's direction from its first letter. A right-to-left mark in front fixes the direction."""
+    # a name and its number stay together, left to right (iOS isolates the inserted number on its own)
+    text = re.sub(r"(StarkLLM %1\$@)", "\u2066\\1\u2069", text)
     return text if text.startswith(RLM) else RLM + text.replace("\n", "\n" + RLM)
 
 

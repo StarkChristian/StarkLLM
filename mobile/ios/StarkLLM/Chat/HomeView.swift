@@ -8,6 +8,7 @@ struct HomeView: View {
     var onDeadlines: () -> Void = {}
     @State private var path = NavigationPath()
     @State private var input = ""
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -71,7 +72,7 @@ struct HomeView: View {
             .refreshable { await pc.refresh() }
             .navigationTitle(Text("nav_home"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { AskOptions(pc: pc) }
+            .toolbar { AskOptions(pc: pc, withWorkspace: height == .compact) }
             .safeAreaInset(edge: .bottom) { askBar }
             .navigationDestination(for: Workspace.self) { ws in
                 ChatsView(pc: pc, workspace: ws) { path.append($0) }
@@ -85,7 +86,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             NoticeCard(pc: pc)
             UploadCard(pc: pc)
-            if let workspaces = pc.workspaces, let current = pc.workspace {
+            if height != .compact, let workspaces = pc.workspaces, let current = pc.workspace {
                 Menu {
                     Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
                         ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }

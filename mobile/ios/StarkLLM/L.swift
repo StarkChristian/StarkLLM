@@ -12,6 +12,11 @@ enum L {
         ["ar", "fa"].contains(language ?? "") ? "\u{200F}" + text : text
     }
 
+    /// a number the PC sent as text, in the digits of the app's language
+    static func number(_ text: String, locale: Locale = .current) -> String {
+        Int(text).map { $0.formatted(.number.grouping(.never).locale(locale)) } ?? text
+    }
+
     /// between the parts of a list
     static var comma: String { ["ar", "fa"].contains(language ?? "") ? "\u{060C} " : ["zh", "ja"].contains(language ?? "") ? "\u{3001}" : ", " }
 
