@@ -223,13 +223,7 @@ def _migrate_vectors_enable(targets: Targets, counts: dict):
     """Protect the chunk text by copying each collection into a new one and deleting the old one. Updating in
     place would leave the old plain text in ChromaDB's write log (embeddings_queue), which a copy does not."""
     client = targets.chroma_client
-    names = [getattr(c, "name", c) for c in client.list_collections()]
-    for name in [n for n in names if n.endswith(TMP_SUFFIX)]:          # leftovers of an interrupted run
-        base = name[:-len(TMP_SUFFIX)]
-        if base in names:
-            client.delete_collection(name)                              # incomplete copy: start over
-        else:
-            client.get_collection(name).modify(name=base)               # the original was already removed
+    _resolve_leftover_copies(targets)
     for name in [getattr(c, "name", c) for c in client.list_collections()]:
         old = client.get_collection(name)
         docs = old.get(include=["documents"]).get("documents") or []
@@ -241,8 +235,83 @@ def _migrate_vectors_enable(targets: Targets, counts: dict):
         if new.count() < old.count():
             client.delete_collection(name + TMP_SUFFIX)
             raise MigrationError(f"The copy of '{name}' is incomplete.")
+        # the copy is complete. Noted with the original's id before it goes: if the power fails before the copy has its
+        # name and the app makes a new, empty collection there, the next run can tell it from the original.
+        _note_swap(targets.state, name, str(old.id))
         client.delete_collection(name)
         new.modify(name=name)
+        _note_swap(targets.state, name, None)
+
+
+def _note_swap(state: ProtectionState, name: str, original_id: Optional[str]):
+    swaps = dict((state.state().get("migration") or {}).get("vector_swaps") or {})
+    if original_id is None and name not in swaps:
+        return
+    if original_id is None:
+        swaps.pop(name)
+    else:
+        swaps[name] = original_id
+    _progress(state, vector_swaps=swaps)
+
+
+def _rename_orphaned_copies(client) -> int:
+    """Copies whose original is gone already (the power failed between deleting the original and renaming the copy)."""
+    names = [getattr(c, "name", c) for c in client.list_collections()]
+    done = 0
+    for name in [n for n in names if n.endswith(TMP_SUFFIX)]:
+        base = name[:-len(TMP_SUFFIX)]
+        if base not in names:
+            client.get_collection(name).modify(name=base)
+            done += 1
+    return done
+
+
+def _resolve_leftover_copies(targets: Targets):
+    """What an interrupted run left. A copy is deleted only when the original is known to be there; otherwise both are
+    put together, so no passage is lost."""
+    client = targets.chroma_client
+    _rename_orphaned_copies(client)
+    swaps = (targets.state.state().get("migration") or {}).get("vector_swaps") or {}
+    for name in [getattr(c, "name", c) for c in client.list_collections()]:
+        if not name.endswith(TMP_SUFFIX):
+            continue
+        base = name[:-len(TMP_SUFFIX)]
+        copy, there = client.get_collection(name), client.get_collection(base)
+        if base in swaps:
+            original = str(there.id) == swaps[base]
+        else:                                                      # no note: an older version, or the copy is not complete
+            original = set(copy.get(include=[])["ids"]) <= set(there.get(include=[])["ids"])
+        if original:
+            client.delete_collection(name)                         # incomplete copy: start over
+        else:
+            # the app made a new collection under the old name in the meantime: what is in it is newer
+            ids = there.get(include=[])["ids"]
+            for start in range(0, len(ids), BATCH):
+                got = there.get(ids=ids[start:start + BATCH], include=["documents", "metadatas", "embeddings"])
+                b_ids, b_docs, b_meta, b_emb = _convert_batch(targets, got, True, True)
+                if b_ids:
+                    copy.upsert(ids=b_ids, documents=b_docs, metadatas=b_meta, embeddings=b_emb)
+            if copy.count() < there.count():
+                raise MigrationError(f"The copy of '{base}' is incomplete.")
+            client.delete_collection(base)
+            copy.modify(name=base)
+        _note_swap(targets.state, base, None)
+
+
+def finish_interrupted_swaps(client=None) -> int:
+    """At the start, before anything uses the search index: give a finished copy its name if the power failed just
+    before that. Needs no key. Never raises."""
+    try:
+        if client is None:
+            from app.services.rag_service import rag_service
+            client = rag_service.chroma_client
+        done = _rename_orphaned_copies(client)
+        if done:
+            logger.warning("Put %s search collection(s) of an interrupted protection change back in place", done)
+        return done
+    except Exception as e:
+        logger.error("Could not check the search index for an interrupted protection change: %s", e)
+        return 0
 
 
 def _migrate_vectors(targets: Targets, to_protected: bool, counts: dict):
@@ -331,6 +400,10 @@ def safety_copy_path(state: ProtectionState) -> str:
     return os.path.join(state.directory, "pre-migration.db.enc")
 
 
+def damaged_copy_path(state: ProtectionState) -> str:
+    return os.path.join(state.directory, "damaged-database.db.enc")
+
+
 def run(targets: Targets, direction: str, *, rollback_on_error: bool = True,
         on_done: Optional[Callable[[dict], None]] = None) -> dict:
     """Run the migration. Returns the report; raises MigrationError if it could not even start."""
@@ -390,7 +463,15 @@ def run_reverse_after_failure(targets: Targets):
     """Undo a half-done 'enable': convert everything back to plain and switch protection off."""
     counts = {"database": 0, "files": 0, "vectors": 0}
     targets.state.mark_enabled(False)
-    _migrate_database(targets, False, counts)
+    _rename_orphaned_copies(targets.chroma_client)
+    try:
+        _migrate_database(targets, False, counts)
+    except Exception as e:
+        # the database itself is damaged (a value that no longer decrypts): only then the copy from before the migration
+        if database_problem(targets) is None or not restore_database_from_safety_copy(targets):
+            raise
+        logger.error("The database could not be converted back (%s); the copy from before was put back", e)
+        _progress(targets.state, database_from_safety_copy=True)
     _migrate_files(targets, False, counts)
     _migrate_vectors(targets, False, counts)
 
@@ -482,6 +563,7 @@ def _copy_into_chroma(targets: Targets, counts: dict):
 
 
 def _vectors_to_secure(targets: Targets, counts: dict):
+    _rename_orphaned_copies(targets.chroma_client)
     if targets.state.vector_mode() != "secure":             # after the switch only the clean-up is left (a stopped run)
         _copy_into_secure(targets, counts)
         targets.state.set_vector_mode("secure")            # the switch: from now on the encrypted index is used
@@ -529,19 +611,71 @@ def finalize(targets: Targets) -> bool:
     """Delete the safety copy of the database (after the user checked that everything works)."""
     path = safety_copy_path(targets.state)
     existed = os.path.exists(path)
-    if existed:
-        os.remove(path)
+    for copy in (path, damaged_copy_path(targets.state)):
+        if os.path.exists(copy):
+            os.remove(copy)
     _progress(targets.state, safety_copy=False)
     return existed
 
 
+def _problem_in(db_path: str, targets: Targets) -> Optional[str]:
+    """None when the SQLite file is whole and every protected value in it decrypts, otherwise what is wrong."""
+    try:
+        con = sqlite3.connect(db_path, timeout=5)
+        try:
+            found = con.execute("PRAGMA integrity_check").fetchone()[0]
+            if found != "ok":
+                return found
+            for table, col, ctx in protected_columns(targets.base):
+                try:
+                    rows = con.execute(f'SELECT "{col}" FROM "{table}" WHERE "{col}" IS NOT NULL').fetchall()
+                except sqlite3.OperationalError:
+                    continue                                       # a table or column this database does not have
+                for (value,) in rows:
+                    if crypto.is_token(value):
+                        crypto.decrypt_text(targets.state.sub_key("fields"), value, ctx)
+        finally:
+            con.close()
+    except (sqlite3.DatabaseError, crypto.CryptoError) as e:
+        return str(e) or type(e).__name__
+    return None
+
+
+def database_problem(targets: Targets) -> Optional[str]:
+    if targets.engine.url.get_backend_name() != "sqlite" or not targets.engine.url.database:
+        return None
+    return _problem_in(targets.engine.url.database, targets)
+
+
 def restore_database_from_safety_copy(targets: Targets) -> bool:
-    """Put the database copy from before the migration back (last resort; text written since is lost)."""
+    """Put the database copy from before the migration back. Last resort: text written since is lost, so it is used
+    only when the rollback cannot convert the database because the database is damaged (run_reverse_after_failure).
+    The damaged database is kept, encrypted, as damaged-database.db.enc. The copy is checked first and then written by
+    SQLite itself in one transaction: a power cut leaves the old or the new database, and open connections see it."""
     path = safety_copy_path(targets.state)
     if not os.path.exists(path):
         return False
-    data = crypto.decrypt_file_bytes(path, targets.state.sub_key("files"))
-    targets.engine.dispose()
-    with open(targets.engine.url.database, "wb") as f:
-        f.write(data)
-    return True
+    live = targets.engine.url.database
+    fd, tmp = tempfile.mkstemp(dir=targets.state.directory, suffix=".db")
+    os.close(fd)
+    try:
+        with open(tmp, "wb") as f:
+            f.write(crypto.decrypt_file_bytes(path, targets.state.sub_key("files")))
+        problem = _problem_in(tmp, targets)
+        if problem:
+            logger.error("The database copy from before the migration cannot be used: %s", problem)
+            return False
+        targets.engine.dispose()
+        with open(live, "rb") as f:
+            crypto.encrypt_bytes_to_file(damaged_copy_path(targets.state), targets.state.sub_key("files"), f.read())
+        src, dst = sqlite3.connect(tmp), sqlite3.connect(live, timeout=30)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+            src.close()
+        targets.engine.dispose()
+        return True
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)

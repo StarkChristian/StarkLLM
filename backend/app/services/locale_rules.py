@@ -234,9 +234,44 @@ MONTHS = _month_table()
 MONTH_PATTERN = _month_alternation(MONTH_NAMES.items())
 
 
+# The short names ("5 Dec 2026", "15. Dez. 2026", "le 5 déc. 2026"; also without accents). Kept apart from MONTHS: many
+# are words of some language ("set", "ara", "mar", "gen", "may"), so dates_service reads one only with a day beside it
+# and a year (or a word like "by") around it, and nothing else reads them. Arabic, Persian, Chinese and Japanese letters
+# have no short names.
+SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
+    "en": {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10,
+           "nov": 11, "dec": 12},
+    "de": {"jan": 1, "jän": 1, "feb": 2, "mär": 3, "mrz": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9,
+           "okt": 10, "nov": 11, "dez": 12},
+    "fr": {"janv": 1, "jan": 1, "févr": 2, "fév": 2, "mar": 3, "avr": 4, "juil": 7, "sept": 9, "sep": 9, "oct": 10, "nov": 11,
+           "déc": 12},
+    "es": {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "sept": 9, "set": 9,
+           "oct": 10, "nov": 11, "dic": 12},
+    "it": {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "sett": 9, "ott": 10,
+           "nov": 11, "dic": 12},
+    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
+           "ara": 12},
+}
+SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
+                for spelling in (name, strip_accents(name))}
+# short names that are words of their own: never read in a date without a year
+_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett"}
+
+
+def _longest_first(names) -> str:
+    return "|".join(sorted(set(names), key=lambda n: (-len(n), n)))
+
+
+SHORT_MONTH_PATTERN = _longest_first(SHORT_MONTHS)
+SHORT_MONTH_PATTERN_EN = _longest_first(SHORT_MONTH_NAMES["en"])  # "Dec 5, 2026": the month first is English
+SHORT_MONTH_PATTERN_SAFE = _longest_first(n for n in SHORT_MONTHS if n not in _SHORT_WORDS)
+
+
 def month_number(name: str) -> Optional[int]:
     name = name.lower().rstrip(".")
-    return MONTHS.get(name) or MONTHS.get(strip_accents(name)) or MONTHS.get(_ar_key(name))
+    plain = strip_accents(name)
+    return (MONTHS.get(name) or MONTHS.get(plain) or MONTHS.get(_ar_key(name)) or SHORT_MONTHS.get(name)
+            or SHORT_MONTHS.get(plain))
 
 
 # The months of the Solar Hijri calendar (Persian letters: "\u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"), apart from the Gregorian ones: a date with one of them
@@ -246,8 +281,22 @@ JALALI_MONTH_PATTERN = _month_alternation([(c, d["jalali_months"]) for c, d in D
 JALALI_MONTH_NAMES: List[str] = next((d["jalali_month_names"] for d in DATA.values() if d.get("jalali_month_names")), [])
 
 
+# "27 Aban 1405" in Latin letters; the words for month and year that may stand between the month's name and the year, and
+# the weekdays (0 is Monday)
+JALALI_MONTHS_LATIN = {name: number for d in DATA.values() for name, number in (d.get("jalali_months_latin") or {}).items()}
+JALALI_LATIN_PATTERN = "|".join(sorted(JALALI_MONTHS_LATIN, key=len, reverse=True)) or "(?!)"
+JALALI_MONTH_WORD = "|".join(loose(d["jalali_month_word"]) for d in DATA.values() if d.get("jalali_month_word")) or "(?!)"
+JALALI_YEAR_WORD = "|".join(loose(d["jalali_year_word"]) for d in DATA.values() if d.get("jalali_year_word")) or "(?!)"
+_JALALI_WEEKDAYS = {_ar_key(name): number for d in DATA.values() for name, number in (d.get("jalali_weekdays") or {}).items()}
+JALALI_WEEKDAY_PATTERN = _month_alternation([(c, d["jalali_weekdays"]) for c, d in DATA.items() if d.get("jalali_weekdays")]) or "(?!)"
+
+
 def jalali_month_number(name: str) -> Optional[int]:
-    return JALALI_MONTHS.get(_ar_key(name))
+    return JALALI_MONTHS.get(_ar_key(name)) or JALALI_MONTHS_LATIN.get(name.lower())
+
+
+def jalali_weekday(name: str) -> Optional[int]:
+    return _JALALI_WEEKDAYS.get(_ar_key(name))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -348,7 +397,11 @@ CURRENCY_WORDS = {
     "NZD": r"NZD|NZ ?\$", "SEK": r"SEK", "NOK": r"NOK", "DKK": r"DKK", "PLN": r"PLN|zł", "CZK": r"CZK|Kč",
     "HUF": r"HUF", "INR": r"INR|₹|Rs\.?", "CNY": r"CNY|RMB", "BRL": r"BRL|R\$", "MXN": r"MXN",
     "AED": r"AED", "SAR": r"SAR", "IRR": r"IRR",
+    "KWD": r"KWD", "BHD": r"BHD", "OMR": r"OMR", "JOD": r"JOD", "TND": r"TND", "LYD": r"LYD",
 }
+# these count in thousandths: "KWD 12.500" is twelve and a half dinars (dates_service.parse_number). The Iraqi dinar has
+# thousandths on paper only (its prices are whole thousands), so it is not here.
+THREE_DECIMALS = ("KWD", "BHD", "OMR", "JOD", "TND", "LYD")
 for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06cc\u0627\u0644" (IRR), "元" (CNY), "円" (JPY): as written, never loose()
     for _iso, _words in (_d.get("currency") or {}).items():
         _words = "|".join(w.lstrip("~") for w in _words.split("|"))
@@ -844,6 +897,46 @@ SCAM = {
                r"amazon[- ]gutschein\w*|bitcoin\w*|krypto\w*|crypto\w*|western union|moneygram|gift ?cards?|"
                r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buono regalo|carta regalo|ricarica postepay|"
                r"hediye (?:kartı|çeki)|zelle|venmo|cash ?app|wire transfer",
+    # The gift card scam without a word of paying: buy cards and give the sender their codes ("kaufen Sie Google Play
+    # Gutscheinkarten ... senden Sie uns die Codes"). gift_card: the cards; gift_buy: the reader is to buy them;
+    # gift_send: the reader is to give the codes to the sender (never "we send you the code" or "enter the code at the
+    # checkout"); gift_help: help with a card that is being redeemed or does not work, where a shop asks for its code;
+    # gift_not: such a sentence is denied ("senden Sie uns niemals ...").
+    "gift_card": r"gutschein\w*|\w*guthabenkarte\w*|geschenkkarte\w*|prepaid[- ]?karte\w*|\w+[- ](?:geschenk|guthaben)karten?|"
+                 r"google[- ]play(?:[- ]\w+)?|paysafe\w*|itunes\w*|apple[- ](?:gift[- ])?(?:card|karte)\w*|steam[- ](?:card|karte|code)\w*|"
+                 r"gift[- ]?cards?|gift vouchers?|vouchers?|prepaid cards?|"
+                 r"cartes? cadeaux?|cartes? prépayées?|coupons? (?:pcs|transcash|neosurf|toneo)\w*|transcash|neosurf|"
+                 r"tarjetas? (?:de )?regalo|tarjetas? (?:de )?prepago|"
+                 r"buon[oi] regalo|cart[ae] regalo|cart[ae] prepagat[ae]|gift card|"
+                 r"hediye (?:kart|çek)\w*|ön ödemeli kart\w*",
+    "gift_buy": r"kaufen sie|besorgen sie|erwerben sie|(?:zu|müssen sie|sollen sie) (?:kaufen|besorgen|erwerben)|gekauft haben|"
+                r"buy|purchase|pick up|get (?:\w+ ){0,3}from (?:a|any|the) (?:\w+ )?(?:shop|store)|"
+                r"achetez|acheter|procurez[- ]vous|vous procurer|"
+                r"compren?|adquieran?|comprar|adquirir|"
+                r"acquisti|acquistate|acquistare|compri|comprate|comprare|"
+                r"satın al(?:ın|ınız|manız|malısınız|arak|ıp)\w*|temin ed(?:in|iniz|erek|ip)\w*",
+    "gift_send": r"(?:senden|schicken|übermitteln|mailen|nennen|geben|teilen|fotografieren) sie (?:uns|mir)\b.{0,60}?(?:code|pin)\w*|"
+                 r"(?:code|pin)\w*.{0,40}?(?:an uns|an mich|uns|mir) (?:zu )?(?:senden|schicken|übermitteln|mitteilen|durchgeben|nennen)|"
+                 r"(?:senden|schicken|übermitteln) sie .{0,40}?(?:code|pin)\w* .{0,20}?(?:an uns|an mich|an die (?:nummer|adresse)|per (?:sms|whatsapp|e-?mail|telegram))|"
+                 r"(?:send|text|e-?mail|give|tell|read|forward|whatsapp) (?:us|me)\b.{0,60}?(?:codes?|pins?|numbers on the back)|"
+                 r"(?<!we )(?<!will )(?<!to )(?:send|text|e-?mail|give|read|forward|whatsapp) (?!you|it to you).{0,40}?(?:codes?|pins?|numbers on the back) .{0,25}?(?:to (?:us|me|this|the following|our)|by (?:text|sms|whatsapp|e-?mail)|over the phone)|"
+                 r"reply with the .{0,20}?(?:codes?|pins?)|(?:photos?|pictures?) of the (?:\w+ )?codes? to (?:us|me)|"
+                 r"(?:envoyez|transmettez|communiquez|donnez)[- ](?:nous|moi)\b.{0,60}?codes?|(?:nous|me) (?:envoyer|transmettre|communiquer|donner)\b.{0,60}?codes?|"
+                 r"(?:envoyez|transmettez|communiquez) .{0,40}?codes? .{0,25}?(?:par (?:sms|whatsapp|e-?mail|mail|courriel|téléphone)|au (?:numéro|\d)|à l[’']adresse)|"
+                 r"(?:env[ií]e|mande|m[áa]nde|d[ií]ga|comun[ií]que|facil[ií]te)n?(?:nos|me)\b.{0,60}?códigos?|(?:enviar|mandar|comunicar|facilitar)(?:nos|me)\b.{0,60}?códigos?|"
+                 r"(?:env[ií]en?|manden?) .{0,40}?códigos? .{0,25}?(?:por (?:sms|whatsapp|correo|mensaje)|al? (?:número|nosotros|esta dirección))|"
+                 r"(?:ci|mi) (?:invi|mandi|comunichi|fornisca|trasmetta)\w* .{0,60}?codic[ei]|(?:invia|manda|comunica|forni|trasmette)(?:te|r)(?:ci|mi)\b.{0,60}?codic[ei]|"
+                 r"(?:invii|inviate|inviare|mandi|mandate) .{0,40}?codic[ei] .{0,25}?(?:(?:via|per|tramite) (?:sms|whatsapp|e-?mail|telefono)|al numero|all[’']indirizzo)|"
+                 r"(?:kod|şifre)\w* .{0,50}?(?:bize|bana|tarafımıza|whatsapp\w*|sms\w*) .{0,30}?(?:gönderin|gönderme|ilet(?:in|me)|bildirin|bildirme|yollayın|söyleyin)\w*|"
+                 r"(?:bize|bana|tarafımıza) .{0,50}?(?:kod|şifre)\w* .{0,30}?(?:gönderin|gönderme|ilet(?:in|me)|bildirin|bildirme|yollayın|söyleyin)\w*",
+    "gift_help": r"einlös\w*|eingelöst|funktionier\w*|defekt\w*|verloren|ungültig\w*|problem\w*|erstatt\w*|stornier\w*|"
+                 r"redeem\w*|not work\w*|doesn[’']t work|damaged|lost|invalid|refund\w*|"
+                 r"utiliser votre|fonctionne pas|défectueu\w*|perdue?s?|problèmes?|rembours\w*|"
+                 r"canje\w*|no funciona\w*|perdid[oa]s?|problemas?|reembols\w*|"
+                 r"riscatt\w*|non funzion\w*|difettos\w*|smarrit\w*|problem[ai]|rimbors\w*|"
+                 r"çalışmıyor\w*|kullanmak için|kayıp|sorun\w*|iade\w*",
+    "gift_not": r"nicht|kein\w*|niemals|nie|never|not|don[’']t|won[’']t|ne|n[’']|jamais|no|nunca|jamás|non|mai|asla|"
+                r"gönderme(?:yin|yiniz)\w*|iletmeyin\w*|bildirmeyin\w*|paylaşmayın\w*",
     # a gift card / crypto / wire mention after one of these in the same sentence is a warning, not a demand:
     # "We will never ask you to pay with gift cards" (genuine authorities print it)
     "negated": r"\b(?:never|niemals|nie|jamais|nunca|jam[áa]s|asla|hi[çc]bir (?:zaman|şekilde|koşulda)|"

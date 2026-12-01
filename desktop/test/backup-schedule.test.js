@@ -205,3 +205,130 @@ test('a write error while saving leaves no partial file', async () => {
   s.fs = fs;
   assert.ok(real);
 });
+
+// --- settings changed during a run, and a test that says nothing about the copy ------------------------------------
+
+function heldEngine(inner = fakeEngine()) {
+  let open, arrive;
+  const gate = new Promise((r) => { open = r; });
+  const reached = new Promise((r) => { arrive = r; });
+  return { ...inner, reached, open: () => open(), fetchImpl: async (url, opts) => { if (url.endsWith('/create')) { arrive(); await gate; } return inner.fetchImpl(url, opts); } };
+}
+
+test('switched off while a backup runs: it stays off', async () => {
+  const engine = heldEngine();
+  const { s, folder } = setup({ engine });
+  s.configure({ folder, passphrase: PASS });
+  const run = s.runNow();
+  await engine.reached;
+  s.disable();
+  engine.open();
+  assert.strictEqual((await run).ok, true);
+  assert.deepStrictEqual([s.load().enabled, s.status().hasPassphrase, s.nextDue()], [false, false, null]);
+  assert.strictEqual(s.status().lastFile, fs.readdirSync(folder)[0]);   // what the run did is still recorded
+});
+
+test('a folder and a number of copies chosen while a backup runs are kept, also when the run fails', async () => {
+  for (const createError of [undefined, { status: 500, detail: 'broken' }]) {
+    const engine = heldEngine(fakeEngine({ createError }));
+    const { s, folder, clock } = setup({ engine });
+    s.configure({ folder, passphrase: PASS, keep: 2 });
+    const next = tmp('next-');
+    const run = s.runNow();
+    await engine.reached;
+    s.configure({ folder: next, keep: 9, intervalDays: 3 });
+    engine.open();
+    await run;
+    const c = s.load();
+    assert.deepStrictEqual([c.enabled, c.folder, c.keep, c.intervalDays], [true, next, 9, 3]);
+    if (createError) assert.deepStrictEqual([c.lastError, s.nextDue() <= clock.t], [null, true]);   // the new settings are tried at once
+  }
+});
+
+test('more copies to keep, chosen while a backup runs: none of them is removed', async () => {
+  const engine = heldEngine();
+  const { s, folder } = setup({ engine });
+  for (const d of ['01', '02', '03']) fs.writeFileSync(path.join(folder, `starkllm-2026-10-${d}_10-00.starkbackup`), 'x');
+  s.configure({ folder, passphrase: PASS, keep: 1 });
+  const run = s.runNow();
+  await engine.reached;
+  s.configure({ keep: 9 });
+  engine.open();
+  await run;
+  assert.strictEqual(fs.readdirSync(folder).length, 4);
+});
+
+function verifyAnswers(answers) {
+  const inner = fakeEngine();
+  return { ...inner, fetchImpl: async (url, opts) => {
+    if (!url.endsWith('/verify')) return inner.fetchImpl(url, opts);
+    inner.calls.push({ url, opts });
+    const a = answers.shift();
+    if (a === 'gone') throw new Error('ECONNREFUSED');
+    if (a && a.status) return new Response(JSON.stringify({ detail: a.detail }), { status: a.status });
+    return new Response(JSON.stringify({ ok: true, documents: 3, rows: 40, protected: true, size: 28 }), { status: 200 });
+  } };
+}
+
+test('the engine is away when the copy is tested: the copy stays and is tested later, no second backup is made', async () => {
+  for (const answer of ['gone', { status: 401, detail: 'Not authenticated' }, { status: 500, detail: { code: 'locked_files' } }]) {
+    const engine = verifyAnswers([answer, null]);
+    const { s, folder, notes, clock } = setup({ engine });
+    s.configure({ folder, passphrase: PASS });
+    const r = await s.tick();
+    assert.deepStrictEqual([r.ok, r.code], [false, 'copy-not-tested']);
+    const files = fs.readdirSync(folder);
+    assert.strictEqual(files.length, 1);
+    assert.strictEqual(notes.length, 0);
+    assert.strictEqual(s.status().lastSuccess, null);             // not counted as a backup yet
+    assert.strictEqual(await s.tick(), null);
+    clock.t += 1.1 * 3600 * 1000;
+    const again = await s.tick();
+    assert.deepStrictEqual([again.ok, again.file], [true, files[0]]);
+    assert.deepStrictEqual(fs.readdirSync(folder), files);
+    assert.strictEqual(engine.calls.filter((c) => c.url.endsWith('/create')).length, 1);
+    assert.deepStrictEqual([s.status().lastError, s.load().untested], [null, null]);
+  }
+});
+
+test('the copy turns out to be damaged at the later test: it goes and a new one is made', async () => {
+  const engine = verifyAnswers(['gone', { status: 400, detail: { code: 'mismatch' } }, null]);
+  const { s, folder, clock } = setup({ engine });
+  s.configure({ folder, passphrase: PASS });
+  await s.tick();
+  const [first] = fs.readdirSync(folder);
+  clock.t += 2 * 3600 * 1000;
+  assert.strictEqual((await s.tick()).ok, true);
+  const files = fs.readdirSync(folder);
+  assert.strictEqual(files.length, 1);
+  assert.notStrictEqual(files[0], first);
+});
+
+test('a passphrase changed in between does not make the earlier copy bad: it is left alone', async () => {
+  const engine = verifyAnswers(['gone', { status: 403, detail: { code: 'wrong_passphrase' } }, null]);
+  const { s, folder, clock } = setup({ engine });
+  s.configure({ folder, passphrase: PASS });
+  await s.tick();
+  clock.t += 2 * 3600 * 1000;
+  assert.strictEqual((await s.tick()).ok, true);
+  assert.strictEqual(fs.readdirSync(folder).length, 2);
+});
+
+test('"Back up now" makes a backup at once, whatever waits for its test', async () => {
+  const engine = verifyAnswers(['gone', null]);
+  const { s, folder, clock } = setup({ engine });
+  s.configure({ folder, passphrase: PASS });
+  await s.tick();
+  clock.t += 60 * 1000;
+  assert.strictEqual((await s.runNow()).ok, true);
+  assert.strictEqual(fs.readdirSync(folder).length, 2);
+});
+
+test('a copy with the wrong passphrase or that is no backup is still removed right after it was made', async () => {
+  for (const code of ['damaged', 'mismatch', 'wrong_passphrase', 'not_a_backup']) {
+    const { s, folder, notes } = setup({ engine: fakeEngine({ verifyError: { code } }) });
+    s.configure({ folder, passphrase: PASS });
+    assert.strictEqual((await s.runNow()).code, 'copy-failed');
+    assert.deepStrictEqual([fs.readdirSync(folder), notes.length], [[], 1]);
+  }
+});
