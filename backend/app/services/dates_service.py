@@ -291,6 +291,9 @@ PAY_VERB = compiled("pay_verb")
 VALID_UNTIL = compiled("valid_until")
 SET_FOR, SET_YOUR, COMES_ON = compiled("set_for"), compiled("set_your"), compiled("comes_on")
 CALLED_OFF, MOVED = compiled("called_off"), compiled("moved")
+OFF_FIRST, OFF_AROUND, OFF_NOT, OFF_IF = (compiled(name) for name in ("off_first", "off_around", "off_not", "off_if"))
+OLD_DAY, NEW_DAY = compiled("old_day", WB + r"(?:{})\s*$"), compiled("new_day", WB + r"(?:{})\s*$")
+OLD_AFTER, NEW_AFTER = compiled("old_after", r"\s*(?:{})"), compiled("new_after", r"\s*(?:{})")
 ORGANISATION, ADDRESSEE = compiled("organisation"), compiled("addressee")
 SALUTATION = compiled("salutation", WB + r"(?:{})")
 # "ab dem 01.02.2027 beträgt Ihr Beitrag …": the day something changes, not something to do or pay
@@ -846,16 +849,74 @@ def _has_clock(sentence: str, end: int) -> bool:
 def _set_for(sentence: str) -> bool:
     """Something is set for the reader ("we have booked your eye check for ...") or somebody comes: with a day and a time
     of day, an appointment. A concert, an opening time or a power cut is none."""
-    return bool(COMES_ON.search(sentence) or (SET_FOR.search(sentence) and SET_YOUR.search(sentence)))
+    return bool(COMES_ON.search(sentence) or (SET_YOUR.search(sentence) and (
+        SET_FOR.search(sentence) or MOVED.search(sentence))))
 
 
-def _called_off(sentence: str, last: bool) -> bool:
-    """The appointment of the sentence does not take place, or not on this day ("... on 4 December is moved to 8 December":
-    the last day counts)."""
-    if MOVED.search(sentence):
-        return not last
-    m = CALLED_OFF.search(sentence)
-    return bool(m) and not re.search(r"(?<!\w)(?:if|unless|falls|wenn|si|se|sofern)(?!\w)", sentence[:m.start()], re.IGNORECASE)
+# an article between a date and the words behind it starts a subject of its own ("... takes place, the course is cancelled")
+_OWN_SUBJECT = re.compile(r"(?<!\w)(?:the|a|an|our|der|die|das|ein|eine|unser\w*|le|la|les|un|une|notre|el|los|las|una|il|lo|i|gli)(?!\w)",
+                          re.IGNORECASE)
+# what parts the cancelling words from a date: another clause or sentence, "and", "but"
+_CLAUSE_END = re.compile(r"[,;:\u060c，；、。()（）]|[.!?](?:\s|$)|(?<!\w)(?:and|but|while|und|aber|sondern|although|because|obwohl|weil|da|et|mais|y|pero|e|ma|ve|ama|"
+                         r"ancak|\u0648|\u0627\u0645\u0627|\u0648\u0644\u06cc)(?!\w)", re.IGNORECASE)
+_CLOCK_TAIL = re.compile(r"(?:\s*(?:uhr|h)(?!\w))?(?:\s*(?:and|und|et|y|e|bis|to|[-–])\s*\d{1,2}[:.h]\d{2}(?:\s*uhr)?)?", re.IGNORECASE)
+
+
+def _with_clock(sentence: str, end: int) -> int:
+    """Where a date that ends at `end` ends with its time of day ("4 December 2026, between 9:00 and 11:00")."""
+    if not _has_clock(sentence, end):
+        return end
+    clock = TIME_OF_DAY.search(sentence, end, end + 60)
+    return _CLOCK_TAIL.match(sentence, clock.end()).end() if clock else end
+
+
+def _called_off_days(sentence: str, spans: list) -> set:
+    """The starts of the dates (spans: (start, end) of every date in the sentence) whose appointment does not take place. A
+    lost appointment is worse than a cancelled one that is shown, so only when the words are sure: the cancelling words
+    stand with that date in one clause, not negated and not conditional; of a moved appointment the day after "from",
+    "instead of" or "previously" goes, and the other, with "to" or "new" in front of it, stays. When unsure, all stay."""
+    spans = sorted((start, _with_clock(sentence, end)) for start, end in spans)
+    off = set()
+    moved = MOVED.search(sentence)
+    if moved and len(spans) > 1 and not OFF_NOT.search(sentence[max(0, moved.start() - 14):moved.start()]) \
+            and not OFF_IF.search(sentence[:moved.start()]):
+        old, new = [], []
+        for start, end in spans:
+            lead, behind = sentence[max(0, start - 34):start], sentence[end:end + 12]
+            if OLD_DAY.search(lead) or OLD_AFTER.match(behind):
+                old.append(start)
+            elif NEW_DAY.search(lead) or NEW_AFTER.match(behind):
+                new.append(start)
+        if new and not old:  # "your appointment on the 4th has been rescheduled to the 8th"
+            old = [start for start, _ in spans if start < new[0] and start not in new]
+        if len(old) < len(spans):
+            off.update(old)
+    for m in [*CALLED_OFF.finditer(sentence), *OFF_FIRST.finditer(sentence), *OFF_AROUND.finditer(sentence)]:
+        words, around = m.group(0), m.re is OFF_AROUND
+        held = re.search(r"(?:not|nicht|pas|no|non) (?:take|statt|stattfinden|lieu|tendr|avr)", words, re.IGNORECASE)
+        if not held and (OFF_NOT.search(words) or OFF_NOT.search(sentence[max(0, m.start() - 14):m.start()])
+                         or OFF_NOT.match(sentence, m.end())):
+            continue
+        clause = sentence[:m.start()]
+        for stop in re.finditer(r"[;。]|[.!?]\s", sentence[:m.start()]):
+            clause = sentence[stop.end():m.start()]
+        if OFF_IF.search(clause) or re.match(r"[^。]{0,4}(?:場合|なら)", sentence[m.end():]):
+            continue
+        for start, end in spans:
+            if end <= m.start():
+                between = sentence[end:m.start()]
+                if _OWN_SUBJECT.search(between):
+                    continue
+            elif m.end() <= start and OFF_FIRST.search(words):
+                between = sentence[m.end():start]
+            elif around and m.start() < start and end < m.end():
+                between = sentence[m.start():start]
+            else:
+                continue
+            if len(between) <= 60 and not _CLAUSE_END.search(between) and not any(
+                    start < other < m.start() or m.end() <= other < start for other, _ in spans):
+                off.add(start)
+    return off
 
 
 def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None,
@@ -908,6 +969,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                                  weekday_before(sentence, m.start()))
                 if when and when >= letter_day:
                     matches.append((m, when))
+        off = _called_off_days(sentence, [x[0].span() for x in matches if x[1]])
         # "Ihre Kündigung zum 31.12.2026 muss uns bis zum 30.11.2026 vorliegen": with several dates, the one right after
         # "bis zum" / "by" is the deadline, the others only describe it
         marked = [x for x in matches if BY_DATE.search(sentence[max(0, x[0].start() - 22):x[0].start()])
@@ -936,7 +998,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             time_of_day = _clock(clock) if clock else None
             # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
             # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
-            if PERIOD_END.search(before[-30:]):
+            new_day = bool(off) and m.start() not in off and bool(MOVED.search(sentence))
+            if PERIOD_END.search(before[-30:]) and not new_day:
                 continue
             if PERIOD_LABEL.search(before[-40:]) and not BY_DATE.search(before[-22:]):
                 continue
@@ -977,8 +1040,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "payment"
             else:
                 continue
-            if kind == "appointment" and _called_off(sentence, m.start() == max(x[0].start() for x in matches)):
-                continue  # cancelled: nothing to go to
+            if kind == "appointment" and m.start() in off:
+                continue  # cancelled, or moved to another day
             if kind in ("deadline", "payment") and not notice and not pays and VALID_UNTIL.search(ctx):
                 continue  # "le prix est fixe jusqu'au 31/12/2027": how long the price runs
             # the label above a sentence that starts with the date says what it is for: "継続されない場合" /
