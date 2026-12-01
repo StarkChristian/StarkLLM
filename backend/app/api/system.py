@@ -27,12 +27,18 @@ def is_admin(user: models.User, db) -> bool:
     return user.id == db.query(func.min(models.User.id)).scalar()
 
 
-def require_admin(current_user: models.User = Depends(get_current_user), db=Depends(get_db)) -> models.User:
-    """The instance owner (first registered account) is the only administrator.
-    Backup/restore expose or replace the data of ALL users, so ordinary accounts must not reach them."""
-    if not is_admin(current_user, db):
-        raise HTTPException(status_code=403, detail="Only the instance administrator may use backup/restore.")
-    return current_user
+def admin_only(detail: str):
+    """A dependency that lets only the administrator through. detail: what the others are told; it names what they
+    wanted to do (an account that asked for a reading language was told about backup/restore)."""
+    def dependency(current_user: models.User = Depends(get_current_user), db=Depends(get_db)) -> models.User:
+        if not is_admin(current_user, db):
+            raise HTTPException(status_code=403, detail=detail)
+        return current_user
+    return dependency
+
+
+# Backup/restore expose or replace the data of ALL users, so ordinary accounts must not reach them.
+require_admin = admin_only("Only the instance administrator may use backup/restore.")
 
 
 def _validate_backup_db(path: str) -> None:

@@ -16,6 +16,8 @@ from app.api.auth import get_current_user
 from app.core.config import settings
 from app.db import models
 from app.db.session import get_db
+from app.core.index_retry import IndexBusy, answer
+from app.core.protection import ProtectionLocked
 from app.services.kb_service import kb_service
 from app.services.rag_service import rag_service
 
@@ -199,6 +201,14 @@ def browse_directory(
     )
 
 
+def _same_folder(a: str, b: str) -> bool:
+    """The disk says whether two paths are the same folder; a folder that is not there is the same as no other."""
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return False
+
+
 @router.post("/folders", response_model=FolderResponse, status_code=201)
 def register_folder(
     body: FolderCreate,
@@ -260,11 +270,12 @@ def register_folder(
     if not os.path.isdir(folder_path_cleaned):
         raise HTTPException(status_code=400, detail=f"'{folder_path_cleaned}' is a file, not a folder.")
 
-    # Prevent duplicate registrations of the same path for the same user
-    existing = db.query(models.KnowledgeBaseFolder).filter(
-        models.KnowledgeBaseFolder.user_id == current_user.id,
-        models.KnowledgeBaseFolder.folder_path == folder_path_cleaned
-    ).first()
+    # Prevent duplicate registrations of the same folder for the same user, also under another spelling of its path (upper
+    # case or another Unicode form on a disk that does not tell them apart, a trailing slash, "..", a link): its files
+    # would be indexed twice
+    own = db.query(models.KnowledgeBaseFolder).filter(models.KnowledgeBaseFolder.user_id == current_user.id).all()
+    existing = next((f for f in own if f.folder_path == folder_path_cleaned), None) \
+        or next((f for f in own if _same_folder(f.folder_path, folder_path_cleaned)), None)
 
     if existing:
         # If it was deactivated/paused, we can reactivate it or notify
@@ -291,7 +302,7 @@ def register_folder(
 
 
 
-@router.delete("/folders/{folder_id}", status_code=204)
+@router.delete("/folders/{folder_id}")
 def delete_folder(
     folder_id: int,
     db: Session = Depends(get_db),
@@ -304,11 +315,15 @@ def delete_folder(
         success = kb_service.delete_folder(db=db, folder_id=folder_id, user_id=current_user.id)
         if not success:
             raise HTTPException(status_code=400, detail="Failed to delete folder.")
+    except (HTTPException, ProtectionLocked):
+        raise
+    except IndexBusy as e:
+        raise HTTPException(status_code=503, detail=answer(e))
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail="An error occurred while deleting the folder.")
-    return None
+    return {"status": "deleted", "index": "later" if success == "later" else "deleted"}
 
 
 
@@ -438,7 +453,7 @@ async def index_document(
         )
 
     # Index document
-    success = await asyncio.to_thread(kb_service.index_document, db=db, document_id=document_id)
+    success = await asyncio.to_thread(kb_service.index_document, db=db, document_id=document_id, rebuild=True)
     if success:
         return IndexDocumentResponse(
             status="success",

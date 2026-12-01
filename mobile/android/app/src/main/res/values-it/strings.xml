@@ -94,7 +94,8 @@
     <string name="dictation_empty">Non è stato capito nulla. Tenete premuto il pulsante mentre parlate.</string>
     <string name="action_backup_done">Il backup sul PC è fatto e verificato.</string>
     <string name="action_backup_failed">Il backup sul PC non è riuscito. Guardate Impostazioni &gt; Backup sul PC.</string>
-    <string name="action_offline_done">StarkLLM sul PC è ora completamente offline. Il telefono lo raggiungerà di nuovo quando lo riattiverete sul PC.</string>
+    <string name="action_offline_started">Il PC sta passando StarkLLM completamente offline. Verificatelo sul PC.</string>
+    <string name="action_offline_failed">StarkLLM sul PC non è passato offline. Guardate Impostazioni &gt; Privacy e rete sul PC.</string>
     <string name="state_overdue">Scadute</string>
     <string name="state_today">Oggi</string>
     <string name="state_soon">Questa settimana</string>

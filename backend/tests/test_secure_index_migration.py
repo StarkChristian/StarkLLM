@@ -294,7 +294,7 @@ def test_upload_search_facts_and_memory_with_the_encrypted_index(env, monkeypatc
 def test_move_the_index_over_http_with_a_dry_run_first(env, monkeypatch):
     import time
     from app.api.auth import get_current_user
-    from app.api.system import require_admin
+    from app.api.protection import require_admin
 
     class Admin:
         id = 1

@@ -273,6 +273,12 @@ class MemoryService:
         """Delete every memory and suggestion of a workspace."""
         self.memory_collection.delete(where={"workspace_id": workspace_id})
 
+    @staticmethod
+    def clear_memories_later(workspace_id: int):
+        """The memories of a deleted workspace could not be deleted now: noted, the next start does it."""
+        from app.core import index_deletions
+        index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, "long_term_memory", "workspace_id", [workspace_id])
+
     # ------------------------------------------------------------------------------------------------ suggestions
     def suggest_from_conversation(self, messages: Iterable, workspace_id: int, chat_id: Optional[int] = None) -> int:
         """Background task of the chat: suggest facts worth keeping. They are stored as suggestions, never as memory:

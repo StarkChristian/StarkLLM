@@ -1,6 +1,10 @@
+import logging
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
 from app.core.config import settings
+logger = logging.getLogger(__name__)
+
 # A restore that could not be put in place while the engine ran (locked files) is finished now, before anything
 # opens the database or the vector store.
 try:
@@ -9,9 +13,22 @@ try:
     if _restored and _restored.get("data_key"):
         from app.core.protection import protection as _protection
         _protection.set_key(__import__("base64").b64decode(_restored["data_key"]))
-except Exception as _e:  # never stop the engine from starting
-    import logging as _logging
-    _logging.getLogger(__name__).error("Pending restore could not be applied: %s", _e)
+except Exception as _e:
+    logger.error("Pending restore could not be applied: %s", _e)
+    # never stop the engine from starting, with one exception: part of the data is not in its place and could not be
+    # moved (files in use). Started now, the app would show an empty database and the user would begin again in it.
+    if getattr(_e, "code", "") == "restore_incomplete":
+        raise
+
+# What deleted documents left in the files of the search index is removed here, while nothing has opened it yet
+# (importing app.api opens it).
+try:
+    from app.core import chroma_clean as _chroma_clean
+    from app.core.protection import protection as _protection_state
+    _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
+                                 protection_state=_protection_state.state())
+except Exception as _e:
+    logger.error("The search index was not cleaned: %s", _e)
 
 from app.db.session import engine, Base
 from app.api import api_router
@@ -21,32 +38,9 @@ from sqlalchemy.exc import StatementError
 from app.services import vault
 import os
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
-
-# Add columns to existing tables if they don't exist
-from sqlalchemy import text
-_migrations = [
-    "ALTER TABLE chats ADD COLUMN folder_id INTEGER REFERENCES chat_folders(id) ON DELETE SET NULL",
-    "ALTER TABLE workspaces ADD COLUMN system_prompt TEXT",
-    "ALTER TABLE messages ADD COLUMN feedback TEXT",
-    "ALTER TABLE documents ADD COLUMN summary_status TEXT",
-    # shared household workspaces (services/household.py)
-    "ALTER TABLE workspaces ADD COLUMN shared INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE workspaces ADD COLUMN key_version INTEGER",
-    "ALTER TABLE chats ADD COLUMN user_id INTEGER",
-    "ALTER TABLE chat_folders ADD COLUMN user_id INTEGER",
-    "ALTER TABLE documents ADD COLUMN added_by INTEGER",
-    "ALTER TABLE document_reviews ADD COLUMN actor_id INTEGER",
-    "ALTER TABLE date_choices ADD COLUMN actor_id INTEGER",
-    "ALTER TABLE deadline_done ADD COLUMN actor_id INTEGER",
-]
-for _sql in _migrations:
-    try:
-        with engine.begin() as conn:
-            conn.execute(text(_sql))
-    except Exception:
-        pass  # Column already exists or table doesn't exist
+# Create database tables, and add columns to existing tables if they don't exist
+from app.db.schema import ensure_schema
+ensure_schema(engine)
 
 # Decrypted scratch copies of protected documents never survive a restart
 vault.wipe_temp()
@@ -221,6 +215,23 @@ app.include_router(mcp_server_router, tags=["MCP server"])
 
 from app.services.kb_service import kb_service
 
+def _settle_index_deletions():
+    import time
+    from app.core import index_deletions
+    from app.core.protection import protection
+    if not os.path.exists(os.path.join(settings.CHROMA_PERSIST_DIRECTORY, index_deletions.FILE)):
+        return
+    while protection.locked:
+        time.sleep(10)                                  # the encrypted index can be changed once the app has unlocked it
+    from app.db.session import SessionLocal
+    from app.services.rag_service import rag_service
+    try:
+        with SessionLocal() as db:
+            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service.vector_client(), db)
+    except Exception as e:
+        logger.error("What is left in the search index could not be deleted: %s", e)
+
+
 @app.on_event("startup")
 def on_startup():
     try:  # decisions about deleted documents must not pass to new ones with the same id (N38)
@@ -235,6 +246,20 @@ def on_startup():
             _db.close()
     except Exception as e:
         logger.warning(f"Could not clean up decisions of deleted documents: {e}")
+    try:  # a document without the day it was added gets one, once (what "bis zum 15.12." is counted from)
+        from app.db.models import fill_missing_days
+        from app.db.session import SessionLocal
+        _db = SessionLocal()
+        try:
+            fill_missing_days(_db)
+        finally:
+            _db.close()
+    except Exception as e:
+        import logging as _days_logging
+        _days_logging.getLogger(__name__).warning("Could not fill the day of documents without one: %s", e)
+    # the search index of a protection change that was cut off is put back in its place before anything uses it
+    from app.services import protection_migration
+    protection_migration.finish_interrupted_swaps()
     from app.core.protection import protection
     if protection.enabled:
         # index files created by an earlier run can still hold uncleared memory (app.core.chroma_store)
@@ -244,6 +269,9 @@ def on_startup():
     # watched folders for letters: the first look imports what arrived while StarkLLM was closed (2.7, option 8)
     from app.services.watch_service import watcher as _folder_watcher
     _folder_watcher.start()
+    # what could not be deleted from the search index when it was deleted in the app
+    import threading as _threads
+    _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
     # documents whose indexing was cut off by closing the app are indexed again (N40)
     import threading as _threading
     from app.api.documents import resume_interrupted_indexing
