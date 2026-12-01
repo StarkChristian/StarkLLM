@@ -27,6 +27,7 @@ LANGUAGES = {
 }
 
 KEYS = [
+    "queue_failed", "queue_interrupted", "queue_send_again",
     "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
     "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",

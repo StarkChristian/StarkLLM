@@ -17,7 +17,7 @@ extension Problem {
         case .notAllowed: String(localized: "error_not_allowed_ios")
         case .awayOff: String(localized: "error_away_off_ios")
         case .pairAtHome: String(localized: "error_pair_at_home_ios")
-        case .noAnswer: String(localized: "error_no_answer")
+        case .noAnswer, .notReady: String(localized: "error_no_answer")
         case .server: String(localized: "error_server")
         }
     }

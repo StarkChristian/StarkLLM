@@ -167,9 +167,10 @@ final class PCModel {
         notice = PairingModel.text(for: problem)
         silent = problem == .noAnswer
         tryAgain = silent ? again : nil
-        if [.unreachable, .unreachableAway, .wrongPC].contains(problem) { hello = nil }
-        // only the paired PC's own "not-paired" removes the pairing; another device at its address does not
-        if problem.removesPairing { onUnpaired() }
+        if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) { hello = nil }
+        // only the paired PC's own "not-paired" removes the pairing; another device at its address does not, nor a late
+        // answer to a PC model that is not in use any more (the same PC may be paired again meanwhile)
+        if problem.removesPairing, !gone { onUnpaired() }
     }
 
     func refresh() async {
@@ -250,6 +251,14 @@ final class PCModel {
         readWaiting()
     }
 
+    /// "Send again" on a failed question, by the user's hand only: it is sent once, as soon as the PC can be reached
+    func sendAgain(_ id: String) {
+        queue?.sendAgain(id)
+        readWaiting()
+        waitForPC()
+        Task { await tryWaiting() }
+    }
+
     /// The app is open or left. Nothing is sent while it is left; open again, the PC is asked at once.
     func setActive(_ now: Bool) {
         guard now != active else { return }
@@ -278,8 +287,14 @@ final class PCModel {
 
     private func tryWaiting() async {
         guard active, !gone else { return }
-        if hello != nil { return await sendWaiting() }
-        guard (try? await service.hello()) != nil, !gone else { return }
+        if hello?.signedIn == true {
+            await sendWaiting()
+            // the PC was still starting when its workspaces were asked for
+            if workspaces == nil, waiting.isEmpty, hello != nil, !gone { await refresh() }
+            return
+        }
+        // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
+        guard let now = try? await service.hello(), now.signedIn, !gone else { return }
         await refresh()
     }
 
@@ -305,12 +320,13 @@ final class PCModel {
                 let problem = error as? APIError
                 if let id = reached.value, id > 0 {
                     await arrived(q, chatID: id)      // the PC has the question; its chat shows how far the answer came
-                } else if problem?.keepsForLater == true {
+                } else if let problem, problem.staysWaiting {
                     _ = queue.setSending(q.id, false)
-                    hello = nil
+                    if problem.problem != .notReady { hello = nil }
                     goOn = false
                 } else {
-                    queue.markFailed(q.id)
+                    // a broken connection or a broken-off answer: the PC may have it
+                    queue.markFailed(q.id, interrupted: problem == nil || problem?.sent == true)
                     if problem?.problem.removesPairing == true { failed(error); goOn = false }
                 }
             }

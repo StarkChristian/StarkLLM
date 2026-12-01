@@ -63,6 +63,80 @@ struct RelayTests {
         } throws: { ($0 as? APIError)?.problem == .wrongPC }
     }
 
+    // MARK: the states of a pairing, against the real phone link
+
+    @Test func codesThatAreWrongUsedOrTooOld() async throws {
+        let harness = try RelayHarness.start()
+        defer { harness.stop() }
+        let pc = harness.info
+        let phone = try PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: nil)
+        func problem(_ code: String) async -> Problem? {
+            do { _ = try await phone.pair(code: code, deviceName: "x"); return nil } catch { return (error as? APIError)?.problem }
+        }
+        #expect(await problem(String(repeating: "x", count: 22)) == .wrongCode)
+        #expect(await problem(pc.code) == nil, "a wrong code does not close the pairing")
+        #expect(await problem(pc.code) == .codeClosed, "each code is for one device")
+        let next = try await harness.pc("code")
+        try await harness.pc("expire")
+        #expect(await problem(next) == .codeClosed)
+        // too many tries from here: the PC is there and refuses for now
+        let last = try await harness.pc("code")
+        for _ in 0..<20 { _ = await problem(String(repeating: "y", count: 22)) }
+        #expect(await problem(last) == .notReady)
+    }
+
+    @Test func aSecondPhoneAndTheSameOneAgain() async throws {
+        let harness = try RelayHarness.start()
+        defer { harness.stop() }
+        let pc = harness.info
+        func link(_ token: String?) throws -> PhoneLink {
+            try PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: token)
+        }
+        let one = try await link(nil).pair(code: pc.code, deviceName: "one")
+        let two = try await link(nil).pair(code: try await harness.pc("code"), deviceName: "two")
+        #expect(try await link(one.token).hello().deviceID == one.deviceID)
+        #expect(try await link(two.token).hello().deviceID == two.deviceID)
+        // the first pairs again: its earlier token is gone, the other phone is not touched
+        let again = try await link(nil).pair(code: try await harness.pc("code"), deviceName: "one", replaces: one.deviceID,
+                                             replacesToken: one.token)
+        #expect(await problem(try link(one.token)) == .unpaired)
+        #expect(try await link(again.token).hello().signedIn)
+        #expect(try await link(two.token).hello().signedIn)
+        try await harness.pc("remove/\(two.deviceID)")
+        #expect(await problem(try link(two.token)) == .unpaired)
+        #expect(await problem(try link(again.token)) == nil)
+    }
+
+    @Test func aPcThatStartsHasNobodySignedInOrIsOffline() async throws {
+        let harness = try RelayHarness.start()
+        defer { harness.stop() }
+        let pc = harness.info
+        let token = try await PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: nil)
+            .pair(code: pc.code, deviceName: "x").token
+        let phone = try PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: token)
+        func asking() async -> APIError? {
+            do { _ = try await phone.ask(ChatRequest(workspaceID: 1, message: "?"), onText: { _ in }); return nil } catch { return error as? APIError }
+        }
+        try await harness.pc("engine/off")
+        #expect(try await phone.hello().signedIn, "the phone link answers before the engine does")
+        var error = await asking()
+        #expect(error?.problem == .notReady && error?.staysWaiting == true)
+        try await harness.pc("engine/on")
+        try await harness.pc("account/out")
+        #expect(try await !phone.hello().signedIn)
+        error = await asking()
+        #expect(error?.problem == .notSignedIn && error?.staysWaiting == true)
+        try await harness.pc("account/in")
+        #expect(await asking() == nil)
+        try await harness.pc("offline")
+        error = await asking()
+        #expect(error?.problem == .unreachable && error?.staysWaiting == true && error?.problem.removesPairing == false)
+    }
+
+    private func problem(_ link: PhoneLink) async -> Problem? {
+        do { _ = try await link.hello(); return nil } catch { return (error as? APIError)?.problem }
+    }
+
     @Test func aPcThatIsNotAtTheRelayIsUnreachable() async throws {
         let harness = try RelayHarness.start()
         defer { harness.stop() }
@@ -117,6 +191,15 @@ final class RelayHarness: @unchecked Sendable {
             line.append(byte)
         }
         info = try JSONDecoder().decode(Info.self, from: line)
+    }
+
+    @discardableResult
+    func pc(_ what: String) async throws -> String {
+        var request = URLRequest(url: URL(string: "http://127.0.0.1:\(info.controlPort)/\(what)")!)
+        request.httpMethod = "POST"
+        let (data, response) = try await URLSession.shared.data(for: request)
+        #expect((response as? HTTPURLResponse)?.statusCode == 200, "\(what)")
+        return String(decoding: data, as: UTF8.self)
     }
 
     func allowAway(deviceID: String) async throws {

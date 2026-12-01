@@ -2,6 +2,12 @@
 // with desktop/phone-relay.js and a stand-in engine, all on 127.0.0.1, as relay/e2e.test.js sets them up.
 // Prints one JSON line with what the phone needs, then answers on a small control server:
 //   POST /away/<device id>   allows that phone away from home and waits until the PC is online at the relay
+//   POST /code               a new pairing code (the answer is the code)
+//   POST /expire             eleven minutes pass on the PC
+//   POST /remove/<device id> that phone is removed on the PC
+//   POST /engine/<on|off>    the engine is ready, or still starting
+//   POST /account/<in|out>   somebody is signed in on the PC, or nobody
+//   POST /offline            the PC goes fully offline
 // It stops when its standard input closes (the test ended).
 'use strict';
 const fs = require('fs');
@@ -25,10 +31,15 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starklink-relay-'));
+  let ready = true;
+  let signedIn = true;
+  let later = 0;
+  const guard = createGuard({ dir: null });
   const engine = http.createServer((req, res) => {
     // like the real engine: an upload is answered after it was read
     req.resume();
     req.on('end', () => {
+      if (!req.headers.authorization) { res.writeHead(401); res.end('{}'); return; }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(req.url.startsWith('/api/v1/workspaces') ? [{ id: 1, name: 'Briefe' }] : { ok: true, url: req.url }));
     });
@@ -38,8 +49,9 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
   await listen(relayServer);
   const relayPort = relayServer.address().port;
   const link = createPhoneLink({
-    dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }),
-    getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
+    dir: path.join(dir, 'pc'), guard,
+    getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
+    now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
     firstPort: 0, listenHost: '127.0.0.1',
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
@@ -48,6 +60,14 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
   const q = new URL(link.startPairing().uri).searchParams;
 
   const control = http.createServer(async (req, res) => {
+    const done = (text = '') => { res.writeHead(200); res.end(text); };
+    const [, verb, what] = req.url.split('/').map(decodeURIComponent);
+    if (verb === 'code') return done(new URL(link.startPairing().uri).searchParams.get('c'));
+    if (verb === 'expire') { later += 11 * 60 * 1000; return done(); }
+    if (verb === 'remove') { link.removeDevice(what); return done(); }
+    if (verb === 'engine') { ready = what === 'on'; return done(); }
+    if (verb === 'account') { signedIn = what === 'in'; return done(); }
+    if (verb === 'offline') { guard.setOffline(true); await link.start(); return done(); }
     const m = /^\/away\/([^/]+)$/.exec(req.url);
     if (req.method !== 'POST' || !m) { res.writeHead(404); res.end(); return; }
     link.setAway(true);

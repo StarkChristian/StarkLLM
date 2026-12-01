@@ -59,6 +59,11 @@ struct WaitingRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
+            if question.failed {
+                Button { pc.sendAgain(question.id) } label: { Image(systemName: "arrow.clockwise").frame(width: 44, height: 44) }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(Text("queue_send_again"))
+            }
             if pc.queueSending == question.id {
                 ProgressView().frame(width: 44, height: 44)
             } else {
@@ -71,7 +76,7 @@ struct WaitingRow: View {
     }
 
     private var status: String {
-        let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? "queue_failed_ios" : "queue_waiting")
+        let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? (question.interrupted == false ? "queue_failed" : "queue_interrupted") : "queue_waiting")
         return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(question.workspaceName) · \(state)") : state
     }
 }

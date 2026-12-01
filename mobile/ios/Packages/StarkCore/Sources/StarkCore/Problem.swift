@@ -8,6 +8,8 @@ public enum Problem: String, Error, Sendable {
     case awayOff, pairAtHome, unreachableAway, server
     /// the PC took the request and then said nothing for too long: it is there, and busy
     case noAnswer
+    /// the PC is there and refused for now: its engine is still starting, or it had too many wrong tries
+    case notReady
 
     public var removesPairing: Bool { self == .unpaired }
 
@@ -23,6 +25,7 @@ public enum Problem: String, Error, Sendable {
         case "not-allowed": return .notAllowed
         case "away-off": return .awayOff
         case "pair-at-home": return .pairAtHome
+        case "engine-not-ready", "try-later": return .notReady
         default: return status == 401 ? .notSignedIn : .server
         }
     }
@@ -55,6 +58,12 @@ public struct APIError: Error, Sendable, CustomStringConvertible {
     /// the PC could not be reached at all (not: it refused, or another device answered at its address): a question may
     /// wait and be sent later
     public var keepsForLater: Bool { !sent && [.unreachable, .unreachableAway, .pcOffline].contains(problem) }
+
+    /// a waiting question goes on waiting: the PC does not have it, and this passes (its engine is starting, nobody is
+    /// signed in there, this device is in another Wi-Fi where something else has the PC's address)
+    public var staysWaiting: Bool {
+        keepsForLater || (!sent && [.notReady, .notSignedIn, .wrongPC, .awayOff].contains(problem))
+    }
 
     public var description: String { "\(problem.rawValue) \(detail)" }
 }

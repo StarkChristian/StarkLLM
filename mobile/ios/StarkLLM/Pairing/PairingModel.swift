@@ -48,6 +48,10 @@ final class PairingModel {
         self.deviceName = deviceName
     }
 
+    /// the PC is being asked: the screen stays until it answered, or a pairing it made would be lost
+    var isPairing: Bool { if case .pairing = state { true } else { false } }
+    var isPaired: Bool { if case .paired = state { true } else { false } }
+
     /// a text the camera or a picture gave: any QR code may be seen, only a StarkLLM pairing code is taken
     func scanned(_ text: String) {
         guard case .idle = state else { return }
