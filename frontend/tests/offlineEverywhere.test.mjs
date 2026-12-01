@@ -10,7 +10,7 @@ const read = (f) => fs.readFileSync(path.join(src, f), 'utf8');
 
 test('the banner is rendered once, above all views, not inside one of them', () => {
   const app = read('App.jsx');
-  const banners = [...app.matchAll(/<OfflineBanner /g)];
+  const banners = [...app.matchAll(/<ConnectionSwitch /g)];
   assert.equal(banners.length, 1);
   const row = app.indexOf('className="app-row"');
   const main = app.indexOf('className="app-main"');
@@ -24,7 +24,7 @@ test('the banner is rendered once, above all views, not inside one of them', () 
 });
 
 test('the texts say what the switch does: new connections are refused, other programs are not covered', () => {
-  for (const f of ['components/OfflineBanner.jsx', 'components/PrivacyPanel.jsx']) {
+  for (const f of ['components/ConnectionSwitch.jsx', 'components/PrivacyPanel.jsx']) {
     const s = read(f);
     assert.match(s, /refuses new connections to the internet and to other devices/, f);
     assert.match(s, /Other programs and the operating system are not controlled by this switch/, f);
@@ -50,10 +50,33 @@ test('web, video, repository and model downloads are off while offline, with a s
   for (const c of ['<DocumentManager', '<ModelHubModal']) assert.match(app.slice(app.indexOf(c), app.indexOf(c) + 700), /offline=\{offline\}/, c);
 });
 
-test('closing acts at once, opening asks first with the focus on "keep closed"', () => {
+test('closing acts at once, opening always asks with the focus on "keep closed"', () => {
+  const p = read('components/ConnectionSwitch.jsx');
+  assert.match(p, /onClick=\{\(\) => \(level === 'connected' \? change\(lastClosed\(\)\) : setDialog\(\{ open: 'connected' \}\)\)\}/);
+  assert.match(p, /else if \(isTighter\(to, level\)\) change\(to\);/);
+  assert.match(p, /else setDialog\(\{ open: to \}\);/);
+  assert.match(p, /onClick=\{onClose\} data-autofocus>\{t\('Keep closed'\)\}/);
+  assert.match(p, /closing\.current = \(\) => \{ if \(level === 'connected'\) change\(lastClosed\(\)\); \};/, 'the keys never open');
+  assert.equal([...p.matchAll(/setLevel\(token/g)].length, 1);
+});
+
+test('the state is said five ways, and the knob and the frame are mirrored with the page', () => {
+  const p = read('components/ConnectionSwitch.jsx');
+  assert.match(p, /role="switch" aria-checked=\{level === 'connected'\}/);
+  assert.match(p, /role="radiogroup"/);
+  const css = read('components/ConnectionSwitch.module.css');
+  assert.match(css, /\.knob \{[^}]*inset-inline-start: 2px/);
+  assert.match(css, /\.big\[data-level='connected'\] \.knob \{ inset-inline-start: 36px/);
+  assert.match(css, /\.big\[data-level='home'\] \{ border-style: dashed/);
+  assert.doesNotMatch(css, /\b(left|right):|margin-(left|right)|padding-(left|right)/);
+  const a11y = read('a11y.css');
+  assert.match(a11y, /data-level='home'\] \{ border: 3px dashed/);
+  assert.match(a11y, /data-level='confidential'\] \{ border: 3px solid/);
+  assert.match(read('App.jsx'), /className="app-frame" data-level=\{level\}/);
+});
+
+test('there is one switch: the settings show the state and lead to it', () => {
   const p = read('components/PrivacyPanel.jsx');
-  assert.match(p, /const toggle = \(\) => \(offline \? setAsking\(true\) : change\(\)\);/);
-  assert.match(p, /onConfirm=\{change\} onCancel=\{\(\) => setAsking\(false\)\}/);
-  assert.match(p, /cancelLabel=\{t\('Keep closed'\)\}/);
-  assert.match(read('components/ConfirmDialog.jsx'), /onClick=\{onCancel\} data-autofocus/);
+  assert.doesNotMatch(p, /role="switch"|setOffline\(/);
+  assert.match(p, /t\('Change it with the big button at the top of the window\. Ctrl\+Shift\+L closes it\.'\)/);
 });

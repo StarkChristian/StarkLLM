@@ -44,7 +44,7 @@ test('the state is a sign and a word, and a border of its own for partly, waitin
   assert.match(css, /\.waits \{ border-style: dotted/);
 });
 
-test('the banner leads to the list', () => {
+test('the bar leads to the list', () => {
   assert.match(read('App.jsx'), /onWhatWorks=\{\(\) => \{ setSettingsSection\('privacy'\)/);
-  assert.match(read('components/OfflineBanner.jsx'), /<button type="button"[^>]*onClick=\{onWhatWorks\}>\{t\('What works now'\)\}/);
+  assert.match(read('components/ConnectionSwitch.jsx'), /<button type="button"[^>]*onClick=\{onWhatWorks\}>\{t\('What works now'\)\}/);
 });

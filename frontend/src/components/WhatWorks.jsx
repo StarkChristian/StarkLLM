@@ -89,7 +89,7 @@ export default function WhatWorks({ token, offline }) {
   return (
     <>
     <section className={styles.box} aria-labelledby="what-works-title">
-      <h3 id="what-works-title" tabIndex={-1}>{offline ? t('What works now') : t('What works with Fully offline on')}</h3>
+      <h3 id="what-works-title" tabIndex={-1}>{offline ? t('What works now') : t('What works when you go to Confidential')}</h3>
       {!offline && <p className={styles.note}>{t('Look before you turn it on: what is missing on this PC can only be downloaded while it is off.')}</p>}
       {!data.ollama && <p className={styles.note}>{t('The AI engine (Ollama) on this PC does not answer, so its models could not be checked.')}</p>}
       <ul className={styles.list}>
@@ -110,7 +110,7 @@ export default function WhatWorks({ token, offline }) {
       </ul>
     </section>
     {!offline && data.plan && <PrepareList token={token} data={data} onChanged={load} onClosed={() => setPrepared(true)} />}
-    <p className={styles.note} role="status">{offline && prepared && t('Everything you chose is here. Fully offline is on now.')}</p>
+    <p className={styles.note} role="status">{offline && prepared && t('Everything you chose is here. Confidential is on now.')}</p>
     </>
   );
 }

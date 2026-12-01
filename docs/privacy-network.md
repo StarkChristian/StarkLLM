@@ -93,7 +93,8 @@ Any new online feature must use `app/core/netguard.py` (the backend test then co
 2. **App**: no update check, no update download, no Ollama installer, no engine or model download; the engine starts
    from the files that are already on the PC (`--no-build`); the window's `webRequest` hook cancels any request that is
    not to this PC; the spell-check dictionary download is off.
-3. **UI**: a banner above every page, the switch in Settings > Privacy & network, the tray menu shows the state. Web
+3. **UI**: one connection switch in a bar above every page (Connected / Home network only / Confidential), the window's
+   frame, the tray menu. Closing acts at once, opening always asks (settings, bar, tray); Ctrl+Shift+L only closes. Web
    search, the import of web pages, videos and repositories, and model downloads are disabled, with the reason.
 4. At the first start the app asks once, in the language of the interface (stay online, the default, or go fully offline; administrators can skip the question with the environment variable `STARKLLM_ASK_OFFLINE=0`). The switch is saved (`privacy.json`) and survives restarts. The desktop app starts the engine with
    `STARKLLM_OFFLINE=1`. If the two ever differ, offline wins: the settings page makes both offline.

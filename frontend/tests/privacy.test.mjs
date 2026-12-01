@@ -104,10 +104,11 @@ test('reconciling: an offline app turns the engine offline through the bridge, n
   assert.deepEqual(calls.map((c) => c.url), ['/api/v1/privacy/status']);
 });
 
+const REFUSED = 'Only the administrator, or the account that closed it, can open it; at this PC the desktop app too.';
 test('the refusal text is translated in every UI language', () => {
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'i18n');
   for (const f of fs.readdirSync(dir).filter((n) => /^[a-z]{2}\.json$/.test(n))) {
     const dict = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-    assert.ok(dict[NOT_ALLOWED] && dict[NOT_ALLOWED] !== NOT_ALLOWED, `${f} translates the refusal`);
+    assert.ok(dict[REFUSED] && dict[REFUSED] !== REFUSED, `${f} translates the refusal`);
   }
 });

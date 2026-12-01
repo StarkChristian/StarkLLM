@@ -61,7 +61,12 @@ aside :focus-visible,
   min-width: 0;
   overflow: hidden;
 }
-/* sidebar and page, below what stands above every page (the offline banner) */
+/* the frame of the window says the connection level from across the room (none, dashed, solid) */
+.app-frame { box-sizing: border-box; }
+.app-frame[data-level='home'] { border: 3px dashed var(--accent); }
+.app-frame[data-level='confidential'] { border: 3px solid #8c14fc; }
+
+/* sidebar and page, below what stands above every page (the connection switch) */
 .app-row {
   flex: 1;
   display: flex;

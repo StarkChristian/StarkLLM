@@ -96,7 +96,7 @@ export default function PrepareList({ token, data, onChanged, onClosed }) {
         </ul>
         <label className={styles.check}>
           <input type="checkbox" checked={closeAfter} disabled={running} onChange={() => setCloseAfter(!closeAfter)} />
-          <span className={styles.name}>{t('Then turn on Fully offline by itself')}
+          <span className={styles.name}>{t('Then go to Confidential by itself')}
             <span className={styles.sub}>{t('Only when everything you chose is here.')}</span></span>
         </label>
       </fieldset>

@@ -3,12 +3,11 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
-import { readOffline, setOffline, lastStopped, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
+import { readLevel, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
 import WhatWorks from './WhatWorks';
 import HomeNetworks from './HomeNetworks';
-import ConfirmDialog from './ConfirmDialog';
 
 // Settings > Privacy & network (roadmap phase 3, "provable privacy"): the fully offline switch and the list of every
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
@@ -16,7 +15,7 @@ import ConfirmDialog from './ConfirmDialog';
 
 // Every feature of the network layers (backend/app/core/netguard.py, desktop/netguard.js) has a name here; the i18n
 // check fails when one is missing (§53: the raw key "connection_install" was shown).
-function featureLabel(key) {
+export function featureLabel(key) {
   switch (key) {
     case 'model_download': return t('AI model download');
     case 'ollama_cloud_model': return t('Ollama cloud model');
@@ -66,9 +65,8 @@ function bytes(n) {
 }
 
 export default function PrivacyPanel({ token }) {
-  const [offline, setOfflineState] = useState(null);
-  const [error, setError] = useState('');
-  const [stopped, setStopped] = useState([]);
+  const [level, setLevelState] = useState(null);
+  const offline = level === null ? null : level !== 'connected';
   const [data, setData] = useState({ entries: [], localRequests: 0 });
   const [filter, setFilter] = useState('all');
   const [live, setLive] = useState(true);
@@ -76,8 +74,9 @@ export default function PrivacyPanel({ token }) {
   const load = useCallback(async () => setData(await readNetworkLog(token)), [token]);
 
   useEffect(() => {
-    readOffline(token).then((s) => setOfflineState(s.offline));
-    return onOfflineChange(setOfflineState);
+    const read = () => readLevel(token).then((s) => setLevelState(s.level));
+    read();
+    return onOfflineChange(read);
   }, [token]);
 
   useEffect(() => {
@@ -86,25 +85,6 @@ export default function PrivacyPanel({ token }) {
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
   }, [load, live]);
-
-  const [asking, setAsking] = useState(false); // closing acts at once, opening asks first
-  const toggle = () => (offline ? setAsking(true) : change());
-  const change = async () => {
-    setAsking(false);
-    setError('');
-    setStopped([]);
-    try {
-      setOfflineState(await setOffline(token, !offline));
-      setStopped(lastStopped());
-    } catch (e) {
-      if (e.code === 'not_allowed') setError(t('Only the administrator of this StarkLLM, or the account that turned "Fully offline" on, can turn it off.'));
-      else if (e.code === 'engine_unreachable') setError(t('The engine on this PC could not be reached, so its switch was not changed. Try again when StarkLLM has started.'));
-      else setError(t('The switch could not be changed: {error}', { error: e.message }));
-      // the switch shows what really is set, not what was asked for
-      readOffline(token).then((s) => setOfflineState(s.offline)).catch(() => {});
-    }
-    load();
-  };
 
   const rows = useMemo(() => data.entries.filter((e) => (filter === 'blocked' ? e.outcome === 'blocked' : filter === 'left' ? e.outcome !== 'blocked' : true)), [data, filter]);
   const left = data.entries.filter((e) => e.outcome !== 'blocked').length;
@@ -151,32 +131,15 @@ export default function PrivacyPanel({ token }) {
 
       <div className={`${styles.switchRow} ${offline ? styles.switchRowOn : ''}`}>
         <div>
-          <strong>{t('Fully offline')}</strong>
+          <strong>{level === 'connected' ? t('Connected') : level === 'home' ? t('Home network only') : t('Confidential')}</strong>
           <span className={styles.muted}>
-            {offline
-              ? t('On: StarkLLM refuses new connections to the internet and to other devices. No update check, no model downloads, no web search, no online AI providers, no live prices, no phone. Other programs and the operating system are not controlled by this switch.')
-              : t('Off: connections you turned on (updates, model downloads, web search, online providers, live prices) are allowed. They are listed below.')}
+            {level === 'connected' && t('Connections you turned on (updates, model downloads, web search, online providers, live prices) are allowed. They are listed below.')}
+            {level === 'home' && t('The internet is closed: no update check, no downloads, no web search, no online AI, no phone away from home. Your phone and devices in a confirmed home network work. Other programs and the operating system are not controlled by this switch.')}
+            {level === 'confidential' && t('StarkLLM refuses new connections to the internet and to other devices: no update check, no downloads, no web search, no online AI, no phone. Other programs and the operating system are not controlled by this switch. Until now this was called "Fully offline".')}
           </span>
+          <span className={styles.muted}>{t('Change it with the big button at the top of the window. Ctrl+Shift+L closes it.')}</span>
         </div>
-        {offline !== null && (
-          <button type="button" role="switch" aria-checked={offline} aria-label={t('Fully offline')}
-            className={`${styles.switch} ${offline ? styles.switchOn : ''}`} onClick={toggle}>
-            <span />
-          </button>
-        )}
       </div>
-      {error && <p className={styles.error}>{error}</p>}
-      {asking && (
-        <ConfirmDialog
-          title={t('Connect StarkLLM again?')}
-          message={t('Update checks, downloads, web search, online AI and the phone become possible again, as far as you turned them on.')}
-          confirmLabel={t('Connect')} cancelLabel={t('Keep closed')} danger={false}
-          onConfirm={change} onCancel={() => setAsking(false)}
-        />
-      )}
-      <p className={styles.notice} role="status" hidden={!(offline && stopped.length)}>
-        {offline && stopped.length > 0 && t('Ended just now: {list}', { list: stopped.map(featureLabel).join(', ') })}
-      </p>
       {offline && (
         <p className={styles.notice}><WifiOff size={14} /> {t('The first start needs internet once, to download the engine and an AI model. Do this before you turn the switch on.')}</p>
       )}

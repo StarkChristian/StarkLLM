@@ -870,6 +870,7 @@ async function switchAppAndEngineLevel(level, from) {
   logLine(`connection level: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   applyOffline();
   refreshTrayMenu();
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('home:changed');
   // fully offline closes the phone link; back online, it opens again if the user turned it on
   if (phoneLink) phoneLink.start().catch((e) => logLine(`phone link: ${e.message}`));
   return r;
@@ -944,17 +945,21 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isOffline() ? t('Fully offline: on (new connections refused)') : t('Fully offline: off'),
-      type: 'checkbox',
-      checked: Boolean(guard && guard.isOffline()),
-      click: (item) => {
-        const on = item.checked;
-        (async () => {
-          const parent = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() ? mainWindow : null;
-          if (!on && !(await askBeforeOpening({ dialog, parent }))) return refreshTrayMenu(); // the mark goes back
-          return switchAppAndEngineOffline(on, 'tray menu');
-        })().catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
-      }
+      label: t('Connection'),
+      submenu: LEVELS.map((level) => ({
+        label: level === 'connected' ? t('Connected') : level === 'home' ? t('Home network only') : t('Confidential'),
+        type: 'radio',
+        checked: Boolean(guard) && guard.level() === level,
+        click: () => {
+          (async () => {
+            if (guard.level() === level) return undefined;
+            const parent = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() ? mainWindow : null;
+            const opens = LEVELS.indexOf(level) < LEVELS.indexOf(guard.level());
+            if (opens && !(await askBeforeOpening({ dialog, parent }))) return refreshTrayMenu(); // the mark goes back
+            return switchAppAndEngineLevel(level, 'tray menu');
+          })().catch((e) => logLine(`connection level (tray menu): ${e.message}`));
+        }
+      }))
     },
     ...(process.platform === 'win32' ? [{
       // the engine without Docker is the default; Docker Desktop is for people who already run it (advanced)
