@@ -13,6 +13,8 @@ import { DueReminders } from './Deadlines';
 import { LucyGuide, LucyHelper } from './Lucy';
 import { t, language } from '../i18n';
 import { serverDate } from '../utils/time';
+import IndexProblem from './IndexProblem';
+import { indexUnreadable } from '../utils/indexState';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
@@ -235,10 +237,11 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
               </button>
             )}
           </div>
+          <IndexProblem index={home?.index} />
           {!home ? (
             <p className={styles.homeNote}>{t('Looking through your documents…')}</p>
           ) : dates.length === 0 ? (
-            <p className={styles.homeNote}>{t('No deadlines or payment dates found in your documents. When a letter names one, it shows up here.')}</p>
+            !indexUnreadable(home.index) && <p className={styles.homeNote}>{t('No deadlines or payment dates found in your documents. When a letter names one, it shows up here.')}</p>
           ) : (
             <ul className={styles.homeList}>
               {dates.map((d, i) => (
