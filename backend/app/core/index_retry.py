@@ -8,8 +8,29 @@ PAUSES = (0.2, 0.5, 1.0, 2.0, 4.0)
 
 
 def is_locked(e: Exception) -> bool:
+    """The store is in use. Not a locked protection (ProtectionLocked), which has its own answer."""
     text = str(e).lower()
     return "database is locked" in text or "database table is locked" in text or "database is busy" in text
+
+
+class IndexBusy(RuntimeError):
+    """The search index is in use and stayed so: nothing was deleted."""
+
+    def __init__(self):
+        super().__init__("The search index is in use right now, so nothing was deleted. Please try again in a moment.")
+
+
+class IndexDamaged(RuntimeError):
+    """The search index cannot be changed, and not because it is in use: nothing was deleted."""
+
+    def __init__(self):
+        super().__init__("The search index could not be changed; it may be damaged. Nothing was deleted. Close StarkLLM "
+                         "completely and open it again; if this stays, restore a backup or delete the whole workspace.")
+
+
+def answer(e: Exception) -> dict:
+    """What the app is told, with a code for its own text."""
+    return {"code": "index_busy" if isinstance(e, IndexBusy) else "index_damaged", "message": str(e)}
 
 
 def not_there(e: Exception) -> bool:

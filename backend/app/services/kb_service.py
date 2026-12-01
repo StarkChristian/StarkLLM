@@ -35,7 +35,8 @@ except ImportError:
 from app.core.config import settings
 from app.db import models
 from app.db.models import KnowledgeBaseFolder, KnowledgeBaseDocument, KBDocStatus
-from app.core.index_retry import retry_locked
+from app.core import index_deletions
+from app.core.index_retry import IndexBusy, is_locked, retry_locked
 from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
@@ -259,16 +260,28 @@ class KBService:
                 raise ValueError(f"KnowledgeBaseFolder with ID {folder_id} not found or unauthorized")
 
             logger.info(f"Deleting folder ID {folder_id} (path: '{folder.folder_path}')")
+            later = False
 
             # 1. Purge from ChromaDB
             docs = db.query(KnowledgeBaseDocument).filter(KnowledgeBaseDocument.folder_id == folder_id).all()
             if docs:
                 doc_ids = [doc.id for doc in docs]
-                # if this is not possible now, the folder stays and the user can try again: without its records nothing
-                # would ever delete the text (an error was logged and forgotten here)
-                collection = rag_service.get_or_create_kb_collection(user_id)
-                retry_locked(lambda: collection.delete(where={"document_id": {"$in": doc_ids}}))
-                logger.info(f"Purged {len(doc_ids)} documents from ChromaDB for folder ID {folder_id}")
+                # if the index is in use, the folder stays and the user can try again: without its records nothing would
+                # ever delete the text (an error was logged and forgotten here)
+                try:
+                    retry_locked(lambda: rag_service.get_or_create_kb_collection(user_id)
+                                 .delete(where={"document_id": {"$in": doc_ids}}))
+                    logger.info(f"Purged {len(doc_ids)} documents from ChromaDB for folder ID {folder_id}")
+                except ProtectionLocked:
+                    raise
+                except Exception as e:
+                    if is_locked(e):
+                        raise IndexBusy()
+                    # damaged: the folder can be removed all the same; what is left is noted first, on the disk
+                    logger.error(f"The text of folder {folder_id} could not be deleted, it is done at the next start: {e}")
+                    index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, rag_service.get_kb_collection_name(user_id),
+                                         "document_id", doc_ids)
+                    later = True
 
             # 2. Delete document records from DB (cascade typically handles this, but we do it explicitly to be safe if cascade isn't set up)
             from app.db.models import forget_documents
@@ -279,7 +292,7 @@ class KBService:
             db.delete(folder)
             db.commit()
             logger.info(f"Successfully deleted folder ID {folder_id}")
-            return True
+            return "later" if later else True               # "later": its text is deleted at the next start
 
         except Exception as e:
             db.rollback()
@@ -403,7 +416,7 @@ class KBService:
                 except Exception as e:
                     logger.warning(f"Could not purge the text of deleted document {doc_to_delete.id}, trying again later: {e}")
                     self._missing_since[doc_to_delete.id] = now - MISSING_SECONDS
-                    waiting = True                          # its record stays until its text is gone
+                    waiting = waiting or is_locked(e)       # its record stays until its text is gone; in use: soon again
                     continue
 
                 db.delete(doc_to_delete)

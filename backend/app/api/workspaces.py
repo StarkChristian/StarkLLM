@@ -57,20 +57,21 @@ def delete_workspace(
 ):
     db_ws = db.query(models.Workspace).filter(models.Workspace.id == workspace_id, models.Workspace.user_id == current_user.id).first()
     if db_ws:
-        delete_workspace_completely(db, db_ws)
-        return {"status": "deleted"}
+        return {"status": "deleted", "index": "later" if delete_workspace_completely(db, db_ws) else "deleted"}
     raise HTTPException(status_code=404, detail="Workspace not found")
 
 
 def delete_workspace_completely(db: Session, ws: models.Workspace):
     """Delete a workspace with its documents, chats (in a shared workspace: every member's), memories, and its sharing
-    (members, keys, activity). Only for the owner; the callers check."""
+    (members, keys, activity). Only for the owner; the callers check. Returns whether its part of the search index could
+    not be deleted now (core/index_deletions.py does it at the next start)."""
     from app.services import household
-    _purge_workspace_data(db, ws, ws.user_id)
+    later = _purge_workspace_data(db, ws, ws.user_id)
     household.purge(db, ws)
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id).delete(synchronize_session=False)
     db.delete(ws)
     db.commit()
+    return later
 
 
 def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
@@ -81,13 +82,23 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     from app.services.memory_service import memory_service
     # The search index first: if it cannot be deleted now, nothing is deleted and the user can try again. (It was logged
     # and forgotten, and the text of the documents stayed in an index that nothing pointed to any more.)
-    from app.core.index_retry import not_there, retry_locked
+    from app.core import index_deletions
+    from app.core.config import settings
+    from app.core.index_retry import IndexBusy, answer, is_locked, not_there, retry_locked
+    from app.core.protection import ProtectionLocked
+    name, later = f"user_{user_id}_workspace_{ws.id}", False
     try:
-        retry_locked(lambda: rag_service.vector_client().delete_collection(f"user_{user_id}_workspace_{ws.id}"))
+        retry_locked(lambda: rag_service.vector_client().delete_collection(name))
+    except ProtectionLocked:
+        raise                                           # 423: unlock first, nothing was deleted
     except Exception as e:
+        if is_locked(e):
+            raise HTTPException(status_code=503, detail=answer(IndexBusy()))
         if not not_there(e):
-            log.error(f"The search index of workspace {ws.id} could not be deleted: {e}")
-            raise HTTPException(status_code=503, detail="The search index is in use, so nothing was deleted. Try again in a moment.")
+            # damaged: the workspace can be deleted all the same; what is left of it is noted first, on the disk
+            log.error(f"The search index of workspace {ws.id} could not be deleted, it is done at the next start: {e}")
+            index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, name)
+            later = True
     for d in db.query(models.Document).filter(models.Document.workspace_id == ws.id).all():
         try:
             if d.filepath:
@@ -113,7 +124,10 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     try:
         retry_locked(lambda: memory_service.clear_memories(ws.id))
     except Exception as e:
-        log.warning(f"Could not clear memories of workspace {ws.id}: {e}")
+        log.warning(f"Could not clear memories of workspace {ws.id}, it is done at the next start: {e}")
+        index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, "long_term_memory", "workspace_id", [ws.id])
+        later = True
+    return later
 
 class WorkspaceKBUpdate(BaseModel):
     active_kb_dir_ids: list[int]
