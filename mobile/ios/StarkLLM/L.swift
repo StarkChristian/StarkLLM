@@ -12,6 +12,13 @@ enum L {
         ["ar", "fa"].contains(language ?? "") ? "\u{200F}" + text : text
     }
 
+    /// addresses in a text: each left to right by itself, so a list of them keeps its order in Arabic and Persian too
+    static func addresses(_ list: [String], language: String? = language) -> String {
+        guard ["ar", "fa"].contains(language ?? "") else { return list.joined(separator: ", ") }
+        // the mark in front: iOS lays an inserted text out in the direction of its first letter, and here there is none
+        return "\u{200F}" + list.map { "\u{2066}\($0)\u{2069}" }.joined(separator: "\u{060C} ")
+    }
+
     /// a number the PC sent as text, in the digits of the app's language
     static func number(_ text: String, locale: Locale = .current) -> String {
         Int(text).map { $0.formatted(.number.grouping(.never).locale(locale)) } ?? text

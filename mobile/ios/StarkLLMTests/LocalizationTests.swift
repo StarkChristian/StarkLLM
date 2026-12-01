@@ -85,6 +85,11 @@ struct LocalizationTests {
         #expect(bundle.localizedString(forKey: "pc_version", value: nil, table: nil).contains("\u{2066}StarkLLM %1$@\u{2069}"))
     }
 
+    @Test func addressesKeepTheirOrder() {
+        #expect(L.addresses(["10.0.0.5", "10.0.0.6"], language: "de") == "10.0.0.5, 10.0.0.6")
+        #expect(L.addresses(["10.0.0.5", "10.0.0.6"], language: "fa") == "\u{200F}\u{2066}10.0.0.5\u{2069}\u{60C} \u{2066}10.0.0.6\u{2069}")
+    }
+
     @Test func numbersOfThePcAreInTheDigitsOfTheLanguage() {
         #expect(L.number("12", locale: Locale(identifier: "fa")) == "\u{6F1}\u{6F2}")
         #expect(L.number("1200", locale: Locale(identifier: "de")) == "1200" && L.number("2-3", locale: Locale(identifier: "fa")) == "2-3")

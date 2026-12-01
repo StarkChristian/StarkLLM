@@ -293,6 +293,7 @@ struct AskOptions: ToolbarContent {
 /// What went wrong, with a button to close it
 struct NoticeCard: View {
     @Bindable var pc: PCModel
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         if let notice = pc.notice {
@@ -319,5 +320,7 @@ struct NoticeCard: View {
         }
         .padding(10)
         .background(color, in: .rect(cornerRadius: 12))
+        // it must not push the screen away, nor its own close button off it
+        .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
     }
 }
