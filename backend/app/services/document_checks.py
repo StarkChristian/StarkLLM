@@ -163,7 +163,11 @@ GIFT_HELP = re.compile(bounded(SCAM["gift_help"]), re.IGNORECASE)
 GIFT_NOT = re.compile(bounded(SCAM["gift_not"]), re.IGNORECASE)
 GIFT_NEAR = 80   # letters between "buy" and the card
 PAYING = re.compile(bounded(SCAM["paying"]), re.IGNORECASE)
-GIFT_SHOP = re.compile(bounded(SCAM["gift_shop"]), re.IGNORECASE)
+GIFT_OWN = re.compile(bounded(SCAM["gift_own"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
+GIFT_OURS = re.compile(bounded(SCAM["gift_ours"]), re.IGNORECASE)
+GIFT_MAY = re.compile(bounded(SCAM["gift_may"]), re.IGNORECASE)
+GIFT_LESS = re.compile(bounded(SCAM["gift_less"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
+GIFT_DEBT = re.compile(bounded(SCAM["gift_debt"]), re.IGNORECASE)
 NOT_ACCEPTED = re.compile(bounded(SCAM["not_accepted"]), re.IGNORECASE)
 PAY_WAYS = re.compile(bounded(SCAM["pay_ways"]), re.IGNORECASE)
 CODE_SEND = re.compile(bounded(SCAM["code_send"]), re.IGNORECASE)
@@ -290,32 +294,49 @@ def _denied(sentence: str, start: int, end: int) -> bool:
                 or (NEGATED_AFTER and NEGATED_AFTER.search(after)))
 
 
+def _own_card(sentence: str, v) -> bool:
+    """The gift card at v is the reader's own, in the sender's own shop: two of "your gift card", "at our checkout" (or in
+    the basket) and "you can"; or it is the voucher of an offer ("with this voucher you pay 10 EUR less"). Never when the sentence names what scams demand (a fee,
+    a fine, a debt, the difference of a refund) or cards to buy: a shop, a till or a friend alone says nothing, scams
+    name them all the time. When unsure, it is no such sentence."""
+    if not GIFT_CARD.search(v.group(0)) or GIFT_DEBT.search(sentence) or GIFT_BUY.search(sentence):
+        return False
+
+    def at_card(rx):
+        return any(m.start() < v.end() and v.start() < m.end() for m in rx.finditer(sentence))
+    hints = [at_card(GIFT_OWN), bool(GIFT_OURS.search(sentence)), bool(GIFT_MAY.search(sentence))]
+    return sum(hints) >= 2 or at_card(GIFT_LESS)
+
+
 def _voucher_asked(text: str) -> bool:
     """Payment with vouchers, gift cards, crypto or a wire service is asked for. The voucher has to be what one pays
     with: "zahlen Sie mit Gutscheinkarten", "in Bitcoin zu zahlen", "hediye kartı ile ödeyiniz", "用礼品卡付款"; or
-    one of the ways of paying a letter lists ("pay in one of the following ways: Buy gift cards ..."); or cards to buy
-    whose codes are to be sent, beside a payment. A bill that thanks with a voucher, an advert, the reader's own gift
-    card at a checkout, a discount, and what is denied ("never", "not accepted") are no demand. A threat of arrest, a demand for codes or a
-    demand of secrecy in the letter leaves nothing of the shop exception."""
+    one of the ways of paying a letter lists ("pay in one of the following ways: Buy gift cards ..."); or cards to buy to
+    pay a fee, fine or debt ("buy gift cards and use them to pay your debt"), or whose codes are to be sent, beside a
+    payment. A bill that thanks with a voucher, an advert, what is denied ("never", "not accepted") and the reader's own
+    card in the sender's shop (_own_card) are no demand; a threat of arrest, a demand of secrecy or for codes in the
+    letter leaves nothing of that last exception."""
     sentences = _sentences(text)
     threat = bool(ARREST.search(text) or SECRECY.search(text)) or any(
         (CODE_SEND.search(s) or GIFT_SEND.search(s)) and not GIFT_HELP.search(s) and not GIFT_NOT.search(s) for s in sentences)
     for n, sentence in enumerate(sentences):
         for v in VOUCHER_PAYMENT.finditer(sentence):
-            if _denied(sentence, v.start(), v.end()):
+            if _denied(sentence, v.start(), v.end()) or (not threat and _own_card(sentence, v)):
                 continue
             left = max(0, v.start() - 160)
-            window = sentence[left:v.end() + 130]
-            shop = not threat and bool(GIFT_CARD.search(v.group(0)) and GIFT_SHOP.search(sentence))
-            if not shop and any(m.start() <= v.start() - left < m.end() for m in PAY_WITH.finditer(window)):
+            if any(m.start() <= v.start() - left < m.end() for m in PAY_WITH.finditer(sentence[left:v.end() + 130])):
                 return True
             before = (sentences[n - 1][-160:] + " " if n else "") + sentence[max(0, v.start() - 220):v.start()]
-            ways = PAY_WAYS.search(before)
-            if ways and not shop and PAYING.search(before):
+            if PAY_WAYS.search(before) and PAYING.search(before):
                 return True
             around = sentence[max(0, v.start() - GIFT_NEAR):v.end() + 140]
-            if (GIFT_BUY.search(around) and CODE_SEND.search(around) and not GIFT_HELP.search(sentence) and not shop
-                    and (PAYING.search(sentence) or PAYING.search(before))):
+            if not GIFT_BUY.search(around) or GIFT_HELP.search(around):
+                continue
+            # "Buy gift cards and use them to pay your debt": what is paid and that it is paid, behind the cards
+            behind = sentence[v.end():v.end() + 140]
+            if PAYING.search(behind) and GIFT_DEBT.search(behind) and not GIFT_OURS.search(sentence):
+                return True
+            if CODE_SEND.search(around) and (PAYING.search(sentence) or PAYING.search(before)):
                 return True
     return False
 
