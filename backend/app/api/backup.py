@@ -126,6 +126,13 @@ def _reopen_live_state(data_key_b64: Optional[str]):
         from app.db.schema import ensure_schema
         from app.db.session import engine
         ensure_schema(engine)
+        try:                                              # as at every start (main.py)
+            from sqlalchemy.orm import Session
+            from app.db.models import fill_missing_days
+            with Session(engine) as db:
+                fill_missing_days(db)
+        except Exception as e:
+            logger.warning("Could not fill the day of documents without one: %s", e)
     client = open_chroma(settings.CHROMA_PERSIST_DIRECTORY)
     rag_service.chroma_client = memory_service.chroma_client = client
     memory_service.refresh()

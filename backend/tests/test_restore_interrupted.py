@@ -407,8 +407,16 @@ def test_restore_of_an_older_database_gets_the_new_columns_without_a_restart(tmp
     from app.db import models, session
     engine = create_engine(f"sqlite:///{tmp_path / 'old.db'}")
     session.Base.metadata.create_all(engine)
+    with Session(engine) as db:                            # an old document without the day it was added
+        user = models.User(username="old", hashed_password="x")
+        db.add(user); db.flush()
+        ws = models.Workspace(name="w", user_id=user.id)
+        db.add(ws); db.flush()
+        db.add(models.Document(filename="a.txt", filepath="/gone/a.txt", workspace_id=ws.id, status="indexed"))
+        db.commit()
     with engine.begin() as c:
         c.exec_driver_sql("ALTER TABLE documents DROP COLUMN added_by")
+        c.exec_driver_sql("UPDATE documents SET created_at = NULL")
         c.exec_driver_sql("ALTER TABLE workspaces DROP COLUMN shared")
         c.exec_driver_sql("DROP TABLE deadline_done")
     monkeypatch.setattr(session, "engine", engine)
@@ -424,7 +432,7 @@ def test_restore_of_an_older_database_gets_the_new_columns_without_a_restart(tmp
     monkeypatch.setattr(api.protection, "clear_key", lambda: None)
     api._reopen_live_state(None)
     with Session(engine) as db:
-        assert db.query(models.Document).all() == [] and db.query(models.Workspace).all() == []
+        assert db.query(models.Document).one().created_at is not None and db.query(models.Workspace).count() == 1
         assert db.query(models.DeadlineDone).all() == []
 
 

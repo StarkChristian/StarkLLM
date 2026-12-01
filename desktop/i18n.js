@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
+const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa'];
 // languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
 const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';

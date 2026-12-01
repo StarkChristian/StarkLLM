@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { missingInApp } = require('../build/fetch-runtimes');
+const { RUNTIMES, MAC_RUNTIMES, runtimesFor, missingInApp } = require('../build/fetch-runtimes');
 
 const root = path.join(__dirname, '..', '..');
 const pkg = require('../package.json');
@@ -29,7 +29,7 @@ test('the release workflow fetches the runtimes before the first build and check
 test('--check-app names what is missing and passes on a complete app', () => {
   const res = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-res-'));
   try {
-    assert.deepStrictEqual(missingInApp(res).map((f) => f.replace(/\\/g, '/')), [
+    assert.deepStrictEqual(missingInApp(res, 'win32').map((f) => f.replace(/\\/g, '/')), [
       'runtime/uv/uv.exe',
       'runtime/node/node.exe',
       'runtime/node/node_modules/npm/bin/npm-cli.js',
@@ -38,7 +38,7 @@ test('--check-app names what is missing and passes on a complete app', () => {
       fs.mkdirSync(path.dirname(path.join(res, f)), { recursive: true });
       fs.writeFileSync(path.join(res, f), '');
     }
-    assert.deepStrictEqual(missingInApp(res), []);
+    assert.deepStrictEqual(missingInApp(res, 'win32'), []);
   } finally {
     fs.rmSync(res, { recursive: true, force: true });
   }
@@ -50,4 +50,33 @@ test('the signature check knows the bundled runtimes', () => {
   assert.ok(!allow.unsignedAllowed.some((e) => e.pattern.includes('runtime/uv/')));
   assert.ok(allow.foreignSignatureAllowed.some((e) => e.pattern === 'resources/runtime/uv/uv.exe'));
   assert.ok(allow.foreignSignatureAllowed.some((e) => e.pattern === 'resources/runtime/node/node.exe'));
+});
+
+test('the Mac gets the same versions, pinned, where the app looks for them', () => {
+  assert.strictEqual(runtimesFor('win32'), RUNTIMES);
+  assert.strictEqual(runtimesFor('darwin'), MAC_RUNTIMES);
+  assert.deepStrictEqual(MAC_RUNTIMES.map((r) => [r.name, r.version]), RUNTIMES.map((r) => [r.name, r.version]));
+  for (const r of MAC_RUNTIMES) {
+    assert.match(r.sha256, /^[0-9a-f]{64}$/);
+    assert.match(r.url, /^https:\/\/(github\.com\/astral-sh\/uv\/|nodejs\.org\/dist\/).*(aarch64-apple-darwin|darwin-arm64)\.tar\.gz$/);
+    assert.ok(r.url.includes(r.version));
+  }
+  const res = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-res-'));
+  try {
+    assert.deepStrictEqual(missingInApp(res, 'darwin').map((f) => f.replace(/\\/g, '/')), ['runtime/uv/uv', 'runtime/node/bin/node', 'runtime/node/lib/node_modules/npm/bin/npm-cli.js']);
+  } finally {
+    fs.rmSync(res, { recursive: true, force: true });
+  }
+});
+
+test('the Mac build is for tests only: no release workflow builds or uploads it', () => {
+  assert.strictEqual(pkg.build.mac.minimumSystemVersion, '14.0');
+  assert.match(pkg.scripts['dist:mac-test'], /--publish never/);
+  const dir = path.join(root, '.github', 'workflows');
+  for (const f of ['desktop-mac.yml', 'engine-package-mac.yml']) {
+    const wf = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.doesNotMatch(wf, /gh release|contents: write|secrets\.|\n {2}release:/, f);
+  }
+  const release = fs.readFileSync(path.join(dir, 'desktop-release.yml'), 'utf8');
+  assert.doesNotMatch(release, /--mac|desktop-mac|engine-package-mac/);
 });

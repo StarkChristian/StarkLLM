@@ -49,6 +49,10 @@ echo "== search reranker model"
 "$PY" -c "import sys; from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir=sys.argv[1])" "$PKG/models"
 [ -d "$PKG/models/ms-marco-TinyBERT-L-2-v2" ] || { echo "the reranker model is missing" >&2; exit 1; }
 find "$PKG/models" -maxdepth 1 -name '*.zip' -delete
+# the model's zip was made on a Mac and brings __MACOSX/._* files: macOS takes such names for metadata of other files and
+# drops them when the app is copied or unpacked, which breaks the signature of the app
+find "$PKG/models" -path '*/__MACOSX/*' -type f -name '._*' -delete
+find "$PKG/models" -depth -type d -path '*__MACOSX*' -empty -delete
 
 echo "== backend code and web UI"
 mkdir -p "$PKG/backend"
@@ -61,6 +65,12 @@ printf '{\n  "version": "%s",\n  "commit": "%s",\n  "python": "%s",\n  "platform
 
 echo "== Tesseract"
 if [ -n "$TESSERACT" ] && [ -x "$TESSERACT/tesseract" ]; then cp -R "$TESSERACT" "$PKG/tesseract"; else "$HERE/build-tesseract.sh" "$PKG/tesseract"; fi
+
+junk=$(find "$PKG" \( -name '._*' -o -name .DS_Store -o -name __MACOSX \) -print)
+if [ -n "$junk" ]; then
+  printf 'macOS metadata files in the package:\n%s\n' "$junk" >&2
+  exit 1
+fi
 
 echo "== ad-hoc signatures and program files"
 python3 "$HERE/check_macho.py" "$PKG" --sign

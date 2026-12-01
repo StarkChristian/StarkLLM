@@ -1,0 +1,161 @@
+name: Desktop app (macOS)
+
+# Builds the desktop app for Apple Silicon with the engine package inside and starts it once on the runner
+# (.github/scripts/mac-first-start.mjs). For tests only: signed ad-hoc, not notarized (desktop/build/mac/adhoc-sign.js), kept 3 days as a CI artifact,
+# never attached to a release. A build for users is signed with a Developer ID and notarized (docs/macos-port-plan.md,
+# P2). The runner is a virtual machine without Metal: this proves that the app works, not how fast it is.
+
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - 'backend/requirements.txt'
+      - 'backend/serve_native.py'
+      - 'packaging/macos/**'
+      - '.github/scripts/mac-first-start.mjs'
+      - '.github/workflows/desktop-mac.yml'
+      - '.github/workflows/engine-package-mac.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-mac-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # the official release of Ollama (github.com/ollama/ollama/releases), pinned
+  OLLAMA_URL: https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-darwin.tgz
+  OLLAMA_SHA256: c335802128e9ac33fc0599fa9da661c3d44fbe0dc0176bb6a2f4134386205942
+
+jobs:
+  package:
+    uses: ./.github/workflows/engine-package-mac.yml
+
+  desktop:
+    needs: package
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: starkllm-engine-mac-arm64
+          path: engine-package
+
+      - name: Unit tests of the desktop app on macOS
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: Build the app
+        working-directory: desktop
+        run: |
+          (cd ../engine-package && shasum -a 256 -c ./*.sha256)
+          mkdir -p build/engine-native
+          tar -xzf ../engine-package/*.tar.gz -C build/engine-native
+          npm run dist:mac-test
+          codesign --verify --deep --strict dist/mac-arm64/StarkLLM.app
+          # ditto keeps links, permissions and signatures (the next step checks the app that comes out of it again)
+          name="StarkLLM-v$(node -p "require('./package.json').version")-mac-arm64.zip"
+          ditto -c -k --keepParent dist/mac-arm64/StarkLLM.app "dist/$name"
+          ls -la dist
+          node build/fetch-runtimes.js --check-app dist/mac-arm64/StarkLLM.app/Contents/Resources
+
+      - name: The app as a user's folder has it
+        run: |
+          mkdir -p "$RUNNER_TEMP/Programs"
+          ditto -x -k desktop/dist/StarkLLM-*-mac-arm64.zip "$RUNNER_TEMP/Programs"
+          app="$RUNNER_TEMP/Programs/StarkLLM.app"
+          echo "APP=$app" >>"$GITHUB_ENV"
+          # the app out of the zip is the signed one, entry by entry, and its signature is intact
+          same=0; python3 packaging/macos/compare_trees.py desktop/dist/mac-arm64/StarkLLM.app "$app" || same=1
+          for a in desktop/dist/mac-arm64/StarkLLM.app "$app"; do
+            codesign --verify --deep --strict "$a" || { same=1; codesign --verify --deep --strict --verbose=4 "$a" 2>&1 | grep -v ': valid on disk' | tail -40; }
+          done
+          [ $same = 0 ]
+          # every program that is started has the hardened runtime, as in a release
+          r="$app/Contents/Resources"
+          for f in "$app" "$app/Contents/Frameworks/StarkLLM Helper (Renderer).app" "$r/engine-native/runtime/bin/python3.11" "$r/engine-native/tesseract/tesseract" "$r/runtime/node/bin/node" "$r/runtime/uv/uv"; do
+            codesign --verify --strict "$f"
+            info=$(codesign -dv "$f" 2>&1)
+            echo "$(basename "$f"): $(grep -oE 'flags=[^ ]+' <<<"$info"), $(grep -E '^Signature=' <<<"$info")"
+            grep -q 'flags=.*runtime' <<<"$info"
+            grep -q '^Signature=adhoc' <<<"$info"
+          done
+          codesign -d --entitlements - --xml "$app" 2>/dev/null | plutil -p -
+          python3 packaging/macos/check_macho.py "$app"
+          plist="$app/Contents/Info.plist"
+          for k in CFBundleIdentifier CFBundleShortVersionString LSMinimumSystemVersion NSMicrophoneUsageDescription; do echo "$k: $(plutil -extract "$k" raw "$plist")"; done
+          [ "$(plutil -extract LSMinimumSystemVersion raw "$plist")" = 14.0 ]
+          plutil -p "$plist" | grep -q mcpb || { echo "the app does not open .mcpb files" >&2; exit 1; }
+          {
+            echo "### Test app for macOS (ad-hoc signature, never for users)"
+            echo
+            echo "zip: $(($(stat -f %z desktop/dist/StarkLLM-*-mac-arm64.zip) / 1000000)) MB, app: $(du -sm "$app" | cut -f1) MB"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Ollama and two small models
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ollama.tgz" "$OLLAMA_URL"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/ollama.tgz" | shasum -a 256 -c -
+          sudo mkdir -p /usr/local/lib/ollama-test /usr/local/bin
+          sudo tar -xzf "$RUNNER_TEMP/ollama.tgz" -C /usr/local/lib/ollama-test
+          sudo ln -sf /usr/local/lib/ollama-test/ollama /usr/local/bin/ollama
+          codesign -dv /usr/local/lib/ollama-test/ollama 2>&1 | grep -E 'TeamIdentifier|Identifier' || true
+          /usr/local/bin/ollama serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          server=$!
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull qwen2.5:0.5b
+          ollama pull nomic-embed-text
+          ollama list
+          kill $server   # the app has to start Ollama itself
+          wait $server 2>/dev/null || true
+          # the app keeps a saved choice when the models are installed (desktop/models.js)
+          mkdir -p "$HOME/Library/Application Support/StarkLLM"
+          echo '{"text":"qwen2.5:0.5b","embedding":"nomic-embed-text","vision":"qwen2.5:0.5b"}' >"$HOME/Library/Application Support/StarkLLM/models.json"
+
+      - name: First start, a scanned letter, one question
+        run: |
+          # a German letter as a picture, so that OCR has to read it
+          desktop/build/engine-native/runtime/bin/python3 -I -B - "$RUNNER_TEMP/letter.png" <<'PY'
+          import sys
+          from PIL import Image, ImageDraw, ImageFont
+          font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", 38)
+          img = Image.new("L", (1650, 1100), 255)
+          draw = ImageDraw.Draw(img)
+          lines = ["Stadtwerke Musterstadt", "", "Rechnung Nr. 4711 vom 02.12.2026", "", "Sehr geehrte Damen und Herren,",
+                   "für die Lieferung von Strom und Wasser im November", "berechnen wir Ihnen folgenden Betrag:", "",
+                   "Rechnungsbetrag: 128,40 EUR", "Zahlbar bis zum 03.01.2027", "", "Mit freundlichen Grüßen", "Ihre Stadtwerke"]
+          for i, line in enumerate(lines):
+              draw.text((120, 90 + i * 72), line, fill=0, font=font)
+          img.save(sys.argv[1])
+          PY
+          node .github/scripts/mac-first-start.mjs "$APP" "$RUNNER_TEMP/letter.png" "128,40" "$PWD/out" | tee first-start.txt
+          { echo; echo '```'; grep '^\[' first-start.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-mac-first-start
+          path: |
+            out/
+            first-start.txt
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starkllm-mac-arm64-TEST-ONLY-not-signed-by-apple
+          path: desktop/dist/StarkLLM-*-mac-arm64.zip
+          compression-level: 0
+          retention-days: 3
