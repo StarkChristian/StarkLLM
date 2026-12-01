@@ -16,15 +16,15 @@ struct HomeView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                        Text("home_subtitle").foregroundStyle(.secondary)
+                        Text("home_subtitle").foregroundStyle(Brand.quiet)
                     }
                     Label {
                         VStack(alignment: .leading) {
                             Text(verbatim: pc.pc.pcName)
-                            Text(pc.connectionText).font(.footnote).foregroundStyle(.secondary)
+                            Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                     } icon: {
-                        Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Color.secondary : Color.green)
+                        Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Brand.quiet : Color.green)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -33,9 +33,9 @@ struct HomeView: View {
                     Section { PhotographLetter(pc: pc) }
                 }
                 if let deadlines = pc.deadlines {
-                    Section("nav_deadlines") {
+                    Section(quiet: "nav_deadlines") {
                         let next = openDeadlines(deadlines).prefix(3)
-                        if next.isEmpty { Text("no_deadlines").foregroundStyle(.secondary) }
+                        if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
                         ForEach(next) { d in
                             Button(action: onDeadlines) {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -52,7 +52,7 @@ struct HomeView: View {
                     Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
                 }
                 if !pc.recent.isEmpty {
-                    Section("recent") {
+                    Section(quiet: "recent") {
                         ForEach(pc.recent) { r in
                             row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
                                 image: "bubble.left") { path.append(pc.open(r.chat, in: r.workspace)) }
@@ -60,8 +60,8 @@ struct HomeView: View {
                     }
                 }
                 if let workspaces = pc.workspaces {
-                    Section("workspaces") {
-                        if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(.secondary) }
+                    Section(quiet: "workspaces") {
+                        if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
                         ForEach(workspaces) { ws in
                             NavigationLink(value: ws) { Label(ws.name, systemImage: "folder") }
                         }
@@ -107,7 +107,7 @@ struct HomeView: View {
             Label {
                 VStack(alignment: .leading) {
                     Text(verbatim: title).lineLimit(2).foregroundStyle(Color.primary)
-                    Text(verbatim: detail).font(.footnote).foregroundStyle(Color.secondary)
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(Brand.quiet)
                 }
             } icon: {
                 Image(systemName: image)
@@ -145,9 +145,9 @@ struct ChatsView: View {
 
     var body: some View {
         List {
-            Section("chats") {
+            Section(quiet: "chats") {
                 if let chats = pc.chats[workspace.id] {
-                    if chats.isEmpty { Text("no_chats").foregroundStyle(.secondary) }
+                    if chats.isEmpty { Text("no_chats").foregroundStyle(Brand.quiet) }
                     ForEach(chats) { chat in
                         Button { open(pc.open(chat, in: workspace)) } label: {
                             Label { Text(verbatim: title(chat)).foregroundStyle(Color.primary) } icon: { Image(systemName: "bubble.left") }
@@ -159,7 +159,7 @@ struct ChatsView: View {
                         }
                     }
                 } else if pc.busy {
-                    Text("loading").foregroundStyle(.secondary)
+                    Text("loading").foregroundStyle(Brand.quiet)
                 }
             }
         }

@@ -10,7 +10,7 @@ struct DeadlinesView: View {
         List {
             if let all = pc.deadlines {
                 let groups = groupedDeadlines(all)
-                if groups.isEmpty { Text("no_deadlines").foregroundStyle(.secondary) }
+                if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
                 ForEach(groups, id: \.state) { group in
                     Section {
                         ForEach(group.deadlines) { d in
@@ -19,13 +19,13 @@ struct DeadlinesView: View {
                             }
                         }
                     } header: {
-                        Text(LocalizedStringKey("state_" + group.state))
+                        QuietText(LocalizedStringKey("state_" + group.state))
                     }
                 }
             } else {
-                Text(pc.connectionText).foregroundStyle(.secondary)
+                Text(pc.connectionText).foregroundStyle(Brand.quiet)
             }
-            Section {} footer: { Text("deadlines_hint") }
+            Section {} footer: { QuietText("deadlines_hint") }
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadDeadlines() }
@@ -51,11 +51,11 @@ private struct DeadlineCard: View {
                 DeadlineWhen(deadline: deadline)
                 if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
-                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(file, systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Label(file, systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -87,7 +87,8 @@ private struct DeadlineCard: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: image).accessibilityHidden(true)
-                Text(title).multilineTextAlignment(.leading).frame(maxWidth: size.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+                // violet on its own light violet is only 4 to 1
+                Text(title).foregroundStyle(Color.primary).multilineTextAlignment(.leading).frame(maxWidth: size.isAccessibilitySize ? .infinity : nil, alignment: .leading)
             }
         }
     }
@@ -114,7 +115,7 @@ struct DeadlineWhen: View {
         switch deadline.urgency {
         case .overdue: Brand.red
         case .thisWeek: Brand.amber
-        case .later, .done: .secondary
+        case .later, .done: Brand.quiet
         }
     }
 }

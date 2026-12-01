@@ -32,6 +32,11 @@ struct ThemeTests {
                 let l = c.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
                 return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
             }
+            for ground in [UIColor.systemBackground, .systemGroupedBackground, .secondarySystemBackground, .secondarySystemGroupedBackground,
+                           .tertiarySystemBackground] {
+                let (a, b) = (luminance(rgb(UIColor(Brand.quiet))), luminance(rgb(ground)))
+                #expect((max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5, "quiet \(style.rawValue)")
+            }
             for (text, tint, part) in [(Brand.red, UIColor.systemRed, 0.12), (Brand.amber, .systemOrange, 0.14)] {
                 for ground in [UIColor.systemBackground, .secondarySystemGroupedBackground] {
                     let (t, g) = (rgb(tint), rgb(ground))

@@ -18,21 +18,21 @@ struct SettingsView: View {
                 }
                 .disabled(!available || lock.asking)
             } footer: {
-                Text(available ? "app_lock_hint_ios" : "app_lock_unavailable_ios")
+                QuietText(available ? "app_lock_hint_ios" : "app_lock_unavailable_ios")
             }
             Section {
                 Toggle(isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } })) {
                     Label("reminders", systemImage: "bell").labelStyle(RowLabelStyle())
                 }
             } footer: {
-                Text("reminders_hint_ios")
+                QuietText("reminders_hint_ios")
             }
             Section {
                 Picker(selection: $calendar) {
                     ForEach(CalendarChoice.allCases) { choice in
                         VStack(alignment: .leading) {
-                            Text(Self.name(of: choice))
-                            Text(verbatim: Dates.show(Date(), calendar: choice)).font(.footnote).foregroundStyle(.secondary)
+                            Text(Self.name(of: choice)).foregroundStyle(Color.primary)
+                            Text(verbatim: Dates.show(Date(), calendar: choice)).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                         .tag(choice.rawValue)
                     }
@@ -42,14 +42,14 @@ struct SettingsView: View {
                 .pickerStyle(.navigationLink)
                 .onChange(of: calendar) { onCalendar() }
             } footer: {
-                Text("calendar_hint")
+                QuietText("calendar_hint")
             }
-            Section("about") {
+            Section(quiet: "about") {
                 HStack(spacing: 12) {
                     Brand.logo.resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "StarkLLM \(Self.version)").font(.headline)
-                        Text("about_open_source_ios").font(.footnote).foregroundStyle(.secondary)
+                        Text("about_open_source_ios").font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
                 .accessibilityElement(children: .combine)

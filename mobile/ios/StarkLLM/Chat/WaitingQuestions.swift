@@ -30,16 +30,16 @@ struct WaitingSection: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         Button { pc.answered.removeAll { $0.id == a.id } } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                            .tint(.secondary)
+                            .tint(Brand.quiet)
                             .accessibilityLabel(Text("close"))
                     }
                     .buttonStyle(.borderless)
                 }
                 ForEach(pc.waiting) { WaitingRow(pc: pc, question: $0, showsWorkspace: true) }
             } header: {
-                Text("queue_title")
+                QuietText("queue_title")
             } footer: {
-                if !pc.waiting.isEmpty { Text("queue_hint_ios") }
+                if !pc.waiting.isEmpty { QuietText("queue_hint_ios") }
             }
         }
     }
@@ -58,7 +58,7 @@ struct WaitingRow: View {
         layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: question.text).lineLimit(3)
-                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Color.secondary)
+                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Brand.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -78,7 +78,7 @@ struct WaitingRow: View {
         } else {
             Button { pc.cancelWaiting(question.id) } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                 .buttonStyle(.borderless)
-                .tint(.secondary)
+                .tint(Brand.quiet)
                 .accessibilityLabel(Text("queue_cancel"))
         }
     }

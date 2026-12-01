@@ -142,7 +142,10 @@ struct RootView: View {
     }
 
     private func feedWidget() {
-        pc?.onDeadlines = { widget.update($0, locked: lock.isOn) }
+        pc?.onDeadlines = {
+            widget.update($0, locked: lock.isOn)
+            reminders.settle($0)
+        }
     }
 
     private func forget(_ old: PCModel) {
@@ -177,7 +180,7 @@ struct PairIntroView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text("pair_subtitle_ios")
                     .font(.title3)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Brand.quiet)
                 VStack(alignment: .leading, spacing: 14) {
                     Step(number: 1, text: "pair_step1")
                     Step(number: 2, text: "pair_step2")

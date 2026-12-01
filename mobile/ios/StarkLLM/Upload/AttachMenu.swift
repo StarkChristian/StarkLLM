@@ -40,7 +40,7 @@ struct PhotographLetter: View {
                 VStack(alignment: .leading) {
                     Text("home_photo").foregroundStyle(Color.primary)
                     if let ws = pc.workspace {
-                        Text(L.format("home_photo_hint", ws.name)).font(.footnote).foregroundStyle(Color.secondary)
+                        Text(L.format("home_photo_hint", ws.name)).font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             } icon: {
@@ -177,7 +177,7 @@ struct UploadCard: View {
                 } label: {
                     Image(systemName: "xmark").frame(width: 44, height: 44)
                 }
-                .tint(.secondary)
+                .tint(Brand.quiet)
                 .accessibilityLabel(Text(upload.isSending ? "cancel" : "close"))
             }
             .padding(.horizontal, 12)
