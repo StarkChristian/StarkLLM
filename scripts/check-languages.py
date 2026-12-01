@@ -28,6 +28,8 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     r"|backend/tests/test_deadlines\.py"
+    # the Persian page, tasks and answer patterns of an evaluation
+    r"|eval/plan-choice/lang/fa\.json"
     r"|frontend/tests/locales\.test\.mjs)$"
 )
 
