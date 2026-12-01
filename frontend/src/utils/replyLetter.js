@@ -56,3 +56,13 @@ export function shownDeadlines(draft) {
 export function profileComplete(p) {
   return Boolean(p && String(p.full_name || '').trim() && String(p.street || '').trim() && String(p.city || '').trim());
 }
+
+// The languages a reply can be written in (services/reply_letters.py, LANGS); '' is the language of the letter.
+export const REPLY_LANGUAGES = ['', 'en', 'de', 'fr', 'es', 'it', 'tr', 'fa', 'ar', 'zh', 'ja'];
+// What the engine is asked for: the choice only when there is one.
+export const draftRequest = (doc, kind, uiLanguage, chosen) => ({
+  scope: doc.scope, document_id: doc.id, kind, ui_language: uiLanguage, ...(chosen && REPLY_LANGUAGES.includes(chosen) ? { language: chosen } : {}),
+});
+
+// The direction a letter in this language is written in (Persian and Arabic drafts, S18).
+export const letterDirection = (lang) => (['fa', 'ar', 'he', 'ur'].includes(String(lang || '').slice(0, 2)) ? 'rtl' : 'ltr');

@@ -138,3 +138,25 @@ test('the exported letter is the letter alone: no title, export line or labels i
   const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');
   assert.match(modal, /letter: true \};/);
 });
+
+test('a Persian or Arabic draft is written from right to left (S18)', async () => {
+  const { letterDirection } = await import('../src/utils/replyLetter.js');
+  assert.deepEqual(['fa', 'ar', 'de', 'zh', undefined].map(letterDirection), ['rtl', 'rtl', 'ltr', 'ltr', 'ltr']);
+});
+
+test('the reply is written in the language the user chooses, else in that of the letter', async () => {
+  const { draftRequest, REPLY_LANGUAGES } = await import('../src/utils/replyLetter.js');
+  const doc = { scope: 'ws', id: 4 };
+  assert.deepEqual(draftRequest(doc, 'cancel', 'en', ''), { scope: 'ws', document_id: 4, kind: 'cancel', ui_language: 'en' });
+  assert.equal(draftRequest(doc, 'cancel', 'en', 'fa').language, 'fa');
+  assert.equal('language' in draftRequest(doc, 'cancel', 'en', 'xx'), false);
+  assert.equal(REPLY_LANGUAGES.length, 11);
+});
+
+test('the PDF of a right-to-left letter stands at the right as a whole, Latin lines keep their order', async () => {
+  const { printableHtml } = await import('../src/utils/exportDocs.js');
+  const html = printableHtml('x', [{ role: 'assistant', content: 'A. Muster\n10115 Berlin\n\n\u0628\u0627 \u0633\u0644\u0627\u0645' }], {}, '', 'fa', 'rtl', true);
+  assert.match(html, /<html lang="fa" dir="rtl">/);
+  assert.match(html, /<p dir="rtl"><bdi dir="ltr">A\. Muster<\/bdi><br><bdi dir="ltr">10115 Berlin<\/bdi><\/p>/);
+  assert.equal((html.match(/<p dir="rtl">/g) || []).length, 2);
+});
