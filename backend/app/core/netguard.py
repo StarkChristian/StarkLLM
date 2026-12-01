@@ -207,6 +207,7 @@ def reset_for_tests() -> None:
         _local_counts = {}
         _last_stopped.clear()
         _connected.clear()
+        _home.update(nets=[], until=0.0)
         _names.clear()
         _this_pc_cache.update(ips=set(), at=0.0)
         _ollama_cache.update(name=None)
@@ -329,9 +330,43 @@ def classify(host: str) -> str:
     return "internet"
 
 
+HOME_KEPT_S = 150   # the desktop app says every minute where home is; without it the engine is nowhere at home
+_home: Dict = {"nets": [], "until": 0.0}
+
+
+def set_home(subnets: List[str]) -> None:
+    """The ranges of the confirmed home networks the PC is in (desktop/home-network.js). Only private IPv4 ranges of at
+    most 65536 addresses; anything else is left out. Transfers to what is no home any more end."""
+    nets = []
+    for s in subnets[:8]:
+        try:
+            net = ipaddress.IPv4Network(s)
+        except ValueError:
+            continue
+        if net.prefixlen >= 16 and any(net.subnet_of(p) for p in _PRIVATE):
+            nets.append(net)
+    with _lock:
+        _home.update(nets=nets, until=time.monotonic() + HOME_KEPT_S)
+        if level() != "connected":
+            _stop_refused()
+
+
+_PRIVATE = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+
+
+def at_home() -> bool:
+    return bool(_home["nets"]) and time.monotonic() < _home["until"]
+
+
 def _at_home(host: str) -> bool:
-    """Is this device in a home network the user confirmed? Nothing confirms one yet."""
-    return False
+    """Is this device (by its number, never by a name) in a home network the user confirmed?"""
+    if not at_home():
+        return False
+    try:
+        ip = ipaddress.ip_address((host or "").strip("[]"))
+    except ValueError:
+        return False
+    return ip.version == 4 and any(ip in net for net in _home["nets"])
 
 
 def refused(host: str, feature: str = "") -> bool:
@@ -432,7 +467,7 @@ def local_counts() -> Dict[str, int]:
 
 
 def status() -> Dict:
-    return {"offline": is_offline(), "level": level(), "set_by": offline_set_by(), "local_requests": local_counts(),
+    return {"offline": is_offline(), "level": level(), "at_home": at_home(), "set_by": offline_set_by(), "local_requests": local_counts(),
             "log_entries": len(entries(100000))}
 
 

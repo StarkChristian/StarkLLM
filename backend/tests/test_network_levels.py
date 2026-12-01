@@ -111,6 +111,34 @@ def test_every_way_out_follows_the_level(net, monkeypatch, level, zone, feature)
             assert sent == [], f"{way.__name__}: nothing was sent"
 
 
+def test_home_lets_only_the_confirmed_range_through_and_forgets_it(net, monkeypatch):
+    netguard.set_level("home")
+    netguard.set_home(["192.168.1.0/24", "8.8.8.0/24", "10.0.0.0/8", "nonsense", "192.168.5.1/24"])
+    assert netguard.at_home() and netguard.status()["at_home"]
+    for host, ok in (("192.168.1.20", True), ("192.168.2.20", False), ("8.8.8.8", False), ("10.1.1.1", False), ("192.168.5.7", False),
+                     ("nas.local", False), ("192.168.1.20.example.org", False), ("example.org", False), ("127.0.0.1", True)):
+        assert netguard.refused(host, "cloud_llm") is not ok, host
+    for feature in ("web_import", "web_search", "mail_import", "market_prices", "", "unattributed"):
+        assert netguard.refused("192.168.1.20", feature), feature
+    netguard.set_level("confidential")
+    assert netguard.refused("192.168.1.20", "cloud_llm")
+    netguard.set_level("home")
+    now = netguard.time.monotonic()
+    monkeypatch.setattr(netguard.time, "monotonic", lambda: now + netguard.HOME_KEPT_S + 1)
+    assert netguard.refused("192.168.1.20", "cloud_llm") and not netguard.at_home()
+
+
+def test_only_the_desktop_app_says_where_home_is(net):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    client, url = TestClient(app), "/api/v1/privacy/home-network/desktop"
+    assert client.put(url, json={"subnets": ["192.168.1.0/24"]}).status_code == 403
+    assert not netguard.at_home()
+    key = {"X-Desktop-Key": auth.desktop_key(auth.settings.SECRET_KEY)}
+    assert client.put(url, json={"subnets": ["192.168.1.0/24"]}, headers=key).json() == {"at_home": True}
+    assert client.put(url, json={"subnets": []}, headers=key).json() == {"at_home": False}
+
+
 def test_home_refuses_every_other_device_until_a_home_network_is_confirmed(net):
     netguard.set_level("home")
     assert netguard.refused("192.168.1.20", "cloud_llm") and netguard.refused("nas.local", "mail_import")

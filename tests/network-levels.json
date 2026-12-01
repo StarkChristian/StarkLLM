@@ -2,7 +2,7 @@
   "about": "The connection levels, one table for the engine (backend/tests/test_network_levels.py) and the desktop app (desktop/test/network-levels.test.js). zones: this_pc; home = a device of a home network the user confirmed; lan = another device on a local network; internet. A value is 'all', 'none' or the list of features that may connect.",
   "allowed": {
     "connected":    { "this_pc": "all", "home": "all", "lan": "all", "internet": "all" },
-    "home":         { "this_pc": "all", "home": ["cloud_llm", "ollama", "phone_link"], "lan": "none", "internet": "none" },
+    "home":         { "this_pc": "all", "home": ["cloud_llm", "mcp", "ollama", "phone_link"], "lan": "none", "internet": "none" },
     "confidential": { "this_pc": "all", "home": "none", "lan": "none", "internet": "none" }
   },
   "states": [

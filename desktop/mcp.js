@@ -16,6 +16,9 @@ const { featureOn } = require('./platform-features');
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
 let isOffline = () => false;
+// at "home network only": a connection to a device of the confirmed home network (Home Assistant) may run
+let allowedAtHome = () => false;
+const closedFor = (entry) => isOffline() && !(entry && entry.transport === 'http' && entry.allowLan && allowedAtHome(entry.url));
 let policy = createPolicy();
 let secretStore = null; // set by connections.js (secret-store.js)
 let resolveLaunch = () => null; // set by connections.js: catalog and bundle entries -> { command, args, env }
@@ -110,9 +113,8 @@ function stopForLevel() {
   policy.stopAll();
 }
 function startAgain() {
-  if (isOffline()) return [];
-  const again = readServers().filter((s) => resume.has(s.id) && !(connections.get(s.id) || {}).conn);
-  resume = new Set();
+  const again = readServers().filter((s) => resume.has(s.id) && !closedFor(s) && !(connections.get(s.id) || {}).conn);
+  if (!isOffline()) resume = new Set(); // the others wait for it
   for (const s of again) start(s).catch((e) => log(`MCP server ${s.name} did not start again: ${e.message}`));
   return again.map((s) => s.id);
 }
@@ -133,7 +135,7 @@ async function readSecrets(entry) {
 async function start(entry) {
   stop(entry.id);
   if (entry.transport !== 'http' && !featureOn('programConnections')) throw new Error('not-on-mac');
-  if (isOffline()) throw new Error('StarkLLM is fully offline: tool servers are off.');
+  if (closedFor(entry)) throw new Error('StarkLLM is fully offline: tool servers are off.');
   const bind = core.checkBinding({ args: entry.args || [], env: entry.env || {}, url: entry.url || '', allowLan: Boolean(entry.allowLan) });
   if (bind) throw new Error(bind === 'binds-all' ? 'refused: this server would listen on every network interface (0.0.0.0)' : `refused: ${bind}`);
   const secrets = await readSecrets(entry);
@@ -162,7 +164,7 @@ async function start(entry) {
   }
   try {
     const r = await client.connect(conn);
-    if (isOffline()) { resume.add(entry.id); throw new Error('StarkLLM is fully offline: tool servers are off.'); } // closed while it started
+    if (closedFor(entry)) { resume.add(entry.id); throw new Error('StarkLLM is fully offline: tool servers are off.'); } // closed while it started
     let current = readServers().find((s) => s.id === entry.id) || entry;
     // pins: taken at the first start after installation; a later change of a tool turns it off until the user looks again
     if (!current.pins) {
@@ -228,8 +230,9 @@ function lookup(name) {
   return { p, s, c, tier: toolTier(s, p.tool) };
 }
 
-function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => {}, auditFile = null }) {
+function register(ipcMain, { fromApp, offline = () => false, atHome = () => false, log: logFn = () => {}, auditFile = null }) {
   isOffline = offline;
+  allowedAtHome = atHome;
   log = logFn;
   policy = createPolicy({ auditFile });
   const allowed = (fn) => async (event, ...args) => {
@@ -305,7 +308,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (l.error) return l;
     const { p, s, c, tier } = l;
     if (!(s.enabledTools || []).includes(p.tool) || toolLocked(s, p.tool)) return { error: 'tool-off' };
-    if (isOffline()) return { error: 'offline' };
+    if (closedFor(s)) return { error: 'offline' };
     const a = approval && typeof approval === 'object' ? approval : {};
     const auth = policy.authorize({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId, approval: a });
     const roots = core.rootsOf(s);
@@ -339,7 +342,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
 
   // the servers the user added start with StarkLLM (when it is online)
   setTimeout(() => {
-    if (isOffline()) { for (const s of readServers()) resume.add(s.id); return; }
+    if (isOffline()) { for (const s of readServers()) resume.add(s.id); startAgain(); return; }
     for (const s of readServers()) start(s).catch((e) => log(`MCP server ${s.name} did not start: ${e.message}`));
   }, 5000);
 }

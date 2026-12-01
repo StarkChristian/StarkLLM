@@ -89,6 +89,19 @@ def put_level_desktop(body: DesktopLevelSwitch, x_desktop_key: str = Header(defa
     return _switched()
 
 
+class HomeNetworks(BaseModel):
+    subnets: list[str]
+
+
+@router.put("/home-network/desktop")
+def put_home_network(body: HomeNetworks, x_desktop_key: str = Header(default="")):
+    """Where the home networks are that the person at the desktop app confirmed, authorised like /offline/desktop."""
+    if not desktop_key_valid(x_desktop_key):
+        raise HTTPException(status_code=403, detail="Not allowed")
+    netguard.set_home(body.subnets)
+    return {"at_home": netguard.at_home()}
+
+
 @router.get("/what-works")
 def what_works_now(level: Optional[Literal["connected", "home", "confidential"]] = None,
                    language: str = Query("en", pattern="^[a-zA-Z-]{2,12}$"), desktop: bool = True,

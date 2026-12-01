@@ -19,7 +19,8 @@ const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
 const { askOfflineChoice, askBeforeOpening } = require('./offline-choice');
-const { desktopKey, setEngineLevel, switchLevel } = require('./engine-offline');
+const { desktopKey, setEngineLevel, switchLevel, setEngineHome } = require('./engine-offline');
+const { createHomeNetworks } = require('./home-network');
 const { LEVELS } = require('./netlevel');
 const { createPhoneLink } = require('./phonelink');
 const { qrMatrix } = require('./qr');
@@ -149,7 +150,7 @@ function initApp() {
   });
   exportPdf.register(ipcMain, { fromApp }); // chats and answers as PDF (docs/roadmap-2026-12.md, R1)
   // tool servers (MCP) the user added: started by the desktop app, each call after a yes in the chat (docs/roadmap-2026-12.md, R6)
-  mcp.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl') });
+  mcp.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), atHome: (url) => !guard.refuses('mcp', url), log: logLine, auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl') });
   // Settings › Connections: the catalog, installations through the bundled runtimes, .mcpb bundles (docs/connections.md)
   connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine });
   for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, null);
@@ -167,6 +168,19 @@ function initApp() {
     const r = await switchAppAndEngineLevel(level, 'settings');
     return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail, stopped: r.stopped };
   });
+  // Settings > Privacy & network > Home networks (only the app's own page; confirming asks in the page)
+  ipcMain.handle('home:get', async (event) => {
+    if (!fromApp(event)) return { error: 'not allowed' };
+    await homes.refresh();
+    return homes.view();
+  });
+  ipcMain.handle('home:confirm', (event, id) => (fromApp(event) ? (homes.confirm(String(id)) ? homes.view() : { error: 'not here' }) : { error: 'not allowed' }));
+  ipcMain.handle('home:forget', (event, id) => {
+    if (!fromApp(event)) return { error: 'not allowed' };
+    homes.forget(String(id));
+    return homes.view();
+  });
+  startHomeNetworks();
   ipcMain.handle('privacy:log', (event, limit) => (fromApp(event) ? guard.list(Math.min(Number(limit) || 500, 5000)) : { error: 'not allowed' }));
   ipcMain.handle('privacy:clear-log', (event) => {
     if (!fromApp(event)) return { error: 'not allowed' };
@@ -807,6 +821,39 @@ function createTray() {
 
 // The switch lives in the app and in the engine; Settings and the tray menu set both (engine-offline.js: "offline"
 // wins, and the engine accepts the desktop app with the key derived from its SECRET_KEY, whoever is signed in).
+// Home networks (home-network.js): the app and the engine are told where home is; the engine forgets it by itself.
+let homes = null;
+let lastFullLook = 0;
+function homeChanged() {
+  const subnets = homes ? homes.subnets() : [];
+  const before = guard.homeSubnets();
+  guard.setHome(subnets);
+  if (before.length && !subnets.length && guard.isOffline()) mcp.stopEverything(); // not at home any more
+  if (guard.level() === 'home') {
+    mcp.startAgain();
+    if (phoneLink) phoneLink.start().catch((e) => logLine(`phone link: ${e.message}`));
+    setEngineHome({ fetchFn: engineFetch('Where the home network is (for the engine on this PC)'), apiUrl: apiUrl(), key: desktopKey(engineSecret()), subnets }).catch(() => {});
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('home:changed');
+}
+function startHomeNetworks() {
+  homes = createHomeNetworks({ dir: app.getPath('userData'), onChange: homeChanged, log: logLine });
+  const look = async () => {
+    const asked = await homes.tick();
+    if (!asked && guard.level() === 'home' && Date.now() - lastFullLook > 60000) {
+      lastFullLook = Date.now();
+      await homes.refresh(); // another router with the same range: only the system can tell
+      homeChanged();         // and the engine hears again that this PC is still at home
+    }
+  };
+  setInterval(() => look().catch((e) => logLine(`home network: ${e.message}`)), 5000).unref();
+  look().catch((e) => logLine(`home network: ${e.message}`));
+  try {
+    const { powerMonitor } = require('electron');
+    powerMonitor.on('resume', () => { homes.forgetPlace(); homes.refresh().catch(() => {}); });
+  } catch (e) { logLine(`home network: ${e.message}`); }
+}
+
 const switchAppAndEngineOffline = (on, from) => switchAppAndEngineLevel(on ? 'confidential' : 'connected', from);
 
 async function switchAppAndEngineLevel(level, from) {
@@ -818,7 +865,8 @@ async function switchAppAndEngineLevel(level, from) {
     apiUrl: apiUrl(), key: desktopKey(engineSecret()), level: value, tighten
   });
   const r = await switchLevel({ guard, level, setEngine });
-  if (r.level === 'connected') mcp.startAgain(); // the tool servers that ran before it was closed
+  mcp.startAgain(); // the tool servers that ran before it was closed, as far as the level allows
+  homeChanged();
   logLine(`connection level: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   applyOffline();
   refreshTrayMenu();

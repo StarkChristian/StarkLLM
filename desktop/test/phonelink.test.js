@@ -434,6 +434,37 @@ test('the status of the PC never takes the place of what the link says about the
   for (const own of ['level', 'actions', 'pc_name', 'version']) assert.doesNotMatch(body, new RegExp(`(^|[\\s{,])${own}:`), own);
 });
 
+test('home network only: the phone of the confirmed network gets through, the ways from outside are closed, and leaving home ends it', async (t) => {
+  const s = await paired(t);
+  const ask = () => request(s.port, { path: '/phone/v1/status', headers: { [DEVICE_HEADER]: s.token } });
+  assert.strictEqual((await ask()).status, 200);
+  const g = s.guard;
+  // the tests' phone connects from this PC: let the guard see it as a device of the network
+  const refuses = g.refuses;
+  const inbound = g.inbound;
+  const asHome = (a) => (/^(::ffff:)?127\./.test(String(a)) || a === '::1' ? '192.168.1.50' : a);
+  g.refuses = (f, a) => refuses(f, asHome(a));
+  g.inbound = (f, a, p) => inbound(f, asHome(a), p);
+  g.setLevel('home');
+  await s.link.start();
+  assert.strictEqual(s.link.status().listening, false, 'no confirmed home network: closed');
+  g.setHome(['192.168.1.0/24']);
+  await s.link.start();
+  const st = s.link.status();
+  assert.deepStrictEqual([st.listening, st.offline], [true, false]);
+  const again = await request(st.port, { path: '/phone/v1/status', headers: { [DEVICE_HEADER]: s.token } });
+  assert.strictEqual(again.status, 200);
+  g.setHome(['192.168.7.0/24']);
+  await assert.rejects(request(st.port, { path: '/phone/v1/status', headers: { [DEVICE_HEADER]: s.token } }), 'another network: the connection is closed before anything is said');
+  g.setHome([]);
+  await s.link.start();
+  assert.strictEqual(s.link.status().listening, false);
+  g.setHome(['192.168.1.0/24']);
+  g.setLevel('confidential');
+  await s.link.start();
+  assert.strictEqual(s.link.status().listening, false, 'confidential: no phone, also at home');
+});
+
 test('a phone can only close the PC further, never open it; every paired phone reads the level', () => {
   // the one action about the network is "go-offline" (level confidential, phones at "manage"); the routes of the switch
   // itself are not on the allow-list at any level (the status test above reads network_level at every level)

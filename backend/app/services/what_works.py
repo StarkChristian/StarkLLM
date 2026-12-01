@@ -105,7 +105,7 @@ def parts(language: str = "en", models: Optional[List[Dict]] = None, ask_ollama:
     }
 
 
-def rows(level: str, have: Dict[str, Dict], desktop: bool = True) -> List[Dict]:
+def rows(level: str, have: Dict[str, Dict], desktop: bool = True, home: bool = False) -> List[Dict]:
     """[{"key", "state", "missing": [parts], "better": [parts], "unknown": bool}]"""
     out = []
     at = netlevel.rank(level)
@@ -118,6 +118,8 @@ def rows(level: str, have: Dict[str, Dict], desktop: bool = True) -> List[Dict]:
         if key in DESKTOP_ONLY and not desktop:
             continue
         state = STATES[states[at]]
+        if level == "home" and home:
+            state = {"phone_home": "works", "tools": "partly"}.get(key, state)
         missing = [n[0] if isinstance(n, tuple) else n for n in needs if is_here(n) is False]
         wish = [b for b in better if is_here(b) is False and b not in missing]
         unknown = any(is_here(n) is None for n in needs)
@@ -135,7 +137,7 @@ def overview(level: Optional[str] = None, language: str = "en", desktop: bool = 
     now = netguard.level()
     wanted = netlevel.known(level) if level else now
     have = parts(language)
-    return {"level": now, "shown": wanted, "rows": rows(wanted, have, desktop), "parts": have,
+    return {"level": now, "shown": wanted, "rows": rows(wanted, have, desktop, home=netguard.at_home()), "parts": have,
             "ollama": have["chat_model"]["present"] is not None, "plan": plan(have)}
 
 

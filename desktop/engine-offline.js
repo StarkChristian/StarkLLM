@@ -121,6 +121,18 @@ async function switchLevel({ guard, level, setEngine }) {
   };
 }
 
+// Where the confirmed home networks are, for the level "home" of the engine. It forgets them after a short while.
+const HOME_PATH = '/api/v1/privacy/home-network/desktop';
+async function setEngineHome({ fetchFn, apiUrl, key, subnets, timeoutMs = 5000 }) {
+  const res = await fetchFn(`${apiUrl}${HOME_PATH}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'X-Desktop-Key': key },
+    body: JSON.stringify({ subnets }),
+    signal: AbortSignal.timeout(timeoutMs)
+  });
+  return res.ok;
+}
+
 async function safely(setEngine, on) {
   try {
     return await setEngine(on);
@@ -129,4 +141,4 @@ async function safely(setEngine, on) {
   }
 }
 
-module.exports = { desktopKey, setEngineOffline, switchOffline, OFFLINE_PATH, setEngineLevel, switchLevel, LEVEL_PATH };
+module.exports = { desktopKey, setEngineOffline, switchOffline, OFFLINE_PATH, setEngineLevel, switchLevel, LEVEL_PATH, setEngineHome, HOME_PATH };
