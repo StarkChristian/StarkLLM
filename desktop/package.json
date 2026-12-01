@@ -54,7 +54,7 @@
       ],
       "category": "public.app-category.productivity",
       "icon": "assets/Logo.png",
-      "minimumSystemVersion": "14.0",
+      "minimumSystemVersion": "15.0",
       "artifactName": "StarkLLM-v${version}-mac-${arch}.${ext}",
       "extendInfo": {
         "NSMicrophoneUsageDescription": "StarkLLM uses the microphone for voice input and meeting recordings. The sound stays on this Mac.",

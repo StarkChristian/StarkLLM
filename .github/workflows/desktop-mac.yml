@@ -96,7 +96,7 @@ jobs:
           python3 packaging/macos/check_macho.py "$app"
           plist="$app/Contents/Info.plist"
           for k in CFBundleIdentifier CFBundleShortVersionString LSMinimumSystemVersion NSMicrophoneUsageDescription; do echo "$k: $(plutil -extract "$k" raw "$plist")"; done
-          [ "$(plutil -extract LSMinimumSystemVersion raw "$plist")" = 14.0 ]
+          [ "$(plutil -extract LSMinimumSystemVersion raw "$plist")" = 15.0 ]
           plutil -p "$plist" | grep -q mcpb || { echo "the app does not open .mcpb files" >&2; exit 1; }
           {
             echo "### Test app for macOS (ad-hoc signature, never for users)"

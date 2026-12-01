@@ -8,8 +8,8 @@ against ec34ab5 (one had moved: `KnowledgeBase.jsx`, now from line 229).
 ### What was built (PRs 256, 259, 260, 261, 263)
 
 - Engine package for Apple Silicon: `packaging/macos/` and `engine-package-mac.yml`. python-build-standalone 3.11.18 and
-  the wheels for macOS 14. All packages have one; on a macOS 15 build machine pip would take an orjson wheel that needs
-  macOS 15, so the build names the target itself. onnxruntime, PyAV and numpy need macOS 14.
+  the wheels for macOS 15 or older (until 1 Dec 2026: 14). All packages have one; on a newer build machine pip could take
+  a wheel that needs more, so the build names the target itself.
 - Tesseract 5.5.5, Leptonica and libpng are one static program from pinned sources instead of relocated dylibs. It reads
   PNG only: the engine hands it nothing else.
 - Python runs with `-s -P` and without the user's `PYTHON*` variables, not with `-I`: the helper process of
@@ -34,8 +34,8 @@ against ec34ab5 (one had moved: `KnowledgeBase.jsx`, now from line 229).
 - CTranslate2 now has an experimental Metal (MPS) backend and recommends it on Apple Silicon (seen in the engine log);
   section 2.5 says it has none. Not tried.
 - Ollama's command line program for macOS is signed by Team ID 3MU9H2V9Y9 (seen in the test).
-- GitHub has no macOS 14 image any more. macOS 14 is the minimum in Info.plist and not tested; raising it to 15 is a
-  question for the owner before a release.
+- The minimum is macOS 15 (the owner's decision of 1 Dec 2026): GitHub has no macOS 14 image any more, so 14 could not be
+  tested.
 - The shares of the memory (2/3, above 36 GB 3/4) and the model tiers for Macs are not measured on any Mac.
 - On macOS terminal, web tasks and connections that start a program are to be off until they are proven there (PR 266).
 
@@ -43,7 +43,7 @@ against ec34ab5 (one had moved: `KnowledgeBase.jsx`, now from line 229).
 
 1. Tests on the owner's Mac: Metal speed, microphone, Keychain prompts, menu bar, sleep and wake, calibration of the
    model tiers.
-2. The Apple Developer account and the decisions in section 6 (P2 depends on them), in addition: minimum macOS 14 or 15.
+2. The Apple Developer account and the decisions in section 6 (P2 depends on them), minimum macOS: decided, 15 (1 Dec 2026).
 3. A native speaker's look at the new texts (AI drafts in nine languages).
 
 Owner decision (29 Nov 2026): a **full** macOS version of StarkLLM that runs entirely on the Mac with local models,
@@ -192,8 +192,8 @@ None builds or tests anything on macOS today.
 - Ollama's current macOS app requires **macOS 14 Sonoma** or newer (check the exact requirement on ollama.com at
   implementation time).
 - System audio capture for meetings needs macOS 14.2+.
-- **Proposal: macOS 14 (Sonoma) minimum**, `LSMinimumSystemVersion = 14.0`. Test on 14 and 15 (and the then current
-  macOS 26 on the owner's Mac).
+- **Minimum: macOS 15 (Sequoia)**, `LSMinimumSystemVersion = 15.0` (decided on 1 Dec 2026; the proposal was 14). Test on
+  15 and 26.
 
 ### 2.3 Ollama on Mac (Metal) and the model picker for unified memory
 
@@ -256,7 +256,7 @@ Sketch for `desktop/package.json` (`build`):
   "target": [{ "target": "dmg", "arch": ["arm64"] }, { "target": "zip", "arch": ["arm64"] }],
   "category": "public.app-category.productivity",
   "icon": "assets/icon.icns",
-  "minimumSystemVersion": "14.0",
+  "minimumSystemVersion": "15.0",
   "hardenedRuntime": true,
   "gatekeeperAssess": false,
   "entitlements": "build/entitlements.mac.plist",
@@ -433,7 +433,7 @@ State: built and started on a runner (macOS 15.8.2, virtual M1 without Metal); n
 - `install.sh` (website): downloads the notarized dmg over HTTPS, checks its SHA-256 against the release, verifies
   `codesign`/`spctl`/`stapler` **before** copying to `/Applications`, and aborts on any failure. It must never strip
   the quarantine flag or skip Gatekeeper; it is a convenience, not a bypass. Only after P2.
-- Website: Mac download button, system requirements (macOS 14+, Apple Silicon, 16 GB recommended), Play-link-style
+- Website: Mac download button, system requirements (macOS 15+, Apple Silicon, 16 GB recommended), Play-link-style
   wording rules apply.
 - Risks: update from an ad-hoc test build to a signed one is not possible (fresh install once).
 
@@ -469,7 +469,7 @@ State: built and started on a runner (macOS 15.8.2, virtual M1 without Metal); n
 1. Will you enrol in the Apple Developer Program now (99 USD/year, in your name), so P2 is not blocked later?
 2. Signing in CI (certificate as a GitHub secret) or only on your own Mac (certificate stays in your Keychain, releases
    wait for you)?
-3. Minimum macOS 14 Sonoma and Apple Silicon only: agreed? Is an Intel build wanted at all?
+3. Minimum macOS 15 (decided on 1 Dec 2026) and Apple Silicon only. Is an Intel build wanted at all?
 4. Which Mac(s) do we test on (model, chip, RAM, macOS version)? Calibration of the model tiers depends on it.
 5. Ollama: should StarkLLM download and install Ollama itself on mac (with our signature/Team ID check), or ask the
    user to install it from ollama.com?
