@@ -6,5 +6,7 @@ export async function loadWhatWorks(token, { offline, language }) {
   if (!offline) q.set('level', 'confidential');
   const res = await fetch(`/api/v1/privacy/what-works?${q}`, { headers: { Authorization: `Bearer ${token}` } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  const body = await res.json();
+  if (!body || !Array.isArray(body.rows)) throw new Error('not a list'); // an older engine
+  return body;
 }

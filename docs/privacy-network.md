@@ -135,6 +135,7 @@ rules are in `backend/app/core/netlevel.py` and `desktop/netlevel.js`; one table
   downgrade. `STARKLLM_NETWORK=connected|home|confidential` sets the level at start, `STARKLLM_OFFLINE=1` alone means
   confidential; neither of them opens a level that was saved as closed.
 - API: `GET /api/v1/privacy/status` (`level`), `PUT /api/v1/privacy/level`, `PUT /api/v1/privacy/level/desktop`.
+  A paired phone reads it as `network_level` in `/phone/v1/status` (`level` there is what the phone may do).
 
 Limits, honestly: the guard cannot stop a client that is written in another language and does not go through
 `socket` (the search library's own client is wrapped by `netguard.external()`, so it is stopped before it starts), and
