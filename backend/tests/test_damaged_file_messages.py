@@ -53,11 +53,11 @@ def message(tmp_path, name, data):
 
 
 CASES = {
-    "cut.docx": lambda t: docx(t)[:5000], "text.docx": lambda t: b"only text", "empty.docx": lambda t: b"",
+    "cut.docx": lambda t: docx(t)[:5000], "text.docx": lambda t: bytes(range(256)) * 4, "empty.docx": lambda t: b"",
     "no-content.docx": lambda t: without(docx(t), "word/document.xml"), "no-types.docx": lambda t: without(docx(t), "[Content_Types].xml"),
-    "cut.xlsx": lambda t: xlsx(t)[:4000], "text.xlsx": lambda t: b"only text", "no-book.xlsx": lambda t: without(xlsx(t), "xl/workbook.xml"),
+    "cut.xlsx": lambda t: xlsx(t)[:4000], "text.xlsx": lambda t: bytes(range(256)) * 4, "no-book.xlsx": lambda t: without(xlsx(t), "xl/workbook.xml"),
     "flipped.xlsx": lambda t: flipped(xlsx(t)), "cut.pptx": lambda t: b"PK\x03\x04" + b"x" * 300, "cut.epub": lambda t: b"PK\x03\x04" + b"x" * 300,
-    "text.png": lambda t: b"only text",
+    "text.png": lambda t: bytes(range(256)) * 4,
 }
 
 
