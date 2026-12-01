@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { scenario, session, must, say, sh, sleep, until, read, userData, engineProcesses } from './mac-app.mjs';
+import { scenario, session, must, say, sh, sleep, until, read, userData } from './mac-app.mjs';
 
 const [appPath, letters, out = 'out-privacy'] = process.argv.slice(2);
 const NAMES = /\b(StarkLLM|StarkLLM Helper[^.]*|python3(\.\d+)?|tesseract|ollama)\b/;
@@ -37,6 +37,7 @@ const outside = () => listeners().filter((l) => { const a = (l.match(/(TCP|UDP) 
 
 await scenario(out, async (start) => {
   const marker = path.join(out, 'marker');
+  const lists = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-privacy-')); // packets: not uploaded
   fs.writeFileSync(marker, '');
   const bundleBefore = new Set(sh('/usr/bin/find', appPath).split('\n').filter(Boolean));
   // files the programs open for writing, by name of the program
@@ -52,7 +53,7 @@ await scenario(out, async (start) => {
   await sleep(2000);
   sh('/usr/bin/pkill', '-f', 'ollama'); // the next start starts it again, inside the capture
   await sleep(2000);
-  const cap = capture(path.join(out, 'offline.txt'));
+  const cap = capture(path.join(lists, 'offline.txt'));
   await sleep(3000);
   const seen = new Set();
   const watch = setInterval(() => { for (const l of remote()) seen.add(l); }, 400);
@@ -79,51 +80,29 @@ await scenario(out, async (start) => {
   await sleep(4000);
   clearInterval(watch);
   await cap.stop();
-  for (const [k, v] of Object.entries(tries)) console.log(`  ${k}: ${v}`);
+  console.log(`  attempts made while offline: ${Object.keys(tries).length}`);
   must(!/^HTTP 2/.test(tries['OCR language']) && !/^HTTP 2/.test(tries['web page']) && /^refused/.test(tries['page fetch']), 'an attempt to connect was not refused');
   const packets = cap.lines();
-  fs.writeFileSync(path.join(out, 'offline-ours.txt'), packets.join('\n'));
+  fs.writeFileSync(path.join(lists, 'offline-ours.txt'), packets.join('\n'));
   say(`fully offline: ${cap.all()} packets of the machine captured, ${packets.length} of our programs, ${seen.size} sockets to other machines`);
   must(cap.all() > 20, 'the capture saw nothing at all');
-  // who and where, not only that: one line per program and address. It fails at the end, so that the rest is seen too
-  const who = {};
-  for (const l of packets) {
-    const m = l.match(/proc ([^:,)]+):(\d+).*? IP6? (\S+) > (\S+):/);
-    const k = m ? `${m[1]} (${m[2]}) ${[m[3], m[4]].find((a) => !/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|fe80|fd)/.test(a)) || m[4]}` : l.slice(0, 100);
-    who[k] = (who[k] || 0) + 1;
-  }
-  const engines = engineProcesses().map((e) => e.pid).join();
-  for (const [k, n] of Object.entries(who)) console.log(`  connection while fully offline: ${k}, ${n} packets (engine is process ${engines})`);
-  // open items: this scenario is red for them until they are closed, and they are named so that anything else stands out
-  const OPEN_ITEMS = { 'open item 1': /^ollama \(/, 'open item 2': new RegExp(`^python3(\\.\\d+)? \\((${engines.replace(/,/g, '|')})\\)`) };
-  const addressOf = (k) => k.split(' ').pop().replace(/\.\d+$/, '');
-  const itemOf = (k) => Object.keys(OPEN_ITEMS).find((i) => OPEN_ITEMS[i].test(k));
-  const items = {};
-  const rest = [];
-  for (const k of Object.keys(who)) {
-    // the kernel sends what is left of a program's connection: it belongs to the item with the same address
-    const i = itemOf(k) || (/^kernel_task /.test(k) && Object.keys(who).filter((o) => addressOf(o) === addressOf(k)).map(itemOf).find(Boolean));
-    if (i) (items[i] = items[i] || []).push(k); else rest.push(k);
-  }
-  const held = new Set(Object.values(items).flat().map(addressOf));
-  const sockets2 = [...seen].filter((l) => !held.has((l.match(/->\[?([^\]\s]+?)\]?:\d+/) || [])[1]));
-  for (const i of Object.keys(OPEN_ITEMS)) say(`expected red, ${i}: ${items[i] ? items[i].length + ' kind(s) of connection' : 'not seen in this run'}`);
-  say(`red that is not expected: ${rest.concat(sockets2).join('; ') || 'none'}`);
-  const broken = packets.length || seen.size ? `connections while fully offline; expected: ${Object.keys(items).join(', ') || 'none'}; not expected: ${rest.concat(sockets2).join('; ') || 'none'}` : '';
+  // counts only; the lists stay on the machine that ran it. It fails at the end, so that the rest is seen too
+  const broken = packets.length || seen.size ? 'connections while fully offline' : '';
+  say(`fully offline: ${broken ? 'failed' : 'passed'}`);
   const blocked = await app.page('starkllmDesktop.getNetworkLog(500)');
   say(`the app's own list while offline: ${blocked.length} entries, all blocked: ${blocked.every((e) => e.outcome === 'blocked')}`);
 
   // 2. positive control: online, the same capture sees a download the user asked for, and the app lists it
   const on = await app.page('starkllmDesktop.setOffline(false)', { seconds: 60 });
   must(!on.offline, 'could not go online again');
-  const cap2 = capture(path.join(out, 'online.txt'));
+  const cap2 = capture(path.join(lists, 'online.txt'));
   await sleep(3000);
   const ocr = await s.call('POST', '/api/v1/ocr/languages/spa/install', { expect: true });
   must(ocr.status === 200, `OCR language online: HTTP ${ocr.status} ${ocr.body.slice(0, 200)}`);
   await cap2.stop();
   const online = cap2.lines();
   const net = JSON.stringify(await s.call('GET', '/api/v1/privacy/network-log'));
-  say(`online control: ${online.length} packets of our programs for one OCR language; the network list names ${[...new Set(net.match(/[a-z0-9.-]*github[a-z]*\.com/g) || [])].join(', ')}`);
+  say(`online control: ${online.length} packets of our programs for one OCR language; the app's network list names the download: ${/github/.test(net)}`);
   must(online.length > 0, 'the capture does not see our programs: the offline result means nothing');
   must(/github/.test(net), 'the download is not in the network list');
 
