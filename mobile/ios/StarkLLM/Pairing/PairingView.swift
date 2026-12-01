@@ -1,3 +1,4 @@
+import AVFoundation
 import PhotosUI
 import StarkCore
 import SwiftUI
@@ -6,7 +7,10 @@ import SwiftUI
 struct PairingView: View {
     @State var model: PairingModel
     @State private var picked: PhotosPickerItem?
+    @State private var camera = CameraAccess.now
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     var onPaired: () -> Void = {}
 
     var body: some View {
@@ -23,6 +27,9 @@ struct PairingView: View {
                     }
                 }
         }
+        .task { await askForCamera() }
+        // allowed meanwhile in Settings
+        .onChange(of: scenePhase) { _, phase in if phase == .active { camera = .now } }
         .onChange(of: picked) { _, item in
             guard let item else { return }
             picked = nil
@@ -34,13 +41,19 @@ struct PairingView: View {
         switch model.state {
         case .idle:
             VStack(spacing: 16) {
-                if QRScannerView.isAvailable {
+                if camera == .allowed {
                     QRScannerView { model.scanned($0) }
                         .aspectRatio(1, contentMode: .fit)
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .accessibilityLabel(Text("scan_hint"))
                 }
-                Text("scan_hint").font(.callout).foregroundStyle(.secondary)
+                if camera == .denied {
+                    Text("camera_permission_needed").font(.callout).foregroundStyle(.secondary)
+                    Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+                        .buttonStyle(.borderedProminent)
+                } else {
+                    Text("scan_hint").font(.callout).foregroundStyle(.secondary)
+                }
                 PhotosPicker(selection: $picked, matching: .images) {
                     Label("choose_qr_picture", systemImage: "photo")
                 }
@@ -72,6 +85,13 @@ struct PairingView: View {
                 Button("scan_button") { model.cancel() }.buttonStyle(.borderedProminent)
             }
         }
+    }
+
+    /// iOS asks the first time; after a "no" the screen says where it can be allowed
+    private func askForCamera() async {
+        guard camera == .ask else { return }
+        _ = await AVCaptureDevice.requestAccess(for: .video)
+        camera = .now
     }
 
     private func read(_ item: PhotosPickerItem) async {

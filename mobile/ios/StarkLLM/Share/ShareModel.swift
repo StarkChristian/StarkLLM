@@ -58,7 +58,7 @@ final class ShareModel {
         }
         switch await load() {
         case .failure(let refused):
-            state = .refused(String(localized: refused == .tooLarge ? "upload_too_large" : "upload_unreadable"))
+            state = .refused(refused.text)
             return
         case .success(let f):
             guard !closed else { return f.delete() }

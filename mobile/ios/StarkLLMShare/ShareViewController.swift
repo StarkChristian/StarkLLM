@@ -56,13 +56,13 @@ private struct ProviderBox: @unchecked Sendable {
             UTType(id).map { t in UploadFile.types.contains { t.conforms(to: $0) } } ?? false
         }) else { return .failure(.unreadable) }
         return await withCheckedContinuation { done in
-            provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
-                guard let url else { return done.resume(returning: .failure(.unreadable)) }
+            provider.loadFileRepresentation(forTypeIdentifier: type) { url, error in
+                guard let url else { return done.resume(returning: .failure(.of(error))) }
                 do {
                     // an extension has little memory: a photo that must be converted is made smaller first
                     done.resume(returning: .success(try UploadFile.from(url, maxPixels: 4096, protection: .complete)))
                 } catch {
-                    done.resume(returning: .failure((error as? UploadFile.Refused) ?? .unreadable))
+                    done.resume(returning: .failure(.of(error)))
                 }
             }
         }

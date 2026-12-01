@@ -68,6 +68,16 @@ struct UploadTests {
         pc.upload?.cancel()
     }
 
+    @Test func aFullDeviceIsSaid() {
+        let posix = NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))
+        #expect(UploadFile.Refused.of(posix) == .noSpace)
+        #expect(UploadFile.Refused.of(CocoaError(.fileWriteOutOfSpace)) == .noSpace)
+        #expect(UploadFile.Refused.of(NSError(domain: NSCocoaErrorDomain, code: 512, userInfo: [NSUnderlyingErrorKey: posix])) == .noSpace)
+        #expect(UploadFile.Refused.of(CocoaError(.fileReadNoSuchFile)) == .unreadable && UploadFile.Refused.of(nil) == .unreadable)
+        #expect(UploadFile.Refused.of(UploadFile.Refused.tooLarge) == .tooLarge)
+        #expect(UploadModel(refused: .noSpace, workspace: letters).phase == .failed(String(localized: "upload_no_space")))
+    }
+
     @Test func onlyWhatThePcTakes() throws {
         #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(try source("a.exe", Data([1]))) }
         #expect(throws: UploadFile.Refused.unreadable) { _ = try UploadFile.from(try source("empty.pdf", Data())) }

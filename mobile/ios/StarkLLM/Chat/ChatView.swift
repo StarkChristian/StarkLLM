@@ -236,7 +236,7 @@ struct InputBar: View {
             if answering {
                 round("stop.fill", label: "stop", action: stop)
             } else if empty {
-                HoldToTalk(dictation: dictation) {
+                HoldToTalk(dictation: dictation, pc: pc) {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {

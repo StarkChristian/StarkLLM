@@ -126,6 +126,7 @@ final class ChatModel {
             } else {
                 lines.removeLast(2)
                 if input.isEmpty { input = request.message }
+                if problem?.keepsForLater == true, let why = pc.whyNotKept { pc.notice = why }
             }
         }
     }

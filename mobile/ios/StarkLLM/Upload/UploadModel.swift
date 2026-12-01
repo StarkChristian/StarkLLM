@@ -23,7 +23,7 @@ final class UploadModel {
     init(refused: UploadFile.Refused, workspace: Workspace) {
         name = ""
         self.workspace = workspace
-        phase = .failed(String(localized: refused == .tooLarge ? "upload_too_large" : "upload_unreadable"))
+        phase = .failed(refused.text)
     }
 
     var isSending: Bool { if case .sending = phase { true } else { false } }

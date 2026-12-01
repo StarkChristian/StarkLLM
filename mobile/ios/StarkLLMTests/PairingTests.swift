@@ -70,6 +70,13 @@ struct PairingTests {
         #expect(PairingModel.text(for: .wrongPC) == String(localized: "error_wrong_pc"))
     }
 
+    @Test func aDeniedCameraIsNotABlackScanner() {
+        #expect(CameraAccess.of(.denied, hasCamera: true) == .denied && CameraAccess.of(.restricted, hasCamera: true) == .denied)
+        #expect(CameraAccess.of(.denied, hasCamera: false) == .denied, "iOS may hide the camera from an app that may not use it")
+        #expect(CameraAccess.of(.notDetermined, hasCamera: true) == .ask && CameraAccess.of(.authorized, hasCamera: true) == .allowed)
+        #expect(CameraAccess.of(.notDetermined, hasCamera: false) == .none && CameraAccess.of(.authorized, hasCamera: false) == .none)
+    }
+
     @Test func theKeychainKeepsTokensPerPc() throws {
         let vault = KeychainVault(service: "com.starkllm.app.tests.\(UUID().uuidString)")
         try vault.setToken("one", for: "pc1")

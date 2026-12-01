@@ -222,6 +222,12 @@ final class PCModel {
         return true
     }
 
+    /// why a question for a PC that cannot be reached was not kept
+    var whyNotKept: String? {
+        guard !gone, let queue else { return nil }
+        return queue.isFull ? L.format("queue_full_ios", QuestionQueue.max) : String(localized: "queue_not_kept_ios")
+    }
+
     func cancelWaiting(_ id: String) {
         if queueSending == id { return }      // on its way already: the answer comes as usual
         queue?.remove(id)
