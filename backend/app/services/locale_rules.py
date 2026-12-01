@@ -460,7 +460,7 @@ RULES: Dict[str, Dict[str, str]] = {
     "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?(?:e|a) kadar|e kadar|a kadar|tarihine dek"},
     "appointment": {
         "de": r"termin\w*|einladung|eingeladen|kommen sie|erscheinen|vorsprache|vorstellungsgespräch|sprechstunde",
-        "en": r"appointment|interview|meeting|please come|attend",
+        "en": r"appointment|interview|meeting|please come|attend|(?:is|are) booked|booked (?:in )?for|scheduled for",
         "fr": rf"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
         "es": r"cita|citación|entrevista|reunión|comparecer|presentarse|consulta",
         "it": r"appuntamento|convocazione|colloquio|visita|presentarsi|udienza",
@@ -578,6 +578,15 @@ RULES: Dict[str, Dict[str, str]] = {
         "es": r"no desea renovar|oponerse a la prórroga|preaviso|rescind\w*|dar de baja|darse de baja",
         "it": r"disdett\w*|non desidera rinnovare|recesso|recedere|preavviso",
         "tr": r"yenilemek istemiyorsan\w*|fesih\w*|iptal\w*",
+    },
+    # asking for an answer, a consent, a meter reading or a paper by a date: the amount in the sentence before is not due then
+    "asks_answer": {
+        "en": r"(?:written )?consent|meter readings?|let us know|tell us|inform us|reply|respond|return (?:the|this) (?:form|signed)|confirm",
+        "de": r"zustimmung|zustimmen|zählerst(?:and|ände)|mitteilen|teilen sie uns|rückmeldung|antworten|bestätigen|zurücksenden|ein(?:zu)?reichen",
+        "fr": r"accord écrit|consentement|relevé (?:de|du) compteur|index|informer|répondre|confirmer|retourner",
+        "es": r"consentimiento|conformidad|lectura del contador|inform\w*|comunic\w*|responder|confirmar|devolver",
+        "it": r"consenso|lettura del contatore|comunicar\w*|informar\w*|rispondere|confermare|restituire",
+        "tr": r"onay\w*|sayaç (?:değeri|okuma)\w*|bildir\w*|yanıt\w*|cevap\w*",
     },
     # the verbs of paying: a sentence with one asks for money, whatever else it says
     "pay_verb": {
