@@ -89,17 +89,23 @@ async function setEngineLevel({ fetchFn, apiUrl, key, level, tighten = false, ti
     // no JSON: the status says enough
   }
   if (!res.ok) return { ok: false, reason: 'refused', status: res.status, error: (body && body.detail) || `HTTP ${res.status}` };
-  return { ok: true, offline: Boolean(body && body.offline), level: netlevel.known(body && body.level) };
+  return { ok: true, offline: Boolean(body && body.offline), level: netlevel.known(body && body.level), stopped: (body && body.stopped) || [] };
 }
 
 // setEngine(level, tighten) -> what setEngineLevel returns. Closing (or the same level): the app at once, then the
 // engine, and the app follows an engine that is stricter. Opening: the engine is asked first (see above).
 async function switchLevel({ guard, level, setEngine }) {
   let r;
+  const stopped = [];
   if (level !== 'connected' && netlevel.rank(level) >= netlevel.rank(guard.level())) {
     guard.setLevel(level);
+    stopped.push(...guard.lastStopped());
     r = await safely((l) => setEngine(l, true), level);
-    if (r.ok) guard.setLevel(netlevel.stricter(level, r.level));
+    if (r.ok) {
+      const wanted = netlevel.stricter(level, r.level);
+      if (wanted !== level) stopped.push(...(guard.setLevel(wanted) && guard.lastStopped()));
+      stopped.push(...(r.stopped || []));
+    }
   } else {
     r = await safely((l) => setEngine(l, false), level);
     if (r.ok || r.reason === 'unreachable') guard.setLevel(level);
@@ -110,7 +116,8 @@ async function switchLevel({ guard, level, setEngine }) {
     engine: r.ok ? r.offline : null,
     engineLevel: r.ok ? r.level : null,
     engineError: r.ok ? null : r.reason,
-    engineDetail: r.ok ? null : r.error || null
+    engineDetail: r.ok ? null : r.error || null,
+    stopped: [...new Set(stopped)].sort() // the features whose running transfers were ended
   };
 }
 

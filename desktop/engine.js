@@ -76,7 +76,7 @@ function secretKey(file) {
 }
 
 // Runs a command, streams its output lines to onLine, resolves { code, lines } (never rejects).
-function run(cmd, args, { env, cwd, timeoutMs = 60000, onLine } = {}) {
+function run(cmd, args, { env, cwd, timeoutMs = 60000, onLine, signal } = {}) {
   return new Promise((resolve) => {
     const lines = [];
     let child;
@@ -90,6 +90,7 @@ function run(cmd, args, { env, cwd, timeoutMs = 60000, onLine } = {}) {
       lines.push(`timed out after ${Math.round(timeoutMs / 1000)} s`);
       child.kill();
     }, timeoutMs);
+    if (signal) signal.addEventListener('abort', () => { lines.push('stopped: fully offline'); child.kill(); }, { once: true });
     const feed = (buf) => {
       for (const raw of String(buf).split(/\r?\n|\r/)) {
         const line = raw.trim();
@@ -431,13 +432,13 @@ function pullModel(name, onStatus) {
   } catch (e) {
     return Promise.reject(e);
   }
-  return pullModelNow(name, onStatus).then(
+  return pullModelNow(name, onStatus, announced.signal).then(
     (r) => { announced.finish({ status: 200 }); return r; },
     (e) => { announced.fail(e); throw e; }
   );
 }
 
-function pullModelNow(name, onStatus) {
+function pullModelNow(name, onStatus, signal) {
   const progress = createModelProgress();
   const speed = createSpeedMeter();
   const show = throttle((text, f) => onStatus(text, f), 250);
@@ -483,6 +484,8 @@ function pullModelNow(name, onStatus) {
       res.on('error', () => {});
     });
     req.on('error', reject);
+    // the level was closed: Ollama stops its download when nobody waits for it (what it has is kept, see below)
+    if (signal) signal.addEventListener('abort', () => { reject(signal.reason); req.destroy(); }, { once: true });
     // No data for 2 minutes: treat the download as stalled (it is resumed on the next attempt).
     req.setTimeout(120000, () => req.destroy(new Error('no progress for 2 minutes')));
     req.end(JSON.stringify({ name, stream: true }));
@@ -880,6 +883,7 @@ async function startEngine(appUrl, onStatus) {
     const pulled = await run(docker, ['compose', '-p', PROJECT, '-f', compose, 'pull'], {
       env,
       cwd: engineDir(),
+      signal: dl.signal,
       timeoutMs: 45 * 60 * 1000,
       onLine: (line) => { if (progress.feed(line)) show(); }
     });
@@ -902,6 +906,7 @@ async function startEngine(appUrl, onStatus) {
     up = await run(docker, ['compose', '-p', PROJECT, '-f', compose, 'up', '-d', '--build'], {
       env,
       cwd: engineDir(),
+      signal: builds[0].signal,
       timeoutMs: 60 * 60 * 1000,
       onLine: (line) => onStatus(t('Engine: ') + line.slice(0, 140))
     });

@@ -3,7 +3,7 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
-import { readOffline, setOffline, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
+import { readOffline, setOffline, lastStopped, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
 
@@ -40,6 +40,7 @@ function featureLabel(key) {
     case 'web_task': return t('Web task (StarkLLM browser window)');
     case 'mcp': return t('Tool server (MCP) you added');
     case 'connection_install': return t('Connection package download');
+    case 'ollama': return t('AI engine (Ollama) on another device');
     case 'unattributed': return t('Not through the network layer');
     default: return t('Other connection');
   }
@@ -49,6 +50,7 @@ function outcomeLabel(o, error) {
   if (o === 'blocked' && error === 'local address') return t('Blocked (this PC or home network)');
   if (o === 'blocked' && error && error !== 'offline mode') return t('Blocked');
   if (o === 'blocked') return t('Blocked (offline)');
+  if (o === 'cut') return t('Ended by the switch');
   if (o === 'error') return t('Failed');
   return t('Sent');
 }
@@ -63,6 +65,7 @@ function bytes(n) {
 export default function PrivacyPanel({ token }) {
   const [offline, setOfflineState] = useState(null);
   const [error, setError] = useState('');
+  const [stopped, setStopped] = useState([]);
   const [data, setData] = useState({ entries: [], localRequests: 0 });
   const [filter, setFilter] = useState('all');
   const [live, setLive] = useState(true);
@@ -83,8 +86,10 @@ export default function PrivacyPanel({ token }) {
 
   const toggle = async () => {
     setError('');
+    setStopped([]);
     try {
       setOfflineState(await setOffline(token, !offline));
+      setStopped(lastStopped());
     } catch (e) {
       if (e.code === 'not_allowed') setError(t('Only the administrator of this StarkLLM, or the account that turned "Fully offline" on, can turn it off.'));
       else if (e.code === 'engine_unreachable') setError(t('The engine on this PC could not be reached, so its switch was not changed. Try again when StarkLLM has started.'));
@@ -155,6 +160,9 @@ export default function PrivacyPanel({ token }) {
         )}
       </div>
       {error && <p className={styles.error}>{error}</p>}
+      <p className={styles.notice} role="status" hidden={!(offline && stopped.length)}>
+        {offline && stopped.length > 0 && t('Ended just now: {list}', { list: stopped.map(featureLabel).join(', ') })}
+      </p>
       {offline && (
         <p className={styles.notice}><WifiOff size={14} /> {t('The first start needs internet once, to download the engine and an AI model. Do this before you turn the switch on.')}</p>
       )}

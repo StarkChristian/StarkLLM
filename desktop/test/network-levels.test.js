@@ -99,7 +99,7 @@ const response = (status, body) => ({ ok: status < 300, status, json: async () =
 test('the engine is told the level with the key of the desktop app', async () => {
   const seen = [];
   const r = await setEngineLevel({ fetchFn: async (url, o) => { seen.push([url, o]); return response(200, { offline: true, level: 'home' }); }, apiUrl: 'http://127.0.0.1:8000', key: 'k', level: 'home', tighten: true });
-  assert.deepStrictEqual(r, { ok: true, offline: true, level: 'home' });
+  assert.deepStrictEqual(r, { ok: true, offline: true, level: 'home', stopped: [] });
   assert.strictEqual(seen[0][0], `http://127.0.0.1:8000${LEVEL_PATH}`);
   assert.strictEqual(seen[0][1].headers['X-Desktop-Key'], 'k');
   assert.deepStrictEqual(JSON.parse(seen[0][1].body), { level: 'home', tighten: true });

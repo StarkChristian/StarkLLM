@@ -12,7 +12,7 @@ import json
 from typing import Dict, Optional
 
 LEVELS = ("connected", "home", "confidential")   # from open to closed
-HOME_FEATURES = frozenset({"cloud_llm", "phone_link"})
+HOME_FEATURES = frozenset({"cloud_llm", "ollama", "phone_link"})
 
 
 def known(level: Optional[str]) -> str:

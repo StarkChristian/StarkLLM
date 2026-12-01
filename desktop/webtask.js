@@ -1308,13 +1308,16 @@ function register(ipcMain, { fromApp, log = () => {} }) {
   }));
 }
 
-// the fully offline switch closes a task that runs
+// closing the level ends a task that runs and closes StarkLLM's browser window: a page that is open keeps connections
 function stopForOffline() {
   if (current) {
     current.signal.stopped = true;
+    if (current.abort) current.abort.abort();
     current.signal.resume();
   }
   stopCommands();
+  closeBackgroundWindow();
+  if (win && !win.isDestroyed()) win.close();
 }
 
 module.exports = { register, runCommand, stopForOffline, stopCommands, shutdown, PARTITION, readSchedules, unsuitableFolder: (d) => unsuitableFolder(d), addressOf, openHereHandler,

@@ -32,6 +32,11 @@ OFF_NOT_ALLOWED = ('Only the administrator of this StarkLLM, or the account that
                    'can turn it off.')
 
 
+def _switched() -> dict:
+    """The state after a change, and which running transfers it ended."""
+    return {**netguard.status(), "stopped": netguard.last_stopped()}
+
+
 @router.put("/offline")
 def put_offline(body: OfflineSwitch, current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
     # Turning it on is always allowed, and who did it is kept. Turning it off lets the engine reach the internet again
@@ -42,7 +47,7 @@ def put_offline(body: OfflineSwitch, current_user: models.User = Depends(get_cur
         if not (is_admin(current_user, db) or netguard.may_open("connected", current_user.id)):
             raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
     netguard.set_offline(body.enabled, set_by=current_user.id)
-    return netguard.status()
+    return _switched()
 
 
 @router.put("/offline/desktop")
@@ -52,7 +57,7 @@ def put_offline_desktop(body: OfflineSwitch, x_desktop_key: str = Header(default
     if not desktop_key_valid(x_desktop_key):
         raise HTTPException(status_code=403, detail="Not allowed")
     netguard.set_offline(body.enabled, set_by=None)
-    return netguard.status()
+    return _switched()
 
 
 class LevelSwitch(BaseModel):
@@ -71,7 +76,7 @@ def put_level(body: LevelSwitch, current_user: models.User = Depends(get_current
         if not (is_admin(current_user, db) or netguard.may_open(body.level, current_user.id)):
             raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
     netguard.set_level(body.level, set_by=current_user.id)
-    return netguard.status()
+    return _switched()
 
 
 @router.put("/level/desktop")
@@ -80,7 +85,7 @@ def put_level_desktop(body: DesktopLevelSwitch, x_desktop_key: str = Header(defa
     if not desktop_key_valid(x_desktop_key):
         raise HTTPException(status_code=403, detail="Not allowed")
     netguard.set_level(body.level, set_by=None, only_tighter=body.tighten)
-    return netguard.status()
+    return _switched()
 
 
 @router.get("/network-log")
