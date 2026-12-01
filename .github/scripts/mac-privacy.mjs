@@ -139,12 +139,23 @@ await scenario(out, async (start) => {
   const ALLOWED = [userData(), `${HOME}/Library/Caches/StarkLLM`, `${HOME}/Library/Caches/com.starkllm.desktop`, `${HOME}/Library/Logs/StarkLLM`,
     `${HOME}/Library/Preferences/com.starkllm.desktop`, `${HOME}/Library/Saved Application State/com.starkllm.desktop`, `${HOME}/Library/HTTPStorages/com.starkllm.desktop`,
     `${HOME}/Library/Keychains`, `${HOME}/Documents/StarkLLM Knowledge Base`, '/private/var/folders', '/var/folders', '/dev/', os.tmpdir(), path.resolve(out)];
+  // fs_usage cuts long paths at the front. Such a path (its first folder is not one of the disk's) is accepted only when a
+  // file that is there under a known place ends with it and nothing in the app's bundle does: the bytecode folder repeats
+  // the bundle's path, and a file written into the bundle must still be seen. Python renames name.pyc.<number> to name.pyc
+  const under = (...dirs) => sh('/usr/bin/find', ...dirs.filter((d) => fs.existsSync(d))).split('\n').filter(Boolean);
+  const known = under(`${HOME}/Library/Caches/StarkLLM`, userData());
+  const inBundle = under(appPath);
+  const cutButKnown = (p) => {
+    if (fs.existsSync(`/${p.split('/')[1]}`)) return false;
+    const end = p.replace(/\.pyc\.\d+$/, '.pyc');
+    return known.some((f) => f.endsWith(end)) && !inBundle.some((f) => f.endsWith(end));
+  };
   const written = new Set();
   for (const l of read(path.join(out, 'fs_usage.txt')).split('\n')) {
     const m = l.match(/\s(open|open_nocancel|openat|guarded_open_np|mkdir|rename|link|symlink)\s.*?(\(([RWCATEXVKFDMO_]+)\))?\s+(\/\S.*?)\s{2,}\d+\.\d+/);
     if (!m || (/open/.test(m[1]) && !/W|C|T/.test(m[3] || ''))) continue;
     if (/\[\s*\d+\]/.test(l.slice(0, l.indexOf(m[4])))) continue; // failed
-    if (!ALLOWED.some((a) => m[4].startsWith(a))) written.add(m[4]);
+    if (!ALLOWED.some((a) => m[4].startsWith(a)) && !cutButKnown(m[4])) written.add(m[4]);
   }
   say(`files opened for writing outside the known places: ${[...written].slice(0, 15).join(', ') || 'none'} (${read(path.join(out, 'fs_usage.txt')).split('\n').length} file accesses recorded)`);
   // the words themselves, anywhere in the user's folders and the temporary folders, in files changed since the start
