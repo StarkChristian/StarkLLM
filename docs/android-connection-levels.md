@@ -55,11 +55,15 @@ The last known level and its time, per PC, in the app's own preferences; removed
 
 A stricter setting of the phone itself ("this phone: home network only"), as in #309.
 
-## Open questions for the owner
+## Decided by the owner (1 December 2026, through the coordinator)
 
-The three of #309 (does the phone offer Confidential; is the last known level shown; does every paired phone see it), with the same proposals: yes, yes with the time, yes. One more:
+1. A phone at "manage" may switch the PC to Confidential, after the warning above and the device lock (fingerprint, face or PIN).
+2. The last known level is shown with its time when the PC cannot be reached.
+3. Every paired phone sees the level.
 
-4. The button is called "Switch fully offline" today. Is it replaced (proposed), or does it stay beside the levels?
+## Open question for the owner
+
+The button is called "Switch fully offline" today. Is it replaced (proposed), or does it stay beside the levels?
 
 ## Tests to write with the code
 
