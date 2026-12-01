@@ -19,6 +19,10 @@ test('a scam letter gets a warning and never the reply-letter action', () => {
   assert.equal(replyActionFor({ suspicious: true, facts: { letter: true, warnings: ['ai_instructions', 'scam_signs'] } }), 'scam');
   assert.equal(replyActionFor({ suspicious: false, facts: { letter: true, warnings: [] } }), 'reply');
   assert.equal(replyActionFor({ suspicious: false, facts: { letter: false } }), null);   // a note, a table, a book
+  // a picture only an AI model read has no facts for a reply, but a scam warning stays
+  assert.equal(replyActionFor({ read_by_model: { all: true }, facts: { letter: false, warnings: ['ai_instructions'] } }), null);
+  assert.equal(replyActionFor({ read_by_model: { all: true }, facts: { letter: false, warnings: ['scam_signs'] } }), 'scam');
+  assert.equal(replyActionFor({ read_by_model: { all: false }, facts: { letter: true, warnings: [] } }), 'reply');
   assert.equal(replyActionFor(null), null);
 });
 

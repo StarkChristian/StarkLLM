@@ -1258,22 +1258,17 @@ PICTURE_FILE_TYPES = {"png", "jpg", "jpeg", "webp"}  # shown by the viewer; TIFF
 
 
 def _indexed_pages(workspace_id: int, user_id: int, filepath: str) -> dict:
-    """The indexed text of one document, joined per page (1-based); files without pages are page 1."""
+    """The indexed text of one document, joined per page (1-based); files without pages are page 1. What a vision model
+    wrote about a picture is kept apart (picture_text.Pages.model)."""
+    from app.services import picture_text
     try:
         got = rag_service.get_or_create_collection(workspace_id, user_id).get(
             where={"source": filepath}, include=["documents", "metadatas"])
     except Exception as e:
         logger.warning(f"Could not read the indexed text of {filepath}: {e}")
-        return {}
-    parts = {}
-    for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-        meta = meta or {}
-        try:
-            page = int(meta["page"]) + 1 if meta.get("page") is not None else 1
-        except (TypeError, ValueError):
-            page = 1
-        parts.setdefault(page, []).append((meta.get("chunk") or meta.get("chunk_index") or 0, text or ""))
-    return {page: "\n\n".join(t for _, t in sorted(items, key=lambda x: x[0])) for page, items in parts.items()}
+        return picture_text.Pages()
+    grouped = picture_text.group_pages(got.get("documents"), got.get("metadatas"), got.get("ids"), key=lambda m: filepath)
+    return grouped.get(filepath, picture_text.Pages())  # not "or": a document that only a model read has no own pages
 
 
 @router.get("/{workspace_id}/documents/{document_id}/facts")
@@ -1294,8 +1289,10 @@ async def get_document_facts(
         models.Document.id == document_id, models.Document.workspace_id == workspace_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
+    from app.services import picture_text
+    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath)
     return {"id": doc.id, "filename": doc.filename,
-            "facts": document_facts_cached(_indexed_pages(workspace_id, current_user.id, doc.filepath), doc.filename, doc.created_at)}
+            "facts": document_facts_cached(pages, doc.filename, doc.created_at), **picture_text.describe(pages)}
 
 
 @router.get("/{workspace_id}/documents/{document_id}/health")
@@ -1308,7 +1305,7 @@ async def get_document_health(
     """Document health (2.7): what StarkLLM could read from the document (the first part of the text, passages, pages,
     OCR and its languages) and what may be missing (empty pages, little text, password, tracked changes, flattened
     tables, a reading error). From the indexed passages and the file itself; see services/document_health.py."""
-    from app.services import document_health
+    from app.services import document_health, picture_text
     ws = db.query(models.Workspace).filter(
         models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
@@ -1334,7 +1331,8 @@ async def get_document_health(
         effective = "missing" if not exists and status == DocStatus.INDEXED else status
         info = document_health.inspect_file(filepath, file_type) if exists else {}
         return effective, document_health.health(status=effective, error_message=error, file_type=file_type,
-                                                 passages=passages, file_info=info)
+                                                 passages=passages, file_info=info,
+                                                 hint=picture_text.reading_hint([m or {} for _, m in passages]))
 
     effective, result = await asyncio.to_thread(collect)
     return {"id": doc.id, "filename": doc.filename, "file_type": file_type, "status": effective, **result}
@@ -1367,7 +1365,9 @@ async def get_document_content(
 
     ext = (doc.file_type or "").lower().strip(".")
     # Photos, scans, Word and Excel files: the text StarkLLM indexed (OCR included), page by page
-    indexed = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    from app.services import picture_text
+    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    indexed = {**own_words.model, **own_words}
     pages = []
 
     if ext == "pdf":
@@ -1404,6 +1404,7 @@ async def get_document_content(
         "pages": pages,
         "full_text": full_text,
         "is_image": ext in PICTURE_FILE_TYPES,
+        **picture_text.describe(own_words),  # the pages a model described, and the language that is missing
         "is_recording": f".{ext}" in _recording_extensions(),
     }
 

@@ -24,6 +24,7 @@ export function replyActionFor(doc) {
   if (!doc) return null;
   const warnings = doc.facts?.warnings || [];
   if (warnings.includes('scam_signs')) return 'scam';
+  if (doc.read_by_model?.all) return null; // only an AI model read it: no facts a letter could be written from
   if (!doc.facts?.letter && warnings.length === 0) return null;
   return 'reply';
 }

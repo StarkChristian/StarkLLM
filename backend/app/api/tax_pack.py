@@ -100,6 +100,9 @@ def preview(body: PreviewIn, db: Session = Depends(get_db), current_user: models
         "categories": [{"id": c, "name": tax_pack.CATEGORY_NAMES[lang][c]} for c in tax_pack.CATEGORIES],
         "rows": [{k: v for k, v in r.items() if k not in ("amount_text",)} for r in rows],
         "package": tax_pack.package_name(lang, body.year),
+        # letters only a vision model has read: without facts they are in no year and not in the package
+        "read_by_model": [i["filename"] for i in items if i.get("model_letter") and i["read_by_model"]["all"]
+                          and (i["workspace_id"] in body.workspaces or i["scope"] == "kb")],
     }
 
 
