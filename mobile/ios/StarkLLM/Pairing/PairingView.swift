@@ -24,6 +24,7 @@ struct PairingView: View {
                         .frame(maxWidth: .infinity, minHeight: space.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .modifier(ButtonShape())
             }
                 .navigationTitle(Text("scan_button"))
                 .navigationBarTitleDisplayMode(.inline)
@@ -64,7 +65,7 @@ struct PairingView: View {
                     Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
                 }
                 PhotosPicker(selection: $picked, matching: .images) {
-                    Label("choose_qr_picture", systemImage: "photo")
+                    Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
                 }
                 .buttonStyle(.bordered)
             }

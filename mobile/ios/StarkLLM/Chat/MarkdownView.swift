@@ -33,9 +33,11 @@ struct MarkdownView: View {
             Self.inline(text)
         case .item(let marker, let text, let depth):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: marker).foregroundStyle(Brand.violet)
+                Text(verbatim: marker).foregroundStyle(Brand.violet).accessibilityHidden(marker == "\u{2022}")
                 Self.inline(text)
             }
+            // VoiceOver: a number and its text are one
+            .accessibilityElement(children: .combine)
             .padding(.leading, CGFloat(min(depth, 6)) * 16)
         case .code(let text):
             ScrollView(.horizontal) {
@@ -49,6 +51,8 @@ struct MarkdownView: View {
                 Self.inline(text).italic()
             }
             .fixedSize(horizontal: false, vertical: true)
+        case .table(let header, let columns, let rows):
+            TableView(header: header, columns: columns, rows: rows)
         case .rule:
             Divider()
         }

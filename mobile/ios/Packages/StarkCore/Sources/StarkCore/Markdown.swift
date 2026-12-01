@@ -7,8 +7,12 @@ public enum MarkdownBlock: Equatable, Sendable {
     case item(marker: String, text: String, depth: Int)
     case code(String)
     case quote(String)
+    /// every row has as many cells as the header
+    case table(header: [String], columns: [ColumnSide], rows: [[String]])
     case rule
 }
+
+public enum ColumnSide: Equatable, Sendable { case start, center, end }
 
 /// Splits Markdown into blocks; unfinished text (while the answer streams in) is fine.
 public func parseMarkdown(_ text: String) -> [MarkdownBlock] {
@@ -36,6 +40,18 @@ public func parseMarkdown(_ text: String) -> [MarkdownBlock] {
             out.append(.code(code.joined(separator: "\n")))
         } else if trimmed.isEmpty {
             flush()
+        } else if trimmed.contains("|"), i + 1 < lines.count, let columns = tableColumns(lines[i + 1]),
+                  case let header = tableCells(trimmed), header.count == columns.count {
+            flush()
+            i += 2
+            var rows: [[String]] = []
+            while i < lines.count, case let row = lines[i].trimmingCharacters(in: .whitespaces), row.contains("|") {
+                let cells = tableCells(row).prefix(header.count)
+                rows.append(cells + Array(repeating: "", count: header.count - cells.count))
+                i += 1
+            }
+            out.append(.table(header: header, columns: columns, rows: rows))
+            continue
         } else if isRule(line) {
             flush()
             out.append(.rule)
@@ -74,6 +90,40 @@ private func isRule(_ line: String) -> Bool {
         count += 1
     }
     return count >= 3
+}
+
+/// "| a | b |" without the outer bars; "\\|" is a bar in the text
+private func tableCells(_ line: String) -> [String] {
+    var cells: [String] = []
+    var cell = ""
+    var escaped = false
+    for c in line {
+        if c == "|", !escaped {
+            cells.append(cell)
+            cell = ""
+        } else {
+            if c == "|" { cell.removeLast() }       // the backslash
+            cell.append(c)
+        }
+        escaped = c == "\\" && !escaped
+    }
+    cells.append(cell)
+    if line.hasPrefix("|") { cells.removeFirst() }
+    if cells.count > 1, cells[cells.count - 1].allSatisfy(\.isWhitespace) { cells.removeLast() }
+    return cells.map { $0.trimmingCharacters(in: .whitespaces) }
+}
+
+/// the line under a table's header, "|:---|---:|"; nil for any other line
+private func tableColumns(_ line: String) -> [ColumnSide]? {
+    let trimmed = line.trimmingCharacters(in: .whitespaces)
+    guard trimmed.contains("-"), trimmed.contains("|"), trimmed.allSatisfy({ "|:- \t".contains($0) }) else { return nil }
+    var out: [ColumnSide] = []
+    for cell in tableCells(trimmed) {
+        let dashes = cell.drop { $0 == ":" }.prefix { $0 == "-" }
+        guard !dashes.isEmpty, cell.count - dashes.count == (cell.hasPrefix(":") ? 1 : 0) + (cell.hasSuffix(":") ? 1 : 0) else { return nil }
+        out.append(cell.hasSuffix(":") ? (cell.hasPrefix(":") ? .center : .end) : .start)
+    }
+    return out
 }
 
 private func heading(_ line: String) -> MarkdownBlock? {

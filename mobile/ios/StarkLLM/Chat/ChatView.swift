@@ -86,6 +86,7 @@ struct Suggestions: View {
                 Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
+            .modifier(ButtonShape())
             .tint(.primary)
         }
     }
@@ -129,6 +130,8 @@ private struct AnswerView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(line.sources.documents, id: \.self) { name in
                         Label(Self.readable(name), systemImage: "doc.text")
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(verbatim: Self.readable(name)))
                             .font(.footnote)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
@@ -181,9 +184,10 @@ private struct UnverifiedQuotes: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label("unverified_quotes", systemImage: "exclamationmark.triangle.fill")
+            Label { Text("unverified_quotes") } icon: { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
             ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
         }
+        .accessibilityElement(children: .combine)
         .font(.footnote)
         .foregroundStyle(Brand.amber)
         .padding(10)
@@ -244,6 +248,7 @@ struct InputBar: View {
             AttachMenu(pc: pc, workspace: workspace)
             TextField("message_hint", text: $text,
                       prompt: Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet), axis: .vertical)
+                .accessibilityLabel(Text("message_hint"))
                 // an iPhone in landscape has no room for more
                 .lineLimit(1...(height == .compact ? 2 : 6))
                 .padding(.vertical, 11)
@@ -326,7 +331,7 @@ struct NoticeCard: View {
                 }
             }
             Spacer(minLength: 0)
-            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
+            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44) }
                 .accessibilityLabel(Text("close"))
                 .tint(Brand.quiet)
         }

@@ -3352,7 +3352,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏خلال %lld يوم"
+                  "value": "‏خلال يوم واحد"
                 }
               },
               "other": {
@@ -3364,7 +3364,7 @@
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏خلال %lld يوم"
+                  "value": "‏خلال يومين"
                 }
               },
               "zero": {
@@ -13395,7 +13395,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏%lld موعد نهائي مفتوح"
+                  "value": "‏موعد نهائي مفتوح واحد"
                 }
               },
               "other": {
@@ -13407,7 +13407,7 @@
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏%lld موعد نهائي مفتوح"
+                  "value": "‏موعدان نهائيان مفتوحان"
                 }
               },
               "zero": {
