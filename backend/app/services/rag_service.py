@@ -24,6 +24,7 @@ from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
 from app .services import untrusted 
 from app .services import named_files 
+from app .services import exact_codes 
 from app .services import reranker as ml_reranker 
 try :
     import pymupdf as fitz 
@@ -221,7 +222,9 @@ class HTMLTextExtractor (HTMLParser ):
 NAMED_FILE_CHUNKS =10
 # a question that names several files gets passages of each of them: this many per file, and room for them in the prompt
 NAMED_FILES_MAX =6
-PASSAGES_PER_NAMED_FILE =2
+PASSAGES_PER_NAMED_FILE =2 
+# a passage with a code of the question as a whole: above every other, below a file named in the question
+EXACT_CODE_BOOST =5.0 
 NAMED_FILE_CHARS ,NAMED_FILES_CHARS_MAX =1500 ,6000
 
 
@@ -1107,6 +1110,18 @@ class RAGService :
         out =front +[c for c in ranked if id (c )not in have ]
         return out [:max (n_results ,len (front ))]
 
+    @staticmethod
+    def _exact_first (candidates :List [Dict ],ranked :List [Dict ],n_results :int )->List [Dict ]:
+        """ranked (all candidates, reranked) with the passages that hold a code of the question in front, in turn when it has
+        several codes; one place stays for the best of the others. The rerankers read meaning, not numbers."""
+        exact =[c for c in candidates if c .get ("_exact_code")]
+        numbers =sorted ({n for c in exact for n in c ["_codes"]})
+        queues =[[c for c in exact if n in c ["_codes"]]for n in numbers ]
+        front =[q [i ]for i in range (max (map (len ,queues ),default =0 ))for q in queues if i <len (q )]
+        front =list ({id (c ):c for c in front }.values ())[:max (len (numbers ),n_results -1 )]
+        have ={id (c )for c in front }
+        return (front +[c for c in ranked if id (c )not in have ])[:max (n_results ,len (front ))]
+
     def query_merged (
     self ,
     workspace_id :int ,
@@ -1199,7 +1214,13 @@ class RAGService :
         for i ,cands in enumerate ((ws_candidates ,kb_candidates )):
             names =named_files .named (query_text ,{_file_of (c )for c in cands })
             if len (names )<2 :
-                picked .append (self ._rerank_or_truncate (cands ,query_text ,n_results ,bridge ))
+                # with a named file, only a code in that file moves its passage to the front
+                exact =[c for c in cands if c .get ("_exact_code")and (not names or _file_of (c )in names )]
+                if not exact :
+                    picked .append (self ._rerank_or_truncate (cands ,query_text ,n_results ,bridge ))
+                    continue
+                ranked =self ._rerank_or_truncate (cands ,query_text ,len (cands ),bridge )
+                picked .append (self ._exact_first (exact ,ranked ,n_results ))
                 continue
             ranked =self ._rerank_or_truncate (cands ,query_text ,len (cands ),bridge )
             picked .append (self ._of_each_named (cands ,ranked ,names ,n_results ))
@@ -1510,9 +1531,10 @@ class RAGService :
         return {"$and":[_make_field_filter (k ,v )for k ,v in valid .items ()]}
 
     def _keyword_query (
-    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None 
+    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None ,exact :str =None 
     )->List [Dict [str ,Any ]]:
         """
+        exact: the question as the user wrote it, whose codes are looked for (a translation may have lost them).
         Retrieve all documents from a collection (applying optional filters) and
         rank them by TF-IDF relevance against stop-word filtered query terms.
         """
@@ -1617,13 +1639,25 @@ class RAGService :
             if score >0.0 :
                 scored .append ((score ,i ))
 
-        scored .sort (reverse =True ,key =lambda x :x [0 ])
+        # a code, reference or number of the question as a whole ("ZK-4117", not "zk" and "4117"): these come first
+        wanted =[exact_codes .pattern (c )for c in exact_codes .codes (exact or query_text )]
+        hits :Dict [int ,List [int ]]={}
+        if wanted :
+            for i ,doc in enumerate (docs ):
+                text =exact_codes .plain (doc )
+                found =[n for n ,pat in enumerate (wanted )if pat .search (text )]
+                if found :
+                    hits [i ]=found
+            known ={i for _ ,i in scored }
+            scored +=[(0.0 ,i )for i in hits if i not in known ]
+        scored .sort (reverse =True ,key =lambda x :(x [1 ]in hits ,x [0 ]))
         return [
         {
         "content":docs [idx ],
         "metadata":metas [idx ]if idx <len (metas )else {},
         "id":ids [idx ]if idx <len (ids )else f"gen_{hashlib .md5 (docs [idx ].encode ()).hexdigest ()}",
         "keyword_score":score ,
+        **({"_exact_code":True ,"_codes":hits [idx ]}if idx in hits else {}),
         }
         for score ,idx in scored [:n_candidates ]
         ]
@@ -1642,7 +1676,7 @@ class RAGService :
         k =60 # RRF constant
         status ={}if status is None else status
         vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters ,status )
-        keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters )
+        keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters ,question )
 
         # a file the question names is a candidate even when neither search found it (a name in another script)
         if named_sources and (vector_cands or keyword_cands ):
@@ -1677,6 +1711,9 @@ class RAGService :
             cid =cand .get ("id")or hashlib .md5 (cand ["content"].encode ()).hexdigest ()
             rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+1.0 /(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
+            if cand .get ("_exact_code"):
+                all_by_id [cid ].update (_exact_code =True ,_codes =cand ["_codes"])
+                rrf_scores [cid ]+=EXACT_CODE_BOOST
 
         names ={_file_of (c )for c in all_by_id .values ()}
         named =named_files .named (query_text ,names )|(named_files .named (question ,names )if question else set ())
