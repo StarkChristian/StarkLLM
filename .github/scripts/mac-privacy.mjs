@@ -134,9 +134,10 @@ await scenario(out, async (start) => {
   const ALLOWED = [userData(), `${HOME}/Library/Caches/StarkLLM`, `${HOME}/Library/Caches/com.starkllm.desktop`, `${HOME}/Library/Logs/StarkLLM`,
     `${HOME}/Library/Preferences/com.starkllm.desktop`, `${HOME}/Library/Saved Application State/com.starkllm.desktop`, `${HOME}/Library/HTTPStorages/com.starkllm.desktop`,
     `${HOME}/Library/Keychains`, `${HOME}/Documents/StarkLLM Knowledge Base`, '/private/var/folders', '/var/folders', '/dev/', os.tmpdir(), path.resolve(out)];
-  // fs_usage cuts long paths at the front. Such a path (its first folder is not one of the disk's) is accepted only when a
-  // file that is there under a known place ends with it and nothing in the app's bundle does: the bytecode folder repeats
-  // the bundle's path, and a file written into the bundle must still be seen. Python renames name.pyc.<number> to name.pyc
+  // fs_usage cuts long paths at the front. Such a path (it is not there as it is written) is accepted only when a file or
+  // folder under a known place ends with it. The bytecode folder repeats the bundle's path: whether the bundle itself was
+  // written to is seen in the comparison below (also a file made and removed again: its folder has changed). Python renames
+  // name.pyc.<number> to name.pyc
   const under = (...dirs) => sh('/usr/bin/find', ...dirs.filter((d) => fs.existsSync(d))).split('\n').filter(Boolean);
   const known = under(`${HOME}/Library/Caches/StarkLLM`, userData());
   const inBundle = under(appPath);
@@ -146,11 +147,10 @@ await scenario(out, async (start) => {
   say(`the app's bundle: ${inBundle.length} entries, ${other.length} added or removed, ${changed.length} changed since the start`);
   must(inBundle.length > 1000 && !other.length && !changed.length, `the bundle changed: ${other.concat(changed).slice(0, 5)}`);
   const cutButKnown = (p) => {
-    // cut exactly behind the bytecode folder it looks like a file of the bundle: the same rule, for bytecode only
-    const bytecode = p.startsWith(`${appPath}/`) && /\.pyc(\.\d+)?$/.test(p);
-    if (!bytecode && fs.existsSync(`/${p.split('/')[1]}`)) return false;
     const end = p.replace(/\.pyc\.\d+$/, '.pyc');
-    return known.some((f) => f.endsWith(end)) && !inBundle.some((f) => f.endsWith(end));
+    // a path that is there as it is written was not cut; the bundle is compared with itself
+    if (!end.startsWith(`${appPath}/`) && (fs.existsSync(p) || fs.existsSync(end))) return false;
+    return known.some((f) => f.endsWith(end));
   };
   const written = new Set();
   for (const l of read(path.join(out, 'fs_usage.txt')).split('\n')) {
