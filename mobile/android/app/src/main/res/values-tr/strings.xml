@@ -163,6 +163,13 @@
     <string name="calendar_persian">Hicri şemsi (İran, Afganistan)</string>
     <string name="calendar_islamic">Hicri kameri</string>
     <string name="calendar_hint">StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır.</string>
+    <string name="connection_busy">Meşgul veya yanıt vermiyor</string>
+    <string name="dictation_unavailable">Mikrofon şu anda kullanılamıyor, örneğin bir arama nedeniyle.</string>
+    <string name="error_no_answer">Bilgisayar meşgul veya şu anda yanıt vermiyor. Birazdan yeniden deneyin.</string>
+    <string name="try_again">Yeniden dene</string>
+    <string name="upload_no_space">Dosya gönderilmedi: dosyayı hazırlamak için bu cihazda yeterli boş alan yok.</string>
+    <string name="queue_full">Bilgisayara ulaşılamıyor ve zaten %1$s soru bekliyor. Sorunuz hâlâ alanda; saklamak için bekleyen bir soruyu iptal edin.</string>
+    <string name="queue_not_kept">Bilgisayara ulaşılamıyor ve bu telefon sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda.</string>
     <string name="appearance">Görünüm</string>
     <string name="nav_guide">Yardım ve rehber</string>
     <string name="lucy">StarkLLM robotu Lucy</string>

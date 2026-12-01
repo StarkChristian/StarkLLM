@@ -163,6 +163,13 @@
     <string name="calendar_persian">Hégire solaire (Iran, Afghanistan)</string>
     <string name="calendar_islamic">Islamique (hégirien)</string>
     <string name="calendar_hint">Le calendrier des dates écrites par StarkLLM. Votre langue et vos documents ne changent pas.</string>
+    <string name="connection_busy">Occupé ou sans réponse</string>
+    <string name="dictation_unavailable">Le microphone ne peut pas être utilisé pour le moment, par exemple à cause d\'un appel.</string>
+    <string name="error_no_answer">Le PC est occupé ou ne répond pas pour le moment. Réessayez dans un instant.</string>
+    <string name="try_again">Réessayer</string>
+    <string name="upload_no_space">Le fichier n\'a pas été envoyé : il n\'y a pas assez d\'espace libre sur cet appareil pour le préparer.</string>
+    <string name="queue_full">Le PC est injoignable et %1$s questions attendent déjà. Votre question est toujours dans le champ ; annulez-en une en attente pour la garder.</string>
+    <string name="queue_not_kept">Le PC est injoignable et ce téléphone n\'a pas pu garder votre question pour plus tard, par exemple faute d\'espace libre. Elle est toujours dans le champ.</string>
     <string name="appearance">Apparence</string>
     <string name="nav_guide">Aide et guide</string>
     <string name="lucy">Lucy, le robot de StarkLLM</string>

@@ -163,6 +163,13 @@
     <string name="calendar_persian">الهجري الشمسي (إيران وأفغانستان)</string>
     <string name="calendar_islamic">الهجري القمري</string>
     <string name="calendar_hint">تقويم التواريخ التي يكتبها StarkLLM. تبقى لغتك ومستنداتك كما هي.</string>
+    <string name="connection_busy">مشغول أو لا يستجيب</string>
+    <string name="dictation_unavailable">لا يمكن استخدام الميكروفون الآن، مثلًا بسبب مكالمة.</string>
+    <string name="error_no_answer">جهاز الكمبيوتر مشغول أو لا يستجيب الآن. حاول مرة أخرى بعد قليل.</string>
+    <string name="try_again">إعادة المحاولة</string>
+    <string name="upload_no_space">لم يُرسَل الملف: لا توجد مساحة خالية كافية على هذا الجهاز لتحضيره.</string>
+    <string name="queue_full">لا يمكن الوصول إلى جهاز الكمبيوتر، وهناك %1$s سؤالًا في الانتظار بالفعل. لا يزال سؤالك في الحقل؛ ألغِ سؤالًا منتظرًا للاحتفاظ به.</string>
+    <string name="queue_not_kept">لا يمكن الوصول إلى جهاز الكمبيوتر، ولم يتمكن هذا الهاتف من حفظ سؤالك لوقت لاحق، مثلًا لعدم وجود مساحة خالية. لا يزال السؤال في الحقل.</string>
     <string name="appearance">المظهر</string>
     <string name="nav_guide">المساعدة والدليل</string>
     <string name="lucy">Lucy، روبوت StarkLLM</string>
