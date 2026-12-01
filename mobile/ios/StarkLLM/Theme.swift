@@ -12,6 +12,9 @@ enum Brand {
     static let amber = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.8, blue: 0.4, alpha: 1)
         : UIColor(red: 0.48, green: 0.29, blue: 0, alpha: 1) })
 
+    /// green that stands out from its background (iOS's green in light mode does not)
+    static let green = Color(UIColor { $0.userInterfaceStyle == .dark ? .systemGreen : UIColor(red: 0.10, green: 0.50, blue: 0.22, alpha: 1) })
+
     /// red that is readable as text, also on its own light background (iOS's red is not, at these sizes)
     static let red = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.5, blue: 0.47, alpha: 1)
         : UIColor(red: 0.72, green: 0.07, blue: 0.07, alpha: 1) })

@@ -62,7 +62,7 @@ struct ThisPCView: View {
                 Button("add_pc", systemImage: "plus", action: add)
             }
             Section {
-                Button("unpair_ios", role: .destructive) { confirmUnpair = true }
+                Button(role: .destructive) { confirmUnpair = true } label: { Text("unpair_ios").foregroundStyle(Brand.red) }
             }
         }
         .labelStyle(RowLabelStyle())

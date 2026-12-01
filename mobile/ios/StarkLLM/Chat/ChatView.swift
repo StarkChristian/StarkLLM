@@ -7,6 +7,7 @@ struct ChatView: View {
     @Bindable var pc: PCModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
     /// the end is shown as an answer grows, until the user scrolls up to read
     @State private var follows = true
 
@@ -41,6 +42,16 @@ struct ChatView: View {
             }
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
             .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
+            // the device was turned: a chat that showed its end shows it again, once the new width is laid out
+            .onChange(of: height) {
+                guard follows else { return }
+                Task {
+                    for wait in [60, 300] {
+                        try? await Task.sleep(for: .milliseconds(wait))
+                        toEnd(scroll)
+                    }
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
