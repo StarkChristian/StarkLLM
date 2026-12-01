@@ -814,7 +814,7 @@ internal fun InputBar(
     Column {
         state.dictation?.takeIf { it.offersOther }?.let { said ->
             // the PC was not sure between two of the user's languages (or heard one the user did not name there)
-            val here = Locale.getDefault()
+            val here = LocalConfiguration.current.locales[0]
             fun name(code: String) = Locale.forLanguageTag(code).getDisplayLanguage(here).ifBlank { code }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.dictation_written_as, name(said.language.orEmpty())), style = MaterialTheme.typography.labelMedium,
