@@ -25,6 +25,15 @@ struct PairingTests {
         #expect(info.pcName == "GEEKOM PC" && info.port == 47615 && info.relayURL == "wss://relay.starkllm.com")
     }
 
+    @Test func aLargePictureIsMadeSmallerAndStillRead() throws {
+        let small = try #require(QRCode.image(of: code))
+        let data = try #require(UIImage(cgImage: small).pngData())
+        let picture = try #require(QRCode.picture(data, maxPixels: 400))
+        #expect(max(picture.width, picture.height) <= 400 && max(small.width, small.height) > 400)
+        #expect(try QRCode.texts(in: picture) == [code])
+        #expect(QRCode.picture(Data("no picture".utf8)) == nil)
+    }
+
     @Test func anotherQrCodeIsNotTaken() throws {
         let model = PairingModel(store: store(), service: FakeService(), deviceName: "iPhone")
         let image = try #require(QRCode.image(of: "https://www.starkllm.com/"))

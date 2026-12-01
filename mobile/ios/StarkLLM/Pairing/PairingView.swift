@@ -104,7 +104,7 @@ struct PairingView: View {
     }
 
     private func read(_ item: PhotosPickerItem) async {
-        guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data)?.cgImage,
+        guard let data = try? await item.loadTransferable(type: Data.self), let image = QRCode.picture(data),
               let texts = try? QRCode.texts(in: image) else {
             model.scanned("")
             return

@@ -26,7 +26,7 @@ struct NewDocumentsSection: View {
                     Text("recent_documents")
                     if let n = pc.inboxCount, n > 0 {
                         Spacer()
-                        Text(L.format("inbox_new", n)).font(.footnote)
+                        Text(L.format("inbox_new_ios", n)).font(.footnote)
                     }
                 }
             }

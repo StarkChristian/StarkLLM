@@ -50,28 +50,36 @@ struct WaitingRow: View {
     @Bindable var pc: PCModel
     let question: QueuedQuestion
     var showsWorkspace = false
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        HStack {
+        // large text needs the whole width
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: question.text).lineLimit(3)
                 Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Color.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-            if question.failed {
-                Button { pc.sendAgain(question.id) } label: { Image(systemName: "arrow.clockwise").frame(width: 44, height: 44) }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(Text("queue_send_again"))
-            }
-            if pc.queueSending == question.id {
-                ProgressView().frame(width: 44, height: 44)
-            } else {
-                Button { pc.cancelWaiting(question.id) } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                    .buttonStyle(.borderless)
-                    .tint(.secondary)
-                    .accessibilityLabel(Text("queue_cancel"))
-            }
+            HStack { buttons }
+        }
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        if question.failed {
+            Button { pc.sendAgain(question.id) } label: { Image(systemName: "arrow.clockwise").frame(width: 44, height: 44) }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text("queue_send_again"))
+        }
+        if pc.queueSending == question.id {
+            ProgressView().frame(width: 44, height: 44)
+        } else {
+            Button { pc.cancelWaiting(question.id) } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
+                .buttonStyle(.borderless)
+                .tint(.secondary)
+                .accessibilityLabel(Text("queue_cancel"))
         }
     }
 

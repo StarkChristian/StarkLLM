@@ -150,7 +150,7 @@ private struct AnswerView: View {
         case .page(let n): L.format("src_page", L.number(n))
         case .photo: String(localized: "src_photo")
         case .part(let n): L.format("src_part", L.number(n))
-        case .time(let t): L.format("src_at", t)
+        case .time(let t): L.format("src_at_ios", t)
         case .other(let text): text
         case nil: nil
         }
