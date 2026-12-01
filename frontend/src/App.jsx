@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
+import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
 import InputBar from './components/InputBar';
@@ -194,7 +195,15 @@ export default function App() {
     ...extraHeaders
   });
 
+  // the open workspace and chat before this page was loaded (a new language reloads it)
+  const placeRef = useRef(lastPlace());
+  useEffect(() => {
+    if (activeWorkspace) savePlace({ workspaceId: activeWorkspace.id, chatId: activeChatId });
+  }, [activeWorkspace, activeChatId]);
+
   const handleLogout = () => {
+    savePlace(null);
+    placeRef.current = {};
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     try { const old = localStorage.getItem('token'); if (old) window.starkllmDesktop?.phoneLink?.signedOut?.(old); } catch (e) { /* not the desktop app */ }
     setToken(null);
@@ -315,11 +324,7 @@ export default function App() {
       }
       const data = await res.json();
       setWorkspaces(data || []);
-      if (data && data.length > 0) {
-        setActiveWorkspace(data[0]);
-      } else {
-        setActiveWorkspace(null);
-      }
+      setActiveWorkspace(prev => workspaceToOpen(data || [], prev, placeRef.current));
       setWorkspacesError(null);
       setLoadingWorkspaces(false);
       setHasFetchedWorkspaces(true);
@@ -356,8 +361,10 @@ export default function App() {
       const data = await res.json();
       setChats(data);
       if (data.length > 0) {
-        // Load the most recent chat
-        await loadChat(data[0].id);
+        // the chat that was open before a reload, else the most recent one
+        const chatId = chatToOpen(data, workspaceId, placeRef.current);
+        placeRef.current = {};
+        await loadChat(chatId);
       } else {
         setActiveChatId(null);
         setMessages([]);  // the start page with suggestions
