@@ -104,6 +104,8 @@ class StarkApi(
     relayId: String? = null,
     /** called when the way to the PC changes: home network, directly (away from home) or through the relay */
     private val onRouteChanged: (Route) -> Unit = {},
+    /** the user's calendar, asked for each request: the PC writes the dates of its answers in it */
+    private val calendar: () -> CalendarChoice = { CalendarChoice.AUTO },
 ) {
     private val client = Pinning.client(fingerprint, base)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
@@ -141,8 +143,9 @@ class StarkApi(
     }
     @Volatile private var current: String? = null
 
-    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {}) :
-        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged)
+    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }) :
+        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar)
 
     private fun url(address: String, path: String) = "https://${when (address) {
         WAY_RELAY -> Relay.HOST
@@ -262,6 +265,7 @@ class StarkApi(
         Request.Builder().url(url(address, path)).method(method, body).apply {
             if (token != null) header(DEVICE_HEADER, token)
             header("Accept", "application/json")
+            calendar().let { if (it != CalendarChoice.AUTO) header(CalendarChoice.HEADER, it.id) }
         }.build()
 
     /**
@@ -282,6 +286,10 @@ class StarkApi(
         var otherDevice: SSLException? = null
         for (address in order) {
             val c = clientFor(address) ?: continue      // the direct way ended in between
+            // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
+            // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
+            // written into it, count as sent, and never have arrived.
+            if (method !in RESENDABLE) c.connectionPool.evictAll()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
             val call = c.newCall(build(address, method, path, sending))
             register(call)
