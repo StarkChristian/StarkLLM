@@ -69,7 +69,7 @@
   color: var(--text-primary);
   font-size: var(--text-sm);
   font-weight: 600;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .headerRight {

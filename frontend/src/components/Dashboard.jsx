@@ -228,7 +228,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
         <section className={styles.card} aria-labelledby="home-dates">
           <div className={styles.cardHeader} id="home-dates">
             <CalendarClock size={16} />
-            {t('Upcoming dates')}
+            <span className={styles.cardTitle}>{t('Upcoming dates')}</span>
             {dates.length > 0 && (
               <button className={styles.cardAction} onClick={downloadCalendar} title={t('Save the dates as a calendar file for Outlook, Google or your phone')}>
                 <CalendarPlus size={14} /> {t('Add to calendar')}
