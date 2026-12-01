@@ -1411,6 +1411,7 @@ async def chat(
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
 
         letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
+        search_status = {}     # what did not work in the search (rag_service.query_merged)
 
         async def fetch_rag():
             summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
@@ -1467,6 +1468,7 @@ async def chat(
                     # a question in another script than the documents is also searched in their language, translated
                     # by the chat model (services/query_bridge.py); only a local model, never a cloud provider's
                     translate_model=translate_model,
+                    status=search_status,
                 )
                 
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
@@ -2096,6 +2098,11 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        if search_status.get("embedding_failed") or search_status.get("search_failed"):
+            # a busy PC is no reason for "not in your documents"
+            reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
+                            "not answer the question, do not say that the documents do not contain it: say that the search "
+                            "did not work fully this time and that the user can ask again in a moment.")
         if web_empty:
             # the last thing a small model reads before it answers (round 5: it named only the documents)
             reminder.append(("The web search did not work this time (the search services did not answer). If the documents "
