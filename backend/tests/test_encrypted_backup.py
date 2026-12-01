@@ -335,14 +335,14 @@ def test_locked_files_leave_the_data_as_it_was_and_the_restore_pending(world, mo
     world.client = None
     import gc; gc.collect()
     bk.stage_restore(path, PASS, world.paths)
-    real_move, calls = shutil.move, {"n": 0}
+    real_move, calls = bk._move, {"n": 0}
 
     def flaky(src, dst, *a, **k):
         calls["n"] += 1
         if calls["n"] == 4:                                        # fails half way through
             raise PermissionError("file is in use")
         return real_move(src, dst, *a, **k)
-    monkeypatch.setattr(shutil, "move", flaky)
+    monkeypatch.setattr(bk, "_move", flaky)
     expect("locked_files", bk.apply_pending_restore, world.paths)
     monkeypatch.undo()
     assert (_tree(world), world.messages()) == before

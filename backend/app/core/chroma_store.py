@@ -11,20 +11,21 @@ saw it.
 
 The fix: raise the stdio limit of the C runtime that Python and ChromaDB's bindings really use (ucrtbase, the files
 of persisted HNSW indexes are opened there) and size the pool from that limit the same way ChromaDB does. That gives
-1638 indexes, 25 per shard."""
+1638 indexes, 25 per shard.
+
+The same number is the most on every system. ChromaDB keeps the index of a deleted collection in the pool (four open
+files and about 2.6 MB each) until it is pushed out, and with the file limits of Docker and of an app started by Electron
+(about a million) the pool held 200000 indexes: nothing was ever pushed out. Newer Docker versions (seen with 29.8) give a
+container a soft limit of 1024 files, which is 204 indexes, three per shard: the same "Nothing found on disk" as on
+Windows. So the soft limit is raised to the same 8192 files where the system allows it."""
 import contextlib
 import ctypes
 import logging
 import os
-import pathlib
 import platform
-import shutil
 import sqlite3
 import struct
-import subprocess
-import sys
 import threading
-import time
 import uuid
 from typing import Optional
 
@@ -35,6 +36,7 @@ logger = logging.getLogger(__name__)
 
 STDIO_LIMIT = 8192            # the most the Universal CRT allows
 _FILES_PER_INDEX = 5          # what ChromaDB reckons per HNSW index (4 data files and the metadata)
+MOST_INDEXES = STDIO_LIMIT // _FILES_PER_INDEX    # 1638
 _prepared = False
 
 
@@ -43,24 +45,35 @@ def _hnsw_pool_size() -> int:
 
 
 def prepare() -> None:
-    """Make ChromaDB's index pool big enough on Windows. Idempotent; does nothing on other systems."""
+    """Make ChromaDB's index pool big enough on Windows, and not endless anywhere. Idempotent."""
     global _prepared
-    if _prepared or platform.system() != "Windows":
-        _prepared = True
+    if _prepared:
         return
     _prepared = True
-    try:
-        ucrt = ctypes.cdll.ucrtbase
-        if ucrt._getmaxstdio() < STDIO_LIMIT and ucrt._setmaxstdio(STDIO_LIMIT) == -1:
-            logger.warning("Could not raise the open file limit to %s.", STDIO_LIMIT)
-    except (OSError, AttributeError) as e:
-        logger.warning("Could not raise the open file limit: %s", e)
-        return
+    windows = platform.system() == "Windows"
+    if windows:
+        try:
+            ucrt = ctypes.cdll.ucrtbase
+            if ucrt._getmaxstdio() < STDIO_LIMIT and ucrt._setmaxstdio(STDIO_LIMIT) == -1:
+                logger.warning("Could not raise the open file limit to %s.", STDIO_LIMIT)
+        except (OSError, AttributeError) as e:
+            logger.warning("Could not raise the open file limit: %s", e)
+            windows = False
+    else:
+        try:
+            import resource
+            soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+            most = STDIO_LIMIT if hard == resource.RLIM_INFINITY else min(STDIO_LIMIT, hard)
+            if soft != resource.RLIM_INFINITY and soft < most:
+                resource.setrlimit(resource.RLIMIT_NOFILE, (most, hard))
+        except (ImportError, OSError, ValueError) as e:
+            logger.warning("Could not raise the open file limit: %s", e)
     original = RustBindingsAPI.__init__
 
     def __init__(self, system):
         original(self, system)
-        self.hnsw_cache_size = max(self.hnsw_cache_size, _hnsw_pool_size())
+        size = max(self.hnsw_cache_size, _hnsw_pool_size()) if windows else self.hnsw_cache_size
+        self.hnsw_cache_size = min(size, MOST_INDEXES)
 
     RustBindingsAPI.__init__ = __init__
 
@@ -109,20 +122,6 @@ def _zero_file(path: str) -> None:
         os.fsync(f.fileno())
 
 
-def _unused_lengths(con) -> set:
-    """Vector segments whose length.bin ChromaDB fills with nothing. It holds the lengths of the vectors, for the cosine
-    distance only; with the others (StarkLLM's collections use l2) hnswlib writes the uncleared buffer, also for a
-    persisted index, and never reads it. Only where no setting of the collection says cosine."""
-    said = {}
-    for sql in ("SELECT id, COALESCE(config_json_str, '') || COALESCE(schema_str, '') FROM collections",
-                "SELECT collection_id, COALESCE(str_value, '') FROM collection_metadata",
-                "SELECT s.collection, COALESCE(m.str_value, '') FROM segment_metadata m JOIN segments s ON s.id = m.segment_id"):
-        for collection, text in con.execute(sql):
-            said[collection] = said.get(collection, "") + text.lower()
-    return {seg for seg, collection in con.execute("SELECT id, collection FROM segments WHERE scope = 'VECTOR'")
-            if collection in said and "cosine" not in said[collection]}
-
-
 # Collections below this many vectors have never written vectors into their index files: ChromaDB persists an HNSW
 # index from hnsw:sync_threshold (1000, StarkLLM never changes it) on. Below it, zeroing data_level0.bin/length.bin
 # cannot touch real data, even if ChromaDB writes to the collection at the same time.
@@ -145,17 +144,15 @@ def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
       a file open, Windows keeps the zeroed file until ChromaDB lets go);
     - indexes that have not written any vector yet: their data_level0.bin and length.bin hold nothing but the
       uncleared buffer and are overwritten with zeros (the vectors live in memory and in ChromaDB's log until the
-      index is persisted, which writes them again);
-    - length.bin of a persisted index where it means nothing (_unused_lengths).
+      index is persisted, which writes them again).
     Returns False if a file could not be overwritten."""
     if not os.path.isdir(chroma_dir):
         return True
     try:
-        con = sqlite3.connect(pathlib.Path(chroma_dir, "chroma.sqlite3").absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
+        con = sqlite3.connect(f"file:{os.path.join(chroma_dir, 'chroma.sqlite3')}?mode=ro", uri=True, timeout=5)
         try:
             live = {row[0] for row in con.execute("SELECT id FROM segments")}
             small = _small_vector_segments(con) if while_in_use else None
-            unused_lengths = _unused_lengths(con)
         finally:
             con.close()
     except sqlite3.Error as e:
@@ -171,19 +168,7 @@ def wipe_index_leftovers(chroma_dir: str, while_in_use: bool = False) -> bool:
             continue
         orphan = entry.name not in live
         if not orphan and _persisted_elements(entry.path) != 0:
-            if entry.name in unused_lengths and _persisted_elements(entry.path):
-                try:
-                    path = os.path.join(entry.path, "length.bin")
-                    with open(path, "rb") as f:
-                        dirty = any(block.strip(b"\0") for block in iter(lambda: f.read(1 << 20), b""))
-                    if dirty:
-                        _zero_file(path)
-                except FileNotFoundError:
-                    pass
-                except OSError as e:
-                    logger.warning("Could not overwrite %s: %s", entry.path, e)
-                    ok = False
-            continue                                          # persisted vectors (or unknown format): leave them
+            continue                                          # persisted vectors (or unknown format): leave it
         if not orphan and small is not None and entry.name not in small:
             continue                                          # in use and near its first save: next time
         for name in os.listdir(entry.path) if orphan else _SLACK_FILES:
@@ -261,99 +246,3 @@ def scrub_soon(chroma_dir: str, delay: float = SCRUB_DELAY) -> None:
         _scrub_timer = _DelayedScrub(delay, run)
         _scrub_timer.start()
 
-
-# --- What deleted documents leave behind ---------------------------------------------------------------------------------
-#
-# After a delete the text is still in chroma.sqlite3 (see chroma_clean.py), and the index folder of a deleted collection
-# stays. This has nothing to do with protection: without it the text is readable. So every delete asks for a clean-up,
-# which runs a little later, in the background, not while an answer is being written, and at most every CLEAN_EVERY
-# seconds (it rewrites the file). A note in the folder says that the file is clean; it goes with the next delete, so a
-# clean-up that could not run (the app was closed, the disk was full) is done at the next start, and so is the first one
-# of an index from before this existed.
-
-CLEAN_DELAY = 20.0
-CLEAN_EVERY = 600.0
-CLEAN_MARK = ".deleted-text-removed"
-_clean_lock = threading.Lock()
-_clean_thread: Optional[threading.Thread] = None
-_clean_wanted = 0                         # counts the requests, so a delete during a clean-up asks for another one
-_clean_last = float("-inf")
-deleted_since_start = False               # from then on the engine's memory, and so a newly saved index file, can hold it
-wait_until_quiet = lambda: None           # set by main.py: returns when no answer is being written
-
-
-def needs_cleaning(chroma_dir: str) -> bool:
-    return (os.path.exists(os.path.join(chroma_dir, "chroma.sqlite3"))
-            and not os.path.exists(os.path.join(chroma_dir, CLEAN_MARK)))
-
-
-def clean_now(chroma_dir: str) -> bool:
-    """Remove the traces of deleted documents from the store in `chroma_dir`. Returns False if it was not possible."""
-    path = os.path.join(chroma_dir, "chroma.sqlite3")
-    if not os.path.exists(path):
-        return True
-    size = os.path.getsize(path)
-    if shutil.disk_usage(chroma_dir).free < 2 * size + (64 << 20):        # VACUUM writes the file twice
-        logger.warning("Not enough free disk space to remove deleted text from the search index; trying again later.")
-        return False
-    with _clean_lock:
-        wanted = _clean_wanted
-    # SQLite's temporary copy stays in the data folder (the system's may be small, and is another place for the text)
-    env = {**os.environ, "SQLITE_TMPDIR": chroma_dir, "TMP": chroma_dir, "TEMP": chroma_dir}
-    flags = 0
-    if os.name == "nt":
-        flags = subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
-    program = os.path.join(os.path.dirname(os.path.abspath(__file__)), "chroma_clean.py")
-    with WRITE_LOCK:
-        done = subprocess.run([sys.executable, "-I", program, path], env=env, creationflags=flags, timeout=1800,
-                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-        if done.returncode:
-            logger.warning("Deleted text could not be removed from the search index: %s",
-                           done.stderr.decode("utf-8", "replace")[-300:])
-            return False
-        if not wipe_index_leftovers(chroma_dir, while_in_use=True):
-            return False
-        with _clean_lock:
-            if wanted == _clean_wanted:
-                with open(os.path.join(chroma_dir, CLEAN_MARK), "w") as f:
-                    f.write("1")
-    return True
-
-
-def clean_soon(chroma_dir: str, delay: Optional[float] = None) -> None:
-    """Ask for clean_now in the background, `delay` seconds after the last request."""
-    global _clean_thread, _clean_wanted, deleted_since_start
-    deleted_since_start = True
-    with _clean_lock:
-        _clean_wanted += 1
-        with contextlib.suppress(OSError):
-            os.remove(os.path.join(chroma_dir, CLEAN_MARK))
-        if _clean_thread is not None and _clean_thread.is_alive():
-            return                                           # it sees the new request
-        _clean_thread = _Thread(target=_clean_loop, args=(chroma_dir, CLEAN_DELAY if delay is None else delay),
-                                name="chroma-clean", daemon=True)
-        _clean_thread.start()
-
-
-def _clean_loop(chroma_dir: str, delay: float) -> None:
-    global _clean_last, _clean_thread
-    while True:
-        seen = _clean_wanted
-        time.sleep(max(delay, _clean_last + CLEAN_EVERY - time.monotonic()))
-        if seen != _clean_wanted:
-            continue                                         # more is being deleted: one run for all of it
-        wait_until_quiet()
-        try:
-            clean_now(chroma_dir)
-        except Exception as e:                               # the next delete or start tries again
-            logger.warning("Deleted text could not be removed from the search index: %s", e)
-        _clean_last = time.monotonic()
-        with _clean_lock:
-            if seen == _clean_wanted:
-                _clean_thread = None
-                return
-
-
-def clean_at_start(chroma_dir: str, delay: float = 60.0) -> None:
-    if needs_cleaning(chroma_dir):
-        clean_soon(chroma_dir, delay)

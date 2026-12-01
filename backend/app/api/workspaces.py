@@ -103,9 +103,6 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     try:
         rag_service.vector_client().delete_collection(f"user_{user_id}_workspace_{ws.id}")
-        from app.core import chroma_store
-        from app.core.config import settings
-        chroma_store.clean_soon(settings.CHROMA_PERSIST_DIRECTORY)   # ChromaDB leaves the deleted text in its files
     except Exception as e:
         log.warning(f"No vector collection to delete for workspace {ws.id}: {e}")
     try:

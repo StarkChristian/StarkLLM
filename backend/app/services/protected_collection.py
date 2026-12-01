@@ -47,8 +47,8 @@ class ProtectedCollection:
         with chroma_store.WRITE_LOCK:
             result = getattr(self._inner, method)(ids=ids, embeddings=embeddings, metadatas=metadatas,
                                                   documents=sealed, **kwargs)
-        if protection.enabled or chroma_store.deleted_since_start:
-            # new index files can hold uncleared memory with readable text (see chroma_store), also of what was deleted
+        if protection.enabled:
+            # new index files can hold uncleared memory with readable text (see chroma_store)
             chroma_store.scrub_soon(settings.CHROMA_PERSIST_DIRECTORY)
         return result
 
@@ -59,17 +59,7 @@ class ProtectedCollection:
         return self._write("upsert", ids, embeddings, metadatas, documents, kwargs)
 
     def update(self, ids, embeddings=None, metadatas=None, documents=None, **kwargs):
-        result = self._write("update", ids, embeddings, metadatas, documents, kwargs)
-        if documents is not None:
-            chroma_store.clean_soon(settings.CHROMA_PERSIST_DIRECTORY)      # the text that was there before
-        return result
-
-    def delete(self, *args, **kwargs):
-        with chroma_store.WRITE_LOCK:
-            result = self._inner.delete(*args, **kwargs)
-        # ChromaDB leaves the deleted text in its files (chroma_clean.py)
-        chroma_store.clean_soon(settings.CHROMA_PERSIST_DIRECTORY)
-        return result
+        return self._write("update", ids, embeddings, metadatas, documents, kwargs)
 
     def get(self, *args, **kwargs):
         result = self._inner.get(*args, **kwargs)

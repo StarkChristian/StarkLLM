@@ -87,6 +87,8 @@ class ProtectionState:
             tmp = self.state_path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(state, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
             os.replace(tmp, self.state_path)       # atomic: a crash leaves the old or the new file, never half
             self._state_cache = state
             return dict(state)
