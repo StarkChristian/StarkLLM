@@ -23,11 +23,6 @@ from sqlalchemy.orm import Session
 
 # Try to import document processing libraries
 try:
-    import fitz  # PyMuPDF
-except ImportError:
-    fitz = None
-
-try:
     import docx  # python-docx
 except ImportError:
     docx = None
@@ -42,7 +37,7 @@ from app.services.rag_service import rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
 from app.services.vision_service import vision_service
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
-from app.services import untrusted
+from app.services import pdf_reader, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -608,13 +603,11 @@ class KBService:
             }
 
             if file_type == "pdf":
-                if not fitz:
-                    raise ImportError("PyMuPDF (fitz) is not installed")
                 logger.info(f"KB: Extracting PDF page by page: {file_path}")
-                pdf_doc = fitz.open(file_path)
+                pdf_doc = pdf_reader.open(file_path)
                 pdf_chunk_count = 0
-                for page_num in range(len(pdf_doc)):
-                    page = pdf_doc.load_page(page_num)
+                for page_num in range(pdf_doc.readable_pages()):
+                    page = pdf_doc[page_num]
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
                     text, hidden_parts = untrusted.pdf_page_text(page)
                     if hidden_parts and text.strip():
@@ -650,6 +643,7 @@ class KBService:
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
                                 pdf_chunk_count, page=page_num, vision_locator=f"Page {page_num + 1} (Vision)",
                             )
+                pdf_doc.close()
 
             elif file_type == "docx":
                 if not docx:

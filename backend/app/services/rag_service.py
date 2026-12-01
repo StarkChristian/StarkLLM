@@ -25,10 +25,7 @@ from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS
 from app .services import untrusted 
 from app .services import named_files 
 from app .services import reranker as ml_reranker 
-try :
-    import pymupdf as fitz 
-except ImportError :
-    import fitz # PyMuPDF
+from app .services import pdf_reader
 
 logger =logging .getLogger (__name__ )
 
@@ -328,12 +325,12 @@ class RAGService :
         # ---------------------------------------------------------------- PDF
             if file_ext ==".pdf":
                 logger.info (f"RAG: Starting PDF processing for {file_path }")
-                doc =fitz .open (read_path )
+                doc =pdf_reader .open (read_path )
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
                 pdf_chunks_created =0 
 
-                for page_num in range (len (doc )):
-                    page =doc .load_page (page_num )
+                for page_num in range (doc .readable_pages ()):
+                    page =doc [page_num ]
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
                     text ,hidden_parts =untrusted .pdf_page_text (page )
                     if hidden_parts and text .strip ():
@@ -371,6 +368,7 @@ class RAGService :
                                 vision_locator=f"Page {page_num + 1} (Vision)",
                             )
 
+                doc.close()
                 logger.info(
                     f"RAG: PDF processing complete — {pdf_chunks_created} chunk(s) created"
                 )

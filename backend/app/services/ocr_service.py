@@ -241,10 +241,7 @@ class OcrService:
 
     def text_of_scanned_pdf_page(self, page, page_num: int, vision_prompt: str = SCANNED_PAGE_PROMPT) -> Optional[PageText]:
         """Text of a PDF page that has no text layer (a scan)."""
-        pix = page.get_pixmap(dpi=PDF_DPI, alpha=False)
-        mode = "L" if pix.n == 1 else "RGB"
-        img = Image.frombytes(mode, (pix.width, pix.height), pix.samples)
-        return self._text_of_frame(img, page_num, vision_prompt, f"page {page_num + 1}")
+        return self._text_of_frame(page.image(PDF_DPI), page_num, vision_prompt, f"page {page_num + 1}")
 
     def _text_of_frame(self, img: Image.Image, number: int, vision_prompt: Optional[str], label: str) -> Optional[PageText]:
         if self.available:

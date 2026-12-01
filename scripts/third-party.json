@@ -1,11 +1,9 @@
 {
  "python_licences": {
   "protobuf": "BSD-3-Clause",
-  "pymupdf": "AGPL-3.0-only OR Artifex commercial licence",
-  "pymupdf4llm": "empty package; its code is part of pymupdf",
-  "pymupdf-layout": "empty package; its code is part of pymupdf",
   "passlib": "BSD-3-Clause",
-  "defusedxml": "PSF-2.0"
+  "defusedxml": "PSF-2.0",
+  "pypdfium2": "BSD-3-Clause, Apache-2.0 (PDFium: see licenses/ of the package)"
  },
  "components": [
   {
@@ -89,10 +87,10 @@
   },
   {
    "part": "Inside Python packages",
-   "name": "MuPDF",
-   "licence": "AGPL-3.0-only OR Artifex commercial licence",
-   "link": "https://mupdf.com/",
-   "where": "pymupdf"
+   "name": "PDFium, with FreeType, HarfBuzz, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, AGG, Abseil",
+   "licence": "BSD-3-Clause / Apache-2.0 and the permissive licences in the package's BUILD_LICENSES",
+   "link": "https://pdfium.googlesource.com/pdfium/",
+   "where": "pypdfium2"
   },
   {
    "part": "Inside Python packages",

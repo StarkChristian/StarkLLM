@@ -1372,17 +1372,14 @@ async def get_document_content(
 
     if ext == "pdf":
         try:
-            try:
-                import pymupdf as fitz
-            except ImportError:
-                import fitz
-            with vault.plain_path(doc.filepath) as readable:
-                doc_fitz = fitz.open(readable)
-                for p_no in range(len(doc_fitz)):
-                    txt = doc_fitz[p_no].get_text("text").strip()
+            from app.services import pdf_reader
+            with vault.plain_path(doc.filepath) as readable, pdf_reader.open(readable) as pdf:
+                if pdf.needs_pass:
+                    raise pdf_reader.PdfError("document closed or encrypted")
+                for p_no in range(len(pdf)):
+                    txt = pdf[p_no].text().strip()
                     # a scanned page has no text layer; show what OCR read from it
                     pages.append({"page": p_no + 1, "text": txt or indexed.get(p_no + 1, "")})
-                doc_fitz.close()
         except Exception as e:
             logger.error(f"Error reading PDF content: {e}")
             pages = [{"page": n, "text": t} for n, t in sorted(indexed.items())]

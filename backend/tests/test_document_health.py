@@ -1,11 +1,12 @@
 """2.7, option 5: the "Document health" view (services/document_health.py and its endpoint)."""
+import os
 import zipfile
 
-import pymupdf as fitz
 import pytest
 
 from app.services import document_health as dh
 from app.services import untrusted
+from tools.pdf_writer import Pdf
 
 
 def meta(page=None, **kw):
@@ -76,24 +77,23 @@ def test_preview_is_in_page_order_and_cut():
 # ---- the file itself -----------------------------------------------------------------------------------------------
 def test_inspect_pdf_finds_password_pages_and_tables(tmp_path):
     plain = tmp_path / "plain.pdf"
-    doc = fitz.open()
-    p = doc.new_page()
-    p.insert_text((72, 72), "Rechnung")
+    doc = Pdf()
+    p = doc.page()
+    p.text(72, 72, "Rechnung")
     # a ruled 3x3 table
     for i in range(4):
-        p.draw_line((72, 120 + 30 * i), (372, 120 + 30 * i))
-        p.draw_line((72 + 100 * i, 120), (72 + 100 * i, 210))
+        p.line(72, 120 + 30 * i, 372, 120 + 30 * i)
+        p.line(72 + 100 * i, 120, 72 + 100 * i, 210)
     for r in range(3):
         for c in range(3):
-            p.insert_text((80 + 100 * c, 140 + 30 * r), f"Z{r}S{c}")
-    doc.new_page()
+            p.text(80 + 100 * c, 140 + 30 * r, f"Z{r}S{c}")
+    doc.page()
     doc.save(plain)
     info = dh.inspect_pdf(str(plain))
     assert info["pages"] == 2 and not info["encrypted"] and info["table_pages"] == [1]
 
-    locked = tmp_path / "locked.pdf"
-    doc.save(locked, encryption=fitz.PDF_ENCRYPT_AES_256, user_pw="geheim", owner_pw="geheim2")
-    info = dh.inspect_pdf(str(locked))
+    # AES-256, user password "geheim"
+    info = dh.inspect_pdf(os.path.join(os.path.dirname(__file__), "fixtures", "pdf", "locked.pdf"))
     assert info["encrypted"] is True
 
 
