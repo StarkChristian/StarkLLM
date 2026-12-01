@@ -1750,7 +1750,7 @@ export default function App() {
       >
         {t('Skip to content')}
       </a>
-      <OfflineBanner offline={offline} />
+      <OfflineBanner offline={offline} onWhatWorks={() => { setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
       <div className="app-row">
       <Sidebar
         workspaces={workspaces}

@@ -20,12 +20,13 @@ export function useOffline(token) {
   return offline;
 }
 
-export default function OfflineBanner({ offline }) {
+export default function OfflineBanner({ offline, onWhatWorks }) {
   if (!offline) return null;
   return (
     <div className={styles.banner} role="status">
       <WifiOff size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
       <span>{t('Fully offline: StarkLLM refuses new connections to the internet and to other devices. Other programs and the operating system are not controlled by this switch.')}</span>
+      {onWhatWorks && <button type="button" className={styles.link} onClick={onWhatWorks}>{t('What works now')}</button>}
     </div>
   );
 }
