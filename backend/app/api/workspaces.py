@@ -125,7 +125,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         retry_locked(lambda: memory_service.clear_memories(ws.id))
     except Exception as e:
         log.warning(f"Could not clear memories of workspace {ws.id}, it is done at the next start: {e}")
-        index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, "long_term_memory", "workspace_id", [ws.id])
+        memory_service.clear_memories_later(ws.id)
         later = True
     return later
 
