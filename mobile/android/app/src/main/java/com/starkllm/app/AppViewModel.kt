@@ -31,7 +31,9 @@ import com.starkllm.app.data.RecentChat
 import com.starkllm.app.data.Session
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
+import com.starkllm.app.data.Transcription
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.data.dictationKept
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
@@ -129,6 +131,11 @@ data class UiState(
     val transcribing: Boolean = false,
     /** dictated text waiting to go into the input field (taken once) */
     val dictated: String? = null,
+    /** the last dictation, while the PC may still write it down in another language (and to tell the PC it was sent) */
+    val dictation: Transcription? = null,
+    /** the same recording written down again: (the text before, the new text), put into the input field once */
+    val redictated: Pair<String, String>? = null,
+    val rewriting: Boolean = false,
     /** text shared from another app, waiting for the home screen's question field (taken once) */
     val draft: String? = null,
     /** the chat (Screen.Chat.nonce) whose field gets [draft] too: its question could not be kept */
@@ -502,6 +509,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val screen = _state.value.screen as? Screen.Chat ?: return false
         val a = api ?: return false
         if (!mayAsk(question)) return false
+        dictationSent(question)
         val s0 = _state.value
         val nonce = screen.nonce
         // changes of the chat on the screen, only while it is still the chat of this answer
@@ -790,9 +798,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         launchForPc {
             _state.update { it.copy(transcribing = true, notice = null) }
             try {
-                val text = a.transcribe(audio, fileName, mime, Locale.getDefault().language)
-                if (text.isBlank()) _state.update { it.copy(info = Info(R.string.dictation_empty)) }
-                else _state.update { it.copy(dictated = text) }
+                // the PC chooses among the user's languages; the phone's language is not forced on the recording
+                val heard = a.transcribe(audio, fileName, mime, Locale.getDefault().language)
+                val text = heard.text.trim()
+                if (text.isBlank()) {
+                    _state.update { it.copy(info = Info(if (heard.reason == "unclear") R.string.dictation_unclear else R.string.dictation_empty)) }
+                } else {
+                    // dictated in parts: the part before is settled now (it is in the field, so it was kept)
+                    _state.value.dictation?.id?.let { before -> dictationSettled(before, kept = true) }
+                    _state.update { it.copy(dictated = text, dictation = heard.copy(text = text).takeIf { h -> h.id != null }) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -802,6 +817,58 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 _state.update { it.copy(transcribing = false) }
             }
         }
+    }
+
+    /** The same recording, written down in another of the user's languages. */
+    fun dictateAgain(language: String) {
+        val a = api ?: return
+        val said = _state.value.dictation ?: return
+        val id = said.id ?: return
+        if (_state.value.rewriting) return
+        launchForPc {
+            _state.update { it.copy(rewriting = true) }
+            try {
+                val heard = a.transcribeAgain(id, language)
+                val text = heard.text.trim()
+                if (text.isBlank()) {
+                    _state.update { it.copy(info = Info(R.string.dictation_unclear)) }
+                } else {
+                    val others = listOfNotNull(said.language) + said.alternatives.filter { c -> c != language && c != said.language }
+                    _state.update {
+                        it.copy(redictated = said.text to text,
+                            dictation = said.copy(text = text, language = language, uncertain = true, alternatives = others))
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                // 410: the two minutes are over, the PC no longer has the recording
+                if ((e as? ApiException)?.detail?.startsWith("410") == true) {
+                    _state.update { it.copy(info = Info(R.string.dictation_gone), dictation = said.copy(uncertain = false, outside = false)) }
+                } else failed(e)
+            } finally {
+                _state.update { it.copy(rewriting = false) }
+            }
+        }
+    }
+
+    fun redictationTaken() = _state.update { it.copy(redictated = null) }
+
+    /** the offer to change the language goes; the PC is still told when the text is sent */
+    fun dictationKeep() = _state.update { it.copy(dictation = it.dictation?.copy(uncertain = false, outside = false)) }
+
+    /** The question goes out: the PC drops the recording, and the language counts when the dictated text is in it. */
+    private fun dictationSent(question: String) {
+        val said = _state.value.dictation ?: return
+        _state.update { it.copy(dictation = null) }
+        said.id?.let { dictationSettled(it, dictationKept(question, said.text)) }
+    }
+
+    private fun dictationSettled(id: String, kept: Boolean) {
+        val a = api ?: return
+        // best effort: without it the PC drops the recording by itself after two minutes
+        viewModelScope.launch { runCatching { a.dictationDone(id, kept) } }
     }
 
     fun dictationTaken() = _state.update { it.copy(dictated = null) }

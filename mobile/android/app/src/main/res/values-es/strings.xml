@@ -92,6 +92,11 @@
     <string name="use_kb_hint">Buscar también en las carpetas de la base de conocimiento</string>
     <string name="uploaded">Enviado a «%1$s». El PC lo está leyendo.</string>
     <string name="dictation_empty">No se entendió nada. Mantenga pulsado el botón mientras habla.</string>
+    <string name="dictation_written_as">Escrito como %1$s.</string>
+    <string name="dictation_change_to">Cambiar a: %1$s</string>
+    <string name="dictation_keep">Conservar</string>
+    <string name="dictation_unclear">No se pudo entender la grabación. Inténtelo de nuevo.</string>
+    <string name="dictation_gone">El PC ya no tiene la grabación. Dicte de nuevo.</string>
     <string name="action_backup_done">La copia de seguridad en el PC está hecha y comprobada.</string>
     <string name="action_backup_failed">La copia de seguridad en el PC no funcionó. Mire Ajustes &gt; Copia de seguridad en el PC.</string>
     <string name="action_offline_started">El PC está pasando StarkLLM a completamente sin conexión. Compruébelo en el PC.</string>

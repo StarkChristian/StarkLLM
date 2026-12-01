@@ -125,6 +125,8 @@ import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.Workspace
+import com.starkllm.app.data.replaceDictated
+import java.util.Locale
 import com.starkllm.app.data.LetterWarning
 import com.starkllm.app.data.Urgency
 import com.starkllm.app.data.letterWarning
@@ -803,7 +805,28 @@ internal fun InputBar(
             vm.dictationTaken()
         }
     }
+    LaunchedEffect(state.redictated) {
+        state.redictated?.let { (before, after) ->
+            onChange(replaceDictated(value, before, after))
+            vm.redictationTaken()
+        }
+    }
     Column {
+        state.dictation?.takeIf { it.offersOther }?.let { said ->
+            // the PC was not sure between two of the user's languages (or heard one the user did not name there)
+            val here = Locale.getDefault()
+            fun name(code: String) = Locale.forLanguageTag(code).getDisplayLanguage(here).ifBlank { code }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.dictation_written_as, name(said.language.orEmpty())), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                said.alternatives.take(2).forEach { code ->
+                    TextButton(onClick = { vm.dictateAgain(code) }, enabled = !state.rewriting) {
+                        Text(stringResource(R.string.dictation_change_to, name(code)), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                TextButton(onClick = { vm.dictationKeep() }) { Text(stringResource(R.string.dictation_keep), style = MaterialTheme.typography.labelMedium) }
+            }
+        }
         if (state.uploading || state.transcribing) {
             Row(Modifier.padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(12.dp), strokeWidth = 2.dp)
