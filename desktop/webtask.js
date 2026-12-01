@@ -252,6 +252,8 @@ function layout() {
 
 // ── The frame around the page while the AI works (webtask-frame.js decides, webtask-bar.html paints) ──
 let shield = null; // the transparent view above the page: the user's clicks end there, the task's input does not
+let shieldState = ''; // 'trying', 'ok' (it is see-through) or '' (no shield yet)
+let shieldFails = process.env.STARKLLM_NO_SHIELD ? 9 : 0; // tries that did not show a see-through shield; 3 = without one
 let barGone = false; // the bar's page crashed: no strip with its buttons, so no shield either
 let nudgedUntil = 0; // the user just clicked or typed while the AI works: the strip asks "Do you want to take over?"
 let sendingInput = false; // a key or click of the task is sent right now
@@ -272,8 +274,10 @@ const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space}`;
 function placeShield() {
   placedKey = frameKey();
   const page = views.get(tabs.active);
-  if (!frameNow().shield || !page) return dropShield();
+  if (!frameNow().shield || !page || shieldFails >= 3) return dropShield();
+  const at = page.view.getBounds();
   if (!shield || shield.webContents.isDestroyed()) {
+    shieldState = 'trying';
     shield = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
     const wc = shield.webContents;
     shield.setBackgroundColor('#00000000');
@@ -281,14 +285,35 @@ function placeShield() {
     wc.setWindowOpenHandler(() => ({ action: 'deny' }));
     wc.on('before-input-event', (event, input) => onKey(wc, event, input));
     // it crashed: the page is free again (the next change of the window makes a new one)
-    wc.on('render-process-gone', () => { dropShield(); shield = null; });
-    wc.loadFile(path.join(__dirname, 'webtask-overlay.html')).catch(() => {});
+    wc.on('render-process-gone', () => { dropShield(); shield = null; setImmediate(() => { if (!wc.isDestroyed()) wc.close(); }); });
+    trySeeThrough(shield);
   }
-  const at = page.view.getBounds();
-  if (JSON.stringify(shield.getBounds()) !== JSON.stringify(at)) { hidePointer(); shield.setBounds(at); }
+  // until it has shown that it is see-through: a few pixels of the frame's space, never over the page
+  const to = shieldState === 'ok' ? at : { x: 0, y: at.y, width: frame.EDGE, height: frame.EDGE };
+  if (JSON.stringify(shield.getBounds()) !== JSON.stringify(to)) { hidePointer(); shield.setBounds(to); }
   const kids = win.contentView.children;
   if (kids[kids.length - 1] !== shield) win.contentView.addChildView(shield); // on top
   return undefined;
+}
+
+// A shield that is not see-through (a graphics driver, a system) would hide the page: it is tried beside the page first.
+// The fallback is no shield: the frame and the strip stay, keys and clicks in the page are held back by onKey and onMouse.
+async function trySeeThrough(view) {
+  const wc = view.webContents;
+  let ok = null;
+  try {
+    await wc.loadFile(path.join(__dirname, 'webtask-overlay.html'));
+    const limit = new Promise((resolve) => setTimeout(resolve, 3000, null));
+    const picture = await Promise.race([wc.capturePage(), limit]);
+    ok = picture ? frame.seeThrough(picture.toBitmap()) : null;
+  } catch (e) { /* no picture: not known */ }
+  if (shield !== view) return;
+  if (ok) { shieldState = 'ok'; if (win && !win.isDestroyed()) layout(); return; }
+  shieldFails = ok === false ? 9 : shieldFails + 1;
+  dropShield();
+  shield = null;
+  if (!wc.isDestroyed()) wc.close();
+  if (shieldFails < 3) setTimeout(() => { if (win && !win.isDestroyed()) layout(); }, 2000); // no picture (a hidden window): again
 }
 
 function dropShield() {
@@ -310,7 +335,7 @@ function hidePointer() {
 
 // only in a page in which the user sees the AI work (not in scheduled runs, a hidden window or another tab)
 function pointerOn(wc) {
-  return Boolean(frameNow().shield && wc === activePage() && shield && !shield.webContents.isLoading() && win.isVisible() && !win.isMinimized());
+  return Boolean(frameNow().shield && wc === activePage() && shield && shieldState === 'ok' && win.isVisible() && !win.isMinimized());
 }
 
 function reducedMotion() {
@@ -351,6 +376,13 @@ function onKey(wc, event, input) {
   if (rule === 'take-over') takeOver();
   else if (rule === 'strip') focusBar('strip');
   else if (input.type === 'keyDown') nudge();
+}
+
+// The user's mouse in the page while the AI works, where the shield does not catch it (the wheel stays free there)
+function onMouse(wc, event, mouse) {
+  if (sendingInput || !frameNow().shield || wc !== activePage()) return;
+  event.preventDefault();
+  if (mouse.type === 'mouseDown') nudge();
 }
 
 function sendInput(wc, ...events) {
@@ -512,6 +544,7 @@ function setupPage(view, id) {
   wc.setWindowOpenHandler(openLinkHandler(wc, id));
   wc.on('will-navigate', (event, url) => { if (!isWeb(url)) event.preventDefault(); });
   wc.on('before-input-event', (event, input) => onKey(wc, event, input));
+  wc.on('before-mouse-event', (event, mouse) => onMouse(wc, event, mouse));
   // Ctrl + mouse wheel
   wc.on('zoom-changed', (_event, dir) => { command(dir === 'in' ? 'zoom-in' : 'zoom-out').catch(() => {}); });
   wc.on('found-in-page', (_event, r) => {

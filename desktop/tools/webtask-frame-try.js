@@ -2,9 +2,12 @@
 // stand-in for the local AI model on an invented page that is answered here (no internet). On a PC or under Xvfb:
 //   xvfb-run -a -s "-screen 0 1280x1000x24" electron tools/webtask-frame-try.js
 // SHOT_DIR=folder saves pictures of the screen; TRY_LANG=fa, TRY_DARK=1 and TRY_WIDTH=560 change how it looks.
+// TRY_HOLD=60: the AI "thinks" for 60 seconds, so a person can click, type, scroll, touch and drag in the page by hand;
+// nothing of it may reach the page (do not use Esc or "Take over" meanwhile).
+// TRY_OPAQUE=1: the shield is not see-through, the page must stay in sight without it.
 // TRY_CLICK=program: a program that clicks with the real mouse at the screen point it gets ("x y"); then the user's
 // clicks are real ones. Prints "CHECK <name> ok|FAILED <detail>" per check; exits with 1 when a check failed.
-const { app, ipcMain, BrowserWindow, session, desktopCapturer, nativeTheme, screen } = require('electron');
+const { app, ipcMain, BrowserWindow, WebContentsView, session, desktopCapturer, nativeTheme, screen } = require('electron');
 const http = require('http');
 const { execFileSync } = require('child_process');
 const os = require('os');
@@ -68,6 +71,7 @@ app.whenReady().then(async () => {
   process.env.STARKLLM_OLLAMA_URL = `http://127.0.0.1:${server.address().port}`;
   require('../netguard').initShared(dir);
   require('../i18n').setLanguage(LANG);
+  if (process.env.TRY_OPAQUE) { const set = WebContentsView.prototype.setBackgroundColor; WebContentsView.prototype.setBackgroundColor = function () { return set.call(this, '#ffffffff'); }; }
   nativeTheme.themeSource = process.env.TRY_DARK ? 'dark' : 'light';
   const webtask = require('../webtask');
   const handlers = {};
@@ -82,7 +86,7 @@ app.whenReady().then(async () => {
   const kids = () => win().contentView.children;
   const isShield = (v) => /webtask-overlay/.test(v.webContents.getURL());
   const page = () => kids().find((v) => !isShield(v));
-  const shield = () => kids().find(isShield);
+  const shield = () => kids().find((v) => isShield(v) && v.getBounds().width > 8); // over the page
   const inBar = (js) => win().webContents.executeJavaScript(js);
   const inPage = (js) => page().webContents.executeJavaScript(js);
   const mode = () => inBar("document.getElementById('aiFrame').classList.contains('hide') ? 'off' : document.getElementById('aiFrame').classList.contains('user') ? 'user' : 'working'");
@@ -120,8 +124,35 @@ app.whenReady().then(async () => {
   const ended = () => until(() => events.some((e) => e.type === 'ended'));
 
   try {
+    if (process.env.TRY_OPAQUE) {
+      await start();
+      await sleep(1000);
+      check('not see-through: only the page, with its frame', kids().length === 1 && await mode() === 'working', `${kids().length} ${await mode()}`);
+      await inPage('seen.length = 0; 1');
+      const c = win().getContentBounds();
+      const at = page().getBounds();
+      if (process.env.TRY_CLICK) execFileSync(process.env.TRY_CLICK, [String(c.x + at.x + 60), String(c.y + at.y + 60)]);
+      page().webContents.focus();
+      keyTo(page().webContents, 'x');
+      await sleep(400);
+      check('the click and the key did not reach the page', !/mousedown|keydown/.test(await inPage('seen.join()')), await inPage('seen.join()'));
+      check('the strip asks', await inBar("document.getElementById('aiStrip').classList.contains('nudge')"));
+      next.push({ name: 'click', label: 'Find', args: {} });
+      await reached('click');
+      check('the task clicks', await inPage("last && last.id === 'find' && last.inside"), JSON.stringify(await inPage('last')));
+      await shot('8-not-see-through.png');
+      keyTo(page().webContents, 'Escape');
+      check('Esc takes over', await until(async () => await mode() === 'user', 3000));
+      await call('webtask:stop');
+      next.push({ name: 'finish', args: { answer: 'x' } });
+      await ended();
+      check('stopped: no frame', await mode() === 'off');
+      console.log(`RESULT ${failed ? `${failed} failed` : 'all ok'}`);
+      return app.exit(failed ? 1 : 0);
+    }
     // ── working ──
     await start();
+    await until(() => shield(), 5000);
     check('working: frame and shield', await mode() === 'working' && Boolean(shield()), await mode());
     const b = page().getBounds();
     const size = win().getContentSize();
@@ -130,6 +161,13 @@ app.whenReady().then(async () => {
     check('the shield covers the page exactly', JSON.stringify(shield().getBounds()) === JSON.stringify(b), JSON.stringify(shield().getBounds()));
     check('nothing of it is in the page', await inPage("!document.documentElement.outerHTML.includes('aiFrame') && document.styleSheets.length === 0"));
     await shot('1-working.png');
+
+    if (process.env.TRY_HOLD) {
+      await inPage('seen.length = 0; 1');
+      console.log(`HOLD ${process.env.TRY_HOLD} s: click, type, scroll, touch and drag in the page now`);
+      await sleep(Number(process.env.TRY_HOLD) * 1000);
+      check('by hand: nothing reached the page', (await inPage('seen.join()')) === '' && await inPage('scrollY') === 0, await inPage('seen.join()'));
+    }
 
     // ── the user's clicks and keys do not reach the page, the task's do ──
     await inPage('seen.length = 0; document.activeElement.blur(); 1');

@@ -50,7 +50,10 @@ decisions are in `desktop/webtask-frame.js` (tested in `desktop/test/webtask-fra
   nor change them. The page keeps its place and size for the whole task.
 - While the AI works, a transparent view above the page (`webtask-overlay.html`) takes the user's clicks and scrolling,
   and keys in the page are held back; the strip then asks "Do you want to take over?". Tab and F6 reach its buttons, the
-  shortcuts of the window go on working. The task's own input goes straight to the page. In every other state clicks and
+  shortcuts of the window go on working. The task's own input goes straight to the page. The
+  view is tried beside the page first; when its picture is not see-through it is not used (so the page is never hidden):
+  frame and strip stay, and the user's keys and clicks are held back without it (only the wheel is free then).
+  `STARKLLM_NO_SHIELD=1` switches it off. In every other state clicks and
   keys reach the page as usual.
 - The AI's pointer (a violet arrow with the robot's mark) glides to the element before each click, text or choice, with a
   ripple at a click and dots while text is entered. It is drawn in the same transparent view; the user's own pointer is

@@ -63,13 +63,14 @@ const wins = [];
 const allViews = [];
 let ids = 0;
 let found = {}; // what the page measures
+let alpha = [0, 0, 0, 0, 0, 0, 0, 0]; // the picture of the shield
 function contents() {
   let url = '';
   let destroyed = false;
   const wc = Object.assign(new EventEmitter(), {
     id: ++ids, input: [], sent: [],
     isDestroyed: () => destroyed, close() { destroyed = true; }, getURL: () => url, getTitle: () => 'Page', isLoading: () => false,
-    loadURL: async (u) => { url = u; wc.emit('did-navigate', {}, u); }, loadFile: async (f) => { url = f; },
+    loadURL: async (u) => { url = u; wc.emit('did-navigate', {}, u); }, loadFile: async (f) => { url = f; }, capturePage: async () => { if (!alpha.length) throw new Error('no picture'); return { toBitmap: () => Buffer.from(alpha) }; },
     navigationHistory: { canGoBack: () => false, canGoForward: () => false }, getZoomFactor: () => found.zoom || 1, focus() {}, stopFindInPage() {},
     setWindowOpenHandler() {}, send: (ch, s) => wc.sent.push([ch, s]), sendInputEvent: (e) => wc.input.push(e.type), insertText: (s) => wc.input.push(`text ${s}`),
     executeJavaScript: async (js) => {
@@ -84,8 +85,8 @@ function contents() {
 }
 class View {
   constructor() { this.webContents = contents(); allViews.push(this); }
-  setBounds(b) { this.bounds = b; }
-  getBounds() { return this.bounds; }
+  setBounds(b) { this.bounds = b; (this.boundsSeen = this.boundsSeen || []).push(b); }
+  getBounds() { return this.bounds || {}; }
   setVisible(v) { this.visible = v; }
   setBackgroundColor(c) { this.color = c; }
 }
@@ -140,7 +141,7 @@ const call = (name, ...args) => handlers[name]({ sender }, ...args);
 const win = () => wins.find((w) => !w.gone);
 const act = (what, arg = {}) => barIpc.emit('webbar:act', { sender: win().webContents }, what, arg);
 const isShield = (v) => /webtask-overlay\.html$/.test(v.webContents.getURL());
-const shield = () => win().contentView.children.find(isShield) || null;
+const shield = () => win().contentView.children.find((v) => isShield(v) && v.bounds.width > frame.EDGE) || null; // over the page
 const shown = () => win().contentView.children.find((v) => v.visible && !isShield(v));
 const state = () => win().webContents.sent.filter(([ch]) => ch === 'webbar:state').pop()[1];
 const is = (mode) => win() && state().frame.mode === mode && Boolean(shield()) === (mode === 'working') && (shown() ? shown().bounds.x === (mode === 'off' ? 0 : 8) : true);
@@ -286,6 +287,33 @@ test('another tab and a panel have no frame', () => run(async () => {
   assert.equal(state().tabs.find((x) => x.id !== state().active).task, 'paused', 'the tab of the task keeps its mark');
 }));
 
+test('a picture of the shield: see-through, not, not known', () => {
+  assert.equal(frame.seeThrough(Buffer.from([9, 9, 9, 0, 1, 1, 1, 0])), true);
+  assert.equal(frame.seeThrough(Buffer.from([0, 0, 0, 0, 0, 0, 0, 255])), false);
+  assert.equal(frame.seeThrough(Buffer.alloc(0)), null);
+  assert.equal(frame.seeThrough(null), null);
+});
+
+test('until the shield has shown that it is see-through it is never over the page', () => run(async () => {
+  const at = shield().boundsSeen;
+  assert.equal(at[0].width, frame.EDGE);
+  assert.ok(at[0].x + at[0].width <= shown().bounds.x, 'in the space of the frame');
+}));
+
+test('the mouse of the user in the page is held back too, the task\'s own is not', () => run(async () => {
+  const wc = shown().webContents;
+  const mouse = (type) => { const e = { stopped: false, preventDefault() { this.stopped = true; } }; wc.emit('before-mouse-event', e, { type }); return e.stopped; };
+  assert.equal(mouse('mouseDown'), true);
+  assert.equal(state().frame.nudge, true);
+  let own = null;
+  wc.sendInputEvent = (e) => { if (e.type === 'mouseDown') own = mouse('mouseDown'); };
+  steps.push({ name: 'click', arguments: { element: 1 } });
+  await until(() => did('click'), 'click');
+  assert.equal(own, false);
+  act('task-take-over');
+  assert.equal(mouse('mouseDown'), false, 'your turn');
+}));
+
 test('closing the window and closing the tab take the shield along', () => run(async () => {
   const s = shield();
   win().close();
@@ -403,6 +431,34 @@ test('a scroll and a question take the pointer away', () => run(async () => {
 }));
 
 test.after(() => webtask.shutdown()); // the timers of the schedule
+
+// the last one: from here on there is no shield
+test('a shield that is not see-through is never over the page: frame, strip and the holding back stay', async () => {
+  // no picture twice (a hidden window): tried again; then an opaque one
+  const on = (mode) => win() && state().frame.mode === mode;
+  alpha = [];
+  events.length = 0;
+  steps.length = 0;
+  await call('webtask:start', { task: 'look something up', model: 'm', language: 'en' });
+  steps.push({ name: 'open_url', arguments: { url: 'https://garden.example/' } });
+  await until(() => did('open') && on('working'), 'working');
+  assert.equal(shield(), null);
+  alpha = [0, 0, 0, 255];
+  await sleep(2300);
+  assert.equal(win().contentView.children.length, 1, 'only the page');
+  assert.ok(allViews.filter((v) => isShield(v)).every((v) => v.webContents.isDestroyed()));
+  assert.equal(state().frame.mode, 'working');
+  assert.equal(key(shown().webContents, 'a'), true);
+  // it stays off, also for a see-through one: no flicker between the two
+  alpha = [0, 0, 0, 0];
+  act('task-take-over');
+  act('task-hand-back');
+  assert.ok(on('working'));
+  assert.equal(win().contentView.children.length, 1);
+  steps.push({ name: 'finish', arguments: { answer: 'done' } });
+  await until(() => has('ended'), 'ended');
+  assert.ok(on('off'));
+});
 
 // ── the pages ──
 test('frame and strip are in the bar, not in the page; calm for everyone', () => {

@@ -50,4 +50,11 @@ function glideMs(from, to, reduced = false) {
 // is the point on the page the user sees? Outside it there is no pointer (no invented place).
 const inView = (p, size) => Boolean(p) && p.x >= 0 && p.y >= 0 && p.x < size.width && p.y < size.height;
 
-module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, glideMs, inView };
+// Is a picture of the (empty) shield see-through? A bitmap has four bytes per pixel, the fourth is the opacity.
+function seeThrough(bitmap) {
+  if (!bitmap || bitmap.length < 4) return null; // no picture: not known
+  for (let k = 3; k < bitmap.length; k += 4) if (bitmap[k] !== 0) return false;
+  return true;
+}
+
+module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough, glideMs, inView };
