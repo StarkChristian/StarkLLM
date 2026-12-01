@@ -1175,14 +1175,21 @@ async def delete_document(
     if not household.may_delete_document(db, ws, doc, current_user.id):
         raise HTTPException(status_code=403, detail="In a shared workspace only the owner and the person who added a document can delete it.")
 
-    # Remove vectors from ChromaDB
+    # The search index first: while its text is there, the record and the file stay (they are what would delete it). The
+    # error was logged and forgotten, and the deleted letter could still be found.
+    from app.core.index_retry import IndexBusy, IndexDamaged, answer, is_locked, retry_locked
+    path = doc.filepath
+
+    def forget_text():
+        retry_locked(lambda: rag_service.get_or_create_collection(workspace_id, current_user.id).delete(where={"source": path}))
     try:
-        collection = await asyncio.to_thread(
-            rag_service.get_or_create_collection, workspace_id, current_user.id
-        )
-        await asyncio.to_thread(collection.delete, where={"source": doc.filepath})
+        if path:
+            await asyncio.to_thread(forget_text)
+    except ProtectionLocked:
+        raise
     except Exception as e:
-        logger.warning(f"Could not remove vectors for {doc.filepath}: {e}")
+        logger.error(f"Could not remove the text of document {document_id} from the search index, it was not deleted: {e}")
+        raise HTTPException(status_code=503, detail=answer(IndexBusy() if is_locked(e) else IndexDamaged()))
 
     # Remove file from disk
     try:

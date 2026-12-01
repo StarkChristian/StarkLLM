@@ -11,7 +11,9 @@ import threading
 import logging  
 from typing import List ,Dict ,Any ,Tuple ,Optional 
 from html .parser import HTMLParser 
+from app .core import index_deletions
 from app .core .chroma_store import open_chroma 
+from app .core import chroma_clean
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
 from app .services .llm_service import llm_service 
@@ -239,14 +241,20 @@ class RAGService :
         from app .services .household import storage_owner
         user_id =storage_owner (workspace_id ,user_id )
         name =f"user_{user_id }_workspace_{workspace_id }"
-        return protect_collection (self ._index_client ().get_or_create_collection (name =name ))
+        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+
+    def _usable (self ,name :str ):
+        """The index client; a collection that is noted for deletion is deleted before its name is used again."""
+        client =self ._index_client ()
+        index_deletions .before_use (settings .CHROMA_PERSIST_DIRECTORY ,name ,client )
+        return client
 
     def get_kb_collection_name (self ,user_id :int )->str :
         return f"user_{user_id }_knowledge_base"
 
     def get_or_create_kb_collection (self ,user_id :int ):
         name =self .get_kb_collection_name (user_id )
-        return protect_collection (self ._index_client ().get_or_create_collection (name =name ))
+        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
 
     def get_document_preview(self, collection, filepath: str) -> str:
         """Fetches the first few chunks of a document to serve as a preview."""
@@ -707,6 +715,7 @@ class RAGService :
         """A new collection in place of an empty one (or one with only the passages that are replaced now)."""
         name ,metadata =collection .name ,collection .metadata
         logger .warning (f"RAG: '{name }' gets a new vector length; it holds no other document")
+        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
         self .vector_client ().delete_collection (name )
         return protect_collection (self .vector_client ().create_collection (name =name ,metadata =metadata ))
 
@@ -741,6 +750,7 @@ class RAGService :
             raise
         collection .modify (name =name +OLD_MODEL )
         new .modify (name =name )
+        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
         client .delete_collection (name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
 

@@ -16,13 +16,16 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
-from app.api.system import require_admin
+from app.api.system import admin_only
 from app.core import crypto
 from app.core.config import settings
 from app.core.protection import protection
 from app.db import models
 from app.db.session import get_db
 from app.services import protection_migration as migration
+
+# the protection locks or unlocks the data of every account
+require_admin = admin_only("Only the administrator of this StarkLLM can change the protection of the data.")
 
 router = APIRouter()
 logger = logging.getLogger(__name__)

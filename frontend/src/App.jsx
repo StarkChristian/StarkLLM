@@ -38,6 +38,7 @@ import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { t, language } from './i18n';
+import { deleteProblem } from './utils/deleteAnswer';
 import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
@@ -1571,7 +1572,11 @@ export default function App() {
         headers: getHeaders()
       });
       if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        toast.error(deleteProblem(res.status, body.detail, t('Delete failed.')));
+        return;
+      }
       setWorkspaceDocs(prev => prev.filter(d => d.id !== documentId));
     } catch (err) {
       console.error('Error deleting document:', err);

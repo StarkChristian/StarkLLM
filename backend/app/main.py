@@ -20,6 +20,16 @@ except Exception as _e:
     if getattr(_e, "code", "") == "restore_incomplete":
         raise
 
+# What deleted documents left in the files of the search index is removed here, while nothing has opened it yet
+# (importing app.api opens it).
+try:
+    from app.core import chroma_clean as _chroma_clean
+    from app.core.protection import protection as _protection_state
+    _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
+                                 protection_state=_protection_state.state())
+except Exception as _e:
+    logger.error("The search index was not cleaned: %s", _e)
+
 from app.db.session import engine, Base
 from app.api import api_router
 from app.core import netguard
@@ -205,6 +215,23 @@ app.include_router(mcp_server_router, tags=["MCP server"])
 
 from app.services.kb_service import kb_service
 
+def _settle_index_deletions():
+    import time
+    from app.core import index_deletions
+    from app.core.protection import protection
+    if not os.path.exists(os.path.join(settings.CHROMA_PERSIST_DIRECTORY, index_deletions.FILE)):
+        return
+    while protection.locked:
+        time.sleep(10)                                  # the encrypted index can be changed once the app has unlocked it
+    from app.db.session import SessionLocal
+    from app.services.rag_service import rag_service
+    try:
+        with SessionLocal() as db:
+            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service.vector_client(), db)
+    except Exception as e:
+        logger.error("What is left in the search index could not be deleted: %s", e)
+
+
 @app.on_event("startup")
 def on_startup():
     try:  # decisions about deleted documents must not pass to new ones with the same id (N38)
@@ -242,6 +269,9 @@ def on_startup():
     # watched folders for letters: the first look imports what arrived while StarkLLM was closed (2.7, option 8)
     from app.services.watch_service import watcher as _folder_watcher
     _folder_watcher.start()
+    # what could not be deleted from the search index when it was deleted in the app
+    import threading as _threads
+    _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
     # documents whose indexing was cut off by closing the app are indexed again (N40)
     import threading as _threading
     from app.api.documents import resume_interrupted_indexing

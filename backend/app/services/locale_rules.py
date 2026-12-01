@@ -466,6 +466,89 @@ RULES: Dict[str, Dict[str, str]] = {
         "it": r"appuntamento|convocazione|colloquio|visita|presentarsi|udienza",
         "tr": r"randevu\w*|görüşme\w*|davet\w*|mülakat|duruşma\w*|muayene",
     },
+    # an appointment is set for the reader: "wir haben Ihre Untersuchung für ... eingetragen", "the chimney sweep comes on ..."
+    # (with a day and a time, dates_service._set_for); set_your: the reader is named, comes_on: somebody comes
+    "set_for": {
+        "en": r"booked|reserved|scheduled|arranged|entered|appointed|planned|set (?:up )?for",
+        "de": r"eingetragen|vorgemerkt|gebucht|reserviert|vereinbart|festgelegt|eingeplant|vorgesehen|geplant|angesetzt",
+        "fr": r"réservé\w*|fixé\w*|prévu\w*|programmé\w*|inscrit\w*|planifié\w*",
+        "es": r"reservado|reservada|concertad[oa]|programad[oa]|fijad[oa]|asignad[oa]|previst[oa]",
+        "it": r"fissat[oa]|prenotat[oa]|programmat[oa]|previst[oa]|riservat[oa]|registrat[oa]",
+        "tr": r"kayded\w*|ayarla\w*|planlan\w*|ayr[ıi]l\w*|rezerve\w*|belirlen\w*",
+    },
+    "set_your": {
+        "en": r"you|your", "de": r"ihre\w?|ihr|sie|ihnen", "fr": r"vous|votre|vos", "es": r"su|sus|usted|le|les",
+        "it": r"suo|sua|suoi|lei|le|vi|vostr\w", "tr": r"\w+(?:n[ıiuü]z|n[ıiuü]z[ıiuü]n?)|siz\w*",
+    },
+    "comes_on": {
+        "en": r"comes?|will (?:come|visit|call|be with you)|visits you", "de": r"kommt|kommen|besucht|besuchen",
+        "fr": r"passe|passera|viendra|vient", "es": r"pasará|vendrá|viene|acudirá", "it": r"passerà|verrà|viene",
+        "tr": r"gel(?:ecek|ir|mesi)\w*|uğrayacak\w*",
+    },
+    # an appointment does not take place (dates_service._called_off_days; never "can be cancelled until ..."). off_first: the
+    # words stand in front of what is cancelled; off_around: around it; moved: another day is named, old_day and new_day are
+    # the words in front of the two (old_after, new_after: behind them); off_not and off_if: negated, conditional
+    "called_off": {
+        "en": r"(?:is|are|was|were|has been|have been|had to be) (?:\w+ )?(?:cancelled|canceled|called off)|will not take place|cannot take place",
+        "de": r"(?:ist|sind|wurde|wurden|wird|werden musste) (?:(?!am |auf )\S+ ){0,5}?abgesagt(?! werden)|fällt (?:(?!am |auf )\S+ ){0,4}?aus|"
+              r"entfällt|findet nicht statt|kann nicht stattfinden",
+        "fr": r"(?:n['’])?(?:est|sont|a été|ont été) (?:pas )?annulé\w*|n['’]aura pas lieu",
+        "es": r"(?:ha|han) sido cancelad\w+|queda\w* cancelad\w+|está cancelad\w+|no tendrá lugar",
+        "it": r"(?:è|sono|è stat[oa]|sono stat[ie]) annullat\w|non avrà luogo", "tr": r"iptal edil(?:miştir|mıştır|di|miş)",
+    },
+    "off_first": {
+        "en": r"(?:must|have to|had to|have) (?:unfortunately )?cancel(?:led)?|cancellation of", "fr": r"(?:devons|avons dû) annuler|annulation d[eu]",
+        "es": r"(?:debemos|tenemos que|hemos tenido que) cancelar|se cancela", "it": r"(?:dobbiamo|abbiamo dovuto) annullare|si annulla",
+        "de": r"absage (?:ihres|des) termins?",
+    },
+    "off_around": {"de": r"(?:müssen|mussten) (?:(?!bis ).){0,120}? absagen"},
+    "off_not": {
+        "en": r"not|never|no longer|neither|none", "de": r"nicht|nie|niemals|keineswegs|weder|keiner\w*", "fr": r"pas|n['’]|jamais|aucun\w*",
+        "es": r"no|nunca|jamás|ningun\w*", "it": r"non|mai|nessun\w*", "tr": r"değil|hiç",
+    },
+    "off_if": {
+        "en": r"if|unless|whether|in case|should", "de": r"wenn|falls|sofern|ob|sollte\w*", "fr": r"si|s['’]il", "es": r"si", "it": r"se|qualora",
+        "tr": r"eğer",
+    },
+    "moved": {
+        "en": r"moved|rescheduled|postponed|brought forward", "de": r"verschoben|verlegt|vorgezogen", "fr": r"reporté\w*|déplacé\w*|avancé\w*",
+        "es": r"aplazad\w+|trasladad\w+|pospuest\w+|adelantad\w+", "it": r"rinviat\w|spostat\w|anticipat\w", "tr": r"ertelen\w*|alınmıştır",
+    },
+    "old_day": {
+        "en": r"from|instead of|rather than|previously(?: on)?|formerly|originally(?: on| planned for)?|old date:?",
+        "de": r"vom|von|statt(?: am| des)?|anstelle (?:des|vom)|bisher(?: am)?|ursprünglich(?: am)?|früher",
+        "fr": r"du|au lieu du|initialement(?: le)?|précédemment(?: le)?", "es": r"del|en lugar del|en vez del|anteriormente(?: el)?",
+        "it": r"dal|del|invece del|anziché il|precedentemente(?: il)?", "tr": r"eski tarih|yerine",
+    },
+    "new_day": {
+        "en": r"to|new(?: date| appointment)?(?: is)?(?: on)?:?", "de": r"auf(?: den)?|neuer termin(?: ist)?(?: am)?:?|neu(?: am)?:?", "fr": r"au|nouveau(?: rendez-vous)?(?: est)?(?: le)?",
+        "es": r"al|nueva (?:cita|fecha)(?: es)?(?: el)?", "it": r"al|all['’]|nuov[oa] (?:appuntamento|data)(?: è)?(?: il| l['’])?", "tr": r"yeni (?:tarih|randevunuz)",
+    },
+    "old_after": {"tr": r"['’]?(?:d[ae]n|t[ae]n)"},
+    "new_after": {"tr": r"['’]?y?[ae](?!\w)|tarihine"},
+    # the words of a name that is an organisation's ("Fernley Residents Association", "Hausgemeinschaft Lindenallee")
+    "organisation": {
+        "en": r"association|society|club|council|school|college|university|practice|surgery|clinic|hospital|housing|trust|office|"
+              r"department|committee|library|church|foundation|agency|opticians?|dentists?|pharmacy|insurance|bank",
+        "de": r"\w*verein|\w*gemeinschaft|\w*gesellschaft|\w*genossenschaft|\w*verband|\w*amt|\w*praxis|\w*klinik|\w*schule|kita|"
+              r"kindergarten|\w*verwaltung|\w*werke|\w*stiftung|\w*gemeinde|\w*bibliothek|\w*versicherung|\w*bank|\w*zentrum|\w*beirat",
+        "fr": r"association|syndicat|copropriété|cabinet|clinique|école|mairie|société|comité|agence|assurances?|banque|optique",
+        "es": r"asociación|comunidad|clínica|colegio|escuela|ayuntamiento|sociedad|comité|agencia|óptica|seguros|banco",
+        "it": r"associazione|condominio|studio|clinica|scuola|comune|società|comitato|agenzia|ottica|assicurazioni|banca",
+        "tr": r"derne[kğ]\w*|yönetim\w*|klini[kğ]\w*|okulu|belediye\w*|müdürlü[kğ]\w*|sigorta|banka\w*|optik|apartman\w*",
+    },
+    # the salutation, or the start of a subject line, under the date of a letter
+    "salutation": {
+        "en": r"dear|hello|to whom it may concern|subject:|re:|notice:",
+        "de": r"sehr geehrte\w?|liebe[rs]?|guten tag|hallo|werte[rs]?|betreff:?|betr\.:?|aushang:?|mitteilung:?",
+        "fr": r"madame|monsieur|mesdames|messieurs|chers?|chères?|bonjour|objet ?:", "es": r"estimad\w+|querid\w+|apreciad\w+|señor\w*|asunto:",
+        "it": r"gentil[ei]|egregi\w?|spett\w*|car[oaie]|buongiorno|oggetto:", "tr": r"sayın|değerli|merhaba|konu:",
+    },
+    # in front of the name of the person a letter goes to
+    "addressee": {
+        "en": r"mr|mrs|ms|miss|dr", "de": r"frau|herrn?|familie|an", "fr": r"m\.|mme|mlle|madame|monsieur", "es": r"sra?\.?|señora?|don|doña",
+        "it": r"sig\.?(?:ra)?|signora?|gentile", "tr": r"sayın",
+    },
     # the label of the date of a letter: "Datum: 03.11.2026" (never a deadline)
     "letter_date_label": {
         "de": r"datum|ausgestellt am|(?:rechnungs|beleg|ausstellungs|brief|schreib)datum",

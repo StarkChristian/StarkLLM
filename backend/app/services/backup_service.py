@@ -185,10 +185,17 @@ def _sqlite_snapshot(src: str, dst: str):
 def _walk(root: str):
     for base, _dirs, files in os.walk(root):
         for name in sorted(files):
-            if name.endswith((".protecting", ".unprotecting", "-wal", "-shm")):
+            if name.endswith((".protecting", ".unprotecting", "-wal", "-shm")) or name.startswith(".index-deletions."):
                 continue
             full = os.path.join(base, name)
             yield full, os.path.relpath(full, root).replace(os.sep, "/")
+
+
+def _not_part_of_the_store(rel: str) -> bool:
+    """SQLite's journal and temporary files do not belong to the snapshot beside them (a journal would be played back
+    into it), and the note of the last clean-up is about the files on this PC (chroma_clean.py)."""
+    name = rel.rsplit("/", 1)[-1]
+    return name.endswith("-journal") or name.startswith(("etilqs_", ".deleted-text-"))
 
 
 def _collection_counts(chroma_client) -> dict:
@@ -250,6 +257,8 @@ def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_cl
                     manifest["documents"]["uploads/" + rel] = {"sha256": vault.sha256(full), "size": vault.size(full)}
             if os.path.isdir(paths.chroma):
                 for full, rel in _walk(paths.chroma):
+                    if _not_part_of_the_store(rel):
+                        continue
                     if rel == "chroma.sqlite3":
                         snap = os.path.join(scratch, "chroma.sqlite3")
                         _sqlite_snapshot(full, snap)
@@ -258,6 +267,8 @@ def create_backup(out_path: str, passphrase: str, paths: Paths = None, chroma_cl
                         add(full, "chroma/" + rel)
             if paths.secure_index and os.path.isdir(paths.secure_index):
                 for full, rel in _walk(paths.secure_index):
+                    if _not_part_of_the_store(rel):
+                        continue
                     if rel == "index.db":
                         snap = os.path.join(scratch, "index.db")
                         _sqlite_snapshot(full, snap)             # a consistent copy of the encrypted file, still encrypted
