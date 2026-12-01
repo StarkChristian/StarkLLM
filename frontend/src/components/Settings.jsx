@@ -685,7 +685,7 @@ print(response.choices[0].message.content)`;
                     }}
                   >
                     <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 2 }}>{t('🏠 Local Ollama')}</div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('100% Private & Offline')}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{t('Runs on this PC')}</div>
                   </button>
 
                   <button 

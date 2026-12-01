@@ -59,6 +59,16 @@ def piper_command() -> list:
     return [sys.executable, "-m", "piper"]
 
 
+class SpeechModelMissing(RuntimeError):
+    """The speech recognition model is not on this PC and could not be downloaded. code: "offline" (the fully offline
+    switch is on) or "download_failed"; the UI says it in its own language."""
+
+    def __init__(self, code: str):
+        self.code = code
+        super().__init__("The speech recognition model is not on this PC and was not downloaded"
+                         + (": fully offline mode is on." if code == "offline" else "."))
+
+
 class VoiceService:
     def __init__(self):
         # Force CPU to avoid CUDA library errors in slim docker image
@@ -79,9 +89,14 @@ class VoiceService:
                     self._model = WhisperModel("base", device="cpu", compute_type="int8", local_files_only=True)
                 except Exception:
                     # first use: a one-time download from huggingface.co, recorded, and refused while fully offline
-                    with netguard.external("speech_model_download", "huggingface.co",
-                                           purpose="One-time download of the speech recognition model"):
-                        self._model = WhisperModel("base", device="cpu", compute_type="int8")
+                    try:
+                        with netguard.external("speech_model_download", "huggingface.co",
+                                               purpose="One-time download of the speech recognition model"):
+                            self._model = WhisperModel("base", device="cpu", compute_type="int8")
+                    except netguard.OfflineBlocked as e:
+                        raise SpeechModelMissing("offline") from e
+                    except OSError as e:  # no internet, or the server did not answer
+                        raise SpeechModelMissing("download_failed") from e
             except Exception as e:
                 logger.error(f"Error initializing WhisperModel: {e}")
                 raise

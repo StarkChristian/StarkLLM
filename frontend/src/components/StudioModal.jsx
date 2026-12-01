@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
-import { speechLanguage } from '../utils/speech';
+import { speechLanguage, localVoice, listVoices } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
 import { blockRemoteImages } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
@@ -114,7 +114,7 @@ export default function StudioModal({
   };
 
   // Speak turn sequentially
-  const speakTurn = (index, dialogueList) => {
+  const speakTurn = (index, dialogueList, voices) => {
     if (!dialogueList || index >= dialogueList.length) {
       setIsPlaying(false);
       setCurrentTurnIndex(0);
@@ -128,6 +128,14 @@ export default function StudioModal({
     const utterance = new SpeechSynthesisUtterance(turn.text);
     utterance.rate = playbackSpeed;
     utterance.lang = speechLanguage(turn.text, language());  // the voice of the text's language, not of the system
+    // only a voice of this PC: the text of the documents is never given to a voice that works over the internet
+    const voice = localVoice(voices, utterance.lang);
+    if (!voice) {
+      setIsPlaying(false);
+      setError(t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.'));
+      return;
+    }
+    utterance.voice = voice;
 
     // Use distinct pitch for Alex vs Taylor
     if (turn.speaker === 'Taylor') {
@@ -139,7 +147,7 @@ export default function StudioModal({
     utterance.onend = () => {
       if (index + 1 < dialogueList.length) {
         setCurrentTurnIndex(index + 1);
-        speakTurn(index + 1, dialogueList);
+        speakTurn(index + 1, dialogueList, voices);
       } else {
         setIsPlaying(false);
         setCurrentTurnIndex(0);
@@ -154,6 +162,12 @@ export default function StudioModal({
     synthRef.current.speak(utterance);
   };
 
+  const playFrom = async (index, dialogue) => {
+    setIsPlaying(true);
+    setError(null);
+    speakTurn(index, dialogue, await listVoices(synthRef.current));
+  };
+
   const togglePlayPodcast = () => {
     const dialogue = results.podcast?.dialogue;
     if (!dialogue || dialogue.length === 0) return;
@@ -162,8 +176,7 @@ export default function StudioModal({
       if (synthRef.current) synthRef.current.cancel();
       setIsPlaying(false);
     } else {
-      setIsPlaying(true);
-      speakTurn(currentTurnIndex, dialogue);
+      playFrom(currentTurnIndex, dialogue);
     }
   };
 
@@ -310,8 +323,7 @@ export default function StudioModal({
                         className={`${styles.dialogueCard} ${currentTurnIndex === idx && isPlaying ? styles.activeDialogueCard : ''}`}
                         onClick={() => {
                           setCurrentTurnIndex(idx);
-                          speakTurn(idx, results.podcast.dialogue);
-                          setIsPlaying(true);
+                          playFrom(idx, results.podcast.dialogue);
                         }}
                       >
                         <span className={`${styles.speakerBadge} ${turn.speaker === 'Alex' ? styles.speakerAlex : styles.speakerTaylor}`}>
@@ -325,9 +337,9 @@ export default function StudioModal({
               ) : (
                 <div className={styles.emptyState}>
                   <Headphones size={48} color="#9a3cff" />
-                  <h3>{t('Offline Audio Overview')}</h3>
+                  <h3>{t('Audio Overview')}</h3>
                   <p style={{ maxWidth: 460 }}>
-                    {t('Transform your workspace documents into an engaging 2-speaker podcast discussion (Alex & Taylor) completely offline.')}
+                    {t('Turn your workspace documents into a podcast discussion with two speakers (Alex and Taylor), read aloud by the voices on this PC.')}
                   </p>
                   <button className={styles.genBtn} onClick={() => handleGenerate('podcast')} disabled={loading}>
                     <Sparkles size={16} /> {t('Generate Audio Overview')}

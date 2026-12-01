@@ -261,7 +261,7 @@ function createMainWindow() {
     mainWindow.show();
     // once, at the first start: stay online (default) or go fully offline; the engine starts with the answer
     try {
-      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, locale: i18n.language(), log: logLine })) {
+      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) {
         applyOffline();
         refreshTrayMenu();
       }
@@ -885,7 +885,7 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
+      label: guard && guard.isOffline() ? t('Fully offline: on (new connections refused)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
       click: (item) => {

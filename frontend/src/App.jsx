@@ -1741,7 +1741,7 @@ export default function App() {
 
   // ── Main app layout ──
   return (
-    <div style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100vw', height: '100vh', overflow: 'hidden' }}>
       {/* WCAG 2.4.1: the first Tab stop jumps past the sidebar to the page */}
       <a
         href="#main-content"
@@ -1750,6 +1750,8 @@ export default function App() {
       >
         {t('Skip to content')}
       </a>
+      <OfflineBanner offline={offline} />
+      <div className="app-row">
       <Sidebar
         workspaces={workspaces}
         activeWorkspace={activeWorkspace}
@@ -1818,7 +1820,6 @@ export default function App() {
 
         {activeView === 'chat' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-            <OfflineBanner offline={offline} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
@@ -1892,6 +1893,7 @@ export default function App() {
         )}
       </ErrorBoundary>
       </main>
+      </div>
 
       <HouseholdModal
         isOpen={showHousehold}
@@ -1933,6 +1935,7 @@ export default function App() {
           onUpload={handleFileUpload}
           onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
           token={token}
+          offline={offline}
         />
       )}
 
@@ -2012,6 +2015,7 @@ export default function App() {
         isOpen={showModelHub}
         onClose={() => setShowModelHub(false)}
         token={token}
+        offline={offline}
         currentModel={currentModel}
         onModelSelect={(modelName) => {
           setCurrentModel(modelName);
