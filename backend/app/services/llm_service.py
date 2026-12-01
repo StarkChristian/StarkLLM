@@ -159,6 +159,10 @@ RECOMMENDED_MODELS = [
     }
 ]
 
+# the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
+SMALL_MODEL = "qwen3:4b"
+
+
 class ModelNotFoundError(Exception):
     """The requested model is not installed in Ollama."""
 
@@ -172,11 +176,11 @@ def describe_indexing_error(e: Exception) -> str:
     if isinstance(e, requests.exceptions.HTTPError) and getattr(e.response, "status_code", None) == 404:
         return "The embedding model is not installed in Ollama. Run 'ollama pull nomic-embed-text', then upload the file again."
     text = str(e)
-    # PyMuPDF on a file that is not what its name says (N39: a text file renamed to .pdf showed
+    # a file that is not what its name says (N39: a text file renamed to .pdf showed
     # "Failed to open file 'data/uploads\426583b5_fake-night.pdf' as type pdf.")
     opened = re.search(r"Failed to open file .* as type (\w+)", text)
-    if opened or type(e).__name__ in ("FileDataError", "EmptyFileError"):
-        kind = opened.group(1).lower() if opened else "pdf"
+    if opened:
+        kind = opened.group(1).lower()
         return (f"This file could not be opened as {kind.upper()}: it may be damaged, or another kind of file that was "
                 f"renamed to .{kind}.")
     # the engine's own upload paths mean nothing to the user ("data/uploads/426583b5_letter.pdf" → "letter.pdf")
@@ -315,8 +319,9 @@ def _ollama_error_text(response) -> str:
 def explain_ollama_error(model: str, detail: str, status: int | None = None) -> LLMBackendError:
     if _OUT_OF_MEMORY.search(detail or ""):
         return LLMBackendError(
-            f"Not enough free memory to run model '{model}'. Close other programs, or choose a smaller model "
-            f"(for example run 'ollama pull qwen2.5:3b' and select it in the chat), then try again.",
+            f"Not enough free memory to run model '{model}'. Close other programs, or choose a smaller model"
+            + (f" (for example run 'ollama pull {SMALL_MODEL}' and select it in the chat)" if model != SMALL_MODEL else "")
+            + ", then try again.",
             "out_of_memory", 503,
         )
     where = f" (HTTP {status})" if status else ""

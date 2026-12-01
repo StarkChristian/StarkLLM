@@ -146,6 +146,8 @@
 
 .navIcon { flex-shrink: 0; }
 
+/* the count and the arrow of the open page stay together at the end */
+.navBadge + .navChevron { margin-inline-start: 0; }
 .navChevron {
   margin-inline-start: auto;
   opacity: 0.4;
@@ -345,6 +347,7 @@
 
 .searchInput {
   flex: 1;
+  text-overflow: ellipsis;
   background: transparent;
   border: none;
   outline: none;

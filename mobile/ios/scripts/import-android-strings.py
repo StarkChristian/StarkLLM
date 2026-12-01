@@ -46,6 +46,9 @@ KEYS = [
     "queue_open", "hold_to_talk", "recording", "transcribing", "dictation_empty",
     "lock_title", "unlock", "app_lock", "confirm_action", "about", "about_open_source",
     "widget_name", "widget_description",
+    "ai_model", "status_ready", "status_not_ready", "backup", "backup_off", "backup_on", "backup_last", "backup_next",
+    "backup_error", "protection", "protection_on", "protection_off", "level_ask", "level_work", "level_manage", "actions",
+    "action_backup", "action_offline", "action_offline_go", "action_backup_done", "action_backup_failed", "paired_pcs",
     "reminders", "reminder_public_title", "reminder_public_text",
 ]
 

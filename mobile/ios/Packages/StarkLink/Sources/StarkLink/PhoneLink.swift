@@ -285,6 +285,17 @@ public actor PhoneLink {
         return try JSONDecoder().decode(Transcription.self, from: data).text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    public func pcStatus() async throws -> PCStatus { try await get("/phone/v1/status") }
+
+    public func engineStatus() async throws -> EngineStatus { try await get("/api/v1/dashboard/system-status") }
+
+    /// an action on the PC itself ("backup-now", "go-offline"): level "manage"
+    public func action(_ name: String) async throws -> Bool {
+        let data = try await checked(LinkRequest(.POST, "/phone/v1/actions/\(name)", headers: [("Content-Type", "application/json")],
+                                                 body: Data("{}".utf8)))
+        return try JSONDecoder().decode(ActionResult.self, from: data).ok
+    }
+
     public func models() async throws -> [String] {
         try await get("/api/v1/chat/models", as: ModelList.self).models.filter(isChatModel)
     }

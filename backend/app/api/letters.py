@@ -73,7 +73,7 @@ def _letter(db: Session, user_id: int, scope: str, document_id: int):
     items, pages_of = documents_with_pages(db, user_id)
     for item, pages in zip(items, pages_of):
         if item["scope"] == scope and item["id"] == document_id:
-            return item, pages, document_facts_cached(pages, item["filename"])
+            return item, pages, document_facts_cached(pages, item["filename"], item.get("day"))
     raise HTTPException(status_code=404, detail="Document not found")
 
 

@@ -205,3 +205,10 @@ test('no component formats a number or a date in the system locale instead of th
     .filter((f) => /\.toLocale(String|DateString|TimeString)\(\)/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
   assert.deepEqual(bare, []);
 });
+
+test('English comes first, Arabic and Persian last in every list of languages', () => {
+  const codes = languageList(['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']).map((l) => l.code);
+  assert.equal(codes[0], 'en');
+  assert.deepEqual(codes.slice(-2), ['ar', 'fa']);
+  assert.equal(codes.length, 10);
+});

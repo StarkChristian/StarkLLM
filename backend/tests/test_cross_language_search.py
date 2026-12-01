@@ -146,7 +146,7 @@ class FakeCollection:
 def fake_search(monkeypatch, fresh_bridge):
     asked, chats = [], []
 
-    def hybrid(self, collection, q, n, filters=None, preferred=None):
+    def hybrid(self, collection, q, n, *args, **kwargs):
         asked.append(q)
         if q.startswith("How much"):
             return [dict(c) for c in RENT]

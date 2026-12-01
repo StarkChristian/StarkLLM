@@ -12,6 +12,7 @@ import { setHidden as setLucyHidden } from '../utils/lucy';
 import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
+import { keyName } from '../utils/shortcuts';
 import { AVAILABLE_THEMES, applyTheme, themeText } from '../utils/themes';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
@@ -97,7 +98,8 @@ export default function Settings({ token, username, activeWorkspace, currentMode
     setUpdateState('Checking...');
     try {
       const r = await desktop.checkForUpdates();
-      setUpdateState(r && r.error ? t('Could not check: {error}', { error: r.error }) : (r && r.upToDate ? t('StarkLLM is up to date.') : ''));
+      // note: the desktop app's own sentence (a Mac has no updates yet)
+      setUpdateState(r && r.note ? r.note : r && r.error ? t('Could not check: {error}', { error: r.error }) : (r && r.upToDate ? t('StarkLLM is up to date.') : ''));
     } catch (e) {
       setUpdateState(t('Could not check: {error}', { error: e.message }));
     }
@@ -481,7 +483,7 @@ print(response.choices[0].message.content)`;
               onClick={() => setActiveSection(id)}
             >
               <Icon size={15} />
-              {label}
+              <span className={styles.sideNavLabel}>{label}</span>
               <ChevronRight size={13} className={styles.sideNavChevron} />
             </button>
           ))}
@@ -1259,7 +1261,7 @@ print(response.choices[0].message.content)`;
                 {
                   category: t('Navigation & Search'),
                   shortcuts: [
-                    { keys: ['Ctrl', 'K'], desc: t('Open Global Search / Command Palette') },
+                    { keys: [keyName('Ctrl'), 'K'], desc: t('Open Global Search / Command Palette') },
                     { keys: ['Esc'], desc: t('Close modal, dialog, or dropdown') },
                   ]
                 },
@@ -1268,7 +1270,7 @@ print(response.choices[0].message.content)`;
                   shortcuts: [
                     { keys: ['Enter'], desc: t('Send message') },
                     { keys: ['Shift', 'Enter'], desc: t('Insert new line in message') },
-                    { keys: ['Ctrl', 'Z'], desc: t('Undo text in input field') },
+                    { keys: [keyName('Ctrl'), 'Z'], desc: t('Undo text in input field') },
                   ]
                 },
                 {

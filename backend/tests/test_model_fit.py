@@ -106,8 +106,9 @@ def test_the_tier_sizes_follow_the_plan():
 
 def test_every_tier_model_is_in_the_model_hub_and_fits_its_tier():
     tiers = model_fit.load_tiers()
-    assert {t["id"] for t in tiers} == {"cpu", "gpu_8", "gpu_12", "gpu_24"}
-    lowest = {"cpu": DESKTOP_16, "gpu_8": pc(16, 8), "gpu_12": pc(32, 12), "gpu_24": pc(64, 24)}
+    assert {t["id"] for t in tiers} == {"cpu", "gpu_8", "gpu_12", "gpu_24", "unified", "unified_16", "unified_32"}
+    lowest = {"cpu": DESKTOP_16, "gpu_8": pc(16, 8), "gpu_12": pc(32, 12), "gpu_24": pc(64, 24),
+              "unified": mac(8), "unified_16": mac(16), "unified_32": mac(32)}
     for t in tiers:
         for role in ("text", "vision"):
             assert t[role] in SIZES, f"{t[role]} is missing in RECOMMENDED_MODELS"
@@ -193,3 +194,44 @@ def test_the_model_hub_gets_fit_size_and_recommendation(monkeypatch):
     assert detailed == {"qwen3:8b": "good", "huge:70b": "no"}
     hw = models_router.get_hardware()
     assert hw["recommendation"]["tier"] == "gpu_12" and hw["hardware"]["ram_total"] == 32 * GIB
+
+
+# ------------------------------------------------------------------ Macs with Apple Silicon (one memory)
+
+def mac(ram_gb):
+    share = 0.75 if ram_gb > 36 else 2 / 3
+    return pc(ram_gb, ram_gb * share, kind="unified", vendor="Apple")
+
+
+def test_a_mac_has_one_pool_of_memory():
+    size = lambda gb: int(gb * 1e9)
+    ok = model_fit.assess(size(5.2), mac(16))
+    assert (ok["fit"], ok["reason"]) == ("good", "unified")
+    assert ok["vram_bytes"] == 0 and ok["pool_bytes"] == int(16 * GIB * 2 / 3)
+    # more than Metal allows, but it fits in the memory
+    split = model_fit.assess(size(10.7), mac(16))
+    assert (split["fit"], split["reason"]) == ("tight", "unified_split")
+    # a card with 10.7 GB in a 16 GB PC would take this one (video memory + memory); a Mac has no second memory
+    assert model_fit.assess(size(14), pc(16, 10.7))["fit"] == "tight"
+    no = model_fit.assess(size(14), mac(16))
+    assert (no["fit"], no["reason"], no["vram_bytes"]) == ("no", "memory", 0)
+    # 8 GB: the reserve for the system is the tighter limit
+    assert model_fit.assess(0, mac(8))["pool_bytes"] == 4 * GIB
+    assert model_fit.assess(size(5.2), mac(8))["fit"] == "no"
+
+
+def test_macs_have_their_own_tiers_and_they_fit():
+    for ram, tier in ((8, "unified"), (16, "unified_16"), (24, "unified_16"), (32, "unified_32"), (64, "unified_32")):
+        chosen = model_fit.choose_tier(mac(ram))
+        assert chosen["id"] == tier
+        for kind in ("text", "vision"):
+            assert model_fit.assess(SIZES[chosen[kind]], mac(ram))["fit"] == "good", (ram, chosen[kind])
+    # no other PC gets a Mac tier
+    for hw in (pc(8), pc(64), pc(32, 12), pc(64, 24), RADEON_780M):
+        assert not model_fit.choose_tier(hw)["id"].startswith("unified")
+
+
+def test_the_unified_kind_survives_the_hardware_file():
+    hw = model_fit._clean({"ram_total": 16 * GIB, "ram_free": None, "gpus": [{"name": "Apple M2", "vendor": "Apple", "kind": "unified", "vram_total": 10 * GIB}]})
+    assert hw["gpus"][0]["kind"] == "unified" and hw["ram_free"] is None
+    assert model_fit.graphics_card(hw) is None

@@ -2,9 +2,35 @@ StarkLLM
 Copyright 2026 Christian Stark
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
-It includes third-party components under their own licenses; see the
-dependency manifests (backend/requirements.txt, frontend/package.json,
-desktop/package.json) and the voice model cards in backend/app/*.onnx.json.
+It includes third-party components under their own licenses. THIRD-PARTY.md
+lists every one that the engine, the desktop app and the web UI ship, with its
+license and where its source is; the license texts are in the packages and in
+frontend/public/third-party-licenses.txt. Not under a permissive license are:
+
+- Piper (https://github.com/OHF-voice/piper1-gpl), Copyright The Home Assistant
+  Authors, GNU General Public License v3 or later, with espeak-ng
+  (https://github.com/espeak-ng/espeak-ng), GNU General Public License v3 or
+  later.
+- In the PyAV package (https://github.com/PyAV-Org/PyAV, build scripts:
+  https://github.com/PyAV-Org/pyav-ffmpeg): FFmpeg, LAME, GnuTLS, Nettle, GMP and
+  libunistring (GNU Lesser General Public License), x264 and x265 (GNU General
+  Public License v2 or later).
+- With Tesseract for Windows (https://github.com/UB-Mannheim/tesseract):
+  JBIG-KIT (GNU General Public License v2 or later) and libiconv (GNU Lesser
+  General Public License v2.1 or later).
+- certifi, and orjson and tqdm in part: Mozilla Public License 2.0.
+- Packages of the Debian and Alpine base of the Docker images, for example
+  FFmpeg and Poppler (/usr/share/doc/*/copyright).
+
+The search reranker ms-marco-TinyBERT-L-2-v2 is the model of
+https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 (Apache License
+2.0) as exported for FlashRank by Prithiviraj Damodaran
+(https://huggingface.co/prithivida/flashrank, CC BY-SA 4.0).
+
+The voices for reading aloud come from
+https://huggingface.co/rhasspy/piper-voices (revision
+2f8dbe0bb0dde986411632bf014a13cdbe6596e7); their model cards name the data they
+were made with.
 
 The iPhone app (mobile/ios) includes, through Swift Package Manager
 (mobile/ios/Packages/StarkLink/Package.swift and Package.resolved):

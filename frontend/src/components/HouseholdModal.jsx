@@ -4,6 +4,7 @@ import styles from './KnowledgeBase.module.css';
 import { t } from '../i18n';
 import { UI_LOCALE } from '../utils/locale';
 import DialogBox from './DialogBox';
+import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
 
 // Shared household workspaces (docs/household-design.md): one account creates a workspace for the household and invites
 // the other accounts of this PC by name; an invited account accepts once. Letters, inbox, deadlines and cases are
@@ -65,12 +66,15 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
     setError(null);
     const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
     if (!res.ok) {
-      let code = null;
-      try { code = (await res.json())?.detail?.code; } catch (_) { /* no body */ }
-      setError(ERRORS[code] || (res.status === 423 ? t('StarkLLM is locked. Please unlock it first.') : t('That did not work. Please try again.')));
+      let detail = null;
+      try { detail = (await res.json())?.detail; } catch (_) { /* no body */ }
+      setError(ERRORS[detail?.code] || (String(detail?.code || '').startsWith('index_') || res.status === 423
+        ? deleteProblem(res.status, detail) : t('That did not work. Please try again.')));
       return false;
     }
+    const later = deletedLater(await res.json().catch(() => null));
     await load();
+    if (later) setError(later);
     onChanged?.();
     return true;
   };
