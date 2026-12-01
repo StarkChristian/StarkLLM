@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import List, Optional, Sequence, Set
 
-from app.services.dates_service import _first_date, date_order, letter_date, sender
+from app.services.dates_service import AMOUNT, _first_date, date_order, find_dates, letter_date, sender
 from app.services.document_checks import sender_key
 from app.services.locale_rules import rule
 
@@ -227,6 +227,55 @@ def replaced_flags(texts: Sequence[Optional[str]]) -> List[bool]:
 # "Korrigierte" and "korrigiert", "Sostituisce" and "sostituisce", "Düzeltme" and "düzeltme")
 INDEX_WORDS = ["ersetzt", "orrigiert", "orrektur", "eplaces", "upersedes", "orrected", "emplace", "ectificati",
                "ustituye", "eemplaza", "ostituisce", "ettificativa", "yerine geç", "üzeltme"]
+
+
+# written behind the amounts and deadlines of a replaced letter in the text the model reads (chat._ws_passage): a small
+# model that was only told once, above the letter, still called its amount payable
+VOID_AMOUNT = " [replaced: no longer due]"
+VOID_DATE = " [replaced: no longer applies]"
+_WRITTEN_DATE = re.compile(r"(?<![\d./-])\d{1,4}[./-]\d{1,2}[./-]\d{2,4}(?![\d/-]|\.\d)|(?<!\d)\d{1,2}\.?(?:st|nd|rd|th|er)?[ \u00a0]+[^\W\d_]{3,12}\.?,?[ \u00a0]+\d{4}(?!\d)")
+
+
+def _void_places(text: str, whole: str) -> dict:
+    """{end: (amount or date as written, note)} of the amounts and deadlines of a passage of a replaced letter."""
+    over = {d.date for d in find_dates(whole, written=written(whole)) if d.kind in ("deadline", "payment", "objection")}
+    order = date_order(whole)
+    places = {m.end(): (m.group(0).strip(), VOID_AMOUNT) for m in AMOUNT.finditer(text)}
+    for m in _WRITTEN_DATE.finditer(text):
+        found = _first_date(m.group(0), order)
+        if found and found.isoformat() in over:
+            places[m.end()] = (m.group(0).strip(), VOID_DATE)
+    return places
+
+
+def mark_void(text: str, whole: str = "") -> str:
+    """The passage of a replaced letter with a note behind each amount and each deadline. whole: the whole letter."""
+    places = _void_places(text, whole or text)
+    for end in sorted(places, reverse=True):
+        text = text[:end] + places[end][1] + text[end:]
+    return text
+
+
+def void_facts(whole: str, limit: int = 3):
+    """(amounts, deadlines) of a replaced letter as they are written in it, at most limit of each."""
+    places = _void_places(whole, whole)
+    amounts, deadlines = (list(dict.fromkeys(places[end][0] for end in sorted(places) if places[end][1] == note))[:limit]
+                          for note in (VOID_AMOUNT, VOID_DATE))
+    return amounts, deadlines
+
+
+def strip_void(text: str) -> str:
+    """The text without the notes of mark_void (an answer, before its quotations are compared with the letter)."""
+    return (text or "").replace(VOID_AMOUNT, "").replace(VOID_DATE, "")
+
+
+def lists_several(old_text: str, new_text: str) -> bool:
+    """Does old_text name, next to a number the correction new_text names, another number of the same form ("ZW-2026-0614"
+    and "ZW-2026-0588")? Then it is a statement or a reminder about several bills, not the bill that is replaced."""
+    new, old = letter(new_text), letter(old_text)
+    named = new.correction.refs & old.refs if new.correction else set()
+    forms = {re.sub(r"\d", "0", r) for r in named}
+    return any(re.sub(r"\d", "0", r) in forms for r in old.refs - named - old.customers - new.refs)
 
 
 def replaces_passage(new_text: str, old_text: str) -> bool:

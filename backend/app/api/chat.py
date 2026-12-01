@@ -33,6 +33,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
+from app.services import corrections
 from app.services import household
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
@@ -176,7 +177,8 @@ def _sources_used(sources_json: str, answer: str, passages=None) -> str:
         if passages is not None:
             # a quotation may carry the Gregorian date written behind a Solar Hijri one for the model
             data["unverified_quotes"] = quote_check.unverified(
-                solar_hijri.strip(answer), [solar_hijri.strip(p) for p in passages])
+                corrections.strip_void(solar_hijri.strip(answer)),
+                [corrections.strip_void(solar_hijri.strip(p)) for p in passages])
         return json.dumps(data)
     except Exception as e:  # the sources line must never cost the answer
         logger.warning(f"sources of the answer not reduced: {e}")
@@ -302,37 +304,106 @@ def _with_neighbours(results, workspace_id: int, user_id: int, budget: int = NEI
         return results
 
 
-def _mark_replaced(results, workspace_id: int, user_id: int):
+def _document_rows(col, sources) -> dict:
+    """{source: [(id, text, metadata) of every passage, in the order of the document]} for the given files."""
+    rows = {}
+    got = col.get(where={"source": {"$in": sorted(sources)}}, include=["documents", "metadatas"])
+    for cid, text, meta in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or []):
+        rows.setdefault((meta or {}).get("source"), []).append((cid, text or "", meta or {}))
+    for source in rows:
+        rows[source].sort(key=lambda r: (r[2].get("page") or 0, r[2].get("chunk") or 0))
+    return rows
+
+
+def _letter_text(rows) -> str:
+    """The whole text of a letter from its passages; "" for a book or report, which is not judged as one letter."""
+    from app.services.facts_service import is_long_document
+    pages = {}
+    for _, text, meta in rows or []:
+        pages.setdefault(meta.get("page") or 0, []).append(text)
+    if not pages or is_long_document({p + 1: "\n".join(t) for p, t in pages.items()}):
+        return ""
+    return "\n".join(text for _, text, _ in rows)
+
+
+def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
     """Letters a later letter of the same sender replaces ("ersetzt die Abrechnung vom 20.10.2026", "annule et remplace
     la facture n° FB-2611-30482") are marked, and the replacing letter is added when it was not retrieved, so the
-    answer uses the valid one. Returns the new list."""
-    from app.services.corrections import INDEX_WORDS, correction, replaces_passage
+    answer uses the valid one. Decided per letter, from its whole text: decided per passage, only the one with the
+    number and the amount was left out, and of a letter the question named the address and the bank account remained
+    ("06 names no amount and no date"). A replaced letter the question names stays complete and is marked
+    ("replaced_named"). Returns the new list."""
+    from app.services.corrections import INDEX_WORDS, correction, lists_several, replaces, letter, replaces_passage
     if not results:
         return results
     try:
         col = rag_service.get_or_create_collection(workspace_id, user_id)
         got = col.get(where_document={"$or": [{"$contains": w} for w in INDEX_WORDS]},
                       include=["documents", "metadatas"], limit=50)
-        replacing = [{"content": text, "metadata": meta or {}}
-                     for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []) if correction(text)]
+        replacing = [{"id": cid, "content": text, "metadata": meta or {}}
+                     for cid, text, meta in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or [])
+                     if correction(text)]
         if not replacing:
             return results
-        out = list(results)
-        have = {(r.get("metadata") or {}).get("source") for r in out}
+        rows = _document_rows(col, {_source_of(r) for r in results + replacing} - {""})
+        texts = {source: _letter_text(rows.get(source)) for source in rows}
+
+        def newer_than(source, passage):
+            """(the correction that replaces this letter, whether the whole letter is replaced)"""
+            whole = texts.get(source) or ""
+            for n in replacing:
+                other = texts.get(_source_of(n)) or n["content"]
+                if _source_of(n) == source:
+                    continue
+                # a list of several bills (a statement, a reminder) is not one of them: only its passage is judged
+                if whole and not lists_several(whole, other) and replaces(letter(other), letter(whole)):
+                    return n, True
+                if replaces_passage(n["content"], passage):
+                    return n, False
+            return None, False
+
+        out, have, whole_letters = list(results), {_source_of(r) for r in results}, {}
         for r in results:
-            text = r.get("content") or ""
-            source = (r.get("metadata") or {}).get("source")
-            newer = next((n for n in replacing if n["metadata"].get("source") != source
-                          and replaces_passage(n["content"], text)), None)
+            newer, whole = newer_than(_source_of(r), r.get("content") or "")
             if newer:
                 r["replaced_by"] = _citation_filename(newer["metadata"])
-                if newer["metadata"].get("source") not in have:
+                if whole:
+                    whole_letters[_source_of(r)] = r["replaced_by"]
+                if _source_of(newer) not in have:
                     out.insert(0, dict(newer))
-                    have.add(newer["metadata"].get("source"))
-        return out
+                    have.add(_source_of(newer))
+        asked = named_files.named(message, {_citation_filename(r.get("metadata") or {}) for r in out}) if message else set()
+        done = set()
+        final = []
+        for r in out:
+            source = _source_of(r)
+            by = whole_letters.get(source) or r.get("replaced_by")
+            if not by or _citation_filename(r.get("metadata") or {}) not in asked:
+                final.append(r)
+                continue
+            r.pop("replaced_by", None)
+            r["replaced_named"] = by
+            r["_whole_letter"] = texts.get(source) or ""
+            if not texts.get(source) or len(texts[source]) > NEIGHBOUR_BUDGET:
+                final.append(r)
+            elif source not in done:  # the question is about this letter: all of it, in its order
+                done.add(source)
+                final += [{**r, "id": cid, "content": text, "metadata": {**r["metadata"], **meta}}
+                          for cid, text, meta in rows[source]]
+        return final
     except Exception as e:  # never block an answer
         logger.warning(f"replaced-letter check skipped: {e}")
         return results
+
+
+def _ws_passage(r, written: dict) -> str:
+    """A workspace passage with its label, as the model reads it."""
+    by = r.get("replaced_named")
+    mark = f" (REPLACED by {by}, no longer valid: nothing in it is to be paid or done)" if by else ""
+    text = _passage_text(r, written)
+    if by:
+        text = corrections.mark_void(text, r.get("_whole_letter") or "")
+    return f"[Document: {_build_citation_label(r)[0]}]{mark}\n{text}"
 
 
 # questions about what is due when: the model then gets the dates found by rules in all letters, not only the few
@@ -1410,6 +1481,7 @@ async def chat(
         # ---- Concurrent Data Fetching (RAG, Web, Memory)
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
 
+        replaced_info = {}     # {replaced letter the question names: the note for the prompt}
         letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
 
         async def fetch_rag():
@@ -1470,17 +1542,27 @@ async def chat(
                 )
                 
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
-                ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
+                ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id, req.message)
                 # a replaced letter's text is left out: small models still quoted its old amount when it was only
                 # labelled outdated; the note keeps the model aware that it exists
                 replaced_notes = sorted({f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the "
                                          f"later letter {r['replaced_by']}; its amounts and dates are no longer valid."
                                          for r in ws_res if r.get("replaced_by")})
                 ws_res = [r for r in ws_res if not r.get("replaced_by")]
+                # except a replaced letter the question names: it is what the user asks about
+                for r in ws_res:
+                    if not r.get("replaced_named"):
+                        continue
+                    replaced_info[_citation_filename(r.get("metadata") or {})] = (
+                        f"[Document: {_citation_filename(r.get('metadata') or {})}] was replaced by the later letter "
+                        f"{r['replaced_named']} and is no longer valid. The question names it, so its text is given below. "
+                        f"Answer what it says (amount, dates, deadline), and say in the same answer that "
+                        f"{r['replaced_named']} replaced it: its amount is no longer due and its deadline no longer "
+                        f"applies. Never write that its amount must be paid or that its deadline is still running.")
+                replaced_notes += [replaced_info[f] for f in sorted(replaced_info)]
                 written = await asyncio.to_thread(_solar_letter_dates, ws_res, kb_res, req.workspace_id, current_user.id)
                 letter_dates.update(written)
-                ws_ctx = "\n\n".join(replaced_notes + [
-                    f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
+                ws_ctx = "\n\n".join(replaced_notes + [_ws_passage(r, written) for r in ws_res])
                 # a question about a whole document (summary, ending, all people ...): its layered summaries first
                 if summaries.is_whole_document_question(req.message):
                     summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
@@ -1621,11 +1703,15 @@ async def chat(
             # it names, and yet it is about that letter. The other passages are left out all the same.
             asked = named_files.named(req.message, {_citation_filename(r.get("metadata") or {})
                                                     for r in list(ws_results or []) + list(kb_results or [])})
+            # a replaced letter stays together with the letter that replaced it
+            asked |= {r["replaced_named"] for r in ws_results or [] if r.get("replaced_named")
+                      and _citation_filename(r.get("metadata") or {}) in asked}
             ws_results, kb_results = ([r for r in (results or []) if _citation_filename(r.get("metadata") or {}) in asked]
                                       for results in (ws_results, kb_results))
-            ws_context, kb_context = ("\n\n".join(
-                f"[{prefix}: {_build_citation_label(r)[0]}]\n{_passage_text(r, letter_dates)}" for r in results)
-                for prefix, results in (("Document", ws_results), ("Personal KB Document", kb_results)))
+            ws_context = "\n\n".join([note for file, note in replaced_info.items() if file in asked]
+                                     + [_ws_passage(r, letter_dates) for r in ws_results])
+            kb_context = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, letter_dates)}"
+                                     for r in kb_results)
             logger.info(f"No good source: best {no_source['signal']} score {no_source['score']}; passages left out"
                         + (f" except those of {len(asked)} named file(s)" if ws_results or kb_results else ""))
             if ws_results or kb_results:
@@ -2096,6 +2182,16 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        # the last thing a small model reads: the letter it is asked about is replaced
+        asked_replaced = {_citation_filename(r.get("metadata") or {}): r for r in ws_results or [] if r.get("replaced_named")}
+        for file, r in sorted(asked_replaced.items()):
+            by = r["replaced_named"]
+            amounts, deadlines = corrections.void_facts(r.get("_whole_letter") or "")
+            said = "; ".join(x for x in (f"amount {', '.join(amounts)}" if amounts else "",
+                                         f"deadline {', '.join(deadlines)}" if deadlines else "") if x)
+            reminder.append(f"{file} was replaced by {by}. Begin the answer with that. "
+                            + (f"Then give what {file} said ({said}) and call it no longer due. " if said else "")
+                            + f"Nothing of {file} is to be paid or done any more. {by} is valid: what it asks for stays due.")
         if web_empty:
             # the last thing a small model reads before it answers (round 5: it named only the documents)
             reminder.append(("The web search did not work this time (the search services did not answer). If the documents "
