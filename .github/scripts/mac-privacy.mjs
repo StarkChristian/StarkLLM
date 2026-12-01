@@ -93,7 +93,22 @@ await scenario(out, async (start) => {
   }
   const engines = engineProcesses().map((e) => e.pid).join();
   for (const [k, n] of Object.entries(who)) console.log(`  connection while fully offline: ${k}, ${n} packets (engine is process ${engines})`);
-  const broken = packets.length || seen.size ? `connections while fully offline: ${Object.keys(who).join('; ')}` : '';
+  // open items: this scenario is red for them until they are closed, and they are named so that anything else stands out
+  const OPEN_ITEMS = { 'open item 1': /^ollama \(/, 'open item 2': new RegExp(`^python3(\\.\\d+)? \\((${engines.replace(/,/g, '|')})\\)`) };
+  const addressOf = (k) => k.split(' ').pop().replace(/\.\d+$/, '');
+  const itemOf = (k) => Object.keys(OPEN_ITEMS).find((i) => OPEN_ITEMS[i].test(k));
+  const items = {};
+  const rest = [];
+  for (const k of Object.keys(who)) {
+    // the kernel sends what is left of a program's connection: it belongs to the item with the same address
+    const i = itemOf(k) || (/^kernel_task /.test(k) && Object.keys(who).filter((o) => addressOf(o) === addressOf(k)).map(itemOf).find(Boolean));
+    if (i) (items[i] = items[i] || []).push(k); else rest.push(k);
+  }
+  const held = new Set(Object.values(items).flat().map(addressOf));
+  const sockets2 = [...seen].filter((l) => !held.has((l.match(/->\[?([^\]\s]+?)\]?:\d+/) || [])[1]));
+  for (const i of Object.keys(OPEN_ITEMS)) say(`expected red, ${i}: ${items[i] ? items[i].length + ' kind(s) of connection' : 'not seen in this run'}`);
+  say(`red that is not expected: ${rest.concat(sockets2).join('; ') || 'none'}`);
+  const broken = packets.length || seen.size ? `connections while fully offline; expected: ${Object.keys(items).join(', ') || 'none'}; not expected: ${rest.concat(sockets2).join('; ') || 'none'}` : '';
   const blocked = await app.page('starkllmDesktop.getNetworkLog(500)');
   say(`the app's own list while offline: ${blocked.length} entries, all blocked: ${blocked.every((e) => e.outcome === 'blocked')}`);
 
