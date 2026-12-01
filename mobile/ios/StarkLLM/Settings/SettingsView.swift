@@ -49,7 +49,7 @@ struct SettingsView: View {
                     Brand.logo.resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "StarkLLM \(Self.version)").font(.headline)
-                        Text("about_open_source").font(.footnote).foregroundStyle(.secondary)
+                        Text("about_open_source_ios").font(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 .accessibilityElement(children: .combine)

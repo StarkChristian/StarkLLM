@@ -29,10 +29,13 @@ struct PairingView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("cancel") { dismiss() }
+                        Button(model.isPaired ? "close" : "cancel") { dismiss() }.disabled(model.isPairing)
                     }
                 }
         }
+        .interactiveDismissDisabled(model.isPairing)
+        // however it was closed (swiped down, too): the app uses the PC that is paired now
+        .onDisappear { if model.isPaired { onPaired() } }
         .task { await askForCamera() }
         // allowed meanwhile in Settings
         .onChange(of: scenePhase) { _, phase in if phase == .active { camera = .now } }
@@ -83,7 +86,7 @@ struct PairingView: View {
                 Text("connected").font(.title2.bold())
                 Text(name).font(.headline)
                 if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(.secondary).multilineTextAlignment(.center) }
-                Button("close") { onPaired(); dismiss() }.buttonStyle(.borderedProminent)
+                Button("close") { dismiss() }.buttonStyle(.borderedProminent)
             }
         case .failed(let message):
             VStack(spacing: 16) {
@@ -101,11 +104,12 @@ struct PairingView: View {
     }
 
     private func read(_ item: PhotosPickerItem) async {
-        guard let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data)?.cgImage,
-              let text = try? QRCode.texts(in: image).first else {
+        guard let data = try? await item.loadTransferable(type: Data.self), let image = QRCode.picture(data),
+              let texts = try? QRCode.texts(in: image) else {
             model.scanned("")
             return
         }
-        model.scanned(text)
+        // a screenshot may show other codes too
+        model.scanned(texts.first { PairingInfo.parse($0) != nil } ?? "")
     }
 }

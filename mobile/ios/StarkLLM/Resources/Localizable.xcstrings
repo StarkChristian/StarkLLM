@@ -66,67 +66,68 @@
         }
       }
     },
-    "about_open_source": {
+    "about_open_source_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏مجاني ومفتوح المصدر. تبقى مستنداتك على جهاز الكمبيوتر."
+            "state": "needs_review",
+            "value": "‏مجاني ومفتوح المصدر. يقرأ StarkLLM على جهاز الكمبيوتر مستنداتك ويجيب."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kostenlos und quelloffen. Ihre Dokumente bleiben auf Ihrem PC."
+            "value": "Kostenlos und quelloffen. StarkLLM auf Ihrem PC liest Ihre Dokumente und antwortet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free and open source. Your documents stay on your PC."
+            "value": "Free and open source. StarkLLM on your PC reads your documents and answers."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gratis y de código abierto. Sus documentos se quedan en su PC."
+            "state": "needs_review",
+            "value": "Gratis y de código abierto. StarkLLM en su PC lee sus documentos y responde."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏رایگان و متن‌باز. اسناد شما روی رایانه شما می‌مانند."
+            "state": "needs_review",
+            "value": "‏رایگان و متن‌باز. StarkLLM روی رایانهٔ شما اسنادتان را می‌خواند و پاسخ می‌دهد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gratuit et open source. Vos documents restent sur votre PC."
+            "state": "needs_review",
+            "value": "Gratuit et open source. StarkLLM sur votre PC lit vos documents et répond."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gratuito e open source. I vostri documenti restano sul vostro PC."
+            "state": "needs_review",
+            "value": "Gratuito e open source. StarkLLM sul vostro PC legge i vostri documenti e risponde."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "無料のオープンソースです。ドキュメントは PC に残ります。"
+            "state": "needs_review",
+            "value": "無料のオープンソースです。PC の StarkLLM がドキュメントを読み取り、回答します。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Ücretsiz ve açık kaynak. Belgeleriniz bilgisayarınızda kalır."
+            "state": "needs_review",
+            "value": "Ücretsiz ve açık kaynak. Bilgisayarınızdaki StarkLLM belgelerinizi okur ve yanıtlar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "免费且开源。您的文档保留在您的电脑上。"
+            "state": "needs_review",
+            "value": "免费且开源。电脑上的 StarkLLM 会读取您的文档并回答。"
           }
         }
       }
@@ -4419,7 +4420,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Abbina il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
+            "value": "Associate il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
           }
         },
         "ja": {
@@ -5422,67 +5423,68 @@
         }
       }
     },
-    "inbox_new": {
+    "inbox_new_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "‏جديد: %1$lld"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld neu"
+            "value": "Neu: %1$lld"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld new"
+            "value": "New: %1$lld"
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld nuevos"
+            "state": "needs_review",
+            "value": "Nuevos: %1$lld"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏%1$lld جدید"
+            "state": "needs_review",
+            "value": "‏جدید: %1$lld"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld nouveaux"
+            "state": "needs_review",
+            "value": "Nouveaux : %1$lld"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld nuovi"
+            "state": "needs_review",
+            "value": "Nuovi: %1$lld"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "新着 %1$lld 件"
+            "state": "needs_review",
+            "value": "新着：%1$lld"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld yeni"
+            "state": "needs_review",
+            "value": "Yeni: %1$lld"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld 个新"
+            "state": "needs_review",
+            "value": "新：%1$lld"
           }
         }
       }
@@ -9196,68 +9198,67 @@
         }
       }
     },
-    "queue_failed_ios": {
-      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+    "queue_failed": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏لم يقبل الكمبيوتر هذا السؤال، أو لا يُعرف ما إذا كان قد وصل."
+            "state": "translated",
+            "value": "‏لم يقبل الكمبيوتر هذا السؤال."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC hat diese Frage nicht angenommen, oder es ist nicht bekannt, ob sie angekommen ist."
+            "value": "Der PC hat diese Frage nicht angenommen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC did not accept this question, or it is not known whether it arrived."
+            "value": "The PC did not accept this question."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "El PC no aceptó esta pregunta, o no se sabe si llegó."
+            "state": "translated",
+            "value": "El PC no aceptó esta pregunta."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏رایانه این پرسش را نپذیرفت، یا معلوم نیست که رسیده باشد."
+            "state": "translated",
+            "value": "‏رایانه این پرسش را نپذیرفت."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Le PC n’a pas accepté cette question, ou on ne sait pas si elle est arrivée."
+            "state": "translated",
+            "value": "Le PC n'a pas accepté cette question."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Il PC non ha accettato questa domanda, oppure non si sa se sia arrivata."
+            "state": "translated",
+            "value": "Il PC non ha accettato questa domanda."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "PC がこの質問を受け付けなかったか、届いたかどうかが不明です。"
+            "state": "translated",
+            "value": "PC がこの質問を受け付けませんでした。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "Bilgisayar bu soruyu kabul etmedi ya da ulaşıp ulaşmadığı bilinmiyor."
+            "state": "translated",
+            "value": "Bilgisayar bu soruyu kabul etmedi."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "电脑未接受此问题，或无法确定是否已送达。"
+            "state": "translated",
+            "value": "电脑未接受此问题。"
           }
         }
       }
@@ -9275,7 +9276,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC ist nicht erreichbar, und es warten schon %1$lld Fragen. Ihre Frage steht noch im Feld; brechen Sie eine wartende ab, um sie aufzuheben."
+            "value": "Der PC ist nicht erreichbar, und es warten schon %1$lld Fragen. Ihre Frage steht noch im Feld; verwerfen Sie eine wartende, dann kann sie warten."
           }
         },
         "en": {
@@ -9390,6 +9391,71 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "问题仅在这台设备上加密保存，并且只发送到您的电脑。"
+          }
+        }
+      }
+    },
+    "queue_interrupted": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏انقطع الإرسال. ربما وصل السؤال إلى الكمبيوتر بالفعل، لذلك لن يُعاد إرساله تلقائيًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Senden wurde unterbrochen. Der PC hat die Frage vielleicht schon, deshalb wird sie nicht von selbst noch einmal gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending was interrupted. The PC may have it already, so it is not sent again on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El envío se interrumpió. Puede que el PC ya la tenga, por eso no se vuelve a enviar sola."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ارسال قطع شد. ممکن است رایانه پرسش را دریافت کرده باشد، برای همین خودکار دوباره ارسال نمی‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'envoi a été interrompu. Le PC l'a peut-être déjà, elle n'est donc pas renvoyée automatiquement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'invio si è interrotto. Il PC potrebbe averla già, quindi non viene reinviata da sola."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信が中断されました。PC がすでに受け取っている可能性があるため、自動では再送信しません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderme yarıda kesildi. Bilgisayar soruyu zaten almış olabilir, bu yüzden kendiliğinden yeniden gönderilmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送被中断。电脑可能已经收到，因此不会自动再次发送。"
           }
         }
       }
@@ -9587,6 +9653,71 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "无法连接电脑。您的问题会保留在这台设备上，并在可以连接电脑时立即发送。"
+          }
+        }
+      }
+    },
+    "queue_send_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إرسال مرة أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar de nuevo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ارسال دوباره"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renvoyer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia di nuovo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度送信"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden gönder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次发送"
           }
         }
       }
@@ -10610,7 +10741,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Apri StarkLLM sul PC e accedi. Se il PC ha più account, abbina di nuovo il dispositivo mentre il tuo account è connesso sul PC."
+            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Aprite StarkLLM sul PC e accedete. Se il PC ha più account, associate di nuovo il dispositivo mentre il vostro account è connesso sul PC."
           }
         },
         "ja": {
@@ -10698,19 +10829,20 @@
         }
       }
     },
-    "src_at": {
+    "src_at_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏في %1$@"
+            "state": "needs_review",
+            "value": "‏عند %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "um %1$@ Uhr"
+            "value": "bei %1$@"
           }
         },
         "en": {
@@ -10721,43 +10853,43 @@
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "a las %1$@"
+            "state": "needs_review",
+            "value": "en %1$@"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "‏در %1$@"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "à %1$@"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "alle %1$@"
+            "state": "needs_review",
+            "value": "a %1$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "%1$@"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "saat %1$@"
+            "state": "needs_review",
+            "value": "%1$@ anında"
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "位于 %1$@"
           }
         }
@@ -12762,7 +12894,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC lo ha letto. Ora può fare domande al riguardo."
+            "value": "Il PC lo ha letto. Ora potete fare domande al riguardo."
           }
         },
         "ja": {

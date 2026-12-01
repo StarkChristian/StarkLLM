@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import StarkCore
+import SwiftUI
 import Testing
 @testable import StarkLLM
 
@@ -22,6 +23,15 @@ struct PairingTests {
         let first = try #require(texts.first)
         let info = try #require(PairingInfo.parse(first))
         #expect(info.pcName == "GEEKOM PC" && info.port == 47615 && info.relayURL == "wss://relay.starkllm.com")
+    }
+
+    @Test func aLargePictureIsMadeSmallerAndStillRead() throws {
+        let small = try #require(QRCode.image(of: code))
+        let data = try #require(UIImage(cgImage: small).pngData())
+        let picture = try #require(QRCode.picture(data, maxPixels: 400))
+        #expect(max(picture.width, picture.height) <= 400 && max(small.width, small.height) > 400)
+        #expect(try QRCode.texts(in: picture) == [code])
+        #expect(QRCode.picture(Data("no picture".utf8)) == nil)
     }
 
     @Test func anotherQrCodeIsNotTaken() throws {
@@ -60,6 +70,43 @@ struct PairingTests {
 
         try links.remove(pc.id)
         #expect(links.all.isEmpty && vault.count == 0)
+    }
+
+    @Test func thePairingScreenStaysWhileThePcIsAsked() async throws {
+        let service = FakeService()
+        service.hold = true
+        let model = PairingModel(store: store(), service: service, deviceName: "iPhone")
+        model.scanned(code)
+        #expect(!model.isPairing)
+        let work = Task { await model.confirm() }
+        for _ in 0..<200 where !model.isPairing { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(model.isPairing && !model.isPaired)
+        service.hold = false
+        await work.value
+        #expect(model.isPaired && !model.isPairing)
+    }
+
+    /// swiped down or closed at the top, not with the button under the result
+    @Test func thePcIsUsedHoweverTheScreenIsClosed() async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let root = UIViewController()
+        window.rootViewController = root
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for pairs in [true, false] {
+            let model = PairingModel(store: store(), service: FakeService(), deviceName: "iPhone")
+            var told = 0
+            let sheet = UIHostingController(rootView: PairingView(model: model) { told += 1 })
+            root.present(sheet, animated: false)
+            model.scanned(code)
+            if pairs { await model.confirm() }
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(told == 0)
+            await withCheckedContinuation { done in root.dismiss(animated: false) { done.resume() } }
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(told == (pairs ? 1 : 0))
+        }
     }
 
     @Test func theProblemIsShownInWords() async throws {
@@ -107,6 +154,12 @@ final class FakeService: PairingService, @unchecked Sendable {
     private var _paired: [String] = []
     private var _replaced: [String] = []
     let fail: Problem?
+    private var _hold = false
+    /// the PC takes its time
+    var hold: Bool {
+        get { lock.withLock { _hold } }
+        set { lock.withLock { _hold = newValue } }
+    }
 
     init(fail: Problem? = nil) { self.fail = fail }
 
@@ -114,6 +167,7 @@ final class FakeService: PairingService, @unchecked Sendable {
     var replaced: [String] { lock.withLock { _replaced } }
 
     func pair(_ info: PairingInfo, deviceName: String, earlier: PairedPC?, earlierToken: String?) async throws -> PairResponse {
+        while hold { try await Task.sleep(for: .milliseconds(5)) }
         if let fail { throw APIError(fail) }
         lock.withLock {
             _paired.append(deviceName)

@@ -227,6 +227,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var done: [String] { lock.withLock { _done } }
     var mode = Mode.answer
     var helloFails: Problem?
+    var signedIn = true
     var askFails: Problem?
     var deleteFails = false
 
@@ -235,7 +236,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
     func hello() async throws -> Hello {
         try call("hello")
         if let helloFails { throw APIError(helloFails) }
-        return Hello(pcName: "PC", version: "2.7.0", signedIn: true, level: level, via: "home")
+        return Hello(pcName: "PC", version: "2.7.0", signedIn: signedIn, level: level, via: "home")
     }
     func workspaces() async throws -> [Workspace] {
         try call("workspaces")

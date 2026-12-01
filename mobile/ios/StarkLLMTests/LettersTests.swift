@@ -33,8 +33,8 @@ struct LettersTests {
             }
         }
         #expect(WarningTag.title(.scam) == "tag_scam" && WarningTag.hint(.check) == "tag_check_hint")
-        #expect(L.format("inbox_new", 3).contains("3") || Locale.current.language.languageCode?.identifier == "fa")
-        #expect(!L.format("inbox_new", 3).contains("%"))
+        #expect(L.format("inbox_new_ios", 3).contains("3") || Locale.current.language.languageCode?.identifier == "fa")
+        #expect(!L.format("inbox_new_ios", 3).contains("%"))
     }
 
     /// nothing of the new documents goes to the widget, with or without the app lock

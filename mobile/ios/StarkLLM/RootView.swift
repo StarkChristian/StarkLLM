@@ -129,9 +129,12 @@ struct RootView: View {
         }
         #endif
         guard let current = store.current else { pc = nil; return }
+        let token = store.token(for: current)
         pc = PCModel.live(current, store: store, queue: queue) {
             // only the PC in use: a late answer of one that was used before does not unpair this one
             guard let pc, pc.pc.id == current.id else { return }
+            // paired again while this was asked with the earlier token: the new pairing stays
+            if let now = store.token(for: current), now != token { return switched() }
             unpairedNotice = pc.notice
             forget(pc)
         }

@@ -20,6 +20,9 @@ struct QueuedQuestion: Codable, Equatable, Identifiable, Sendable {
     /// the PC refused it (the workspace is gone, the phone may no longer ask), or it is not known whether the PC got it:
     /// not tried again
     var failed = false
+    /// failed because it went out, or the app ended while it was being sent: the PC may have it already. Optional: a
+    /// question that an earlier version stored has none.
+    var interrupted: Bool?
     /// set while it is being sent. Found set at the start of the app: the app ended meanwhile, so the PC may have it.
     var sending = false
 }
@@ -37,7 +40,7 @@ final class QuestionQueue: @unchecked Sendable {
         file = directory.appendingPathComponent("waiting-questions.sealed")
         self.keys = keys
         // what was being sent when the app ended may have arrived: it is never sent a second time
-        lock.withLock { change { $0.sending ? $0.mutated { $0.sending = false; $0.failed = true } : $0 } }
+        lock.withLock { change { $0.sending ? $0.mutated { $0.sending = false; $0.failed = true; $0.interrupted = true } : $0 } }
     }
 
     static func live() -> QuestionQueue {
@@ -60,8 +63,13 @@ final class QuestionQueue: @unchecked Sendable {
 
     func remove(_ id: String) { lock.withLock { change { $0.id == id ? nil : $0 } } }
 
-    func markFailed(_ id: String) {
-        lock.withLock { change { $0.id == id ? $0.mutated { $0.failed = true; $0.sending = false } : $0 } }
+    func markFailed(_ id: String, interrupted: Bool = false) {
+        lock.withLock { change { $0.id == id ? $0.mutated { $0.failed = true; $0.sending = false; $0.interrupted = interrupted } : $0 } }
+    }
+
+    /// "Send again" on a failed question, by the user's hand only: it waits again, once
+    func sendAgain(_ id: String) {
+        lock.withLock { change { $0.id == id && $0.failed ? $0.mutated { $0.failed = false; $0.sending = false; $0.interrupted = nil } : $0 } }
     }
 
     /// false: it could not be written down, so the question must not be sent now
@@ -84,7 +92,7 @@ final class QuestionQueue: @unchecked Sendable {
     func recoverInterrupted(except current: String?) {
         lock.withLock {
             guard let all = try? read(), all.contains(where: { $0.sending && $0.id != current }) else { return }
-            change { $0.sending && $0.id != current ? $0.mutated { $0.sending = false; $0.failed = true } : $0 }
+            change { $0.sending && $0.id != current ? $0.mutated { $0.sending = false; $0.failed = true; $0.interrupted = true } : $0 }
         }
     }
 
