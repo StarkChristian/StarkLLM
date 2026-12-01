@@ -9,6 +9,7 @@ import hashlib
 import re
 from typing import Dict, List, Optional
 
+from app.core.text_cache import TextCache
 from app.services.dates_service import (
     AMOUNT, OLD_BEFORE, ORGANISATION, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
     letter_date_line, letter_dates,
@@ -560,16 +561,11 @@ def amount_change(facts: Dict) -> Optional[Dict]:
     return None
 
 
-_CACHE: Dict[str, Dict] = {}
+_FACTS = TextCache()
 
 
 def document_facts_cached(pages: Dict[int, str], filename: Optional[str] = None, added=None) -> Dict:
     from datetime import date
     # without a day the dates are counted from today, which another day must not find in the cache
     day = str(day_of(added) or date.today())
-    key = hashlib.sha1(repr((sorted((pages or {}).items()), filename, day)).encode("utf-8", "ignore")).hexdigest()
-    if key not in _CACHE:
-        if len(_CACHE) > 5000:
-            _CACHE.clear()
-        _CACHE[key] = document_facts(pages, filename, added)
-    return _CACHE[key]
+    return _FACTS.get(repr((sorted((pages or {}).items()), filename, day)), lambda: document_facts(pages, filename, added))
