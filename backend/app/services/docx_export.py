@@ -324,6 +324,8 @@ def _paragraph_direction(p, rtl: bool):
         text = "".join(t.text or "" for t in r.iter(qn("w:t")))
         if fonts is not None and fonts.get(qn("w:ascii")) == "Consolas" and not is_rtl(text):
             continue  # code stays as it is
+        if any(unicodedata.bidirectional(c) == "L" for c in text) and not any(unicodedata.bidirectional(c) in ("R", "AL") for c in text):
+            continue  # "120 EUR" keeps the order of its parts
         _run_rtl(r)
 
 

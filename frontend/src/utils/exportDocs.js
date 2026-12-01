@@ -8,6 +8,9 @@ import { textDirection } from './bidi.js';
 // the left end (S06); nothing for text without letters
 const dirOf = (text) => { const d = textDirection(String(text || '').replace(/`[^`]*`|https?:\S+/g, ' ')); return d ? ` dir="${d}"` : ''; };
 
+// a cell of a right-to-left table that is not ("120 EUR"): its parts keep their order
+const cell = (text) => (dirOf(text) === ' dir="ltr"' ? `<bdi dir="ltr">${inline(text)}</bdi>` : inline(text));
+
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Markdown of one line -> HTML, after escaping (so nothing of the text can become a tag or a script)
@@ -54,8 +57,10 @@ export function markdownToHtml(markdown) {
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
-      out.push(`<table${dirOf([...head, ...rows.flat()].join(' '))}><thead><tr>` + head.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'
-        + rows.map((r) => '<tr>' + head.map((_, k) => `<td>${inline(r[k] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+      const dir = dirOf([...head, ...rows.flat()].join(' '));
+      const rtl = dir.includes('rtl');
+      out.push(`<table${dir}><thead><tr>` + head.map((c) => `<th>${rtl ? cell(c) : inline(c)}</th>`).join('') + '</tr></thead><tbody>'
+        + rows.map((r) => '<tr>' + head.map((_, k) => `<td>${rtl ? cell(r[k] || '') : inline(r[k] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
       continue;
     }
     const b = line.match(/^(\s*)[-*+]\s+(.*)$/);
@@ -152,6 +157,7 @@ export function printableHtml(title, items, words, dateText, lang = 'en', dir = 
   pre code { background: none; padding: 0; }
   [dir="rtl"] { text-align: right; } [dir="ltr"] { text-align: left; }
   table { border-collapse: collapse; margin: 6pt 0; }
+  table[dir="rtl"] { margin-left: auto; }
   th, td { border: 1px solid #bbb; padding: 3pt 6pt; text-align: start; vertical-align: top; }
   th { background: #f3f4f6; }
   blockquote { margin: 6pt 0; padding-inline-start: 10pt; border-inline-start: 3px solid #ccc; color: #444; }

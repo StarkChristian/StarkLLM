@@ -60,6 +60,8 @@ def test_a_right_to_left_table_begins_at_the_right():
     table = doc.tables[0]
     assert table._tbl.tblPr.find(qn("w:bidiVisual")) is not None
     assert all(_bidi(p) for row in table.rows for c in row.cells for p in c.paragraphs)
+    run = next(r for row in table.rows for c in row.cells for r in c.paragraphs[0].runs if "120 EUR" in r.text)
+    assert run._r.rPr is None or run._r.rPr.find(qn("w:rtl")) is None      # not "EUR 120"
     assert _doc("| a | b |\n| --- | --- |\n| c | d |").tables[0]._tbl.tblPr.find(qn("w:bidiVisual")) is None
 
 

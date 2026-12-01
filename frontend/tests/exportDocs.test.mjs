@@ -77,6 +77,7 @@ const AR = '\u0627\u0644\u062d\u062f\u064a\u0642\u0629 \u062e\u0636\u0631\u0627\
 test('every part of an answer has the direction of most of its words', () => {
   const html = markdownToHtml(`## ${FA}\n\n${FA}\n\n- ${AR}\n\n1. ${FA}\n\n> ${AR}\n\n| ${FA} | ${AR} |\n| --- | --- |\n| ${AR} | 120 EUR |\n\nThe garden is green.\n\n\`\`\`\nlet a = 1;\n\`\`\``);
   for (const tag of ['h3', 'p', 'ul', 'li', 'ol start="1"', 'blockquote', 'table']) assert.ok(html.includes(`<${tag} dir="rtl">`), tag);
+  assert.match(html, /<td><bdi dir="ltr">120 EUR<\/bdi><\/td>/);
   assert.match(html, /<p dir="ltr">The garden/);
   assert.match(html, /<pre><code>let a/);
 });
