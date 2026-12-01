@@ -65,7 +65,10 @@ def delete_workspace(
 def delete_workspace_completely(db: Session, ws: models.Workspace):
     """Delete a workspace with its documents, chats (in a shared workspace: every member's), memories, and its sharing
     (members, keys, activity). Only for the owner; the callers check."""
+    from app.core import chroma_clean
+    from app.core.config import settings
     from app.services import household
+    chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)   # its text leaves the index files at the next start
     _purge_workspace_data(db, ws, ws.user_id)
     household.purge(db, ws)
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id).delete(synchronize_session=False)
@@ -102,9 +105,6 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     try:
-        from app.core import chroma_clean
-        from app.core.config import settings
-        chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)   # its text leaves the files at the next start
         rag_service.vector_client().delete_collection(f"user_{user_id}_workspace_{ws.id}")
     except Exception as e:
         log.warning(f"No vector collection to delete for workspace {ws.id}: {e}")

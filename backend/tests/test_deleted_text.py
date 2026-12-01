@@ -212,7 +212,7 @@ def test_the_product_asks_for_it(tmp_path, monkeypatch):
     assert after(lambda: col.delete(where={"source": "a"})) == (False, False)
     from app.api import workspaces
     from app.services import rag_service as rag
-    for module, words in ((workspaces, "delete_collection(f"), (rag, "delete_collection (name )")):
+    for module, words in ((workspaces, "_purge_workspace_data(db, ws, ws.user_id)"), (rag, "delete_collection (name )")):
         with open(module.__file__, encoding="utf-8") as f:
             src = f.read()
         before = src[:src.index(words)]
