@@ -122,7 +122,7 @@ class DictationTest {
         assertFalse(api.contains("addFormDataPart(\"language\""))
         assertTrue(vm.contains("dictationSent(question)"))
         // the new texts exist in every language of the app
-        val folders = File("src/main/res").listFiles { f -> f.name.startsWith("values") && File(f, "strings.xml").readText().contains("\"dictation_empty\"") }!!
+        val folders = File("src/main/res").listFiles { f -> f.name.startsWith("values") && File(f, "strings.xml").exists() && File(f, "strings.xml").readText().contains("\"dictation_empty\"") }!!
         assertEquals(10, folders.size)
         for (f in folders) for (name in listOf("dictation_written_as", "dictation_change_to", "dictation_keep", "dictation_unclear", "dictation_gone")) {
             assertTrue("${f.name} $name", File(f, "strings.xml").readText().contains("\"$name\""))
