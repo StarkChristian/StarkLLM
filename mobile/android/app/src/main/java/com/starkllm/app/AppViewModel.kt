@@ -28,6 +28,7 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.Route
 import com.starkllm.app.data.RecentChat
+import com.starkllm.app.data.Session
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
@@ -78,7 +79,11 @@ data class Notice(
 )
 
 /** A waiting question the PC has answered meanwhile: the home screen offers to open its chat */
-data class Answered(val id: String, val workspace: Workspace, val chatId: Int, val question: String)
+data class Answered(
+    val id: String, val workspace: Workspace, val chatId: Int, val question: String,
+    /** null: the answer is whole; else how it ended ("stopped", "error", "incomplete") or "generating" */
+    val status: String? = null,
+)
 
 /** A short confirmation (not an error): the text and its one argument */
 data class Info(@StringRes val text: Int, val arg: String = "")
@@ -433,6 +438,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** how the newest answer of a chat ended, when it is not whole (a question without an answer: "error") */
+    private fun statusOf(s: Session?): String? {
+        val last = s?.messages?.lastOrNull() ?: return null
+        return if (last.role != "assistant") "error" else last.status?.takeIf { it != "complete" }
+    }
+
     fun dismissNotice() = _state.update { it.copy(notice = null) }
     fun dismissInfo() = _state.update { it.copy(info = null) }
 
@@ -682,7 +693,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     if (outcome == QuestionQueue.Outcome.ANSWERED) {
                         val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
-                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text)) }
+                        // a stream that ended is not yet a whole answer: the PC says what it saved
+                        val session = optional { a.session(chatId) }
+                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text, statusOf(session))) }
                         // the chat that is open on the screen shows the answer at once
                         val open = _state.value.screen as? Screen.Chat
                         if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
@@ -718,8 +731,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val chatId = q.chatId
             // the PC has it when it is in its chat. Without a chat (the connection broke before the PC named it) or not in
             // it, it stays, as interrupted: it must not vanish without a word
+            var session: Session? = null
             val there = if (chatId == null) false else {
-                val session = runCatching { a.session(chatId) }.getOrElse { e -> if (e is CancellationException) throw e else null }
+                session = runCatching { a.session(chatId) }.getOrElse { e -> if (e is CancellationException) throw e else null }
                 session == null || session.messages.any { it.role == "user" && it.content.trim() == q.text.trim() }
             }
             if (!there) {
@@ -730,7 +744,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             questions.remove(q.id)
             val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
             _state.update { s ->
-                s.copy(queue = questions.forPc(link.id), answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text) else s.answered)
+                s.copy(queue = questions.forPc(link.id), answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text, statusOf(session)) else s.answered)
             }
             val open = _state.value.screen as? Screen.Chat
             if (chatId != null && open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }

@@ -301,6 +301,7 @@ class RealPcTest {
         assertEquals("the PC keeps its port", port, pc.tell("offline/off").toInt())
         pass(31); pass(31)
         until("sent") { vm.state.value.queue.isEmpty() && vm.state.value.answered.size == 1 }
+        assertNull("whole", vm.state.value.answered.single().status)
         pass(31); pass(31)
         assertEquals(listOf("Wartet"), pc.questions)
     }
@@ -647,6 +648,7 @@ class RealPcTest {
         pass(31); pass(31)
         until("settled") { vm.state.value.queue.isEmpty() && vm.state.value.lines.lastOrNull()?.waiting == false }
         assertEquals("it does not look whole", "incomplete", vm.state.value.lines.last().status)
+        assertEquals("nor on Home", listOf("incomplete"), vm.state.value.answered.map { it.status })
         assertEquals(listOf("Lang"), pc.questions)
     }
 

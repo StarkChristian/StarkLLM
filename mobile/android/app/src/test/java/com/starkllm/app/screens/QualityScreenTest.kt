@@ -208,6 +208,19 @@ class QualityScreenTest : ScreenTest() {
     }
 
     @Test
+    fun homeDoesNotCallABrokenOffAnswerAnswered() {
+        val w = com.starkllm.app.data.Workspace(1, "Briefe")
+        for ((status, text) in mapOf(null to R.string.queue_answered, "stopped" to R.string.answer_stopped, "error" to R.string.answer_failed,
+            "incomplete" to R.string.answer_incomplete, "generating" to R.string.answer_sent_waiting)) {
+            val state = Demo.state(answered = listOf(com.starkllm.app.Answered("a", w, 7, "Wann?", status)))
+            show { a, vm -> HomeScreen(state, vm, a, openDrawer = {}, focusAsk = 0) }
+            assertTrue("$status", nodesWithText(activity.getString(text)).isNotEmpty())
+            if (status != null) assertTrue("$status", nodesWithText(activity.getString(R.string.queue_answered)).isEmpty())
+            close()
+        }
+    }
+
+    @Test
     fun aQuestionHasNoSuchNote() {
         val state = Demo.state().copy(screen = Demo.chat, lines = listOf(ChatLine("user", "Wann?", status = "incomplete")))
         show { a, vm -> ChatScreen(state, vm, Demo.chat, a) }

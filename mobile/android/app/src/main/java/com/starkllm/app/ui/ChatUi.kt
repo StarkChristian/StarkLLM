@@ -286,7 +286,14 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                     Surface(onClick = { vm.openAnswered(a) }, color = Color.Transparent, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             Text(a.question, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${stringResource(R.string.queue_answered)} · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
+                            val how = stringResource(when (a.status) {
+                                "stopped" -> R.string.answer_stopped
+                                "error" -> R.string.answer_failed
+                                "incomplete" -> R.string.answer_incomplete
+                                "generating" -> R.string.answer_sent_waiting
+                                else -> R.string.queue_answered
+                            })
+                            Text("$how · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary)
                         }
                     }

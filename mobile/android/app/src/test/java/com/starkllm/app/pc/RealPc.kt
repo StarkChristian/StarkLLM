@@ -54,10 +54,12 @@ class RealPc private constructor(private val process: Process, private val hello
     }
 
     companion object {
-        /** The test is skipped where there is no Node (it is on the build servers) */
+        /** Without Node the test is skipped, except on a build server (CI): there it fails */
         fun start(name: String = "PC-A"): RealPc {
             val node = System.getenv("STARKLLM_NODE") ?: "node"
             val there = runCatching { ProcessBuilder(node, "--version").start().waitFor() == 0 }.getOrDefault(false)
+            // on a build server a missing Node must not pass as "green": there the tests fail instead of being skipped
+            check(there || System.getenv("CI") == null) { "Node is missing: the tests against the real phone link cannot run" }
             assumeTrue("no Node", there)
             val process = ProcessBuilder(node, File("src/test/pc/phonelink-harness.js").absolutePath, name)
                 .redirectError(ProcessBuilder.Redirect.INHERIT).start()
