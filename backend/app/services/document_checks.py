@@ -169,6 +169,8 @@ GIFT_ASK = re.compile(bounded(SCAM["gift_ask"]), re.IGNORECASE)
 GIFT_GET = re.compile(bounded(SCAM["gift_get"]), re.IGNORECASE)
 GIFT_WITH = re.compile(bounded(SCAM["gift_with"]), re.IGNORECASE)
 GIFT_BILL = re.compile(bounded(SCAM["gift_bill"]), re.IGNORECASE)
+GIFT_WHERE = re.compile(bounded(SCAM["gift_where"]), re.IGNORECASE)
+PAID_PAST = re.compile(bounded(SCAM["paid_past"]), re.IGNORECASE)
 GIFT_MAY = re.compile(bounded(SCAM["gift_may"]), re.IGNORECASE)
 GIFT_LESS = re.compile(bounded(SCAM["gift_less"].replace("<V>", bounded(SCAM["voucher"]))), re.IGNORECASE)
 GIFT_DEBT = re.compile(bounded(SCAM["gift_debt"]), re.IGNORECASE)
@@ -323,8 +325,12 @@ def _voucher_asked(text: str) -> bool:
     sentences = _sentences(text)
     threat = bool(ARREST.search(text) or SECRECY.search(text)) or any(
         (CODE_SEND.search(s) or GIFT_SEND.search(s)) and not GIFT_HELP.search(s) and not GIFT_NOT.search(s) for s in sentences)
-    for n, sentence in enumerate(sentences):
-        for v in VOUCHER_PAYMENT.finditer(sentence):
+    for n, written in enumerate(sentences):
+        # what was paid ("50 EUR were paid with your gift card") is a receipt; another word of paying beside it still counts
+        sentence = PAID_PAST.sub(lambda m: "_" * len(m.group(0)), written)
+        for v in VOUCHER_PAYMENT.finditer(written):
+            if v.end() > len(sentence) or sentence[v.start():v.end()] != v.group(0):
+                continue  # part of what was paid
             if _denied(sentence, v.start(), v.end()) or (not threat and _own_card(sentence, v)):
                 continue
             left = max(0, v.start() - 160)
@@ -346,7 +352,8 @@ def _voucher_asked(text: str) -> bool:
             # ("You owe a fine. Buy gift cards and pay with them")
             behind = sentence[v.end():v.end() + 140]
             if PAYING.search(behind) and not GIFT_OURS.search(sentence) and (
-                    GIFT_DEBT.search(behind) or (GIFT_WITH.search(behind) and GIFT_DEBT.search(before))):
+                    GIFT_DEBT.search(behind) or (GIFT_WITH.search(behind) and (
+                        GIFT_DEBT.search(before) or not GIFT_WHERE.search(behind)))):
                 return True
             if CODE_SEND.search(around) and (PAYING.search(sentence) or PAYING.search(before)):
                 return True

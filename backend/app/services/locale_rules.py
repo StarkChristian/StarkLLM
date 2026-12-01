@@ -897,7 +897,7 @@ SCAM = {
         "US": r"\birs\b|internal revenue service|social security administration|(?-i:(?<![.\w])SSA(?![.\w]))|\bdmv\b|\bfbi\b|\bmedicare\b|"
               r"u\.?s\.? marshals|\bfbi\b|department of justice|u\.?s\.? customs",
     },
-    "voucher": r"paysafecard\w*|gutschein\w*|guthabenkarte\w*|google[- ]play[- ]karte\w*|itunes|apple[- ]gift|steam[- ]karte\w*|"
+    "voucher": r"paysafe\w*|paysafe[- ]kart\w*|gutschein\w*|guthabenkarte\w*|google[- ]play[- ]karte\w*|itunes|apple[- ]gift|steam[- ]karte\w*|"
                r"amazon[- ]gutschein\w*|bitcoins?|krypto(?:währung\w*|geld)?|crypto(?:currenc\w+|monnaies?|monedas?)?|criptomonedas?|"
                r"criptovalut[ae]|kripto(?: para\w*)?|western union|moneygram|gift ?cards?|gift vouchers?|geschenkkarte\w*|"
                r"google[- ]play[- ](?:gutschein|card)\w*|prepaid (?:gift )?(?:cards?|vouchers?)|"
@@ -910,14 +910,15 @@ SCAM = {
     # card, crypto or wire service of "voucher", <P> a word of "paying", <G> a short gap in front of the voucher and <F> a
     # longer one; neither gap may hold a word of "giving" (you get a voucher), <G> none of "with_not" (for, from, your own).
     "paying": r"(?:bezahlt|gezahlt|überwiesen|beglichen|entrichtet) werden|être (?:payé|réglé|versé)\w*|ser pagad\w+|pagarse|"
-              r"van?(?:no)? pagat\w|essere pagat\w|zurückzahlen|nachzahlen|einzahlen|leisten|tilgen|ausgleichen|gleichen|begleiche|zahlst|bezahlst|"
+              r"van?(?:no)? pagat\w|essere pagat\w|zurückzahlen|nachzahlen|einzahlen|bezahle?|zahl (?:die|das|den|bitte)|überweise?|leisten|tilgen|ausgleichen|gleichen|begleiche|zahlst|bezahlst|"
+              r"be (?:settled|cleared|remitted)|(?:abonar|liquidar|saldar)se|essere (?:versat|saldat)\w|"
               r"repay|remit|remitted|clear|pagando|salde|saldar|saldi|liquid(?:e|ar|i|are)|cancelar|effettu(?:i|are)|corrispondere|paga|"
               r"pagas|pagarmi|pagarme|acquitter|acquittez|soldez|solder|paie|payes?|zahlen|zahlbar|zahle|zahlung\w*|bezahlen|bezahlung|überweisen|überweisung|überwiesen|begleichen|entrichten|"
               r"pay|payable|paying|payments?|be paid|settle|transfer|"
               r"payer|payez|payables?|paiements?|régler|réglez|règlement|verser|versez|"
               r"pagar|pague\w*|pagader\w+|pagos?|abonar|abone|"
               r"pagare|paghi|pagate|pagabil\w|pagament[oi]|versare|versi|saldare|"
-              r"öde(?:yin|yiniz|me\w*|nmeli\w*|necek\w*|yebilirsiniz|yebilir misin|yerek|rseniz|r misin|sene)|kapat(?:ın|ınız|man\w*)",
+              r"öde(?:yin|yiniz|me\w*|nmeli\w*|necek\w*|(?!\w)|yebilirsiniz|yebilir misin|yerek|rseniz|r misin|sene)|kapat(?:ın|ınız|man\w*)",
     "pay_with": r"(?:<P>)<F>PREP<G>(?:<V>)|PREP<G>(?:<V>)<F>(?:<P>)|(?:<P>)<G>\d[\d.,]*\s*(?:<V>)|"
                 r"(?:<V>)[’']?\w{0,5}\s+(?:ile(?! birlikte)|aracılığıyla|kullanarak|yoluyla|üzerinden|olarak)(?!\w)<F>(?:<P>)|"
                 r"(?:<P>)<F>(?:<V>)[’']?\w{0,5}\s+(?:ile(?! birlikte)|aracılığıyla|yoluyla|üzerinden|olarak)(?!\w)|"
@@ -964,6 +965,13 @@ SCAM = {
                  r"con (?:ellas|ellos|eso|esas|las tarjetas)|con (?:esse|essi|quelle|queste|le carte)|bunlarla|onlarla|bununla|onunla",
     "gift_bill": r"(?:\w*rechnung|miete|raten?|bills?|rent|invoice|facture|loyer|factura|alquiler|bolletta|fattura|affitto|"
                  r"fatura\w*|kira\w*)",
+    # "Buy our gift card and pay with it in all shops": where a card is taken, an advert
+    "gift_where": r"in allen|in (?:all|any of|over)|überall|everywhere|anywhere|dans tous|partout|en todas|en todos|in tutti|ovunque|"
+                  r"tüm (?:\w+ )?mağaza\w*|her yerde",
+    # a receipt: what was paid with a card is no demand
+    "paid_past": r"zahlung (?:erhalten|erfolgte|eingegangen|ist eingegangen|wurde \w+)|payments? (?:received|was received|was made)|"
+                 r"paiements? (?:effectué|reçu|enregistré)s?|pagos? (?:realizado|recibido|efectuado)s?|"
+                 r"pagament[oi] (?:effettuat|ricevut)[oi]|[öo]deme\w* (?:yapıldı|alındı)\w*|[öo]dendi\w*|[öo]dediniz",
     "gift_less": r"(?:dies\w+|this|ce|cette|este|esta|quest[oa]|bu) <V>.{0,60}?(?:weniger|günstiger|sparen|less|save|off|moins|menos|meno|"
                  r"daha az|daha ucuz|indirim\w*)",
     # what a demand is for: a fee, a fine, a debt, a duty, the "difference" of a refund, bail
@@ -993,6 +1001,7 @@ SCAM = {
                  r"buon[oi] regalo|cart[ae] regalo|cart[ae] prepagat[ae]|gift card|"
                  r"hediye (?:kart|çek)\w*|ön ödemeli kart\w*",
     "gift_buy": r"kaufen sie|besorgen sie|erwerben sie|holen sie|(?:zu|müssen sie|sollen sie) (?:kaufen|besorgen|erwerben)|gekauft haben|"
+                r"hol|besorg|(?<!beim )(?<!der )(?<!dem )(?<!den )(?<!zum )(?<!nach )(?<!pro )(?<!vom )kauf|kart\w* al(?=,| ve )|"
                 r"(?:kannst|könntest) du .{0,60}?(?:holen|besorgen|kaufen)|(?:hol|kauf|besorg)e? mir|"
                 r"achète|compra|prendi|al(?:ır|abilir) m[ıi]s[ıi]n\w*|puedes .{0,20}comprar|puoi (?:comprare|prendere)|tu peux prendre|"
                 r"buy|purchase|pick up|get (?:\w+ ){0,3}from (?:a|any|the) (?:\w+ )?(?:shop|store)|get (?:\w+ ){0,2}gift cards?|"
