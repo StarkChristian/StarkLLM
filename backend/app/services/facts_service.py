@@ -10,7 +10,7 @@ import re
 from typing import Dict, List, Optional
 
 from app.services.dates_service import (
-    AMOUNT, OLD_BEFORE, ORGANISATION, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
+    AMOUNT, DATE_PATTERNS, OLD_BEFORE, ORGANISATION, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
     letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
@@ -134,6 +134,28 @@ def doc_type(pages: Dict[int, str]) -> Optional[Dict]:
     return None
 
 
+_DATE_LABEL = rf"(?:{locale_rules.rule('letter_date_label')})"
+_DATE_TAIL = re.compile(rf"(?<=\S)\s+{_DATE_LABEL}\s*[:：]\s*[^:：]{{0,24}}\d{{4}}[^:：\w]{{0,3}}$", re.IGNORECASE)
+_DATE_LINE = re.compile(rf"^\W{{0,3}}(?:{_DATE_LABEL})\s*[:：]?\s*(?=[^:：]*\d)(?P<rest>[^:：]{{4,40}})$", re.IGNORECASE)
+
+
+def date_line(line: str) -> bool:
+    """A line that holds the label of a date and the date, or a date alone, and nothing else ("Datum: 25. November 2026", "日付：2026年11月25日")."""
+    line = locale_rules.normalize_digits(line).strip()
+    m = _DATE_LINE.match(line)
+    rest = m.group("rest") if m else line
+    for p in DATE_PATTERNS:
+        hit = p.search(rest)
+        if hit and not re.search(r"[^\W\d_]{3,}", re.sub(_DAY_WORDS, "", rest[:hit.start()] + rest[hit.end():])):
+            return True
+    return False
+
+
+_DAY_WORDS = re.compile(r"(?<!\w)(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lundi|mardi|"
+                        r"mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|martedì|mercoledì|"
+                        r"giovedì|venerdì|sabato|domenica|pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar|den)(?!\w)|\w*曜日|星期.", re.IGNORECASE)
+
+
 def sender(pages: Dict[int, str]) -> Optional[Dict]:
     """Who the letter is from. In a business letter the sender's name is on top (letterhead). A contract starts with
     its title and names the other party after "zwischen"; a screenshot of a text message names the sender in front
@@ -141,11 +163,16 @@ def sender(pages: Dict[int, str]) -> Optional[Dict]:
     if not pages:
         return None
     first_page = min(pages)
-    lines = [re.sub(r"\s+", " ", l) for l in _lines(pages, 20)]
+    raw = [re.sub(r"\s+", " ", l) for l in _lines(pages, 20)]
+    # "Date: 25 November 2026" is never who the letter is from; behind a name ("Pierosa S.p.A. Data: 20 novembre 2026") it is cut off
+    lines = [_DATE_TAIL.sub("", l) for l in raw if not date_line(l)]
+    dated_first = bool(raw) and date_line(raw[0])
     lines = [l for l in lines if len(l) >= 3 and re.search(r"[^\W\d_]{2,}|\+\d", l)
              and not re.fullmatch(r"[\d\s:.,/\-]+(uhr|am|pm)?", l, re.IGNORECASE)]
     if not lines:
         return None
+    if dated_first and not (_firm_line(lines[0]) or _organisation_line(lines[0])):
+        return firm_sender(pages)  # the line below a date line may be the reader or the subject
     msg = MESSAGE.match(lines[0])
     if msg:
         named = re.match(r"^([\w .&-]{2,30}):\s", lines[1]) if len(lines) > 1 else None

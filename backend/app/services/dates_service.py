@@ -608,6 +608,20 @@ def date_order_evidence(text: str) -> Optional[str]:
     return None
 
 
+# languages whose countries write the day first. English is written both ways; Chinese and Japanese write the year first.
+_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Arabic", "Persian")
+_ENGLISH = re.compile(r"(?<!\w)(?:the|and|your|please|dear|you|is)(?!\w)", re.IGNORECASE)
+
+
+def language_order(text: str) -> Optional[str]:
+    """"dmy" when the letter is written in a language that writes the day first and names no dollar (a Spanish letter from the
+    US or a French one from Canada may put the month first), else None: both readings are shown and the user chooses."""
+    if not text or re.search(r"\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
+        return None
+    from app.services.language_detect import language_of
+    return "dmy" if language_of(text) in _DAY_FIRST else None
+
+
 def ambiguous_readings(m, order_known: bool) -> Optional[dict]:
     """The two readings of a slash date like 03/04/2026 when nothing in the letter says which is meant, else None:
     {"dmy": "2026-04-03", "mdy": "2026-03-04"}. Never a guess: the caller shows both and the user chooses."""
@@ -943,8 +957,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     from app.services.solar_hijri import weekday_before, year_from
     sentences = _sentences(text)
     # order_hint: what the whole document says about slash dates, when text is only one page of it
+    order_hint = order_hint or date_order_evidence(text)
     order = order_hint or date_order(text)
-    order_known = order_hint is not None or date_order_evidence(text) is not None
+    order_known = order_hint is not None
+    by_language = not order_known and order == language_order(text)
     reference = reference or letter_day or date.today()
     back = 0 if letter_day else UNDATED_GRACE
     total = False  # the letter's total, looked up once when needed
@@ -1118,7 +1134,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                                  for k, v in nearest.items()} if notice else dict(nearest)
             if notice:
                 item.notice = notice
-            readings = ambiguous_readings(m, order_known)
+            # the language settles the order of a day the letter calls a deadline or an appointment; a day that stands there as a
+            # payment only because the sentence speaks of one ("remplace la facture du 12/11/2026") stays open
+            readings = ambiguous_readings(m, order_known or (by_language and (bool(by) or kind != "payment")))
             if readings and notice:  # both readings of the contract end, each counted back
                 readings = {k: minus_period(date.fromisoformat(v), notice["count"], notice["unit"]).isoformat()
                             for k, v in readings.items()}
