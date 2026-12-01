@@ -92,8 +92,11 @@ def in_thread(fn):
     return out
 
 
-def close_and_wait(out, server, level="confidential"):
+def close_and_wait(out, server, level="confidential", read=None):
     assert server.waiting.wait(5)
+    end = time.monotonic() + 10  # a slow PC: until the reader has what was sent
+    while read is not None and not read and time.monotonic() < end:
+        time.sleep(0.02)
     time.sleep(0.3)
     assert "at" not in out, "it still runs"
     t0 = time.monotonic()
@@ -110,7 +113,7 @@ def test_a_model_download_of_the_local_ollama_is_ended(net, monkeypatch, level):
     monkeypatch.setattr(service, "base_url", f"http://127.0.0.1:{s.port}")
     lines = []
     out = in_thread(lambda: [lines.append(json.loads(x)) for x in service.pull_model_stream("qwen3:4b")])
-    assert close_and_wait(out, s, level) is None
+    assert close_and_wait(out, s, level, read=lines) is None
     assert lines[0]["status"] == "pulling"
     assert "offline" in lines[-1]["error"].lower(), lines[-1]
     assert s.gone.wait(2), "Ollama sees that nobody waits: it stops its download"
@@ -127,7 +130,7 @@ def test_an_answer_of_an_online_provider_ends_with_a_clear_message(net):
         for x in llm.LLMService()._stream_openai_compatible(f"http://{OUTSIDE}:{s.port}/v1", "k", "m", []):
             got.append(x)
     out = in_thread(read)
-    e = close_and_wait(out, s)
+    e = close_and_wait(out, s, read=got)
     assert got == ["Hello"]
     assert isinstance(e, llm.LLMBackendError) and e.kind == "offline"
     assert s.gone.wait(2)
@@ -142,7 +145,7 @@ def test_a_stream_that_ends_by_closing_is_not_taken_for_complete(net, monkeypatc
         with netguard.get(f"http://{OUTSIDE}:{s.port}/", feature="cloud_llm", stream=True, timeout=30) as r:
             for chunk in r.iter_content(256):
                 got.append(chunk)
-    assert isinstance(close_and_wait(in_thread(read), s), netguard.OfflineBlocked)
+    assert isinstance(close_and_wait(in_thread(read), s, read=got), netguard.OfflineBlocked)
     assert sum(map(len, got)) == 1024, "everything had arrived: only the end came from closing"
 
 
