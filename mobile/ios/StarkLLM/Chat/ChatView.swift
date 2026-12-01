@@ -287,16 +287,22 @@ struct NoticeCard: View {
 
     var body: some View {
         if let notice = pc.notice {
-            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12)) { pc.notice = nil }
+            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12), again: pc.tryAgain) { pc.notice = nil }
         }
         if let info = pc.info {
             card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
         }
     }
 
-    private func card(_ text: String, image: String, color: Color, close: @escaping () -> Void) -> some View {
+    private func card(_ text: String, image: String, color: Color, again: (@MainActor () async -> Void)? = nil,
+                      close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
-            Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                if let again {
+                    Button("try_again") { Task { await again() } }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
+                }
+            }
             Spacer(minLength: 0)
             Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
                 .accessibilityLabel(Text("close"))

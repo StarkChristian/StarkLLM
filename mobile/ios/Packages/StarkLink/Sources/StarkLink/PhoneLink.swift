@@ -48,7 +48,7 @@ public actor PhoneLink {
         self.onRouteChanged = onRouteChanged
     }
 
-    /// how long a PC that took a read may take to begin its answer (the screens wait for it); tests make it short
+    /// the longest silence of the PC while it answers a read (ResponseHandler); tests make it short
     var readTimeout: TimeAmount = .seconds(30)
 
     func setReadTimeout(_ time: TimeAmount) { readTimeout = time }
@@ -91,6 +91,7 @@ public actor PhoneLink {
                                homeAgain: homeAgain)
         var last: Error?
         var otherDevice = false
+        var silent = false
         for way in order {
             guard let transport = transport(for: way) else { continue }
             let tries = request.method == .GET ? 2 : 1    // a read once more on the same way; never a question
@@ -119,6 +120,13 @@ public actor PhoneLink {
                         break
                     }
                     if case LinkError.fileUnreadable = error { throw error }
+                    // the PC is there and took the request: another way would meet the same PC. A read is asked once more.
+                    if outcome.wasSilent {
+                        if request.method != .GET || silent { throw APIError(.noAnswer, sent: request.method != .GET) }
+                        silent = true
+                        last = error
+                        continue
+                    }
                     last = error
                     if way == .direct { direct = nil }
                     // the request went out, then the connection broke: the PC may be working on it already. Only a
@@ -163,12 +171,14 @@ public actor PhoneLink {
         let (body, continuation) = AsyncThrowingStream<Data, Error>.makeStream()
         let pin = fingerprint
         let tls = self.tls
+        let handler = ResponseHandler(head: headPromise, continuation: continuation, reads: request.method == .GET,
+                                      readTimeout: readTimeout, outcome: outcome)
         do {
             try await channel.eventLoop.submit {
                 let sync = channel.pipeline.syncOperations
                 try sync.addHandler(PinnedTLS.handler(context: tls, pin: pin, outcome: outcome))
                 try sync.addHTTPClientHandlers()
-                try sync.addHandler(ResponseHandler(head: headPromise, continuation: continuation))
+                try sync.addHandler(handler)
             }.get()
             var head = HTTPRequestHead(version: .http1_1, method: request.method, uri: request.path)
             head.headers.add(name: "Host", value: hostHeader(way))
@@ -179,19 +189,19 @@ public actor PhoneLink {
             head.headers.add(name: "Content-Length", value: String(try request.contentLength()))
             let requestHead = head
             try await withTaskCancellationHandler {
-                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult)
+                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult) {
+                    channel.eventLoop.execute { handler.touch() }
+                }
             } onCancel: {
                 channel.close(promise: nil)
             }
             outcome.sent()
-            // a large model can take a while before the first word of an answer; what only reads does not take that long
-            let timer = channel.eventLoop.scheduleTask(in: request.method == .GET ? readTimeout : .minutes(5)) { channel.close(promise: nil) }
+            channel.eventLoop.execute { handler.touch() }
             let responseHead = try await withTaskCancellationHandler {
                 try await headPromise.futureResult.get()
             } onCancel: {
                 channel.close(promise: nil)
             }
-            timer.cancel()
             return LinkResponse(status: Int(responseHead.status.code), headers: responseHead.headers, body: body, channel: channel)
         } catch {
             channel.close(promise: nil)
@@ -202,7 +212,7 @@ public actor PhoneLink {
     /// Writes the request; a file goes piece by piece, each when the connection took the one before (so the relay's
     /// limit on waiting bytes is kept and the progress is real).
     private func write(_ request: LinkRequest, head: HTTPRequestHead, to channel: Channel,
-                       answered: EventLoopFuture<HTTPResponseHead>) async throws {
+                       answered: EventLoopFuture<HTTPResponseHead>, went: () -> Void) async throws {
         func part(_ data: Data) -> HTTPClientRequestPart { .body(.byteBuffer(channel.allocator.buffer(bytes: data))) }
         channel.write(HTTPClientRequestPart.head(head), promise: nil)
         if let data = request.body, !data.isEmpty { channel.write(part(data), promise: nil) }
@@ -221,6 +231,7 @@ public actor PhoneLink {
                 guard let data = next, !data.isEmpty else { break }
                 try Task.checkCancellation()
                 try await channel.writeAndFlush(part(data)).get()
+                went()
                 sent += data.count
                 request.onProgress?(min(1, Double(sent) / Double(total)))
             }
@@ -247,8 +258,15 @@ public actor PhoneLink {
 
     /// the body of a success, else the problem the PC named
     public func checked(_ request: LinkRequest) async throws -> Data {
-        let response = try await send(request)
-        let body = try await response.collect()
+        var (response, body) = (try await send(request), Data())
+        do {
+            body = try await response.collect()
+        } catch LinkError.noAnswer {
+            // silent in the middle of the answer; a read is asked once more
+            guard request.method == .GET else { throw APIError(.noAnswer, sent: true) }
+            response = try await send(request)
+            do { body = try await response.collect() } catch LinkError.noAnswer { throw APIError(.noAnswer) }
+        }
         guard response.isSuccess else {
             throw APIError(Problem.of(status: response.status, body: body),
                            "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")

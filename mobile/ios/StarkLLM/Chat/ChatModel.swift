@@ -33,7 +33,10 @@ final class ChatModel {
         do {
             show(try await pc.service.session(chatID: chatID))
         } catch {
-            pc.failed(error)
+            pc.failed(error) { [weak self] in
+                self?.pc.notice = nil
+                await self?.load()
+            }
         }
         loading = false
     }
