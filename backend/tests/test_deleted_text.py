@@ -219,6 +219,18 @@ def test_the_product_asks_for_it(tmp_path, monkeypatch):
         assert "note_deleted" in before[-400:], module.__name__
 
 
+def test_what_is_deleted_only_at_the_next_start_is_cleaned_at_the_one_after(tmp_path):
+    """index_deletions: the clean-up comes before it in the start sequence and notes that all is clean."""
+    folder = str(tmp_path / "c")
+    engine(folder, f"fill(space('user_1_workspace_7'), '{SPACE}', 20); fill(space('user_1_workspace_8'), '{OTHER}', 20); "
+           f"from app.core import index_deletions; index_deletions.note({folder!r}, 'user_1_workspace_7')")
+    assert clean_at_start(folder) == "done" and not chroma_clean.needed(folder)
+    engine(folder, f"from app.core import index_deletions; assert index_deletions.settle({folder!r}, client, None) == 0")
+    assert chroma_clean.needed(folder) and traces(folder, f"letter {SPACE}")
+    same_after_cleaning(folder)
+    assert traces(folder, SPACE) == []
+
+
 def test_many_collections_are_the_same_before_and_after(tmp_path):
     engine(tmp_path / "c", f"""
 import random
