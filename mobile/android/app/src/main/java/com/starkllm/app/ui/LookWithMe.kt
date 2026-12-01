@@ -104,7 +104,7 @@ internal fun LookCard(state: UiState, vm: AppViewModel, goal: String) {
             } else {
                 val left = ((look.endsAt - now).coerceAtLeast(0) + 999) / 1000
                 Text(
-                    stringResource(R.string.look_time_left, Words.number((left / 60).toString(), locale), Words.number((left % 60).toString().padStart(2, '0'), locale)),
+                    stringResource(R.string.look_time_left, Words.number((left / 60).toString(), locale), Words.number((left % 60 / 10).toString(), locale) + Words.number((left % 10).toString(), locale)),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 when (look.phase) {
@@ -158,7 +158,8 @@ private fun noteText(note: LookUi.Note) = when (note) {
 @Composable
 private fun MarkedPicture(jpeg: ByteArray, box: LookBox?) {
     val bitmap = remember(jpeg) { runCatching { BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) }.getOrNull() } ?: return
-    val marker = MaterialTheme.colorScheme.error
+    // a strong red with a white edge: seen on light and on dark pictures, in every theme of the app
+    val marker = Color(0xFFD32F2F)
     Image(
         bitmap.asImageBitmap(),
         contentDescription = stringResource(R.string.look_marker),
