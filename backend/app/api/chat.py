@@ -333,7 +333,8 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
     number and the amount was left out, and of a letter the question named the address and the bank account remained
     ("06 names no amount and no date"). A replaced letter the question names stays complete and is marked
     ("replaced_named"). Returns the new list."""
-    from app.services.corrections import INDEX_WORDS, correction, lists_several, replaces, letter, replaces_passage
+    from app.services.corrections import (INDEX_WORDS, LEAVES_IT_DUE, correction, lists_several, replaces_letter,
+                                          replaces_passage)
     if not results:
         return results
     try:
@@ -356,9 +357,10 @@ def _mark_replaced(results, workspace_id: int, user_id: int, message: str = ""):
                 if _source_of(n) == source:
                     continue
                 # a list of several bills (a statement, a reminder) is not one of them: only its passage is judged
-                if whole and not lists_several(whole, other) and replaces(letter(other), letter(whole)):
-                    return n, True
-                if replaces_passage(n["content"], passage):
+                if whole and not lists_several(whole, other):
+                    if replaces_letter(other, whole):
+                        return n, True
+                elif not LEAVES_IT_DUE.search(other) and replaces_passage(n["content"], passage):
                     return n, False
             return None, False
 
@@ -2236,7 +2238,7 @@ LANGUAGE & WRITING QUALITY
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
-        _passages = "\n\n".join(p for p in (ws_context, kb_context) if p)
+        _passages = corrections.strip_void("\n\n".join(p for p in (ws_context, kb_context) if p))
         _answer_code = answer_language_code(_tool_question or req.message, req.language)
         _top_source = (ws_sources or kb_sources or [None])[0]
         _known_results = answer_guard.known_tool_results(messages)
@@ -2278,7 +2280,7 @@ LANGUAGE & WRITING QUALITY
                         full_response += out
                         yield out
                 except Exception as e:
-                    out = clean.sanitizer.finish()
+                    out = clean.sanitizer.feed(clean.notes.finish()) + clean.sanitizer.finish()
                     if clean.guard:
                         out = clean.guard.feed(out) + clean.guard.finish()
                     if out:
@@ -2360,8 +2362,8 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang,
-                                          _passages)
+                content = sanitize_answer(corrections.strip_void(llm_response.get("message", {}).get("content", "")),
+                                          _instructions, _lang, _passages)
                 guard = _tool_guard()
                 if guard:
                     content = (guard.feed(content) + guard.finish()).strip()

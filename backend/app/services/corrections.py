@@ -23,6 +23,7 @@ from typing import List, Optional, Sequence, Set
 
 from app.services.dates_service import AMOUNT, _first_date, date_order, find_dates, letter_date, sender
 from app.services.document_checks import sender_key
+from app.services.language_detect import main_script
 from app.services.locale_rules import rule
 
 CORRECTION = re.compile(rf"(?<!\w)(?:{rule('correction')})(?!\w)", re.IGNORECASE)
@@ -264,9 +265,102 @@ def void_facts(whole: str, limit: int = 3):
     return amounts, deadlines
 
 
+# the notes above as a model may write them again, and the mark behind a label (chat._ws_passage)
+_NOTES = re.compile(r"[ \t ]*\[\s*replaced\s*:\s*no\s+longer\s+(?:due|applies)\s*\]"
+                    r"|[ \t ]*\(\s*replaced\s+by\s[^\n]{1,300}?,\s*no\s+longer\s+valid\s*:\s*nothing\s+in\s+it\s+is\s+to\s+be"
+                    r"\s+paid\s+or\s+done\s*\)", re.IGNORECASE)
+_NOTE_STARTS = tuple(re.sub(r"\s+", "", x).lower() for x in (VOID_AMOUNT, VOID_DATE, "(replaced by "))
+_MARK_END = re.compile(r"\(replacedby.*,nolongervalid:nothinginitistobepaidordone\)")
+_HELD = 400  # the longest piece of an answer that is held back because it may still become a note
+
+
 def strip_void(text: str) -> str:
-    """The text without the notes of mark_void (an answer, before its quotations are compared with the letter)."""
-    return (text or "").replace(VOID_AMOUNT, "").replace(VOID_DATE, "")
+    """The text without the notes of mark_void and the mark of a replaced letter: they are for the model only."""
+    return _NOTES.sub("", text or "")
+
+
+def _may_become_a_note(piece: str) -> bool:
+    flat = re.sub(r"\s+", "", piece).lower()
+    if any(start.startswith(flat) for start in _NOTE_STARTS):
+        return True
+    return flat.startswith("(replacedby") and "\n" not in piece.strip() and len(piece) < _HELD and not _MARK_END.match(flat)
+
+
+class VoidNotes:
+    """Takes the notes out of a streamed answer, however the chunks cut them: feed() per chunk, finish() at the end."""
+
+    def __init__(self):
+        self.buf = ""
+
+    def feed(self, chunk: str) -> str:
+        text = strip_void(self.buf + (chunk or ""))
+        at = len(text)
+        for i, ch in enumerate(text):
+            if ch in "[(" and len(text) - i < _HELD and _may_become_a_note(text[i:]):
+                at = i
+                break
+        # the space in front of a note goes with it
+        while at and text[at - 1] in " \t ":
+            at -= 1
+        self.buf = text[at:]
+        return text[:at]
+
+    def finish(self) -> str:
+        rest, self.buf = strip_void(self.buf), ""
+        # a note the model did not finish
+        unfinished = re.match(r"[ \t\u00a0]*(?:\[\s*replaced\s*:|\(\s*replaced\s+by\s[^\n]*,\s*no\s+longer\s+valid)", rest, re.IGNORECASE)
+        return "" if unfinished else rest
+
+
+# a letter that names an earlier bill next to a word of correction and yet leaves it due: a part is credited, it is paid in
+# instalments, or the letter says itself that the bill stays (only then: "Ihr Vertrag bleibt unverändert" says nothing)
+_BILL = (r"(?:rechnung|abrechnung|betrag|forderung|rechnungsbetrag|invoice|bill|amount|facture|montant|factura|importe|"
+         r"fattura|bolletta|importo|fatura|tutar)")
+LEAVES_IT_DUE = re.compile(
+    r"(?<!\w)(?:teilgutschrift|teilweise gutgeschrieben|teilkorrektur|ratenplan|ratenzahlung\w*|ratenvereinbarung|"
+    r"partial(?:ly)? credit\w*|part credit|instal?lment plan|pay(?:ment)? (?:in|by) instal?lments|payment plan|"
+    r"avoir partiel|échéancier|paiement échelonné|abono parcial|plan de pagos|pago a plazos|"
+    r"nota di credito parziale|piano di rateizzazione|rateizzazione|kısmi iade|taksit(?:lendirme)? planı|taksitlendirme)(?!\w)"
+    rf"|(?<!\w)\w*{_BILL}\w*\b[^.\n]{{0,80}}?\b(?:bleib\w+|remains?|stays?|reste|permanece|sigue siendo|resta|rimane)\b[^.\n]{{0,40}}?"
+    r"(?:bestehen|gültig|fällig|unverändert|unchanged|due|payable|valid|due|inchangée?|valable|exigible|sin cambios|válid[ao]|"
+    r"invariat[ao]|valid[ao]|dovut[ao])"
+    rf"|(?<!\w)\w*{_BILL}\w*\b[^.\n]{{0,40}}?\b(?:değişmedi|geçerliliğini korur|aynen geçerlidir)", re.IGNORECASE)
+
+
+# a bill is replaced, not something else that is named next to a bill ("ersetzt die Zahlungsfrist der Rechnung …", "Korrektur
+# der Anschrift auf der Rechnung …", "replaces payment by card for invoice …"): the verb and the bill stand together
+_DET = (r"(?:die|das|den|der|unsere[nrs]?|ihre[nrs]?|dieser?|bisherige[nrs]?|vorherige[nrs]?|frühere[nrs]?|alte[nrs]?|"
+        r"fehlerhafte[nrs]?|falsche[nrs]?|ursprüngliche[nrs]?|vorangegangene[nrs]?|vorläufige[nrs]?|"
+        r"the|our|your|any|all|previous|earlier|original|incorrect|old|last|prior|former|"
+        r"la|le|les|notre|votre|el|los|las|nuestra|su|il|lo|i|gli|nostra|vostra|précédente?|anterior|precedente)")
+REPLACES_BILL = re.compile(
+    rf"(?<!\w)(?:ersetzt|ersetzen)\s+(?:{_DET}\s+){{0,3}}\w*(?:rechnung|abrechnung|bescheid)\b"
+    rf"|(?<!\w)(?:replac(?:es|ing)|supersed(?:es|ing))\s+(?:and\s+(?:cancels|replaces)\s+)?(?:{_DET}\s+){{0,3}}(?:\w+\s+)?"
+    r"(?:bill|invoice|statement)\b"
+    rf"|(?<!\w)(?:annule(?:\s+et\s+remplace)?|remplace)\s+(?:{_DET}\s+){{0,3}}(?:facture|relevé)\b"
+    rf"|(?<!\w)(?:sustituye|reemplaza|anula)(?:\s+y\s+(?:sustituye|reemplaza|anula))?\s+(?:a\s+)?(?:{_DET}\s+){{0,3}}(?:factura|recibo)\b"
+    rf"|(?<!\w)(?:sostituisce|annulla)(?:\s+e\s+(?:sostituisce|annulla))?\s+(?:{_DET}\s+){{0,3}}(?:bolletta|fattura)\b"
+    r"|(?<!\w)fatura\w*\s+yerine\s+geç", re.IGNORECASE)
+
+
+def replaces_letter(new_text: str, old_text: str) -> bool:
+    """For two whole letters (the chat, which then calls the amounts of the old one no longer due): does the correction
+    new_text replace the letter old_text? Stricter than replaces(): the new letter calls itself a corrected bill or says
+    that it replaces a bill (in Latin script, whose words these are), it does not leave the old one due, and when it names
+    a number, a letter of the same sender and day with another number of that form is not meant."""
+    flat = _flat(new_text)
+    if LEAVES_IT_DUE.search(flat):
+        return False
+    if main_script(flat) == "Latin" and not (CORRECTED_LETTER.search(flat) or REPLACES_BILL.search(re.sub(r"\s+", " ", flat))):
+        return False
+    new, old = letter(new_text), letter(old_text)
+    if not replaces(new, old):
+        return False
+    c = new.correction
+    if c.refs & old.refs:
+        return True
+    forms = {re.sub(r"\d", "0", r) for r in c.refs}
+    return not any(re.sub(r"\d", "0", r) in forms for r in old.refs)
 
 
 def lists_several(old_text: str, new_text: str) -> bool:
