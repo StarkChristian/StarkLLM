@@ -695,7 +695,7 @@ def same_name(a: str, b: str) -> bool:
         last, row = row, [i]
         for j, y in enumerate(b, 1):
             row.append(min(last[j] + 1, row[-1] + 1, last[j - 1] + (x != y)))
-    return min(len(a), len(b)) >= 8 and row[-1] <= max(len(a), len(b)) // 10
+    return row[-1] <= max(len(a), len(b)) // 10
 
 
 def compare(facts: dict, fields: Optional[dict], pages: Dict[int, str]) -> List[dict]:
