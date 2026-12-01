@@ -1,4 +1,9 @@
 .banner {
-  display: flex; align-items: center; gap: 8px; padding: 6px 14px; flex-shrink: 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 14px; flex-shrink: 0;
   background: var(--bg-active); border-bottom: 1px solid var(--accent); color: var(--text-primary); font-size: 0.82rem;
+}
+.banner > span { flex: 1 1 240px; min-width: 0; }
+.link {
+  background: none; border: 0; padding: 2px 6px; min-height: 24px; color: inherit; font: inherit; font-weight: 600;
+  text-decoration: underline; cursor: pointer;
 }

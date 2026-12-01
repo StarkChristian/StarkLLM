@@ -1,7 +1,7 @@
 """Settings > Privacy: the fully offline switch and the list of outgoing connections (roadmap phase 3)."""
 import csv
 import io
-from typing import Literal
+from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.responses import Response
@@ -12,6 +12,7 @@ from app.api.system import is_admin
 from app.core import netguard, netlevel
 from app.db import models
 from app.db.session import get_db
+from app.services import what_works
 
 router = APIRouter()
 
@@ -86,6 +87,14 @@ def put_level_desktop(body: DesktopLevelSwitch, x_desktop_key: str = Header(defa
         raise HTTPException(status_code=403, detail="Not allowed")
     netguard.set_level(body.level, set_by=None, only_tighter=body.tighten)
     return _switched()
+
+
+@router.get("/what-works")
+def what_works_now(level: Optional[Literal["connected", "home", "confidential"]] = None,
+                   language: str = Query("en", pattern="^[a-zA-Z-]{2,12}$"), desktop: bool = True,
+                   current_user: models.User = Depends(get_current_user)):
+    """What works at the level in force (or at another one, to look before closing), and what is missing on this PC."""
+    return what_works.overview(level, language, desktop)
 
 
 @router.get("/network-log")

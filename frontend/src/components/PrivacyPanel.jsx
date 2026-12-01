@@ -6,6 +6,7 @@ import { count } from '../utils/locale';
 import { readOffline, setOffline, lastStopped, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
+import WhatWorks from './WhatWorks';
 
 // Settings > Privacy & network (roadmap phase 3, "provable privacy"): the fully offline switch and the list of every
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
@@ -166,6 +167,8 @@ export default function PrivacyPanel({ token }) {
       {offline && (
         <p className={styles.notice}><WifiOff size={14} /> {t('The first start needs internet once, to download the engine and an AI model. Do this before you turn the switch on.')}</p>
       )}
+
+      {offline !== null && <WhatWorks token={token} offline={offline} />}
 
       <h3 className={styles.sub}>{t('Connections')}</h3>
       <p className={styles.summary}>

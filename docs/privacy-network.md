@@ -126,6 +126,8 @@ rules are in `backend/app/core/netlevel.py` and `desktop/netlevel.js`; one table
 - The socket layer also checks datagrams. An Ollama the administrator set to another machine counts as that machine
   (home network or internet): it is listed (feature `ollama`) and refused when the level is closed. Loopback, the Docker
   host, an address of this PC and, for an engine in a container, a neighbour on Docker's network count as this PC.
+- Settings > Privacy & network shows what works at the level in force and what is missing on this PC; while connected, it
+  shows the same for the closed level (`GET /api/v1/privacy/what-works`, table in `backend/app/services/what_works.py`).
 - `privacy.json` keeps `"offline": true` at every level but connected, so an older version stays closed after a
   downgrade. `STARKLLM_NETWORK=connected|home|confidential` sets the level at start, `STARKLLM_OFFLINE=1` alone means
   confidential; neither of them opens a level that was saved as closed.
