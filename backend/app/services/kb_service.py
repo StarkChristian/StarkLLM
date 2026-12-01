@@ -596,9 +596,9 @@ class KBService:
         try:
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
+            unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
             metadatas = []
             ids = []
-            unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
             file_prefix = hashlib.md5(file_path.encode()).hexdigest()[:8]
             base_meta = {
                 "source": "knowledge_base",
