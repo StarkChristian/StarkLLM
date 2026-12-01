@@ -1927,6 +1927,7 @@ export default function App() {
           onDeleteDocument={handleDeleteDocument}
           onUpload={handleFileUpload}
           onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
+          onOpenSettings={() => { setShowDocManager(false); setActiveView('settings'); }}
           token={token}
         />
       )}

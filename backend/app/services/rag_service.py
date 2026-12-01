@@ -131,23 +131,6 @@ OTHER_STOP_WORDS ={
 "een","het","de","en","of","maar","niet","is","zijn","was","hebben","dat","wie","wat","wanneer","hoe","waarom","waar","mijn","ik","je",
 }
 
-# Asked of the vision model for a scanned page OCR could not read (forms, certificates, handwriting).
-SCANNED_FORM_PROMPT = (
-    "This is a scanned page from a PDF document. "
-    "It may be a filled form, certificate, or template. "
-    "Please extract the content carefully, paying special attention "
-    "to the difference between the original template text (e.g., "
-    "placeholders, labels) and the actual filled-in values. "
-    "Identify and structure key information: "
-    "1. Clearly separate the template structure from the filled content. "
-    "2. Prioritize extracting the filled-in values (e.g., names, dates, "
-    "addresses, company names, signatures). "
-    "3. If fields use different font sizes, handwriting, or colors, "
-    "pay special attention to those areas as they are usually the filled values. "
-    "4. Provide a structured summary focusing on what was actually entered "
-    "into the document, followed by a detailed transcription."
-)
-
 
 def _cosine (a ,b )->Optional [float ]:
     try :
@@ -157,6 +140,9 @@ def _cosine (a ,b )->Optional [float ]:
         return dot /(na *nb )if na and nb else None 
     except (TypeError ,ValueError ):
         return None 
+
+
+MODEL_PASSAGE_CHARS =1500
 
 
 def ocr_languages_used ()->str :
@@ -347,9 +333,7 @@ class RAGService :
                     else:
                         # a scan: OCR, or the vision model when OCR finds no readable text
                         try:
-                            scanned = ocr_service.text_of_scanned_pdf_page(
-                                page, page_num, vision_prompt=SCANNED_FORM_PROMPT
-                            )
+                            scanned = ocr_service.text_of_scanned_pdf_page(page, page_num)
                         except Exception as ocr_err:
                             logger.error(
                                 f"RAG: OCR/Vision fallback failed for page {page_num}: {ocr_err}"
@@ -377,7 +361,7 @@ class RAGService :
                         chunks, metadatas, ids, picture, file_path,
                         f"{prefix}_{basename}" + (f"_p{picture.page}" if several else ""), place,
                         page=picture.page if several else None, vision_type="image_description",
-                        vision_locator=place,
+                        vision_locator=f"{place} (Vision)",
                     )
 
             # ---------------------------------------------------------------- Plain text / Markdown
@@ -615,6 +599,12 @@ class RAGService :
             raise ValueError (f"No text content could be extracted from '{basename }'")
         return chunks ,metadatas ,ids 
 
+    def model_parts (self ,text :str )->List [str ]:
+        """What a vision model wrote about a page, as passages: a description stays whole, a transcribed page is cut."""
+        if len (text )<=MODEL_PASSAGE_CHARS :
+            return [text ]
+        return [p .strip ()for p in self ._semantic_chunk_text (text )if p .strip ()]or [text ]
+
     def _add_picture_text (
     self ,chunks ,metadatas ,ids ,picture ,file_path :str ,id_base :str ,place :str ,
     page :Optional [int ]=None ,vision_type :str ="image_description",vision_locator :str =None ,
@@ -623,11 +613,16 @@ class RAGService :
         base ={"source":file_path }
         if page is not None :
             base ["page"]=page
+        if picture .script :
+            base ["picture_script"]=picture .script
         if picture .method =="vision":
-            chunks .append (picture .text )
-            metadatas .append ({**base ,"type":vision_type ,"locator":vision_locator or place ,"chunk":1 })
-            ids .append (f"{id_base }_vision")
-            return 1
+            # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+            parts =self .model_parts (picture .text )
+            for idx ,part in enumerate (parts ):
+                chunks .append (part )
+                metadatas .append ({**base ,"type":vision_type ,"locator":vision_locator or place ,"chunk":idx +1 })
+                ids .append (f"{id_base }_vision"+(f"_{idx }"if len (parts )>1 else ""))
+            return len (parts )
         added =0
         for idx ,chunk in enumerate (self ._semantic_chunk_text (picture .text )):
             if chunk .strip ():

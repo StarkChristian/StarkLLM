@@ -540,11 +540,17 @@ class KBService:
         base = dict(base_meta)
         if page is not None:
             base["page"] = page
+        if picture.script:
+            base["picture_script"] = picture.script
         if picture.method == "vision":
-            count += 1
-            chunks.append(picture.text)
-            metadatas.append({**base, "chunk_index": count, "locator": vision_locator or place})
-            ids.append(f"{id_base}_vis")
+            parts = rag_service.model_parts(picture.text)
+            for idx, part in enumerate(parts):
+                count += 1
+                chunks.append(part)
+                # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+                metadatas.append({**base, "chunk_index": count, "type": "image_description" if page is None else "vision_fallback",
+                                  "locator": vision_locator or place})
+                ids.append(f"{id_base}_vis" + (f"_{idx}" if len(parts) > 1 else ""))
             return count
         for idx, chunk in enumerate(rag_service._semantic_chunk_text(picture.text)):
             if chunk.strip():
@@ -729,7 +735,7 @@ class KBService:
                     count = self._add_picture_text(
                         chunks, metadatas, ids, picture, base_meta,
                         f"kb_doc_{document_id}_{file_prefix}" + (f"_p{picture.page}" if several else ""), place,
-                        count, page=picture.page if several else None, vision_locator=place,
+                        count, page=picture.page if several else None, vision_locator=f"{place} (Vision)",
                     )
 
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
