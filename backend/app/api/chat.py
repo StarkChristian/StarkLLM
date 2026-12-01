@@ -416,7 +416,7 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     A question about what to pay or what is due over all letters ("What do I have to pay by the end of the year?")
     gets every letter with its amounts, dates, status and scam flag (payments_overview.overview_block); its letters
     are returned so they become sources of the answer. Any other date question gets the dates list."""
-    from app.api.dashboard import HOME_PAST_DAYS, document_dates
+    from app.api.dashboard import HOME_PAST_DAYS, document_dates, index_state
     asked = asked_period(message, today or date.today()) if payment_question and message else None
     # "Was musste ich im Oktober zahlen?": the dates of that month are read too, also the ones marked done
     more = ({"with_overdue": True, "past_days": max(HOME_PAST_DAYS, (date.today() - asked[0]).days if asked else 0)}
@@ -426,6 +426,13 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     except Exception as e:
         logger.warning(f"dates for the prompt skipped: {e}")
         return "", []
+    if index_state(items)["state"] != "ok":
+        # never "nothing is due" when the letters could not be read
+        unread = index_state(items)["documents"]
+        return (f"\nTHE SEARCH INDEX COULD NOT BE READ: the dates and amounts of {unread} document(s) are not known now. "
+                "If the user asks what is due or what to pay, say that StarkLLM cannot read its search index at the "
+                "moment, that the list would be incomplete, and that closing and opening StarkLLM may help. Never say "
+                "that nothing is due.\n"), []
     today = today or engine_today
     rows = letter_rows(items, dates)
     # "Wie viel muss ich ans Finanzamt nachzahlen und bis wann?": only the dates of the letters the question names
@@ -1402,6 +1409,8 @@ async def chat(
         # ---- Concurrent Data Fetching (RAG, Web, Memory)
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
 
+        search_status = {}     # what did not work in the search (rag_service.query_merged)
+
         async def fetch_rag():
             summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
             if not (is_rag_intent or matched_filepaths or docs_available):
@@ -1449,6 +1458,7 @@ async def chat(
                     # a question in another script than the documents is also searched in their language, translated
                     # by the chat model (services/query_bridge.py); only a local model, never a cloud provider's
                     translate_model=translate_model,
+                    status=search_status,
                 )
                 
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
@@ -2065,6 +2075,11 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        if search_status.get("embedding_failed") or search_status.get("search_failed"):
+            # a busy PC is no reason for "not in your documents"
+            reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
+                            "not answer the question, do not say that the documents do not contain it: say that the search "
+                            "did not work fully this time and that the user can ask again in a moment.")
         if web_empty:
             # the last thing a small model reads before it answers (round 5: it named only the documents)
             reminder.append(("The web search did not work this time (the search services did not answer). If the documents "

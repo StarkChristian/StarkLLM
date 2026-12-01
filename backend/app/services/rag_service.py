@@ -1,12 +1,14 @@
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
+import requests
 import os 
 import re 
 import math 
 import hashlib 
 import unicodedata 
 from collections import Counter 
-import tempfile 
-import logging 
+import tempfile
+import threading
+import logging  
 from typing import List ,Dict ,Any ,Tuple ,Optional 
 from html .parser import HTMLParser 
 from app .core .chroma_store import open_chroma 
@@ -31,6 +33,21 @@ try :
     from flashrank import Ranker ,RerankRequest 
 except ImportError :
     Ranker ,RerankRequest =None ,None 
+
+WRITE_BATCH =5000 # passages per write
+MOVE_BATCH =200 # passages embedded at once when a collection moves to another embedding model
+NEW_MODEL ,OLD_MODEL ="__newmodel","__oldmodel"
+
+
+class EmbeddingModelChanged (ValueError ):
+    """The search index was made with another embedding model. Shown next to the document (describe_indexing_error)."""
+
+    def __init__ (self ,have :int ,got :int ):
+        super ().__init__ (
+        f"The search index was made with another embedding model ({have } numbers per passage, now {got }), so this "
+        "document was not added. Nothing else was changed. Choose the earlier embedding model again, or press Re-index "
+        "on this document: then all documents here are moved to the new model.")
+
 
 def reranker_dir ()->str :
     shipped =os .environ .get ("STARKLLM_RERANKER_DIR")
@@ -200,8 +217,10 @@ class HTMLTextExtractor (HTMLParser ):
 class RAGService :
     def __init__ (self ):
         self .chroma_client =open_chroma (settings .CHROMA_PERSIST_DIRECTORY )
-        self .embedding_model =settings .DEFAULT_EMBEDDING_MODEL 
-        self .ranker =None 
+        self .embedding_model =settings .DEFAULT_EMBEDDING_MODEL
+        self ._index_lock =threading .RLock ()# one write at a time: none may land in a collection that is being exchanged
+        self ._moves_checked =None
+        self .ranker =None  
         if Ranker :
             try :
                 # the engine image ships the model (Dockerfile); elsewhere it is fetched once into data/models
@@ -229,14 +248,14 @@ class RAGService :
         from app .services .household import storage_owner
         user_id =storage_owner (workspace_id ,user_id )
         name =f"user_{user_id }_workspace_{workspace_id }"
-        return protect_collection (self .vector_client ().get_or_create_collection (name =name ))
+        return protect_collection (self ._index_client ().get_or_create_collection (name =name ))
 
     def get_kb_collection_name (self ,user_id :int )->str :
         return f"user_{user_id }_knowledge_base"
 
     def get_or_create_kb_collection (self ,user_id :int ):
         name =self .get_kb_collection_name (user_id )
-        return protect_collection (self .vector_client ().get_or_create_collection (name =name ))
+        return protect_collection (self ._index_client ().get_or_create_collection (name =name ))
 
     def get_document_preview(self, collection, filepath: str) -> str:
         """Fetches the first few chunks of a document to serve as a preview."""
@@ -615,39 +634,14 @@ class RAGService :
                 added +=1
         return added
 
-    def _embed_and_store (self ,collection ,chunks ,metadatas ,ids ,label :str ):
-        """Embed a list of chunks and upsert them into a ChromaDB collection."""
+    def _embed_and_store (self ,collection ,chunks ,metadatas ,ids ,label :str ,rebuild :bool =False ):
+        """Embed a list of chunks and put them in place of what the collection has of this document."""
         if not chunks :
             logger.info (f"RAG: No chunks to store for {label }")
-            return 
+            return
         embeddings =llm_service .generate_embeddings_batch (self .embedding_model ,chunks )
-        try:
-            collection.add(
-                documents=chunks,
-                embeddings=embeddings,
-                metadatas=metadatas,
-                ids=ids,
-            )
-        except Exception as add_err:
-            if "dimension" in str(add_err).lower():
-                logger.warning(
-                    f"RAG: Dimension mismatch for collection '{collection.name}' ({add_err}). "
-                    f"Recreating collection to match new embedding model dimensions..."
-                )
-                col_name = collection.name
-                self.vector_client().delete_collection(col_name)
-                collection = protect_collection(self.vector_client().get_or_create_collection(
-                    name=col_name,
-                    metadata={"hnsw:space": "cosine"}
-                ))
-                collection.add(
-                    documents=chunks,
-                    embeddings=embeddings,
-                    metadatas=metadatas,
-                    ids=ids,
-                )
-            else:
-                raise
+        collection =self .replace_passages (
+        collection ,{"source":metadatas [0 ]["source"]},chunks ,embeddings ,metadatas ,ids ,rebuild =rebuild )
         logger.info (
         f"RAG: Stored {len (chunks )} chunk(s) in '{collection .name }'. "
         f"Collection now has {collection .count ()} item(s)."
@@ -656,15 +650,138 @@ class RAGService :
             dim =len (embeddings [0 ])if isinstance (embeddings [0 ],(list ,tuple ))else "?"
             logger.info (f"RAG: Embedding dimension: {dim }")
 
+    # --- writing passages ---------------------------------------------------------------------------------------
+
+    def _batch_size (self )->int :
+        """How many passages one write may have (ChromaDB refuses more than about 5400 at once)."""
+        try :
+            return max (1 ,min (int (self .vector_client ().get_max_batch_size ()),WRITE_BATCH ))
+        except Exception :
+            return WRITE_BATCH
+
+    def _write_batches (self ,collection ,chunks ,embeddings ,metadatas ,ids ):
+        step =self ._batch_size ()
+        for i in range (0 ,len (ids ),step ):
+            collection .upsert (
+            documents =chunks [i :i +step ],embeddings =embeddings [i :i +step ],
+            metadatas =metadatas [i :i +step ],ids =ids [i :i +step ])
+
+    @staticmethod
+    def _dimension (collection )->Optional [int ]:
+        """How many numbers a passage of the collection has; None when it is empty."""
+        got =collection .get (limit =1 ,include =["embeddings"]).get ("embeddings")
+        return len (got [0 ])if got is not None and len (got )else None
+
+    def replace_passages (self ,collection ,mine :dict ,chunks ,embeddings ,metadatas ,ids ,rebuild :bool =False ):
+        """Put a document's passages (mine: the filter that finds its old ones) into a collection. The old passages go
+        only now, when the new ones are embedded. Returns the collection they are in.
+
+        Vectors of another length (another embedding model) do not fit into the collection. It is never emptied for
+        that: this document fails with a reason (EmbeddingModelChanged) and everything else stays as it is. With
+        rebuild (the user pressed "Re-index") all passages of the collection are embedded with the new model into a new
+        collection, which takes the place of the old one when it is complete."""
+        with self ._index_lock :
+            have ,got =self ._dimension (collection ),len (embeddings [0 ])
+            if have is not None and have !=got :
+                (field ,value ),=mine .items ()
+                others =collection .get (where ={field :{"$ne":value }},limit =1 ,include =[]).get ("ids")
+                if not others :
+                    collection =self ._recreate (collection )# nothing of any other document is in it
+                elif rebuild :
+                    collection =self ._move_to_current_model (collection )
+                else :
+                    raise EmbeddingModelChanged (have ,got )
+            if collection .count ():
+                collection .delete (where =mine )
+            try :
+                self ._write_batches (collection ,chunks ,embeddings ,metadatas ,ids )
+            except Exception as e :
+                # ChromaDB remembers the vector length of a collection that is empty by now
+                if "dimension"not in str (e ).lower ()or collection .count ():
+                    raise
+                collection =self ._recreate (collection )
+                self ._write_batches (collection ,chunks ,embeddings ,metadatas ,ids )
+            return collection
+
+    def _recreate (self ,collection ):
+        """A new collection in place of an empty one (or one with only the passages that are replaced now)."""
+        name ,metadata =collection .name ,collection .metadata
+        logger .warning (f"RAG: '{name }' gets a new vector length; it holds no other document")
+        self .vector_client ().delete_collection (name )
+        return protect_collection (self .vector_client ().create_collection (name =name ,metadata =metadata ))
+
+    def _move_to_current_model (self ,collection ):
+        """All passages of a collection, embedded with the current model into a new collection with the same settings.
+        The old one is exchanged only when the new one is complete, and
+        deleted after that; a failure before leaves it as it is."""
+        client ,name =self .vector_client (),collection .name
+        logger .warning (f"RAG: '{name }' is moved to the embedding model '{self .embedding_model }'")
+        try :
+            client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
+        except Exception :
+            pass
+        new =protect_collection (client .create_collection (name =name +NEW_MODEL ,metadata =collection .metadata ))
+        try :
+            ids =collection .get (include =[])["ids"]
+            for i in range (0 ,len (ids ),MOVE_BATCH ):
+                got =collection .get (ids =ids [i :i +MOVE_BATCH ],include =["documents","metadatas"])
+                vectors =llm_service .generate_embeddings_batch (self .embedding_model ,got ["documents"])
+                new .upsert (documents =got ["documents"],embeddings =vectors ,metadatas =got ["metadatas"],ids =got ["ids"])
+            kept =set (collection .get (include =[])["ids"])
+            gone =[i for i in ids if i not in kept ]# deleted by the user in the meantime
+            if gone :
+                new .delete (ids =gone )
+            if new .count ()!=len (ids )-len (gone ):
+                raise RuntimeError (f"The new search index of '{name }' is incomplete; the old one is still in use.")
+        except Exception :
+            try :
+                client .delete_collection (name +NEW_MODEL )
+            except Exception as e :
+                logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
+            raise
+        collection .modify (name =name +OLD_MODEL )
+        new .modify (name =name )
+        client .delete_collection (name +OLD_MODEL )
+        return protect_collection (client .get_collection (name ))
+
+    def _finish_moves (self ,client ):
+        """Once per start, before the first use: an exchange of two collections that was cut off. The old collection goes
+        only when the new one is in its place with at least as many passages; otherwise it gets its name back."""
+        store =getattr (client ,"store",None )# the encrypted index: without decrypting every collection
+        names =set (store .list_names ()if store else [getattr (c ,"name",c )for c in client .list_collections ()])
+        for old in [n for n in names if n .endswith (OLD_MODEL )]:
+            name =old [:-len (OLD_MODEL )]
+            if name not in names :
+                client .get_collection (old ).modify (name =name )
+            elif client .get_collection (name ).count ()>=client .get_collection (old ).count ():
+                client .delete_collection (old )
+        for new in [n for n in names if n .endswith (NEW_MODEL )]:
+            client .delete_collection (new )
+
+    def _index_client (self ):
+        client =self .vector_client ()
+        if self ._moves_checked is not client :
+            with self ._index_lock :
+                if self ._moves_checked is not client :
+                    try :
+                        self ._finish_moves (client )
+                    except ProtectionLocked :
+                        raise
+                    except Exception as e :
+                        logger .error (f"RAG: could not check the search index for an exchange that was cut off: {e }")
+                    self ._moves_checked =client
+        return client
+
             # ------------------------------------------------------------------
             # Public indexing methods
             # ------------------------------------------------------------------
 
-    def add_document (self ,workspace_id :int ,user_id :int ,file_path :str ,display_name :str =None ):
+    def add_document (self ,workspace_id :int ,user_id :int ,file_path :str ,display_name :str =None ,rebuild :bool =False ):
         """Index a file into a workspace-scoped ChromaDB collection.
 
         display_name is the name the user uploaded; the file on disk carries a hash prefix ("529bb309_notes.md"),
         and citations are built from file_name, so they showed that prefix.
+        rebuild: the user asked for a new index; with another embedding model the whole workspace moves to it.
         """
         collection =self .get_or_create_collection (workspace_id ,user_id )
         logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
@@ -672,7 +789,8 @@ class RAGService :
         if display_name :
             for m in metadatas :
                 m ["file_name"]=display_name
-        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path )
+        more ={"rebuild":True }if rebuild else {}
+        self ._embed_and_store (collection ,chunks ,metadatas ,ids ,file_path ,**more )
 
     def add_kb_document (self ,user_id :int ,file_path :str ):
         """Index a file into the user's personal Knowledge Base collection."""
@@ -686,14 +804,25 @@ class RAGService :
         # ------------------------------------------------------------------
 
     def _raw_query (
-    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None 
+    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None ,status :Optional [dict ]=None 
     )->List [Dict [str ,Any ]]:
-        """Query a collection and return a flat list of {content, metadata, id} dicts."""
+        """Query a collection and return a flat list of {content, metadata, id} dicts. With status (a dict), a question
+        that cannot be embedded (Ollama busy or not there) gives no passages and status["embedding_failed"], instead of
+        an error; a second search with the same status does not wait for Ollama again."""
         count =collection .count ()
         if count ==0 :
             return []
         n =min (n_candidates ,count )
-        embedding =llm_service .generate_embeddings (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
+        if status is not None and status .get ("embedding_failed"):
+            return []
+        try :
+            embedding =llm_service .generate_embeddings (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
+        except requests .exceptions .RequestException as e :
+            if status is None :
+                raise
+            status ["embedding_failed"]=True
+            logger .warning (f"RAG: the question could not be embedded ({type (e ).__name__ }); searching by its words only")
+            return []
         where_filter =self ._build_where_filter (filters )
         # the embeddings come back too: the cosine similarity of the best passage is one signal of "no good source"
         query_kwargs ={"query_embeddings":[embedding ],"n_results":n ,"include":["documents","metadatas","embeddings"]}
@@ -952,8 +1081,10 @@ class RAGService :
     use_context_compression :Optional [bool ]=None ,
     max_ws_chars :Optional [int ]=None ,
     translate_model :Optional [str ]=None ,
+    status :Optional [dict ]=None ,
     )->Tuple [List [Dict ],List [Dict ]]:
         """
+        status (a dict) tells the caller what did not work: "embedding_failed" (searched by words only), "search_failed".
         Query workspace + (optionally) KB collections with Query Rewriting,
         Hybrid Search (vector + keyword), deduplication, FlashRank re-ranking,
         Context Compression, and truncation.
@@ -962,6 +1093,15 @@ class RAGService :
         queries =self .rewrite_query (query_text )if use_rewrite else [query_text ]
         n_candidates =self ._pool_size (n_results *4 )
         use_hybrid =use_hybrid_search if use_hybrid_search is not None else getattr (settings ,"RAG_HYBRID_SEARCH",True )
+
+        status ={}if status is None else status
+
+        def search (collection ,q ,flt ):
+            if use_hybrid :
+                return self ._hybrid_query (collection ,q ,n_candidates ,flt ,preferred_sources ,status )
+            found =self ._raw_query (collection ,q ,n_candidates ,flt ,status )
+            # vector search only was chosen, but it did not work this time: better the words than nothing
+            return found if found or not status .get ("embedding_failed")else self ._keyword_query (collection ,q ,n_candidates ,flt )
 
         # Split filters: folder_id only makes sense on KB, not workspace
         kb_filters =filters .copy ()if filters else {}
@@ -986,22 +1126,24 @@ class RAGService :
 # ---- Workspace collection search
             try :
                 ws_collection =self .get_or_create_collection (workspace_id ,user_id )
-                q_ws =self ._hybrid_query (ws_collection ,q ,n_candidates ,ws_filters, preferred_sources )if use_hybrid else self ._raw_query (ws_collection ,q ,n_candidates ,ws_filters )
+                q_ws =search (ws_collection ,q ,ws_filters )
                 for r in q_ws :
                     r .setdefault ("metadata",{})["_collection_type"]="workspace"
                 ws_lists .append ((q_ws ,weight ))
             except Exception as e :
+                status ["search_failed"]=True
                 logger.error (f"RAG: Workspace query failed for '{q }': {e }")
 
                 # ---- KB collection search (if enabled)
             if use_kb :
                 try :
                     kb_collection =self .get_or_create_kb_collection (user_id )
-                    q_kb =self ._hybrid_query (kb_collection ,q ,n_candidates ,kb_filters, preferred_sources )if use_hybrid else self ._raw_query (kb_collection ,q ,n_candidates ,kb_filters )
+                    q_kb =search (kb_collection ,q ,kb_filters )
                     for r in q_kb :
                         r .setdefault ("metadata",{})["_collection_type"]="knowledge_base"
                     kb_lists .append ((q_kb ,weight ))
                 except Exception as e :
+                    status ["search_failed"]=True
                     logger.error (f"RAG: KB query failed for '{q }': {e }")
 
         # 2. One candidate list per collection: a single query's list as it is, several fused (RRF, weighted)
@@ -1437,14 +1579,17 @@ class RAGService :
         ]
 
     def _hybrid_query (
-    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None 
+    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None ,
+    status :Optional [dict ]=None 
     )->List [Dict [str ,Any ]]:
         """
         Reciprocal Rank Fusion (RRF) of vector similarity and keyword overlap results.
-        Falls back to vector-only if keyword retrieval returns nothing.
+        Falls back to vector-only if keyword retrieval returns nothing, and to keywords only when the question could
+        not be embedded (status["embedding_failed"]).
         """
         k =60 # RRF constant
-        vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters )
+        status ={}if status is None else status
+        vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters ,status )
         keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters )
 
         if not vector_cands :
