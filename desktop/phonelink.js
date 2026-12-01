@@ -57,6 +57,8 @@ const ALLOWED = [
   ['GET', /^\/api\/v1\/chat\/models$/, 'ask'],
   ['POST', /^\/api\/v1\/chat\/?$/, 'ask'],
   ['POST', /^\/api\/v1\/voice\/transcribe$/, 'ask'],
+  // dictation: the same recording in another of the user's languages, and "the text was sent" (the engine drops it)
+  ['POST', /^\/api\/v1\/voice\/(again|done)$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+$/, 'ask'],
   ['GET', /^\/api\/v1\/documents\/\d+\/documents\/\d+\/status$/, 'ask'],
   ['GET', /^\/api\/v1\/dashboard\/(home|inbox|inbox\/count|deadlines|system-status)$/, 'ask'],

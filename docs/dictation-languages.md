@@ -1,0 +1,84 @@
+# Dictation: the languages a user speaks
+
+How the record button finds the language, what is remembered, what the apps send, and what was measured.
+Code: `backend/app/services/dictation.py`, `backend/app/api/voice.py`, `frontend/src/utils/dictation.js`,
+`frontend/src/components/DictationLanguages.jsx`. What is stored: [privacy-network.md](privacy-network.md).
+
+## The rules
+
+1. **Among the user's languages.** The speech model gives a probability for each of about 100 languages. Only the
+   user's languages are compared ("Languages I speak" in Settings > Language & Locale; until the user chose: the
+   language of the app). With one language it is that one.
+2. **Recent use counts a little.** It adds at most 0.10 to a language's share, so it can decide between two languages
+   that are near each other and can never turn a clear sentence into another language.
+3. **Unsure: say so.** When the two best are nearer than 0.15, the better one is written down and the app offers
+   "Change to ...": the same recording is written down again in the other language. For that the recording stays in
+   memory (never on disk) until the text is sent, or two minutes.
+4. **A language the user did not name** is taken only when the model is very sure (0.90) and there are at least three
+   seconds of speech. After the user kept such a text three times, the language is proposed. It is never added
+   silently, and a declined language is not proposed again.
+5. **Silence and noise give no text.** No speech found (voice detection), only doubtful segments, or one of the
+   sentences the model is known to invent on silence: the answer is empty with a reason, and the app says so.
+6. **A change of language in one recording** is followed passage by passage: a passage ends at a pause of 0.7 s and
+   needs three seconds of speech and a clear language of its own. **Limit:** a change in the middle of a sentence, or
+   a short insert in another language, is not found; it is written in the main language of its passage.
+7. **The larger model** (Whisper large-v3-turbo, the one for recordings) can be chosen for dictation when it is on
+   the PC already ("More exact, slower"). Dictation never downloads it.
+
+## What the apps send
+
+`POST /api/v1/voice/transcribe` (multipart):
+
+| field | meaning |
+|---|---|
+| `file` | the recording (up to 25 MB) |
+| `languages` | `auto`: the user's languages as stored on the PC. Or codes, `de,fa`. |
+| `ui_language` | the language of the app: the user's only language until a choice was made on the PC |
+| `language` | only apps from before send this: that language is used as given, as before |
+| `model` | optional `base` or `large` for this recording (else the user's choice) |
+
+Answer: `text` as before, and `language`, `uncertain`, `outside`, `alternatives`, `id`, `hold_seconds`, `empty`,
+`reason` (`no_speech`, `unclear`), `parts` (when the language changed), `model`. Errors: `413 too_large`,
+`422 unreadable`, `503 no_model`, `500 failed` in `detail`.
+
+- `POST /api/v1/voice/again` `{id, language}`: the same recording in another of the user's languages; `410 gone`
+  after two minutes or once the text was sent.
+- `POST /api/v1/voice/done` `{id, kept}`: the text was sent (or thrown away). The recording leaves memory; a kept
+  text counts for the user's languages. Answers `{propose}`: a language to offer for the list, or null.
+- `GET`, `PUT`, `DELETE /api/v1/voice/languages`, `POST /api/v1/voice/languages/proposal`: the list itself. A paired
+  phone may call `transcribe`, `again` and `done`; the list is changed on the PC.
+
+**Old and new together.** A new app with a PC from before: the PC ignores `languages` and `ui_language` and finds
+the language itself among all languages (no chip, no memory). An app from before with a new PC: its `language` is
+used as given, as before; it still gets the new handling of silence.
+
+## iOS: what to change (for the iOS session)
+
+Today `DictationModel.release` passes `PCModel.language` (the language of the app) as `language`, which forces it on
+every recording: Persian spoken on a German iPhone is written as German words.
+
+1. `PhoneLink.transcribe(audio:fileName:mimeType:language:)`: send the fields `languages` = `auto` and `ui_language` =
+   the app's language instead of `language`. Return the whole `Transcription`, not only its text.
+2. `Transcription` (StarkCore `Models.swift`): add optional `language: String?`, `uncertain: Bool` (default false),
+   `outside: Bool` (default false), `alternatives: [String]` (default empty), `id: String?`, `empty: Bool`,
+   `reason: String?`. A PC from before sends only `text`: every new field must decode when it is missing.
+3. `PhoneLink`: `transcribeAgain(id:language:)` -> `POST /api/v1/voice/again`, `dictationDone(id:kept:)` ->
+   `POST /api/v1/voice/done` (errors of `done` are ignored; `410` of `again` shows "The PC no longer has the
+   recording. Please dictate again." and removes the offer).
+4. `DictationModel`: keep the last `Transcription` that has an `id`. Empty text: `reason == "unclear"` shows "The
+   recording could not be understood. Please try again.", else the existing `dictation_empty`.
+5. `ChatView`: when `id != nil && (uncertain || outside) && !alternatives.isEmpty`, show one line above the field:
+   "Written down as {language}." with up to two buttons "Change to {language}" and "Keep". "Change" calls
+   `transcribeAgain` and puts the new text in the place of the old one in the field (typed text is never lost: when
+   the old text is no longer there, the new one is added). Language names: `Locale.current.localizedString(forLanguageCode:)`.
+6. When the question is sent: `dictationDone(id, kept:)`, kept = at least 60 % of the dictated words are in the
+   question (the Android rule, `dictationKept` in `Models.kt`).
+7. Texts in the ten languages of the catalog: `dictation_written_as`, `dictation_change_to`, `dictation_keep`,
+   `dictation_unclear`, `dictation_gone` (the Android texts in `mobile/android/app/src/main/res/values*/strings.xml`
+   can be taken over).
+8. Tests (FakePC): the request has `languages` and `ui_language` and no `language`; an answer with only `text`
+   decodes; `again` and `done` go to their paths; the offer is shown only for `uncertain` or `outside`.
+
+## What was measured
+
+MEASURED

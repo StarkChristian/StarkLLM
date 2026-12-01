@@ -386,6 +386,18 @@ class LetterProfile(Base):
     updated_at  = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+class DictationProfile(Base):
+    """The languages a user speaks, for dictation (services/dictation.py): the language codes the user chose, counters
+    of the languages used lately and of languages heard but not named, and the speech model chosen. One JSON text,
+    protected at rest while protection is on. Never sound, never dictated text. Stays on this PC."""
+    __tablename__ = "dictation_profiles"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    user_id    = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    data       = Column(ProtectedText("dictation_profiles.data", locked_value=None), nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 
 # ---------------------------------------------------------------------------
 # Shared household workspaces (services/household.py, docs/household-design.md)

@@ -57,7 +57,7 @@ small HTTPS server in the desktop app (Electron main process) in front of it:
    | Level | Method | Path (`/api/v1/...`) |
    |---|---|---|
    | ask | GET | `auth/me`, `workspaces/`, `chat/sessions/{ws}`, `chat/session/{id}`, `chat/messages/{id}`, `chat/models`, `documents/{ws}`, `documents/{ws}/documents/{id}/status`, `dashboard/home`, `dashboard/inbox`, `dashboard/inbox/count`, `dashboard/deadlines`, `dashboard/system-status` |
-   | ask | POST | `auth/login`, `chat/`, `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model) |
+   | ask | POST | `auth/login`, `chat/`, `chat/sessions/{ws}`, `voice/transcribe` (dictation with the PC's speech model), `voice/again` and `voice/done` (the same recording in another of the user's languages; the text was sent) |
    | work | POST, PUT, DELETE | `documents/{ws}/upload`, `dashboard/deadlines/done`, `chat/session/{id}`, `chat/save-partial` |
    | manage | POST | `/phone/v1/actions/backup-now`, `/phone/v1/actions/go-offline`: actions of the desktop app, not of the engine; the phone app asks for the fingerprint first (checked on the phone, not on the PC) |
 

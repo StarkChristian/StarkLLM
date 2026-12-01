@@ -83,6 +83,21 @@ Any new online feature must use `app/core/netguard.py` (the backend test then co
 | **Build of the installer** (not the user's PC) | `desktop/build/fetch-runtimes.js` downloads uv (`github.com`, astral-sh/uv release) and Node.js (`nodejs.org`) once per release, each checked against a pinned SHA-256 | Happens on the build PC only; the installed app contains them and downloads no runtime. |
 | **Windows** | its own services | out of scope |
 
+### Dictation: what is kept
+
+Dictation (the record button in the app and on the phone) never opens a connection: the speech model on this PC writes
+the text (E7 is only its one-time download). What the engine keeps for it (`backend/app/services/dictation.py`):
+
+- **In the database on this PC, per account:** the languages the user speaks (Settings > Language & Locale >
+  "Languages I speak"): language codes the user chose, counters of how often each was used lately and of a language
+  that was heard but not named, and the speech model chosen. Protected at rest while protection is on. Never sound,
+  never dictated text. "Forget my languages" removes all of it.
+- **In memory only:** the last recording of each account, for at most two minutes or until the text is sent, so that
+  it can be written down again in another language. It is never written to disk.
+- A language is added to the list only by the user: one that was heard clearly several times is proposed, not added.
+- The larger speech model (E7, recordings) can be chosen for dictation when it is already on the PC; dictation never
+  downloads it.
+
 ## What "Fully offline" does
 
 1. **Engine**: `netguard` refuses every HTTP request except to this PC (`localhost`, `host.docker.internal`, the Ollama
