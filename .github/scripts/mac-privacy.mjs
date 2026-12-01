@@ -38,6 +38,7 @@ const outside = () => listeners().filter((l) => { const a = (l.match(/(TCP|UDP) 
 await scenario(out, async (start) => {
   const marker = path.join(out, 'marker');
   fs.writeFileSync(marker, '');
+  const bundleBefore = new Set(sh('/usr/bin/find', appPath).split('\n').filter(Boolean));
   // files the programs open for writing, by name of the program
   const usage = fs.openSync(path.join(out, 'fs_usage.txt'), 'w');
   const fsu = spawn('/usr/bin/sudo', ['/usr/bin/fs_usage', '-w', '-f', 'filesys', 'StarkLLM', 'python3.11', 'tesseract'], { stdio: ['ignore', usage, usage] });
@@ -160,8 +161,15 @@ await scenario(out, async (start) => {
   const under = (...dirs) => sh('/usr/bin/find', ...dirs.filter((d) => fs.existsSync(d))).split('\n').filter(Boolean);
   const known = under(`${HOME}/Library/Caches/StarkLLM`, userData());
   const inBundle = under(appPath);
+  // and the bundle itself, without fs_usage: the same files as at the start, none of them changed since
+  const changed = sh('/usr/bin/find', appPath, '-newer', marker).split('\n').filter(Boolean);
+  const other = inBundle.filter((f) => !bundleBefore.has(f)).concat([...bundleBefore].filter((f) => !inBundle.includes(f)));
+  say(`the app's bundle: ${inBundle.length} entries, ${other.length} added or removed, ${changed.length} changed since the start`);
+  must(inBundle.length > 1000 && !other.length && !changed.length, `the bundle changed: ${other.concat(changed).slice(0, 5)}`);
   const cutButKnown = (p) => {
-    if (fs.existsSync(`/${p.split('/')[1]}`)) return false;
+    // cut exactly behind the bytecode folder it looks like a file of the bundle: the same rule, for bytecode only
+    const bytecode = p.startsWith(`${appPath}/`) && /\.pyc(\.\d+)?$/.test(p);
+    if (!bytecode && fs.existsSync(`/${p.split('/')[1]}`)) return false;
     const end = p.replace(/\.pyc\.\d+$/, '.pyc');
     return known.some((f) => f.endsWith(end)) && !inBundle.some((f) => f.endsWith(end));
   };
