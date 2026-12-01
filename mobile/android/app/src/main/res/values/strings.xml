@@ -74,7 +74,7 @@
     <string name="loading">Loading…</string>
     <string name="no_deadlines">No open deadlines.</string>
     <string name="recent_documents">New documents</string>
-    <string name="inbox_new">%1$d new</string>
+    <string name="inbox_new">New: %1$d</string>
     <string name="attach">Add</string>
     <string name="recording">Recording… let go to finish</string>
     <string name="hold_to_talk">Hold to talk</string>
@@ -136,7 +136,7 @@
     <string name="shortcuts">Shortcuts</string>
     <string name="shortcuts_hint">Add the tile \"Ask StarkLLM\" to Quick Settings, and the widget \"StarkLLM deadlines\" to the home screen. Share PDFs and photos from other apps to StarkLLM.</string>
     <string name="about">About</string>
-    <string name="about_open_source">Free and open source. Your documents stay on your PC.</string>
+    <string name="about_open_source">Free and open source. StarkLLM on your PC reads your documents and answers.</string>
     <string name="channel_deadlines">Deadlines</string>
     <string name="widget_name">StarkLLM deadlines</string>
     <string name="widget_description">The next deadlines from your letters</string>
@@ -265,7 +265,7 @@
     <string name="kind_prize">Prize notice</string>
     <string name="kind_message">Text message</string>
     <string name="tag_scam">Possible scam</string>
-    <string name="tag_scam_hint">Possible scam: do not pay before you checked it with the sender</string>
+    <string name="tag_scam_hint">Possible scam: do not pay before you have checked it with the sender</string>
     <string name="tag_check">Check before paying</string>
     <string name="tag_check_hint">This letter contains a hidden note to AI assistants. StarkLLM ignored it; check the letter before you pay.</string>
 </resources>

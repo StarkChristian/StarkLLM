@@ -202,7 +202,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val problem = (e as? ApiException)?.problem ?: Problem.UNREACHABLE
         // only the paired PC's own "not-paired" removes the pairing; another device at its address (WRONG_PC) does not
         if (problem.removesPairing) forgetCurrent()
-        val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC
+        val unreachable = problem == Problem.UNREACHABLE || problem == Problem.UNREACHABLE_AWAY || problem == Problem.WRONG_PC ||
+            problem == Problem.PC_OFFLINE
         val silent = problem == Problem.NO_ANSWER
         _state.update { it.copy(notice = Notice(problem, again = again?.takeIf { silent }), hello = if (unreachable) null else it.hello, silent = silent) }
     }
@@ -535,8 +536,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ---- questions that wait for the PC
 
     /** the PC could not be reached at all (not: it refused, or another device answered at its address) */
-    private fun keepsForLater(e: Exception): Boolean =
-        (e as? ApiException)?.problem in setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE)
+    private fun keepsForLater(e: Exception): Boolean = (e as? ApiException)?.problem?.keepsForLater == true
+
+    private fun staysWaiting(e: Exception): Boolean = (e as? ApiException)?.problem?.staysWaiting == true
 
     /** the question (or upload) went to the PC before the connection broke: it must not be sent again */
     private fun wasSent(e: Exception): Boolean = (e as? ApiException)?.problem == Problem.SENT
@@ -586,12 +588,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         retry = viewModelScope.launch {
             while (isActive && _state.value.queue.any { !it.failed }) {
                 delay(RETRY_MS)
-                if (_state.value.hello != null) {
+                if (_state.value.hello?.signedIn == true) {
                     sendWaiting()
+                    flushing?.join()
+                    // the PC was still starting when its workspaces were asked for
+                    val s = _state.value
+                    if (s.workspaces == null && s.hello != null && s.queue.none { !it.failed }) refreshAll()
                     continue
                 }
                 val a = api ?: break
-                val hello = runCatching { a.hello() }.getOrNull() ?: continue
+                // nobody is signed in on the PC yet: asked again quietly, without its notice every half minute
+                val hello = runCatching { a.hello() }.getOrNull()?.takeIf { it.signedIn } ?: continue
                 _state.update { it.copy(hello = hello, notice = null, silent = false) }
                 refreshAll()
             }
@@ -615,6 +622,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (questions.toSend(link.id).none { it.id == q.id }) continue
                 _state.update { it.copy(queueSending = q.id) }
                 var chatId = q.chatId ?: 0
+                var starting = false
                 try {
                     val request = ChatRequest(q.workspaceId, q.chatId, q.text, language = q.language, model = q.model,
                         useKnowledgeBase = q.useKnowledgeBase)
@@ -628,14 +636,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         } catch (e: Exception) {
                             when {
                                 wasSent(e) -> QuestionQueue.Outcome.INTERRUPTED      // failed; "Send again" by hand
-                                keepsForLater(e) -> QuestionQueue.Outcome.NOT_SENT
+                                staysWaiting(e) -> {
+                                    starting = (e as? ApiException)?.problem == Problem.NOT_READY
+                                    QuestionQueue.Outcome.NOT_SENT
+                                }
                                 else -> QuestionQueue.Outcome.REFUSED
                             }
                         }
                     }
                     _state.update { it.copy(queue = questions.forPc(link.id)) }
                     if (outcome == QuestionQueue.Outcome.INTERRUPTED || outcome == QuestionQueue.Outcome.NOT_SENT) {
-                        _state.update { it.copy(hello = null) }
+                        // a PC that is only starting is still there
+                        if (!starting) _state.update { it.copy(hello = null) }
                         waitForPc()
                         break
                     }

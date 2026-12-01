@@ -73,7 +73,7 @@
     <string name="loading">正在加载…</string>
     <string name="no_deadlines">没有待处理的截止日期。</string>
     <string name="recent_documents">新文档</string>
-    <string name="inbox_new">%1$d 个新</string>
+    <string name="inbox_new">新：%1$d</string>
     <string name="attach">添加</string>
     <string name="recording">正在录音… 松开即可结束</string>
     <string name="hold_to_talk">按住说话</string>
@@ -135,7 +135,7 @@
     <string name="shortcuts">快捷方式</string>
     <string name="shortcuts_hint">将“询问 StarkLLM”磁贴添加到快捷设置，将“StarkLLM 截止日期”小组件添加到主屏幕。还可以从其他应用将 PDF 和照片分享到 StarkLLM。</string>
     <string name="about">关于</string>
-    <string name="about_open_source">免费且开源。您的文档保留在您的电脑上。</string>
+    <string name="about_open_source">免费且开源。电脑上的 StarkLLM 会读取您的文档并回答。</string>
     <string name="channel_deadlines">截止日期</string>
     <string name="widget_name">StarkLLM 截止日期</string>
     <string name="widget_description">您信件中即将到来的截止日期</string>

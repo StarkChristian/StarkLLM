@@ -73,7 +73,7 @@
     <string name="loading">در حال بارگذاری…</string>
     <string name="no_deadlines">مهلت بازی وجود ندارد.</string>
     <string name="recent_documents">اسناد جدید</string>
-    <string name="inbox_new">%1$d جدید</string>
+    <string name="inbox_new">جدید: %1$d</string>
     <string name="attach">افزودن</string>
     <string name="recording">در حال ضبط… برای پایان رها کنید</string>
     <string name="hold_to_talk">برای صحبت نگه دارید</string>
@@ -135,7 +135,7 @@
     <string name="shortcuts">میان‌برها</string>
     <string name="shortcuts_hint">کاشی «از StarkLLM بپرس» را به تنظیمات سریع و ابزارک «مهلت‌های StarkLLM» را به صفحهٔ اصلی اضافه کنید. PDFها و عکس‌ها را از برنامه‌های دیگر با StarkLLM هم‌رسانی کنید.</string>
     <string name="about">درباره</string>
-    <string name="about_open_source">رایگان و متن‌باز. اسناد شما روی رایانه شما می‌مانند.</string>
+    <string name="about_open_source">رایگان و متن‌باز. StarkLLM روی رایانهٔ شما اسنادتان را می‌خواند و پاسخ می‌دهد.</string>
     <string name="channel_deadlines">مهلت‌ها</string>
     <string name="widget_name">مهلت‌های StarkLLM</string>
     <string name="widget_description">مهلت‌های پیش رو از نامه‌های شما</string>

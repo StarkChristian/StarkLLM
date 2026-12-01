@@ -73,7 +73,7 @@
     <string name="loading">Yükleniyor…</string>
     <string name="no_deadlines">Açık son tarih yok.</string>
     <string name="recent_documents">Yeni belgeler</string>
-    <string name="inbox_new">%1$d yeni</string>
+    <string name="inbox_new">Yeni: %1$d</string>
     <string name="attach">Ekle</string>
     <string name="recording">Kaydediliyor… bitirmek için bırakın</string>
     <string name="hold_to_talk">Konuşmak için basılı tutun</string>
@@ -102,7 +102,7 @@
     <string name="deadline_overdue">Gecikmiş</string>
     <string name="deadline_today">Bugün son gün</string>
     <string name="reopen">Yeniden aç</string>
-    <string name="mark_done">Tamam</string>
+    <string name="mark_done">Tamamlandı</string>
     <string name="confirm_action">Siz olduğunuzu onaylayın</string>
     <string name="ai_model">Bilgisayardaki yapay zekâ modeli</string>
     <string name="status_ready">hazır</string>
@@ -135,7 +135,7 @@
     <string name="shortcuts">Kısayollar</string>
     <string name="shortcuts_hint">\"StarkLLM\'e sor\" kutucuğunu hızlı ayarlara, \"StarkLLM son tarihleri\" widget\'ını ana ekrana ekleyin. Diğer uygulamalardan PDF ve fotoğrafları StarkLLM ile paylaşın.</string>
     <string name="about">Hakkında</string>
-    <string name="about_open_source">Ücretsiz ve açık kaynak. Belgeleriniz bilgisayarınızda kalır.</string>
+    <string name="about_open_source">Ücretsiz ve açık kaynak. Bilgisayarınızdaki StarkLLM belgelerinizi okur ve yanıtlar.</string>
     <string name="channel_deadlines">Son tarihler</string>
     <string name="widget_name">StarkLLM son tarihleri</string>
     <string name="widget_description">Mektuplarınızdaki sıradaki son tarihler</string>
@@ -192,7 +192,7 @@
     <string name="help_dictate_title">Dikte etme</string>
     <string name="help_dictate">• Konuşurken mikrofon düğmesini basılı tutun, sonra bırakın.\n• Kayıt bilgisayarınıza gider; onun konuşma modeli metni soru alanına yazar. Çevrim içi hizmet yok.\n• İlk seferde bilgisayar konuşma modelini bir kez indirir.</string>
     <string name="help_deadlines_title">Son tarihler ve hatırlatmalar</string>
-    <string name="help_deadlines">• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamam\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar &gt; Son tarih hatırlatıcıları: telefon evdeyken birkaç saatte bir bilgisayara bakar.\n• \"StarkLLM son tarihleri\" widget\'ı: ana ekrana uzun basın &gt; Widget\'lar.</string>
+    <string name="help_deadlines">• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamamlandı\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar &gt; Son tarih hatırlatıcıları: telefon evdeyken birkaç saatte bir bilgisayara bakar.\n• \"StarkLLM son tarihleri\" widget\'ı: ana ekrana uzun basın &gt; Widget\'lar.</string>
     <string name="help_pcs_title">Bilgisayarlar ve telefon izinleri</string>
     <string name="help_pcs">• Bilgisayarda Ayarlar &gt; Telefon her telefon için belirler: yalnızca sormak, sormak ve belge göndermek ya da bilgisayarı da yönetmek.\n• \"Bu bilgisayar\" modeli, yedeklemeyi ve korumayı gösterir; \"yönetme\" izninde parmak izinizden sonra Şimdi yedekle ve Tamamen çevrimdışı yap sunar.\n• Birden çok bilgisayar: menüden geçin.</string>
     <string name="help_privacy_title">Gizlilik ve güvenlik</string>
@@ -225,7 +225,7 @@
     <string name="src_page">Sayfa %1$s</string>
     <string name="src_photo">Fotoğraf</string>
     <string name="src_part">Bölüm %1$s</string>
-    <string name="src_at">saat %1$s</string>
+    <string name="src_at">%1$s anında</string>
     <string name="src_ocr">görselden okundu</string>
     <string name="src_vision">görsel model tarafından betimlendi</string>
     <string name="home_photo">Mektubun fotoğrafını çekin</string>
