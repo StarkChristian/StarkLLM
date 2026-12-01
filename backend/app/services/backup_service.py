@@ -185,7 +185,7 @@ def _sqlite_snapshot(src: str, dst: str):
 def _walk(root: str):
     for base, _dirs, files in os.walk(root):
         for name in sorted(files):
-            if name.endswith((".protecting", ".unprotecting", "-wal", "-shm")):
+            if name.endswith((".protecting", ".unprotecting", "-wal", "-shm")) or name.startswith(".index-deletions."):
                 continue
             full = os.path.join(base, name)
             yield full, os.path.relpath(full, root).replace(os.sep, "/")
