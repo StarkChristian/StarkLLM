@@ -14,7 +14,7 @@ struct NewDocumentsSection: View {
                     VStack(alignment: .leading, spacing: 6) {
                         if let warning = doc.warning { WarningTag(warning: warning) }
                         Label {
-                            Text(verbatim: L.line(doc.summary(kind: Self.kind(doc.letterKind), deadlines: pc.deadlines ?? []))).lineLimit(2)
+                            Text(verbatim: L.line(L.fileName(doc.summary(kind: Self.kind(doc.letterKind), deadlines: pc.deadlines ?? [])))).lineLimit(2)
                         } icon: {
                             Image(systemName: "doc.text").foregroundStyle(Brand.quiet)
                         }

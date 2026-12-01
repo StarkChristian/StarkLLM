@@ -90,6 +90,12 @@ struct LocalizationTests {
         #expect(L.addresses(["10.0.0.5", "10.0.0.6"], language: "fa") == "\u{200F}\u{2066}10.0.0.5\u{2069}\u{60C} \u{2066}10.0.0.6\u{2069}")
     }
 
+    @Test func datesInFileNamesKeepTheirOrder() {
+        #expect(L.fileName("\u{639}\u{6A9}\u{633}-2026-12-01-081500.jpg") == "\u{639}\u{6A9}\u{633}-\u{200E}2026-12-01-081500.jpg")
+        #expect(L.fileName("\u{635}\u{648}\u{631}\u{629}_2026.jpg") == "\u{635}\u{648}\u{631}\u{629}_\u{200E}2026.jpg")
+        for name in ["Foto-2026-12-01.jpg", "2026-12-01.pdf", "letter.pdf", ""] { #expect(L.fileName(name) == name) }
+    }
+
     @Test(arguments: languages)
     func theTextWithoutTheAddresses(language: String) throws {
         let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))

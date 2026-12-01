@@ -56,7 +56,7 @@ private struct DeadlineCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(file, systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
+                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)

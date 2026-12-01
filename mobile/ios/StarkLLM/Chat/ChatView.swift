@@ -36,11 +36,11 @@ struct ChatView: View {
                 follows = true
                 for wait in [0, 60, 200] {
                     guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
-                    scroll.scrollTo("end", anchor: .bottom)
+                    toEnd(scroll)
                 }
             }
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
-            .onChange(of: model.lines.last?.text) { if follows { scroll.scrollTo("end", anchor: .bottom) } }
+            .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
@@ -62,6 +62,12 @@ struct ChatView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.recover() } }
         }
+    }
+
+    /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
+    /// of everything else, and a chat with large text on a low screen stayed empty.
+    private func toEnd(_ scroll: ScrollViewProxy) {
+        if model.lines.isEmpty { scroll.scrollTo("end", anchor: .bottom) } else { scroll.scrollTo(model.lines.count - 1, anchor: .bottom) }
     }
 
     private var emptyChat: some View {
@@ -171,7 +177,8 @@ private struct AnswerView: View {
         case nil: nil
         }
         let detail = [place, how].compactMap { $0 }.joined(separator: L.comma)
-        return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
+        let file = L.fileName(label.file)
+        return detail.isEmpty ? file : L.line("\(file) · \(detail)")
     }
 }
 
@@ -323,8 +330,8 @@ struct NoticeCard: View {
         }
     }
 
-    /// the most a notice takes of the screen; a longer one is scrolled
-    private var most: CGFloat { height == .compact ? 90 : 170 }
+    /// the most a notice takes of the screen; a longer one is scrolled. Two on a low screen share it.
+    private var most: CGFloat { height == .compact ? (pc.notice != nil && pc.info != nil ? 70 : 90) : 170 }
 
     private func card(_ text: String, image: String, again: (@MainActor () async -> Void)? = nil,
                       close: @escaping () -> Void) -> some View {

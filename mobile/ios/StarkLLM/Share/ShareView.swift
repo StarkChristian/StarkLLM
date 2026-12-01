@@ -19,7 +19,7 @@ struct ShareView: View {
                     Text(verbatim: text)
                 case .choosing:
                     Section {
-                        Label(model.fileName, systemImage: "doc").lineLimit(2)
+                        Label(L.fileName(model.fileName), systemImage: "doc").lineLimit(2)
                         Label(model.pcName, systemImage: "desktopcomputer")
                     }
                     Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {

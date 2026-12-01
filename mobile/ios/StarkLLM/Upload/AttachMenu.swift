@@ -161,7 +161,7 @@ struct UploadCard: View {
         if let upload = pc.upload {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if !upload.name.isEmpty { Text(verbatim: upload.name).font(.footnote.bold()).lineLimit(1) }
+                    if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).font(.footnote.bold()).lineLimit(1) }
                     Text(upload.text).font(.footnote).fixedSize(horizontal: false, vertical: true)
                     switch upload.phase {
                     case .sending(let part): ProgressView(value: part)
