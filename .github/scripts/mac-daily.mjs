@@ -109,8 +109,14 @@ await scenario(out, async (start) => {
       await sleep(900);
       await app.screenshot(`${lang}-${key.toLowerCase()}.png`, { width: 1080, height: 700 });
       for (const c of await app.page(CUT)) problems.push(`${lang}/${key}: cut ${c}`);
-      const wide = await app.page('document.documentElement.scrollWidth - document.documentElement.clientWidth');
-      if (wide > 2) problems.push(`${lang}/${key}: the page is ${wide} px wider than the window`);
+      // wider than the window, and still so after the page has settled: with the elements that stick out
+      const WIDE = `(() => { const d = document.documentElement; const over = d.scrollWidth - d.clientWidth; if (over <= 2) return null;
+        const out = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > d.clientWidth + 2 || r.left < -2); })
+          .filter((e) => !['fixed'].includes(getComputedStyle(e).position)).slice(0, 4).map((e) => { const r = e.getBoundingClientRect(); return e.tagName + '.' + String(e.className.baseVal ?? e.className).slice(0, 40) + ' ' + Math.round(r.left) + '..' + Math.round(r.right); });
+        return { over, width: d.clientWidth, inner: innerWidth, out }; })()`;
+      let wide = await app.page(WIDE);
+      for (let i = 0; wide && i < 6; i++) { await sleep(700); wide = await app.page(WIDE); }
+      if (wide) problems.push(`${lang}/${key}: the page is ${wide.over} px wider than the window (${wide.width}, inner ${wide.inner}): ${wide.out.join('; ')}`);
     }
   }
   say(`ten languages, four pages each at 1080x700: ${problems.length} problems`);
