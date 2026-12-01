@@ -685,7 +685,7 @@
   "Network error during delete.": "خطای شبکه هنگام حذف.",
   "Last synced: {date}": "آخرین همگام‌سازی: {date}",
   "Remove the folder \"{name}\" from your Knowledge Base?": "پوشهٔ «{name}» از پایگاه دانش شما برداشته شود؟",
-  "Its search data is removed. The files on your computer are NOT deleted.": "داده‌های جستجوی آن پاک می‌شود. فایل‌های روی رایانه شما حذف «نمی‌شوند».",
+  "Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.": "داده‌های جستجوی آن همین حالا پاک می‌شود و از فایل‌های نمایهٔ جستجو با شروع بعدی StarkLLM. فایل‌های روی رایانه شما حذف «نمی‌شوند».",
   "Today": "امروز",
   "{count} days ago": "{count} روز پیش",
   "Downloading update: {percent} %": "در حال دانلود به‌روزرسانی: {percent} %",

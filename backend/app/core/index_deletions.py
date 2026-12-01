@@ -9,6 +9,7 @@ import logging
 import os
 import threading
 
+from app.core import chroma_clean
 from app.core.index_retry import not_there, retry_locked
 
 logger = logging.getLogger(__name__)
@@ -62,7 +63,8 @@ def _forget(chroma_dir: str, entry: dict) -> None:
         _save(chroma_dir, [e for e in entries(chroma_dir) if e != entry])
 
 
-def _delete(client, entry: dict) -> None:
+def _delete(chroma_dir: str, client, entry: dict) -> None:
+    chroma_clean.note_deleted(chroma_dir)                # its text leaves the index files at the start after this
     try:
         if "field" not in entry:
             retry_locked(lambda: client.delete_collection(entry["collection"]))
@@ -83,7 +85,7 @@ def before_use(chroma_dir: str, name: str, client) -> None:
         if entry not in entries(chroma_dir):
             return
         try:
-            _delete(client, entry)
+            _delete(chroma_dir, client, entry)
         except Exception as e:
             raise NotDeletedYet("The search index still holds the text of something that was deleted and cannot be changed "
                                 f"now ({e}). Close StarkLLM and open it again; if this stays, restore a backup.") from e
@@ -104,7 +106,7 @@ def settle(chroma_dir: str, client, db) -> int:
             elif entry.get("field") == "workspace_id" and db.query(models.Workspace.id).filter(
                     models.Workspace.id.in_(entry["values"])).first():
                 raise NotDeletedYet("a new workspace has the same number")
-            _delete(client, todo)
+            _delete(chroma_dir, client, todo)
             _forget(chroma_dir, entry)
             logger.info("Deleted what was left in the search index: %s", entry["collection"])
         except Exception as e:

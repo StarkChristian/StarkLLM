@@ -65,7 +65,10 @@ def delete_workspace_completely(db: Session, ws: models.Workspace):
     """Delete a workspace with its documents, chats (in a shared workspace: every member's), memories, and its sharing
     (members, keys, activity). Only for the owner; the callers check. Returns whether its part of the search index could
     not be deleted now (core/index_deletions.py does it at the next start)."""
+    from app.core import chroma_clean
+    from app.core.config import settings
     from app.services import household
+    chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)   # its text leaves the index files at the next start
     later = _purge_workspace_data(db, ws, ws.user_id)
     household.purge(db, ws)
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id).delete(synchronize_session=False)

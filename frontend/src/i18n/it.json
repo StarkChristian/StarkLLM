@@ -685,7 +685,7 @@
   "Network error during delete.": "Errore di rete durante l'eliminazione.",
   "Last synced: {date}": "Ultima sincronizzazione: {date}",
   "Remove the folder \"{name}\" from your Knowledge Base?": "Rimuovere la cartella \"{name}\" dalla Sua base di conoscenza?",
-  "Its search data is removed. The files on your computer are NOT deleted.": "I suoi dati di ricerca vengono rimossi. I file sul Suo computer NON vengono eliminati.",
+  "Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.": "I suoi dati di ricerca vengono rimossi ora, e dai file dell'indice di ricerca al prossimo avvio di StarkLLM. I file sul Suo computer NON vengono eliminati.",
   "Today": "Oggi",
   "{count} days ago": "{count} giorni fa",
   "Downloading update: {percent} %": "Download dell'aggiornamento: {percent} %",
