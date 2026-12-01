@@ -259,7 +259,9 @@ final class RelayHarness: @unchecked Sendable {
 
     func stop() {
         try? input.fileHandleForWriting.close()
-        process.waitUntilExit()
+        // not waitUntilExit: it waits in the thread's run loop and can miss the end there for ever
+        for _ in 0..<500 where process.isRunning { usleep(10_000) }
+        if process.isRunning { kill(process.processIdentifier, SIGKILL) }
     }
 }
 #endif
