@@ -1,0 +1,43 @@
+{
+  "_": "Word lists of the phone helper (docs/phone-helper.md). The same file is in desktop/phone-helper-words.json and in mobile/android/app/src/main/assets/helper/words.json; tests on both sides compare them. A term is searched in the lower-cased text; a term that starts with a Latin letter or digit must start at a word boundary and, unless it ends with *, also end at one.",
+  "scam": [
+    "anydesk", "teamviewer", "quicksupport", "rustdesk", "airdroid", "remote access", "remote control", "remote desktop", "remote support", "remote session",
+    "gift card*", "giftcard*", "voucher code*", "verification code*", "security code*", "one-time code*", "one time code*", "one-time password*", "otp", "tan-code*", "mtan", "pushtan", "chiptan", "phototan",
+    "itunes card*", "google play card*", "paysafecard*", "steam card*", "bitcoin*", "crypto*", "western union", "moneygram", "wire transfer",
+    "bank called", "bank is calling", "called from the bank", "from my bank", "microsoft called", "microsoft support", "apple support", "tech support", "technical support",
+    "police called", "wants me to install", "told me to install", "asked me to install", "tells me to install", "refund", "safe account", "won a prize", "lottery",
+    "fernwartung*", "fernzugriff*", "fernsteuer*", "geschenkkarte*", "gutscheinkarte*", "guthabenkarte*", "gutscheincode*", "bestätigungscode*", "sicherheitscode*",
+    "sms-code*", "tan-nummer*", "bank hat angerufen", "anruf von der bank", "von meiner bank", "microsoft hat angerufen", "microsoft-mitarbeiter*", "polizei hat angerufen",
+    "soll ich installieren", "app installieren soll", "sicheres konto", "rückerstattung*", "enkeltrick*",
+    "acceso remoto", "soporte remoto", "asistencia remota", "tarjeta regalo", "tarjeta de regalo", "tarjetas regalo", "código de verificación", "código de seguridad",
+    "me llamó el banco", "llamada del banco", "soporte técnico", "me pide instalar", "me piden instalar", "cuenta segura", "reembolso*",
+    "accès à distance", "prise en main à distance", "assistance à distance", "contrôle à distance", "carte cadeau", "cartes cadeaux", "code de vérification",
+    "code de sécurité", "ma banque a appelé", "appel de la banque", "support technique", "demande d'installer", "compte sécurisé", "remboursement*",
+    "accesso remoto", "assistenza remota", "controllo remoto", "carta regalo", "carte regalo", "buono regalo", "codice di verifica", "codice di sicurezza",
+    "ha chiamato la banca", "chiamata dalla banca", "supporto tecnico", "mi chiede di installare", "conto sicuro", "rimborso*",
+    "uzaktan erişim", "uzaktan destek", "uzaktan bağlan*", "hediye kartı*", "hediye çeki*", "doğrulama kodu*", "güvenlik kodu*", "bankadan aradılar", "bankadan arıyor*",
+    "teknik destek", "yüklememi istiyor*", "güvenli hesap*",
+    "الوصول عن بعد", "دعم عن بعد", "التحكم عن بعد", "بطاقة هدية", "بطاقات هدايا", "رمز التحقق", "كود التحقق", "رمز الأمان", "اتصل البنك", "اتصال من البنك", "الدعم الفني",
+    "يطلب مني تثبيت", "حساب آمن",
+    "دسترسی از راه دور", "کنترل از راه دور", "پشتیبانی از راه دور", "کارت هدیه", "گیفت کارت", "کد تایید", "کد تأیید", "کد امنیتی", "رمز یکبار مصرف", "رمز پویا",
+    "از بانک زنگ", "از بانک تماس", "پشتیبانی فنی", "می‌گوید نصب کنم", "میگوید نصب کنم", "حساب امن",
+    "远程控制", "远程协助", "远程访问", "远程桌面", "礼品卡", "充值卡", "验证码", "安全码", "银行来电", "银行打电话", "技术支持", "让我安装", "安全账户", "退款",
+    "遠隔操作", "リモート操作", "リモートサポート", "遠隔サポート", "ギフトカード", "プリペイドカード", "認証コード", "確認コード", "暗証番号を教", "銀行から電話",
+    "サポートから電話", "インストールするように", "安全な口座", "還付金"
+  ],
+  "sensitive": [
+    "password*", "passcode*", "passwort*", "passwört*", "kennwort*", "contraseña*", "mot de passe", "mots de passe", "şifre*", "parolanız*", "parolayı", "كلمة المرور", "كلمة السر",
+    "گذرواژه", "رمز عبور", "密码", "パスワード", "暗証番号",
+    "pin", "pin-code*", "pin code*", "puk", "tan-nummer*", "tan-code*", "mtan", "pushtan", "chiptan", "phototan", "otp", "cvv", "cvc", "iban", "bic",
+    "card number*", "kartennummer*", "número de tarjeta", "numéro de carte", "numero di carta", "numero della carta", "kart numarası*", "رقم البطاقة", "شماره کارت", "卡号", "カード番号",
+    "credit card*", "debit card*", "kreditkarte*", "tarjeta de crédito", "carte de crédit", "carte bancaire", "carta di credito", "kredi kartı*", "بطاقة ائتمان", "کارت اعتباری",
+    "کارت بانکی", "信用卡", "银行卡", "クレジットカード",
+    "bank*", "online-banking*", "onlinebanking*", "sparkasse*", "banque*", "banco", "bancos", "bancaria", "bancario", "banca", "banka*", "بنك", "البنك", "مصرف", "بانک", "银行", "銀行",
+    "payment*", "pay now", "checkout", "zahlung*", "bezahlen", "überweis*", "pago", "pagos", "pagar", "paiement*", "payer", "pagamento*", "pagare", "ödeme*", "دفع", "الدفع", "پرداخت",
+    "支付", "付款", "支払",
+    "paypal", "google pay", "apple pay", "samsung pay", "wallet",
+    "verification code*", "security code*", "bestätigungscode*", "sicherheitscode*", "code de vérification", "código de verificación", "codice di verifica", "doğrulama kodu*",
+    "رمز التحقق", "کد تایید", "کد تأیید", "验证码", "認証コード", "確認コード",
+    "sign in", "log in", "login", "anmelden", "einloggen", "identifiant*", "iniciar sesión", "accedi", "giriş yap*", "تسجيل الدخول", "ورود به حساب", "登录", "ログイン"
+  ]
+}
