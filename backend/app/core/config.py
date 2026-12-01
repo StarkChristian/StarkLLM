@@ -1,4 +1,5 @@
 import os
+from app.core import onnx_quiet  # noqa: F401  (first: see there)
 from pydantic_settings import BaseSettings
 
 # The libraries the engine uses can report usage to their makers; StarkLLM never allows that, wherever it runs
