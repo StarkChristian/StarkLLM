@@ -33,6 +33,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # the tests of the app against desktop/phonelink.js (src/test/pc) need Node; without it they fail here
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
       - uses: gradle/actions/setup-gradle@v4
       # also the screens' tests (Robolectric, demo data): TalkBack labels, the largest text, flex mode, cover screen;
       # their screenshots are in the reports artifact (outputs/screens)
