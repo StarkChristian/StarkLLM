@@ -1,7 +1,10 @@
 {
+  "Connect": "连接",
+  "Connect StarkLLM again?": "要重新连接 StarkLLM 吗？",
   "Fully offline: on (new connections refused)": "完全离线：开启（拒绝新连接）",
   "Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this PC is used. Other programs and the operating system are not controlled by this switch.": "完全离线：StarkLLM 拒绝与互联网和其他设备建立新连接。不检查更新、不下载、不进行网页搜索、不使用在线 AI 提供商、不连接手机；只使用这台电脑上的 AI 引擎。其他程序和操作系统不受此开关控制。",
   "Go fully offline": "完全离线",
+  "Keep closed": "保持关闭",
   "Should StarkLLM be fully offline?": "是否让 StarkLLM 完全离线？",
   "StarkLLM — Local AI Desktop": "StarkLLM — 本地 AI 桌面版",
   "Desktop": "桌面版",
@@ -22,6 +25,7 @@
   "Show All": "全部显示",
   "Undo": "撤销",
   "Redo": "重做",
+  "Update checks, downloads, web search, online AI and the phone become possible again, as far as you turned them on.": "更新检查、下载、网页搜索、在线 AI 和手机将再次可用，以您已开启的为准。",
   "Window": "窗口",
   "Minimize": "最小化",
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "您可以随时在“设置 > 隐私与网络”中更改。StarkLLM 连接的所有内容都列在那里。",

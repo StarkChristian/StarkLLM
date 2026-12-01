@@ -1,7 +1,10 @@
 {
+  "Connect": "Bağlan",
+  "Connect StarkLLM again?": "StarkLLM yeniden bağlansın mı?",
   "Fully offline: on (new connections refused)": "Tamamen çevrimdışı: açık (yeni bağlantılar reddedilir)",
   "Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this PC is used. Other programs and the operating system are not controlled by this switch.": "Tamamen çevrimdışı: StarkLLM internete ve diğer cihazlara yeni bağlantıları reddeder. Güncelleme denetimi, indirme, web araması, çevrimiçi yapay zeka sağlayıcıları ve telefon bağlantısı yoktur; yalnızca bu bilgisayardaki yapay zeka motoru kullanılır. Diğer programlar ve işletim sistemi bu anahtarla denetlenmez.",
   "Go fully offline": "Tamamen çevrimdışına geç",
+  "Keep closed": "Kapalı kalsın",
   "Should StarkLLM be fully offline?": "StarkLLM tamamen çevrimdışı mı çalışsın?",
   "StarkLLM — Local AI Desktop": "StarkLLM — Yerel Yapay Zeka Masaüstü",
   "Desktop": "Masaüstü",
@@ -22,6 +25,7 @@
   "Show All": "Tümünü Göster",
   "Undo": "Geri Al",
   "Redo": "Yinele",
+  "Update checks, downloads, web search, online AI and the phone become possible again, as far as you turned them on.": "Güncelleme denetimi, indirmeler, web araması, çevrimiçi yapay zeka ve telefon, açtığınız ölçüde yeniden kullanılabilir.",
   "Window": "Pencere",
   "Minimize": "Küçült",
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "Bunu istediğiniz zaman Ayarlar > Gizlilik ve ağ bölümünden değiştirebilirsiniz. StarkLLM'in bağlandığı her şey orada listelenir.",
