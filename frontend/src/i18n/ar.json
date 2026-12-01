@@ -682,7 +682,7 @@
   "Network error during delete.": "خطأ في الشبكة أثناء الحذف.",
   "Last synced: {date}": "آخر مزامنة: {date}",
   "Remove the folder \"{name}\" from your Knowledge Base?": "هل تريد إزالة المجلد «{name}» من قاعدة المعرفة؟",
-  "Its search data is removed. The files on your computer are NOT deleted.": "ستُزال بيانات البحث الخاصة به. لن تُحذف الملفات الموجودة على جهازك.",
+  "Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.": "ستُزال بيانات البحث الخاصة به الآن، ومن ملفات فهرس البحث عند تشغيل StarkLLM في المرة القادمة. لن تُحذف الملفات الموجودة على جهازك.",
   "Today": "اليوم",
   "{count} days ago": "قبل {count} أيام",
   "Downloading update: {percent} %": "جارٍ تنزيل التحديث: {percent} %",

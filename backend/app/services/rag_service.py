@@ -11,6 +11,7 @@ import logging
 from typing import List ,Dict ,Any ,Tuple ,Optional 
 from html .parser import HTMLParser 
 from app .core .chroma_store import open_chroma 
+from app .core import chroma_clean
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
 from app .services .llm_service import llm_service 
@@ -706,6 +707,7 @@ class RAGService :
         """A new collection in place of an empty one (or one with only the passages that are replaced now)."""
         name ,metadata =collection .name ,collection .metadata
         logger .warning (f"RAG: '{name }' gets a new vector length; it holds no other document")
+        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
         self .vector_client ().delete_collection (name )
         return protect_collection (self .vector_client ().create_collection (name =name ,metadata =metadata ))
 
@@ -740,6 +742,7 @@ class RAGService :
             raise
         collection .modify (name =name +OLD_MODEL )
         new .modify (name =name )
+        chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
         client .delete_collection (name +OLD_MODEL )
         return protect_collection (client .get_collection (name ))
 

@@ -20,6 +20,16 @@ except Exception as _e:
     if getattr(_e, "code", "") == "restore_incomplete":
         raise
 
+# What deleted documents left in the files of the search index is removed here, while nothing has opened it yet
+# (importing app.api opens it).
+try:
+    from app.core import chroma_clean as _chroma_clean
+    from app.core.protection import protection as _protection_state
+    _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
+                                 protection_state=_protection_state.state())
+except Exception as _e:
+    logger.error("The search index was not cleaned: %s", _e)
+
 from app.db.session import engine, Base
 from app.api import api_router
 from app.core import netguard

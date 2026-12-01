@@ -682,7 +682,7 @@
   "Network error during delete.": "削除中にネットワークエラーが発生しました。",
   "Last synced: {date}": "最終同期: {date}",
   "Remove the folder \"{name}\" from your Knowledge Base?": "フォルダー「{name}」をナレッジベースから削除しますか?",
-  "Its search data is removed. The files on your computer are NOT deleted.": "検索用データは削除されます。コンピューター上のファイルは削除されません。",
+  "Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.": "検索用データは今すぐ削除され、検索インデックスのファイルからは StarkLLM の次回起動時に削除されます。コンピューター上のファイルは削除されません。",
   "Today": "今日",
   "{count} days ago": "{count} 日前",
   "Downloading update: {percent} %": "更新をダウンロード中: {percent} %",

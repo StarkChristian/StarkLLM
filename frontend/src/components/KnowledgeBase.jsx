@@ -455,7 +455,7 @@ function FolderRow({ folder, token, onRefresh }) {
 
   const handleDeleteFolder = async (e) => {
     e.stopPropagation();
-    if (!window.confirm(t('Remove the folder "{name}" from your Knowledge Base?', { name: folder.folder_name }) + '\n\n' + t('Its search data is removed. The files on your computer are NOT deleted.'))) {
+    if (!window.confirm(t('Remove the folder "{name}" from your Knowledge Base?', { name: folder.folder_name }) + '\n\n' + t('Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.'))) {
       return;
     }
     setScanning(true);

@@ -682,7 +682,7 @@
   "Network error during delete.": "删除时出现网络错误。",
   "Last synced: {date}": "上次同步：{date}",
   "Remove the folder \"{name}\" from your Knowledge Base?": "要从知识库中移除文件夹“{name}”吗？",
-  "Its search data is removed. The files on your computer are NOT deleted.": "其搜索数据将被移除。您电脑上的文件不会被删除。",
+  "Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.": "其搜索数据将立即移除，并在 StarkLLM 下次启动时从搜索索引的文件中移除。您电脑上的文件不会被删除。",
   "Today": "今天",
   "{count} days ago": "{count} 天前",
   "Downloading update: {percent} %": "正在下载更新：{percent} %",

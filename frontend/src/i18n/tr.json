@@ -682,7 +682,7 @@
   "Network error during delete.": "Silme sırasında ağ hatası.",
   "Last synced: {date}": "Son eşitleme: {date}",
   "Remove the folder \"{name}\" from your Knowledge Base?": "\"{name}\" klasörü Bilgi Tabanınızdan kaldırılsın mı?",
-  "Its search data is removed. The files on your computer are NOT deleted.": "Arama verileri kaldırılır. Bilgisayarınızdaki dosyalar SİLİNMEZ.",
+  "Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.": "Arama verileri şimdi, arama dizininin dosyalarından ise StarkLLM'in bir sonraki başlangıcında kaldırılır. Bilgisayarınızdaki dosyalar SİLİNMEZ.",
   "Today": "Bugün",
   "{count} days ago": "{count} gün önce",
   "Downloading update: {percent} %": "Güncelleme indiriliyor: %{percent}",
