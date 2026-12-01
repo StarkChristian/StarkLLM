@@ -396,6 +396,18 @@ button.sourceGroup:focus-visible {
   line-height: calc(1.6 * var(--lh-scale, 1));
 }
 
+/* 400 % zoom: the start page keeps its words, the picture gives way */
+@media (max-width: 620px), (max-height: 420px) {
+  .welcomeContainer { padding: 12px; gap: 8px; }
+  .welcomeTitle { font-size: 1.8rem; }
+  .welcomeLogo { width: 64px; }
+}
+@media (max-height: 420px) {
+  .welcomeLogo { display: none; }
+  .welcomeTitle { font-size: 1.3rem; }
+  .messages { padding: 8px 10px 12px; gap: 12px; }
+}
+
 /* the AI notice of the start page (EU AI Act, Article 50(1)): calm, readable, not a warning */
 .welcomeAiNote {
   font-size: 0.85rem;

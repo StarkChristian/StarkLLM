@@ -1834,6 +1834,8 @@
   "Save to memory": "記憶に保存",
   "Sidebar": "サイドバー",
   "Main navigation": "メインナビゲーション",
+  "Open menu": "メニューを開く",
+  "Close menu": "メニューを閉じる",
   "Workspace: {name}": "ワークスペース: {name}",
   "Letters from a folder": "フォルダーからの手紙",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "StarkLLM は、ここで選んだフォルダー (スキャナーの保存先フォルダーなど) から新しい手紙を取り込みます。PDF、画像、Word ファイルは選んだワークスペースの受信箱に入り、アップロードと同じように読み取られます。あなたのファイルが変更・削除されることはありません。",

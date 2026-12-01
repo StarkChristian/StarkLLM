@@ -1834,6 +1834,8 @@
   "Save to memory": "Im Gedächtnis speichern",
   "Sidebar": "Seitenleiste",
   "Main navigation": "Hauptnavigation",
+  "Open menu": "Menü öffnen",
+  "Close menu": "Menü schließen",
   "Workspace: {name}": "Arbeitsbereich: {name}",
   "Letters from a folder": "Briefe aus einem Ordner",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "StarkLLM übernimmt neue Briefe aus den Ordnern, die Sie hier wählen, zum Beispiel aus dem Ordner, in den Ihr Scanner speichert. PDFs, Bilder und Word-Dateien kommen in den Posteingang des gewählten Arbeitsbereichs und werden wie ein Upload gelesen. Ihre Dateien werden weder verändert noch gelöscht.",

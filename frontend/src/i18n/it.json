@@ -1834,6 +1834,8 @@
   "Save to memory": "Salva nella memoria",
   "Sidebar": "Barra laterale",
   "Main navigation": "Navigazione principale",
+  "Open menu": "Apri il menu",
+  "Close menu": "Chiudi il menu",
   "Workspace: {name}": "Area di lavoro: {name}",
   "Letters from a folder": "Lettere da una cartella",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "StarkLLM importa le nuove lettere dalle cartelle che Lei sceglie qui, ad esempio la cartella in cui salva il Suo scanner. I PDF, le immagini e i file Word arrivano nella posta in arrivo dell'area di lavoro scelta e vengono letti come un caricamento. I Suoi file non vengono modificati né eliminati.",
