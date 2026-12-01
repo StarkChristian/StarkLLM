@@ -722,6 +722,8 @@
   "Sources of this answer": "مصادر هذه الإجابة",
   "The AI answers in the language of your question, whatever the interface language.": "يجيب الذكاء الاصطناعي بلغة سؤالك، أيًّا كانت لغة الواجهة.",
   "The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.": "محرك StarkLLM مشغول أو يُعاد تشغيله (HTTP {status}). حاول مرة أخرى بعد لحظة.",
+  "Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.": "لم يُرسل سؤالك: محرك StarkLLM لا يستجيب. السؤال محفوظ هنا؛ حاول مرة أخرى بعد قليل.",
+  "StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.": "تعذّر على StarkLLM الإجابة (HTTP {status}). سؤالك محفوظ هنا؛ حاول مرة أخرى بعد قليل.",
   "The answer was written from these passages. Check them against the original before you rely on it.": "كُتبت الإجابة استنادًا إلى هذه المقاطع. قارنها بالأصل قبل أن تعتمد عليها.",
   "The document could not be loaded.": "تعذّر تحميل المستند.",
   "The document {name} was not found in this workspace.": "لم يُعثر على المستند {name} في مساحة العمل هذه.",
