@@ -43,11 +43,11 @@ A phone cannot tell Confidential from a PC that is off. So the app never claims 
 
 Not in the first step. If wanted later: "this device: home network only" drops the relay and the direct way in the app (as the reminders do), stored on the device. It can only take ways away, so it needs no confirmation on the PC.
 
-## Open questions for the owner
+## Decided by the owner (1 December 2026)
 
-1. Does the phone offer Confidential, which cuts it off until someone is at the PC? Proposed: yes, with the text above, as "Switch fully offline" is there today.
-2. Is the last known level shown while the PC is not reached? Proposed: yes, with the time.
-3. May every paired device see the level, or only "manage"? Proposed: every one (it decides nothing).
+1. A phone with the level "manage" may switch the PC to Confidential, with the warning above and Face ID, Touch ID or the passcode.
+2. While the PC is not reached, the app shows the last known level, marked as that, with the time.
+3. Every paired phone sees the level; only "manage" may make it stricter.
 
 ## Tests to write with the code
 
