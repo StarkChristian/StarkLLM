@@ -14,3 +14,9 @@
 .partly, .missing { border-style: dashed; }
 .waits { border-style: dotted; }
 .off, .unknown { color: var(--text-secondary); }
+.fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.check { display: flex; flex: 1 1 220px; min-width: 0; gap: 10px; align-items: flex-start; padding: 4px 0; cursor: pointer; }
+.check input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--accent); }
+.progress { flex: none; color: var(--text-secondary); font-size: 0.85rem; padding-top: 4px; }
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+.buttons button { min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; gap: 8px; white-space: normal; }

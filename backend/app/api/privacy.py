@@ -92,9 +92,10 @@ def put_level_desktop(body: DesktopLevelSwitch, x_desktop_key: str = Header(defa
 @router.get("/what-works")
 def what_works_now(level: Optional[Literal["connected", "home", "confidential"]] = None,
                    language: str = Query("en", pattern="^[a-zA-Z-]{2,12}$"), desktop: bool = True,
-                   current_user: models.User = Depends(get_current_user)):
+                   current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
     """What works at the level in force (or at another one, to look before closing), and what is missing on this PC."""
-    return what_works.overview(level, language, desktop)
+    # can_manage: scan languages and the document search are shared by every account, so the administrator adds them
+    return {**what_works.overview(level, language, desktop), "can_manage": is_admin(current_user, db)}
 
 
 @router.get("/network-log")

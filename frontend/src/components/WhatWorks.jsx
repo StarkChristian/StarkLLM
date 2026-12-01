@@ -5,6 +5,7 @@ import { t, language, locale } from '../i18n';
 import { UI_LOCALE } from '../utils/locale';
 import { ocrLanguageName } from '../utils/ocrLanguages';
 import { loadWhatWorks } from '../utils/whatWorks';
+import PrepareList from './PrepareList';
 
 // Settings > Privacy & network: what works at the connection level in force and, while connected, what will work when it
 // is closed and what is missing for that on this PC. The table is the engine's (backend/app/services/what_works.py);
@@ -69,6 +70,7 @@ const list = (names) => {
 export default function WhatWorks({ token, offline }) {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [prepared, setPrepared] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -85,6 +87,7 @@ export default function WhatWorks({ token, offline }) {
   const names = (parts) => list(parts.map((p) => partName(p, data.parts[p])));
   const closed = data.shown !== 'connected';
   return (
+    <>
     <section className={styles.box} aria-labelledby="what-works-title">
       <h3 id="what-works-title" tabIndex={-1}>{offline ? t('What works now') : t('What works with Fully offline on')}</h3>
       {!offline && <p className={styles.note}>{t('Look before you turn it on: what is missing on this PC can only be downloaded while it is off.')}</p>}
@@ -106,5 +109,8 @@ export default function WhatWorks({ token, offline }) {
         })}
       </ul>
     </section>
+    {!offline && data.plan && <PrepareList token={token} data={data} onChanged={load} onClosed={() => setPrepared(true)} />}
+    <p className={styles.note} role="status">{offline && prepared && t('Everything you chose is here. Fully offline is on now.')}</p>
+    </>
   );
 }
