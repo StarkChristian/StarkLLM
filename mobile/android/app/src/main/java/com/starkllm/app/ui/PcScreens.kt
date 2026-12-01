@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.testTag
@@ -217,7 +218,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     onClick = { confirmPerson(activity, confirmTitle, activity.getString(R.string.action_backup)) { vm.runAction("backup-now") } },
                     enabled = state.actionRunning == null,
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     if (state.actionRunning == "backup-now") CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                     else Icon(StarkIcons.Backup, null, Modifier.size(18.dp))
@@ -227,7 +228,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     onClick = { confirmOffline = true },
                     enabled = state.actionRunning == null,
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
@@ -243,7 +244,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     if (l.id == link?.id) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            OutlinedButton(onClick = vm::addPc, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            OutlinedButton(onClick = vm::addPc, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                 Text(stringResource(R.string.add_pc), Modifier.padding(start = 8.dp))
             }

@@ -164,6 +164,13 @@
     <string name="calendar_persian">Hégira solar (Irán, Afganistán)</string>
     <string name="calendar_islamic">Islámico (Hégira)</string>
     <string name="calendar_hint">El calendario de las fechas que escribe StarkLLM. Su idioma y sus documentos no cambian.</string>
+    <string name="connection_busy">Ocupado o sin respuesta</string>
+    <string name="dictation_unavailable">El micrófono no se puede usar ahora, por ejemplo debido a una llamada.</string>
+    <string name="error_no_answer">El PC está ocupado o no responde en este momento. Inténtelo de nuevo en un momento.</string>
+    <string name="try_again">Intentar de nuevo</string>
+    <string name="upload_no_space">El archivo no se ha enviado: no hay espacio libre suficiente en este dispositivo para prepararlo.</string>
+    <string name="queue_full">No se puede acceder al PC y ya hay %1$s preguntas en espera. Su pregunta sigue en el campo; cancele una en espera para guardarla.</string>
+    <string name="queue_not_kept">No se puede acceder al PC y este teléfono no ha podido guardar su pregunta para más tarde, por ejemplo porque no tiene espacio libre. Sigue en el campo.</string>
     <string name="appearance">Apariencia</string>
     <string name="nav_guide">Ayuda y guía</string>
     <string name="lucy">Lucy, el robot de StarkLLM</string>
