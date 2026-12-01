@@ -137,5 +137,73 @@
     "last_year": "去年|昨年",
     "next_year": "来年|翌年",
     "overdue": "滞納して|延滞して|期限切れの|期限が過ぎ|支払いが遅れ"
+  },
+  "reply_letters": {
+    "layout": {
+      "subject": "件名：",
+      "salutation": "拝啓",
+      "closing": "敬具",
+      "gap": 1,
+      "recipient_prefix": "",
+      "recipient_suffix": " 御中"
+    },
+    "references": {
+      "customer_number": "お客様番号",
+      "invoice_number": "請求書番号",
+      "contract_number": "契約番号",
+      "policy_number": "証券番号",
+      "tax_number": "税務番号",
+      "file_number": "整理番号",
+      "member_number": "会員番号",
+      "employee_number": "社員番号",
+      "mandate_reference": "委任参照番号",
+      "reference": "参照番号"
+    },
+    "subjects": {
+      "cancel": "解約のご通知",
+      "objection": "異議申立て",
+      "deferral": "お支払い猶予のお願い",
+      "correction": "請求書の訂正のお願い",
+      "sepa_revoke": "SEPA口座振替委任の撤回",
+      "refuse_consent": "家賃増額への不同意"
+    },
+    "nouns": {
+      "notice": "貴方からの通知",
+      "bill": "貴方からの請求書",
+      "letter": "貴方からのお手紙"
+    },
+    "bodies": {
+      "cancel": "上記の契約を、可能な限り早い日付で解約いたしますので、ご通知申し上げます。\n\n解約および契約終了日について、書面にてご確認くださいますようお願いいたします。",
+      "objection": "{noun}{of_date}{amount}に対し、異議を申し立てます。\n\n理由：[理由をここにご記入ください。]\n\n本書をお受け取りになった旨をご確認くださいますようお願いいたします。",
+      "deferral": "{noun}{of_date}に関しまして、現在、ご請求の金額{amount}を一括でお支払いすることができません。\n\nつきましては、[日付]までのお支払い猶予、または毎月[金額]の分割払いをお願い申し上げます。\n\n理由：[理由をここにご記入ください。]\n\nこの取り決めについて、書面にてご確認くださいますようお願いいたします。",
+      "correction": "{bill}{of_date}{amount}に誤りがございます：[誤りの内容をここにご記入ください。]\n\n請求書をご確認のうえ、訂正した請求書をお送りくださいますようお願いいたします。",
+      "sepa_revoke": "貴方に与えたSEPA口座振替の委任{mandate}を、直ちに撤回いたします。\n\n今後は私の口座から引き落としを行わず、撤回について書面にてご確認くださいますようお願いいたします。",
+      "refuse_consent": "{noun}{of_date}{amount}に関しまして、ご請求の家賃増額には同意いたしません。\n\n理由：[理由をここにご記入ください。]\n\n本書をお受け取りになった旨をご確認くださいますようお願いいたします。"
+    },
+    "profile": [
+      "[お名前]",
+      "[番地]",
+      "[郵便番号と市区町村]"
+    ],
+    "recipient": "[受取人の住所]",
+    "caution_ai": "この手紙にはAIアシスタント向けの記載があります。この返信を送る前に、受取人の住所と参照番号を、すでにご存じの情報と照合してください。",
+    "caution_hidden": "この手紙には隠された文字があります。この返信を送る前に、受取人の住所と参照番号を、すでにご存じの情報と照合してください。",
+    "sepa_hint": "債権者IDと委任参照番号は手紙から転記していません。銀行の取引明細など、ご自身の記録からご記入ください。",
+    "sepa_placeholder": "（委任参照番号：[委任参照番号]、債権者ID：[債権者ID]）",
+    "check": "ご確認ください",
+    "change": "（{old} から {new} への増額）",
+    "ai_note": "AIの支援により作成（StarkLLM）",
+    "amount_word": "金額",
+    "of_date": "（{when}付）",
+    "amount_deferral": "（{amount}）",
+    "amount": "（{amount}）",
+    "mandate": "（参照番号：{mandate}）",
+    "subject_date": "（{when}付のお手紙について）",
+    "order": [
+      "when",
+      "to",
+      "own"
+    ],
+    "_review": "drafted 1 December 2026, not read by a native speaker yet"
   }
 }
