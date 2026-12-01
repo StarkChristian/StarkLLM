@@ -11,7 +11,7 @@ from sqlalchemy import func
 from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
-from app.services.deadlines_service import ics_text as _ics_text, ics_fold as _ics_fold
+from app.services.deadlines_service import LABELS, ics_text as _ics_text, ics_fold as _ics_fold
 from app.core import netguard
 import asyncio
 import json
@@ -252,6 +252,7 @@ async def get_system_status(
 
 # ---------------------------------------------------------------- the document home (overview page)
 
+CALENDAR_LANG = "^(" + "|".join(LABELS) + ")$"  # every UI language: fa, ar, zh and ja got 422 (A14)
 HOME_RECENT = 8
 HOME_SCAN = 5000        # documents searched for dates (all of a household; the text is read once per collection)
 HOME_PAST_DAYS = 14     # dates that passed lately stay visible, marked as passed
@@ -295,6 +296,54 @@ def _pages_by_where(collection, where: dict) -> dict:
             page = 1
         parts.setdefault(page, []).append((meta.get("chunk") or meta.get("chunk_index") or 0, text or ""))
     return {p: "\n\n".join(t for _, t in sorted(items, key=lambda x: x[0])) for p, items in parts.items()}
+
+
+def mark_incoming(dates: list, pages: dict) -> list:
+    """The dates with incoming=True where the user gets the money (a refund, a credit): no payment to make (A8)."""
+    from app.services.money_direction import is_incoming
+    return [{**d, "incoming": True}
+            if d.get("kind") in ("payment", "deadline") and not d.get("notice") and not d.get("cancel")
+            and is_incoming(d.get("text"), d.get("amount"), (pages or {}).get(d.get("page"))) else d
+            for d in dates]
+
+
+def _decided(db, user_id: int) -> dict:
+    """What the user marked done: {"dates": {(scope, document id, ISO date, kind)}, "letters": {(scope, document id)}}."""
+    done = db.query(models.DeadlineDone).filter(household.decisions_visible(models.DeadlineDone, user_id)).all()
+    letters = db.query(models.DocumentReview).filter(
+        household.decisions_visible(models.DocumentReview, user_id), models.DocumentReview.status == "done").all()
+    return {"dates": {(r.scope, r.document_id, r.due_date, r.kind) for r in done},
+            "letters": {(r.scope, r.document_id) for r in letters}}
+
+
+def _marks(read: list):
+    """For the (page, date) pairs of one letter: a function that gives the kinds a done mark of a date is stored under, as
+    deadlines_service.build_deadlines makes them (several amounts on one day: "payment:45.00EUR", the first also plain)."""
+    from app.services.dates_service import amount_value
+    listed = {}
+    for _, d in read:
+        if d.get("amount") and not d.get("ambiguous"):
+            here = listed.setdefault((d["kind"], d["date"]), [])
+            if amount_value(d["amount"]) not in here:
+                here.append(amount_value(d["amount"]))
+
+    def kinds(d):
+        here = listed.get((d["kind"], d["date"]), [])
+        if len(here) < 2:
+            return [d["kind"]]
+        amount = amount_value(d.get("amount")) or here[0]
+        return [f"{d['kind']}:{amount}"] + ([d["kind"]] if amount == here[0] else [])
+    return kinds
+
+
+def _still_owed(item: dict, d: dict, written) -> bool:
+    """A payment whose day passed long ago and that nobody marked done is still open: a bill due after its letter was
+    written, not a direct debit (the bank took it) and not money the user gets."""
+    from app.services.money_direction import is_debit
+    from app.services.payments_overview import is_money_due
+    return (is_money_due(d) and not d.get("ambiguous") and not d.get("done")
+            and item.get("letter_kind") not in ("payslip", "receipt") and (not written or d["date"] > written)
+            and not is_debit(d.get("text")))
 
 
 _DATES_CACHE: dict = {}
@@ -413,21 +462,27 @@ def letter_amount(facts: dict):
     return next((a["value"] for a in facts.get("amounts", []) if a.get("value") and a.get("role") not in ("fee", "old")), None)
 
 
-def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool = True, past_days: int = HOME_PAST_DAYS):
+def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool = True, past_days: int = HOME_PAST_DAYS,
+                   with_overdue: bool = False):
     """Newest documents and the dates found in them (deadlines, payments, appointments), oldest date first.
     workspace_id limits the search to one workspace (and the knowledge base when include_kb). Used by the home page
-    and by the chat, which hands these dates to the model for questions like "what is due in the next two weeks?"."""
+    and by the chat, which hands these dates to the model for questions like "what is due in the next two weeks?".
+    with_overdue (the chat's questions about payments): also unpaid bills that were due longer ago than past_days, and
+    what the user marked done is marked so (A7)."""
     from datetime import date
     items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
     today = date.today()
-    dates = dates_of_letters(items, pages_of, date_choices(db, user_id), today, past_days)
+    dates = dates_of_letters(items, pages_of, date_choices(db, user_id), today, past_days,
+                             _decided(db, user_id) if with_overdue else None)
     return today, items, dates
 
 
-def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_days: int = HOME_PAST_DAYS) -> list:
+def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_days: int = HOME_PAST_DAYS,
+                     decided: dict = None) -> list:
     """The dates of document_dates for these documents (items as documents_with_pages gives them, with their pages):
     marks each item (replaced, suspicious, is_letter, duplicate, sender, kind, amounts) and returns the dates, oldest
-    first. No database: the tests run it over the letters of the scenario kit."""
+    first. No database: the tests run it over the letters of the scenario kit. decided (_decided): also list payments
+    due longer ago than past_days that nobody marked done, and mark those the user did."""
     from datetime import timedelta
     from app.services.document_checks import findings
     from app.services.facts_service import is_long_document, is_machine_document
@@ -439,6 +494,7 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
     # The same rules as the deadlines list (deadlines_service): only letters have dates (a log file's timestamps are
     # none), and a letter, its copy and the photo of it are one date, read from the oldest of them.
     from app.services.deadlines_service import counts_as_letter, same_deadline, _norm_ref
+    from app.services import bill_identity
     from app.services.facts_service import document_facts_cached
     dates, seen_fp = [], {}
     replaced = replaced_documents(pages_of)
@@ -480,6 +536,9 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
             continue
         item["is_letter"] = True
         item["letter_amount"] = letter_amount(facts)
+        if decided is not None:  # only for the chat: the home page sends its items to the browser
+            item["bill"] = {"facts": facts, "day": (facts.get("date") or {}).get("value")}
+        bill = bill_identity.numbers(facts)
         fp = facts.get("fingerprint")
         if fp and fp in seen_fp:
             item["duplicate"] = True
@@ -488,17 +547,26 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
             seen_fp[fp] = i
         refs = {_norm_ref(r["value"]) for r in facts.get("references", [])}
         from app.services.dates_service import choose_reading, letter_dates
-        for page, f in letter_dates(pages, item.get("day"), _dates_cached):
-            d = choose_reading({**f.__dict__}, choices.get((item["scope"], item["id"], f.literal)))
+        read = [(page, choose_reading({**f.__dict__}, choices.get((item["scope"], item["id"], f.literal))))
+                for page, f in letter_dates(pages, item.get("day"), _dates_cached)]
+        marks = _marks(read)
+        for page, d in read:
             latest = max([d["date"], *(d.get("readings") or {}).values()])  # an open date counts by its later reading
-            if latest < first.isoformat():
+            d = mark_incoming([{**d, "page": page}], pages)[0]
+            if decided is not None and ((item["scope"], item["id"]) in decided["letters"]
+                                        or any((item["scope"], item["id"], d["date"], k) in decided["dates"] for k in marks(d))):
+                d["done"] = True
+            if latest < first.isoformat() and not (decided is not None and _still_owed(
+                    item, d, (facts.get("date") or {}).get("value"))):
+                item["passed_date"] = max(item.get("passed_date") or "", latest)
                 continue
             entry = {**d, "page": page, "passed": latest < today.isoformat(),
                      "scope": item["scope"], "document_id": item["id"], "workspace_id": item["workspace_id"],
                      "filename": item["filename"]}
             reading = {"kind": d["kind"], "date": d["date"], "amount": d.get("amount"), "case": facts.get("case"), "refs": refs,
-                       "notice": bool(d.get("notice"))}
-            if any(same_deadline(reading, x["_reading"]) for x in dates):
+                       "notice": bool(d.get("notice")), "bill": bill}
+            if any(same_deadline(reading, x["_reading"]) and bill_identity.compare(bill, x["_reading"]["bill"]) != "different"
+                   for x in dates):  # two bills with their own numbers are two, also on one day (A11)
                 continue  # the photo of a letter, read slightly differently
             dates.append({**entry, "_reading": reading})
     for d in dates:
@@ -554,6 +622,7 @@ def document_inbox(db, user_id: int) -> dict:
             from app.services.dates_service import choose_reading
             facts = {**facts, "dates": [choose_reading(d, choices.get((item["scope"], item["id"], d.get("literal"))))
                                         for d in facts["dates"]]}
+        facts = {**facts, "dates": mark_incoming(facts.get("dates", []), pages)}
         review = reviews.get((item["scope"], item["id"]))
         # only real signs of a scam make a letter "suspicious"; a note to AI assistants or hidden text alone is ignored
         # and the letter stays a normal bill with its date, shown with a calm "check before paying" (2.6.1)
@@ -752,21 +821,26 @@ def set_all_done(
     return {"done": changed}
 
 
-def dates_calendar(today, dates, stamp: str) -> str:
-    """The upcoming dates as an iCalendar file: all-day events for deadlines, payments and changes, timed events for
+def _calendar_word(d: dict, words: dict) -> str:
+    if d.get("notice") or d.get("cancel"):
+        return words["notice"]
+    return words["incoming"] if d.get("incoming") else words.get(d["kind"], words["date"])
+
+
+def dates_calendar(today, dates, stamp: str, lang: str = "en") -> str:
+    """The upcoming dates as an iCalendar file in the UI language: all-day events for deadlines, payments and changes, timed events for
     appointments, each with a reminder (3 days before a deadline or payment, 1 day before an appointment)."""
     import hashlib
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//StarkLLM//Document dates//EN", "CALSCALE:GREGORIAN",
              "X-WR-CALNAME:StarkLLM"]
-    names = {"deadline": "Deadline", "payment": "Payment", "appointment": "Appointment", "change": "Change",
-             "objection": "Objection deadline"}
+    words = LABELS.get(lang, LABELS["en"])
     for d in dates:
         if d.get("passed"):
             continue
         if d.get("ambiguous"):
             continue  # no calendar entry or reminder for a date the user has not read for us
         day = d["date"].replace("-", "")
-        title = f"{'Last day to give notice' if d.get('notice') or d.get('cancel') else names.get(d['kind'], 'Date')}: {d['filename']}" + (f" ({d['amount']})" if d.get("amount") else "")
+        title = f"{_calendar_word(d, words)}: {d['filename']}" + (f" ({d['amount']})" if d.get("amount") else "")
         uid = hashlib.sha256(f"{d['filename']}|{d['date']}|{d['kind']}".encode()).hexdigest()[:24] + "@starkllm.local"
         lines += ["BEGIN:VEVENT", f"UID:{uid}", f"DTSTAMP:{stamp}"]
         if d["kind"] == "appointment" and d.get("time"):
@@ -785,6 +859,7 @@ def dates_calendar(today, dates, stamp: str) -> str:
 
 @router.get("/dates.ics")
 def get_dates_calendar(
+    lang: str = Query("en", pattern=CALENDAR_LANG),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -793,7 +868,7 @@ def get_dates_calendar(
     from datetime import datetime, timezone
     from fastapi.responses import Response
     today, _, dates = document_dates(db, current_user.id, past_days=0)
-    body = dates_calendar(today, dates, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"))
+    body = dates_calendar(today, dates, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), lang)
     return Response(body, media_type="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="StarkLLM-dates.ics"'})
 
@@ -836,6 +911,10 @@ def _deadlines(db, user_id: int, workspace_id: int = None, include_kb: bool = Fa
     shared_ids = {d["id"] for d in inbox["documents"] if d.get("shared")}
     who = household.names(db, [r.actor_id for r in done if r.scope == "ws" and r.document_id in shared_ids])
     deadlines = add_reminders(build_deadlines(inbox, inbox["today"]), rows, inbox["today"])
+    incoming = {(doc["scope"], doc["id"], f["value"], f["kind"], f.get("text"), f.get("amount")) for doc in inbox["documents"]
+                for f in doc["facts"].get("dates", []) if f.get("incoming")}
+    for d in deadlines:  # money the user gets is no payment to make
+        d["incoming"] = (d["scope"], d["document_id"], d["date"], d["kind"], d.get("text"), d.get("amount")) in incoming
     return inbox["today"], add_done(deadlines, done, who)
 
 
@@ -983,7 +1062,7 @@ def set_deadline_done(
 @router.get("/deadlines.ics")
 def get_deadlines_calendar(
     key: list[str] = Query(default=[]),
-    lang: str = Query("en", pattern="^(en|de|es|fr|it|tr)$"),
+    lang: str = Query("en", pattern=CALENDAR_LANG),
     workspace_id: Optional[int] = Query(default=None),
     include_kb: bool = Query(default=False),
     db: Session = Depends(get_db),
@@ -1005,6 +1084,7 @@ def get_deadlines_calendar(
     else:
         chosen = [d for d in deadlines if d["state"] != "overdue"]
         name = "StarkLLM-deadlines.ics"
+    chosen = [{**d, "kind": "incoming"} if d["incoming"] else d for d in chosen]  # its own word in the calendar
     body = deadlines_calendar(chosen, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), lang)
     return Response(body, media_type="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})
