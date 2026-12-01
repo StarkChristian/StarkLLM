@@ -104,6 +104,34 @@ Off in the main process, with tests that a direct call is refused and that Windo
 |---|---|---|---|
 | 60 minutes of questions and indexing without growth | M5: memory, open files, child processes, cache size | CI | not tested |
 
+### Proposal: closing and reopening the vector store (not built)
+
+ChromaDB keeps the index of a deleted workspace in its pool: 2.5 MB of memory and four open files each (100 workspaces
+made and deleted: 315 to 565 MB, 33 to 433 files). The pool ends at 1638 indexes, so this ends at about 4 GB by
+calculation. It is the same on every system; the numbers here are from Linux, ChromaDB 1.5.9, 1 Dec 2026. Questions and
+status polls add nothing to speak of. A letter that is added and deleted adds 0.01 to 0.03 MB once warm (600 letters).
+
+Closing the store as a restore does (`close_vector_stores`) and opening it again, with one collection of 2500 vectors and
+20 of 30 to 49:
+
+| | Result |
+|---|---|
+| Idle, 5 rounds of 100 deletions | files 420 to 497 before, 16 after. Memory 396 to 455 MB before, 166 to 380 MB after; with glibc's `malloc_trim` 140 to 185 MB, rising by round |
+| Time | close 0.08 to 0.10 s, open 0.01 s, first question 0.05 to 0.06 s |
+| Contents | counts and probes as before; a write that was not yet in the index files is kept |
+| A collection object held over the reopen | fails: `'RustBindingsAPI' object has no attribute 'bindings'` |
+| 4 readers and 1 writer, 20 reopens, no lock | every request during a reopen fails; one request broke off in the middle; no acknowledged write lost, no crash |
+| The same with a lock that waits for running requests and holds new ones | 2136 reads, 570 writes, 0 errors, 0 writes lost, longest pause 0.18 s |
+
+So closing it is not safe by itself, also not "when idle": the background indexer, the folder watcher and the summaries
+use the store without a request, and many places keep a collection object. It is safe with a lock around every use of the
+store. Proposal: one place hands out collections, inside such a lock, and reopens after 50 deletions when nothing runs.
+That touches every user of the store, so it is worth it only if someone deletes hundreds of workspaces in one sitting; a
+restart of the app frees the same memory.
+
+Not measured: Windows and macOS (another allocator: what comes back to the system can differ), a large store, the
+encrypted store of protection at rest (it does not use these collections), other processes on the same store.
+
 ## Complete test suites on macOS
 
 | Suite | State |
