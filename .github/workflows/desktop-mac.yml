@@ -12,7 +12,7 @@ on:
       - 'backend/requirements.txt'
       - 'backend/serve_native.py'
       - 'packaging/macos/**'
-      - '.github/scripts/mac-first-start.mjs'
+      - '.github/scripts/mac-*'
       - '.github/workflows/desktop-mac.yml'
       - '.github/workflows/engine-package-mac.yml'
   workflow_dispatch:
@@ -159,3 +159,62 @@ jobs:
           path: desktop/dist/StarkLLM-*-mac-arm64.zip
           compression-level: 0
           retention-days: 3
+
+  # the scenarios of docs/macos-test-plan.md, each on a fresh runner with the app built above
+  scenario:
+    needs: desktop
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [daily]
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: starkllm-mac-arm64-TEST-ONLY-not-signed-by-apple
+          path: app
+
+      - name: The app, Ollama and two small models
+        run: |
+          mkdir -p "$RUNNER_TEMP/Programs"
+          ditto -x -k app/StarkLLM-*-mac-arm64.zip "$RUNNER_TEMP/Programs"
+          rm app/StarkLLM-*-mac-arm64.zip
+          echo "APP=$RUNNER_TEMP/Programs/StarkLLM.app" >>"$GITHUB_ENV"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/ollama.tgz" "$OLLAMA_URL"
+          echo "$OLLAMA_SHA256  $RUNNER_TEMP/ollama.tgz" | shasum -a 256 -c -
+          sudo mkdir -p /usr/local/lib/ollama-test /usr/local/bin
+          sudo tar -xzf "$RUNNER_TEMP/ollama.tgz" -C /usr/local/lib/ollama-test
+          sudo ln -sf /usr/local/lib/ollama-test/ollama /usr/local/bin/ollama
+          /usr/local/bin/ollama serve >"$RUNNER_TEMP/ollama.log" 2>&1 &
+          server=$!
+          for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull qwen2.5:1.5b
+          ollama pull nomic-embed-text
+          kill $server
+          wait $server 2>/dev/null || true
+          mkdir -p "$HOME/Library/Application Support/StarkLLM"
+          echo '{"text":"qwen2.5:1.5b","embedding":"nomic-embed-text","vision":"qwen2.5:1.5b"}' >"$HOME/Library/Application Support/StarkLLM/models.json"
+
+      - name: ${{ matrix.name }}
+        run: |
+          set -o pipefail
+          PYTHONDONTWRITEBYTECODE=1 "$APP/Contents/Resources/engine-native/runtime/bin/python3" -I -B .github/scripts/mac-letters.py "$RUNNER_TEMP/letters"
+          node .github/scripts/mac-${{ matrix.name }}.mjs "$APP" "$RUNNER_TEMP/letters" "$PWD/out" | tee result.txt
+          { echo "### ${{ matrix.name }}"; echo; echo '```'; grep '^\[' result.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-scenario-${{ matrix.name }}
+          path: |
+            out/
+            result.txt
+          retention-days: 7
+          if-no-files-found: ignore

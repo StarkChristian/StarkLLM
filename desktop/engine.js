@@ -320,7 +320,7 @@ async function hardware(integrated = null) {
     log('could not save the hardware of this PC: ' + e.message);
   }
   const cards = hw.gpus.map((g) => `${g.name} (${g.kind}, ${g.vram_total ? size(g.vram_total) : 'shared memory'})`).join('; ');
-  log(`hardware: ${hw.cpu.name || 'processor'} (${hw.cpu.cores} threads), RAM ${size(hw.ram_total)} (${size(hw.ram_free)} free), graphics: ${cards || 'none found'}, free disk for models: ${hw.disk_free == null ? 'unknown' : size(hw.disk_free)}`);
+  log(`hardware: ${hw.cpu.name || 'processor'} (${hw.cpu.cores} threads), RAM ${size(hw.ram_total)} (${hw.ram_free == null ? 'unknown' : size(hw.ram_free)} free), graphics: ${cards || 'none found'}, free disk for models: ${hw.disk_free == null ? 'unknown' : size(hw.disk_free)}`);
   return hw;
 }
 
