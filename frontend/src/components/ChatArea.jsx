@@ -749,6 +749,9 @@ export default function ChatArea({
     };
   }, [token]);
 
+  // an open edit box belongs to its chat: it stood open in the next chat at the same place (S02b)
+  useEffect(() => { setEditingIndex(null); setEditText(''); }, [chatId]);
+
   const handleStartEdit = (index, text) => {
     setEditingIndex(index);
     setEditText(text);
