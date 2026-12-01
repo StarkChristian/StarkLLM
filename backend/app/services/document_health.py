@@ -8,7 +8,8 @@ file itself; nothing is sent anywhere and no model is asked.
     health(...)  -> {"pages", "chunks", "chars", "text_preview", "ocr": {...}, "vision_pages", "warnings": [...]}
 
 Warning kinds (the UI words them): parse_error, encrypted, empty_pages, little_text, tracked_changes,
-tables_flattened, hidden_text, not_indexed.
+tables_flattened, hidden_text, not_indexed, read_by_model (a vision model described it), reading_language (its
+script is in no language that is read here).
 """
 import logging
 import os
@@ -17,6 +18,7 @@ import zipfile
 from typing import Dict, Iterable, List, Optional, Tuple
 
 from app.services import untrusted
+from app.services.picture_text import VISION_TYPES
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +29,6 @@ TABLE_CHECK_PAGES = 20           # PDF pages looked at for tables (finding table
 OLE_MAGIC = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"  # a password-protected Word/Excel file is an OLE container, not a zip
 
 OCR_TYPES = {"ocr"}
-VISION_TYPES = {"vision_fallback", "image_description"}
 
 
 def _page_of(meta: Dict) -> Optional[int]:
@@ -105,8 +106,9 @@ def inspect_file(path: Optional[str], file_type: str) -> Dict:
 
 
 def health(*, status: str, error_message: Optional[str], file_type: str,
-           passages: List[Tuple[str, Dict]], file_info: Optional[Dict] = None) -> Dict:
-    """The health of one document from its indexed passages [(text, metadata)] and inspect_file()."""
+           passages: List[Tuple[str, Dict]], file_info: Optional[Dict] = None, hint: Optional[Dict] = None) -> Dict:
+    """The health of one document from its indexed passages [(text, metadata)] and inspect_file(); hint: the language
+    that is missing for its picture (picture_text.reading_hint)."""
     file_info = file_info or {}
     ext = (file_type or "").lower().lstrip(".")
     ordered = sorted(passages, key=lambda p: (_page_of(p[1] or {}) or 0, (p[1] or {}).get("chunk") or 0))
@@ -136,8 +138,15 @@ def health(*, status: str, error_message: Optional[str], file_type: str,
         warnings.append({"kind": "encrypted"})
     elif file_info.get("error") and status != "failed":
         warnings.append({"kind": "parse_error", "detail": file_info["error"]})
+    if hint:
+        warnings.append({"kind": "reading_language", **hint})
+    if vision_pages:
+        warnings.append({"kind": "read_by_model", "pages": vision_pages if ext == "pdf" or len(vision_pages) > 1 else []})
+    unreadable = sorted({int(p) for m in metas for p in str(m.get("unreadable_pages") or "").split(",") if p.isdigit()})
+    if unreadable:
+        warnings.append({"kind": "unreadable_pages", "pages": unreadable, "count": len(unreadable)})
     if ext == "pdf" and pages and texts:
-        empty = [p for p in range(1, pages + 1) if p not in pages_with_text]
+        empty = [p for p in range(1, pages + 1) if p not in pages_with_text and p not in unreadable]
         if empty:
             warnings.append({"kind": "empty_pages", "pages": empty, "count": len(empty)})
     if texts and (chars < LITTLE_TEXT_CHARS or (ext == "pdf" and pages and chars / pages < LITTLE_TEXT_PER_PAGE)):

@@ -41,6 +41,7 @@ from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
 from app.services.vision_service import vision_service
+from app.services import readable_text
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
 from app.services import untrusted
 
@@ -555,11 +556,17 @@ class KBService:
         base = dict(base_meta)
         if page is not None:
             base["page"] = page
+        if picture.script:
+            base["picture_script"] = picture.script
         if picture.method == "vision":
-            count += 1
-            chunks.append(picture.text)
-            metadatas.append({**base, "chunk_index": count, "locator": vision_locator or place})
-            ids.append(f"{id_base}_vis")
+            parts = rag_service.model_parts(picture.text)
+            for idx, part in enumerate(parts):
+                count += 1
+                chunks.append(part)
+                # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+                metadatas.append({**base, "chunk_index": count, "type": "image_description" if page is None else "vision_fallback",
+                                  "locator": vision_locator or place})
+                ids.append(f"{id_base}_vis" + (f"_{idx}" if len(parts) > 1 else ""))
             return count
         for idx, chunk in enumerate(rag_service._semantic_chunk_text(picture.text)):
             if chunk.strip():
@@ -595,6 +602,7 @@ class KBService:
         try:
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
+            unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
             metadatas = []
             ids = []
             file_prefix = hashlib.md5(file_path.encode()).hexdigest()[:8]
@@ -619,6 +627,13 @@ class KBService:
                     text, hidden_parts = untrusted.pdf_page_text(page)
                     if hidden_parts and text.strip():
                         text = text + "\n" + untrusted.hidden_marker(hidden_parts)
+                    # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
+                    if readable_text.unreadable(text):
+                        logger.warning(f"KB: the text of page {page_num + 1} cannot be read; trying OCR")
+                        unreadable_pages += 1
+                        text = ""
+                    else:
+                        text = readable_text.cleaned(text)
                     if text and text.strip():
                         page_chunks = rag_service._semantic_chunk_text(text)
                         for idx, chunk in enumerate(page_chunks):
@@ -644,7 +659,7 @@ class KBService:
                         except Exception as scan_err:
                             logger.error(f"KB: OCR/Vision failed on page {page_num}: {scan_err}")
                             scanned = None
-                        if scanned:
+                        if scanned and not readable_text.unreadable(scanned.text):
                             pdf_chunk_count = self._add_picture_text(
                                 chunks, metadatas, ids, scanned, base_meta,
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
@@ -744,7 +759,7 @@ class KBService:
                     count = self._add_picture_text(
                         chunks, metadatas, ids, picture, base_meta,
                         f"kb_doc_{document_id}_{file_prefix}" + (f"_p{picture.page}" if several else ""), place,
-                        count, page=picture.page if several else None, vision_locator=place,
+                        count, page=picture.page if several else None, vision_locator=f"{place} (Vision)",
                     )
 
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
@@ -833,6 +848,9 @@ class KBService:
             else:
                 raise ValueError(f"Unsupported file type for indexing: {file_type}")
 
+            if readable_text.unreadable("\n".join(chunks)) or (unreadable_pages and not chunks):
+                raise readable_text.UnreadableText()
+            chunks = [readable_text.cleaned(c) for c in chunks]
             if not chunks:
                 raise ValueError("No text content could be extracted from this document")
 

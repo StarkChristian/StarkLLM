@@ -297,6 +297,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                     {doc.replaced && <span className={styles.docReplaced}>{t('Replaced by a newer letter')}</span>}
                     {doc.suspicious && <span className={styles.docSuspicious}>{t('Possible scam')}</span>}
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
+                    {doc.read_by_model && <span className={styles.docCaution}>{t('Read by the AI model, please check')}</span>}
                     <span className={styles.docWhere}>
                       {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
                       {doc.added ? ` · ${serverDate(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
