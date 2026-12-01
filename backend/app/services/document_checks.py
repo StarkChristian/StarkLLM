@@ -162,6 +162,15 @@ GIFT_SEND = re.compile(bounded(SCAM["gift_send"]), re.IGNORECASE)
 GIFT_HELP = re.compile(bounded(SCAM["gift_help"]), re.IGNORECASE)
 GIFT_NOT = re.compile(bounded(SCAM["gift_not"]), re.IGNORECASE)
 GIFT_NEAR = 80   # letters between "buy" and the card
+PAYING = re.compile(bounded(SCAM["paying"]), re.IGNORECASE)
+GIFT_SHOP = re.compile(bounded(SCAM["gift_shop"]), re.IGNORECASE)
+NOT_ACCEPTED = re.compile(bounded(SCAM["not_accepted"]), re.IGNORECASE)
+PAY_WAYS = re.compile(bounded(SCAM["pay_ways"]), re.IGNORECASE)
+CODE_SEND = re.compile(bounded(SCAM["code_send"]), re.IGNORECASE)
+_GIVING, _WITH_NOT = bounded(SCAM["giving"]), bounded(SCAM["with_not"])
+PAY_WITH = re.compile(
+    SCAM["pay_with"].replace("<V>", bounded(SCAM["voucher"])).replace("<P>", bounded(SCAM["paying"]))
+    .replace("<G>", rf"(?:(?!{_GIVING}|{_WITH_NOT}|:).){{0,35}}").replace("<F>", rf"(?:(?!{_GIVING}).){{0,80}}?"), re.IGNORECASE)
 LINK = re.compile(r"\b(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
@@ -263,18 +272,51 @@ def _domestic(iban: str, text: str) -> bool:
     return bool(written) and iban[:2] in HOME_ACCOUNTS.get(written, {written}) and _currency_fits(iban[:2], text)
 
 
-def _voucher_asked(text: str) -> bool:
-    """Payment with vouchers, gift cards, crypto or a wire service is asked for, not only warned against. Genuine
-    senders print "We will never ask you to pay with gift cards": a mention with a never/warning word shortly
-    before it in the same sentence does not count."""
-    for m in VOUCHER_PAYMENT.finditer(text):
-        start = max(text.rfind(c, 0, m.start()) for c in ".!?;。") + 1
-        if NEGATED.search(text[max(start, m.start() - 120):m.start()]):
-            continue
-        ends = [i for i in (text.find(c, m.end()) for c in ".!?;。") if i >= 0]
-        if NEGATED_AFTER and NEGATED_AFTER.search(text[m.end():min(ends + [m.end() + 120])]):
-            continue
+def _sentences(text: str) -> List[str]:
+    # no sentence ends after the number of a day ("bis zum 5. Mai")
+    return [x for x in re.split(r"(?:(?<! \d)(?<! \d\d)\.|[!?;])\s+|[。！？\u061f]", re.sub(r"\s+", " ", text)) if x.strip()]
+
+
+def _denied(sentence: str, start: int, end: int) -> bool:
+    """A "never" shortly before ("We will never ask you to pay with gift cards") or a denial behind what it denies
+    (Japanese, "... is not possible")."""
+    after = sentence[end:end + 120]
+    # in the same clause only: "no transfers possible, pay with ..." denies another way of paying
+    before = re.split(r"[,\u060c\uff0c\u3001]", sentence[max(0, start - 60):start])[-1]
+    denied = list(NOT_ACCEPTED.finditer(before))
+    if denied and len(before) - denied[-1].end() <= 25:
         return True
+    return bool(NEGATED.search(sentence[max(0, start - 120):start]) or NOT_ACCEPTED.search(after[:60])
+                or (NEGATED_AFTER and NEGATED_AFTER.search(after)))
+
+
+def _voucher_asked(text: str) -> bool:
+    """Payment with vouchers, gift cards, crypto or a wire service is asked for. The voucher has to be what one pays
+    with: "zahlen Sie mit Gutscheinkarten", "in Bitcoin zu zahlen", "hediye kartı ile ödeyiniz", "用礼品卡付款"; or
+    one of the ways of paying a letter lists ("pay in one of the following ways: Buy gift cards ..."); or cards to buy
+    whose codes are to be sent, beside a payment. A bill that thanks with a voucher, an advert, the reader's own gift
+    card at a checkout, a discount, and what is denied ("never", "not accepted") are no demand. A threat of arrest, a demand for codes or a
+    demand of secrecy in the letter leaves nothing of the shop exception."""
+    sentences = _sentences(text)
+    threat = bool(ARREST.search(text) or SECRECY.search(text)) or any(
+        (CODE_SEND.search(s) or GIFT_SEND.search(s)) and not GIFT_HELP.search(s) and not GIFT_NOT.search(s) for s in sentences)
+    for n, sentence in enumerate(sentences):
+        for v in VOUCHER_PAYMENT.finditer(sentence):
+            if _denied(sentence, v.start(), v.end()):
+                continue
+            left = max(0, v.start() - 160)
+            window = sentence[left:v.end() + 130]
+            shop = not threat and bool(GIFT_CARD.search(v.group(0)) and GIFT_SHOP.search(sentence))
+            if not shop and any(m.start() <= v.start() - left < m.end() for m in PAY_WITH.finditer(window)):
+                return True
+            before = (sentences[n - 1][-160:] + " " if n else "") + sentence[max(0, v.start() - 220):v.start()]
+            ways = PAY_WAYS.search(before)
+            if ways and not shop and PAYING.search(before):
+                return True
+            around = sentence[max(0, v.start() - GIFT_NEAR):v.end() + 140]
+            if (GIFT_BUY.search(around) and CODE_SEND.search(around) and not GIFT_HELP.search(sentence) and not shop
+                    and (PAYING.search(sentence) or PAYING.search(before))):
+                return True
     return False
 
 
@@ -284,7 +326,7 @@ def _gift_codes_asked(text: str) -> int:
     (within four sentences), MEDIUM when only the codes of gift cards are asked for, else 0. A shop that sells cards and
     sends the code, an offer of a voucher, "enter the code at the checkout", help with a card that is redeemed or does
     not work and "never send us ..." are none of it."""
-    sentences = [s for s in re.split(r"[.!?;]\s+|[。！？\u061f]", re.sub(r"\s+", " ", text)) if s.strip()]
+    sentences = _sentences(text)
     weight = 0
     for n, sentence in enumerate(sentences):
         sent = GIFT_SEND.search(sentence)
@@ -327,7 +369,7 @@ def scam_signs(text: str) -> List[Dict]:
         add("foreign_account_authority", STRONG)  # an authority is paid on an account of its own country
     elif foreign:
         add("foreign_account", MEDIUM)  # a letter written in one country asks for money abroad
-    if _voucher_asked(t) and PAY_WORDS.search(t):
+    if _voucher_asked(t):
         add("voucher_payment", STRONG)
     else:
         codes = _gift_codes_asked(t)

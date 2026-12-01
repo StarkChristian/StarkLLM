@@ -873,6 +873,9 @@ ADDRESS_LINE = "|".join(_frag(c, d["address_line"]) for c, d in DATA.items() if 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Signs of a scam (document_checks). Fragments are for all languages together.
+# "with" and "by" in front of what one pays with (SCAM["pay_with"])
+_PREP = (r"(?<!\w)(?:mit|per|in|via|über|durch|mittels|with|by|using|through|avec|par|en|au moyen de|con|por|mediante|tramite|"
+         r"a través de)(?!\w)")
 SCAM = {
     "authority": {
         # (country of the authority, words)
@@ -894,9 +897,54 @@ SCAM = {
               r"u\.?s\.? marshals|\bfbi\b|department of justice|u\.?s\.? customs",
     },
     "voucher": r"paysafecard\w*|gutschein\w*|guthabenkarte\w*|google[- ]play[- ]karte\w*|itunes|apple[- ]gift|steam[- ]karte\w*|"
-               r"amazon[- ]gutschein\w*|bitcoin\w*|krypto\w*|crypto\w*|western union|moneygram|gift ?cards?|"
-               r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buono regalo|carta regalo|ricarica postepay|"
-               r"hediye (?:kartı|çeki)|zelle|venmo|cash ?app|wire transfer",
+               r"amazon[- ]gutschein\w*|bitcoins?|krypto(?:währung\w*|geld)?|crypto(?:currenc\w+|monnaies?|monedas?)?|criptomonedas?|"
+               r"criptovalut[ae]|kripto(?: para\w*)?|western union|moneygram|gift ?cards?|gift vouchers?|geschenkkarte\w*|"
+               r"google[- ]play[- ](?:gutschein|card)\w*|"
+               r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buon[oi] regalo|cart[ae] regalo|ricarica postepay|"
+               r"hediye (?:kart|çek)\w*|zelle|venmo|cash ?app|wire transfer",
+    # What one pays WITH (document_checks._voucher_asked): a voucher somewhere in a letter that also names a payment is
+    # no demand ("Als Dank erhalten Sie einen Gutschein. Bitte zahlen Sie 84,20 EUR"). In pay_with, <V> is a voucher, gift
+    # card, crypto or wire service of "voucher", <P> a word of "paying", <G> a short gap in front of the voucher and <F> a
+    # longer one; neither gap may hold a word of "giving" (you get a voucher), <G> none of "with_not" (for, from, your own).
+    "paying": r"(?:bezahlt|gezahlt|überwiesen|beglichen|entrichtet) werden|être (?:payé|réglé|versé)\w*|ser pagad\w+|pagarse|"
+              r"van?(?:no)? pagat\w|essere pagat\w|zahlen|zahlbar|zahle|zahlung\w*|bezahlen|bezahlung|überweisen|überweisung|überwiesen|begleichen|entrichten|"
+              r"pay|payable|paying|payments?|be paid|settle|transfer|"
+              r"payer|payez|payables?|paiements?|régler|réglez|règlement|verser|versez|"
+              r"pagar|pague\w*|pagader\w+|pagos?|abonar|abone|"
+              r"pagare|paghi|pagate|pagabil\w|pagament[oi]|versare|versi|saldare|"
+              r"öde(?:yin|yiniz|me\w*|nmeli\w*|necek\w*|yebilirsiniz|yerek)",
+    "pay_with": r"(?:<P>)<F>PREP<G>(?:<V>)|PREP<G>(?:<V>)<F>(?:<P>)|(?:<P>)<G>\d[\d.,]*\s*(?:<V>)|"
+                r"(?:<V>)[’']?\w{0,5}\s+(?:ile(?! birlikte)|aracılığıyla|kullanarak|yoluyla|üzerinden|olarak)(?!\w)<F>(?:<P>)|"
+                r"(?:<P>)<F>(?:<V>)[’']?\w{0,5}\s+(?:ile(?! birlikte)|aracılığıyla|yoluyla|üzerinden|olarak)(?!\w)|"
+                r"(?:hediye (?:kartlarıyla|kartıyla|çekiyle)|kripto parayla|bitcoin[’']?le)(?!\w)<F>(?:<P>)".replace("PREP", _PREP),
+    "giving": r"erhalten|erhältlich|bekommen|gewinnen|verschenken|sparen|schenken|geschenkt|dank|"
+              r"get|receive|earn|win|include|free|thank|save|"
+              r"recevez|recevoir|obtenez|gagnez|offert\w*|offrons|remerci\w*|"
+              r"recib\w+|obten\w+|gane|gana|regalamos|agradec\w*|"
+              r"riceve\w*|ricevi|otten\w+|vinc\w+|omaggio|ringrazi\w*|"
+              r"kazan\w*|hediye ed\w*|teşekkür\w*|alacaksınız",
+    "with_not": r"für|aus|auf|höhe|ohne|statt|anstatt|for|from|on|of|without|instead|pour|sans|sur|para|sin|sobre|per i|senza|su|"
+                r"(?:und|and|et|y|e|ve) (?:ihr\w*|your|votre|su|sus|il suo|sie|you|vous|wir|we|nous)|wir|we|nous|lastschrift\w*|"
+                r"debit|prélèvement|domiciliación|addebito",
+    # the ways of paying a letter lists before the vouchers ("zahlen Sie auf einem der folgenden Wege: ...")
+    "pay_ways": r"(?:folgenden|diesen) weg\w*|following (?:ways|methods|options)|one of these ways|modalités suivantes|"
+                r"moyens suivants|(?:estas|siguientes) formas|formas siguientes|seguenti modi|seguenti modalità|yollardan biri\w*|"
+                r"yöntemlerden biri\w*",
+    # the codes of cards are to be sent, whoever to (with a purchase and a payment beside it)
+    "code_send": r"(?:code|pin)\w*.{0,40}?(?:senden|schicken|mitteilen|durchgeben)(?! wir| ihnen)|"
+                 r"(?<!we )(?<!will )send (?!you\b).{0,20}?codes?|(?:communiquez|envoyez|transmettez) .{0,20}?codes?|"
+                 r"env[ií](?:en?|ar|ando) .{0,15}?c[óo]digos?|invi(?:i|ando|are|ate) .{0,15}?codic[ei]|"
+                 r"kod\w*.{0,30}?(?:gönderin|gönderiniz|iletin|iletiniz)",
+    # the reader's own gift card in a shop, a discount, a refund to a card, a present: no demand (gift cards only)
+    "gift_shop": r"kasse\w*|warenkorb\w*|(?:online[- ]?)?shop\w*|onlineshop\w*|filiale\w*|einlös\w*|rabatt\w*|weniger|nachlass|"
+                 r"erstatt\w*|freund\w*|checkout|basket|cart|redeem\w*|our (?:store|stores)|discount|% off|refund\w*|friends?|"
+                 r"panier|caisse|boutique|magasins?|remise|réduction|rembours\w*|amie?s?|cesta|carrito|caja|tiendas?|descuento|"
+                 r"canje\w*|reembols\w*|amig\w+|carrello|cassa|negozi[oi]?|sconto|riscatt\w*|rimbors\w*|amic\w+|"
+                 r"sepet\w*|kasada|mağaza\w*|indirim\w*|iade\w*|arkadaş\w*",
+    # "Zahlung per Bitcoin ist nicht möglich"
+    "not_accepted": r"nicht (?:möglich|akzeptiert|angenommen|erlaubt)|not (?:possible|accepted)|(?:pas|plus) (?:possibles?|acceptée?s?)|"
+                    r"no (?:es|son) posibles?|no se acept\w+|non (?:è|sono) (?:possibil\w|accettat\w|ammess\w)|"
+                    r"kabul edilme\w*|mümkün değil\w*",
     # The gift card scam without a word of paying: buy cards and give the sender their codes ("kaufen Sie Google Play
     # Gutscheinkarten ... senden Sie uns die Codes"). gift_card: the cards; gift_buy: the reader is to buy them;
     # gift_send: the reader is to give the codes to the sender (never "we send you the code" or "enter the code at the
