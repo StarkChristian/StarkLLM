@@ -128,7 +128,7 @@ def test_a_few_control_characters_are_taken_out(pdf):
 
 def test_other_files_too(tmp_path):
     path = tmp_path / "a.txt"
-    path.write_text(UNREADABLE[6] * 3, encoding="utf-8")
+    path.write_text(UNREADABLE[1] * 3, encoding="utf-8")
     with pytest.raises(T.UnreadableText):
         rag_service._process_file_to_chunks(str(path))
 
