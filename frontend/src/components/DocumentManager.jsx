@@ -14,6 +14,7 @@ import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
+import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
@@ -895,6 +896,12 @@ export default function DocumentManager({
                     marginBottom: 12,
                   }}>
                     <strong>{t('Indexing error:')}</strong> {selectedDoc.error_message}
+                  </div>
+                )}
+
+                {pagesLeftOut(selectedDoc) && (
+                  <div role="note" style={{ padding: '10px 14px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '8px', fontSize: '0.8rem', color: 'var(--text-primary)', marginBottom: 12 }}>
+                    {pagesLeftOut(selectedDoc)}
                   </div>
                 )}
 

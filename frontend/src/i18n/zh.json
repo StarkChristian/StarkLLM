@@ -1649,6 +1649,7 @@
   "The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password and upload it again.": "该文件受密码保护，因此 StarkLLM 无法读取其文本。请保存一份不带密码的副本并重新上传。",
   "No text was found on {count} page(s): {pages}. If these pages are scans, check the reading languages in Settings > Reading photos and scans, then re-index the document.": "在 {count} 页中未找到文字：{pages}。如果这些页面是扫描件，请在“设置 > 读取照片和扫描件”中检查识别语言，然后重新索引该文档。",
   "Very little text was found ({chars} characters). Answers from this document may be incomplete.": "找到的文字很少（{chars} 个字符）。根据此文档给出的回答可能不完整。",
+  "Page(s) {pages} could not be read and were left out.": "无法读取第 {pages} 页，已略过。",
   "The Word file contains {count} tracked change(s) that were not accepted. The text StarkLLM read may differ from what you see. Accept or reject the changes in Word and upload the file again.": "该 Word 文件包含 {count} 处未接受的修订。StarkLLM 读取的文本可能与您看到的不同。请在 Word 中接受或拒绝修订，然后重新上传文件。",
   "Tables were found on page(s) {pages}. Their cells were read as plain text and the column layout is lost: check answers about values from these tables.": "在第 {pages} 页发现了表格。其单元格被当作纯文本读取，列布局已丢失：请核对有关这些表格中数值的回答。",
   "{count} table(s) were read row by row as plain text and the column layout is lost: check answers about values from these tables.": "{count} 个表格被逐行当作纯文本读取，列布局已丢失：请核对有关这些表格中数值的回答。",
