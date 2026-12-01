@@ -15,7 +15,7 @@ from app.services.locale_rules import (
     JALALI_YEAR_WORD, MONTHS, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
     PERIOD_BEFORE, PERIOD_UNITS, SHORT_MONTH_PATTERN, SHORT_MONTH_PATTERN_EN, SHORT_MONTH_PATTERN_SAFE, THREE_DECIMALS, WB,
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
-    normalize_digits, rule,
+    normalize_digits, rule, type_patterns,
 )
 
 _MONTH_NAMES = MONTH_PATTERN
@@ -791,6 +791,25 @@ def letter_total(text: str):
     return asking[0] if asking and len({amount_parts(a)[1:] for a in asking}) == 1 else None
 
 
+# a day that is past when the letter is written is a due day by these words right beside it ("war am 01.11.2026 fällig",
+# "due on 1 November 2026"); anything else before the letter is an earlier paper
+_DUE_BESIDE = re.compile(r"(?<!\w)(?:due|overdue|payable|f[äa]llig\w*|zahlbar|zahlungsziel|frist|[ée]ch[ée]ance|[ée]chu\w*|exigible|limite|límite|venc\w+|vence\w*|scad\w+|"
+                         r"vade\w*|son [öo]deme)|期限|到期|期日|\u0645\u0647\u0644\u062a|\u0633\u0631\u0631\u0633\u06cc\u062f|\u0627\u0633\u062a\u062d\u0642\u0627\u0642|\u0645\u0633\u062a\u062d\u0642|\u064a\u0633\u062a\u062d\u0642|\u062a\u0633\u062a\u062d\u0642", re.IGNORECASE)
+_TITLE_KINDS = ("debt_collection", "reminder", "tax_notice", "payment_notice", "invoice", "insurance", "statement")
+_TITLE = re.compile(rf"{WB}(?:" + "|".join(p for k, p in type_patterns() if k in _TITLE_KINDS) + r"|avis|aviso|avviso|notice|reminder|sollecito|rappel)",
+                    re.IGNORECASE)
+_TITLE_START = re.compile(r"(?:avis d|aviso d|avviso d|notice of)", re.IGNORECASE)  # "Aviso de vencimiento" names a letter, "Vencimiento" a day
+_DAY_LABEL = re.compile(r"(?<!\w)(?:due|date|datum|fecha|data|f[äa]llig\w*|zahlbar|bis|am|payable)(?!\w)|tarihi|期|日|\u062a\u0627\u0631\u06cc\u062e|\u062a\u0627\u0631\u064a\u062e|\u0645\u0647\u0644\u062a|\u0645\u0648\u0639\u062f", re.IGNORECASE)
+
+
+def _is_letter_title(line: str) -> bool:
+    """A short line that names what the letter is ("Zahlungserinnerung", "Avis d'échéance", "Payment reminder"): the date
+    below it is the letter's own. "Scadenza", "Due date", "Zahlbar bis" are labels of a day."""
+    if line.rstrip().endswith((":", "：")) or _DAY_LABEL.search(line):
+        return False
+    return bool(_TITLE_START.match(line)) or (bool(_TITLE.search(line)) and not BY_DATE.search(line))
+
+
 def _alone(sentence: str, m) -> bool:
     """The date is all the sentence holds: a table printed as one cell per line ("Son ödeme tarihi" / "4 Aralık 2026"),
     also with the same day in another calendar in brackets behind it ("令和8年12月25日（2026年12月25日）")."""
@@ -985,7 +1004,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             lead = ""
             if index > 0 and _alone(sentence, m):
                 prev = sentences[index - 1]
-                if len(prev) < SHORT_LINE and not any(p.search(prev) for p in DATE_PATTERNS):
+                if len(prev) < SHORT_LINE and not any(p.search(prev) for p in DATE_PATTERNS) and not _is_letter_title(prev):
                     lead = prev  # the label of the date, on the line above
             ctx = f"{lead} {sentence}" if lead else sentence  # the words that say what the date is
             before = (f"{lead} " if lead else "") + sentence[: m.start()]
@@ -1060,6 +1079,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             if key in positions and found[positions[key]].amount and not several:
                 continue
             if written and kind in ("deadline", "payment", "appointment") and not notice and key[0] <= written:
+                if kind != "appointment" and key[0] < written and not (by or received or lead) and not _DUE_BESIDE.search(" ".join((
+                        sentences[index - 1] if index and not sentence[:m.start()].strip() and len(sentences[index - 1]) < SHORT_LINE else "",
+                        sentence[max(0, m.start() - 28):m.start()], sentence[m.end():m.end() + 22]))):
+                    continue  # "our invoice of 2 November is cancelled", "2026年11月2日付の請求書": an earlier paper, no day to act on
                 history.add(key)  # before the letter was written: the treatment, the offence, the earlier invoice
             # the amount is often named just before: "Die Nachzahlung beträgt 1.234,56 EUR. Bitte zahlen Sie bis …";
             # a fee ("Mahngebühr von 10,00 EUR") only when no other amount is there
