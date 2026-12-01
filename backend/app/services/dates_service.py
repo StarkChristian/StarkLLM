@@ -89,14 +89,22 @@ SHORT_LINE = 60  # shorter lines without an end mark are headings, address lines
 APPOINTMENT_WORDS = compiled("appointment")
 # 10:30, 10.30 Uhr, 3:30 pm, 9 am, 14h30, "a las 10:30", "alle ore 9", "saat 10:30"
 TIME_OF_DAY = re.compile(
-    r"\b(?P<h>[01]?\d|2[0-3]):(?P<min>[0-5]\d)(?:\s?(?P<ap>am|pm|a\.m\.|p\.m\.))?(?![\d:])"
-    r"|\b(?P<h1>[01]?\d|2[0-3])\.(?P<min1>[0-5]\d)\s?(?:uhr|h\b|am\b|pm\b)"
+    rf"(?:\b|(?<=[{NOSPACE}]))(?<!\d)(?P<h>[01]?\d|2[0-3]):(?P<min>[0-5]\d)(?:\s?(?P<ap>am|pm|a\.m\.|p\.m\.))?(?![\d:])"
+    r"|\b(?P<h1>[01]?\d|2[0-3])\.(?P<min1>[0-5]\d)\s?(?:uhr|h\b|(?P<ap1>am|pm)\b)"
     r"|\b(?P<h2>[01]?\d|2[0-3]) uhr\b"
     r"|\b(?P<h3>1[0-2]|0?[1-9])\s?(?P<ap3>am|pm)\b"
     r"|\b(?P<h4>[01]?\d|2[0-3])\s?h\s?(?P<min4>[0-5]\d)?\b"
-    r"|\b(?:a las|a la|alle ore|alle|ore|saat)\s+(?P<h5>[01]?\d|2[0-3])(?:[:.](?P<min5>[0-5]\d))?\b",
+    r"|\b(?:a las|a la|alle ore|alle|ore|saat)\s+(?P<h5>[01]?\d|2[0-3])(?:[:.](?P<min5>[0-5]\d))?\b"
+    r"|(?<!\d)(?P<h6>[01]?\d|2[0-3])\s?[时時点點](?:\s?(?P<min6>[0-5]?\d)\s?分)?",
     re.IGNORECASE,
 )
+# between a date and its time of day: "on 9 December 2026 at 10:30", "am 18.11.2026 um 10:30 Uhr", "le 9 décembre 2026 à
+# 10h30", "10 Aralık 2026 Perşembe günü saat 14:45", "12月10日（木）14時45分", "4 December 2026, between 9:00 and 11:00"
+CLOCK_JOIN = re.compile(
+    r"^[\s\u200c]*(?:[,\u060c(（]\s*)?(?:(?:pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)\s+)?(?:günü,?\s+)?"
+    r"(?:[月火水木金土日](?:曜日)?|(?:星期|周)[一二三四五六日])?[)）]?\s*"
+    r"(?:(?:at|um|gegen|à|a|alle|between|zwischen|entre|tra le|fra le|entre las|\u0627\u0644\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u062a)\s*)?"
+    r"(?:下午|上午|午后|午後|午前)?", re.IGNORECASE)
 # the label of the date of the letter ("Datum:"), or of an earlier document ("Rechnung vom"): not something to do
 LETTER_DATE = re.compile(rf"{WB}(?:{rule('letter_date_label')}|{rule('document_date_ref')})\s*:?\s*$", re.IGNORECASE)
 # "Due date: 15.12.2026" and "Zahlungsziel" are deadlines even though they end in "date"
@@ -281,6 +289,10 @@ OPT_OUT = compiled("opt_out")
 PAY_VERB = compiled("pay_verb")
 # "le prix est fixe jusqu'au 31/12/2027", "prezzo bloccato fino al 30/06/2027": how long a price runs, nothing to do
 VALID_UNTIL = compiled("valid_until")
+SET_FOR, SET_YOUR, COMES_ON = compiled("set_for"), compiled("set_your"), compiled("comes_on")
+CALLED_OFF, MOVED = compiled("called_off"), compiled("moved")
+ORGANISATION, ADDRESSEE = compiled("organisation"), compiled("addressee")
+SALUTATION = compiled("salutation", WB + r"(?:{})")
 # "ab dem 01.02.2027 beträgt Ihr Beitrag …": the day something changes, not something to do or pay
 FROM_DATE = compiled("from_date", WB + r"(?:{})\s*$")
 FROM_DATE_AFTER = re.compile(rf"^\s*(?:{rule('from_date_after')}){_END}", re.IGNORECASE)
@@ -625,9 +637,11 @@ def date_order(text: str) -> str:
 def _clock(m) -> str:
     """hh:mm of a TIME_OF_DAY match."""
     g = m.groupdict()
-    hour = int(g["h"] or g["h1"] or g["h2"] or g["h3"] or g["h4"] or g["h5"] or 0)
-    minute = g["min"] or g["min1"] or g["min4"] or g["min5"] or "00"
-    ampm = (g["ap"] or g["ap3"] or "").lower().replace(".", "")
+    hour = int(g["h"] or g["h1"] or g["h2"] or g["h3"] or g["h4"] or g["h5"] or g["h6"] or 0)
+    minute = (g["min"] or g["min1"] or g["min4"] or g["min5"] or g["min6"] or "00").zfill(2)
+    ampm = (g["ap"] or g["ap1"] or g["ap3"] or "").lower().replace(".", "")
+    if m.string[max(0, m.start() - 2):m.start()] in ("\u4e0b\u5348", "\u5348\u540e", "\u5348\u5f8c"):  # in the afternoon
+        ampm = "pm"
     if ampm == "pm" and hour < 12:
         hour += 12
     elif ampm == "am" and hour == 12:
@@ -660,6 +674,11 @@ def plain_markup(text: str) -> str:
     return "\n".join(out)
 
 
+_CLOCK_WORD = r"(?:at|um|gegen|à|alle(?: ore)?|ore|a las|saat|\u0627\u0644\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u062a)"
+_CLOCK_LINE_END = re.compile(rf"(?:(?<!\d)(?:20\d\d|1[34]\d\d)|\u65e5)[,\u060c]?(?:\s+{_CLOCK_WORD})?$", re.IGNORECASE)
+_CLOCK_LINE_START = re.compile(rf"(?:{_CLOCK_WORD}\s+)?(?:[01]?\d|2[0-3])(?:[:.h][0-5]\d|\s?uhr|\s?[ap]m\b)", re.IGNORECASE)
+
+
 def _sentences(text: str) -> List[str]:
     """Lines, and sentences within long lines; a sentence may run over a line break ("… bis zum\\n15.12.2026").
     Short lines without an end mark (letterhead, address, "Nachzahlung: 268,40 EUR") stand alone: in a PDF every
@@ -679,6 +698,11 @@ def _sentences(text: str) -> List[str]:
         if following[:1].isalnum() and any(a.search(stripped) and b.match(following) for a, b in _BROKEN_DATE):
             # a date goes on in the next line
             joined = joined.rstrip() + ("" if stripped.endswith(("/", "-")) else " ")
+            lines[i + 1] = following
+            continue
+        if len(stripped) > 25 and _CLOCK_LINE_END.search(stripped) and _CLOCK_LINE_START.match(following):
+            # "... für Donnerstag, den 10. Dezember 2026, um" / "14:45 Uhr in Raum 2": its time goes on in the next line
+            joined = joined.rstrip() + " "
             lines[i + 1] = following
             continue
         label_value = re.match(r"^[\w .()/-]{2,45}:\s+\S", stripped) and not stripped.endswith((".", ","))
@@ -813,6 +837,27 @@ def _line_number(text: str, literal: str, sentence: str) -> Optional[int]:
 OCR_GLUED = re.compile(r"\b(pay|payable|due)(by|on|before|until)\b", re.IGNORECASE)
 
 
+def _has_clock(sentence: str, end: int) -> bool:
+    """A time of day right after a date that ends at `end`: "9 December 2026 at 10:30"."""
+    rest = sentence[end:end + 60]
+    return bool(TIME_OF_DAY.match(rest[CLOCK_JOIN.match(rest).end():]) or TIME_OF_DAY.match(rest.lstrip(" ,(\uff08")))
+
+
+def _set_for(sentence: str) -> bool:
+    """Something is set for the reader ("we have booked your eye check for ...") or somebody comes: with a day and a time
+    of day, an appointment. A concert, an opening time or a power cut is none."""
+    return bool(COMES_ON.search(sentence) or (SET_FOR.search(sentence) and SET_YOUR.search(sentence)))
+
+
+def _called_off(sentence: str, last: bool) -> bool:
+    """The appointment of the sentence does not take place, or not on this day ("... on 4 December is moved to 8 December":
+    the last day counts)."""
+    if MOVED.search(sentence):
+        return not last
+    m = CALLED_OFF.search(sentence)
+    return bool(m) and not re.search(r"(?<!\w)(?:if|unless|falls|wenn|si|se|sofern)(?!\w)", sentence[:m.start()], re.IGNORECASE)
+
+
 def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None,
                written: Optional[str] = None) -> List[FoundDate]:
     """Deadlines, payments, appointments, objection deadlines and changes in a document's text, in the order they
@@ -868,7 +913,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
         marked = [x for x in matches if BY_DATE.search(sentence[max(0, x[0].start() - 22):x[0].start()])
                   or BY_DATE_AFTER.search(sentence[x[0].end():x[0].end() + 30])]
         if marked and len(matches) > 1:
-            matches = marked
+            # a date with a time of day is a date of its own: "booked for 9 December 2026 at 10:30. If you cannot
+            # attend, please cancel by 7 December 2026"
+            matches = marked + [x for x in matches if x not in marked and _has_clock(sentence, x[0].end())]
         for m, when in sorted(matches, key=lambda x: x[0].start()):
             if not when or not (2000 <= when.year <= 2100):
                 continue
@@ -885,7 +932,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             if LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]) \
                     and not BY_DATE.search(before[-34:]):
                 continue
-            clock = TIME_OF_DAY.search(sentence[m.end():m.end() + 40])
+            clock = TIME_OF_DAY.search(sentence, m.end(), m.end() + 40)
             time_of_day = _clock(clock) if clock else None
             # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
             # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
@@ -916,6 +963,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "objection"
             elif APPOINTMENT_WORDS.search(ctx) and (clock or not DEADLINE_WORDS.search(ctx)):
                 kind = "appointment"
+            elif not by and _has_clock(sentence, m.end()) and when > reference and when.isoformat() > (written or "") \
+                    and _set_for(sentence):
+                kind = "appointment"  # a day with a time of day, after the letter was written, set for the reader
             elif not by and _NOSPACE_CHAR.match(sentence[m.end():m.end() + 1] or " ") \
                     and FROM_DATE_AFTER.search(sentence[m.end():m.end() + 30]):
                 kind = "change"  # "2026年12月8日よりサービスを一時停止", "自2026年12月8日起暂停": from that day on
@@ -927,6 +977,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "payment"
             else:
                 continue
+            if kind == "appointment" and _called_off(sentence, m.start() == max(x[0].start() for x in matches)):
+                continue  # cancelled: nothing to go to
             if kind in ("deadline", "payment") and not notice and not pays and VALID_UNTIL.search(ctx):
                 continue  # "le prix est fixe jusqu'au 31/12/2027": how long the price runs
             # the label above a sentence that starts with the date says what it is for: "継続されない場合" /
@@ -1257,13 +1309,72 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     head = "\n".join(text.splitlines()[:INLINE_DATE_LINES])
+    standing = _standing_date(text, order)
     for m in LETTER_DATE_LINE_END.finditer(head):
         if _NOT_LETTER_DATE.search(head[max(0, m.start() - 30):m.start()]):
             continue
         d = _first_date(m.group("rest"), order)
         if d:
             return d.isoformat(), m.group(0).strip()
+    return standing
+
+
+_WEEKDAY = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lundi|mardi|"
+            r"mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|martedì|"
+            r"mercoledì|giovedì|venerdì|sabato|domenica")
+# what may stand in front of a date that is alone on its line: a weekday, or a place and a comma
+_ALONE_LEAD = re.compile(rf"^(?:(?:{_WEEKDAY})[,\s]\s*|[^\W\d_][^\d,\u060c\uff0c:]{{1,40}}[,\u060c\uff0c]\s*)?(?:den |le |the |on |il |el )?",
+                         re.IGNORECASE)
+_PERSON_LINE = re.compile(r"^(?:{0})(?!\w)".format(rule("addressee")), re.IGNORECASE)
+_CONTACT_LINE = re.compile(r"@|\+\d|\d{4,}|(?:tel|fax|www)\b|\d\s*[a-z]?$|^\d+\s", re.IGNORECASE)
+STANDING_LINES, STANDING_HEAD = 40, 12
+
+
+def _date_alone(line: str, order: str) -> Optional[date]:
+    """The date a line consists of ("23 November 2026", "Montag, 23. November 2026", "Fernley, 23 November 2026")."""
+    body = line[_ALONE_LEAD.match(line).end():].strip(" .")
+    for p in DATE_PATTERNS:
+        m = p.fullmatch(body) or p.fullmatch(line.strip(" ."))
+        when = _parse(m, order) if m else None
+        if when and 2000 <= when.year <= 2100:
+            return when
     return None
+
+
+def _standing_date(text: str, order: str) -> Optional[Tuple[str, str]]:
+    """The date that stands alone between the address block and the salutation, when the letter has no labelled one:
+    (ISO, line) or None. Precision first. The line above is the sender (an organisation by its name), an address or the
+    person the letter goes to, never a label or a title ("Delivery", "Summer party"); a salutation or a subject follows;
+    no other line of the head is a date, a price or a sentence; and no day to answer by lies before it (an event)."""
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()][:STANDING_LINES]
+    alone = [(i, when) for i, when in ((i, _date_alone(l, order)) for i, l in enumerate(lines)) if when]
+    if len({when for _, when in alone}) != 1 or not 1 <= alone[0][0] <= STANDING_HEAD:
+        return None
+    at, when = alone[0]
+    head, above = lines[:at], lines[at - 1]
+    for line in head:
+        if len(line) > 90 or AMOUNT.search(line) or any(p.search(line) for p in DATE_PATTERNS) \
+                or (len(line.split()) >= 6 and line.endswith((".", "!", "?"))):
+            return None
+    from app.services.facts_service import LEGAL_FORM, _address_line
+    organisation = bool(ORGANISATION.search(lines[0]) or LEGAL_FORM.search(lines[0]))
+    by = BY_DATE.search(above)  # as a word: the Arabic word for "before" also ends the word for "future" (a school's name)
+    if above.endswith(":") or (by and not above[:by.start()][-1:].isalpha()) or DEADLINE_WORDS.search(above) or _NOT_LETTER_DATE.search(above):
+        return None
+    if not (at == 1 and organisation) and not (at > 1 and (_address_line(above) or _CONTACT_LINE.search(above)
+                                                          or _PERSON_LINE.match(above))):
+        return None
+    after = lines[at + 1:at + 5]
+    if not after or not any(SALUTATION.match(l) or (len(l) < 60 and _NOSPACE_CHAR.search(l) and SALUTATION.search(l)) for l in after):
+        return None
+    if any(AMOUNT.search(l) for l in after[:1]):
+        return None
+    for p in DATE_PATTERNS:  # "Summer party / 12 June 2027 ... tell us by 1 June 2027": an event, not the letter's day
+        for m in p.finditer(text):
+            other = _parse(m, order)
+            if other and other < when and BY_DATE.search(text[max(0, m.start() - 22):m.start()]):
+                return None
+    return when.isoformat(), lines[at]
 
 
 def letter_date(text: str) -> Optional[str]:
