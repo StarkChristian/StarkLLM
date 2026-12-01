@@ -42,4 +42,12 @@ function keyRule(input) {
   return 'block';
 }
 
-module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule };
+// The AI's pointer glides to the place of the next click: how long, in ms (0: it jumps, reduced motion)
+function glideMs(from, to, reduced = false) {
+  return reduced ? 0 : Math.round(Math.min(500, 300 + Math.hypot(to.x - from.x, to.y - from.y) / 4));
+}
+
+// is the point on the page the user sees? Outside it there is no pointer (no invented place).
+const inView = (p, size) => Boolean(p) && p.x >= 0 && p.y >= 0 && p.x < size.width && p.y < size.height;
+
+module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, glideMs, inView };

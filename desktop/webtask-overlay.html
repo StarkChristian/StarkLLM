@@ -6,9 +6,31 @@
 <title>StarkLLM</title>
 <style>
   html, body { margin:0; height:100%; background:transparent; overflow:hidden; user-select:none; cursor:not-allowed; }
+  /* the AI's pointer: its tip is the point (0, 0) of #pointer; clearly not the user's own pointer */
+  #pointer { position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; will-change:transform; }
+  #pointer.hide { display:none; }
+  #pointer svg { position:absolute; overflow:visible; }
+  #pointer .arrow { left:0; top:0; width:26px; height:26px; fill:#8c14fc; stroke:#fff; stroke-width:1.6; stroke-linejoin:round; filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+  .badge { position:absolute; left:18px; top:20px; height:24px; display:flex; align-items:center; gap:3px; padding:0 5px; border-radius:12px; background:#8c14fc; border:1.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); }
+  #pointer .badge svg { position:static; width:16px; height:16px; fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .badge i { display:none; width:4px; height:4px; border-radius:50%; background:#fff; animation:typing 1.5s ease-in-out infinite; }
+  .badge i:nth-of-type(2) { animation-delay:.25s; }
+  .badge i:nth-of-type(3) { animation-delay:.5s; }
+  #pointer.typing .badge i { display:block; }
+  #ripple { position:absolute; left:-20px; top:-20px; width:40px; height:40px; box-sizing:border-box; border:3px solid #8c14fc; border-radius:50%; box-shadow:0 0 0 1.5px #fff; opacity:0; }
+  #ripple.on { animation:ripple .5s ease-out; }
+  @keyframes ripple { from { transform:scale(.2); opacity:1; } to { transform:scale(1); opacity:0; } }
+  @keyframes typing { 0%, 60%, 100% { opacity:.4; } 30% { opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .badge i { animation:none; } #ripple.on { animation:ring .5s step-end; } @keyframes ring { from { opacity:1; } to { opacity:0; } } }
+  @media (forced-colors:active) { .badge, #ripple, .badge i { forced-color-adjust:none; } }
 </style>
 </head>
 <body aria-hidden="true">
+<div id="pointer" class="hide">
+  <div id="ripple"></div>
+  <svg class="arrow" viewBox="0 0 26 26"><path d="M0 0v20l5.2-4.6 3.6 8 4-1.8-3.5-7.8 7-.6z"/></svg>
+  <div class="badge"><svg viewBox="0 0 24 24"><path d="M12 3v3"/><rect x="4" y="6" width="16" height="13" rx="4"/><path d="M9 12v1.5M15 12v1.5"/></svg><i></i><i></i><i></i></div>
+</div>
 <script src="webtask-overlay.js"></script>
 </body>
 </html>

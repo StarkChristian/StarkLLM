@@ -62,6 +62,7 @@ const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-frame-'));
 const wins = [];
 const allViews = [];
 let ids = 0;
+let found = {}; // what the page measures
 function contents() {
   let url = '';
   let destroyed = false;
@@ -69,13 +70,13 @@ function contents() {
     id: ++ids, input: [], sent: [],
     isDestroyed: () => destroyed, close() { destroyed = true; }, getURL: () => url, getTitle: () => 'Page', isLoading: () => false,
     loadURL: async (u) => { url = u; wc.emit('did-navigate', {}, u); }, loadFile: async (f) => { url = f; },
-    navigationHistory: { canGoBack: () => false, canGoForward: () => false }, getZoomFactor: () => 1, focus() {}, stopFindInPage() {},
+    navigationHistory: { canGoBack: () => false, canGoForward: () => false }, getZoomFactor: () => found.zoom || 1, focus() {}, stopFindInPage() {},
     setWindowOpenHandler() {}, send: (ch, s) => wc.sent.push([ch, s]), sendInputEvent: (e) => wc.input.push(e.type), insertText: (s) => wc.input.push(`text ${s}`),
     executeJavaScript: async (js) => {
       if (/snapshot\(\)$/.test(js)) return { url, title: 'Page', text: `text ${wc.input.length}`, elements: [{ i: 1, role: 'link', label: 'Open' }, { i: 2, role: 'textbox', label: 'Search' }], scroll: 0 };
-      if (/\.rect\(/.test(js)) return { x: 5, y: 5, label: 'Open', kind: '', role: 'link' };
-      if (/\.hit\(/.test(js)) return { x: 5, y: 5, ok: true };
-      if (/focusField/.test(js)) return { kind: '', role: 'textbox', label: 'Search' };
+      if (/\.rect\(/.test(js)) return { x: 5, y: 5, label: 'Open', kind: '', role: 'link', ...found.rect };
+      if (/\.hit\(/.test(js)) return { x: 5, y: 5, ok: true, label: 'Open', kind: '', ...found.hit };
+      if (/\.focusField\(/.test(js)) return { kind: '', role: 'textbox', label: 'Search', ...found.field };
       return null;
     },
   });
@@ -102,6 +103,7 @@ class Win extends EventEmitter {
   getContentSize() { return [1180, 940]; }
   isDestroyed() { return this.gone; }
   isVisible() { return true; }
+  isMinimized() { return Boolean(this.mini); }
   show() {}
   focus() {}
   setTitle() {}
@@ -150,6 +152,7 @@ const has = (type) => events.some((e) => e.type === type);
 async function run(fn) {
   events.length = 0;
   steps.length = 0;
+  found = {};
   const r = await call('webtask:start', { task: 'look something up', model: 'm', language: 'en' });
   assert.ok(r.ok, JSON.stringify(r));
   steps.push({ name: 'open_url', arguments: { url: 'https://garden.example/' } });
@@ -291,6 +294,114 @@ test('closing the window and closing the tab take the shield along', () => run(a
   await until(() => has('ended'), 'ended');
 }));
 
+// ── the AI's pointer ──
+test('the glide takes 300 to 500 ms, none with reduced motion; a point outside the page has no pointer', () => {
+  const from = { x: 0, y: 0 };
+  assert.equal(frame.glideMs(from, { x: 4, y: 0 }), 301);
+  assert.equal(frame.glideMs(from, { x: 300, y: 400 }), 425);
+  assert.equal(frame.glideMs(from, { x: 3000, y: 0 }), 500);
+  assert.equal(frame.glideMs(from, { x: 3000, y: 0 }, true), 0);
+  const size = { width: 100, height: 50 };
+  for (const p of [null, { x: -1, y: 5 }, { x: 5, y: -1 }, { x: 100, y: 5 }, { x: 5, y: 50 }]) assert.equal(frame.inView(p, size), false);
+  assert.equal(frame.inView({ x: 99, y: 49 }, size), true);
+});
+
+const told = (s) => s.webContents.sent.filter(([ch]) => ch === 'weboverlay:pointer').map(([, p]) => p);
+const clicked = async () => { steps.push({ name: 'click', arguments: { element: 1 } }); await until(() => did('click') || did('problem'), 'click'); };
+
+test('the pointer glides to the place of the click, is there when it happens, with a ripple', () => run(async () => {
+  found = { rect: { x: 100, y: 60 }, hit: { x: 104, y: 60 }, zoom: 1.5 }; // the page moved a little during the glide
+  const wc = shown().webContents;
+  const at = [];
+  wc.sendInputEvent = (e) => { at.push([e.x, e.y]); wc.input.push(e.type); };
+  await clicked();
+  const [glide, exact, ripple] = told(shield());
+  assert.deepEqual([glide.type, glide.x, glide.y], ['move', 150, 90]);
+  assert.ok(glide.ms >= 300 && glide.ms <= 500);
+  assert.deepEqual([exact.x, exact.y, exact.ms], [156, 90, 0]);
+  assert.equal(ripple.type, 'click');
+  assert.deepEqual(at[0], [156, 90], 'the pointer is where the click is');
+}));
+
+test('typing has its mark, choosing a ripple; both go to the field', () => run(async () => {
+  steps.push({ name: 'type_text', arguments: { element: 2, text: 'spade' } });
+  await until(() => did('type'), 'type');
+  assert.deepEqual(told(shield()).map((p) => [p.type, p.on]), [['move', undefined], ['typing', true], ['typing', false]]);
+}));
+
+test('no invented place: out of sight, covered, in a hidden window', () => run(async () => {
+  found = { rect: { x: 5000, y: 10 }, hit: { x: 5000, y: 10, ok: false } };
+  await clicked();
+  assert.deepEqual(told(shield()), []);
+  found = { rect: { x: 50, y: 10 }, hit: { x: 50, y: 10, ok: false } };
+  events.length = 0;
+  await clicked();
+  assert.deepEqual(told(shield()).map((p) => p.type), ['move', 'hide'], 'covered: gone before the click inside the page');
+  win().mini = true;
+  found = {};
+  events.length = 0;
+  const n = told(shield()).length;
+  steps.push({ name: 'type_text', arguments: { element: 2, text: 'spade' } });
+  await until(() => did('type'), 'type');
+  assert.equal(told(shield()).slice(n).filter((p) => p.type === 'move').length, 0);
+}));
+
+test('take over during the glide: no click, no pointer', () => run(async () => {
+  const wc = shown().webContents;
+  const s = shield();
+  steps.push({ name: 'click', arguments: { element: 1 } });
+  await until(() => told(s).some((p) => p.type === 'move'), 'glide');
+  act('task-take-over');
+  await until(() => has('paused'), 'paused');
+  assert.deepEqual(wc.input, []);
+  assert.equal(told(s).pop().type, 'hide');
+}));
+
+test('stop during the glide: no click, no pointer', () => run(async () => {
+  const wc = shown().webContents;
+  const s = shield();
+  steps.push({ name: 'click', arguments: { element: 1 } });
+  await until(() => told(s).some((p) => p.type === 'move'), 'glide');
+  act('task-stop');
+  await until(() => has('ended'), 'ended');
+  assert.deepEqual(wc.input, []);
+  assert.equal(told(s).pop().type, 'hide');
+}));
+
+test('the button became another, risky one during the glide: not clicked; a field became a password: not typed', () => run(async () => {
+  const wc = shown().webContents;
+  found = { hit: { label: 'Buy now' } };
+  await clicked();
+  found = { field: { kind: 'password', label: 'Password' } };
+  assert.ok(did('problem') && !did('click'));
+  assert.deepEqual(wc.input, []);
+}));
+
+test('a field that becomes a password field during the glide is not typed into', () => run(async () => {
+  const wc = shown().webContents;
+  let asked = 0;
+  const js = wc.executeJavaScript;
+  wc.executeJavaScript = async (code) => { const r = await js(code); return /\.focusField\(/.test(code) && asked++ ? { ...r, kind: 'password' } : r; };
+  steps.push({ name: 'type_text', arguments: { element: 2, text: 'spade' } });
+  await until(() => did('type') || did('problem'), 'type');
+  assert.ok(did('problem'));
+  assert.deepEqual(wc.input, []);
+}));
+
+test('a scroll and a question take the pointer away', () => run(async () => {
+  const s = shield();
+  await clicked();
+  steps.push({ name: 'scroll', arguments: { direction: 'down' } });
+  await until(() => did('scroll'), 'scroll');
+  assert.equal(told(s).pop().type, 'hide');
+  events.length = 0;
+  steps.push({ name: 'select_option', arguments: { element: 1, option: 'x' } });
+  await until(() => told(s).pop().type === 'click', 'select');
+  steps.push({ name: 'ask_user', arguments: { question: 'Which?' } });
+  await until(() => has('ask'), 'ask');
+  assert.equal(told(s).pop().type, 'hide');
+}));
+
 test.after(() => webtask.shutdown()); // the timers of the schedule
 
 // ── the pages ──
@@ -309,7 +420,7 @@ test('frame and strip are in the bar, not in the page; calm for everyone', () =>
   assert.match(overlay, /default-src 'none'; script-src 'self';/);
   assert.doesNotMatch(overlay, /https?:\/\//);
   const preload = read('webtask-overlay-preload.js');
-  assert.deepEqual([...preload.matchAll(/ipcRenderer\.(?:send|invoke|on)\('([^']+)'/g)].map((m) => m[1]), ['weboverlay:input']);
+  assert.deepEqual([...preload.matchAll(/ipcRenderer\.(?:send|invoke|on)\('([^']+)'/g)].map((m) => m[1]), ['weboverlay:input', 'weboverlay:pointer']);
 });
 
 test('the colours of the strip and its buttons have enough contrast (WCAG AA)', () => {
