@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -1674,7 +1675,7 @@ export default function App() {
         flexDirection: 'column', gap: '1.5rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/logo-f.svg" alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12 }} />
+        <BrandMark label="StarkLLM" style={{ width: 112, marginBottom: 12 }} />
         <h3 style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connection Failed')}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', textAlign: 'center', maxWidth: 400, lineHeight: 1.6, padding: '0 1rem' }}>
           {workspacesError}
@@ -1702,7 +1703,7 @@ export default function App() {
         flexDirection: 'column', gap: '1.25rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/logo-f.svg" alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12 }} />
+        <BrandMark label="StarkLLM" style={{ width: 112, marginBottom: 12 }} />
         <h2 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.75rem' }}>{t('Welcome to StarkLLM!')}</h2>
         {/* EU AI Act, Article 50(1): the user knows from the start that this is an AI */}
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 520, textAlign: 'center', margin: 0 }}>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import BrandMark from './BrandMark';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
@@ -210,7 +211,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
             />
           </div>
         </div>
-        <img src="/logo-f.svg" alt="" className={styles.heroLogo} />
+        <BrandMark className={styles.heroLogo} />
       </div>
 
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}
