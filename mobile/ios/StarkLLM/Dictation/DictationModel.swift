@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StarkCore
+import UIKit
 
 /// Hold to talk: the recording goes to the PC's speech model when the button is let go, and its text into the field
 @MainActor @Observable
@@ -29,7 +30,8 @@ final class DictationModel {
         guard state == .recording else { return }
         guard let audio = recorder.stop() else {
             state = .idle
-            pc.info = String(localized: "hold_to_talk")
+            // VoiceOver starts and ends it with two actions, nothing is held
+            pc.info = String(localized: UIAccessibility.isVoiceOverRunning ? "dictation_empty_ios" : "hold_to_talk")
             return
         }
         state = .transcribing
@@ -39,7 +41,7 @@ final class DictationModel {
             do {
                 let text = try await pc.service.transcribe(audio: audio, fileName: MicrophoneRecorder.fileName,
                                                            mimeType: MicrophoneRecorder.mimeType, language: PCModel.language)
-                if text.isEmpty { pc.info = String(localized: "dictation_empty") } else { onText(text) }
+                if text.isEmpty { pc.info = String(localized: "dictation_empty_ios") } else { onText(text) }
             } catch {
                 pc.failed(error)
             }

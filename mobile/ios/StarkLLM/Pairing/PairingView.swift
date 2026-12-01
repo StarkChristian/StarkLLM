@@ -11,6 +11,7 @@ struct PairingView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
     var onPaired: () -> Void = {}
 
     var body: some View {
@@ -72,7 +73,15 @@ struct PairingView: View {
         case .confirm(let info):
             VStack(alignment: .leading, spacing: 16) {
                 Text(L.format("confirm_pair_title", info.pcName)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text(L.format("confirm_pair_body", L.addresses(info.addresses)))
+                if size.isAccessibilitySize {
+                    // an address is not broken in two: each has a line of its own
+                    Text(L.withoutAddresses(String(localized: "confirm_pair_body")))
+                    ForEach(info.addresses, id: \.self) {
+                        Text(verbatim: $0).lineLimit(1).minimumScaleFactor(0.4).environment(\.layoutDirection, .leftToRight)
+                    }
+                } else {
+                    Text(L.format("confirm_pair_body", L.addresses(info.addresses)))
+                }
                 // beside each other when both fit on one line
                 ViewThatFits(in: .horizontal) {
                     HStack { confirmButtons.lineLimit(1) }

@@ -19,6 +19,11 @@ enum L {
         return "\u{200F}" + list.map { "\u{2066}\($0)\u{2069}" }.joined(separator: "\u{060C} ")
     }
 
+    /// a text with its addresses in brackets, without them
+    static func withoutAddresses(_ text: String) -> String {
+        text.replacing(#/\s*[(\x{FF08}]%1\$@[)\x{FF09}]/#, with: "")
+    }
+
     /// a number the PC sent as text, in the digits of the app's language
     static func number(_ text: String, locale: Locale = .current) -> String {
         Int(text).map { $0.formatted(.number.grouping(.never).locale(locale)) } ?? text

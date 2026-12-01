@@ -309,14 +309,24 @@ struct NoticeCard: View {
 
     var body: some View {
         if let notice = pc.notice {
-            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12), again: pc.tryAgain) { pc.notice = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(notice, image: "exclamationmark.circle", again: pc.tryAgain) { pc.notice = nil } }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color.red.opacity(0.12), in: .rect(cornerRadius: 12))
         }
         if let info = pc.info {
-            card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(info, image: "clock") { pc.info = nil } }.scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
         }
     }
 
-    private func card(_ text: String, image: String, color: Color, again: (@MainActor () async -> Void)? = nil,
+    /// the most a notice takes of the screen; a longer one is scrolled
+    private var most: CGFloat { height == .compact ? 90 : 170 }
+
+    private func card(_ text: String, image: String, again: (@MainActor () async -> Void)? = nil,
                       close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
@@ -331,8 +341,21 @@ struct NoticeCard: View {
                 .tint(Brand.quiet)
         }
         .padding(10)
-        .background(color, in: .rect(cornerRadius: 12))
         // it must not push the screen away, nor its own close button off it
         .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
+    }
+}
+
+/// As high as its content, at most so high (a scroll view then scrolls)
+private struct AtMostHigh: SwiftUI.Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

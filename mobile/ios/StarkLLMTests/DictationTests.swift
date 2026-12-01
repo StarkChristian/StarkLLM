@@ -78,7 +78,7 @@ struct DictationTests {
         dictation.press()
         dictation.release(pc: pc) { _ in Issue.record("no text expected") }
         await until { dictation.state == .idle }
-        #expect(pc.info == String(localized: "dictation_empty"))
+        #expect(pc.info == String(localized: "dictation_empty_ios"))
         service.askFails = .unreachable
         dictation.press()
         dictation.release(pc: pc) { _ in Issue.record("no text expected") }

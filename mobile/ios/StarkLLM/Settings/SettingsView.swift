@@ -5,6 +5,8 @@ struct SettingsView: View {
     let lock: AppLock
     @Bindable var reminders: Reminders
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
+    @ScaledMetric(relativeTo: .headline) private var logo = 36.0
     @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
     /// the widget shows dates too
     var onCalendar: () -> Void = {}
@@ -13,17 +15,13 @@ struct SettingsView: View {
         let available = lock.available
         Form {
             Section {
-                Toggle(isOn: Binding(get: { lock.isOn }, set: { on in Task { await lock.set(on) } })) {
-                    Label("app_lock", systemImage: "lock").labelStyle(RowLabelStyle())
-                }
+                SwitchRow("app_lock", image: "lock", isOn: Binding(get: { lock.isOn }, set: { on in Task { await lock.set(on) } }))
                 .disabled(!available || lock.asking)
             } footer: {
                 QuietText(available ? "app_lock_hint_ios" : "app_lock_unavailable_ios")
             }
             Section {
-                Toggle(isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } })) {
-                    Label("reminders", systemImage: "bell").labelStyle(RowLabelStyle())
-                }
+                SwitchRow("reminders", image: "bell", isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } }))
             } footer: {
                 QuietText("reminders_hint_ios")
             }
@@ -46,8 +44,9 @@ struct SettingsView: View {
                 QuietText("calendar_hint")
             }
             Section(quiet: "about") {
-                HStack(spacing: 12) {
-                    Brand.logo.resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
+                let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    Brand.logo.resizable().scaledToFit().frame(width: logo, height: logo).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "StarkLLM \(Self.version)").font(.headline)
                         Text("about_open_source_ios").font(.footnote).foregroundStyle(Brand.quiet)
@@ -77,4 +76,29 @@ struct SettingsView: View {
     }
 
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "" }
+}
+
+/// A switch; with the largest text under its name, which then has the whole width
+private struct SwitchRow: View {
+    let key: LocalizedStringKey
+    let image: String
+    @Binding var isOn: Bool
+    @Environment(\.dynamicTypeSize) private var size
+
+    init(_ key: LocalizedStringKey, image: String, isOn: Binding<Bool>) {
+        self.key = key
+        self.image = image
+        _isOn = isOn
+    }
+
+    var body: some View {
+        if size.isAccessibilitySize {
+            VStack(alignment: .leading) {
+                Label(key, systemImage: image).labelStyle(RowLabelStyle()).accessibilityHidden(true)
+                Toggle(key, isOn: $isOn).labelsHidden()
+            }
+        } else {
+            Toggle(isOn: $isOn) { Label(key, systemImage: image).labelStyle(RowLabelStyle()) }
+        }
+    }
 }
