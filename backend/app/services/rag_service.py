@@ -1,4 +1,5 @@
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
+import requests
 import os 
 import re 
 import math 
@@ -806,14 +807,25 @@ class RAGService :
         # ------------------------------------------------------------------
 
     def _raw_query (
-    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None 
+    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None ,status :Optional [dict ]=None 
     )->List [Dict [str ,Any ]]:
-        """Query a collection and return a flat list of {content, metadata, id} dicts."""
+        """Query a collection and return a flat list of {content, metadata, id} dicts. With status (a dict), a question
+        that cannot be embedded (Ollama busy or not there) gives no passages and status["embedding_failed"], instead of
+        an error; a second search with the same status does not wait for Ollama again."""
         count =collection .count ()
         if count ==0 :
             return []
         n =min (n_candidates ,count )
-        embedding =llm_service .generate_embeddings (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
+        if status is not None and status .get ("embedding_failed"):
+            return []
+        try :
+            embedding =llm_service .generate_embeddings (self .embedding_model ,query_text ,timeout =QUERY_EMBED_TIMEOUT )
+        except requests .exceptions .RequestException as e :
+            if status is None :
+                raise
+            status ["embedding_failed"]=True
+            logger .warning (f"RAG: the question could not be embedded ({type (e ).__name__ }); searching by its words only")
+            return []
         where_filter =self ._build_where_filter (filters )
         # the embeddings come back too: the cosine similarity of the best passage is one signal of "no good source"
         query_kwargs ={"query_embeddings":[embedding ],"n_results":n ,"include":["documents","metadatas","embeddings"]}
@@ -1072,8 +1084,10 @@ class RAGService :
     use_context_compression :Optional [bool ]=None ,
     max_ws_chars :Optional [int ]=None ,
     translate_model :Optional [str ]=None ,
+    status :Optional [dict ]=None ,
     )->Tuple [List [Dict ],List [Dict ]]:
         """
+        status (a dict) tells the caller what did not work: "embedding_failed" (searched by words only), "search_failed".
         Query workspace + (optionally) KB collections with Query Rewriting,
         Hybrid Search (vector + keyword), deduplication, FlashRank re-ranking,
         Context Compression, and truncation.
@@ -1082,6 +1096,15 @@ class RAGService :
         queries =self .rewrite_query (query_text )if use_rewrite else [query_text ]
         n_candidates =self ._pool_size (n_results *4 )
         use_hybrid =use_hybrid_search if use_hybrid_search is not None else getattr (settings ,"RAG_HYBRID_SEARCH",True )
+
+        status ={}if status is None else status
+
+        def search (collection ,q ,flt ):
+            if use_hybrid :
+                return self ._hybrid_query (collection ,q ,n_candidates ,flt ,preferred_sources ,status )
+            found =self ._raw_query (collection ,q ,n_candidates ,flt ,status )
+            # vector search only was chosen, but it did not work this time: better the words than nothing
+            return found if found or not status .get ("embedding_failed")else self ._keyword_query (collection ,q ,n_candidates ,flt )
 
         # Split filters: folder_id only makes sense on KB, not workspace
         kb_filters =filters .copy ()if filters else {}
@@ -1106,22 +1129,24 @@ class RAGService :
 # ---- Workspace collection search
             try :
                 ws_collection =self .get_or_create_collection (workspace_id ,user_id )
-                q_ws =self ._hybrid_query (ws_collection ,q ,n_candidates ,ws_filters, preferred_sources )if use_hybrid else self ._raw_query (ws_collection ,q ,n_candidates ,ws_filters )
+                q_ws =search (ws_collection ,q ,ws_filters )
                 for r in q_ws :
                     r .setdefault ("metadata",{})["_collection_type"]="workspace"
                 ws_lists .append ((q_ws ,weight ))
             except Exception as e :
+                status ["search_failed"]=True
                 logger.error (f"RAG: Workspace query failed for '{q }': {e }")
 
                 # ---- KB collection search (if enabled)
             if use_kb :
                 try :
                     kb_collection =self .get_or_create_kb_collection (user_id )
-                    q_kb =self ._hybrid_query (kb_collection ,q ,n_candidates ,kb_filters, preferred_sources )if use_hybrid else self ._raw_query (kb_collection ,q ,n_candidates ,kb_filters )
+                    q_kb =search (kb_collection ,q ,kb_filters )
                     for r in q_kb :
                         r .setdefault ("metadata",{})["_collection_type"]="knowledge_base"
                     kb_lists .append ((q_kb ,weight ))
                 except Exception as e :
+                    status ["search_failed"]=True
                     logger.error (f"RAG: KB query failed for '{q }': {e }")
 
         # 2. One candidate list per collection: a single query's list as it is, several fused (RRF, weighted)
@@ -1557,14 +1582,17 @@ class RAGService :
         ]
 
     def _hybrid_query (
-    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None 
+    self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None ,
+    status :Optional [dict ]=None 
     )->List [Dict [str ,Any ]]:
         """
         Reciprocal Rank Fusion (RRF) of vector similarity and keyword overlap results.
-        Falls back to vector-only if keyword retrieval returns nothing.
+        Falls back to vector-only if keyword retrieval returns nothing, and to keywords only when the question could
+        not be embedded (status["embedding_failed"]).
         """
         k =60 # RRF constant
-        vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters )
+        status ={}if status is None else status
+        vector_cands =self ._raw_query (collection ,query_text ,n_candidates *2 ,filters ,status )
         keyword_cands =self ._keyword_query (collection ,query_text ,n_candidates *2 ,filters )
 
         if not vector_cands :
