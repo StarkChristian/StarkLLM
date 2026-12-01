@@ -10,7 +10,7 @@ import re
 from typing import Dict, List, Optional
 
 from app.services.dates_service import (
-    AMOUNT, OLD_BEFORE, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
+    AMOUNT, OLD_BEFORE, ORGANISATION, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
     letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
@@ -168,7 +168,7 @@ def sender(pages: Dict[int, str]) -> Optional[Dict]:
     speaker = _speaker(lines, first_page)
     if speaker:
         return speaker
-    if _address_line(lines[0]) or (_not_a_name(lines[0]) and not _NOT_A_NAME.match(lines[0])):
+    if (_address_line(lines[0]) and not _organisation_line(lines[0])) or (_not_a_name(lines[0]) and not _NOT_A_NAME.match(lines[0])):
         # a letterhead the OCR glued to its address column ("Musikschule Klangwerk Musterstadt e. V. Brunnengasse 5,
         # 12345 Musterstadt Telefon …"): the firm's name up to its legal form. The photo of a letterhead whose address
         # column the OCR reads first ("Sanayi Mah. Enerji Cad. No: 4", §51 tr-01): an address is never the sender; the
@@ -202,6 +202,12 @@ _ADDRESS = re.compile(
 def _address_line(line: str) -> bool:
     """A line of an address or of contact details, never a sender: "Sanayi Mah. Enerji Cad. No: 4", "Brunnengasse 5"."""
     return bool(_ADDRESS.search(line)) and not _firm_line(line)
+
+
+def _organisation_line(line: str) -> bool:
+    """A name that says it is an organisation's and has no number, though a word of it is also a street's: "Residents of
+    Green Lane" in Persian ("\u0647\u06cc\u0626\u062a \u0633\u0627\u06a9\u0646\u0627\u0646 \u06a9\u0648\u0686\u0647 \u0633\u0628\u0632")."""
+    return bool(ORGANISATION.search(line)) and not re.search(r"\d|@", line) and len(line.split()) <= 7
 
 
 _NAME_JOINS = {"&", "+", "und", "and", "et", "y", "e", "ve", "di", "de", "del", "della", "von", "van", "der", "du",
