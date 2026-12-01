@@ -10,6 +10,7 @@ import MeetingSummary from './MeetingSummary';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentHealthModal from './DocumentHealthModal';
 import PictureNote from './PictureNote';
+import AddReadingLanguage from './AddReadingLanguage';
 import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
@@ -17,7 +18,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
-import { indexingError } from '../utils/indexingError';
+import { indexingError, missingLanguages } from '../utils/indexingError';
 import DialogBox from './DialogBox';
 
 /* --- Formatting Helpers --- */
@@ -912,6 +913,9 @@ export default function DocumentManager({
                     marginBottom: 12,
                   }}>
                     <strong>{t('Indexing error:')}</strong> {indexingError(selectedDoc.error_message)}
+                    {missingLanguages(selectedDoc.error_message) && (
+                      <AddReadingLanguage hint={missingLanguages(selectedDoc.error_message)} token={token} onAdded={() => handleReindex(selectedDoc.id)} />
+                    )}
                   </div>
                 )}
 
@@ -967,7 +971,7 @@ export default function DocumentManager({
                 </div>
 
                 {selectedDoc.status === 'indexed' && picture?.id === selectedDoc.id && (
-                  <PictureNote doc={picture} onOpenSettings={onOpenSettings} />
+                  <PictureNote doc={picture} token={token} onOpenSettings={onOpenSettings} />
                 )}
 
                 {/* Text Preview Card */}

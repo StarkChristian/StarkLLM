@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ScanText } from 'lucide-react';
 import { t, locale } from '../i18n';
 import { UI_LOCALE, list } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { pageList } from '../utils/documentHealth';
 import { ocrLanguageName } from '../utils/ocrLanguages';
+import AddReadingLanguage from './AddReadingLanguage';
 import styles from './PictureNote.module.css';
 
 // What a document's picture could not give (engine: services/picture_text.py): pages an AI model read because their
@@ -35,23 +36,35 @@ export function NotInThisList({ files }) {
   );
 }
 
-export default function PictureNote({ doc, onOpenSettings = null }) {
-  const read = doc?.read_by_model;
-  const hint = doc?.reading_hint;
-  if (!read && !hint) return null;
+/** The hint with its buttons; after a language was added it says how to go on. */
+export function ReadingHint({ hint, token = null, onOpenSettings = null }) {
+  const [added, setAdded] = useState([]);
+  const now = added.length > 0 ? { ...hint, languages: added, state: 'read_again' } : hint;
   const openLanguages = () => {
     try { sessionStorage.setItem('starkllm_settings_section', 'ocr'); } catch (_) { /* private mode */ }
     onOpenSettings();
   };
   return (
+    <>
+      <p>{readingHintText(now)}</p>
+      {now.state !== 'read_again' && token && <AddReadingLanguage hint={now} token={token} onAdded={(code) => setAdded([code])} />}
+      {now.state !== 'read_again' && onOpenSettings && (
+        <button type="button" className={styles.open} onClick={openLanguages}>{t('Open Settings')}</button>
+      )}
+    </>
+  );
+}
+
+export default function PictureNote({ doc, token = null, onOpenSettings = null }) {
+  const read = doc?.read_by_model;
+  const hint = doc?.reading_hint;
+  if (!read && !hint) return null;
+  return (
     <div className={styles.note} role="note">
       <ScanText size={15} className={styles.icon} aria-hidden="true" />
       <div>
         {read && <p>{readByModelText(read.all ? [] : read.pages)}</p>}
-        {hint && <p>{readingHintText(hint)}</p>}
-        {hint && hint.state !== 'read_again' && onOpenSettings && (
-          <button type="button" className={styles.open} onClick={openLanguages}>{t('Open Settings')}</button>
-        )}
+        {hint && <ReadingHint hint={hint} token={token} onOpenSettings={onOpenSettings} />}
       </div>
     </div>
   );
