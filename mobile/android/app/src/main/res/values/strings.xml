@@ -174,6 +174,17 @@
     <string name="upload_no_space">The file was not sent: there is not enough free space on this device to prepare it.</string>
     <string name="queue_full">The PC cannot be reached, and %1$s questions are waiting already. Your question is still in the field; cancel a waiting one to keep it.</string>
     <string name="queue_not_kept">The PC cannot be reached, and this phone could not keep your question for later, for example because it has no free space. It is still in the field.</string>
+    <string name="netlevel_title">Level of the connection</string>
+    <string name="netlevel_connected">Connected</string>
+    <string name="netlevel_home">Home network only</string>
+    <string name="netlevel_confidential">Confidential</string>
+    <string name="netlevel_connected_note">What you turned on may connect</string>
+    <string name="netlevel_home_note">Internet closed, your home network open</string>
+    <string name="netlevel_confidential_note">New connections out of this PC are refused</string>
+    <string name="netlevel_scope">Other programs and the operating system are not controlled by this switch.</string>
+    <string name="netlevel_home_here">Your phone and devices in your home network work.</string>
+    <string name="netlevel_phone">This phone can only make the level stricter. The PC makes it more open again.</string>
+    <string name="netlevel_last">Last known: %1$s, %2$s</string>
     <string name="appearance">Appearance</string>
     <string name="nav_guide">Help &amp; guide</string>
     <string name="lucy">Lucy, the StarkLLM robot</string>

@@ -173,6 +173,17 @@
     <string name="upload_no_space">Die Datei wurde nicht gesendet: Auf diesem Gerät ist nicht genug Speicherplatz frei, um sie vorzubereiten.</string>
     <string name="queue_full">Der PC ist nicht erreichbar, und es warten schon %1$s Fragen. Ihre Frage steht noch im Feld; verwerfen Sie eine wartende, dann kann sie warten.</string>
     <string name="queue_not_kept">Der PC ist nicht erreichbar, und dieses Telefon konnte Ihre Frage nicht für später aufheben, zum Beispiel weil kein Speicherplatz frei ist. Sie steht noch im Feld.</string>
+    <string name="netlevel_title">Stufe der Verbindung</string>
+    <string name="netlevel_connected">Verbunden</string>
+    <string name="netlevel_home">Nur Heimnetz</string>
+    <string name="netlevel_confidential">Vertraulich</string>
+    <string name="netlevel_connected_note">Was Sie eingeschaltet haben, darf verbinden</string>
+    <string name="netlevel_home_note">Internet zu, Ihr Heimnetz offen</string>
+    <string name="netlevel_confidential_note">Neue Verbindungen aus diesem PC werden abgelehnt</string>
+    <string name="netlevel_scope">Andere Programme und das Betriebssystem steuert dieser Schalter nicht.</string>
+    <string name="netlevel_home_here">Ihr Telefon und Geräte in Ihrem Heimnetz gehen.</string>
+    <string name="netlevel_phone">Dieses Telefon kann die Stufe nur strenger machen. Weniger streng stellt man sie am PC.</string>
+    <string name="netlevel_last">Zuletzt bekannt: %1$s, %2$s</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="nav_guide">Hilfe &amp; Anleitung</string>
     <string name="lucy">Lucy, der StarkLLM-Roboter</string>

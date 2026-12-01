@@ -173,6 +173,17 @@
     <string name="upload_no_space">El archivo no se ha enviado: no hay espacio libre suficiente en este dispositivo para prepararlo.</string>
     <string name="queue_full">No se puede acceder al PC y ya hay %1$s preguntas en espera. Su pregunta sigue en el campo; cancele una en espera para guardarla.</string>
     <string name="queue_not_kept">No se puede acceder al PC y este teléfono no ha podido guardar su pregunta para más tarde, por ejemplo porque no tiene espacio libre. Sigue en el campo.</string>
+    <string name="netlevel_title">Nivel de conexión</string>
+    <string name="netlevel_connected">Conectado</string>
+    <string name="netlevel_home">Solo red doméstica</string>
+    <string name="netlevel_confidential">Confidencial</string>
+    <string name="netlevel_connected_note">Puede conectarse lo que usted activó</string>
+    <string name="netlevel_home_note">Internet cerrado, su red doméstica abierta</string>
+    <string name="netlevel_confidential_note">Se rechazan conexiones nuevas desde este PC</string>
+    <string name="netlevel_scope">Este interruptor no controla otros programas ni el sistema operativo.</string>
+    <string name="netlevel_home_here">Su teléfono y los dispositivos de su red doméstica funcionan.</string>
+    <string name="netlevel_phone">Este teléfono solo puede hacer el nivel más estricto. Menos estricto se pone en el PC.</string>
+    <string name="netlevel_last">Último conocido: %1$s, %2$s</string>
     <string name="appearance">Apariencia</string>
     <string name="nav_guide">Ayuda y guía</string>
     <string name="lucy">Lucy, el robot de StarkLLM</string>

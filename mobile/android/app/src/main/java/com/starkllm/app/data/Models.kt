@@ -158,6 +158,8 @@ data class PcStatus(
     val version: String = "",
     val level: String = "work",
     val actions: List<String> = emptyList(),
+    /** the connection level of the PC (NetworkLevel); an older PC sends none */
+    @SerialName("network_level") val networkLevel: String? = null,
     val backup: BackupInfo? = null,
     val protection: ProtectionInfo? = null,
     val offline: Boolean = false,

@@ -13,11 +13,13 @@ import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.Link
 import com.starkllm.app.data.LinkStore
+import com.starkllm.app.data.NetworkLevel
 import com.starkllm.app.data.PairingInfo
 import com.starkllm.app.data.Problem
 import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.StarkApi
+import com.starkllm.app.ui.mayChoose
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
@@ -662,5 +664,157 @@ class RealPcTest {
         vm.upload(vm.state.value.workspaces!!.first(), "a.pdf", "abc".toRequestBody("application/pdf".toMediaType()))
         until("sent") { vm.state.value.info?.text == R.string.uploaded }
         assertEquals(1, pc.uploads.size)
+    }
+
+    // ---- 34-43 the connection level of the PC
+
+    @Test
+    fun s34_everyPhoneReadsTheLevelAndItsRoleStaysItsOwn() {
+        val pc = pc()
+        val link = paired(pc)
+        pc.tell("plevel/connected")
+        for (role in listOf("ask", "work", "manage")) {
+            pc.tell("level/${link.deviceId}/$role")
+            val vm = startApp()
+            home(vm)
+            until("level at $role") { vm.state.value.networkLevel == NetworkLevel.CONNECTED }
+            vm.refreshPc()
+            until("read") { !vm.state.value.busy }
+            assertEquals(role, vm.state.value.level)
+            assertEquals(role == "manage", mayChoose(vm.state.value, NetworkLevel.CONFIDENTIAL))
+            assertFalse(mayChoose(vm.state.value, NetworkLevel.CONNECTED) || mayChoose(vm.state.value, NetworkLevel.HOME))
+        }
+    }
+
+    @Test
+    fun s35_anOlderPcAndAnUnknownLevelClaimNothing() {
+        val pc = pc()
+        val link = paired(pc)
+        pc.tell("level/${link.deviceId}/manage")
+        for (said in listOf("none", "cosmic")) {
+            pc.tell("plevel/$said")
+            val vm = startApp()
+            home(vm)
+            assertNull(said, vm.state.value.networkLevel)
+            assertNull(said, vm.state.value.knownLevel)
+            assertTrue("its phone may still manage", vm.state.value.canManage)
+        }
+    }
+
+    @Test
+    fun s36_homeNetworkOnlyWorksAtHome() {
+        val pc = pc()
+        paired(pc)
+        println("upload name levels on the PC: ${pc.tell("plevel/home")}")
+        val vm = startApp()
+        home(vm)
+        until("home") { vm.state.value.networkLevel == NetworkLevel.HOME }
+        newChat(vm)
+        vm.ask("Geht es zu Hause?")
+        until("answer") { vm.state.value.answeringFor == null && pc.questions == listOf("Geht es zu Hause?") }
+    }
+
+    @Test
+    fun s37_toConfidentialTheAppKnowsOnlyThatItWasAccepted() {
+        val pc = pc()
+        val link = paired(pc)
+        pc.tell("level/${link.deviceId}/manage")
+        pc.tell("plevel/connected")
+        val vm = startApp()
+        home(vm)
+        until("level") { vm.state.value.knownLevel?.level == NetworkLevel.CONNECTED }
+        vm.runAction("go-offline")
+        until("accepted") { vm.state.value.info?.text == R.string.action_offline_started }
+        assertNull("what was known is not true any more", vm.state.value.knownLevel)
+        assertNull(AppPrefs(app).knownLevel(link.id))
+        Thread.sleep(500)
+        vm.refreshAll()
+        until("not there") { vm.state.value.notice?.problem == Problem.UNREACHABLE }
+        assertNull("Confidential is never concluded from silence", vm.state.value.knownLevel)
+        assertNotNull(vm.state.value.link)
+    }
+
+    @Test
+    fun s38_whatWasKnownLastStaysWithItsTimeAlsoAfterTheProcessEnded() {
+        val pc = pc()
+        val link = paired(pc)
+        pc.tell("plevel/home")
+        val vm = startApp()
+        home(vm)
+        until("level") { vm.state.value.knownLevel?.level == NetworkLevel.HOME }
+        val known = vm.state.value.knownLevel!!
+        assertTrue(System.currentTimeMillis() - known.at < 60_000)
+        pc.tell("plevel/confidential")
+        vm.refreshAll()
+        until("not there") { vm.state.value.hello == null }
+        assertNull("not its level now", vm.state.value.networkLevel)
+        assertEquals(known, vm.state.value.knownLevel)
+        end(vm)
+        val next = startApp()
+        until("not there") { next.state.value.notice?.problem == Problem.UNREACHABLE }
+        assertEquals(known, next.state.value.knownLevel)
+        next.removePc(link.id)
+        assertNull("gone with the pairing", AppPrefs(app).knownLevel(link.id))
+        assertNull(next.state.value.knownLevel)
+    }
+
+    @Test
+    fun s39_questionsThroughEveryLevelAndBack() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("plevel/connected")
+        val vm = startApp()
+        home(vm)
+        pc.tell("plevel/home")
+        newChat(vm)
+        vm.ask("Zu Hause")
+        until("home") { vm.state.value.answeringFor == null && pc.questions == listOf("Zu Hause") }
+        pc.tell("plevel/confidential")
+        for (q in listOf("Erste", "Zweite")) {
+            newChat(vm)
+            vm.ask(q)
+            until("waits $q") { vm.state.value.queue.any { it.text == q } && vm.state.value.answeringFor == null }
+        }
+        pass(31); pass(31)
+        assertEquals(listOf(false, false), vm.state.value.queue.map { it.failed || it.sent })
+        pc.tell("plevel/home")
+        pass(31); pass(31); pass(31)
+        until("sent once, in order") { pc.questions == listOf("Zu Hause", "Erste", "Zweite") && vm.state.value.queue.isEmpty() }
+        pc.tell("plevel/connected")
+        pass(31); pass(31)
+        assertEquals(3, pc.questions.size)
+    }
+
+    @Test
+    fun s40_theLevelOfOnePcIsNotShownForAnother() {
+        val a = pc("PC-A")
+        val b = pc("PC-B")
+        paired(b, "PC-B")
+        paired(a)
+        a.tell("plevel/home")
+        val vm = startApp()
+        home(vm)
+        until("level of A") { vm.state.value.networkLevel == NetworkLevel.HOME }
+        vm.switchPc(b.fingerprint)
+        assertNull(vm.state.value.networkLevel)
+        assertNull(vm.state.value.knownLevel)
+        home(vm)
+        assertNull("B is older and says none", vm.state.value.networkLevel)
+        vm.switchPc(a.fingerprint)
+        assertEquals(NetworkLevel.HOME, vm.state.value.knownLevel?.level)
+    }
+
+    @Test
+    fun s41_aLevelThatBecomesStricterOnThePcArrives() {
+        val pc = pc()
+        paired(pc)
+        pc.tell("plevel/connected")
+        val vm = startApp()
+        home(vm)
+        until("connected") { vm.state.value.networkLevel == NetworkLevel.CONNECTED }
+        pc.tell("plevel/home")
+        vm.refreshPc()
+        until("home") { vm.state.value.networkLevel == NetworkLevel.HOME }
+        assertEquals(NetworkLevel.HOME, vm.state.value.knownLevel?.level)
     }
 }

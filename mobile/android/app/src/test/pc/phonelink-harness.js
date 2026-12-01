@@ -8,6 +8,8 @@
 //   /engine/<on|off>       the engine is ready, or still starting
 //   /account/<in|out>      somebody is signed in on the PC, or nobody
 //   /offline/<on|off>      the PC goes fully offline, or back
+//   /plevel/<level>        the PC's connection level (connected, home, confidential; none: an older PC; or any word).
+//                          A PC without the levels only says it, and closes its link at confidential
 //   /delay/<ms>            how long the engine takes for a read
 //   /answer/<n>/<ms>       answers have n words, one every ms
 //   /cut                   the PC closes every open connection (and listens again)
@@ -22,9 +24,11 @@ const os = require('os');
 const path = require('path');
 const http = require('http');
 
+// STARKLLM_DESKTOP: the desktop folder of another checkout (a branch of the PC that is not merged yet)
 const root = path.resolve(__dirname, '../../../../../..');
-const { createPhoneLink } = require(path.join(root, 'desktop/phonelink'));
-const { createGuard } = require(path.join(root, 'desktop/netguard'));
+const desktop = process.env.STARKLLM_DESKTOP || path.join(root, 'desktop');
+const { createPhoneLink } = require(path.join(desktop, 'phonelink'));
+const { createGuard } = require(path.join(desktop, 'netguard'));
 
 const name = process.argv[2] || 'PC-A';
 const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -38,6 +42,15 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
   const log = { questions: [], uploads: [], done: [], headers: [] };
   const open = new Set();
   const guard = createGuard({ dir: null });
+  let said = null;               // what the PC says as its level (null: an older PC); with real levels, the guard's own
+  if (guard.setLevel) {
+    // the phone of the tests is on this PC: let the guard see it as a device of the confirmed home network
+    const { refuses, inbound } = guard;
+    const asHome = (a) => (/^(::ffff:)?127\./.test(String(a)) || a === '::1' ? '192.168.1.50' : a);
+    guard.refuses = (f, a) => refuses(f, asHome(a));
+    guard.inbound = (f, a, p) => inbound(f, asHome(a), p);
+    guard.setHome(['192.168.1.0/24']);
+  }
 
   const engine = http.createServer((req, res) => {
     const parts = [];
@@ -106,7 +119,8 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
     firstPort: 0, listenHost: '127.0.0.1',
-    actions: { 'backup-now': async () => ({ ok: true }), 'go-offline': async () => { guard.setOffline(true); await link.start(); } },
+    pcStatus: () => ({ offline: guard.isOffline(), ...(said ? { network_level: said } : {}) }),
+    actions: { 'backup-now': async () => ({ ok: true }), 'go-offline': async () => { if (guard.setLevel) guard.setLevel('confidential'); else guard.setOffline(true); await link.start(); } },
   });
   await link.setEnabled(true);
   const q = new URL(link.startPairing().uri).searchParams;
@@ -121,6 +135,13 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
     if (verb === 'engine') { ready = a === 'on'; return done(); }
     if (verb === 'account') { signedIn = a === 'in'; return done(); }
     if (verb === 'offline') { guard.setOffline(a === 'on'); await link.start(); return done(link.status().port || ''); }
+    if (verb === 'plevel') {
+      said = a === 'none' ? null : a;
+      if (guard.setLevel && ['connected', 'home', 'confidential'].includes(a)) guard.setLevel(a);
+      else guard.setOffline(a === 'confidential');
+      await link.start();
+      return done(guard.setLevel ? 'real' : 'said');
+    }
     if (verb === 'delay') { delay = Number(a); return done(); }
     if (verb === 'answer') { words = Number(a); pause = Number(b); return done(); }
     if (verb === 'cut') { link.stop(); await link.start(); return done(); }

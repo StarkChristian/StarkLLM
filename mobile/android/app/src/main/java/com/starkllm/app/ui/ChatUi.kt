@@ -161,7 +161,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val tabletop = LocalPosture.current.tabletop
     StarkScaffold(topBar = {
         Bar(state.link?.pcName ?: stringResource(R.string.app_name),
-            subtitle = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) },
+            subtitle = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) + levelSuffix(state) },
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
             // a phone held sideways: the row of the workspace would take the room of the content
             if (compact && !tabletop) WorkspaceChip(state, vm, Modifier)

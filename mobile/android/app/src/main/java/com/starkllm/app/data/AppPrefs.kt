@@ -24,6 +24,16 @@ class AppPrefs(context: Context) {
         get() = CalendarChoice.of(prefs.getString("calendar", null))
         set(v) { prefs.edit().putString("calendar", v.id).apply() }
 
+    /** the level a PC said last (by its id); removed with its pairing */
+    fun knownLevel(pcId: String): KnownLevel? {
+        val (level, at) = prefs.getString("level:$pcId", null)?.split('|')?.takeIf { it.size == 2 } ?: return null
+        return KnownLevel(NetworkLevel.of(level) ?: return null, at.toLongOrNull() ?: return null)
+    }
+
+    fun setKnownLevel(pcId: String, known: KnownLevel?) {
+        prefs.edit().apply { if (known == null) remove("level:$pcId") else putString("level:$pcId", "${known.level.id}|${known.at}") }.apply()
+    }
+
     /** the short introduction was shown (first start) */
     var introSeen: Boolean
         get() = prefs.getBoolean("introSeen", false)

@@ -173,6 +173,17 @@
     <string name="upload_no_space">Dosya gönderilmedi: dosyayı hazırlamak için bu cihazda yeterli boş alan yok.</string>
     <string name="queue_full">Bilgisayara ulaşılamıyor ve zaten %1$s soru bekliyor. Sorunuz hâlâ alanda; saklamak için bekleyen bir soruyu iptal edin.</string>
     <string name="queue_not_kept">Bilgisayara ulaşılamıyor ve bu telefon sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda.</string>
+    <string name="netlevel_title">Bağlantı düzeyi</string>
+    <string name="netlevel_connected">Bağlı</string>
+    <string name="netlevel_home">Yalnızca ev ağı</string>
+    <string name="netlevel_confidential">Gizli</string>
+    <string name="netlevel_connected_note">Açtıklarınız bağlanabilir</string>
+    <string name="netlevel_home_note">İnternet kapalı, ev ağınız açık</string>
+    <string name="netlevel_confidential_note">Bu bilgisayardan yeni bağlantılar reddedilir</string>
+    <string name="netlevel_scope">Diğer programlar ve işletim sistemi bu anahtarla denetlenmez.</string>
+    <string name="netlevel_home_here">Telefonunuz ve ev ağınızdaki cihazlar çalışır.</string>
+    <string name="netlevel_phone">Bu telefon düzeyi yalnızca daha sıkı yapabilir. Gevşetmek için bilgisayarı kullanın.</string>
+    <string name="netlevel_last">Son bilinen: %1$s, %2$s</string>
     <string name="appearance">Görünüm</string>
     <string name="nav_guide">Yardım ve rehber</string>
     <string name="lucy">StarkLLM robotu Lucy</string>

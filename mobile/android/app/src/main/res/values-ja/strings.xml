@@ -173,6 +173,17 @@
     <string name="upload_no_space">ファイルは送信されませんでした。このデバイスの空き容量が足りず、準備できません。</string>
     <string name="queue_full">PC に接続できず、すでに %1$s 件の質問が待機しています。質問は入力欄に残っています。保存するには、待機中の質問を 1 件取り消してください。</string>
     <string name="queue_not_kept">PC に接続できず、空き容量がないなどの理由で、質問をこのスマートフォンに保存できませんでした。質問は入力欄に残っています。</string>
+    <string name="netlevel_title">接続のレベル</string>
+    <string name="netlevel_connected">接続中</string>
+    <string name="netlevel_home">ホームネットワークのみ</string>
+    <string name="netlevel_confidential">機密</string>
+    <string name="netlevel_connected_note">オンにしたものは接続できます</string>
+    <string name="netlevel_home_note">インターネットは閉、ホームネットワークは開</string>
+    <string name="netlevel_confidential_note">この PC からの新しい接続を拒否します</string>
+    <string name="netlevel_scope">ほかのプログラムやオペレーティングシステムは、このスイッチの対象外です。</string>
+    <string name="netlevel_home_here">スマートフォンとホームネットワークの機器は使えます。</string>
+    <string name="netlevel_phone">このスマートフォンからはレベルを厳しくすることだけができます。緩めるには PC を使ってください。</string>
+    <string name="netlevel_last">最後に確認した状態: %1$s、%2$s</string>
     <string name="appearance">外観</string>
     <string name="nav_guide">ヘルプとガイド</string>
     <string name="lucy">Lucy、StarkLLM のロボット</string>

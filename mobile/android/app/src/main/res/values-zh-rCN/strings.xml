@@ -173,6 +173,17 @@
     <string name="upload_no_space">文件未发送：此设备上没有足够的可用空间来准备该文件。</string>
     <string name="queue_full">无法连接到电脑，并且已有 %1$s 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题即可保留它。</string>
     <string name="queue_not_kept">无法连接到电脑，并且此手机无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。</string>
+    <string name="netlevel_title">连接级别</string>
+    <string name="netlevel_connected">已连接</string>
+    <string name="netlevel_home">仅家庭网络</string>
+    <string name="netlevel_confidential">保密</string>
+    <string name="netlevel_connected_note">您已开启的功能可以联网</string>
+    <string name="netlevel_home_note">互联网关闭，家庭网络开放</string>
+    <string name="netlevel_confidential_note">拒绝从这台电脑建立新连接</string>
+    <string name="netlevel_scope">其他程序和操作系统不受此开关控制。</string>
+    <string name="netlevel_home_here">您的手机和家庭网络中的设备可用。</string>
+    <string name="netlevel_phone">这部手机只能将级别调得更严格。要放宽，请使用电脑。</string>
+    <string name="netlevel_last">最后已知：%1$s，%2$s</string>
     <string name="appearance">外观</string>
     <string name="nav_guide">帮助与指南</string>
     <string name="lucy">Lucy，StarkLLM 机器人</string>
