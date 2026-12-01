@@ -217,8 +217,18 @@ class HTMLTextExtractor (HTMLParser ):
         return " ".join (text .split ())
 
 
-# passages of a file named in the question that join the candidates when the searches did not bring them
-NAMED_FILE_CHUNKS =10 
+# passages of each file named in the question that join the candidates when the searches did not bring them
+NAMED_FILE_CHUNKS =10
+# a question that names several files gets passages of each of them: this many per file, and room for them in the prompt
+NAMED_FILES_MAX =6
+PASSAGES_PER_NAMED_FILE =2
+NAMED_FILE_CHARS ,NAMED_FILES_CHARS_MAX =1500 ,6000
+
+
+def _file_of (cand :Dict )->str :
+    """The name of a passage's file as the user knows it (uploads are stored as '<8 hex>_<name>')."""
+    meta =cand .get ("metadata")or {}
+    return meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (meta .get ("source")or meta .get ("file_path")or ""))
 
 
 class RAGService :
@@ -1082,6 +1092,21 @@ class RAGService :
                     kept ["_vector_top"]=True
         return [items [cid ]for cid in sorted (scores ,key =lambda x :scores [x ],reverse =True )]
 
+    @staticmethod
+    def _of_each_named (candidates :List [Dict ],ranked :List [Dict ],names :set ,n_results :int )->List [Dict ]:
+        """ranked (all candidates, reranked) with passages of every named file in front, in turn: of each file the best of
+        the search, then the best of the reranker, then the next. Else two passages of one file and three others were the
+        five the answer got, and a file the question named was "not found"."""
+        queues =[]
+        for name in list (dict .fromkeys (_file_of (c )for c in candidates if _file_of (c )in names ))[:NAMED_FILES_MAX ]:
+            own ,best =[c for c in candidates if _file_of (c )==name ],[c for c in ranked if _file_of (c )==name ]
+            order =own [:1 ]+best +own
+            queues .append (list ({id (c ):c for c in order }.values ()))
+        front =[q [i ]for i in range (PASSAGES_PER_NAMED_FILE )for q in queues if i <len (q )]
+        have ={id (c )for c in front }
+        out =front +[c for c in ranked if id (c )not in have ]
+        return out [:max (n_results ,len (front ))]
+
     def query_merged (
     self ,
     workspace_id :int ,
@@ -1168,8 +1193,18 @@ class RAGService :
 
         # 3. Re-rank workspace and Knowledge Base pools separately to prevent dilution (with a bridge: see
         #    _rerank_or_truncate for which text each reranker reads)
-        ws_results =self ._rerank_or_truncate (ws_candidates ,query_text ,n_results ,bridge )
-        kb_results =self ._rerank_or_truncate (kb_candidates ,query_text ,n_results ,bridge )
+        max_chars =getattr (settings ,"RAG_MAX_CONTEXT_CHARS",8000 )
+        limits =[max_ws_chars or max_chars //2 ,max_chars //2 ]
+        picked =[]
+        for i ,cands in enumerate ((ws_candidates ,kb_candidates )):
+            names =named_files .named (query_text ,{_file_of (c )for c in cands })
+            if len (names )<2 :
+                picked .append (self ._rerank_or_truncate (cands ,query_text ,n_results ,bridge ))
+                continue
+            ranked =self ._rerank_or_truncate (cands ,query_text ,len (cands ),bridge )
+            picked .append (self ._of_each_named (cands ,ranked ,names ,n_results ))
+            limits [i ]=max (limits [i ],min (NAMED_FILE_CHARS *len (names ),NAMED_FILES_CHARS_MAX ))
+        ws_results ,kb_results =picked
         if bridge :
             for r in ws_results +kb_results :
                 r ["_bridge_query"]=bridge # source_quality.py also compares the translation's words
@@ -1181,9 +1216,8 @@ class RAGService :
             kb_results =self ._compress_context (kb_results )
 
             # 5. Apply context truncation to protect LLM context windows
-        max_chars =getattr (settings ,"RAG_MAX_CONTEXT_CHARS",8000 )
-        ws_results =self ._truncate_context (ws_results ,max_ws_chars or max_chars //2 )
-        kb_results =self ._truncate_context (kb_results ,max_chars //2 )
+        ws_results =self ._truncate_context (ws_results ,limits [0 ])
+        kb_results =self ._truncate_context (kb_results ,limits [1 ])
 
         logger.info (
         f"RAG [retrieval]: hybrid={use_hybrid } | rewrite={use_rewrite } | compression={use_compression } | "
@@ -1614,11 +1648,12 @@ class RAGService :
         if named_sources and (vector_cands or keyword_cands ):
             have ={c .get ("id")for c in vector_cands +keyword_cands }
             try :
-                got =collection .get (where ={"source":{"$in":list (named_sources )}},include =["documents","metadatas"],limit =NAMED_FILE_CHUNKS )
-                keyword_cands =keyword_cands +[
-                {"content":text ,"metadata":meta or {},"id":cid }
-                for cid ,text ,meta in zip (got .get ("ids")or [],got .get ("documents")or [],got .get ("metadatas")or [])
-                if cid not in have ]
+                for source in list (named_sources )[:NAMED_FILES_MAX ]:# each on its own: a long file must not use up the limit
+                    got =collection .get (where ={"source":source },include =["documents","metadatas"],limit =NAMED_FILE_CHUNKS )
+                    keyword_cands =keyword_cands +[
+                    {"content":text ,"metadata":meta or {},"id":cid }
+                    for cid ,text ,meta in zip (got .get ("ids")or [],got .get ("documents")or [],got .get ("metadatas")or [])
+                    if cid not in have ]
             except ProtectionLocked :
                 raise
             except Exception as e :
@@ -1643,10 +1678,7 @@ class RAGService :
             rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+1.0 /(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
 
-        def cand_name (cand ):
-            meta =cand .get ("metadata")or {}
-            return meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (meta .get ("source")or meta .get ("file_path")or ""))
-        names ={cand_name (c )for c in all_by_id .values ()}
+        names ={_file_of (c )for c in all_by_id .values ()}
         named =named_files .named (query_text ,names )|(named_files .named (question ,names )if question else set ())
 
         # Boost candidates whose filename is explicitly mentioned in the query
@@ -1660,11 +1692,24 @@ class RAGService :
             
             # 2. The question names the file: 'Project card.md', "06-zahnarzt" (named_files.py). Uploads are stored as
             #    '<8 hex>_<name>', so the uploaded name is compared.
-            if cand_name (cand )in named or (named_sources and source in named_sources ):
+            is_named =_file_of (cand )in named or (named_sources and source in named_sources )
+            if is_named :
                 rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+10.0
 
         sorted_cids =sorted (rrf_scores ,key =lambda x :rrf_scores [x ],reverse =True )
-        results =[all_by_id [cid ]for cid in sorted_cids [:n_candidates ]]
+        ranked =[all_by_id [cid ]for cid in sorted_cids ]
+        files =list (dict .fromkeys (_file_of (c )for c in ranked if _file_of (c )in named ))
+        if len (files )>1 :
+            # several named files: the passages of one of them must not fill the whole list
+            share =max (PASSAGES_PER_NAMED_FILE ,n_candidates //min (len (files ),NAMED_FILES_MAX ))
+            taken =Counter ()
+            first ,rest =[],[]
+            for c in ranked :
+                f =_file_of (c )
+                taken [f ]+=f in named
+                (first if f in named and taken [f ]<=share else rest ).append (c )
+            ranked =first +rest
+        results =ranked [:n_candidates ]
 
         logger.info (
         f"RAG [hybrid-query]: vector={len (vector_cands )}, keyword={len (keyword_cands )}, "
