@@ -19,7 +19,9 @@ struct UploadTests {
         let upload = UploadModel(name: file.name, workspace: letters)
         #expect(FileManager.default.fileExists(atPath: file.url.path))
         upload.start(file, pc: pc, poll: .milliseconds(5))
+        #expect(upload.announcement == nil, "nothing while it is sent")
         await until { upload.phase == .ready }
+        #expect(upload.announcement == String(localized: "upload_ready"))
         #expect(service.uploaded == ["1 brief.pdf application/pdf"])
         #expect(service.statusCalls == 3)
         #expect(!FileManager.default.fileExists(atPath: file.url.path))

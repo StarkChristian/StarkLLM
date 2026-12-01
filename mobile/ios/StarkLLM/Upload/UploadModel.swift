@@ -38,6 +38,9 @@ final class UploadModel {
         }
     }
 
+    /// VoiceOver says how it ended, and that it arrived; not every step of the progress
+    var announcement: String? { isSending ? nil : text }
+
     func start(_ file: UploadFile, pc: PCModel, poll: Duration = .seconds(2)) {
         task = Task { await run(file, pc: pc, poll: poll) }
     }

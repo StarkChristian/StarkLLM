@@ -15,10 +15,16 @@ struct PairingView: View {
 
     var body: some View {
         NavigationStack {
-            content
-                .padding(24)
-                .frame(maxWidth: Layout.readableWidth)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // scrolls when large text does not fit (or in landscape), else in the middle
+            GeometryReader { space in
+                ScrollView {
+                    content
+                        .padding(24)
+                        .frame(maxWidth: Layout.readableWidth)
+                        .frame(maxWidth: .infinity, minHeight: space.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
                 .navigationTitle(Text("scan_button"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

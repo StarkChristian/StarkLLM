@@ -14,7 +14,7 @@ struct SettingsView: View {
         Form {
             Section {
                 Toggle(isOn: Binding(get: { lock.isOn }, set: { on in Task { await lock.set(on) } })) {
-                    Label("app_lock", systemImage: "lock")
+                    Label("app_lock", systemImage: "lock").labelStyle(RowLabelStyle())
                 }
                 .disabled(!available || lock.asking)
             } footer: {
@@ -22,7 +22,7 @@ struct SettingsView: View {
             }
             Section {
                 Toggle(isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } })) {
-                    Label("reminders", systemImage: "bell")
+                    Label("reminders", systemImage: "bell").labelStyle(RowLabelStyle())
                 }
             } footer: {
                 Text("reminders_hint_ios")
@@ -55,6 +55,7 @@ struct SettingsView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+        .labelStyle(RowLabelStyle())
         .navigationTitle(Text("nav_settings"))
         .alert("permission_title", isPresented: $reminders.denied) {
             Button("open_settings") { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) } }

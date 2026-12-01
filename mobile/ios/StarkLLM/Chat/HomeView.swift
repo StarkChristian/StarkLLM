@@ -67,6 +67,7 @@ struct HomeView: View {
                     }
                 }
             }
+            .labelStyle(RowLabelStyle())
             .refreshable { await pc.refresh() }
             .navigationTitle(Text("nav_home"))
             .navigationBarTitleDisplayMode(.inline)
@@ -92,6 +93,8 @@ struct HomeView: View {
                 } label: {
                     Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 32)
                 }
+                .accessibilityLabel(Text("workspaces"))
+                .accessibilityValue(Text(verbatim: current.name))
             }
             InputBar(pc: pc, workspace: pc.workspace, text: $input, answering: false, send: { ask(input) }, stop: {})
         }
@@ -159,6 +162,7 @@ struct ChatsView: View {
                 }
             }
         }
+        .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadChats(workspace) }
         .navigationTitle(workspace.name)
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12) }

@@ -52,7 +52,7 @@ struct WarningTag: View {
             Text(LocalizedStringKey(Self.title(warning))).fontWeight(scam ? .semibold : .regular)
         }
         .font(.footnote)
-        .foregroundStyle(scam ? Color.red : Color.secondary)
+        .foregroundStyle(scam ? Brand.red : Color.secondary)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
         .background(scam ? Color.red.opacity(0.12) : Color(.tertiarySystemFill), in: .rect(cornerRadius: 8))

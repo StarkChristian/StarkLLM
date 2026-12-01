@@ -27,6 +27,7 @@ struct DeadlinesView: View {
             }
             Section {} footer: { Text("deadlines_hint") }
         }
+        .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadDeadlines() }
         .navigationTitle(Text("nav_deadlines"))
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
@@ -42,17 +43,19 @@ private struct DeadlineCard: View {
     let canChange: Bool
     let toCalendar: () -> Void
     let toggle: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 DeadlineWhen(deadline: deadline)
-                if !deadline.what.isEmpty { Text(verbatim: deadline.what) }
+                if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
                     Text(verbatim: deadline.text).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(file, systemImage: "doc.text").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Label(file, systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -63,6 +66,8 @@ private struct DeadlineCard: View {
             }
             .font(.footnote)
             .buttonStyle(.bordered)
+            // a capsule around three lines of large text cuts into it
+            .buttonBorderShape(size.isAccessibilitySize ? .roundedRectangle(radius: 14) : .automatic)
         }
         .padding(.vertical, 4)
     }
@@ -82,7 +87,7 @@ private struct DeadlineCard: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: image).accessibilityHidden(true)
-                Text(title)
+                Text(title).multilineTextAlignment(.leading).frame(maxWidth: size.isAccessibilitySize ? .infinity : nil, alignment: .leading)
             }
         }
     }
@@ -107,7 +112,7 @@ struct DeadlineWhen: View {
     /// overdue red, this week amber, later neutral
     private var color: Color {
         switch deadline.urgency {
-        case .overdue: .red
+        case .overdue: Brand.red
         case .thisWeek: Brand.amber
         case .later, .done: .secondary
         }

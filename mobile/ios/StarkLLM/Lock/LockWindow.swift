@@ -79,7 +79,7 @@ struct LockScreen: View {
     var body: some View {
         ZStack {
             Color(.systemBackground).ignoresSafeArea()
-            VStack(spacing: 20) {
+            GeometryReader { space in ScrollView { VStack(spacing: 20) {
                 Brand.logo.resizable().scaledToFit().frame(width: 96, height: 96).accessibilityHidden(true)
                 if lock.locked {
                     Text("lock_title").font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
@@ -95,6 +95,9 @@ struct LockScreen: View {
                 }
             }
             .padding(24)
+            .frame(maxWidth: .infinity, minHeight: space.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize) }
         }
     }
 }

@@ -10,8 +10,7 @@ struct HoldToTalk: View {
 
     var body: some View {
         let recording = dictation.state == .recording
-        Image(systemName: "mic.fill")
-            .font(.system(size: 17, weight: .semibold))
+        FieldIcon(name: "mic.fill")
             .foregroundStyle(recording ? Color.white : Color.primary)
             .frame(width: 34, height: 34)
             .background(Circle().fill(recording ? Color.red : Color(.tertiarySystemFill)))

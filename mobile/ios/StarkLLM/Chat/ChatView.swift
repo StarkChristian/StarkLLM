@@ -113,7 +113,7 @@ private struct AnswerView: View {
             } else {
                 MarkdownView(text: line.text)
             }
-            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(.red) }
+            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(line.sources.documents, id: \.self) { name in
@@ -159,7 +159,7 @@ private struct AnswerView: View {
         case .vision: String(localized: "src_vision")
         case nil: nil
         }
-        let detail = [place, how].compactMap { $0 }.joined(separator: ", ")
+        let detail = [place, how].compactMap { $0 }.joined(separator: L.comma)
         return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
     }
 }
@@ -248,13 +248,14 @@ struct InputBar: View {
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: image).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34)
+            FieldIcon(name: image, weight: .bold).foregroundStyle(.white).frame(width: 34, height: 34)
                 .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
+        .accessibilityIdentifier(image)
     }
 }
 
