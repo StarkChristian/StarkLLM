@@ -55,6 +55,15 @@ struct RowLabelStyle: LabelStyle {
     }
 }
 
+/// A capsule around three lines of large text cuts into it
+struct ButtonShape: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        content.buttonBorderShape(size.isAccessibilitySize ? .roundedRectangle(radius: 14) : .automatic)
+    }
+}
+
 /// The icon of a button in the question field: it grows with the text, and not over the size of its button
 struct FieldIcon: View {
     let name: String

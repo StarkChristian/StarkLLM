@@ -143,7 +143,74 @@ struct ReviewTests {
         #expect(Dates.show("2025-03-20", locale: Locale(identifier: "fa"), calendar: .persian).contains("\u{6F3}\u{6F0}"), "30 Esfand of a leap year")
     }
 
+    /// the smallest WebP picture
+    @Test func aWebPPicture() throws {
+        let data = try #require(Data(base64Encoded: "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA"))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".webp")
+        try data.write(to: url)
+        for file in [try UploadFile.from(url), try UploadFile.from(imageData: data)] {
+            #expect(file.name.hasSuffix(".webp") && file.mimeType == "image/webp")
+            #expect(try Data(contentsOf: file.url) == data)
+            file.delete()
+        }
+        #expect(UploadFile.types.contains { UTType.webP.conforms(to: $0) })
+    }
+
+    // MARK: answers
+
+    /// shown a few times a second, but not one letter less: what is copied is what the PC sent
+    @Test(arguments: [FakeChat.Mode.answer, .cutOff, .hang])
+    func everyPieceOfAnAnswerArrives(mode: FakeChat.Mode) async throws {
+        let service = FakeChat()
+        service.mode = mode
+        let text = "# Title\n\n  **bold**\u{A0}| a |\r\n|---|\n\t- item  \n```\ncode\n```\n\u{200F}\u{641}\u{1F600} end \n"
+        service.pieces = (1...text.count).map { String(text.prefix($0)) }
+        service.messages = []       // the saved chat does not replace what came in
+        let pc = model(service), chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        if mode == .hang {
+            await until { chat.lines.last?.text == text }
+            chat.stop()
+        }
+        await until { !chat.isAnswering }
+        #expect(chat.lines.last?.text == text)
+        #expect(Array((chat.lines.last?.text ?? "").unicodeScalars) == Array(text.unicodeScalars))
+    }
+
+    @Test func aMemoryWarningWhileAnAnswerComesIn() async throws {
+        let service = FakeChat()
+        service.mode = .hang
+        let queue = QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), keys: MemoryQueueKey())
+        _ = queue.add(QueuedQuestion(id: "w", pcID: "f", workspaceID: 1, text: "Waits"))
+        let pc = model(service, queue: queue), chat = pc.newChat(in: letters)
+        chat.input = "How much?"
+        chat.send()
+        await until { chat.lines.last?.text == "52" }
+        for _ in 0..<20 { UIApplication.shared.perform(Selector(("_performMemoryWarning"))) }
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(chat.isAnswering && chat.lines.last?.text == "52" && queue.forPC("f").map(\.id) == ["w"])
+        chat.stop()
+        await until { !chat.isAnswering }
+    }
+
+    @Test func aCellIsReadWithItsColumn() {
+        #expect(TableView.spoken("Price", "**52** euros") == "Price: 52 euros" && TableView.spoken("", "x") == "x")
+    }
+
     // MARK: numbers
+
+    /// in Arabic the words for one and two say the number themselves
+    @Test func arabicOneAndTwo() throws {
+        let path = try #require(Bundle.main.path(forResource: "ar", ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        for key in ["deadline_in_days", "widget_locked"] {
+            for (n, digit) in [(1, false), (2, false), (3, true), (11, true), (100, true)] {
+                let text = String(format: bundle.localizedString(forKey: key, value: nil, table: nil), locale: Locale(identifier: "ar"), n)
+                #expect(text.contains { $0.isNumber } == digit, "\(key) \(n): \(text)")
+            }
+        }
+    }
 
     @Test(arguments: LocalizationTests.languages)
     func pluralForms(language: String) throws {
@@ -152,7 +219,6 @@ struct ReviewTests {
         for key in ["deadline_in_days", "widget_locked"] {
             for n in [0, 1, 2, 3, 11, 21, 100, 102] {
                 let text = String(format: bundle.localizedString(forKey: key, value: nil, table: nil), locale: Locale(identifier: language), n)
-                print("PLURAL \(language) \(key) \(n) \(text)")
                 #expect(!text.contains("%") && !text.contains(key), "\(language) \(n) \(text)")
             }
         }

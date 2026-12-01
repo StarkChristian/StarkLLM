@@ -22,10 +22,13 @@ struct ShareView: View {
                         Label(model.fileName, systemImage: "doc").lineLimit(2)
                         Label(model.pcName, systemImage: "desktopcomputer")
                     }
-                    Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {
-                        ForEach(model.workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    Section(quiet: "workspaces") {
+                        Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {
+                            ForEach(model.workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
                     }
-                    .pickerStyle(.inline)
                 case .sending(let part):
                     Text("uploading")
                     ProgressView(value: part)
@@ -46,6 +49,19 @@ struct ShareView: View {
             }
         }
         .task { await model.start() }
+        // VoiceOver does not notice that the form changed
+        .onChange(of: model.state) { _, state in
+            if let text = Self.announcement(state) { AccessibilityNotification.Announcement(text).post() }
+        }
+    }
+
+    /// how it ended, and that it is being sent
+    static func announcement(_ state: ShareModel.State) -> String? {
+        switch state {
+        case .sent(let text), .failed(let text), .refused(let text): text.isEmpty ? nil : text
+        case .sending(let part): part == 0 ? String(localized: "uploading") : nil
+        case .starting, .locked, .choosing: nil
+        }
     }
 
     private var ended: Bool {

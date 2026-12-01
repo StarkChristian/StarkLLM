@@ -66,8 +66,7 @@ private struct DeadlineCard: View {
             }
             .font(.footnote)
             .buttonStyle(.bordered)
-            // a capsule around three lines of large text cuts into it
-            .buttonBorderShape(size.isAccessibilitySize ? .roundedRectangle(radius: 14) : .automatic)
+            .modifier(ButtonShape())
         }
         .padding(.vertical, 4)
     }
@@ -90,7 +89,10 @@ private struct DeadlineCard: View {
                 // violet on its own light violet is only 4 to 1
                 Text(title).foregroundStyle(Color.primary).multilineTextAlignment(.leading).frame(maxWidth: size.isAccessibilitySize ? .infinity : nil, alignment: .leading)
             }
+            .frame(minHeight: 30)       // with the button's own edge 44
         }
+        // VoiceOver: which of the many
+        .accessibilityLabel(Text(title) + Text(verbatim: ", " + deadline.eventTitle))
     }
 }
 
