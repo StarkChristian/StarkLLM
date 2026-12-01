@@ -579,12 +579,13 @@ RULES: Dict[str, Dict[str, str]] = {
     },
     # an amount that was replaced: "statt bisher 4,90 EUR"
     "old_amount": {
-        "de": r"bisher|vorher|statt|anstatt|alt|ehemals",
-        "en": r"previously|instead of|was|formerly|previous|old",
-        "fr": r"précédemment|auparavant|au lieu de|ancien|anciennement",
-        "es": r"antes|anteriormente|anterior|en lugar de|en vez de",
-        "it": r"prima|precedentemente|precedente|anziché|invece di",
-        "tr": r"eskiden|önceki|eski|yerine",
+        "de": r"bisher\w*|vorher|statt|anstatt|alt|ehemals|vorjahr\w*|letztes jahr",
+        "en": r"previously|instead of|was|formerly|(?:previous|prior|last|old)(?: (?:year|month|period|price|premium|rent|fee|rate|amount))?(?:['’]s)?"
+              r"(?: (?:premium|price|rent|fee|rate|amount|bill|charge))?",
+        "fr": rf"précédemment|auparavant|au lieu de|ancien|anciennement|l{_A}an dernier|l{_A}année dernière|année précédente|l{_A}an passé",
+        "es": r"antes|anteriormente|anterior|en lugar de|en vez de|(?:el )?año (?:pasado|anterior)",
+        "it": r"prima|precedentemente|precedente|anziché|invece di|anno (?:scorso|passato|precedente)",
+        "tr": r"eskiden|önceki(?: yıl| dönem)?|eski|yerine|geçen (?:yıl|sene)",
     },
     # the label of the sum to pay: "Total due £63.40", "Gesamtbetrag: 84,20 EUR", "Montant à payer : 112,30 EUR". A
     # subtotal is none ("Subtotal", "Zwischensumme", "sous-total", "subtotale", "ara toplam"): the label has to stand as

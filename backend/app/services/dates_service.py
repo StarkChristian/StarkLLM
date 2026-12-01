@@ -1075,7 +1075,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                     candidates += [(prev, a) for a in reversed(list(AMOUNT.finditer(prev)))]
             if not candidates and index + 1 < len(sentences) and len(sentences[index + 1]) < SHORT_LINE:
                 candidates = [(sentences[index + 1], a) for a in AMOUNT.finditer(sentences[index + 1])]
-            chosen = _choose_amount(candidates)
+            chosen = _row_amount(sentence, m) or _choose_amount(candidates)
             # "Due by: 12 December 2026" on a line of its own, far from the amounts: a sentence about paying with no
             # amount of its own is about the letter's total ("Total due £63.40"), when the letter names one
             label_above = sentences[index - 1] if index and len(sentences[index - 1]) < SHORT_LINE else ""
@@ -1233,14 +1233,41 @@ def day_of(added) -> Optional[date]:
         return None
 
 
+# what may stand between the date of a row and its amount: "15.12.2026: 300,00 EUR", "15/12/2026 | 300 EUR", "15/12/2026 \u0645\u0628\u0644\u063a 300"
+_ROW_GAP = re.compile(r"[\s|:：\t]*(?:(?:betrag|amount|montant|importe|importo|tutar|\u0645\u0628\u0644\u063a|\u0628\u0645\u0628\u0644\u063a|\u0628\u0647 \u0645\u0628\u0644\u063a|金额|金額)[\s:：]+)?", re.IGNORECASE)
+
+
+def _row_amount(sentence: str, m):
+    """The amount a row of a plan writes right behind its date ("1. Rate 15.12.2026 1.530,00 EUR"), when none stands right
+    in front of it; else None. The total in the line above is not what is due on that day."""
+    start = _ROW_GAP.match(sentence, m.end()).end()
+    after = AMOUNT.search(sentence, start)
+    if not after or after.start() != start or is_rate(sentence, after):
+        return None
+    if any(not sentence[a.end():m.start()].strip(" |\t") for a in AMOUNT.finditer(sentence[:m.start()])):
+        return None
+    return after
+
+
+def _in_brackets(text: str, a) -> bool:
+    """Amount a stands inside brackets: "(last year £55.00)", "(davon 5,00 EUR Verzugszinsen)"."""
+    opened = max(text.rfind(c, max(0, a.start() - 60), a.start()) for c in "(（")
+    return opened >= 0 and not re.search("[)）]", text[opened:a.start()]) and bool(re.search("[)）]", text[a.end():a.end() + 60]))
+
+
 def _choose_amount(candidates):
     """The amount a date is about, from (text, AMOUNT match) candidates, closest first: never a price per unit, a fee
     only when nothing else is there, and in the text of the closest amount a labelled total before the others
     ("Standing charge £18.40 … Total due £63.40, payable by …")."""
     usable = [(t, a) for t, a in candidates if not is_rate(t, a)]
+    # what stands in brackets explains an amount outside them: in the sentence of the closest amount it never comes first
+    plain = [(t, a) for t, a in usable if not _in_brackets(t, a)]
+    if any(t == usable[0][0] and not _is_fee(t, a) for t, a in plain):
+        usable = plain
     first = next(((t, a) for t, a in usable if not _is_fee(t, a)), None)
     if first is None:
-        return usable[0][1] if usable else None
+        kept = [(t, a) for t, a in usable if not OLD_BEFORE.search(t[max(0, a.start() - 30):a.start()])]  # never what it replaced
+        return (kept or usable)[0][1] if usable else None
     total = next((a for t, a in usable if t == first[0] and not _is_fee(t, a) and is_total(t, a)), None)
     return total or first[1]
 
