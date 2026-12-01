@@ -34,6 +34,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
@@ -102,7 +103,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
         if (drawer.isOpen) scope.launch { drawer.close() } else if (!vm.back()) onExit()
     }
     val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-    val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide)
+    val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide, Screen.Helper)
     if (!state.introSeen && state.link == null) {
         IntroScreen(onDone = vm::introDone)
         return
@@ -142,6 +143,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                         Screen.ThisPc -> ThisPcScreen(state, vm, activity, openDrawer)
                         Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer)
                         Screen.Guide -> GuideScreen(openDrawer)
+                        Screen.Helper -> HelperScreen(state, vm, openDrawer)
                     }
                 }
             }
@@ -207,6 +209,7 @@ private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                 DrawerItem(Icons.Filled.DateRange, stringResource(R.string.nav_deadlines), state.screen == Screen.Deadlines) { close(); vm.go(Screen.Deadlines) }
                 DrawerItem(StarkIcons.Computer, stringResource(R.string.nav_this_pc), state.screen == Screen.ThisPc) { close(); vm.go(Screen.ThisPc) }
                 DrawerItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), state.screen == Screen.Settings) { close(); vm.go(Screen.Settings) }
+                DrawerItem(Icons.Filled.Build, stringResource(R.string.nav_helper), state.screen == Screen.Helper) { close(); vm.go(Screen.Helper) }
                 DrawerItem(StarkIcons.Help, stringResource(R.string.nav_guide), state.screen == Screen.Guide) { close(); vm.go(Screen.Guide) }
                 if (state.recent.isNotEmpty()) {
                     HorizontalDivider(Modifier.padding(horizontal = 20.dp, vertical = 10.dp))

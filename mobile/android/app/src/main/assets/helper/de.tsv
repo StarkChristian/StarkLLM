@@ -1,0 +1,42 @@
+text-size|Schrift größer oder kleiner machen|Schieben Sie den Regler „Schriftgröße“, bis Sie gut lesen können.|schriftgröße,schrift zu klein,schrift ist zu klein,buchstaben zu klein,größere schrift,kann nicht lesen
+brightness|Bildschirm heller oder dunkler machen|Schieben Sie den Regler „Helligkeit“. „Adaptive Helligkeit“ regelt sie von selbst.|helligkeit,bildschirm zu dunkel,bildschirm zu hell,heller,dunkler
+dark-mode|Dunkles oder helles Aussehen|Schalten Sie „Dunkles Design“ ein oder aus.|dunkelmodus,dark mode,dunkles design,nachtmodus,schwarzer hintergrund
+screen-timeout|Der Bildschirm geht zu schnell aus|Tippen Sie auf „Bildschirm-Timeout“ und wählen Sie eine längere Zeit.|bildschirm geht aus,display geht aus,timeout,bildschirm wird dunkel,zu schnell aus
+auto-rotate|Der Bildschirm dreht sich (oder dreht sich nicht) mit|Schalten Sie „Automatisch drehen“ ein oder aus.|drehen,dreht sich,querformat,rotation,hochformat
+night-light|Wärmere Bildschirmfarben am Abend|Schalten Sie „Nachtlicht“ (oder „Augenkomfort“) ein oder stellen Sie eine Zeit ein.|nachtlicht,blaulicht,augenkomfort,gelber bildschirm
+wifi|Mit dem WLAN verbinden|Schalten Sie WLAN ein, tippen Sie auf Ihr Netz und geben Sie das Passwort selbst ein.|wlan,wifi,wi-fi,funknetz,router
+no-internet|Kein Internet|Prüfen Sie, ob WLAN oder mobile Daten an sind und der Flugmodus aus ist.|kein internet,internet geht nicht,internet funktioniert nicht,keine verbindung,seiten laden nicht
+mobile-data|Mobile Daten ein oder aus|Schalten Sie „Mobile Daten“ ein oder aus.|mobile daten,datenverbindung,mobiles internet,4g,5g,lte
+roaming|Internet im Ausland (Roaming)|Schalten Sie „Roaming“ ein oder aus. Im Ausland kann es Geld kosten.|roaming,ausland,auf reisen,urlaub
+airplane|Flugmodus|Schalten Sie den „Flugmodus“ aus, damit Anrufe und Internet wieder gehen.|flugmodus,flugzeugmodus,offline-modus
+bluetooth|Kopfhörer, Lautsprecher oder Auto verbinden (Bluetooth)|Schalten Sie Bluetooth ein und tippen Sie auf „Neues Gerät koppeln“.|bluetooth,kopfhörer,lautsprecher,autoradio,koppeln
+hotspot|Mein Internet mit einem anderen Gerät teilen (Hotspot)|Schalten Sie „WLAN-Hotspot“ ein; das andere Gerät verbindet sich mit dem dort gezeigten Namen und Passwort.|hotspot,tethering,internet teilen,verbindung teilen
+data-usage|Wie viele mobile Daten habe ich verbraucht|Sehen Sie unter „Datennutzung der Apps“ nach. Der „Datensparmodus“ verbraucht weniger.|datenverbrauch,datennutzung,datenvolumen,datensparmodus,datenlimit
+nfc|Kontaktlos (NFC) ein oder aus|Schalten Sie „NFC“ ein oder aus.|nfc,kontaktlos
+sim-network|Kein Mobilfunknetz / SIM-Karte|Prüfen Sie, ob die SIM eingeschaltet ist; unter „Netzbetreiber“ wählen Sie „Automatisch auswählen“.|sim,kein netz,kein empfang,netzbetreiber,mobilfunk,nur notrufe
+cast|Meinen Bildschirm auf dem Fernseher zeigen|Wählen Sie Ihren Fernseher aus der Liste. Beide müssen im selben WLAN sein.|fernseher,tv,bildschirm übertragen,spiegeln,smart view,chromecast
+volume|Zu leise oder zu laut|Schieben Sie die Regler für Medien, Anrufe, Klingeln und Wecker.|lautstärke,zu leise,zu laut,kein ton,höre nichts,lauter,leiser
+ringtone|Klingelton ändern|Tippen Sie auf „Klingelton“ und wählen Sie einen Ton.|klingelton,klingeltöne,melodie
+do-not-disturb|Das Telefon klingelt nicht („Bitte nicht stören“)|Schalten Sie „Bitte nicht stören“ aus oder legen Sie fest, wer Sie erreichen darf.|bitte nicht stören,nicht stören,klingelt nicht,stumm,lautlos,ruhezeiten
+vibration|Vibration ein oder aus|Tippen Sie auf „Vibration“ und schalten Sie, was Sie möchten.|vibration,vibrieren,vibriert,brummt
+notifications|Zu viele oder fehlende Benachrichtigungen|Tippen Sie auf die App und schalten Sie ihre Benachrichtigungen ein oder aus.|benachrichtigungen,benachrichtigung,mitteilungen,meldungen,hinweise
+storage|Der Speicher ist voll|Sehen Sie, was den Platz belegt; löschen Sie Fotos, Videos oder Apps, die Sie nicht brauchen.|speicher,speicher voll,kein speicherplatz,speicherplatz,platz schaffen
+battery|Der Akku ist schnell leer|Sehen Sie, welche Apps den meisten Akku verbrauchen.|akku,batterie,schnell leer,akkulaufzeit,akkuverbrauch
+battery-saver|Der Akku soll länger halten (Energiesparmodus)|Schalten Sie den „Energiesparmodus“ ein.|energiesparmodus,stromsparmodus,strom sparen,akku sparen
+background-apps|Eine App arbeitet im Hintergrund nicht weiter|Wählen Sie „Alle Apps“, tippen Sie auf die App und wählen Sie „Nicht optimieren“.|hintergrund,app stoppt,app schließt sich,akkuoptimierung,akku-optimierung
+apps|Eine App ansehen, beenden oder entfernen|Tippen Sie auf die App; dort können Sie sie beenden oder deinstallieren.|apps,deinstallieren,app löschen,app entfernen,app stürzt ab,beenden erzwingen,cache leeren
+default-apps|Wählen, welche App Links, Anrufe oder Nachrichten öffnet|Tippen Sie auf die Art (Browser, Telefon, SMS) und wählen Sie die App.|standard-app,standardapp,standardbrowser,öffnen mit
+app-permissions|Was Apps benutzen dürfen (Kamera, Mikrofon, Standort)|Tippen Sie auf eine Berechtigung, um zu sehen und zu ändern, welche Apps sie haben.|berechtigung,berechtigungen,kamerazugriff,mikrofonzugriff,datenschutz
+date-time|Falsche Uhrzeit oder falsches Datum|Schalten Sie „Uhrzeit automatisch einstellen“ ein.|uhrzeit,datum,uhr geht falsch,zeitzone,falsche zeit
+language|Sprache des Telefons ändern|Tippen Sie auf „Sprache hinzufügen“ und ziehen Sie sie nach oben.|sprache,sprache ändern,telefonsprache
+keyboard|Tastatur|Tippen Sie auf „Bildschirmtastatur“, um die Tastatur oder ihre Sprachen zu ändern.|tastatur,tippen,autokorrektur,tasten
+location|Standort (GPS) ein oder aus|Schalten Sie „Standort verwenden“ ein oder aus.|standort,gps,ortung
+update|Das Telefon aktualisieren|Tippen Sie auf „Nach Update suchen“. Bleiben Sie im WLAN und lassen Sie das Telefon am Ladegerät.|update,aktualisieren,aktualisierung,software-update,systemupdate
+about-phone|Welches Telefon und welche Android-Version habe ich|Diese Seite zeigt den Modellnamen und die Android-Version.|über das telefon,modellname,android-version,welches handy,imei
+captions|Untertitel für Videos|Schalten Sie „Untertitel anzeigen“ ein und wählen Sie die Größe.|untertitel,automatische untertitel
+hearing-aids|Hörgeräte verbinden|Tippen Sie auf „Neues Gerät koppeln“ und wählen Sie Ihre Hörgeräte.|hörgerät,hörgeräte,hörhilfe
+screen-lock|Displaysperre, PIN oder Muster|StarkLLM öffnet keine Seiten für PINs oder Passwörter. Öffnen Sie die Einstellungen selbst und suchen Sie „Sicherheit“ oder „Sperrbildschirm“. Sagen Sie Ihre PIN niemandem.|displaysperre,bildschirmsperre,sperrbildschirm,muster,fingerabdruck,pin vergessen,entsperren
+restart|Das Telefon ist langsam oder hängt: neu starten|Halten Sie die Ein/Aus-Taste (bei manchen Telefonen: Ein/Aus und Leiser zusammen) und tippen Sie auf „Neu starten“.|neu starten,neustart,langsam,hängt,eingefroren,reagiert nicht
+screenshot|Ein Bild vom Bildschirm machen (Screenshot)|Drücken Sie kurz die Ein/Aus-Taste und die Leiser-Taste zusammen.|screenshot,bildschirmfoto,bildschirmaufnahme
+flashlight|Taschenlampe|Wischen Sie vom oberen Bildschirmrand nach unten und tippen Sie auf „Taschenlampe“.|taschenlampe,lampe
+talkback-off|Das Telefon liest alles laut vor (TalkBack)|Halten Sie beide Lautstärketasten etwa 3 Sekunden, um TalkBack auszuschalten.|talkback,liest vor,liest alles vor,spricht alles,grüner rahmen

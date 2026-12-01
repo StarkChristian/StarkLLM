@@ -1,0 +1,42 @@
+text-size|Yazıyı büyütmek veya küçültmek|Rahat okuyana kadar «Yazı tipi boyutu» kaydırıcısını oynatın.|yazı boyutu,yazı tipi boyutu,yazı çok küçük,yazılar küçük,harfler küçük,yazıyı büyüt,okuyamıyorum
+brightness|Ekranı daha parlak veya daha koyu yapmak|«Parlaklık» kaydırıcısını oynatın. «Uyarlanabilir parlaklık» kendisi ayarlar.|parlaklık,ekran çok karanlık,ekran çok parlak,daha parlak
+dark-mode|Koyu veya açık görünüm|«Koyu tema»yı açın veya kapatın.|koyu mod,koyu tema,karanlık mod,gece modu,siyah arka plan
+screen-timeout|Ekran çok çabuk kapanıyor|«Ekran zaman aşımı»na dokunun ve daha uzun bir süre seçin.|ekran kapanıyor,ekran zaman aşımı,çabuk kapanıyor,ekran kararıyor
+auto-rotate|Ekran telefonla birlikte dönüyor (veya dönmüyor)|«Ekranı otomatik döndür»ü açın veya kapatın.|döndür,dönüyor,dönmüyor,yatay
+night-light|Akşamları daha sıcak ekran renkleri|«Gece Işığı»nı (veya «Göz rahatlığı») açın ya da bir saat ayarlayın.|gece ışığı,mavi ışık,göz rahatlığı,sarı ekran
+wifi|Wi-Fi'ye bağlanmak|Wi-Fi'yi açın, ağınıza dokunun ve şifresini kendiniz yazın.|wifi,wi-fi,kablosuz ağ,modem
+no-internet|İnternet yok|Wi-Fi veya mobil verinin açık, uçak modunun kapalı olduğunu kontrol edin.|internet yok,internet çalışmıyor,bağlantı yok,internete giremiyorum,sayfalar açılmıyor
+mobile-data|Mobil veriyi açmak veya kapatmak|«Mobil veri»yi açın veya kapatın.|mobil veri,hücresel veri,mobil internet,4g,5g,lte
+roaming|Yurt dışında internet (dolaşım)|«Dolaşım»ı açın veya kapatın. Yurt dışında ücretli olabilir.|dolaşım,roaming,yurt dışı,seyahat
+airplane|Uçak modu|Aramalar ve internet geri gelsin diye «Uçak modu»nu kapatın.|uçak modu,uçuş modu
+bluetooth|Kulaklık, hoparlör veya araba bağlamak (Bluetooth)|Bluetooth'u açın ve «Yeni cihaz eşle»ye dokunun.|bluetooth,kulaklık,hoparlör,araba,eşleştir
+hotspot|İnternetimi başka bir cihazla paylaşmak (hotspot)|«Wi-Fi hotspot»u açın; diğer cihaz orada gösterilen ad ve şifreyle bağlanır.|hotspot,erişim noktası,internet paylaşımı,bağlantı paylaşımı
+data-usage|Ne kadar mobil veri kullandım|«Uygulama veri kullanımı»na bakın. «Veri Tasarrufu» daha az kullanır.|veri kullanımı,veri tüketimi,kota,veri tasarrufu,veri sınırı
+nfc|Temassız (NFC) açmak veya kapatmak|«NFC»yi açın veya kapatın.|nfc,temassız
+sim-network|Mobil şebeke yok / SIM kart|SIM'in açık olduğunu kontrol edin; «Ağ operatörleri»nde «Otomatik seç»i seçin.|sim,servis yok,şebeke yok,çekmiyor,sinyal yok,operatör,yalnızca acil aramalar
+cast|Ekranımı televizyonda göstermek|Listeden televizyonunuzu seçin. İkisi de aynı Wi-Fi'de olmalı.|televizyon,tv,ekranı yansıt,yansıtma,smart view,chromecast
+volume|Ses çok kısık veya çok yüksek|Medya, arama, zil ve alarm kaydırıcılarını oynatın.|ses,ses seviyesi,çok kısık,çok yüksek,ses yok,duyamıyorum,sesi aç
+ringtone|Zil sesini değiştirmek|«Telefon zil sesi»ne dokunun ve bir ses seçin.|zil sesi,melodi
+do-not-disturb|Telefon çalmıyor (Rahatsız Etmeyin)|«Rahatsız Etmeyin»i kapatın veya size kimlerin ulaşabileceğini ayarlayın.|rahatsız etmeyin,rahatsız etme,çalmıyor,sessiz,sessiz mod
+vibration|Titreşimi açmak veya kapatmak|«Titreşim»e dokunun ve istediğinizi değiştirin.|titreşim,titriyor
+notifications|Çok fazla bildirim var veya bildirim gelmiyor|Uygulamaya dokunun ve bildirimlerini açın veya kapatın.|bildirimler,bildirim,uyarılar,mesajlar gelmiyor
+storage|Depolama dolu|Yeri neyin kapladığına bakın; gerekmeyen fotoğraf, video veya uygulamaları silin.|depolama,hafıza dolu,yer yok,depolama dolu,yer aç
+battery|Pil çabuk bitiyor|Hangi uygulamaların en çok pil kullandığına bakın.|pil,batarya,şarj çabuk bitiyor,çabuk bitiyor,pil ömrü
+battery-saver|Pil daha uzun dayansın (Pil Tasarrufu)|«Pil Tasarrufu»nu açın.|pil tasarrufu,güç tasarrufu,pil tasarruf modu
+background-apps|Bir uygulama arka planda çalışmayı bırakıyor|«Tüm uygulamalar»ı seçin, uygulamaya dokunun ve «Optimize etme»yi seçin.|arka plan,uygulama kapanıyor,uygulama duruyor,pil optimizasyonu
+apps|Bir uygulamayı görmek, durdurmak veya kaldırmak|Uygulamaya dokunun; orada durdurabilir veya kaldırabilirsiniz.|uygulamalar,uygulama kaldır,uygulamayı sil,uygulama çöküyor,durmaya zorla,önbelleği temizle
+default-apps|Bağlantıları, aramaları veya mesajları hangi uygulamanın açacağını seçmek|Türe (tarayıcı, telefon, SMS) dokunun ve uygulamayı seçin.|varsayılan uygulama,varsayılan tarayıcı,birlikte aç
+app-permissions|Uygulamalar neleri kullanabilir (kamera, mikrofon, konum)|Hangi uygulamalarda olduğunu görmek ve değiştirmek için bir izne dokunun.|izin,izinler,kamera erişimi,mikrofon erişimi,gizlilik
+date-time|Saat veya tarih yanlış|«Saati otomatik ayarla»yı açın.|saat,tarih,saat yanlış,saat dilimi
+language|Telefonun dilini değiştirmek|«Dil ekle»ye dokunun ve en üste sürükleyin.|dil,dili değiştir,telefon dili
+keyboard|Klavye|Klavyeyi veya dillerini değiştirmek için «Ekran klavyesi»ne dokunun.|klavye,yazma,otomatik düzeltme,tuşlar
+location|Konumu (GPS) açmak veya kapatmak|«Konumu kullan»ı açın veya kapatın.|konum,gps,yer bilgisi
+update|Telefonu güncellemek|«Güncellemeleri denetle»ye dokunun. Wi-Fi'de kalın ve telefon şarjda olsun.|güncelleme,güncelle,yazılım güncellemesi,yeni sürüm
+about-phone|Hangi telefon ve hangi Android sürümü bende var|Bu sayfa model adını ve Android sürümünü gösterir.|telefon hakkında,model adı,android sürümü,hangi telefon,imei
+captions|Videolar için altyazı|«Altyazıları göster»i açın ve boyutu seçin.|altyazı,altyazılar
+hearing-aids|İşitme cihazı bağlamak|«Yeni cihaz eşle»ye dokunun ve işitme cihazınızı seçin.|işitme cihazı,işitme cihazları
+screen-lock|Ekran kilidi, PIN veya desen|StarkLLM PIN veya şifre sayfalarını açmaz. Ayarlar'ı kendiniz açın ve «Güvenlik» veya «Kilit ekranı»nı arayın. PIN'inizi kimseye söylemeyin.|ekran kilidi,kilit ekranı,desen,parmak izi,pin'i unuttum,kilidi aç
+restart|Telefon yavaş veya takıldı: yeniden başlatın|Güç düğmesini basılı tutun (bazı telefonlarda: güç ve ses kısma birlikte) ve «Yeniden başlat»a dokunun.|yeniden başlat,yavaş,dondu,takıldı,yanıt vermiyor
+screenshot|Ekranın resmini çekmek (ekran görüntüsü)|Güç düğmesine ve ses kısma düğmesine birlikte, kısaca basın.|ekran görüntüsü,ekran resmi,screenshot
+flashlight|El feneri|Ekranın üstünden aşağı kaydırın ve «El feneri»ne dokunun.|el feneri,fener
+talkback-off|Telefon her şeyi sesli okuyor (TalkBack)|TalkBack'i kapatmak için iki ses düğmesini yaklaşık 3 saniye basılı tutun.|talkback,sesli okuyor,her şeyi okuyor,konuşuyor,yeşil çerçeve

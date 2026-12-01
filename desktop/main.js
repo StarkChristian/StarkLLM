@@ -645,6 +645,9 @@ function phone() {
       // the direct way for phones away from home (the relay stays the fallback); the router port only when the user
       // turns it on in Settings > Phone (docs/phone-away.md)
       createDirect: (opts) => require('./phone-direct').createDirect(opts),
+      // "Help with this phone" (docs/phone-helper.md): a model of the local Ollama picks an entry of a fixed list
+      helper: require('./phone-helper').createHelper({
+        ollama: require('./phone-helper').localOllama(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434'), log: logLine }),
       portMapper: require('./port-map').createPortMapper({ guard, log: logLine }),
       seal: (text) => {
         if (!phoneSealAvailable()) throw new Error('Windows encryption is not available');

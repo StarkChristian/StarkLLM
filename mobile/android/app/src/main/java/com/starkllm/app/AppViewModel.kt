@@ -18,6 +18,8 @@ import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.data.EngineStatus
 import com.starkllm.app.data.Hello
+import com.starkllm.app.data.Helper
+import com.starkllm.app.data.HelperCatalog
 import com.starkllm.app.data.Home
 import com.starkllm.app.data.Link
 import com.starkllm.app.data.LinkStore
@@ -67,6 +69,7 @@ sealed interface Screen {
     data object ThisPc : Screen
     data object Settings : Screen
     data object Guide : Screen
+    data object Helper : Screen
 }
 
 /**
@@ -97,6 +100,17 @@ internal fun actionText(name: String, ok: Boolean): Int = when (name) {
 
 /** A short confirmation (not an error): the text and its one argument */
 data class Info(@StringRes val text: Int, val arg: String = "")
+
+/** "Help with this phone" (docs/phone-helper.md): what was found for the user's sentence */
+sealed interface HelperResult {
+    /** an entry of the list; [byPc]: the PC's local model chose it, else the keywords on the phone; [note]: why the PC did not */
+    data class Found(val id: String, val others: List<String> = emptyList(), val byPc: Boolean = false, @StringRes val note: Int? = null) : HelperResult
+    data class NotFound(@StringRes val note: Int? = null) : HelperResult
+    /** it sounds like somebody else asks for access, a code or money: a warning, and nothing to open */
+    data object Scam : HelperResult
+}
+
+data class HelperState(val busy: Boolean = false, val result: HelperResult? = null)
 
 data class UiState(
     val screen: Screen = Screen.Pair,
@@ -146,6 +160,8 @@ data class UiState(
     val queueSending: String? = null,
     /** waiting questions the PC answered since the app was opened */
     val answered: List<Answered> = emptyList(),
+    /** "Help with this phone" */
+    val helper: HelperState = HelperState(),
 ) {
     val level: String get() = hello?.level ?: "work"
     val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
@@ -783,6 +799,48 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ---- "Help with this phone" (docs/phone-helper.md)
+
+    private var helping: Job? = null
+
+    /**
+     * The user's sentence -> an entry of the fixed list. Words that sound like a trick give the warning at once. Then
+     * the PC's local model chooses (the sentence goes only to the paired PC; a cloud model is refused there); without
+     * a PC, without a local model or without an answer, the keywords on the phone do it and nothing is sent.
+     */
+    fun helperFind(sentence: String) {
+        val text = sentence.trim().take(500)
+        if (text.isEmpty()) return
+        helping?.cancel()
+        val helper = Helper.of(getApplication())
+        if (helper.soundsLikeScam(text)) {
+            _state.update { it.copy(helper = HelperState(result = HelperResult.Scam)) }
+            return
+        }
+        val a = api?.takeIf { _state.value.hello != null }
+        helping = viewModelScope.launch {
+            _state.update { it.copy(helper = HelperState(busy = true)) }
+            var note: Int? = null
+            var id: String? = null
+            if (a != null) {
+                try {
+                    id = a.helperPick(text, Helper.language(), _state.value.model)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    val detail = (e as? ApiException)?.detail.orEmpty()
+                    note = if ("cloud-model" in detail || "no-local-model" in detail) R.string.helper_no_local_model else R.string.helper_pc_not_reached
+                }
+            }
+            _state.update { it.copy(helper = HelperState(result = helperResult(helper, text, id, note))) }
+        }
+    }
+
+    /** one of the "or did you mean" entries */
+    fun helperChoose(id: String) {
+        if (HelperCatalog.knows(id)) _state.update { it.copy(helper = HelperState(result = HelperResult.Found(id))) }
+    }
+
     // ---- dictation
 
     fun transcribe(audio: ByteArray, fileName: String, mime: String) {
@@ -923,7 +981,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             is Screen.Chats -> _state.update { it.copy(screen = Screen.Workspaces) }
-            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide -> _state.update { it.copy(screen = Screen.Home) }
+            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide, Screen.Helper -> _state.update { it.copy(screen = Screen.Home) }
             Screen.Pair -> when {
                 s.scanned != null -> cancelPairing()
                 s.link != null -> _state.update { it.copy(screen = Screen.Home) }
@@ -932,5 +990,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             Screen.Home -> return false
         }
         return true
+    }
+}
+
+/**
+ * What the screen shows for the PC's answer [picked] (an id of the list, "none", "scam" or null when the PC was not
+ * asked or did not answer). The id is only taken when the app's own list has it; anything else falls to the keywords.
+ */
+internal fun helperResult(helper: Helper, text: String, picked: String?, note: Int? = null): HelperResult = when {
+    picked == HelperCatalog.SCAM -> HelperResult.Scam
+    picked != null && HelperCatalog.knows(picked) -> HelperResult.Found(picked, byPc = true)
+    else -> helper.texts.search(text).let { hits ->
+        if (hits.isEmpty()) HelperResult.NotFound(note) else HelperResult.Found(hits.first(), hits.drop(1), byPc = false, note = note)
     }
 }
