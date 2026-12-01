@@ -292,4 +292,33 @@
     <string name="helper_scam_title">Stop. This sounds like a trick.</string>
     <string name="helper_scam">Nobody real asks you on the phone to do this. No bank, no authority, no Microsoft, no Google and no real support asks you to install an app, to let them onto your phone, to read out a code or to buy gift cards. Hang up. Then call someone you trust, on a number you already know.</string>
     <string name="helper_never">StarkLLM never opens pages for installing unknown apps, developer options, device administrators, accessibility or overlay permissions, accounts, passwords or banking.</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">Look with me (experimental)</string>
+    <string name="look_intro">StarkLLM can look at single pictures of your screen and tell you the next step. Android asks you every time before it starts. A picture is taken only when you tap “Next step”, five seconds later. It goes only to your own PC, which deletes it after its answer. You do every tap yourself. It ends by itself after 3 minutes or when the screen is locked.</string>
+    <string name="look_people">Names or messages of other people may be on your screen. Close chats and e-mails first.</string>
+    <string name="look_only_home">This works only at home, in the same network as your PC, and only when it is turned on there.</string>
+    <string name="look_start">Start Look with me</string>
+    <string name="look_stop">Stop looking</string>
+    <string name="look_next">Next step: picture in 5 seconds</string>
+    <string name="look_next_short">Next step</string>
+    <string name="look_countdown">Now show the screen you need help with. Picture in %1$s seconds.</string>
+    <string name="look_waiting">Your PC is looking at the picture…</string>
+    <string name="look_time_left">Ends by itself in %1$s:%2$s</string>
+    <string name="look_blank">The picture was black or protected, so it was not sent.</string>
+    <string name="look_no_picture">No picture could be taken. Tap “Next step” again.</string>
+    <string name="look_refuse_sensitive">StarkLLM does not help on screens with passwords, codes, banking or payment. Nothing was kept. Do this step yourself or with a person you trust.</string>
+    <string name="look_refuse_unsure">Your PC is not sure about this screen. It shows nothing rather than a guess. Try again from another screen.</string>
+    <string name="look_no_model">Your PC has no AI model of its own that can see pictures. Install one in the model list on the PC.</string>
+    <string name="look_failed">Your PC did not answer. Nothing was kept.</string>
+    <string name="look_ended_time">Look with me ended after 3 minutes.</string>
+    <string name="look_ended_lock">Look with me ended because the screen was locked.</string>
+    <string name="look_ended_stop">Look with me was stopped.</string>
+    <string name="look_ended_system">Android ended Look with me.</string>
+    <string name="look_notification">A picture of your screen is taken only when you tap “Next step”.</string>
+    <string name="look_notification_soon">Picture in 5 seconds. Close this panel and show the screen in question.</string>
+    <string name="look_ready">The next step is ready. Open StarkLLM.</string>
+    <string name="look_marker">Picture of your screen with the place to tap marked</string>
+    <string name="look_setting_hint">Lets “Help with this phone” look at single pictures of your screen, each time after you agree in Android’s own dialog. Off unless you turn it on.</string>
+    <string name="channel_look">Look with me</string>
 </resources>

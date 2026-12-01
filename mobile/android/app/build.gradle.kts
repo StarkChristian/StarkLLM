@@ -15,6 +15,17 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "0.4.0"
+        // "Look with me" (docs/phone-helper.md, stage 2) is experimental: it is in a build only with
+        // -PSTARKLLM_LOOK_WITH_ME=1, and then still off until the user turns it on in the settings
+        buildConfigField("boolean", "LOOK_WITH_ME", lookWithMe().toString())
+    }
+
+    // The screen-sharing service and its permission are in the manifest only of a build with "Look with me": a build
+    // without it declares no foreground service of the type mediaProjection (Google Play asks for a declaration and a
+    // video for that type).
+    if (lookWithMe()) {
+        sourceSets.getByName("release").manifest.srcFile("src/look/AndroidManifest.xml")
+        sourceSets.getByName("debug").manifest.srcFile("src/lookDebug/AndroidManifest.xml")
     }
 
     // Debug builds only: one fixed test key (password "android", Android's usual debug key), so that a test build from
@@ -121,6 +132,9 @@ dependencies {
 
 /** A setting for signing: a Gradle property (-P or ~/.gradle/gradle.properties) or an environment variable of the same name */
 fun secret(name: String): String? = providers.gradleProperty(name).orNull ?: providers.environmentVariable(name).orNull
+
+/** "Look with me" is built in (experimental; off by default) */
+fun lookWithMe(): Boolean = secret("STARKLLM_LOOK_WITH_ME") == "1"
 
 /** The owner's upload keystore, when its path is given and the file is there */
 fun uploadKeystore(): File? = secret("STARKLLM_UPLOAD_STORE")?.let { file(it) }?.takeIf { it.isFile }

@@ -99,8 +99,126 @@ Read on 1 Dec 2026. Google's help pages show no "last updated" date; the dates b
 
 ## Stage 2: Look with me (experimental)
 
-Stage 2 is in a separate pull request stacked on this one; this section is filled in there.
+**Experimental and off by default, three times over:**
+
+1. **Build flag (phone):** the code is active and the service is in the manifest only in a build made with
+   `-PSTARKLLM_LOOK_WITH_ME=1`. A usual build (CI, the Play test) has `BuildConfig.LOOK_WITH_ME = false`, shows nothing
+   of it, and declares neither the foreground service type `mediaProjection` nor its permission
+   (`src/look/AndroidManifest.xml` is merged only with the flag).
+2. **Setting (phone):** Settings › "Look with me (experimental)", off until the user turns it on.
+3. **PC:** the desktop app answers `/phone/v1/helper/look` only when it was started with `STARKLLM_PHONE_LOOK=1`
+   (there is no switch in Settings › Phone yet; see "Open decisions"). Its `hello` tells the phone (`look`).
+
+Code: `mobile/android/app/src/main/java/com/starkllm/app/look/` (`Look.kt`: the rules without Android in them;
+`LookService.kt`), `ui/LookWithMe.kt`, the second half of `desktop/phone-helper.js`. Tests: `look/LookTest.kt`,
+`screens/LookScreenTest.kt`, the `look:` tests in `desktop/test/phone-helper.test.js`. Evaluation: `eval/phone-helper/`.
+
+### What the user does and sees
+
+1. Under "Help with this phone" a card says what will happen, including: **"Names or messages of other people may be
+   on your screen. Close chats and e-mails first."**
+2. "Start Look with me" opens **Android's own consent dialog**, every time (on Android 14+ the user may share one app
+   instead of the whole screen). A token is used for one session.
+3. While the session runs there is a **notification** with "Next step" and "Stop", and Android's own sign of screen
+   sharing (on Android 15 QPR1+ a status-bar chip that also stops it).
+4. A picture is taken **only when the user taps "Next step"** (in the app or in the notification), five seconds later,
+   one per tap. Between taps the virtual display has no surface: nothing is drawn for the app. No video, no stream.
+5. The PC answers with **one short instruction and the box of one element**. The phone shows the picture back **inside
+   StarkLLM** with a frame around that element and the sentence. The user goes to the other app and taps himself.
+6. The session **ends by itself** after 3 minutes, when the screen is locked (Android 15 does that itself; for older
+   versions the app listens for the screen turning off), when Android ends the sharing, and on "Stop". Then the
+   picture, the words and a request on its way are dropped.
+
+### The rules, and where they are enforced
+
+| Rule | Phone | PC |
+| --- | --- | --- |
+| Consent each time | Android's dialog; the service needs its result (`LookService.start`) | — |
+| Visible, with Stop | foreground service of the type `mediaProjection`, ongoing notification with "Stop" | — |
+| 3 minutes, lock | `LookSession` (time), `ACTION_SCREEN_OFF`, `MediaProjection.Callback.onStop` | — |
+| Stills on a tap only | `LookSession.tapNext` / `capture`: one picture per tap, none without; no surface between taps | one picture per request |
+| Black or protected pictures are not sent | `ScreenPicture.looksBlank`: Android draws protected windows (`FLAG_SECURE`) black; the middle of the picture decides | — |
+| Scaled down | at most 1280 px on the longer side, JPEG | refuses more than 1536 px, more than 2 MB, anything that is not a JPEG |
+| Only to the own PC, only at home | `helperLook` uses the home addresses only (`homeWays`), never the relay or the direct way; the card cannot be started away from home | a connection through the relay or the direct way gets `403 look-at-home` before anything is read |
+| Local vision model, never cloud | sends the model chosen in the app as a wish only | cloud models refused (`403`) and never chosen; the model must list "vision" in Ollama's `/api/show`; choice as for image questions (`image_question.py`: the wish if it can see, else the largest of up to about 32B); none: `409 no-vision-model` |
+| The picture is in memory only | never written to a file; gone at the end of the session | not written to a file, a log or a chat; the buffer is overwritten after the answer or when the phone goes away; the module has no file access at all (a test checks) |
+| Text on the screen is data | the answer is checked again (`LookRules.check`) | the prompt says so; the answer must fit a fixed shape; only `kind`, `text`, `box` are passed on |
+| No links, commands, numbers | `LookRules.safeText` | `safeInstruction`: no link or address, no command, no number of four or more digits (a code, a phone number), at most 200 characters |
+| Passwords, codes, banking, payment: a fixed refusal | the app's own fixed text; nothing of the picture is kept | by words (the goal, the labels the model read on the screen, its instruction; ten languages) plus the model's own `sensitive` flag; missing or odd answers count as unsure, and unsure is refused |
+| A wrong box | dropped, the words stay (`LookRules.safeBox`) | dropped (`safeBox`): not four numbers, outside the picture, no size, more than half the screen |
+| No overlay, no tapping | the marker is drawn in the app's own screen; a test fails if the code or a manifest ever names an overlay permission, an accessibility service or a gesture API | — |
+
+### What leaves the phone, and to where
+
+| What | Where to | When |
+| --- | --- | --- |
+| One picture of the screen (JPEG, at most 1280 px), the user's goal in his words, the app's language, the name of the model chosen in the app | The user's own paired PC, **over the home network only** (TLS, the PC's certificate pinned at pairing). On the PC it goes to the local Ollama on the same machine | Five seconds after each tap on "Next step", if the picture is not black |
+| Nothing | — | A black or protected picture; after the end of the session |
+
+**Away from home and the relay, stated as it is:** the existing link away from home is TLS between the phone and the PC
+inside a WebSocket through `relay.starkllm.com` (or a direct connection); the relay passes encrypted bytes and sees
+no content, but it does see that a connection exists, the addresses of both ends, and the time and size of what
+passes ([phone-away.md](phone-away.md)). A screen picture would show there as a burst of some hundred kilobytes.
+Therefore "Look with me" is **not sent away from home at all** in this version: the phone does not try those ways and
+the PC refuses them. Stage 1 ("Help with this phone") sends one sentence the same way as a chat question, so away from
+home it may pass the relay, encrypted end to end, if the user allowed this phone to be used away from home.
+
+On the PC, Ollama holds the picture in its own memory while it answers and may keep the model's state for its usual
+keep-alive time; StarkLLM cannot wipe another program's memory. Nothing is written to disk by StarkLLM.
+
+### Honest limits
+
+- **Not tested on a real phone.** The service (consent, notification, capture on a tap, lock, Android 14/15
+  behaviour) is written against Android's documentation and compiled; its rules are tested on the JVM, the capture
+  itself is not. It needs a test on the Samsung phone and at least one other maker before anyone uses it.
+- **Quality is not established.** See the measurement below: it is small and from invented screens. Real settings
+  pages (Samsung One UI, long lists, dialogs) are harder. The marker can be on the wrong element; the card says the
+  words too, and the user decides.
+- The detection of password/bank screens by words depends on what the vision model reads on the screen (there is no
+  separate text recognition), plus the black-picture rule for protected apps. A sensitive screen that is not
+  protected, in a language or wording outside the lists, and not noticed by the model, would be answered. That is why
+  the card tells the user to close such things first and why nothing is kept.
+- A dark page with almost no writing can be taken for a black picture and is then not sent.
+- Five seconds between tap and picture is a fixed guess; there is no way without an overlay to tap "now" on top of
+  another app.
+- One PC-side switch is missing (see below), and the nine translations are drafts.
+
+### Measurement
+
+`eval/phone-helper/make_screens.py` draws 30 invented settings pages (10 pages in English, German and Persian, light
+and dark; no real data) with the right row for a goal; `look_eval.js` sends them through the PC's own code to a local
+vision model and counts a hit when the middle of the returned box is on that row.
+
+Measured once, on 1 Dec 2026, on the test server (CPU only, 3 cores; `qwen2.5vl:7b` in Ollama), with **6 of the 30 screens** (2 per language; that server allows only a few questions): **4 hits, 1 miss** (German sound page: the box was on another row), **1 "done" instead of a step** (English network page: the model said airplane mode was already off). No refusal, no missing box. About 110 seconds per picture on that CPU. Six screens are too few for a rate; the full 30 have not been run and should be run on a PC with a GPU (`node look_eval.js DIR`), also with other vision models.
+
+No claim about quality is made beyond these numbers.
 
 ### Effect of stage 2 on the Play forms
 
-See that pull request.
+Only for a build with `STARKLLM_LOOK_WITH_ME=1`; a usual build is unchanged.
+
+- **Foreground service declaration** (Play Console › App content): type `mediaProjection`; description ("the user
+  starts a session in which single pictures of the screen are taken when he taps 'Next step', to show him the next
+  step on his own PC's answer"); what happens when it is interrupted (the session ends, nothing is lost); a **demo
+  video** of the steps. Google's listed use case for this type is projecting, streaming or recording the screen; a
+  helper that takes stills for the user's own PC is not literally in the list, so the review may ask questions or
+  refuse. This is the main Play risk of stage 2.
+- **Data safety:** today "no data collected, none shared". A screen picture goes to the user's own PC only, end to end
+  encrypted, never to the developer or a third party, and is not stored. By the form's own definitions (data sent off
+  the device to the developer or a third party) the answer could stay as it is; but a reviewer who sees
+  `mediaProjection` may expect "Photos and videos" or "App activity › other user-generated content" to be declared as
+  collected, processed ephemerally, not shared, optional. Owner's decision; the cautious choice is to declare it that
+  way and say so in the store text.
+- **Store text / privacy policy:** add what the card says: single pictures, on a tap, only to the own PC at home,
+  nothing stored, off by default.
+- No `AccessibilityService`, no `SYSTEM_ALERT_WINDOW`: no declaration for those.
+
+### Open decisions for the owner
+
+1. Whether stage 2 goes into any Play track at all, given the foreground-service review (or stays in builds from
+   GitHub / for the owner's own phone).
+2. The Data safety answer for a build with stage 2 (see above).
+3. A switch in the desktop app's Settings › Phone instead of `STARKLLM_PHONE_LOOK=1` (texts in ten languages).
+4. Whether "only at home" stays for good. Technically the relay would only see encrypted bytes; the default here is
+   the stricter one.
+5. A native review of the nine translations, and a test on real phones (Samsung first).

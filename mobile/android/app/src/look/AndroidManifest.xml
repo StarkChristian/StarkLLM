@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in builds with "Look with me" (-PSTARKLLM_LOOK_WITH_ME=1; docs/phone-helper.md, stage 2, experimental): the
+     service that takes single pictures of the screen after Android's consent dialog, while its notification with
+     "Stop" is shown. A build without the flag has neither this service nor this permission. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <application>
+        <service android:name=".look.LookService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+    </application>
+</manifest>

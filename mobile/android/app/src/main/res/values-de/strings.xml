@@ -291,4 +291,33 @@
     <string name="helper_scam_title">Halt. Das klingt nach einem Trick.</string>
     <string name="helper_scam">Niemand Echtes verlangt das am Telefon von Ihnen. Keine Bank, keine Behörde, nicht Microsoft, nicht Google und kein echter Support verlangt, dass Sie eine App installieren, jemanden auf Ihr Telefon lassen, einen Code vorlesen oder Geschenkkarten kaufen. Legen Sie auf. Rufen Sie dann jemanden an, dem Sie vertrauen, unter einer Nummer, die Sie schon kennen.</string>
     <string name="helper_never">StarkLLM öffnet nie Seiten zum Installieren unbekannter Apps, für Entwickleroptionen, Geräteadministratoren, Bedienungshilfen- oder Überlagerungsrechte, Konten, Passwörter oder Banking.</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">Mit mir schauen (experimentell)</string>
+    <string name="look_intro">StarkLLM kann einzelne Bilder Ihres Bildschirms ansehen und Ihnen den nächsten Schritt sagen. Android fragt Sie jedes Mal, bevor es beginnt. Ein Bild wird nur aufgenommen, wenn Sie auf „Nächster Schritt“ tippen, fünf Sekunden danach. Es geht nur an Ihren eigenen PC, der es nach seiner Antwort löscht. Jeden Tipp machen Sie selbst. Es endet von selbst nach 3 Minuten oder wenn der Bildschirm gesperrt wird.</string>
+    <string name="look_people">Auf Ihrem Bildschirm können Namen oder Nachrichten anderer Personen stehen. Schließen Sie vorher Chats und E-Mails.</string>
+    <string name="look_only_home">Das geht nur zu Hause, im selben Netz wie Ihr PC, und nur, wenn es dort eingeschaltet ist.</string>
+    <string name="look_start">„Mit mir schauen“ starten</string>
+    <string name="look_stop">Schauen beenden</string>
+    <string name="look_next">Nächster Schritt: Bild in 5 Sekunden</string>
+    <string name="look_next_short">Nächster Schritt</string>
+    <string name="look_countdown">Zeigen Sie jetzt den Bildschirm, bei dem Sie Hilfe brauchen. Bild in %1$s Sekunden.</string>
+    <string name="look_waiting">Ihr PC sieht sich das Bild an …</string>
+    <string name="look_time_left">Endet von selbst in %1$s:%2$s</string>
+    <string name="look_blank">Das Bild war schwarz oder geschützt und wurde deshalb nicht gesendet.</string>
+    <string name="look_no_picture">Es konnte kein Bild aufgenommen werden. Tippen Sie noch einmal auf „Nächster Schritt“.</string>
+    <string name="look_refuse_sensitive">StarkLLM hilft nicht auf Bildschirmen mit Passwörtern, Codes, Banking oder Zahlungen. Es wurde nichts behalten. Machen Sie diesen Schritt selbst oder mit einer Person, der Sie vertrauen.</string>
+    <string name="look_refuse_unsure">Ihr PC ist sich bei diesem Bildschirm nicht sicher. Er zeigt lieber nichts als eine Vermutung. Versuchen Sie es von einem anderen Bildschirm aus.</string>
+    <string name="look_no_model">Ihr PC hat kein eigenes KI-Modell, das Bilder sehen kann. Installieren Sie eines in der Modellliste auf dem PC.</string>
+    <string name="look_failed">Ihr PC hat nicht geantwortet. Es wurde nichts behalten.</string>
+    <string name="look_ended_time">„Mit mir schauen“ endete nach 3 Minuten.</string>
+    <string name="look_ended_lock">„Mit mir schauen“ endete, weil der Bildschirm gesperrt wurde.</string>
+    <string name="look_ended_stop">„Mit mir schauen“ wurde beendet.</string>
+    <string name="look_ended_system">Android hat „Mit mir schauen“ beendet.</string>
+    <string name="look_notification">Ein Bild Ihres Bildschirms wird nur aufgenommen, wenn Sie auf „Nächster Schritt“ tippen.</string>
+    <string name="look_notification_soon">Bild in 5 Sekunden. Schließen Sie diese Leiste und zeigen Sie den betreffenden Bildschirm.</string>
+    <string name="look_ready">Der nächste Schritt ist bereit. Öffnen Sie StarkLLM.</string>
+    <string name="look_marker">Bild Ihres Bildschirms mit markierter Stelle zum Tippen</string>
+    <string name="look_setting_hint">Lässt „Hilfe mit diesem Telefon“ einzelne Bilder Ihres Bildschirms ansehen, jedes Mal nach Ihrer Zustimmung in Androids eigenem Dialog. Aus, bis Sie es einschalten.</string>
+    <string name="channel_look">Mit mir schauen</string>
 </resources>
