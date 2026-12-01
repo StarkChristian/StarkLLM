@@ -495,7 +495,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC coupe toute connexion, y compris avec cet appareil. Pour réutiliser l’appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "StarkLLM sur le PC coupe toute connexion, y compris avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
@@ -561,7 +561,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC n’est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "Le PC n'est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
@@ -1213,13 +1213,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Demander Face ID, Touch ID ou le code à l’ouverture de l’app. Le contenu est masqué dans le sélecteur d’apps."
+            "value": "Demander Face ID, Touch ID ou le code à l'ouverture de l'app. Le contenu est masqué dans le sélecteur d'apps."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Chiedere Face ID, Touch ID o il codice all’apertura dell’app. Il contenuto è nascosto nel selettore delle app."
+            "value": "Chiedere Face ID, Touch ID o il codice all'apertura dell'app. Il contenuto è nascosto nel selettore delle app."
           }
         },
         "ja": {
@@ -1279,7 +1279,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Définissez d’abord un code sur cet appareil."
+            "value": "Définissez d'abord un code sur cet appareil."
           }
         },
         "it": {
@@ -2276,7 +2276,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır."
+            "value": "StarkLLM'nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır."
           }
         },
         "zh-Hans": {
@@ -4151,7 +4151,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
+            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l'utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
           }
         },
         "it": {
@@ -4414,7 +4414,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Associez l’appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
+            "value": "Associez l'appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
           }
         },
         "it": {
@@ -4432,7 +4432,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin."
+            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi'da eşleyin."
           }
         },
         "zh-Hans": {
@@ -4480,7 +4480,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l’appareil pour le moment."
+            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l'appareil pour le moment."
           }
         },
         "it": {
@@ -4743,7 +4743,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l’appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
+            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l'appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
           }
         },
         "it": {
@@ -4761,7 +4761,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
+            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
@@ -4809,7 +4809,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l’appareil et le PC sont-ils sur le même Wi-Fi ?"
+            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et le PC sont-ils sur le même Wi-Fi ?"
           }
         },
         "it": {
@@ -8256,7 +8256,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scannez le code avec cet appareil. L’appareil et le PC doivent être sur le même Wi-Fi."
+            "value": "Scannez le code avec cet appareil. L'appareil et le PC doivent être sur le même Wi-Fi."
           }
         },
         "it": {
@@ -8648,7 +8648,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "La dictée a besoin du microphone. Vous pouvez l’autoriser dans les réglages."
+            "value": "La dictée a besoin du microphone. Vous pouvez l'autoriser dans les réglages."
           }
         },
         "it": {
@@ -8666,7 +8666,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dikte için mikrofon gerekir. Ayarlar’dan izin verebilirsiniz."
+            "value": "Dikte için mikrofon gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -8714,7 +8714,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Les rappels ont besoin de l’autorisation d’afficher des notifications. Vous pouvez l’accorder dans les réglages."
+            "value": "Les rappels ont besoin de l'autorisation d'afficher des notifications. Vous pouvez l'accorder dans les réglages."
           }
         },
         "it": {
@@ -8732,7 +8732,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar’dan izin verebilirsiniz."
+            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -10409,7 +10409,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l’appareil est verrouillé. Aucun service cloud."
+            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun service cloud."
           }
         },
         "it": {
@@ -10735,7 +10735,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC n’a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l’appareil pendant que votre compte est connecté sur le PC."
+            "value": "StarkLLM sur le PC n'a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l'appareil pendant que votre compte est connecté sur le PC."
           }
         },
         "it": {
@@ -10753,7 +10753,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM’de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
+            "value": "Bilgisayardaki StarkLLM'de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM'i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
           }
         },
         "zh-Hans": {
@@ -12888,7 +12888,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC l’a lu. Vous pouvez maintenant poser des questions à ce sujet."
+            "value": "Le PC l'a lu. Vous pouvez maintenant poser des questions à ce sujet."
           }
         },
         "it": {
@@ -12954,7 +12954,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ce fichier dépasse 100 Mo ; le PC ne l’accepte pas."
+            "value": "Ce fichier dépasse 100 Mo ; le PC ne l'accepte pas."
           }
         },
         "it": {
@@ -12972,7 +12972,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu dosya 100 MB’tan büyük; bilgisayar kabul etmiyor."
+            "value": "Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor."
           }
         },
         "zh-Hans": {

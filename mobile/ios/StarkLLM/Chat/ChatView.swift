@@ -83,7 +83,7 @@ struct Suggestions: View {
         ForEach(["suggestion_1", "suggestion_2", "suggestion_3"], id: \.self) { key in
             let text = String(localized: String.LocalizationValue(key))
             Button { ask(text) } label: {
-                Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                Text(text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
             .tint(.primary)
@@ -103,7 +103,7 @@ private struct QuestionView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             // the light mode's violet in dark mode too: white text is readable on it
-            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.violet).environment(\.colorScheme, .light) }
+            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.fill) }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.leading, 40)
     }
@@ -263,7 +263,7 @@ struct InputBar: View {
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             FieldIcon(name: image, weight: .bold).foregroundStyle(.white).frame(width: 34, height: 34)
-                .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
+                .background { Circle().fill(Brand.fill) }
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }

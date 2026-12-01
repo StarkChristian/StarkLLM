@@ -32,7 +32,8 @@ struct SettingsView: View {
                     ForEach(CalendarChoice.allCases) { choice in
                         VStack(alignment: .leading) {
                             Text(Self.name(of: choice)).foregroundStyle(Color.primary)
-                            Text(verbatim: Dates.show(Date(), calendar: choice)).font(.footnote).foregroundStyle(Brand.quiet)
+                            let today = Dates.show(Date(), calendar: choice)
+                            Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                         .tag(choice.rawValue)
                     }
@@ -57,6 +58,7 @@ struct SettingsView: View {
         }
         .labelStyle(RowLabelStyle())
         .navigationTitle(Text("nav_settings"))
+        .modifier(TitleSize())
         .alert("permission_title", isPresented: $reminders.denied) {
             Button("open_settings") { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) } }
             Button("cancel", role: .cancel) {}

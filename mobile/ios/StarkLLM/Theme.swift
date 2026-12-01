@@ -6,6 +6,8 @@ enum Brand {
     static let violet = Color("BrandViolet")
     static let navy = Color("BrandNavy")
     static let logo = Image("Logo")
+    /// behind white text, in dark mode too (there white on the lighter violet is only 2.6 to 1)
+    static let fill = Color(red: 0x8C / 255.0, green: 0x14 / 255.0, blue: 0xFC / 255.0)
     /// amber that is readable as text in light and in dark mode
     static let amber = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 1, green: 0.8, blue: 0.4, alpha: 1)
         : UIColor(red: 0.48, green: 0.29, blue: 0, alpha: 1) })
@@ -35,6 +37,15 @@ extension Section where Parent == QuietText, Content: View, Footer == EmptyView 
     @MainActor init(quiet key: LocalizedStringKey, @ViewBuilder content: () -> Content) {
         let header = QuietText(key)
         self.init(content: content, header: { header })
+    }
+}
+
+/// A large title of one long word is cut off with the largest text on a small screen
+struct TitleSize: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        content.navigationBarTitleDisplayMode(size.isAccessibilitySize ? .inline : .automatic)
     }
 }
 

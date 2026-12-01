@@ -68,6 +68,7 @@ struct ThisPCView: View {
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
+        .modifier(TitleSize())
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
         .onAppear { Task { await pc.refreshPC() } }
         .alert("action_offline", isPresented: $confirmOffline) {

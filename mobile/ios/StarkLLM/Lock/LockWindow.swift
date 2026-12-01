@@ -89,7 +89,7 @@ struct LockScreen: View {
                     Button { Task { await lock.unlock() } } label: {
                         Label("unlock", systemImage: "lock.open").padding(.horizontal, 12)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).tint(Brand.fill)
                     .controlSize(.large)
                     .disabled(lock.asking || !lock.available)
                 }

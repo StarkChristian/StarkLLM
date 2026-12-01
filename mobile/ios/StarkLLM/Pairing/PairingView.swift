@@ -25,7 +25,8 @@ struct PairingView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-                .navigationTitle(Text("scan_button"))
+                // the result is not "scan"; and beside its button it must not be cut
+                .navigationTitle(Text(model.state == .idle ? "scan_button" : "pair_button"))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -59,7 +60,7 @@ struct PairingView: View {
                 if camera == .denied {
                     Text("camera_permission_needed").font(.callout).foregroundStyle(Brand.quiet)
                     Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).tint(Brand.fill)
                 } else {
                     Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
                 }
@@ -72,9 +73,10 @@ struct PairingView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(L.format("confirm_pair_title", info.pcName)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 Text(L.format("confirm_pair_body", L.addresses(info.addresses)))
-                HStack {
-                    Button("cancel", role: .cancel) { model.cancel() }.buttonStyle(.bordered)
-                    Button("pair_button") { Task { await model.confirm() } }.buttonStyle(.borderedProminent)
+                // beside each other when both fit on one line
+                ViewThatFits(in: .horizontal) {
+                    HStack { confirmButtons.lineLimit(1) }
+                    VStack(alignment: .leading) { confirmButtons }
                 }
             }
         case .pairing:
@@ -86,14 +88,19 @@ struct PairingView: View {
                 Text("connected").font(.title2.bold())
                 Text(name).font(.headline)
                 if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
-                Button("close") { dismiss() }.buttonStyle(.borderedProminent)
+                Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(Brand.fill)
             }
         case .failed(let message):
             VStack(spacing: 16) {
                 Text(message).multilineTextAlignment(.center)
-                Button("scan_button") { model.cancel() }.buttonStyle(.borderedProminent)
+                Button("scan_button") { model.cancel() }.buttonStyle(.borderedProminent).tint(Brand.fill)
             }
         }
+    }
+
+    @ViewBuilder private var confirmButtons: some View {
+        Button("cancel", role: .cancel) { model.cancel() }.buttonStyle(.bordered)
+        Button("pair_button") { Task { await model.confirm() } }.buttonStyle(.borderedProminent).tint(Brand.fill)
     }
 
     /// iOS asks the first time; after a "no" the screen says where it can be allowed
