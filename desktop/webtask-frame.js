@@ -42,4 +42,11 @@ function keyRule(input) {
   return 'block';
 }
 
-module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule };
+// Is a picture of the (empty) shield see-through? A bitmap has four bytes per pixel, the fourth is the opacity.
+function seeThrough(bitmap) {
+  if (!bitmap || bitmap.length < 4) return null; // no picture: not known
+  for (let k = 3; k < bitmap.length; k += 4) if (bitmap[k] !== 0) return false;
+  return true;
+}
+
+module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule, seeThrough };
