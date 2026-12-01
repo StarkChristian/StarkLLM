@@ -2,6 +2,12 @@
 // PC (POST /api/v1/chat/export/docx). PDF: the desktop app prints a light HTML page with its own PDF printer; in the
 // browser version the browser's print dialog ("Save as PDF") opens instead.
 
+import { textDirection } from './bidi.js';
+
+// the direction of a part, by most of its words: a Persian answer in an English page is right to left, its full stop at
+// the left end (S06); nothing for text without letters
+const dirOf = (text) => { const d = textDirection(String(text || '').replace(/`[^`]*`|https?:\S+/g, ' ')); return d ? ` dir="${d}"` : ''; };
+
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Markdown of one line -> HTML, after escaping (so nothing of the text can become a tag or a script)
@@ -40,7 +46,7 @@ export function markdownToHtml(markdown) {
     }
     if (!line.trim()) { closeLists(); i++; continue; }
     const h = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
-    if (h) { closeLists(); const lv = Math.min(h[1].length + 1, 6); out.push(`<h${lv}>${inline(h[2])}</h${lv}>`); i++; continue; }
+    if (h) { closeLists(); const lv = Math.min(h[1].length + 1, 6); out.push(`<h${lv}${dirOf(h[2])}>${inline(h[2])}</h${lv}>`); i++; continue; }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { closeLists(); out.push('<hr>'); i++; continue; }
     if (line.includes('|') && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1])) {
       closeLists();
@@ -48,7 +54,7 @@ export function markdownToHtml(markdown) {
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
-      out.push('<table><thead><tr>' + head.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'
+      out.push(`<table${dirOf([...head, ...rows.flat()].join(' '))}><thead><tr>` + head.map((c) => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>'
         + rows.map((r) => '<tr>' + head.map((_, k) => `<td>${inline(r[k] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
       continue;
     }
@@ -59,11 +65,12 @@ export function markdownToHtml(markdown) {
       const tag = b ? 'ul' : 'ol';
       while (listStack.length > depth + 1) out.push(`</${listStack.pop()}>`);
       if (listStack.length === depth + 1 && listStack[depth] !== tag) out.push(`</${listStack.pop()}>`);
+      const dir = dirOf(b ? b[2] : n[3]);
       while (listStack.length < depth + 1) {
-        out.push(tag === 'ol' && listStack.length === depth ? `<ol start="${Number(n[2])}">` : `<${tag}>`);
+        out.push(tag === 'ol' && listStack.length === depth ? `<ol start="${Number(n[2])}"${dir}>` : `<${tag}${dir}>`);
         listStack.push(tag);
       }
-      out.push(`<li>${inline(b ? b[2] : n[3])}</li>`);
+      out.push(`<li${dir}>${inline(b ? b[2] : n[3])}</li>`);
       i++;
       continue;
     }
@@ -71,14 +78,14 @@ export function markdownToHtml(markdown) {
     if (/^\s*>/.test(line)) {
       const q = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ''));
-      out.push(`<blockquote>${q.map(inline).join('<br>')}</blockquote>`);
+      out.push(`<blockquote${dirOf(q.join(' '))}>${q.map(inline).join('<br>')}</blockquote>`);
       continue;
     }
     const para = [line.trim()];
     i++;
     while (i < lines.length && lines[i].trim() && !/^\s*(```|#{1,6}\s|[-*+]\s|\d+[.)]\s|>)/.test(lines[i])
       && !(lines[i].includes('|') && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1]))) para.push(lines[i++].trim());
-    out.push(`<p>${para.map(inline).join('<br>')}</p>`);
+    out.push(`<p${dirOf(para.join(' '))}>${para.map(inline).join('<br>')}</p>`);
   }
   closeLists();
   return out.join('\n');
@@ -115,10 +122,10 @@ export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
 // labels (they were in the UI language above a letter in another language; scenario round 50).
 export function printableHtml(title, items, words, dateText, lang = 'en', dir = 'ltr', letter = false) {
   const aiNote = (words && words.ai_note) || AI_NOTE;
-  const body = letter ? items.map((m) => `<div class="letter">${esc(m.content).split(/\n[ \t]*\n/).map((block) => `<p>${block.replace(/\n/g, '<br>')}</p>`).join('\n')}</div>`).join('\n') : items.map((m) => `
+  const body = letter ? items.map((m) => `<div class="letter">${esc(m.content).split(/\n[ \t]*\n/).map((block) => `<p${dirOf(block)}>${block.replace(/\n/g, '<br>')}</p>`).join('\n')}</div>`).join('\n') : items.map((m) => `
 <section class="${m.role}">
   <div class="who">${esc(m.role === 'user' ? words.user : words.assistant)}${m.time ? ` <span class="time">${esc(m.time)}</span>` : ''}</div>
-  <div class="text">${m.role === 'user' ? `<p>${esc(m.content).replace(/\n/g, '<br>')}</p>` : markdownToHtml(m.content)}</div>
+  <div class="text">${m.role === 'user' ? `<p${dirOf(m.content)}>${esc(m.content).replace(/\n/g, '<br>')}</p>` : markdownToHtml(m.content)}</div>
   ${m.sources && m.sources.length ? `<div class="sources">${esc(words.sources)}: ${m.sources.map(esc).join('; ')}</div>` : ''}
 </section>`).join('\n');
   return `<!DOCTYPE html>
@@ -143,6 +150,7 @@ export function printableHtml(title, items, words, dateText, lang = 'en', dir = 
   pre { background: #f3f4f6; padding: 6pt 8pt; border-radius: 4pt; white-space: pre-wrap; font-size: 9pt; }
   code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f3f4f6; padding: 0 2pt; }
   pre code { background: none; padding: 0; }
+  [dir="rtl"] { text-align: right; } [dir="ltr"] { text-align: left; }
   table { border-collapse: collapse; margin: 6pt 0; }
   th, td { border: 1px solid #bbb; padding: 3pt 6pt; text-align: start; vertical-align: top; }
   th { background: #f3f4f6; }
@@ -154,7 +162,7 @@ export function printableHtml(title, items, words, dateText, lang = 'en', dir = 
 </style>
 </head>
 <body>
-${letter ? '' : `<h1>${esc(title)}</h1>
+${letter ? '' : `<h1${dirOf(title)}>${esc(title)}</h1>
 <div class="meta">${esc(words.exported)}${dateText ? ` · ${esc(dateText)}` : ''}</div>`}
 ${body}
 <footer class="ai-note">${esc(aiNote)}</footer>
