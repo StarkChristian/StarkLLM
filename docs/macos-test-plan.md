@@ -10,7 +10,9 @@ State: **proven** (with the run), **partly** (what is missing is named), **faili
 proven), **not tested**.
 
 Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) the packed test app on macOS 15.8.2 (30 Nov 2026),
-[R2](https://github.com/StarkChristian/StarkLLM/actions/runs/46515150525) all tests on macOS (30 Nov 2026).
+[R2](https://github.com/StarkChristian/StarkLLM/actions/runs/46515150525) all tests on macOS (30 Nov 2026), [R3](https://github.com/StarkChristian/StarkLLM/actions/runs/46521205774) all tests on macOS again (30 Nov 2026, PR 267),
+[R4](https://github.com/StarkChristian/StarkLLM/actions/runs/46555374847) the scenarios daily, safety, privacy and endurance (1 Dec 2026, PR 276; privacy and endurance are red there),
+[R5](https://github.com/StarkChristian/StarkLLM/actions/runs/46555380622) daily, safety and privacy (1 Dec 2026, PR 275; safety and privacy are red there, safety for a script error).
 
 ## Package and start
 
@@ -24,13 +26,13 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | First start from the packed app, short PATH | `mac-first-start.mjs` | CI | proven R1 (engine ready after 28 s) |
 | Ollama is found and started (command line program) | the same | CI | proven R1 |
 | Ollama is found and started (Ollama.app) | open the app without Ollama running | Mac | not tested |
-| Ollama is missing: clear page, then start after the installation | M2 | CI | not tested |
+| Ollama is missing: clear page, then start after the installation | mac-daily.mjs | CI | proven R4: link, no installation button, Retry starts it |
 | No Docker looked for, no engine downloaded | app log | CI | proven R1 |
 | Signed in as the local user | the same | CI | proven R1 |
 | Quitting ends app and engine | the same | CI | proven R1 (1.9 s) |
 | Open files limit | engine log | CI | proven R1 for the package (raised from 256 to 10240). In the app Electron itself raises it (1048575 seen) |
 | Runs on macOS 14 (the minimum in Info.plist) | start on it | Mac | not tested: GitHub has no macOS 14 image any more. Raising the minimum to 15 is a question for the owner before a release |
-| Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | not tested: no runner was free (R2) |
+| Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | partly R3: the backend tests; the frontend and desktop job got no runner, the app was not started there |
 | Intel Mac: says that Apple silicon is needed | unit test | CI | not tested on one (the build is arm64 only) |
 | Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | not tested |
 | Updates | none on macOS until there is a signed release; the app says so | CI | partly R1: unit tests on macOS; not clicked in the app |
@@ -41,11 +43,11 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 |---|---|---|---|
 | Scanned German letter (picture): OCR, index | `mac-first-start.mjs` | CI | proven R1 |
 | Question about it, small model on the processor | the same | CI | proven R1 ("128,40 EUR", 45 s) |
-| Cited answer in the chat, quote check | M2 | CI | not tested |
-| A question the letters do not answer | M2 | CI | not tested |
-| Multi-page fax, tilted photo, common fonts | backend tests | CI | partly R2: two tests failed with the fallback font of the test on macOS (one misreads the same on Linux, the tilted one does not); new font tests not seen yet |
-| Deadlines, inbox, warnings about a letter, payments | M2 and backend tests | CI | partly R2: the backend tests; not in the app |
-| Reply letters, tax pack, export to PDF and Word | M2 and backend tests | CI | partly R2: the backend tests; PDF export not in the app |
+| Cited answer in the chat, quote check | mac-daily.mjs | CI | proven R4 for one question ("128,40 EUR", source named as read by OCR); the quote check was not clicked |
+| A question the letters do not answer | mac-daily.mjs | CI | partly R4: it says that it does not find it, no sources; the small test model adds general advice |
+| Multi-page fax, tilted photo, common fonts | backend tests | CI | partly R3: the backend tests passed on macOS 15 and 26 (3 of the suite skipped) |
+| Deadlines, inbox, warnings about a letter, payments | M2 and backend tests | CI | partly R4: four letters in the inbox, the date 3 Jan 2027 with its amount, the warning about hidden text; R3: the backend tests. The date in the plain text note is not found |
+| Reply letters, tax pack, export to PDF and Word | M2 and backend tests | CI | partly R4: Word and PDF export (the save dialog is not part of it); R3: the backend tests |
 | Voice: read-aloud and transcription | engine self-test (Piper to Whisper) | CI | proven R1 for the engine |
 | Voice input and meeting recording with a microphone | speak | Mac | not tested |
 | System sound of a meeting | off on macOS (Electron) | - | off |
@@ -53,8 +55,8 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Additional OCR language | engine self-test | CI | proven R1 (French) |
 | Model choice for the shared memory of a Mac | unit tests; calibration | Mac | not tested: shares and tiers come from documentation, the runner counts as processor only |
 | Metal speed | measure | Mac | not tested |
-| Ten languages, right-to-left, no cut texts | M2, screenshots | CI | not tested |
-| Light and dark | M2 | CI | not tested |
+| Ten languages, right-to-left, no cut texts | mac-daily.mjs, screenshots | CI | partly R4: dashboard, inbox, chat and settings at 1080x700, no cut texts, direction right. Looking at the pictures found more than the check (PR 289) |
+| Light and dark | M2 | CI | partly: seen in the pictures of run 46542716139 (de and fa light, the others dark) |
 | Menu bar, copy and paste by keyboard, Dock, window again | by hand | Mac | not tested |
 | `.mcpb` opened from the Finder | by hand | Mac | off (connections that start a program) |
 | Notifications | by hand | Mac | not tested |
@@ -63,16 +65,16 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
-| Secrets sealed with the Keychain | M3 | CI | partly R1: the app reports the sealed store as available; nothing was stored |
+| Secrets sealed with the Keychain | mac-safety.mjs | CI | proven R4: the key survives a restart |
 | Keychain prompt after a new build or an update | by hand | Mac, ID | not tested |
-| Encryption at rest; wrong or missing key refuses and never overwrites | M3 | CI | not tested |
-| Backup and restore | M3 | CI | not tested |
-| Deleted workspace, quit in an answer, quit in an indexing, kill -9, restart | M3 | CI | not tested |
-| Second start while running | M3 | CI | not tested |
-| Port in use, disk full | M3 | CI | not tested |
-| Engine left over after a forced quit | M3 | CI | not tested |
-| Data kept when the app is replaced | M3 | CI | not tested |
-| File and folder names: spaces, umlauts, Persian, NFC/NFD, upper and lower case | M3 | CI | not tested |
+| Encryption at rest; wrong or missing key refuses and never overwrites | mac-safety.mjs | CI | proven R4: no readable word on the disk; with a damaged and with a missing key nothing is readable, nothing is taken, nothing is overwritten, and the recovery key opens it |
+| Backup and restore | mac-safety.mjs | CI | proven R4: wrong passphrase refused, verified, restored |
+| Deleted workspace, quit in an answer, quit in an indexing, kill -9, restart | mac-safety.mjs | CI | partly R4: database ok each time, interrupted documents are indexed after the start. The text of a deleted workspace is still in `chroma.sqlite3`. An interrupted document of 1500 paragraphs took 440 to 770 s (R4: 618 s) |
+| Second start while running | mac-safety.mjs | CI | proven R4: ends by itself, one app, one engine |
+| Port in use, disk full | mac-safety.mjs | CI | proven R4: a page says so, Retry works; on a full disk the upload is refused (HTTP 500), the database and earlier documents are whole, new ones are taken once there is space |
+| Engine left over after a forced quit | mac-safety.mjs | CI | proven R4: replaced at the next start |
+| Data kept when the app is replaced | mac-safety.mjs | CI | partly R4: the app copied to another folder finds data and key; not a newer build |
+| File and folder names: spaces, umlauts, Persian, NFC/NFD, upper and lower case | mac-safety.mjs | CI | proven R4: five uploads, a folder in NFD, the same folder in upper case refused (400), a.txt and A.txt on a case-sensitive disk |
 | Sleep and wake | by hand | Mac | not tested |
 
 ## Privacy
@@ -80,10 +82,10 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
 | Engine fully offline: no connection attempt | its own network log | CI | partly R1: the engine's own record, no check from outside |
-| App and engine fully offline, checked from outside | M4, sockets | CI | not tested |
-| Nothing written outside Application Support, Caches and the Keychain | M4 | CI | not tested |
-| Logs hold no letter contents | M4 | CI | not tested |
-| Phone link opens only after the user turns it on | M4 | CI | not tested |
+| App and engine fully offline, checked from outside | mac-privacy.mjs: packets, sockets | CI | failing R4, R5: red for two named open items; system name lookups that cannot be assigned to a program are listed beside them. Attempts of the engine and the page to connect were refused |
+| Nothing written outside Application Support, Caches and the Keychain | mac-privacy.mjs: fs_usage, find | CI | partly R4: no file outside the data folder holds words of the letter. Files opened for writing: red, the tool cuts long paths and a path cut at the bytecode folder looks like the bundle. A comparison of the bundle itself is added, not seen yet |
+| Logs hold no letter contents | mac-privacy.mjs | CI | proven R4 (5 logs) |
+| Phone link opens only after the user turns it on | mac-privacy.mjs | CI | proven R4: port 47615 only while it is on |
 
 ## Safety gate: off on macOS
 
@@ -102,7 +104,7 @@ Off in the main process, with tests that a direct call is refused and that Windo
 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
-| 60 minutes of questions and indexing without growth | M5: memory, open files, child processes, cache size | CI | not tested |
+| 60 minutes of questions and indexing without growth | mac-endurance.mjs | CI | failing R4: 306 turns, 0 failed, 0 wrong. Index files of the vector store 4 to 124 for 30 deleted workspaces, all other files 153 to 151. Engine memory 344 to 395 MB (second to last third) |
 
 ### Proposal: closing and reopening the vector store (not built)
 
@@ -136,9 +138,16 @@ encrypted store of protection at rest (it does not use these collections), other
 
 | Suite | State |
 |---|---|
-| Backend | R2: 2088 passed, 4 failed, 2 skipped. Fixes are in PR 267, not seen yet |
-| Frontend | proven R2 on macos-15 |
-| Desktop | proven R1 (393 passed, 5 skipped) and R2 on macos-15 |
+| Backend | proven R3 on macOS 15 and 26: 2103 passed, 0 failed, 3 skipped |
+| Frontend | proven R2 and R3 on macos-15; macos-26 got no runner |
+| Desktop | proven R1 (393 passed, 5 skipped), R2 and R3 on macos-15; macos-26 got no runner |
+
+## Open reds (1 Dec 2026)
+
+- Privacy: open items 1 and 2. The scenario stays red until they are closed.
+- Endurance: the index files of deleted workspaces (the proposal above). Once, between turn 63 and 68 in R4 and
+  75 and 79 in run 46542716139, the engine's memory rises by 95 MB without new files; the cause is not known.
+- Deleted workspace: its text in `chroma.sqlite3`.
 
 ## Cannot be shown on a runner
 
