@@ -211,6 +211,20 @@ def test_a_warned_or_replaced_letter_shows_nothing_of_it(letter):
     assert store.apply({**facts, "letter": False}, pages, reading).get("second") is None
 
 
+def test_the_lists_compare_a_letter_once(letter, monkeypatch):
+    headers, (doc_id,) = letter(BILL)
+    put(doc_id, BILL, BOTH)
+    calls, real = [], second_reader.compare
+    monkeypatch.setattr(second_reader, "compare", lambda *a: calls.append(1) or real(*a))
+    store._COMPARED.clear()
+    for _ in range(3):
+        assert len(inbox_doc(headers, doc_id)["facts"]["second"]["items"]) == 2
+        client.get(f"{API}/dashboard/home", headers=headers)
+    assert len(calls) == 1
+    put(doc_id, BILL, {**BOTH, "references": []})
+    assert len(inbox_doc(headers, doc_id)["facts"]["second"]["items"]) == 1, "an old comparison was shown"
+
+
 def test_a_broken_stored_reading_never_stops_the_lists(letter):
     headers, (doc_id,) = letter(BILL)
     with SessionLocal() as db:

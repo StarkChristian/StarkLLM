@@ -73,6 +73,19 @@ def current(entry: Optional[dict], pages: Dict[int, str]) -> dict:
     return {"fields": None, "status": None, "decisions": entry["decisions"]}
 
 
+# the inbox asks every 20 seconds and letters rarely change: what is to be checked is worked out once per letter
+_COMPARED: Dict[str, list] = {}
+
+
+def _compared(facts: dict, fields: dict, pages: Dict[int, str]) -> list:
+    key = hashlib.sha1(repr((facts, fields, sorted(pages.items()))).encode("utf-8", "ignore")).hexdigest()
+    if key not in _COMPARED:
+        if len(_COMPARED) > 5000:
+            _COMPARED.clear()
+        _COMPARED[key] = second_reader.compare(facts, fields, pages)
+    return [dict(item) for item in _COMPARED[key]]
+
+
 def _date_entry(item: dict) -> dict:
     """A deadline of the second reader as the facts list dates. No amount and no time: it confirms a day, nothing more."""
     out = {"value": item["value"], "page": item["page"], "text": item["text"], "kind": "deadline", "amount": None, "time": None,
@@ -88,7 +101,7 @@ def apply(facts: dict, pages: Dict[int, str], reading: dict) -> dict:
     if not fields or not facts.get("letter") or facts.get("warnings"):
         return facts
     try:
-        items = second_reader.compare(facts, fields, pages)
+        items = _compared(facts, fields, pages)
     except Exception as e:  # never in the way of the rules
         logger.warning("The second reading of a letter could not be compared: %s", type(e).__name__)
         return facts
