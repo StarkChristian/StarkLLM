@@ -90,11 +90,21 @@ export function launch(appPath, { out, env = {}, name = 'app', args = [] } = {})
     const s = await debugSocket(t.webSocketDebuggerUrl);
     try { return await evaluate(s, expression, { includeCommandLineAPI: true, ...opts }); } finally { s.close(); }
   };
-  app.screenshot = async (file, { width, height } = {}) => {
+  // the page at this size until the next call (null: the size of the window). The size ends with the debugging connection
+  // that set it, so that one stays open: what is measured afterwards is measured at that size
+  let sized = null;
+  app.viewport = async (size) => {
+    if (sized) { sized.close(); sized = null; }
+    if (!size) return;
+    const targets = await (await fetch('http://127.0.0.1:9333/json')).json();
+    sized = await debugSocket(targets.find((x) => x.type === 'page').webSocketDebuggerUrl);
+    await sized.send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: 1, mobile: false });
+    await until(`a page of ${size.width}x${size.height}`, 10, () => app.tryPage(`innerWidth === ${size.width} && innerHeight === ${size.height}`), 200);
+  };
+  app.screenshot = async (file) => {
     const targets = await (await fetch('http://127.0.0.1:9333/json')).json();
     const s = await debugSocket(targets.find((x) => x.type === 'page').webSocketDebuggerUrl);
     try {
-      if (width) { await s.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }); await sleep(400); }
       const { data } = await s.send('Page.captureScreenshot', { format: 'png' });
       fs.writeFileSync(path.join(out, file), Buffer.from(data, 'base64'));
     } finally { s.close(); }

@@ -97,6 +97,7 @@ await scenario(out, async (start) => {
     await until(`the page in ${lang}`, 40, () => app.tryPage("document.readyState === 'complete' && document.querySelectorAll('button').length > 5"));
     await sleep(700);
   };
+  await app.viewport({ width: 1080, height: 700 }); // the smallest window the app allows (main.js minWidth, minHeight)
   for (const lang of LANGS) {
     const w = words(lang);
     await open(lang, lang === 'de' || lang === 'fa' ? 'light' : 'dark');
@@ -107,7 +108,9 @@ await scenario(out, async (start) => {
       const found = await app.page(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().split('\\n')[0].trim() === ${JSON.stringify(label)} || x.title === ${JSON.stringify(label)}); if (b) b.click(); return !!b; })()`);
       if (!found) { problems.push(`${lang}: no "${key}" button`); continue; }
       await sleep(900);
-      await app.screenshot(`${lang}-${key.toLowerCase()}.png`, { width: 1080, height: 700 });
+      await app.screenshot(`${lang}-${key.toLowerCase()}.png`);
+      const size = await app.page('`${innerWidth}x${innerHeight}`');
+      if (size !== '1080x700') problems.push(`${lang}/${key}: measured at ${size}, not at 1080x700`);
       for (const c of await app.page(CUT)) problems.push(`${lang}/${key}: cut ${c}`);
       // wider than the window, and still so after the page has settled: with the elements that stick out
       const WIDE = `(() => { const d = document.documentElement; const over = d.scrollWidth - d.clientWidth; if (over <= 2) return null;
@@ -121,6 +124,7 @@ await scenario(out, async (start) => {
   }
   say(`ten languages, four pages each at 1080x700: ${problems.length} problems`);
   for (const p of problems) console.log(`  ${p}`);
+  await app.viewport(null);
   must(!problems.length, `${problems.length} problems in the languages`);
 
   say(`quit after ${(await app.quit()).toFixed(1)} s`);
