@@ -222,5 +222,16 @@
   "Paste": "貼り付け",
   "Select all": "すべて選択",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS が StarkLLM エンジンのプログラムファイル({file})をブロックしました。GitHub の StarkLLM ページで報告してください。詳細は {log} にあります。",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版の StarkLLM には Apple チップ（M1 以降）を搭載した Mac が必要です。"
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版の StarkLLM には Apple チップ（M1 以降）を搭載した Mac が必要です。",
+  "The AI is working in this window": "AI がこのウィンドウで作業中です",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "ここではクリックや入力をしないでください。ご自分で操作する場合は「引き継ぐ」を選んでください。",
+  "Do you want to take over?": "引き継ぎますか？",
+  "The AI is still working. Your click or key did not reach the page.": "AI はまだ作業中です。クリックやキー入力はページに届いていません。",
+  "Your turn": "あなたの番です",
+  "The AI is waiting. Hand the window back when you are done.": "AI は待っています。終わったらウィンドウを戻してください。",
+  "The AI is waiting for you. What it needs is in the chat.": "AI があなたを待っています。必要なことはチャットに書かれています。",
+  "Go to the chat": "チャットへ移動",
+  "Take over": "引き継ぐ",
+  "Stop": "停止",
+  "Hand back to StarkLLM": "StarkLLM に戻す"
 }

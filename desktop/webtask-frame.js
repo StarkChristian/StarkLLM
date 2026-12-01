@@ -1,0 +1,45 @@
+// "The AI is working in this window": what the browser window shows while a web task works in the tab the user sees.
+// Pure decisions, no Electron (tested in test/webtask-frame.test.js); webtask.js lays the views out and webtask-bar.html
+// paints the frame and the strip in the space beside the page. Nothing of it is put into the web page.
+
+const EDGE = 8;    // the frame around the page, px
+const STRIP = 48;  // the strip above the page ("The AI is working in this window"), px
+const OFF = Object.freeze({ space: false, mode: 'off', why: '', shield: false });
+
+// task: { scheduled, tabId, signal: { paused, stopped } } or null; tabId: the tab asked about; waiting: the task waits for
+// an answer of the user; crashed: the page of the tab is gone.
+//   mode   'off' | 'working' (the AI acts) | 'user' (the AI waits, the user's turn; why: 'question' | 'paused')
+//   space  the frame keeps its space for the whole task, also while it waits, so the page does not jump
+//   shield the user's clicks and keys do not reach the page
+function frameOf({ task = null, tabId = null, waiting = false, crashed = false } = {}) {
+  if (!task || task.scheduled || tabId == null || task.tabId !== tabId || task.signal.stopped || crashed) return OFF;
+  if (waiting) return { space: true, mode: 'user', why: 'question', shield: false };
+  if (task.signal.paused) return { space: true, mode: 'user', why: 'paused', shield: false };
+  return { space: true, mode: 'working', why: '', shield: true };
+}
+
+// does the task wait for an answer of the user? (questions are named "<task id>-q<n>")
+function waitsForUser(taskId, questionIds) {
+  for (const q of questionIds) if (String(q).startsWith(`${taskId}-q`)) return true;
+  return false;
+}
+
+// where the page is: below the bar, with the frame's space when a task works in it
+function pageBounds({ width, height, top, space }) {
+  const y = top + (space ? STRIP + EDGE : 0);
+  const x = space ? EDGE : 0;
+  return { x, y, width: Math.max(0, width - 2 * x), height: Math.max(0, height - y - x) };
+}
+
+// A key the user presses in the page while the AI works (the shortcuts of the window are handled before):
+//   'take-over' Esc · 'strip' Tab or F6: to the buttons of the strip · 'pass' a modifier alone · 'block' anything else
+function keyRule(input) {
+  const key = String((input && input.key) || '');
+  if (['Shift', 'Control', 'Alt', 'AltGraph', 'Meta', 'CapsLock', 'NumLock', 'ScrollLock'].includes(key)) return 'pass';
+  if (!input || input.type !== 'keyDown') return 'block';
+  if (key === 'Escape') return 'take-over';
+  if (key === 'Tab' || key === 'F6') return 'strip';
+  return 'block';
+}
+
+module.exports = { EDGE, STRIP, OFF, frameOf, waitsForUser, pageBounds, keyRule };

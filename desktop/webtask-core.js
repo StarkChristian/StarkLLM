@@ -574,6 +574,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       }
     } catch (e) {
       if (e && e.code === 'STARKLLM_OFFLINE') return finishWith('error', e.message);
+      if (e && e.code === 'STARKLLM_USER') {
+        // the user took over or stopped before the step was done: it was not done, and it does not count as a try
+        if (signal.stopped) return finishWith('stopped');
+        lastAction = '';
+        counts.set(key, seen - 1);
+        continue;
+      }
       note = `That did not work: ${short(e && e.message, 160)}. Try something else.`;
       emit({ type: 'step', n, action: 'problem', detail: short(e && e.message, 120), url: snap && snap.url });
     }

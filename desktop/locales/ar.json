@@ -222,5 +222,16 @@
   "Paste": "لصق",
   "Select all": "تحديد الكل",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "حظر macOS ملف برنامج تابعًا لمحرك StarkLLM ({file}). يُرجى الإبلاغ عن ذلك في صفحة StarkLLM على GitHub. التفاصيل في {log}.",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "يتطلب StarkLLM لأجهزة Mac جهاز Mac بشريحة Apple (M1 أو أحدث)."
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "يتطلب StarkLLM لأجهزة Mac جهاز Mac بشريحة Apple (M1 أو أحدث).",
+  "The AI is working in this window": "الذكاء الاصطناعي يعمل في هذه النافذة",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "يُرجى عدم النقر أو الكتابة هنا. إذا أردت القيام بشيء بنفسك، فاختر «تولَّ الأمر».",
+  "Do you want to take over?": "هل تريد تولّي الأمر؟",
+  "The AI is still working. Your click or key did not reach the page.": "لا يزال الذكاء الاصطناعي يعمل. لم تصل نقرتك أو ضغطتك إلى الصفحة.",
+  "Your turn": "دورك الآن",
+  "The AI is waiting. Hand the window back when you are done.": "الذكاء الاصطناعي ينتظر. أعد النافذة عندما تنتهي.",
+  "The AI is waiting for you. What it needs is in the chat.": "الذكاء الاصطناعي في انتظارك. ما يحتاجه مكتوب في المحادثة.",
+  "Go to the chat": "الانتقال إلى المحادثة",
+  "Take over": "تولَّ الأمر",
+  "Stop": "إيقاف",
+  "Hand back to StarkLLM": "إعادة التحكم إلى StarkLLM"
 }

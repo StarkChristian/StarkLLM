@@ -222,5 +222,16 @@
   "Paste": "Yapıştır",
   "Select all": "Tümünü seç",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS, StarkLLM motorunun bir program dosyasını engelledi ({file}). Lütfen bunu GitHub'daki StarkLLM sayfasında bildirin. Ayrıntılar {log} dosyasında.",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac için StarkLLM, Apple çipli bir Mac (M1 veya daha yeni) gerektirir."
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac için StarkLLM, Apple çipli bir Mac (M1 veya daha yeni) gerektirir.",
+  "The AI is working in this window": "Yapay zekâ bu pencerede çalışıyor",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "Lütfen burada tıklamayın ve yazmayın. Kendiniz bir şey yapmak isterseniz “Devral”ı seçin.",
+  "Do you want to take over?": "Devralmak ister misiniz?",
+  "The AI is still working. Your click or key did not reach the page.": "Yapay zekâ hâlâ çalışıyor. Tıklamanız veya tuşunuz sayfaya ulaşmadı.",
+  "Your turn": "Sıra sizde",
+  "The AI is waiting. Hand the window back when you are done.": "Yapay zekâ bekliyor. İşiniz bitince pencereyi geri verin.",
+  "The AI is waiting for you. What it needs is in the chat.": "Yapay zekâ sizi bekliyor. Neye ihtiyacı olduğu sohbette yazıyor.",
+  "Go to the chat": "Sohbete git",
+  "Take over": "Devral",
+  "Stop": "Durdur",
+  "Hand back to StarkLLM": "StarkLLM’e geri ver"
 }

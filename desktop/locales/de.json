@@ -222,5 +222,16 @@
   "Paste": "Einfügen",
   "Select all": "Alles auswählen",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS hat eine Programmdatei der StarkLLM-Engine blockiert ({file}). Bitte melden Sie das auf der StarkLLM-Seite bei GitHub. Die Einzelheiten stehen in {log}.",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "StarkLLM für Mac benötigt einen Mac mit Apple-Chip (M1 oder neuer)."
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "StarkLLM für Mac benötigt einen Mac mit Apple-Chip (M1 oder neuer).",
+  "The AI is working in this window": "Die KI arbeitet in diesem Fenster",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "Bitte hier nicht klicken oder tippen. Möchten Sie selbst etwas tun, wählen Sie „Selbst übernehmen“.",
+  "Do you want to take over?": "Möchten Sie übernehmen?",
+  "The AI is still working. Your click or key did not reach the page.": "Die KI arbeitet noch. Ihr Klick oder Ihre Taste kam nicht auf der Seite an.",
+  "Your turn": "Sie sind dran",
+  "The AI is waiting. Hand the window back when you are done.": "Die KI wartet. Geben Sie das Fenster zurück, wenn Sie fertig sind.",
+  "The AI is waiting for you. What it needs is in the chat.": "Die KI wartet auf Sie. Was sie braucht, steht im Chat.",
+  "Go to the chat": "Zum Chat",
+  "Take over": "Selbst übernehmen",
+  "Stop": "Stoppen",
+  "Hand back to StarkLLM": "An StarkLLM zurückgeben"
 }
