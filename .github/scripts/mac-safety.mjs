@@ -82,9 +82,11 @@ await scenario(out, async (start) => {
   await s.indexed(ws, rechnung.id);
   const asking = s.ask(ws, 'Schreibe einen langen Text über die Rechnung.').catch((e) => e);
   await sleep(4000);
-  const big = Buffer.from(Array.from({ length: 9000 }, (_, i) => `Absatz ${i}: Die Stadtwerke liefern Strom, Posten ${i * 7}, zahlbar bis zum 3. Januar 2027.`).join('\n\n'));
+  const big = Buffer.from(Array.from({ length: 1500 }, (_, i) => `Absatz ${i}: Die Stadtwerke liefern Strom, Posten ${i * 7}, zahlbar bis zum 3. Januar 2027.`).join('\n\n'));
   const long = await s.upload(ws, big, 'lang.txt', 'text/plain');
   await sleep(1500);
+  const during = await s.call('GET', `/api/v1/documents/${ws}/documents/${long.id}/status`);
+  must(!/indexed/i.test(during.status), 'the document was indexed before the app was quit: nothing was interrupted');
   const tQuit = await app.quit();
   await asking;
   must(integrity() === 'ok', `database after quitting: ${integrity()}`);
@@ -93,7 +95,7 @@ await scenario(out, async (start) => {
   await app.ready();
   s = await session();
   await s.indexed(ws, long.id, 900);
-  say('started again: the interrupted document was indexed');
+  say(`started again: the interrupted document (${during.status}) was indexed`);
 
   // 4. a second start while it runs: it ends by itself, the first one stays
   const other = start(appPath, { name: 'app-second', args: ['--remote-debugging-port=0', '--inspect=127.0.0.1:0'] });
