@@ -242,8 +242,8 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 
 | Component | Version | Licence | Link | Where |
 | --- | --- | --- | --- | --- |
-| de_DE-thorsten-medium |  | see MODEL_CARD | https://huggingface.co/rhasspy/piper-voices/blob/2f8dbe0bb0dde986411632bf014a13cdbe6596e7/de/de_DE/thorsten/medium/MODEL_CARD | engine (read aloud) |
-| en_US-lessac-medium |  | see MODEL_CARD and the data set's licence (https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html) | https://huggingface.co/rhasspy/piper-voices/blob/2f8dbe0bb0dde986411632bf014a13cdbe6596e7/en/en_US/lessac/medium/MODEL_CARD | engine (read aloud) |
+| de_DE-thorsten-medium |  | voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/4564f994a916fb1ff316c1024ecabd80283247ab/de/de_DE/thorsten/medium/MODEL_CARD | engine (read aloud) |
+| en_US-mike-medium |  | voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT | https://huggingface.co/rhasspy/piper-voices/blob/4564f994a916fb1ff316c1024ecabd80283247ab/en/en_US/mike/medium/MODEL_CARD | engine (read aloud) |
 | ms-marco-TinyBERT-L-2-v2 |  | model Apache-2.0; ONNX export CC-BY-SA-4.0 (FlashRank, Prithiviraj Damodaran, https://huggingface.co/prithivida/flashrank) | https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2 | engine (search) |
 | Geist and Geist Mono |  | OFL-1.1 | https://github.com/vercel/geist-font | desktop app |
 
