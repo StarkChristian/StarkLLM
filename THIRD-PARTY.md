@@ -68,7 +68,6 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | mdurl | 0.1.2 | MIT License | https://github.com/executablebooks/mdurl |  |
 | mmh3 | 5.3.1 | MIT License | https://github.com/hajimes/mmh3 |  |
 | multidict | 7.2.1 | Apache-2.0 | https://github.com/aio-libs/multidict |  |
-| networkx | 3.6.1 | BSD-3-Clause | https://github.com/networkx/networkx |  |
 | numpy | 2.4.6 | BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0 | https://github.com/numpy/numpy |  |
 | oauthlib | 4.0.1 | BSD-3-Clause | https://github.com/oauthlib/oauthlib |  |
 | onnxruntime | 1.32.0 | MIT License | https://onnxruntime.ai |  |
@@ -91,7 +90,6 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | primp | 2.0.1 | MIT License | https://github.com/deedy5/primp |  |
 | propcache | 0.5.4 | Apache-2.0 | https://github.com/aio-libs/propcache |  |
 | protobuf | 7.36.2 | BSD-3-Clause | https://developers.google.com/protocol-buffers/ |  |
-| psutil | 7.2.2 | BSD-3-Clause | https://github.com/giampaolo/psutil |  |
 | pyasn1 | 0.6.5 | BSD-2-Clause | https://github.com/pyasn1/pyasn1 |  |
 | pybase64 | 1.5.2 | BSD-2-Clause | https://github.com/mayeut/pybase64 |  |
 | pycparser | 3.12 | BSD-3-Clause | https://github.com/eliben/pycparser |  |
@@ -99,9 +97,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | pydantic_core | 2.50.1 | MIT | https://github.com/pydantic/pydantic/tree/main/pydantic-core |  |
 | pydantic-settings | 2.16.1 | MIT | https://github.com/pydantic/pydantic-settings | yes |
 | Pygments | 2.21.0 | BSD-2-Clause | https://github.com/pygments/pygments |  |
-| pymupdf | 2.0 | AGPL-3.0-only OR Artifex commercial licence | https://github.com/pymupdf/pymupdf | yes |
-| pymupdf_layout | 2.0 | empty package; its code is part of pymupdf | https://pypi.org/project/pymupdf_layout/ |  |
-| pymupdf4llm | 2.0 | empty package; its code is part of pymupdf | https://pypi.org/project/pymupdf4llm/ |  |
+| pypdfium2 | 5.15.2 | BSD-3-Clause, Apache-2.0 (PDFium: see licenses/ of the package) | https://github.com/pypdfium2-team/pypdfium2 | yes |
 | PyPika | 0.51.1 | Apache License Version 2.0 | https://github.com/kayak/pypika |  |
 | pyproject_hooks | 1.3.3 | MIT | https://github.com/pypa/pyproject-hooks |  |
 | pytesseract | 0.3.13 | Apache License 2.0 | https://github.com/madmaze/pytesseract | yes |
@@ -121,7 +117,6 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | six | 1.17.0 | MIT | https://github.com/benjaminp/six |  |
 | SQLAlchemy | 2.1.6 | MIT | https://github.com/sqlalchemy/sqlalchemy | yes |
 | starlette | 1.10.0 | BSD-3-Clause | https://github.com/Kludex/starlette |  |
-| tabulate | 0.10.0 | MIT | https://github.com/astanin/python-tabulate |  |
 | tenacity | 9.2.1 | Apache-2.0 | https://github.com/jd/tenacity |  |
 | tokenizers | 0.23.3 | Apache Software License | https://github.com/huggingface/tokenizers |  |
 | tqdm | 4.70.1 | MPL-2.0 AND MIT | https://github.com/tqdm/tqdm |  |
@@ -195,7 +190,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | GnuTLS, Nettle, GMP, libunistring |  | LGPL-2.1-or-later / LGPL-3.0-or-later OR GPL-2.0-or-later | https://www.gnutls.org/ | av (av.libs, Linux) |
 | dav1d, libvpx, libwebp, Opus, SVT-AV1, opencore-amr, libvpl |  | BSD-2-Clause / BSD-3-Clause / BSD-3-Clause-Clear / Apache-2.0 / MIT | https://github.com/PyAV-Org/pyav-ffmpeg | av (av.libs) |
 | Silero VAD (model) | 6 | MIT | https://github.com/snakers4/silero-vad | faster-whisper (assets) |
-| MuPDF |  | AGPL-3.0-only OR Artifex commercial licence | https://mupdf.com/ | pymupdf |
+| PDFium, with FreeType, HarfBuzz, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, AGG, Abseil |  | BSD-3-Clause / Apache-2.0 and the permissive licences in the package's BUILD_LICENSES | https://pdfium.googlesource.com/pdfium/ | pypdfium2 |
 | OpenBLAS, libgfortran, libquadmath |  | BSD-3-Clause / GPL-3.0-or-later WITH GCC-exception-3.1 / LGPL-2.1-or-later | https://github.com/numpy/numpy/blob/main/LICENSE.txt | numpy (numpy.libs) |
 | libjpeg-turbo, libtiff, libpng, FreeType, HarfBuzz, Little CMS, OpenJPEG, libwebp, libavif, zstd, xz, brotli, XCB |  | see Pillow's LICENSE file | https://github.com/python-pillow/Pillow/blob/main/LICENSE | pillow (pillow.libs) |
 | Libraries in ONNX Runtime |  | see ThirdPartyNotices.txt | https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt | onnxruntime |

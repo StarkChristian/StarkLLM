@@ -7,8 +7,6 @@ lists every one that the engine, the desktop app and the web UI ship, with its
 license and where its source is; the license texts are in the packages and in
 frontend/public/third-party-licenses.txt. Not under a permissive license are:
 
-- PyMuPDF (https://github.com/pymupdf/PyMuPDF), Copyright Artifex Software,
-  Inc., GNU Affero General Public License v3 or Artifex commercial license.
 - Piper (https://github.com/OHF-voice/piper1-gpl), Copyright The Home Assistant
   Authors, GNU General Public License v3 or later, with espeak-ng
   (https://github.com/espeak-ng/espeak-ng), GNU General Public License v3 or

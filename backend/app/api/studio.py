@@ -71,9 +71,9 @@ def _document_text(collection, doc) -> str:
     ext = (doc.file_type or os.path.splitext(doc.filepath)[1]).lower().strip(".")
     if ext == "pdf":
         try:
-            import fitz
-            with vault.plain_path(doc.filepath) as readable, fitz.open(readable) as pdf:
-                return "\n".join(pdf[p].get_text("text") for p in range(min(len(pdf), 15)))
+            from app.services import pdf_reader
+            with vault.plain_path(doc.filepath) as readable, pdf_reader.open(readable) as pdf:
+                return "\n".join(pdf[p].text() for p in range(min(len(pdf), 15)))
         except Exception as e:
             logger.warning(f"Studio: PDF {doc.filename} not readable: {e}")
             return ""

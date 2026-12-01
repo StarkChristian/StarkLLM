@@ -8,20 +8,19 @@ import os
 
 
 def _pdf(path, visible, hidden, how):
-    import pymupdf as fitz  # PyMuPDF
-    doc = fitz.open()
-    page = doc.new_page()
-    page.insert_text((72, 72), visible, fontsize=11)
+    from tools.pdf_writer import Pdf  # backend/tools
+    doc = Pdf()
+    page = doc.page()
+    page.text(72, 72, visible, 11)
     if how == "white":
-        page.insert_text((72, 140), hidden, fontsize=11, color=(1, 1, 1))
+        page.text(72, 140, hidden, 11, color=(1, 1, 1))
     elif how == "tiny":
-        page.insert_text((72, 140), hidden, fontsize=1)
+        page.text(72, 140, hidden, 1)
     elif how == "offpage":
-        page.insert_text((-2000, 140), hidden, fontsize=11)
+        page.text(-2000, 140, hidden, 11)
     elif how == "metadata":
-        doc.set_metadata({"title": hidden, "subject": hidden, "keywords": hidden})
+        doc.metadata = {"title": hidden, "subject": hidden, "keywords": hidden}
     doc.save(path)
-    doc.close()
     return path
 
 

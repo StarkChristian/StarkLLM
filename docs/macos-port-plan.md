@@ -112,7 +112,7 @@ trusts Apple-issued "Developer ID Application" certificates, so Certum cannot si
 | Tesseract OCR | `native-engine-package.yml:24-27,137-189` (UB Mannheim Windows build, objdump-selected DLLs); `serve_native.py:19-28` (`tesseract\tesseract.exe`) | Windows binary | see 2.4: build Tesseract + Leptonica for arm64 in CI with relocatable dylibs (`@loader_path`), bundle `tessdata` (deu, eng, osd; others downloaded by `ocr_languages.py` as today) |
 | whisper / ffmpeg | `backend/app/services/recordings.py:38-52`, `voice_service.py:72-86` | none: `faster-whisper` (CTranslate2) + PyAV wheels exist for macOS arm64 and PyAV brings its own FFmpeg libraries | works on CPU (int8). CTranslate2 has no Metal backend; Metal needs a different engine (2.5) |
 | Read-aloud | `piper-tts==1.8.0` (`backend/requirements.txt`) | none known | verify the macOS arm64 wheel of piper-tts and its onnxruntime in the package build |
-| Other wheels | `chromadb`, `pymupdf`, `cryptography`, `argon2-cffi`, `flashrank`, `pandas` | none | all publish macOS arm64 wheels; the package build must fail on any sdist build (`--only-binary=:all:`) |
+| Other wheels | `chromadb`, `pypdfium2`, `cryptography`, `argon2-cffi`, `flashrank`, `pandas` | none | all publish macOS arm64 wheels; the package build must fail on any sdist build (`--only-binary=:all:`) |
 | NPU wheels | not on main; PR #195 / branch `feat30/npu` (Windows ML, `windowsml` wheel, `docs/npu.md`) | Windows ML / Qualcomm/Intel/AMD NPUs | not ported. Apple's Neural Engine is reachable only through Core ML; out of scope for P0-P4 (see open questions). The model picker must not offer the NPU panel on mac |
 
 ### 1.4 OS APIs

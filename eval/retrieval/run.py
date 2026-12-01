@@ -40,21 +40,12 @@ sys.path.insert(0, str(HERE))
 
 import corpus  # noqa: E402
 
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"  # Turkish letters (ş, ğ, ı) are not in the PDF base fonts
-
 
 def make_pdf(path, pages):
-    import pymupdf as fitz
-    doc = fitz.open()
+    from tools.pdf_writer import Pdf
+    doc = Pdf()
     for text in pages:
-        page = doc.new_page()
-        if os.path.exists(FONT):
-            page.insert_font(fontname="dejavu", fontfile=FONT)
-            font = "dejavu"
-        else:
-            font = "helv"
-        left = page.insert_textbox(fitz.Rect(56, 56, 540, 790), text, fontsize=10.5, fontname=font)
-        assert left >= 0, f"text does not fit on a page: {text[:40]}"
+        assert doc.page().box(56, 56, 540, 790, text, 10.5), f"text does not fit on a page: {text[:40]}"
     doc.save(path)
 
 

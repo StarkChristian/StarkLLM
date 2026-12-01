@@ -176,11 +176,11 @@ def describe_indexing_error(e: Exception) -> str:
     if isinstance(e, requests.exceptions.HTTPError) and getattr(e.response, "status_code", None) == 404:
         return "The embedding model is not installed in Ollama. Run 'ollama pull nomic-embed-text', then upload the file again."
     text = str(e)
-    # PyMuPDF on a file that is not what its name says (N39: a text file renamed to .pdf showed
+    # a file that is not what its name says (N39: a text file renamed to .pdf showed
     # "Failed to open file 'data/uploads\426583b5_fake-night.pdf' as type pdf.")
     opened = re.search(r"Failed to open file .* as type (\w+)", text)
-    if opened or type(e).__name__ in ("FileDataError", "EmptyFileError"):
-        kind = opened.group(1).lower() if opened else "pdf"
+    if opened:
+        kind = opened.group(1).lower()
         return (f"This file could not be opened as {kind.upper()}: it may be damaged, or another kind of file that was "
                 f"renamed to .{kind}.")
     # the engine's own upload paths mean nothing to the user ("data/uploads/426583b5_letter.pdf" → "letter.pdf")

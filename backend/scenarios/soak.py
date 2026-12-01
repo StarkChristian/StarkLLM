@@ -8,8 +8,7 @@
 3. One chat with 20 follow-up questions: every answer must come, none may be empty, no error.
 4. Three questions and an upload at the same time: no error (the database is SQLite).
 5. The engine restarts: documents, chats and dates are still there.
-Memory of the engine container is recorded along the way. Needs PyMuPDF for the PDFs (run it in the engine image or
-pip install pymupdf). Writes soak-report.json into --work.
+Memory of the engine container is recorded along the way. Writes soak-report.json into --work.
 """
 import argparse
 import concurrent.futures as cf
@@ -32,24 +31,12 @@ def memory(container):
     return out.split(" / ")[0] if out else None
 
 
-def _font():
-    """A TrueType font with the euro sign; PyMuPDF's built-in Helvetica writes "?" for "€"."""
-    for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/dejavu/DejaVuSans.ttf",
-              "C:\\Windows\\Fonts\\arial.ttf"):
-        if Path(f).exists():
-            return {"fontname": "dejavu", "fontfile": f}
-    return {"fontname": "helv"}
-
-
 def write_pdfs(letters, folder: Path):
-    import fitz
+    from tools.pdf_writer import Pdf
     folder.mkdir(parents=True, exist_ok=True)
     for letter in letters:
-        doc = fitz.open()
-        lines = letter["text"].splitlines()
-        page = doc.new_page(width=595, height=842)
-        # a font with the euro sign: the built-in Helvetica writes "?" for "€"
-        page.insert_textbox(fitz.Rect(56, 56, 540, 800), "\n".join(lines), fontsize=10, **_font())
+        doc = Pdf()
+        doc.page().box(56, 56, 540, 800, letter["text"], 10)
         doc.save(folder / f"{letter['id']}.pdf")
 
 
