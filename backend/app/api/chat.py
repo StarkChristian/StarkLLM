@@ -32,6 +32,7 @@ from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
+from app.services import named_files
 from app.services import household
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
@@ -1409,6 +1410,8 @@ async def chat(
         # ---- Concurrent Data Fetching (RAG, Web, Memory)
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
 
+        letter_dates = {}      # {source: date of the letter} for the Solar Hijri dates of the passages
+
         async def fetch_rag():
             summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
             if not (is_rag_intent or matched_filepaths or docs_available):
@@ -1431,6 +1434,13 @@ async def chat(
                     except Exception as e:
                         logger.warning(f"Failed to parse active_kb_dir_ids for workspace {ws.id}: {e}")
 
+                # the files of the workspace the question names, in any script (services/named_files.py)
+                by_name = {}
+                for name, path in (db.query(models.Document.filename, models.Document.filepath)
+                                   .filter(models.Document.workspace_id == req.workspace_id).all()):
+                    by_name.setdefault(name, []).append(path)
+                named_sources = [p for n in named_files.named(req.message, by_name) for p in by_name[n]]
+
                 n_results, max_ws_chars = 5, None
                 if overview_rows:
                     # a question about all letters of a small workspace: every piece of it, not only the best five
@@ -1450,6 +1460,7 @@ async def chat(
                     max_ws_chars=max_ws_chars,
                     filters=rag_filters,
                     preferred_sources=matched_filepaths,
+                    named_sources=named_sources,
                     use_hybrid_search=req.use_hybrid_search,
                     use_query_rewriting=False if getattr(req, "use_web_search", False) else req.use_query_rewriting,
                     use_context_compression=req.use_context_compression,
@@ -1467,6 +1478,7 @@ async def chat(
                                          for r in ws_res if r.get("replaced_by")})
                 ws_res = [r for r in ws_res if not r.get("replaced_by")]
                 written = await asyncio.to_thread(_solar_letter_dates, ws_res, kb_res, req.workspace_id, current_user.id)
+                letter_dates.update(written)
                 ws_ctx = "\n\n".join(replaced_notes + [
                     f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
                 # a question about a whole document (summary, ending, all people ...): its layered summaries first
@@ -1605,10 +1617,22 @@ async def chat(
             strict_document_mode=bool(is_rag_intent and not getattr(req, "use_web_search", False)),
             whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows))
         if no_source:
-            logger.info(f"No good source: best {no_source['signal']} score {no_source['score']}; passages left out")
-            no_source["web"] = bool(getattr(req, "use_web_search", False))
-            ws_results, kb_results, ws_context, kb_context = [], [], "", ""
-            missing_section += NO_GOOD_SOURCE_NOTE
+            # the passages of a file the question names stay: an English question shares no word with the German letter
+            # it names, and yet it is about that letter. The other passages are left out all the same.
+            asked = named_files.named(req.message, {_citation_filename(r.get("metadata") or {})
+                                                    for r in list(ws_results or []) + list(kb_results or [])})
+            ws_results, kb_results = ([r for r in (results or []) if _citation_filename(r.get("metadata") or {}) in asked]
+                                      for results in (ws_results, kb_results))
+            ws_context, kb_context = ("\n\n".join(
+                f"[{prefix}: {_build_citation_label(r)[0]}]\n{_passage_text(r, letter_dates)}" for r in results)
+                for prefix, results in (("Document", ws_results), ("Personal KB Document", kb_results)))
+            logger.info(f"No good source: best {no_source['signal']} score {no_source['score']}; passages left out"
+                        + (f" except those of {len(asked)} named file(s)" if ws_results or kb_results else ""))
+            if ws_results or kb_results:
+                no_source = None
+            else:
+                no_source["web"] = bool(getattr(req, "use_web_search", False))
+                missing_section += NO_GOOD_SOURCE_NOTE
         
         ws_sources = []
         for r in (ws_results or []):
