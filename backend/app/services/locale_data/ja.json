@@ -3,7 +3,7 @@
   "script": "cjk",
   "country": "JA",
   "home_accounts": [],
-  "currency": {"JPY": "円|￥"},
+  "currency": {"JPY": "円|￥", "EUR": "ユーロ", "USD": "米ドル|ドル", "CAD": "カナダドル", "AUD": "豪ドル|オーストラリアドル", "HKD": "香港ドル", "TWD": "台湾ドル", "SGD": "シンガポールドル", "GBP": "英ポンド|ポンド", "KRW": "ウォン"},
   "correction_index": ["訂正", "差し替え"],
   "rules": {
     "called_off": "中止と|中止に|取り消し|キャンセルと",
