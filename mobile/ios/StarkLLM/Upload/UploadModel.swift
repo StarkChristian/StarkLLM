@@ -23,7 +23,7 @@ final class UploadModel {
     init(refused: UploadFile.Refused, workspace: Workspace) {
         name = ""
         self.workspace = workspace
-        phase = .failed(String(localized: refused == .tooLarge ? "upload_too_large" : "upload_unreadable"))
+        phase = .failed(refused.text)
     }
 
     var isSending: Bool { if case .sending = phase { true } else { false } }
@@ -37,6 +37,9 @@ final class UploadModel {
         case .failed(let why): why
         }
     }
+
+    /// VoiceOver says how it ended, and that it arrived; not every step of the progress
+    var announcement: String? { isSending ? nil : text }
 
     func start(_ file: UploadFile, pc: PCModel, poll: Duration = .seconds(2)) {
         task = Task { await run(file, pc: pc, poll: poll) }

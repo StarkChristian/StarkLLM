@@ -181,7 +181,29 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.tests
+  # the accessibility audit and pictures of the screens (its own scheme, not in CI)
+  StarkLLMUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StarkLLMUITests
+    dependencies:
+      - target: StarkLLM
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.starkllm.app.uitests
+        TEST_TARGET_NAME: StarkLLM
 schemes:
+  StarkLLMAudit:
+    build:
+      targets:
+        StarkLLM: [test]
+        StarkLLMUITests: [test]
+    test:
+      targets:
+        - StarkLLMUITests
+      gatherCoverageData: false
   StarkLLM:
     build:
       targets:

@@ -14,10 +14,11 @@ final class DictationModel {
     init(recorder: Recorder = MicrophoneRecorder()) { self.recorder = recorder }
 
     /// the button is held. The first time iOS asks for the microphone; the recording then starts with the next hold.
-    func press() {
+    func press(pc: PCModel? = nil) {
         guard state == .idle else { return }
         switch recorder.allowed {
-        case true?: if recorder.start() { state = .recording }
+        case true?:
+            if recorder.start() { state = .recording } else { pc?.info = String(localized: "dictation_unavailable") }
         case false?: denied = true
         case nil: Task { if await !recorder.askPermission() { denied = true } }
         }

@@ -3134,6 +3134,72 @@
         }
       }
     },
+    "connection_busy": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏مشغول أو لا يستجيب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschäftigt oder antwortet nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busy or not answering"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocupado o sin respuesta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏مشغول است یا پاسخ نمی‌دهد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Occupé ou sans réponse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Occupato o non risponde"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ビジー状態または応答なし"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meşgul veya yanıt vermiyor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正忙或没有响应"
+          }
+        }
+      }
+    },
     "copied": {
       "extractionState": "manual",
       "localizations": {
@@ -3916,6 +3982,72 @@
         }
       }
     },
+    "dictation_unavailable": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يمكن استخدام الميكروفون الآن، مثلًا بسبب مكالمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon kann gerade nicht benutzt werden, zum Beispiel wegen eines Anrufs."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone cannot be used right now, for example because of a call."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El micrófono no se puede usar ahora, por ejemplo debido a una llamada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏اکنون نمی‌توان از میکروفون استفاده کرد، مثلاً به‌خاطر یک تماس."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le microphone ne peut pas être utilisé pour le moment, par exemple à cause d'un appel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il microfono non può essere usato in questo momento, ad esempio a causa di una chiamata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "通話中などの理由で、現在マイクを使用できません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mikrofon şu anda kullanılamıyor, örneğin bir arama nedeniyle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "现在无法使用麦克风，例如因为正在通话。"
+          }
+        }
+      }
+    },
     "empty_chat_hint": {
       "extractionState": "manual",
       "localizations": {
@@ -4024,7 +4156,7 @@
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentilo sul PC in Impostazioni > Telefono."
+            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentitelo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
@@ -4108,6 +4240,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "此二维码已过期或已被使用。请在电脑上显示新的二维码。"
+          }
+        }
+      }
+    },
+    "error_no_answer": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جهاز الكمبيوتر مشغول أو لا يستجيب الآن. حاول مرة أخرى بعد قليل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist beschäftigt oder antwortet gerade nicht. Versuchen Sie es gleich noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC is busy or not answering right now. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El PC está ocupado o no responde en este momento. Inténtelo de nuevo en un momento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه مشغول است یا اکنون پاسخ نمی‌دهد. کمی بعد دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est occupé ou ne répond pas pour le moment. Réessayez dans un instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC è occupato o al momento non risponde. Riprovate tra un attimo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC がビジー状態か、現在応答していません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar meşgul veya şu anda yanıt vermiyor. Birazdan yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑正忙或目前没有响应。请稍后再试。"
           }
         }
       }
@@ -9064,6 +9262,72 @@
         }
       }
     },
+    "queue_full_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يمكن الوصول إلى جهاز الكمبيوتر، وهناك %1$lld سؤالًا في الانتظار بالفعل. لا يزال سؤالك في الحقل؛ ألغِ سؤالًا منتظرًا للاحتفاظ به."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist nicht erreichbar, und es warten schon %1$lld Fragen. Ihre Frage steht noch im Feld; brechen Sie eine wartende ab, um sie aufzuheben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC cannot be reached, and %1$lld questions are waiting already. Your question is still in the field; cancel a waiting one to keep it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se puede acceder al PC y ya hay %1$lld preguntas en espera. Su pregunta sigue en el campo; cancele una en espera para guardarla."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در دسترس نیست و %1$lld پرسش از پیش در انتظار است. پرسش شما هنوز در کادر است؛ برای نگه‌داشتن آن، یکی از پرسش‌های در انتظار را لغو کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est injoignable et %1$lld questions attendent déjà. Votre question est toujours dans le champ ; annulez-en une en attente pour la garder."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC non è raggiungibile e ci sono già %1$lld domande in attesa. La vostra domanda è ancora nel campo; annullatene una in attesa per conservarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC に接続できず、すでに %1$lld 件の質問が待機しています。質問は入力欄に残っています。保存するには、待機中の質問を 1 件取り消してください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılamıyor ve zaten %1$lld soru bekliyor. Sorunuz hâlâ alanda; saklamak için bekleyen bir soruyu iptal edin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法连接到电脑，并且已有 %1$lld 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题即可保留它。"
+          }
+        }
+      }
+    },
     "queue_hint_ios": {
       "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
       "extractionState": "manual",
@@ -9126,6 +9390,72 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "问题仅在这台设备上加密保存，并且只发送到您的电脑。"
+          }
+        }
+      }
+    },
+    "queue_not_kept_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يمكن الوصول إلى جهاز الكمبيوتر، ولم يتمكن هذا الجهاز من حفظ سؤالك لوقت لاحق، مثلًا لعدم وجود مساحة خالية. لا يزال السؤال في الحقل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist nicht erreichbar, und dieses Gerät konnte Ihre Frage nicht für später aufheben, zum Beispiel weil kein Speicherplatz frei ist. Sie steht noch im Feld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC cannot be reached, and this device could not keep your question for later, for example because it has no free space. It is still in the field."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se puede acceder al PC y este dispositivo no ha podido guardar su pregunta para más tarde, por ejemplo porque no tiene espacio libre. Sigue en el campo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در دسترس نیست و این دستگاه نتوانست پرسش شما را برای بعد نگه دارد، مثلاً چون فضای خالی ندارد. پرسش هنوز در کادر است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est injoignable et cet appareil n'a pas pu garder votre question pour plus tard, par exemple faute d'espace libre. Elle est toujours dans le champ."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC non è raggiungibile e questo dispositivo non ha potuto conservare la vostra domanda per dopo, ad esempio perché non c'è spazio libero. È ancora nel campo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC に接続できず、空き容量がないなどの理由で、質問をこのデバイスに保存できませんでした。質問は入力欄に残っています。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılamıyor ve bu cihaz sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法连接到电脑，并且此设备无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。"
           }
         }
       }
@@ -11929,6 +12259,72 @@
         }
       }
     },
+    "try_again": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏إعادة المحاولة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Intentar de nuevo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تلاش دوباره"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Riprova"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "もう一度試す"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yeniden dene"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "重试"
+          }
+        }
+      }
+    },
     "unlock": {
       "extractionState": "manual",
       "localizations": {
@@ -12253,6 +12649,72 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "文件未发送：此设备无法再读取该文件，例如因为设备已锁定。请重试。"
+          }
+        }
+      }
+    },
+    "upload_no_space": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يُرسَل الملف: لا توجد مساحة خالية كافية على هذا الجهاز لتحضيره."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wurde nicht gesendet: Auf diesem Gerät ist nicht genug Speicherplatz frei, um sie vorzubereiten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not sent: there is not enough free space on this device to prepare it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo no se ha enviado: no hay espacio libre suficiente en este dispositivo para prepararlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏فایل فرستاده نشد: فضای خالی کافی برای آماده‌کردن آن در این دستگاه نیست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le fichier n'a pas été envoyé : il n'y a pas assez d'espace libre sur cet appareil pour le préparer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il file non è stato inviato: su questo dispositivo non c'è abbastanza spazio libero per prepararlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルは送信されませんでした。このデバイスの空き容量が足りず、準備できません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosya gönderilmedi: dosyayı hazırlamak için bu cihazda yeterli boş alan yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文件未发送：此设备上没有足够的可用空间来准备该文件。"
           }
         }
       }

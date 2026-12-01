@@ -107,6 +107,32 @@ struct QueueTests {
         #expect(queue.forPC("f").isEmpty && pc.queueSending == nil)
     }
 
+    @Test func aQuestionThatIsNotKeptSaysWhyAndStaysInTheField() async {
+        let service = FakeChat(), keys = MemoryQueueKey()
+        service.mode = .unreachable
+        let full = QuestionQueue(directory: dir(), keys: keys)
+        for i in 0..<QuestionQueue.max { _ = full.add(q("\(i)", pc: "other")) }
+        for (queue, why) in [(full, L.format("queue_full_ios", QuestionQueue.max)),
+                             (unwritable(), String(localized: "queue_not_kept_ios"))] {
+            let pc = model(service, queue)
+            let chat = pc.newChat(in: letters)
+            chat.input = "How much?"
+            chat.send()
+            await until { !chat.isAnswering }
+            #expect(pc.notice == why && chat.input == "How much?" && chat.lines.isEmpty && pc.waiting.isEmpty && !chat.closes)
+        }
+        #expect(L.format("queue_full_ios", QuestionQueue.max).contains(QuestionQueue.max.formatted(.number.grouping(.never))))
+    }
+
+    /// its folder is a file, so nothing can be written
+    private func unwritable() -> QuestionQueue {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try? Data().write(to: file)
+        return QuestionQueue(directory: file, keys: MemoryQueueKey())
+    }
+
+    private func dir() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
+
     @Test func aQuestionThatWentOutDoesNotWait() async {
         let service = FakeChat()
         service.mode = .sentThenLost

@@ -55,6 +55,9 @@ final class QuestionQueue: @unchecked Sendable {
         }
     }
 
+    /// nothing more is kept; false while it cannot be read
+    var isFull: Bool { lock.withLock { ((try? read()) ?? []).count >= Self.max } }
+
     func remove(_ id: String) { lock.withLock { change { $0.id == id ? nil : $0 } } }
 
     func markFailed(_ id: String) {

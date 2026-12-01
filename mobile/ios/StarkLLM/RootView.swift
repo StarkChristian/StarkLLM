@@ -68,6 +68,10 @@ struct RootView: View {
                 } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
             }
         }
+        // VoiceOver does not notice a card that appears
+        .onChange(of: pc?.notice) { _, text in Self.announce(text) }
+        .onChange(of: pc?.info) { _, text in Self.announce(text) }
+        .onChange(of: pc?.upload?.announcement) { _, text in Self.announce(text) }
         // a tap on the widget
         .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
         .onChange(of: scenePhase) { _, phase in
@@ -85,6 +89,10 @@ struct RootView: View {
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
         }
+    }
+
+    private static func announce(_ text: String?) {
+        if let text { AccessibilityNotification.Announcement(text).post() }
     }
 
     private enum Tab { case home, deadlines, pc, settings }
@@ -198,13 +206,14 @@ enum Layout {
 private struct Step: View {
     let number: Int
     let text: LocalizedStringKey
+    @ScaledMetric(relativeTo: .headline) private var side = 28.0
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(number, format: .number)
                 .font(.headline)
                 .foregroundStyle(.white)
-                .frame(minWidth: 28, minHeight: 28)
+                .frame(width: side, height: side)
                 .background(Circle().fill(Brand.violet))
                 .accessibilityHidden(true)
             Text(text)

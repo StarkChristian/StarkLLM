@@ -65,6 +65,7 @@ struct ThisPCView: View {
                 Button("unpair_ios", role: .destructive) { confirmUnpair = true }
             }
         }
+        .labelStyle(RowLabelStyle())
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }

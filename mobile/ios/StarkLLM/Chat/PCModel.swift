@@ -32,7 +32,11 @@ final class PCModel {
     private(set) var actionRunning: String?
     private(set) var models: [String] = []
     private(set) var busy = false
-    var notice: String?
+    var notice: String? { didSet { if notice != oldValue { tryAgain = nil } } }
+    /// what "Try again" on the notice does: the read the PC was too busy for
+    private(set) var tryAgain: (@MainActor () async -> Void)?
+    /// the PC took the last request and did not answer: it is there, what is shown stays
+    private(set) var silent = false
     /// a short confirmation (not an error)
     var info: String?
     /// the questions that wait for this PC, oldest first
@@ -103,6 +107,7 @@ final class PCModel {
 
     /// the PC answers: how it is reached, for the line under its name
     var connectionText: String {
+        if silent { return String(localized: "connection_busy") }
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
         switch hello.route {
         case .home: return String(localized: "connected")
@@ -136,42 +141,52 @@ final class PCModel {
 
     // MARK: loading
 
-    private func request(_ block: () async throws -> Void) async {
+    /// `again`: what "Try again" does when the PC was silent
+    private func request(again: (@MainActor () async -> Void)? = nil, _ block: () async throws -> Void) async {
         loads += 1
         busy = true
         notice = nil
         do {
             try await block()
+            silent = false
         } catch {
-            failed(error)
+            failed(error, again: again)
         }
         loads -= 1
         busy = loads > 0
     }
 
-    func failed(_ error: Error) {
+    /// nil when the PC refuses or fails it: the screen goes on without it. A PC that is silent is not asked for the next.
+    private func optional<T: Sendable>(_ read: () async throws -> T) async throws -> T? {
+        do { return try await read() } catch let error as APIError where error.problem == .noAnswer { throw error } catch { return nil }
+    }
+
+    func failed(_ error: Error, again: (@MainActor () async -> Void)? = nil) {
         if error is CancellationError || Task.isCancelled { return }
         let problem = (error as? APIError)?.problem ?? (error is DecodingError ? .server : .unreachable)
         notice = PairingModel.text(for: problem)
+        silent = problem == .noAnswer
+        tryAgain = silent ? again : nil
         if [.unreachable, .unreachableAway, .wrongPC].contains(problem) { hello = nil }
         // only the paired PC's own "not-paired" removes the pairing; another device at its address does not
         if problem.removesPairing { onUnpaired() }
     }
 
     func refresh() async {
-        await request {
+        await request(again: { [weak self] in await self?.refresh() }) {
             let h = try await service.hello()
             hello = h
+            silent = false
             guard h.signedIn else {
                 notice = PairingModel.text(for: .notSignedIn)
                 return
             }
             let list = try await service.workspaces()
             workspaces = list
-            if let m = try? await service.models() { models = m }
-            if let h = try? await service.home() { home = h }
-            if let n = try? await service.inboxCount() { inboxCount = n }
-            if let d = try? await service.deadlines() { deadlines = d.deadlines }
+            if let m = try await optional(service.models) { models = m }
+            if let h = try await optional(service.home) { home = h }
+            if let n = try await optional(service.inboxCount) { inboxCount = n }
+            if let d = try await optional(service.deadlines) { deadlines = d.deadlines }
             await loadRecent()
             Task { await sendWaiting() }
         }
@@ -179,6 +194,7 @@ final class PCModel {
 
     /// the newest chats of all workspaces (at most 8 workspaces are asked)
     func loadRecent() async {
+        silent = false      // read after the PC answered something
         guard let workspaces else { return }
         let service = self.service
         let found = await withTaskGroup(of: [RecentChat].self) { group in
@@ -193,7 +209,7 @@ final class PCModel {
     }
 
     func loadChats(_ workspace: Workspace) async {
-        await request { chats[workspace.id] = try await service.chats(workspaceID: workspace.id) }
+        await request(again: { [weak self] in await self?.loadChats(workspace) }) { chats[workspace.id] = try await service.chats(workspaceID: workspace.id) }
     }
 
     func delete(_ chat: ChatSummary, in workspace: Workspace) async {
@@ -220,6 +236,12 @@ final class PCModel {
         info = String(localized: "queue_saved_ios")
         waitForPC()
         return true
+    }
+
+    /// why a question for a PC that cannot be reached was not kept
+    var whyNotKept: String? {
+        guard !gone, let queue else { return nil }
+        return queue.isFull ? L.format("queue_full_ios", QuestionQueue.max) : String(localized: "queue_not_kept_ios")
     }
 
     func cancelWaiting(_ id: String) {
@@ -320,7 +342,7 @@ final class PCModel {
     // MARK: this PC
 
     func refreshPC() async {
-        await request {
+        await request(again: { [weak self] in await self?.refreshPC() }) {
             do {
                 let s = try await service.pcStatus()
                 status = s
@@ -328,7 +350,7 @@ final class PCModel {
             } catch let error as APIError where error.problem == .server {
                 // a PC with the first phone link has no status page: the screen shows what it knows
             }
-            if let e = try? await service.engineStatus() { engine = e }
+            if let e = try await optional(service.engineStatus) { engine = e }
         }
     }
 
@@ -363,7 +385,7 @@ final class PCModel {
     // MARK: deadlines
 
     func loadDeadlines() async {
-        await request { deadlines = try await service.deadlines().deadlines }
+        await request(again: { [weak self] in await self?.loadDeadlines() }) { deadlines = try await service.deadlines().deadlines }
     }
 
     /// the deadline moves only after the PC agreed

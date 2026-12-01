@@ -35,6 +35,7 @@ struct ShareView: View {
                     Label(text, systemImage: "exclamationmark.circle")
                 }
             }
+            .labelStyle(RowLabelStyle())
             .navigationTitle(Text(verbatim: "StarkLLM"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -6,6 +6,8 @@ import Foundation
 public enum Problem: String, Error, Sendable {
     case unreachable, wrongPC, codeClosed, wrongCode, tooManyDevices, unpaired, pcOffline, notSignedIn, notAllowed
     case awayOff, pairAtHome, unreachableAway, server
+    /// the PC took the request and then said nothing for too long: it is there, and busy
+    case noAnswer
 
     public var removesPairing: Bool { self == .unpaired }
 

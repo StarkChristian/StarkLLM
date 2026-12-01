@@ -8,7 +8,29 @@ struct UploadFile: Sendable {
     let url: URL
     let name: String
 
-    enum Refused: Error, Equatable { case tooLarge, unreadable }
+    enum Refused: Error, Equatable {
+        case tooLarge, unreadable, noSpace
+
+        var text: String {
+            switch self {
+            case .tooLarge: String(localized: "upload_too_large")
+            case .unreadable: String(localized: "upload_unreadable")
+            case .noSpace: String(localized: "upload_no_space")
+            }
+        }
+
+        /// why the copy could not be made
+        static func of(_ error: Error?) -> Refused {
+            if let refused = error as? Refused { return refused }
+            var next = error as NSError?
+            while let e = next {
+                if e.domain == NSCocoaErrorDomain, e.code == CocoaError.fileWriteOutOfSpace.rawValue { return .noSpace }
+                if e.domain == NSPOSIXErrorDomain, [ENOSPC, EDQUOT].contains(Int32(e.code)) { return .noSpace }
+                next = e.userInfo[NSUnderlyingErrorKey] as? NSError
+            }
+            return .unreadable
+        }
+    }
 
     /// the engine refuses more (documents.py, MAX_FILE_SIZE)
     static let maxSize = 100 * 1024 * 1024

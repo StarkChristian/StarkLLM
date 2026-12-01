@@ -55,7 +55,7 @@ struct WaitingRow: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: question.text).lineLimit(3)
-                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Color.red : Color.secondary)
+                Text(verbatim: status).font(.footnote).foregroundStyle(question.failed ? Brand.red : Color.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

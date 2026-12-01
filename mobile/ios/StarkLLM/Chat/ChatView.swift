@@ -113,7 +113,7 @@ private struct AnswerView: View {
             } else {
                 MarkdownView(text: line.text)
             }
-            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(.red) }
+            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(line.sources.documents, id: \.self) { name in
@@ -159,7 +159,7 @@ private struct AnswerView: View {
         case .vision: String(localized: "src_vision")
         case nil: nil
         }
-        let detail = [place, how].compactMap { $0 }.joined(separator: ", ")
+        let detail = [place, how].compactMap { $0 }.joined(separator: L.comma)
         return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
     }
 }
@@ -236,7 +236,7 @@ struct InputBar: View {
             if answering {
                 round("stop.fill", label: "stop", action: stop)
             } else if empty {
-                HoldToTalk(dictation: dictation) {
+                HoldToTalk(dictation: dictation, pc: pc) {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {
@@ -248,13 +248,14 @@ struct InputBar: View {
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: image).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34)
+            FieldIcon(name: image, weight: .bold).foregroundStyle(.white).frame(width: 34, height: 34)
                 .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
+        .accessibilityIdentifier(image)
     }
 }
 
@@ -286,16 +287,22 @@ struct NoticeCard: View {
 
     var body: some View {
         if let notice = pc.notice {
-            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12)) { pc.notice = nil }
+            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12), again: pc.tryAgain) { pc.notice = nil }
         }
         if let info = pc.info {
             card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
         }
     }
 
-    private func card(_ text: String, image: String, color: Color, close: @escaping () -> Void) -> some View {
+    private func card(_ text: String, image: String, color: Color, again: (@MainActor () async -> Void)? = nil,
+                      close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
-            Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                if let again {
+                    Button("try_again") { Task { await again() } }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
+                }
+            }
             Spacer(minLength: 0)
             Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
                 .accessibilityLabel(Text("close"))

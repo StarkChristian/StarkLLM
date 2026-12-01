@@ -41,6 +41,63 @@ struct ChatTests {
         #expect(language.count == 2 && language == language.lowercased())
     }
 
+    @Test func aBusyPcKeepsWhatIsShownAndIsAskedAgainByTheUser() async throws {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        #expect(pc.connectionText == String(localized: "connected"))
+        service.silent = ["home"]
+        await pc.refresh()
+        #expect(pc.notice == String(localized: "error_no_answer") && pc.silent && pc.hello != nil)
+        #expect(pc.connectionText == String(localized: "connection_busy"), "not: not connected")
+        #expect(pc.home != nil && pc.workspaces?.count == 2 && pc.inboxCount == 3 && pc.deadlines?.count == 1, "what was there stays")
+        #expect(service.calls.suffix(3) == ["hello", "workspaces", "home"], "a PC that is silent is not asked for the next")
+        let again = try #require(pc.tryAgain)
+        service.silent = []
+        await again()
+        #expect(pc.notice == nil && pc.tryAgain == nil && !pc.silent && pc.connectionText == String(localized: "connected"))
+
+        service.silent = ["hello"]
+        await pc.refresh()
+        #expect(pc.silent && pc.hello != nil && pc.tryAgain != nil)
+        pc.notice = nil
+        #expect(pc.tryAgain == nil, "the card is closed")
+    }
+
+    @Test func aBusyPcAtTheFirstStartIsNotCalledAway() async {
+        let service = FakeChat(), pc = model(service)
+        service.silent = ["hello"]
+        await pc.refresh()
+        #expect(pc.connectionText == String(localized: "connection_busy") && pc.notice == String(localized: "error_no_answer"))
+    }
+
+    @Test func aChangeThePcMayHaveMadeIsNotOfferedAgain() async throws {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        service.silent = ["done"]
+        await pc.setDone(try #require(pc.deadlines?.first), true)
+        #expect(pc.notice == String(localized: "error_no_answer") && pc.tryAgain == nil && pc.deadlines?.first?.done == false)
+    }
+
+    @Test func aChatThatDidNotComeIsReadAgain() async throws {
+        let service = FakeChat(), pc = model(service)
+        await pc.refresh()
+        service.silent = ["session"]
+        let chat = pc.open(ChatSummary(id: 42, title: "Bill"), in: Workspace(id: 1, name: "Letters"))
+        await chat.load()
+        #expect(chat.lines.isEmpty)
+        let again = try #require(pc.tryAgain)
+        service.silent = []
+        await again()
+        #expect(chat.lines.count == 2 && pc.notice == nil)
+    }
+
+    @Test func otherProblemsHaveNoTryAgain() async {
+        let service = FakeChat(), pc = model(service)
+        service.helloFails = .unreachable
+        await pc.refresh()
+        #expect(pc.tryAgain == nil && !pc.silent && pc.connectionText == String(localized: "not_connected"))
+    }
+
     @Test func oneAnswerAtATime() async {
         let service = FakeChat()
         service.mode = .hang
@@ -153,6 +210,14 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var level = "work"
     var statusFails: Problem?
     var homeFails = false
+    /// the PC takes the request and says nothing
+    var silent: Set<String> = []
+    private var _calls: [String] = []
+    var calls: [String] { lock.withLock { _calls } }
+    private func call(_ name: String) throws {
+        lock.withLock { _calls.append(name) }
+        if silent.contains(name) { throw APIError(.noAnswer) }
+    }
     var statuses: [String] = []
     var uploadFails: Problem?
     var uploadHangs = false
@@ -168,14 +233,19 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var asked: [ChatRequest] { lock.withLock { _asked } }
 
     func hello() async throws -> Hello {
+        try call("hello")
         if let helloFails { throw APIError(helloFails) }
         return Hello(pcName: "PC", version: "2.7.0", signedIn: true, level: level, via: "home")
     }
-    func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
+    func workspaces() async throws -> [Workspace] {
+        try call("workspaces")
+        return [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")]
+    }
     func models() async throws -> [String] { ["m1"] }
     func chats(workspaceID: Int) async throws -> [ChatSummary] { workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : [] }
     func session(chatID: Int) async throws -> ChatSession {
-        ChatSession(chatID: chatID, title: "Bill", messages: [
+        try call("session")
+        return ChatSession(chatID: chatID, title: "Bill", messages: [
             SessionMessage(role: "user", content: "How much?"),
             SessionMessage(role: "assistant", content: "52 euros", sources: Self.sources),
         ])
@@ -204,10 +274,12 @@ final class FakeChat: ChatService, @unchecked Sendable {
         return transcript
     }
     func home() async throws -> Home {
+        try call("home")
         if homeFails { throw APIError(.server) }
         return try JSONDecoder().decode(Home.self, from: Data(#"{"recent":[{"id":1,"filename":"r.pdf","sender":"Debt Ltd","asked_amount":"148.90 GBP","suspicious":true},{"id":2,"filename":"e.png","sender":"Eaux","ai_note":true},{"id":3,"filename":"c.pdf"}]}"#.utf8))
     }
     func inboxCount() async throws -> Int {
+        try call("inbox")
         if homeFails { throw APIError(.server) }
         return 3
     }
@@ -223,6 +295,7 @@ final class FakeChat: ChatService, @unchecked Sendable {
         return actionOK
     }
     func setDeadlineDone(key: String, done: Bool) async throws {
+        if silent.contains("done") { throw APIError(.noAnswer, sent: true) }
         if deleteFails { throw APIError(.notAllowed) }
         lock.withLock { _done.append("\(key) \(done)") }
     }
