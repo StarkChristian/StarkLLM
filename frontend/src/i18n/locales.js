@@ -41,7 +41,9 @@ export function languageList(codes) {
     nativeName: displayName(code, code),
     dir: directionOf(code),
   }));
-  return [all[0], ...all.slice(1).sort((a, b) => a.name.localeCompare(b.name, 'en'))];
+  // English first, the languages written from right to left (Arabic, Persian) last, each group by its English name
+  const last = (l) => (l.dir === 'rtl' ? 1 : 0);
+  return [all[0], ...all.slice(1).sort((a, b) => last(a) - last(b) || a.name.localeCompare(b.name, 'en'))];
 }
 
 /** The language to show: the user's saved choice, else the first language of the system we have a file for, else English. */

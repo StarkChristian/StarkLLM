@@ -429,7 +429,13 @@ test('install commands use the bundled runtimes, pinned versions, StarkLLM\'s ow
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('package downloads go through the network layer and stop while fully offline', async () => {
+test('package downloads go through the network layer and stop while fully offline', async (t) => {
+  // on macOS the step itself is refused (platform-gate.test.js); what is tested here is the step where it is allowed
+  if (process.platform === 'darwin') {
+    const real = Object.getOwnPropertyDescriptor(process, 'platform');
+    Object.defineProperty(process, 'platform', { ...real, value: 'linux' });
+    t.after(() => Object.defineProperty(process, 'platform', real));
+  }
   const { createGuard } = require('../netguard');
   const { runStep } = require('../connections');
   const g = createGuard();

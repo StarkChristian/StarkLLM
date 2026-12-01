@@ -10,8 +10,8 @@ import re
 from typing import Dict, List, Optional
 
 from app.services.dates_service import (
-    AMOUNT, OLD_BEFORE, PLACE_DATE, amount_parts, _amount_text, _is_fee, date_order_evidence, find_dates, is_log_line,
-    is_rate, is_total, letter_date, letter_date_line,
+    AMOUNT, OLD_BEFORE, PLACE_DATE, amount_parts, _amount_text, _is_fee, day_of, is_log_line, is_rate, is_total,
+    letter_date_line, letter_dates,
 )
 from app.services.document_checks import bank_accounts, findings, ibans
 from app.services import locale_rules
@@ -394,19 +394,13 @@ def accounts(pages: Dict[int, str]) -> List[Dict]:
     return out
 
 
-def dates(pages: Dict[int, str]) -> List[Dict]:
-    out = []
-    full = "\n".join(pages[p] for p in sorted(pages))
-    written = letter_date(full)
-    from datetime import date
-    reference = date.fromisoformat(written) if written else None
-    hint = date_order_evidence(full)  # a date on another page can show how slash dates are written
-    for page in sorted(pages):
-        for f in find_dates(pages[page] or "", reference, hint, written=written):
-            out.append(_fact(f.date, page, f.text, kind=f.kind, amount=f.amount, time=f.time, line=f.line,
-                             **({"ambiguous": True, "readings": f.readings, "literal": f.literal} if f.ambiguous else {}),
-                             **({"notice": f.notice} if f.notice else {}), **({"cancel": True} if f.cancel else {})))
-    return out
+def dates(pages: Dict[int, str], added=None) -> List[Dict]:
+    """The dates of a letter (dates_service.letter_dates); added: the day the document was added."""
+    return [_fact(f.date, page, f.text, kind=f.kind, amount=f.amount, time=f.time, line=f.line,
+                  **({"ambiguous": True, "readings": f.readings, "literal": f.literal} if f.ambiguous else {}),
+                  **({"impossible": True} if f.impossible else {}),
+                  **({"notice": f.notice} if f.notice else {}), **({"cancel": True} if f.cancel else {}))
+            for page, f in letter_dates(pages, added)]
 
 
 def _norm(value: str) -> str:
@@ -483,9 +477,10 @@ def is_machine_document(pages: Dict[int, str], filename: Optional[str] = None) -
     return machine_file_name(filename) or machine_text("\n".join((pages or {})[p] or "" for p in sorted(pages or {})))
 
 
-def document_facts(pages: Dict[int, str], filename: Optional[str] = None) -> Dict:
+def document_facts(pages: Dict[int, str], filename: Optional[str] = None, added=None) -> Dict:
     """All facts of one document; pages is {page number (1-based): text}. The file name is used to recognise files
-    that are never letters (a log, a table, JSON, Markdown, program code)."""
+    that are never letters (a log, a table, JSON, Markdown, program code). added: the day the document was added (a date
+    without a year in a letter without a date is counted from it)."""
     # Persian, Arabic-Indic and full-width digits as Latin ones (one character for one): "\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" is 751,000 IRR
     pages = {p: locale_rules.normalize_digits(t) for p, t in (pages or {}).items() if (t or "").strip()}
     full = "\n".join(pages[p] for p in sorted(pages))
@@ -505,7 +500,7 @@ def document_facts(pages: Dict[int, str], filename: Optional[str] = None) -> Dic
         "references": [] if machine else references(pages),
         "amounts": [] if machine else amounts(pages),
         "accounts": [] if machine else accounts(pages),
-        "dates": [] if machine else dates(pages),
+        "dates": [] if machine else dates(pages, added),
         "warnings": sorted({f["kind"] for f in findings([{"file": "-", "text": full}])
                             if f["kind"] in ("scam_signs", "ai_instructions", "hidden_text")}),
         # the same letter as a photo and as a PDF has the same text after OCR noise is removed
@@ -562,10 +557,13 @@ def amount_change(facts: Dict) -> Optional[Dict]:
 _CACHE: Dict[str, Dict] = {}
 
 
-def document_facts_cached(pages: Dict[int, str], filename: Optional[str] = None) -> Dict:
-    key = hashlib.sha1(repr((sorted((pages or {}).items()), filename)).encode("utf-8", "ignore")).hexdigest()
+def document_facts_cached(pages: Dict[int, str], filename: Optional[str] = None, added=None) -> Dict:
+    from datetime import date
+    # without a day the dates are counted from today, which another day must not find in the cache
+    day = str(day_of(added) or date.today())
+    key = hashlib.sha1(repr((sorted((pages or {}).items()), filename, day)).encode("utf-8", "ignore")).hexdigest()
     if key not in _CACHE:
         if len(_CACHE) > 5000:
             _CACHE.clear()
-        _CACHE[key] = document_facts(pages, filename)
+        _CACHE[key] = document_facts(pages, filename, added)
     return _CACHE[key]

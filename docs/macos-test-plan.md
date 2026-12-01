@@ -1,0 +1,117 @@
+# StarkLLM for macOS: test plan
+
+One row per feature of the Windows app. A row is **proven** only with a run that showed it on macOS; unit tests on Linux
+do not count. This file is changed together with the tests.
+
+Where: **CI** = GitHub's `macos-15` runner (Apple M1 virtual machine, 3 processors, 7.5 GB, no Metal), **Mac** = the owner's
+own Mac, **ID** = only with a Developer ID signature (P2 of [macos-port-plan.md](macos-port-plan.md)).
+
+State: **proven** (with the run), **partly** (what is missing is named), **failing**, **off** (switched off on macOS until
+proven), **not tested**.
+
+Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) the packed test app on macOS 15.8.2 (30 Nov 2026),
+[R2](https://github.com/StarkChristian/StarkLLM/actions/runs/46515150525) all tests on macOS (30 Nov 2026).
+
+## Package and start
+
+| Feature | What proves it | Where | State |
+|---|---|---|---|
+| Engine package without Homebrew, Docker or another Python | `smoke-engine.sh` with an empty environment | CI | proven R1 (370 MB, 764 MB unpacked, 9921 files) |
+| Every program file: arm64, nothing from outside, built for macOS 14, signature intact | `check_macho.py` | CI | proven R1 (221 files of the engine, 237 of the app, 0 problems) |
+| Nothing is written into the package or the app | file list before and after | CI | proven R1 |
+| App out of the zip equals the signed app | `compare_trees.py`, `codesign --strict` | CI | proven R1 (14457 entries, 0 different; ad-hoc signature) |
+| Hardened runtime | signature flags of app, helper, python, tesseract, node, uv | CI | partly R1: with library validation switched off for the ad-hoc test; library validation needs ID |
+| First start from the packed app, short PATH | `mac-first-start.mjs` | CI | proven R1 (engine ready after 28 s) |
+| Ollama is found and started (command line program) | the same | CI | proven R1 |
+| Ollama is found and started (Ollama.app) | open the app without Ollama running | Mac | not tested |
+| Ollama is missing: clear page, then start after the installation | M2 | CI | not tested |
+| No Docker looked for, no engine downloaded | app log | CI | proven R1 |
+| Signed in as the local user | the same | CI | proven R1 |
+| Quitting ends app and engine | the same | CI | proven R1 (1.9 s) |
+| Open files limit | engine log | CI | proven R1 for the package (raised from 256 to 10240). In the app Electron itself raises it (1048575 seen) |
+| Runs on macOS 14 (the minimum in Info.plist) | start on it | Mac | not tested: GitHub has no macOS 14 image any more. Raising the minimum to 15 is a question for the owner before a release |
+| Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | not tested: no runner was free (R2) |
+| Intel Mac: says that Apple silicon is needed | unit test | CI | not tested on one (the build is arm64 only) |
+| Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | not tested |
+| Updates | none on macOS until there is a signed release; the app says so | CI | partly R1: unit tests on macOS; not clicked in the app |
+
+## Daily use
+
+| Feature | What proves it | Where | State |
+|---|---|---|---|
+| Scanned German letter (picture): OCR, index | `mac-first-start.mjs` | CI | proven R1 |
+| Question about it, small model on the processor | the same | CI | proven R1 ("128,40 EUR", 45 s) |
+| Cited answer in the chat, quote check | M2 | CI | not tested |
+| A question the letters do not answer | M2 | CI | not tested |
+| Multi-page fax, tilted photo, common fonts | backend tests | CI | partly R2: two tests failed with the fallback font of the test on macOS (one misreads the same on Linux, the tilted one does not); new font tests not seen yet |
+| Deadlines, inbox, warnings about a letter, payments | M2 and backend tests | CI | partly R2: the backend tests; not in the app |
+| Reply letters, tax pack, export to PDF and Word | M2 and backend tests | CI | partly R2: the backend tests; PDF export not in the app |
+| Voice: read-aloud and transcription | engine self-test (Piper to Whisper) | CI | proven R1 for the engine |
+| Voice input and meeting recording with a microphone | speak | Mac | not tested |
+| System sound of a meeting | off on macOS (Electron) | - | off |
+| Search reranker, ChromaDB add and query | engine self-test | CI | proven R1 |
+| Additional OCR language | engine self-test | CI | proven R1 (French) |
+| Model choice for the shared memory of a Mac | unit tests; calibration | Mac | not tested: shares and tiers come from documentation, the runner counts as processor only |
+| Metal speed | measure | Mac | not tested |
+| Ten languages, right-to-left, no cut texts | M2, screenshots | CI | not tested |
+| Light and dark | M2 | CI | not tested |
+| Menu bar, copy and paste by keyboard, Dock, window again | by hand | Mac | not tested |
+| `.mcpb` opened from the Finder | by hand | Mac | off (connections that start a program) |
+| Notifications | by hand | Mac | not tested |
+
+## Data safety
+
+| Feature | What proves it | Where | State |
+|---|---|---|---|
+| Secrets sealed with the Keychain | M3 | CI | partly R1: the app reports the sealed store as available; nothing was stored |
+| Keychain prompt after a new build or an update | by hand | Mac, ID | not tested |
+| Encryption at rest; wrong or missing key refuses and never overwrites | M3 | CI | not tested |
+| Backup and restore | M3 | CI | not tested |
+| Deleted workspace, quit in an answer, quit in an indexing, kill -9, restart | M3 | CI | not tested |
+| Second start while running | M3 | CI | not tested |
+| Port in use, disk full | M3 | CI | not tested |
+| Engine left over after a forced quit | M3 | CI | not tested |
+| Data kept when the app is replaced | M3 | CI | not tested |
+| File and folder names: spaces, umlauts, Persian, NFC/NFD, upper and lower case | M3 | CI | not tested |
+| Sleep and wake | by hand | Mac | not tested |
+
+## Privacy
+
+| Feature | What proves it | Where | State |
+|---|---|---|---|
+| Engine fully offline: no connection attempt | its own network log | CI | partly R1: the engine's own record, no check from outside |
+| App and engine fully offline, checked from outside | M4, sockets | CI | not tested |
+| Nothing written outside Application Support, Caches and the Keychain | M4 | CI | not tested |
+| Logs hold no letter contents | M4 | CI | not tested |
+| Phone link opens only after the user turns it on | M4 | CI | not tested |
+
+## Safety gate: off on macOS
+
+Off in the main process, with tests that a direct call is refused and that Windows is unchanged (PR 266).
+
+| Feature | Why it is off | What turns it on |
+|---|---|---|
+| Terminal | its danger rules know PowerShell and bash, not zsh and macOS commands | P4 of the port plan |
+| Web tasks, the browser window, scheduled web tasks | never ran on a Mac | a run on a Mac without third-party sites |
+| Connections that download or start a program, `.mcpb`, Local Tools with a program | installation, isolation, stop and removal never shown on a Mac | a run that shows all four |
+| Code runner in the chat | macOS does not enforce the memory limit | a sandbox of its own |
+| System sound of meetings | Electron's loopback is Windows only | P4 |
+| Update check and self-update | no signed Mac release | P3 |
+
+## Endurance
+
+| Feature | What proves it | Where | State |
+|---|---|---|---|
+| 60 minutes of questions and indexing without growth | M5: memory, open files, child processes, cache size | CI | not tested |
+
+## Complete test suites on macOS
+
+| Suite | State |
+|---|---|
+| Backend | R2: 2088 passed, 4 failed, 2 skipped. Fixes are in PR 267, not seen yet |
+| Frontend | proven R2 on macos-15 |
+| Desktop | proven R1 (393 passed, 5 skipped) and R2 on macos-15 |
+
+## Cannot be shown on a runner
+
+Metal speed, microphone, Keychain prompts, Gatekeeper and notarization, sleep and wake, the menu bar by eye, macOS 14.

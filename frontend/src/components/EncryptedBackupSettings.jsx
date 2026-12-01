@@ -24,6 +24,7 @@ const MESSAGES = {
   busy: t('Documents are still being processed. Make the backup when they are finished.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection first.'),
   locked_files: t('The data files are in use. Close StarkLLM completely and open it again to finish the restore.'),
+  restore_pending: t('Close StarkLLM completely and open it again to finish the restore.'),
   unreadable: t('The backup file cannot be opened.'),
 };
 

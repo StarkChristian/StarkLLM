@@ -153,6 +153,15 @@ HOME_ACCOUNTS = {"DE": {"DE", "AT", "CH", "LI", "LU"}, "FR": {"FR", "MC", "BE", 
                  "IT": {"IT", "SM", "VA", "CH"}, "TR": {"TR"}, "GB": {"GB", "IE"}, "US": set(),
                  **locale_rules.HOME_ACCOUNTS}
 VOUCHER_PAYMENT = re.compile(bounded(SCAM["voucher"]), re.IGNORECASE)
+GIFT_CARD = re.compile(bounded(SCAM["gift_card"]), re.IGNORECASE)
+# a gift card in the narrow sense: a voucher of a shop or a travel firm has a code that is sent around too
+GIFT_CARD_ONLY = re.compile(bounded(SCAM["gift_card"].replace(r"gutschein\w*|", r"gutscheinkarte\w*|").replace("|vouchers?", "")),
+                            re.IGNORECASE)
+GIFT_BUY = re.compile(bounded(SCAM["gift_buy"]), re.IGNORECASE)
+GIFT_SEND = re.compile(bounded(SCAM["gift_send"]), re.IGNORECASE)
+GIFT_HELP = re.compile(bounded(SCAM["gift_help"]), re.IGNORECASE)
+GIFT_NOT = re.compile(bounded(SCAM["gift_not"]), re.IGNORECASE)
+GIFT_NEAR = 80   # letters between "buy" and the card
 LINK = re.compile(r"\b(?:https?://|www\.)[^\s<>\"]+", re.IGNORECASE)
 ODD_LINK = re.compile(r"\.(top|xyz|click|icu|buzz|live|shop|online|rest|cfd|sbs|monster|cam|link)(?:[/?:]|\b)|"
                       r"://\d{1,3}(?:\.\d{1,3}){3}|bit\.ly|tinyurl|t\.co/", re.IGNORECASE)
@@ -269,6 +278,29 @@ def _voucher_asked(text: str) -> bool:
     return False
 
 
+def _gift_codes_asked(text: str) -> int:
+    """The weight of the gift card scam that has no word of paying: "kaufen Sie Google Play Gutscheinkarten im Wert von
+    500 EUR und senden Sie uns die Codes". STRONG when the reader is to buy cards and to give their codes to the sender
+    (within four sentences), MEDIUM when only the codes of gift cards are asked for, else 0. A shop that sells cards and
+    sends the code, an offer of a voucher, "enter the code at the checkout", help with a card that is redeemed or does
+    not work and "never send us ..." are none of it."""
+    sentences = [s for s in re.split(r"[.!?;]\s+|[。！？\u061f]", re.sub(r"\s+", " ", text)) if s.strip()]
+    weight = 0
+    for n, sentence in enumerate(sentences):
+        sent = GIFT_SEND.search(sentence)
+        if not sent or GIFT_HELP.search(sentence) or GIFT_NOT.search(sentence[max(0, sent.start() - 60):sent.end() + 15]):
+            continue
+        near = sentences[max(0, n - 3):n] + [sentence]
+        for s in near:
+            for card in GIFT_CARD.finditer(s):
+                around = s[max(0, card.start() - GIFT_NEAR):card.end() + GIFT_NEAR]
+                if GIFT_BUY.search(around) and not GIFT_NOT.search(around):
+                    return STRONG
+                if GIFT_CARD_ONLY.search(card.group(0)):
+                    weight = MEDIUM
+    return weight
+
+
 def _link_asks_payment(text: str, link) -> bool:
     """A link is a way to pay when it is an odd one (an IP address, a shortener, a cheap top-level domain) and the
     letter asks for money, or when a word of paying stands on its line or the line before it ("Pay at
@@ -297,6 +329,10 @@ def scam_signs(text: str) -> List[Dict]:
         add("foreign_account", MEDIUM)  # a letter written in one country asks for money abroad
     if _voucher_asked(t) and PAY_WORDS.search(t):
         add("voucher_payment", STRONG)
+    else:
+        codes = _gift_codes_asked(t)
+        if codes:
+            add("voucher_payment", codes)
     links = [l for l in LINK.finditer(t) if _link_asks_payment(t, l)]
     if links:
         add("payment_link", STRONG if any(ODD_LINK.search(l.group(0)) for l in links) else MEDIUM)

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   defaultYear, yearChoices, effectiveRows, overridesFrom, passwordProblem, counts, nameFromDisposition, MIN_PASSWORD,
-  bestYear, isSingular,
+  bestYear, isSingular, billNote,
 } from '../src/utils/taxPack.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
@@ -97,4 +97,20 @@ test('one document is singular in every UI language (round 50: "1 are left out")
       assert.ok(dict[k], `${code}: ${k}`);
     }
   }
+});
+
+test('a bill and its reminder: the list says which letter is counted, and only for documents in the package', () => {
+  const rows = [
+    { key: 'ws-1', filename: 'r.pdf', included: true, bill_group: 'ws-1', possibly_same: [] },
+    { key: 'ws-2', filename: 'm.pdf', included: true, bill_group: 'ws-1', possibly_same: [] },
+    { key: 'ws-3', filename: 'x.pdf', included: true, bill_group: null, possibly_same: ['ws-1'] },
+    { key: 'ws-4', filename: 'y.pdf', included: true },
+  ];
+  assert.deepEqual(billNote(rows[1], rows), { same: 'r.pdf' });
+  assert.deepEqual(billNote(rows[2], rows), { maybe: 'r.pdf' });
+  assert.equal(billNote(rows[3], rows), null);
+  const without = rows.map((r) => (r.key === 'ws-1' ? { ...r, included: false } : r));
+  assert.equal(billNote(without[1], without), null);
+  assert.equal(billNote(without[2], without), null);
+  assert.equal(billNote(without[0], without), null);
 });

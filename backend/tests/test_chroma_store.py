@@ -29,6 +29,46 @@ def test_the_index_pool_has_room_in_every_shard_on_windows(tmp_path):
     assert client._server.hnsw_cache_size // 64 >= 16
 
 
+def test_the_index_pool_is_not_endless_and_not_small(tmp_path):
+    # Docker and Electron give about a million open files: ChromaDB then keeps the index of every deleted collection
+    client = chroma_store.open_chroma(str(tmp_path / "chroma"))
+    size = client._server.hnsw_cache_size
+    assert size <= chroma_store.MOST_INDEXES == 1638
+    if platform.system() == "Windows":
+        return
+    import resource
+    assert size == min(chroma_store.MOST_INDEXES, resource.getrlimit(resource.RLIMIT_NOFILE)[0] // 5)
+
+
+@pytest.mark.skipif(platform.system() == "Windows", reason="the Windows limit is tested above")
+def test_a_low_soft_limit_of_open_files_is_raised(tmp_path):
+    # Docker 29 gives a container 1024 open files: with ChromaDB's own pool of 204 indexes reading failed at random
+    import resource
+    import subprocess
+    import sys
+    from pathlib import Path
+    hard = resource.getrlimit(resource.RLIMIT_NOFILE)[1]
+    if hard != resource.RLIM_INFINITY and hard < chroma_store.STDIO_LIMIT:
+        pytest.skip("the hard limit of this system is lower")
+    code = """
+import resource, sys
+hard = resource.getrlimit(resource.RLIMIT_NOFILE)[1]
+resource.setrlimit(resource.RLIMIT_NOFILE, (1024, hard))
+from app.core import chroma_store
+c = chroma_store.open_chroma(sys.argv[1])
+for i in range(130):
+    k = c.create_collection(f"coll_{i}")
+    k.add(ids=["a"], documents=["t"], embeddings=[[float(i), 1.0]])
+    k.count()
+for i in range(130):
+    assert c.get_collection(f"coll_{i}").query(query_embeddings=[[float(i), 1.0]], n_results=1)["ids"] == [["a"]]
+print(c._server.hnsw_cache_size)
+"""
+    out = subprocess.run([sys.executable, "-c", code, str(tmp_path / "chroma")], capture_output=True, text=True, timeout=120,
+                         cwd=Path(__file__).resolve().parents[1])
+    assert out.stdout.strip() == str(chroma_store.MOST_INDEXES), out.stderr[-1500:]
+
+
 def _files(folder):
     return {os.path.relpath(os.path.join(b, f), folder): open(os.path.join(b, f), "rb").read()
             for b, _d, fs in os.walk(folder) for f in fs}
