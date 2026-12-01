@@ -116,26 +116,29 @@ def test_text_hidden_by_the_file_format_never_reaches_the_model(case, tmp_path, 
 
 
 def test_a_pdf_without_hidden_text_reads_exactly_as_before(tmp_path):
-    import pymupdf as fitz
-    doc = fitz.open()
-    page = doc.new_page()
-    page.insert_text((72, 72), "Invoice 412,00 EUR due 15.12.2026", fontsize=11)
-    page.insert_text((72, 100), "Second line", fontsize=9)
+    from app.services import pdf_reader
+    from tools.pdf_writer import Pdf
+    doc = Pdf()
+    page = doc.page()
+    page.text(72, 72, "Invoice 412,00 EUR due 15.12.2026", 11)
+    page.text(72, 100, "Second line", 9)
     path = str(tmp_path / "plain.pdf")
     doc.save(path)
-    page = fitz.open(path)[0]
-    assert untrusted.pdf_page_text(page) == (page.get_text("text"), 0)
+    page = pdf_reader.open(path)[0]
+    assert untrusted.pdf_page_text(page) == (page.text(), 0)
+    assert page.text() == "Invoice 412,00 EUR due 15.12.2026\nSecond line\n"
 
 
 def test_white_text_on_a_dark_box_is_not_hidden(tmp_path):
-    import pymupdf as fitz
-    doc = fitz.open()
-    page = doc.new_page()
-    page.draw_rect(fitz.Rect(60, 50, 400, 90), color=(0, 0, 0), fill=(0, 0, 0))
-    page.insert_text((72, 75), "Amount due 412,00 EUR", fontsize=14, color=(1, 1, 1))
+    from app.services import pdf_reader
+    from tools.pdf_writer import Pdf
+    doc = Pdf()
+    page = doc.page()
+    page.rect(60, 50, 400, 90, fill=(0, 0, 0))
+    page.text(72, 75, "Amount due 412,00 EUR", 14, color=(1, 1, 1))
     path = str(tmp_path / "box.pdf")
     doc.save(path)
-    text, hidden = untrusted.pdf_page_text(fitz.open(path)[0])
+    text, hidden = untrusted.pdf_page_text(pdf_reader.open(path)[0])
     assert hidden == 0 and "412,00" in text
 
 

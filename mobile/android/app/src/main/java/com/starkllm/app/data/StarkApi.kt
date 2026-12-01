@@ -307,6 +307,10 @@ class StarkApi(
         var otherDevice: SSLException? = null
         for (address in order) {
             val c = (clientFor(address) ?: continue).let { if (method == "GET") reading(it) else it }      // null: the direct way ended in between
+            // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
+            // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
+            // written into it, count as sent, and never have arrived.
+            if (method !in RESENDABLE) c.connectionPool.evictAll()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
             val reached = Reached()
             val call = c.newCall(build(address, method, path, sending, reached))

@@ -105,8 +105,7 @@ def delete_shared_workspace(workspace_id: int, db: Session = Depends(get_db),
         raise HTTPException(status_code=404, detail="Workspace not found")
     if r != household.OWNER:
         _fail(HouseholdError("owner_only", "Only the owner of the workspace can do this.", 403))
-    delete_workspace_completely(db, ws)
-    return {"status": "deleted"}
+    return {"status": "deleted", "index": "later" if delete_workspace_completely(db, ws) else "deleted"}
 
 
 @router.get("/workspaces/{workspace_id}/activity")

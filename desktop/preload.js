@@ -130,6 +130,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
   // question for the user and the answer come as events; the page answers questions with reply().
   webTask: {
+    // off on macOS (platform-features.js, which the sandboxed preload cannot load; webtask.js refuses anyway)
+    available: process.platform !== 'darwin',
     start: (opts) => ipcRenderer.invoke('webtask:start', {
       task: String((opts && opts.task) || ''), model: String((opts && opts.model) || ''), language: String((opts && opts.language) || ''),
       previous: opts && opts.previous ? { task: String(opts.previous.task || ''), answer: String(opts.previous.answer || '') } : null,
