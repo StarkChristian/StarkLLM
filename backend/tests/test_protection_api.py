@@ -11,6 +11,7 @@ from app.core.chroma_store import open_chroma
 from app.api import backup as backup_api
 from app.api import protection as protection_api
 from app.api.auth import get_current_user
+from app.api.protection import require_admin as protection_admin
 from app.api.system import require_admin
 from app.core import crypto
 from app.core.config import settings
@@ -45,6 +46,7 @@ def api(tmp_path, monkeypatch):
     monkeypatch.setattr(backup_api, "_reopen_live_state", lambda key: None)
     app.dependency_overrides[get_current_user] = lambda: FakeUser()
     app.dependency_overrides[require_admin] = lambda: FakeUser()
+    app.dependency_overrides[protection_admin] = lambda: FakeUser()
     yield type("Api", (), {"client": TestClient(app), "world": world, "tmp": tmp_path})
     app.dependency_overrides.clear()
     protection.set_directory(None)
