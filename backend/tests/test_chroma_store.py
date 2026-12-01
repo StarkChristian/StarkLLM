@@ -29,6 +29,17 @@ def test_the_index_pool_has_room_in_every_shard_on_windows(tmp_path):
     assert client._server.hnsw_cache_size // 64 >= 16
 
 
+def test_the_index_pool_is_not_endless_and_not_small(tmp_path):
+    # Docker and Electron give about a million open files: ChromaDB then keeps the index of every deleted collection
+    client = chroma_store.open_chroma(str(tmp_path / "chroma"))
+    size = client._server.hnsw_cache_size
+    assert size <= chroma_store.MOST_INDEXES == 1638
+    if platform.system() == "Windows":
+        return
+    import resource
+    assert size == min(chroma_store.MOST_INDEXES, resource.getrlimit(resource.RLIMIT_NOFILE)[0] // 5)
+
+
 def _files(folder):
     return {os.path.relpath(os.path.join(b, f), folder): open(os.path.join(b, f), "rb").read()
             for b, _d, fs in os.walk(folder) for f in fs}
