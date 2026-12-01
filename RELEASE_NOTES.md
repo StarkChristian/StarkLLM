@@ -1,5 +1,15 @@
 # StarkLLM Release Notes
 
+## Version 2.7.1 — Correction for the Docker engine, a clearer logo
+
+- **Correction for people who use StarkLLM with Docker.** The Docker images contain the open library onnxruntime (search, reading aloud, speech recognition). In the images 2.0.7, 2.0.9, 2.0.10, 2.0.11 and 2.1.0 to 2.7.0 this library can report about itself to its maker, Microsoft; we had not switched that off, and "Fully offline" did not stop it in 2.7.0, the version we measured. (2.0.8 and 2.0.12 to 2.0.15 were not checked.) The 2.7.1 image uses onnxruntime 1.28.0: the sending part and its address are not in its files. The library's off switch is set as well. What we know, what we do not know and how to update: [docs/docker-notice-2.7.1.md](docs/docker-notice-2.7.1.md).
+- **The Windows app with its normal engine (without Docker)** gets the same library version and the same off switch. In the files of that engine in 2.7.0 we did not find the sending part or its address.
+- **A clearer logo.** On the dark themes and the start screen the logo has a thin light edge, so it stands out from the violet background.
+
+Documents, chats and the search index stay as they are.
+
+**From 2.0.7 or later:** Settings → About → "Check for updates" → "Download and install".
+
 ## Version 2.6.1 — Clearer warnings, the right totals, readable light themes
 
 - **Letters with a note to AI assistants.** Such a letter is answered like any bill, as in 2.6.0, and the app's own labels now say the same: a calm "check before paying" note instead of "possible scam", in the chat and in the inbox, with the advice to check the letter with the sender through contact details you already know (not the ones printed in it). Letters with real signs of a scam keep the red warning.
