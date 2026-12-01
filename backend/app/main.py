@@ -282,6 +282,12 @@ def on_startup():
         import threading
         from app.services import summaries
         threading.Timer(30.0, summaries.resume_on_start).start()
+    # the second reader of letters (services/second_reader_worker.py): the installed local model, in the background, after
+    # everything a start has to do; it reads nothing while it is off or no suitable model is installed
+    if os.environ.get("STARKLLM_SECOND_READER", "on") != "off":
+        import threading
+        from app.services import second_reader_worker
+        threading.Timer(60.0, second_reader_worker.start).start()
     # Letters from e-mail (docs/mail-import.md): checks every N minutes, only while the engine runs and never offline
     if os.environ.get("STARKLLM_MAIL_IMPORT", "on") != "off":
         from app.services import mail_import
@@ -294,6 +300,8 @@ def on_shutdown():
     _folder_watcher.stop()
     from app.services import summaries
     summaries.stop()
+    from app.services import second_reader_worker
+    second_reader_worker.stop()
     from app.services import mail_import
     mail_import.stop()
     mail_import.forget_password(None)

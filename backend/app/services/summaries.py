@@ -85,6 +85,9 @@ def _workspace_in_use():
     return _active_workspace if time.time() - _active_since < ACTIVE_FOR_S else None
 
 
+MODEL_CALL = threading.Lock()   # one background call at a time: the summaries and the second reader of letters
+
+
 def _wait_until_quiet(stop=None):
     while time.time() - _last_chat < CHAT_QUIET_S:
         if stop is not None and stop.is_set():
@@ -293,8 +296,9 @@ def _ask(instruction, text, max_words, stop=None):
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": f"{instruction}\n\n{untrusted.data_block(text)}"}]
     started = time.time()
-    result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
-                                       options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
+    with MODEL_CALL:
+        result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
+                                           options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
     _rest(time.time() - started, stop)
     answer = untrusted.strip_markers(((result or {}).get("message") or {}).get("content", "")).strip()
     if not answer:

@@ -127,12 +127,25 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         if os.environ.get("STARKLLM_SUMMARIES", "on") != "off":
             from app.services import summaries
             summaries.enqueue(doc_id)  # large documents get layered summaries in the background
+        _second_reading(doc_id)
     except Exception as e:
         logger.error(f"Background indexing failed for doc {doc_id}: {e}", exc_info=True)
         _set_doc_status(doc_id, DocStatus.FAILED, error_message=describe_indexing_error(e))
         # The file stays on disk: the document entry still points to it, "Re-index" needs it after the cause is
         # fixed, and deleting the entry removes the file. (Deleting it here made every re-index of a failed
         # document answer "Original file is missing from disk".)
+
+
+def _second_reading(doc_id: int):
+    """The document was read (again): what the second reader found in its earlier text is void, and it looks again."""
+    try:
+        from app.db.session import SessionLocal
+        from app.services import second_reader_store, second_reader_worker
+        with SessionLocal() as db:
+            second_reader_store.forget(db, "ws", doc_id)
+        second_reader_worker.wake()
+    except Exception as e:  # never in the way of indexing
+        logger.warning("The second reading of document %s could not be reset: %s", doc_id, type(e).__name__)
 
 
 def _disk_name(prefix: str, display: str) -> str:

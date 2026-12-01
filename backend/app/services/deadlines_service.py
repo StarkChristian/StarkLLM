@@ -211,6 +211,7 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
                 if key not in mine["keys"]:
                     mine["keys"] += [k for k in own_keys if k not in mine["keys"]]
                     mine["sources"].append(source)
+                mine["check"] = mine["check"] and bool(f.get("check"))  # another copy of the letter settles it
                 mine["_groups"].add(group)
                 mine["_new"] = mine["_new"] or doc.get("status") == "new"
                 continue
@@ -220,6 +221,7 @@ def build_deadlines(inbox: Dict, today: str) -> List[Dict]:
                 "filename": doc["filename"], "title": doc.get("title"), "sender": sender, "type": kind_of_letter,
                 "kind": f["kind"], "date": f["value"], "time": f.get("time"), "amount": f.get("amount"),
                 "notice": f.get("notice"), "cancel": bool(f.get("cancel")),
+                "check": bool(f.get("check")), "confirmed": bool(f.get("confirmed")),
                 "text": f.get("text"), "page": f.get("page"), "line": f.get("line"),
                 "days": days, "state": _state(days), "reminders": [], "reminder_active": False, "done": False,
                 "_groups": {group}, "_reading": reading, "_amount": amount, "_new": doc.get("status") == "new",

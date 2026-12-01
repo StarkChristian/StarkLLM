@@ -7,6 +7,7 @@ import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
 import { scopeQuery } from '../utils/deadlineScope';
+import { CheckMark } from './SecondReader';
 import { t, language } from '../i18n';
 import styles from './Deadlines.module.css';
 
@@ -76,7 +77,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
   const doneCount = all.filter((d) => d.done).length;
   const deadlines = showDone ? all : all.filter((d) => !d.done);
   const keys = new Set(deadlines.map((d) => d.key));
-  const chosen = [...selected].filter((k) => keys.has(k) && !all.find((d) => d.key === k)?.done);
+  const chosen = [...selected].filter((k) => keys.has(k) && !all.find((d) => d.key === k && (d.done || d.check)));
 
   const toggle = (key) => setSelected((prev) => {
     const next = new Set(prev);
@@ -152,7 +153,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
         {deadlines.map((d) => (
           <li key={d.key} className={`${styles.item} ${d.state === 'overdue' && !d.done ? styles.itemOverdue : ''} ${d.done ? styles.itemDone : ''}`}>
             <label className={styles.pick}>
-              <input type="checkbox" disabled={d.done} checked={selected.has(d.key) && !d.done} onChange={() => toggle(d.key)} aria-label={t('Select for the calendar')} />
+              <input type="checkbox" disabled={d.done || d.check} checked={selected.has(d.key) && !d.done && !d.check} onChange={() => toggle(d.key)} aria-label={t('Select for the calendar')} />
             </label>
             <span className={styles.dateBox} title={gregorian(d.date)}>
               <span className={styles.day}>{fmtDate(d.date, { day: 'numeric' })}</span>
@@ -166,6 +167,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
                   ? <span className={styles.doneTag}><Check size={13} /> {d.done_by ? t('Marked done by {name}', { name: isolate(d.done_by) }) : t('Done')}</span>
                   : <span className={styles[STATE_CLASS[d.state]]}>{whenText(d.days)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>}
                 {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
+                <CheckMark value={d} />
                 {d.reminder_active && <span className={styles.bell} title={t('Reminder is on')}><BellRing size={13} /> {t('Reminder due')}</span>}
               </div>
               <div className={styles.who}><bdi>{d.title || d.sender || d.filename}</bdi></div>
@@ -186,7 +188,8 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
                   ))}
                 </div>
               )}
-              {!d.done && (
+              {!d.done && d.check && <div className={styles.copies}>{t('No reminder and no calendar entry until you have checked this date in the inbox.')}</div>}
+              {!d.done && (!d.check || d.reminders.length > 0) && (
               <div className={styles.reminders} role="group" aria-label={t('Remind me')}>
                 <Bell size={13} />
                 <span className={styles.remindLabel}>{t('Remind me')}</span>
@@ -213,7 +216,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
                   <button className={styles.doneBtn} onClick={() => setDone(d, true)} title={t('Mark this deadline done; the letter stays in the inbox')}>
                     <Check size={14} /> {t('Done')}
                   </button>
-                  <button className={styles.calBtn} onClick={() => calendar([d.key])} title={t('Add to calendar')} aria-label={t('Add to calendar')}>
+                  <button className={styles.calBtn} disabled={d.check} onClick={() => calendar([d.key])} title={t('Add to calendar')} aria-label={t('Add to calendar')}>
                     <CalendarPlus size={16} />
                   </button>
                 </>
