@@ -12,6 +12,8 @@ answer was stored under the second question, and the answer to the second questi
   (Ollama sees the closed connection and stops computing). The writer does not wait for the reader then: on Windows a
   thread that waits for data does not wake up when its own connection is shut down.
 - A new question in the same chat waits until a stopped answer is saved (wait_for_stopped).
+- The answer is saved while it is written, every few seconds, as "incomplete" (B17: closing the app while an answer ran
+  lost it, although Stop kept it); when it ends, that message becomes the whole, the stopped or the failed answer.
 """
 from __future__ import annotations
 
@@ -34,6 +36,10 @@ STOPPED_MARK = "*[Generation stopped]*"
 STOP_WAIT_SECONDS = 10.0
 # a Stop can come before its question (the question's request is still on its way): it is remembered this long
 EARLY_STOP_SECONDS = 120.0
+# how often an answer is saved while it is written
+SAVE_EVERY_SECONDS = 2.0
+# messages.status (None: whole)
+STOPPED, ERROR, INCOMPLETE = "stopped", "error", "incomplete"
 MAX_EARLY_STOPS = 200
 # ... or after the closed connection already ended the answer: the last answers are remembered too
 MAX_RECENT = 200
@@ -53,6 +59,9 @@ class AnswerRun:
         self.text = ""                  # the answer as far as the user was shown it
         self.message_id: Optional[int] = None
         self.stopped_by: Optional[str] = None   # "user", "disconnected" or "deleted"
+        self.failed = False             # the model ended with an error
+        self.partial_id: Optional[int] = None   # the message that holds what there is so far
+        self._saved_at: Optional[float] = None
         self.lock = threading.RLock()
         self._done = threading.Event()
         self._sockets: list = []
@@ -146,6 +155,9 @@ class AnswerRun:
                 self.text += piece
             self._pieces.append(piece)
         self._notify()
+        if keep and (self._saved_at is None or time.monotonic() - self._saved_at >= SAVE_EVERY_SECONDS):
+            self._saved_at = time.monotonic()
+            save_so_far(self)
 
     def finish(self) -> None:
         with self.lock:
@@ -243,7 +255,10 @@ def stop_request(user_id: int, request_id: str) -> list[AnswerRun]:
         with ended.lock:
             if ended.stopped_by == "disconnected":
                 ended.stopped_by = "user"
-                save(ended, ended.text)
+                if ended.message_id is None:
+                    save(ended, ended.text)
+                else:
+                    _mark_stopped(ended.message_id)
         runs = [ended]
     return runs
 
@@ -285,18 +300,53 @@ def answer_of(db, question):
             .order_by(models.Message.id.desc()).first())
 
 
+def _status(run: AnswerRun) -> Optional[str]:
+    if run.stopped_by == "user":
+        return STOPPED
+    if run.stopped:
+        return INCOMPLETE
+    return ERROR if run.failed else None
+
+
+def _mark_stopped(message_id: int) -> None:
+    from app.db import models
+    from app.db.session import SessionLocal
+    db = SessionLocal()
+    try:
+        m = db.get(models.Message, message_id)
+        if m is not None and m.status == INCOMPLETE:
+            m.status = STOPPED
+            db.commit()
+    finally:
+        db.close()
+
+
+def save_so_far(run: AnswerRun) -> None:
+    """What there is of the answer, kept for the case that the engine ends before it is whole."""
+    if run.text.strip():
+        _store(run, run.text.strip(), None, INCOMPLETE)
+
+
 def save(run: AnswerRun, content: str, sources: Optional[str] = None) -> Optional[int]:
     """Saves the answer once, under its question. Nothing is saved for a comparison, for a question that was deleted
     meanwhile, or when the question has its answer already."""
-    from app.db import models
-    from app.db.session import SessionLocal
     with run.lock:
-        if run.compare or run.stopped_by == "deleted" or run.message_id is not None:
+        if run.message_id is not None:
             return run.message_id
         if not content.strip():
             if run.stopped_by != "user":
                 return None
             content = STOPPED_MARK
+        run.message_id = _store(run, content, sources, _status(run))
+        return run.message_id
+
+
+def _store(run: AnswerRun, content: str, sources: Optional[str], status: Optional[str]) -> Optional[int]:
+    from app.db import models
+    from app.db.session import SessionLocal
+    with run.lock:
+        if run.compare or run.stopped_by == "deleted":
+            return None
         db = SessionLocal()
         try:
             q = db.get(models.Message, run.question_id) if run.question_id is not None else None
@@ -306,11 +356,16 @@ def save(run: AnswerRun, content: str, sources: Optional[str] = None) -> Optiona
                 return None
             there = answer_of(db, q)
             if there is None:
+                if run.partial_id is not None:
+                    return None  # the user deleted the answer while it was written
                 there = models.Message(chat_id=run.chat_id, role="assistant", content=content, sources=sources,
-                                       question_id=q.id, created_at=place_after(db, q))
+                                       question_id=q.id, status=status, created_at=place_after(db, q))
                 db.add(there)
                 db.commit()
-            run.message_id = there.id
+                run.partial_id = there.id
+            elif there.id == run.partial_id:
+                there.content, there.sources, there.status = content, sources, status
+                db.commit()
             return there.id
         except Exception as e:
             logger.error("Failed to save the assistant message: %s", e)

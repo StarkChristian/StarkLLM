@@ -1133,6 +1133,7 @@ async def image_question(
                 run.emit(chunk)
         except LLMBackendError as e:
             if not run.stopped:
+                run.failed = True
                 run.emit(f"\n\n⚠️ {e}")
         finally:
             answer_runs.save(run, run.text.strip())
@@ -1279,6 +1280,7 @@ def save_partial_message(
             # the same text with a note of the page behind it ("Response timed out")
             if saved.content == answer_runs.STOPPED_MARK or content.startswith(saved.content):
                 saved.content = content
+                saved.status = saved.status or answer_runs.STOPPED
                 db.commit()
             return {"status": "saved", "message_id": saved.id}
 
@@ -1287,6 +1289,7 @@ def save_partial_message(
         role="assistant",
         content=content,
         question_id=question.id if question is not None else None,
+        status=answer_runs.STOPPED,
         created_at=answer_runs.place_after(db, question) if question is not None else datetime.utcnow(),
     )
     db.add(ast_msg)
@@ -2339,6 +2342,7 @@ LANGUAGE & WRITING QUALITY
                 except Exception as e:
                     put_rest()
                     if not run.stopped:  # a stop closes the model's connection: that is no error
+                        run.failed = True
                         run.emit(f"\n\nError generating response: {str(e)}", keep=False)
                 finally:
                     save_answer()
@@ -2774,11 +2778,15 @@ def get_session(
         .order_by(models.Message.created_at.asc())
         .all()
     )
+    writing = {r.question_id for r in answer_runs.of_chat(chat_obj.id) if not r.done and not r.compare}
     return {
         "chat_id": chat_obj.id,
         "title": chat_obj.title or "Untitled Chat",
         "messages": [{"role": m.role, "content": m.content, "timestamp": m.created_at.isoformat(), "id": m.id, "feedback": m.feedback,
-                      "sources": json.loads(m.sources) if m.sources else None, "question_id": m.question_id} for m in messages],
+                      "sources": json.loads(m.sources) if m.sources else None, "question_id": m.question_id,
+                      # an answer being written now is not an incomplete one (messages.status)
+                      "status": "generating" if m.status == answer_runs.INCOMPLETE and m.question_id in writing else m.status}
+                     for m in messages],
     }
 
 

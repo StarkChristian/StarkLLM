@@ -86,6 +86,9 @@ class Message(Base):
     sources = Column(ProtectedText("messages.sources"), nullable=True)
     # an answer: the user message it answers (services/answer_runs.py); None for questions and older answers
     question_id = Column(Integer, nullable=True)
+    # an answer that is not whole: "stopped" (the user), "error" (the model) or "incomplete" (it was being written when
+    # the app or the engine ended, or the client left); None for a whole answer and all older ones
+    status = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     chat = relationship("Chat", back_populates="messages")

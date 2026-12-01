@@ -33,6 +33,14 @@ export function messageKey(msg, index) {
   return msg.id ? `id-${msg.id}` : `at-${index}`;
 }
 
+// Why an answer is not whole, for the note under it: 'stopped', 'stopped-before' (before its first word), 'incomplete'
+// (StarkLLM was closed, or the connection ended), 'error', 'generating' (another window), or null.
+export function answerEnd(msg) {
+  if (!msg || msg.role !== 'assistant' || msg.isError) return null;
+  if ((msg.content || '').trim() === STOPPED_MARK) return 'stopped-before';
+  return ['stopped', 'incomplete', 'error', 'generating'].includes(msg.status) ? msg.status : null;
+}
+
 // Asks the engine to stop an answer (all its requests: a comparison has a second one) and returns what is stored of it
 // ({ content, chat_id, question_id, ... }), or null when the engine did not say. An engine without /chat/stop (before
 // 2.7.1) gets the text the page has, as before.
