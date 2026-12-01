@@ -495,8 +495,22 @@ def _local_day(added: Optional[str]) -> Optional[str]:
 
 def status_of(facts: Dict, done_kinds: Iterable[str], today: str) -> str:
     """"paid" when the user marked a payment of the letter done, "done" for another date marked done, "open" for a
-    payment or deadline still ahead, else "" (not marked)."""
-    done_kinds = set(done_kinds)
+    payment or deadline still ahead, else "" (not marked). done_kinds as stored: several amounts due on one day have a
+    mark each ("payment:45.00EUR", the first one also "payment"), and the letter is paid when all of them are."""
+    from app.services.dates_service import amount_value
+    from app.services.deadlines_service import plain_kind
+    stored = set(done_kinds)
+    listed: Dict[tuple, List[str]] = {}
+    for d in facts.get("dates", []):
+        if d.get("amount") and not d.get("ambiguous"):
+            here = listed.setdefault((d.get("kind"), d.get("value")), [])
+            if amount_value(d["amount"]) not in here:
+                here.append(amount_value(d["amount"]))
+    done_kinds = {plain_kind(k) for k in stored}
+    for (kind, _), values in listed.items():
+        if len(values) > 1 and kind in done_kinds:
+            if any(f"{kind}:{v}" not in stored and not (n == 0 and kind in stored) for n, v in enumerate(values)):
+                done_kinds.discard(kind)
     if "payment" in done_kinds:
         return "paid"
     if done_kinds:
@@ -590,10 +604,12 @@ def build_rows(items: List[Dict], pages_of: List[Dict], replaced: List[bool], fa
         pages = {p: t for p, t in (pages or {}).items() if (t or "").strip()}
         if not pages or is_long_document(pages) or is_machine_document(pages, item.get("filename")):
             continue
-        facts = facts_of(pages, item.get("filename"))
+        facts = facts_of(pages, item.get("filename"), item.get("day"))
         if not facts.get("letter"):
             continue
-        day, day_source = doc_day(facts, item.get("added"))
+        # a document of the knowledge base is "added" again with every indexing; its day stays
+        added = item["day"].isoformat() if item["scope"] == "kb" and item.get("day") else item.get("added")
+        day, day_source = doc_day(facts, added)
         if not day:
             continue
         kind = (facts.get("type") or {}).get("value")

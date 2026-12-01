@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
-const LANGS = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']; // the UI languages (frontend/src/i18n)
+const LANGS = ['en', 'de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
 const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];

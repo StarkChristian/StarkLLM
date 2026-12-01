@@ -18,7 +18,7 @@ from app.api import dashboard
 from app.api.dashboard import CALENDAR_LANG, dates_calendar, dates_of_letters, mark_incoming
 from app.main import app
 from app.services import bill_identity, tax_pack
-from app.services.deadlines_service import LABELS, deadlines_calendar
+from app.services.deadlines_service import LABELS, build_deadlines, deadlines_calendar
 from app.services.facts_service import document_facts
 from app.services.money_direction import amount_value, date_is_incoming, is_debit, is_incoming
 from app.services.payments_overview import (
@@ -438,3 +438,70 @@ def test_the_day_added_is_the_day_on_this_pc(monkeypatch):
     finally:
         monkeypatch.undo()
         time.tzset()
+
+
+# ---------------------------------------------------------------- with the dates of #280
+
+TWO = ("Finanzamt Rheinstadt\nSteuerbescheid 2025\nRheinstadt, 03.10.2026\n\nEinkommensteuer-Vorauszahlung: 500,00 EUR, zu zahlen bis zum "
+       "20.10.2026.\nKirchensteuer-Vorauszahlung: 45,00 EUR, zu zahlen bis zum 20.10.2026.\n")
+
+
+def test_a_mark_on_one_of_two_amounts_of_a_day_is_that_amounts_in_the_chat():
+    facts = document_facts({1: TWO}, "a.pdf")
+    listed = build_deadlines({"documents": [{"scope": "ws", "id": 1, "filename": "a.pdf", "added": "2026-10-04", "status": "new",
+                                             "facts": facts}]}, "2026-11-30")
+    keys = {d["amount"]: d["keys"] for d in listed}
+    assert set(keys) == {"500,00 EUR", "45,00 EUR"}
+    for amount, other in (("45,00 EUR", "500,00 EUR"), ("500,00 EUR", "45,00 EUR")):
+        for key in keys[amount]:  # the first amount also answers to the key without an amount
+            _, _, due, kind = key.split(":", 3)
+            rows = _rows({"a.pdf": TWO}, decided={"dates": {("ws", 1, due, kind)}, "letters": set()}, past_days=60)
+            done = {d["amount"]: bool(d.get("done")) for d in rows[0]["dates"]}
+            assert done == {amount: True, other: False}, key
+
+
+def test_the_package_calls_a_letter_paid_when_every_amount_of_it_is_marked():
+    facts = document_facts({1: TWO}, "a.pdf")
+    kind = next(d["kind"] for d in facts["dates"] if d["amount"] == "45,00 EUR")
+    bill = {**facts, "type": {"value": "invoice"}}
+    assert tax_pack.status_of(bill, {f"{kind}:45.00EUR"}, "2026-11-30") == ""
+    assert tax_pack.status_of(bill, {kind}, "2026-11-30") == ""
+    assert tax_pack.status_of(bill, {f"{kind}:45.00EUR"}, "2026-10-10") == "open"
+    for both in ({kind, f"{kind}:45.00EUR"}, {f"{kind}:500.00EUR", f"{kind}:45.00EUR"}):
+        assert tax_pack.status_of(bill, both, "2026-11-30") == "paid"
+    one = {"type": {"value": "tax_notice"}, "dates": [{"kind": "payment", "value": "2026-10-20", "amount": "45,00 EUR"}]}
+    assert tax_pack.status_of(one, {"payment:45.00EUR"}, "2026-11-30") == "paid"
+    assert tax_pack.status_of(one, {"payment"}, "2026-11-30") == "paid"
+    assert tax_pack.status_of(one, {"deadline:45.00EUR"}, "2026-11-30") == "done"
+
+
+def test_the_package_counts_a_date_without_a_year_from_the_day_the_letter_was_added():
+    text = "Stadtwerke Rheinstadt\nRechnung Nr. 4711\nBitte zahlen Sie den Betrag von 84,20 EUR bis zum 15.12.\n"
+    items, pages = _items({"a.pdf": text}, added="2024-11-20T10:00:00")
+    items[0]["day"] = date(2024, 11, 20)
+    rows, years = tax_pack.build_rows(items, pages, [False], document_facts, 2024, [1], False, "de", TODAY.isoformat())
+    assert years == [2024] and rows[0]["due"] == "2024-12-15" and rows[0]["date"] == "2024-11-20"
+
+
+def test_an_undated_letter_of_the_knowledge_base_keeps_its_year_when_it_is_indexed_again():
+    text = "Stadtwerke Rheinstadt\nRechnung Nr. 4711\nGesamtbetrag 84,20 EUR\n"
+    items, pages = _items({"a.pdf": text}, added="2026-11-20T10:00:00")  # indexed again in 2026
+    items[0].update(scope="kb", workspace_id=None, day=date(2025, 3, 1))
+    rows, years = tax_pack.build_rows(items, pages, [False], document_facts, 2025, [], True, "de", TODAY.isoformat())
+    assert years == [2025] and rows[0]["date"] == "2025-03-01"
+
+
+def test_a_day_that_does_not_exist_is_not_called_day_or_month_first():
+    text = "Stadtwerke Rheinstadt\nRechnung Nr. 4711\nRheinstadt, 03.11.2026\n\nBitte zahlen Sie 84,20 EUR bis zum 31.11.2026.\n"
+    block = overview_block(TODAY, _rows({"a.pdf": text}), "de")
+    line = next(l for l in block.split("\n") if l.startswith("- file=a.pdf"))
+    assert 'date=IMPOSSIBLE "31.11.2026"' in line and "30.11.2026 or 01.12.2026" in line
+    assert "first" not in line and "AMBIGUOUS" not in line
+    slash = text.replace("03.11.2026", "3 November 2026").replace("31.11.2026", "03/12/2026")
+    line = next(l for l in overview_block(TODAY, _rows({"a.pdf": slash}), "de").split("\n") if l.startswith("- file=a.pdf"))
+    assert "AMBIGUOUS" in line and "day first" in line
+
+
+def test_amounts_of_the_new_currencies_are_compared_by_their_value():
+    assert amount_value("12,50 EUR") == ("12.50", "EUR") and amount_value("KWD 12,500") is None
+    assert not tax_pack.same_amount({"number": None, "currency": "KWD"}, "12,500 KWD")

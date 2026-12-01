@@ -234,9 +234,44 @@ MONTHS = _month_table()
 MONTH_PATTERN = _month_alternation(MONTH_NAMES.items())
 
 
+# The short names ("5 Dec 2026", "15. Dez. 2026", "le 5 déc. 2026"; also without accents). Kept apart from MONTHS: many
+# are words of some language ("set", "ara", "mar", "gen", "may"), so dates_service reads one only with a day beside it
+# and a year (or a word like "by") around it, and nothing else reads them. Arabic, Persian, Chinese and Japanese letters
+# have no short names.
+SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
+    "en": {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10,
+           "nov": 11, "dec": 12},
+    "de": {"jan": 1, "jän": 1, "feb": 2, "mär": 3, "mrz": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9,
+           "okt": 10, "nov": 11, "dez": 12},
+    "fr": {"janv": 1, "jan": 1, "févr": 2, "fév": 2, "mar": 3, "avr": 4, "juil": 7, "sept": 9, "sep": 9, "oct": 10, "nov": 11,
+           "déc": 12},
+    "es": {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "sept": 9, "set": 9,
+           "oct": 10, "nov": 11, "dic": 12},
+    "it": {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "sett": 9, "ott": 10,
+           "nov": 11, "dic": 12},
+    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
+           "ara": 12},
+}
+SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
+                for spelling in (name, strip_accents(name))}
+# short names that are words of their own: never read in a date without a year
+_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett"}
+
+
+def _longest_first(names) -> str:
+    return "|".join(sorted(set(names), key=lambda n: (-len(n), n)))
+
+
+SHORT_MONTH_PATTERN = _longest_first(SHORT_MONTHS)
+SHORT_MONTH_PATTERN_EN = _longest_first(SHORT_MONTH_NAMES["en"])  # "Dec 5, 2026": the month first is English
+SHORT_MONTH_PATTERN_SAFE = _longest_first(n for n in SHORT_MONTHS if n not in _SHORT_WORDS)
+
+
 def month_number(name: str) -> Optional[int]:
     name = name.lower().rstrip(".")
-    return MONTHS.get(name) or MONTHS.get(strip_accents(name)) or MONTHS.get(_ar_key(name))
+    plain = strip_accents(name)
+    return (MONTHS.get(name) or MONTHS.get(plain) or MONTHS.get(_ar_key(name)) or SHORT_MONTHS.get(name)
+            or SHORT_MONTHS.get(plain))
 
 
 # The months of the Solar Hijri calendar (Persian letters: "\u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"), apart from the Gregorian ones: a date with one of them
@@ -362,7 +397,11 @@ CURRENCY_WORDS = {
     "NZD": r"NZD|NZ ?\$", "SEK": r"SEK", "NOK": r"NOK", "DKK": r"DKK", "PLN": r"PLN|zł", "CZK": r"CZK|Kč",
     "HUF": r"HUF", "INR": r"INR|₹|Rs\.?", "CNY": r"CNY|RMB", "BRL": r"BRL|R\$", "MXN": r"MXN",
     "AED": r"AED", "SAR": r"SAR", "IRR": r"IRR",
+    "KWD": r"KWD", "BHD": r"BHD", "OMR": r"OMR", "JOD": r"JOD", "TND": r"TND", "LYD": r"LYD",
 }
+# these count in thousandths: "KWD 12.500" is twelve and a half dinars (dates_service.parse_number). The Iraqi dinar has
+# thousandths on paper only (its prices are whole thousands), so it is not here.
+THREE_DECIMALS = ("KWD", "BHD", "OMR", "JOD", "TND", "LYD")
 for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06cc\u0627\u0644" (IRR), "元" (CNY), "円" (JPY): as written, never loose()
     for _iso, _words in (_d.get("currency") or {}).items():
         _words = "|".join(w.lstrip("~") for w in _words.split("|"))

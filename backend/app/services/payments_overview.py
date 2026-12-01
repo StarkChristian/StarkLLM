@@ -578,6 +578,12 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
             continue
         for d in r["dates"]:
             amount = f" | amount={d['amount']}" if d.get("amount") else ""
+            if d.get("impossible") and d.get("ambiguous"):  # "31.6.2026": no such day, not a question of day or month first
+                entries.append(((1, 0), f"- {head} | {_what(d, lang)}{amount} | date=IMPOSSIBLE \"{d.get('literal')}\": "
+                             f"a day that does not exist; {_iso_to_local(d['readings']['dmy'], lang)} or "
+                             f"{_iso_to_local(d['readings']['mdy'], lang)} may be meant; the user has to check the letter, "
+                             f"do not pick one"))
+                continue
             if d.get("ambiguous"):
                 entries.append(((1, 0), f"- {head} | {_what(d, lang)}{amount} | date=AMBIGUOUS \"{d.get('literal')}\": "
                              f"{_iso_to_local(d['readings']['dmy'], lang)} (day first) or "

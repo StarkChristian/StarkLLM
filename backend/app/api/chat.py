@@ -461,6 +461,11 @@ def _dates_block(today: date, dates: list) -> str:
     """The dates found in the user's letters as lines for the prompt, each with its relative time."""
     lines = []
     for d in dates:
+        if d.get("impossible") and d.get("ambiguous"):  # "31.6.2026": no such day
+            lines.append(f"- IMPOSSIBLE date {d.get('literal')}: the letter names a day that does not exist ({d['readings']['dmy']} or "
+                         f"{d['readings']['mdy']} may be meant); do not pick one, tell the user to check the letter "
+                         f"| {d['filename']}: \"{d['text'][:170]}\"")
+            continue
         if d.get("ambiguous"):  # never one reading as fact: the model says that the letter does not settle it
             lines.append(f"- AMBIGUOUS date {d.get('literal')}: either {d['readings']['dmy']} (day first) or {d['readings']['mdy']} "
                          f"(month first), the user has not chosen; do not pick one, tell the user to check the letter "

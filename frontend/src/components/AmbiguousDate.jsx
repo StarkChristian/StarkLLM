@@ -15,12 +15,15 @@ export default function AmbiguousDate({ date, onChoose, onOpen }) {
       <button className={styles.where} onClick={onOpen} title={t('Show on page {page}: {text}', { page: date.page, text: date.text })}>
         <CalendarClock size={14} /> <strong>{t('Unclear date: {literal}', { literal: date.literal })}</strong>
       </button>
-      <span className={styles.hint}>
-        {t('The letter does not say which comes first. Choose how to read it; until then this date is used for no reminder and no calendar entry.')}
-      </span>
+      {!date.impossible && (
+        <span className={styles.hint}>
+          {t('The letter does not say which comes first. Choose how to read it; until then this date is used for no reminder and no calendar entry.')}
+        </span>
+      )}
       <span className={styles.choices}>
-        <button onClick={() => onChoose('dmy')}>{t('Day first: {date}', { date: day(dmy) })}</button>
-        <button onClick={() => onChoose('mdy')}>{t('Month first: {date}', { date: day(mdy) })}</button>
+        {/* 31.6.2026: no such day; the two days around it are offered */}
+        <button onClick={() => onChoose('dmy')}>{date.impossible ? t('Read as {date}', { date: day(dmy) }) : t('Day first: {date}', { date: day(dmy) })}</button>
+        <button onClick={() => onChoose('mdy')}>{date.impossible ? t('Read as {date}', { date: day(mdy) }) : t('Month first: {date}', { date: day(mdy) })}</button>
       </span>
     </div>
   );

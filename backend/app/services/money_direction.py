@@ -105,9 +105,14 @@ def amount_value(amount: Optional[str]) -> Optional[Tuple[str, str]]:
     """(value, currency) of an amount as the rules write it: "1.234,56 EUR" -> ("1234.56", "EUR"); None when there is
     none. Two amounts are the same when these are, never because one text stands inside the other ("2,00 EUR" in
     "112,00 EUR", A10)."""
-    from app.services.dates_service import AMOUNT, amount_parts
-    m = AMOUNT.search(normalize_digits(amount or ""))
-    return amount_parts(m)[1:] if m else None
+    from app.services.dates_service import AMOUNT, amount_parts, parse_number
+    text = normalize_digits(amount or "").strip()
+    number, _, code = text.rpartition(" ")
+    if re.fullmatch(r"[A-Z]{3}", code) and parse_number(number, code):
+        return parse_number(number, code), code
+    m = AMOUNT.search(text)
+    value = amount_parts(m)[1:] if m else None
+    return value if value and value[0] else None
 
 
 def _labelled(text: str, amount: Optional[str]) -> bool:
