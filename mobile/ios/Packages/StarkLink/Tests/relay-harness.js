@@ -40,6 +40,12 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
     req.resume();
     req.on('end', () => {
       if (!req.headers.authorization) { res.writeHead(401); res.end('{}'); return; }
+      if (req.method === 'POST' && req.url === '/api/v1/chat/') {
+        res.writeHead(200, { 'content-type': 'text/plain', 'x-chat-id': '42' });
+        let n = 0;
+        const next = () => { if (n++ < 10) { res.write('The answer is 52 euros. '.repeat(40)); setTimeout(next, 2); } else res.end(); };
+        return next();
+      }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(req.url.startsWith('/api/v1/workspaces') ? [{ id: 1, name: 'Briefe' }] : { ok: true, url: req.url }));
     });

@@ -16,17 +16,17 @@ struct NewDocumentsSection: View {
                         Label {
                             Text(verbatim: L.line(doc.summary(kind: Self.kind(doc.letterKind), deadlines: pc.deadlines ?? []))).lineLimit(2)
                         } icon: {
-                            Image(systemName: "doc.text").foregroundStyle(Color.secondary)
+                            Image(systemName: "doc.text").foregroundStyle(Brand.quiet)
                         }
                     }
                     .accessibilityElement(children: .combine)
                 }
             } header: {
                 HStack {
-                    Text("recent_documents")
+                    QuietText("recent_documents")
                     if let n = pc.inboxCount, n > 0 {
                         Spacer()
-                        Text(L.format("inbox_new_ios", n)).font(.footnote)
+                        Text(L.format("inbox_new_ios", n)).font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             }
@@ -52,7 +52,7 @@ struct WarningTag: View {
             Text(LocalizedStringKey(Self.title(warning))).fontWeight(scam ? .semibold : .regular)
         }
         .font(.footnote)
-        .foregroundStyle(scam ? Brand.red : Color.secondary)
+        .foregroundStyle(scam ? Brand.red : Brand.quiet)
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
         .background(scam ? Color.red.opacity(0.12) : Color(.tertiarySystemFill), in: .rect(cornerRadius: 8))

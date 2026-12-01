@@ -75,7 +75,17 @@ final class ChatModel {
 
     func stop() { work?.cancel() }
 
-    private enum Event: Sendable { case chat(Int), text(String) }
+    /// what came in so far; only the newest is shown
+    private struct Progress: Sendable { var chat: Int?; var text: String? }
+
+    private final class ProgressBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var now = Progress()
+        func change(_ change: (inout Progress) -> Void) -> Progress { lock.withLock { change(&now); return now } }
+    }
+
+    /// a long answer is laid out again each time: not with every word
+    static let showEvery = Duration.milliseconds(80)
 
     private func answer(_ request: ChatRequest) async {
         // iOS gives the app about 30 s after it is left; a longer answer is read from the PC when it comes back
@@ -85,21 +95,22 @@ final class ChatModel {
             work = nil
             if background != .invalid { UIApplication.shared.endBackgroundTask(background) }
         }
-        let (events, events_) = AsyncStream.makeStream(of: Event.self)
+        let (events, events_) = AsyncStream.makeStream(of: Progress.self, bufferingPolicy: .bufferingNewest(1))
+        let box = ProgressBox()
         let service = pc.service
         let work = Task {
             defer { events_.finish() }
-            return try await service.ask(request, onChat: { events_.yield(.chat($0)) }, onText: { events_.yield(.text($0)) })
+            return try await service.ask(request, onChat: { id in events_.yield(box.change { $0.chat = id }) },
+                                         onText: { text in events_.yield(box.change { $0.text = text }) })
         }
         self.work = work
         // the PC answered at all: a failure after this is a cut-off answer, not a question it never got
         var reached = false
         for await event in events {
             reached = true
-            switch event {
-            case .chat(let id): if chatID == nil, id > 0 { chatID = id }
-            case .text(let text): changeLast { $0.text = text }
-            }
+            if chatID == nil, let id = event.chat, id > 0 { chatID = id }
+            if let text = event.text { changeLast { $0.text = text } }
+            try? await Task.sleep(for: Self.showEvery)
         }
         do {
             let id = try await work.value

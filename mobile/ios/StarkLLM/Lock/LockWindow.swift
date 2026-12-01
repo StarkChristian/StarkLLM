@@ -84,7 +84,7 @@ struct LockScreen: View {
                 if lock.locked {
                     Text("lock_title").font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                     if !lock.available {
-                        Text("app_lock_unavailable_ios").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Text("app_lock_unavailable_ios").foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                     }
                     Button { Task { await lock.unlock() } } label: {
                         Label("unlock", systemImage: "lock.open").padding(.horizontal, 12)

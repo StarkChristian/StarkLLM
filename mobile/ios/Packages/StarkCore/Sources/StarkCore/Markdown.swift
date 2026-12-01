@@ -36,20 +36,15 @@ public func parseMarkdown(_ text: String) -> [MarkdownBlock] {
             out.append(.code(code.joined(separator: "\n")))
         } else if trimmed.isEmpty {
             flush()
-        } else if line.wholeMatch(of: #/\s*([-*_])(\s*\1){2,}\s*/#) != nil {
+        } else if isRule(line) {
             flush()
             out.append(.rule)
-        } else if let m = line.wholeMatch(of: #/(\#{1,6})\s+(.*)/#) {
+        } else if let h = heading(line) {
             flush()
-            var title = m.2.trimmingCharacters(in: .whitespaces)
-            while title.hasSuffix("#") { title.removeLast() }
-            out.append(.heading(level: m.1.count, text: title.trimmingCharacters(in: .whitespaces)))
-        } else if let m = line.wholeMatch(of: #/(\s*)[-*•+]\s+(.*)/#) {
+            out.append(h)
+        } else if let item = item(line) {
             flush()
-            out.append(.item(marker: "•", text: String(m.2), depth: m.1.count / 2))
-        } else if let m = line.wholeMatch(of: #/(\s*)(\d{1,3})[.)]\s+(.*)/#) {
-            flush()
-            out.append(.item(marker: "\(m.2).", text: String(m.3), depth: m.1.count / 2))
+            out.append(item)
         } else if trimmed.hasPrefix(">") {
             flush()
             out.append(.quote(trimmed.dropFirst().trimmingCharacters(in: .whitespaces)))
@@ -60,6 +55,52 @@ public func parseMarkdown(_ text: String) -> [MarkdownBlock] {
     }
     flush()
     return out
+}
+
+// by hand, not with regular expressions: an answer is parsed again with every piece that streams in, and four of them
+// for every line made a long answer stutter
+
+/// three or more of the same - * _ with nothing but space between
+private func isRule(_ line: String) -> Bool {
+    var mark: Character?
+    var count = 0
+    for c in line where !c.isWhitespace {
+        if mark == nil {
+            guard c == "-" || c == "*" || c == "_" else { return false }
+            mark = c
+        } else if c != mark {
+            return false
+        }
+        count += 1
+    }
+    return count >= 3
+}
+
+private func heading(_ line: String) -> MarkdownBlock? {
+    let marks = line.prefix { $0 == "#" }
+    let rest = line[marks.endIndex...]
+    guard (1...6).contains(marks.count), rest.first?.isWhitespace == true else { return nil }
+    var title = rest.trimmingCharacters(in: .whitespaces)
+    while title.hasSuffix("#") { title.removeLast() }
+    return .heading(level: marks.count, text: title.trimmingCharacters(in: .whitespaces))
+}
+
+private func item(_ line: String) -> MarkdownBlock? {
+    let space = line.prefix { $0.isWhitespace }
+    let body = line[space.endIndex...]
+    guard let first = body.first else { return nil }
+    var marker = "\u{2022}"
+    var after = body.index(after: body.startIndex)
+    if first.isNumber {
+        let digits = body.prefix { $0.isWholeNumber }
+        guard (1...3).contains(digits.count), let end = body[digits.endIndex...].first, end == "." || end == ")" else { return nil }
+        marker = digits + "."
+        after = body.index(after: digits.endIndex)
+    } else if first != "-" && first != "*" && first != "\u{2022}" && first != "+" {
+        return nil
+    }
+    guard after < body.endIndex, body[after].isWhitespace else { return nil }
+    return .item(marker: marker, text: String(body[after...].drop { $0.isWhitespace }), depth: space.count / 2)
 }
 
 /// A piece of a line with its style: **bold**, *italic* / _italic_ and `code`. Links are not made: a tap on an answer

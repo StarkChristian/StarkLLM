@@ -133,6 +133,54 @@ struct RelayTests {
         #expect(error?.problem == .unreachable && error?.staysWaiting == true && error?.problem.removesPairing == false)
     }
 
+    /// 200 questions with their answers, a few of them stopped: nothing is left behind
+    @Test func twoHundredQuestionsLeaveNothing() async throws {
+        let harness = try RelayHarness.start()
+        defer { harness.stop() }
+        let pc = harness.info
+        let token = try await PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: nil)
+            .pair(code: pc.code, deviceName: "x").token
+        weak var gone: PhoneLink?
+        func round(_ n: Int) async throws {
+            let phone = try PhoneLink(addresses: ["127.0.0.1"], port: pc.homePort, fingerprint: pc.fingerprint, token: token)
+            gone = phone
+            for i in 0..<n {
+                let ask = Task { try await phone.ask(ChatRequest(workspaceID: 1, message: "How much?"), onText: { _ in }) }
+                if i % 10 == 9 {
+                    try await Task.sleep(for: .milliseconds(8))
+                    ask.cancel()
+                    _ = try? await ask.value
+                } else {
+                    #expect(try await ask.value == 42)
+                }
+            }
+        }
+        try await round(40)       // what is made once
+        let files = Self.openFiles, before = Self.memory
+        try await round(200)
+        try await Task.sleep(for: .milliseconds(500))
+        let grown = Self.memory - before
+        #expect(gone == nil, "the connection object is gone")
+        // of the whole process: only meaningful when no other test runs beside it
+        // (LEAKS=1 swift test --filter twoHundredQuestions)
+        guard ProcessInfo.processInfo.environment["LEAKS"] != nil else { return }
+        print("grown \(grown / 1024) KB, open files \(files) -> \(Self.openFiles)")
+        #expect(grown < 8 << 20)
+        #expect(Self.openFiles <= files + 3, "no socket stays open")
+    }
+
+    private static var openFiles: Int { (0..<1024).filter { fcntl($0, F_GETFD) != -1 }.count }
+
+    /// what this process uses, in bytes
+    private static var memory: Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        _ = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) }
+        }
+        return Int(info.phys_footprint)
+    }
+
     private func problem(_ link: PhoneLink) async -> Problem? {
         do { _ = try await link.hello(); return nil } catch { return (error as? APIError)?.problem }
     }

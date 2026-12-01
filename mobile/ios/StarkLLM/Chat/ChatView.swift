@@ -7,11 +7,14 @@ struct ChatView: View {
     @Bindable var pc: PCModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    /// the end is shown as an answer grows, until the user scrolls up to read
+    @State private var follows = true
 
     var body: some View {
         ScrollViewReader { scroll in
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                // lazy: a chat of hundreds of messages is not laid out as a whole
+                LazyVStack(alignment: .leading, spacing: 18) {
                     if model.lines.isEmpty {
                         if model.loading { ProgressView().frame(maxWidth: .infinity) } else if model.chatID == nil { emptyChat }
                     }
@@ -21,15 +24,23 @@ struct ChatView: View {
                         }
                         .id(i)
                     }
-                    Color.clear.frame(height: 1).id("end")
+                    Color.clear.frame(height: 1).id("end").onAppear { follows = true }
                 }
                 .padding(16)
                 .frame(maxWidth: Layout.readableWidth)
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: model.lines.count) { scroll.scrollTo("end", anchor: .bottom) }
-            .onChange(of: model.lines.last?.text) { scroll.scrollTo("end", anchor: .bottom) }
+            // what is far away was not laid out yet, so the first jump can end too early
+            .task(id: model.lines.count) {
+                follows = true
+                for wait in [0, 60, 200] {
+                    guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+                    scroll.scrollTo("end", anchor: .bottom)
+                }
+            }
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
+            .onChange(of: model.lines.last?.text) { if follows { scroll.scrollTo("end", anchor: .bottom) } }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
@@ -56,7 +67,7 @@ struct ChatView: View {
     private var emptyChat: some View {
         VStack(spacing: 10) {
             Brand.logo.resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
-            Text("empty_chat_hint").foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.bottom, 8)
+            Text("empty_chat_hint").foregroundStyle(Brand.quiet).multilineTextAlignment(.center).padding(.bottom, 8)
             Suggestions { model.input = $0; model.send() }
         }
         .frame(maxWidth: .infinity)
@@ -107,7 +118,7 @@ private struct AnswerView: View {
             if line.text.isEmpty && line.streaming {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text("thinking").foregroundStyle(.secondary)
+                    Text("thinking").foregroundStyle(Brand.quiet)
                 }
                 .accessibilityElement(children: .combine)
             } else {
@@ -134,7 +145,7 @@ private struct AnswerView: View {
                     Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").font(.footnote)
                         .frame(minHeight: 44)
                 }
-                .tint(.secondary)
+                .tint(Brand.quiet)
                 .task(id: copied) {
                     guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
                     copied = false
@@ -213,7 +224,7 @@ struct InputBar: View {
             if dictation.state == .transcribing {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("transcribing").font(.footnote).foregroundStyle(.secondary)
+                    Text("transcribing").font(.footnote).foregroundStyle(Brand.quiet)
                 }
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
@@ -231,7 +242,8 @@ struct InputBar: View {
     private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
             AttachMenu(pc: pc, workspace: workspace)
-            TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
+            TextField("message_hint", text: $text,
+                      prompt: Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet), axis: .vertical)
                 // an iPhone in landscape has no room for more
                 .lineLimit(1...(height == .compact ? 2 : 6))
                 .padding(.vertical, 11)
@@ -310,13 +322,13 @@ struct NoticeCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
                 if let again {
-                    Button("try_again") { Task { await again() } }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
+                    Button { Task { await again() } } label: { Text("try_again").foregroundStyle(Color.primary) }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
                 }
             }
             Spacer(minLength: 0)
             Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
                 .accessibilityLabel(Text("close"))
-                .tint(.secondary)
+                .tint(Brand.quiet)
         }
         .padding(10)
         .background(color, in: .rect(cornerRadius: 12))

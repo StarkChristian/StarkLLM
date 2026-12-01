@@ -37,9 +37,9 @@ struct UploadFile: Sendable {
     /// what the engine reads (documents.py, ALLOWED_EXTENSIONS), without recordings
     static let extensions: Set<String> = ["pdf", "txt", "png", "jpg", "jpeg", "webp", "tif", "tiff", "md", "markdown", "csv", "docx",
                                           "xlsx", "epub", "pptx", "html", "json", "xml", "log"]
-    /// what "Files" offers, as on Android
+    /// what "Files" and the share sheet offer
     static let types: [UTType] = [.pdf, .image, .text, .epub]
-        + ["docx", "pptx"].compactMap { UTType(filenameExtension: $0) }
+        + ["docx", "pptx", "xlsx"].compactMap { UTType(filenameExtension: $0) }
 
     var mimeType: String { UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream" }
 

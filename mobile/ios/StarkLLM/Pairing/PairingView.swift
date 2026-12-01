@@ -57,11 +57,11 @@ struct PairingView: View {
                         .accessibilityLabel(Text("scan_hint"))
                 }
                 if camera == .denied {
-                    Text("camera_permission_needed").font(.callout).foregroundStyle(.secondary)
+                    Text("camera_permission_needed").font(.callout).foregroundStyle(Brand.quiet)
                     Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                         .buttonStyle(.borderedProminent)
                 } else {
-                    Text("scan_hint").font(.callout).foregroundStyle(.secondary)
+                    Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
                 }
                 PhotosPicker(selection: $picked, matching: .images) {
                     Label("choose_qr_picture", systemImage: "photo")
@@ -85,7 +85,7 @@ struct PairingView: View {
                     .accessibilityHidden(true)
                 Text("connected").font(.title2.bold())
                 Text(name).font(.headline)
-                if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(.secondary).multilineTextAlignment(.center) }
+                if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
                 Button("close") { dismiss() }.buttonStyle(.borderedProminent)
             }
         case .failed(let message):

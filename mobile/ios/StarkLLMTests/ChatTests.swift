@@ -210,6 +210,8 @@ final class FakeChat: ChatService, @unchecked Sendable {
     var level = "work"
     var statusFails: Problem?
     var homeFails = false
+    var messages: [SessionMessage]?
+    var deadlineList = #"{"deadlines":[{"key":"a","date":"2026-12-15","state":"soon","days":3}]}"#
     /// the PC takes the request and says nothing
     var silent: Set<String> = []
     private var _calls: [String] = []
@@ -246,13 +248,14 @@ final class FakeChat: ChatService, @unchecked Sendable {
     func chats(workspaceID: Int) async throws -> [ChatSummary] { workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : [] }
     func session(chatID: Int) async throws -> ChatSession {
         try call("session")
+        if let messages { return ChatSession(chatID: chatID, title: "Bill", messages: messages) }
         return ChatSession(chatID: chatID, title: "Bill", messages: [
             SessionMessage(role: "user", content: "How much?"),
             SessionMessage(role: "assistant", content: "52 euros", sources: Self.sources),
         ])
     }
     func deadlines() async throws -> Deadlines {
-        try JSONDecoder().decode(Deadlines.self, from: Data(#"{"deadlines":[{"key":"a","date":"2026-12-15","state":"soon","days":3}]}"#.utf8))
+        try JSONDecoder().decode(Deadlines.self, from: Data(deadlineList.utf8))
     }
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult {
