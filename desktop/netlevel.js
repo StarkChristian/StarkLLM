@@ -3,12 +3,12 @@
 //
 //  * connected: what the user turned on (as before the levels).
 //  * home: no internet. Only the features that make sense at home, and only to devices of a home network the user
-//    confirmed (zone "home"). Nothing sets that zone yet, so for now home refuses every other device too.
+//    confirmed (zone "home", home-network.js).
 //  * confidential: this PC only. This is what "Fully offline" was; a saved "offline": true is read as this level.
 //
 // Whenever something is not known (a level, a state file that cannot be read), the stricter reading is used.
 const LEVELS = ['connected', 'home', 'confidential']; // from open to closed
-const HOME_FEATURES = new Set(['cloud_llm', 'ollama', 'phone_link']);
+const HOME_FEATURES = new Set(['cloud_llm', 'mcp', 'ollama', 'phone_link']);
 
 const known = (level) => (LEVELS.includes(level) ? level : 'confidential');
 const rank = (level) => LEVELS.indexOf(known(level));
@@ -48,4 +48,4 @@ function saveState({ level, asked }) {
   return JSON.stringify({ offline: level !== 'connected', ...(level === 'home' ? { level } : {}), asked });
 }
 
-module.exports = { LEVELS, known, rank, stricter, allows, readState, saveState };
+module.exports = { HOME_FEATURES, LEVELS, known, rank, stricter, allows, readState, saveState };

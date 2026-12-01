@@ -115,8 +115,12 @@ rules are in `backend/app/core/netlevel.py` and `desktop/netlevel.js`; one table
 
 - "Fully offline" is the level **confidential**: StarkLLM refuses new connections to every other device. A saved
   `"offline": true` of an older version is read as confidential. A state that cannot be read counts as confidential too.
-- **home** refuses the internet, and other devices too unless they belong to a home network the user confirmed. Nothing
-  confirms one yet, so for now home refuses the same as confidential, and the settings do not offer it.
+- **home** refuses the internet, and other devices too unless they are in the range of a home network the user confirmed
+  in Settings > Privacy & network (desktop app only). A network is known by its router (hardware address, address) and
+  range; on Windows it must be a private network. Open there: the phone link, an AI server or Ollama at home, and
+  connections to devices at home (Home Assistant), each by its number, not by a name; relay, direct link and router port
+  stay closed. The operating system is asked for its routes, nothing is sent. The app looks again when an address of the
+  PC changes, after sleep and every minute; the engine forgets the home after 150 seconds without the app.
 - If the app and the engine differ, the stricter one wins. Closing further is for every account (and for a phone at
   "manage"); opening is for the administrator and for the account that closed that step, or the desktop app.
 - Closing ends what already runs: downloads, streamed answers of online providers and of Ollama cloud models, requests

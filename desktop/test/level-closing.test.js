@@ -190,5 +190,5 @@ test('the browser window closes with the level, and the tool servers come back w
   assert.match(fn, /win\.close\(\)/);
   assert.match(fn, /current\.abort\.abort\(\)/);
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  assert.match(main, /if \(r\.level === 'connected'\) mcp\.startAgain\(\)/);
+  assert.match(main, /\n  mcp\.startAgain\(\);/);
 });

@@ -85,6 +85,13 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   setOffline: (on) => ipcRenderer.invoke('privacy:set-offline', Boolean(on)),
   // the connection level: "connected", "home" or "confidential" (netlevel.js)
   setNetworkLevel: (level) => ipcRenderer.invoke('privacy:set-level', String(level)),
+  // the home networks of the level "home" (home-network.js)
+  homeNetworks: {
+    get: () => ipcRenderer.invoke('home:get'),
+    confirm: (id) => ipcRenderer.invoke('home:confirm', String(id)),
+    forget: (id) => ipcRenderer.invoke('home:forget', String(id)),
+    onChange: (cb) => { const f = () => cb(); ipcRenderer.on('home:changed', f); return () => ipcRenderer.removeListener('home:changed', f); }
+  },
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,

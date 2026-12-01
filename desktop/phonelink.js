@@ -207,6 +207,8 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
     }
     return state.relay;
   }
+  // at "home network only" the link stays open for phones of a confirmed home network; the ways from outside are closed
+  const phoneClosed = () => (guard.closedFor ? guard.closedFor('phone_link') : guard.isOffline());
   const relayedSockets = new WeakSet();
   const fromRelay = (socket) => Boolean(socket) && ['127.0.0.1', '::1'].includes(plainAddress(socket.remoteAddress)) && relayedPorts.has(socket.remotePort);
   const isRelayed = (socket) => Boolean(socket) && relayedSockets.has(socket);
@@ -582,7 +584,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
     // direct connection belongs to the phone whose key it showed
     const address = viaRelay ? `relay:${hash(String(req.headers[DEVICE_HEADER] || '')).toString('hex').slice(0, 16)}`
       : viaDirect ? `direct:${viaDirect.deviceId}` : plainAddress(req.socket.remoteAddress);
-    if (guard.isOffline()) return send(res, 503, { error: 'offline' });
+    if (phoneClosed()) return send(res, 503, { error: 'offline' });
     if (blocked(address)) return send(res, 429, { error: 'try-later' });
     let url;
     try {
@@ -684,7 +686,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       s.maxConnections = 32;
       // before TLS: only the home network and this PC, and nothing while fully offline
       s.on('connection', (raw) => {
-        if ((!gatedRaw.has(raw) && !remoteAllowed(raw.remoteAddress)) || guard.isOffline()) {
+        if ((!gatedRaw.has(raw) && !remoteAllowed(raw.remoteAddress)) || phoneClosed() || (guard.isOffline() && guard.refuses('phone_link', plainAddress(raw.remoteAddress)))) {
           raw.destroy();
           return;
         }
@@ -708,13 +710,23 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
     });
   }
 
+  // phones that are connected from somewhere the level does not allow any more
+  function endRefused() {
+    if (!guard.isOffline()) return;
+    for (const raw of rawSockets) if (guard.refuses('phone_link', plainAddress(raw.remoteAddress)) || raw.remoteAddress === undefined) raw.destroy();
+  }
+
   async function start() {
-    if (!state.enabled || guard.isOffline()) {
+    if (!state.enabled || phoneClosed()) {
       stop();
       lastError = state.enabled ? 'offline' : null;
       return;
     }
-    if (server) return;
+    if (server) {
+      syncRelay(); // the level may have closed the ways from outside, and left this one open
+      endRefused();
+      return;
+    }
     let tls;
     try {
       tls = certificate();
@@ -777,7 +789,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       addresses: server ? homeAddresses(interfaces()) : [],
       fingerprint: server ? fingerprint : null,
       pcName,
-      offline: guard.isOffline(),
+      offline: phoneClosed(),
       error: lastError,
       pairing: pairing ? { expiresAt: pairing.expires } : null,
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
@@ -801,7 +813,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
     // The QR code's content; null fields mean it cannot be shown (see error)
     // opts.user: the account signed in on the PC; the phone will belong to it
     startPairing(opts = {}) {
-      if (!server) return { error: guard.isOffline() ? 'offline' : 'not-on' };
+      if (!server) return { error: phoneClosed() ? 'offline' : 'not-on' };
       const addresses = homeAddresses(interfaces());
       if (!addresses.length) return { error: 'no-network' };
       if (state.devices.length >= MAX_DEVICES) return { error: 'too-many-devices' };

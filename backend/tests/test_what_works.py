@@ -50,10 +50,12 @@ def test_what_needs_the_internet_is_never_shown_as_working_when_the_level_refuse
         assert (states(level, ALL)[key] == "works") is netlevel.allows(level, "internet", feature), (level, key)
 
 
-def test_home_shows_the_phone_only_when_a_home_network_can_be_confirmed(net):
-    """Nothing confirms one yet (netguard._at_home): then the list must not promise it."""
-    assert netguard._at_home("192.168.1.2") is False
+def test_home_shows_the_phone_only_in_a_confirmed_home_network(net):
     assert states("home", ALL)["phone_home"] == "off"
+    assert states("home", ALL, home=True)["phone_home"] == "works"
+    assert states("home", ALL, home=True)["tools"] == "partly"
+    assert states("home", ALL, home=True)["phone_away"] == "off"
+    assert states("confidential", ALL, home=True) == states("confidential", ALL)
 
 
 @pytest.mark.parametrize("level", netlevel.LEVELS)

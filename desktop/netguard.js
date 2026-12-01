@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const netlevel = require('./netlevel');
+const { inSubnets } = require('./home-network');
 
 const FEATURES = {
   mcp: 'A tool server (MCP) on this PC that the user added: the tool calls the user allowed',
@@ -91,8 +92,9 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     ({ level, asked } = netlevel.readState(text));
   }
 
-  // Is this device in a home network the user confirmed? Nothing confirms one yet.
-  const atHome = () => false;
+  // Is this device in a home network the user confirmed, where this PC is now? Only by its number, never by a name.
+  let homeSubnets = [];
+  const atHome = (host) => inSubnets(host, homeSubnets);
   // Does the level refuse this feature this host?
   function refused(feature, host) {
     if (level === 'connected') return false;
@@ -181,6 +183,17 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       lastStopped = stopRefused();
       return level;
     },
+    // the ranges of the confirmed home networks this PC is in (home-network.js); none: transfers to them end
+    setHome(subnets) {
+      homeSubnets = Array.isArray(subnets) ? subnets.slice() : [];
+      stopRefused();
+    },
+    homeSubnets: () => homeSubnets.slice(),
+    atHome: () => homeSubnets.length > 0,
+    // would this be refused now? (asks only: nothing is recorded)
+    refuses: (feature, url) => refused(feature, hostOf(url)),
+    // is the whole feature closed? At home the phone link is open, for devices of that network
+    closedFor: (feature) => level !== 'connected' && !(level === 'home' && homeSubnets.length > 0 && netlevel.HOME_FEATURES.has(feature)),
     // the features whose running transfers the last change of the level ended
     lastStopped: () => lastStopped.slice(),
     hasAsked: () => asked,
