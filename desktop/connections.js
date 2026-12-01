@@ -14,6 +14,7 @@ const mcpb = require('./mcpb');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
 const { getShared } = require('./netguard');
+const { featureOn } = require('./platform-features');
 
 const STEP_MINUTES = 15;
 let catalog = null;
@@ -32,6 +33,7 @@ const findEntry = (id) => cat().entries.find((e) => e.id === id);
 
 // one command of an installation; host: announced to netguard first (refused while fully offline)
 function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
+  if (!featureOn('programConnections')) return Promise.reject(new Error('not-on-mac'));
   return new Promise((resolve, reject) => {
     let handle = null;
     try {
@@ -117,7 +119,8 @@ const newId = () => `c${Date.now().toString(36)}${crypto.randomBytes(2).toString
 
 async function installCatalog(id, values, { acknowledged = false, lang = 'en', onProgress = () => {} } = {}) {
   const entry = findEntry(String(id));
-  if (!entry || entry.status !== 'ready') return { error: 'unknown' };
+  if (!entry || entry.status !== 'ready' || !core.onPlatform(entry)) return { error: 'unknown' };
+  if (core.startsProgram(entry) && !featureOn('programConnections')) return { error: 'not-on-mac' };
   if (entry.advanced && acknowledged !== true) return { error: 'needs-acknowledgement' };
   if (mcp.readServers().length >= mcp.MAX_SERVERS) return { error: 'too-many' };
   const form = core.applyForm(entry, values || {});
@@ -202,6 +205,7 @@ async function uninstall(serverId) {
 
 // ── .mcpb bundles ──
 function previewBundle(file) {
+  if (!featureOn('programConnections')) return { error: 'not-on-mac' };
   const f = String(file || '');
   if (!/\.(mcpb|dxt)$/i.test(f) || !fs.existsSync(f)) return { error: 'not-a-bundle' };
   const info = mcpb.inspectBundle(f);
@@ -221,6 +225,7 @@ function previewBundle(file) {
 }
 
 async function installBundle(token, values = {}, { onProgress = () => {} } = {}) {
+  if (!featureOn('programConnections')) return { error: 'not-on-mac' };
   const p = previews.get(String(token));
   if (!p) return { error: 'expired' };
   previews.delete(String(token));
@@ -298,7 +303,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
     const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
       const full = findEntry(e.id);
-      return { ...e, installed: installed.filter((s) => s.catalogId === e.id).map((s) => s.id), runtimeReady: full.status === 'ready' ? runtimeReady(full) : false };
+      return { ...e, installed: installed.filter((s) => s.catalogId === e.id).map((s) => s.id), runtimeReady: full.status === 'ready' ? runtimeReady(full) : false, offHere: core.startsProgram(full) && !featureOn('programConnections') };
     });
     return { entries, secretStore: secrets.kind, offline: isOffline() };
   }));

@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 STATUS_FOR_CODE = {"wrong_passphrase": 403, "weak_passphrase": 400, "not_a_backup": 400, "damaged": 400,
                    "mismatch": 400, "newer_version": 400, "busy": 409, "locked": 423, "locked_files": 409,
-                   "unreadable": 400}
+                   "unreadable": 400, "restore_pending": 409, "restore_incomplete": 409}
 
 
 def _fail(e: backups.BackupError):
@@ -117,10 +117,29 @@ def _reopen_live_state(data_key_b64: Optional[str]):
     from app.core.chroma_store import open_chroma
     from app.services.memory_service import memory_service
     from app.services.rag_service import rag_service
+    # Somebody else (a background thread, another request) may have opened the old files again while they were replaced.
+    # On macOS and Linux the replacement succeeds all the same, and such a connection stays on the replaced file: what is
+    # read from it is old, and what is written through it is lost. So nothing opened before this point is used again.
+    from app.db.session import engine as live_engine
+    from app.services import secure_index
+    live_engine.dispose()
+    secure_index.release()
     protection._state_cache = None
     protection.clear_key()
     if data_key_b64:
         protection.set_key(base64.b64decode(data_key_b64))
+    if os.path.exists(backups.default_paths().database):
+        # a backup of an older version has an older database: add what this version needs, as at every start
+        from app.db.schema import ensure_schema
+        from app.db.session import engine
+        ensure_schema(engine)
+        try:                                              # as at every start (main.py)
+            from sqlalchemy.orm import Session
+            from app.db.models import fill_missing_days
+            with Session(engine) as db:
+                fill_missing_days(db)
+        except Exception as e:
+            logger.warning("Could not fill the day of documents without one: %s", e)
     client = open_chroma(settings.CHROMA_PERSIST_DIRECTORY)
     rag_service.chroma_client = memory_service.chroma_client = client
     memory_service.refresh()
@@ -143,7 +162,7 @@ def restore(file: UploadFile = File(...), passphrase: str = Form(...), current_u
     try:
         applied = backups.apply_pending_restore()
     except backups.BackupError as e:
-        if e.code != "locked_files":
+        if e.code not in ("locked_files", "restore_incomplete"):     # both: the next start finishes it
             raise
     finally:
         _reopen_live_state(applied.get("data_key") if applied else None)
@@ -157,10 +176,13 @@ def restore(file: UploadFile = File(...), passphrase: str = Form(...), current_u
 @router.get("/status")
 def status(current_user: models.User = Depends(require_admin)):
     paths = backups.default_paths()
-    return {"pending_restore": backups.pending_restore(paths), "undo_available": os.path.isdir(paths.undo)}
+    return {"pending_restore": backups.pending_restore(paths), "undo_available": os.path.isdir(paths.undo) and not backups.pending_restore(paths)}
 
 
 @router.post("/discard-undo")
 def discard_undo(current_user: models.User = Depends(require_admin)):
     """Delete the copy of the data that a restore replaced (after the user checked the restored data)."""
-    return {"removed": backups.discard_undo()}
+    try:
+        return {"removed": backups.discard_undo()}
+    except backups.BackupError as e:
+        _fail(e)

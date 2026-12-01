@@ -1,0 +1,407 @@
+{
+ "python_licences": {
+  "protobuf": "BSD-3-Clause",
+  "passlib": "BSD-3-Clause",
+  "defusedxml": "PSF-2.0",
+  "pypdfium2": "BSD-3-Clause, Apache-2.0 (PDFium: see licenses/ of the package)"
+ },
+ "components": [
+  {
+   "part": "Inside Python packages",
+   "name": "espeak-ng",
+   "licence": "GPL-3.0-or-later",
+   "link": "https://github.com/espeak-ng/espeak-ng",
+   "where": "piper-tts (espeakbridge, espeak-ng-data)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "libtashkeel (model)",
+   "licence": "MIT",
+   "link": "https://github.com/mush42/libtashkeel",
+   "where": "piper-tts (piper/tashkeel)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "Nakdimon (model)",
+   "licence": "MIT",
+   "link": "https://github.com/elazarg/nakdimon",
+   "where": "piper-tts (piper/hebrew; not in the Windows and macOS packages)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "g2pW",
+   "licence": "Apache-2.0",
+   "link": "https://github.com/GitYCC/g2pW",
+   "where": "piper-tts"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "FFmpeg libraries",
+   "version": "8",
+   "licence": "LGPL-3.0-or-later",
+   "link": "https://ffmpeg.org/",
+   "where": "av (av.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "x264",
+   "licence": "GPL-2.0-or-later",
+   "link": "https://www.videolan.org/developers/x264.html",
+   "where": "av (av.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "x265",
+   "licence": "GPL-2.0-or-later",
+   "link": "https://www.videolan.org/developers/x265.html",
+   "where": "av (av.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "LAME",
+   "licence": "LGPL-2.0-or-later",
+   "link": "https://lame.sourceforge.io/",
+   "where": "av (av.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "GnuTLS, Nettle, GMP, libunistring",
+   "licence": "LGPL-2.1-or-later / LGPL-3.0-or-later OR GPL-2.0-or-later",
+   "link": "https://www.gnutls.org/",
+   "where": "av (av.libs, Linux)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "dav1d, libvpx, libwebp, Opus, SVT-AV1, opencore-amr, libvpl",
+   "licence": "BSD-2-Clause / BSD-3-Clause / BSD-3-Clause-Clear / Apache-2.0 / MIT",
+   "link": "https://github.com/PyAV-Org/pyav-ffmpeg",
+   "where": "av (av.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "Silero VAD (model)",
+   "version": "6",
+   "licence": "MIT",
+   "link": "https://github.com/snakers4/silero-vad",
+   "where": "faster-whisper (assets)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "PDFium, with FreeType, HarfBuzz, ICU, Little CMS, libjpeg-turbo, OpenJPEG, libpng, libtiff, AGG, Abseil",
+   "licence": "BSD-3-Clause / Apache-2.0 and the permissive licences in the package's BUILD_LICENSES",
+   "link": "https://pdfium.googlesource.com/pdfium/",
+   "where": "pypdfium2"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "OpenBLAS, libgfortran, libquadmath",
+   "licence": "BSD-3-Clause / GPL-3.0-or-later WITH GCC-exception-3.1 / LGPL-2.1-or-later",
+   "link": "https://github.com/numpy/numpy/blob/main/LICENSE.txt",
+   "where": "numpy (numpy.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "libjpeg-turbo, libtiff, libpng, FreeType, HarfBuzz, Little CMS, OpenJPEG, libwebp, libavif, zstd, xz, brotli, XCB",
+   "licence": "see Pillow's LICENSE file",
+   "link": "https://github.com/python-pillow/Pillow/blob/main/LICENSE",
+   "where": "pillow (pillow.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "Libraries in ONNX Runtime",
+   "licence": "see ThirdPartyNotices.txt",
+   "link": "https://github.com/microsoft/onnxruntime/blob/main/ThirdPartyNotices.txt",
+   "where": "onnxruntime"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "libgomp",
+   "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+   "link": "https://gcc.gnu.org/",
+   "where": "ctranslate2 (ctranslate2.libs)"
+  },
+  {
+   "part": "Inside Python packages",
+   "name": "Rust crates",
+   "licence": "see the packages' sboms folders",
+   "link": "https://crates.io/",
+   "where": "chromadb, cryptography, hf-xet, orjson, primp, pydantic-core, rpds-py, tokenizers, watchfiles"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "Python",
+   "version": "3.11",
+   "licence": "PSF-2.0",
+   "link": "https://www.python.org/",
+   "where": "engine (Windows, Docker image)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "python-build-standalone (Python)",
+   "version": "3.11",
+   "licence": "PSF-2.0; build scripts MPL-2.0",
+   "link": "https://github.com/astral-sh/python-build-standalone",
+   "where": "engine (macOS)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "uv",
+   "licence": "Apache-2.0 OR MIT",
+   "link": "https://github.com/astral-sh/uv",
+   "where": "desktop app (Connections)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "node",
+   "licence": "MIT and the licences of its libraries (LICENSE)",
+   "link": "https://nodejs.org/",
+   "where": "desktop app (Connections)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "npm",
+   "licence": "Artistic-2.0",
+   "link": "https://github.com/npm/cli",
+   "where": "desktop app (Connections, with node)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "Chromium and FFmpeg in Electron",
+   "licence": "see LICENSES.chromium.html in the app's folder",
+   "link": "https://github.com/electron/electron",
+   "where": "desktop app"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "Tesseract OCR",
+   "licence": "Apache-2.0",
+   "link": "https://github.com/tesseract-ocr/tesseract",
+   "where": "engine"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "Leptonica",
+   "licence": "BSD-2-Clause",
+   "link": "http://www.leptonica.org/",
+   "where": "engine (OCR)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "libpng (macOS)",
+   "version": "1.6",
+   "licence": "libpng-2.0",
+   "link": "http://www.libpng.org/pub/png/libpng.html",
+   "where": "engine (OCR, macOS)"
+  },
+  {
+   "part": "Runtimes and tools",
+   "name": "tessdata_fast (deu, eng, osd)",
+   "licence": "Apache-2.0",
+   "link": "https://github.com/tesseract-ocr/tessdata_fast",
+   "where": "engine (OCR)"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libarchive",
+   "licence": "BSD-2-Clause",
+   "link": "https://libarchive.org/",
+   "where": "libarchive-13.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libtiff",
+   "licence": "libtiff (MIT-like)",
+   "link": "https://libtiff.gitlab.io/libtiff/",
+   "where": "libtiff-6.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "GCC runtime",
+   "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+   "link": "https://gcc.gnu.org/",
+   "where": "libgcc_s_seh-1.dll, libstdc++-6.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "winpthreads",
+   "licence": "MIT AND BSD-3-Clause",
+   "link": "https://www.mingw-w64.org/",
+   "where": "libwinpthread-1.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libb2",
+   "licence": "CC0-1.0",
+   "link": "https://github.com/BLAKE2/libb2",
+   "where": "libb2-1.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "bzip2",
+   "licence": "bzip2-1.0.6",
+   "link": "https://sourceware.org/bzip2/",
+   "where": "libbz2-1.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "OpenSSL",
+   "licence": "Apache-2.0",
+   "link": "https://www.openssl.org/",
+   "where": "libcrypto-3-x64.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "Expat",
+   "licence": "MIT",
+   "link": "https://libexpat.github.io/",
+   "where": "libexpat-1.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libiconv",
+   "licence": "LGPL-2.1-or-later",
+   "link": "https://www.gnu.org/software/libiconv/",
+   "where": "libiconv-2.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "LZ4",
+   "licence": "BSD-2-Clause",
+   "link": "https://lz4.org/",
+   "where": "liblz4.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "XZ Utils (liblzma)",
+   "licence": "0BSD",
+   "link": "https://tukaani.org/xz/",
+   "where": "liblzma-5.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "zlib",
+   "licence": "Zlib",
+   "link": "https://www.zlib.net/",
+   "where": "zlib1.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "Zstandard",
+   "licence": "BSD-3-Clause OR GPL-2.0-only",
+   "link": "https://github.com/facebook/zstd",
+   "where": "libzstd.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "GIFLIB",
+   "licence": "MIT",
+   "link": "https://giflib.sourceforge.net/",
+   "where": "libgif-7.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libjpeg-turbo",
+   "licence": "IJG AND BSD-3-Clause AND Zlib",
+   "link": "https://libjpeg-turbo.org/",
+   "where": "libjpeg-8.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "OpenJPEG",
+   "licence": "BSD-2-Clause",
+   "link": "https://www.openjpeg.org/",
+   "where": "libopenjp2-7.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libpng",
+   "licence": "libpng-2.0",
+   "link": "http://www.libpng.org/pub/png/libpng.html",
+   "where": "libpng16-16.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libwebp",
+   "licence": "BSD-3-Clause",
+   "link": "https://developers.google.com/speed/webp",
+   "where": "libwebp-7.dll, libwebpmux-3.dll, libsharpyuv-0.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "libdeflate",
+   "licence": "MIT",
+   "link": "https://github.com/ebiggers/libdeflate",
+   "where": "libdeflate.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "JBIG-KIT",
+   "licence": "GPL-2.0-or-later",
+   "link": "https://www.cl.cam.ac.uk/~mgk25/jbigkit/",
+   "where": "libjbig-0.dll"
+  },
+  {
+   "part": "Tesseract OCR for Windows (libraries of the UB Mannheim build)",
+   "name": "LERC",
+   "licence": "Apache-2.0",
+   "link": "https://github.com/Esri/lerc",
+   "where": "libLerc.dll"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "de_DE-thorsten-medium",
+   "licence": "see MODEL_CARD",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/2f8dbe0bb0dde986411632bf014a13cdbe6596e7/de/de_DE/thorsten/medium/MODEL_CARD",
+   "where": "engine (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "en_US-lessac-medium",
+   "licence": "see MODEL_CARD and the data set's licence (https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html)",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/2f8dbe0bb0dde986411632bf014a13cdbe6596e7/en/en_US/lessac/medium/MODEL_CARD",
+   "where": "engine (read aloud)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "ms-marco-TinyBERT-L-2-v2",
+   "licence": "model Apache-2.0; ONNX export CC-BY-SA-4.0 (FlashRank, Prithiviraj Damodaran, https://huggingface.co/prithivida/flashrank)",
+   "link": "https://huggingface.co/cross-encoder/ms-marco-TinyBERT-L2-v2",
+   "where": "engine (search)"
+  },
+  {
+   "part": "Models, voices and fonts",
+   "name": "Geist and Geist Mono",
+   "licence": "OFL-1.1",
+   "link": "https://github.com/vercel/geist-font",
+   "where": "desktop app"
+  },
+  {
+   "part": "Docker images",
+   "name": "Debian packages",
+   "licence": "see /usr/share/doc/*/copyright in the image",
+   "link": "https://www.debian.org/",
+   "where": "engine image (among them ffmpeg, poppler-utils, tesseract-ocr)"
+  },
+  {
+   "part": "Docker images",
+   "name": "pip, setuptools, wheel",
+   "licence": "MIT",
+   "link": "https://github.com/pypa",
+   "where": "engine image"
+  },
+  {
+   "part": "Docker images",
+   "name": "nginx",
+   "licence": "BSD-2-Clause",
+   "link": "https://nginx.org/",
+   "where": "web UI image"
+  },
+  {
+   "part": "Docker images",
+   "name": "Alpine packages",
+   "licence": "see https://pkgs.alpinelinux.org/",
+   "link": "https://alpinelinux.org/",
+   "where": "web UI image"
+  }
+ ]
+}

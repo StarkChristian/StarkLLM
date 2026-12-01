@@ -8,7 +8,7 @@ like a normal collection and never sees the difference. What stays readable in t
   docs/encryption-design.md ("what is not protected");
 * the metadata (file name, page, chunk number, source path): filters and citations need it.
 """
-from app.core import chroma_store
+from app.core import chroma_clean, chroma_store
 from app.core.config import settings
 from app.core.protection import protection
 
@@ -56,10 +56,22 @@ class ProtectedCollection:
         return self._write("add", ids, embeddings, metadatas, documents, kwargs)
 
     def upsert(self, ids, embeddings=None, metadatas=None, documents=None, **kwargs):
+        if self._inner.get(ids=ids, include=[], limit=1).get("ids"):
+            self._note_deleted()                            # it replaces text
         return self._write("upsert", ids, embeddings, metadatas, documents, kwargs)
 
     def update(self, ids, embeddings=None, metadatas=None, documents=None, **kwargs):
+        self._note_deleted()                                # replaced text, or a replaced file name
         return self._write("update", ids, embeddings, metadatas, documents, kwargs)
+
+    def delete(self, *args, **kwargs):
+        self._note_deleted()
+        return self._inner.delete(*args, **kwargs)
+
+    @staticmethod
+    def _note_deleted():
+        """ChromaDB leaves deleted and replaced text in its files; the next start removes it (chroma_clean.py)."""
+        chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)
 
     def get(self, *args, **kwargs):
         result = self._inner.get(*args, **kwargs)

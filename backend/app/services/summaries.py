@@ -518,15 +518,9 @@ def _run():
 def _pdf_toc(path):
     from app.services import vault
     try:
-        try:
-            import pymupdf as fitz
-        except ImportError:
-            import fitz
-        with vault.plain_path(path) as readable:
-            doc = fitz.open(readable)
-            toc = [(t.strip(), page) for level, t, page in doc.get_toc(simple=True) if level == 1 and page >= 1 and t.strip()]
-            doc.close()
-        return toc
+        from app.services import pdf_reader
+        with vault.plain_path(path) as readable, pdf_reader.open(readable) as doc:
+            return [(t.strip(), page) for level, t, page in doc.outline() if level == 1 and page >= 1 and t.strip()]
     except Exception as e:
         logger.info(f"No table of contents for {os.path.basename(path)}: {e}")
         return None

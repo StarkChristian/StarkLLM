@@ -76,6 +76,16 @@ data class Notice(
 /** A waiting question the PC has answered meanwhile: the home screen offers to open its chat */
 data class Answered(val id: String, val workspace: Workspace, val chatId: Int, val question: String)
 
+/**
+ * What the app says after an action on the PC. The PC answers "go offline" before it does it (its link to the phone
+ * closes with it), so the phone knows only that the PC accepted it, never that it is offline.
+ */
+@StringRes
+internal fun actionText(name: String, ok: Boolean): Int = when (name) {
+    "go-offline" -> if (ok) R.string.action_offline_started else R.string.action_offline_failed
+    else -> if (ok) R.string.action_backup_done else R.string.action_backup_failed
+}
+
 /** A short confirmation (not an error): the text and its one argument */
 data class Info(@StringRes val text: Int, val arg: String = "")
 
@@ -797,9 +807,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(actionRunning = name, notice = null, info = null) }
             try {
                 val r = a.action(name)
-                _state.update {
-                    it.copy(info = Info(if (name == "go-offline") R.string.action_offline_done else if (r.ok) R.string.action_backup_done else R.string.action_backup_failed))
-                }
+                _state.update { it.copy(info = Info(actionText(name, r.ok))) }
                 if (name != "go-offline") runCatching { _state.update { it.copy(pc = a.pcStatus()) } }
             } catch (e: CancellationException) {
                 throw e
