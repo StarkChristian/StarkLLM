@@ -105,6 +105,21 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    @Test func aPcThatDoesNotAnswerAReadIsGivenUp() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(300))
+        do {
+            _ = try await link.chats(workspaceID: 77)
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .unreachable)
+        }
+        #expect(pc.requests.count == 2, "a read is asked once more")
+        #expect(try await link.hello().pcName == "Demo-PC")
+    }
+
     @Test func moreHeadersAreAskedForEachRequest() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }

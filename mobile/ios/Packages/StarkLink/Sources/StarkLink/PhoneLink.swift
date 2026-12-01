@@ -48,6 +48,11 @@ public actor PhoneLink {
         self.onRouteChanged = onRouteChanged
     }
 
+    /// how long a PC that took a read may take to begin its answer (the screens wait for it); tests make it short
+    var readTimeout: TimeAmount = .seconds(30)
+
+    func setReadTimeout(_ time: TimeAmount) { readTimeout = time }
+
     /// the way the last answer came
     public var route: Route {
         switch current {
@@ -179,8 +184,8 @@ public actor PhoneLink {
                 channel.close(promise: nil)
             }
             outcome.sent()
-            // a large model can take a while before the first word of an answer
-            let timer = channel.eventLoop.scheduleTask(in: .minutes(5)) { channel.close(promise: nil) }
+            // a large model can take a while before the first word of an answer; what only reads does not take that long
+            let timer = channel.eventLoop.scheduleTask(in: request.method == .GET ? readTimeout : .minutes(5)) { channel.close(promise: nil) }
             let responseHead = try await withTaskCancellationHandler {
                 try await headPromise.futureResult.get()
             } onCancel: {

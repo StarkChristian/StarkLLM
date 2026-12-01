@@ -121,6 +121,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
         switch head.uri {
         case "/phone/v1/hello":
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
+        case "/api/v1/chat/sessions/77":
+            break       // a PC that takes the request and does not answer
         case "/phone/v1/forget-me":
             send(context, .forbidden, #"{"error":"not-paired"}"#)
         case "/api/v1/dashboard/inbox/count":
