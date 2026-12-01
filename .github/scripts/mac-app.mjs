@@ -143,9 +143,14 @@ export async function session() {
       return call('POST', `/api/v1/documents/${ws}/upload`, { headers: auth, form });
     },
     indexed: async (ws, id, seconds = 600) => {
+      let last = null;
       const s = await until('the document is indexed', seconds, async () => {
-        const r = await call('GET', `/api/v1/documents/${ws}/documents/${id}/status`, { headers: auth });
-        return /indexed|failed|error/i.test(r.status) && r;
+        last = await call('GET', `/api/v1/documents/${ws}/documents/${id}/status`, { headers: auth });
+        return /indexed|failed|error/i.test(last.status) && last;
+      }).catch(async (e) => {
+        // what the engine and Ollama were doing then
+        const busy = sh('/bin/ps', '-axo', 'pcpu=,rss=,command=').split('\n').filter((l) => /serve_native|ollama/.test(l)).map((l) => l.trim().slice(0, 90)).join(' | ');
+        fail(`${e.message}; its state: ${JSON.stringify(last)}; ${busy}`);
       });
       must(/indexed/i.test(s.status), `the document was not indexed: ${JSON.stringify(s)}`);
     },
