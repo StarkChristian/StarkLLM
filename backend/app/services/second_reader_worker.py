@@ -308,9 +308,7 @@ def read_document(scope: str, document_id: int, entry: dict) -> str:
 
 
 def next_job(db, installed: List[dict], hw: dict, config: dict) -> dict:
-    """What is to be read now: {"scope", "id", "entry" (the model), "old"}; or {"state"}: off, no_model, slow, budget, idle."""
-    if config["mode"] == "off":
-        return {"state": "off"}
+    """What is to be read now: {"scope", "id", "entry" (the model), "old"}; or {"state"}: no_model, slow, budget, idle."""
     entry, _ = choose_model(_preferred(db), installed, hw, config["mode"])
     if entry is None:
         return {"state": "no_model"}

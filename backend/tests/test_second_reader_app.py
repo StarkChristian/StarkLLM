@@ -228,9 +228,9 @@ def test_the_lists_compare_a_letter_once(letter, monkeypatch):
 def test_a_broken_stored_reading_never_stops_the_lists(letter):
     headers, (doc_id,) = letter(BILL)
     with SessionLocal() as db:
-        db.add(models.SecondReading(scope="ws", document_id=doc_id, model="m@1", version=second_reader.VERSION, status="ok", seconds=1.0, result="{broken"))
         db.add(models.SecondReading(scope="ws", document_id=doc_id, model="m@2", version=second_reader.VERSION, status="ok", seconds=1.0,
                                     result=json.dumps({"text": store.fingerprint({1: BILL}), "fields": {"sender": {"nonsense": 1}, "deadlines": [5]}})))
+        db.add(models.SecondReading(scope="ws", document_id=doc_id, model="m@1", version=second_reader.VERSION, status="ok", seconds=1.0, result="{broken"))
         db.commit()
     assert inbox_doc(headers, doc_id)["facts"]["sender"]["value"] == "Hartnell Furniture Ltd"
     assert len(deadlines(headers)) == 1
