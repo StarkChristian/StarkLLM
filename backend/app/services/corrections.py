@@ -325,6 +325,15 @@ INDEX_WORDS = ["ersetz", "orrigiert", "orrektur", "erichtigt", "eplace", "eplaci
                "yerine geç", "üzelt"] + [w for c in DATA for w in DATA[c].get("correction_index", [])]
 
 
+def lists_several(old_text: str, new_text: str) -> bool:
+    """Does old_text name, next to a number the correction new_text names, another number of the same form ("ZW-2026-0614"
+    and "ZW-2026-0588")? Then it is a statement or a reminder about several bills, not the bill that is replaced."""
+    new, old = letter(new_text), letter(old_text)
+    named = new.correction.refs & old.refs if new.correction else set()
+    forms = {_form(r) for r in named}
+    return any(_form(r) in forms for r in old.refs - named - old.customers - new.refs)
+
+
 def replaces_passage(new_text: str, old_text: str) -> bool:
     """For two passages of the index (the chat): does the correction new_text replace the letter old_text is from?
     A passage often lacks the letterhead, so a long number of the old letter is enough by itself."""
