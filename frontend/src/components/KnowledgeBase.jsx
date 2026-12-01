@@ -5,6 +5,7 @@ import EmptyState from './EmptyState';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
+import { indexingError } from '../utils/indexingError';
 import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
 import DialogBox from './DialogBox';
 
@@ -586,7 +587,7 @@ function FolderRow({ folder, token, onRefresh }) {
               </div>
               <StatusBadge status={doc.status} />
               {doc.status === 'failed' && doc.error_message && (
-                <span className={styles.docError} title={doc.error_message}>⚠</span>
+                <span className={styles.docError} title={indexingError(doc.error_message)}>⚠</span>
               )}
               {doc.status === 'indexed' && (
                 <button
