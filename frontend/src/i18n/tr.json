@@ -1218,6 +1218,8 @@
   "The web task was stopped.": "Web görevi durduruldu.",
   "The web task was not finished.": "Web görevi tamamlanmadı.",
   "Web tasks are off while StarkLLM is fully offline": "StarkLLM tamamen çevrimdışıyken web görevleri kapalıdır",
+  "Web tasks and the terminal are not available on the Mac yet.": "Web görevleri ve terminal Mac'te henüz kullanılamıyor.",
+  "Connections that start a program are not available on the Mac yet.": "Bir program başlatan bağlantılar Mac'te henüz kullanılamıyor.",
   "StarkLLM does the task on websites in its own browser window": "StarkLLM görevi kendi tarayıcı penceresinde web sitelerinde yapar",
   "Web task ON": "Web görevi AÇIK",
   "Web task": "Web görevi",

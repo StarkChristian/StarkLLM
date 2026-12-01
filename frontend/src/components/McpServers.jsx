@@ -51,7 +51,8 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
 
   const after = (r) => {
     if (r && r.servers) setServers(r.servers);
-    if (r && r.error) setError(r.error === 'tool-read-only' ? lockedText('read-only') : r.error === 'tool-blocked' ? lockedText('blocked') : r.error === 'tool-changed' ? lockedText('changed') : webTaskErrorText(r.message || r.error));
+    const offHere = r && (r.error === 'not-on-mac' || r.message === 'not-on-mac');
+    if (r && r.error) setError(offHere ? t('Connections that start a program are not available on the Mac yet.') : r.error === 'tool-read-only' ? lockedText('read-only') : r.error === 'tool-blocked' ? lockedText('blocked') : r.error === 'tool-changed' ? lockedText('changed') : webTaskErrorText(r.message || r.error));
     else setError('');
     if (onChange) onChange(r);
   };
