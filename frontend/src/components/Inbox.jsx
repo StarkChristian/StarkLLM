@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine } from 'lucide-react';
+import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanSearch } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
+import SecondReader, { CheckMark } from './SecondReader';
+import { canReadAgain, decisionBody, toCheck } from '../utils/secondReader';
+import { useToast } from './Toast';
 import { replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
@@ -64,6 +67,7 @@ function TitleText({ doc }) {
 
 export default function Inbox({ token, onViewChange, onCountChange, workspace = null, includeKb = false }) {
   const headers = { Authorization: `Bearer ${token}` };
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [error, setError] = useState(false);
   // the dashboard's "All deadlines" link opens this page on the deadlines tab
@@ -115,6 +119,26 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
       body: JSON.stringify({ literal: d.literal, reading }),
     });
     load();
+  };
+  // a value of the second reader: right, or not right
+  const decide = async (doc, item, correct) => {
+    const res = await fetch('/api/v1/second-reader/decision', {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(decisionBody(doc, item, correct)),
+    }).catch(() => null);
+    if (!res || !res.ok) toast.error(t('This could not be saved. Please try again.'));
+    load();
+  };
+  // an older letter, or one read before another model was installed: read by the second reader as soon as it is free
+  const readAgain = async (doc) => {
+    const res = await fetch('/api/v1/second-reader/read', {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: doc.scope, document_id: doc.id }),
+    }).catch(() => null);
+    if (res && res.ok) toast.success(t('The letter is read as soon as the AI model is free.'));
+    else toast.error(t('The second reader is off, or no suitable AI model is installed. See Settings > Second reader for letters.'));
   };
   const allDone = async () => {
     await fetch('/api/v1/dashboard/inbox/done', { method: 'POST', headers });
@@ -199,6 +223,11 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                 <PenLine size={15} /> {t('Reply letter')}
               </button>
             )}
+            {!isEditing && canReadAgain(doc) && (
+              <button className={styles.iconBtn} title={t('Let the AI model on this PC read this letter too')} aria-label={t('Let the AI model on this PC read this letter too')} onClick={() => readAgain(doc)}>
+                <ScanSearch size={15} />
+              </button>
+            )}
             {!isEditing && (
               <button className={styles.iconBtn} title={t('Rename')} onClick={() => setEditing({ key, title: doc.title || suggestedTitle(doc) })}>
                 <Pencil size={15} />
@@ -228,14 +257,16 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
 
         <dl className={styles.facts}>
           {f.type && (<><dt>{t('Kind')}</dt><dd>{factLink(doc, f.type, TYPE_LABEL[f.type.value] || f.type.value)}</dd></>)}
-          {f.sender && (<><dt>{t('From')}</dt><dd>{factLink(doc, f.sender, f.sender.value)}</dd></>)}
-          {f.date && (<><dt>{t('Letter date')}</dt><dd>{factLink(doc, f.date, fmtDate(f.date.value))}</dd></>)}
+          {f.sender && (<><dt>{t('From')}</dt><dd>{factLink(doc, f.sender, f.sender.value)}<CheckMark value={f.sender} /></dd></>)}
+          {f.date && (<><dt>{t('Letter date')}</dt><dd>{factLink(doc, f.date, fmtDate(f.date.value))}<CheckMark value={f.date} /></dd></>)}
           {(f.references || []).slice(0, 4).map((r, i) => (
             <React.Fragment key={`r${i}`}><dt>{REFERENCE_LABEL[r.kind] || t('Reference')}</dt><dd>{factLink(doc, r, r.value)}</dd></React.Fragment>
           ))}
-          {due.length > 0 && (<><dt>{t('Amounts')}</dt><dd className={styles.factList}>{due.map((a, i) => factLink(doc, a, a.value, i))}</dd></>)}
+          {due.length > 0 && (<><dt>{t('Amounts')}</dt><dd className={styles.factList}>{due.map((a, i) => <React.Fragment key={i}>{factLink(doc, a, a.value)}<CheckMark value={a} /></React.Fragment>)}</dd></>)}
           {(f.accounts || []).length > 0 && (<><dt>{t('Bank account')}</dt><dd className={styles.factList}>{f.accounts.map((a, i) => factLink(doc, a, <span className={styles.mono}>{accountLabel(a.kind) ? `${accountLabel(a.kind)} ${a.value}` : a.value}</span>, i))}</dd></>)}
         </dl>
+
+        <SecondReader doc={doc} onOpen={(fact) => open(doc, fact)} onDecide={(item, correct) => decide(doc, item, correct)} />
 
         {datesShown.length > 0 && !doc.suspicious && !doc.replaced && (
           <ul className={styles.dates}>
@@ -252,6 +283,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     {d.amount && <span><bdi>{d.amount}</bdi></span>}
                   </>
                 ))}
+                <CheckMark value={d} />
                 {d.chosen && <ChosenDate date={d} onUndo={() => chooseDate(doc, d, null)} />}
               </li>
             ))}
@@ -353,7 +385,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         <ul className={styles.list}>{shown.map((d) => renderDoc(d))}</ul>
       )}
 
-      {data && tab !== 'deadlines' && <p className={styles.hint}>{t('Found by fixed rules, word for word in your documents. Check the letter before you act on it.')}</p>}
+      {data && tab !== 'deadlines' && <p className={styles.hint}>{t('Found by fixed rules, word for word in your documents. Check the letter before you act on it.')}{docs.some((d) => toCheck(d).length > 0) && ` ${t('What stands under "Please check" was found by the AI model on this PC.')}`}</p>}
 
       {taxPack && <TaxPackDialog token={token} onClose={() => setTaxPack(false)} />}
       {replying && (

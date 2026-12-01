@@ -329,6 +329,40 @@ class DeadlineDone(Base):
     created_at  = Column(DateTime, default=datetime.utcnow)
 
 
+class SecondReading(Base):
+    """What the second reader found in a document (services/second_reader_store.py): one row per document and model. result
+    is JSON with the fingerprint of the text and the checked values, each with its page and line; never the model's own
+    words. status: ok, or why there is nothing (not_letter, long, warned, empty, timeout, bad_answer, failed)."""
+    __tablename__ = "second_readings"
+    __table_args__ = (UniqueConstraint("scope", "document_id", "model", name="uq_second_reading"),)
+
+    id          = Column(Integer, primary_key=True, index=True)
+    scope       = Column(String, nullable=False)                 # "ws" or "kb"
+    document_id = Column(Integer, nullable=False, index=True)
+    model       = Column(String, nullable=False)                 # name@digest
+    version     = Column(Integer, nullable=False)                # second_reader.VERSION
+    status      = Column(String, nullable=False)
+    seconds     = Column(Float, nullable=True)                   # model time of both readings
+    result      = Column(ProtectedText("second_readings.result"), nullable=True)
+    created_at  = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class SecondReadingDecision(Base):
+    """What the user said about a value of the second reader: right (1) or not (0). Until then it is used for no deadline,
+    reminder or calendar entry. key is the value itself (an ISO date, "483.88 EUR", a name, a number)."""
+    __tablename__ = "second_reading_decisions"
+
+    id          = Column(Integer, primary_key=True, index=True)
+    user_id     = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    scope       = Column(String, nullable=False)
+    document_id = Column(Integer, nullable=False, index=True)
+    field       = Column(String, nullable=False)                 # sender, letter_date, amount_due, deadlines, references
+    key         = Column(ProtectedText("second_reading_decisions.key"), nullable=False)
+    correct     = Column(Integer, nullable=False)
+    actor_id    = Column(Integer, nullable=True)                 # who decided (shared workspaces)
+    updated_at  = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class MeetingRecording(Base):
     """A meeting recorded on this PC (services/meetings.py). Its document is the transcript ("[00:12:30] ..."); the
     audio is kept beside it until the user deletes it (audio_path None then: the text stays). summary is the checked
@@ -462,7 +496,8 @@ class WorkspaceActivity(Base):
 from sqlalchemy import delete as _delete, event as _event, select as _select, update as _update  # noqa: E402
 from sqlalchemy.orm import Session as _Session  # noqa: E402
 
-DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, MeetingRecording, MeetingTask)
+DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, SecondReading, SecondReadingDecision, MeetingRecording,
+                   MeetingTask)
 
 
 def _remove_meeting_audio(connection_or_session, condition) -> None:

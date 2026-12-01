@@ -524,6 +524,8 @@ def _dates_block(today: date, dates: list) -> str:
         if d.get("notice"):  # "30 days before 31 March 2027": the date is the last day to give notice, not the end of the contract
             what = (f"LAST DAY TO GIVE NOTICE ({d['notice']['count']} {d['notice']['unit']} before the contract end "
                     f"{d['notice']['base']})")
+        if d.get("check"):
+            what += ", TO BE CHECKED (two readings of the letter disagree; tell the user to check the letter)"
         lines.append(f"- {when.isoformat()} ({when:%a}, {relative_time(when, today)}) {what} | {d['filename']}: \"{d['text'][:170]}\"")
     return (
         "\n═══════════════════════════════════════\n"
