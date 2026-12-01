@@ -110,5 +110,6 @@ test('opening from the tray asks, and only a clear yes opens; closing never asks
   i18n.setLanguage('en');
   assert.strictEqual(await askBeforeOpening({ dialog: dialogAnswering(1), parent: {} }), true);
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  assert.match(main, /if \(!on && !\(await askBeforeOpening\(\{ dialog, parent \}\)\)\) return refreshTrayMenu\(\);/);
+  assert.ok(main.includes('if (opens && !(await askBeforeOpening({ dialog, parent }))) return refreshTrayMenu();'));
+  assert.ok(main.includes("const opens = LEVELS.indexOf(level) < LEVELS.indexOf(guard.level());"));
 });

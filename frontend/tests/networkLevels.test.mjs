@@ -1,7 +1,7 @@
 // The connection level in the page: the stricter one of the engine and the desktop app is in force, the other follows.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readLevel, setLevel, readOffline, stricter, LEVELS, OfflineSwitchError } from '../src/utils/privacy.js';
+import { readLevel, setLevel, readOffline, stricter, isTighter, LEVELS, OfflineSwitchError } from '../src/utils/privacy.js';
 
 const rank = (l) => LEVELS.indexOf(l);
 function setup({ engine = 'connected', app = null, oldEngine = false, refuse = false } = {}) {
@@ -74,4 +74,9 @@ test('setting a level in the desktop app goes through the bridge; an unreachable
 test('a level the page does not know counts as the strictest', () => {
   assert.equal(stricter('later', 'home'), 'later');
   assert.equal(stricter('connected', 'home'), 'home');
+});
+
+test('tighter and looser', () => {
+  for (const a of LEVELS) for (const b of LEVELS) assert.equal(isTighter(a, b), rank(a) > rank(b), `${a} ${b}`);
+  assert.equal(isTighter('connected', 'later'), false, 'a level the page does not know is never opened without a question');
 });

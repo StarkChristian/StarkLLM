@@ -18,7 +18,7 @@ import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
 import HealthBanner from './components/HealthBanner';
-import OfflineBanner, { useOffline } from './components/OfflineBanner';
+import ConnectionSwitch, { useLevel } from './components/ConnectionSwitch';
 import WebTaskBanner from './components/WebTaskBanner';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
@@ -155,7 +155,7 @@ export default function App() {
   const [strayWebTask, setStrayWebTask] = useState(false);
   const webTaskStopRef = useRef(null); // ends the chat's wait for the running task soon (after "Stop" or a closed window)
   const activeChatIdRef = useRef(null);
-  const offline = useOffline(token); // the fully offline switch (Settings > Privacy & network)
+  const { level, atHome, offline } = useLevel(token); // the connection switch above every page; offline: any level but "connected"
   // "Fully offline" turns web tasks off; they stay off when it is turned off again (2.5.0 acceptance test: the
   // "Web task" switch was on again by itself after "Fully offline" was turned off)
   useEffect(() => { if (offline) setUseWebTask(false); }, [offline]);
@@ -1741,7 +1741,7 @@ export default function App() {
 
   // ── Main app layout ──
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div className="app-frame" data-level={level} style={{ display: 'flex', flexDirection: 'column', width: '100vw', height: '100vh', overflow: 'hidden' }}>
       {/* WCAG 2.4.1: the first Tab stop jumps past the sidebar to the page */}
       <a
         href="#main-content"
@@ -1750,7 +1750,7 @@ export default function App() {
       >
         {t('Skip to content')}
       </a>
-      <OfflineBanner offline={offline} onWhatWorks={() => { setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
+      <ConnectionSwitch token={token} level={level} atHome={atHome} onWhatWorks={() => { setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings'); }} />
       <div className="app-row">
       <Sidebar
         workspaces={workspaces}

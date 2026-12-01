@@ -34,6 +34,7 @@ async function engineSet(token, enabled) {
 // ---- the connection levels: connected, home, confidential (backend/app/core/netlevel.py, desktop/netlevel.js) ----
 export const LEVELS = ['connected', 'home', 'confidential'];
 const rank = (level) => (LEVELS.includes(level) ? LEVELS.indexOf(level) : 2);
+export const isTighter = (a, b) => rank(a) > rank(b);
 export const stricter = (a, b) => (rank(a) >= rank(b) ? a : b);
 // the level an engine or app says; one without levels says only "offline", which is confidential
 const levelOf = (s) => (s ? (LEVELS.includes(s.level) ? s.level : s.offline ? 'confidential' : 'connected') : null);

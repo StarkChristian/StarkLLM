@@ -1,0 +1,66 @@
+.bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; flex-shrink: 0;
+  background: var(--bg-secondary, var(--bg-card)); border-bottom: 1px solid var(--border-color); color: var(--text-primary);
+}
+.bar[data-level='home'], .bar[data-level='confidential'] { background: var(--bg-active); border-bottom-color: var(--accent); }
+.text { flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 0.85rem; line-height: calc(1.45 * var(--lh-scale, 1)); }
+.text svg { flex: none; }
+.text > span { flex: 1 1 240px; min-width: 0; }
+.link { background: none; border: 0; padding: 6px; min-height: 32px; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* fill, sign, word, side of the knob and the window frame all say the state; colour alone never does */
+.big {
+  display: flex; align-items: stretch; flex: none; min-width: 290px; max-width: 100%; overflow: hidden; border-radius: 18px;
+  border: 2px solid var(--text-muted); background: var(--bg-card); color: var(--text-primary);
+}
+.big button { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
+.big button:disabled { cursor: progress; }
+.big button:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -4px; border-radius: 14px; }
+.main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; min-height: 60px; padding: 6px 14px; text-align: start; }
+.more { display: grid; place-items: center; width: 48px; flex: none; border-inline-start: 2px solid var(--text-muted) !important; }
+.track { position: relative; flex: none; width: 70px; height: 36px; border-radius: 20px; border: 2px solid currentColor; }
+.knob {
+  position: absolute; top: 2px; inset-inline-start: 2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: currentColor; transition: inset-inline-start 0.18s;
+}
+.knob svg { color: var(--bg-primary); }
+.big[data-level='connected'] .knob { inset-inline-start: 36px; }
+.words { min-width: 0; }
+.word { display: block; font-weight: 800; font-size: 1.05rem; line-height: 1.35; }
+.sub { display: block; font-size: 0.8rem; line-height: 1.4; color: var(--text-secondary); }
+.big[data-level='home'] { border-style: dashed; border-color: var(--accent); background: var(--bg-active); }
+.big[data-level='home'] .more { border-inline-start-style: dashed !important; border-color: var(--accent) !important; }
+.big[data-level='confidential'] { border-color: #8c14fc; background: #8c14fc; color: #fff; }
+.big[data-level='confidential'] .sub { color: #fff; }
+.big[data-level='confidential'] .knob svg { color: #8c14fc; }
+.big[data-level='confidential'] .more { border-color: rgba(255, 255, 255, 0.6) !important; }
+.message { flex: 1 1 100%; margin: 0; font-size: 0.85rem; }
+
+.overlay { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 12px; background: rgba(0, 0, 0, 0.6); }
+.dialog {
+  width: min(540px, 100%); max-height: calc(100vh - 24px); overflow: auto; padding: 22px; border-radius: 18px;
+  background: var(--bg-card-solid, var(--bg-card)); background-color: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-color);
+}
+.dialog h3 { margin: 0 0 8px; }
+.dialog p { margin: 8px 0; }
+.note { color: var(--text-secondary); font-size: 0.85rem; }
+.option {
+  display: flex; gap: 12px; align-items: center; width: 100%; min-height: 60px; margin-top: 10px; padding: 10px 14px; text-align: start; font: inherit;
+  color: var(--text-primary); background: transparent; border: 2px solid var(--text-muted); border-radius: 14px; cursor: pointer;
+}
+.option svg { flex: none; }
+.option span > span { display: block; color: var(--text-secondary); font-size: 0.85rem; }
+.option b { display: block; }
+.option[aria-checked='true'] { border: 4px solid var(--accent); padding: 8px 12px; background: var(--bg-active); }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.buttons button { min-height: 44px; }
+
+@media (max-width: 760px) {
+  .text { flex-basis: 100%; }
+  .text:empty { display: none; }
+  .big { width: 100%; }
+}
+@media (forced-colors: active) {
+  .big, .option { border-color: CanvasText; }
+  .knob { background: CanvasText; forced-color-adjust: none; }
+}
