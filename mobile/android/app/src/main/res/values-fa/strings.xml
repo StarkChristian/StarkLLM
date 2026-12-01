@@ -47,6 +47,8 @@
     <string name="send">ارسال</string>
     <string name="stop">توقف</string>
     <string name="thinking">در حال خواندن اسناد…</string>
+    <string name="answer_stopped">پاسخ متوقف شد.</string>
+    <string name="answer_incomplete">این پاسخ کامل نیست: هنگام نوشتن آن StarkLLM بسته شد یا اتصال پایان یافت.</string>
     <string name="answer_failed">پاسخ نیمه‌کاره قطع شد.</string>
     <string name="answer_sent_waiting">ارسال شد، در انتظار پاسخ…</string>
     <string name="unverified_quotes">StarkLLM این عبارت‌های نقل‌شده را در اسناد پیدا نکرد. پیش از اینکه به آن‌ها تکیه کنید، بررسی‌شان کنید:</string>
@@ -123,7 +125,7 @@
     <string name="actions">کارها روی رایانه</string>
     <string name="action_backup">همین حالا پشتیبان‌گیری کن</string>
     <string name="action_offline">رفتن به حالت کاملاً آفلاین</string>
-    <string name="action_offline_confirm">StarkLLM روی رایانه همهٔ اتصال‌ها را قطع می‌کند، از جمله اتصال به همین گوشی. برای استفادهٔ دوباره از گوشی، آن را روی رایانه دوباره روشن کنید (تنظیمات &gt; حریم خصوصی و شبکه).</string>
+    <string name="action_offline_confirm">StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین گوشی را قطع می‌کند. برای استفادهٔ دوباره از گوشی، آن را روی رایانه دوباره روشن کنید (تنظیمات &gt; حریم خصوصی و شبکه).</string>
     <string name="action_offline_go">آفلاین شود</string>
     <string name="actions_not_allowed">برای شروع پشتیبان‌گیری یا آفلاین کردن StarkLLM از این گوشی، روی رایانه در تنظیمات &gt; گوشی، سطح «مدیریت» را برای آن مجاز کنید.</string>
     <string name="paired_pcs">رایانه‌های جفت‌شده</string>

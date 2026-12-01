@@ -426,7 +426,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadChat(a: StarkApi, chatId: Int) {
         val session = a.session(chatId)
         val lines = session.messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources)) }
+            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources), status = it.status) }
         _state.update { s ->
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s

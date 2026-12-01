@@ -192,12 +192,12 @@ class RealPcTest {
         paired(pc)
         val vm = startApp()
         home(vm)
-        val name = "نامه äöü 手紙 \"1\".pdf"
+        val name = "\u0646\u0627\u0645\u0647 äöü \u624B\u7D19 \"1\".pdf"
         vm.upload(vm.state.value.workspaces!!.first(), name, "abc".toRequestBody("application/pdf".toMediaType()))
         until("sent") { vm.state.value.info?.text == R.string.uploaded }
         val up = pc.uploads.single()
         println("upload name: ${up["name"]} star: ${up["star"]}")
-        assertTrue("$up", up.toString().contains("نامه") && up.toString().contains("手紙"))
+        assertTrue("$up", up.toString().contains("\u0646\u0627\u0645\u0647") && up.toString().contains("\u624B\u7D19"))
         vm.setDone(vm.state.value.deadlines!!.first(), true)
         until("done") { vm.state.value.deadlines!!.first().done && pc.done == 1 }
     }
@@ -260,7 +260,7 @@ class RealPcTest {
         val vm = startApp()
         home(vm)
         newChat(vm)
-        val text = "مهلت کی است؟ 📨 Wann?"
+        val text = "\u0645\u0647\u0644\u062A \u06A9\u06CC \u0627\u0633\u062A\u061F 📨 Wann?"
         assertTrue(vm.ask(text))
         until("answer") { vm.state.value.answeringFor == null && vm.state.value.lines.lastOrNull()?.text?.contains("Wort5") == true }
         assertEquals(listOf(text), pc.questions)
@@ -646,6 +646,7 @@ class RealPcTest {
         until("broke") { vm.state.value.answeringFor == null }
         pass(31); pass(31)
         until("settled") { vm.state.value.queue.isEmpty() && vm.state.value.lines.lastOrNull()?.waiting == false }
+        assertEquals("it does not look whole", "incomplete", vm.state.value.lines.last().status)
         assertEquals(listOf("Lang"), pc.questions)
     }
 

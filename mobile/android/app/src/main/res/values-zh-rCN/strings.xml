@@ -47,6 +47,8 @@
     <string name="send">发送</string>
     <string name="stop">停止</string>
     <string name="thinking">正在阅读文档…</string>
+    <string name="answer_stopped">回答已停止。</string>
+    <string name="answer_incomplete">此回答不完整：在书写过程中 StarkLLM 被关闭或连接中断。</string>
     <string name="answer_failed">回答被中断了。</string>
     <string name="answer_sent_waiting">已发送，正在等待回答…</string>
     <string name="unverified_quotes">StarkLLM 在文档中没有找到这些引用的文字。在依赖它们之前请先核实：</string>
@@ -123,7 +125,7 @@
     <string name="actions">电脑上的操作</string>
     <string name="action_backup">立即备份</string>
     <string name="action_offline">切换为完全离线</string>
-    <string name="action_offline_confirm">电脑上的 StarkLLM 会停止所有连接，包括与这部手机的连接。要再次使用手机，请在电脑上重新开启（设置 &gt; 隐私与网络）。</string>
+    <string name="action_offline_confirm">之后电脑上的 StarkLLM 会拒绝新连接，并断开与这部手机的连接。要再次使用手机，请在电脑上重新开启（设置 &gt; 隐私与网络）。</string>
     <string name="action_offline_go">切换为离线</string>
     <string name="actions_not_allowed">要从这部手机开始备份或将 StarkLLM 切换为离线，请在电脑上的“设置 &gt; 手机”中为它允许“管理”。</string>
     <string name="paired_pcs">已配对的电脑</string>

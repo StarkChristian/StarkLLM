@@ -47,6 +47,8 @@
     <string name="send">Invia</string>
     <string name="stop">Interrompi</string>
     <string name="thinking">Lettura dei documenti…</string>
+    <string name="answer_stopped">La risposta è stata fermata.</string>
+    <string name="answer_incomplete">Questa risposta non è completa: StarkLLM è stato chiuso, o la connessione è terminata, mentre veniva scritta.</string>
     <string name="answer_failed">La risposta si è interrotta.</string>
     <string name="answer_sent_waiting">Inviato, in attesa della risposta…</string>
     <string name="unverified_quotes">StarkLLM non ha trovato queste parole citate nei documenti. Verificatele prima di farvi affidamento:</string>
@@ -123,7 +125,7 @@
     <string name="actions">Azioni sul PC</string>
     <string name="action_backup">Esegui backup ora</string>
     <string name="action_offline">Passa completamente offline</string>
-    <string name="action_offline_confirm">StarkLLM sul PC interrompe ogni connessione, anche con questo telefono. Per usare di nuovo il telefono, riattivatelo sul PC (Impostazioni &gt; Privacy e rete).</string>
+    <string name="action_offline_confirm">StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo telefono. Per usare di nuovo il telefono, riattivatelo sul PC (Impostazioni &gt; Privacy e rete).</string>
     <string name="action_offline_go">Passa offline</string>
     <string name="actions_not_allowed">Per avviare un backup o mettere StarkLLM offline da questo telefono, consentite «gestire» sul PC in Impostazioni &gt; Telefono.</string>
     <string name="paired_pcs">PC associati</string>

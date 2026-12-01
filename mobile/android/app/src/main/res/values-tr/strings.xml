@@ -47,6 +47,8 @@
     <string name="send">Gönder</string>
     <string name="stop">Durdur</string>
     <string name="thinking">Belgeler okunuyor…</string>
+    <string name="answer_stopped">Yanıt durduruldu.</string>
+    <string name="answer_incomplete">Bu yanıt tamamlanmadı: yazılırken StarkLLM kapatıldı veya bağlantı sona erdi.</string>
     <string name="answer_failed">Yanıt yarıda kesildi.</string>
     <string name="answer_sent_waiting">Gönderildi, yanıt bekleniyor…</string>
     <string name="unverified_quotes">StarkLLM alıntılanan bu sözleri belgelerde bulamadı. Bunlara güvenmeden önce kontrol edin:</string>
@@ -123,7 +125,7 @@
     <string name="actions">Bilgisayarda işlemler</string>
     <string name="action_backup">Şimdi yedekle</string>
     <string name="action_offline">Tamamen çevrimdışı yap</string>
-    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bu telefon dahil her bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve ağ).</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu telefonla olan bağlantıyı keser. Telefonu yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve ağ).</string>
     <string name="action_offline_go">Çevrimdışı yap</string>
     <string name="actions_not_allowed">Bu telefondan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
     <string name="paired_pcs">Eşlenen bilgisayarlar</string>

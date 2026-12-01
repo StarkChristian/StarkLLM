@@ -66,7 +66,7 @@ const json = (res, data, status = 200) => { res.writeHead(status, { 'content-typ
       res.write(`Wort${n} `);
       if (n >= words) { clearInterval(timer); save(); res.end(); }
     }, pause);
-    const save = () => { if (!res.saved) { res.saved = true; chat.messages.push({ id: chat.messages.length + 1, role: 'assistant', content: text }); } };
+    const save = () => { if (!res.saved) { res.saved = true; chat.messages.push({ id: chat.messages.length + 1, role: 'assistant', content: text, status: n >= words ? null : 'incomplete' }); } };
     // a PC without the answer contract saves what was written so far when the phone is gone
     res.on('close', () => { clearInterval(timer); save(); });
   }

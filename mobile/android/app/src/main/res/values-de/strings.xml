@@ -47,6 +47,8 @@
     <string name="send">Senden</string>
     <string name="stop">Stopp</string>
     <string name="thinking">Dokumente werden gelesen…</string>
+    <string name="answer_stopped">Die Antwort wurde angehalten.</string>
+    <string name="answer_incomplete">Diese Antwort ist nicht vollständig: StarkLLM wurde geschlossen oder die Verbindung endete, während sie geschrieben wurde.</string>
     <string name="answer_failed">Die Antwort wurde abgebrochen.</string>
     <string name="answer_sent_waiting">Gesendet, die Antwort folgt…</string>
     <string name="unverified_quotes">StarkLLM hat diese zitierten Worte in den Dokumenten nicht gefunden. Prüfen Sie sie, bevor Sie sich darauf verlassen:</string>
@@ -123,7 +125,7 @@
     <string name="actions">Aktionen auf dem PC</string>
     <string name="action_backup">Jetzt sichern</string>
     <string name="action_offline">Vollständig offline schalten</string>
-    <string name="action_offline_confirm">StarkLLM auf dem PC beendet jede Verbindung, auch zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
+    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
     <string name="action_offline_go">Offline schalten</string>
     <string name="actions_not_allowed">Um vom Telefon aus eine Sicherung zu starten oder StarkLLM offline zu schalten, erlauben Sie auf dem PC unter Einstellungen &gt; Telefon „verwalten“.</string>
     <string name="paired_pcs">Gekoppelte PCs</string>
