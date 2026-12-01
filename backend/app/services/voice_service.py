@@ -2,6 +2,7 @@ import os
 import re
 import logging
 from app.core import netguard
+from app.core import onnx_quiet
 import subprocess
 import sys
 from typing import Optional
@@ -58,7 +59,7 @@ def voice_for_language(language: Optional[str]) -> str:
 def piper_command() -> list:
     """Piper through the Python that runs the engine. The `piper` program of the Docker image is the same module, but
     the engine without Docker has no Scripts folder and its Python is not on PATH."""
-    return [sys.executable, "-m", "piper"]
+    return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper"]
 
 
 class VoiceService:
@@ -75,6 +76,7 @@ class VoiceService:
             try:
                 # imported here, not at the top: faster_whisper loads ctranslate2 and PyAV (native libraries). If one
                 # of them cannot load (Windows blocked it, a missing runtime), only voice input fails, not the engine.
+                onnx_quiet.quiet()
                 from faster_whisper import WhisperModel
                 try:
                     # the model is on this PC after its first download: then nothing is fetched at all

@@ -25,6 +25,7 @@ services:
       # Security & Privacy: Disable telemetry globally
       - HF_HUB_DISABLE_TELEMETRY=1
       - DO_NOT_TRACK=1
+      - ORT_DISABLE_TELEMETRY=1
       - ANONYMIZED_TELEMETRY=False
       - RAGAS_DO_NOT_TRACK=true
       - HOST_KB_PATH=${HOST_KB_PATH:-knowledge_base_data (inside the StarkLLM project folder)}

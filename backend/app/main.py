@@ -1,3 +1,4 @@
+from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 import logging
 
 from fastapi import FastAPI, Request, HTTPException
