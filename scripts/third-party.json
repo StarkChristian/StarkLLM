@@ -350,15 +350,15 @@
   {
    "part": "Models, voices and fonts",
    "name": "de_DE-thorsten-medium",
-   "licence": "see MODEL_CARD",
-   "link": "https://huggingface.co/rhasspy/piper-voices/blob/2f8dbe0bb0dde986411632bf014a13cdbe6596e7/de/de_DE/thorsten/medium/MODEL_CARD",
+   "licence": "voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/4564f994a916fb1ff316c1024ecabd80283247ab/de/de_DE/thorsten/medium/MODEL_CARD",
    "where": "engine (read aloud)"
   },
   {
    "part": "Models, voices and fonts",
-   "name": "en_US-lessac-medium",
-   "licence": "see MODEL_CARD and the data set's licence (https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html)",
-   "link": "https://huggingface.co/rhasspy/piper-voices/blob/2f8dbe0bb0dde986411632bf014a13cdbe6596e7/en/en_US/lessac/medium/MODEL_CARD",
+   "name": "en_US-mike-medium",
+   "licence": "voice data and base voice CC0-1.0 (see MODEL_CARD); voice collection MIT",
+   "link": "https://huggingface.co/rhasspy/piper-voices/blob/4564f994a916fb1ff316c1024ecabd80283247ab/en/en_US/mike/medium/MODEL_CARD",
    "where": "engine (read aloud)"
   },
   {

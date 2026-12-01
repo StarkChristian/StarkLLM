@@ -158,6 +158,12 @@
     <string name="theme_matrix">كود ماتريكس</string>
     <string name="theme_stars">ليلة مرصّعة بالنجوم</string>
     <string name="theme_system">تلقائي</string>
+    <string name="calendar">التقويم</string>
+    <string name="calendar_auto">تلقائي حسب اللغة</string>
+    <string name="calendar_gregory">الميلادي</string>
+    <string name="calendar_persian">الهجري الشمسي (إيران وأفغانستان)</string>
+    <string name="calendar_islamic">الهجري القمري</string>
+    <string name="calendar_hint">تقويم التواريخ التي يكتبها StarkLLM. تبقى لغتك ومستنداتك كما هي.</string>
     <string name="appearance">المظهر</string>
     <string name="nav_guide">المساعدة والدليل</string>
     <string name="lucy">Lucy، روبوت StarkLLM</string>
