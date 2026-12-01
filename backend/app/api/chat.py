@@ -34,6 +34,7 @@ from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
+from app.services import model_choice
 from app.services import household
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
@@ -1340,6 +1341,11 @@ async def chat(
 
         # ---- Determine active model early for routing
         model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
+        wanted_model = model_name
+        if not req.compare and (req.provider or "ollama") == "ollama" and not req.base_url:
+            # the chosen model is not installed (any more): the best installed one answers, and the answer says so
+            model_name = await asyncio.to_thread(
+                lambda: model_choice.for_request(wanted_model, llm_service.get_detailed_models()))
 
         # ---- Intent Classification (Routing)
         is_rag_intent = False
@@ -2194,8 +2200,6 @@ LANGUAGE & WRITING QUALITY
             options["top_p"] = req.top_p
         if req.max_tokens is not None:
             options["num_predict"] = req.max_tokens
-            
-        model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -2220,6 +2224,13 @@ LANGUAGE & WRITING QUALITY
         # answer that fails is not saved as a notice alone
         _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
                                          (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+        if model_name != wanted_model:
+            _line = model_choice.notice(wanted_model, model_name,
+                                        (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+            # once in a chat, not in front of every answer
+            if not any((c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
+                    models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")):
+                _notice = _line + _notice
         _valid = {by for by, _ in replaced_named.values()}
 
         if req.stream:
