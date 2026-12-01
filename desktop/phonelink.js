@@ -169,7 +169,7 @@ function send(res, status, body) {
  * relayUrl: the StarkLLM relay for phones away from home (docs/phone-away.md); createRelay: phone-relay.js (tests).
  * createDirect: phone-direct.js (the direct way for phones away from home, the relay stays the fallback); portMapper:
  * port-map.js (a port on the home router, only when the user turns it on); directListenHost: where that port listens.
- * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets.
+ * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection, network_level); no secrets.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
  */
 function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
@@ -656,7 +656,8 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       } catch (e) {
         log(`phone link: status (${e.message})`);
       }
-      return send(res, 200, { pc_name: pcName, version, level, actions: atLeast(level, 'manage') ? PHONE_ACTIONS : [], ...pc });
+      // what the link itself says about this phone comes last: nothing the app adds can take its place
+      return send(res, 200, { ...pc, pc_name: pcName, version, level, actions: atLeast(level, 'manage') ? PHONE_ACTIONS : [] });
     }
     const action = url.pathname.match(/^\/phone\/v1\/actions\/([a-z-]{1,40})$/);
     if (action && req.method === 'POST') {
