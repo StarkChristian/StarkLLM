@@ -53,6 +53,8 @@ function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
     let out = '';
     let err = '';
     const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, STEP_MINUTES * 60 * 1000);
+    // the level was closed: the installation ends
+    if (handle && handle.signal) handle.signal.addEventListener('abort', () => { try { child.kill(); } catch (e) { /* gone */ } }, { once: true });
     child.stdout.on('data', (b) => { out = (out + b.toString('utf8')).slice(-20000); });
     child.stderr.on('data', (b) => { err = (err + b.toString('utf8')).slice(-20000); });
     child.on('error', (e) => { clearTimeout(timer); if (handle) handle.fail(e); reject(new Error(`could not start ${path.basename(step.command)}: ${e.message}`)); });

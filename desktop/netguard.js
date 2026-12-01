@@ -75,6 +75,9 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
   const localCounts = {};
   const announced = new Map(); // url -> open begin() calls (main-process requests already recorded)
   let nextId = 1;
+  // transfers that run: closing the level ends those it refuses. id -> { feature, host, controller, done }
+  const live = new Map();
+  let lastStopped = [];
   const statePath = dir && path.join(dir, 'privacy.json');
   const logPath = dir && path.join(dir, 'network-log.jsonl');
 
@@ -96,6 +99,25 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     let zone = classify(host);
     if (zone === 'lan' && atHome(host)) zone = 'home';
     return !netlevel.allows(level, zone, feature);
+  }
+
+  function watch(feature, host) {
+    if (classify(host) === 'this_pc') return null;
+    const item = { feature, host, controller: new AbortController(), done: false };
+    live.set(nextId++, item);
+    // an answer whose body may still be read stays in the list after its headers (done); the oldest of these go first
+    if (live.size > 200) for (const [id, i] of live) if (i.done) { live.delete(id); if (live.size <= 200) break; }
+    return item;
+  }
+  function stopRefused() {
+    const stopped = [];
+    for (const [id, i] of live) {
+      if (!refused(i.feature, i.host)) continue;
+      live.delete(id);
+      i.controller.abort(new OfflineError(i.host, i.feature));
+      if (!i.done) stopped.push(i.feature);
+    }
+    return [...new Set(stopped)].sort();
   }
 
   function readAll() {
@@ -156,8 +178,11 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       if (!netlevel.LEVELS.includes(value)) throw new TypeError(`unknown connection level: ${value}`);
       level = value;
       saveState();
+      lastStopped = stopRefused();
       return level;
     },
+    // the features whose running transfers the last change of the level ended
+    lastStopped: () => lastStopped.slice(),
     hasAsked: () => asked,
     markAsked() {
       asked = true;
@@ -229,14 +254,18 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         if (n > 0) announced.set(key, n); else announced.delete(key);
       };
       const entry = guard.record({ feature, host, purpose, scheme: u.protocol.replace(':', ''), port: u.port ? Number(u.port) : null, method, bytes_out: bytesOut, bytes_in: null, via: via ? 'local Ollama' : '' });
+      const item = watch(feature, host);
       const done = (patch) => {
         release();
+        if (item) item.done = true;
         if (entry) append({ ...entry, ...patch });
       };
+      const cut = () => Boolean(item && item.controller.signal.aborted);
       return {
         entry,
+        signal: item ? item.controller.signal : undefined, // aborted when the level is closed
         finish: ({ status = null, bytesIn = null } = {}) => done({ status, bytes_in: bytesIn }),
-        fail: (e) => done({ outcome: 'error', error: String((e && e.message) || e).slice(0, 200) })
+        fail: (e) => done(cut() ? { outcome: 'cut', error: 'offline mode' } : { outcome: 'error', error: String((e && e.message) || e).slice(0, 200) })
       };
     },
 
@@ -256,7 +285,8 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       return async (url, opts = {}) => {
         const h = guard.begin(feature, url, purpose, { method: (opts && opts.method) || 'GET', bytesOut: opts && typeof opts.body === 'string' ? opts.body.length : 0 });
         try {
-          const res = await fetchFn(url, opts);
+          const signal = h.signal && opts && opts.signal ? AbortSignal.any([h.signal, opts.signal]) : h.signal;
+          const res = await fetchFn(url, signal ? { ...opts, signal } : opts);
           h.finish({ status: res.status, bytesIn: Number(res.headers && res.headers.get && res.headers.get('content-length')) || null });
           return res;
         } catch (e) {

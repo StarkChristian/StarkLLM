@@ -59,6 +59,7 @@ FEATURES: Dict[str, str] = {
     "ocr_language_pack": "Download of one OCR language file the user asked for in Settings",
     "reranker_model_download": "One-time download of the search reranker model the user asked for in Settings",
     "mail_import": "Check of the e-mail account the user added for letters (attachments only, read-only)",
+    "ollama": "The AI engine (Ollama) on another device, as set in the engine's configuration",
     "unattributed": "A connection that did not go through StarkLLM's network layer",
 }
 
@@ -78,6 +79,7 @@ class OfflineBlocked(requests.exceptions.ConnectionError):
 # ---------------------------------------------------------------------------------------------------------------
 _lock = threading.RLock()
 _state: Optional[Dict] = None
+_last_stopped: List[str] = []
 
 
 def _state_path() -> str:
@@ -162,7 +164,13 @@ def set_level(value: str, set_by: Optional[int] = None, only_tighter: bool = Fal
             state["set_by"] = None
         state["level"] = value
         _save_state()
+        _last_stopped[:] = _stop_refused() if new > old else []
         return value
+
+
+def last_stopped() -> List[str]:
+    """The features whose running transfers the last change of the level ended."""
+    return list(_last_stopped)
 
 
 def may_open(value: str, account: int) -> bool:
@@ -197,8 +205,11 @@ def reset_for_tests() -> None:
     with _lock:
         _state = None
         _local_counts = {}
+        _last_stopped.clear()
+        _connected.clear()
         _names.clear()
         _this_pc_cache.update(ips=set(), at=0.0)
+        _ollama_cache.update(name=None)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -207,6 +218,8 @@ def reset_for_tests() -> None:
 _real_getaddrinfo = socket.getaddrinfo
 _real_connect = socket.socket.connect
 _real_connect_ex = socket.socket.connect_ex
+_real_sendto = socket.socket.sendto
+_real_sendmsg = getattr(socket.socket, "sendmsg", None)  # not on Windows
 _this_pc_cache: Dict = {"ips": set(), "at": 0.0}
 _names: Dict[str, str] = {}  # ip -> the name it was resolved from, to say a host instead of a number in the log
 
@@ -219,9 +232,58 @@ def _ollama_host() -> str:
         return ""
 
 
+FIXED_NAMES = frozenset({"localhost", "host.docker.internal", "ip6-localhost", "127.0.0.1", "::1", "0.0.0.0", ""})
+LOCAL_NAMES = (".local", ".lan", ".internal", ".home.arpa")
+_ollama_cache: Dict = {"name": None, "at": 0.0, "ips": set(), "here": True}
+
+
+def _own_ips() -> set:
+    """The addresses of this PC's network cards, as far as its name tells them."""
+    try:
+        return {info[4][0] for info in _real_getaddrinfo(socket.gethostname(), None)}
+    except OSError:
+        return set()
+
+
+def _here(name: str, ips: set, own: set) -> bool:
+    """Is the configured Ollama on this PC? Yes for loopback, the Docker host, an address of this PC, and for an
+    engine in a container a neighbour on Docker's own network (an Ollama container, the bridge to the PC)."""
+    if name in FIXED_NAMES or name.endswith(".localhost"):
+        return True
+
+    def here(ip: str) -> bool:
+        try:
+            a = ipaddress.ip_address(ip.split("%")[0])
+        except ValueError:
+            return False
+        return a.is_loopback or ip in own or (a.version == 4 and a in _DOCKER_NET and os.path.exists("/.dockerenv"))
+    return bool(ips) and all(here(ip) for ip in ips)
+
+
+_DOCKER_NET = ipaddress.ip_network("172.16.0.0/12")
+
+
+def _internet_name(name: str) -> bool:
+    return "." in name and not _is_number(name) and not name.endswith(LOCAL_NAMES)
+
+
+def _ollama_place() -> Dict:
+    """Where the configured Ollama is: {"here": on this PC, "ips": the addresses its name leads to}; kept for a minute."""
+    name, now = _ollama_host(), time.monotonic()
+    if _ollama_cache.get("name") != name or now - _ollama_cache["at"] > 60:
+        ips = set()
+        # a name of the internet is not on this PC, and while closed it is not even looked up
+        if name and name not in FIXED_NAMES and not (is_offline() and _internet_name(name)):
+            try:
+                ips = {info[4][0] for info in _real_getaddrinfo(name, None)}
+            except OSError:
+                pass
+        _ollama_cache.update(name=name, at=now, ips=ips, here=_here(name, ips, _own_ips() if ips else set()))
+    return _ollama_cache
+
+
 def _this_pc_names() -> set:
-    names = {"localhost", "host.docker.internal", "ip6-localhost", "127.0.0.1", "::1", "0.0.0.0", ""}
-    names.add(_ollama_host())
+    names = set(FIXED_NAMES)
     try:
         names.add(socket.gethostname().lower())
     except OSError:
@@ -236,14 +298,12 @@ def _this_pc_ips() -> set:
     if now - _this_pc_cache["at"] < 60 and _this_pc_cache["ips"]:
         return _this_pc_cache["ips"]
     ips = set()
-    for name in ("host.docker.internal", _ollama_host()):
-        if not name:
-            continue
-        try:
-            for info in _real_getaddrinfo(name, None):
-                ips.add(info[4][0])
-        except OSError:
-            pass
+    try:
+        ips = {info[4][0] for info in _real_getaddrinfo("host.docker.internal", None)}
+    except OSError:
+        pass
+    if _ollama_place()["here"]:
+        ips |= _ollama_place()["ips"]
     _this_pc_cache.update(ips=ips, at=now)
     return ips
 
@@ -251,12 +311,17 @@ def _this_pc_ips() -> set:
 def classify(host: str) -> str:
     """"this_pc" (never counted as outgoing), "lan" (another device on the local network) or "internet"."""
     h = (host or "").strip("[]").lower()
-    if h in _this_pc_names() or h.endswith(".localhost"):
+    if h in FIXED_NAMES or h in _this_pc_names() or h.endswith(".localhost"):
         return "this_pc"
+    if h == _ollama_host():
+        place = _ollama_place()
+        if place["here"]:
+            return "this_pc"
+        h = next(iter(sorted(place["ips"])), h)  # on another machine: where its name leads
     try:
         ip = ipaddress.ip_address(h.split("%")[0])
     except ValueError:
-        return "lan" if h.endswith((".local", ".lan", ".internal", ".home.arpa")) else "internet"
+        return "lan" if h.endswith(LOCAL_NAMES) else "internet"
     if ip.is_loopback or h in _this_pc_ips():
         return "this_pc"
     if ip.is_private or ip.is_link_local:
@@ -392,20 +457,28 @@ def _body_size(kw: Dict) -> int:
 
 
 def _in_flight(feature: str, host: str):
+    # (feature, where the data really goes): the socket layer keeps it for every connection opened meanwhile
     token = _ctx.set((feature, host))
     return token
 
 
-def _count_stream(resp, entry: Dict) -> None:
-    """A streamed answer (chat, model download) is counted while it is read; the finished entry replaces the first."""
-    if not isinstance(resp, requests.Response) or not entry.get("id"):
+def _count_stream(resp, entry: Dict, feature: str = "", target: str = "") -> None:
+    """A streamed answer (chat, model download) is counted while it is read; the finished entry replaces the first.
+    When the level is closed meanwhile, the reader gets OfflineBlocked at once, not a stream that just ends."""
+    if not isinstance(resp, requests.Response) or not (entry.get("id") or classify(target) != "this_pc"):
         return
     total = {"n": 0}
 
     def finish():
-        if entry.get("bytes_in") != total["n"]:
+        if entry.get("id") and (entry.get("bytes_in") != total["n"] or entry.get("outcome") == "cut"):
             entry["bytes_in"] = total["n"]
             _append(entry)
+
+    def stop_if_refused(cause=None):
+        if refused(target, feature):
+            entry.update(outcome="cut", error="offline mode")
+            resp.close()
+            raise OfflineBlocked(target, feature) from cause
 
     def wrap(name):
         orig = getattr(resp, name, None)
@@ -415,8 +488,15 @@ def _count_stream(resp, entry: Dict) -> None:
         def counted(*a, **k):
             try:
                 for chunk in orig(*a, **k):
+                    stop_if_refused()
                     total["n"] += len(chunk)
                     yield chunk
+                stop_if_refused()  # an end that came from closing is not the end of the answer
+            except OfflineBlocked:
+                raise
+            except Exception as e:
+                stop_if_refused(e)
+                raise
             finally:
                 finish()
         setattr(resp, name, counted)
@@ -425,9 +505,10 @@ def _count_stream(resp, entry: Dict) -> None:
     wrap("iter_content")
 
 
-def request(method: str, url: str, *, feature: str, purpose: str = "", via: str = "", **kw):
+def request(method: str, url: str, *, feature: str, purpose: str = "", via: str = "", acts_for: str = "", **kw):
     """requests.<method>(url, **kw) with the recording and the offline rule. ``via`` names a destination that a local
-    service contacts for us (the local Ollama pulling a model from its registry)."""
+    service contacts for us (the local Ollama pulling a model from its registry). ``acts_for`` does the same for a
+    request that was checked and recorded before (check_model): it is only ended when the level is closed."""
     host, port, scheme = _host_port(url)
     shown = via or host  # where the data really goes
     if via:
@@ -436,16 +517,20 @@ def request(method: str, url: str, *, feature: str, purpose: str = "", via: str 
         record(feature, shown, purpose=purpose, scheme=scheme, port=port, method=method, outcome="blocked", bytes_out=0,
                error="offline mode")
         raise OfflineBlocked(shown, feature)
-    token = _in_flight(feature, shown)
+    target = acts_for or shown
+    token = _in_flight(feature, target)
     started = record(feature, shown, purpose=purpose, scheme=scheme, port=port, method=method, bytes_out=_body_size(kw),
                      bytes_in=None, via="local Ollama" if via else "")
     try:
         fn = getattr(requests, method.lower(), None) or (lambda u, **k: requests.request(method, u, **k))
         resp = fn(url, **kw)
     except Exception as e:
+        cut = refused(target, feature)
         if started.get("id"):
-            started.update(outcome="error", error=f"{type(e).__name__}: {e}"[:200])
+            started.update(outcome="cut" if cut else "error", error="offline mode" if cut else f"{type(e).__name__}: {e}"[:200])
             _append(started)
+        if cut and not isinstance(e, OfflineBlocked):
+            raise OfflineBlocked(target, feature) from e
         raise
     finally:
         _ctx.reset(token)
@@ -459,13 +544,15 @@ def request(method: str, url: str, *, feature: str, purpose: str = "", via: str 
                 record(feature, nh.lower(), purpose=(purpose or FEATURES.get(feature, "")) + " (redirect)",
                        scheme=urlparse(nxt).scheme, method="GET", bytes_in=None)
         if kw.get("stream"):
-            _count_stream(resp, started)
+            _count_stream(resp, started, feature, target)
         else:
             try:
                 started["bytes_in"] = int(resp.headers.get("Content-Length") or len(resp.content))
             except Exception:
                 started["bytes_in"] = None
         _append(started)
+    elif kw.get("stream"):
+        _count_stream(resp, started, feature, target)
     return resp
 
 
@@ -493,9 +580,12 @@ def external(feature: str, host: str, *, purpose: str = "", scheme: str = "https
     try:
         yield entry
     except Exception as e:
+        cut = refused(host, feature)
         if entry.get("id"):
-            entry.update(outcome="error", error=f"{type(e).__name__}: {e}"[:200])
+            entry.update(outcome="cut" if cut else "error", error="offline mode" if cut else f"{type(e).__name__}: {e}"[:200])
             _append(entry)
+        if cut and not isinstance(e, OfflineBlocked):
+            raise OfflineBlocked(host, feature) from e
         raise
     finally:
         _ctx.reset(token)
@@ -560,9 +650,12 @@ def imap(host: str, port: int, *, security: str, feature: str = "mail_import", p
             conn.starttls(ssl_context=ctx)
         yield conn
     except Exception as e:
+        cut = refused(host, feature)
         if entry.get("id"):
-            entry.update(outcome="error", error=f"{type(e).__name__}: {e}"[:200])
+            entry.update(outcome="cut" if cut else "error", error="offline mode" if cut else f"{type(e).__name__}: {e}"[:200])
             _append(entry)
+        if cut and not isinstance(e, OfflineBlocked):
+            raise OfflineBlocked(host, feature) from e
         raise
     finally:
         if conn is not None:
@@ -576,7 +669,7 @@ def imap(host: str, port: int, *, security: str, feature: str = "mail_import", p
 # ---------------------------------------------------------------------------------------------------------------
 # second line of defence: the socket layer
 # ---------------------------------------------------------------------------------------------------------------
-def _guard_address(sock, address) -> None:
+def _guard_address(sock, address, again: bool = False) -> None:
     if sock.family not in (socket.AF_INET, socket.AF_INET6) or not isinstance(address, tuple):
         return
     host = str(address[0])
@@ -584,16 +677,71 @@ def _guard_address(sock, address) -> None:
         return
     name = _names.get(host, host)
     if refused(host, (_ctx.get() or ("",))[0]):
+        if again:
+            sock.close()
         record("unattributed", name, purpose="Blocked at the socket layer", port=address[1], outcome="blocked",
                error="offline mode")
         raise OfflineBlocked(name, "unattributed")
-    if _ctx.get() is None:
+    if _ctx.get() is None and not again:
         record("unattributed", name, purpose=FEATURES["unattributed"], port=address[1])
+
+
+# The connections that are open, so that closing the level can end them: file number -> (address, feature, host). TLS
+# takes the number over from the plain socket, so the number is kept, not the object; the address is compared before
+# anything is done with it, so a number that was used again for something else is left alone.
+_connected: Dict[int, tuple] = {}
+
+
+def _is_number(host) -> bool:
+    try:
+        ipaddress.ip_address(str(host).split("%")[0])
+        return True
+    except ValueError:
+        return False
+
+
+def _remember(sock, address) -> None:
+    if sock.family not in (socket.AF_INET, socket.AF_INET6) or not isinstance(address, tuple):
+        return
+    feature, host = _ctx.get() or ("", _names.get(str(address[0]), str(address[0])))
+    if classify(host) != "this_pc":
+        with _lock:
+            _connected[sock.fileno()] = (address, feature, host)
+
+
+def _stop_refused() -> List[str]:
+    """Ends the open connections the level in force refuses. A reader that waits for data gets an error at once; the
+    wrappers above turn it into OfflineBlocked. Returns the features that were ended."""
+    with _lock:
+        hit = [(fd, *entry) for fd, entry in _connected.items() if refused(entry[2], entry[1])]
+        for fd, *_ in hit:
+            _connected.pop(fd, None)
+    stopped = []
+    for fd, address, feature, host in hit:
+        try:
+            s = socket.socket(fileno=fd)
+        except OSError:
+            continue  # closed long ago
+        try:
+            peer = s.getpeername()
+            if peer[1] == address[1] and (peer[0] == str(address[0]) or not _is_number(address[0])):
+                s.shutdown(socket.SHUT_RDWR)
+                stopped.append(feature or "unattributed")
+        except OSError:
+            pass  # not connected any more
+        finally:
+            s.detach()  # it belongs to whoever opened it
+    return sorted(set(stopped))
 
 
 def _guarded_connect(self, address):
     _guard_address(self, address)
-    return _real_connect(self, address)
+    try:
+        result = _real_connect(self, address)
+    finally:
+        _remember(self, address)
+    _guard_address(self, address, again=True)  # closed while it was connecting
+    return result
 
 
 def _guarded_connect_ex(self, address):
@@ -601,7 +749,23 @@ def _guarded_connect_ex(self, address):
         _guard_address(self, address)
     except OfflineBlocked:
         return 111  # ECONNREFUSED: what connect_ex reports instead of raising
-    return _real_connect_ex(self, address)
+    result = _real_connect_ex(self, address)
+    _remember(self, address)
+    return result
+
+
+# a datagram needs no connect()
+def _guarded_sendto(self, data, *args):
+    if args:
+        _guard_address(self, args[-1])
+    return _real_sendto(self, data, *args)
+
+
+def _guarded_sendmsg(self, buffers, ancdata=(), flags=0, address=None):
+    if address is None:
+        return _real_sendmsg(self, buffers, ancdata, flags)
+    _guard_address(self, address)
+    return _real_sendmsg(self, buffers, ancdata, flags, address)
 
 
 def _guarded_getaddrinfo(host, *args, **kwargs):
@@ -629,6 +793,9 @@ def install() -> None:
         return
     socket.socket.connect = _guarded_connect
     socket.socket.connect_ex = _guarded_connect_ex
+    socket.socket.sendto = _guarded_sendto
+    if _real_sendmsg:
+        socket.socket.sendmsg = _guarded_sendmsg
     socket.getaddrinfo = _guarded_getaddrinfo
     _installed = True
 
@@ -637,5 +804,8 @@ def uninstall() -> None:
     global _installed
     socket.socket.connect = _real_connect
     socket.socket.connect_ex = _real_connect_ex
+    socket.socket.sendto = _real_sendto
+    if _real_sendmsg:
+        socket.socket.sendmsg = _real_sendmsg
     socket.getaddrinfo = _real_getaddrinfo
     _installed = False

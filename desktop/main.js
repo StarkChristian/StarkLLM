@@ -18,7 +18,7 @@ const i18n = require('./i18n');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
-const { askOfflineChoice } = require('./offline-choice');
+const { askOfflineChoice, askBeforeOpening } = require('./offline-choice');
 const { desktopKey, setEngineLevel, switchLevel } = require('./engine-offline');
 const { LEVELS } = require('./netlevel');
 const { createPhoneLink } = require('./phonelink');
@@ -160,12 +160,12 @@ function initApp() {
   ipcMain.handle('privacy:set-offline', async (event, on) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     const r = await switchAppAndEngineOffline(Boolean(on), 'settings');
-    return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail };
+    return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail, stopped: r.stopped };
   });
   ipcMain.handle('privacy:set-level', async (event, level) => {
     if (!fromApp(event) || !LEVELS.includes(level)) return { error: 'not allowed' };
     const r = await switchAppAndEngineLevel(level, 'settings');
-    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail };
+    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail, stopped: r.stopped };
   });
   ipcMain.handle('privacy:log', (event, limit) => (fromApp(event) ? guard.list(Math.min(Number(limit) || 500, 5000)) : { error: 'not allowed' }));
   ipcMain.handle('privacy:clear-log', (event) => {
@@ -818,6 +818,7 @@ async function switchAppAndEngineLevel(level, from) {
     apiUrl: apiUrl(), key: desktopKey(engineSecret()), level: value, tighten
   });
   const r = await switchLevel({ guard, level, setEngine });
+  if (r.level === 'connected') mcp.startAgain(); // the tool servers that ran before it was closed
   logLine(`connection level: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   applyOffline();
   refreshTrayMenu();
@@ -899,7 +900,12 @@ function refreshTrayMenu() {
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
       click: (item) => {
-        switchAppAndEngineOffline(item.checked, 'tray menu').catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
+        const on = item.checked;
+        (async () => {
+          const parent = mainWindow && !mainWindow.isDestroyed() && mainWindow.isVisible() ? mainWindow : null;
+          if (!on && !(await askBeforeOpening({ dialog, parent }))) return refreshTrayMenu(); // the mark goes back
+          return switchAppAndEngineOffline(on, 'tray menu');
+        })().catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
       }
     },
     ...(process.platform === 'win32' ? [{

@@ -119,6 +119,13 @@ rules are in `backend/app/core/netlevel.py` and `desktop/netlevel.js`; one table
   confirms one yet, so for now home refuses the same as confidential, and the settings do not offer it.
 - If the app and the engine differ, the stricter one wins. Closing further is for every account (and for a phone at
   "manage"); opening is for the administrator and for the account that closed that step, or the desktop app.
+- Closing ends what already runs: downloads, streamed answers of online providers and of Ollama cloud models, requests
+  that wait, mail connections, installations, the StarkLLM browser window, tool servers. The list of connections says
+  "Ended by the switch", the settings say what was ended. Tool servers that ran start again when it is opened; nothing
+  else starts by itself. Limit: the search library's own client (a few seconds) cannot be ended from outside.
+- The socket layer also checks datagrams. An Ollama the administrator set to another machine counts as that machine
+  (home network or internet): it is listed (feature `ollama`) and refused when the level is closed. Loopback, the Docker
+  host, an address of this PC and, for an engine in a container, a neighbour on Docker's network count as this PC.
 - `privacy.json` keeps `"offline": true` at every level but connected, so an older version stays closed after a
   downgrade. `STARKLLM_NETWORK=connected|home|confidential` sets the level at start, `STARKLLM_OFFLINE=1` alone means
   confidential; neither of them opens a level that was saved as closed.

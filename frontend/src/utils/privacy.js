@@ -70,15 +70,22 @@ export async function setLevel(token, level) {
   const d = desktop();
   if (d && d.setNetworkLevel) {
     const r = await d.setNetworkLevel(level);
+    keepStopped(r);
     if (!r || r.error) throw new OfflineSwitchError('failed', (r && r.error) || 'no answer from the desktop app');
     announce(Boolean(r.offline));
     if (r.engineError) throw new OfflineSwitchError(r.engineError === 'unreachable' ? 'engine_unreachable' : 'failed', r.engineDetail || r.engineError);
     return levelOf(r);
   }
   const s = await engineSetLevel(token, level);
+  keepStopped(s);
   announce(levelOf(s) !== 'connected');
   return levelOf(s);
 }
+
+// the features whose running transfers the last change ended (names: PrivacyPanel, featureLabel)
+let stopped = [];
+export const lastStopped = () => stopped;
+const keepStopped = (r) => { stopped = (r && Array.isArray(r.stopped)) ? r.stopped : []; };
 
 function announce(offline) {
   window.dispatchEvent(new CustomEvent(OFFLINE_EVENT, { detail: offline }));
@@ -115,6 +122,7 @@ export async function setOffline(token, enabled) {
   const d = desktop();
   if (d && d.setOffline) {
     const r = await d.setOffline(enabled);
+    keepStopped(r);
     if (!r || r.error) throw new OfflineSwitchError('failed', (r && r.error) || 'no answer from the desktop app');
     if (!('engineError' in r)) {
       // an older desktop app (2.1.0 and before) sets only itself: the engine is told by the account, as before
@@ -132,6 +140,7 @@ export async function setOffline(token, enabled) {
     return Boolean(r.offline);
   }
   const s = await engineSet(token, enabled);
+  keepStopped(s);
   const offline = s && typeof s.offline === 'boolean' ? s.offline : enabled;
   announce(offline);
   return offline;

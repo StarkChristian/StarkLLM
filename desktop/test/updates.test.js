@@ -37,7 +37,7 @@ test('a release younger than the minimum age is held back, then offered', () => 
   assert.strictEqual(decide({ tag_name: 'v2.0.15' }, '2.0.14', {}, { now: 0, minAgeMs: AUTO_MIN_RELEASE_AGE_MS }).show, true, 'no publish date: offered');
 });
 
-function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false, version = '2.0.3', packaged = false, autoUpdater = null, onStatus, spawn, platform = 'win32' } = {}) {
+function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false, version = '2.0.3', packaged = false, autoUpdater = null, onStatus, spawn, platform = 'win32', more = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-upd-'));
   const calls = { fetch: 0, dialogs: [], opened: [], quit: 0 };
   const deps = {
@@ -59,6 +59,7 @@ function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false,
       }
     },
     getWindow: () => null,
+    ...more,
     autoUpdater,
     onStatus,
     spawn,
@@ -144,6 +145,21 @@ function fakeUpdater({ version = '2.1.0', failDownload = false } = {}) {
   f.installerPath = 'C:\\Users\\u\\AppData\\Local\\starkllm-desktop-updater\\pending\\StarkLLM-v2.1.0-Setup.exe';
   return f;
 }
+
+test('closing the level ends the download of an update', async () => {
+  const { createGuard } = require('../netguard');
+  const guard = createGuard({ dir: null });
+  const f = fakeUpdater();
+  let cancelled = 0;
+  let stop = null;
+  f.downloadUpdate = (token) => new Promise((resolve, reject) => { assert.ok(token); stop = reject; guard.setLevel('confidential'); });
+  const { u, calls } = harness({ answers: [0, 0, 0], packaged: true, autoUpdater: f, more: { guard, cancellation: () => ({ cancel: () => { cancelled++; stop(new Error('cancelled')); } }) } });
+  await u.onStart();
+  assert.strictEqual(cancelled, 1);
+  assert.ok(!calls.dialogs.some((m) => /could not be downloaded/.test(m)), 'the user ended it: nothing is asked');
+  assert.deepStrictEqual(calls.opened, []);
+  assert.deepStrictEqual(guard.lastStopped(), ['update_download']);
+});
 
 // A stand-in for child_process.spawn: Windows starts the file, or refuses it like Smart App Control did
 // ("spawn UNKNOWN", error code UNKNOWN).

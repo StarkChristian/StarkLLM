@@ -8,7 +8,7 @@
 //
 // Whenever something is not known (a level, a state file that cannot be read), the stricter reading is used.
 const LEVELS = ['connected', 'home', 'confidential']; // from open to closed
-const HOME_FEATURES = new Set(['cloud_llm', 'phone_link']);
+const HOME_FEATURES = new Set(['cloud_llm', 'ollama', 'phone_link']);
 
 const known = (level) => (LEVELS.includes(level) ? level : 'confidential');
 const rank = (level) => LEVELS.indexOf(known(level));

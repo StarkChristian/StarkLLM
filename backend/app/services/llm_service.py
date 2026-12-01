@@ -323,6 +323,11 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
     return LLMBackendError(f"Ollama could not answer with model '{model}'{where}" + (f": {detail}" if detail else "") + ".", "server_error", 502)
 
 
+def _runs_at(model) -> str:
+    """Where the answer is made when it is not this PC (a ":cloud" model of Ollama): it ends when the level is closed."""
+    return "ollama.com" if netguard.is_cloud_model(model) else ""
+
+
 def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLMBackendError | None:
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError(f"StarkLLM is fully offline, so model '{model}' (which runs online) cannot be used. Turn off the "
@@ -480,7 +485,8 @@ class LLMService:
             return strip_role_marker_stream(self._stream_response(url, payload))
         else:
             try:
-                response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
+                response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS,
+                                         acts_for=_runs_at(model))
                 if response.status_code == 404:
                     raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
                 if response.status_code >= 400:
@@ -597,7 +603,8 @@ class LLMService:
 
     def _stream_response(self, url: str, payload: dict) -> Generator[str, None, None]:
         try:
-            with netguard.post(url, feature="ollama", json=payload, stream=True, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            with netguard.post(url, feature="ollama", json=payload, stream=True, timeout=REQUEST_TIMEOUT_SECONDS,
+                               acts_for=_runs_at(payload.get("model"))) as response:
                 if response.status_code == 404:
                     raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
                 if response.status_code >= 400:
