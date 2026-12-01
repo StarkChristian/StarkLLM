@@ -11,9 +11,7 @@ images we checked, the library can report about itself to its maker, Microsoft, 
 
 ## Which images
 
-- Checked by looking into their files, and concerned: the engine (backend) images 2.0.7, 2.0.9, 2.0.10, 2.0.11 and
-  2.1.0 to 2.7.0.
-- Not checked: 2.0.8 and 2.0.12 to 2.0.15. Please treat them as concerned.
+- Checked by looking into their files, and concerned: the engine (backend) images 2.0.7 to 2.0.15 and 2.1.0 to 2.7.0.
 - Windows app with its normal engine (without Docker): in the files of that engine in 2.7.0 we did not find this
   sending part or its address. Windows has its own event logging, and the maker's document says that official Windows
   builds can send; we therefore do not say "never" here.
@@ -29,9 +27,10 @@ images we checked, the library can report about itself to its maker, Microsoft, 
   system, kind of processor, number of processors, amount of memory, that it runs in Docker, version of the library,
   the path of the program (python), a session number and a scrambled form of an identifier. The invented text of the
   test was not in them.
-- The images 2.0.11, 2.4.0 and 2.7.0 already contain an identifier file of the library, written when the image was
-  built. Every copy of the same image starts with the same one. (We did not look for this file in every image.) The
-  2.7.0 image also holds one waiting record of the build computer.
+- The images 2.0.11 to 2.0.15, 2.4.0 and 2.7.0 already contain an identifier file of the library, written when the image
+  was built; every copy of the same image holds the same file. In 2.0.8, 2.0.9 and 2.0.10 we did not find it in the
+  places we searched; about the other images we say nothing here. That the library uses this file when it runs is our
+  conclusion, we did not observe it. The 2.7.0 image also holds one waiting record of the build computer.
 
 ## What we do not know
 
@@ -81,8 +80,7 @@ abgeschaltet. 2.7.1 korrigiert das. Bitte aktualisieren Sie.
 
 ## Welche Images
 
-- An ihren Dateien geprüft und betroffen: die Engine-Images (Backend) 2.0.7, 2.0.9, 2.0.10, 2.0.11 und 2.1.0 bis 2.7.0.
-- Nicht geprüft: 2.0.8 und 2.0.12 bis 2.0.15. Bitte behandeln Sie sie als betroffen.
+- An ihren Dateien geprüft und betroffen: die Engine-Images (Backend) 2.0.7 bis 2.0.15 und 2.1.0 bis 2.7.0.
 - Windows-App mit ihrer normalen Engine (ohne Docker): In den Dateien dieser Engine in 2.7.0 haben wir den sendenden
   Teil und seine Adresse nicht gefunden. Windows hat eine eigene Ereignisprotokollierung, und laut dem Dokument des
   Herstellers können offizielle Windows-Ausgaben senden; deshalb sagen wir hier nicht „nie“.
@@ -99,9 +97,11 @@ abgeschaltet. 2.7.1 korrigiert das. Bitte aktualisieren Sie.
   Sie enthalten: Betriebssystem, Art des Prozessors, Zahl der Prozessoren, Größe des Arbeitsspeichers, dass es in Docker
   läuft, Version der Bibliothek, den Pfad des Programms (python), eine Sitzungsnummer und eine unkenntlich gemachte Form
   einer Kennung. Der erfundene Text des Tests stand nicht darin.
-- Die Images 2.0.11, 2.4.0 und 2.7.0 enthalten bereits eine Kennungsdatei der Bibliothek, geschrieben beim Bau des
-  Images. Jede Kopie desselben Images beginnt mit derselben. (Nicht in jedem Image haben wir nach dieser Datei gesucht.)
-  Das Image 2.7.0 enthält außerdem einen wartenden Eintrag des Bau-Rechners.
+- Die Images 2.0.11 bis 2.0.15, 2.4.0 und 2.7.0 enthalten bereits eine Kennungsdatei der Bibliothek, geschrieben beim Bau
+  des Images; jede Kopie desselben Images enthält dieselbe Datei. In 2.0.8, 2.0.9 und 2.0.10 haben wir sie an den
+  durchsuchten Stellen nicht gefunden; zu den anderen Images sagen wir hier nichts. Dass die Bibliothek diese
+  Datei im Betrieb nutzt, ist unser Schluss, beobachtet haben wir es nicht. Das Image 2.7.0 enthält außerdem einen
+  wartenden Eintrag des Bau-Rechners.
 
 ## Was wir nicht wissen
 
