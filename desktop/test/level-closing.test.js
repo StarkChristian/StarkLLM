@@ -21,6 +21,8 @@ Module._load = function (name, ...rest) {
 const connections = require('../connections');
 const mcp = require('../mcp');
 
+// connections that are programs are off on macOS (platform-features.js)
+const NOT_ON_MAC = process.platform === 'darwin';
 const CLOSED = ['home', 'confidential'];
 const within = (ms, p) => Promise.race([p, new Promise((_, reject) => setTimeout(() => reject(new Error(`not within ${ms} ms`)), ms))]);
 const waitFor = async (fn, ms = 5000) => { const t = Date.now(); while (!fn()) { if (Date.now() - t > ms) throw new Error('waited too long'); await new Promise((r) => setTimeout(r, 20)); } };
@@ -120,7 +122,7 @@ test('the code that downloads passes the signal on', () => {
   assert.match(read('native-engine.js'), /readText\(url \+ '\.sha256', d, onHop, sum\.signal\)/);
 });
 
-test('an installation of a connection ends: its program is stopped', async () => {
+test('an installation of a connection ends: its program is stopped', { skip: NOT_ON_MAC }, async () => {
   const g = createGuard({ dir: null });
   let killed = 0;
   const child = Object.assign(new EventEmitter(), { stdout: new PassThrough(), stderr: new PassThrough(), kill() { killed++; setImmediate(() => child.emit('close', null)); } });
@@ -139,7 +141,7 @@ test('the answer of the switch names what the app and the engine ended, once', a
   assert.deepStrictEqual(r.stopped, ['cloud_llm', 'model_download', 'update_download']);
 });
 
-test('tool servers: closing stops them, opening starts those that ran and only those', async () => {
+test('tool servers: closing stops them, opening starts those that ran and only those', { skip: NOT_ON_MAC }, async () => {
   let offline = false;
   const FAKE = path.join(__dirname, '..', 'testdata', 'fake-mcp-server.js');
   const server = (id) => ({ id, name: id, transport: 'stdio', kind: 'manual', command: process.execPath, args: [FAKE], env: {}, enabledTools: [] });
