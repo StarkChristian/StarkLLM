@@ -15,7 +15,11 @@ final class AuditTests: XCTestCase {
         defer { XCUIDevice.shared.appearance = .light }
         app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoLevel", "manage", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         if !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
+        let landscape = env["AUDIT_LANDSCAPE"] == "1"
+        app.launchArguments += (env["AUDIT_ARGS"] ?? "").split(separator: " ").map(String.init)
         app.launch()
+        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
         XCTAssert(app.tabBars.buttons.element(boundBy: 0).waitForExistence(timeout: 15))
         sleep(2)
         check("home")

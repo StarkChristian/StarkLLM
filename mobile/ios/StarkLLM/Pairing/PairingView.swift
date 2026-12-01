@@ -68,7 +68,7 @@ struct PairingView: View {
         case .confirm(let info):
             VStack(alignment: .leading, spacing: 16) {
                 Text(L.format("confirm_pair_title", info.pcName)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                Text(L.format("confirm_pair_body", info.addresses.joined(separator: ", ")))
+                Text(L.format("confirm_pair_body", L.addresses(info.addresses)))
                 HStack {
                     Button("cancel", role: .cancel) { model.cancel() }.buttonStyle(.bordered)
                     Button("pair_button") { Task { await model.confirm() } }.buttonStyle(.borderedProminent)
@@ -82,7 +82,7 @@ struct PairingView: View {
                     .accessibilityHidden(true)
                 Text("connected").font(.title2.bold())
                 Text(name).font(.headline)
-                if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(.secondary) }
+                if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(.secondary).multilineTextAlignment(.center) }
                 Button("close") { onPaired(); dismiss() }.buttonStyle(.borderedProminent)
             }
         case .failed(let message):

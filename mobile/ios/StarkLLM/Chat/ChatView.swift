@@ -147,9 +147,9 @@ private struct AnswerView: View {
     static func readable(_ name: String) -> String {
         let label = SourceLabel(name)
         let place: String? = switch label.place {
-        case .page(let n): L.format("src_page", n)
+        case .page(let n): L.format("src_page", L.number(n))
         case .photo: String(localized: "src_photo")
-        case .part(let n): L.format("src_part", n)
+        case .part(let n): L.format("src_part", L.number(n))
         case .time(let t): L.format("src_at", t)
         case .other(let text): text
         case nil: nil
@@ -189,7 +189,7 @@ extension View {
             .frame(maxWidth: Layout.readableWidth)
             .frame(maxWidth: .infinity)
             .background {
-                Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+                Rectangle().fill(.bar).ignoresSafeArea(edges: [.bottom, .horizontal]).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
             }
     }
 }
@@ -203,6 +203,7 @@ struct InputBar: View {
     let send: () -> Void
     let stop: () -> Void
     @State private var dictation = DictationModel()
+    @Environment(\.verticalSizeClass) private var height
     @Environment(\.openURL) private var openURL
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -231,7 +232,8 @@ struct InputBar: View {
         HStack(alignment: .bottom, spacing: 2) {
             AttachMenu(pc: pc, workspace: workspace)
             TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
-                .lineLimit(1...6)
+                // an iPhone in landscape has no room for more
+                .lineLimit(1...(height == .compact ? 2 : 6))
                 .padding(.vertical, 11)
             if answering {
                 round("stop.fill", label: "stop", action: stop)
@@ -262,10 +264,17 @@ struct InputBar: View {
 /// The model and the knowledge base for the next questions
 struct AskOptions: ToolbarContent {
     @Bindable var pc: PCModel
+    /// in landscape on an iPhone the workspace is chosen here
+    var withWorkspace = false
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
+                if withWorkspace, let workspaces = pc.workspaces, let current = pc.workspace {
+                    Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
+                        ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    }
+                }
                 Picker("model", selection: $pc.model) {
                     Text("model_default").tag(String?.none)
                     ForEach(pc.models, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
@@ -284,6 +293,7 @@ struct AskOptions: ToolbarContent {
 /// What went wrong, with a button to close it
 struct NoticeCard: View {
     @Bindable var pc: PCModel
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         if let notice = pc.notice {
@@ -310,5 +320,7 @@ struct NoticeCard: View {
         }
         .padding(10)
         .background(color, in: .rect(cornerRadius: 12))
+        // it must not push the screen away, nor its own close button off it
+        .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
     }
 }
