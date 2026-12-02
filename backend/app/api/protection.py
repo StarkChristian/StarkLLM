@@ -30,6 +30,16 @@ require_admin = admin_only("Only the administrator of this StarkLLM can change t
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+BANK_IN_USE = "The document bank still holds documents. Export or delete them before you turn protection off."
+
+
+def _with_bank(checked: dict, direction: str, db: Session) -> dict:
+    """The document bank only exists encrypted: protection is not turned off while it holds documents."""
+    from app.services import docbank_store
+    if direction == "disable" and docbank_store.count(db) > 0:
+        return {**checked, "ok": False, "problems": list(checked.get("problems") or []) + [BANK_IN_USE]}
+    return checked
+
 
 def internal_token() -> str:
     """What the desktop app sends to unlock: derived from the engine's secret, which only the app and engine know."""
@@ -76,15 +86,15 @@ def lock(x_starkllm_internal: Optional[str] = Header(None)):
 
 
 @router.post("/plan")
-def plan(req: MigrateRequest, current_user: models.User = Depends(require_admin)):
+def plan(req: MigrateRequest, db: Session = Depends(get_db), current_user: models.User = Depends(require_admin)):
     """Dry run: what would change, and whether it can run. Changes nothing."""
-    return migration.plan(migration.default_targets(), req.direction)
+    return _with_bank(migration.plan(migration.default_targets(), req.direction), req.direction, db)
 
 
 @router.post("/migrate", status_code=202)
-def migrate(req: MigrateRequest, current_user: models.User = Depends(require_admin)):
+def migrate(req: MigrateRequest, db: Session = Depends(get_db), current_user: models.User = Depends(require_admin)):
     targets = migration.default_targets()
-    checked = migration.plan(targets, req.direction)
+    checked = _with_bank(migration.plan(targets, req.direction), req.direction, db)
     if not checked["ok"]:
         raise HTTPException(status_code=409, detail=" ".join(checked["problems"]))
     if migration._RUN_LOCK.locked():
