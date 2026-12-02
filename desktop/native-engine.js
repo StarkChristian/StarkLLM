@@ -332,6 +332,30 @@ function stopGroup(pid, { kill = process.kill, state = processState, pause = (ms
   send('SIGKILL'); // what is left of the group; nothing left: refused, and that is fine
 }
 
+// macOS: engines of this app that are left over on the port after the app was killed: they belong to launchd (parent 1),
+// lead a process group of their own, and run serve_native.py from an engine package. Windows has none of its own to look
+// for here (taskkill /t ends the tree).
+function leftOverEngines(psOutput, port) {
+  const out = [];
+  for (const line of String(psOutput || '').split('\n')) {
+    const m = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*)$/);
+    if (!m) continue;
+    const [pid, ppid, pgid] = m.slice(1, 4).map(Number);
+    if (ppid !== 1 || pid !== pgid) continue;
+    if (/\/runtime\/bin\/python3(\.\d+)? .*\/backend\/serve_native\.py --port (\d+)$/.test(m[4]) && Number(m[4].match(/(\d+)$/)[1]) === Number(port)) out.push(pid);
+  }
+  return out;
+}
+
+// Ends them before a new start. Otherwise an engine of another build answers on the port, nobody can quit it, and the
+// app could not start; one of the same build would go on after the app was quit.
+function stopLeftOverEngines(port, { list = () => execFileSync('/bin/ps', ['-x', '-ww', '-o', 'pid=,ppid=,pgid=,command='], { timeout: 5000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }), stop = stopGroup } = {}) {
+  let pids = [];
+  try { pids = leftOverEngines(list(), port); } catch (e) { return []; }
+  for (const pid of pids) stop(pid);
+  return pids;
+}
+
 // "S", "R+", "Z" ... or '' when there is no such process
 function processState(pid) {
   try {
@@ -360,4 +384,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
+module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, leftOverEngines, stopLeftOverEngines, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
