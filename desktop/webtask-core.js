@@ -139,11 +139,27 @@ function looksLikeHumanCheck(snap) {
   return HUMAN_CHECK.test(text) || /captcha|not a robot|kein roboter/i.test(labels);
 }
 
+// "Send" in Arabic and Persian (as \u escapes, docs/RULES.md R2: whole words, also with the Arabic article), in Chinese
+// and in Japanese (no spaces: any place in the label, but not "sent").
+const SEND_MORE = /(?<![\p{L}\p{N}])(?:\u0627\u0644)?[\u0627\u0623\u0625]\u0631\u0633\u0627\u0644(?![\p{L}\p{N}])|送信(?!済)|(?<!已)发送|(?<!已)發送/u;
+
 function isRisky(label) {
   if (/^apply (the )?filters?$/.test(fold(label))) return false; // "apply" alone is an application
   // a label that starts with "search" or "filter" has no exemption of its own: "Search and book" books
   return RISKY.test(fold(label)) || RISKY_TR_FOLDED.test(fold(label)) || riskyWord(label);
 }
+
+// What is only chosen sends nothing: a checkbox, a radio button, a switch, an option of a list. Its label often has a
+// word for sending that means the delivery ("Send by express", "Free shipping": in Persian the word for shipping is
+// the word for "send"). Ticking or unticking it is no send, so these words do not count there; the button that sends
+// the form still asks. Every other word ("delete", "subscribe", "pay") counts on a choice as before.
+const CHOICE_ROLES = new Set(['checkbox', 'radio', 'switch', 'option', 'menuitemcheckbox', 'menuitemradio']);
+const SEND_WORDS = ['send', 'post', 'senden', 'absenden', 'enviar', 'envoyer', 'invia', 'gönder'];
+const SEND = new RegExp('(?<![\\p{L}\\p{N}])(' + SEND_WORDS.join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+const SEND_MORE_ALL = new RegExp(SEND_MORE.source, 'gu');
+const isChoice = (el) => Boolean(el) && CHOICE_ROLES.has(String(el.role || '').toLowerCase());
+
+const withoutSend = (label) => String(label || '').replace(SEND, ' ').replace(SEND_MORE_ALL, ' ');
 
 // A search only asks for a page: a form that is sent with POST is none, whatever the page calls it.
 const isSearch = (el) => Boolean(el.search && !el.post);
@@ -158,6 +174,7 @@ const isSearch = (el) => Boolean(el.search && !el.post);
 // a price or stands in a dialog. A switch between billing periods ("Pay yearly") is not a payment (toggle: the page says
 // that it is a switch, a tab or a choice).
 function clickNeedsYes(el, { lookOnly = false } = {}) {
+  if (!el) return '';
   // an element can be called one thing and show another: each of its names is judged, and the strictest counts
   const names = [el.label, ...(Array.isArray(el.also) ? el.also : [])];
   let first = '';
@@ -175,7 +192,9 @@ const absolute = (a) => { try { return new URL(a, `https:${'//'}p/`).href; } cat
 
 function nameNeedsYes(el, { lookOnly = false } = {}) {
   const switches = el.toggle && !el.submits && !el.pays && isPeriod(el.label);
-  if (isRisky(el.label) && !switches) return 'risky';
+  // a choice that sends no form and pays nothing: the words for sending mean the delivery there (CHOICE_ROLES)
+  const words = isChoice(el) && !el.submits && !el.pays ? withoutSend(el.label) : el.label;
+  if (isRisky(words) && !switches) return 'risky';
   if (isLeave(el.label)) return 'leave';
   if (isSearch(el)) return '';
   if (el.form && (el.submits || el.role === 'button') && (el.unnamed || !/[\p{L}\p{N}]/u.test(String(el.label || '')))) return 'unnamed';
