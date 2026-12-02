@@ -23,3 +23,9 @@
   .option:not(.active) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .option:not(.active) { position: relative; padding: 5px 9px; }
 }
+/* very little room (the window at 400 % zoom): icons and colour only; the words stay for screen readers and tooltips */
+@media (max-width: 560px) {
+  .bar { padding: 6px 8px; }
+  .option .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .option { position: relative; padding: 5px 9px; }
+}
