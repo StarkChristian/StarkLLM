@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail, ListChecks } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
+import WorkspaceRecipes from './WorkspaceRecipes';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
@@ -33,6 +34,7 @@ const SECTIONS = [
   { id: 'account',  label: t('Account'),       icon: User },
   { id: 'instructions', label: t('Custom Instructions'), icon: FileText },
   { id: 'workspace-prompt', label: t('Instructions for this workspace'), icon: BrainCircuit },
+  { id: 'recipes',  label: t('Recipes'), icon: ListChecks },
   { id: 'model',    label: t('Model Settings'),icon: Cpu },
   { id: 'rag',      label: t('Document search'), icon: Database },
   { id: 'kb',       label: t('Knowledge Base'), icon: Shield },
@@ -1241,6 +1243,7 @@ print(response.choices[0].message.content)`;
           {shown === 'ocr' && <OcrSettings token={token} />}
 
           {/* ───── Watched folders for letters ───── */}
+          {shown === 'recipes' && <WorkspaceRecipes token={token} activeWorkspace={activeWorkspace} />}
           {shown === 'watch' && <WatchedFolders token={token} />}
           {/* ───── Your details for reply letters ───── */}
           {shown === 'letters' && <LetterProfileSettings token={token} />}
