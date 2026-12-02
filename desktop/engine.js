@@ -599,6 +599,7 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   const port = Number(new URL(appUrl).port) || 5173;
   nativeApiUrl = `http://127.0.0.1:${port}`;
   log('no Docker: using the StarkLLM engine without Docker');
+  if (IS_MAC) for (const pid of native.stopLeftOverEngines(port)) log(`ended an engine left over from an earlier run (process ${pid})`);
   const ollama = await ensureOllama(status, onStatus, warnings);
   const build = 'native-' + crypto.createHash('sha256').update(app.getVersion() + JSON.stringify(chosen)).digest('hex').slice(0, 12);
 

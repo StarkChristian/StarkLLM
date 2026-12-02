@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, startNative } = require('../native-engine');
+const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, leftOverEngines, stopLeftOverEngines, startNative } = require('../native-engine');
 const { createGuard } = require('../netguard');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'native-engine-'));
@@ -332,4 +332,22 @@ test('an Intel Mac is told that it needs Apple silicon, before anything is downl
   const start = src.slice(src.indexOf('async function startNativeEngine('), src.indexOf('// Going back to the previous engine'));
   const at = start.indexOf('native.unsupportedMac()');
   assert.ok(at > 0 && at < start.indexOf('ensureOllama(') && at < start.indexOf('ensurePackage('), 'no model and no package is fetched first');
+});
+
+test('macOS: an engine left over from a killed app is ended, and nothing else', () => {
+  const py = '/Applications/StarkLLM.app/Contents/Resources/engine-native/runtime/bin/python3 -s -P -u -X utf8 /Applications/StarkLLM.app/Contents/Resources/engine-native/backend/serve_native.py --port';
+  const ps = [
+    `  501     1   501 ${py} 5173`,                       // left over
+    `  502   400   502 ${py} 5173`,                       // of a running app
+    `  503     1   503 ${py} 5199`,                       // another port
+    `  504     1   501 ${py} 5173`,                       // not the leader of its group
+    '  505     1   505 /usr/bin/python3 /x/serve_native.py --port 5173', // not from an engine package
+    `  506     1   506 /bin/sh -c echo ${py} 5173 done`,  // only mentions it
+    'garbage',
+  ].join('\n');
+  assert.deepStrictEqual(leftOverEngines(ps, 5173), [501]);
+  const stopped = [];
+  assert.deepStrictEqual(stopLeftOverEngines(5173, { list: () => ps, stop: (pid) => stopped.push(pid) }), [501]);
+  assert.deepStrictEqual(stopped, [501]);
+  assert.deepStrictEqual(stopLeftOverEngines(5173, { list: () => { throw new Error('no ps'); } }), []);
 });

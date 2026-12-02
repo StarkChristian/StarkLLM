@@ -160,3 +160,18 @@ test('deliverKey sends the key with the token and reports a refusal', async () =
   const no = await deliverKey({ apiUrl: 'u', secret: 's', key, fetchImpl: async () => ({ ok: false, status: 403, json: async () => ({ detail: 'not the key' }) }) });
   assert.deepStrictEqual(no, { ok: false, status: 403, detail: 'not the key' });
 });
+
+test('a missing key file does not let a new key replace the recovery envelope of the old data', () => {
+  const { dir, m } = manager();
+  const { recoveryKey } = m.create();
+  const key = m.load();
+  fs.unlinkSync(path.join(dir, 'data-key.wrapped'));
+  const before = fs.readFileSync(path.join(dir, 'data-key.recovery.json'));
+  assert.throws(() => m.create(), (e) => e.code === 'recovery-exists');
+  assert.ok(fs.readFileSync(path.join(dir, 'data-key.recovery.json')).equals(before));
+  assert.ok(!fs.existsSync(path.join(dir, 'data-key.wrapped')));
+  assert.ok(m.recover(recoveryKey).equals(key), 'the recovery key still opens the old data');
+  // protection switched off for good: everything is removed, and a new key can be made
+  m.forget();
+  assert.ok(m.create().recoveryKey);
+});
