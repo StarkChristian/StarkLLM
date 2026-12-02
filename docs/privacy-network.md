@@ -113,3 +113,33 @@ Limits, honestly: the guard cannot stop a client that is written in another lang
 it cannot control other programs (Ollama, Docker, Windows). The proof that the engine itself makes no connection is the
 run without a network in [verify-privacy.md](verify-privacy.md): for the installed engine a firewall rule for its own
 `python.exe`, for the source code `docker run --network none`, which the test suite also does.
+
+## The privacy switch: Connected, Offline, Confidential
+
+The top bar of the app shows one switch with three levels, on every page; Settings › Privacy & network shows the same
+switch and a table of what each level blocks. It is the "Fully offline" switch with one more step, not a second
+mechanism: one state, kept in the profile of the desktop app (`privacy.json`) and in the engine (`data/privacy.json`),
+enforced by the network layers (`desktop/netguard.js`, `backend/app/core/netguard.py`), not only by the page.
+
+| | Connected | Offline | Confidential |
+|---|---|---|---|
+| Chat, documents, search, the AI model on this PC | yes | yes | yes |
+| Web search, imports from the web | yes, when turned on | no | no |
+| Web tasks (StarkLLM browser window) | yes | no | no |
+| Updates and downloads (models, languages, engine) | yes | no | no |
+| Online AI providers, cloud models | yes, when set up | no | no |
+| Letters from e-mail, live prices | yes, when turned on | no | no |
+| Phone link (home network, relay, direct) | yes, when turned on | no | no |
+| Tool servers (MCP), installing connections | yes | no | no |
+| Tasks in a project folder (terminal) | yes | yes (no command that uses the internet) | no |
+| The app's copy buttons (clipboard) | yes | yes | no |
+
+* **Offline** is "Fully offline" as described above: every connection that would leave this PC is refused and listed
+  as blocked.
+* **Confidential** is Offline, and the desktop app also starts no task in a project folder and refuses its own page
+  the permission to write to the clipboard (Windows can carry the clipboard to other devices). Selecting text and
+  copying it yourself still works: that is your action, not the app's.
+* A more private level is set at once. A less private level asks first, in the page and in the tray menu. In a
+  browser (several accounts), a less private level is for the administrator or the account that left "Connected".
+* The level survives a restart. When the app and the engine disagree, the more private one wins.
+* StarkLLM sends no usage data (telemetry) at any level.

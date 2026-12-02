@@ -1279,6 +1279,14 @@ function electronBrowser(getWindow = null, signal = null) {
       }
       return info;
     },
+    // A ready workflow onto the page of an allowed local tool (webtask-knowledge.js): the page gets the paste event that
+    // the user's Ctrl+V would give it, with this text. The user's clipboard is not read and not changed.
+    async paste(text) {
+      const wc = w();
+      await inPage(wc, `(() => { const d = new DataTransfer(); d.setData('text/plain', ${JSON.stringify(String(text))}); (document.activeElement && document.activeElement !== document.documentElement ? document.activeElement : document.body).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); return true; })()`);
+      await sleep(600);
+      await settle(wc);
+    },
     async select(i, option, acts = {}) {
       const wc = w();
       const stop = acts.stop || (() => false);
@@ -1657,6 +1665,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       try { await stopScheduledRun(); } finally { setTimeout(() => { userStarting = false; }, 2000); }
     }
     if (current) return { error: 'busy' };
+    // confidential (the privacy switch): no task at all, also none in a project folder
+    if (getShared().isConfidential()) return { error: 'confidential' };
     // the terminal: only a folder the user chose in the folder dialog
     let terminal = null;
     if (opts.folder) {
@@ -1717,7 +1727,9 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
-      terminal, browserOn, offline, localTool: local })
+      terminal, browserOn, offline, localTool: local,
+      // the notes and ready workflows of a known tool (webtask-knowledge.js) only at the address the user allowed for this task
+      localAllowed: local ? { origins: [local], model: where.cloud ? '' : model } : null })
       .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); lastTaskLocal = local; })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {

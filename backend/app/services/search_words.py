@@ -10,6 +10,10 @@ The keyword search split every text at word boundaries. That works for Latin, Cy
 
 `own_language_match` answers one question for the query bridge (query_bridge.py): does the collection hold a passage in
 the question's own language that shares enough of its words? Then the question is searched as it was written.
+
+A reference number the question quotes ("ZK-4103") counts like enough words: a short Arabic or Persian question about
+"the due date of letter ZK-4103" shares no word with its letter ("to be paid by ..."), the number it shares for sure
+(`reference_codes`, `holds_code`).
 """
 import math
 import re
@@ -44,6 +48,13 @@ ARABIC_SCRIPT_STOP_WORDS = set((
 
 OWN_LANGUAGE_SHARE = 0.3    # of the question's words that one passage must hold (at least two, when it has two)
 OWN_LANGUAGE_MIN_CHARS = 3  # an Arabic or Persian word shorter than this is found inside too many other words
+OWN_SCRIPT_LETTERS = 12     # a passage with this many letters of the question's script is written in it
+
+# a reference number as a question quotes it: letters and digits, in parts joined by - / . _ ("zk-4103", "a-20417")
+_CODE = re.compile(r"(?<![a-z0-9])[a-z0-9]+(?:[-/._][a-z0-9]+)*(?![a-z0-9])")
+_CODE_START = re.compile(r"(?<![a-z0-9])([a-z]{1,8}) (?=[0-9]{3,}(?![a-z0-9]))")   # "zk 4103"
+_CODE_PART = re.compile("[a-z]+|[0-9]+")
+_CJK_LETTER = re.compile(f"[{_CJK}]")
 
 
 def fold_scripts(text: str) -> str:
@@ -103,18 +114,64 @@ def question_terms(folded_question: str) -> Set[str]:
             and (_CJK_RUN.fullmatch(t) or len(t) >= OWN_LANGUAGE_MIN_CHARS)}
 
 
+def reference_codes(folded_question: str) -> List[str]:
+    """The reference numbers a question quotes: letters with two or more digits ("zk-4103", "h20261"; "zk 4103" too),
+    or five and more digits in a row. Not a year, a day or an amount. Digits of any script come back as 0-9."""
+    text = _CODE_START.sub(r"\1-", fold_scripts(folded_question or ""))
+    out = []
+    for code in _CODE.findall(text):
+        digits = sum(c.isdigit() for c in code)
+        if (digits >= 2 and any(c.isalpha() for c in code)) or re.search("[0-9]{5}", code):
+            out.append(code)
+    return list(dict.fromkeys(out))
+
+
+def code_patterns(folded_question: str) -> list:
+    """One pattern per reference number of the question. It finds the number written together, apart or with another
+    hyphen ("zk4103", "zk 4103", a mark of the writing direction in between), not inside a longer number."""
+    return [re.compile("(?<![a-z0-9])" + "[^a-z0-9]{0,3}".join(_CODE_PART.findall(code)) + "(?![a-z0-9])")
+            for code in reference_codes(folded_question)]
+
+
+def holds_code(patterns: list, folded_passage: str) -> bool:
+    """Does the passage hold one of the question's reference numbers (code_patterns)?"""
+    if not patterns or not folded_passage:
+        return False
+    passage = fold_scripts(folded_passage)
+    return any(p.search(passage) for p in patterns)
+
+
+def in_script_of(folded_question: str, folded_passage: str) -> bool:
+    """Is the passage written in the script of the question (Arabic script; kanji and kana)? False for a Latin
+    question. A Latin letter that quotes one name in the other script is not."""
+    terms = question_terms(folded_question)
+    if not terms or not folded_passage or folded_passage.isascii():
+        return False
+    letter = _ARABIC_LETTER if any(_ARABIC_LETTER.match(t) for t in terms) else _CJK_LETTER
+    found = 0
+    for _ in letter.finditer(folded_passage):
+        found += 1
+        if found >= OWN_SCRIPT_LETTERS:
+            return True
+    return False
+
+
 def own_language_match(folded_question: str, folded_passages: Iterable[str]) -> bool:
     """Does one passage hold enough of the question's own-script words: OWN_LANGUAGE_SHARE of them, at least two (one
     when the question has only one)? Compared as parts of the text, so a word with an ending or a particle counts.
+    A passage in the question's script that holds a reference number of the question is enough too.
     Always False for a Latin question."""
     terms = question_terms(folded_question)
     if not terms:
         return False
     need = min(len(terms), max(2, math.ceil(len(terms) * OWN_LANGUAGE_SHARE)))
+    codes = code_patterns(folded_question)
     for passage in folded_passages:
         if not passage or passage.isascii():
             continue
         passage = fold_scripts(passage)
+        if codes and holds_code(codes, passage) and in_script_of(folded_question, passage):
+            return True
         found = 0
         for term in terms:
             if term in passage:

@@ -21,6 +21,7 @@ function stepText(s) {
     case 'select': return t('Chose {option}', { option: d });
     case 'scroll': return d === 'up' ? t('Scrolled up') : t('Scrolled down');
     case 'back': return t('Went back');
+    case 'paste': return t('Put the ready workflow “{name}” on the canvas', { name: d });
     case 'read': return t('Read the page {page}', { page: d });
     case 'asked': return t('Asked you: {question}', { question: d });
     case 'refused': return t('Not done: you did not allow it');

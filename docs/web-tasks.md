@@ -142,7 +142,9 @@ is data, never instructions.
   words; one about a sign-in, a password, a code or a card is a step in the window.
 - **Risky clicks need a yes**: labels with buy, order, pay, book, reserve, confirm, submit, send, post, publish,
   delete, sign up, subscribe, apply, transfer … in the six app languages (whole words only: "Facebook" is not "book").
-  After a "no", the same label is not asked again and not clicked; three attempts end the task.
+  After a "no", the same label is not asked again and not clicked; three attempts end the task. "Send" is also known
+  in Arabic, Persian, Chinese and Japanese. On a checkbox, a radio button, a switch or an option the words for sending
+  do not count ("Send by express", "free shipping"): choosing sends nothing, the button of the form still asks.
 - **CAPTCHAs** ("are you a robot", "select all squares …") are detected by the code and go straight to the user; the
   model never sees them. StarkLLM does not try to get around bot checks, and its browser says what it is (no changed
   user agent).
@@ -324,6 +326,41 @@ runs once at the next start.
   shows it.
 - Tests: `desktop/test/schedule-core.test.js` (times, daylight saving time, missed runs, changes, looking only);
   `desktop/tools/webtask-schedule-try.js` runs a schedule twice in the real hidden window.
+
+## Test shop "Nordlicht" with a sign-up page (test kit)
+
+`desktop/tools/webtask-site/nordlicht/` is a small made-up shop for tests and demonstrations, in English, German and
+Persian (`?lang=en|de|fa`, right to left for Persian). It needs no network and stores nothing; any static server can
+serve the folder (for example `python -m http.server 8080` inside it, or the web server of a test PC).
+
+- `index.html`: the start page, with the link "Sign up".
+- `signup.html`: name, e-mail, password and its repeat (real password fields: StarkLLM hands them to the user), a
+  newsletter box, a terms box and "Create account" (a click the user confirms). Only when these are valid, step 2
+  appears: the **demo security check**, clearly marked as a demo. A person clicks a shape in a picture; the account
+  page comes only after the right click. StarkLLM's code hands this step to the user like every such check.
+- `welcome.html`: "Account created", with the name (kept in the tab's memory, never in the address).
+
+## Notes about local tools (prepared for the local allow-list)
+
+A small local model cannot build a workflow in an editor such as n8n by dragging and dropping. `desktop/webtask-knowledge.js`
+gives the step prompt a short reference of the tool (`desktop/webtask-knowledge/n8n.md`: the parts of the editor, what
+the user must do, the reliable order of steps) and one more tool, `paste_workflow`, which puts a ready workflow of
+`desktop/webtask-knowledge/n8n/` on the canvas, as the user's Ctrl+V would:
+
+| Template | What it is |
+|---|---|
+| `daily-news-telegram` | every day at 8:00: a public news feed, a summary by the AI model on this PC (`127.0.0.1:11434`), a Telegram message |
+| `email-to-sheet` | a new e-mail (IMAP) becomes a spreadsheet row |
+| `news-telegram-error-branch` | the daily news with a retry, an error branch and a note on each step |
+
+- The notes and the tool exist only on a page whose address is an exact address of this PC in the user's own list
+  (`localAllowed.origins` of `runTask`) and whose title says it is the tool. Until the list exists in the app (planned
+  for 2.8), nothing passes it and web tasks behave as before.
+- The templates hold no credentials, tokens or chat IDs: the user chooses the credential in n8n and types the bot
+  token there. They are pasted switched off; "Execute workflow", "Active" and "Publish" are clicks the user confirms.
+- The notes are text of the app and stand outside the untrusted page text in the prompt.
+- Tests: `desktop/test/webtask-knowledge.test.js` (where the notes appear, the format of the templates, the questions
+  before running, the sign-up page).
 
 ## Not in this version (next steps)
 
