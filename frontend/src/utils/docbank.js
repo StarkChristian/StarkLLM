@@ -94,8 +94,8 @@ export function solarParts(iso) {
   return out.y && out.m && out.d ? out : null;
 }
 
-const latinDigits = (s) => String(s ?? '').replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0))
-  .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660));
+const latinDigits = (s) => String(s ?? '').replace(/[\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) - 0x06f0))
+  .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660));
 
 /** What is sent for a Solar Hijri day the user typed: "sh:1405-9-11" (the engine converts it), '' while incomplete. */
 export function solarValue(y, m, d) {

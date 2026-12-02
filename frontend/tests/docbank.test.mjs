@@ -83,7 +83,7 @@ test('Solar Hijri days for the Persian interface', () => {
   assert.deepEqual(solarParts('2031-04-09'), { y: 1410, m: 1, d: 20 });
   assert.equal(solarParts('not a day'), null);
   assert.equal(solarValue(1405, 9, 11), 'sh:1405-9-11');
-  assert.equal(solarValue('۱۴۰۵', '۹', '۱۱'), 'sh:1405-9-11');       // typed with Persian digits
+  assert.equal(solarValue('\u06f1\u06f4\u06f0\u06f5', '\u06f9', '\u06f1\u06f1'), 'sh:1405-9-11');       // typed with Persian digits
   assert.equal(solarValue(1405, 13, 1), '');
   assert.equal(solarValue('', '', ''), '');
   assert.equal(solarValue(2026, 12, 2), '');                        // a Gregorian year is no Solar Hijri year

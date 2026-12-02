@@ -146,9 +146,9 @@ def catalogue(lang: str = "en", enabled: Optional[List[str]] = None) -> List[dic
 
 # --- text ------------------------------------------------------------------------------------------------------------
 
-_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-_LETTERS = str.maketrans({"ي": "ی", "ك": "ک", "أ": "ا", "إ": "ا", "‌": " ", " ": " ", "’": "'", "‘": "'", "`": "'"})
-_MARKS = re.compile("[ً-ٰٟـ]")     # Arabic vowel marks and the lengthening stroke
+_DIGITS = str.maketrans("\u06f0\u06f1\u06f2\u06f3\u06f4\u06f5\u06f6\u06f7\u06f8\u06f9\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", "01234567890123456789")
+_LETTERS = str.maketrans({"\u064a": "\u06cc", "\u0643": "\u06a9", "\u0623": "\u0627", "\u0625": "\u0627", "‌": " ", " ": " ", "’": "'", "‘": "'", "`": "'"})
+_MARKS = re.compile("[\u064b-\u065f\u0670\u0640]")     # Arabic vowel marks and the lengthening stroke
 
 
 def normalise(text: str) -> str:
