@@ -723,7 +723,7 @@ export default function Sidebar({
           <div className={styles.avatar} aria-hidden="true">
             {isLocal ? <Monitor size={14} /> : (username ? username[0].toUpperCase() : '?')}
           </div>
-          <span className={styles.username}>{isLocal ? t('This PC') : (username || t('User'))}</span>
+          <span className={styles.username}>{isLocal ? t('This PC') : (username ? <bdi>{username}</bdi> : t('User'))}</span>
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>

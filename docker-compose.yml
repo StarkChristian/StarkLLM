@@ -20,6 +20,8 @@ services:
       - STARKLLM_ENGINE_BUILD=${STARKLLM_ENGINE_BUILD:-}   # set by the desktop app: which engine files this container was built from
       - TZ=${STARKLLM_TZ:-UTC}   # the PC's time zone (set by the desktop app): "today" and "overdue" follow the user's day
       - STARKLLM_KB_SYNC=${STARKLLM_KB_SYNC:-}   # "OneDrive" etc. when the knowledge base folder is synced to a cloud
+      - STARKLLM_PUBLISHED_PORTS=${STARKLLM_API_PORT:-8000},${STARKLLM_UI_PORT:-5173}   # the ports of this PC (API, web UI): part of the proof the desktop app asks for
+      - STARKLLM_CODE_RUNNER=${STARKLLM_CODE_RUNNER:-off}   # on: Python of a chat can be run in this container (not a sandbox)
       - STARKLLM_OFFLINE=${STARKLLM_OFFLINE:-}   # 1: the "fully offline" switch of the desktop app is on (nothing leaves this PC)
       - OLLAMA_THINK=${OLLAMA_THINK:-false}   # true: let thinking models (qwen3, deepseek-r1) think first
       # Security & Privacy: Disable telemetry globally

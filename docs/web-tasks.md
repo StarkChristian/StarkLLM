@@ -90,7 +90,28 @@ is data, never instructions.
 ## Rules the user can rely on (enforced in code)
 
 - **No secrets typed**: fields of type password, `autocomplete` card / one-time-code fields, file uploads and fields
-  labelled like password, PIN, TAN, IBAN, card number, CVC, ID or passport (six languages) are handed to the user.
+  labelled like password, PIN, TAN, IBAN, card number, CVC, ID or passport (ten languages) are handed to the user.
+- **What the user typed stays with the user**: the model is told that a field is filled, not with what: every protected
+  field, every field the user typed into, and after a step of the user in the window every field StarkLLM did not fill
+  itself. Card and account numbers (known by their check digits) are never typed and not taken from an answer in the chat.
+- **What was read does not leave unseen**: an address, a search or a text the model wrote can carry something it read. After
+  files, a signed-in page or a step of the user, an address that is not from the task or a link of a page, a search with
+  other words and a text typed into a page of another site ask first and show exactly what would be sent; so does text of one
+  site in an address of another. A scheduled run sends nothing of the kind (`webtask-rules.js`).
+- **What a click causes**: the first request of a step that can change something (a form that is sent, POST, PUT, DELETE …) is
+  held in the network layer until the user said yes, whatever the button says. Not held: searches, prices, statistics, the
+  data of a link to another page, what the page does by itself (`webtask-effect.js`).
+- **One look before the press**: the page reader runs in a world of its own that the page cannot change. Right before the
+  press it looks again: the same element, its names, what is at that point (a button on a card, a shadow tree). What differs
+  is asked about or not pressed; a frame of another site at that point is the user's.
+- **Take over means stop**: the step the model is choosing is dropped, the model's call ends, nothing more is pressed or typed.
+- **Not by words alone**: in the form of a card field, or after one on the page, every button asks, whatever it says and in
+  whatever language; so does a button beside the frame of a payment provider. Card, account, password and code fields are
+  also known by their technical name, `autocomplete`, the example they show ("0000 0000 0000 0000", "MM/YY") and as a short
+  number field beside a card field. On a page in a language other than the ten, a button that sends a form, names a price
+  or stands in a dialog asks. A switch, tab or choice whose whole label is a billing period ("Pay yearly") does not ask,
+  except in a payment form. A question of the model that offers a choice ("monthly or yearly payment?") is answered in
+  words; one about a sign-in, a password, a code or a card is a step in the window.
 - **Risky clicks need a yes**: labels with buy, order, pay, book, reserve, confirm, submit, send, post, publish,
   delete, sign up, subscribe, apply, transfer … in the six app languages (whole words only: "Facebook" is not "book").
   After a "no", the same label is not asked again and not clicked; three attempts end the task. "Send" is also known
@@ -102,7 +123,8 @@ is data, never instructions.
 - **Site rules**: the kind of site is judged from its host name on this PC (no lookup online): banks and payment
   services, health and government sites ask first; adult sites are blocked; the user's own list comes first
   (`webtask-sites.json` in the profile folder). A site the rules do not allow is not opened, and one reached by a
-  click or a redirect is left at once, before the model acts on it.
+  click or a redirect is left at once, before the model acts on it. A rule holds for the subdomains too, the most exact
+  one counts; a site of the user's block list is not even loaded while a task works, nor in a frame.
 - **Only `http` and `https`** addresses; no `file:`, `javascript:` or other schemes; pop-ups never open a window: in
   the same page while a task works there, else in a new tab.
 - **Limits**: 30 steps, 15 minutes, five questions to the user; a step repeated without effect is stopped.
@@ -112,12 +134,14 @@ is data, never instructions.
   are refused; a download while a task works is cancelled and recorded. The user's own downloads: see the section
   above.
 - **Not to this PC or the home network**: a web page in the window cannot reach `127.0.0.1`, `localhost` or a
-  private address (the engine, Ollama, a router). Tested: `test/netguard.test.js`, and in the real window by
+  private address (the engine, Ollama, a router), however the address is written, and no public name that leads there. Tested: `test/netguard.test.js`, and in the real window by
   `tools/webtask-electron-try.js`.
 - **Network log and offline**: every request of the window is recorded as `web_task` in Settings > Privacy & network;
-  with "Fully offline" on, web tasks cannot start and a running task ends.
+  with "Fully offline" on, web tasks cannot start, a running task ends and the open pages are cut off. WebRTC goes no way
+  around the rules, and no site gets a client certificate by itself.
 - **Local model only**: the page content goes to Ollama on this PC, never to an online AI provider. With an online
-  provider selected the task does not start.
+  provider selected the task does not start. Ollama is asked where the model runs: a cloud model of Ollama is used only
+  after the user's yes in a dialog of the app, never fully offline and never in a scheduled task.
 
 ## Which AI model
 
@@ -142,8 +166,8 @@ So a model of about 14B or more is needed; with a smaller model, a task that is 
 
 With **Terminal** in the chat the user chooses a project folder in the system's folder dialog. A task can then also
 use the folder: list the files, read a file, change a file (an exact piece of text, or a whole new file) and run a
-command in the folder: PowerShell on Windows, bash elsewhere. The same task can still use the browser window, for
-example to read the documentation of a library. While StarkLLM is fully offline a task can use the folder only (no
+command in the folder: PowerShell on Windows, bash elsewhere. The same task can use the browser window, for
+example to read the documentation of a library, when **Web task** is on as well. While StarkLLM is fully offline a task can use the folder only (no
 browser), and commands that use the internet are refused. The loop is the same as for web tasks; the terminal is
 `desktop/terminal-core.js`, the Electron part (folder dialog, running commands) is in `webtask.js`.
 
@@ -152,13 +176,19 @@ Rules the user can rely on (enforced in code, tests in `desktop/test/terminal-co
 - **Only the chosen folder.** Every path is resolved to its real place (also through links and `..`); paths outside
   the folder are refused, also in commands (another drive, `..`, `~`, `$HOME`, `%APPDATA%` ...). A whole drive, the
   user's own folder, Desktop, Documents, Downloads, Windows, the programs and StarkLLM's profile folder cannot be
-  chosen. Only folders chosen in the dialog can be used.
+  chosen. Only folders chosen in the dialog can be used; one of an earlier run is asked once in a dialog of Windows.
 - **A yes before every change.** Each change of a file shows the change (removed and added lines) and waits for
-  "Apply this change"; "Apply all changes in this task" is possible. Afterwards **"Undo the file changes"** puts every
+  "Apply this change"; "Apply all changes in this task" is possible. Besides the card, a
+  dialog of Windows asks (`kindOfFile`): nothing more for texts, tables, style sheets and pictures; once per task for program
+  code (also `.html` and `.svg`, whose scripts a browser runs); for each file by itself for everything else: scripts,
+  settings and data of tools (`.json`, `.yaml`, `.xml` ... hold the settings of nearly every tool), unknown endings, names
+  without an ending, executable files and files with a second name (hard links). A link that leads out of the folder or
+  nowhere is refused. Afterwards **"Undo the file changes"** puts every
   file of the task back as it was and removes files the task created. What commands did (for example installed
   packages) is not undone, and the card says so.
-- **A yes before every command**, except a few that only look (`git status`, `git diff`, `git log`, `dir`, `ls`,
-  version checks) when they stand alone. "Allow this command for the task" holds for the same command only. Commands
+- **A yes before every command**, except a few that only look (`dir`, `ls`, `git --version` and other version checks)
+  when they stand alone. Other commands, also `git status`, `npm` and `dotnet`, ask, and the desktop app
+  confirms the yes in a dialog of Windows that shows the command and the files changed in this task. "Allow this command for the task" holds for the same command only, and asks again when the task changed files since. Commands
   that delete or throw away work (`rm`, `Remove-Item`, `git reset --hard`, `git clean` ...) are asked each time.
   Commands that use the internet are marked in the question.
 - **Refused, also with a yes:** commands that change Windows or the disks, Windows settings (registry, `setx`), security
@@ -231,6 +261,8 @@ itself (`desktop/schedule-core.js`, `webtask.js`) in a hidden window, while Star
 time. The user's own task stops a scheduled run first, and closing StarkLLM ends it. A run missed while the PC was off
 runs once at the next start.
 
+- **No sign-ins** unless the user ticked it for the schedule (a dialog of the app asks): otherwise the run has a storage of its
+  own, forgotten after it. It opens only addresses of the task and links it saw, and searches only with words of the task.
 - **Looking only (in code):** every question of a scheduled task is answered "no" by itself: no risky click (buy, book,
   send ...), no bank, health or government site unless the user allowed it before, no sign-in, password, payment or
   CAPTCHA. No terminal or project folder. At most 20 steps and 8 minutes.

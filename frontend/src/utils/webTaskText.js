@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { list } from './locale';
 
 // The desktop app reports why a web task or a step did not work in English (webtask-core.js, webtask.js): the known
 // texts are shown in the user's language; others (for example from Ollama) stay as they are.
@@ -12,7 +13,12 @@ const KNOWN = [
   [/^The AI model asked more than five times and was stopped\.$/, () => t('The AI model asked more than five times and was stopped.')],
   [/^The task was not finished in (\d+) steps\.$/, (m) => t('The task was not finished in {steps} steps.', { steps: m[1] })],
   [/^(\S+) was not opened because you did not allow it\.$/, (m) => t('{site} was not opened because you did not allow it.', { site: m[1] })],
+  [/^The AI model does not run on this PC\.$/, () => t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')],
   [/^the page did not answer$/, () => t('the page did not answer')],
+  [/^the click did not reach the page and nothing was pressed; the browser window may be covered or minimised$/,
+    () => t('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised')],
+  [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. The StarkLLM browser window may be covered or minimised: show it and start the task again\.$/,
+    () => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.')],
   [/^the element is no longer on the page$/, () => t('the element is no longer on the page')],
   [/^the field is no longer on the page$/, () => t('the field is no longer on the page')],
   [/^the program could not start: (.*)$/, (m) => t('The program could not start: {detail}', { detail: m[1] })],
@@ -26,4 +32,21 @@ export function webTaskErrorText(text) {
     if (m) return fn(m);
   }
   return s;
+}
+
+// What the desktop app itself found when it compared the last answer of a web task with the page (webtask-basket.js):
+// lines under the answer, in the user's language. The texts of the page in them cannot become links or formatting.
+const plain = (s) => String(s || '').replace(/[\[\]()<>*_`|\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+const quoted = (items) => list(items.map((x) => `\u201c${plain(x)}\u201d`));
+const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' && plain(v)) : []);
+
+export function webTaskFactLines(facts) {
+  if (!facts || typeof facts !== 'object') return [];
+  const out = [];
+  if (some(facts.period).length) out.push(t('Check this: the page shows {shown} as the billing period, and the answer names another one.', { shown: quoted(some(facts.period)) }));
+  if (some(facts.extras).length) out.push(t('Ticked by the page itself and still ticked: {items}.', { items: quoted(some(facts.extras)) }));
+  if (some(facts.notIn).length) out.push(t('Not in the basket, because it is not ticked on the page: {items}.', { items: quoted(some(facts.notIn)) }));
+  if (some(facts.sent).length) out.push(t('Sent in this task with your yes: {items}.', { items: quoted(some(facts.sent)) }));
+  else if (facts.sent === 'unknown') out.push(t('You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.'));
+  return out;
 }

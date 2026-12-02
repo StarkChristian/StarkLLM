@@ -58,8 +58,10 @@ def test_other_spellings_of_the_path_are_the_same_folder(user_db):
     first.is_active = 0
     db.commit()
     assert register(spellings[-1], db, a).id == first.id and first.is_active == 1
-    # another user and another folder are none of it
-    assert register(root / "Briefe", db, b).id != first.id
+    # another folder is none of it; another account does not get this one
+    with pytest.raises(HTTPException) as e:
+        register(root / "Briefe", db, b)
+    assert e.value.status_code == 409
     (root / "Andere").mkdir()
     assert register(root / "Andere", db, a).id != first.id
 
