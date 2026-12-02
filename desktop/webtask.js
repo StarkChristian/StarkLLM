@@ -15,7 +15,7 @@
 //    that folder only, each change and command after the user's yes, the file changes can be undone afterwards.
 //    Commands run as the user, with the user's rights, without the secrets of StarkLLM's own environment;
 //  * scheduled web tasks (schedule-core.js) run in a hidden window and only look.
-const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage, systemPreferences } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const { engineBase } = require('./native-engine');
@@ -26,6 +26,7 @@ const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
+const frame = require('./webtask-frame');
 const { PAGE_SCRIPT } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
@@ -55,6 +56,7 @@ let lastTaskTab = null; // the tab of the last task: a follow-up goes on there
 let lastTerminal = null; // the terminal of the last task, for "Undo the file changes"
 let lastTerminalTask = '';
 const running = new Set(); // child processes of commands that run now
+let stopTask = async () => {}; // 'webtask:stop', also for the strip of the window (set in register)
 let backgroundRun = false; // a scheduled task runs in a hidden window
 let userStarting = false; // the user's own task is starting: no scheduled run begins meanwhile
 const pending = new Map(); // question id -> resolve
@@ -313,9 +315,166 @@ function layout() {
   const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find });
   for (const [id, v] of views) {
     const shown = id === tabs.active && !ui.panel;
-    v.view.setBounds({ x: 0, y: top, width: w, height: Math.max(0, h - top) });
+    v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space }));
     v.view.setVisible(shown);
   }
+  placeShield();
+}
+
+// ── The frame around the page while the AI works (webtask-frame.js decides, webtask-bar.html paints) ──
+let shield = null; // the transparent view above the page: the user's clicks end there, the task's input does not
+let shieldState = ''; // 'trying', 'ok' (it is see-through) or '' (no shield yet)
+let shieldFails = process.env.STARKLLM_NO_SHIELD ? 9 : 0; // tries that did not show a see-through shield; 3 = without one
+let barGone = false; // the bar's page crashed: no strip with its buttons, so no shield either
+let nudgedUntil = 0; // the user just clicked or typed while the AI works: the strip asks "Do you want to take over?"
+let sendingInput = false; // a key or click of the task is sent right now
+let placedKey = '';
+
+function frameOf(tabId) {
+  const v = views.get(tabId);
+  return frame.frameOf({ task: current, tabId, crashed: Boolean(v && v.crashed), waiting: Boolean(current && frame.waitsForUser(current.id, pending.keys())) });
+}
+
+// what the window shows now (no frame in another tab or over a panel)
+function frameNow() {
+  return tabs.active == null || ui.panel || barGone ? frame.OFF : frameOf(tabs.active);
+}
+
+const frameKey = () => `${tabs.active} ${frameNow().mode} ${frameNow().space}`;
+
+function placeShield() {
+  placedKey = frameKey();
+  const page = views.get(tabs.active);
+  if (!frameNow().shield || !page || shieldFails >= 3) return dropShield();
+  const at = page.view.getBounds();
+  if (!shield || shield.webContents.isDestroyed()) {
+    shieldState = 'trying';
+    shield = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'webtask-overlay-preload.js'), sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+    const wc = shield.webContents;
+    shield.setBackgroundColor('#00000000');
+    wc.on('will-navigate', (event) => event.preventDefault());
+    wc.setWindowOpenHandler(() => ({ action: 'deny' }));
+    wc.on('before-input-event', (event, input) => onKey(wc, event, input));
+    // it crashed: the page is free again (the next change of the window makes a new one)
+    wc.on('render-process-gone', () => { dropShield(); shield = null; setImmediate(() => { if (!wc.isDestroyed()) wc.close(); }); });
+    trySeeThrough(shield);
+  }
+  // until it has shown that it is see-through: a few pixels of the frame's space, never over the page
+  const to = shieldState === 'ok' ? at : { x: 0, y: at.y, width: frame.EDGE, height: frame.EDGE };
+  if (JSON.stringify(shield.getBounds()) !== JSON.stringify(to)) { hidePointer(); shield.setBounds(to); }
+  const kids = win.contentView.children;
+  if (kids[kids.length - 1] !== shield) win.contentView.addChildView(shield); // on top
+  return undefined;
+}
+
+// A shield that is not see-through (a graphics driver, a system) would hide the page: it is tried beside the page first.
+// The fallback is no shield: the frame and the strip stay, keys and clicks in the page are held back by onKey and onMouse.
+async function trySeeThrough(view) {
+  const wc = view.webContents;
+  let ok = null;
+  try {
+    await wc.loadFile(path.join(__dirname, 'webtask-overlay.html'));
+    const limit = new Promise((resolve) => setTimeout(resolve, 3000, null));
+    const picture = await Promise.race([wc.capturePage(), limit]);
+    ok = picture ? frame.seeThrough(picture.toBitmap()) : null;
+  } catch (e) { /* no picture: not known */ }
+  if (shield !== view) return;
+  if (ok) { shieldState = 'ok'; if (win && !win.isDestroyed()) layout(); return; }
+  shieldFails = ok === false ? 9 : shieldFails + 1;
+  dropShield();
+  shield = null;
+  if (!wc.isDestroyed()) wc.close();
+  if (shieldFails < 3) setTimeout(() => { if (win && !win.isDestroyed()) layout(); }, 2000); // no picture (a hidden window): again
+}
+
+function dropShield() {
+  hidePointer();
+  if (shield && win && !win.isDestroyed() && win.contentView.children.includes(shield)) win.contentView.removeChildView(shield);
+}
+
+// ── The AI's pointer: where the next click or text goes, drawn in the shield (the real pointer is not touched) ──
+let pointer = null; // the point it is at, in px of the page view; null: not shown
+
+function sendPointer(p) {
+  if (shield && !shield.webContents.isDestroyed()) shield.webContents.send('weboverlay:pointer', p);
+}
+
+function hidePointer() {
+  if (pointer) sendPointer({ type: 'hide' });
+  pointer = null;
+}
+
+// only in a page in which the user sees the AI work (not in scheduled runs, a hidden window or another tab)
+function pointerOn(wc) {
+  return Boolean(frameNow().shield && wc === activePage() && shield && shieldState === 'ok' && win.isVisible() && !win.isMinimized());
+}
+
+function reducedMotion() {
+  try { return systemPreferences.getAnimationSettings().prefersReducedMotion; } catch (e) { return false; }
+}
+
+// at: the middle of the element as the page measures it (CSS px). Returns how long the glide takes.
+function movePointer(wc, at, jump = false) {
+  if (!pointerOn(wc)) return 0;
+  const to = at && browser.pointOf(at, wc.getZoomFactor());
+  const size = shield.getBounds();
+  if (!frame.inView(to, size)) { hidePointer(); return 0; }
+  const from = pointer || { x: Math.round(size.width / 2), y: Math.round(size.height / 2) };
+  if (pointer && from.x === to.x && from.y === to.y) return 0;
+  const ms = jump ? 0 : frame.glideMs(from, to, reducedMotion());
+  pointer = to;
+  sendPointer({ type: 'move', ...to, fromX: from.x, fromY: from.y, ms });
+  return ms;
+}
+
+function nudge() {
+  if (Date.now() < nudgedUntil) return;
+  nudgedUntil = Date.now() + 4000;
+  sendBar();
+  setTimeout(sendBar, 4050);
+}
+
+// A key in the page or in the shield: the shortcuts of the window; while the AI works, the user's other keys do not
+// reach the page (Esc takes over). The task's own keys do.
+function onKey(wc, event, input) {
+  if (sendingInput) return;
+  const s = browser.shortcutOf(input);
+  if (s) { event.preventDefault(); command(s.action, s.n).catch(() => {}); return; }
+  if (!frameNow().shield || !(wc === activePage() || (shield && wc === shield.webContents))) return;
+  const rule = frame.keyRule(input);
+  if (rule === 'pass') return;
+  event.preventDefault();
+  if (rule === 'take-over') takeOver();
+  else if (rule === 'strip') focusBar('strip');
+  else if (input.type === 'keyDown') nudge();
+}
+
+// The user's mouse in the page while the AI works, where the shield does not catch it (the wheel stays free there)
+function onMouse(wc, event, mouse) {
+  if (sendingInput || !frameNow().shield || wc !== activePage()) return;
+  event.preventDefault();
+  if (mouse.type === 'mouseDown') nudge();
+}
+
+function sendInput(wc, ...events) {
+  sendingInput = true;
+  try { for (const e of events) wc.sendInputEvent(e); } finally { sendingInput = false; }
+}
+
+// "Take over" in the strip, or Esc: like the button of the chat
+function takeOver() {
+  if (!current || current.scheduled || current.signal.paused) return;
+  current.signal.paused = true;
+  sendBar();
+  const wc = activePage();
+  if (wc) wc.focus();
+}
+
+// the task goes on in its own tab, in sight (not behind another tab or a panel)
+function handBack() {
+  showTaskTab();
+  current.signal.resume();
+  sendBar();
 }
 
 function titleOfTab(id) {
@@ -354,6 +513,10 @@ function words() {
     cancelled: t('Cancelled'), failed: t('Failed'), privateNote: t('Kept on this PC only, for your StarkLLM account, encrypted.'),
     notKept: t('Windows encryption is not available: these lists are kept until StarkLLM closes.'),
     invalidAddress: t('Only web addresses (http or https) can be saved.'),
+    aiWorking: t('The AI is working in this window'), aiWorkingHint: t('Please do not click or type here. If you want to do something yourself, choose “Take over”.'),
+    aiNudge: t('Do you want to take over?'), aiNudgeHint: t('The AI is still working. Your click or key did not reach the page.'),
+    yourTurn: t('Your turn'), pausedHint: t('The AI is waiting. Hand the window back when you are done.'), questionHint: t('The AI is waiting for you. What it needs is in the chat.'),
+    takeOver: t('Take over'), stopTask: t('Stop'), handBack: t('Hand back to StarkLLM'), toChat: t('Go to the chat'),
   };
 }
 
@@ -387,6 +550,7 @@ function barState() {
     find: ui.find,
     found: ui.found,
     heights: browser.HEIGHTS,
+    frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP },
     lang: language(),
     words: words(),
   };
@@ -394,6 +558,7 @@ function barState() {
 
 function sendBar() {
   const s = barState();
+  if (s && placedKey !== frameKey()) layout(); // the frame comes, changes or goes
   if (s && !win.webContents.isDestroyed()) win.webContents.send('webbar:state', s);
   if (s && tabs.active != null) win.setTitle(`${titleOfTab(tabs.active)} · ${t('StarkLLM web task')}`);
 }
@@ -456,6 +621,10 @@ function guardPage(wc) {
 function setupPage(view, id) {
   const wc = view.webContents;
   guardPage(wc);
+  // a page that crashed has no frame and no shield; the next page has them again
+  const crashed = (is) => { const v = views.get(id); if (v) v.crashed = is; };
+  wc.on('render-process-gone', () => { crashed(true); sendBar(); });
+  wc.on('did-navigate', () => crashed(false));
   for (const e of ['did-navigate', 'did-navigate-in-page', 'did-start-loading', 'did-stop-loading', 'page-title-updated']) wc.on(e, () => sendBar());
   wc.on('did-fail-load', (_event, code, _desc, url, isMainFrame) => {
     if (!isMainFrame || code === -3 || !isWeb(url)) return;   // -3: the user or a new address stopped it
@@ -478,10 +647,8 @@ function setupPage(view, id) {
   // links that would open a new window: a new tab, or the same page while a task works there
   wc.setWindowOpenHandler(openLinkHandler(wc, id));
   wc.on('will-navigate', (event, url) => { if (!isWeb(url)) event.preventDefault(); });
-  wc.on('before-input-event', (event, input) => {
-    const s = browser.shortcutOf(input);
-    if (s) { event.preventDefault(); command(s.action, s.n).catch(() => {}); }
-  });
+  wc.on('before-input-event', (event, input) => onKey(wc, event, input));
+  wc.on('before-mouse-event', (event, mouse) => onMouse(wc, event, mouse));
   // Ctrl + mouse wheel
   wc.on('zoom-changed', (_event, dir) => { command(dir === 'in' ? 'zoom-in' : 'zoom-out').catch(() => {}); });
   wc.on('found-in-page', (_event, r) => {
@@ -695,6 +862,11 @@ function registerBar() {
       case 'find': find(a.text, a.forward !== false); break;
       case 'find-close': { ui.find = false; ui.found = null; ui.findText = ''; const wc = activePage(); if (wc) wc.stopFindInPage('clearSelection'); layout(); sendBar(); break; }
       case 'panel': if (a.name) await userLeavesTask(); setPanel(String(a.name || '')); break;
+      // the buttons of the strip while a task works
+      case 'task-take-over': takeOver(); break;
+      case 'task-hand-back': if (current && !current.scheduled && current.signal.paused) handBack(); break;
+      case 'task-stop': if (current && !current.scheduled) await stopTask(); break;
+      case 'task-chat': { const w = current && current.sender && !current.sender.isDestroyed() ? BrowserWindow.fromWebContents(current.sender) : null; if (w) { w.show(); w.focus(); } break; }
       case 'external': if (tabs.active != null) openExternal(urlOfTab(tabs.active)); break;
       case 'fav-edit': p.editFavourite(String(a.fav || ''), { title: a.title === undefined ? undefined : String(a.title), url: a.url === undefined ? undefined : String(a.url) }); touched(); break;
       case 'fav-remove': p.removeFavourite(String(a.fav || '')); touched(); layout(); break;
@@ -724,6 +896,8 @@ function registerBar() {
     }
     sendBar();
   });
+  // a click or the wheel on the shield above the page
+  barIpc.on('weboverlay:input', (event) => { if (shield && event.sender === shield.webContents && frameNow().shield) nudge(); });
   // the history panel asks for the entries that match its search field
   barIpc.handle('webbar:history', (event, query) => (fromBar(event) ? getProfile().history(String(query || '').slice(0, 200)) : []));
 }
@@ -755,6 +929,8 @@ function openWindow() {
   // the bar never navigates anywhere
   win.webContents.on('will-navigate', (event) => event.preventDefault());
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  barGone = false;
+  win.webContents.on('render-process-gone', () => { barGone = true; layout(); });
   // the shortcuts work in the bar too (Ctrl+T in the address field)
   win.webContents.on('before-input-event', (event, input) => {
     const s = browser.shortcutOf(input);
@@ -766,6 +942,8 @@ function openWindow() {
   win.on('closed', () => {
     for (const v of views.values()) if (!v.view.webContents.isDestroyed()) v.view.webContents.close();
     views.clear();
+    if (shield && !shield.webContents.isDestroyed()) shield.webContents.close();
+    shield = null;
     for (const x of tabs.list) tabs.remove(x.id);
     lastTaskTab = null;
     Object.assign(ui, { panel: '', find: false, findText: '', found: null });
@@ -792,6 +970,7 @@ function taskPage() {
   if (current.tabId == null || !tabs.has(current.tabId)) {
     current.tabId = newTab('task');
     if (!w.isVisible()) w.show();
+    sendBar(); // the frame of the task's new tab
   }
   return viewOf(current.tabId);
 }
@@ -852,9 +1031,21 @@ function closeBackgroundWindow() {
 }
 
 // the page a task works on: the hidden window of a scheduled run, or the task's own tab in the user's window
-function electronBrowser(getWindow = null) {
+function electronBrowser(getWindow = null, signal = null) {
   const hidden = Boolean(getWindow);
+  // right before the task acts on the page: not after the user took over or stopped it (webtask-core.js goes on from there)
+  const userHasIt = () => Boolean(signal && (signal.stopped || (signal.paused && !hidden)));
+  const mayAct = () => { if (userHasIt()) throw Object.assign(new Error('the user took over'), { code: 'STARKLLM_USER' }); };
   const w = () => (hidden ? getWindow().webContents : taskPage());
+  // the AI's pointer glides to a field; its place is measured again at the end, hidden when something covers it
+  const pointAt = async (wc, i) => {
+    if (!pointerOn(wc)) return;
+    const r = await inPage(wc, `window.__starkllm.rect(${Number(i)})`);
+    if (!r) return hidePointer();
+    await sleep(movePointer(wc, r));
+    const h = await inPage(wc, `window.__starkllm.hit(${Number(i)})`);
+    if (h && h.ok) movePointer(wc, h, true); else hidePointer();
+  };
   return {
     // a follow-up task continues on the page of the task before (its tab, if the user did not close it)
     hasPage: () => {
@@ -869,6 +1060,7 @@ function electronBrowser(getWindow = null) {
     },
     async open(url, { stop = () => false } = {}) {
       if (stop()) return;
+      if (!hidden) hidePointer();
       const wc = w();
       if (!hidden && win && !win.isVisible()) win.show();
       await wc.loadURL(url).catch((e) => {
@@ -903,7 +1095,7 @@ function electronBrowser(getWindow = null) {
       if (stop()) return { stopped: 'taken' };
       const r = await inPage(wc, `window.__starkllm.rect(${Number(i)})`);
       if (!r) throw new Error('the element is no longer on the page');
-      await sleep(150); // scrolling into view
+      await sleep(Math.max(150, hidden ? 0 : movePointer(wc, r))); // scrolling into view, and the AI's pointer glides there
       // a page that counts as hidden (its window covered or minimised) gets no mouse buttons
       if (wc.backgroundThrottling) { wc.setBackgroundThrottling(false); await sleep(150); }
       const link = await inPage(wc, `window.__starkllm.linkOf(${Number(i)})`).catch(() => null);
@@ -916,18 +1108,19 @@ function electronBrowser(getWindow = null) {
       if (h.frame) return { stopped: 'frame', now: h.now };
       const bad = acts.verify ? acts.verify(h.now, h.pressed) : null;
       if (bad) return { stopped: bad.stop, now: bad.now };
-      if (stop()) return { stopped: 'taken' };
+      if (stop()) { if (!hidden) hidePointer(); return { stopped: 'taken' }; }
+      mayAct();
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(before), level: acts.effectLevel || 'all', pays: acts.pays, wide: acts.wide, decide: acts.effect }) : null;
       try {
         if (h.ok) {
           // the page reader measures in CSS pixels; a zoomed tab needs window pixels
           const { x, y } = browser.pointOf(h, wc.getZoomFactor());
-          wc.sendInputEvent({ type: 'mouseMove', x, y });
-          wc.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
-          wc.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
-        } else if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) {
+          if (!hidden) { movePointer(wc, h, true); if (pointer) sendPointer({ type: 'click' }); }
+          sendInput(wc, { type: 'mouseMove', x, y }, { type: 'mouseDown', x, y, button: 'left', clickCount: 1 }, { type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
+        } else {
+          if (!hidden) hidePointer(); // the place of this click is not known
           // something else is at that point (a banner, a page still scrolling): the element itself was clicked, if it is there
-          throw new Error('the element is no longer on the page');
+          if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) throw new Error('the element is no longer on the page');
         }
         await settle(wc);
         const held = step ? await step.settled() : { asked: false, refused: false };
@@ -953,22 +1146,23 @@ function electronBrowser(getWindow = null) {
       const wc = w();
       const stop = acts.stop || (() => false);
       if (stop()) return { stopped: 'taken' };
+      if (!hidden) await pointAt(wc, i);
       const info = await inPage(wc, `window.__starkllm.focusField(${Number(i)})`);
       if (!info) throw new Error('the field is no longer on the page');
       const bad = acts.verify ? acts.verify(info) : '';
       if (bad || info.focused === false) return { stopped: bad || 'changed' };
-      if (stop()) return { stopped: 'taken' };
+      if (stop()) { if (!hidden) hidePointer(); return { stopped: 'taken' }; }
+      mayAct();
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
+        if (pointer && !hidden) sendPointer({ type: 'typing', on: true });
         await wc.insertText(String(text));
         await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
         if (enter) {
           if (stop()) return { stopped: 'taken' };
           if (!(await inPage(wc, `window.__starkllm.inField(${Number(i)})`))) return { stopped: 'changed' };
           if (stop()) return { stopped: 'taken' };
-          wc.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' });
-          wc.sendInputEvent({ type: 'char', keyCode: '\r' });
-          wc.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' });
+          sendInput(wc, { type: 'keyDown', keyCode: 'Enter' }, { type: 'char', keyCode: '\r' }, { type: 'keyUp', keyCode: 'Enter' });
         }
         await settle(wc);
         const held = step ? await step.settled() : { asked: false, refused: false };
@@ -976,6 +1170,7 @@ function electronBrowser(getWindow = null) {
         if (held.asked) await settle(wc);
       } finally {
         if (step) step.end();
+        if (!hidden) sendPointer({ type: 'typing', on: false });
       }
       return info;
     },
@@ -987,6 +1182,10 @@ function electronBrowser(getWindow = null) {
       if (!now) throw new Error('the element is no longer on the page');
       const bad = acts.verify ? acts.verify(now) : '';
       if (bad) return { stopped: bad, now };
+      if (!hidden) await pointAt(wc, i);
+      if (stop()) { if (!hidden) hidePointer(); return { stopped: 'taken' }; }
+      mayAct();
+      if (pointer && !hidden) sendPointer({ type: 'click' });
       const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
       try {
         const chosen = await inPage(wc, `window.__starkllm.choose(${Number(i)}, ${JSON.stringify(String(option))})`);
@@ -999,8 +1198,10 @@ function electronBrowser(getWindow = null) {
         if (step) step.end();
       }
     },
-    async scroll(dir) { const wc = w(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
+    async scroll(dir) { mayAct(); const wc = w(); if (!hidden) hidePointer(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
     async back() {
+      mayAct();
+      if (!hidden) hidePointer();
       const wc = w();
       const h = wc.navigationHistory;
       if (h && h.canGoBack()) { h.goBack(); await settle(wc); }
@@ -1230,7 +1431,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   try {
     const rules = readRules();
     const r = await runTask({
-      task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow), llm: ollamaChat(s.model, current),
+      task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow, signal), llm: ollamaChat(s.model, current),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
       maxSteps: 20, maxMinutes: 8, lookOnly: true,
@@ -1372,7 +1573,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
       // the loop is waiting at its pause point (nothing of the task acts on the page now)
       if (current && current.id === id && (e.type === 'paused' || e.type === 'resumed')) current.atPause = e.type === 'paused';
-      if (['started', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
+      if (['started', 'ask', 'paused', 'resumed', 'ended'].includes(e.type)) sendBar();
     };
     let q = 0;
     const ask = (question) => new Promise((resolve) => {
@@ -1398,7 +1599,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    runTask({ task, language, browser: electronBrowser(), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+    runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline })
@@ -1445,6 +1646,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     nativeQuestions.delete(id);
     pending.delete(id);
     resolve({ ok, text: String(answer.text || '').slice(0, 1000), remember: ok && Boolean(answer.remember) });
+    sendBar(); // the AI goes on
     return { ok: true };
   }));
 
@@ -1528,10 +1730,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
 
   ipcMain.handle('webtask:resume', allowed(async () => {
     if (!current) return { error: 'not-running' };
-    // the task goes on in its own tab, in sight (not behind another tab or a panel)
-    showTaskTab();
-    current.signal.resume();
-    sendBar();
+    handBack();
     return { ok: true };
   }));
 
@@ -1550,7 +1749,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     return { url, title: wc.getTitle(), text: String(text || '') };
   }));
 
-  ipcMain.handle('webtask:stop', allowed(async () => {
+  ipcMain.handle('webtask:stop', allowed(stopTask = async () => {
     if (current && !current.scheduled && current.stopAsked && Date.now() - current.stopAsked >= STOP_GRACE_MS) {
       // stopped before and still not ended (a step that does not come back): the chat is not held by it any longer;
       // the run's own end, when it comes, no longer counts (2.7.0 rc1 §50)
@@ -1574,6 +1773,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     for (const resolve of pending.values()) resolve({ ok: false });
     pending.clear();
     nativeQuestions.clear();
+    sendBar();
     return { ok: true };
   }));
 
@@ -1597,6 +1797,7 @@ function stopForOffline() {
     current.signal.resume();
     if (current.abort) current.abort.abort();
     if (current.abortCall) current.abortCall();
+    sendBar();
   }
   stopCommands();
   closeBackgroundWindow();

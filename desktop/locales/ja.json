@@ -287,5 +287,16 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "ペアリング済みの電話は、外出先からインターネット経由でこのPCに接続できます。",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM は、ペアリング済みの電話のためにご自宅のルーターのポートを開きます。",
   "Say yes only if you chose this yourself just now in Settings.": "たった今ご自身で設定で選んだ場合だけ許可してください。",
-  "Nothing was changed.": "何も変更されませんでした。"
+  "Nothing was changed.": "何も変更されませんでした。",
+  "The AI is working in this window": "AI がこのウィンドウで作業中です",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "ここではクリックや入力をしないでください。ご自分で操作する場合は「引き継ぐ」を選んでください。",
+  "Do you want to take over?": "引き継ぎますか？",
+  "The AI is still working. Your click or key did not reach the page.": "AI はまだ作業中です。クリックやキー入力はページに届いていません。",
+  "Your turn": "あなたの番です",
+  "The AI is waiting. Hand the window back when you are done.": "AI は待っています。終わったらウィンドウを戻してください。",
+  "The AI is waiting for you. What it needs is in the chat.": "AI があなたを待っています。必要なことはチャットに書かれています。",
+  "Go to the chat": "チャットへ移動",
+  "Take over": "引き継ぐ",
+  "Stop": "停止",
+  "Hand back to StarkLLM": "StarkLLM に戻す"
 }

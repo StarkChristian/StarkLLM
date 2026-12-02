@@ -287,5 +287,16 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "已配对的手机在外出时可以通过互联网访问这台电脑。",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM 会在您的家用路由器上为已配对的手机打开一个端口。",
   "Say yes only if you chose this yourself just now in Settings.": "只有当您刚刚在设置中亲自选择了此项时才同意。",
-  "Nothing was changed.": "没有任何更改。"
+  "Nothing was changed.": "没有任何更改。",
+  "The AI is working in this window": "AI 正在此窗口中工作",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "请不要在此点击或输入。如需亲自操作，请选择“接管”。",
+  "Do you want to take over?": "您要接管吗？",
+  "The AI is still working. Your click or key did not reach the page.": "AI 仍在工作。您的点击或按键没有传到页面。",
+  "Your turn": "轮到您了",
+  "The AI is waiting. Hand the window back when you are done.": "AI 正在等待。完成后请交还窗口。",
+  "The AI is waiting for you. What it needs is in the chat.": "AI 正在等您。所需内容请看聊天。",
+  "Go to the chat": "前往聊天",
+  "Take over": "接管",
+  "Stop": "停止",
+  "Hand back to StarkLLM": "交还给 StarkLLM"
 }

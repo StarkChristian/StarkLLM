@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
 <title>StarkLLM</title>
 <style>
-  :root { color-scheme: light dark; --bg:#f3f4f8; --strip:#e4e6ee; --field:#fff; --ink:#1c2230; --muted:#5b6478; --line:#d6d9e6; --accent:#4f46e5; --busy:#0ea5a4; --hover:rgba(127,127,160,.18); --danger:#c2410c; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14161f; --strip:#0d0f16; --field:#1f2230; --ink:#e7e9f3; --muted:#9aa1b5; --line:#2e3244; --danger:#fb923c; } }
+  :root { color-scheme: light dark; --bg:#f3f4f8; --strip:#e4e6ee; --field:#fff; --ink:#1c2230; --muted:#5b6478; --line:#d6d9e6; --accent:#4f46e5; --busy:#0ea5a4; --hover:rgba(127,127,160,.18); --danger:#c2410c; --ai:#8c14fc; --ai-glow:#b04dff; --ai-ink:#4a0a86; --ai-bg:#f1e6ff; --ai-hot:#e0c8ff; --ai-text:#6d0fc9; --turn:#0f766e; --turn-ink:#0b3f3b; --turn-bg:#dff3f0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14161f; --strip:#0d0f16; --field:#1f2230; --ink:#e7e9f3; --muted:#9aa1b5; --line:#2e3244; --danger:#fb923c; --ai:#a35bff; --ai-glow:#c79bff; --ai-ink:#f0e6ff; --ai-bg:#2a1547; --ai-hot:#43206f; --ai-text:#c8a6ff; --turn:#2dd4bf; --turn-ink:#d6f7f2; --turn-bg:#0f2f2c; } }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--ink); font:13px 'Segoe UI', system-ui, sans-serif; overflow:hidden; user-select:none; }
   button { all:unset; width:32px; height:32px; border-radius:8px; display:grid; place-items:center; cursor:pointer; color:var(--ink); flex:none; }
   button:hover:not(:disabled) { background:var(--hover); }
@@ -25,8 +25,8 @@
   .tab.on { background:var(--bg); color:var(--ink); }
   .tab .letter { width:16px; height:16px; border-radius:4px; flex:none; display:grid; place-items:center; font-size:10px; font-weight:700; background:var(--line); color:var(--ink); text-transform:uppercase; }
   .tab .letter.loading { background:transparent; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; width:12px; height:12px; animation:spin .8s linear infinite; font-size:0; }
-  .tab .letter.task { background:var(--busy); color:#fff; }
-  .tab .letter.task.paused { background:var(--accent); }
+  .tab .letter.task { background:#8c14fc; color:#fff; }
+  .tab .letter.task.paused { background:#0f766e; }
   @keyframes spin { to { transform:rotate(360deg); } }
   .tab .title { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tab button { width:20px; height:20px; border-radius:5px; }
@@ -43,11 +43,11 @@
   form button { width:26px; height:26px; border-radius:13px; }
   #star.on svg { fill:#eab308; stroke:#eab308; }
   #zoom { all:unset; cursor:pointer; padding:0 8px; height:22px; line-height:22px; border-radius:11px; background:var(--hover); font-size:12px; flex:none; }
-  .task { display:none; align-items:center; gap:6px; padding:0 10px; height:28px; border-radius:14px; background:rgba(14,165,164,.14); color:var(--busy); white-space:nowrap; font-weight:600; }
-  .task.on { display:flex; }
-  .task.paused { background:rgba(79,70,229,.14); color:var(--accent); }
+  #task { display:none; align-items:center; gap:6px; padding:0 10px; height:28px; border-radius:14px; background:var(--ai-bg); color:var(--ai-text); white-space:nowrap; font-weight:600; }
+  #task.on { display:flex; }
+  #task.paused { background:var(--turn-bg); color:var(--turn); }
   .dot { width:8px; height:8px; border-radius:50%; background:currentColor; animation:pulse 1.2s infinite; }
-  .task.paused .dot { animation:none; }
+  #task.paused .dot { animation:none; }
   @keyframes pulse { 50% { opacity:.3; } }
   #downloads { position:relative; }
   #downloads .badge { position:absolute; inset-inline-end:3px; top:3px; width:8px; height:8px; border-radius:50%; background:var(--busy); }
@@ -67,6 +67,41 @@
   .find input { flex:0 1 320px; height:28px; padding:0 10px; background:var(--field); border:1px solid var(--line); border-radius:14px; }
   .find input:focus { border-color:var(--accent); }
   #findCount { color:var(--muted); min-width:80px; padding:0 6px; }
+
+  /* the AI works in this window: a strip under the bar and a frame around the page (painted here, beside the page view,
+     never in the page; the sizes are those of webtask-frame.js) */
+  .ai-strip { display:flex; align-items:center; gap:10px; padding:0 12px; box-sizing:border-box; background:var(--ai-bg); color:var(--ai-ink); overflow:hidden; }
+  .ai-strip.nudge { background:var(--ai-hot); }
+  .ai-strip.user { background:var(--turn-bg); color:var(--turn-ink); }
+  .ai-strip .ai-mark { width:22px; height:22px; color:var(--ai); flex:none; }
+  .ai-strip.user .ai-mark { color:var(--turn); }
+  .ai-strip .ai-words { flex:1; min-width:0; line-height:1.25; }
+  .ai-strip .ai-words div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #aiTitle { font-weight:700; font-size:14px; }
+  #aiHint { font-size:12px; }
+  .ai-strip button { width:auto; height:30px; padding:0 14px; box-sizing:border-box; border-radius:15px; border:1px solid currentColor; color:inherit; font-weight:600; white-space:nowrap; }
+  .ai-strip button.solid { background:#7a10e0; border-color:#7a10e0; color:#fff; }
+  .ai-strip.user button.solid { background:#0f766e; border-color:#0f766e; }
+  .ai-strip button:hover:not(:disabled) { background:var(--hover); }
+  .ai-strip button.solid:hover:not(:disabled) { background:#6a0dc4; }
+  .ai-strip.user button.solid:hover:not(:disabled) { background:#115e59; }
+  .ai-strip button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  .ai-frame { position:absolute; left:0; right:0; bottom:0; box-sizing:border-box; border:3px solid var(--ai); pointer-events:none; }
+  .ai-frame::after { content:''; position:absolute; inset:0; box-shadow:inset 0 0 9px 5px var(--ai-glow); animation:breathe 2.4s ease-in-out infinite; will-change:opacity; }
+  .ai-frame.user { border-style:dashed; border-color:var(--turn); }
+  .ai-frame.user::after { display:none; }
+  @keyframes breathe { 0%, 100% { opacity:.25; } 50% { opacity:1; } }
+  .still .ai-frame::after { animation-play-state:paused; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  @media (max-width:620px) { #aiHint { display:none; } .ai-strip button { padding:0 10px; } }
+  @media (max-width:480px) { .ai-strip .ai-mark { display:none; } .ai-strip { gap:6px; padding:0 6px; } .ai-strip .ai-words div { white-space:normal; } #aiTitle { font-size:12px; } }
+  @media (prefers-reduced-motion:reduce) { .ai-frame::after { animation:none; opacity:.8; } .dot { animation:none; } }
+  @media (forced-colors:active) {
+    .ai-frame { border:5px solid Highlight; }
+    .ai-frame.user { border:5px dashed CanvasText; }
+    .ai-strip { border-bottom:1px solid CanvasText; }
+    .ai-strip button, .ai-strip button.solid { border-color:ButtonText; color:ButtonText; background:ButtonFace; }
+  }
 
   .edge { border-bottom:1px solid var(--line); }
 
@@ -124,6 +159,16 @@
   <button id="findNext"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   <button id="findClose"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
 </div>
+<section class="ai-strip hide" id="aiStrip" aria-labelledby="aiTitle">
+  <svg class="ai-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3"/><rect x="4" y="6" width="16" height="13" rx="4"/><path d="M9 12v1.5M15 12v1.5"/></svg>
+  <div class="ai-words"><div id="aiTitle"></div><div id="aiHint"></div></div>
+  <button id="aiTake" class="solid" aria-keyshortcuts="Escape"></button>
+  <button id="aiBack" class="solid"></button>
+  <button id="aiChat" class="solid"></button>
+  <button id="aiStop"></button>
+</section>
+<div class="ai-frame hide" id="aiFrame" aria-hidden="true"></div>
+<div class="sr" id="aiLive" role="status" aria-live="polite"></div>
 <div class="panel hide" id="panel"><div class="inner" id="panelInner"></div></div>
 <script src="webtask-bar.js"></script>
 </body>

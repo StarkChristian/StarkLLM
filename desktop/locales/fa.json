@@ -287,5 +287,16 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "گوشی‌های جفت‌شده می‌توانند بیرون از خانه از راه اینترنت به این رایانه برسند.",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM برای گوشی‌های جفت‌شده یک پورت در روتر خانهٔ شما باز می‌کند.",
   "Say yes only if you chose this yourself just now in Settings.": "فقط اگر همین حالا خودتان این را در تنظیمات انتخاب کرده‌اید موافقت کنید.",
-  "Nothing was changed.": "چیزی تغییر نکرد."
+  "Nothing was changed.": "چیزی تغییر نکرد.",
+  "The AI is working in this window": "هوش مصنوعی در حال کار با مرورگر است",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "لطفاً اینجا کلیک یا تایپ نکنید. اگر می‌خواهید خودتان کاری انجام دهید، «در دست گرفتن» را بزنید.",
+  "Do you want to take over?": "می‌خواهید کنترل را در دست بگیرید؟",
+  "The AI is still working. Your click or key did not reach the page.": "هوش مصنوعی هنوز در حال کار است. کلیک یا کلید شما به صفحه نرسید.",
+  "Your turn": "نوبت شماست",
+  "The AI is waiting. Hand the window back when you are done.": "هوش مصنوعی منتظر است. وقتی کارتان تمام شد، پنجره را بازگردانید.",
+  "The AI is waiting for you. What it needs is in the chat.": "هوش مصنوعی منتظر شماست. آنچه لازم دارد در گفتگو نوشته شده است.",
+  "Go to the chat": "رفتن به گفتگو",
+  "Take over": "در دست گرفتن",
+  "Stop": "توقف",
+  "Hand back to StarkLLM": "بازگرداندن به StarkLLM"
 }

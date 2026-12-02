@@ -37,6 +37,34 @@ page is a view of its own below it, with the same separate storage and the same 
 permissions, no downloads, no pages of this PC or the home network). When the user uses the bar while a task runs, the
 task waits as with "Take over"; the bar shows "StarkLLM is working here" or "You have taken over".
 
+### The frame while the AI works
+
+While a task works in the tab the user sees, a violet frame around the page breathes slowly and a strip under the bar
+says "The AI is working in this window", with *Take over* (also Esc) and *Stop*. When the task waits for the user (a
+question, a sign-in, a CAPTCHA, a yes before a risky click, *Take over*) the frame is dashed, green and still and the
+strip says "Your turn". At the end, at a stop, an error or a crash it goes at once. Other tabs have no frame. The
+decisions are in `desktop/webtask-frame.js` (tested in `desktop/test/webtask-frame.test.js`);
+`desktop/tools/webtask-frame-try.js` checks them in a real window.
+
+- The bar paints frame and strip beside the page view, nothing is put into the web page: a page can neither see, hide
+  nor change them. The page keeps its place and size for the whole task.
+- While the AI works, a transparent view above the page (`webtask-overlay.html`) takes the user's clicks and scrolling,
+  and keys in the page are held back; the strip then asks "Do you want to take over?". Tab and F6 reach its buttons, the
+  shortcuts of the window go on working. The task's own input goes straight to the page. The
+  view is tried beside the page first; when its picture is not see-through it is not used (so the page is never hidden):
+  frame and strip stay, and the user's keys and clicks are held back without it (only the wheel is free then).
+  `STARKLLM_NO_SHIELD=1` switches it off. In every other state clicks and
+  keys reach the page as usual.
+- The AI's pointer (a violet arrow with the robot's mark) glides to the element before each click, text or choice, with a
+  ripple at a click and dots while text is entered. It is drawn in the same transparent view; the user's own pointer is
+  not moved. Its place is the measured box of the element, measured again after the glide; when the place is not known,
+  out of sight or covered there is no pointer. Hidden runs and minimised windows do not wait for it. Reduced motion: it
+  jumps. A button that became another, risky one during the glide is not clicked, a field that became a password field
+  is not typed into.
+- A step the AI chose before *Take over* or *Stop* is not done after it.
+- Reduced motion: a steady frame. High contrast: system colours and a thick line. Said once by screen readers, not at
+  every step.
+
 ## Tabs, favourites, history, find, zoom, downloads (after 2.6.1)
 
 The window has the everyday parts of Chrome, Firefox and Opera ([browser-features.md](browser-features.md) compares

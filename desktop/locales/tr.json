@@ -287,5 +287,16 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "Eşleştirilmiş telefonlar bu bilgisayara ev dışından internet üzerinden ulaşabilir.",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM, eşleştirilmiş telefonlar için ev yönlendiricinizde bir bağlantı noktası açar.",
   "Say yes only if you chose this yourself just now in Settings.": "Yalnızca bunu az önce Ayarlar'da kendiniz seçtiyseniz onaylayın.",
-  "Nothing was changed.": "Hiçbir şey değiştirilmedi."
+  "Nothing was changed.": "Hiçbir şey değiştirilmedi.",
+  "The AI is working in this window": "Yapay zekâ bu pencerede çalışıyor",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "Lütfen burada tıklamayın ve yazmayın. Kendiniz bir şey yapmak isterseniz “Devral”ı seçin.",
+  "Do you want to take over?": "Devralmak ister misiniz?",
+  "The AI is still working. Your click or key did not reach the page.": "Yapay zekâ hâlâ çalışıyor. Tıklamanız veya tuşunuz sayfaya ulaşmadı.",
+  "Your turn": "Sıra sizde",
+  "The AI is waiting. Hand the window back when you are done.": "Yapay zekâ bekliyor. İşiniz bitince pencereyi geri verin.",
+  "The AI is waiting for you. What it needs is in the chat.": "Yapay zekâ sizi bekliyor. Neye ihtiyacı olduğu sohbette yazıyor.",
+  "Go to the chat": "Sohbete git",
+  "Take over": "Devral",
+  "Stop": "Durdur",
+  "Hand back to StarkLLM": "StarkLLM’e geri ver"
 }

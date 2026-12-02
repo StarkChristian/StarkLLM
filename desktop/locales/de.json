@@ -287,5 +287,16 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "Gekoppelte Telefone können diesen PC auch unterwegs über das Internet erreichen.",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM öffnet für gekoppelte Telefone einen Port an Ihrem Router.",
   "Say yes only if you chose this yourself just now in Settings.": "Stimmen Sie nur zu, wenn Sie das gerade selbst in den Einstellungen gewählt haben.",
-  "Nothing was changed.": "Es wurde nichts geändert."
+  "Nothing was changed.": "Es wurde nichts geändert.",
+  "The AI is working in this window": "Die KI arbeitet in diesem Fenster",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "Bitte hier nicht klicken oder tippen. Möchten Sie selbst etwas tun, wählen Sie „Selbst übernehmen“.",
+  "Do you want to take over?": "Möchten Sie übernehmen?",
+  "The AI is still working. Your click or key did not reach the page.": "Die KI arbeitet noch. Ihr Klick oder Ihre Taste kam nicht auf der Seite an.",
+  "Your turn": "Sie sind dran",
+  "The AI is waiting. Hand the window back when you are done.": "Die KI wartet. Geben Sie das Fenster zurück, wenn Sie fertig sind.",
+  "The AI is waiting for you. What it needs is in the chat.": "Die KI wartet auf Sie. Was sie braucht, steht im Chat.",
+  "Go to the chat": "Zum Chat",
+  "Take over": "Selbst übernehmen",
+  "Stop": "Stoppen",
+  "Hand back to StarkLLM": "An StarkLLM zurückgeben"
 }
