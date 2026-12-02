@@ -1244,6 +1244,7 @@
   "Scrolled up": "A défilé vers le haut",
   "Scrolled down": "A défilé vers le bas",
   "Went back": "Est revenu en arrière",
+  "Put the ready workflow “{name}” on the canvas": "A placé le workflow prêt « {name} » sur le canevas",
   "Read the page {page}": "A lu la page {page}",
   "Asked you: {question}": "Vous a demandé : {question}",
   "Not done: you did not allow it": "Pas fait : vous ne l’avez pas autorisé",

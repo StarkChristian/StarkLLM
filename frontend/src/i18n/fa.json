@@ -1244,6 +1244,7 @@
   "Scrolled up": "به بالا پیمایش شد",
   "Scrolled down": "به پایین پیمایش شد",
   "Went back": "به عقب برگشت",
+  "Put the ready workflow “{name}” on the canvas": "گردش‌کار آماده «{name}» را روی بوم گذاشت",
   "Read the page {page}": "صفحهٔ {page} خوانده شد",
   "Asked you: {question}": "از شما پرسید: {question}",
   "Not done: you did not allow it": "انجام نشد: شما اجازه ندادید",

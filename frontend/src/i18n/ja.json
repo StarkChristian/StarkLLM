@@ -1244,6 +1244,7 @@
   "Scrolled up": "上にスクロールしました",
   "Scrolled down": "下にスクロールしました",
   "Went back": "前に戻りました",
+  "Put the ready workflow “{name}” on the canvas": "用意済みのワークフロー「{name}」をキャンバスに配置しました",
   "Read the page {page}": "ページ {page} を読みました",
   "Asked you: {question}": "確認しました: {question}",
   "Not done: you did not allow it": "未実行: 許可されませんでした",

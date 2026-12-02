@@ -1244,6 +1244,7 @@
   "Scrolled up": "Yukarı kaydırıldı",
   "Scrolled down": "Aşağı kaydırıldı",
   "Went back": "Geri gidildi",
+  "Put the ready workflow “{name}” on the canvas": "Hazır iş akışı “{name}” tuvale yerleştirildi",
   "Read the page {page}": "{page} sayfası okundu",
   "Asked you: {question}": "Size soruldu: {question}",
   "Not done: you did not allow it": "Yapılmadı: izin vermediniz",

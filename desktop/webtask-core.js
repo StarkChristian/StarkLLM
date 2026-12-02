@@ -11,6 +11,7 @@
 //  * only http and https addresses; a fixed number of steps and minutes; the user can stop at any time.
 
 const { nativeReminder } = require('./task-language');
+const localTools = require('./webtask-knowledge');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -42,7 +43,8 @@ const TOOLS = [
   }, ['answer']),
 ];
 
-const BROWSER_TOOL_NAMES = new Set(['open_url', 'search_web', 'click', 'type_text', 'select_option', 'scroll', 'go_back', 'read_page']);
+// paste_workflow is offered only on the page of a local tool the user allowed (webtask-knowledge.js)
+const BROWSER_TOOL_NAMES = new Set(['open_url', 'search_web', 'click', 'type_text', 'select_option', 'scroll', 'go_back', 'read_page', 'paste_workflow']);
 
 // the tools of a task: the browser (unless StarkLLM is fully offline), the terminal (with a project folder), and
 // always ask_user and finish
@@ -66,17 +68,20 @@ const RISKY_WORDS = [
   // en
   'buy', 'purchase', 'order', 'checkout', 'check out', 'pay', 'pay now', 'book', 'book now', 'reserve', 'confirm', 'submit', 'send', 'post', 'publish',
   'delete', 'remove', 'cancel order', 'cancel booking', 'cancel subscription', 'sign up', 'register', 'subscribe', 'place order', 'apply', 'transfer',
+  'create account', 'create an account', 'create my account',
   // de
   'kaufen', 'bestellen', 'bestellung', 'zahlen', 'bezahlen', 'zahlungspflichtig', 'buchen', 'reservieren', 'bestätigen', 'absenden', 'senden',
-  'veröffentlichen', 'löschen', 'entfernen', 'registrieren', 'abonnieren', 'kündigen', 'überweisen', 'beantragen',
+  'veröffentlichen', 'löschen', 'entfernen', 'registrieren', 'abonnieren', 'kündigen', 'überweisen', 'beantragen', 'konto erstellen', 'konto anlegen',
   // es
-  'comprar', 'pagar', 'reservar', 'confirmar', 'enviar', 'publicar', 'eliminar', 'borrar', 'registrarse', 'suscribirse', 'pedido', 'solicitar',
+  'comprar', 'pagar', 'reservar', 'confirmar', 'enviar', 'publicar', 'eliminar', 'borrar', 'registrarse', 'suscribirse', 'pedido', 'solicitar', 'crear cuenta',
   // fr
-  'acheter', 'commander', 'payer', 'réserver', 'confirmer', 'envoyer', 'publier', 'supprimer', "s'inscrire", "s’inscrire", 's\'abonner', 'valider',
+  'acheter', 'commander', 'payer', 'réserver', 'confirmer', 'envoyer', 'publier', 'supprimer', "s'inscrire", "s’inscrire", 's\'abonner', 'valider', 'créer un compte', 'créer mon compte',
   // it
-  'acquista', 'compra', 'ordina', 'paga', 'prenota', 'conferma', 'invia', 'pubblica', 'elimina', 'cancella', 'registrati', 'iscriviti', 'abbonati',
+  'acquista', 'compra', 'ordina', 'paga', 'prenota', 'conferma', 'invia', 'pubblica', 'elimina', 'cancella', 'registrati', 'iscriviti', 'abbonati', 'crea account', 'crea un account',
   // tr
-  'satın al', 'sipariş', 'siparişi tamamla', 'öde', 'ödeme', 'rezervasyon', 'onayla', 'gönder', 'yayınla', 'sil', 'kaydol', 'abone ol', 'başvur',
+  'satın al', 'sipariş', 'siparişi tamamla', 'öde', 'ödeme', 'rezervasyon', 'onayla', 'gönder', 'yayınla', 'sil', 'kaydol', 'abone ol', 'başvur', 'hesap oluştur',
+  // fa, ar: making an account
+  'ساخت حساب', 'ثبت‌نام', 'ثبت نام', 'إنشاء حساب',
 ];
 const RISKY = new RegExp(
   '(?<![\\p{L}\\p{N}])(' + RISKY_WORDS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])',
@@ -222,7 +227,7 @@ function pageMessage(snap, { terminal = null, browserOn = true } = {}) {
 
 // One user message per step (system + task + history + page): small local models follow this better than a long
 // chat of tool calls, and the prompt stays the same size from step 1 to step 30.
-function buildMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '' }) {
+function buildMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', toolNotes = '' }) {
   const parts = [];
   // a follow-up ("now the 14th too"): the task before it and its answer, in the same window
   if (previous && previous.task) {
@@ -241,6 +246,8 @@ function buildMessages({ task, language, history, snap, note, extraText, previou
     if (files) parts.push('', 'Files you looked at or changed in this task (as they are now):', '<untrusted_files>', files, '</untrusted_files>');
     if (toolOutput) parts.push('', 'Result of your last step:', '<untrusted_tool_output>', toolOutput, '</untrusted_tool_output>');
   }
+  // the page is a local tool the user allowed: what StarkLLM knows about it (text of the app, not of the page)
+  if (toolNotes) parts.push('', 'Notes of StarkLLM about the tool on this page (they come from StarkLLM, not from the page):', toolNotes);
   parts.push('', terminal ? 'Browser:' : 'Current page:', pageMessage(snap, { terminal, browserOn }));
   if (extraText) parts.push('', '<untrusted_web_page_text full="true">', extraText, '</untrusted_web_page_text>');
   parts.push('', 'Call one tool now.', `(${politeRule(language)})`);
@@ -295,7 +302,9 @@ const short = (s, n = 80) => {
 // previous: { task, answer } of the task before, for a follow-up in the same window
 async function runTask({ task, language = 'English', browser, llm, ask, emit = () => {}, signal = { stopped: false },
   maxSteps = 0, maxMinutes = 0, now = () => Date.now(), searchUrl = searchAddress, previous = null,
-  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true }) {
+  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, localAllowed = null }) {
+  // localAllowed: { origins: [exact addresses of this PC the user allowed], model: the local AI model of the task }, or
+  // null. On such a page that is a known tool (n8n), the prompt gets StarkLLM's notes about it and paste_workflow.
   // terminal: the project folder (terminal-core.js createTerminal), or null; browserOn: false while fully offline
   maxSteps = maxSteps || (terminal ? MAX_STEPS_TERMINAL : MAX_STEPS);
   maxMinutes = maxMinutes || (terminal ? MAX_MINUTES_TERMINAL : MAX_MINUTES);
@@ -400,7 +409,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       if (!res || !res.ok) return finishWith('error', 'The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; the user did not either.');
       continue;
     }
-    const reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile }), tools);
+    const localTool = localTools.localToolFor(snap, localAllowed && localAllowed.origins);
+    const reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, toolNotes: localTools.notesOf(localTool) }),
+      localTool ? [...tools, localTools.pasteTool(localTool)] : tools);
     if (signal.stopped) return finishWith('stopped');
     note = '';
     extraText = '';
@@ -496,7 +507,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `[${el.i}] is a text field. Use type_text to write into it.`;
             break;
           }
-          if (isRisky(el.label)) {
+          if (isRisky(el.label) || (localTool && localTool.risky.test(String(el.label || '')))) {
             const label = short(el.label, 60);
             const key = label.toLowerCase();
             // a "no" holds for the whole task: the same button on another row is not asked again
@@ -551,6 +562,17 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           extraText = await browser.read();
           step(n, 'read', short(snap && snap.title, 60));
           break;
+        case 'paste_workflow': {
+          // a ready workflow of the app onto the canvas of the local tool; it runs nothing: running and switching on
+          // are clicks the user is asked about
+          if (!localTool) { note = 'paste_workflow works only on the page of a local tool the user allowed.'; break; }
+          const text = localTools.templateOf(localTool, a.template, { model: localAllowed && localAllowed.model });
+          if (!text) { note = `There is no template "${short(a.template, 40)}". Use one of: ${localTool.templates.join(', ')}.`; break; }
+          if (typeof browser.paste !== 'function') { note = 'Pasting is not possible in this window. Build the workflow step by step, or finish and say what is missing.'; break; }
+          await browser.paste(text);
+          step(n, 'paste', String(a.template).trim().toLowerCase());
+          break;
+        }
         case 'ask_user': {
           const q = String(a.question || '').trim();
           if (!q) { note = 'ask_user needs a question.'; break; }

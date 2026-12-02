@@ -1244,6 +1244,7 @@
   "Scrolled up": "Subió en la página",
   "Scrolled down": "Bajó en la página",
   "Went back": "Volvió atrás",
+  "Put the ready workflow “{name}” on the canvas": "Colocó el flujo de trabajo preparado «{name}» en el lienzo",
   "Read the page {page}": "Leyó la página {page}",
   "Asked you: {question}": "Te preguntó: {question}",
   "Not done: you did not allow it": "No se hizo: no lo permitiste",
