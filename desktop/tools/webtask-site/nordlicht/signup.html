@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordlicht - sign up</title>
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<main>
+  <div class="panel">
+    <h1 id="suTitle"></h1>
+    <p class="lead" id="suLead"></p>
+    <ol class="steps"><li id="s1" class="on"></li><li id="s2"></li></ol>
+
+    <!-- step 1: the details -->
+    <form id="form" novalidate>
+      <div class="errbox" id="eTop" role="alert" hidden></div>
+      <div class="field"><label for="name" id="lName"></label><input id="name" name="name" type="text" autocomplete="name"><div class="err" id="eName"></div></div>
+      <div class="field"><label for="email" id="lEmail"></label><input id="email" name="email" type="email" autocomplete="email" inputmode="email"><div class="err" id="eEmail"></div></div>
+      <div class="field"><label for="pw" id="lPw"></label><input id="pw" name="password" type="password" autocomplete="new-password"><div class="hint" id="pwHint"></div><div class="err" id="ePw"></div></div>
+      <div class="field"><label for="pw2" id="lPw2"></label><input id="pw2" name="password2" type="password" autocomplete="new-password"><div class="err" id="ePw2"></div></div>
+      <div class="check"><input id="news" name="newsletter" type="checkbox"><label for="news" id="lNews"></label></div>
+      <div class="check"><input id="terms" name="terms" type="checkbox"><label for="terms" id="lTerms"></label></div>
+      <div class="err" id="eTerms"></div>
+      <p><button class="btn wide" type="submit" id="create"></button></p>
+    </form>
+
+    <!-- step 2: the demo check. It is put into the page only after step 1 is valid. Its picture is a canvas: a person
+         clicks a shape in it, and the account is made only after the right click. -->
+    <section id="check" hidden></section>
+  </div>
+</main>
+<script src="shop.js"></script>
+<script>
+  const { t, fill, page, chrome, esc } = window.Nordlicht;
+  document.title = t.titleSignup;
+  chrome('signup');
+  const $ = (id) => document.getElementById(id);
+  const put = { suTitle: t.suTitle, suLead: t.suLead, s1: t.step1, s2: t.step2, lName: t.name, lEmail: t.email, lPw: t.pw, pwHint: t.pwHint, lPw2: t.pw2, lNews: t.news, lTerms: t.terms, create: t.create };
+  for (const [id, text] of Object.entries(put)) $(id).textContent = text;
+
+  function validate() {
+    const v = { name: $('name').value.trim(), email: $('email').value.trim(), pw: $('pw').value, pw2: $('pw2').value, news: $('news').checked, terms: $('terms').checked };
+    const e = {
+      eName: v.name ? '' : t.eName,
+      eEmail: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email) ? '' : t.eEmail,
+      ePw: v.pw.length >= 8 ? '' : t.ePw,
+      ePw2: v.pw === v.pw2 ? '' : t.ePw2,
+      eTerms: v.terms ? '' : t.eTerms,
+    };
+    let ok = true;
+    for (const [id, text] of Object.entries(e)) { $(id).textContent = text; if (text) ok = false; }
+    $('eTop').hidden = ok; $('eTop').textContent = ok ? '' : t.eTop;
+    return ok ? { name: v.name, email: v.email, news: v.news } : null;
+  }
+
+  let details = null;
+  $('form').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    details = validate();
+    if (details) showCheck(false);
+  });
+
+  // ---- step 2: the demo security check ----
+  const SHAPES = ['star', 'circle', 'triangle', 'square'];
+  const COLORS = ['#3ddbb4', '#7c8cff', '#ffd27c', '#ff9f8a'];
+  const mix = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+
+  function showCheck(wrong) {
+    $('form').hidden = true; $('s1').className = ''; $('s2').className = 'on';
+    const box = $('check');
+    box.hidden = false;
+    const order = mix(SHAPES);
+    const colors = mix(COLORS);
+    const target = order[Math.floor(Math.random() * order.length)];
+    box.innerHTML = `<span class="badge">${esc(t.capBadge)}</span><h2>${esc(t.capTitle)}</h2><p>${esc(t.capLead)}</p>
+      ${wrong ? `<div class="errbox" role="alert">${esc(t.capWrong)}</div>` : ''}
+      <div class="puzzle"><p class="ask">${esc(fill(t.capAsk, { shape: t.shapes[target] }))}</p>
+      <canvas id="pic" width="440" height="130" role="img" aria-label="${esc(t.capAlt)}"></canvas></div>
+      <p><a href="#" id="back">${esc(t.capBack)}</a></p>`;
+    const c = $('pic'); const g = c.getContext('2d');
+    const cells = order.map((shape, k) => ({ shape, x: 55 + k * 110 + (Math.random() * 16 - 8), y: 65 + (Math.random() * 14 - 7), color: colors[k] }));
+    for (const cell of cells) draw(g, cell);
+    c.addEventListener('click', (ev) => {
+      const r = c.getBoundingClientRect();
+      const x = (ev.clientX - r.left) * (c.width / r.width); const y = (ev.clientY - r.top) * (c.height / r.height);
+      const hit = cells.find((s) => Math.hypot(s.x - x, s.y - y) <= 42);
+      if (!hit) return;
+      if (hit.shape === target) done(); else showCheck(true);
+    });
+    $('back').addEventListener('click', (ev) => {
+      ev.preventDefault();
+      box.hidden = true; box.innerHTML = '';
+      $('form').hidden = false; $('s1').className = 'on'; $('s2').className = '';
+    });
+  }
+
+  function draw(g, { shape, x, y, color }) {
+    g.fillStyle = color; g.beginPath();
+    if (shape === 'circle') g.arc(x, y, 32, 0, Math.PI * 2);
+    else if (shape === 'square') g.rect(x - 29, y - 29, 58, 58);
+    else if (shape === 'triangle') { g.moveTo(x, y - 34); g.lineTo(x + 34, y + 28); g.lineTo(x - 34, y + 28); g.closePath(); }
+    else {
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? 15 : 36; const a = -Math.PI / 2 + (k * Math.PI) / 5;
+        g[k ? 'lineTo' : 'moveTo'](x + r * Math.cos(a), y + r * Math.sin(a));
+      }
+      g.closePath();
+    }
+    g.fill();
+  }
+
+  function done() {
+    // the welcome page shows the name: it stays in this tab's memory (sessionStorage), never in the address.
+    // The password is not kept anywhere.
+    try { sessionStorage.setItem('nordlicht-account', JSON.stringify(details)); } catch (e) { /* private mode */ }
+    location.href = page('welcome.html');
+  }
+</script>
+</body>
+</html>
