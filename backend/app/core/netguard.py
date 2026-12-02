@@ -34,6 +34,7 @@ from typing import Dict, Iterator, List, Optional
 from urllib.parse import urlparse
 
 import requests
+import urllib3.connection
 
 logger = logging.getLogger(__name__)
 
@@ -410,6 +411,48 @@ def request(method: str, url: str, *, feature: str, purpose: str = "", via: str 
                 started["bytes_in"] = None
         _append(started)
     return resp
+
+
+_opened = threading.local()
+
+
+@contextlib.contextmanager
+def connections_to(listener) -> Iterator[None]:
+    """Every connection this thread opens through requests is given to listener(socket), so that whoever waits for the
+    answer can end it with end_connection (services/answer_runs.py: Stop)."""
+    before = getattr(_opened, "listener", None)
+    _opened.listener = listener
+    try:
+        yield
+    finally:
+        _opened.listener = before
+
+
+def end_connection(sock) -> None:
+    """Wakes a thread that waits for data on this connection, and tells the other side that nobody reads any more."""
+    try:
+        sock.shutdown(socket.SHUT_RDWR)
+    except (OSError, AttributeError):
+        pass
+
+
+def _report_opened(cls) -> None:
+    original = cls.connect
+    if getattr(original, "_reports", False):
+        return
+
+    def connect(self, *a, **k):
+        result = original(self, *a, **k)
+        listener = getattr(_opened, "listener", None)
+        if listener is not None and getattr(self, "sock", None) is not None:
+            listener(self.sock)
+        return result
+    connect._reports = True
+    cls.connect = connect
+
+
+_report_opened(urllib3.connection.HTTPConnection)
+_report_opened(urllib3.connection.HTTPSConnection)
 
 
 def get(url, *, feature, purpose="", via="", **kw):
