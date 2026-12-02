@@ -1,13 +1,16 @@
 import React, { useEffect, useState, useCallback, useMemo } from 'react';
-import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from 'lucide-react';
+import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle, Check, X } from 'lucide-react';
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
-import { readOffline, setOffline, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
+import { readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
+import { LEVELS, BLOCKS } from '../utils/privacyLevel';
+import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
 
-// Settings > Privacy & network (roadmap phase 3, "provable privacy"): the fully offline switch and the list of every
+// Settings > Privacy & network (roadmap phase 3, "provable privacy"): the privacy switch (Connected, Offline =
+// fully offline, Confidential) with the table of what each level blocks, and the list of every
 // outgoing connection of the app and the engine, kept on this PC. The list holds hosts, purposes and sizes, never a
 // path, a search term or a file name.
 
@@ -45,6 +48,23 @@ function featureLabel(key) {
   }
 }
 
+// the rows of the table "What each mode blocks" (utils/privacyLevel.js, BLOCKS)
+function blockLabel(id) {
+  switch (id) {
+    case 'on_this_pc': return t('Chat, documents, search and the AI model on this PC');
+    case 'web_search_import': return t('Web search and imports from the web (pages, YouTube, GitHub)');
+    case 'web_tasks': return t('Web tasks in the StarkLLM browser window');
+    case 'updates_downloads': return t('Updates and downloads (models, languages, engine)');
+    case 'online_ai': return t('Online AI providers and cloud models');
+    case 'mail_prices': return t('Letters from e-mail and live prices');
+    case 'phone': return t('Phone link (home network and away from home)');
+    case 'tool_servers': return t('Tool servers (MCP) and installing connections');
+    case 'folder_tasks': return t('Tasks in a project folder (terminal)');
+    case 'clipboard': return t('Copy buttons (StarkLLM writes to the clipboard)');
+    default: return id;
+  }
+}
+
 function outcomeLabel(o, error) {
   if (o === 'blocked' && error === 'local address') return t('Blocked (this PC or home network)');
   if (o === 'blocked' && error && error !== 'offline mode') return t('Blocked');
@@ -61,8 +81,8 @@ function bytes(n) {
 }
 
 export default function PrivacyPanel({ token }) {
-  const [offline, setOfflineState] = useState(null);
-  const [error, setError] = useState('');
+  const level = usePrivacyLevel(token); // the privacy switch: connected, offline, confidential
+  const offline = level !== 'connected';
   const [data, setData] = useState({ entries: [], localRequests: 0 });
   const [filter, setFilter] = useState('all');
   const [live, setLive] = useState(true);
@@ -70,30 +90,11 @@ export default function PrivacyPanel({ token }) {
   const load = useCallback(async () => setData(await readNetworkLog(token)), [token]);
 
   useEffect(() => {
-    readOffline(token).then((s) => setOfflineState(s.offline));
-    return onOfflineChange(setOfflineState);
-  }, [token]);
-
-  useEffect(() => {
     load();
     if (!live) return undefined;
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
   }, [load, live]);
-
-  const toggle = async () => {
-    setError('');
-    try {
-      setOfflineState(await setOffline(token, !offline));
-    } catch (e) {
-      if (e.code === 'not_allowed') setError(t('Only the administrator of this StarkLLM, or the account that turned "Fully offline" on, can turn it off.'));
-      else if (e.code === 'engine_unreachable') setError(t('The engine on this PC could not be reached, so its switch was not changed. Try again when StarkLLM has started.'));
-      else setError(t('The switch could not be changed: {error}', { error: e.message }));
-      // the switch shows what really is set, not what was asked for
-      readOffline(token).then((s) => setOfflineState(s.offline)).catch(() => {});
-    }
-    load();
-  };
 
   const rows = useMemo(() => data.entries.filter((e) => (filter === 'blocked' ? e.outcome === 'blocked' : filter === 'left' ? e.outcome !== 'blocked' : true)), [data, filter]);
   const left = data.entries.filter((e) => e.outcome !== 'blocked').length;
@@ -140,24 +141,41 @@ export default function PrivacyPanel({ token }) {
 
       <div className={`${styles.switchRow} ${offline ? styles.switchRowOn : ''}`}>
         <div>
-          <strong>{t('Fully offline')}</strong>
-          <span className={styles.muted}>
-            {offline
-              ? t('On: nothing leaves this PC. No update check, no model downloads, no web search, no online AI providers, no live prices. Only the AI engine (Ollama) on this PC is used.')
-              : t('Off: connections you turned on (updates, model downloads, web search, online providers, live prices) are allowed. They are listed below.')}
-          </span>
+          <strong>{t('Privacy mode')}</strong>
+          <span className={styles.muted}>{levelHelp(level)}</span>
         </div>
-        {offline !== null && (
-          <button type="button" role="switch" aria-checked={offline} aria-label={t('Fully offline')}
-            className={`${styles.switch} ${offline ? styles.switchOn : ''}`} onClick={toggle}>
-            <span />
-          </button>
-        )}
+        <PrivacySwitch token={token} level={level} />
       </div>
-      {error && <p className={styles.error}>{error}</p>}
       {offline && (
         <p className={styles.notice}><WifiOff size={14} /> {t('The first start needs internet once, to download the engine and an AI model. Do this before you turn the switch on.')}</p>
       )}
+
+      <h3 className={styles.sub}>{t('What each mode blocks')}</h3>
+      <div className={styles.tableWrap}>
+        <table className={`${styles.table} ${styles.modes}`}>
+          <thead>
+            <tr>
+              <th scope="col">{t('Feature')}</th>
+              {LEVELS.map((l) => <th scope="col" key={l} className={l === level ? styles.modeNow : ''}>{levelName(l)}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {BLOCKS.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{blockLabel(row.id)}</th>
+                {LEVELS.map((l) => (
+                  <td key={l} className={`${row[l] ? styles.modeYes : styles.modeNo} ${l === level ? styles.modeNow : ''}`}>
+                    {row[l] ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />} {row[l] ? t('Allowed') : t('Switched off')}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className={styles.summary}>
+        {t('StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.')}
+      </p>
 
       <h3 className={styles.sub}>{t('Connections')}</h3>
       <p className={styles.summary}>

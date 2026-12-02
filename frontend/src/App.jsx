@@ -18,7 +18,9 @@ import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
 import HealthBanner from './components/HealthBanner';
-import OfflineBanner, { useOffline } from './components/OfflineBanner';
+import OfflineBanner from './components/OfflineBanner';
+import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
+import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
@@ -156,7 +158,13 @@ export default function App() {
   const [strayWebTask, setStrayWebTask] = useState(false);
   const webTaskStopRef = useRef(null); // ends the chat's wait for the running task soon (after "Stop" or a closed window)
   const activeChatIdRef = useRef(null);
-  const offline = useOffline(token); // the fully offline switch (Settings > Privacy & network)
+  // the privacy switch of the top bar: connected, offline (the fully offline switch), confidential
+  const privacyLevel = usePrivacyLevel(token);
+  const offline = privacyLevel !== 'connected';
+  // confidential: the copy buttons copy nothing (the desktop app refuses the clipboard too) and say why
+  useEffect(() => (privacyLevel === 'confidential'
+    ? installClipboardGuard(navigator.clipboard, () => toast.warning(t('Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.')))
+    : undefined), [privacyLevel]);
   // "Fully offline" turns web tasks off; they stay off when it is turned off again (2.5.0 acceptance test: the
   // "Web task" switch was on again by itself after "Fully offline" was turned off)
   useEffect(() => { if (offline) setUseWebTask(false); }, [offline]);
@@ -839,6 +847,7 @@ export default function App() {
         if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
+          : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
             : t('The web task could not start.');
         fail(why);
@@ -1790,6 +1799,10 @@ export default function App() {
 
       {/* Main content */}
       <main id="main-content" tabIndex={-1} className="app-main">
+      {/* the top bar with the privacy switch, above every page */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+      <PrivacyBar token={token} level={privacyLevel} />
+      <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
           <Dashboard
@@ -1819,7 +1832,7 @@ export default function App() {
 
         {activeView === 'chat' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-            <OfflineBanner offline={offline} />
+            <OfflineBanner offline={offline} level={privacyLevel} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
@@ -1892,6 +1905,8 @@ export default function App() {
           </div>
         )}
       </ErrorBoundary>
+      </div>
+      </div>
       </main>
 
       <HouseholdModal

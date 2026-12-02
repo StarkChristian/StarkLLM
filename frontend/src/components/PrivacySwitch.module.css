@@ -1,0 +1,25 @@
+/* The privacy switch: one pill with three choices; the border and the chosen one carry the colour of the level. */
+.bar {
+  display: flex; justify-content: flex-end; align-items: center; flex-shrink: 0;
+  padding: 6px 14px; border-bottom: 1px solid var(--border-color); background: var(--bg-secondary);
+}
+.group {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px; max-width: 100%;
+  border: 2px solid var(--level-color, var(--border-color)); border-radius: 999px; background: var(--bg-tertiary);
+}
+/* fixed colours, the same in every theme: green = connected, amber = offline, violet = confidential */
+.connected { --level-color: #22c55e; --level-text: #06240f; }
+.offline { --level-color: #f59e0b; --level-text: #2b1a00; }
+.confidential { --level-color: #7a10e0; --level-text: #ffffff; }
+.option {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.85rem; font-weight: 600;
+  line-height: 1.2; white-space: nowrap; cursor: pointer;
+}
+.option:hover { background: var(--bg-hover); color: var(--text-primary); }
+.active, .active:hover { background: var(--level-color); color: var(--level-text); cursor: default; }
+/* little room: the chosen level keeps its word, the others show their icon (the tooltip names them) */
+@media (max-width: 760px) {
+  .option:not(.active) .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .option:not(.active) { position: relative; padding: 5px 9px; }
+}
