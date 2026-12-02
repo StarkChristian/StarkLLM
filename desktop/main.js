@@ -8,6 +8,7 @@ const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
 const { createUnlockFlow } = require('./unlock-flow');
+const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
@@ -475,16 +476,29 @@ function registerProtectionHandlers() {
     }
   };
   ipcMain.handle('protection:status', guard(() => keyManager().status()));
-  ipcMain.handle('protection:create-key', guard(async () => {
-    const { recoveryKey } = keyManager().create();
+  // keepOld: the user said that the recovery key of the earlier key is lost (its envelope is kept anyway)
+  ipcMain.handle('protection:create-key', guard(async (opts) => {
+    const { recoveryKey } = keyManager().create({ keepOld: Boolean(opts && opts.keepOld) });
     const unlocked = await unlockEngine();
     return unlocked.error ? unlocked : { recoveryKey };
   }));
   ipcMain.handle('protection:unlock', guard((passphrase) => unlockEngine(passphrase)));
-  ipcMain.handle('protection:recover', guard(async (recoveryKey) => {
-    keyManager().recover(recoveryKey);
-    return unlockEngine();
-  }));
+  ipcMain.handle('protection:recover', guard(async (recoveryKey) => recoverWith({
+    keys: keyManager(), text: recoveryKey, unlockEngine,
+    deliver: async (key) => {
+      const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
+      if (r.ok) engineUnlocked = true;
+      return r;
+    },
+    engineStatus: async () => {
+      try {
+        const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${localToken}` }, signal: AbortSignal.timeout(8000) });
+        return res.ok ? await res.json() : null;
+      } catch (e) {
+        return null;
+      }
+    },
+  })));
   // After a restore of a protected backup: the backup's key becomes this PC's key (the engine already has it).
   ipcMain.handle('protection:store-key', guard((keyBase64) => {
     const key = Buffer.from(String(keyBase64 || ''), 'base64');

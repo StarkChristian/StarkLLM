@@ -160,3 +160,94 @@ test('deliverKey sends the key with the token and reports a refusal', async () =
   const no = await deliverKey({ apiUrl: 'u', secret: 's', key, fetchImpl: async () => ({ ok: false, status: 403, json: async () => ({ detail: 'not the key' }) }) });
   assert.deepStrictEqual(no, { ok: false, status: 403, detail: 'not the key' });
 });
+
+test('a missing key file: a new key is refused, and after "I do not have the recovery key" the old envelope is kept', () => {
+  const { dir, m } = manager();
+  const { recoveryKey } = m.create();
+  const key = m.load();
+  fs.unlinkSync(path.join(dir, 'data-key.wrapped'));
+  const before = fs.readFileSync(path.join(dir, 'data-key.recovery.json'));
+  assert.throws(() => m.create(), (e) => e.code === 'recovery-exists');
+  assert.deepStrictEqual(fs.readdirSync(dir), ['data-key.recovery.json']);
+  assert.ok(fs.readFileSync(path.join(dir, 'data-key.recovery.json')).equals(before));
+
+  const made = m.create({ keepOld: true });
+  const now = m.load();
+  assert.ok(!now.equals(key));
+  const [old] = m.kept('data-key.recovery');
+  assert.match(old, /^data-key\.recovery\.old-\d{8}T\d{6}Z\.json$/);
+  assert.ok(fs.readFileSync(path.join(dir, old)).equals(before));
+  // the old recovery key still opens the old data's key, and says that it is the older one
+  const f = m.find(recoveryKey);
+  assert.ok(f.key.equals(key));
+  assert.strictEqual(f.source, 'older');
+  assert.match(f.keptAt, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+  assert.throws(() => m.recover(recoveryKey), (e) => e.code === 'older-data');
+  assert.ok(m.load().equals(now), 'the key in use stays');
+  assert.strictEqual(m.find(made.recoveryKey).source, 'current');
+  // neither "forget" (protection off for good) nor anything else removes it
+  m.forget();
+  assert.deepStrictEqual(fs.readdirSync(dir), [old]);
+  assert.ok(m.find(recoveryKey).key.equals(key));
+  assert.ok(m.create().recoveryKey);
+});
+
+test('two new keys in a row, in the same second: every recovery key still opens its own', () => {
+  const { dir, m } = manager();
+  const all = [];
+  const at = new Date('2026-11-30T22:45:01.500Z');
+  const keep = m.keep.bind(m);
+  m.keep = (name) => keep(name, at);
+  for (let i = 0; i < 3; i++) {
+    const { recoveryKey } = m.create({ keepOld: i > 0 });
+    all.push({ recoveryKey, key: m.load() });
+    fs.unlinkSync(path.join(dir, 'data-key.wrapped'));
+  }
+  assert.deepStrictEqual(m.kept('data-key.recovery').sort(), ['data-key.recovery.old-20261130T224501Z-2.json', 'data-key.recovery.old-20261130T224501Z.json']);
+  for (const { recoveryKey, key } of all) assert.ok(m.find(recoveryKey).key.equals(key));
+  assert.strictEqual(m.find(all[2].recoveryKey).source, 'current');
+  // the same envelope is not kept twice
+  assert.ok(m.keep('data-key.recovery.json'));
+  assert.strictEqual(m.keep('data-key.recovery.json'), null);
+});
+
+test('a copy or a key store that fails leaves everything as it was', (t) => {
+  const { dir, m, keyStore } = manager();
+  const { recoveryKey } = m.create();
+  const key = m.load();
+  fs.unlinkSync(path.join(dir, 'data-key.wrapped'));
+  const before = fs.readFileSync(path.join(dir, 'data-key.recovery.json'));
+  const same = () => {
+    assert.deepStrictEqual(fs.readdirSync(dir), ['data-key.recovery.json']);
+    assert.ok(fs.readFileSync(path.join(dir, 'data-key.recovery.json')).equals(before));
+    assert.ok(m.find(recoveryKey).key.equals(key));
+  };
+  const write = fs.writeFileSync;
+  t.mock.method(fs, 'writeFileSync', (f, ...rest) => {
+    if (/\.old-/.test(String(f))) { write(f, 'half'); throw Object.assign(new Error('no space'), { code: 'ENOSPC' }); }
+    return write(f, ...rest);
+  });
+  assert.throws(() => m.create({ keepOld: true }), /no space/);
+  t.mock.restoreAll();
+  same();
+  t.mock.method(keyStore, 'wrap', () => { throw new Error('key store closed'); });
+  assert.throws(() => m.create({ keepOld: true }), /key store closed/);
+  t.mock.restoreAll();
+  same();
+  // the rename that puts the new envelope in place fails: the old one is still the current one (and kept)
+  t.mock.method(fs, 'renameSync', () => { throw new Error('rename failed'); });
+  assert.throws(() => m.create({ keepOld: true }), /rename failed/);
+  t.mock.restoreAll();
+  assert.ok(fs.readFileSync(path.join(dir, 'data-key.recovery.json')).equals(before));
+  assert.strictEqual(m.find(recoveryKey).source, 'current');
+  assert.ok(m.find(recoveryKey).key.equals(key));
+});
+
+test('a restored backup keeps the recovery envelope it replaces', () => {
+  const { m } = manager();
+  const { recoveryKey } = m.create();
+  const old = m.load();
+  m.install(crypto.randomBytes(32));
+  assert.ok(m.find(recoveryKey).key.equals(old));
+  assert.strictEqual(m.find(recoveryKey).source, 'older');
+});

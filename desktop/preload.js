@@ -180,7 +180,7 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   },
   protection: {
     status: () => ipcRenderer.invoke('protection:status'),
-    createKey: () => ipcRenderer.invoke('protection:create-key'),
+    createKey: (opts) => ipcRenderer.invoke('protection:create-key', { keepOld: Boolean(opts && opts.keepOld === true) }),
     unlock: (passphrase) => ipcRenderer.invoke('protection:unlock', passphrase),
     recover: (recoveryKey) => ipcRenderer.invoke('protection:recover', recoveryKey),
     storeKey: (keyBase64) => ipcRenderer.invoke('protection:store-key', keyBase64),
