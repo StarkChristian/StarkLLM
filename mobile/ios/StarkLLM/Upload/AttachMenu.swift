@@ -8,7 +8,8 @@ struct AttachMenu: View {
     @Bindable var pc: PCModel
     let workspace: Workspace?
     @State private var attach = Attach()
-    private var scale = BarScale()
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     var body: some View {
         Menu {

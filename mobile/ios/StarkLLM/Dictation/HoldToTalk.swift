@@ -6,7 +6,8 @@ struct HoldToTalk: View {
     let release: () -> Void
     @GestureState private var held = false
     @Environment(\.scenePhase) private var scenePhase
-    private var scale = BarScale()
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     var body: some View {
         let recording = dictation.state == .recording

@@ -204,7 +204,8 @@ struct InputBar: View {
     let stop: () -> Void
     @State private var dictation = DictationModel()
     @Environment(\.openURL) private var openURL
-    private var scale = BarScale()
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
