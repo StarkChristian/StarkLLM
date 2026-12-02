@@ -217,6 +217,7 @@ struct InputBar: View {
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
             }
+            if let offer = dictation.offer { languageOffer(offer) }
             field
         }
         .alert("permission_title", isPresented: $dictation.denied) {
@@ -240,10 +241,39 @@ struct InputBar: View {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {
-                round("arrow.up", label: "send", action: send)
+                round("arrow.up", label: "send", action: sendNow)
             }
         }
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+    }
+
+    /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
+    private func sendNow() {
+        let question = text
+        send()
+        if text != question { dictation.sent(question, pc: pc) }
+    }
+
+    /// "Written down as English." with "Change to German" and "Keep"
+    private func languageOffer(_ offer: Transcription) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
+                .font(.footnote).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+                    Button(L.format("dictation_change_to", DictationModel.name(of: code))) {
+                        dictation.change(to: code, pc: pc) { before, after in
+                            text = Transcription.replaced(in: text, before: before, after: after)
+                        }
+                    }
+                }
+                Button("dictation_keep") { dictation.keep() }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+            .disabled(dictation.changing)
+        }
+        .padding(.horizontal, 12)
     }
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
