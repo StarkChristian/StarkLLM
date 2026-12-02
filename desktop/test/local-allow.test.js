@@ -82,7 +82,7 @@ test('a task works in a local tool only when the user\'s words name its listed a
 
 test('buttons of a local tool that run, activate, publish, delete or import need the yes', () => {
   for (const l of ['Execute workflow', 'Execute Workflow', 'Run', 'Test step', 'Activate', 'Active', 'Publish', 'Delete', 'Import from File…', 'Credentials', 'Execute Command', 'Code', 'Send', 'Ausführen', 'Löschen', 'Aktivieren',
-    'Ejecutar', 'Exécuter', 'Supprimer', 'Elimina', 'Çalıştır', 'اجرای گردش کار', 'تشغيل', '执行工作流', '削除']) {
+    'Ejecutar', 'Exécuter', 'Supprimer', 'Elimina', 'Çalıştır', '\u0627\u062c\u0631\u0627\u06cc \u06af\u0631\u062f\u0634 \u06a9\u0627\u0631', '\u062a\u0634\u063a\u064a\u0644', '执行工作流', '削除']) {
     assert.equal(local.needsYesInTool(l), true, l);
     assert.equal(clickNeedsYes({ role: 'button', label: l }, { localTool: true }), 'risky', l);
   }
