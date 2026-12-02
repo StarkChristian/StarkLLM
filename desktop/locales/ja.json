@@ -222,5 +222,10 @@
   "Paste": "貼り付け",
   "Select all": "すべて選択",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS が StarkLLM エンジンのプログラムファイル({file})をブロックしました。GitHub の StarkLLM ページで報告してください。詳細は {log} にあります。",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版の StarkLLM には Apple チップ（M1 以降）を搭載した Mac が必要です。"
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版の StarkLLM には Apple チップ（M1 以降）を搭載した Mac が必要です。",
+  "Confidential: on (documents never leave this PC)": "機密: オン (文書がこの PC の外に出ることはありません)",
+  "Make StarkLLM less private?": "StarkLLM のプライバシーを弱めますか?",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM は、オンにした機能のためにまたインターネットを使えるようになります: Web 検索、Web タスク、更新、モデルのダウンロード、スマートフォン連携。",
+  "Stay private": "このままにする",
+  "Allow connections": "接続を許可する"
 }

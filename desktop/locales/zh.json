@@ -222,5 +222,10 @@
   "Paste": "粘贴",
   "Select all": "全选",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS 阻止了 StarkLLM 引擎的一个程序文件({file})。请在 GitHub 的 StarkLLM 页面上报告此问题。详细信息见 {log}。",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版 StarkLLM 需要配备 Apple 芯片（M1 或更新）的 Mac。"
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac 版 StarkLLM 需要配备 Apple 芯片（M1 或更新）的 Mac。",
+  "Confidential: on (documents never leave this PC)": "机密：开启（文档绝不会离开这台电脑）",
+  "Make StarkLLM less private?": "要降低 StarkLLM 的隐私级别吗？",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "之后 StarkLLM 可以再次为您已开启的功能使用互联网：网页搜索、网页任务、更新、模型下载和手机连接。",
+  "Stay private": "保持现状",
+  "Allow connections": "允许连接"
 }
