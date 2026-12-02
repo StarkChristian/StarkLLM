@@ -39,7 +39,10 @@ BETWEEN = re.compile(rf"^\s*({locale_rules.BETWEEN_WORDS})\s+(?P<name>[^,(\n]+?)
 REFERENCE_LABELS = locale_rules.REFERENCE_LABELS
 _REF_VALUE = r"\s*[:#.]?\s*(?P<v>[A-Z0-9][A-Z0-9/\-.]*(?:[ ][A-Z0-9][A-Z0-9/\-.]*){0,3})"
 # the label must end where a word ends: "refund 12" is not a reference
-_REF_RES = [(k, re.compile(r"(?<![\wÄÖÜäöüß])(?P<label>" + p + r")(?![^\W\d_])" + _REF_VALUE, re.IGNORECASE)) for k, p in REFERENCE_LABELS]
+# In Chinese and Japanese the words around it touch the label ("您的客户编号为8841207", "お客様番号は4417です")
+_CJK = "\u3040-\u30ff\u3400-\u9fff"
+_REF_RES = [(k, re.compile(r"(?:(?<![\wÄÖÜäöüß])|(?<=[" + _CJK + r"]))(?P<label>" + p + r")(?:(?![^\W\d_])|(?:为|是|は|が)(?=\s*[:#]?\s*[A-Z0-9]))"
+                           + _REF_VALUE + r"(?![A-Z0-9/\-.]|[一-鿿]{1,4}\d|(?<=/)[^\W\d_]|[^\S\n]*[年月日])", re.IGNORECASE)) for k, p in REFERENCE_LABELS]
 # a line that is only the label of a reference number and its value ("\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 UF-2026-10-118", "病历号",
 # "請求書番号"): it names a kind of document ("\u0641\u0627\u062a\u0648\u0631\u0629", "請求書") without being the subject of the letter
 # Only the labels of those languages: a German "Rechnung Nr. 5975" is the subject of the letter.
@@ -368,6 +371,8 @@ def references(pages: Dict[int, str]) -> List[Dict]:
                 while len(parts) > 1 and not re.search(r"\d", parts[-1]):
                     parts.pop()
                 value = " ".join(parts)
+                if m.group("label") in ("编号", "流水号") and any(p.fullmatch(value) for p in DATE_PATTERNS):
+                    continue  # "编号 2026-11-20" is a day; a file number may look like one ("Aktenzeichen 1405/08/27")
                 if not re.search(r"\d", value) or len(value) < 3 or ibans(value) or re.sub(r"\D", "", value) in banks:
                     continue
                 key = re.sub(r"\W", "", value).upper()  # the same number under two labels is listed once, the more specific label first
