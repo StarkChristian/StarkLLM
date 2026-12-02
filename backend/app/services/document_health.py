@@ -133,8 +133,11 @@ def health(*, status: str, error_message: Optional[str], file_type: str,
         warnings.append({"kind": "encrypted"})
     elif file_info.get("error") and status != "failed":
         warnings.append({"kind": "parse_error", "detail": file_info["error"]})
+    unreadable = sorted({int(p) for m in metas for p in str(m.get("unreadable_pages") or "").split(",") if p.isdigit()})
+    if unreadable:
+        warnings.append({"kind": "unreadable_pages", "pages": unreadable, "count": len(unreadable)})
     if ext == "pdf" and pages and texts:
-        empty = [p for p in range(1, pages + 1) if p not in pages_with_text]
+        empty = [p for p in range(1, pages + 1) if p not in pages_with_text and p not in unreadable]
         if empty:
             warnings.append({"kind": "empty_pages", "pages": empty, "count": len(empty)})
     if texts and (chars < LITTLE_TEXT_CHARS or (ext == "pdf" and pages and chars / pages < LITTLE_TEXT_PER_PAGE)):
