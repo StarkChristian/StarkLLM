@@ -1703,6 +1703,27 @@ class RAGService :
             rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+(1.0 +words_first )/(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
 
+        # A question in Arabic script, kanji or kana that quotes a reference number ("ZK-4103"): the same letter can
+        # be there in several languages, each with the number. The words of the number are in all of them, and the
+        # short question shares hardly a word with its own letter, so the English or German one came first (test on
+        # a Windows PC, 2.7.2: the right file for 0 of 5 Arabic questions). A passage with the number in the
+        # question's script goes first; of those, the one in its language (Arabic and Persian share the script).
+        asked =question or query_text
+        folded_asked =_fold (asked or "")
+        codes =search_words .code_patterns (folded_asked )if search_words .question_terms (folded_asked )else []
+        if codes :
+            from app .services .language_detect import script_language
+            asked_language =script_language (asked )
+            for cid ,cand in all_by_id .items ():
+                text =cand .get ("content")or ""
+                if text .isascii ():
+                    continue
+                folded_text =_fold (text )
+                if search_words .holds_code (codes ,folded_text )and search_words .in_script_of (folded_asked ,folded_text ):
+                    rrf_scores [cid ]+=1.0
+                    if asked_language and script_language (text )==asked_language :
+                        rrf_scores [cid ]+=1.0
+
         def cand_name (cand ):
             meta =cand .get ("metadata")or {}
             return meta .get ("file_name")or re .sub (r"^[0-9a-f]{8}_","",os .path .basename (meta .get ("source")or meta .get ("file_path")or ""))
