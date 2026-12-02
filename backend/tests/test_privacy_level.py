@@ -125,16 +125,27 @@ def test_more_private_is_always_allowed_less_private_is_not(users):
 
 def test_the_desktop_app_on_this_pc_sets_every_level(users):
     db, (admin, bob, carol) = users
-    key = auth.desktop_key(auth.settings.SECRET_KEY)
-    assert put_level_desktop(LevelSwitch(level="confidential"), x_desktop_key=key)["level"] == "confidential"
+    assert put_level_desktop(LevelSwitch(level="confidential"))["level"] == "confidential"
     refused(db, bob, "connected")           # set by the desktop app: not an account's to loosen
     with pytest.raises(HTTPException):
         put_offline(OfflineSwitch(enabled=False), current_user=bob, db=db)
-    assert put_level_desktop(LevelSwitch(level="offline"), x_desktop_key=key)["level"] == "offline"
-    assert put_offline_desktop(OfflineSwitch(enabled=False), x_desktop_key=key)["level"] == "connected"
-    with pytest.raises(HTTPException) as e:
-        put_level_desktop(LevelSwitch(level="connected"), x_desktop_key="wrong")
-    assert e.value.status_code == 403
+    assert put_level_desktop(LevelSwitch(level="offline"))["level"] == "offline"
+    assert put_offline_desktop(OfflineSwitch(enabled=False))["level"] == "connected"
+
+
+def test_the_desktop_route_takes_requests_of_the_desktop_app_only(net):
+    """Through the real app: /api/v1/privacy/level/desktop is authorised like /offline/desktop."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app_requests import app_request
+    client = TestClient(app)
+    url = "/api/v1/privacy/level/desktop"
+    assert client.put(url, json={"level": "connected"}).status_code == 403
+    assert client.put(url, json={"level": "connected"}, headers={"X-StarkLLM-App": "wrong"}).status_code == 403
+    assert client.put(url, json={"level": "connected"}, headers={"X-Desktop-Key": "a" * 64}).status_code == 403
+    r = app_request(client, "PUT", url, {"level": "confidential"})
+    assert r.status_code == 200 and r.json()["level"] == "confidential" and r.json()["offline"] is True
+    assert app_request(client, "PUT", url, {"level": "connected"}).json()["level"] == "connected"
 
 
 def test_only_the_three_levels_are_accepted():

@@ -11,6 +11,7 @@ import { speechLanguage } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
 import { blockRemoteImages } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
+import { boundLinkify } from '../utils/boundLinkify';
 import DialogBox from './DialogBox';
 
 // Written out per tab so the German check sees every text (a template with the tab id was never translated).
@@ -24,6 +25,7 @@ const focusPlaceholder = (tab) => ({
 const md = cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true })));
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
+boundLinkify(md);
 
 
 // the generate button names the tab: "Generate podcast"

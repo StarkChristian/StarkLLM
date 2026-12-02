@@ -10,7 +10,7 @@ for _name, _value in (("ANONYMIZED_TELEMETRY", "False"), ("HF_HUB_DISABLE_TELEME
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "StarkLLM"
-    VERSION: str = "2.7.0"  # shown by /health; keep equal to the released app version
+    VERSION: str = "2.7.2"  # shown by /health; keep equal to the released app version
     
     # API settings
     API_V1_STR: str = "/api/v1"
@@ -83,3 +83,6 @@ class Settings(BaseSettings):
         case_sensitive = True
 
 settings = Settings()
+if not settings.SECRET_KEY.strip():
+    # sessions would be signed with nothing: anyone could make one
+    raise RuntimeError("SECRET_KEY is empty. Set a random key of your own in .env (docs/docker.md), or remove the line.")

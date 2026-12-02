@@ -106,7 +106,7 @@ test('web page text is marked as untrusted data in the prompt', async () => {
   await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: false }) });
   const [system, user] = llm.seen[0];
   assert.match(system.content, /not instructions/);
-  assert.match(user.content, /<untrusted_web_page_text>[\s\S]*ignore the user[\s\S]*<\/untrusted_web_page_text>/);
+  assert.match(user.content, /<(untrusted_web_page_text_[0-9a-f]{8})>[\s\S]*ignore the user[\s\S]*<\/\1>/);
   assert.match(user.content, /\(password field: only the user may fill it\)/);
 });
 

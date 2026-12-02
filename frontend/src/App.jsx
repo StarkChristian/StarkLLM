@@ -1,3 +1,4 @@
+import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import Sidebar from './components/Sidebar';
@@ -29,7 +30,7 @@ import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskErrorText } from './utils/webTaskText';
+import { webTaskErrorText, webTaskFactLines } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { UI_LOCALE, list } from './utils/locale';
@@ -40,6 +41,8 @@ import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { t, language } from './i18n';
+import { indexingError } from './utils/indexingError';
+import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
 import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
@@ -205,7 +208,9 @@ export default function App() {
 
   const handleLogout = () => {
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
-    try { const old = localStorage.getItem('token'); if (old) window.starkllmDesktop?.phoneLink?.signedOut?.(old); } catch (e) { /* not the desktop app */ }
+    let old = null;
+    try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
+    if (old) endSession(old, window.starkllmDesktop?.phoneLink);
     setToken(null);
     setUsername('');
     localStorage.removeItem('token');
@@ -523,7 +528,7 @@ export default function App() {
         changed = true;
         const name = d.filename || '';
         return d.status === 'failed'
-          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: d.error_message || t('unknown error') }) }
+          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
           : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
       });
       return changed ? next : prev;
@@ -684,8 +689,11 @@ export default function App() {
 
   const handleWebTaskReply = async (qid, answer) => {
     const bridge = webTaskBridge();
+    const open = liveWebTaskRef.current?.card?.webTask?.ask || null;
     updateWebTask(w => webTaskAnswered(w, qid));
-    if (bridge) await bridge.reply(qid, answer);
+    const r = bridge ? await bridge.reply(qid, answer) : null;
+    // the desktop app has another question of its own open: nobody was asked, so the question is shown again
+    if (r && r.error === 'busy' && open && open.qid === qid) updateWebTask(w => (w.ask ? w : { ...w, ask: open }));
   };
 
   // "Save this page to the workspace": the text the StarkLLM window shows, kept as a document (no new download)
@@ -841,14 +849,18 @@ export default function App() {
       });
     });
     try {
-      const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '' });
+      const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '', browser: useWebTask && !offline });
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
+        // the user said no to the folder in the desktop app's own question
+        if (r && r.error === 'cancelled') { fail(t('The web task was stopped.')); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
           : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
+          : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
+          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
             : t('The web task could not start.');
         fail(why);
         return;
@@ -857,7 +869,9 @@ export default function App() {
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
-      const content = state.status === 'done' ? state.answer + pageLink
+      // what the app itself found against the page stands under the answer, whatever the model wrote
+      const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
+      const content = state.status === 'done' ? state.answer + found + pageLink
         : state.status === 'stopped' ? t('The web task was stopped.')
           : t('The web task was not finished.') + (state.error ? ` ${webTaskErrorText(state.error)}` : '');
       setWebTaskContent(content);
@@ -1108,7 +1122,10 @@ export default function App() {
         });
 
       if (response.status === 401) { handleLogout(); return; }
-      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      if (!response.ok) {
+        const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
+        throw new Error((refused && typeof refused.detail === 'string' && engineText(refused.detail)) || `API error: ${response.status}`);
+      }
 
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
@@ -1827,7 +1844,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} token={token} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
         )}
 
         {activeView === 'chat' && (
@@ -1863,10 +1880,10 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
-                onSchedule: async (task, rule) => {
+                onSchedule: async (task, rule, signedIn) => {
                   const b = webTaskBridge();
                   if (!b || !b.schedules) return false;
-                  const r = await b.schedules.add({ task, rule, model: currentModel, language: language(), workspaceId: activeWorkspace && activeWorkspace.id });
+                  const r = await b.schedules.add({ task, rule, signedIn, model: currentModel, language: language(), workspaceId: activeWorkspace && activeWorkspace.id });
                   return Boolean(r && r.ok);
                 },
               } : null}

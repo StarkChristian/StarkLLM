@@ -43,7 +43,7 @@ the environment works instead: `$env:STARKLLM_VERSION='2.6.1'; $env:STARKLLM_NOR
    **SHA-512 from latest.yml** (written by the release tool from the signed installer, and what the in-app updater
    checks).
 5. **Authenticode** (`Get-AuthenticodeSignature`): status `Valid` (an intact file, a certificate chain Windows trusts),
-   signer subject with `Christian Stark` (today `CN=Open Source Developer Christian Stark`) and issuer with `Certum`
+   signer name exactly `Open Source Developer Christian Stark` and issuer name `Certum Code Signing <year> CA`
    (today `Certum Code Signing 2021 CA`). Prints signer, issuer and whether it is time-stamped.
 6. Any failed check deletes the download and stops; the installer has **not** run.
 7. Runs the installer silently for the current user: `/S /currentuser`. No administrator rights; the NSIS installer is

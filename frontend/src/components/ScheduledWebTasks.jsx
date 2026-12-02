@@ -31,10 +31,13 @@ export default function ScheduledWebTasks() {
       const r = await bridge.schedules.runNow(id);
       if (r && r.error === 'busy') setRunError(t('A web task is running now. Try again when it has finished.'));
       else if (r && r.error === 'offline') setRunError(t('StarkLLM is fully offline: web tasks are off.'));
+      else if (r && r.error === 'cloud-model') setRunError(t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.'));
+      else if (r && r.error === 'model-unknown') setRunError(t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.'));
       else if (r && r.error && r.error !== 'preempted') setRunError(t('The task could not run.'));
     } finally { setRunning(''); load(); }
   };
   const toggle = async (s) => { await bridge.schedules.setEnabled(s.id, s.enabled === false); load(); };
+  const signIns = async (s) => { await bridge.schedules.setSignedIn(s.id, s.signedIn !== true); load(); };
   const remove = async (s) => {
     if (!window.confirm(t('Remove the scheduled task “{task}”?', { task: s.task.slice(0, 80) }))) return;
     await bridge.schedules.remove(s.id);
@@ -74,6 +77,11 @@ export default function ScheduledWebTasks() {
                   <summary>{t('Last answer')}</summary>
                   <p className={styles.answer}>{s.lastAnswer}</p>
                 </details>
+              )}
+              {bridge.schedules.setSignedIn && (
+                <label className={styles.muted}>
+                  <input type="checkbox" checked={s.signedIn === true} onChange={() => signIns(s)} /> {t('May use your sign-ins of the StarkLLM browser')}
+                </label>
               )}
               <div className={styles.toolbar}>
                 <button type="button" className={styles.btn} onClick={() => runNow(s.id)} disabled={Boolean(running)}>

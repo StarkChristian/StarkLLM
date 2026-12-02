@@ -8,6 +8,7 @@ const path = require('path');
 const { createGuard, OfflineError, LEVELS } = require('../netguard');
 const { isLoosening, morePrivate, permissionBlocked, confirmLoosening, isLevel } = require('../privacy-level');
 const { switchLevel, switchOffline, setEngineLevel, LEVEL_PATH, OFFLINE_PATH } = require('../engine-offline');
+const { fakeEngine } = require('../testdata/fake-engine');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-level-'));
 const fakeSession = () => {
@@ -145,19 +146,23 @@ test('the old switch still works through the same state', async () => {
   assert.strictEqual(g.getLevel(), 'connected');
 });
 
-test('the engine is told the level; an engine of an earlier version gets on or off', async () => {
-  const calls = [];
-  const res = (status, body) => ({ ok: status < 400, status, json: async () => body });
-  const modern = async (url, opts) => { calls.push([url, JSON.parse(opts.body), opts.headers['X-Desktop-Key']]); return res(200, { offline: true, level: 'confidential' }); };
-  assert.deepStrictEqual(await setEngineLevel({ fetchFn: modern, apiUrl: 'http://127.0.0.1:8000', key: 'k', level: 'confidential' }), { ok: true, offline: true, level: 'confidential' });
-  assert.deepStrictEqual(calls, [[`http://127.0.0.1:8000${LEVEL_PATH}`, { level: 'confidential' }, 'k']]);
-  calls.length = 0;
-  const old = async (url, opts) => { calls.push([url, JSON.parse(opts.body)]); return url.endsWith(LEVEL_PATH) ? res(404, { detail: 'Not Found' }) : res(200, { offline: true }); };
-  assert.deepStrictEqual(await setEngineLevel({ fetchFn: old, apiUrl: 'http://e', key: 'k', level: 'confidential' }), { ok: true, offline: true, level: 'offline' });
-  assert.deepStrictEqual(calls.map((c) => c[0]), [`http://e${LEVEL_PATH}`, `http://e${OFFLINE_PATH}`]);
-  assert.deepStrictEqual(calls[1][1], { enabled: true });
-  const refused = await setEngineLevel({ fetchFn: async () => res(403, { detail: 'Not allowed' }), apiUrl: 'http://e', key: 'k', level: 'connected' });
+test('the engine is told the level, as a request of the desktop app; an engine of an earlier version gets on or off', async () => {
+  const told = (e) => e.seen.map((x) => [x.method, x.path, x.value]);
+  const modern = fakeEngine({ secret: 'k', answer: () => ({ status: 200, body: { offline: true, level: 'confidential' } }) });
+  assert.deepStrictEqual(await setEngineLevel({ fetchFn: modern.fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'k', level: 'confidential' }), { ok: true, offline: true, level: 'confidential' });
+  assert.deepStrictEqual(told(modern), [['PUT', LEVEL_PATH, { level: 'confidential' }]]);
+  assert.strictEqual(modern.urls[1], `http://127.0.0.1:8000${LEVEL_PATH}`);
+  const old = fakeEngine({ secret: 'k', answer: ({ path: where }) => (where === LEVEL_PATH ? { status: 404, body: { detail: 'Not Found' } } : { status: 200, body: { offline: true } }) });
+  assert.deepStrictEqual(await setEngineLevel({ fetchFn: old.fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'k', level: 'confidential' }), { ok: true, offline: true, level: 'offline' });
+  assert.deepStrictEqual(told(old), [['PUT', LEVEL_PATH, { level: 'confidential' }], ['PUT', OFFLINE_PATH, { enabled: true }]]);
+  const no = fakeEngine({ secret: 'k', answer: () => ({ status: 403, body: { detail: 'Not allowed' } }) });
+  const refused = await setEngineLevel({ fetchFn: no.fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'k', level: 'connected' });
   assert.deepStrictEqual([refused.ok, refused.reason, refused.status], [false, 'refused', 403]);
+  // something else at the port of the engine: it is not told the level
+  const other = fakeEngine({ secret: 'another', answer: () => ({ status: 200, body: { offline: false, level: 'connected' } }) });
+  const away = await setEngineLevel({ fetchFn: other.fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'k', level: 'connected' });
+  assert.deepStrictEqual([away.ok, away.reason], [false, 'unreachable']);
+  assert.deepStrictEqual(other.seen, []);
 });
 
 test('confidential: no web task and no task in a project folder is started', () => {

@@ -3,6 +3,7 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle, Check
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
+import { engineText } from '../utils/engineTexts';
 import { readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { LEVELS, BLOCKS } from '../utils/privacyLevel';
 import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
@@ -125,7 +126,7 @@ export default function PrivacyPanel({ token }) {
   };
   const clear = async () => {
     if (!window.confirm(t('Delete the list of connections? This does not change anything else.'))) return;
-    await clearNetworkLog(token);
+    try { await clearNetworkLog(token); } catch (e) { window.alert(engineText(e.message)); }
     load();
   };
 
@@ -143,6 +144,7 @@ export default function PrivacyPanel({ token }) {
         <div>
           <strong>{t('Privacy mode')}</strong>
           <span className={styles.muted}>{levelHelp(level)}</span>
+          {offline && <span className={styles.muted} style={{ display: 'block', marginTop: 4 }}>{t('Ollama, which runs the AI models, is a program of its own and can make connections that StarkLLM does not control. When StarkLLM starts Ollama while fully offline, it starts it in local only mode; an Ollama that runs already is left as it is.')}</span>}
         </div>
         <PrivacySwitch token={token} level={level} />
       </div>

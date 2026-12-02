@@ -114,7 +114,8 @@ export async function readNetworkLog(token, limit = 3000) {
 }
 
 export async function clearNetworkLog(token) {
-  await fetch('/api/v1/privacy/network-log', { method: 'DELETE', headers: auth(token) });
+  const res = await fetch('/api/v1/privacy/network-log', { method: 'DELETE', headers: auth(token) });
+  if (res.status === 403) throw new Error((await res.json().catch(() => ({}))).detail || 'not allowed');
   const d = desktop();
   if (d && d.clearNetworkLog) await d.clearNetworkLog();
 }

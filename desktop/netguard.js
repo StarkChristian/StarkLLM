@@ -14,6 +14,7 @@
 //
 // No Electron here: the session is passed in, so CI can test everything with fakes.
 const fs = require('fs');
+const net = require('net');
 const path = require('path');
 
 const FEATURES = {
@@ -55,11 +56,66 @@ function hostOf(url) {
 }
 
 // "this_pc": loopback and the PC's own name for itself; "lan": another device on the local network; "internet": the rest.
+// Numbers are judged as numbers, names as names: "127.shop.example" and "fcbarcelona.com" are the internet.
+const THIS_PC = new net.BlockList();
+THIS_PC.addSubnet('127.0.0.0', 8);
+THIS_PC.addAddress('0.0.0.0');
+THIS_PC.addAddress('::1', 'ipv6');
+THIS_PC.addAddress('::', 'ipv6');
+const LAN = new net.BlockList();
+for (const [a, n] of [['10.0.0.0', 8], ['169.254.0.0', 16], ['172.16.0.0', 12], ['192.168.0.0', 16]]) LAN.addSubnet(a, n);
+for (const [a, n] of [['fc00::', 7], ['fe80::', 10]]) LAN.addSubnet(a, n, 'ipv6');
+// not the home network for the rules of the phone link, but nothing a web page should reach either. 198.18.0.0/15 is not
+// here: VPN programs answer every name with such an address.
+const NOT_PUBLIC = new net.BlockList();
+for (const [a, n] of [['0.0.0.0', 8], ['100.64.0.0', 10], ['192.0.0.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4]]) NOT_PUBLIC.addSubnet(a, n);
+for (const [a, n] of [['fec0::', 10], ['ff00::', 8]]) NOT_PUBLIC.addSubnet(a, n, 'ipv6');
+// names of home routers and what they give to devices; a name without a dot is never in the public directory
+const LAN_NAME = /(^|\.)(local|lan|internal|intranet|home|localdomain|home\.arpa|fritz\.box|fritz\.nas|speedport\.ip|easy\.box)$/;
+
+// the IPv4 address inside an IPv6 one (::ffff:192.168.1.1, ::192.168.1.1, 64:ff9b::192.168.1.1), or null
+function embeddedV4(h) {
+  const groups = (text) => text.split(':').filter((x) => x !== '');
+  let t = h.split('%')[0];
+  const dotted = t.match(/^(.*:)(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted) { const p = dotted[2].split('.').map(Number); t = `${dotted[1]}${((p[0] << 8) | p[1]).toString(16)}:${((p[2] << 8) | p[3]).toString(16)}`; }
+  const [head, tail] = t.includes('::') ? t.split('::') : [t, null];
+  const a = groups(head);
+  const b = tail === null ? [] : groups(tail);
+  const g = tail === null ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  if (g.length !== 8) return null;
+  const n = g.map((x) => parseInt(x, 16));
+  const zero = (k) => n.slice(0, k).every((x) => x === 0);
+  if (!((zero(5) && n[5] === 0xffff) || (zero(6) && (n[6] || n[7] > 1)) || (n[0] === 0x64 && n[1] === 0xff9b && n.slice(2, 6).every((x) => x === 0)) || (zero(4) && n[4] === 0xffff && n[5] === 0))) return null;
+  return [n[6] >> 8, n[6] & 255, n[7] >> 8, n[7] & 255].join('.');
+}
+
 function classify(host) {
-  const h = String(host || '').replace(/^\[|\]$/g, '').toLowerCase();
-  if (!h || h === 'localhost' || h.endsWith('.localhost') || h === '::1' || h === '0.0.0.0' || /^127\./.test(h)) return 'this_pc';
-  if (/^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /^(fc|fd|fe80:)/.test(h) || /\.(local|lan|internal|home\.arpa)$/.test(h)) return 'lan';
+  const h = String(host || '').replace(/^\[|\]$/g, '').toLowerCase().replace(/\.+$/, '');
+  if (!h) return 'this_pc';
+  const v = net.isIP(h);
+  if (v === 4) return THIS_PC.check(h) ? 'this_pc' : LAN.check(h) ? 'lan' : 'internet';
+  if (v === 6) {
+    const bare = h.split('%')[0];
+    if (THIS_PC.check(bare, 'ipv6')) return 'this_pc';
+    const v4 = embeddedV4(bare);
+    if (v4) return classify(v4);
+    return LAN.check(bare, 'ipv6') ? 'lan' : 'internet';
+  }
+  if (h === 'localhost' || h.endsWith('.localhost') || h === 'localhost.localdomain') return 'this_pc';
+  if (!h.includes('.') || LAN_NAME.test(h)) return 'lan';
   return 'internet';
+}
+
+// For web pages: is this an address of this PC, the home network or another network that is not the internet?
+function isLocalTarget(host) {
+  const h = String(host || '').replace(/^\[|\]$/g, '').toLowerCase().replace(/\.+$/, '');
+  if (classify(h) !== 'internet') return true;
+  const v = net.isIP(h);
+  if (v === 4) return NOT_PUBLIC.check(h);
+  if (v !== 6) return false;
+  const v4 = embeddedV4(h);
+  return v4 ? isLocalTarget(v4) : NOT_PUBLIC.check(h.split('%')[0], 'ipv6');
 }
 
 const CSV_COLUMNS = ['time', 'source', 'feature', 'purpose', 'host', 'port', 'method', 'zone', 'outcome', 'bytes_out', 'bytes_in', 'status', 'error'];
@@ -86,11 +142,14 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
   if (statePath) {
     try {
       const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+      if (!saved || typeof saved !== 'object' || typeof saved.offline !== 'boolean') throw new Error('not the state');
       confidential = saved.level === 'confidential';
       offline = saved.offline === true || confidential || saved.level === 'offline';
       asked = saved.asked === true;
     } catch (e) {
-      // first start: online, as before
+      // no file: the first start, online as before. A file that is there and cannot be read (cut off when the power went, an
+      // empty one): the user may have turned the switch on, so it is on until the user turns it off
+      if (fs.existsSync(statePath)) { offline = true; asked = true; }
     }
   }
 
@@ -134,9 +193,18 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     if (!statePath) return;
     try {
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(statePath, JSON.stringify({ offline, asked, level: guard.getLevel() }));
+      const tmp = `${statePath}.tmp`;
+      const f = fs.openSync(tmp, 'w');
+      try {
+        fs.writeFileSync(f, JSON.stringify({ offline, asked, level: guard.getLevel() }));
+        fs.fsyncSync(f);
+      } finally {
+        fs.closeSync(f);
+      }
+      fs.renameSync(tmp, statePath); // the old or the new one, never half of it
     } catch (e) {
-      // kept in memory for this run
+      // the disk is full ...: kept in memory for this run; an empty file needs no room and means offline at the next start
+      try { if (offline) fs.truncateSync(statePath, 0); } catch (e2) { /* no file yet */ }
     }
   }
 
@@ -290,29 +358,96 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     // The app window: with the switch on, only this PC can be reached; otherwise requests to other hosts are recorded.
     // feature: what the window is for ("ui" = the app's own window, "web_task" = StarkLLM's browser window).
     // blockLocal: web pages of that window must not reach this PC or the home network (the engine, Ollama, a router).
-    attachSession(session, { feature = 'ui', blockLocal = false } = {}) {
+    // gate(details): null, or a promise of true/false for requests that go to the app's own engine (engine-trust.js): the
+    // engine has to be ours before the window sends it anything. failed(details): a request ended with an error.
+    // With blockLocal the address behind the name counts too: a public name can lead to this PC or the home network.
+    // hold(details): null, or a promise of true/false for a request that waits for the user's yes (webtask-effect.js).
+    // refuse(details): true for a request that is not made at all. allowLocal(host): a host of a test of this program.
+    // found(details, late): a request to this PC or the home network was stopped. late: the address showed only when the
+    // answer had begun (a name that leads elsewhere the second time), so the request itself could not be stopped any more.
+    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {} } = {}) {
       const open = new Map();
+      let proxied = false;
+      const known = new Map(); // host -> { local, until }
+      const lookup = resolve || (typeof session.resolveHost === 'function' ? async (host, url) => {
+        // behind a proxy the name is looked up there; what the PC says about it does not count
+        const proxy = typeof session.resolveProxy === 'function' ? await session.resolveProxy(url) : 'DIRECT';
+        proxied = !/^\s*DIRECT/i.test(String(proxy || 'DIRECT'));
+        if (proxied) return Object.assign([], { proxied: true });
+        const r = await session.resolveHost(host);
+        return (r.endpoints || []).map((x) => x.address);
+      } : null);
+      const isLocal = (host, url) => {
+        if (!lookup || net.isIP(host)) return false;
+        const k = known.get(host);
+        if (k && k.until > Date.now()) return k.local;
+        if (known.size > 2000) known.clear();
+        const asked = Promise.race([Promise.resolve().then(() => lookup(host, url)), new Promise((r) => { const tm = setTimeout(() => r([]), 10000); if (tm.unref) tm.unref(); })])
+          .then((list) => [(list || []).some((a) => isLocalTarget(a)), Boolean(list && list.proxied)], () => [false, false]) // a name that is not found leads nowhere
+          .then(([local, via]) => { known.set(host, { local, proxied: via || proxied, until: Date.now() + 30000 }); return local; });
+        known.set(host, { local: asked, until: Date.now() + 30000 });
+        return asked;
+      };
+      const localWord = { purpose: 'A web page asked for this PC or the home network', outcome: 'blocked', error: 'local address' };
       const wb = session.webRequest;
       wb.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (details, callback) => {
         const host = hostOf(details.url);
         const zone = classify(host);
-        if (blockLocal && zone !== 'internet') {
-          guard.record({ feature, host, purpose: 'A web page asked for this PC or the home network', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: 'local address' });
+        if (blockLocal && isLocalTarget(host) && !allowLocal(host)) {
+          guard.record({ feature, host, scheme: schemeOf(details.url), method: details.method, ...localWord });
+          found(details, false);
           return callback({ cancel: true });
         }
+        if (refuse(details)) return callback({ cancel: true });
         if (zone === 'this_pc') {
           localCounts[feature] = (localCounts[feature] || 0) + 1;
-          return callback({});
+          const asked = gate(details);
+          if (!asked) return callback({});
+          return Promise.resolve(asked).then((ok) => callback(ok === true ? {} : { cancel: true }), () => callback({ cancel: true }));
         }
         if (!blockLocal && announced.has(details.url)) return callback({});   // already recorded by begin()
         if (offline) {
           guard.record({ feature, host, purpose: feature === 'ui' ? 'Blocked request of the app window' : 'Blocked request of the StarkLLM browser window', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: 'offline mode' });
           return callback({ cancel: true });
         }
-        const entry = guard.record({ feature, host, scheme: schemeOf(details.url), method: details.method, bytes_in: null });
-        if (entry) open.set(details.id, entry);
-        callback({});
+        const go = (local, yes) => {
+          if (local || yes === false || offline) {
+            if (local) found(details, false);
+            guard.record({ feature, host, scheme: schemeOf(details.url), method: details.method, ...(local ? localWord : offline ? { outcome: 'blocked', error: 'offline mode' } : { purpose: 'Not sent: the user did not allow it', outcome: 'blocked', error: 'not allowed' }) });
+            return callback({ cancel: true });
+          }
+          const entry = guard.record({ feature, host, scheme: schemeOf(details.url), method: details.method, bytes_in: null });
+          if (entry) open.set(details.id, entry);
+          return callback({});
+        };
+        const local = blockLocal && !allowLocal(host) ? isLocal(host, details.url) : false;
+        const held = local === true ? null : hold(details);
+        if (typeof local === 'boolean' && !held) return go(local, true);
+        return Promise.resolve(local).then((l) => (l || !held ? [l, true] : Promise.resolve(held).then((y) => [l, y === true]))).then(([l, y]) => go(l, y), () => callback({ cancel: true }));
       });
+      // the address the answer really came from: a name that leads elsewhere the second time. It does not depend on what
+      // the lookup said (or whether its result is still kept): only a proxy, whose own address this is, is left out.
+      const all = { urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] };
+      const cameFromLocal = (details) => {
+        const host = hostOf(details.url);
+        if (!details.ip || !lookup || net.isIP(host) || allowLocal(host) || !isLocalTarget(details.ip)) return false;
+        const k = known.get(host);
+        return !(k && typeof k.local === 'boolean' ? k.proxied : proxied);
+      };
+      const stopped = (details, late) => {
+        guard.record({ feature, host: hostOf(details.url), scheme: schemeOf(details.url), method: details.method, ...localWord });
+        found(details, late);
+      };
+      if (blockLocal && typeof wb.onHeadersReceived === 'function') wb.onHeadersReceived(all, (details, callback) => {
+        if (!cameFromLocal(details)) return callback({});
+        stopped(details, false);
+        return callback({ cancel: true });
+      });
+      // once more where nothing can be cancelled (the answer begins, or it sends the page on): the window is told and
+      // leaves the page
+      for (const at of ['onResponseStarted', 'onBeforeRedirect']) {
+        if (blockLocal && typeof wb[at] === 'function') wb[at](all, (details) => { if (cameFromLocal(details)) stopped(details, true); });
+      }
       wb.onCompleted({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (details) => {
         const entry = open.get(details.id);
         if (!entry) return;
@@ -321,6 +456,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         append({ ...entry, status: details.statusCode, bytes_in: len ? Number([].concat(len)[0]) || null : null });
       });
       wb.onErrorOccurred({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (details) => {
+        failed(details);
         const entry = open.get(details.id);
         if (!entry) return;
         open.delete(details.id);
@@ -352,4 +488,4 @@ function getShared() {
   return shared;
 }
 
-module.exports = { createGuard, initShared, getShared, classify, hostOf, OfflineError, FEATURES, CSV_COLUMNS, LEVELS };
+module.exports = { createGuard, initShared, getShared, classify, isLocalTarget, hostOf, OfflineError, FEATURES, CSV_COLUMNS, LEVELS };
