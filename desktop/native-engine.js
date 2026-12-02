@@ -264,6 +264,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
 }
 
 let engineProcess = null;
+let engineStopFile = null;
 
 // Every start writes this line first, so the log shows when each run began (and an old error is not read as new).
 const START_MARKER = '--- engine start ';
@@ -287,9 +288,11 @@ function pythonArgs(platform = process.platform) {
 function startNative(dir, { port, userDir, env, logFile, spawnImpl = spawn, platform = process.platform }) {
   const out = fs.openSync(logFile, 'a');
   try { fs.writeSync(out, `${START_MARKER}${new Date().toISOString()} (port ${port})\n`); } catch (e) { /* log not writable */ }
+  // Windows has no signal that asks a program to end: the engine ends when this file appears (serve_native.py)
+  engineStopFile = platform === 'win32' ? path.join(path.dirname(logFile), 'engine-stop') : null;
   const child = spawnImpl(pythonPath(dir, platform), [...pythonArgs(platform), path.join(dir, 'backend', 'serve_native.py'), '--port', String(port)], {
     cwd: userDir,
-    env,
+    env: engineStopFile ? { ...env, STARKLLM_STOP_FILE: engineStopFile } : env,
     windowsHide: true,
     stdio: ['ignore', out, out],
     ...(platform === 'darwin' ? { detached: true } : {}) // its own process group: stopped as a whole (stopNative)
@@ -310,6 +313,7 @@ function stopNative() {
   engineProcess = null;
   if (!child || child.exitCode !== null) return;
   if (process.platform === 'win32') {
+    askToStop(child.pid, engineStopFile);
     try {
       execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 15000, stdio: 'ignore' });
     } catch (e) {
@@ -317,6 +321,21 @@ function stopNative() {
     }
   } else if (process.platform === 'darwin') stopGroup(child.pid);
   else child.kill();
+}
+
+// Windows: asks the engine to end and waits for it (at most 5 s; usually less than one). taskkill alone ended it in the
+// middle of saving the search index, which can damage it. What is left after that (OCR, read-aloud) is ended by force.
+function askToStop(pid, file, { alive = isAlive, pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), tries = 50 } = {}) {
+  if (!file) return false;
+  try { fs.writeFileSync(file, ''); } catch (e) { return false; }
+  let left = tries;
+  while (left > 0 && alive(pid)) { pause(100); left--; }
+  try { fs.rmSync(file, { force: true }); } catch (e) { /* the next engine removes it */ }
+  return left > 0;
+}
+
+function isAlive(pid) {
+  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
 }
 
 // macOS: ends the engine and the programs it started (OCR, read-aloud), and waits for it like taskkill on Windows: an
@@ -360,4 +379,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
+module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
