@@ -176,20 +176,24 @@ def _text_of(name: str, data: bytes) -> str:
     return ""
 
 
-def _suggestion(text: str, settings_: dict, respect_muted: bool) -> dict:
+def _suggestion(text: str, settings_: dict, respect_muted: bool, lang: str = "en") -> dict:
     hit = kinds.recognise(text, settings_["packs"], settings_["muted_kinds"] if respect_muted else None)
-    return hit or {"kind": None}
+    if not hit:
+        return {"kind": None}
+    names = kinds.kind(hit["kind"])["names"]
+    return {**hit, "name": names.get(lang) or names["en"]}
 
 
 @router.post("/recognise")
-def recognise(file: UploadFile = File(...), db: Session = Depends(get_db), user: models.User = Depends(open_bank)):
+def recognise(file: UploadFile = File(...), lang: str = Query("en"), db: Session = Depends(get_db),
+              user: models.User = Depends(open_bank)):
     """For "add a file or photo": which kind this looks like and what the app could read. Stores nothing."""
     data = file.file.read(store.MAX_FILE_BYTES + 1)
     if len(data) > store.MAX_FILE_BYTES:
         raise _bad(store.BankError("file_too_large"))
     if not store.file_type(file.filename or ""):
         raise _bad(store.BankError("file_type"))
-    return _suggestion(_text_of(file.filename or "", data), store.get_settings(db, user.id), respect_muted=False)
+    return _suggestion(_text_of(file.filename or "", data), store.get_settings(db, user.id), respect_muted=False, lang=lang)
 
 
 class WorkspaceDocument(BaseModel):
@@ -214,7 +218,8 @@ def _workspace_text(user, ref: WorkspaceDocument, doc) -> str:
 
 
 @router.post("/suggest")
-def suggest(ref: WorkspaceDocument, db: Session = Depends(get_db), user: models.User = Depends(bank_user)):
+def suggest(ref: WorkspaceDocument, lang: str = Query("en"), db: Session = Depends(get_db),
+            user: models.User = Depends(bank_user)):
     """After a document was added to a workspace: does it look like a kind for the bank? Answers only when the app is
     sure and the user did not say "do not ask again for this kind". Reads the workspace document; touches no bank
     document and stores nothing."""
@@ -223,7 +228,7 @@ def suggest(ref: WorkspaceDocument, db: Session = Depends(get_db), user: models.
     doc = _workspace_document(db, user, ref)
     if store.file_type(doc.filename or "") is None:
         return {"kind": None}
-    return _suggestion(_workspace_text(user, ref, doc), store.get_settings(db, user.id), respect_muted=True)
+    return _suggestion(_workspace_text(user, ref, doc), store.get_settings(db, user.id), respect_muted=True, lang=lang)
 
 
 # --- documents -------------------------------------------------------------------------------------------------------

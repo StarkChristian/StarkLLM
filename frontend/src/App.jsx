@@ -7,6 +7,9 @@ import LoginSignup from './components/LoginSignup';
 import KnowledgeBase from './components/KnowledgeBase';
 import Dashboard from './components/Dashboard';
 import Inbox from './components/Inbox';
+import DocumentBank from './components/DocumentBank';
+import DocbankOffer from './components/DocbankOffer';
+import { isBankFile } from './utils/docbank';
 import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
 import DialogBox from './components/DialogBox';
@@ -72,6 +75,12 @@ export default function App() {
   const [wsLoading, setWsLoading] = useState(false);
   const [wsError, setWsError] = useState(null);
   const [activeView, setActiveView] = useState('dashboard');
+  // The document bank: the question after an upload (only when the engine is sure of the kind), the document the
+  // user said yes for, and how many documents end soon (the number at the bank in the side bar).
+  const [bankOffer, setBankOffer] = useState(null);
+  const [bankDraft, setBankDraft] = useState(null);
+  const [bankDue, setBankDue] = useState(0);
+  const bankAskRef = useRef(new Map());
   // a .mcpb bundle opened with StarkLLM (desktop app): Settings › Connections shows it and asks first
   const [settingsKey, setSettingsKey] = useState(0);
   useEffect(() => {
@@ -521,6 +530,30 @@ export default function App() {
       return changed ? next : prev;
     });
   }, [workspaceDocs]);
+
+  // "This looks like a payslip. Keep it in the document bank?": asked once per uploaded document, after it was read.
+  // The engine answers only when its fixed rules are sure of the kind and the user did not say "do not ask again".
+  useEffect(() => {
+    for (const [id, asked] of [...bankAskRef.current]) {
+      const d = workspaceDocs.find((x) => x.id === id);
+      if (!d || !TERMINAL_STATUSES.includes(d.status)) continue;
+      bankAskRef.current.delete(id);
+      if (d.status !== 'indexed') continue;
+      const ref = { workspace_id: asked.workspace_id, document_id: id };
+      fetch(`/api/v1/docbank/suggest?lang=${encodeURIComponent(language())}`, { method: 'POST', headers: getHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(ref) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((hit) => { if (hit && hit.kind) setBankOffer({ ref, name: d.filename || asked.name, suggestion: hit, kindName: hit.name || '' }); })
+        .catch(() => { /* no question then */ });
+    }
+  }, [workspaceDocs]);
+
+  useEffect(() => {
+    if (!token) return;
+    fetch('/api/v1/docbank/status', { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => setBankDue(s && Array.isArray(s.reminders) ? s.reminders.length : 0))
+      .catch(() => { /* the bank shows it when opened */ });
+  }, [token]);
 
   // Cleanup polling on unmount or when workspace changes
   useEffect(() => {
@@ -1515,6 +1548,9 @@ export default function App() {
       return [newDoc, ...withoutNew];
     });
 
+    // a scan, photo or PDF: once it is read, ask whether it belongs in the document bank (if its kind is certain)
+    if (isBankFile(file.name)) bankAskRef.current.set(newDoc.id, { workspace_id: activeWorkspace.id, name: file.name });
+
     // Start polling until indexing completes
     startDocPolling(activeWorkspace.id);
 
@@ -1761,6 +1797,7 @@ export default function App() {
         activeView={activeView}
         onViewChange={setActiveView}
         inboxCount={inboxCount}
+        bankDue={bankDue}
         onLogout={handleLogout}
         username={username}
         token={token}
@@ -1807,6 +1844,13 @@ export default function App() {
 
         {activeView === 'inbox' && (
           <Inbox token={token} onViewChange={setActiveView} onCountChange={setInboxCount} workspace={activeWorkspace} includeKb={useKb} />
+        )}
+
+        {activeView === 'bank' && (
+          <DocumentBank token={token} draft={bankDraft}
+            onDraftDone={(removed) => { setBankDraft(null); if (removed && activeWorkspace) startDocPolling(activeWorkspace.id); }}
+            onOpenSettings={(section) => { setSettingsSection(section); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
+            onChanged={(status) => setBankDue((status.reminders || []).length)} />
         )}
 
         {activeView === 'knowledge-base' && (
@@ -1893,6 +1937,17 @@ export default function App() {
         )}
       </ErrorBoundary>
       </main>
+
+      {activeView !== 'bank' && (
+        <DocbankOffer offer={bankOffer}
+          onYes={() => { setBankDraft(bankOffer); setBankOffer(null); setActiveView('bank'); }}
+          onNo={() => setBankOffer(null)}
+          onOtherKind={() => { setBankDraft({ ...bankOffer, suggestion: {} }); setBankOffer(null); setActiveView('bank'); }}
+          onNever={() => {
+            fetch('/api/v1/docbank/settings', { method: 'PUT', headers: getHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ mute_kind: bankOffer.suggestion.kind }) }).catch(() => { /* asked again next time */ });
+            setBankOffer(null);
+          }} />
+      )}
 
       <HouseholdModal
         isOpen={showHousehold}

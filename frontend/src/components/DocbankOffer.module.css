@@ -1,0 +1,29 @@
+/* The question "keep it in the document bank?": a small card at the lower end of the window, above the page. */
+.card {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  z-index: 8000;
+  width: min(440px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.head { display: flex; align-items: flex-start; gap: 10px; }
+.icon { flex-shrink: 0; margin-top: 2px; color: var(--accent-bright); }
+.text { flex: 1; margin: 0; font-size: var(--text-sm); line-height: calc(1.5 * var(--lh-scale, 1)); color: var(--text-secondary); overflow-wrap: anywhere; }
+.text strong { color: var(--text-primary); }
+.close {
+  flex-shrink: 0; display: inline-flex; padding: 4px;
+  border: none; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.close:hover { background: var(--bg-hover); color: var(--text-primary); }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.never { padding: 6px 4px; border: none; background: transparent; color: var(--text-muted); font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
+.never:hover { color: var(--text-primary); }

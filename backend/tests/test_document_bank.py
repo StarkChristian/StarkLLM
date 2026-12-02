@@ -658,7 +658,8 @@ def test_the_question_after_an_upload(bank, monkeypatch):
     page = {"text": PAYSLIP}
     monkeypatch.setattr("app.api.documents._indexed_pages", lambda ws, user, path: {1: page["text"]})
     hit = client.post(f"{API}/suggest", json=ref, headers=a.headers).json()
-    assert hit["kind"] == "de.payslip" and hit["fields"]["period"] == "10/2026"
+    assert hit["kind"] == "de.payslip" and hit["fields"]["period"] == "10/2026" and hit["name"] == "Payslip"
+    assert client.post(f"{API}/suggest?lang=fa", json=ref, headers=a.headers).json()["name"] == "فیش حقوق"
     assert client.post(f"{API}/suggest", json=ref, headers=b.headers).status_code == 404     # not the other account's letter
     # not sure: no question
     page["text"] = ONLY_MENTIONS
