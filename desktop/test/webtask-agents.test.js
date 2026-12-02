@@ -156,7 +156,12 @@ test('a cloud model is known by what Ollama says, whatever its name is', async (
   assert.deepEqual(await modelHost({ model: 'qwen3:14b', post: async () => { throw new Error('no'); }, baseUrl: 'b' }), { unknown: true });
 });
 
+// These features are off on macOS (platform-features.js); the rules are tested as on the systems where they are on.
+const onAMac = process.platform === 'darwin';
+const asLinux = () => { const real = Object.getOwnPropertyDescriptor(process, 'platform'); Object.defineProperty(process, 'platform', { ...real, value: 'linux' }); return () => Object.defineProperty(process, 'platform', real); };
+
 test('webtask.js: no task, schedule or run with a model that runs elsewhere; a yes of the main process is needed; never offline', async (t) => {
+  if (onAMac) t.after(asLinux());
   let remote = { remote_host: 'ollama.com' };
   const posted = [];
   const ollama = http.createServer((q, r) => { let b = ''; q.on('data', (c) => { b += c; }); q.on('end', () => { posted.push(q.url); r.setHeader('content-type', 'application/json'); r.end(JSON.stringify(q.url === '/api/show' ? remote : { message: call('finish', { answer: 'x' }) })); }); });

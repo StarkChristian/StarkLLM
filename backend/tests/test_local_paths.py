@@ -63,7 +63,9 @@ seen.clear()
 for p in ("/%5C%5Cinvented.invalid%5Cs%5Cx.js", "///invented.invalid/s/x.js", "//invented.invalid/s", "/C%3A/x", "/C:/Windows/win.ini", "/%2e%2e/secret.txt", "/..%2fsecret.txt", "/assets/..%5C..%5Csecret.txt", "/assets/%2e%2e/%2e%2e/secret.txt", "/link.txt", "/%00", "/%5C%5C%3F%5CUNC%5Cinvented.invalid%5Cs"):
     r = c.get("http://127.0.0.1" + p)
     assert r.status_code in (200, 400, 404) and (r.status_code != 200 or r.text == "index"), (p, r.status_code, r.text[:50])
-bad = [x for x in seen if "invented" in x or "secret" in x or x.lower().startswith("c:") or "win.ini" in x]
+# on Windows the folder of the web UI itself is on a drive: its own files are no other place
+own = os.path.normcase(os.path.abspath(root))
+bad = [x for x in seen if "invented" in x or "secret" in x or "win.ini" in x or (x.lower().startswith("c:") and not os.path.normcase(os.path.abspath(x)).startswith(own))]
 assert not bad, bad
 print("ok")
 """

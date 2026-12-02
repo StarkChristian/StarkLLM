@@ -111,7 +111,8 @@ def _fresh(tmp_path, script, **env):
     e = {**os.environ, "PYTHONPATH": os.pathsep.join([os.path.dirname(tests), tests, os.environ.get("PYTHONPATH", "")]),
          "PYTEST_CURRENT_TEST": "x", **env}
     e.pop("STARKLLM_NATIVE_ENGINE", None)
-    r = subprocess.run([sys.executable, "-W", "ignore", "-c", script], cwd=tmp_path, env=e, capture_output=True, text=True, timeout=240)
+    e.setdefault("PYTHONIOENCODING", "utf-8")   # Windows: the same encoding on both sides of the pipe
+    r = subprocess.run([sys.executable, "-W", "ignore", "-c", script], cwd=tmp_path, env=e, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-4000:]
     return r.stdout
 

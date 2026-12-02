@@ -37,6 +37,17 @@ def make_old(path):
     con.commit(); con.close()
     assert not set(NEW) & columns(path)
 
+# Windows: the data files are in use while the engine answers the request, so the backup is put in place at the next
+# start (the answer says "pending"). What that start does is done here.
+def finish(r):
+    if r.status_code == 200 and r.json().get("pending"):
+        assert os.name == "nt", r.text
+        from app.api import backup as live
+        from app.services import backup_service as later
+        live._release_live_state()
+        done = later.apply_pending_restore()
+        live._reopen_live_state(done.get("data_key"))
+    return r
 DB = os.path.join("data", "starkllm.db")
 assert set(NEW) <= columns(DB)
 if KIND == "zip":
@@ -63,6 +74,7 @@ else:
                files={"file": ("old.starkbackup", open(out, "rb"), "application/octet-stream")})
 print(r.status_code, r.text[:300])
 assert r.status_code == 200
+finish(r)
 assert set(NEW) <= columns(DB)
 s = SessionLocal()
 assert [(u.username, u.own_password, u.name_key) for u in s.query(models.User).order_by(models.User.id)] == [("local", None, "local"), (OLD_NAME, None, "\u0639\u0644\u06cc\u0631\u0636\u0627")]
@@ -207,8 +219,20 @@ key = crypto.new_key()
 protection.set_key(key); protection.mark_enabled(True)
 out = os.path.join(tempfile.mkdtemp(), "b.starkbackup")
 backups.create_backup(out, "a long passphrase 123", chroma_client=rag_service.chroma_client)
+# Windows: the data files are in use while the engine answers the request, so the backup is put in place at the next
+# start (the answer says "pending"). What that start does is done here.
+def finish(r):
+    if r.status_code == 200 and r.json().get("pending"):
+        assert os.name == "nt", r.text
+        from app.api import backup as live
+        from app.services import backup_service as later
+        live._release_live_state()
+        done = later.apply_pending_restore()
+        live._reopen_live_state(done.get("data_key"))
+    return r
 def restore():
-    return c.post("/api/v1/system/backup/restore", headers=h, data={"passphrase": "a long passphrase 123"}, files={"file": ("b.starkbackup", open(out, "rb"), "application/octet-stream")})
+    with open(out, "rb") as f:
+        return finish(c.post("/api/v1/system/backup/restore", headers=h, data={"passphrase": "a long passphrase 123"}, files={"file": ("b.starkbackup", f, "application/octet-stream")}))
 B64 = base64.b64encode(key).decode()
 B = "/api/v1/system/backup"
 r = restore()

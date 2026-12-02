@@ -16,9 +16,14 @@ on:
         description: 'Release tag to test (empty = the latest published release)'
         required: false
         default: ''
+      run:
+        description: 'Or: the id of a run of "Desktop release (signed)"; its installer is tested (a build before its release, also unsigned)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   first-answer:
@@ -43,12 +48,19 @@ jobs:
           if (Get-Command ollama -ErrorAction SilentlyContinue) { throw 'ollama is on PATH: not a clean PC' }
           if (Get-Command docker -ErrorAction SilentlyContinue) { 'note: docker is on PATH (StarkLLM does not need it)' }
           $tag = '${{ inputs.tag }}'
-          if (-not $tag) { $tag = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName }
-          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*-Setup.exe' --dir setup
+          $run = '${{ inputs.run }}'
+          if ($run) {
+            if ($run -notmatch '^\d+$') { throw 'run: the number of a run' }
+            gh run download $run --repo $env:GITHUB_REPOSITORY --name starkllm-windows-release --dir setup
+            $tag = "run $run"
+          } else {
+            if (-not $tag) { $tag = gh release view --repo $env:GITHUB_REPOSITORY --json tagName --jq .tagName }
+            gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*-Setup.exe' --dir setup
+          }
           $setup = Get-ChildItem setup/*-Setup.exe | Select-Object -First 1
           $sig = Get-AuthenticodeSignature $setup.FullName
           "$tag, $($setup.Name): $([math]::Round($setup.Length / 1MB)) MB, signature $($sig.Status), $($sig.SignerCertificate.Subject)"
-          if ($sig.Status -ne 'Valid') { throw 'the installer is not validly signed' }
+          if ($sig.Status -ne 'Valid' -and -not $run) { throw 'the installer is not validly signed' }
           "SETUP=$($setup.FullName)" | Out-File -Append $env:GITHUB_ENV
           "TAG=$tag" | Out-File -Append $env:GITHUB_ENV
           "RAM $([math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB)) GB, $((Get-CimInstance Win32_Processor | Measure-Object NumberOfLogicalProcessors -Sum).Sum) logical processors, graphics: $((Get-CimInstance Win32_VideoController).Name -join ', ')"

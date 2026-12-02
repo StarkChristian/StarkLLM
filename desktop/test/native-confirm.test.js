@@ -9,6 +9,11 @@ const { createConfirm, plain, commandLine } = require('../native-confirm');
 
 const FAKE = path.join(__dirname, '..', 'testdata', 'fake-mcp-server.js');
 
+// These features are off on macOS (platform-features.js); the rules are tested as on the systems where they are on.
+const onAMac = process.platform === 'darwin';
+const asLinux = () => { const real = Object.getOwnPropertyDescriptor(process, 'platform'); Object.defineProperty(process, 'platform', { ...real, value: 'linux' }); return () => Object.defineProperty(process, 'platform', real); };
+if (onAMac) asLinux();
+
 // mcp.js and connections.js need Electron: only what they use
 const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-confirm-'));
 let picked = '';

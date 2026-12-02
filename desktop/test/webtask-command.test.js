@@ -35,7 +35,12 @@ function loadWebtask(port) {
   return require('../webtask');
 }
 
+// These features are off on macOS (platform-features.js); the rules are tested as on the systems where they are on.
+const onAMac = process.platform === 'darwin';
+const asLinux = () => { const real = Object.getOwnPropertyDescriptor(process, 'platform'); Object.defineProperty(process, 'platform', { ...real, value: 'linux' }); return () => Object.defineProperty(process, 'platform', real); };
+
 test('a yes of the page alone runs nothing', { skip: process.platform === 'win32', timeout: 60000 }, async (t) => {
+  if (onAMac) t.after(asLinux());
   await new Promise((r) => model.listen(0, '127.0.0.1', r));
   t.after(() => { model.closeAllConnections(); model.close(); });
   const webtask = loadWebtask(model.address().port);
