@@ -4,7 +4,7 @@ import traceback
 import logging
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, BackgroundTasks
 from app.api.auth import get_current_user
-from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language
+from app.services.voice_service import voice_service, SpeechModelMissing, mark_ai_generated, AI_MARK, available_voices, voice_for_language
 from pydantic import BaseModel
 from typing import Optional
 from fastapi.responses import FileResponse
@@ -40,6 +40,10 @@ async def transcribe(file: UploadFile = File(...), language: Optional[str] = For
     try:
         text = voice_service.transcribe(temp_audio_path, language)
         return {"text": text}
+    except SpeechModelMissing as e:
+        # not a fault of the engine: the page says what is missing and what to do
+        raise HTTPException(status_code=409 if e.code == "offline" else 503,
+                            detail={"code": f"speech_model_{e.code}", "message": str(e)})
     except Exception as e:
         logger.error("Voice transcription error:", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))

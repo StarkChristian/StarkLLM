@@ -13,6 +13,15 @@ import { boxDirection, isolate, pageDirection, splitAround } from '../utils/bidi
 // the entry of the second-model list that turns comparing off (no model has this name)
 const COMPARE_OFF = ' off';
 
+// why the recording could not be written down, when the engine says so (backend/app/api/voice.py); else null
+function voiceProblem(body) {
+  switch (body && body.detail && body.detail.code) {
+    case 'speech_model_offline': return t('Voice input needs its speech model (about 140 MB), which is not on this PC yet. StarkLLM is fully offline, so it cannot be downloaded now.');
+    case 'speech_model_download_failed': return t('The speech model for voice input (about 140 MB) could not be downloaded. Check the internet connection and try again.');
+    default: return null;
+  }
+}
+
 export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
   const [text, setText] = useState('');
@@ -160,7 +169,11 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             headers: token ? { Authorization: `Bearer ${token}` } : {},
             body: formData,
           });
-          if (!response.ok) throw new Error("Transcription failed");
+          if (!response.ok) {
+            const reason = voiceProblem(await response.json().catch(() => null));
+            if (reason) { toast.error(reason); return; }
+            throw new Error("Transcription failed");
+          }
 
           const data = await response.json();
           if (data.text) {

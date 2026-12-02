@@ -3,7 +3,7 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX
+  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
@@ -108,7 +108,8 @@ export default function DocumentManager({
   onDeleteDocument,
   onUpload,
   onDocumentsChanged,
-  token 
+  token,
+  offline = false
 }) {
   const toast = useToast();
   const fileInputRef = useRef(null);
@@ -454,6 +455,8 @@ export default function DocumentManager({
                 color: activeConnector === 'web' ? '#fff' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'web' ? null : 'web')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <Globe size={13} />
               <span>{activeConnector === 'web' ? t('Close Web') : t('+ Web URL')}</span>
@@ -472,6 +475,8 @@ export default function DocumentManager({
                 borderColor: activeConnector === 'youtube' ? '#ef4444' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'youtube' ? null : 'youtube')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <Video size={13} />
               <span>{activeConnector === 'youtube' ? t('Close YouTube') : t('+ YouTube Video')}</span>
@@ -490,6 +495,8 @@ export default function DocumentManager({
                 borderColor: activeConnector === 'github' ? '#10b981' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'github' ? null : 'github')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <GitBranch size={13} />
               <span>{activeConnector === 'github' ? t('Close GitHub') : t('+ GitHub Repo')}</span>
@@ -518,8 +525,15 @@ export default function DocumentManager({
           </button>
         </div>
 
+        {offline && (
+          <p id="connectors-offline" className={styles.offlineNote}>
+            <WifiOff size={14} aria-hidden="true" />
+            <span>{t('Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.')}</span>
+          </p>
+        )}
+
         {/* ── Ingest Web URL Form ── */}
-        {activeConnector === 'web' && (
+        {activeConnector === 'web' && !offline && (
           <form onSubmit={handleIngestUrl} style={{
             padding: '12px 24px',
             background: 'rgba(140, 20, 252, 0.08)',
@@ -552,7 +566,7 @@ export default function DocumentManager({
         )}
 
         {/* ── Ingest YouTube Video Form ── */}
-        {activeConnector === 'youtube' && (
+        {activeConnector === 'youtube' && !offline && (
           <form onSubmit={handleIngestYoutube} style={{
             padding: '12px 24px',
             background: 'rgba(239, 68, 68, 0.08)',
@@ -593,7 +607,7 @@ export default function DocumentManager({
         )}
 
         {/* ── Ingest GitHub Repo Form ── */}
-        {activeConnector === 'github' && (
+        {activeConnector === 'github' && !offline && (
           <form onSubmit={handleIngestGithub} style={{
             padding: '12px 24px',
             background: 'rgba(16, 185, 129, 0.08)',

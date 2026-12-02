@@ -4,7 +4,7 @@ import styles from './OfflineBanner.module.css';
 import { t } from '../i18n';
 import { readOffline, onOfflineChange } from '../utils/privacy';
 
-// The state of the fully offline switch, visible on every page. useOffline() is also used to switch off the features
+// The state of the fully offline switch, visible on every page (App.jsx renders it above the sidebar and the page). useOffline() is also used to switch off the features
 // that need the internet (web search).
 export function useOffline(token) {
   const [offline, setOffline] = useState(false);
@@ -24,8 +24,8 @@ export default function OfflineBanner({ offline }) {
   if (!offline) return null;
   return (
     <div className={styles.banner} role="status">
-      <WifiOff size={14} />
-      <span>{t('Fully offline: StarkLLM makes no connection to the internet. Only the AI engine on this PC is used.')}</span>
+      <WifiOff size={14} aria-hidden="true" style={{ flexShrink: 0 }} />
+      <span>{t('Fully offline: StarkLLM refuses new connections to the internet and to other devices. Other programs and the operating system are not controlled by this switch.')}</span>
     </div>
   );
 }

@@ -61,6 +61,13 @@ aside :focus-visible,
   min-width: 0;
   overflow: hidden;
 }
+/* sidebar and page, below what stands above every page (the offline banner) */
+.app-row {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
 
 /* ── Motion (WCAG 2.3.3): "Show animations" off in Windows, or reduce motion in the browser ──
    Spinners, pulsing dots, the moving star and doodle backgrounds and Lucy stand still; nothing is hidden. */

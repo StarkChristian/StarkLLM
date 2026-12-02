@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectLanguage, speechLanguage, pickVoice } from '../src/utils/speech.js';
+import { detectLanguage, speechLanguage, pickVoice, localVoice, listVoices } from '../src/utils/speech.js';
 
 const VOICES = [
   { id: 'en_US-mike-medium', language: 'en' },
@@ -41,4 +41,30 @@ test('the browser speech language is a full tag', () => {
   assert.equal(speechLanguage('Quand dois-je payer la facture ?'), 'fr-FR');
   assert.equal(speechLanguage('12345', 'tr'), 'tr-TR');
   assert.equal(speechLanguage('12345'), 'en-US');
+});
+
+test('the podcast is read by a voice of this PC only, never by one that works over the internet', () => {
+  const online = { name: 'Google Deutsch', lang: 'de-DE', localService: false, default: true };
+  const local = { name: 'Stefan', lang: 'de-DE', localService: true };
+  const english = { name: 'Zira', lang: 'en_US', localService: true, default: true };
+  assert.equal(localVoice([online, english, local], 'de-DE'), local);
+  assert.equal(localVoice([online, english], 'en-GB'), english, 'the language counts, not the region');
+  assert.equal(localVoice([online, local, english], 'fr-FR'), english, 'no French voice here: the default voice of this PC');
+  assert.equal(localVoice([online], 'de-DE'), null, 'better silent than online');
+  assert.equal(localVoice([{ name: 'unknown', lang: 'de-DE' }], 'de-DE'), null, 'a voice that does not say where it works is not used');
+  assert.equal(localVoice(undefined, 'de-DE'), null);
+});
+
+test('a browser that lists its voices a moment later is waited for, but not for ever', async () => {
+  const listeners = new Set();
+  let voices = [];
+  const synth = { getVoices: () => voices, addEventListener: (n, f) => listeners.add(f), removeEventListener: (n, f) => listeners.delete(f) };
+  const later = listVoices(synth, 1000);
+  voices = [{ lang: 'de-DE' }];
+  listeners.forEach((f) => f());
+  assert.equal((await later).length, 1);
+  assert.equal(listeners.size, 0);
+  voices = [];
+  assert.deepEqual(await listVoices(synth, 10), []);
+  assert.deepEqual(await listVoices(undefined), []);
 });
