@@ -10,6 +10,7 @@ import MailImportSettings from './MailImportSettings';
 import { useLucyVisible } from './Lucy';
 import { setHidden as setLucyHidden } from '../utils/lucy';
 import ProtectionSettings from './ProtectionSettings';
+import DocbankSettings from './DocbankSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
 import { keyName } from '../utils/shortcuts';
@@ -49,6 +50,7 @@ const SECTIONS = [
   { id: 'mail',     label: t('Letters from e-mail'), icon: Mail },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), icon: Keyboard },
   { id: 'protection', label: t('Protection'), icon: Lock },
+  { id: 'docbank',  label: t('Document bank'), icon: ShieldCheck },
   { id: 'system',   label: t('Backup & Restore'), icon: Archive },
   { id: 'about',    label: t('About StarkLLM'),icon: Info },
 ];
@@ -1343,6 +1345,7 @@ print(response.choices[0].message.content)`;
 
           {/* ───── System ───── */}
           {shown === 'protection' && <ProtectionSettings token={token} />}
+          {shown === 'docbank' && <DocbankSettings token={token} />}
 
           {shown === 'system' && isAdmin === false && (
             <div className={styles.panel}>

@@ -26,6 +26,10 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     r"|backend/tests/test_deadlines\.py"
+    # the document bank: the names of the kinds of documents in every interface language and the words its fixed
+    # rules look for in Persian documents (country packs), and the test that reads such documents
+    r"|backend/app/services/docbank_packs/\w+\.json"
+    r"|backend/tests/test_document_bank\.py"
     r"|frontend/tests/locales\.test\.mjs)$"
 )
 

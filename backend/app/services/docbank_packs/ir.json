@@ -1,0 +1,85 @@
+{
+  "pack": "ir",
+  "country": "IR",
+  "version": 1,
+  "calendar": "solar_hijri",
+  "kinds": [
+    {
+      "id": "ir.national_card", "sensitivity": "high",
+      "names": {"en": "National identity card", "de": "Nationaler Personalausweis", "fa": "کارت ملی", "ar": "البطاقة الوطنية", "es": "Tarjeta nacional de identidad", "fr": "Carte nationale d’identité", "it": "Carta d’identità nazionale", "ja": "国民身分証", "tr": "Ulusal kimlik kartı", "zh": "国民身份证"},
+      "fields": [{"id": "number", "type": "number", "pattern": "^[0-9]{10}$", "required": true, "copy": true, "find": "شماره ملی[^0-9]{0,20}([0-9]{3}-?[0-9]{6}-?[0-9])(?![0-9])"}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"all": ["کارت ملی"], "any": ["جمهوری اسلامی ایران", "شماره ملی"]}, {"all": ["شماره ملی", "جمهوری اسلامی ایران", "تاریخ تولد"]}]}
+    },
+    {
+      "id": "ir.birth_certificate", "sensitivity": "high",
+      "names": {"en": "Birth certificate (shenasnameh)", "de": "Geburtsurkunde (Schenasnameh)", "fa": "شناسنامه", "ar": "شهادة الميلاد (شناسنامه)", "es": "Partida de nacimiento (shenasnameh)", "fr": "Acte de naissance (shenasnameh)", "it": "Certificato di nascita (shenasnameh)", "ja": "出生証明書(シェナースナーメ)", "tr": "Nüfus cüzdanı (şenasname)", "zh": "出生证明(户籍簿)"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "holder", "type": "text"}, {"id": "issued", "type": "date"}, {"id": "issuer", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["شناسنامه"], "any": ["ثبت احوال", "شماره شناسنامه"]}]}
+    },
+    {
+      "id": "ir.passport", "sensitivity": "high",
+      "names": {"en": "Passport", "de": "Reisepass", "fa": "گذرنامه", "ar": "جواز السفر", "es": "Pasaporte", "fr": "Passeport", "it": "Passaporto", "ja": "パスポート", "tr": "Pasaport", "zh": "护照"},
+      "fields": [{"id": "number", "type": "text", "pattern": "^[A-Z][0-9]{8}$", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date"}],
+      "expires": "expires", "remind_days": [180, 90, 30],
+      "detect": {"rules": [{"all": ["گذرنامه", "جمهوری اسلامی ایران"]}, {"all": ["islamic republic of iran", "passport"]}, {"all": ["p<irn"]}]}
+    },
+    {
+      "id": "ir.military_card", "sensitivity": "normal",
+      "names": {"en": "Military service card", "de": "Wehrdienstkarte", "fa": "کارت پایان خدمت", "ar": "بطاقة إنهاء الخدمة العسكرية", "es": "Tarjeta del servicio militar", "fr": "Carte de fin de service militaire", "it": "Tessera di fine servizio militare", "ja": "兵役修了証", "tr": "Askerlik terhis kartı", "zh": "兵役完成证"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["کارت پایان خدمت", "کارت معافیت"]}]}
+    },
+    {
+      "id": "ir.driving_licence", "sensitivity": "normal",
+      "names": {"en": "Driving licence", "de": "Führerschein", "fa": "گواهینامه رانندگی", "ar": "رخصة القيادة", "es": "Permiso de conducir", "fr": "Permis de conduire", "it": "Patente di guida", "ja": "運転免許証", "tr": "Sürücü belgesi", "zh": "驾驶执照"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"top_any": ["گواهینامه رانندگی", "گواهی نامه رانندگی"]}]}
+    },
+    {
+      "id": "ir.social_insurance", "sensitivity": "normal",
+      "names": {"en": "Social security booklet and number", "de": "Sozialversicherungsheft und -nummer", "fa": "دفترچه و شماره بیمه تأمین اجتماعی", "ar": "دفتر ورقم التأمين الاجتماعي", "es": "Libreta y número de la seguridad social", "fr": "Livret et numéro de sécurité sociale", "it": "Libretto e numero della previdenza sociale", "ja": "社会保険手帳と番号", "tr": "Sosyal güvenlik karnesi ve numarası", "zh": "社会保险手册和号码"},
+      "fields": [{"id": "number", "type": "text", "copy": true, "find": "شماره بیمه[^0-9]{0,20}([0-9]{8,10})(?![0-9])"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [60, 30],
+      "detect": {"rules": [{"all": ["تامین اجتماعی"], "any": ["دفترچه", "شماره بیمه"], "top_any": ["تامین اجتماعی"]}]}
+    },
+    {
+      "id": "ir.payslip", "sensitivity": "normal",
+      "names": {"en": "Payslip", "de": "Gehaltsabrechnung", "fa": "فیش حقوق", "ar": "قسيمة الراتب", "es": "Nómina", "fr": "Bulletin de salaire", "it": "Busta paga", "ja": "給与明細", "tr": "Maaş bordrosu", "zh": "工资单"},
+      "fields": [{"id": "employer", "type": "text"}, {"id": "period", "type": "text"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["فیش حقوقی", "فیش حقوق", "صورت حقوق و مزایا"]}]}
+    },
+    {
+      "id": "ir.rental_contract", "sensitivity": "normal",
+      "names": {"en": "Rental contract", "de": "Mietvertrag", "fa": "اجاره‌نامه", "ar": "عقد الإيجار", "es": "Contrato de alquiler", "fr": "Contrat de location", "it": "Contratto di locazione", "ja": "賃貸借契約書", "tr": "Kira sözleşmesi", "zh": "租赁合同"},
+      "fields": [{"id": "partner", "type": "text"}, {"id": "address", "type": "text"}, {"id": "start", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"top_any": ["اجاره نامه", "قرارداد اجاره"]}]}
+    },
+    {
+      "id": "ir.property_deed", "sensitivity": "high",
+      "names": {"en": "Property deed", "de": "Eigentumsurkunde", "fa": "سند ملک", "ar": "سند الملكية", "es": "Escritura de propiedad", "fr": "Titre de propriété", "it": "Atto di proprietà", "ja": "不動産権利証", "tr": "Tapu senedi", "zh": "房产证"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "address", "type": "text"}, {"id": "issued", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["سند مالکیت", "سند تک برگ"]}]}
+    },
+    {
+      "id": "ir.education", "sensitivity": "normal",
+      "names": {"en": "Degree or school certificate", "de": "Abschluss oder Zeugnis", "fa": "مدرک تحصیلی", "ar": "شهادة دراسية", "es": "Título o certificado académico", "fr": "Diplôme ou bulletin", "it": "Titolo di studio", "ja": "卒業証書・成績証明書", "tr": "Diploma veya karne", "zh": "学历或成绩证明"},
+      "fields": [{"id": "institution", "type": "text"}, {"id": "issued", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["دانشنامه", "گواهی نامه موقت پایان تحصیلات", "گواهینامه موقت پایان تحصیلات", "مدرک تحصیلی", "ریز نمرات"]}]}
+    },
+    {
+      "id": "ir.marriage_certificate", "sensitivity": "normal",
+      "names": {"en": "Marriage certificate", "de": "Eheurkunde", "fa": "سند ازدواج", "ar": "عقد الزواج", "es": "Certificado de matrimonio", "fr": "Acte de mariage", "it": "Certificato di matrimonio", "ja": "婚姻証明書", "tr": "Evlilik belgesi", "zh": "结婚证明"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "issuer", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["سند ازدواج", "عقدنامه", "سند نکاحیه"]}]}
+    }
+  ]
+}

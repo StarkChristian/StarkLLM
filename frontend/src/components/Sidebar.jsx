@@ -5,7 +5,7 @@ import {
   Plus, LogOut, Monitor, ChevronRight, Trash2, Check, X,
   MessageCircle, ChevronDown, FileText, FolderOpen, BrainCircuit,
   Pencil, Search, Pin, PinOff, AlignLeft, SearchCheck,
-  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users
+  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, Landmark
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';
 import { keyName, shortcutText } from '../utils/shortcuts';
@@ -20,6 +20,7 @@ import BrandLogo from './BrandLogo';
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
   { id: 'inbox',          label: t('Inbox'),           icon: Inbox },
+  { id: 'bank',           label: t('Document bank'),   icon: Landmark },
   { id: 'chat',           label: t('Chat'),            icon: MessageSquare },
   { id: 'knowledge-base', label: t('Knowledge Base'),  icon: Database },
   { id: 'settings',       label: t('Settings'),        icon: Settings },
@@ -35,6 +36,7 @@ export default function Sidebar({
   activeView,
   onViewChange,
   inboxCount = 0,
+  bankDue = 0,
   onLogout,
   username,
   token,
@@ -411,6 +413,9 @@ export default function Sidebar({
             <span>{label}</span>
             {id === 'inbox' && inboxCount > 0 && (
               <span className={styles.navBadge} title={t('{count} new letters', { count: inboxCount })}><span aria-hidden="true">{count(inboxCount)}</span><span className="sr-only">{t('{count} new letters', { count: inboxCount })}</span></span>
+            )}
+            {id === 'bank' && bankDue > 0 && (
+              <span className={styles.navBadge} title={t('{count} documents end soon or have ended', { count: bankDue })}><span aria-hidden="true">{count(bankDue)}</span><span className="sr-only">{t('{count} documents end soon or have ended', { count: bankDue })}</span></span>
             )}
             {activeView === id && <ChevronRight size={14} className={styles.navChevron} />}
           </button>

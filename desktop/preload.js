@@ -188,6 +188,12 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     removePassphrase: (passphrase) => ipcRenderer.invoke('protection:remove-passphrase', passphrase),
     forgetKey: () => ipcRenderer.invoke('protection:forget-key'),
   },
+  // The document bank: Windows confirms the user (fingerprint, face or PIN) before the bank opens. The page learns
+  // only whether this PC can do that, and after a yes gets a ticket for the engine that works once.
+  docbank: {
+    lockInfo: () => ipcRenderer.invoke('docbank:lock-info'),
+    confirm: (text) => ipcRenderer.invoke('docbank:confirm', String(text || '')),
+  },
 });
 
 // The start-up passphrase page (unlock.html) is a local file, not the app: it gets its own two calls and nothing else.
