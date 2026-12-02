@@ -1958,6 +1958,7 @@
   "{done} of {total}": "{done} من {total}",
   "{done} of {total}, about {time} left": "{done} من {total}، يتبقى نحو {time}",
   "This PC: {hardware}": "هذا الكمبيوتر: {hardware}",
+  "The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.": "نموذج الذكاء الاصطناعي {wanted} غير مثبّت. يُستخدم بدلًا منه {model}، وهو أفضل نموذج مثبّت لهذا الكمبيوتر.",
   "For questions about images: {model}": "للأسئلة المتعلقة بالصور: {model}",
   "Recommended for images on this PC": "موصى به للصور على هذا الكمبيوتر",
   "Recommended for this PC": "موصى به لهذا الكمبيوتر",
