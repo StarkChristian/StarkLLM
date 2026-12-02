@@ -35,6 +35,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
 from app.services import household
+from app.services import recipes
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1338,6 +1339,19 @@ async def chat(
         # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
         ext_tools = _external_tools(req.extra_tools)
 
+        # ---- Recipes of this workspace (services/recipes.py): the map and the progress notes are small and go with
+        # every answer; a task of the guide that the message names limits what is read, and its numbers are calculated
+        # in code. Recipes are text: nothing here turns on a tool, the knowledge base or the web.
+        recipe_plan, recipe_notes, recipe_info = None, "", None
+        if not tool_result_turn:
+            recipe_notes = recipes.notes_block(db, ws)
+            if not getattr(req, "use_web_search", False):
+                recipe_plan = recipes.plan(db, ws, req.message, local_today(req.today))
+        if recipe_plan:
+            req.use_knowledge_base = False   # the row says what is read: files of this workspace
+            logger.info(f"Recipe: a task of the guide matched; {len(recipe_plan.allowed)} of "
+                        f"{recipe_plan.total_docs} document(s) may be read, {len(recipe_plan.numbers)} calculation(s)")
+
         # ---- Determine active model early for routing
         model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
 
@@ -1377,6 +1391,8 @@ async def chat(
         else:
             is_rag_intent = True  # Web search behaves like RAG intent
 
+        if recipe_plan:
+            is_rag_intent = True
         matched_filepaths = []
         # a follow-up ("Und wie viel mehr kostet sie dann als bisher?") is searched with the question before it, and
         # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
@@ -1412,7 +1428,7 @@ async def chat(
             )
         docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn
         missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
-                                                 bool(req.use_knowledge_base)) if docs_available else [])
+                                                 bool(req.use_knowledge_base)) if docs_available and not recipe_plan else [])
         # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
         # N41: "the text explicitly notes that no document contains this term", then a novel's landlord got an invented wife).
         missing_section = ("\nNOT IN THE DOCUMENTS (checked by StarkLLM): no document contains the word(s) "
@@ -1446,6 +1462,8 @@ async def chat(
         overview_section = dates_section if overview_rows else ""
         if overview_rows:
             dates_section = ""
+        if recipe_plan:   # the recipe says what is read: no list over all letters of the workspace
+            dates_section, overview_rows, overview_section = "", [], ""
 
         # ---- Concurrent Data Fetching (RAG, Web, Memory)
         summary_sources = []   # labels of the layered summaries used (services/summaries.py)
@@ -1484,6 +1502,13 @@ async def chat(
                 named_sources = [p for n in named_files.named(req.message, by_name) for p in by_name[n]]
 
                 n_results, max_ws_chars = 5, None
+                if recipe_plan:
+                    # only the files of the row; a row whose files are all tables (or that names none) reads no passage
+                    if not recipe_plan.allowed:
+                        return [], [], "", ""
+                    named_sources = [p for p in named_sources if p in recipe_plan.allowed]
+                    rag_filters = {"source": sorted(recipe_plan.allowed)}
+                    n_results = recipes.PASSAGES
                 if overview_rows:
                     # a question about all letters of a small workspace: every piece of it, not only the best five
                     try:
@@ -1512,7 +1537,12 @@ async def chat(
                     status=search_status,
                 )
                 
+                if recipe_plan:   # whatever the search preferred (a follow-up's files): nothing outside the row
+                    ws_res = [r for r in ws_res if (r.get("metadata") or {}).get("source") in recipe_plan.allowed]
+                    kb_res = []
                 ws_res = await asyncio.to_thread(_with_neighbours, ws_res, req.workspace_id, current_user.id)
+                if recipe_plan:
+                    ws_res = [r for r in ws_res if (r.get("metadata") or {}).get("source") in recipe_plan.allowed]
                 ws_res = await asyncio.to_thread(_mark_replaced, ws_res, req.workspace_id, current_user.id)
                 # a replaced letter's text is left out: small models still quoted its old amount when it was only
                 # labelled outdated; the note keeps the model aware that it exists
@@ -1537,7 +1567,9 @@ async def chat(
                 ws_ctx = "\n\n".join(replaced_notes + [
                     f"[Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in ws_res])
                 # a question about a whole document (summary, ending, all people ...): its layered summaries first
-                if summaries.is_whole_document_question(req.message):
+                if recipe_plan:
+                    pass   # summaries and overviews are not limited to the row's files
+                elif summaries.is_whole_document_question(req.message):
                     summary_ctx, labels = await asyncio.to_thread(summaries.context_for, req.workspace_id, req.message)
                     if summary_ctx:
                         ws_ctx = solar_hijri.annotate(summary_ctx) + ("\n\n" + ws_ctx if ws_ctx else "")
@@ -1671,6 +1703,8 @@ async def chat(
             list(ws_results or []) + list(kb_results or []), req.message,
             strict_document_mode=bool(is_rag_intent and not getattr(req, "use_web_search", False)),
             whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows))
+        if recipe_plan:
+            no_source = None   # the user chose these files for this task; the recipe prompt says what to do without a passage
         if no_source:
             # the passages of a file the question names stay: an English question shares no word with the German letter
             # it names, and yet it is about that letter. The other passages are left out all the same.
@@ -1957,7 +1991,7 @@ GENERAL CONVERSATION MODE
         # The tools are for when the passages are not enough. With passages (or the dates list) in the prompt, small
         # models wrote a tool call instead of answering from them (scenario test: "what do I have to pay by the end of
         # the year?" got a search_local_kb call although every date was listed).
-        active_tools = mcp_service.get_active_tools() if not (ws_context or kb_context or dates_section or overview_section) else []
+        active_tools = mcp_service.get_active_tools() if not (ws_context or kb_context or dates_section or overview_section or recipe_plan) else []
         # the tools of MCP servers the user added and turned on: always offered. They were left out for every question
         # with "file" or "document" in it, so a "Files" connection was never offered for "Which files are in the folder?"
         # (2.7.0 rc2, report section 51, step 3); the mode rules below say when a tool comes before the passages.
@@ -2021,6 +2055,9 @@ WORKSPACE PERSONA / CUSTOM SYSTEM PROMPT
 ═══════════════════════════════════════
 {ws.system_prompt.strip()}
 """
+
+        if recipe_notes and not recipe_plan:
+            workspace_persona_section += recipe_notes   # the map and the progress notes of the workspace
 
         # Small local models follow every line they read: blocks that do not apply to this message (no memories, web
         # search off) are left out instead of being described as empty.
@@ -2104,6 +2141,14 @@ LANGUAGE & WRITING QUALITY
 
 {web_block}{overview_section}{mode_instructions}{dates_section}{missing_section}{safety_section}{language_rule}
 """
+        if recipe_plan:
+            # an answer with a recipe gets a short prompt: the user's own instructions and tools as always, then the
+            # recipe, its numbers and the passages of its files (services/recipes.py)
+            system_prompt = recipes.system_prompt(
+                recipe_plan, _today,
+                head=f"{custom_instructions_section}{workspace_persona_section}{mcp_section}\n{memory_block}",
+                passages=ws_block, rules=f"{untrusted.UNTRUSTED_RULE}\n{solar_rule}".rstrip(),
+                tail=f"{missing_section}{safety_section}{language_rule}")
         logger.info(
             f"DEBUG: System prompt built. WS context: {len(ws_context)} chars, "
             f"KB context: {len(kb_context)} chars, "
@@ -2116,7 +2161,7 @@ LANGUAGE & WRITING QUALITY
             db.query(models.Message)
             .filter(models.Message.chat_id == chat_obj.id)
             .order_by(models.Message.created_at.desc())
-            .limit(20)
+            .limit(recipes.HISTORY if recipe_plan else 20)   # the progress notes carry what was before
             .all()
         )
         history.reverse()
@@ -2139,7 +2184,8 @@ LANGUAGE & WRITING QUALITY
         # an answer may quote (2.7.0 rc1 §50: sentences of the system prompt in a Chinese answer)
         _instructions = instructions_only(system_prompt, [ws_block, ws_context, kb_context, kb_section, kb_file_list_section,
                                                           ws_file_list, kb_file_list, web_section, web_context, memory_context,
-                                                          dates_section, overview_section, missing_section, safety_section])
+                                                          dates_section, overview_section, missing_section, safety_section,
+                                                          recipe_notes, recipe_plan.block if recipe_plan else ""])
         messages = [{"role": "system", "content": system_prompt}]
         for msg in history:
             messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant" else msg.content})
@@ -2176,6 +2222,13 @@ LANGUAGE & WRITING QUALITY
             k = len(messages) - 2
             if k > 0 and messages[k]["role"] == "user":
                 messages[k] = {"role": "user", "content": f"{messages[k]['content']}\n\n({' '.join(reminder)})"}
+
+        if recipe_plan:
+            # shown with the answer: what was read, how much was not touched, how large the context was
+            recipe_info = recipes.transparency(
+                recipe_plan, [_citation_filename(r.get("metadata") or {}) for r in (ws_results or [])], messages,
+                req.message, _today)
+            sources_json = json.dumps({**json.loads(sources_json), "recipe": recipe_info})
 
         # ---- Generate response
         options = {}
@@ -2318,7 +2371,8 @@ LANGUAGE & WRITING QUALITY
                     "X-Doc-Warnings": urllib.parse.quote(json.dumps(warnings)),
                     "X-Sources-Mode": sources_mode,
                     "X-Memory-Sources": urllib.parse.quote(json.dumps(memory_sources)),
-                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources",
+                    "X-Recipe": urllib.parse.quote(json.dumps(recipes.header(recipe_info))),
+                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Recipe",
                 },
             )
         else:
@@ -2374,7 +2428,8 @@ LANGUAGE & WRITING QUALITY
             response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(warnings))
             response.headers["X-Sources-Mode"] = sources_mode
             response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(memory_sources))
-            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources"
+            response.headers["X-Recipe"] = urllib.parse.quote(json.dumps(recipes.header(recipe_info)))
+            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Recipe"
             
             return {"response": content, "chat_id": chat_obj.id}
 
