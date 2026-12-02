@@ -202,7 +202,8 @@ struct InputBar: View {
     let answering: Bool
     let send: () -> Void
     let stop: () -> Void
-    @State private var dictation = DictationModel()
+    /// given only to draw the bar with a dictation under way
+    @State var dictation = DictationModel()
     @Environment(\.openURL) private var openURL
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
@@ -259,21 +260,34 @@ struct InputBar: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
                 .font(.footnote).foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                ForEach(offer.alternatives.prefix(2), id: \.self) { code in
-                    Button(L.format("dictation_change_to", DictationModel.name(of: code))) {
-                        dictation.change(to: code, pc: pc) { before, after in
-                            text = Transcription.replaced(in: text, before: before, after: after)
-                        }
-                    }
-                }
-                Button("dictation_keep") { dictation.keep() }
+                .fixedSize(horizontal: false, vertical: true)
+            // side by side while they fit, else one under the other, each read in full
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { offerButtons(offer) }
+                VStack(alignment: .leading, spacing: 8) { offerButtons(offer) }
             }
             .font(.footnote)
             .buttonStyle(.bordered)
             .disabled(dictation.changing)
         }
         .padding(.horizontal, 12)
+    }
+
+    @ViewBuilder private func offerButtons(_ offer: Transcription) -> some View {
+        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+            Button {
+                dictation.change(to: code, pc: pc) { before, after in
+                    text = Transcription.replaced(in: text, before: before, after: after)
+                }
+            } label: {
+                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Button {
+            dictation.keep()
+        } label: {
+            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
