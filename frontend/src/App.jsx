@@ -44,6 +44,7 @@ import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
 import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
+import BrandLogo from './components/BrandLogo';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
 
@@ -1696,7 +1697,7 @@ export default function App() {
         flexDirection: 'column', gap: '1.5rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/logo-f.svg" alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12, filter: 'var(--logo-outline)' }} />
+        <BrandLogo alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12 }} />
         <h3 style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '1.4rem' }}>{t('Connection Failed')}</h3>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', textAlign: 'center', maxWidth: 400, lineHeight: 1.6, padding: '0 1rem' }}>
           {workspacesError}
@@ -1724,7 +1725,7 @@ export default function App() {
         flexDirection: 'column', gap: '1.25rem',
         background: 'var(--bg-primary)'
       }}>
-        <img src="/logo-f.svg" alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12, filter: 'var(--logo-outline)' }} />
+        <BrandLogo alt="StarkLLM" style={{ width: 112, height: 'auto', marginBottom: 12 }} />
         <h2 style={{ color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.75rem' }}>{t('Welcome to StarkLLM!')}</h2>
         {/* EU AI Act, Article 50(1): the user knows from the start that this is an AI */}
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', maxWidth: 520, textAlign: 'center', margin: 0 }}>

@@ -15,6 +15,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
 import { pageDirection, textDirection } from '../utils/bidi';
+import BrandLogo from './BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -382,7 +383,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <img src="/logo-f.svg" alt="" className={styles.brandLogo} />
+        <BrandLogo small className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 

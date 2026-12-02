@@ -29,6 +29,7 @@ import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import BrandLogo from './BrandLogo';
 
 // the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
 // "tax-…-09.pdf" was shown as "tax--09")
@@ -886,7 +887,7 @@ export default function ChatArea({
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
         <div className={styles.welcomeContainer}>
-          <img src="/logo-f.svg" alt="StarkLLM" className={styles.welcomeLogo} />
+          <BrandLogo alt="StarkLLM" className={styles.welcomeLogo} />
           <h1 className={styles.welcomeTitle}>StarkLLM</h1>
           <p className={styles.welcomeSubtitle}>
             {t('Your private assistant for letters and documents, on this PC.')}
