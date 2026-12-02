@@ -11,6 +11,7 @@
     "pack": "electron-builder --dir",
     "dist": "electron-builder --win --x64",
     "dist:mac-test": "node build/fetch-runtimes.js && electron-builder --config build/mac/test-config.js --mac dir --arm64 --publish never",
+    "pretest": "install-electron",
     "test": "node --test",
     "fetch-runtimes": "node build/fetch-runtimes.js",
     "predist": "node build/fetch-runtimes.js"
