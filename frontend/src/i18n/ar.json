@@ -2177,5 +2177,6 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "أزرار النسخ (يكتب StarkLLM في الحافظة)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "لا يرسل StarkLLM بيانات استخدام (قياس عن بُعد) في أي وضع. يبقى الوضع محفوظًا بعد إعادة التشغيل، ويطبّقه التطبيق ومحركه، لا هذه الصفحة وحدها.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "سرّي: لا ينسخ StarkLLM شيئًا إلى الحافظة. حدّد النص وانسخه بنفسك إن احتجت إليه.",
-  "Confidential: web tasks and tasks in a project folder are off.": "سرّي: مهام الويب والمهام في مجلد مشروع متوقفة."
+  "Confidential: web tasks and tasks in a project folder are off.": "سرّي: مهام الويب والمهام في مجلد مشروع متوقفة.",
+  "This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.": "هذه الخطوة لك: “{label}”. قبول الشروط أو إعطاء الموافقة قرارك أنت، ولذلك لا يضع StarkLLM علامة في هذا المربع. إذا كنت موافقًا فضع العلامة بنفسك في نافذة متصفح StarkLLM، ثم اضغط «متابعة»."
 }

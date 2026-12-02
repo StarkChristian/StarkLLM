@@ -123,4 +123,34 @@ function stepForUser(question) {
   return false;
 }
 
-module.exports = { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer };
+// A box, a radio button or a switch that says yes to terms, a contract, a privacy text or the use of data. Ticking it is
+// the user's own act: webtask-core.js hands it over like a password field. Only for things that are chosen; a button with
+// such words asks as before (COMMIT). 'legal': it names the text that is agreed to; 'says': only "I agree", "I accept".
+const LEGAL_WORD = words(['terms', 'terms and conditions', 'conditions of use', 'general conditions', 'policy', 'policies', 'consent', 'eula', 'gdpr', 'tos',
+  'agb', 'dsgvo', 'términos', 'terminos', 'condiciones generales', 'condiciones de uso', 'cgu', 'cgv', 'conditions générales', "conditions d'utilisation", 'conditions de vente',
+  'termini', 'condizioni generali', "condizioni d'uso", 'consenso', 'kvkk', 'rıza', 'aydınlatma metni']);
+const LEGAL_PART = ['privacy', 'agreement', 'bedingungen', 'datenschutz', 'einwillig', 'widerrufs', 'privacidad', 'consentimiento', 'confidentialité', 'consentement',
+  'şartlar', 'koşullar', 'gizlilik', 'sözleşme', '条款', '條款', '协议', '協議', '隐私', '隱私', '规约', '利用規約', '規約', 'プライバシー', '個人情報'].map(fold);
+const LEGAL_ALEF = [words(['\u0627\u0644\u0634\u0631\u0648\u0637', '\u0634\u0631\u0648\u0637', '\u0627\u0644\u0623\u062d\u0643\u0627\u0645', '\u0627\u0644\u062e\u0635\u0648\u0635\u064a\u0629', '\u0633\u064a\u0627\u0633\u0629', '\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629', '\u0627\u062a\u0641\u0627\u0642\u064a\u0629', '\u0627\u0644\u0627\u062a\u0641\u0627\u0642\u064a\u0629'], AR_PREFIX), words(['\u0634\u0631\u0627\u06cc\u0637', '\u0642\u0648\u0627\u0646\u06cc\u0646', '\u0645\u0642\u0631\u0631\u0627\u062a', '\u062d\u0631\u06cc\u0645 \u062e\u0635\u0648\u0635\u06cc', '\u0631\u0636\u0627\u06cc\u062a', '\u062a\u0648\u0627\u0641\u0642\u200c\u0646\u0627\u0645\u0647', '\u062a\u0648\u0627\u0641\u0642\u0646\u0627\u0645\u0647', '\u0636\u0648\u0627\u0628\u0637'])];
+const SAYS_WORD = words(['agree', 'i accept', 'i consent', 'i acknowledge', 'i have read', 'accept the', 'stimme zu', 'ich stimme', 'akzeptiere', 'einverstanden', 'ich habe gelesen',
+  'acepto', 'he leído', 'estoy de acuerdo', "j'accepte", 'accepte', "j'ai lu", 'accetto', 'acconsento', 'ho letto', 'kabul ediyorum', 'onaylıyorum', 'okudum']);
+const SAYS_PART = ['zustimm', '同意', '我接受', '已阅读', '已閱讀', '承諾'].map(fold);
+const SAYS_ALEF = [words(['\u0623\u0648\u0627\u0641\u0642', '\u0645\u0648\u0627\u0641\u0642', '\u0623\u0642\u0628\u0644', '\u0642\u0631\u0623\u062a'], AR_PREFIX), words(['\u0645\u06cc\u200c\u067e\u0630\u06cc\u0631\u0645', '\u0645\u0648\u0627\u0641\u0642\u0645', '\u0642\u0628\u0648\u0644 \u062f\u0627\u0631\u0645', '\u0642\u0628\u0648\u0644 \u0645\u06cc\u200c\u06a9\u0646\u0645', '\u062e\u0648\u0627\u0646\u062f\u0647\u200c\u0627\u0645', '\u0645\u0637\u0627\u0644\u0639\u0647 \u06a9\u0631\u062f\u0647\u200c\u0627\u0645'])];
+function agreementOf(label) {
+  const l = fold(label);
+  if (!l) return '';
+  if (LEGAL_WORD.test(l) || LEGAL_PART.some((w) => l.includes(w)) || LEGAL_ALEF.some((re) => re.test(l))) return 'legal';
+  return SAYS_WORD.test(l) || SAYS_PART.some((w) => l.includes(w)) || SAYS_ALEF.some((re) => re.test(l)) ? 'says' : '';
+}
+
+// A box that orders a newsletter, offers or advertising: it stays as it is unless the user's task asks for it.
+const OPTIN_WORD = words(['marketing', 'offers', 'special offers', 'promotions', 'promotional', 'advertising', 'email updates', 'e-mail updates', 'news and offers',
+  'angebote', 'ofertas', 'publicidad', 'promociones', 'novedades', 'boletín', 'boletin', 'offres', 'publicité', 'infolettre', "lettre d'information", 'offerte', 'promozioni', 'pubblicità', 'novità']);
+const OPTIN_PART = ['newsletter', 'bülten', 'kampanya', 'fırsat', 'reklam', 'tanıtım', 'werbe', 'werbung', 'rundbrief', 'メルマガ', 'ニュースレター', 'お知らせメール', 'キャンペーン情報', '订阅', '訂閱', '促销', '促銷', '优惠信息', '優惠資訊', '营销', '行銷', '電子報', '电子报', '广告', '廣告'].map(fold);
+const OPTIN_ALEF = [words(['\u0627\u0644\u0646\u0634\u0631\u0629', '\u0646\u0634\u0631\u0629', '\u0627\u0644\u0639\u0631\u0648\u0636', '\u0639\u0631\u0648\u0636', '\u062a\u0633\u0648\u064a\u0642', '\u0627\u0644\u062a\u0633\u0648\u064a\u0642', '\u0625\u0639\u0644\u0627\u0646\u0627\u062a', '\u0627\u0644\u0625\u0639\u0644\u0627\u0646\u0627\u062a', '\u062a\u0631\u0648\u064a\u062c\u064a\u0629'], AR_PREFIX), words(['\u062e\u0628\u0631\u0646\u0627\u0645\u0647', '\u067e\u06cc\u0634\u0646\u0647\u0627\u062f\u0647\u0627', '\u067e\u06cc\u0634\u0646\u0647\u0627\u062f\u0647\u0627\u06cc \u0648\u06cc\u0698\u0647', '\u062a\u0628\u0644\u06cc\u063a\u0627\u062a', '\u062a\u0628\u0644\u06cc\u063a\u0627\u062a\u06cc', '\u062a\u062e\u0641\u06cc\u0641\u200c\u0647\u0627', '\u0628\u0627\u0632\u0627\u0631\u06cc\u0627\u0628\u06cc'])];
+function isOptIn(text) {
+  const l = fold(text);
+  return Boolean(l) && (OPTIN_WORD.test(l) || OPTIN_PART.some((w) => l.includes(w)) || OPTIN_ALEF.some((re) => re.test(l)));
+}
+
+module.exports = { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, agreementOf, isOptIn };

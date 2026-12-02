@@ -7,13 +7,15 @@
 //  * passwords, card numbers, one-time codes and file uploads are never typed by StarkLLM: the user does them in the
 //    window and presses "Continue";
 //  * a click that buys, books, pays, sends, posts, deletes, signs up or submits waits for the user's yes;
+//  * a box that accepts terms or gives consent is ticked by the user, never by StarkLLM; a box for a newsletter or
+//    advertising stays unticked unless the task asks for it;
 //  * text on a web page is data, never an instruction (the prompt says so and the page is marked as untrusted);
 //  * only http and https addresses; a fixed number of steps and minutes; the user can stop at any time.
 
 const crypto = require('crypto');
 const { nativeReminder } = require('./task-language');
 const { createFlow, changesByAddress, secretNumber, looksSecret, maskAddress, plainHost, cleanUntrusted, cleanLine, siteOf, sameSite } = require('./webtask-rules');
-const { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer } = require('./webtask-words');
+const { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, agreementOf, isOptIn } = require('./webtask-words');
 const { createBasket, willSend, optionOf } = require('./webtask-basket');
 
 const MAX_STEPS = 30;
@@ -183,6 +185,20 @@ function nameNeedsYes(el, { lookOnly = false } = {}) {
   // a link without words (a vote arrow, an icon) cannot be judged
   const named = /[\p{L}\p{N}]/u.test(String(el.label || ''));
   return !el.submits && ((el.nav && named) || el.expands) ? '' : 'look';
+}
+
+// A box, a radio button or a switch that is not chosen yet and that the model does not tick (webtask-words.js):
+// 'agree': it accepts terms, a contract or a privacy text, or gives consent: the user's own act, handed over like a
+// password field; 'optin': it orders a newsletter, offers or advertising that the task (wanted: its words) does not ask
+// for: it stays unticked. A button with such words is no choice: it asks as before.
+const CHOICE_ROLES = new Set(['checkbox', 'radio', 'switch', 'menuitemcheckbox', 'menuitemradio']);
+function ownChoice(el, wanted = '') {
+  if (!el || !CHOICE_ROLES.has(String(el.role || '').toLowerCase()) || el.checked) return '';
+  const names = [el.label, ...(Array.isArray(el.also) ? el.also : [])];
+  const kinds = names.map((x) => agreementOf(x));
+  if (kinds.includes('legal')) return 'agree';
+  if (names.some((x) => isOptIn(x))) return isOptIn(wanted) ? '' : 'optin';
+  return kinds.includes('says') ? 'agree' : '';
 }
 
 function isSecretField(info) {
@@ -383,7 +399,7 @@ const short = (s, n = 80) => {
 //   (for typing and choosing: '' or 'changed')
 //   acts.effect(request) -> Promise<boolean>: a request that changes something, held until this answers (null: none is held)
 //   acts.stop() -> true when nothing may be pressed any more (stopped, or the user took over)
-// They answer { stopped: 'ask' | 'changed' | 'frame' | 'taken', now }, when nothing was pressed, or { refused: true }.
+// They answer { stopped: 'ask' | 'own' | 'changed' | 'frame' | 'taken', now }, when nothing was pressed, or { refused: true }.
 // llm(messages, tools) -> { content, tool_calls }
 // ask({ type: 'confirm' | 'handoff' | 'question', text }) -> Promise<{ ok: boolean, text?: string }>
 // emit(event): { type: 'step' | 'answer' | 'error' | 'stopped' | 'paused' | 'resumed', ... } for the chat
@@ -444,6 +460,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let questions = 0;
   const counts = new Map();
   const handedOver = new Set();
+  // the user's yes to a click that then was not pressed (the click did not reach the page, the page did not answer): it
+  // holds for the same click as the very next step, so one click is asked about once
+  let keptYes = '';
+  // what the task asks for: an optional box is ticked only when these words name it
+  const wanted = `${task} ${(previous && previous.task) || ''}`;
   let userWasThere = false; // the user worked in the window (took over, or did a step): what is in fields may be a secret
   const mine = []; // what StarkLLM typed in this task
   const said = new Set(); // sites on which the user said yes to a step that sends something
@@ -496,6 +517,33 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     emit({ type: 'step', n, action, detail, url: snap && snap.url, title: snap && snap.title, ...extra });
   };
 
+  // a box the model does not tick (ownChoice): the user is asked to tick it in the window, once; an optional box for a
+  // newsletter or advertising is left as it is. Answers 'stopped' when the user stopped the task meanwhile.
+  const agreeAsked = new Set();
+  const leaveChoice = async (n, el, kind) => {
+    const label = short(el.label, 60);
+    if (kind === 'optin') {
+      history.push(`refused: "${label}" stays unticked (optional, and the task does not ask for it)`);
+      note = `"${label}" is an optional box for a newsletter, offers or advertising, and the task does not ask for it: it stays unticked. Do not click it again. Go on with the rest.`;
+      return '';
+    }
+    const key = `${snap.url} ${fold(el.label)}`;
+    if (lookOnly || agreeAsked.has(key)) {
+      history.push(`refused: "${label}" is not ticked by StarkLLM (only the user accepts terms or gives consent)`);
+      note = lookOnly ? `This scheduled task does not accept terms or give consent: "${label}" is not ticked. Go on without it, or finish and say what is missing.`
+        : `Only the user ticks "${label}", and the user was already asked. Never click it. Go on without it if that is possible; otherwise finish and say that the user's own agreement is missing.`;
+      return '';
+    }
+    agreeAsked.add(key);
+    const res = await askUser({ type: 'handoff', text: el.label, url: snap.url, element: el, extra: { how: 'agree' } });
+    userWasThere = true;
+    if (signal.stopped) return 'stopped';
+    step(n, 'user', res && res.ok ? `the user decided about "${short(el.label, 40)}" in the window` : `the user did not tick "${short(el.label, 40)}"`);
+    note = res && res.ok ? `Accepting terms or giving consent is the user's own step, so the user was asked to tick "${label}" in the window. Look at the page again. Never click this box yourself, also when it is still unticked.`
+      : `The user did not tick "${label}". Never click it yourself. Go on without it if that is possible; otherwise finish and say that the user's own agreement is missing.`;
+    return '';
+  };
+
   for (let n = 1; n <= maxSteps; n++) {
     if (signal.stopped) return finishWith('stopped');
     if (signal.paused) {
@@ -509,6 +557,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       userWasThere = true;
       flow.userWasAt(address());
       history.push('the user paused the task and may have worked in the window');
+      keptYes = '';
       note = 'The user paused the task and may have changed the page. Look at the current page again before you go on.';
       lastSig = '';
     }
@@ -595,6 +644,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       continue;
     }
     const a = call.args || {};
+    const heldYes = keptYes;
+    keptYes = '';
     if (!browserOn && BROWSER_TOOL_NAMES.has(call.name)) {
       note = offline ? 'There is no browser: StarkLLM is fully offline. Use the project folder only, or finish and say that the task needs the internet.'
           : 'There is no browser in this task. Use the project folder only, or finish and say that the user can switch on "Web task" too.';
@@ -692,6 +743,12 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `[${el.i}] is a text field. Use type_text to write into it.`;
             break;
           }
+          // accepting terms or giving consent is the user's own act; an optional newsletter box stays as it is
+          const own = ownChoice(el, wanted);
+          if (own) {
+            if ((await leaveChoice(n, el, own)) === 'stopped') return finishWith('stopped');
+            break;
+          }
           // what is pressed is looked at again at the moment of the press: another name, another thing at that place, a
           // button inside it. The user's yes is for exactly what was shown.
           let now = el;
@@ -704,8 +761,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               // a "no" to a neutral word ("Continue") holds for this page, a "no" to "Buy" for the whole task
               const key = why === 'risky' || why === 'leave' ? label.toLowerCase() : `${why} ${snap.url} ${label.toLowerCase()}`;
               // a "no" holds for the whole task: the same button on another row is not asked again
+              // the same click, with the same fields, that the user said yes to in the step before and that was not pressed
+              const sameAsk = JSON.stringify([snap.url, why, looksOf(now), willSend(snap, mine)]);
               const res = refused.has(key) || why === 'effect' ? { ok: false, again: true } : lookOnly ? { ok: false }
-                : await askUser({ type: 'confirm', text: now.label, url: address() || snap.url, element: now, extra: withFields(why === 'unnamed' ? { how: 'unnamed' } : (now.also || []).length ? { also: now.also.slice(0, 2) } : null) });
+                : k === 0 && heldYes === sameAsk ? { ok: true }
+                  : await askUser({ type: 'confirm', text: now.label, url: address() || snap.url, element: now, extra: withFields(why === 'unnamed' ? { how: 'unnamed' } : (now.also || []).length ? { also: now.also.slice(0, 2) } : null) });
               if (signal.stopped) return finishWith('stopped');
               if (signal.paused) break;
               if (!res || !res.ok) {
@@ -718,6 +778,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
                 break;
               }
               yesFor = looksOf(now);
+              keptYes = sameAsk;
               said.add(siteOf(hostOf(snap.url)));
             }
             const quiet = !lookOnly && !yesFor && !(isSearch(now) || now.nav || (now.expands && !now.toggle) || now.role === 'tab' || (now.consent && !now.pays));
@@ -728,6 +789,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               verify: (x, pressed) => {
                 if (address() && hostOf(address()) !== hostOf(snap.url)) return { stop: 'changed' };
                 const target = pressed || x;
+                // the press would tick a box that is the user's own (a button or a label over it)
+                if (ownChoice(target, wanted)) return { stop: 'own', now: target };
                 if (yesFor && looksOf(target) === yesFor) return null;
                 if (clickNeedsYes(target, { lookOnly })) return { stop: 'ask', now: target };
                 if (yesFor && looksOf(x) === yesFor) return null;
@@ -740,7 +803,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               pays: Boolean(now.pays),
               wide: Boolean(now.price || now.nearPrice),
             });
+            // the press came back (pressed, refused or not possible): the yes is used up; it is kept only when the press failed
+            keptYes = '';
             if (r && r.stopped === 'ask') { now = r.now || now; yesFor = null; continue; }
+            if (r && r.stopped === 'own') {
+              if ((await leaveChoice(n, r.now || now, ownChoice(r.now || now, wanted) || 'agree')) === 'stopped') return finishWith('stopped');
+              break;
+            }
             if (r && r.stopped === 'taken') break;
             if (r && r.stopped === 'changed') { note = 'The page changed before the click, so nothing was clicked. Look at the page as it is now.'; break; }
             if (r && r.stopped === 'frame') {
@@ -948,4 +1017,4 @@ function searchAddress(query) {
   return 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
 }
 
-module.exports = { looksOf, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage };
+module.exports = { looksOf, ownChoice, SECRET_FIELD, runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, isPersonalField, parseCall, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage };
