@@ -8,7 +8,8 @@ const path = require('path');
 const { createDocbankLock, makeTicket, ticketKey, powershell, AVAILABLE_SCRIPT, VERIFY_SCRIPT } = require('../docbank-lock');
 const { isAllowed, neededLevel, ALLOWED } = require('../phonelink');
 
-const read = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+// a checkout on Windows may have CRLF line ends: the source is read with LF
+const read = (name) => fs.readFileSync(path.join(__dirname, '..', name), 'utf8').replace(/\r\n/g, '\n');
 
 function parse(ticket) {
   const [stamp, nonce, method, sig] = ticket.split('.');
