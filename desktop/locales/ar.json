@@ -222,5 +222,10 @@
   "Paste": "لصق",
   "Select all": "تحديد الكل",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "حظر macOS ملف برنامج تابعًا لمحرك StarkLLM ({file}). يُرجى الإبلاغ عن ذلك في صفحة StarkLLM على GitHub. التفاصيل في {log}.",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "يتطلب StarkLLM لأجهزة Mac جهاز Mac بشريحة Apple (M1 أو أحدث)."
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "يتطلب StarkLLM لأجهزة Mac جهاز Mac بشريحة Apple (M1 أو أحدث).",
+  "Confidential: on (documents never leave this PC)": "سرّي: مفعّل (المستندات لا تغادر هذا الكمبيوتر أبدًا)",
+  "Make StarkLLM less private?": "هل تريد جعل StarkLLM أقل خصوصية؟",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "سيتمكن StarkLLM عندها من استخدام الإنترنت من جديد للميزات التي فعّلتها: البحث على الويب، مهام الويب، التحديثات، تنزيل النماذج وربط الهاتف.",
+  "Stay private": "البقاء في الوضع الخاص",
+  "Allow connections": "السماح بالاتصالات"
 }

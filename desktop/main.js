@@ -19,7 +19,8 @@ const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
 const { askOfflineChoice } = require('./offline-choice');
-const { desktopKey, setEngineOffline, switchOffline } = require('./engine-offline');
+const { desktopKey, setEngineLevel, switchLevel } = require('./engine-offline');
+const { isLevel, isLoosening, morePrivate, permissionBlocked, confirmLoosening } = require('./privacy-level');
 const { createPhoneLink } = require('./phonelink');
 const { qrMatrix } = require('./qr');
 const exportPdf = require('./export-pdf');
@@ -153,13 +154,20 @@ function initApp() {
   connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine });
   for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, null);
   app.on('will-quit', () => mcp.stopAll());
-  const privacyState = () => ({ offline: guard.isOffline(), localCounts: guard.localCounts() });
+  const privacyState = () => ({ offline: guard.isOffline(), level: guard.getLevel(), localCounts: guard.localCounts() });
   ipcMain.handle('privacy:get', (event) => (fromApp(event) ? privacyState() : { error: 'not allowed' }));
   // sets the app and the engine (engine-offline.js); the answer says what the engine did
   ipcMain.handle('privacy:set-offline', async (event, on) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     const r = await switchAppAndEngineOffline(Boolean(on), 'settings');
     return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail };
+  });
+  // the privacy switch of the top bar (privacy-level.js): the page asks before it loosens; the level is enforced here
+  ipcMain.handle('privacy:set-level', async (event, level) => {
+    if (!fromApp(event)) return { error: 'not allowed' };
+    if (!isLevel(level)) return { error: 'unknown level' };
+    const r = await switchAppAndEngineLevel(level, 'privacy switch');
+    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail };
   });
   ipcMain.handle('privacy:log', (event, limit) => (fromApp(event) ? guard.list(Math.min(Number(limit) || 500, 5000)) : { error: 'not allowed' }));
   ipcMain.handle('privacy:clear-log', (event) => {
@@ -190,9 +198,10 @@ function initApp() {
     meetingArmedAt = Date.now();
     return { ok: true };
   });
+  // confidential (the privacy switch): the page writes nothing to the clipboard
   const allowed = (permission, url, details) => (permission === 'display-capture'
     ? displayCaptureAllowed(url, APP_URL, meetingArmedAt)
-    : permissionAllowed(permission, url, APP_URL, details));
+    : !permissionBlocked(permission, guard.getLevel()) && permissionAllowed(permission, url, APP_URL, details));
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
     callback(allowed(permission, (details && details.requestingUrl) || wc.getURL(), details || {}));
   });
@@ -800,17 +809,26 @@ function createTray() {
 
 // The switch lives in the app and in the engine; Settings and the tray menu set both (engine-offline.js: "offline"
 // wins, and the engine accepts the desktop app with the key derived from its SECRET_KEY, whoever is signed in).
-async function switchAppAndEngineOffline(on, from) {
+// "On" is at least offline (a confidential app stays confidential), "off" is connected.
+function switchAppAndEngineOffline(on, from) {
+  return switchAppAndEngineLevel(on ? morePrivate(guard.getLevel(), 'offline') : 'connected', from);
+}
+
+// The privacy switch (privacy-level.js): connected, offline (the fully offline switch) or confidential. One state for
+// the page, the tray menu and a phone; the more private side of app and engine wins.
+async function switchAppAndEngineLevel(level, from) {
+  const on = level !== 'connected';
   if (on) webtask.stopForOffline(); // a web task that runs ends with the switch
   if (on) mcp.stopEverything(); // tool servers end with the offline switch (and read tools allowed for the session)
-  const setEngine = (value) => setEngineOffline({
+  const setEngine = (value) => setEngineLevel({
     fetchFn: guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', 'Fully offline switch of the engine on this PC'),
-    apiUrl: apiUrl(), key: desktopKey(engineSecret()), on: value
+    apiUrl: apiUrl(), key: desktopKey(engineSecret()), level: value
   });
-  const r = await switchOffline({ guard, on, setEngine });
-  logLine(`fully offline: ${r.offline ? 'on' : 'off'} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : (r.engine ? 'on' : 'off')}`);
+  const r = await switchLevel({ guard, level, setEngine });
+  logLine(`privacy switch: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   applyOffline();
   refreshTrayMenu();
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('privacy:level', r.level);
   // fully offline closes the phone link; back online, it opens again if the user turned it on
   if (phoneLink) phoneLink.start().catch((e) => logLine(`phone link: ${e.message}`));
   return r;
@@ -885,11 +903,20 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
+      label: guard && guard.isConfidential() ? t('Confidential: on (documents never leave this PC)')
+        : guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
-      click: (item) => {
-        switchAppAndEngineOffline(item.checked, 'tray menu').catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
+      click: async (item) => {
+        try {
+          // more private at once; less private only after a yes (privacy-level.js)
+          const yes = item.checked || !isLoosening(guard.getLevel(), 'connected')
+            || await confirmLoosening({ dialog, parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined, t });
+          if (yes) await switchAppAndEngineOffline(item.checked, 'tray menu');
+        } catch (e) {
+          logLine(`fully offline (tray menu): ${e.message}`);
+        }
+        refreshTrayMenu(); // the check mark shows what is set, not what was clicked
       }
     },
     ...(process.platform === 'win32' ? [{

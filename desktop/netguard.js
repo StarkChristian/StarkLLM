@@ -5,6 +5,9 @@
 //    model download) is announced here with begin(feature, url, purpose): it is recorded in the user's profile
 //    (network-log.jsonl: time, host, purpose, bytes, feature - never a path or a query) and refused while the
 //    "fully offline" switch is on (privacy.json).
+//  * The switch has three levels (LEVELS; the privacy switch of the top bar, privacy-level.js): "connected", "offline"
+//    (the fully offline switch) and "confidential" (offline, and the app also runs no task in a project folder and
+//    writes nothing to the clipboard). One state: offline means "the level is not connected".
 //  * attachSession() puts the same rule on every request of the app's window: with the switch on, nothing but this PC
 //    can be reached; with it off, requests to other hosts are recorded.
 //  * A test (test/netguard.test.js) reads the source files and fails when code opens a connection without this module.
@@ -30,6 +33,8 @@ const FEATURES = {
   web_task: 'StarkLLM\'s browser window: a web task the user started in the chat (the sites of the task, and the local AI model)',
   unattributed: 'A connection that did not go through the network layer'
 };
+
+const LEVELS = ['connected', 'offline', 'confidential'];
 
 class OfflineError extends Error {
   constructor(host, feature) {
@@ -69,6 +74,7 @@ const csvCell = (v) => {
  */
 function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 * 1024, maxKeep = 3000 } = {}) {
   let offline = false;
+  let confidential = false; // the most private level: offline, and more (privacy-level.js)
   let asked = false; // the user has been asked once (first start) whether to go fully offline
   let memory = []; // used when there is no folder
   const localCounts = {};
@@ -80,7 +86,8 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
   if (statePath) {
     try {
       const saved = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-      offline = saved.offline === true;
+      confidential = saved.level === 'confidential';
+      offline = saved.offline === true || confidential || saved.level === 'offline';
       asked = saved.asked === true;
     } catch (e) {
       // first start: online, as before
@@ -127,7 +134,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     if (!statePath) return;
     try {
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(statePath, JSON.stringify({ offline, asked }));
+      fs.writeFileSync(statePath, JSON.stringify({ offline, asked, level: guard.getLevel() }));
     } catch (e) {
       // kept in memory for this run
     }
@@ -135,10 +142,21 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
 
   const guard = {
     isOffline: () => offline,
+    // on: at least offline (a confidential app stays confidential); off: connected
     setOffline(value) {
       offline = Boolean(value);
+      if (!offline) confidential = false;
       saveState();
       return offline;
+    },
+    getLevel: () => (confidential ? 'confidential' : offline ? 'offline' : 'connected'),
+    isConfidential: () => confidential,
+    setLevel(level) {
+      if (!LEVELS.includes(level)) throw new Error(`unknown privacy level: ${level}`);
+      confidential = level === 'confidential';
+      offline = level !== 'connected';
+      saveState();
+      return guard.getLevel();
     },
     hasAsked: () => asked,
     markAsked() {
@@ -334,4 +352,4 @@ function getShared() {
   return shared;
 }
 
-module.exports = { createGuard, initShared, getShared, classify, hostOf, OfflineError, FEATURES, CSV_COLUMNS };
+module.exports = { createGuard, initShared, getShared, classify, hostOf, OfflineError, FEATURES, CSV_COLUMNS, LEVELS };

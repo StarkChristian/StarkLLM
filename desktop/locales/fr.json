@@ -222,5 +222,10 @@
   "Paste": "Coller",
   "Select all": "Tout sélectionner",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS a bloqué un fichier de programme du moteur StarkLLM ({file}). Veuillez le signaler sur la page StarkLLM sur GitHub. Les détails se trouvent dans {log}.",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "StarkLLM pour Mac nécessite un Mac avec une puce Apple (M1 ou plus récente)."
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "StarkLLM pour Mac nécessite un Mac avec une puce Apple (M1 ou plus récente).",
+  "Confidential: on (documents never leave this PC)": "Confidentiel : activé (les documents ne quittent jamais ce PC)",
+  "Make StarkLLM less private?": "Rendre StarkLLM moins privé ?",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM pourra alors de nouveau utiliser Internet pour les fonctions que vous avez activées : recherche web, tâches web, mises à jour, téléchargements de modèles et liaison avec le téléphone.",
+  "Stay private": "Rester privé",
+  "Allow connections": "Autoriser les connexions"
 }

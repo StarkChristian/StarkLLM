@@ -222,5 +222,10 @@
   "Paste": "Yapıştır",
   "Select all": "Tümünü seç",
   "macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.": "macOS, StarkLLM motorunun bir program dosyasını engelledi ({file}). Lütfen bunu GitHub'daki StarkLLM sayfasında bildirin. Ayrıntılar {log} dosyasında.",
-  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac için StarkLLM, Apple çipli bir Mac (M1 veya daha yeni) gerektirir."
+  "StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).": "Mac için StarkLLM, Apple çipli bir Mac (M1 veya daha yeni) gerektirir.",
+  "Confidential: on (documents never leave this PC)": "Gizli: açık (belgeler bu PC'den asla çıkmaz)",
+  "Make StarkLLM less private?": "StarkLLM daha az gizli olsun mu?",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM, açtığınız özellikler için interneti yeniden kullanabilir: web araması, web görevleri, güncellemeler, model indirmeleri ve telefon bağlantısı.",
+  "Stay private": "Gizli kal",
+  "Allow connections": "Bağlantılara izin ver"
 }

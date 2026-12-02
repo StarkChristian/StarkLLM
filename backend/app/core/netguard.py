@@ -102,7 +102,9 @@ def _load_state() -> Dict:
                 pass
             offline = bool(isinstance(data, dict) and data.get("offline"))
             set_by = data.get("set_by") if offline and isinstance(data.get("set_by"), int) else None
-            _state = {"offline": offline, "set_by": set_by}
+            # the privacy switch: "confidential" is the fully offline switch with one more step (see level())
+            _state = {"offline": offline, "set_by": set_by,
+                      "confidential": bool(offline and isinstance(data, dict) and data.get("confidential"))}
             if _env_offline() and not _state["offline"]:
                 # the desktop app starts the engine offline when the user left the switch on: that sticks. Nobody
                 # signed in did it, so set_by stays None (only the administrator or the desktop app turn it off).
@@ -118,6 +120,8 @@ def _save_state() -> None:
         saved = {"offline": bool(_state["offline"])}
         if _state["offline"] and _state.get("set_by") is not None:
             saved["set_by"] = _state["set_by"]
+        if _state["offline"] and _state.get("confidential"):
+            saved["confidential"] = True
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(saved, f)
         os.replace(tmp, _state_path())
@@ -147,8 +151,40 @@ def set_offline(value: bool, set_by: Optional[int] = None) -> bool:
         elif not value:
             state["set_by"] = None
         state["offline"] = bool(value)
+        if not value:
+            state["confidential"] = False   # on keeps a confidential engine confidential; off is "connected"
         _save_state()
     return is_offline()
+
+
+# The privacy switch of the app (top bar): the same switch with three levels, each more private than the one before.
+# "offline" is the fully offline switch; "confidential" is offline, and the desktop app also runs no task in a project
+# folder and writes nothing to the clipboard. For the engine both mean: nothing but this PC is reached.
+LEVELS = ("connected", "offline", "confidential")
+
+
+def level() -> str:
+    state = _load_state()
+    if not state["offline"]:
+        return "connected"
+    return "confidential" if state.get("confidential") else "offline"
+
+
+def set_level(value: str, set_by: Optional[int] = None) -> str:
+    """Sets the level and returns it. Like set_offline: the account that first left "connected" is kept (set_by), so
+    another account cannot take the switch over and then loosen it."""
+    if value not in LEVELS:
+        raise ValueError(f"unknown privacy level: {value}")
+    with _lock:
+        state = _load_state()
+        if value != "connected" and not state["offline"]:
+            state["set_by"] = set_by
+        elif value == "connected":
+            state["set_by"] = None
+        state["offline"] = value != "connected"
+        state["confidential"] = value == "confidential"
+        _save_state()
+    return level()
 
 
 def reset_for_tests() -> None:
@@ -310,7 +346,7 @@ def local_counts() -> Dict[str, int]:
 
 
 def status() -> Dict:
-    return {"offline": is_offline(), "set_by": offline_set_by(), "local_requests": local_counts(),
+    return {"offline": is_offline(), "level": level(), "set_by": offline_set_by(), "local_requests": local_counts(),
             "log_entries": len(entries(100000))}
 
 
