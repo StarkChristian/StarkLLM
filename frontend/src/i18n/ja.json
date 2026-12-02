@@ -417,6 +417,8 @@
   "Note saved and queued for indexing!": "メモを保存し、インデックス作成の待ち行列に追加しました!",
   "Note:": "注:",
   "Notes": "メモ",
+  "Only the administrator of this StarkLLM can install or delete AI models.": "AI モデルをインストールまたは削除できるのは、この StarkLLM の管理者だけです。",
+  "Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.": "モデルのインストールは、この StarkLLM の管理者に依頼してください。インストール済みのモデルからは選択できます。",
   "Now using {model}": "{model} を使用中",
   "Off by default: StarkLLM keeps your data on this PC. Turning this on contacts CoinGecko and Yahoo Finance from now on to fetch prices (they can see that your IP address uses StarkLLM).": "既定ではオフ: StarkLLM はデータをこの PC に保存します。オンにすると、以後価格を取得するために CoinGecko と Yahoo Finance に接続します (相手側には、あなたの IP アドレスが StarkLLM を使っていることがわかります)。",
   "Official Website": "公式サイト",
