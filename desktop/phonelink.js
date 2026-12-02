@@ -75,6 +75,18 @@ const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
 const VOICE = /^\/api\/v1\/voice\/transcribe$/;
 const FORWARDED_HEADERS = ['content-type', 'content-length', 'accept', 'accept-language', 'authorization'];
+const ENGINE_SILENT_MS = Number(process.env.STARKLLM_PHONE_SILENT_MS) || 6 * 60 * 1000;
+
+// An answer the engine breaks off ends the phone's answer too (else the phone waits for its own limit): before the first
+// byte as an error, after it by closing the connection, so that it is not taken for a whole answer.
+function endWith(up, res) {
+  const broken = () => {
+    if (up.complete || res.writableEnded) return;
+    if (res.headersSent) res.destroy();
+    else send(res, 502, { error: 'engine-not-reached' });
+  };
+  for (const e of ['error', 'aborted', 'close']) up.on(e, broken);
+}
 const HOP_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'set-cookie']);
 
 // The level an engine call needs, or null when no phone may make it
@@ -523,6 +535,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       const out = {};
       for (const [k, v] of Object.entries(up.headers)) if (!HOP_HEADERS.has(k)) out[k] = v;
       res.writeHead(up.statusCode, out);
+      endWith(up, res);
       up.pipe(res);
     });
     let tooLarge = false;
@@ -531,6 +544,8 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       log(`phone link: engine not reached (${e.code || e.message})`);
       send(res, 502, { error: 'engine-not-reached' });
     });
+    // an engine that sends nothing at all any more: longer than a phone waits by itself
+    upstream.setTimeout(ENGINE_SILENT_MS, () => upstream.destroy(new Error('the engine sends nothing')));
     res.on('close', () => upstream.destroy());
     if (body) {
       upstream.end(body);
@@ -571,7 +586,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
         send(res, 502, { error: 'engine-not-reached' });
       }
     });
-    up.on('error', () => send(res, 502, { error: 'engine-not-reached' }));
+    endWith(up, res);
   }
 
   async function handle(req, res) {
