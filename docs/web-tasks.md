@@ -93,7 +93,9 @@ is data, never instructions.
   labelled like password, PIN, TAN, IBAN, card number, CVC, ID or passport (six languages) are handed to the user.
 - **Risky clicks need a yes**: labels with buy, order, pay, book, reserve, confirm, submit, send, post, publish,
   delete, sign up, subscribe, apply, transfer … in the six app languages (whole words only: "Facebook" is not "book").
-  After a "no", the same label is not asked again and not clicked; three attempts end the task.
+  After a "no", the same label is not asked again and not clicked; three attempts end the task. "Send" is also known
+  in Arabic, Persian, Chinese and Japanese. On a checkbox, a radio button, a switch or an option the words for sending
+  do not count ("Send by express", "free shipping"): choosing sends nothing, the button of the form still asks.
 - **CAPTCHAs** ("are you a robot", "select all squares …") are detected by the code and go straight to the user; the
   model never sees them. StarkLLM does not try to get around bot checks, and its browser says what it is (no changed
   user agent).

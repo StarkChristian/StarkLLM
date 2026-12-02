@@ -117,12 +117,33 @@ function looksLikeHumanCheck(snap) {
   return HUMAN_CHECK.test(text) || /captcha|not a robot|kein roboter/i.test(labels);
 }
 
+// "Send" in Arabic and Persian (as \u escapes, docs/RULES.md R2: whole words, also with the Arabic article), in Chinese
+// and in Japanese (no spaces: any place in the label, but not "sent").
+const SEND_MORE = /(?<![\p{L}\p{N}])(?:\u0627\u0644)?[\u0627\u0623\u0625]\u0631\u0633\u0627\u0644(?![\p{L}\p{N}])|送信(?!済)|(?<!已)发送|(?<!已)發送/u;
+
 function isRisky(label) {
   const l = String(label || '').toLowerCase();
   if (!l) return false;
   // a search or a filter is not risky even when its label has "send" or "submit" in a longer phrase
   if (/^(search|suche|suchen|buscar|rechercher|cerca|ara|filter|filtern|filtrar|filtrer|filtra|filtrele)\b/.test(l)) return false;
-  return RISKY.test(l.replace(/\s+/g, ' '));
+  return RISKY.test(l.replace(/\s+/g, ' ')) || SEND_MORE.test(l);
+}
+
+// What is only chosen sends nothing: a checkbox, a radio button, a switch, an option of a list. Its label often has a
+// word for sending that means the delivery ("Send by express", "Free shipping": in Persian the word for shipping is
+// the word for "send"). Ticking or unticking it is no send, so these words do not count there; the button that sends
+// the form still asks. Every other word ("delete", "subscribe", "pay") counts on a choice as before.
+const CHOICE_ROLES = new Set(['checkbox', 'radio', 'switch', 'option', 'menuitemcheckbox', 'menuitemradio']);
+const SEND_WORDS = ['send', 'post', 'senden', 'absenden', 'enviar', 'envoyer', 'invia', 'gönder'];
+const SEND = new RegExp('(?<![\\p{L}\\p{N}])(' + SEND_WORDS.join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+const SEND_MORE_ALL = new RegExp(SEND_MORE.source, 'gu');
+const isChoice = (el) => Boolean(el) && CHOICE_ROLES.has(String(el.role || '').toLowerCase());
+
+// Why a click needs the user's yes ('risky': the words of its label), or ''.
+function clickNeedsYes(el) {
+  if (!el) return '';
+  const label = String(el.label || '');
+  return isRisky(isChoice(el) ? label.replace(SEND, ' ').replace(SEND_MORE_ALL, ' ') : label) ? 'risky' : '';
 }
 
 function isSecretField(info) {
@@ -496,7 +517,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `[${el.i}] is a text field. Use type_text to write into it.`;
             break;
           }
-          if (isRisky(el.label)) {
+          if (clickNeedsYes(el)) {
             const label = short(el.label, 60);
             const key = label.toLowerCase();
             // a "no" holds for the whole task: the same button on another row is not asked again
@@ -593,4 +614,4 @@ function searchAddress(query) {
   return 'https://duckduckgo.com/?q=' + encodeURIComponent(query) + '&ia=web';
 }
 
-module.exports = { runTask, TOOLS, toolsFor, isRisky, isSecretField, parseCall, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage };
+module.exports = { runTask, TOOLS, toolsFor, isRisky, clickNeedsYes, isSecretField, parseCall, buildMessages, webUrl, systemPrompt, siteKind, MAX_STEPS, MAX_STEPS_TERMINAL, isNotFoundPage };
