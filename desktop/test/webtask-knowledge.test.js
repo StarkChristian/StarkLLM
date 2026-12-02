@@ -161,7 +161,7 @@ test('running or switching on a workflow waits for the user\'s yes', async () =>
 
 test('the notes stand outside the untrusted page text', () => {
   const m = buildMessages({ task: 't', language: 'English', history: [], snap: { ...N8N, more: false }, toolNotes: 'NOTES-HERE' })[1].content;
-  assert.ok(m.indexOf('NOTES-HERE') < m.indexOf('<untrusted_web_page_text>'));
+  assert.ok(m.indexOf('NOTES-HERE') > 0 && m.indexOf('NOTES-HERE') < m.indexOf('<untrusted_web_page_text_'));
 });
 
 test('making an account is a click the user confirms (en, de, fa)', () => {

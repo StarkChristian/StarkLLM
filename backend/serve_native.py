@@ -101,6 +101,7 @@ def main(argv=None):
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
     os.makedirs("data", exist_ok=True)
+    os.environ["STARKLLM_NATIVE_ENGINE"] = "1"   # no container around the engine (app/api/auth.py, native_engine)
     limit = raise_open_files_limit()
     if limit is not None:
         print(f"open files limit: {limit}", flush=True)

@@ -85,7 +85,7 @@ rights. Options (`-Version`, `-NoRun` to only download and verify), the safer tw
 version: [docs/install-terminal.md](docs/install-terminal.md).
 
 ### Option B: Developer / Source Launch
-1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker).
+1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker). Set a `SECRET_KEY` of your own in `.env`; the first account is created with a command ([docs/docker.md](docs/docker.md)).
 2. In the repository folder, execute:
    ```cmd
    start.exe

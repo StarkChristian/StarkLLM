@@ -62,6 +62,9 @@ def piper_command() -> list:
     return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper"]
 
 
+MAX_DICTATION_HOURS = 2
+MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (about three hours), and how long that may take
+
 class VoiceService:
     def __init__(self):
         # Force CPU to avoid CUDA library errors in slim docker image
@@ -95,6 +98,8 @@ class VoiceService:
         """Speech to text. The language is found by the model itself (the "base" model knows about 100 languages);
         a code like "de" (a hint from the user) makes short recordings safer."""
         code = (language or "").lower().split("-")[0] or None
+        from app.services import recordings
+        recordings.check_length(audio_path, MAX_DICTATION_HOURS * 3600, f"The recording is longer than {MAX_DICTATION_HOURS} hours.")
         segments, info = self.model.transcribe(audio_path, beam_size=5, language=code)
         text = " ".join([segment.text for segment in segments])
         return text.strip()
@@ -125,7 +130,7 @@ class VoiceService:
             "--model", model_path,
             "--output_file", output_path,
         ]
-        subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+        subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
 
 
 # EU AI Act, Art. 50(2): synthetic audio is marked as AI-generated in a machine-readable way. A WAV file carries

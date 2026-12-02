@@ -16,7 +16,7 @@ export function cloudHostFor(provider, baseUrl) {
     const [a, b] = [Number(v4[1]), Number(v4[2])];
     if (a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31) || (a === 169 && b === 254)) return null;
   }
-  if (/^(fc|fd|fe80)/.test(host)) return null;
+  if (host.includes(':') && /^(f[cd]|fe[89ab])/.test(host)) return null; // only addresses: "fcbarcelona.com" is the internet
   return host;
 }
 

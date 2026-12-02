@@ -23,7 +23,7 @@ export function reduceWebTask(state, e) {
     case 'ask':
       return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}) } };
     case 'answer':
-      return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [] };
+      return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
     case 'error':
       return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [] };
     case 'stopped':
