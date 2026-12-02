@@ -118,24 +118,39 @@ def _numbers():
     # India, Pakistan, Nepal: 1,23,456.00 (lakh and crore: two digits between the commas, three at the end); and three
     # decimals of a number without separators, only beside a currency that has them (1250.500 KWD)
     three = "|".join(THREE_DECIMALS)
-    return (rf"(?<![\d.,'’  ])(?:\d{{1,2}}(?:,\d{{2}})+,\d{{3}}|\d{{1,3}}(?:{sep}\d{{3}})+"
+    # not behind another mark ("1\u3001200\u5186", "2\uff0c300\u5143", "125/000"): part of a number, or two numbers; and never a
+    # number a scan cut ("101.O1", "96.2O", "1,O88.50"): it is not read at all
+    doubt = r"(?<!\d[/\u3001\uff0c\u060c])(?<![\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])"
+    cut = r"(?![.,]?\d{0,2}[OoIl|][\dOoIl|.,]*(?![^\W\d_]))"
+    return (doubt + rf"(?<![\d.,'’  ])(?:\d{{1,2}}(?:,\d{{2}})+,\d{{3}}|\d{{1,3}}(?:{sep}\d{{3}})+"
             rf"|\d{{4,}}[.,]\d{{3}}(?=\s?(?:{three}))|(?:(?<=(?:{three}))|(?<=(?:{three})\s))\d{{4,}}[.,]\d{{3}}|\d+)"
-            r"(?:[.,]\d{1,2}(?!\d)|[.,][-–—]{1,2}(?!\w))?(?!\d|[.,]\d)")
+            r"(?:[.,]\d{1,2}(?!\d)|[.,][-–—]{1,2}(?!\w))?(?!\d|[.,]\d)" + cut)
 
 
 NUMBER = _numbers()
 # Chinese and Japanese count large sums in ten thousands: "200\u4e07\u5143" is 2,000,000 CNY, "70\u4e07\u5186" 700,000 JPY (and
 # \u4ebf/\u5104, a hundred million). The sign stands between the number and the currency (release test \u00a755, zh/03, ja/03).
-CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\u5104": 100_000_000}
-_MULTIPLIER = "[" + "".join(CJK_MULTIPLIERS) + "]"
+CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\u5104": 100_000_000, "\u5343": 1000, "\u767e": 100}
+CJK_MULTIPLIERS.update({a + b: CJK_MULTIPLIERS[a] * CJK_MULTIPLIERS[b] for a in "\u5343\u767e" for b in "\u4e07\u842c\u4ebf\u5104"})
+_MULTIPLIER = "(?:" + "|".join(sorted(CJK_MULTIPLIERS, key=len, reverse=True)) + ")"
+# Persian says thousand, million and billion as words: "\u06f2\u06f5\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646" is 250,000, "\u06f2 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f5\u06f0\u06f0 \u0647\u0632\u0627\u0631" 2,500,000
+PERSIAN_SCALES = {"\u0647\u0632\u0627\u0631": 1000, "\u0645\u06cc\u0644\u06cc\u0648\u0646": 10**6, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f": 10**9}
+_PERSIAN_SCALE = "(?:" + "|".join(w.replace("\u06cc", "[\u06cc\u064a]") for w in PERSIAN_SCALES) + ")"
+_PART = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?"
+_JOIN = r"[\s\u200c]{0,2}"
+# a number of several parts: "1\u4e072,340\u5186", "3\u4e075\u5343\u5186", and the Persian ones above
+_MIXED = (rf"(?:{_PART}){_MULTIPLIER}(?:(?:{_PART}){_MULTIPLIER})*(?:{_PART})(?:{_MULTIPLIER})?|"
+          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}\u0648{_JOIN}(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}\u0648{_JOIN}(?:{_PART}))?")
+_MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE})?")
 # a currency and its number stand on one line: "\u5143\n200" is the end of one table cell and the start of the next
-_GAP = r"[^\S\n]?"
+# (with a half-space or a direction mark: "\u06f1\u06f2\u06f5\u066c\u06f0\u06f0\u06f0\u200c\u062a\u0648\u0645\u0627\u0646")
+_GAP = r"[\u200c\u200e\u200f]?[^\S\n]?[\u200c\u200e\u200f]?"
 # "€1.2m", "$5k", "EUR 1.5 million": right behind the number ("€5 m" and "£3.00/m³" are none)
 _SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden)(?!\w)"
 _SCALES = {"m": 10**6, "mn": 10**6, "mio": 10**6, "million": 10**6, "millions": 10**6, "millionen": 10**6, "k": 1000,
            "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9}
 _AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY}){_GAP}(?P<n1>{NUMBER})(?P<x1>{_MULTIPLIER}|{_SCALE})?)|"
-                             rf"(?:(?P<n2>{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
+                             rf"(?:(?P<n2>(?<![\d.,/\u3001\uff0c\u060c\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])(?:{_MIXED})|{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
                              re.IGNORECASE)
 
 # "Electricity October 2026 GBP 129.40", "Water Q3 2026 CHF 64.70", "Abschlag November 2026 EUR 58,10": the year of the
@@ -154,6 +169,33 @@ _YEAR_CONTEXT = re.compile(
     r"|\b[QH][1-4]|\b[1-4]\.?\s?(?:quartal|quarter|trimestre|çeyrek)|\bFY"
     r"|\b(?:year|jahr|año|ano|année|annee|anno|yıl|yil|ejercicio|exercice|geschäftsjahr|steuerjahr|tax year))"
     r"\W{0,3}$", re.IGNORECASE)
+
+
+def mixed_number(written: str) -> Optional[Decimal]:
+    """The value of a number of several parts ("1\u4e072,340", "3\u4e075\u5343", "2 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 500 \u0647\u0632\u0627\u0631"); None for any other, and
+    when the parts do not get smaller, each less than the scale before it."""
+    total, before, scaled = Decimal(0), None, False
+    for m in _MIXED_PART.finditer(written):
+        word = (m.group("x") or "").replace("\u064a", "\u06cc")
+        scale = CJK_MULTIPLIERS.get(word) or PERSIAN_SCALES.get(word) or 1
+        value = Decimal(m.group("n").replace(",", "")) * scale
+        if before is not None and (scale >= before or value >= before):
+            return None
+        total, before, scaled = total + value, scale, scaled or scale > 1
+    return total if scaled else None
+
+
+# a number in words goes on in figures: "\u067e\u0627\u0646\u0635\u062f \u0648 \u06f2\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646", "\u06cc\u06a9 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f5\u06f0\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646"
+_WORDS_BEFORE = re.compile(rf"(?:{_PERSIAN_SCALE}|\u0635\u062f|\u062f\u0648[\u06cc\u064a]\u0633\u062a|\u0633[\u06cc\u064a]\u0635\u062f|\u067e\u0627\u0646\u0635\u062f|\u0628[\u06cc\u064a]\u0633\u062a|\u0633[\u06cc\u064a]|\u0686\u0647\u0644|\u067e\u0646\u062c\u0627\u0647|\u0634\u0635\u062a|\u0647\u0641\u062a\u0627\u062f|\u0647\u0634\u062a\u0627\u062f|"
+                           r"\u0646\u0648\u062f|\u062f\u0647)\s+\u0648\s+$")
+
+
+def _doubtful(text: str, m) -> bool:
+    """No amount: zeros only ("000"), a number in words that goes on in figures, parts that make no number."""
+    number = m.group("n1") or m.group("n2")
+    if re.fullmatch(r"0{2,}", number) or _WORDS_BEFORE.search(text[max(0, m.start() - 24):m.start()]):
+        return True
+    return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE})", number) and mixed_number(number) is None)
 
 
 def _year_before_amount(text: str, m) -> bool:
@@ -246,6 +288,9 @@ class _AmountPattern:
                 return
             if _year_before_amount(text[:end], m) or _unit_before_amount(text, m):
                 pos = m.start("c2")  # the next match starts at the currency
+                continue
+            if _doubtful(text[:end], m):
+                pos = m.end()
                 continue
             whole = _grouped(text[:endpos], m)
             if whole is None:
@@ -495,6 +540,9 @@ def amount_parts(a, text: Optional[str] = None) -> Tuple[str, Optional[str], str
     written = (a.group("n1") or a.group("n2") or "").replace("\u00a0", " ").replace("\u202f", " ").strip()
     sign = (a.group("c1") or a.group("c2") or "").strip()
     code = yen_currency(text if text is not None else a.string) if sign in _YEN_SIGNS else currency_code(sign)
+    mixed = mixed_number(written)
+    if mixed is not None:  # "1\u4e072,340" -> 12340.00, written out as "12,340"
+        return f"{mixed:,.2f}".removesuffix(".00"), f"{mixed:.2f}", code
     value = parse_number(written, code)
     scale = (a.group("x1") or a.group("x2") or "").strip()
     factor = CJK_MULTIPLIERS.get(scale) or _SCALES.get(scale.lower().rstrip("."))

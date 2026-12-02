@@ -47,9 +47,41 @@ _DIGITS = str.maketrans({**{chr(0x06F0 + i): str(i) for i in range(10)}, **{chr(
                          "\u066c": ",", "\u066b": ".", "\u066a": "%", "：": ":", "／": "/"})
 
 
+# marks inside a number that are not on a Latin keyboard, one character for one:
+# "\uff11\uff12\uff0c\uff13\uff14\uff10" and "\uff11\uff0c\uff12\uff18\uff10\uff0e\uff15\uff10": full-width figures with full-width marks; between other figures the full-width
+# comma also parts two clauses ("\u51712\uff0c300\u5143"), so it counts only in "1\uff0c250\uff0c000" and "12\uff0c000"
+# "\u06f1\u06f2\u06f5\u060c\u06f0\u06f0\u06f0": the Arabic comma without a space; "\u06f1\u06f2\u06f5/\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646" and "\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648": the Persian slash, only in front of a currency
+# A number a mark makes doubtful is not read (dates_service.NUMBER): no amount is better than a part of one.
+_MARKS = re.compile("[0-9\uff10-\uff19][\uff0c\uff0e\u060c/][0-9\uff10-\uff19]")
+_FULL_WIDTH_NUMBER = re.compile("(?<![0-9\uff10-\uff19])[\uff10-\uff19]{1,3}(?:\uff0c[\uff10-\uff19]{3})+(?:\uff0e[\uff10-\uff19]{1,2})?(?![0-9\uff10-\uff19])|"
+                                "(?<=[0-9\uff10-\uff19])\uff0e(?=[0-9\uff10-\uff19])")
+_MARK_GROUPS = re.compile("(?<![0-9])[0-9]{1,3}(?:\uff0c[0-9]{3}){2,}(?![0-9])|(?<![0-9])[0-9]{1,3}\uff0c000(?![0-9])|"
+                          "(?<![0-9])[0-9]{1,3}(?:\u060c[0-9]{3})+(?![0-9])")
+_PERSIAN_SLASH = re.compile("(?<![0-9/])[0-9]{1,3}(?:/[0-9]{3})+(?![0-9/])(?=[\\s\u200c]{0,2}(?:\u0631[\u06cc\u064a]\u0627\u0644|\u062a\u0648\u0645\u0627\u0646))")
+_PERSIAN_DECIMAL = re.compile("(?<![0-9/])[0-9]+/[0-9]{1,2}(?![0-9/])(?=[\\s\u200c]{0,2}(?:\u06cc\u0648\u0631\u0648|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u0645[\u06cc\u064a]\u0644[\u06cc\u064a]))")
+_ARABIC_RIAL = re.compile("(?<![\u0621-\u064a])\u0631\u064a\u0627\u0644(?![\u0621-\u064a])(?!\\s+(?:\u0633\u0639\u0648\u062f|\u0639\u0645\u0627\u0646|\u0642\u0637\u0631|\u064a\u0645\u0646))")
+_ONLY_PERSIAN = re.compile("[\u067e\u0686\u0698\u06af]")
+_ONLY_ARABIC = re.compile("[\u0629\u0649]|(?<![\u0621-\u064a])\u0627\u0644")
+
+
+def _written_in_persian(text: str) -> bool:
+    """Letters Arabic does not have outnumber what Persian does not have (a Saudi or Qatari rial is no Iranian one)."""
+    return len(_ONLY_PERSIAN.findall(text)) > max(1, len(_ONLY_ARABIC.findall(text)))
+
+
 def normalize_digits(text: Optional[str]) -> str:
     """The text with Latin digits ("\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" -> "751,000 \u0631\u06cc\u0627\u0644", "１２月" -> "12月"), same length."""
-    return (text or "").translate(_DIGITS)
+    text = text or ""
+    if _MARKS.search(text):
+        text = _FULL_WIDTH_NUMBER.sub(lambda m: m.group(0).replace("\uff0c", ",").replace("\uff0e", "."), text)
+    text = text.translate(_DIGITS)
+    if _MARKS.search(text):
+        text = _MARK_GROUPS.sub(lambda m: re.sub("[\uff0c\u060c]", ",", m.group(0)), text)
+        text = _PERSIAN_SLASH.sub(lambda m: m.group(0).replace("/", ","), text)
+        text = _PERSIAN_DECIMAL.sub(lambda m: m.group(0).replace("/", "."), text)
+    if _ARABIC_RIAL.search(text) and _written_in_persian(text):
+        text = _ARABIC_RIAL.sub("\u0631\u06cc\u0627\u0644", text)  # "\u0631\u064a\u0627\u0644" with the Arabic yeh, as many PDFs write it
+    return text
 
 
 # ---------------------------------------------------------------------------------------------------------------

@@ -3,7 +3,7 @@
   "script": "cjk",
   "country": "ZH",
   "home_accounts": [],
-  "currency": {"CNY": "元|人民币|RMB"},
+  "currency": {"CNY": "元|人民币|RMB", "EUR": "欧元", "USD": "美元|美金", "GBP": "英镑", "JPY": "日元", "HKD": "港币|港元", "KRW": "韩元", "CAD": "加元", "AUD": "澳元"},
   "correction_index": ["更正", "替代", "取代"],
   "rules": {
     "called_off": "已取消|取消了|不再举行",
