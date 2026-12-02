@@ -165,6 +165,8 @@ def no_good_source(results: List[Dict], message: str, *, strict_document_mode: b
     (they are answered from its summaries), a file the user named, or the list of all letters (dates and payments)."""
     if whole_document or named_files or overview or not results:
         return None
+    if any(r.get("_exact_code") for r in results):
+        return None  # a passage holds the code or number the question asks for (exact_codes.py)
     if not about_documents(message, strict_document_mode) and not about_documents(
             _with_bridge("", results), strict_document_mode):
         return None
