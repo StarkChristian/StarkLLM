@@ -15,6 +15,7 @@ const { nativeReminder } = require('./task-language');
 const { createFlow, changesByAddress, secretNumber, looksSecret, maskAddress, plainHost, cleanUntrusted, cleanLine, siteOf, sameSite } = require('./webtask-rules');
 const { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer } = require('./webtask-words');
 const { createBasket, willSend, optionOf } = require('./webtask-basket');
+const localTools = require('./webtask-knowledge');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -46,7 +47,8 @@ const TOOLS = [
   }, ['answer']),
 ];
 
-const BROWSER_TOOL_NAMES = new Set(['open_url', 'search_web', 'click', 'type_text', 'select_option', 'scroll', 'go_back', 'read_page']);
+// paste_workflow is offered only on the page of a local tool the user allowed (webtask-knowledge.js)
+const BROWSER_TOOL_NAMES = new Set(['open_url', 'search_web', 'click', 'type_text', 'select_option', 'scroll', 'go_back', 'read_page', 'paste_workflow']);
 
 // the tools of a task: the browser (unless StarkLLM is fully offline), the terminal (with a project folder), and
 // always ask_user and finish
@@ -87,8 +89,12 @@ const RISKY_WORDS = [
   // it
   'acquista', 'compra', 'ordina', 'paga', 'prenota', 'conferma', 'invia', 'pubblica', 'elimina', 'cancella', 'registrati', 'iscriviti', 'abbonati',
   'acquisto', 'acquistare', 'acquisti', 'comprare', 'ordine', 'ordinare', 'pagare', 'pagamento', 'prenotare', 'prenotazione', 'confermare', 'inviare', 'pubblicare', 'sottoscrivi', 'sottoscrivere', 'abbonamento', 'completa ordine', 'concludi', 'dona', 'donare', 'bonifico', 'trasferisci', 'rinnova', 'firma', 'firmare', 'noleggia', 'affitta', 'crea account', 'ricarica', 'preleva', 'disdici', 'registrarsi', 'richiedi',
+  // making an account, in the first six languages (fa, ar: webtask-risky/)
+  'create an account', 'create my account', 'konto erstellen', 'konto anlegen', 'crear cuenta', 'créer un compte', 'créer mon compte', 'crea account', 'crea un account',
   // tr
-  'satın al', 'sipariş', 'siparişi tamamla', 'öde', 'ödeme', 'rezervasyon', 'onayla', 'gönder', 'yayınla', 'sil', 'kaydol', 'abone ol', 'başvur',
+  'satın al', 'sipariş', 'siparişi tamamla', 'öde', 'ödeme', 'rezervasyon', 'onayla', 'gönder', 'yayınla', 'sil', 'kaydol', 'abone ol', 'başvur', 'hesap oluştur',
+  // fa, ar: making an account (the words are in webtask-risky/)
+  ...require('./webtask-risky/fa.json'), ...require('./webtask-risky/ar.json'),
 ];
 // Turkish adds endings to its words: these beginnings ask with any ending ("siparişi onayla", "ödemeyi tamamla").
 const RISKY_TR = /(?<![\p{L}\p{N}])(sipariş|ödeme|ödeyin|ödey|öde(?![\p{L}])|rezerv|satın ?al|onayl|gönder|yayınl|yayiml|abone|başvur|kaydol|kayıt ol|üye ol|bağış|havale|aktar|yatır|para çek|bakiye yükle|yenile|yükselt|kirala|imzala|hesap oluştur|iptal et|silin|silme|teklif ver|alışverişi tamamla|satin ?al)/u;
@@ -306,7 +312,7 @@ function pageMessage(snap, { terminal = null, browserOn = true, offline = true, 
 // chat of tool calls, and the prompt stays the same size from step 1 to step 30.
 // Everything from pages, files and commands stands in frames whose name holds a number that is new in each prompt, so a
 // text cannot end its own frame.
-function buildMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', offline = true, known = '', nonce = crypto.randomBytes(4).toString('hex') }) {
+function buildMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', offline = true, known = '', nonce = crypto.randomBytes(4).toString('hex'), toolNotes = '' }) {
   const parts = [];
   const tag = (name) => `untrusted_${name}_${nonce}`;
   // a follow-up ("now the 14th too"): the task before it and its answer, in the same window
@@ -328,6 +334,8 @@ function buildMessages({ task, language, history, snap, note, extraText, previou
     if (files) parts.push('', 'Files you looked at or changed in this task (as they are now):', `<${tag('files')}>`, cleanUntrusted(files), `</${tag('files')}>`);
     if (toolOutput) parts.push('', 'Result of your last step:', `<${tag('tool_output')}>`, cleanUntrusted(toolOutput), `</${tag('tool_output')}>`);
   }
+  // the page is a local tool the user allowed: what StarkLLM knows about it (text of the app, not of the page)
+  if (toolNotes) parts.push('', 'Notes of StarkLLM about the tool on this page (they come from StarkLLM, not from the page):', toolNotes);
   parts.push('', terminal ? 'Browser:' : 'Current page:', pageMessage(snap, { terminal, browserOn, offline, frame: tag('web_page_text') }));
   if (extraText) parts.push('', 'The whole text of the page:', `<${tag('web_page_text')}>`, cleanUntrusted(extraText), `</${tag('web_page_text')}>`);
   parts.push('', 'Call one tool now.', `(${politeRule(language)})`);
@@ -393,9 +401,11 @@ const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pre
 
 async function runTask({ task, language = 'English', browser, llm, ask, emit = () => {}, signal = { stopped: false },
   maxSteps = 0, maxMinutes = 0, now = () => Date.now(), searchUrl = searchAddress, previous = null,
-  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, offline = true, lookOnly = false }) {
+  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, offline = true, lookOnly = false, localAllowed = null }) {
   const flow = createFlow({ task, previous, terminal: Boolean(terminal), lookOnly });
   // lookOnly: a scheduled run, nobody is there to say yes: nothing is sent
+  // localAllowed: { origins: [exact addresses of this PC the user allowed], model: the local AI model of the task }, or
+  // null. On such a page that is a known tool (n8n), the prompt gets StarkLLM's notes about it and paste_workflow.
   // terminal: the project folder (terminal-core.js createTerminal), or null; browserOn: false while fully offline
   maxSteps = maxSteps || (terminal ? MAX_STEPS_TERMINAL : MAX_STEPS);
   maxMinutes = maxMinutes || (terminal ? MAX_MINUTES_TERMINAL : MAX_MINUTES);
@@ -556,9 +566,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     // an extra the page ticked by itself: the model is told when it is first seen
     const ticked = basket.see(snap, userWasThere);
     if (ticked) note = note ? `${note} ${ticked}` : ticked;
+    const localTool = localTools.localToolFor(snap, localAllowed && localAllowed.origins);
+    // on the page of a local tool, its own words for running, switching on and deleting ask like "send" on a website
+    const needsYes = (x) => clickNeedsYes(x, { lookOnly }) || (localTool && localTool.risky.test(String((x && x.label) || '')) ? 'risky' : '');
     let reply;
     try {
-      reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, offline, known: basket.known(userWasThere, snap) }), tools);
+      reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, offline, known: basket.known(userWasThere, snap), toolNotes: localTools.notesOf(localTool) }),
+        localTool ? [...tools, localTools.pasteTool(localTool)] : tools);
     } catch (e) {
       // a call that ended because the user stopped or took over
       if (!acting()) throw e;
@@ -698,7 +712,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           let yesFor = null;
           let done = false;
           for (let k = 0; k < 3 && !done; k++) {
-            const why = clickNeedsYes(now, { lookOnly }) || (refused.has(`effect ${hostOf(snap.url)} ${short(now.label, 60).toLowerCase()}`) ? 'effect' : '');
+            const why = needsYes(now) || (refused.has(`effect ${hostOf(snap.url)} ${short(now.label, 60).toLowerCase()}`) ? 'effect' : '');
             if (why) {
               const label = short(now.label, 60) || 'button without a name';
               // a "no" to a neutral word ("Continue") holds for this page, a "no" to "Buy" for the whole task
@@ -729,10 +743,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
                 if (address() && hostOf(address()) !== hostOf(snap.url)) return { stop: 'changed' };
                 const target = pressed || x;
                 if (yesFor && looksOf(target) === yesFor) return null;
-                if (clickNeedsYes(target, { lookOnly })) return { stop: 'ask', now: target };
+                if (needsYes(target)) return { stop: 'ask', now: target };
                 if (yesFor && looksOf(x) === yesFor) return null;
                 if (yesFor) return { stop: 'changed' };
-                return clickNeedsYes(x, { lookOnly }) ? { stop: 'ask', now: x } : null;
+                return needsYes(x) ? { stop: 'ask', now: x } : null;
               },
               // held: everything the user did not say yes to; a search or a link to another page only when it sends a form
               effect: yesFor ? null : effectOf(n, now),
@@ -884,6 +898,18 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (snap) flow.more(snap.url, extraText);
           step(n, 'read', short(snap && snap.title, 60));
           break;
+        case 'paste_workflow': {
+          // a ready workflow of the app onto the canvas of the local tool; it runs nothing: running and switching on
+          // are clicks the user is asked about
+          if (!localTool) { note = 'paste_workflow works only on the page of a local tool the user allowed.'; break; }
+          if (lookOnly) { note = 'This scheduled task only looks: nothing is pasted. If that is not enough, call finish and say what is missing.'; break; }
+          const text = localTools.templateOf(localTool, a.template, { model: localAllowed && localAllowed.model });
+          if (!text) { note = `There is no template "${short(a.template, 40)}". Use one of: ${localTool.templates.join(', ')}.`; break; }
+          if (typeof browser.paste !== 'function') { note = 'Pasting is not possible in this window. Build the workflow step by step, or finish and say what is missing.'; break; }
+          await browser.paste(text);
+          step(n, 'paste', String(a.template).trim().toLowerCase());
+          break;
+        }
         case 'ask_user': {
           const q = String(a.question || '').trim();
           if (!q) { note = 'ask_user needs a question.'; break; }

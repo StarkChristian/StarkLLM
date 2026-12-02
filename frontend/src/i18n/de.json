@@ -1242,6 +1242,7 @@
   "Scrolled up": "Nach oben gescrollt",
   "Scrolled down": "Nach unten gescrollt",
   "Went back": "Zurückgegangen",
+  "Put the ready workflow “{name}” on the canvas": "Fertigen Workflow „{name}“ auf die Arbeitsfläche gesetzt",
   "Read the page {page}": "Seite {page} gelesen",
   "Asked you: {question}": "Ihre Frage beantwortet: {question}",
   "Not done: you did not allow it": "Nicht ausgeführt: Sie haben es nicht erlaubt",

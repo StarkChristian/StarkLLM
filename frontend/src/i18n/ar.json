@@ -1242,6 +1242,7 @@
   "Scrolled up": "مرّر لأعلى",
   "Scrolled down": "مرّر لأسفل",
   "Went back": "عاد للخلف",
+  "Put the ready workflow “{name}” on the canvas": "وضع سير العمل الجاهز «{name}» على لوحة العمل",
   "Read the page {page}": "قرأ الصفحة {page}",
   "Asked you: {question}": "سألك: {question}",
   "Not done: you did not allow it": "لم يُنفَّذ: لم تسمح بذلك",

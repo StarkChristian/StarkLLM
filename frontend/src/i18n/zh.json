@@ -1242,6 +1242,7 @@
   "Scrolled up": "已向上滚动",
   "Scrolled down": "已向下滚动",
   "Went back": "已返回",
+  "Put the ready workflow “{name}” on the canvas": "已将现成的工作流“{name}”放到画布上",
   "Read the page {page}": "已阅读页面 {page}",
   "Asked you: {question}": "已询问您：{question}",
   "Not done: you did not allow it": "未执行：您没有允许",

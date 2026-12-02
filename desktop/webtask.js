@@ -979,6 +979,14 @@ function electronBrowser(getWindow = null) {
       }
       return info;
     },
+    // A ready workflow onto the page of an allowed local tool (webtask-knowledge.js): the page gets the paste event that
+    // the user's Ctrl+V would give it, with this text. The user's clipboard is not read and not changed.
+    async paste(text) {
+      const wc = w();
+      await inPage(wc, `(() => { const d = new DataTransfer(); d.setData('text/plain', ${JSON.stringify(String(text))}); (document.activeElement && document.activeElement !== document.documentElement ? document.activeElement : document.body).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); return true; })()`);
+      await sleep(600);
+      await settle(wc);
+    },
     async select(i, option, acts = {}) {
       const wc = w();
       const stop = acts.stop || (() => false);
