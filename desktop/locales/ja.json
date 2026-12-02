@@ -287,5 +287,10 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "ペアリング済みの電話は、外出先からインターネット経由でこのPCに接続できます。",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM は、ペアリング済みの電話のためにご自宅のルーターのポートを開きます。",
   "Say yes only if you chose this yourself just now in Settings.": "たった今ご自身で設定で選んだ場合だけ許可してください。",
-  "Nothing was changed.": "何も変更されませんでした。"
+  "Nothing was changed.": "何も変更されませんでした。",
+  "Confidential: on (documents never leave this PC)": "機密: オン (文書がこの PC の外に出ることはありません)",
+  "Make StarkLLM less private?": "StarkLLM のプライバシーを弱めますか?",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM は、オンにした機能のためにまたインターネットを使えるようになります: Web 検索、Web タスク、更新、モデルのダウンロード、スマートフォン連携。",
+  "Stay private": "このままにする",
+  "Allow connections": "接続を許可する"
 }

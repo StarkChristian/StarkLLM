@@ -287,5 +287,10 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "يمكن للهواتف المقترنة الوصول إلى هذا الكمبيوتر خارج المنزل عبر الإنترنت.",
   "StarkLLM opens a port on your home router for paired phones.": "يفتح StarkLLM منفذًا في جهاز التوجيه المنزلي للهواتف المقترنة.",
   "Say yes only if you chose this yourself just now in Settings.": "وافق فقط إذا اخترت هذا بنفسك الآن في الإعدادات.",
-  "Nothing was changed.": "لم يتغير شيء."
+  "Nothing was changed.": "لم يتغير شيء.",
+  "Confidential: on (documents never leave this PC)": "سرّي: مفعّل (المستندات لا تغادر هذا الكمبيوتر أبدًا)",
+  "Make StarkLLM less private?": "هل تريد جعل StarkLLM أقل خصوصية؟",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "سيتمكن StarkLLM عندها من استخدام الإنترنت من جديد للميزات التي فعّلتها: البحث على الويب، مهام الويب، التحديثات، تنزيل النماذج وربط الهاتف.",
+  "Stay private": "البقاء في الوضع الخاص",
+  "Allow connections": "السماح بالاتصالات"
 }

@@ -287,5 +287,10 @@
   "Phones that are paired can reach this PC away from home, over the internet.": "已配对的手机在外出时可以通过互联网访问这台电脑。",
   "StarkLLM opens a port on your home router for paired phones.": "StarkLLM 会在您的家用路由器上为已配对的手机打开一个端口。",
   "Say yes only if you chose this yourself just now in Settings.": "只有当您刚刚在设置中亲自选择了此项时才同意。",
-  "Nothing was changed.": "没有任何更改。"
+  "Nothing was changed.": "没有任何更改。",
+  "Confidential: on (documents never leave this PC)": "机密：开启（文档绝不会离开这台电脑）",
+  "Make StarkLLM less private?": "要降低 StarkLLM 的隐私级别吗？",
+  "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "之后 StarkLLM 可以再次为您已开启的功能使用互联网：网页搜索、网页任务、更新、模型下载和手机连接。",
+  "Stay private": "保持现状",
+  "Allow connections": "允许连接"
 }

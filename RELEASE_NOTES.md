@@ -3,11 +3,11 @@
 ## Version 2.7.2 — Web tasks you can rely on more, letters read more exactly, new voices
 
 - **Web tasks.** More reliable confirmations and form handling: a step that sends, orders or changes something waits for your yes and shows what would be sent. What the last answer says about a basket and about sending is checked against the page. Data about you that you did not give (a name, an e-mail address) is not typed: you fill such a field in the window yourself. Commands and file changes of the terminal are confirmed in a dialog of the app. Safety improvements and fixes.
-- **Letters.** Dates, amounts and currencies, reference numbers (also in Chinese, Japanese, Persian and Arabic) and replaced letters are read more exactly; Solar Hijri dates are converted in code. Questions in Arabic and Japanese find the letter in their own language.
+- **Letters.** Dates, amounts and currencies, reference numbers (also in Chinese, Japanese, Persian and Arabic) and replaced letters are read more exactly; Solar Hijri dates are converted in code. Questions in Japanese find the letter in their own language.
 - **PDF files.** A new PDF reader. A PDF file that lost its end (a broken download) is reported as not readable instead of "ready".
 - **Reading aloud.** New voices: thorsten (German) and mike (English).
 - **A cleaner logo.** Its edge is now part of the picture, so it stays smooth on every theme and graphics card.
-- **A cleaner logo.** Its edge is now part of the picture, so it stays smooth on every theme and graphics card.
+- **Language lists** are ordered by the number of speakers.
 - **Deleted documents.** Their text also leaves the files of the search index.
 - **Accounts.** On a PC with more than one account, the account "local" gets a password of its own before a second account is added. With Docker: set a `SECRET_KEY` of your own in `.env`; the first account is created with a command ([docs/docker.md](docs/docker.md)).
 - Many smaller fixes and safety improvements in the app, the engine and the relay.

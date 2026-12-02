@@ -2,6 +2,7 @@
 import csv
 import logging
 import io
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
@@ -53,6 +54,34 @@ def put_offline_desktop(body: OfflineSwitch, _app=Depends(require_app)):
     """The switch of the desktop app on this PC: the person at the app owns the PC (like the first-start question), so
     it may turn it on and off. Authorised like /auth/desktop-session (core/app_auth.py)."""
     netguard.set_offline(body.enabled, set_by=None)
+    return netguard.status()
+
+
+class LevelSwitch(BaseModel):
+    level: Literal["connected", "offline", "confidential"]
+
+
+def _loosens(wanted: str) -> bool:
+    return netguard.LEVELS.index(wanted) < netguard.LEVELS.index(netguard.level())
+
+
+@router.put("/level")
+def put_level(body: LevelSwitch, current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
+    """The privacy switch (connected, offline, confidential): the fully offline switch with one more step. A more
+    private level is always allowed; a less private one follows the rule of /offline (the administrator, or the
+    account that left "connected")."""
+    if _loosens(body.level):
+        set_by = netguard.offline_set_by()
+        if not (is_admin(current_user, db) or (set_by is not None and set_by == current_user.id)):
+            raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
+    netguard.set_level(body.level, set_by=current_user.id)
+    return netguard.status()
+
+
+@router.put("/level/desktop")
+def put_level_desktop(body: LevelSwitch, _app=Depends(require_app)):
+    """The privacy switch of the desktop app on this PC (see /offline/desktop)."""
+    netguard.set_level(body.level, set_by=None)
     return netguard.status()
 
 

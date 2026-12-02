@@ -1345,6 +1345,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
       try { await stopScheduledRun(); } finally { setTimeout(() => { userStarting = false; }, 2000); }
     }
     if (current) return { error: 'busy' };
+    // confidential (the privacy switch): no task at all, also none in a project folder
+    if (getShared().isConfidential()) return { error: 'confidential' };
     // the terminal: only a folder the user chose in the folder dialog
     let terminal = null;
     if (opts.folder) {
