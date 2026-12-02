@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- By total number of speakers, largest first (Ethnologue 2026; the figures are in frontend/src/i18n/locales.js).
+         Android's own language screen (Settings, App languages) sorts the list itself. -->
     <locale android:name="en" />
-    <locale android:name="de" />
-    <locale android:name="es" />
-    <locale android:name="fr" />
-    <locale android:name="it" />
-    <locale android:name="tr" />
     <locale android:name="zh-CN" />
-    <locale android:name="ja" />
+    <locale android:name="es" />
     <locale android:name="ar" />
+    <locale android:name="fr" />
+    <locale android:name="de" />
+    <locale android:name="ja" />
+    <locale android:name="tr" />
     <locale android:name="fa" />
+    <locale android:name="it" />
 </locale-config>
