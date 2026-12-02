@@ -2151,5 +2151,17 @@
   "Sent in this task with your yes: {items}.": "本次任务中经您同意已发送：{items}。",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "在本次任务中您亲自在浏览器窗口中进行了操作：StarkLLM 不知道那里是否发送了内容。",
   "The fields of the page hold:": "页面的输入框中有：",
-  "(filled in by you, not shown here)": "（由您填写，此处不显示）"
+  "(filled in by you, not shown here)": "（由您填写，此处不显示）",
+  "Local tools on this PC": "这台电脑上的本地工具",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "StarkLLM 的浏览器不会打开这台电脑或您家庭网络中的页面。您可以在这里允许您自己在这台电脑上运行的个别工具（例如 n8n）。请输入准确的地址：http 或 https，然后是 127.0.0.1、[::1] 或 localhost，以及端口。",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "只有当您的任务提到这个地址时，网页任务才会在这样的工具中工作。届时它只在那里工作，不去别处；在运行、激活、删除或发送任何内容之前，StarkLLM 会先询问。计划的任务绝不会使用本地工具。",
+  "Address of the local tool": "本地工具的地址",
+  "No local tool is allowed.": "尚未允许任何本地工具。",
+  "This is not an address like http://127.0.0.1:5678.": "这不是像 http://127.0.0.1:5678 这样的地址。",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "只能添加这台电脑的地址：127.0.0.1、[::1] 或 localhost。家庭网络或互联网的地址不能添加。",
+  "Type only the address with its port, without a path or anything after it.": "请只输入地址及其端口，不要带路径或其后的任何内容。",
+  "This address belongs to StarkLLM itself and cannot be added.": "这个地址属于 StarkLLM 本身，不能添加。",
+  "The list is full. Remove an entry first.": "列表已满。请先移除一项。",
+  "The local tool could not be added.": "无法添加本地工具。",
+  "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）"
 }

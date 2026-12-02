@@ -2151,5 +2151,17 @@
   "Sent in this task with your yes: {items}.": "Envoyé dans cette tâche avec votre accord : {items}.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "Pendant cette tâche, vous avez travaillé vous-même dans la fenêtre du navigateur : StarkLLM ne sait pas si quelque chose y a été envoyé.",
   "The fields of the page hold:": "Les champs de la page contiennent :",
-  "(filled in by you, not shown here)": "(rempli par vous, non affiché ici)"
+  "(filled in by you, not shown here)": "(rempli par vous, non affiché ici)",
+  "Local tools on this PC": "Outils locaux de ce PC",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "Le navigateur de StarkLLM n’ouvre pas les pages de ce PC ni de votre réseau domestique. Vous pouvez autoriser ici des outils précis que vous faites fonctionner vous-même sur ce PC (par exemple n8n). Saisissez l’adresse exacte : http ou https, puis 127.0.0.1, [::1] ou localhost, et le port.",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "Une tâche web ne travaille dans un tel outil que si votre tâche nomme cette adresse. Elle travaille alors là et nulle part ailleurs, et StarkLLM demande avant d’exécuter, d’activer, de supprimer ou d’envoyer quelque chose. Les tâches planifiées n’utilisent jamais d’outils locaux.",
+  "Address of the local tool": "Adresse de l’outil local",
+  "No local tool is allowed.": "Aucun outil local n’est autorisé.",
+  "This is not an address like http://127.0.0.1:5678.": "Ce n’est pas une adresse comme http://127.0.0.1:5678.",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "Seules des adresses de ce PC peuvent être ajoutées : 127.0.0.1, [::1] ou localhost. Pas celles du réseau domestique ni d’internet.",
+  "Type only the address with its port, without a path or anything after it.": "Saisissez seulement l’adresse avec son port, sans chemin ni rien après.",
+  "This address belongs to StarkLLM itself and cannot be added.": "Cette adresse appartient à StarkLLM lui-même et ne peut pas être ajoutée.",
+  "The list is full. Remove an entry first.": "La liste est pleine. Retirez d’abord une entrée.",
+  "The local tool could not be added.": "L’outil local n’a pas pu être ajouté.",
+  "Local tool (StarkLLM browser window)": "Outil local (fenêtre de navigateur StarkLLM)"
 }

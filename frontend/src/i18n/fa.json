@@ -2151,5 +2151,17 @@
   "Sent in this task with your yes: {items}.": "در این کار با تأیید شما ارسال شد: {items}.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "در طول این کار خودتان در پنجرهٔ مرورگر کار کردید: StarkLLM نمی‌داند آنجا چیزی ارسال شده است یا نه.",
   "The fields of the page hold:": "در فیلدهای صفحه این‌ها نوشته شده است:",
-  "(filled in by you, not shown here)": "(خودتان پر کرده‌اید، اینجا نشان داده نمی‌شود)"
+  "(filled in by you, not shown here)": "(خودتان پر کرده‌اید، اینجا نشان داده نمی‌شود)",
+  "Local tools on this PC": "ابزارهای محلی روی این رایانه",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "مرورگر StarkLLM صفحه‌های این رایانه یا شبکهٔ خانگی شما را باز نمی‌کند. اینجا می‌توانید به ابزارهای مشخصی که خودتان روی این رایانه اجرا می‌کنید اجازه دهید (برای نمونه n8n). نشانی دقیق را بنویسید: http یا https، سپس 127.0.0.1 یا [::1] یا localhost، و درگاه.",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "یک کار وب فقط وقتی در چنین ابزاری کار می‌کند که کار شما این نشانی را نام ببرد. آنگاه همان‌جا کار می‌کند و نه جای دیگر، و StarkLLM پیش از اجرا، فعال‌سازی، حذف یا فرستادن چیزی می‌پرسد. کارهای زمان‌بندی‌شده هرگز از ابزارهای محلی استفاده نمی‌کنند.",
+  "Address of the local tool": "نشانی ابزار محلی",
+  "No local tool is allowed.": "هیچ ابزار محلی‌ای مجاز نیست.",
+  "This is not an address like http://127.0.0.1:5678.": "این نشانی‌ای مانند http://127.0.0.1:5678 نیست.",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "فقط نشانی‌های این رایانه را می‌توان افزود: 127.0.0.1 یا [::1] یا localhost. نشانی‌های شبکهٔ خانگی یا اینترنت را نمی‌توان افزود.",
+  "Type only the address with its port, without a path or anything after it.": "فقط نشانی را با درگاهش بنویسید، بدون مسیر یا هر چیز دیگری پس از آن.",
+  "This address belongs to StarkLLM itself and cannot be added.": "این نشانی از آنِ خود StarkLLM است و نمی‌توان آن را افزود.",
+  "The list is full. Remove an entry first.": "فهرست پر است. نخست یک مورد را بردارید.",
+  "The local tool could not be added.": "افزودن ابزار محلی ممکن نشد.",
+  "Local tool (StarkLLM browser window)": "ابزار محلی (پنجرهٔ مرورگر StarkLLM)"
 }

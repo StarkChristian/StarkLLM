@@ -39,6 +39,7 @@ function featureLabel(key) {
     case 'phone_direct': return t('Phones away from home (direct)');
     case 'port_mapping': return t('Router port for phones (UPnP / NAT-PMP)');
     case 'web_task': return t('Web task (StarkLLM browser window)');
+    case 'web_task_local': return t('Local tool (StarkLLM browser window)');
     case 'mcp': return t('Tool server (MCP) you added');
     case 'connection_install': return t('Connection package download');
     case 'unattributed': return t('Not through the network layer');
@@ -117,6 +118,37 @@ export default function PrivacyPanel({ token }) {
   const removeSiteRule = async (host) => {
     const r = await webTaskBridge().setSiteRule(host, null);
     if (r && r.rules) setSiteRules(r.rules);
+  };
+  // local tools on this PC that StarkLLM's browser may open: typed here by the user; the app itself asks once more
+  const [localTools, setLocalTools] = useState([]);
+  const [localText, setLocalText] = useState('');
+  const [localError, setLocalError] = useState('');
+  useEffect(() => {
+    const bridge = webTaskBridge();
+    if (!bridge || !bridge.localTools) return;
+    bridge.localTools().then((r) => setLocalTools((r && r.origins) || [])).catch(() => {});
+  }, []);
+  const localProblem = (code) => {
+    switch (code) {
+      case 'invalid': return t('This is not an address like http://127.0.0.1:5678.');
+      case 'not-this-pc': return t('Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.');
+      case 'path': return t('Type only the address with its port, without a path or anything after it.');
+      case 'own': return t('This address belongs to StarkLLM itself and cannot be added.');
+      case 'too-many': return t('The list is full. Remove an entry first.');
+      case 'cancelled': return '';
+      default: return t('The local tool could not be added.');
+    }
+  };
+  const addLocalTool = async (e) => {
+    e.preventDefault();
+    setLocalError('');
+    if (!localText.trim()) return;
+    const r = await webTaskBridge().addLocalTool(localText.trim()).catch(() => ({ error: 'failed' }));
+    if (r && r.origins) { setLocalTools(r.origins); setLocalText(''); } else setLocalError(localProblem(r && r.error));
+  };
+  const removeLocalTool = async (origin) => {
+    const r = await webTaskBridge().removeLocalTool(origin).catch(() => null);
+    if (r && r.origins) setLocalTools(r.origins);
   };
   const clearBrowser = async () => {
     if (!window.confirm(t('Delete the cookies, sign-ins and stored pages of the StarkLLM browser window? Your own browser is not affected.'))) return;
@@ -231,6 +263,36 @@ export default function PrivacyPanel({ token }) {
                 </li>
               ))}
             </ul>
+          )}
+          {webTaskBridge().localTools && (
+            <>
+              <h3 className={styles.sub}>{t('Local tools on this PC')}</h3>
+              <p className={styles.summary}>
+                {t('StarkLLM\'s browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
+              </p>
+              <p className={styles.summary}>
+                {t('A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.')}
+              </p>
+              <form className={styles.toolbar} onSubmit={addLocalTool}>
+                <input type="text" dir="ltr" value={localText} onChange={(e) => { setLocalText(e.target.value); setLocalError(''); }}
+                  placeholder="http://127.0.0.1:5678" aria-label={t('Address of the local tool')} spellCheck={false} autoComplete="off" maxLength={80} />
+                <button type="submit" className={styles.btn} disabled={!localText.trim()}>{t('Add')}</button>
+              </form>
+              {localError && <p className={styles.error} role="alert">{localError}</p>}
+              {localTools.length === 0 ? (
+                <p className={styles.muted}>{t('No local tool is allowed.')}</p>
+              ) : (
+                <ul className={styles.siteRules}>
+                  {localTools.map((e) => (
+                    <li key={e.origin}>
+                      <code dir="ltr">{e.origin}</code>
+                      {e.added && <span className={styles.muted}>{new Date(e.added).toLocaleDateString(locale())}</span>}
+                      <button type="button" className={styles.btn} onClick={() => removeLocalTool(e.origin)}>{t('Remove')}</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
           <ScheduledWebTasks />
         </>
