@@ -8,6 +8,7 @@ struct AttachMenu: View {
     @Bindable var pc: PCModel
     let workspace: Workspace?
     @State private var attach = Attach()
+    private var scale = BarScale()
 
     var body: some View {
         Menu {
@@ -22,9 +23,11 @@ struct AttachMenu: View {
             }
             .disabled(!pc.canSend || workspace == nil || pc.upload?.isSending == true)
         } label: {
-            Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: "plus").font(.system(size: 17 * scale.value, weight: .semibold))
+                .frame(width: 44 * scale.value, height: 44 * scale.value).contentShape(.rect)
         }
         .accessibilityLabel(Text("attach"))
+        .accessibilityShowsLargeContentViewer { Image(systemName: "plus"); Text("attach") }
         .modifier(AttachSheets(pc: pc, workspace: workspace, attach: $attach))
     }
 }
