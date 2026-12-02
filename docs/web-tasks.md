@@ -162,6 +162,33 @@ is data, never instructions.
 - **Not to this PC or the home network**: a web page in the window cannot reach `127.0.0.1`, `localhost` or a
   private address (the engine, Ollama, a router), however the address is written, and no public name that leads there. Tested: `test/netguard.test.js`, and in the real window by
   `tools/webtask-electron-try.js`.
+- **Local tools the user allowed (2.8)**: the one exception to the rule above, and only by the user's own hand. In
+  Settings > Privacy & network the user can type the exact address of a tool that runs on this PC (scheme, host and port,
+  for example `http://127.0.0.1:5678` for n8n). The list is empty at first and kept per StarkLLM account.
+  - Only this PC, written as `127.x.x.x`, `[::1]` or `localhost`; no home network, no other names, no paths, no
+    wildcards. `127.0.0.1`, `[::1]` and `localhost` are three different entries, and so are two ports or `http` and
+    `https`. StarkLLM's own addresses (its page, its engine, Ollama, the phone link) cannot be added.
+  - An entry is added only after a yes in a dialog of the app itself (default: Cancel). No page, no task, no AI model,
+    no phone and no tool server can add one; removing needs no question, closes the tool's tabs, ends a task working
+    there and deletes what the tool stored in StarkLLM's browser.
+  - A listed tool opens in a tab of its own kind with a storage of its own (one per tool). Such a tab reaches the tool
+    itself and nothing else: no other address of this PC, no home network, no internet, also where a redirect leads; a
+    link or a new window to another address is refused, downloads are off. Ordinary tabs keep the rule above without
+    any exception: a page of the internet cannot load, embed, call or be redirected to a listed tool. A listed tool opens
+    only from an address the user typed (or a favourite, the history), never from a link of a page.
+  - While such a tab is shown the window says so in a strip under the bar: "Local tool allowed: http://127.0.0.1:5678".
+  - A web task works in a listed tool only when the user's own task text names its address exactly. Then it works there
+    and nowhere else (no other address, no web search), with a model of this PC and without a project folder. What it
+    read is not handed to a following task on the internet, nor the other way round. A task that does not name the
+    address cannot open the tool, whatever a page or the model says.
+  - The yes before a click stays: besides the words that need a yes on every site, buttons of a local tool that run,
+    execute, test, activate, publish, delete, import, install or send something, or that are about credentials, a
+    command or code, need the user's yes each time. Password, key and code fields are the user's to fill, as everywhere.
+  - Scheduled tasks never use a local tool, and none is opened while "Fully offline" is on. An `https` tool with a
+    certificate the system does not trust is not opened (no exception for certificates in this version).
+  - Requests of a local tool are counted as requests that stayed on this PC; what a tool's page asked of another
+    address is listed as blocked (`web_task_local`). Rules: `desktop/local-allow.js`; tested in
+    `test/local-allow.test.js`.
 - **Network log and offline**: every request of the window is recorded as `web_task` in Settings > Privacy & network;
   with "Fully offline" on, web tasks cannot start, a running task ends and the open pages are cut off. WebRTC goes no way
   around the rules, and no site gets a client certificate by itself.

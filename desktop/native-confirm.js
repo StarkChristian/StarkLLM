@@ -149,6 +149,13 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
       body: String(task || ''),
       button: t('Allow')
     }),
+    // a tool on this PC for StarkLLM's browser (local-allow.js): the address as the browser will use it
+    allowLocalTool: ({ origin }) => ask({
+      message: t('Allow this local tool for StarkLLM\'s browser?'),
+      intro: t('StarkLLM\'s browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
+      body: fieldText(origin),
+      button: t('Allow')
+    }),
     // what the settings page asks for, but a script in it must not decide alone (backup, protection, phones)
     newBackupPassphrase: ({ folder }) => ask({
       message: t('Use a new passphrase for the automatic backup?'),

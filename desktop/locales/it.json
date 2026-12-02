@@ -298,5 +298,10 @@
   "Go to the chat": "Vai alla chat",
   "Take over": "Prendi il controllo",
   "Stop": "Ferma",
-  "Hand back to StarkLLM": "Restituisci a StarkLLM"
+  "Hand back to StarkLLM": "Restituisci a StarkLLM",
+  "Local tool allowed: {origin}": "Strumento locale consentito: {origin}",
+  "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Uno strumento di questo PC che ha consentito nelle Impostazioni. Questa scheda raggiunge solo questo indirizzo, nient’altro.",
+  "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Questa scheda è solo per lo strumento locale {origin}. Altri indirizzi non vi vengono aperti.",
+  "Allow this local tool for StarkLLM's browser?": "Consentire questo strumento locale per il browser di StarkLLM?",
+  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Il browser di StarkLLM potrà aprire questo indirizzo su questo PC, e il modello di IA potrà lavorarci in un’attività che lo nomina. Lì può modificare ed eliminare cose e avviare ciò che questo strumento può avviare; StarkLLM Le chiede prima di un clic del genere. Aggiunga solo strumenti che gestisce Lei."
 }

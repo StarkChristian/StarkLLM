@@ -86,6 +86,13 @@
   .ai-strip button.solid:hover:not(:disabled) { background:#6a0dc4; }
   .ai-strip.user button.solid:hover:not(:disabled) { background:#115e59; }
   .ai-strip button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  /* a tab of a local tool the user allowed: said for as long as the tab is shown */
+  .local-strip { display:flex; align-items:center; gap:8px; height:28px; padding:0 12px; box-sizing:border-box; background:#fff3cd; color:#5c3d00; border-bottom:1px solid #d9a400; font-weight:600; overflow:hidden; white-space:nowrap; }
+  .local-strip svg { width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:2; }
+  .local-strip span { overflow:hidden; text-overflow:ellipsis; }
+  .local-strip bdi { font-family:ui-monospace,Consolas,monospace; }
+  @media (prefers-color-scheme: dark) { .local-strip { background:#3d2e00; color:#ffe9a6; border-bottom-color:#a67c00; } }
+  @media (forced-colors: active) { .local-strip { border-bottom:2px solid CanvasText; } }
   .ai-frame { position:absolute; left:0; right:0; bottom:0; box-sizing:border-box; border:3px solid var(--ai); pointer-events:none; }
   .ai-frame::after { content:''; position:absolute; inset:0; box-shadow:inset 0 0 9px 5px var(--ai-glow); animation:breathe 2.4s ease-in-out infinite; will-change:opacity; }
   .ai-frame.user { border-style:dashed; border-color:var(--turn); }
@@ -158,6 +165,10 @@
   <button id="findPrev"><svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
   <button id="findNext"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   <button id="findClose"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+</div>
+<div class="local-strip hide" id="localStrip" role="status">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+  <span id="localText"></span>
 </div>
 <section class="ai-strip hide" id="aiStrip" aria-labelledby="aiTitle">
   <svg class="ai-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3"/><rect x="4" y="6" width="16" height="13" rx="4"/><path d="M9 12v1.5M15 12v1.5"/></svg>

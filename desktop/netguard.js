@@ -29,6 +29,7 @@ const FEATURES = {
   phone_direct: 'Phones away from home, directly: a paired phone and this PC connect without the relay (TLS with the pinned certificate; the phone shows its key first)',
   port_mapping: 'Phones away from home: a port on the home router (UPnP / NAT-PMP), only when the user turned it on',
   web_task: 'StarkLLM\'s browser window: a web task the user started in the chat (the sites of the task, and the local AI model)',
+  web_task_local: 'StarkLLM\'s browser window: a tool on this PC that the user allowed in Settings (its own address only)',
   unattributed: 'A connection that did not go through the network layer'
 };
 
@@ -347,7 +348,10 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
     // refuse(details): true for a request that is not made at all. allowLocal(host): a host of a test of this program.
     // found(details, late): a request to this PC or the home network was stopped. late: the address showed only when the
     // answer had begun (a name that leads elsewhere the second time), so the request itself could not be stopped any more.
-    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {} } = {}) {
+    // onlyOrigin(details): for the storage of a tool on this PC that the user allowed (local-allow.js). true: the request
+    // goes to that tool itself; anything else is not made: no other address of this PC, no home network, no internet,
+    // also where a redirect leads. An answer that did not come from this PC is not taken. Never while fully offline.
+    attachSession(session, { feature = 'ui', blockLocal = false, gate = () => null, failed = () => {}, hold = () => null, refuse = () => false, allowLocal = () => false, resolve = null, found = () => {}, onlyOrigin = null } = {}) {
       const open = new Map();
       let proxied = false;
       const known = new Map(); // host -> { local, until }
@@ -375,6 +379,18 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       wb.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (details, callback) => {
         const host = hostOf(details.url);
         const zone = classify(host);
+        if (onlyOrigin) {
+          if (!offline && onlyOrigin(details) === true) {
+            localCounts[feature] = (localCounts[feature] || 0) + 1;
+            // a step that sends something waits for the user's yes here too
+            const held = hold(details);
+            if (!held) return callback({});
+            return Promise.resolve(held).then((yes) => callback(yes === true ? {} : { cancel: true }), () => callback({ cancel: true }));
+          }
+          guard.record({ feature, host, purpose: 'A local tool asked for another address', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: offline ? 'offline mode' : 'not the local tool' });
+          found(details, false);
+          return callback({ cancel: true });
+        }
         if (blockLocal && isLocalTarget(host) && !allowLocal(host)) {
           guard.record({ feature, host, scheme: schemeOf(details.url), method: details.method, ...localWord });
           found(details, false);
@@ -420,7 +436,14 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         guard.record({ feature, host: hostOf(details.url), scheme: schemeOf(details.url), method: details.method, ...localWord });
         found(details, late);
       };
-      if (blockLocal && typeof wb.onHeadersReceived === 'function') wb.onHeadersReceived(all, (details, callback) => {
+      if (onlyOrigin && typeof wb.onHeadersReceived === 'function') {
+        wb.onHeadersReceived(all, (details, callback) => {
+          if (!details.ip || classify(details.ip) === 'this_pc') return callback({});
+          guard.record({ feature, host: hostOf(details.url), purpose: 'A local tool asked for another address', scheme: schemeOf(details.url), method: details.method, outcome: 'blocked', error: 'not this PC' });
+          found(details, false);
+          return callback({ cancel: true });
+        });
+      } else if (blockLocal && typeof wb.onHeadersReceived === 'function') wb.onHeadersReceived(all, (details, callback) => {
         if (!cameFromLocal(details)) return callback({});
         stopped(details, false);
         return callback({ cancel: true });

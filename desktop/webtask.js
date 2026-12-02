@@ -32,6 +32,7 @@ const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
 const { getShared, isLocalTarget } = require('./netguard');
+const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
 const { t, language } = require('./i18n');
 
@@ -71,6 +72,8 @@ const foundLocal = new Set(); // hosts whose address turned out to be this PC or
 let leftSite = ''; // a site the rules do not allow, that the task was about to load
 let lastTaskPrivate = false; // the last task read files of the user or pages of a signed-in site
 const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, since StarkLLM started
+let lastTaskLocal = ''; // the local tool the last task worked in ('' for a task on the internet)
+let ownPorts = () => []; // the ports of StarkLLM itself (set in register): never a "local tool"
 
 function hostOf(url) {
   try { return plainHost(new URL(url).hostname); } catch (e) { return ''; }
@@ -126,6 +129,81 @@ function setAccount(user) {
   if (next !== account && win && !win.isDestroyed()) win.close();
   account = next;
   profile = null;
+  localCache = null;
+}
+
+// ── Local tools the user allowed (Settings > Privacy & network; the rules are in local-allow.js) ──
+// Per StarkLLM account, empty at first. Only 'webtask:local-origin-add' adds to it, after the user's yes in a dialog of
+// the main process; no page, no task and no AI model can.
+let localCache = null;
+function localFile() {
+  return path.join(app.getPath('userData'), 'webtask-local.json');
+}
+
+function localList() {
+  if (!localCache) localCache = localAllow.readList(localFile(), account);
+  return localCache;
+}
+
+function writeLocalList(list) {
+  localAllow.writeList(localFile(), account, list);
+  localCache = null;
+}
+
+// the listed local tool an address belongs to, or '' (never while fully offline: web pages are off then)
+function localFor(url) {
+  const o = isWeb(url) ? localAllow.originOfRequest(url) : '';
+  return o && !getShared().isOffline() && localAllow.isListed(localList(), o) ? o : '';
+}
+
+// the local tool a tab was opened for ('' for an ordinary tab); a tab is one or the other for as long as it lives
+function localOfTab(id) {
+  const v = views.get(id);
+  return (v && v.local) || '';
+}
+
+function localOfContents(wcId) {
+  for (const v of views.values()) if (v.local && !v.view.webContents.isDestroyed() && v.view.webContents.id === wcId) return v.local;
+  return '';
+}
+
+// A local tool has a storage of its own, and every request of it is asked here: only the tool itself, only from a tab
+// that was opened for it, only while it is listed. The storage of ordinary pages (prepareSession) knows no exception.
+function prepareLocalSession(origin) {
+  const partition = localAllow.partitionOf(origin);
+  const ses = session.fromPartition(partition);
+  if (sessionsReady.has(partition)) return ses;
+  sessionsReady.set(partition, ses);
+  getShared().attachSession(ses, {
+    feature: 'web_task_local',
+    onlyOrigin: (details) => localAllow.originOfRequest(details.url) === origin
+      && localAllow.mayRequest({ url: details.url, tabOrigin: localOfContents(details.webContentsId), list: localList() }),
+    hold: holdRequest,
+  });
+  ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  ses.setPermissionCheckHandler(() => false);
+  ses.on('will-download', (event, item) => refuseDownload(event, item, 'local tool'));
+  if (getShared().isOffline()) cutOff(ses);
+  return ses;
+}
+
+// the entry is taken away: its tabs close (a task working there ends), and what the tool stored in StarkLLM's browser goes
+function removeLocal(origin) {
+  const o = String(origin || '');
+  writeLocalList(localList().filter((e) => e.origin !== o));
+  for (const [id, v] of [...views]) if (v.local === o) closeTab(id);
+  if (current && current.local === o) { current.signal.stopped = true; current.signal.resume(); if (current.abortCall) current.abortCall(); }
+  if (lastTaskLocal === o) lastTaskLocal = '';
+  const ses = sessionsReady.get(localAllow.partitionOf(o));
+  if (ses && ses.clearStorageData) ses.clearStorageData().catch(() => {});
+}
+
+// a link of a local tool that would open a new window: the tool's own pages in the same tab, nothing else
+function localOpenHandler(wc, origin, later = setImmediate) {
+  return ({ url }) => {
+    if (isWeb(url) && localAllow.originOfRequest(url) === origin) later(() => { if (!wc.isDestroyed()) wc.loadURL(url).catch(() => {}); });
+    return { action: 'deny' };
+  };
 }
 
 // ── Downloads: only the user's, with the save dialog; never during a web task or a scheduled run ──
@@ -210,6 +288,12 @@ function remember(url) {
   notSent.add(String(url));
 }
 
+// a request that waits for the user's yes (webtask-effect.js)
+function holdRequest(details) {
+  const held = hold.check(details);
+  return held ? held.then((yes) => { if (!yes) remember(details.url); return yes; }) : null;
+}
+
 function prepareSession(partition = PARTITION) {
   const ses = session.fromPartition(partition);
   if (sessionsReady.has(partition)) return ses;
@@ -224,10 +308,7 @@ function prepareSession(partition = PARTITION) {
       if (late) leaveLocal(details);
     },
     refuse: refuseFrame,
-    hold: (details) => {
-      const held = hold.check(details);
-      return held ? held.then((yes) => { if (!yes) remember(details.url); return yes; }) : null;
-    },
+    hold: holdRequest,
   });
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
@@ -312,7 +393,7 @@ function showsFavouritesBar() {
 function layout() {
   if (!win || win.isDestroyed()) return;
   const [w, h] = win.getContentSize();
-  const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find });
+  const top = browser.topHeight({ favouritesBar: showsFavouritesBar(), find: ui.find, local: Boolean(localOfTab(tabs.active)) });
   for (const [id, v] of views) {
     const shown = id === tabs.active && !ui.panel;
     v.view.setBounds(frame.pageBounds({ width: w, height: h, top, space: frameOf(id).space }));
@@ -551,6 +632,9 @@ function barState() {
     found: ui.found,
     heights: browser.HEIGHTS,
     frame: { mode: frameNow().mode, why: frameNow().why, nudge: frameNow().shield && Date.now() < nudgedUntil, strip: frame.STRIP },
+    // a tab of a local tool says so, for as long as it is shown
+    local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
+      hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
     lang: language(),
     words: words(),
   };
@@ -632,8 +716,10 @@ function setupPage(view, id) {
     const offline = getShared().isOffline();
     // also a public name whose address is this PC or the home network (found by the network layer)
     const local = !offline && (isLocalTarget(hostOf(url)) || foundLocal.has(hostOf(url)));
+    const tool = localOfTab(id);
     const text = offline ? t('StarkLLM is fully offline: web pages are not opened.')
-      : local ? localWords()
+      : tool && localAllow.originOfRequest(url) !== tool ? t('This tab is only for the local tool {origin}. Other addresses are not opened in it.', { origin: tool })
+      : local && !tool ? localWords()
         : t('This page could not be opened.');
     const html = messagePage(t('Not opened'), text, url);
     const v = views.get(id);
@@ -645,8 +731,10 @@ function setupPage(view, id) {
   wc.on('did-navigate-in-page', (_event, url, isMainFrame) => { if (isMainFrame && getProfile().visit(url, wc.getTitle())) touched(); });
   wc.on('page-title-updated', (_event, title) => { getProfile().titleOf(wc.getURL(), title); touched(); });
   // links that would open a new window: a new tab, or the same page while a task works there
-  wc.setWindowOpenHandler(openLinkHandler(wc, id));
-  wc.on('will-navigate', (event, url) => { if (!isWeb(url)) event.preventDefault(); });
+  const tool = localOfTab(id);
+  wc.setWindowOpenHandler(tool ? localOpenHandler(wc, tool) : openLinkHandler(wc, id));
+  // a tab of a local tool stays in that tool
+  wc.on('will-navigate', (event, url) => { if (!isWeb(url) || (tool && localAllow.originOfRequest(url) !== tool)) event.preventDefault(); });
   wc.on('before-input-event', (event, input) => onKey(wc, event, input));
   wc.on('before-mouse-event', (event, mouse) => onMouse(wc, event, mouse));
   // Ctrl + mouse wheel
@@ -657,12 +745,18 @@ function setupPage(view, id) {
   wc.on('context-menu', (_event, params) => contextMenu(wc, id, params));
 }
 
-function newTab(kind = 'user', url = '', { activate = true, afterActive = false } = {}) {
+// local: the listed local tool this tab is for (its own storage, its own request rules); '' for an ordinary tab
+function newTab(kind = 'user', url = '', { activate = true, afterActive = false, local = '' } = {}) {
   if (!win || win.isDestroyed()) return null;
+  if (local && !localAllow.isListed(localList(), local)) local = '';
   const tab = tabs.add(kind, { activate, afterActive });
   if (!tab) return null;
-  const view = new WebContentsView({ webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
-  views.set(tab.id, { view, failedUrl: '' });
+  if (local) {
+    prepareLocalSession(local);
+    writeLocalList(localList().map((e) => (e.origin === local ? { ...e, used: new Date().toISOString() } : e)));
+  }
+  const view = new WebContentsView({ webPreferences: { partition: local ? localAllow.partitionOf(local) : PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } });
+  views.set(tab.id, { view, failedUrl: '', local });
   win.contentView.addChildView(view);
   setupPage(view, tab.id);
   if (activate) { ui.found = null; if (ui.find) view.webContents.stopFindInPage('clearSelection'); }
@@ -687,6 +781,22 @@ function closeTab(id) {
   ui.found = null;
   layout();
   sendBar();
+}
+
+// An address the user gave (typed, a favourite, the history): a listed local tool opens in a tab of its own kind, an
+// address of the internet never in such a tab. Links of pages do not come here.
+async function openForUser(url, { fresh = false, activate = true, afterActive = false } = {}) {
+  const local = localFor(url);
+  if (fresh || tabs.active == null || local !== localOfTab(tabs.active)) {
+    await userLeavesTask();
+    setPanel('');
+    newTab('user', url, { activate, afterActive, local });
+    return;
+  }
+  await userUses(tabs.active);
+  setPanel('');
+  const wc = activePage();
+  if (wc) wc.loadURL(url).catch(() => {});
 }
 
 function activateTab(id) {
@@ -765,7 +875,7 @@ async function command(action, arg) {
   const wc = activePage();
   switch (action) {
     case 'new-tab': await userLeavesTask(); setPanel(''); newTab('user'); focusBar('address'); break;
-    case 'reopen-tab': { const u = tabs.reopen(); if (u) { await userLeavesTask(); newTab('user', u); } break; }
+    case 'reopen-tab': { const u = tabs.reopen(); if (u) await openForUser(u, { fresh: true }); break; }
     case 'close-tab': if (id != null) closeTab(id); break;
     case 'next-tab': case 'prev-tab': await userLeavesTask(); tabs.step(action === 'next-tab' ? 1 : -1); activateTab(tabs.active); break;
     case 'nth-tab': await userLeavesTask(); tabs.nth(Number(arg) || 1); activateTab(tabs.active); break;
@@ -780,7 +890,7 @@ async function command(action, arg) {
     case 'reload': if (wc) { await userUses(id); wc.reload(); } break;
     case 'back': if (wc && wc.navigationHistory.canGoBack()) { await userUses(id); wc.navigationHistory.goBack(); } break;
     case 'forward': if (wc && wc.navigationHistory.canGoForward()) { await userUses(id); wc.navigationHistory.goForward(); } break;
-    case 'home': if (wc) { await userUses(id); wc.loadURL(START_PAGE).catch(() => {}); } break;
+    case 'home': if (wc) { await userUses(id); wc.loadURL(localOfTab(id) ? `${localOfTab(id)}/` : START_PAGE).catch(() => {}); } break;
     case 'zoom-in': zoomPage(wc, 1); break;
     case 'zoom-out': zoomPage(wc, -1); break;
     case 'zoom-reset': zoomPage(wc, 0); break;
@@ -794,7 +904,9 @@ function contextMenu(wc, id, params) {
   const items = [];
   const link = isWeb(params.linkURL) ? params.linkURL : '';
   if (link) {
-    items.push({ label: t('Open link in new tab'), click: () => newTab('user', link, { activate: false, afterActive: true }) });
+    // a link of a local tool to itself stays in that tool; every other link opens as a page of the internet
+    const tool = localOfTab(id) && localAllow.originOfRequest(link) === localOfTab(id) ? localOfTab(id) : '';
+    items.push({ label: t('Open link in new tab'), click: () => newTab('user', link, { activate: false, afterActive: true, local: tool }) });
     items.push({ label: t('Copy link address'), click: () => clipboard.writeText(link) });
     items.push({ type: 'separator' });
   }
@@ -837,11 +949,7 @@ function registerBar() {
     if (!fromBar(event)) return;
     const url = addressOf(text);
     if (!isWeb(url) || !win || win.isDestroyed()) return;
-    if (newTabToo || tabs.active == null) { await userLeavesTask(); setPanel(''); newTab('user', url); return; }
-    await userUses(tabs.active);
-    setPanel('');
-    const wc = activePage();
-    if (wc) wc.loadURL(url).catch(() => {});
+    await openForUser(url, { fresh: Boolean(newTabToo) });
     sendBar();
   });
   // the other buttons of the bar: tabs, favourites, history, downloads, find, zoom, panels, the system browser
@@ -885,11 +993,7 @@ function registerBar() {
       case 'open-url': {
         const url = browser.cleanUrl(a.url);
         if (!url) break;
-        setPanel('');
-        if (a.newTab || tabs.active == null) { await userLeavesTask(); newTab('user', url, { activate: !a.background, afterActive: true }); break; }
-        await userUses(tabs.active);
-        const wc = activePage();
-        if (wc) wc.loadURL(url).catch(() => {});
+        await openForUser(url, { fresh: Boolean(a.newTab), activate: !a.background, afterActive: true });
         break;
       }
       default: await command(String(what), a.n); return;
@@ -967,8 +1071,9 @@ function openWindow() {
 function taskPage() {
   const w = openWindow();
   if (!current || current.scheduled) return activePage() || viewOf(newTab('user'));
-  if (current.tabId == null || !tabs.has(current.tabId)) {
-    current.tabId = newTab('task');
+  // a task in a local tool works in a tab of that tool, every other task in an ordinary tab
+  if (current.tabId == null || !tabs.has(current.tabId) || localOfTab(current.tabId) !== (current.local || '')) {
+    current.tabId = newTab('task', '', { local: current.local || '' });
     if (!w.isVisible()) w.show();
     sendBar(); // the frame of the task's new tab
   }
@@ -1502,7 +1607,13 @@ function startScheduler(log) {
 }
 
 // IPC for the chat page. fromApp(event) is the same check as for the other bridges: only StarkLLM's own page.
-function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
+function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = () => [] }) {
+  ownPorts = () => {
+    const mine = [];
+    try { const u = new URL(OLLAMA_URL); mine.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch (e) { /* no address */ }
+    try { mine.push(...ports()); } catch (e) { /* none known */ }
+    return mine;
+  };
   // a site that asks who the user is gets no certificate of Windows or macOS by itself (Electron would send the first one)
   app.on('select-client-certificate', (event, _wc, _url, _list, callback) => { event.preventDefault(); callback(); });
   const allowed = (fn) => async (event, ...args) => {
@@ -1568,7 +1679,10 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
       resume: () => { signal.paused = false; if (wake) { const w = wake; wake = null; w(); } },
     };
     const sender = event.sender;
-    current = { id, signal, sender };
+    // A task works in a local tool only when the user's own words name its listed address: then in that tool only, with
+    // a model of this PC, without a project folder. Decided here, once, for the whole task.
+    const local = browserOn && !terminal && !where.cloud ? localAllow.taskOrigin(task, localList()) : '';
+    current = { id, signal, sender, local };
     const send = (e) => {
       if (!sender.isDestroyed()) sender.send('webtask:event', { id, ...e });
       // the loop is waiting at its pause point (nothing of the task acts on the page now)
@@ -1586,24 +1700,25 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     });
     const language = taskLanguage(task) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
-    const prev = opts.previous && typeof opts.previous === 'object'
+    // what a task read in a local tool is not handed to a task on the internet, nor the other way round
+    const prev = opts.previous && typeof opts.previous === 'object' && lastTaskLocal === local
       ? { task: String(opts.previous.task || '').slice(0, 2000), answer: String(opts.previous.answer || '').slice(0, 4000), private: lastTaskPrivate }
       : null;
     // each task works in a tab of its own (made when it opens its first page); a follow-up goes on in the tab of the
     // task before, if it is still open. A new task does not see the page of an earlier one.
-    if (prev && prev.task && lastTaskTab != null && tabs.has(lastTaskTab)) {
+    if (prev && prev.task && lastTaskTab != null && tabs.has(lastTaskTab) && localOfTab(lastTaskTab) === local) {
       current.tabId = lastTaskTab;
       tabs.setKind(lastTaskTab, 'task');
       showTaskTab();
     }
-    send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id });
+    send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
     runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
-      terminal, browserOn, offline })
-      .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); })
+      terminal, browserOn, offline, localTool: local })
+      .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); lastTaskLocal = local; })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {
         // a run that was let go by a second "Stop" (see webtask:stop) leaves the task after it alone
@@ -1720,6 +1835,28 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     return ok ? { ok: true, rules: readRules() } : { error: 'invalid' };
   }));
 
+  // Settings: the local tools the user allowed. Adding one: the address is checked, then the main process asks in a
+  // dialog of its own; only that yes counts. Removing needs no question.
+  ipcMain.handle('webtask:local-origins', allowed(async () => ({ origins: localList() })));
+  ipcMain.handle('webtask:local-origin-add', allowed(async (_event, text) => {
+    if (!featureOn('webTasks')) return { error: 'not-on-mac' };
+    const entry = localAllow.parseEntry(text);
+    if (entry.error) return { error: entry.error };
+    if (localAllow.isOwnAddress(entry.origin, ownPorts())) return { error: 'own' };
+    if (localList().some((e) => e.origin === entry.origin)) return { ok: true, origins: localList() };
+    if (localList().length >= localAllow.MAX_ENTRIES) return { error: 'too-many' };
+    const owner = account;
+    if (!confirm || !confirm.allowLocalTool || (await confirm.allowLocalTool({ origin: entry.origin })) !== true) return { error: 'cancelled' };
+    if (account !== owner) return { error: 'cancelled' }; // another account signed in meanwhile
+    writeLocalList([...localList().filter((e) => e.origin !== entry.origin), { origin: entry.origin, added: new Date().toISOString(), used: '' }]);
+    log('a local tool was allowed for the browser window');
+    return { ok: true, origins: localList() };
+  }));
+  ipcMain.handle('webtask:local-origin-remove', allowed(async (_event, origin) => {
+    removeLocal(String(origin || ''));
+    return { ok: true, origins: localList() };
+  }));
+
   // the user takes over: the task waits after its current step; the window comes to the front
   ipcMain.handle('webtask:pause', allowed(async () => {
     if (!current) return { error: 'not-running' };
@@ -1786,6 +1923,11 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
   ipcMain.handle('webtask:clear-data', allowed(async () => {
     await session.fromPartition(PARTITION).clearStorageData();
     await session.fromPartition(PARTITION).clearCache();
+    for (const e of localList()) {
+      const ses = session.fromPartition(localAllow.partitionOf(e.origin));
+      await ses.clearStorageData();
+      await ses.clearCache();
+    }
     return { ok: true };
   }));
 }
@@ -1819,5 +1961,5 @@ function setOffline(on) {
   return undefined;
 }
 
-module.exports = { register, runCommand, stopForOffline, setOffline, electronBrowser, hold, SCHEDULED_PARTITION, stopCommands, shutdown, PARTITION, readSchedules, unsuitableFolder: (d) => unsuitableFolder(d), addressOf, openHereHandler,
+module.exports = { register, runCommand, stopForOffline, setOffline, electronBrowser, hold, SCHEDULED_PARTITION, localFor, stopCommands, shutdown, PARTITION, readSchedules, unsuitableFolder: (d) => unsuitableFolder(d), addressOf, openHereHandler,
   refreshBar: () => sendBar(), setAccount, saveProfile };

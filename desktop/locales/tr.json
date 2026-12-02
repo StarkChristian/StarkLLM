@@ -298,5 +298,10 @@
   "Go to the chat": "Sohbete git",
   "Take over": "Devral",
   "Stop": "Durdur",
-  "Hand back to StarkLLM": "StarkLLM’e geri ver"
+  "Hand back to StarkLLM": "StarkLLM’e geri ver",
+  "Local tool allowed: {origin}": "İzin verilen yerel araç: {origin}",
+  "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Ayarlar’da izin verdiğiniz, bu bilgisayardaki bir araç. Bu sekme yalnızca bu adrese ulaşır, başka hiçbir yere ulaşmaz.",
+  "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Bu sekme yalnızca {origin} yerel aracı içindir. Başka adresler bu sekmede açılmaz.",
+  "Allow this local tool for StarkLLM's browser?": "Bu yerel araca StarkLLM’in tarayıcısı için izin verilsin mi?",
+  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "StarkLLM’in tarayıcısı bu bilgisayardaki bu adresi açabilecek ve yapay zekâ modeli, bu adresi anan bir görevde orada çalışabilecek. Orada bir şeyleri değiştirebilir, silebilir ve bu aracın başlatabildiği şeyleri başlatabilir; StarkLLM böyle bir tıklamadan önce size sorar. Yalnızca kendi çalıştırdığınız araçları ekleyin."
 }

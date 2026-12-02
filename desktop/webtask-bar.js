@@ -211,12 +211,30 @@ function showPanel(s) {
   panel.classList.toggle('hide', !s.panel);
   if (!s.panel) return;
   const h = s.heights;
-  panel.style.top = `${h.tabs + h.toolbar + (s.favouritesBar ? h.favourites : 0) + (s.find ? h.find : 0)}px`;
+  panel.style.top = `${h.tabs + h.toolbar + (s.favouritesBar ? h.favourites : 0) + (s.find ? h.find : 0)}px`; // a panel is never shown over a local tool's strip: the strip is hidden with the page
   // a field the user types in keeps its text while the state changes
   if (panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && s.panel === panel.dataset.name && s.panel !== 'history') return;
   panel.dataset.name = s.panel;
   const parts = s.panel === 'favourites' ? favouritesPanel(s) : s.panel === 'history' ? historyPanel(s) : downloadsPanel(s);
   $('panelInner').replaceChildren(...parts.filter(Boolean));
+}
+
+// A tab of a local tool the user allowed: a strip that names its address, for as long as the tab is shown. The address
+// is set as text and kept in its own direction, so that it reads the same in every language.
+function showLocal(s) {
+  const on = Boolean(s.local && s.local.origin) && !s.panel;
+  const strip = $('localStrip');
+  strip.classList.toggle('hide', !on);
+  strip.style.height = `${s.heights.local}px`;
+  const text = on ? String(s.local.text || '') : '';
+  if (strip.dataset.text === text) return;
+  strip.dataset.text = text;
+  strip.title = on ? `${text}\n${s.local.hint || ''}` : '';
+  const at = on ? text.indexOf(s.local.origin) : -1;
+  const address = document.createElement('bdi');
+  address.dir = 'ltr';
+  address.textContent = on ? s.local.origin : '';
+  $('localText').replaceChildren(...(at < 0 ? [text] : [text.slice(0, at), address, text.slice(at + s.local.origin.length)]));
 }
 
 // The AI works in this window, or waits for the user: the strip and the frame. Said once per change, not at every step.
@@ -291,6 +309,7 @@ function render() {
   $('taskText').textContent = s.task === 'paused' ? (words.paused || '') : s.task ? (words.working || '') : '';
   showFavouritesBar(s);
   showFind(s);
+  showLocal(s);
   showFrame(s);
   if (s.panel === 'history' && lastPanel !== 'history') { askClear = false; loadHistory(); }
   if (s.panel !== 'favourites') editFav = '';
