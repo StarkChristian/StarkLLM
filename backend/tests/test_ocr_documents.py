@@ -34,7 +34,9 @@ LETTER = [
 
 
 def _font(size):
-    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
+    # Pillow's own fallback font is no letter font: its "ü" and "§" are read as "&" and "X" on Linux too
+    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                 "/System/Library/Fonts/Supplemental/Arial.ttf"):
         if os.path.exists(path):
             return ImageFont.truetype(path, size)
     return ImageFont.load_default(size=size)
@@ -287,3 +289,21 @@ def test_the_engine_package_uses_its_own_tesseract(tmp_path):
     assert env == {"STARKLLM_TESSERACT": str(exe), "TESSDATA_PREFIX": str(tmp_path / "tesseract" / "tessdata")}
     own = {"STARKLLM_TESSERACT": "D:/tools/tesseract.exe"}
     assert not serve_native.use_bundled_tesseract(str(tmp_path), own) and own == {"STARKLLM_TESSERACT": "D:/tools/tesseract.exe"}
+
+
+# the fonts letters come in, as far as this system has them (macOS, and the DejaVu family of the engine image)
+LETTER_FONTS = [f for f in (
+    "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Supplemental/Times New Roman.ttf",
+    "/System/Library/Fonts/Supplemental/Verdana.ttf", "/System/Library/Fonts/Supplemental/Courier New.ttf",
+    "/System/Library/Fonts/Supplemental/Georgia.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf") if os.path.exists(f)]
+
+
+@needs_german_ocr
+@pytest.mark.parametrize("font", LETTER_FONTS, ids=[os.path.basename(f) for f in LETTER_FONTS])
+@pytest.mark.parametrize("tilt", [0, 5])
+def test_letters_in_common_fonts_lose_no_words(font, tilt, monkeypatch, no_vision):
+    monkeypatch.setitem(globals(), "_font", lambda size: ImageFont.truetype(font, size))
+    text = O.OcrService().read_image(letter_image().rotate(tilt, expand=True, fillcolor=255)).text
+    for expected in ("München", "über", "beträgt", "1.234,56", "DE89 3704 0044 0532 0130 00"):
+        assert expected in text, text

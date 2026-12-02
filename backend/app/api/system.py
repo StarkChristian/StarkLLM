@@ -234,13 +234,13 @@ MAX_FILE_BYTES = 10 * 1024 * 1024
 
 def _limit_resources(cpu_seconds: int):
     def apply():
-        try:
-            import resource
-            resource.setrlimit(resource.RLIMIT_AS, (MAX_MEMORY_BYTES, MAX_MEMORY_BYTES))
-            resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds))
-            resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_FILE_BYTES, MAX_FILE_BYTES))
-        except Exception:
-            pass
+        import resource
+        # each on its own: a system that refuses one (macOS has no memory limit) must not lose the others with it
+        for what, limit in ((resource.RLIMIT_AS, MAX_MEMORY_BYTES), (resource.RLIMIT_CPU, cpu_seconds), (resource.RLIMIT_FSIZE, MAX_FILE_BYTES)):
+            try:
+                resource.setrlimit(what, (limit, limit))
+            except Exception:
+                pass
     return apply
 
 
@@ -248,9 +248,15 @@ CODE_RUNNER_OFF = ("Running code is off in StarkLLM without Docker: the runner n
                    "container. It comes back when StarkLLM has its own sandbox.")
 
 
-def code_runner_enabled() -> bool:
+RUNNER_PLATFORM = sys.platform
+
+
+def code_runner_enabled(platform: Optional[str] = None) -> bool:
     """Off in the engine without Docker (the desktop app sets STARKLLM_CODE_RUNNER=off, owner decision 2026-11-16):
-    there the runner would run with the user's rights on the PC itself, and the memory/time limits are POSIX only."""
+    there the runner would run with the user's rights on the PC itself, and the memory/time limits are POSIX only.
+    Never on macOS, whatever the variable says: it has no Docker engine there, and macOS does not enforce the memory limit."""
+    if (platform or RUNNER_PLATFORM) == "darwin":
+        return False
     return os.getenv("STARKLLM_CODE_RUNNER", "").strip().lower() not in ("off", "0", "false", "no")
 
 
