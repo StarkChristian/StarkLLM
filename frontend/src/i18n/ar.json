@@ -1834,6 +1834,8 @@
   "Save to memory": "حفظ في الذاكرة",
   "Sidebar": "الشريط الجانبي",
   "Main navigation": "التنقل الرئيسي",
+  "Open menu": "فتح القائمة",
+  "Close menu": "إغلاق القائمة",
   "Workspace: {name}": "مساحة العمل: {name}",
   "Letters from a folder": "خطابات من مجلد",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "يستورد StarkLLM الخطابات الجديدة من المجلدات التي تختارها هنا، مثل المجلد الذي يحفظ فيه الماسح الضوئي. تذهب ملفات PDF والصور وملفات Word إلى صندوق الوارد في مساحة العمل التي تختارها وتُقرأ كأنها مرفوعة. لا تتغير ملفاتك ولا تُحذف.",

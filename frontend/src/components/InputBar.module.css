@@ -405,3 +405,21 @@
 /* the dictation button while recording: a red square and the word "Stop" */
 .recordingBtn { gap: 4px; padding: 6px 12px; border-radius: 999px; width: auto; }
 .recordingStopLabel { font-size: 0.85rem; font-weight: 600; color: #ef4444; }
+
+/* narrow (a phone, 400 % zoom) and low windows: the box and Send stay in view, the switches are one line to swipe */
+@media (max-width: 620px), (max-height: 420px) {
+  .container { padding: 0 10px 8px; }
+  .inputWrapper { padding: 8px 10px; gap: 6px; border-radius: 24px; }
+  .textarea { font-size: 1rem; }
+}
+@media (max-height: 420px) {
+  .toolbar { flex-wrap: nowrap; flex-shrink: 0; overflow-x: auto; margin-bottom: 4px; padding-block: 2px; scrollbar-width: none; }
+  .toolbar > * { flex-shrink: 0; }
+  .inputWrapper { padding: 2px 8px; }
+  .textarea { max-height: 64px; padding: 2px 4px; }
+  .textarea:placeholder-shown { height: 32px !important; overflow: hidden; }
+  .textarea::placeholder { white-space: nowrap; }
+  .iconBtn { width: 36px; height: 36px; }
+  .charCounter { display: none; }
+  .aiNote { margin-top: 2px; }
+}

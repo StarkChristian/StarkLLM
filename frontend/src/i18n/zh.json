@@ -1834,6 +1834,8 @@
   "Save to memory": "保存到记忆",
   "Sidebar": "侧边栏",
   "Main navigation": "主导航",
+  "Open menu": "打开菜单",
+  "Close menu": "关闭菜单",
   "Workspace: {name}": "工作区：{name}",
   "Letters from a folder": "来自文件夹的信件",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "StarkLLM 会从您在此选择的文件夹（例如扫描仪保存文件的文件夹）导入新信件。PDF、图片和 Word 文件会进入您选择的工作区的收件箱，并像上传的文件一样被读取。您的文件不会被更改或删除。",
