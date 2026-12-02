@@ -165,19 +165,28 @@ test('the notes stand outside the untrusted page text', () => {
 });
 
 test('making an account is a click the user confirms (en, de, fa)', () => {
-  for (const label of ['Create account', 'Konto erstellen', 'ساخت حساب', 'ثبت‌نام', 'Sign up', 'Registrieren']) assert.ok(isRisky(label), label);
-  for (const label of ['Account', 'Kontakt', 'حساب']) assert.ok(!isRisky(label), label);
+  const fa = require('../webtask-risky/fa.json');
+  const ar = require('../webtask-risky/ar.json');
+  assert.ok(fa.length >= 2 && ar.length >= 1);
+  for (const label of ['Create account', 'Konto erstellen', 'Sign up', 'Registrieren', ...fa, ...ar]) assert.ok(isRisky(label), label);
+  for (const label of ['Account', 'Kontakt', 'Accounting']) assert.ok(!isRisky(label), label);
 });
 
 test('the Nordlicht sign-up page of the test kit', () => {
   const dir = path.join(__dirname, '..', 'tools', 'webtask-site', 'nordlicht');
   const signup = fs.readFileSync(path.join(dir, 'signup.html'), 'utf8');
   const texts = fs.readFileSync(path.join(dir, 'shop.js'), 'utf8');
+  const textsFa = fs.readFileSync(path.join(dir, 'texts-fa.js'), 'utf8');
   // both password fields are real password fields: StarkLLM hands them to the user
   assert.strictEqual((signup.match(/type="password" autocomplete="new-password"/g) || []).length, 2);
   for (const id of ['name', 'email', 'pw', 'pw2', 'news', 'terms', 'create']) assert.ok(signup.includes(`id="${id}"`), id);
   // the check is named in a way the code recognises in each language, and the first step does not show it
-  for (const lang of ['en', 'de', 'fa']) assert.ok(new RegExp(`${lang}: \\{[\\s\\S]*?capTitle: '[^']*CAPTCHA[^']*'`).test(texts), lang);
+  for (const lang of ['en', 'de']) assert.ok(new RegExp(lang + ": \{[^}]*?capTitle: '[^']*CAPTCHA").test(texts), lang);
+  assert.ok(/capTitle: '[^']*CAPTCHA[^']*'/.test(textsFa), 'fa');
+  // the Persian file has every key of the English texts
+  const keys = (block) => new Set(block.match(/[a-zA-Z0-9]+(?=: ['{])/g));
+  const en = texts.slice(texts.indexOf('en: {'), texts.indexOf('de: {'));
+  for (const k of keys(en)) assert.ok(keys(textsFa).has(k), `fa: ${k}`);
   assert.ok(!/captcha/i.test(signup.replace(/<!--[\s\S]*?-->/g, '').replace(/\bcap[A-Z]\w+/g, '')), 'the word comes from the texts, in step 2 only');
   assert.ok(/Demo security check/.test(texts) && /Account created/.test(texts));
   assert.ok(fs.readFileSync(path.join(dir, 'index.html'), 'utf8').includes("page('signup.html')"));

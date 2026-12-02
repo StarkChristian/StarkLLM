@@ -80,8 +80,8 @@ const RISKY_WORDS = [
   'acquista', 'compra', 'ordina', 'paga', 'prenota', 'conferma', 'invia', 'pubblica', 'elimina', 'cancella', 'registrati', 'iscriviti', 'abbonati', 'crea account', 'crea un account',
   // tr
   'satın al', 'sipariş', 'siparişi tamamla', 'öde', 'ödeme', 'rezervasyon', 'onayla', 'gönder', 'yayınla', 'sil', 'kaydol', 'abone ol', 'başvur', 'hesap oluştur',
-  // fa, ar: making an account
-  'ساخت حساب', 'ثبت‌نام', 'ثبت نام', 'إنشاء حساب',
+  // fa, ar: making an account (the words are in webtask-risky/)
+  ...require('./webtask-risky/fa.json'), ...require('./webtask-risky/ar.json'),
 ];
 const RISKY = new RegExp(
   '(?<![\\p{L}\\p{N}])(' + RISKY_WORDS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}])',

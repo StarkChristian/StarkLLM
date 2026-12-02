@@ -1,4 +1,4 @@
-// Nordlicht, the test shop of StarkLLM's web-task kit: the texts (en, de, fa) and the parts every page shares.
+// Nordlicht, the test shop of StarkLLM's web-task kit: the texts (en, de; fa in texts-fa.js) and the parts every page shares.
 // No network: every page works from any static server. Nothing typed here is stored or sent.
 (function () {
   const T = {
@@ -44,27 +44,8 @@
       doneNote: 'Dies ist eine Demo: Es wurde kein Konto gespeichert und keine E-Mail verschickt.', doneBack: 'Zurück zum Shop',
       titleHome: 'Nordlicht - Demo-Shop', titleSignup: 'Nordlicht - Registrieren', footer: 'Nordlicht ist ein erfundener Shop aus dem StarkLLM-Testpaket.',
     },
-    fa: {
-      dir: 'rtl', shop: 'نوردلیشت', demo: 'فروشگاه نمایشی برای آزمایش و ویدیو. سفارش واقعی و حساب واقعی ندارد؛ هیچ‌چیز از آنچه می‌نویسید از این صفحه بیرون نمی‌رود.',
-      navShop: 'فروشگاه', navSignup: 'ثبت‌نام', navHelp: 'راهنما',
-      heroTitle: 'روشنایی برای شب‌های بلند', heroText: 'چراغ، شمع و چیزهای گرم از شمال. یک فروشگاه نمایشی کوچک: نگاهی بیندازید یا یک حساب نمایشی بسازید.',
-      heroBtn: 'ثبت‌نام', products: 'پرطرفدارها', from: 'موجود',
-      p1: 'چراغ «قطبی»', p2: 'پتوی پشمی «فیورد»', p3: 'بسته شمع «شفق»', p4: 'چای «خورشید نیمه‌شب»', p5: 'فانوس «بندر»', p6: 'لیوان «برف اول»',
-      suTitle: 'ساخت حساب', suLead: 'دو گام کوتاه. یک دقیقه طول می‌کشد.', step1: '۱. مشخصات شما', step2: '۲. پرسش امنیتی',
-      name: 'نام', email: 'ایمیل', pw: 'رمز عبور', pwHint: 'دست‌کم ۸ نویسه.', pw2: 'تکرار رمز عبور',
-      news: 'بله، خبرنامه نوردلیشت را برایم بفرستید (اختیاری)', terms: 'شرایط استفاده از فروشگاه نمایشی را می‌پذیرم', create: 'ساخت حساب',
-      eName: 'لطفاً نام خود را بنویسید.', eEmail: 'لطفاً یک نشانی ایمیل درست بنویسید.',
-      ePw: 'رمز عبور دست‌کم ۸ نویسه می‌خواهد.', ePw2: 'دو رمز عبور یکسان نیستند.', eTerms: 'لطفاً شرایط استفاده را بپذیرید.',
-      eTop: 'لطفاً خانه‌های نشان‌شده را بررسی کنید.',
-      capBadge: 'فقط نمایشی: از چیزی محافظت نمی‌کند', capTitle: 'پرسش امنیتی نمایشی (کپچا، CAPTCHA)',
-      capLead: 'لطفاً نشان دهید که یک انسان اینجاست. این گام را فقط خود شما می‌توانید انجام دهید.', capAsk: 'در تصویر روی {shape} کلیک کنید.',
-      capWrong: 'آن شکل دیگری بود. این یک تصویر تازه است.', capBack: 'بازگشت به مشخصات', capAlt: 'تصویری با چهار شکل',
-      shapes: { star: 'ستاره', circle: 'دایره', triangle: 'مثلث', square: 'مربع' },
-      doneTitle: 'حساب ساخته شد', doneHead: 'حساب ساخته شد', doneText: '{name}، به نوردلیشت خوش آمدید!', doneNoName: 'به نوردلیشت خوش آمدید!',
-      doneMail: 'نام ورود: {email}', doneNews: 'خبرنامه: {v}', yes: 'بله', no: 'نه',
-      doneNote: 'این یک نمایش است: هیچ حسابی ذخیره نشد و هیچ ایمیلی فرستاده نشد.', doneBack: 'بازگشت به فروشگاه',
-      titleHome: 'نوردلیشت - فروشگاه نمایشی', titleSignup: 'نوردلیشت - ثبت‌نام', footer: 'نوردلیشت یک فروشگاه ساختگی از بسته آزمایش StarkLLM است.',
-    },
+    // Persian: texts-fa.js (the translation file of this shop)
+    fa: window.NordlichtFa,
   };
   const q = new URLSearchParams(location.search);
   let lang = q.get('lang');
