@@ -31,7 +31,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, Iterator, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 
@@ -98,9 +98,15 @@ def _load_state() -> Dict:
             try:
                 with open(_state_path(), encoding="utf-8") as f:
                     data = json.load(f)
-            except (OSError, ValueError):
-                pass
-            offline = bool(isinstance(data, dict) and data.get("offline"))
+                if not isinstance(data, dict) or not isinstance(data.get("offline"), bool):
+                    raise ValueError("not the state")
+            except FileNotFoundError:
+                pass                             # the first start: online
+            except (OSError, ValueError) as e:
+                # it is there and cannot be read (cut off when the power went): the switch may have been on
+                logger.warning("the offline switch could not be read (%s): fully offline until it is turned off", type(e).__name__)
+                data = {"offline": True}
+            offline = bool(data.get("offline"))
             set_by = data.get("set_by") if offline and isinstance(data.get("set_by"), int) else None
             _state = {"offline": offline, "set_by": set_by}
             if _env_offline() and not _state["offline"]:
@@ -120,9 +126,14 @@ def _save_state() -> None:
             saved["set_by"] = _state["set_by"]
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(saved, f)
+            f.flush()
+            os.fsync(f.fileno())
         os.replace(tmp, _state_path())
     except OSError as e:
         logger.warning("could not save the offline switch: %s", e)
+        if _state["offline"]:                    # an empty file needs no room, and means offline at the next start
+            with contextlib.suppress(OSError):
+                os.truncate(_state_path(), 0)
 
 
 def is_offline() -> bool:
@@ -158,6 +169,7 @@ def reset_for_tests() -> None:
         _local_counts = {}
         _names.clear()
         _this_pc_cache.update(ips=set(), at=0.0)
+        _models.update(at=0.0, base="", hosts={})
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -367,6 +379,11 @@ def _count_stream(resp, entry: Dict) -> None:
     wrap("iter_lines")
     wrap("iter_content")
 
+    def note(n):
+        total["n"] = n
+        finish()
+    resp.note_bytes = note   # for a reader of the raw answer (fetch)
+
 
 def request(method: str, url: str, *, feature: str, purpose: str = "", via: str = "", **kw):
     """requests.<method>(url, **kw) with the recording and the offline rule. ``via`` names a destination that a local
@@ -424,6 +441,107 @@ def delete(url, *, feature, purpose="", via="", **kw):
     return request("DELETE", url, feature=feature, purpose=purpose, via=via, **kw)
 
 
+FETCH_BYTES = 10 * 1024 * 1024   # one page or file of an import
+FETCH_SECONDS = 60               # ... in total, however slowly the server sends it
+MAX_REDIRECTS = 10
+
+
+class FetchLimit(requests.exceptions.RequestException):
+    """An answer that is too large or takes too long; the message is shown to the user."""
+
+
+class Page:
+    """What :func:`fetch` read."""
+
+    def __init__(self, url: str, status_code: int, content: bytes, encoding: str = ""):
+        self.url, self.status_code, self.content, self.encoding = url, status_code, content, encoding
+
+    def json(self):
+        return json.loads(self.content.decode("utf-8", errors="replace"))
+
+
+def within(seconds: float, fn):
+    """fn() in a thread of its own; FetchLimit when it takes longer (the thread is left to its own time limits)."""
+    done: Dict = {}
+    ctx = contextvars.copy_context()
+
+    def run():
+        try:
+            done["value"] = ctx.run(fn)
+        except BaseException as e:
+            done["error"] = e
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(seconds)
+    if worker.is_alive():
+        raise FetchLimit(f"The server did not finish its answer within {int(seconds)} seconds.")
+    if "error" in done:
+        raise done["error"]
+    return done["value"]
+
+
+def fetch(url: str, *, feature: str, purpose: str = "", headers: Optional[Dict] = None, timeout: float = 20,
+          max_bytes: Optional[int] = None, seconds: Optional[float] = None) -> Page:
+    """A page or file the user asked to import, with limits on its size and on the whole time. Redirects are followed
+    one by one, each through :func:`request` (recorded, refused while offline) and without reading their bodies."""
+    max_bytes = FETCH_BYTES if max_bytes is None else max_bytes
+    seconds = FETCH_SECONDS if seconds is None else seconds
+    stop = threading.Event()
+
+    def read() -> Page:
+        target, sent = url, dict(headers or {})
+        for _ in range(MAX_REDIRECTS):
+            resp = request("GET", target, feature=feature, purpose=purpose, headers=sent, timeout=timeout, stream=True,
+                           allow_redirects=False)
+            try:
+                nxt = resp.headers.get("Location") if resp.status_code in (301, 302, 303, 307, 308) else None
+                if nxt:
+                    target = urljoin(target, nxt)
+                    if urlparse(target).scheme not in ("http", "https"):
+                        raise FetchLimit("The page leads to an address that is not a web page.")
+                    # a page of the internet does not lead the engine to this PC or into the home network
+                    if classify(urlparse(url).hostname or "") == "internet" and classify(urlparse(target).hostname or "") != "internet":
+                        raise FetchLimit("The page leads to this PC or the home network.")
+                    continue
+                resp.raise_for_status()
+                data = bytearray()
+                for block in _blocks(resp):
+                    data += block
+                    if len(data) > max_bytes:
+                        raise FetchLimit(f"The page is larger than {max_bytes // (1024 * 1024)} MB.")
+                    if stop.is_set():
+                        raise FetchLimit("stopped")
+                return Page(target, resp.status_code, bytes(data))
+            finally:
+                resp.close()
+        raise FetchLimit("The page redirects too often.")
+
+    try:
+        return within(seconds, read)
+    finally:
+        stop.set()   # the reading thread ends with its next bytes
+
+
+def _blocks(resp) -> Iterator[bytes]:
+    """The body as it arrives (what is there, not whole blocks), so the time limit is seen between small pieces. The
+    recorded number of bytes follows (see _count_stream), like for iter_content."""
+    raw = getattr(resp, "raw", None)
+    if not hasattr(raw, "read1"):
+        yield from resp.iter_content(65536)
+        return
+    total = 0
+    try:
+        while True:
+            block = raw.read1(65536, decode_content=True)
+            if not block:
+                return
+            total += len(block)
+            yield block
+    finally:
+        getattr(resp, "note_bytes", lambda n: None)(total)
+
+
 @contextlib.contextmanager
 def external(feature: str, host: str, *, purpose: str = "", scheme: str = "https", port: int = 443) -> Iterator[Dict]:
     """For a library that makes its own connection (web search, YouTube transcripts, model downloads): refuses while
@@ -450,14 +568,108 @@ def is_cloud_model(name: str) -> bool:
     return bool(n) and (n.endswith(":cloud") or n.endswith("-cloud") or ":cloud" in n.split("/")[-1] or "-cloud" in n.split(":")[-1])
 
 
+class CloudModelOnPhone(OfflineBlocked):
+    """A question from a paired phone never leaves the home: only models on this PC answer it."""
+
+
+class ModelHostUnknown(requests.exceptions.ConnectionError):
+    """It could not be found out where a model runs although it matters (fully offline, a phone): it is not used."""
+
+
+# the request comes from a paired phone (main.py, phone_requests)
+_phone: contextvars.ContextVar = contextvars.ContextVar("starkllm_phone_request", default=False)
+_models: Dict = {"at": 0.0, "base": "", "hosts": {}}   # what Ollama says about its models, for a minute
+MODELS_SECONDS = 60.0
+
+
+def set_phone_request(value: bool) -> None:
+    _phone.set(bool(value))
+
+
+def is_phone_request() -> bool:
+    return _phone.get()
+
+
+def start_thread(target, *args, name: Optional[str] = None, phone: Optional[bool] = None) -> threading.Thread:
+    """Work that goes on after a request, with what is known of the request (is_phone_request), or of what it works on
+    (phone)."""
+    ctx = contextvars.copy_context()
+    if phone is not None:
+        ctx.run(set_phone_request, phone)
+    t = threading.Thread(target=ctx.run, args=(target, *args), daemon=True, name=name)
+    t.start()
+    return t
+
+
+def _remote_of(entry: Dict) -> str:
+    """The other computer a model runs on, "" for a model of this PC. Ollama says it in remote_host/remote_model."""
+    if not isinstance(entry, dict) or not (entry.get("remote_host") or entry.get("remote_model")):
+        return ""
+    url = str(entry.get("remote_host") or "")
+    host = (urlparse(url if "://" in url else f"//{url}").hostname or "ollama.com").lower()
+    return "" if classify(host) == "this_pc" else host
+
+
+def _model_key(name: str) -> str:
+    n = (name or "").strip().lower()
+    for prefix in ("registry.ollama.ai/", "library/"):
+        n = n.removeprefix(prefix)
+    return n if ":" in n.split("/")[-1] else n + ":latest"
+
+
+def model_host(name: str, ask_now: bool = False) -> str:
+    """The other computer a model of the local Ollama runs on ("ollama.com"), or "" when it runs on this PC. The name
+    alone does not say it: a cloud model can have any name (ollama cp), so Ollama is asked. Where it matters (ask_now,
+    fully offline, a phone) it is asked each time, and ModelHostUnknown is raised when it does not say."""
+    if not (name or "").strip():
+        return ""
+    if is_cloud_model(name):
+        return "ollama.com"
+    from app.core.config import settings
+    base, key = settings.OLLAMA_BASE_URL, _model_key(name)
+    fresh = ask_now or is_offline() or is_phone_request()
+    with _lock:
+        known = dict(_models)
+    if fresh or known["base"] != base or time.monotonic() - known["at"] > MODELS_SECONDS:
+        try:
+            resp = get(f"{base}/api/tags", feature="ollama", timeout=10)
+            if resp.status_code != 200:
+                raise ValueError(f"HTTP {resp.status_code}")
+            hosts = {_model_key(m.get("name") or m.get("model") or ""): _remote_of(m)
+                     for m in resp.json().get("models", []) if isinstance(m, dict)}
+            known = {"at": time.monotonic(), "base": base, "hosts": hosts}
+            with _lock:
+                _models.update(known)
+        except Exception:   # not fresh: the request itself says that Ollama does not answer
+            known = {"hosts": {}}
+    if key in known["hosts"]:
+        return known["hosts"][key]
+    if not fresh:
+        return ""
+    try:   # a spelling the list does not have: Ollama resolves it
+        resp = post(f"{base}/api/show", feature="ollama", json={"model": name}, timeout=10)
+        if resp.status_code == 404:
+            return ""   # Ollama does not have it, so it does not run it either
+        answer = resp.json()
+        if resp.status_code != 200 or not isinstance(answer, dict):
+            raise ValueError(f"HTTP {resp.status_code}")
+        return _remote_of(answer)
+    except Exception as e:
+        raise ModelHostUnknown(f"Ollama did not say where the model '{name}' runs ({type(e).__name__}).") from e
+
+
 def check_model(name: str) -> None:
     """Called before a model is used: a cloud model is a connection to the internet and obeys the offline switch."""
-    if not is_cloud_model(name):
+    host = model_host(name)
+    if not host:
         return
+    if is_phone_request():
+        record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="question from a paired phone")
+        raise CloudModelOnPhone(host, "ollama_cloud_model")
     if is_offline():
-        record("ollama_cloud_model", "ollama.com", scheme="https", outcome="blocked", error="offline mode")
-        raise OfflineBlocked("ollama.com", "ollama_cloud_model")
-    record("ollama_cloud_model", "ollama.com", scheme="https", via="local Ollama", bytes_out=None)
+        record("ollama_cloud_model", host, scheme="https", outcome="blocked", error="offline mode")
+        raise OfflineBlocked(host, "ollama_cloud_model")
+    record("ollama_cloud_model", host, scheme="https", via="local Ollama", bytes_out=None)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -562,6 +774,16 @@ def _guarded_getaddrinfo(host, *args, **kwargs):
     return result
 
 
+def _guarded_byname(real):
+    def lookup(host):
+        name = host.decode() if isinstance(host, bytes) else host
+        if is_offline() and classify(str(name)) != "this_pc":
+            _guarded_getaddrinfo(name, None)     # refused, and recorded, like every other lookup
+        return real(host)
+    return lookup
+
+
+_real_byname = {n: getattr(socket, n) for n in ("gethostbyname", "gethostbyname_ex")}
 _installed = False
 
 
@@ -573,6 +795,8 @@ def install() -> None:
     socket.socket.connect = _guarded_connect
     socket.socket.connect_ex = _guarded_connect_ex
     socket.getaddrinfo = _guarded_getaddrinfo
+    for n, real in _real_byname.items():
+        setattr(socket, n, _guarded_byname(real))
     _installed = True
 
 
@@ -581,4 +805,6 @@ def uninstall() -> None:
     socket.socket.connect = _real_connect
     socket.socket.connect_ex = _real_connect_ex
     socket.getaddrinfo = _real_getaddrinfo
+    for n, real in _real_byname.items():
+        setattr(socket, n, real)
     _installed = False

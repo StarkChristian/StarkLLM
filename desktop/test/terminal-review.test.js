@@ -45,12 +45,10 @@ test('the internet: .NET downloads count, a folder named .ssh does not', () => {
   assert.equal(classifyCommand('ssh user@host', L).network, true);
 });
 
-test('git output with file contents is asked, not run by itself', () => {
-  for (const c of ['git show HEAD:.env', 'git log -p', 'git log --patch', 'git show HEAD:src/a.js']) {
+test('git output is asked, not run by itself', () => {
+  for (const c of ['git show HEAD:.env', 'git log -p', 'git log --patch', 'git show HEAD:src/a.js', 'git log --oneline -5', 'git show --stat HEAD']) {
     assert.ok(!classifyCommand(c, L).readOnly, c);
   }
-  assert.equal(classifyCommand('git log --oneline -5', L).readOnly, true);
-  assert.equal(classifyCommand('git show --stat HEAD', L).readOnly, true);
 });
 
 test('other names of secret files: streams and short names (file paths of read_file and write_file)', () => {

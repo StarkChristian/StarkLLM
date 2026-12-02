@@ -18,6 +18,7 @@
 const { app, BrowserWindow, WebContentsView, ipcMain: barIpc, session, dialog, Notification, shell, Menu, clipboard, safeStorage } = require('electron');
 const fs = require('fs');
 const os = require('os');
+const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { runTask } = require('./webtask-core');
@@ -26,12 +27,24 @@ const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const { PAGE_SCRIPT } = require('./webtask-page');
-const { getShared } = require('./netguard');
+const { createHold } = require('./webtask-effect');
+const { ruleFor, plainHost } = require('./webtask-rules');
+const { modelHost, remoteOf } = require('./model-host');
+const { getShared, isLocalTarget } = require('./netguard');
 const { featureOn } = require('./platform-features');
 const { t, language } = require('./i18n');
 
-const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
+const { onThisPc } = require('./local-address');
+const { system32, withoutFolderInPath } = require('./programs');
+const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false });
 const PARTITION = 'persist:starkllm-web';
+// scheduled runs have a storage of their own, kept nowhere: none of the user's sign-ins, unless the user allowed it for a
+// schedule
+const SCHEDULED_PARTITION = 'starkllm-web-scheduled';
+// the world of the page reader (webtask-page.js) inside a page: the page's own scripts cannot see or change it
+const READER_WORLD = 1077;
+// names are looked up only for what is opened, not for links that are merely there
+if (app && app.commandLine) app.commandLine.appendSwitch('dns-prefetch-disable');
 const START_PAGE = 'https://duckduckgo.com/';
 // the interface languages; a task is answered in its own language when that can be told (task-language.js, §53)
 const LANGUAGE_NAMES = { en: 'English', de: 'German', es: 'Spanish', fr: 'French', it: 'Italian', tr: 'Turkish', ar: 'Arabic', fa: 'Persian', zh: 'Chinese', ja: 'Japanese' };
@@ -45,12 +58,25 @@ const running = new Set(); // child processes of commands that run now
 let backgroundRun = false; // a scheduled task runs in a hidden window
 let userStarting = false; // the user's own task is starting: no scheduled run begins meanwhile
 const pending = new Map(); // question id -> resolve
+const nativeQuestions = new Map(); // question id -> { type, folder, ...what is shown, asking } (a command, a file that runs)
+const foldersOfThisRun = new Set(); // chosen in the folder dialog, or confirmed natively, since StarkLLM started
 // "Stop" (or closing the window) and no end after this long: a second "Stop" lets the run go (the chat's own wait)
 const STOP_GRACE_MS = 4000; // a little under the chat's own wait (WEB_TASK_STOP_GRACE_MS), so its second stop counts
-let sessionReady = false;
+const sessionsReady = new Map(); // partition -> its session
+const hold = createHold(); // requests that wait for the user's yes
+const notSent = new Set(); // addresses of refused requests: no "could not be opened" page for them
+const foundLocal = new Set(); // hosts whose address turned out to be this PC or the home network (netguard.js)
+let leftSite = ''; // a site the rules do not allow, that the task was about to load
+let lastTaskPrivate = false; // the last task read files of the user or pages of a signed-in site
+const cloudAllowed = new Set(); // cloud models the user allowed for web tasks, since StarkLLM started
 
 function hostOf(url) {
-  try { return new URL(url).hostname; } catch (e) { return ''; }
+  try { return plainHost(new URL(url).hostname); } catch (e) { return ''; }
+}
+
+// a host of a test of this program itself (never in an installed StarkLLM)
+function testHost(host) {
+  return !app.isPackaged && String(process.env.STARKLLM_WEBTASK_TEST_HOSTS || '').split(',').includes(host);
 }
 
 function isWeb(url) {
@@ -159,15 +185,60 @@ function onDownload(event, item, wc) {
   return undefined;
 }
 
-function prepareSession() {
-  const ses = session.fromPartition(PARTITION);
-  if (sessionReady) return ses;
-  sessionReady = true;
-  getShared().attachSession(ses, { feature: 'web_task', blockLocal: true });
+// the page a task (not paused) works on now, by the number of its web contents
+function taskContents() {
+  if (!current || current.signal.paused || current.signal.stopped) return -1;
+  if (current.scheduled) return bgWin && !bgWin.isDestroyed() ? bgWin.webContents.id : -1;
+  const wc = current.tabId != null ? viewOf(current.tabId) : null;
+  return wc ? wc.id : -1;
+}
+
+// a page or a frame of a site the user's rules block: not loaded at all while a task works there
+function refuseFrame(details) {
+  if (details.resourceType !== 'mainFrame' && details.resourceType !== 'subFrame') return false;
+  if (details.webContentsId === undefined || details.webContentsId !== taskContents()) return false;
+  const host = hostOf(details.url);
+  if (ruleFor(readRules(), host) !== 'block') return false;
+  if (details.resourceType === 'mainFrame') { leftSite = host; remember(details.url); }
+  return true;
+}
+
+function remember(url) {
+  if (notSent.size > 200) notSent.clear();
+  notSent.add(String(url));
+}
+
+function prepareSession(partition = PARTITION) {
+  const ses = session.fromPartition(partition);
+  if (sessionsReady.has(partition)) return ses;
+  sessionsReady.set(partition, ses);
+  getShared().attachSession(ses, {
+    feature: 'web_task',
+    blockLocal: true,
+    allowLocal: testHost,
+    found: (details, late) => {
+      if (foundLocal.size > 500) foundLocal.clear();
+      foundLocal.add(hostOf(details.url));
+      if (late) leaveLocal(details);
+    },
+    refuse: refuseFrame,
+    hold: (details) => {
+      const held = hold.check(details);
+      return held ? held.then((yes) => { if (!yes) remember(details.url); return yes; }) : null;
+    },
+  });
   ses.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   ses.setPermissionCheckHandler(() => false);
   ses.on('will-download', onDownload);
+  if (getShared().isOffline()) cutOff(ses);
   return ses;
+}
+
+// fully offline: nothing of this session reaches a network, also what does not pass the request rules (WebTransport, a
+// worker, a connection that is already open)
+function cutOff(ses) {
+  try { if (ses.enableNetworkEmulation) ses.enableNetworkEmulation({ offline: true }); } catch (e) { /* the request rules hold */ }
+  try { if (ses.closeAllConnections) ses.closeAllConnections().catch(() => {}); } catch (e) { /* closed with the pages */ }
 }
 
 // A link with target="_blank" or a window.open() of the page while a task works there (2.5.0 acceptance test:
@@ -335,8 +406,11 @@ async function userTakesOver() {
     current.signal.paused = true;
     sendBar();
   }
+  // the model's answer would be for a page that is the user's now
+  if (current.abortCall) current.abortCall();
+  // nothing is pressed or typed any more (electronBrowser looks before each press); the step that began ends
   const until = Date.now() + 15000;
-  while (current && !current.atPause && !current.signal.stopped && Date.now() < until) await sleep(100);
+  while (current && !current.atPause && !pending.size && !current.signal.stopped && Date.now() < until) await sleep(100);
 }
 
 // the user acts on this tab (navigates it): a task working there waits
@@ -349,20 +423,50 @@ async function userLeavesTask() {
   if (current && !current.scheduled && tabs.active === current.tabId && taskWorksIn(current.tabId)) await userTakesOver();
 }
 
+// a page of StarkLLM itself: a title, a sentence and the address it is about
+function messagePage(title, text, url) {
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<!doctype html><meta charset="utf-8"><title>${esc(title)}</title>`
+    + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#1c2230;background:#f3f4f8">'
+    + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5b6478;word-break:break-all">${esc(url)}</p>`;
+}
+
+const localWords = () => t('StarkLLM\'s browser does not open pages of this PC or your home network (for example your router).');
+
+// An answer from this PC or the home network had already begun when its address showed (a public name that leads
+// there the second time): the page does not stay, whatever part of it asked; the same page as for a local address.
+function leaveLocal(details) {
+  const wc = details && details.webContents;
+  if (!wc || wc.isDestroyed()) return;
+  const url = details.resourceType === 'mainFrame' ? details.url : wc.getURL();
+  try { wc.stop(); } catch (e) { /* nothing was loading */ }
+  for (const v of views.values()) if (v.view.webContents === wc) v.failedUrl = url;
+  wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(messagePage(t('Not opened'), localWords(), url))}`).catch(() => {});
+}
+
+// what every page of this browser gets: no way around the request rules, and the reader in its own world from the start
+// (it notes which fields the user types into, so that those are not read)
+function guardPage(wc) {
+  try { wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp'); } catch (e) { /* as it is */ }
+  wc.on('dom-ready', () => { if (isWeb(wc.getURL())) wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code: PAGE_SCRIPT }]).catch(() => {}); });
+  const id = wc.id;
+  wc.once('destroyed', () => hold.forget(id));
+}
+
 function setupPage(view, id) {
   const wc = view.webContents;
+  guardPage(wc);
   for (const e of ['did-navigate', 'did-navigate-in-page', 'did-start-loading', 'did-stop-loading', 'page-title-updated']) wc.on(e, () => sendBar());
   wc.on('did-fail-load', (_event, code, _desc, url, isMainFrame) => {
     if (!isMainFrame || code === -3 || !isWeb(url)) return;   // -3: the user or a new address stopped it
+    if (notSent.delete(url)) return; // the user's own no: the page before stays
     const offline = getShared().isOffline();
-    const local = !offline && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(hostOf(url));
+    // also a public name whose address is this PC or the home network (found by the network layer)
+    const local = !offline && (isLocalTarget(hostOf(url)) || foundLocal.has(hostOf(url)));
     const text = offline ? t('StarkLLM is fully offline: web pages are not opened.')
-      : local ? t('StarkLLM\'s browser does not open pages of this PC or your home network (for example your router).')
+      : local ? localWords()
         : t('This page could not be opened.');
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    const html = `<!doctype html><meta charset="utf-8"><title>${esc(t('Not opened'))}</title>`
-      + '<body style="font:15px Segoe UI,system-ui,sans-serif;margin:48px;color:#1c2230;background:#f3f4f8">'
-      + `<h2 style="margin:0 0 12px">${esc(t('Not opened'))}</h2><p>${esc(text)}</p><p style="color:#5b6478;word-break:break-all">${esc(url)}</p>`;
+    const html = messagePage(t('Not opened'), text, url);
     const v = views.get(id);
     if (v) v.failedUrl = url;
     wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`).catch(() => {});
@@ -675,6 +779,7 @@ function openWindow() {
     }
     for (const resolve of pending.values()) resolve({ ok: false });
     pending.clear();
+    nativeQuestions.clear();
     saveProfile();
   });
   return win;
@@ -713,10 +818,8 @@ async function inPage(wc, expression, ms = 10000) {
   let timer;
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('the page did not answer')), ms); });
   try {
-    return await Promise.race([
-      wc.executeJavaScript(PAGE_SCRIPT, false).then(() => wc.executeJavaScript(expression, false)),
-      limit,
-    ]);
+    const run = (code) => wc.executeJavaScriptInIsolatedWorld(READER_WORLD, [{ code }], false);
+    return await Promise.race([run(PAGE_SCRIPT).then(() => run(expression)), limit]);
   } finally {
     clearTimeout(timer);
   }
@@ -725,16 +828,18 @@ async function inPage(wc, expression, ms = 10000) {
 // A hidden window of its own for a scheduled run: the same storage as the web-task window, never shown, closed after
 // the run. The user's own window (if open) is not touched.
 let bgWin = null;
+let bgPartition = SCHEDULED_PARTITION; // PARTITION (with the user's sign-ins) only when the user allowed it for the schedule
 function openBackgroundWindow() {
   if (bgWin && !bgWin.isDestroyed()) return bgWin;
-  prepareSession();
+  prepareSession(bgPartition);
   bgWin = new BrowserWindow({
     width: 1180,
     height: 860,
     show: false,
-    webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { partition: bgPartition, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
   });
   const wc = bgWin.webContents;
+  guardPage(wc);
   wc.setWindowOpenHandler(openHereHandler(wc));
   wc.on('will-navigate', (event, url) => { if (!isWeb(url)) event.preventDefault(); });
   bgWin.on('closed', () => { bgWin = null; });
@@ -757,7 +862,13 @@ function electronBrowser(getWindow = null) {
       const wc = current && current.tabId != null ? viewOf(current.tabId) : null;
       return Boolean(wc && isWeb(wc.getURL()));
     },
-    async open(url) {
+    // the address as the browser knows it, not as the page says
+    address: () => {
+      const wc = hidden ? (bgWin && !bgWin.isDestroyed() ? bgWin.webContents : null) : (current && current.tabId != null ? viewOf(current.tabId) : null);
+      return wc && isWeb(wc.getURL()) ? wc.getURL() : '';
+    },
+    async open(url, { stop = () => false } = {}) {
+      if (stop()) return;
       const wc = w();
       if (!hidden && win && !win.isVisible()) win.show();
       await wc.loadURL(url).catch((e) => {
@@ -771,52 +882,122 @@ function electronBrowser(getWindow = null) {
       });
       await settle(wc);
     },
-    async snapshot() { return inPage(w(), 'window.__starkllm.snapshot()'); },
-    async click(i) {
+    async snapshot(opts = {}) {
       const wc = w();
+      const o = JSON.stringify({ strict: Boolean(opts.strict), mine: (opts.mine || []).slice(-40) });
+      let s;
+      let url;
+      for (let k = 0; k < 3; k++) {
+        url = wc.getURL();
+        s = await inPage(wc, `window.__starkllm.snapshot(${o})`);
+        if (wc.getURL() === url) break;
+      }
+      const blocked = leftSite;
+      leftSite = '';
+      return { ...s, url, ...(blocked ? { blocked } : {}) };
+    },
+    async click(i, acts = {}) {
+      const wc = w();
+      const stop = acts.stop || (() => false);
+      const opts = JSON.stringify({ strict: Boolean(acts.strict) });
+      if (stop()) return { stopped: 'taken' };
       const r = await inPage(wc, `window.__starkllm.rect(${Number(i)})`);
       if (!r) throw new Error('the element is no longer on the page');
       await sleep(150); // scrolling into view
-      const h = await inPage(wc, `window.__starkllm.hit(${Number(i)})`);
-      const before = wc.getURL();
+      // a page that counts as hidden (its window covered or minimised) gets no mouse buttons
+      if (wc.backgroundThrottling) { wc.setBackgroundThrottling(false); await sleep(150); }
       const link = await inPage(wc, `window.__starkllm.linkOf(${Number(i)})`).catch(() => null);
-      if (h && h.ok) {
-        // the page reader measures in CSS pixels; a zoomed tab needs window pixels
-        const { x, y } = browser.pointOf(h, wc.getZoomFactor());
-        wc.sendInputEvent({ type: 'mouseMove', x, y });
-        wc.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
-        wc.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
-      } else {
-        // something else is at that point (a banner, a page still scrolling): click the element itself
-        if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) throw new Error('the element is no longer on the page');
-      }
-      await settle(wc);
-      // a link that the click did not follow (MSI §43: the page stayed where it was): click it inside the page
-      if (link && h && h.ok && !wc.isDestroyed() && wc.getURL() === before
-          && (await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`).catch(() => false))) {
+      await inPage(wc, 'window.__starkllm.armClick()');
+      const before = wc.getURL();
+      // the last look: what is there now, and what a press at that point reaches
+      const h = await inPage(wc, `window.__starkllm.hit(${Number(i)}, ${opts})`);
+      if (!h) throw new Error('the element is no longer on the page');
+      if (wc.getURL() !== before) return { stopped: 'changed' };
+      if (h.frame) return { stopped: 'frame', now: h.now };
+      const bad = acts.verify ? acts.verify(h.now, h.pressed) : null;
+      if (bad) return { stopped: bad.stop, now: bad.now };
+      if (stop()) return { stopped: 'taken' };
+      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(before), level: acts.effectLevel || 'all', pays: acts.pays, wide: acts.wide, decide: acts.effect }) : null;
+      try {
+        if (h.ok) {
+          // the page reader measures in CSS pixels; a zoomed tab needs window pixels
+          const { x, y } = browser.pointOf(h, wc.getZoomFactor());
+          wc.sendInputEvent({ type: 'mouseMove', x, y });
+          wc.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
+          wc.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });
+        } else if (!(await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`))) {
+          // something else is at that point (a banner, a page still scrolling): the element itself was clicked, if it is there
+          throw new Error('the element is no longer on the page');
+        }
         await settle(wc);
+        const held = step ? await step.settled() : { asked: false, refused: false };
+        if (held.refused) return { refused: true };
+        if (held.asked) { await settle(wc); return { done: true }; }
+        // a link that the click did not follow (MSI §43: the page stayed where it was): click it inside the page
+        if (link && h.ok && !h.pressed && !wc.isDestroyed() && wc.getURL() === before && !stop()
+            && (await inPage(wc, `window.__starkllm.clickHere(${Number(i)})`).catch(() => false))) {
+          await settle(wc);
+          if (step && (await step.settled()).refused) return { refused: true };
+        } else if (h.ok && !wc.isDestroyed() && wc.getURL() === before
+            && (await inPage(wc, 'window.__starkllm.clickArrived()').catch(() => null)) === false) {
+          // never report a click that did not happen
+          throw Object.assign(new Error('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised'), { code: 'CLICK_LOST' });
+        }
+      } finally {
+        if (step) step.end();
       }
-      return r;
+      return { done: true };
     },
     async focusInfo(i) { return inPage(w(), `window.__starkllm.focusField(${Number(i)})`); },
-    async type(i, text, enter) {
+    async type(i, text, enter, acts = {}) {
       const wc = w();
+      const stop = acts.stop || (() => false);
+      if (stop()) return { stopped: 'taken' };
       const info = await inPage(wc, `window.__starkllm.focusField(${Number(i)})`);
       if (!info) throw new Error('the field is no longer on the page');
-      wc.insertText(String(text));
-      if (enter) {
-        wc.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' });
-        wc.sendInputEvent({ type: 'char', keyCode: '\r' });
-        wc.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' });
+      const bad = acts.verify ? acts.verify(info) : '';
+      if (bad || info.focused === false) return { stopped: bad || 'changed' };
+      if (stop()) return { stopped: 'taken' };
+      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
+      try {
+        await wc.insertText(String(text));
+        await inPage(wc, `window.__starkllm.wrote(${Number(i)})`).catch(() => {});
+        if (enter) {
+          if (stop()) return { stopped: 'taken' };
+          if (!(await inPage(wc, `window.__starkllm.inField(${Number(i)})`))) return { stopped: 'changed' };
+          if (stop()) return { stopped: 'taken' };
+          wc.sendInputEvent({ type: 'keyDown', keyCode: 'Enter' });
+          wc.sendInputEvent({ type: 'char', keyCode: '\r' });
+          wc.sendInputEvent({ type: 'keyUp', keyCode: 'Enter' });
+        }
+        await settle(wc);
+        const held = step ? await step.settled() : { asked: false, refused: false };
+        if (held.refused) return { refused: true };
+        if (held.asked) await settle(wc);
+      } finally {
+        if (step) step.end();
       }
-      await settle(wc);
       return info;
     },
-    async select(i, option) {
+    async select(i, option, acts = {}) {
       const wc = w();
-      const v = await inPage(wc, `window.__starkllm.choose(${Number(i)}, ${JSON.stringify(String(option))})`);
-      await settle(wc);
-      return v;
+      const stop = acts.stop || (() => false);
+      if (stop()) return { stopped: 'taken' };
+      const now = await inPage(wc, `window.__starkllm.facts(${Number(i)})`);
+      if (!now) throw new Error('the element is no longer on the page');
+      const bad = acts.verify ? acts.verify(now) : '';
+      if (bad) return { stopped: bad, now };
+      const step = acts.effect ? hold.begin({ wcId: wc.id, host: hostOf(wc.getURL()), level: acts.effectLevel || 'all', pays: acts.pays, decide: acts.effect }) : null;
+      try {
+        const chosen = await inPage(wc, `window.__starkllm.choose(${Number(i)}, ${JSON.stringify(String(option))})`);
+        await settle(wc);
+        const held = step ? await step.settled() : { asked: false, refused: false };
+        if (held.refused) return { refused: true };
+        if (held.asked) await settle(wc);
+        return { chosen };
+      } finally {
+        if (step) step.end();
+      }
     },
     async scroll(dir) { const wc = w(); await inPage(wc, `window.__starkllm.scrollPage(${JSON.stringify(dir)})`); await sleep(400); },
     async back() {
@@ -824,7 +1005,7 @@ function electronBrowser(getWindow = null) {
       const h = wc.navigationHistory;
       if (h && h.canGoBack()) { h.goBack(); await settle(wc); }
     },
-    async read() { return inPage(w(), 'window.__starkllm.read()'); },
+    async read(opts = {}) { return inPage(w(), `window.__starkllm.read(${JSON.stringify({ strict: Boolean(opts.strict) })})`); },
     // a site the rules do not allow: back to the page before, or an empty page
     async leave() {
       const wc = w();
@@ -851,7 +1032,7 @@ function readRules() {
 }
 
 function writeRule(host, rule) {
-  const h = String(host || '').toLowerCase().trim();
+  const h = plainHost(String(host || '').trim());
   if (!/^[a-z0-9.-]{1,253}$/.test(h)) return false;
   const rules = readRules();
   if (rule === 'allow' || rule === 'block') rules[h] = rule;
@@ -881,22 +1062,29 @@ function unsuitableFolder(dir) {
   const norm = (x) => path.resolve(x).toLowerCase().replace(/[\\/]+$/, '');
   if (path.parse(d).root === d || norm(d) === norm(path.parse(d).root)) return 'drive';
   const home = os.homedir();
-  const system = [home, path.join(home, 'Desktop'), path.join(home, 'Documents'), path.join(home, 'Downloads'), app.getPath('userData'),
+  const system = [home, path.dirname(home), path.join(home, 'Desktop'), path.join(home, 'Documents'), path.join(home, 'Downloads'), app.getPath('userData'),
     process.env.WINDIR, process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.ProgramData, process.env.APPDATA, process.env.LOCALAPPDATA,
     '/etc', '/usr', '/bin', '/var', '/System', '/Library', '/Applications'].filter(Boolean);
   if (system.some((s) => norm(s) === norm(d))) return 'system';
-  if ([process.env.WINDIR, process.env.ProgramFiles, process.env['ProgramFiles(x86)'], app.getPath('userData')].filter(Boolean)
+  // also: StarkLLM's own program and engine, keys of other programs, what starts with Windows
+  const own = app.isPackaged ? [path.dirname(process.execPath), process.resourcesPath, engineBase()] : [];
+  const keys = ['.ssh', '.gnupg', '.aws', '.azure', '.kube'].map((x) => path.join(home, x));
+  const start = process.env.APPDATA ? [path.join(process.env.APPDATA, 'Microsoft', 'Windows', 'Start Menu')] : [];
+  if ([process.env.WINDIR, process.env.ProgramFiles, process.env['ProgramFiles(x86)'], app.getPath('userData'), ...own, ...keys, ...start].filter(Boolean)
     .some((s) => (norm(d) + path.sep).startsWith(norm(s) + path.sep))) return 'system';
   return '';
 }
 
 // commands get the user's environment without secrets (tokens, keys, passwords) and without StarkLLM's own settings
-function commandEnv() {
-  const env = {};
+function commandEnv(folder) {
+  let env = {};
   for (const [k, v] of Object.entries(process.env)) {
     if (/token|secret|passw|pwd$|api_?key|private|credential|^starkllm|^electron|^npm_config_.*auth|^aws_|^azure_|^gh_|^github_/i.test(k)) continue;
     env[k] = v;
   }
+  // programs are looked up outside the project folder
+  env = withoutFolderInPath(env, folder);
+  env.NoDefaultCurrentDirectoryInExePath = '1';
   env.GIT_PAGER = 'cat';
   env.PAGER = 'cat';
   env.GIT_TERMINAL_PROMPT = '0';
@@ -908,7 +1096,7 @@ function commandEnv() {
 
 function killTree(child) {
   if (!child || child.exitCode !== null) return;
-  if (process.platform === 'win32') execFile('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
+  if (process.platform === 'win32') execFile(system32('taskkill'), ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }, () => {});
   else { try { process.kill(-child.pid, 'SIGKILL'); } catch (e) { try { child.kill('SIGKILL'); } catch (err) { /* gone */ } } }
 }
 
@@ -919,10 +1107,10 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
   return new Promise((resolve) => {
     const win32 = process.platform === 'win32';
     const child = win32
-      ? spawn('powershell.exe', ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
+      ? spawn(system32('powershell'), ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
         `[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; $ProgressPreference = 'SilentlyContinue'; ${command}`],
-      { cwd, env: commandEnv(), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-      : spawn('bash', ['-c', command], { cwd, env: commandEnv(), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      { cwd, env: commandEnv(cwd), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+      : spawn('bash', ['-c', command], { cwd, env: commandEnv(cwd), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
     running.add(child);
     let out = '';
     const add = (b) => { if (out.length < 400000) out += b.toString('utf8'); };
@@ -947,22 +1135,48 @@ function stopCommands() {
 }
 
 // The local AI model (Ollama on this PC). Recorded by the network layer like every connection of the app.
-function ollamaChat(model, abortSignal) {
+// run: the task the call is for: "Stop" and "Take over" end a call that runs (run.abortCall).
+function ollamaChat(model, run, { cloud = false } = {}) {
   const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) chooses the next step of a web task');
   return async (messages, tools) => {
-    const res = await post(OLLAMA_URL + '/api/chat', {
-      method: 'POST',
-      signal: abortSignal,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, tools, stream: false, think: false, options: { num_ctx: 16384, temperature: 0.1 } }),
-    });
-    if (!res.ok) {
-      const detail = await res.text().catch(() => '');
-      throw new Error(`Ollama ${res.status}: ${detail.slice(0, 200)}`);
+    const abort = new AbortController();
+    const stop = () => abort.abort();
+    run.abortCall = stop;
+    if (run.abort) run.abort.signal.addEventListener('abort', stop, { once: true });
+    try {
+      const res = await post(OLLAMA_URL + '/api/chat', {
+        method: 'POST',
+        signal: abort.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages, tools, stream: false, think: false, options: { num_ctx: 16384, temperature: 0.1 } }),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '');
+        throw new Error(`Ollama ${res.status}: ${detail.slice(0, 200)}`);
+      }
+      const j = await res.json();
+      if (!cloud && remoteOf(j)) throw new Error('The AI model does not run on this PC.');
+      return j.message || {};
+    } finally {
+      if (run.abort) run.abort.signal.removeEventListener('abort', stop);
+      if (run.abortCall === stop) run.abortCall = null;
     }
-    const j = await res.json();
-    return j.message || {};
   };
+}
+
+// '' for a model of this PC; otherwise why a task does not start with it. A cloud model only when the user said yes to it
+// in a question of the main process (confirm), never fully offline and never in a scheduled run.
+async function modelNotAllowed(model, confirm) {
+  const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says where the model of a web task runs');
+  const m = await modelHost({ model, post, baseUrl: OLLAMA_URL });
+  if (m.unknown) return { error: 'model-unknown' };
+  if (!m.host) return { error: '', cloud: false };
+  if (getShared().isOffline() || !confirm || !confirm.useCloudModel) return { error: 'cloud-model' };
+  if (cloudAllowed.has(model)) return { error: '', cloud: true };
+  if (!(await confirm.useCloudModel({ model, host: m.host }))) return { error: 'cancelled' };
+  if (getShared().isOffline()) return { error: 'cloud-model' };
+  cloudAllowed.add(model);
+  return { error: '', cloud: true };
 }
 
 // ── Scheduled web tasks (docs/roadmap-2026-12.md, R5; rules in schedule-core.js) ──
@@ -1003,19 +1217,23 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   if (!s) return { error: 'unknown' };
   if (current || userStarting) return { error: 'busy' };
   if (getShared().isOffline()) return { error: 'offline' };
+  const where = await modelNotAllowed(s.model, null);
+  if (where.error) return { error: where.error };
+  if (current || userStarting) return { error: 'busy' };
   const signal = { stopped: false, paused: false, untilResumed: async () => {}, resume: () => {} };
   const abort = new AbortController();
   current = { id: `sch-${s.id}`, signal, sender: null, scheduled: true, abort };
   backgroundRun = true;
+  bgPartition = s.signedIn === true ? PARTITION : SCHEDULED_PARTITION;
   let url = '';
   let result;
   try {
     const rules = readRules();
     const r = await runTask({
-      task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow), llm: ollamaChat(s.model, abort.signal),
+      task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow), llm: ollamaChat(s.model, current),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
-      siteRule: (host) => rules[host] || rules[host.replace(/^www\./, '')] || '', saveSiteRule: () => {},
-      maxSteps: 20, maxMinutes: 8,
+      siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
+      maxSteps: 20, maxMinutes: 8, lookOnly: true,
     });
     result = { status: r.status, answer: r.answer || r.error || '', url };
   } catch (e) {
@@ -1025,6 +1243,8 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
     backgroundRun = false;
     // the hidden window of the run is closed; a window the user has open stays
     closeBackgroundWindow();
+    const ses = sessionsReady.get(SCHEDULED_PARTITION);
+    if (ses && ses.clearStorageData) ses.clearStorageData().catch(() => {});
   }
   // a run that gave way to the user's own task, or ended with StarkLLM, is not recorded: it runs again later
   if (signal.preempted) return { error: 'preempted' };
@@ -1060,6 +1280,7 @@ function shutdown() {
     current.signal.stopped = true;
     current.signal.preempted = Boolean(current.scheduled);
     if (current.abort) current.abort.abort();
+    if (current.abortCall) current.abortCall();
     current.signal.resume();
   }
   stopCommands();
@@ -1080,7 +1301,9 @@ function startScheduler(log) {
 }
 
 // IPC for the chat page. fromApp(event) is the same check as for the other bridges: only StarkLLM's own page.
-function register(ipcMain, { fromApp, log = () => {} }) {
+function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
+  // a site that asks who the user is gets no certificate of Windows or macOS by itself (Electron would send the first one)
+  app.on('select-client-certificate', (event, _wc, _url, _list, callback) => { event.preventDefault(); callback(); });
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
@@ -1090,6 +1313,18 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     }
   };
 
+  // a folder of an earlier run: asked once in this run
+  async function folderConfirmed(folder) {
+    if (!readFolders().includes(folder) || unsuitableFolder(folder) || !fs.existsSync(folder)) return 'folder';
+    const real = fs.realpathSync(folder);
+    if (unsuitableFolder(real)) return 'folder';
+    if (foldersOfThisRun.has(real)) return '';
+    if (!confirm || !(await confirm.useFolder({ folder, real }))) return 'cancelled';
+    if (!fs.existsSync(folder) || fs.realpathSync(folder) !== real) return 'folder';
+    foldersOfThisRun.add(real);
+    return '';
+  }
+
   ipcMain.handle('webtask:start', allowed(async (event, opts = {}) => {
     const task = String(opts.task || '').trim().slice(0, 2000);
     const model = String(opts.model || '').trim();
@@ -1097,6 +1332,14 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     if (!featureOn('webTasks') || (opts.folder && !featureOn('terminal'))) return { error: 'not-on-mac' };
     if (!task) return { error: 'empty' };
     if (!model) return { error: 'no-model' };
+    if (current && !current.scheduled) return { error: 'busy' };
+    if (opts.folder) {
+      const why = await folderConfirmed(String(opts.folder));
+      if (why) return { error: why };
+    }
+    const where = await modelNotAllowed(model, confirm);
+    if (where.error) return { error: where.error };
+    if (current && !current.scheduled) return { error: 'busy' };
     if (current && current.scheduled) {
       userStarting = true; // the user's own task comes first
       try { await stopScheduledRun(); } finally { setTimeout(() => { userStarting = false; }, 2000); }
@@ -1106,12 +1349,14 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     let terminal = null;
     if (opts.folder) {
       const folder = String(opts.folder);
-      if (!readFolders().includes(folder) || unsuitableFolder(folder) || !fs.existsSync(folder)) return { error: 'folder' };
+      if (!fs.existsSync(folder) || !foldersOfThisRun.has(fs.realpathSync(folder))) return { error: 'folder' };
       terminal = createTerminal({ root: folder, fs, run: runCommand, offline: () => getShared().isOffline() });
     }
     // fully offline: without a project folder there is nothing to do; with one, the folder only (no browser)
     const offline = getShared().isOffline();
     if (offline && !terminal) return { error: 'offline' };
+    // a task with a project folder gets the browser only when the user switched the web task on as well
+    const browserOn = !offline && (!terminal || opts.browser === true);
     const id = `t${Date.now()}`;
     // pause: the loop waits before its next step until resume() (or stop) is called
     let wake = null;
@@ -1133,6 +1378,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     const ask = (question) => new Promise((resolve) => {
       const qid = `${id}-q${++q}`;
       pending.set(qid, resolve);
+      if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
       if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); }
       send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null });
@@ -1140,7 +1386,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     const language = taskLanguage(task) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
     const prev = opts.previous && typeof opts.previous === 'object'
-      ? { task: String(opts.previous.task || '').slice(0, 2000), answer: String(opts.previous.answer || '').slice(0, 4000) }
+      ? { task: String(opts.previous.task || '').slice(0, 2000), answer: String(opts.previous.answer || '').slice(0, 4000), private: lastTaskPrivate }
       : null;
     // each task works in a tab of its own (made when it opens its first page); a follow-up goes on in the tab of the
     // task before, if it is still open. A new task does not see the page of an earlier one.
@@ -1152,10 +1398,11 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    runTask({ task, language, browser: electronBrowser(), llm: ollamaChat(model), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
-      siteRule: (host) => rules[host] || rules[host.replace(/^www\./, '')] || '',
+    runTask({ task, language, browser: electronBrowser(), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+      siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
-      terminal, browserOn: !offline })
+      terminal, browserOn, offline })
+      .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {
         // a run that was let go by a second "Stop" (see webtask:stop) leaves the task after it alone
@@ -1166,6 +1413,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
           current = null;
           for (const resolve of pending.values()) resolve({ ok: false });
           pending.clear();
+          nativeQuestions.clear();
         }
         send({ type: 'ended' });
         log(`web task ${id} ended`);
@@ -1174,10 +1422,29 @@ function register(ipcMain, { fromApp, log = () => {} }) {
   }));
 
   ipcMain.handle('webtask:reply', allowed(async (_event, qid, answer = {}) => {
-    const resolve = pending.get(String(qid));
+    const id = String(qid);
+    const resolve = pending.get(id);
     if (!resolve) return { error: 'unknown' };
-    pending.delete(String(qid));
-    resolve({ ok: Boolean(answer.ok), text: String(answer.text || '').slice(0, 1000), remember: Boolean(answer.remember) });
+    let ok = Boolean(answer.ok);
+    // a command, and a change of a file that runs or decides what runs, only after the yes in a dialog of the main
+    // process, which shows exactly this
+    const q = nativeQuestions.get(id);
+    if (q && ok) {
+      if (q.asking) return { error: 'busy' };
+      q.asking = true;
+      const wanted = () => pending.get(id) === resolve;
+      const again = Boolean(answer.remember) && !q.deletes;
+      try {
+        ok = confirm ? (await confirm[q.type === 'command' ? 'runCommand' : 'changeFile']({ ...q, again }, wanted)) === true : false;
+      } catch (e) {
+        q.asking = false; // no answer was given: the question stays
+        return { error: 'busy' };
+      }
+      if (!wanted()) return { error: 'unknown' }; // the task was stopped meanwhile
+    }
+    nativeQuestions.delete(id);
+    pending.delete(id);
+    resolve({ ok, text: String(answer.text || '').slice(0, 1000), remember: ok && Boolean(answer.remember) });
     return { ok: true };
   }));
 
@@ -1192,6 +1459,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     if (why) return { error: 'unsuitable', why };
     const folders = [folder, ...readFolders().filter((f) => f !== folder)].slice(0, 10);
     fs.writeFileSync(foldersFile(), JSON.stringify(folders, null, 1));
+    foldersOfThisRun.add(fs.realpathSync(folder));
     return { ok: true, folder, name: path.basename(folder) };
   }));
 
@@ -1214,9 +1482,20 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     if (list.length >= schedule.MAX_SCHEDULES) return { error: 'too-many' };
     const s = schedule.makeSchedule(opts);
     if (!s) return { error: 'invalid' };
-    writeSchedules([...list, s]);
+    const where = await modelNotAllowed(s.model, null);
+    if (where.error) return { error: where.error };
+    if (s.signedIn && !(confirm && confirm.useSignIns && await confirm.useSignIns({ task: s.task }))) return { error: 'cancelled' };
+    writeSchedules([...readSchedules(), s].slice(0, schedule.MAX_SCHEDULES));
     scheduleChanged();
     return { ok: true, schedule: s };
+  }));
+  ipcMain.handle('webtask:schedule-signed-in', allowed(async (_event, id, on) => {
+    const one = readSchedules().find((x) => x.id === String(id));
+    if (!one) return { error: 'unknown' };
+    if (on === true && !(confirm && confirm.useSignIns && await confirm.useSignIns({ task: one.task }))) return { error: 'cancelled' };
+    writeSchedules(readSchedules().map((x) => (x.id === one.id ? { ...x, signedIn: on === true } : x)));
+    scheduleChanged();
+    return { ok: true };
   }));
   ipcMain.handle('webtask:schedule-enabled', allowed(async (_event, id, enabled) => {
     const list = readSchedules().map((x) => (x.id === String(id) ? { ...x, enabled: Boolean(enabled) } : x));
@@ -1242,8 +1521,8 @@ function register(ipcMain, { fromApp, log = () => {} }) {
   // the user takes over: the task waits after its current step; the window comes to the front
   ipcMain.handle('webtask:pause', allowed(async () => {
     if (!current) return { error: 'not-running' };
-    current.signal.paused = true;
     if (win && !win.isDestroyed()) { win.show(); win.focus(); }
+    await userTakesOver();
     return { ok: true };
   }));
 
@@ -1280,6 +1559,7 @@ function register(ipcMain, { fromApp, log = () => {} }) {
       stopCommands();
       for (const resolve of pending.values()) resolve({ ok: false });
       pending.clear();
+      nativeQuestions.clear();
       if (old.sender && !old.sender.isDestroyed()) old.sender.send('webtask:event', { id: old.id, type: 'ended' });
       sendBar();
       return { ok: true, forced: true };
@@ -1287,11 +1567,13 @@ function register(ipcMain, { fromApp, log = () => {} }) {
     if (current) {
       current.signal.stopped = true;
       current.signal.resume(); // a paused task ends too
+      if (current.abortCall) current.abortCall();
       if (!current.scheduled) current.stopAsked = current.stopAsked || Date.now();
     }
     stopCommands();
     for (const resolve of pending.values()) resolve({ ok: false });
     pending.clear();
+    nativeQuestions.clear();
     return { ok: true };
   }));
 
@@ -1313,9 +1595,28 @@ function stopForOffline() {
   if (current) {
     current.signal.stopped = true;
     current.signal.resume();
+    if (current.abort) current.abort.abort();
+    if (current.abortCall) current.abortCall();
   }
   stopCommands();
+  closeBackgroundWindow();
+  // the open pages end: what they keep open (a socket, a call) would go on sending
+  for (const [id, v] of views) {
+    const wc = v.view.webContents;
+    if (wc.isDestroyed() || !isWeb(wc.getURL())) continue;
+    v.failedUrl = wc.getURL();
+    wc.stop();
+    wc.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(messagePage(titleOfTab(id) || t('Not opened'), t('StarkLLM is fully offline: web pages are not opened.'), v.failedUrl))}`).catch(() => {});
+  }
+  for (const ses of sessionsReady.values()) cutOff(ses);
 }
 
-module.exports = { register, runCommand, stopForOffline, stopCommands, shutdown, PARTITION, readSchedules, unsuitableFolder: (d) => unsuitableFolder(d), addressOf, openHereHandler,
+// the switch is off again: the pages can be loaded again
+function setOffline(on) {
+  if (on) return stopForOffline();
+  for (const ses of sessionsReady.values()) { try { if (ses.disableNetworkEmulation) ses.disableNetworkEmulation(); } catch (e) { /* as it is */ } }
+  return undefined;
+}
+
+module.exports = { register, runCommand, stopForOffline, setOffline, electronBrowser, hold, SCHEDULED_PARTITION, stopCommands, shutdown, PARTITION, readSchedules, unsuitableFolder: (d) => unsuitableFolder(d), addressOf, openHereHandler,
   refreshBar: () => sendBar(), setAccount, saveProfile };

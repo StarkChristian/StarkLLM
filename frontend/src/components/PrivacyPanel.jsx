@@ -3,6 +3,7 @@ import { ShieldCheck, WifiOff, Download, Trash2, RefreshCw, AlertTriangle } from
 import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
+import { engineText } from '../utils/engineTexts';
 import { readOffline, setOffline, onOfflineChange, readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
 import { webTaskBridge } from '../utils/webTask';
 import ScheduledWebTasks from './ScheduledWebTasks';
@@ -124,7 +125,7 @@ export default function PrivacyPanel({ token }) {
   };
   const clear = async () => {
     if (!window.confirm(t('Delete the list of connections? This does not change anything else.'))) return;
-    await clearNetworkLog(token);
+    try { await clearNetworkLog(token); } catch (e) { window.alert(engineText(e.message)); }
     load();
   };
 
@@ -146,6 +147,7 @@ export default function PrivacyPanel({ token }) {
               ? t('On: nothing leaves this PC. No update check, no model downloads, no web search, no online AI providers, no live prices. Only the AI engine (Ollama) on this PC is used.')
               : t('Off: connections you turned on (updates, model downloads, web search, online providers, live prices) are allowed. They are listed below.')}
           </span>
+          {offline && <span className={styles.muted} style={{ display: 'block', marginTop: 4 }}>{t('Ollama, which runs the AI models, is a program of its own and can make connections that StarkLLM does not control. When StarkLLM starts Ollama while fully offline, it starts it in local only mode; an Ollama that runs already is left as it is.')}</span>}
         </div>
         {offline !== null && (
           <button type="button" role="switch" aria-checked={offline} aria-label={t('Fully offline')}

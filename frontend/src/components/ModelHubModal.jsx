@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
+import { engineText } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
@@ -113,7 +114,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to initiate pull: ${response.statusText}`);
+        const refused = response.status === 403 ? await response.json().catch(() => null) : null;
+        throw new Error((refused && engineText(refused.detail)) || `Failed to initiate pull: ${response.statusText}`);
       }
 
       const reader = response.body.getReader();
@@ -183,7 +185,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
         await loadData();
       } else {
         const err = await res.json();
-        toast.error(t('Delete failed: {error}', { error: err.detail || t('Unknown error') }));
+        toast.error(t('Delete failed: {error}', { error: engineText(err.detail) || t('Unknown error') }));
       }
     } catch (err) {
       console.error('Delete failed:', err);

@@ -1,7 +1,7 @@
 // The "fully offline" switch lives in the desktop app (netguard.js) and in the engine on this PC
 // (backend/app/core/netguard.py). The switch of the app sets both: the person at the desktop app owns this PC (like the
-// first-start question), so the engine accepts it with the key derived from its SECRET_KEY, the same key as the
-// desktop session (backend/app/api/auth.py, desktop_key; backend/app/api/privacy.py, /privacy/offline/desktop).
+// first-start question), so the engine accepts it as a request of the desktop app (engine-trust.js;
+// backend/app/core/app_auth.py; backend/app/api/privacy.py, /privacy/offline/desktop).
 //
 // One rule keeps the two equal: "offline" wins.
 //   on:  the app goes offline at once (cutting connections is always safe), then the engine is told.
@@ -9,25 +9,16 @@
 //        reached (not started yet, or not installed: the first start needs the internet to get it), the app goes
 //        online anyway, so nobody is locked out of the download; the page reconciles the two when the engine runs.
 // Whatever happens to the engine is in the returned state (engine, engineError), never silently dropped.
-const crypto = require('crypto');
+const { appRequest } = require('./engine-trust');
 
 const OFFLINE_PATH = '/api/v1/privacy/offline/desktop';
 
-function desktopKey(secret) {
-  return crypto.createHmac('sha256', secret).update('starkllm-desktop-session').digest('hex');
-}
-
 // -> { ok: true, offline } | { ok: false, reason: 'unreachable' | 'refused', status, error }
-async function setEngineOffline({ fetchFn, apiUrl, key, on, timeoutMs = 5000 }) {
+async function setEngineOffline({ fetchFn, apiUrl, secret, on, timeoutMs = 5000 }) {
   let res;
   try {
-    res = await fetchFn(`${apiUrl}${OFFLINE_PATH}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Desktop-Key': key },
-      body: JSON.stringify({ enabled: Boolean(on) }),
-      signal: AbortSignal.timeout(timeoutMs)
-    });
-  } catch (e) {
+    res = await appRequest({ apiUrl, secret, path: OFFLINE_PATH, method: 'PUT', body: { enabled: Boolean(on) }, fetchImpl: fetchFn, timeoutMs });
+  } catch (e) { // nothing answers, or not our engine
     return { ok: false, reason: 'unreachable', status: null, error: String((e && e.message) || e) };
   }
   let body = null;
@@ -68,4 +59,4 @@ async function safely(setEngine, on) {
   }
 }
 
-module.exports = { desktopKey, setEngineOffline, switchOffline, OFFLINE_PATH };
+module.exports = { setEngineOffline, switchOffline, OFFLINE_PATH };

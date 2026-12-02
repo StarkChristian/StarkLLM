@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from app.api.system import require_admin
+from app.core import netguard
 from app.core.config import settings
 from app.core.protection import ProtectionLocked, protection
 from app.db import models
@@ -26,7 +27,7 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 STATUS_FOR_CODE = {"wrong_passphrase": 403, "weak_passphrase": 400, "not_a_backup": 400, "damaged": 400,
-                   "mismatch": 400, "newer_version": 400, "busy": 409, "locked": 423, "locked_files": 409,
+                   "mismatch": 400, "newer_version": 400, "busy": 409, "locked": 423, "locked_files": 409, "migration": 500,
                    "unreadable": 400, "restore_pending": 409, "restore_incomplete": 409}
 
 
@@ -128,21 +129,28 @@ def _reopen_live_state(data_key_b64: Optional[str]):
     protection.clear_key()
     if data_key_b64:
         protection.set_key(base64.b64decode(data_key_b64))
+    failed = None
     if os.path.exists(backups.default_paths().database):
         # a backup of an older version has an older database: add what this version needs, as at every start
-        from app.db.schema import ensure_schema
+        from app.db.schema import SchemaFailed, ensure_schema
         from app.db.session import engine
-        ensure_schema(engine)
-        try:                                              # as at every start (main.py)
-            from sqlalchemy.orm import Session
-            from app.db.models import fill_missing_days
-            with Session(engine) as db:
-                fill_missing_days(db)
-        except Exception as e:
-            logger.warning("Could not fill the day of documents without one: %s", e)
+        try:
+            ensure_schema(engine)
+            try:                                              # as at every start (main.py)
+                from sqlalchemy.orm import Session
+                from app.db.models import fill_missing_days
+                with Session(engine) as db:
+                    fill_missing_days(db)
+            except Exception as e:
+                logger.warning("Could not fill the day of documents without one: %s", e)
+        except SchemaFailed as e:
+            logger.error("Restore: %s", e)
+            failed = e
     client = open_chroma(settings.CHROMA_PERSIST_DIRECTORY)
     rag_service.chroma_client = memory_service.chroma_client = client
     memory_service.refresh()
+    if failed:
+        raise HTTPException(status_code=500, detail="The database could not be brought to this version. Restart StarkLLM.")
 
 
 @router.post("/restore")
@@ -157,15 +165,22 @@ def restore(file: UploadFile = File(...), passphrase: str = Form(...), current_u
     finally:
         os.remove(path)
     staged_key = backups.staged_data_key()
+    backups.waiting_key = staged_key
     _release_live_state()
-    applied = None
+    applied, failed = None, None
     try:
         applied = backups.apply_pending_restore()
-    except backups.BackupError as e:
-        if e.code not in ("locked_files", "restore_incomplete"):     # both: the next start finishes it
-            raise
-    finally:
+    except Exception as e:
+        if getattr(e, "code", "") not in ("locked_files", "restore_incomplete"):     # both: the next start finishes it
+            failed = e
+    try:
         _reopen_live_state(applied.get("data_key") if applied else None)
+    except Exception as e:
+        if failed is None:
+            raise
+        logger.error("Restore: the data could not be opened again: %s", e)   # what went wrong first is told
+    if failed is not None:
+        raise failed
     if applied is None:
         return {"restored": False, "pending": True, "report": report, "data_key": staged_key,
                 "message": "Close StarkLLM completely and open it again to finish the restore."}
@@ -176,7 +191,24 @@ def restore(file: UploadFile = File(...), passphrase: str = Form(...), current_u
 @router.get("/status")
 def status(current_user: models.User = Depends(require_admin)):
     paths = backups.default_paths()
-    return {"pending_restore": backups.pending_restore(paths), "undo_available": os.path.isdir(paths.undo) and not backups.pending_restore(paths)}
+    return {"key_waiting": backups.waiting_key is not None, "pending_restore": backups.pending_restore(paths), "undo_available": os.path.isdir(paths.undo) and not backups.pending_restore(paths)}
+
+
+@router.post("/restored-key")
+def restored_key(current_user: models.User = Depends(require_admin)):
+    """The key of a restore whose answer did not arrive; the desktop app stores it like the one in the answer."""
+    if netguard.is_phone_request():
+        raise HTTPException(status_code=403, detail="This can only be done in the StarkLLM window on this PC.")
+    if backups.waiting_key is None:
+        raise HTTPException(status_code=404, detail="No key is waiting.")
+    return {"data_key": backups.waiting_key}
+
+
+@router.post("/key-stored")
+def key_stored(current_user: models.User = Depends(require_admin)):
+    """The desktop app has stored the key: the engine forgets it here (it keeps working with it)."""
+    backups.key_arrived()
+    return {"ok": True}
 
 
 @router.post("/discard-undo")

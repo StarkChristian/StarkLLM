@@ -7,6 +7,7 @@
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { system32 } = require('./programs');
 
 const RESOURCE = 'StarkLLM Connections';
 
@@ -37,7 +38,7 @@ switch ($req.op) {
 function runPowerShell(script, input, { spawnFn = spawn, timeoutMs = 20000 } = {}) {
   return new Promise((resolve) => {
     const encoded = Buffer.from(script, 'utf16le').toString('base64');
-    const child = spawnFn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawnFn(system32('powershell'), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, timeoutMs);

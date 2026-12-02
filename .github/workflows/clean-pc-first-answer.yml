@@ -127,7 +127,9 @@ jobs:
           $hmac = New-Object System.Security.Cryptography.HMACSHA256
           $hmac.Key = [Text.Encoding]::UTF8.GetBytes($secret)
           $key = -join ($hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes('starkllm-desktop-session')) | ForEach-Object { $_.ToString('x2') })
-          $s = Invoke-RestMethod -Method Post http://127.0.0.1:5173/api/v1/auth/desktop-session -Headers @{ 'X-Desktop-Key' = $key }
+          # 2.7.1 and later: the request of the desktop app; releases before that took the key
+          $s = node desktop/tools/app-request.js --secret-file "$env:APPDATA\StarkLLM\secret.key" --path /api/v1/auth/desktop-session | ConvertFrom-Json
+          if (-not $s.access_token) { $s = Invoke-RestMethod -Method Post http://127.0.0.1:5173/api/v1/auth/desktop-session -Headers @{ 'X-Desktop-Key' = $key } }
           $session = @{ Authorization = "Bearer $($s.access_token)" }
           Invoke-RestMethod -Method Put http://127.0.0.1:5173/api/v1/connections -Headers $session -ContentType 'application/json' -Body '{"enabled":true}' | Out-Null
           $appKey = (Invoke-RestMethod -Method Post http://127.0.0.1:5173/api/v1/connections/keys -Headers $session -ContentType 'application/json' -Body '{"name":"clean pc test"}').key

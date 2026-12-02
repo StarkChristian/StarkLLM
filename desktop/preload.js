@@ -35,10 +35,10 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     enabledTools: () => ipcRenderer.invoke('mcp:enabled-tools'),
     // approval: { confirmed, checked, chatId } from the tool card (tool-policy.js decides what is enough)
     call: (name, args, approval) => ipcRenderer.invoke('mcp:call', String(name || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, {
-      confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''),
+      confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''), content: Boolean(approval && approval.content),
     }),
-    check: (name, chatId, args) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : null),
-    allowSession: (name) => ipcRenderer.invoke('mcp:allow-session', String(name || '')),
+    check: (name, chatId, args, content) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : null, content === true),
+    allowSession: (name, chatId) => ipcRenderer.invoke('mcp:allow-session', String(name || ''), String(chatId || '')),
     acceptChanges: (id) => ipcRenderer.invoke('mcp:accept-changes', String(id || '')),
     stopAll: () => ipcRenderer.invoke('mcp:stop-all'),
     audit: (limit) => ipcRenderer.invoke('mcp:audit', Number(limit) || 200),
@@ -69,6 +69,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   openKnowledgeFolder: () => ipcRenderer.invoke('kb:open-folder'),
   // Settings > Letters from a folder: the folder dialog; the page gets the chosen path ({ folder } or { canceled })
   chooseFolder: () => ipcRenderer.invoke('watch:choose-folder'),
+  // the chosen folder is added by the desktop app, with the session of the window
+  addWatchFolder: (session, folder) => ipcRenderer.invoke('watch:add', String(session || ''), folder && typeof folder === 'object' ? JSON.parse(JSON.stringify(folder)) : {}),
+  watchChosenOnly: () => ipcRenderer.invoke('watch:chosen-only'),
+  // the login page: a new account
+  registerAccount: (username, password) => ipcRenderer.invoke('auth:register', String(username || ''), String(password || '')),
   // "Record a meeting": the sound of this PC (an online call) can be recorded too, on Windows (loopback)
   meeting: {
     systemAudio: process.platform === 'win32',
@@ -136,6 +141,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       task: String((opts && opts.task) || ''), model: String((opts && opts.model) || ''), language: String((opts && opts.language) || ''),
       previous: opts && opts.previous ? { task: String(opts.previous.task || ''), answer: String(opts.previous.answer || '') } : null,
       folder: opts && opts.folder ? String(opts.folder) : '',
+      // a task with a project folder uses the browser only when the user switched the web task on too
+      browser: Boolean(opts && opts.browser),
     }),
     // the terminal: the project folder (chosen in the folder dialog), and undoing the file changes of the last task
     chooseFolder: () => ipcRenderer.invoke('webtask:choose-folder'),
@@ -160,8 +167,9 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       add: (opts) => ipcRenderer.invoke('webtask:schedule-add', {
         task: String((opts && opts.task) || ''), model: String((opts && opts.model) || ''), language: String((opts && opts.language) || ''),
         rule: opts && opts.rule ? { every: String(opts.rule.every || ''), time: String(opts.rule.time || ''), weekday: Number(opts.rule.weekday) } : null,
-        workspaceId: Number(opts && opts.workspaceId) || null,
+        workspaceId: Number(opts && opts.workspaceId) || null, signedIn: Boolean(opts && opts.signedIn),
       }),
+      setSignedIn: (id, on) => ipcRenderer.invoke('webtask:schedule-signed-in', String(id || ''), Boolean(on)),
       setEnabled: (id, enabled) => ipcRenderer.invoke('webtask:schedule-enabled', String(id || ''), Boolean(enabled)),
       remove: (id) => ipcRenderer.invoke('webtask:schedule-remove', String(id || '')),
       runNow: (id) => ipcRenderer.invoke('webtask:schedule-run', String(id || '')),

@@ -111,10 +111,8 @@ export default function ProtectionSettings({ token }) {
         setPlan(await call('/plan', { method: 'POST', body: JSON.stringify({ direction: 'enable' }) }));
       } else {
         const r = await bridge().createKey();
+        if (r.recoveryKey) { setRecoveryKey(r.recoveryKey); setSaved(false); setStep('key'); }
         if (r.error) throw new Error(r.message);
-        setRecoveryKey(r.recoveryKey);
-        setSaved(false);
-        setStep('key');
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
