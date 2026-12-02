@@ -24,6 +24,7 @@ from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
 from app .services import untrusted 
 from app .services import named_files 
+from app .services import search_words
 from app .services import reranker as ml_reranker 
 from app .services import pdf_reader
 
@@ -881,7 +882,9 @@ class RAGService :
         query_text =bridge or query_text 
         if ranked is not None :
             return ranked
-        if self .ranker :
+        # The bundled cross-encoder reads English. A question in Arabic script, kanji or kana that was not translated
+        # (its letters are in its own language) is noise for it: the order of the first stage stays.
+        if self .ranker and not search_words .question_terms (_fold (query_text )):
             passages =[]
             for i ,r in enumerate (candidates ):
                 meta =r .get ("metadata",{})
@@ -1026,6 +1029,49 @@ class RAGService :
         self ._profiles [key ]=profile
         return profile
 
+    _own_language :Dict [tuple ,bool ]={}
+
+    def _own_language_passage (self ,collection ,question :str )->bool :
+        """Does the collection hold a passage in the question's own script that shares enough of its words
+        (search_words.own_language_match)? Read page by page like the keyword search; cached until the collection
+        changes size (the chat asks twice per question). False when the collection cannot be read: then the bridge
+        works as before."""
+        folded =_fold (question or "")
+        if not search_words .question_terms (folded ):
+            return False
+        try :
+            key =(collection .name ,collection .count (),folded )
+        except Exception :
+            return False
+        if key in self ._own_language :
+            return self ._own_language [key ]
+
+        def passages ():
+            scan_cap =getattr (settings ,"RAG_KEYWORD_SCAN_LIMIT",20000 )
+            read =0
+            while read <scan_cap :
+                page =collection .get (include =["documents"],limit =min (1000 ,scan_cap -read ),offset =read ).get ("documents")or []
+                if not page :
+                    return
+                read +=len (page )
+                for text in page :
+                    if text and not text .isascii ():
+                        yield _fold (text )
+                if len (page )<1000 :
+                    return
+
+        try :
+            found =search_words .own_language_match (folded ,passages ())
+        except ProtectionLocked :
+            raise
+        except Exception as e :
+            logger.warning (f"RAG [query-bridge]: passages of '{collection .name }' not read ({e })")
+            return False
+        if len (self ._own_language )>256 :
+            self ._own_language .clear ()
+        self ._own_language [key ]=found
+        return found
+
     def bridge_query (self ,query_text :str ,workspace_id :int ,user_id :int ,use_kb :bool ,
                        model :Optional [str ])->Optional [str ]:
         """The question translated into the documents' language when its script differs from theirs, else None."""
@@ -1036,9 +1082,11 @@ class RAGService :
         if not query_bridge .local_model (model ):
             return None
         try :
-            profile =self ._documents_profile (self .get_or_create_collection (workspace_id ,user_id ))
+            collection =self .get_or_create_collection (workspace_id ,user_id )
+            profile =self ._documents_profile (collection )
             if (not profile )and use_kb :
-                profile =self ._documents_profile (self .get_or_create_kb_collection (user_id ))
+                collection =self .get_or_create_kb_collection (user_id )
+                profile =self ._documents_profile (collection )
         except ProtectionLocked :
             raise
         except Exception as e :
@@ -1046,6 +1094,13 @@ class RAGService :
             return None
         target =query_bridge .target_language (query_text ,profile )
         if not target :
+            return None
+        # A workspace with letters in several languages: most are English or German, so the profile says "Latin", and
+        # an Arabic or Japanese question was translated and searched in English only. Its own letter, in its own
+        # language, was never found (test on a Windows PC, 2.7.0: the right file for 0 of 604 Arabic and 3 of 626
+        # Japanese questions). When a passage in the question's script shares its words, it is searched as written.
+        if self ._own_language_passage (collection ,query_text ):
+            logger.info ("query bridge: the documents hold the question's own language; searched as written")
             return None
 
         def chat (m ,messages ,options ):
@@ -1513,7 +1568,8 @@ class RAGService :
             return []
 
             # Tokenize query, filter stop words
-        raw_words =re .findall (r'\b\w+\b',_fold (query_text ))
+        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded
+        raw_words =search_words .tokens (_fold (query_text ))
         query_terms =[w for w in raw_words if len (w )>1 and w not in ENGLISH_STOP_WORDS and w not in GERMAN_STOP_WORDS and w not in OTHER_STOP_WORDS ]
         if not query_terms :
         # Safeguard fallback: if all query terms are stop words, retain them
@@ -1535,7 +1591,7 @@ class RAGService :
             # correct file's chunks without polluting stored chunk text.
         doc_words =[]
         for doc_idx ,doc in enumerate (docs ):
-            words =re .findall (r'\b\w+\b',_fold (doc ))
+            words =search_words .tokens (_fold (doc ))
             # Append filename-derived tokens from metadata
             meta =metas [doc_idx ]if doc_idx <len (metas )else {}
             for meta_key in ("file_name","source","file_path"):
@@ -1543,7 +1599,7 @@ class RAGService :
                 if raw_name :
                     filename =os .path .basename (raw_name )
                     basename ,ext =os .path .splitext (filename )
-                    name_tokens =re .findall (r'\b\w+\b',_fold (basename ))
+                    name_tokens =search_words .tokens (_fold (basename ))
                     if ext :
                         name_tokens .append (ext .replace (".","").lower ())
                     # Also index the raw filename and full lowercased name
@@ -1638,9 +1694,13 @@ class RAGService :
             if rank ==0 :
                 cand ["_vector_top"]=True # the reranker must not drop the nearest neighbour
 
+        # Two passages with the same score (one first by meaning and second by words, the other the opposite) came
+        # out in the order of the vector search. For a question in Arabic script, kanji or kana the words decide: the
+        # default embedding model tells letters of one such language apart poorly.
+        words_first =1e-6 if search_words .question_terms (_fold (query_text ))else 0.0
         for rank ,cand in enumerate (keyword_cands ):
             cid =cand .get ("id")or hashlib .md5 (cand ["content"].encode ()).hexdigest ()
-            rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+1.0 /(k +rank +1 )
+            rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+(1.0 +words_first )/(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
 
         def cand_name (cand ):
