@@ -104,8 +104,9 @@ Any new online feature must use `app/core/netguard.py` (the backend test then co
    administrator of this StarkLLM, or the account that turned "Fully offline" on, can turn it off." When it came from
    `STARKLLM_OFFLINE=1` or the desktop app (no account), only the administrator or the desktop app turn it off. The
    switch of the desktop app (Settings in the app, tray menu) always sets both the app and the engine
-   (`PUT /api/v1/privacy/offline/desktop` with the same `X-Desktop-Key` as the desktop session): the person at the app
-   owns the PC. If the engine cannot be reached, the app says so; turning it on still takes effect in the app at once,
+   (`PUT /api/v1/privacy/offline/desktop`, and `PUT /api/v1/privacy/level/desktop` for the privacy switch, as a request
+   that only the desktop app of this installation can make, like its sign-in at the engine: `desktop/engine-trust.js`,
+   `backend/app/core/app_auth.py`): the person at the app owns the PC. If the engine cannot be reached, the app says so; turning it on still takes effect in the app at once,
    and turning it off is allowed in the app so that a first start that chose "offline" can still download the engine.
 
 Limits, honestly: the guard cannot stop a client that is written in another language and does not go through
