@@ -2178,5 +2178,15 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Boutons de copie (StarkLLM écrit dans le presse-papiers)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM n'envoie aucune donnée d'utilisation (télémétrie), quel que soit le mode. Le mode est conservé après un redémarrage et il est appliqué par l'application et son moteur, pas seulement par cette page.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Confidentiel : StarkLLM ne copie rien dans le presse-papiers. Sélectionnez le texte et copiez-le vous-même si vous en avez besoin.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Confidentiel : les tâches web et les tâches dans un dossier de projet sont désactivées."
+  "Confidential: web tasks and tasks in a project folder are off.": "Confidentiel : les tâches web et les tâches dans un dossier de projet sont désactivées.",
+  "Cookie banners in web tasks": "Bandeaux de cookies dans les tâches web",
+  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "Ce que StarkLLM choisit lorsqu’un site web affiche un bandeau de cookies pendant une tâche web. Si un bandeau n’a pas de bouton pour les seuls cookies nécessaires, StarkLLM vous le confie et ne l’accepte jamais à votre place.",
+  "Only necessary (default)": "Uniquement les nécessaires (par défaut)",
+  "Ask me each time": "Me demander à chaque fois",
+  "Accept all": "Tout accepter",
+  "Only necessary": "Uniquement les nécessaires",
+  "Leave the banner": "Laisser le bandeau",
+  "The website {site} shows a cookie banner. What should StarkLLM choose?": "Le site web {site} affiche un bandeau de cookies. Que doit choisir StarkLLM ?",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "Ce bandeau n’a pas de bouton pour les seuls cookies nécessaires. Si vous choisissez cela, répondez vous-même au bandeau dans la fenêtre du navigateur StarkLLM.",
+  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Le bandeau de cookies de ce site web n’a pas de bouton pour les seuls cookies nécessaires. StarkLLM n’accepte pas de cookies à votre place. Veuillez répondre vous-même au bandeau dans la fenêtre du navigateur StarkLLM, puis appuyez sur Continuer."
 }

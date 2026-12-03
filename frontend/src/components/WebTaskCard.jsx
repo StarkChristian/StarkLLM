@@ -177,6 +177,22 @@ function AskBox({ ask, onReply }) {
       </div>
     );
   }
+  if (ask.kind === 'cookies') {
+    return (
+      <div className={`${styles.ask} ${styles.askHandoff}`} role="alert">
+        <ShieldAlert size={18} />
+        <div className={styles.askBody}>
+          <p>{t('The website {site} shows a cookie banner. What should StarkLLM choose?', { site: shown(ask.text) })}</p>
+          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.')}</p>}
+          <div className={styles.askButtons}>
+            <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Leave the banner')}</button>
+            <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept all')}</button>
+            <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true, choice: 'necessary' })}>{t('Only necessary')}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (ask.kind === 'handoff') {
     const captcha = ask.text === 'captcha';
     return (
@@ -186,6 +202,8 @@ function AskBox({ ask, onReply }) {
           <p>
             {captcha
               ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
+              : ask.text === 'cookies'
+              ? t('The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
               : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>

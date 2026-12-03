@@ -22,6 +22,7 @@ const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { runTask } = require('./webtask-core');
+const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
@@ -1025,6 +1026,9 @@ function electronBrowser(getWindow = null) {
   };
 }
 
+// The user's settings for web tasks (webtask-settings.js): what is chosen on a cookie banner
+const settingsFile = () => path.join(app.getPath('userData'), 'webtask-settings.json');
+
 // The user's site rules (Settings > Privacy & network): { "host": "allow" | "block" }, kept in the profile folder.
 function rulesFile() {
   return path.join(app.getPath('userData'), 'webtask-sites.json');
@@ -1411,7 +1415,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     runTask({ task, language, browser: electronBrowser(), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
-      terminal, browserOn, offline })
+      terminal, browserOn, offline, cookies: readSettings(settingsFile(), fs).cookies })
       .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {
@@ -1454,7 +1458,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     }
     nativeQuestions.delete(id);
     pending.delete(id);
-    resolve({ ok, text: String(answer.text || '').slice(0, 1000), remember: ok && Boolean(answer.remember) });
+    // choice: the answer to the question about a cookie banner
+    resolve({ ok, text: String(answer.text || '').slice(0, 1000), remember: ok && Boolean(answer.remember), choice: ok && (answer.choice === 'accept' || answer.choice === 'necessary') ? answer.choice : '' });
     return { ok: true };
   }));
 
@@ -1527,6 +1532,10 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     const ok = writeRule(host, rule === 'allow' || rule === 'block' ? rule : null);
     return ok ? { ok: true, rules: readRules() } : { error: 'invalid' };
   }));
+
+  // Settings: what a web task chooses on a cookie banner ('necessary' | 'ask' | 'accept'); it holds from the next task on
+  ipcMain.handle('webtask:settings', allowed(async () => readSettings(settingsFile(), fs)));
+  ipcMain.handle('webtask:set-cookies', allowed(async (_event, value) => writeCookies(settingsFile(), fs, String(value || '')) || { error: 'invalid' }));
 
   // the user takes over: the task waits after its current step; the window comes to the front
   ipcMain.handle('webtask:pause', allowed(async () => {

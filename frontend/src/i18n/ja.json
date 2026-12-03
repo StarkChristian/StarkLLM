@@ -2178,5 +2178,15 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "コピーボタン (StarkLLM がクリップボードに書き込みます)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM はどのモードでも利用データ (テレメトリ) を送信しません。モードは再起動後も保たれ、このページだけでなくアプリとエンジンが守ります。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "機密: StarkLLM はクリップボードに何もコピーしません。必要な場合は、テキストを選択してご自身でコピーしてください。",
-  "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。"
+  "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。",
+  "Cookie banners in web tasks": "ウェブタスクでの Cookie バナー",
+  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "ウェブタスク中にウェブサイトが Cookie バナーを表示したときに StarkLLM が選ぶもの。必要な Cookie のみのボタンがないバナーは、StarkLLM がお客様にお任せし、代わりに同意することはありません。",
+  "Only necessary (default)": "必要なもののみ（既定）",
+  "Ask me each time": "毎回確認する",
+  "Accept all": "すべて同意する",
+  "Only necessary": "必要なもののみ",
+  "Leave the banner": "バナーをそのままにする",
+  "The website {site} shows a cookie banner. What should StarkLLM choose?": "ウェブサイト {site} が Cookie バナーを表示しています。StarkLLM は何を選びますか？",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "このバナーには必要な Cookie のみのボタンがありません。それを選ぶ場合は、StarkLLM のブラウザーウィンドウでご自身でバナーに回答してください。",
+  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "このウェブサイトの Cookie バナーには必要な Cookie のみのボタンがありません。StarkLLM がお客様に代わって Cookie に同意することはありません。StarkLLM のブラウザーウィンドウでご自身でバナーに回答してから、「続行」を押してください。"
 }

@@ -2178,5 +2178,15 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Kopieren-Schaltflächen (StarkLLM schreibt in die Zwischenablage)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie). Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von dieser Seite.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Vertraulich: StarkLLM kopiert nichts in die Zwischenablage. Markieren Sie den Text und kopieren Sie ihn selbst, wenn Sie ihn brauchen.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus."
+  "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus.",
+  "Cookie banners in web tasks": "Cookie-Banner in Web-Aufgaben",
+  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "Was StarkLLM wählt, wenn eine Website während einer Web-Aufgabe ein Cookie-Banner zeigt. Hat ein Banner keine Schaltfläche für nur notwendige Cookies, übergibt StarkLLM es Ihnen und stimmt nie für Sie zu.",
+  "Only necessary (default)": "Nur notwendige (Standard)",
+  "Ask me each time": "Jedes Mal fragen",
+  "Accept all": "Alle akzeptieren",
+  "Only necessary": "Nur notwendige",
+  "Leave the banner": "Banner stehen lassen",
+  "The website {site} shows a cookie banner. What should StarkLLM choose?": "Die Website {site} zeigt ein Cookie-Banner. Was soll StarkLLM wählen?",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "Dieses Banner hat keine Schaltfläche für nur notwendige Cookies. Wenn Sie das wählen, beantworten Sie das Banner selbst im StarkLLM-Browserfenster.",
+  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Das Cookie-Banner dieser Website hat keine Schaltfläche für nur notwendige Cookies. StarkLLM stimmt Cookies nicht für Sie zu. Bitte beantworten Sie das Banner selbst im StarkLLM-Browserfenster und drücken Sie dann auf Weiter."
 }

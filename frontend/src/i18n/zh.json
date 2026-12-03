@@ -2178,5 +2178,15 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "复制按钮（StarkLLM 写入剪贴板）",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM 在任何模式下都不发送使用数据（遥测）。模式在重启后保持不变，并由应用及其引擎强制执行，而不仅仅是这个页面。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "机密：StarkLLM 不向剪贴板复制任何内容。如有需要，请选中文字后自行复制。",
-  "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。"
+  "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。",
+  "Cookie banners in web tasks": "网页任务中的 Cookie 提示",
+  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "网站在网页任务中显示 Cookie 提示时 StarkLLM 的选择。如果提示中没有“仅必要 Cookie”的按钮，StarkLLM 会交给您处理，绝不替您接受。",
+  "Only necessary (default)": "仅必要（默认）",
+  "Ask me each time": "每次都询问我",
+  "Accept all": "全部接受",
+  "Only necessary": "仅必要",
+  "Leave the banner": "不处理该提示",
+  "The website {site} shows a cookie banner. What should StarkLLM choose?": "网站 {site} 显示了 Cookie 提示。StarkLLM 应选择什么？",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "此提示没有“仅必要 Cookie”的按钮。如果您选择该项，请您自己在 StarkLLM 浏览器窗口中处理该提示。",
+  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "此网站的 Cookie 提示没有“仅必要 Cookie”的按钮。StarkLLM 不会替您接受 Cookie。请您自己在 StarkLLM 浏览器窗口中处理该提示，然后按“继续”。"
 }

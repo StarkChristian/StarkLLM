@@ -2178,5 +2178,15 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Kopyalama düğmeleri (StarkLLM panoya yazar)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM hiçbir modda kullanım verisi (telemetri) göndermez. Mod yeniden başlatmadan sonra korunur ve yalnızca bu sayfa tarafından değil, uygulama ve motoru tarafından uygulanır.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Gizli: StarkLLM panoya hiçbir şey kopyalamaz. Gerekirse metni seçip kendiniz kopyalayın.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı."
+  "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı.",
+  "Cookie banners in web tasks": "Web görevlerinde çerez bildirimleri",
+  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "Bir web görevi sırasında bir web sitesi çerez bildirimi gösterdiğinde StarkLLM’in ne seçeceği. Bildirimde yalnızca gerekli çerezler için bir düğme yoksa StarkLLM onu size bırakır ve sizin yerinize asla kabul etmez.",
+  "Only necessary (default)": "Yalnızca gerekli olanlar (varsayılan)",
+  "Ask me each time": "Her seferinde bana sorun",
+  "Accept all": "Tümünü kabul et",
+  "Only necessary": "Yalnızca gerekli olanlar",
+  "Leave the banner": "Bildirimi bırakın",
+  "The website {site} shows a cookie banner. What should StarkLLM choose?": "{site} web sitesi bir çerez bildirimi gösteriyor. StarkLLM ne seçsin?",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "Bu bildirimde yalnızca gerekli çerezler için bir düğme yok. Bunu seçerseniz bildirimi StarkLLM tarayıcı penceresinde kendiniz yanıtlarsınız.",
+  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Bu web sitesinin çerez bildiriminde yalnızca gerekli çerezler için bir düğme yok. StarkLLM sizin yerinize çerezleri kabul etmez. Lütfen bildirimi StarkLLM tarayıcı penceresinde kendiniz yanıtlayın, ardından Devam’a basın."
 }

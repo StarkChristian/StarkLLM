@@ -115,6 +115,17 @@ export default function PrivacyPanel({ token }) {
     if (!bridge || !bridge.sites) return;
     bridge.sites().then((r) => setSiteRules((r && r.rules) || {})).catch(() => {});
   }, []);
+  // what a web task chooses on a cookie banner: 'necessary' (the default), 'ask' or 'accept'
+  const [cookieChoice, setCookieChoice] = useState('necessary');
+  useEffect(() => {
+    const bridge = webTaskBridge();
+    if (!bridge || !bridge.settings) return;
+    bridge.settings().then((r) => { if (r && r.cookies) setCookieChoice(r.cookies); }).catch(() => {});
+  }, []);
+  const chooseCookies = async (value) => {
+    const r = await webTaskBridge().setCookies(value);
+    if (r && r.cookies) setCookieChoice(r.cookies);
+  };
   const removeSiteRule = async (host) => {
     const r = await webTaskBridge().setSiteRule(host, null);
     if (r && r.rules) setSiteRules(r.rules);
@@ -235,6 +246,19 @@ export default function PrivacyPanel({ token }) {
             <button type="button" className={styles.btn} onClick={clearBrowser}><Trash2 size={14} /> {t('Delete its cookies and sign-ins')}</button>
             {browserCleared && <span className={styles.muted}>{t('Deleted.')}</span>}
           </div>
+          {webTaskBridge().settings && (
+            <fieldset className={styles.choices}>
+              <legend>{t('Cookie banners in web tasks')}</legend>
+              <p className={styles.summary}>
+                {t('What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.')}
+              </p>
+              {[['necessary', t('Only necessary (default)')], ['ask', t('Ask me each time')], ['accept', t('Accept all')]].map(([value, label]) => (
+                <label key={value}>
+                  <input type="radio" name="webtask-cookies" value={value} checked={cookieChoice === value} onChange={() => chooseCookies(value)} /> {label}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <p className={styles.summary}>
             {t('Banks, payment, health and government sites: StarkLLM asks before it works there. Adult sites are blocked. Your answers "always" and "never" are listed here.')}
           </p>

@@ -2178,5 +2178,15 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "دکمه‌های کپی (StarkLLM در کلیپ‌بورد می‌نویسد)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM در هیچ حالتی دادهٔ استفاده (تله‌متری) نمی‌فرستد. حالت پس از راه‌اندازی دوباره حفظ می‌شود و خودِ برنامه و موتور آن را اجرا می‌کنند، نه فقط این صفحه.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "محرمانه: StarkLLM چیزی در کلیپ‌بورد کپی نمی‌کند. اگر لازم دارید، متن را انتخاب کنید و خودتان کپی کنید.",
-  "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند."
+  "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند.",
+  "Cookie banners in web tasks": "پیام‌های کوکی در کارهای وب",
+  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "آنچه StarkLLM انتخاب می‌کند وقتی وب‌سایتی هنگام یک کار وب پیام کوکی نشان می‌دهد. اگر پیام دکمه‌ای برای «فقط کوکی‌های ضروری» نداشته باشد، StarkLLM آن را به شما می‌سپارد و هرگز به جای شما نمی‌پذیرد.",
+  "Only necessary (default)": "فقط ضروری (پیش‌فرض)",
+  "Ask me each time": "هر بار از من بپرسید",
+  "Accept all": "پذیرفتن همه",
+  "Only necessary": "فقط ضروری",
+  "Leave the banner": "پیام را رها کنید",
+  "The website {site} shows a cookie banner. What should StarkLLM choose?": "وب‌سایت {site} پیام کوکی نشان می‌دهد. StarkLLM چه چیزی را انتخاب کند؟",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "این پیام دکمه‌ای برای «فقط کوکی‌های ضروری» ندارد. اگر این را انتخاب کنید، خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ می‌دهید.",
+  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "پیام کوکی این وب‌سایت دکمه‌ای برای «فقط کوکی‌های ضروری» ندارد. StarkLLM به جای شما کوکی‌ها را نمی‌پذیرد. لطفاً خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ دهید و سپس «ادامه» را بزنید."
 }

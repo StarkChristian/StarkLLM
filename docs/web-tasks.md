@@ -285,6 +285,23 @@ serve the folder (for example `python -m http.server 8080` inside it, or the web
   page comes only after the right click. StarkLLM's code hands this step to the user like every such check.
 - `welcome.html`: "Account created", with the name (kept in the tab's memory, never in the address).
 
+## Cookie banners
+
+Which button of a cookie banner is pressed is the user's setting, not the model's choice (Settings › Privacy & network,
+"Cookie banners in web tasks"; stored in `webtask-settings.json` in the profile folder, read at the start of each task):
+
+- **Only necessary (default)**: the button that refuses or keeps only the necessary cookies is pressed, also when the
+  model clicked the accepting one. The buttons are known by their words in the ten interface languages
+  (`cookieButton` in `desktop/webtask-words.js`) and, for the usual consent tools, by the tool's own name for the button
+  (`webtask-page.js`: `cookies`). A banner without such a button is handed to the user in the window; it is never
+  accepted for them.
+- **Ask me each time**: one card per banner (per site and task) with "Only necessary", "Accept all" and "Leave the
+  banner".
+- **Accept all**: the accepting button is pressed without a question.
+
+A scheduled run never accepts cookies, whatever the setting. A button that sends a form, pays or carries risky words
+still asks as everywhere else. Tests: `desktop/test/webtask-cookies.test.js`, `frontend/tests/webTaskCookies.test.mjs`.
+
 ## Notes about local tools (prepared for the local allow-list)
 
 A small local model cannot build a workflow in an editor such as n8n by dragging and dropping. `desktop/webtask-knowledge.js`

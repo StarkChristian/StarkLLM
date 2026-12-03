@@ -156,7 +156,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     undo: (taskId) => ipcRenderer.invoke('webtask:undo', String(taskId || '')),
     reply: (qid, answer) => ipcRenderer.invoke('webtask:reply', String(qid || ''), {
       ok: Boolean(answer && answer.ok), text: String((answer && answer.text) || ''), remember: Boolean(answer && answer.remember),
+      choice: answer && (answer.choice === 'accept' || answer.choice === 'necessary') ? answer.choice : '',
     }),
+    // what a web task chooses on a cookie banner (Settings): { cookies: 'necessary' | 'ask' | 'accept' }
+    settings: () => ipcRenderer.invoke('webtask:settings'),
+    setCookies: (value) => ipcRenderer.invoke('webtask:set-cookies', ['necessary', 'ask', 'accept'].includes(value) ? value : ''),
     // the user's site rules (Settings): { rules: { host: 'allow' | 'block' } }; rule null removes one
     sites: () => ipcRenderer.invoke('webtask:sites'),
     setSiteRule: (host, rule) => ipcRenderer.invoke('webtask:site-rule', String(host || ''), rule === 'allow' || rule === 'block' ? rule : null),
