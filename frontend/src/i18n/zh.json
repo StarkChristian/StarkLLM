@@ -2195,5 +2195,17 @@
   "Already on this PC and suitable: {models}.": "这台电脑上已有且合适的模型：{models}。",
   "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI 模型 {model} 较小（{size}）。任务在 14B 或更大的模型（例如 qwen3:14b）上才能可靠完成；较小的模型可能会重复相同的步骤而无法完成。要继续使用此模型吗？",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，而页面没有变化。该步骤：{step}。此前已完成的步骤数：{steps}。停止于 {site}。",
-  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。"
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",
+  "Web tasks: good": "网页任务：良好",
+  "Web tasks: limited": "网页任务：有限",
+  "Web tasks: not suitable": "网页任务：不适合",
+  "This model can use tools and is large enough for web tasks.": "此模型可以使用工具，规模也足以完成网页任务。",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "此模型较小或无法使用工具：可以完成简单的网页任务，较长的任务可能会提前停止。",
+  "This model is too small for web tasks, or it is not a chat model.": "此模型对网页任务来说太小，或者不是聊天模型。",
+  "{model} can do only simple web tasks.": "{model} 只能完成简单的网页任务。",
+  "{model} is not suitable for web tasks.": "{model} 不适合网页任务。",
+  "{model} is already on this PC and suits web tasks better.": "{model} 已在这台电脑上，更适合网页任务。",
+  "Use {model}": "使用 {model}",
+  "Continue yourself in the window": "自己在窗口中继续",
+  "Retry with {model}": "用 {model} 重试"
 }

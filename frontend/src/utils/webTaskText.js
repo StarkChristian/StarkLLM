@@ -105,6 +105,23 @@ export function modelNoToolsText(model, installed = []) {
   return have.length ? `${text} ${t('Already on this PC and suitable: {models}.', { models: list(have) })}` : text;
 }
 
+// How well an installed model suits web tasks (desktop/webtask-model.js: suitability), for the badge in the model list:
+// -> { label, reason }, or null when nothing is known about the model
+export function webTaskFitText(fit) {
+  if (fit === 'good') return { label: t('Web tasks: good'), reason: t('This model can use tools and is large enough for web tasks.') };
+  if (fit === 'limited') return { label: t('Web tasks: limited'), reason: t('This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.') };
+  if (fit === 'unsuitable') return { label: t('Web tasks: not suitable'), reason: t('This model is too small for web tasks, or it is not a chat model.') };
+  return null;
+}
+
+// The line above the chat when "Web task" is on and the chosen model is weak for it. With a stronger model that is
+// already on this PC it names that model (the button next to it switches to it); nothing is downloaded.
+export function webTaskModelHint({ model, fit, stronger } = {}) {
+  if (!model || (fit !== 'limited' && fit !== 'unsuitable')) return '';
+  const first = fit === 'unsuitable' ? t('{model} is not suitable for web tasks.', { model: String(model) }) : t('{model} can do only simple web tasks.', { model: String(model) });
+  return stronger ? `${first} ${t('{model} is already on this PC and suits web tasks better.', { model: String(stronger) })}` : first;
+}
+
 // A model with tools under about 14B: the user is told once that it may go in circles, and decides
 export function smallModelQuestion(model, size) {
   return t('The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?', { model: String(model || ''), size: String(size || '') });

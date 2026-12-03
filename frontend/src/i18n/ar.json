@@ -2195,5 +2195,17 @@
   "Already on this PC and suitable: {models}.": "موجودة على هذا الحاسوب ومناسبة: {models}.",
   "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "نموذج الذكاء الاصطناعي {model} صغير ({size}). تعمل المهام بشكل موثوق مع 14B أو أكثر، مثل qwen3:14b؛ وقد يكرر نموذج أصغر الخطوات نفسها دون أن ينتهي. هل تريد المتابعة بهذا النموذج؟",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "أوقف StarkLLM هذه المهمة: اختار نموذج الذكاء الاصطناعي الخطوة نفسها ثلاث مرات ولم تتغير الصفحة. الخطوة: {step}. عدد الخطوات المنفذة قبل ذلك: {steps}. توقف عند {site}.",
-  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "أوقف StarkLLM هذه المهمة: اختار نموذج الذكاء الاصطناعي الخطوة نفسها ثلاث مرات ولم يتغير شيء. الخطوة: {step}. عدد الخطوات المنفذة قبل ذلك: {steps}."
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "أوقف StarkLLM هذه المهمة: اختار نموذج الذكاء الاصطناعي الخطوة نفسها ثلاث مرات ولم يتغير شيء. الخطوة: {step}. عدد الخطوات المنفذة قبل ذلك: {steps}.",
+  "Web tasks: good": "مهام الويب: جيد",
+  "Web tasks: limited": "مهام الويب: محدود",
+  "Web tasks: not suitable": "مهام الويب: غير مناسب",
+  "This model can use tools and is large enough for web tasks.": "يستطيع هذا النموذج استخدام الأدوات، وحجمه كافٍ لمهام الويب.",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "هذا النموذج صغير أو لا يستطيع استخدام الأدوات: يمكنه تنفيذ مهام ويب بسيطة، وقد يتوقف مبكرًا في المهام الأطول.",
+  "This model is too small for web tasks, or it is not a chat model.": "هذا النموذج صغير جدًا لمهام الويب، أو أنه ليس نموذج محادثة.",
+  "{model} can do only simple web tasks.": "{model} يستطيع تنفيذ مهام الويب البسيطة فقط.",
+  "{model} is not suitable for web tasks.": "{model} غير مناسب لمهام الويب.",
+  "{model} is already on this PC and suits web tasks better.": "{model} موجود على هذا الحاسوب وهو أنسب لمهام الويب.",
+  "Use {model}": "استخدام {model}",
+  "Continue yourself in the window": "المتابعة بنفسك في النافذة",
+  "Retry with {model}": "إعادة المحاولة باستخدام {model}"
 }

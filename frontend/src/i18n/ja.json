@@ -2195,5 +2195,17 @@
   "Already on this PC and suitable: {models}.": "この PC にすでにあり、適しているモデル: {models}。",
   "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI モデル {model} は小さいモデルです（{size}）。タスクは 14B 以上のモデル（例: qwen3:14b）で安定して動作します。小さいモデルは同じ手順を繰り返して終わらないことがあります。このモデルで続行しますか？",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、ページが変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。停止したサイト: {site}。",
-  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。"
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。",
+  "Web tasks: good": "Web タスク: 良好",
+  "Web tasks: limited": "Web タスク: 限定的",
+  "Web tasks: not suitable": "Web タスク: 不向き",
+  "This model can use tools and is large enough for web tasks.": "このモデルはツールを使え、Web タスクに十分な大きさです。",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "このモデルは小さいか、ツールを使えません。簡単な Web タスクはできますが、長いタスクでは途中で止まることがあります。",
+  "This model is too small for web tasks, or it is not a chat model.": "このモデルは Web タスクには小さすぎるか、チャット用のモデルではありません。",
+  "{model} can do only simple web tasks.": "{model} は簡単な Web タスクしかできません。",
+  "{model} is not suitable for web tasks.": "{model} は Web タスクに向いていません。",
+  "{model} is already on this PC and suits web tasks better.": "{model} はこの PC にすでにあり、Web タスクにより適しています。",
+  "Use {model}": "{model} を使う",
+  "Continue yourself in the window": "ウィンドウで自分で続ける",
+  "Retry with {model}": "{model} でやり直す"
 }

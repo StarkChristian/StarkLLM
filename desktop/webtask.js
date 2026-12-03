@@ -31,7 +31,7 @@ const { PAGE_SCRIPT } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
-const { modelProfile, suitableInstalled, readToldSmall, rememberToldSmall, readModelSettings } = require('./webtask-model');
+const { modelProfile, suitableInstalled, readToldSmall, rememberToldSmall, readModelSettings, plannerOf, suitabilityOf, adviceFor } = require('./webtask-model');
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
@@ -1321,6 +1321,13 @@ function electronBrowser(getWindow = null, signal = null) {
       if (h && h.canGoBack()) { h.goBack(); await settle(wc); }
     },
     async read(opts = {}) { return inPage(w(), `window.__starkllm.read(${JSON.stringify({ strict: Boolean(opts.strict) })})`); },
+    // one section of the page (its heading and the text under it); the page goes there. null: no such section
+    async readSection(n, opts = {}) {
+      const wc = w();
+      const sec = await inPage(wc, `window.__starkllm.section(${Number(n) || 0}, ${JSON.stringify({ strict: Boolean(opts.strict) })})`);
+      if (sec) await sleep(150);
+      return sec;
+    },
     // a site the rules do not allow: back to the page before, or an empty page
     async leave() {
       const wc = w();
@@ -1508,8 +1515,12 @@ const toldSmallFile = () => path.join(app.getPath('userData'), 'webtask-small-mo
 const modelSettingsFile = () => path.join(app.getPath('userData'), 'webtask-model-settings.json');
 async function modelCheck(model, { smallOk = false, scheduled = false, folder = false } = {}) {
   const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says whether the model of a task can use tools and how large it is');
-  const fit = await modelProfile({ model, post, baseUrl: OLLAMA_URL, settings: readModelSettings(modelSettingsFile(), fs) });
-  const profile = { json: fit.json, small: fit.small };
+  const settings = readModelSettings(modelSettingsFile(), fs);
+  const fit = await modelProfile({ model, post, baseUrl: OLLAMA_URL, settings });
+  // a small model plans its task first (webtask-small.js): by itself, or, when the setting says so, a larger model that
+  // is already on this PC plans and the small one acts. Nothing is downloaded for it.
+  const profile = { json: fit.json, small: fit.small, plan: plannerOf(settings) !== 'off', planner: '' };
+  if (fit.small && plannerOf(settings) === 'bigger' && !folder) profile.planner = (await suitableInstalled({ post, baseUrl: OLLAMA_URL, not: model, limit: 1 }))[0] || '';
   if (fit.verdict === 'no-tools' && folder) return { error: 'model-no-tools', model, installed: await suitableInstalled({ post, baseUrl: OLLAMA_URL, not: model }) };
   if (fit.verdict !== 'small' || scheduled || readToldSmall(toldSmallFile(), fs).includes(model)) return { error: '', profile };
   if (!smallOk) return { error: 'model-small', model, size: fit.size };
@@ -1574,6 +1585,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile,
+      planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
     result = { status: r.status, answer: r.answer || r.error || '', url };
   } catch (e) {
@@ -1762,6 +1774,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile,
+      // a larger model of this PC that plans for a small one (only when the setting says so)
+      planner: profile && profile.planner ? ollamaChat(profile.planner, current) : null,
       // the notes and ready workflows of a known tool (webtask-knowledge.js) only at the address the user allowed for this task
       localAllowed: local ? { origins: [local], model: where.cloud ? '' : model } : null })
       .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); lastTaskLocal = local; })
@@ -1781,6 +1795,19 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
         log(`web task ${id} ended`);
       });
     return { ok: true, id };
+  }));
+
+  // How the installed models suit web tasks (the badge in the model list), and for the chosen model a stronger one
+  // that is already on this PC (webtask-model.js). Ollama on this PC is asked; nothing is downloaded.
+  const fitPost = () => getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says whether a model can use tools and how large it is');
+  ipcMain.handle('webtask:model-fits', allowed(async (_event, models) => {
+    if (!featureOn('webTasks') || getShared().isConfidential()) return { fits: {} };
+    return { fits: await suitabilityOf({ models, post: fitPost(), baseUrl: OLLAMA_URL }) };
+  }));
+  ipcMain.handle('webtask:model-advice', allowed(async (_event, model) => {
+    const name = String(model || '').trim().slice(0, 200);
+    if (!name || !featureOn('webTasks') || getShared().isConfidential()) return { fit: '', stronger: '' };
+    return adviceFor({ model: name, post: fitPost(), baseUrl: OLLAMA_URL });
   }));
 
   ipcMain.handle('webtask:reply', allowed(async (_event, qid, answer = {}) => {

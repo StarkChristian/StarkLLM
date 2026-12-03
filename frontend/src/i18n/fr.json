@@ -2195,5 +2195,17 @@
   "Already on this PC and suitable: {models}.": "Déjà sur ce PC et adaptés : {models}.",
   "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "Le modèle d’IA {model} est petit ({size}). Les tâches fonctionnent de manière fiable avec 14B ou plus, par exemple qwen3:14b ; un modèle plus petit peut répéter les mêmes étapes sans terminer. Continuer avec ce modèle ?",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et la page n’a pas changé. L’étape : {step}. Étapes effectuées avant : {steps}. Arrêt sur {site}.",
-  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et rien n’a changé. L’étape : {step}. Étapes effectuées avant : {steps}."
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM a arrêté cette tâche : le modèle d’IA a choisi trois fois la même étape et rien n’a changé. L’étape : {step}. Étapes effectuées avant : {steps}.",
+  "Web tasks: good": "Tâches web : bien",
+  "Web tasks: limited": "Tâches web : limité",
+  "Web tasks: not suitable": "Tâches web : inadapté",
+  "This model can use tools and is large enough for web tasks.": "Ce modèle peut utiliser des outils et il est assez grand pour les tâches web.",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "Ce modèle est petit ou ne peut pas utiliser d’outils : il peut faire des tâches web simples et risque de s’arrêter trop tôt sur les plus longues.",
+  "This model is too small for web tasks, or it is not a chat model.": "Ce modèle est trop petit pour les tâches web, ou ce n’est pas un modèle de discussion.",
+  "{model} can do only simple web tasks.": "{model} ne peut faire que des tâches web simples.",
+  "{model} is not suitable for web tasks.": "{model} n’est pas adapté aux tâches web.",
+  "{model} is already on this PC and suits web tasks better.": "{model} est déjà sur ce PC et convient mieux aux tâches web.",
+  "Use {model}": "Utiliser {model}",
+  "Continue yourself in the window": "Continuer vous-même dans la fenêtre",
+  "Retry with {model}": "Réessayer avec {model}"
 }
