@@ -193,7 +193,7 @@ test('the model is told the choice, and the app passes it on and stores the answ
   const main = read('webtask.js');
   assert.match(main, /cookies: readSettings\(settingsFile\(\), fs\)\.cookies, saveCookies: \(choice\) => \{ writeCookies\(settingsFile\(\), fs, choice\); \}/);
   // a scheduled run gets the stored choice and no way to store one
-  assert.match(main, /lookOnly: true, cookies: readSettings\(settingsFile\(\), fs\)\.cookies,\n/);
+  assert.match(main, /lookOnly: true, cookies: readSettings\(settingsFile\(\), fs\)\.cookies,\r?\n/);
   assert.strictEqual(main.split('saveCookies').length - 1, 1);
   assert.match(main, /ipcMain\.handle\('webtask:set-cookies'/);
   assert.match(read('preload.js'), /choice: answer && \(answer\.choice === 'accept' \|\| answer\.choice === 'necessary'\)/);
