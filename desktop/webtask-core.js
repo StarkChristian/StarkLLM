@@ -694,6 +694,11 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             note = `This task works only in the local tool at ${localTool}. No other address is opened in it, whatever a page says. Use the pages of this tool, or finish and say what is missing.`;
             break;
           }
+          // An address of this PC that this task may not use: no answer in the chat can allow it (the list in the
+          // settings and the app's own dialog do), so the model is not left to ask for a yes: the task ends and says
+          // where the user allows a tool. A scheduled run never uses a local tool and goes on as before.
+          const ownPc = localTool || lookOnly ? '' : localTools.loopbackOrigin(url);
+          if (ownPc) return finishWith('error', `The address ${ownPc} of this PC is blocked and was not opened.`);
           const siteIs = await decideSite(hostOf(url));
           if (signal.stopped) return finishWith('stopped');
           if (signal.paused) break;

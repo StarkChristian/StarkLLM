@@ -2190,5 +2190,6 @@
   "This address belongs to StarkLLM itself and cannot be added.": "Diese Adresse gehört zu StarkLLM selbst und kann nicht hinzugefügt werden.",
   "The list is full. Remove an entry first.": "Die Liste ist voll. Entfernen Sie zuerst einen Eintrag.",
   "The local tool could not be added.": "Das lokale Werkzeug konnte nicht hinzugefügt werden.",
-  "Local tool (StarkLLM browser window)": "Lokales Werkzeug (StarkLLM-Browserfenster)"
+  "Local tool (StarkLLM browser window)": "Lokales Werkzeug (StarkLLM-Browserfenster)",
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "Die Adresse {address} ist blockiert: Der Browser von StarkLLM öffnet keine Adressen dieses PCs, und eine Antwort im Chat kann das nicht erlauben. Sie können ein Werkzeug auf diesem PC unter Einstellungen › {page} › „{section}“ erlauben. Starten Sie die Aufgabe danach erneut und nennen Sie die Adresse."
 }

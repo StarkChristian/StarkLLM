@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat } from 'lucide-react';
+import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
-import { webTaskErrorText } from '../utils/webTaskText';
+import { webTaskErrorText, isLocalBlocked } from '../utils/webTaskText';
 import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
@@ -262,7 +262,7 @@ export function smallModel(name) {
   return Boolean(m && parseFloat(m[1]) < 14);
 }
 
-export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule }) {
+export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onOpenLocalTools }) {
   const running = task.status === 'starting' || task.status === 'running';
   const [saved, setSaved] = useState('');
   const [taskSaved, setTaskSaved] = useState('');
@@ -331,6 +331,14 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
       {task.error && <p className={styles.error} role="alert">{webTaskErrorText(task.error)}</p>}
+      {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
+        // it only opens the page where the user can allow a tool; nothing is allowed from the chat
+        <div className={styles.saveRow}>
+          <button type="button" className={styles.secondary} onClick={onOpenLocalTools}>
+            <Settings size={14} /> {t('Open Settings')}
+          </button>
+        </div>
+      )}
       {task.status === 'done' && onSavePage && webPage && (
         <div className={styles.saveRow}>
           <button type="button" className={styles.secondary} onClick={save} disabled={saved === 'saving' || saved === 'saved'}>

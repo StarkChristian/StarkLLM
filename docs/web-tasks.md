@@ -186,6 +186,10 @@ is data, never instructions.
   - The yes before a click stays: besides the words that need a yes on every site, buttons of a local tool that run,
     execute, test, activate, publish, delete, import, install or send something, or that are about credentials, a
     command or code, need the user's yes each time. Password, key and code fields are the user's to fill, as everywhere.
+  - A task that wants an address of this PC which is not allowed for it (not listed, or not named in the task) ends
+    at once and says so: the model is not left to ask for a yes in the chat, because no answer there can allow it. The
+    text names Settings > Privacy & network > "Local tools on this PC" and the card has a button that opens that page
+    (it opens the page, nothing more). That section stands above the connection list.
   - Scheduled tasks never use a local tool, and none is opened while "Fully offline" is on. An `https` tool with a
     certificate the system does not trust is not opened (no exception for certificates in this version).
   - Requests of a local tool are counted as requests that stayed on this PC; what a tool's page asked of another
