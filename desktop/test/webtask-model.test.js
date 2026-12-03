@@ -1,5 +1,6 @@
 // Before a task: the chosen local model is asked about at Ollama on this PC (webtask-model.js). A model without tools
-// does not start, a small one is told once, and nothing is ever downloaded.
+// does a task on websites with JSON actions (test/webtask-small.test.js) and does not start in a project folder, a
+// small one is told once, and nothing is ever downloaded.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -84,7 +85,7 @@ test('nothing here or at the start of a task downloads a model', () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   assert.doesNotMatch(read('webtask-model.js'), /api\/pull|api\/create|ollama pull/);
   const main = read('webtask.js');
-  assert.doesNotMatch(main.slice(main.indexOf('async function modelCannot'), main.indexOf('// ── Scheduled web tasks')), /api\/pull|pull\(/);
+  assert.doesNotMatch(main.slice(main.indexOf('async function modelCheck'), main.indexOf('// ── Scheduled web tasks')), /api\/pull|pull\(/);
 });
 
 test('a small model is told once: the models the user went on with are kept', () => {
@@ -105,14 +106,16 @@ test('the app checks the model before a task starts, also for scheduled tasks, a
   const main = read('webtask.js');
   const start = main.slice(main.indexOf("ipcMain.handle('webtask:start'"), main.indexOf("ipcMain.handle('webtask:reply'"));
   // before anything of the task begins
-  assert.ok(start.indexOf('modelCannot(model, { smallOk: opts.smallOk === true })') > 0);
-  assert.ok(start.indexOf('modelCannot(model') < start.indexOf("send({ type: 'started'"));
-  assert.ok(start.indexOf('modelCannot(model') < start.indexOf('runTask('));
-  const cannot = main.slice(main.indexOf('async function modelCannot'), main.indexOf('// ── Scheduled web tasks'));
-  assert.match(cannot, /'no-tools'\) return \{ error: 'model-no-tools'/);
-  assert.match(cannot, /if \(!smallOk\) return \{ error: 'model-small'/);
-  // a scheduled run: no tools does not run, small is not held up
-  assert.strictEqual(main.split('modelCannot(s.model, { scheduled: true })').length - 1, 2);
+  assert.ok(start.indexOf('modelCheck(model, { smallOk: opts.smallOk === true, folder: Boolean(opts.folder) })') > 0);
+  assert.ok(start.indexOf('modelCheck(model') < start.indexOf("send({ type: 'started'"));
+  assert.ok(start.indexOf('modelCheck(model') < start.indexOf('runTask('));
+  const check = main.slice(main.indexOf('async function modelCheck'), main.indexOf('// ── Scheduled web tasks'));
+  // without tools: only a task in a project folder does not start (a web task runs with JSON actions)
+  assert.match(check, /'no-tools' && folder\) return \{ error: 'model-no-tools'/);
+  assert.match(check, /if \(!smallOk\) return \{ error: 'model-small'/);
+  // a scheduled run: small is not held up, and it runs with what is known about its model
+  assert.strictEqual(main.split('modelCheck(s.model, { scheduled: true })').length - 1, 2);
+  assert.match(main, /lookOnly: true, model: fit\.profile,/);
   assert.match(read('preload.js'), /smallOk: Boolean\(opts && opts\.smallOk\)/);
 });
 

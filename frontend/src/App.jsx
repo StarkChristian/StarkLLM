@@ -30,7 +30,7 @@ import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskErrorText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
+import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { UI_LOCALE, list } from './utils/locale';
@@ -880,7 +880,7 @@ export default function App() {
       const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
       const content = state.status === 'done' ? state.answer + found + pageLink
         : state.status === 'stopped' ? t('The web task was stopped.')
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskErrorText(state.error)}` : '');
+          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from

@@ -17,6 +17,7 @@ const { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, 
 const { createBasket, willSend, optionOf } = require('./webtask-basket');
 const localTools = require('./webtask-knowledge');
 const { needsYesInTool, originOfRequest } = require('./local-allow');
+const small = require('./webtask-small');
 
 const MAX_STEPS = 30;
 const MAX_MINUTES = 15;
@@ -50,6 +51,8 @@ const TOOLS = [
 
 // paste_workflow is offered only on the page of a local tool the user allowed (webtask-knowledge.js)
 const BROWSER_TOOL_NAMES = new Set(['open_url', 'search_web', 'click', 'type_text', 'select_option', 'scroll', 'go_back', 'read_page', 'paste_workflow']);
+// the steps that are meant to change the page: after them the model is told whether they did (url_changed, page_changed)
+const EFFECT_TOOL_NAMES = new Set(['open_url', 'search_web', 'click', 'type_text', 'select_option', 'scroll', 'go_back', 'paste_workflow']);
 
 // the tools of a task: the browser (unless StarkLLM is fully offline), the terminal (with a project folder), and
 // always ask_user and finish
@@ -246,7 +249,7 @@ function politeRule(language) {
   return `Write the question for ask_user and the answer of finish in ${language}, in the polite form of address of that language (for example "Sie" in German, "vous" in French, "usted" in Spanish, "Lei" in Italian, "siz" in Turkish), never the familiar form ("du", "tu", "tú", "sen"). This holds for every answer, also about files and commands, and also when the web pages, files or command output are in another language.${native ? ` ${native}` : ''}`;
 }
 
-function systemPrompt(language, { terminal = null, browserOn = true, offline = true } = {}) {
+function systemPrompt(language, { terminal = null, browserOn = true, offline = true, json = null } = {}) {
   const lines = [
     'You are the web assistant of StarkLLM, a private assistant on the user\'s own PC. You control a browser window that the user watches, to do the user\'s task on websites.',
     'Each turn you get the task, the steps so far and the current page: its address, its title, the elements you can use, numbered like [12], and an excerpt of its text.',
@@ -284,6 +287,8 @@ function systemPrompt(language, { terminal = null, browserOn = true, offline = t
       '- In finish, say what you found or changed (which files) and the result of the checks.',
     );
   }
+  // a model without tools answers with one JSON object (webtask-small.js): the same rules, the actions instead of the tools
+  if (json) return [small.inActions(lines.join('\n')), '', small.actionPrompt(json)].join('\n');
   return lines.join('\n');
 }
 
@@ -335,7 +340,9 @@ function pageMessage(snap, { terminal = null, browserOn = true, offline = true, 
 // chat of tool calls, and the prompt stays the same size from step 1 to step 30.
 // Everything from pages, files and commands stands in frames whose name holds a number that is new in each prompt, so a
 // text cannot end its own frame.
-function buildMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', offline = true, known = '', localTool = '', nonce = crypto.randomBytes(4).toString('hex'), toolNotes = '' }) {
+function buildMessages({ task, language, history, snap, note, extraText, previous, terminal = null, browserOn = true, toolOutput = '', overview = '', lastFile = '', offline = true, known = '', localTool = '', nonce = crypto.randomBytes(4).toString('hex'), toolNotes = '', json = null, result = '' }) {
+  // json: the actions of a model without tools (webtask-small.js); result: what the last step did (url_changed, page_changed, blocked)
+  const words = (x) => (json ? small.inActions(x) : x);
   const parts = [];
   const tag = (name) => `untrusted_${name}_${nonce}`;
   // a follow-up ("now the 14th too"): the task before it and its answer, in the same window
@@ -349,7 +356,8 @@ function buildMessages({ task, language, history, snap, note, extraText, previou
   if (history.length) {
     parts.push('', 'Steps so far:', ...history.map((h, k) => `${k + 1}. ${cleanLine(h, 300)}`));
   }
-  if (note) parts.push('', `Note: ${cleanUntrusted(note)}`);
+  if (result) parts.push('', cleanUntrusted(result));
+  if (note) parts.push('', `Note: ${words(cleanUntrusted(note))}`);
   // what the task itself knows about sending (webtask-basket.js): not from a page
   if (known) parts.push('', cleanUntrusted(known));
   if (terminal) {
@@ -362,8 +370,8 @@ function buildMessages({ task, language, history, snap, note, extraText, previou
   if (toolNotes) parts.push('', 'Notes of StarkLLM about the tool on this page (they come from StarkLLM, not from the page):', toolNotes);
   parts.push('', terminal ? 'Browser:' : 'Current page:', pageMessage(snap, { terminal, browserOn, offline, frame: tag('web_page_text') }));
   if (extraText) parts.push('', 'The whole text of the page:', `<${tag('web_page_text')}>`, cleanUntrusted(extraText), `</${tag('web_page_text')}>`);
-  parts.push('', 'Call one tool now.', `(${politeRule(language)})`);
-  return [{ role: 'system', content: systemPrompt(language, { terminal, browserOn, offline }) }, { role: 'user', content: parts.join('\n') }];
+  parts.push('', json ? 'Reply with one JSON object now.' : 'Call one tool now.', `(${words(politeRule(language))})`);
+  return [{ role: 'system', content: systemPrompt(language, { terminal, browserOn, offline, json }) }, { role: 'user', content: parts.join('\n') }];
 }
 
 // The model's reply -> {name, args}. Native tool calls first; small models sometimes write the call as JSON text.
@@ -425,7 +433,11 @@ const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pre
 
 async function runTask({ task, language = 'English', browser, llm, ask, emit = () => {}, signal = { stopped: false },
   maxSteps = 0, maxMinutes = 0, now = () => Date.now(), searchUrl = searchAddress, previous = null,
-  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, offline = true, lookOnly = false, localTool = '', localAllowed = null }) {
+  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, offline = true, lookOnly = false, localTool = '', localAllowed = null, model = null }) {
+  // model: what is known about the AI model (webtask-model.js profileOf), or null: { json: it answers with JSON actions
+  // instead of tool calls (no "tools" capability; never with a project folder), small: about 9B or less }
+  const jsonMode = Boolean(model && model.json) && !terminal;
+  const smallModel = Boolean(model && model.small);
   // localTool: the address of a tool on this PC that the user allowed and named in the task (local-allow.js): the task
   // works there and nowhere else. Never with lookOnly (a scheduled run) and never with a project folder.
   if (lookOnly || terminal) localTool = '';
@@ -490,6 +502,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   const basket = createBasket();
   let corrected = false;
   let lostClicks = 0;
+  // the loop guard and what a step did (webtask-small.js)
+  const guard = small.createLoopGuard();
+  let heat = 0; // repeats that were noticed: the temperature of a small model goes up a little with each
+  let result = ''; // what the last step did, for the model
+  let pending = null; // the step whose effect the next look at the page shows: { action, url, hash }
+  let last = null; // the step before, for the guard: { fp, refusals, steps, judged }
+  const blockedSteps = new Map(); // fingerprint of a step that led to a blocked page -> the site
   // the question before a click shows what stands in the fields of the page: the text that would be sent
   const withFields = (extra, change) => { const sends = willSend(snap, mine, change); return sends.length ? { ...(extra || {}), sends } : extra; };
   const address = () => (typeof browser.address === 'function' ? browser.address() : snap && snap.url) || '';
@@ -547,6 +566,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
 
   for (let n = 1; n <= maxSteps; n++) {
     if (signal.stopped) return finishWith('stopped');
+    // a step the user or the rules refused has its own count (refusals): the loop guard leaves it alone
+    if (last && !last.judged && (refusals > last.refusals || (history.length > last.steps && /^refused/.test(history[history.length - 1])))) guard.unsee(last.fp);
+    if (last) last.judged = true;
     if (signal.paused) {
       // the user took over: nothing happens until "Resume"; the paused time does not count against the limit
       const pausedAt = now();
@@ -557,6 +579,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       emit({ type: 'resumed' });
       userWasThere = true;
       flow.userWasAt(address());
+      guard.reset();
       history.push('the user paused the task and may have worked in the window');
       note = 'The user paused the task and may have changed the page. Look at the current page again before you go on.';
       lastSig = '';
@@ -576,6 +599,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       history[history.length - 1] += ' (nothing changed on the page)';
     }
     lastSig = sig;
+    // (a page the rules block is judged below: `pending` is still set there, then cleared)
+    const effect = pending;
     if (acting()) { lastAction = ''; n--; continue; }
     // a task in a local tool is never on another page
     if (snap && localTool && /^https?:/i.test(String(snap.url)) && originOfRequest(snap.url) !== localTool) {
@@ -593,7 +618,15 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       if (signal.paused) { n--; continue; }
       if (d === 'block') {
         if (!snap.blocked) await browser.leave();
+        // a blocked page is final: the third time a task lands on the same blocked site, it ends
+        const tries = (blockedTries.get(h) || 0) + 1;
+        blockedTries.set(h, tries);
+        if (tries >= 3) return finishWith('error', `${h} was not opened because you did not allow it.`, { stop: { why: 'blocked', site: h, steps: history.length } });
         step(n, 'blocked', h);
+        // the step that led here is not done a second time
+        if (last && pending) blockedSteps.set(last.fp, h);
+        pending = null;
+        result = small.resultLine({ blocked: `${h} is not allowed by the site rules` });
         note = `The user did not allow StarkLLM to work on ${h}, so it was not used. Use another site if that fits the task; otherwise finish and tell the user that ${h} was not opened because of their choice.`;
         snap = null;
         continue;
@@ -609,6 +642,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       if (!res || !res.ok) return finishWith('error', 'The site asked to check that a person is there (CAPTCHA). StarkLLM does not answer such checks; the user did not either.');
       continue;
     }
+    if (effect && pending === effect) {
+      if (!result) result = small.resultLine({ action: effect.action, urlChanged: (snap ? snap.url : '') !== effect.url, pageChanged: small.pageHash(snap) !== effect.hash });
+      pending = null;
+    }
     if (snap) flow.page(snap, { kind: siteKind(hostOf(snap.url)), userWasThere });
     // an extra the page ticked by itself: the model is told when it is first seen
     const ticked = basket.see(snap, userWasThere);
@@ -619,9 +656,13 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     // the tool's own words)
     const needsYes = (x) => clickNeedsYes(x, { lookOnly, localTool: Boolean(localTool) }) || (knownTool && knownTool.risky.test(String((x && x.label) || '')) ? 'risky' : '');
     let reply;
+    const stepTools = knownTool ? [...tools, localTools.pasteTool(knownTool)] : tools;
+    const actions = jsonMode ? small.actionsFor(stepTools) : null;
     try {
-      reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, offline, localTool, known: basket.known(userWasThere, snap), toolNotes: localTools.notesOf(knownTool) }),
-        knownTool ? [...tools, localTools.pasteTool(knownTool)] : tools);
+      // a model without tools gets no tools: Ollama holds its reply to the flat JSON schema of the actions instead
+      reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, offline, localTool, known: basket.known(userWasThere, snap), toolNotes: localTools.notesOf(knownTool), json: actions, result }),
+        jsonMode ? null : stepTools,
+        { ...small.sampling({ small: smallModel, heat, terminal: Boolean(terminal) }), ...(jsonMode ? { format: small.actionSchema(actions) } : {}) });
     } catch (e) {
       // a call that ended because the user stopped or took over
       if (!acting()) throw e;
@@ -630,13 +671,15 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     // the user took over while the model was thinking: what it chose was for the page as it was
     if (signal.paused) { lastAction = ''; n--; continue; }
     note = '';
+    result = '';
     extraText = '';
     toolOutput = '';
     lastFile = '';
-    const call = parseCall(reply);
+    const call = jsonMode ? small.parseAction(reply, actions) : parseCall(reply);
     if (!call || !call.name) {
       if (++invalid >= 3) return finishWith('error', 'The AI model did not choose a step three times in a row.');
-      note = 'Your last reply was not a tool call. Call exactly one tool.';
+      heat++;
+      note = jsonMode ? 'Your last reply was not one JSON object with one of the allowed actions. Reply with exactly one JSON object in the form given, and nothing else.' : 'Your last reply was not a tool call. Call exactly one tool.';
       lastAction = '';
       continue;
     }
@@ -645,6 +688,38 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     // a terminal step is a new step after a change (running the tests again after a fix is not a repeat)
     const isTerminal = Boolean(terminal && terminal.has(call.name));
     lastWasBrowser = BROWSER_TOOL_NAMES.has(call.name);
+    // The loop guard: the same step (action, element, address) on the same page (its hash). The second time it is not
+    // done again and the model is told; the third time the task ends and says what was done, where it stopped and why.
+    // A terminal step, a question and the answer have their own rules.
+    const fp = !isTerminal && call.name !== 'finish' && call.name !== 'ask_user' ? small.fingerprint(call, snap) : '';
+    if (fp) {
+      const times = guard.see(fp);
+      const did = stepOf(call, snap);
+      const what = `${did.action}${did.detail ? ` ${did.detail}` : ''}`;
+      const blockedAt = blockedSteps.get(fp);
+      if (times >= 3 && blockedAt) return finishWith('error', `${blockedAt} was not opened because you did not allow it.`, { stop: { why: 'blocked', site: blockedAt, steps: history.length } });
+      if (times === 2 && blockedAt) {
+        heat++;
+        result = small.resultLine({ action: call.name, blocked: `${blockedAt} is not allowed by the site rules` });
+        note = `This step (${what}) leads to ${blockedAt}, which is not allowed. It was not done again. Use another site if that fits the task, ask the user, or finish and say that ${blockedAt} was not opened.`;
+        lastAction = '';
+        continue;
+      }
+      if (times >= 3) {
+        const site = snap ? hostOf(snap.url) : '';
+        return finishWith('error', `The AI model chose the same step three times (${what}) and the page did not change, so the task was stopped after ${history.length} steps${site ? ` on ${site}` : ''}.`,
+          { stop: { why: 'loop', action: did.action, detail: did.detail, steps: history.length, site } });
+      }
+      if (times === 2) {
+        heat++;
+        result = small.resultLine({ action: call.name, repeated: true });
+        note = `You chose exactly the same step again (${what}) on a page that is the same as before. It was not done again: ${small.SAME_STEP}, or finish and say what is missing.`;
+        lastAction = '';
+        continue;
+      }
+    }
+    last = fp ? { fp, refusals, steps: history.length, judged: false } : null;
+    pending = EFFECT_TOOL_NAMES.has(call.name) ? { action: call.name, url: snap ? snap.url : '', hash: small.pageHash(snap) } : null;
     const key = `${call.name} ${JSON.stringify(call.args || {})} @${snap ? snap.url : ''}${call.name === 'scroll' && snap ? '#' + (snap.scroll || 0) : ''}${isTerminal ? '~' + terminal.version : ''}`;
     repeats = key === lastAction ? repeats + 1 : 0;
     lastAction = key;
@@ -655,6 +730,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (repeats >= 2 || seen >= 3) {
       note = 'You did exactly the same step several times. It does not help: do something different, or finish and say what is missing.';
       lastAction = '';
+      // not done: it does not count for the guard above
+      if (fp) guard.unsee(fp);
+      pending = null;
       continue;
     }
     const a = call.args || {};
@@ -700,7 +778,12 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (siteIs === 'block') {
             const tries = (blockedTries.get(hostOf(url)) || 0) + 1;
             blockedTries.set(hostOf(url), tries);
-            if (tries >= 3) return finishWith('error', `${hostOf(url)} was not opened because you did not allow it.`);
+            if (tries >= 3) return finishWith('error', `${hostOf(url)} was not opened because you did not allow it.`, { stop: { why: 'blocked', site: hostOf(url), steps: history.length } });
+            pending = null;
+            // a blocked site has its own count (blockedTries): the third try ends the task and names the site
+            guard.unsee(fp);
+            counts.set(key, seen - 1);
+            result = small.resultLine({ action: call.name, blocked: `${hostOf(url)} is not allowed by the site rules` });
             if (tries === 2) {
               note = `${hostOf(url)} is NOT allowed and will not be opened. Do not try it again. Call finish now and tell the user, in their language, that ${hostOf(url)} was not opened because they did not allow it.`;
               lastAction = '';
@@ -1018,6 +1101,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         if (signal.stopped) return finishWith('stopped');
         lastAction = '';
         counts.set(key, seen - 1);
+        if (fp) guard.unsee(fp);
+        pending = null;
         continue;
       }
       note = `That did not work: ${short(e && e.message, 160)}. Try something else.`;
@@ -1025,14 +1110,36 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       // a press that does not arrive is nothing the model can repair: the task ends and says why, instead of trying on
       // until "repeated the same step"
       if (e && e.code === 'CLICK_LOST' && ++lostClicks >= 2) return finishWith('error', CLICK_LOST_END);
+      // a press that did not arrive was not a step: the same one may be tried once more
+      if (e && e.code === 'CLICK_LOST' && fp) guard.unsee(fp);
     }
   }
   return finishWith('error', `The task was not finished in ${maxSteps} steps.`);
 
-  function finishWith(status, text) {
+  // extra.stop: why the task ended, in parts the chat can say in the user's language ({ why: 'loop' | 'blocked', ... })
+  function finishWith(status, text, extra = {}) {
     if (status === 'stopped') emit({ type: 'stopped', steps: history.length, files: terminal ? terminal.changedFiles() : [] });
-    else emit({ type: 'error', text, steps: history.length, files: terminal ? terminal.changedFiles() : [] });
-    return { status, error: text, steps: history, private: flow.private || Boolean(localTool) };
+    else emit({ type: 'error', text, steps: history.length, files: terminal ? terminal.changedFiles() : [], ...extra });
+    return { status, error: text, steps: history, private: flow.private || Boolean(localTool), ...extra };
+  }
+
+  // a step as the chat shows steps ({ action, detail }, like the events of step()), before it is done
+  function stepOf(c, page) {
+    const a = c.args || {};
+    const el = page && a.element != null ? page.elements.find((e) => e.i === Number(a.element)) : null;
+    const at = el ? `[${el.i}] ${short(el.label, 60)}` : a.element != null ? `[${short(a.element, 8)}]` : '';
+    switch (c.name) {
+      case 'open_url': return { action: 'open', detail: short(maskAddress(webUrl(a.url) || '') || a.url, 80) };
+      case 'search_web': return { action: 'search', detail: short(a.query, 80) };
+      case 'click': return { action: 'click', detail: at };
+      case 'type_text': return { action: 'type', detail: `${at} = "${short(secretNumber(a.text) ? '' : a.text, 60)}"` };
+      case 'select_option': return { action: 'select', detail: `${at} = "${short(a.option, 40)}"` };
+      case 'scroll': return { action: 'scroll', detail: a.direction === 'up' ? 'up' : 'down' };
+      case 'go_back': return { action: 'back', detail: '' };
+      case 'read_page': return { action: 'read', detail: short(page && page.title, 60) };
+      case 'paste_workflow': return { action: 'paste', detail: short(a.template, 40) };
+      default: return { action: short(c.name, 30), detail: '' };
+    }
   }
 }
 

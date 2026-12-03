@@ -25,7 +25,8 @@ export function reduceWebTask(state, e) {
     case 'answer':
       return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
     case 'error':
-      return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [] };
+      // stop: why the task ended, in parts ({ why: 'loop' | 'blocked', ... }), when the desktop app knows it
+      return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [], ...(e.stop && typeof e.stop === 'object' ? { stop: e.stop } : {}) };
     case 'stopped':
       return { ...state, status: 'stopped', ask: null, paused: false, files: e.files || state.files || [] };
     case 'window-closed':

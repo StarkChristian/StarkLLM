@@ -1,8 +1,10 @@
-// Can the chosen local AI model do a task (docs/web-tasks.md, "The model is checked before a task")? A web task or a
-// task in a project folder is a chain of tool calls: a model without the "tools" capability cannot do one at all, and
-// the measured small models (under about 14B) often repeat the same steps without finishing. Ollama on this PC is
-// asked before the task starts (/api/show: capabilities and details.parameter_size), so the user is told at once
-// instead of after minutes. Nothing is downloaded here, ever: the user is only told which kind of model fits.
+// Can the chosen local AI model do a task (docs/web-tasks.md, "The model is checked before a task")? A task is a
+// chain of steps the model chooses. A model with the "tools" capability chooses them as tool calls. One without it
+// cannot call tools: a task on websites then runs with JSON actions instead (webtask-small.js; profileOf below says
+// so), and only a task in a project folder, whose file tools need real tool calls, does not start. The measured small
+// models (under about 14B) often repeat the same steps without finishing. Ollama on this PC is asked before the task
+// starts (/api/show: capabilities and details.parameter_size), so the user is told at once instead of after minutes.
+// Nothing is downloaded here, ever: the user is only told which kind of model fits.
 // No Electron: the fetch of the network layer (post), Ollama's address and fs are passed in.
 const { cloudName, remoteOf } = require('./model-host');
 
@@ -39,6 +41,27 @@ function judge(show, model) {
   return { verdict: caps || billions != null ? 'ok' : 'unknown', size };
 }
 
+// "about 9B and less" (docs/web-tasks.md, "Small models"): Ollama reports 8.2B for qwen3:8b; a 9B model is under 10
+const LOOP_SMALL_BELOW = 10;
+// families whose tool-call template in Ollama is known to go wrong with small sizes: these answer with JSON actions
+const TOOL_TEMPLATE_DOUBT = /(^|\/)qwen3\.5([:\-]|$)/i;
+
+// How a task talks to the model (webtask-small.js): { verdict, size, json, small }.
+//  json: the model answers with one flat JSON object per step instead of a tool call. Always for a model without the
+//    "tools" capability (it cannot do anything else). For a model with tools of about 9B and less: when its family is
+//    in TOOL_TEMPLATE_DOUBT, or when the setting says so (jsonActions: 'small' = every such model, 'off' = none of them;
+//    the default is 'auto').
+//  small: about 9B and less, or no tools and no size known: the sampling and the page view for small models.
+function profileOf(show, model, settings = {}) {
+  const fit = judge(show, model);
+  const billions = sizeOf(show, model);
+  const noTools = fit.verdict === 'no-tools';
+  const small = billions != null ? billions < LOOP_SMALL_BELOW : noTools;
+  const mode = ['small', 'off'].includes(settings && settings.jsonActions) ? settings.jsonActions : 'auto';
+  const json = noTools || (small && fit.verdict !== 'unknown' && (mode === 'small' || (mode === 'auto' && TOOL_TEMPLATE_DOUBT.test(String(model || '')))));
+  return { ...fit, json, small };
+}
+
 async function showOf({ model, post, baseUrl }) {
   const res = await post(`${baseUrl}/api/show`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model }) });
   if (!res.ok) return null;
@@ -52,6 +75,26 @@ async function modelFit({ model, post, baseUrl }) {
     return judge(await showOf({ model, post, baseUrl }), model);
   } catch (e) {
     return { verdict: 'unknown', size: '' };
+  }
+}
+
+// -> { verdict, size, json, small }. Ollama does not answer: 'unknown', with tool calls as before.
+async function modelProfile({ model, post, baseUrl, settings = {} }) {
+  try {
+    return profileOf(await showOf({ model, post, baseUrl }), model, settings);
+  } catch (e) {
+    return { verdict: 'unknown', size: '', json: false, small: false };
+  }
+}
+
+// The settings of tasks with small models, kept in the profile folder: { jsonActions: 'auto' | 'small' | 'off' }.
+// A missing or broken file is the default.
+function readModelSettings(file, fs) {
+  try {
+    const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return j && typeof j === 'object' && !Array.isArray(j) ? j : {};
+  } catch (e) {
+    return {};
   }
 }
 
@@ -100,4 +143,4 @@ function rememberToldSmall(file, fs, model) {
   return next;
 }
 
-module.exports = { modelFit, judge, sizeOf, billionsOf, suitableInstalled, readToldSmall, rememberToldSmall, SMALL_BELOW };
+module.exports = { modelProfile, profileOf, readModelSettings, LOOP_SMALL_BELOW, modelFit, judge, sizeOf, billionsOf, suitableInstalled, readToldSmall, rememberToldSmall, SMALL_BELOW };
