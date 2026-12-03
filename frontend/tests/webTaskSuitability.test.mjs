@@ -110,6 +110,7 @@ test('the texts are translated in all nine languages, with their placeholders', 
     }
     assert.notEqual(d['Web tasks: limited'], d['Web tasks: not suitable'], code);
   }
-  assert.doesNotMatch(TEXTS.map((x) => dict('fa')[x]).join(' '), /رایانهٔ|رایانه‌ی/);
-  assert.match(dict('fa')['{model} is already on this PC and suits web tasks better.'], /رایانه/);
+  // the Persian word for the PC, without the two forms the owner does not want (written as code points: the repository holds only English and German)
+  assert.doesNotMatch(TEXTS.map((x) => dict('fa')[x]).join(' '), /\u0631\u0627\u06cc\u0627\u0646\u0647\u0654|\u0631\u0627\u06cc\u0627\u0646\u0647\u200c\u06cc/);
+  assert.match(dict('fa')['{model} is already on this PC and suits web tasks better.'], /\u0631\u0627\u06cc\u0627\u0646\u0647/);
 });
