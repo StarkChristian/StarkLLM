@@ -2190,5 +2190,8 @@
   "This address belongs to StarkLLM itself and cannot be added.": "Diese Adresse gehört zu StarkLLM selbst und kann nicht hinzugefügt werden.",
   "The list is full. Remove an entry first.": "Die Liste ist voll. Entfernen Sie zuerst einen Eintrag.",
   "The local tool could not be added.": "Das lokale Werkzeug konnte nicht hinzugefügt werden.",
-  "Local tool (StarkLLM browser window)": "Lokales Werkzeug (StarkLLM-Browserfenster)"
+  "Local tool (StarkLLM browser window)": "Lokales Werkzeug (StarkLLM-Browserfenster)",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "Das KI-Modell {model} kann keine Werkzeuge verwenden und diese Aufgabe deshalb nicht ausführen. Bitte wählen Sie ein lokales Modell, das Werkzeuge verwenden kann, mit 14B oder mehr, zum Beispiel qwen3:14b. StarkLLM lädt von sich aus kein Modell herunter.",
+  "Already on this PC and suitable: {models}.": "Bereits auf diesem PC und geeignet: {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "Das KI-Modell {model} ist klein ({size}). Aufgaben gelingen zuverlässig mit 14B oder mehr, zum Beispiel qwen3:14b; ein kleineres Modell wiederholt möglicherweise dieselben Schritte, ohne fertig zu werden. Mit diesem Modell fortfahren?"
 }

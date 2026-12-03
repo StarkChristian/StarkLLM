@@ -2190,5 +2190,8 @@
   "This address belongs to StarkLLM itself and cannot be added.": "Bu adres StarkLLM’in kendisine aittir ve eklenemez.",
   "The list is full. Remove an entry first.": "Liste dolu. Önce bir girdiyi kaldırın.",
   "The local tool could not be added.": "Yerel araç eklenemedi.",
-  "Local tool (StarkLLM browser window)": "Yerel araç (StarkLLM tarayıcı penceresi)"
+  "Local tool (StarkLLM browser window)": "Yerel araç (StarkLLM tarayıcı penceresi)",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "{model} yapay zekâ modeli araç kullanamadığı için bu görevi yapamaz. Lütfen araç kullanabilen, 14B veya daha büyük yerel bir model seçin; örneğin qwen3:14b. StarkLLM kendiliğinden hiçbir model indirmez.",
+  "Already on this PC and suitable: {models}.": "Bu bilgisayarda zaten bulunan ve uygun olanlar: {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "{model} yapay zekâ modeli küçük ({size}). Görevler 14B veya daha büyük bir modelle, örneğin qwen3:14b ile güvenilir biçimde çalışır; daha küçük bir model aynı adımları bitirmeden tekrarlayabilir. Bu modelle devam edilsin mi?"
 }

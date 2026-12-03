@@ -2190,5 +2190,8 @@
   "This address belongs to StarkLLM itself and cannot be added.": "این نشانی از آنِ خود StarkLLM است و نمی‌توان آن را افزود.",
   "The list is full. Remove an entry first.": "فهرست پر است. نخست یک مورد را بردارید.",
   "The local tool could not be added.": "افزودن ابزار محلی ممکن نشد.",
-  "Local tool (StarkLLM browser window)": "ابزار محلی (پنجرهٔ مرورگر StarkLLM)"
+  "Local tool (StarkLLM browser window)": "ابزار محلی (پنجرهٔ مرورگر StarkLLM)",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "مدل هوش مصنوعی {model} نمی‌تواند از ابزارها استفاده کند و برای همین نمی‌تواند این کار را انجام دهد. لطفاً یک مدل محلی انتخاب کنید که بتواند از ابزارها استفاده کند، با اندازهٔ 14B یا بیشتر، مثلاً qwen3:14b. StarkLLM خودش هیچ مدلی را دانلود نمی‌کند.",
+  "Already on this PC and suitable: {models}.": "از قبل روی این رایانه و مناسب: {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "مدل هوش مصنوعی {model} کوچک است ({size}). کارها با 14B یا بیشتر، مثلاً qwen3:14b، به‌طور مطمئن انجام می‌شوند؛ مدل کوچک‌تر ممکن است همان گام‌ها را بدون به پایان رساندن تکرار کند. با همین مدل ادامه می‌دهید؟"
 }

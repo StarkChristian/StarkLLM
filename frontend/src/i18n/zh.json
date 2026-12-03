@@ -2190,5 +2190,8 @@
   "This address belongs to StarkLLM itself and cannot be added.": "这个地址属于 StarkLLM 本身，不能添加。",
   "The list is full. Remove an entry first.": "列表已满。请先移除一项。",
   "The local tool could not be added.": "无法添加本地工具。",
-  "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）"
+  "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "AI 模型 {model} 不能使用工具，因此无法完成此任务。请选择能够使用工具、14B 或更大的本地模型，例如 qwen3:14b。StarkLLM 不会自行下载任何模型。",
+  "Already on this PC and suitable: {models}.": "这台电脑上已有且合适的模型：{models}。",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI 模型 {model} 较小（{size}）。任务在 14B 或更大的模型（例如 qwen3:14b）上才能可靠完成；较小的模型可能会重复相同的步骤而无法完成。要继续使用此模型吗？"
 }

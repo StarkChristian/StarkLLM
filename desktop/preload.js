@@ -150,6 +150,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       folder: opts && opts.folder ? String(opts.folder) : '',
       // a task with a project folder uses the browser only when the user switched the web task on too
       browser: Boolean(opts && opts.browser),
+      // the user was told that the model is small and goes on with it
+      smallOk: Boolean(opts && opts.smallOk),
     }),
     // the terminal: the project folder (chosen in the folder dialog), and undoing the file changes of the last task
     chooseFolder: () => ipcRenderer.invoke('webtask:choose-folder'),

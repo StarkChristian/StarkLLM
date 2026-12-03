@@ -2190,5 +2190,8 @@
   "This address belongs to StarkLLM itself and cannot be added.": "Cette adresse appartient à StarkLLM lui-même et ne peut pas être ajoutée.",
   "The list is full. Remove an entry first.": "La liste est pleine. Retirez d’abord une entrée.",
   "The local tool could not be added.": "L’outil local n’a pas pu être ajouté.",
-  "Local tool (StarkLLM browser window)": "Outil local (fenêtre de navigateur StarkLLM)"
+  "Local tool (StarkLLM browser window)": "Outil local (fenêtre de navigateur StarkLLM)",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "Le modèle d’IA {model} ne peut pas utiliser d’outils et ne peut donc pas effectuer cette tâche. Veuillez choisir un modèle local capable d’utiliser des outils, de 14B ou plus, par exemple qwen3:14b. StarkLLM ne télécharge aucun modèle de lui-même.",
+  "Already on this PC and suitable: {models}.": "Déjà sur ce PC et adaptés : {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "Le modèle d’IA {model} est petit ({size}). Les tâches fonctionnent de manière fiable avec 14B ou plus, par exemple qwen3:14b ; un modèle plus petit peut répéter les mêmes étapes sans terminer. Continuer avec ce modèle ?"
 }

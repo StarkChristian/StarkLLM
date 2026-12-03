@@ -340,6 +340,21 @@ serve the folder (for example `python -m http.server 8080` inside it, or the web
   page comes only after the right click. StarkLLM's code hands this step to the user like every such check.
 - `welcome.html`: "Account created", with the name (kept in the tab's memory, never in the address).
 
+## The model is checked before a task
+
+Before a task starts, the desktop app asks Ollama on this PC about the chosen model (`/api/show`: `capabilities` and
+`details.parameter_size`; `desktop/webtask-model.js`):
+
+- **No "tools" capability**: the task does not start. The user is told so plainly, with the kind of model that fits
+  (tools, 14B or more, for example qwen3:14b) and the fitting models that are already on this PC. StarkLLM downloads
+  nothing by itself.
+- **Tools, but under about 14B**: the user is told once per model that it may repeat steps without finishing, and
+  decides whether to go on. A scheduled run is not held up by this.
+- An Ollama that names no capabilities and no size holds nothing against the model.
+
+A ready n8n workflow that is put on the canvas (`paste_workflow`) carries the model of the task where the template says
+`MODEL_NAME`, and its note on the canvas names that model.
+
 ## Notes about local tools (prepared for the local allow-list)
 
 A small local model cannot build a workflow in an editor such as n8n by dragging and dropping. `desktop/webtask-knowledge.js`
