@@ -47,7 +47,8 @@ function script(...replies) {
   return llm;
 }
 const act = (action, ref = 0, text = '', reason = 'because') => JSON.stringify({ action, ref, text, reason });
-const JSON_MODEL = { json: true, small: true };
+// the full vocabulary, without the short page view and the plan of small models (test/webtask-small-pages.test.js)
+const JSON_MODEL = { json: true, small: true, compact: false, plan: false };
 
 const SHOP = {
   'https://shop.example/': {
@@ -315,7 +316,8 @@ test('the same holds with JSON actions and without a page', async () => {
   assert.deepStrictEqual(r.stop, { why: 'loop', action: 'scroll', detail: 'down', steps: 1, site: 'a.example' });
   const none = fakeBrowser({});
   none.open = async () => { throw new Error('net::ERR_NAME_NOT_RESOLVED'); };
-  const r2 = await runTask({ task: 'x', browser: none, llm: script(...[1, 2, 3].map(() => ['open_url', { url: 'https://nowhere.example/' }])), ask: async () => ({ ok: false }) });
+  const r2 = await runTask({ task: 'x', browser: none, llm: script(...[1, 2, 3, 4].map(() => ['open_url', { url: 'https://nowhere.example/' }])), ask: async () => ({ ok: false }) });
+  // an address that cannot be opened: the first failure is free, then it is a repeat like any other
   assert.strictEqual(r2.stop.why, 'loop');
   assert.strictEqual(r2.stop.site, '');
   assert.match(r2.error, /so the task was stopped after 0 steps\.$/);
@@ -352,6 +354,29 @@ test('a question and the answer are not steps of the guard; a step the user refu
   const three = { 'https://s.example/': { title: 'S', text: 's', elements: [1, 2, 3].map((i) => ({ i, role: 'button', label: `Buy ${i}` })) } };
   const r3 = await runTask({ task: 'x', browser: fakeBrowser(three, 'https://s.example/'), llm: script(...[1, 2, 3].map((i) => ['click', { element: i }])), ask: async () => ({ ok: false }) });
   assert.match(r3.error, /kept trying "Buy 3", which the user did not allow/);
+});
+
+test('a step that failed was not done: the same step may be tried again, and is told as a problem, not as a repeat', async () => {
+  const browser = fakeBrowser(LOOP, 'https://a.example/');
+  const click = browser.click;
+  let fails = 1;
+  browser.click = async (i) => { if (fails-- > 0) throw new Error('the place of the element is not in view'); return click(i); };
+  const b = ['click', { element: 1 }];
+  const llm = script(b, b, ['finish', { answer: 'ok' }]);
+  const events = [];
+  const r = await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: true }), emit: (e) => events.push(e) });
+  assert.strictEqual(r.status, 'done');
+  assert.deepStrictEqual(events.filter((e) => e.type === 'step').map((e) => e.action), ['problem', 'click']);
+  assert.deepStrictEqual(browser.clicks, [1], 'the second try was done');
+  assert.match(llm.seen[1].messages[1].content, /That did not work: the place of the element is not in view/);
+  assert.doesNotMatch(llm.seen[2].messages[1].content, /It was not done again/);
+  // a step that fails every time is a repeat after its one free try: told at the third, the end at the fourth
+  const broken = fakeBrowser(LOOP, 'https://a.example/');
+  broken.click = async () => { throw new Error('the element is no longer on the page'); };
+  const again = script(b, b, b, b);
+  const r2 = await runTask({ task: 'x', browser: broken, llm: again, ask: async () => ({ ok: true }) });
+  assert.match(again.seen[3].messages[1].content, /It was not done again/);
+  assert.strictEqual(r2.stop.why, 'loop');
 });
 
 test('after the user worked in the window, a step may be right again', async () => {
@@ -438,7 +463,7 @@ test('a task hands the sampling to each call of the model, and raises the temper
   const browser = fakeBrowser(LOOP, 'https://a.example/');
   const c = ['click', { element: 1 }];
   const llm = script(c, c, ['click', { element: 2 }], ['finish', { answer: 'ok' }]);
-  await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: false }), model: { json: false, small: true } });
+  await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: false }), model: { json: false, small: true, compact: false, plan: false } });
   assert.deepStrictEqual(llm.seen.map((s) => s.call.options.temperature), [0.3, 0.3, 0.45, 0.45]);
   assert.ok(llm.seen.every((s) => s.call.think === false && s.call.options.num_predict === 1024 && s.call.options.num_ctx === 16384));
   // a larger model keeps its low temperature

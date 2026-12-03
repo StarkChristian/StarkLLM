@@ -509,6 +509,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   let pending = null; // the step whose effect the next look at the page shows: { action, url, hash }
   let last = null; // the step before, for the guard: { fp, refusals, steps, judged }
   const blockedSteps = new Map(); // fingerprint of a step that led to a blocked page -> the site
+  const failedOnce = new Set(); // fingerprints of steps that failed and were given their one free retry
   // the question before a click shows what stands in the fields of the page: the text that would be sent
   const withFields = (extra, change) => { const sends = willSend(snap, mine, change); return sends.length ? { ...(extra || {}), sends } : extra; };
   const address = () => (typeof browser.address === 'function' ? browser.address() : snap && snap.url) || '';
@@ -1110,8 +1111,9 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
       // a press that does not arrive is nothing the model can repair: the task ends and says why, instead of trying on
       // until "repeated the same step"
       if (e && e.code === 'CLICK_LOST' && ++lostClicks >= 2) return finishWith('error', CLICK_LOST_END);
-      // a press that did not arrive was not a step: the same one may be tried once more
-      if (e && e.code === 'CLICK_LOST' && fp) guard.unsee(fp);
+      // a press that did not arrive was not a step: the same one may be tried once more. So may any other step that
+      // failed, once: the page may have been busy. A step that fails again is a repeat like any other.
+      if (fp && ((e && e.code === 'CLICK_LOST') || !failedOnce.has(fp))) { failedOnce.add(fp); guard.unsee(fp); }
     }
   }
   return finishWith('error', `The task was not finished in ${maxSteps} steps.`);
