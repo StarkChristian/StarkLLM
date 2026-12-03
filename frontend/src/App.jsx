@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
+import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
 import KnowledgeBase from './components/KnowledgeBase';
@@ -2060,6 +2061,9 @@ export default function App() {
         token={token}
         selectedModel={currentModel}
       />
+
+      {/* A side question about a selected text: beside the chat, never part of it (components/SideQuestion.jsx) */}
+      <SideQuestion token={token} workspaceId={activeWorkspace?.id} chatId={activeChatId} chatVisible={activeView === 'chat'} messages={messages} model={currentModel} />
     </div>
   );
 }

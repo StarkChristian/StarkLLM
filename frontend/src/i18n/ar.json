@@ -2178,5 +2178,16 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "أزرار النسخ (يكتب StarkLLM في الحافظة)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "لا يرسل StarkLLM بيانات استخدام (قياس عن بُعد) في أي وضع. يبقى الوضع محفوظًا بعد إعادة التشغيل، ويطبّقه التطبيق ومحركه، لا هذه الصفحة وحدها.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "سرّي: لا ينسخ StarkLLM شيئًا إلى الحافظة. حدّد النص وانسخه بنفسك إن احتجت إليه.",
-  "Confidential: web tasks and tasks in a project folder are off.": "سرّي: مهام الويب والمهام في مجلد مشروع متوقفة."
+  "Confidential: web tasks and tasks in a project folder are off.": "سرّي: مهام الويب والمهام في مجلد مشروع متوقفة.",
+  "Ask about this": "اسأل عن هذا",
+  "Side question": "سؤال جانبي",
+  "Side questions": "أسئلة جانبية",
+  "Selected text": "النص المحدد",
+  "The side question could not be answered.": "تعذّرت الإجابة عن السؤال الجانبي.",
+  "Delete this side question": "حذف هذا السؤال الجانبي",
+  "Select text in an answer or in a document. A small button then lets you ask about it.": "حدّد نصًا في إجابة أو في مستند، وسيظهر زر صغير يتيح لك السؤال عنه.",
+  "Ask a short question about the selected text…": "اطرح سؤالًا قصيرًا عن النص المحدد…",
+  "Ask a short question on the side…": "اطرح سؤالًا جانبيًا قصيرًا…",
+  "Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.": "تتم الإجابة على هذا الكمبيوتر من النص المحدد والمحادثة الظاهرة على الشاشة. لا يُبحث في مستنداتك من جديد، وتستمر المحادثة.",
+  "Side questions are kept with this chat. With your next message, StarkLLM learns of them.": "تُحفظ الأسئلة الجانبية مع هذه المحادثة. مع رسالتك التالية يعلم StarkLLM بها."
 }

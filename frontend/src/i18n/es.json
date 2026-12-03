@@ -2178,5 +2178,16 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Botones de copiar (StarkLLM escribe en el portapapeles)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM no envía datos de uso (telemetría) en ningún modo. El modo se conserva tras reiniciar y lo aplican la aplicación y su motor, no solo esta página.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Confidencial: StarkLLM no copia nada al portapapeles. Seleccione el texto y cópielo usted mismo si lo necesita.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Confidencial: las tareas web y las tareas en una carpeta de proyecto están desactivadas."
+  "Confidential: web tasks and tasks in a project folder are off.": "Confidencial: las tareas web y las tareas en una carpeta de proyecto están desactivadas.",
+  "Ask about this": "Preguntar sobre esto",
+  "Side question": "Pregunta al margen",
+  "Side questions": "Preguntas al margen",
+  "Selected text": "Texto seleccionado",
+  "The side question could not be answered.": "No se pudo responder la pregunta al margen.",
+  "Delete this side question": "Eliminar esta pregunta al margen",
+  "Select text in an answer or in a document. A small button then lets you ask about it.": "Seleccione texto en una respuesta o en un documento. Un pequeño botón le permitirá preguntar sobre él.",
+  "Ask a short question about the selected text…": "Haga una pregunta breve sobre el texto seleccionado…",
+  "Ask a short question on the side…": "Haga una pregunta breve al margen…",
+  "Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.": "Se responde en este PC a partir del texto seleccionado y de la conversación en pantalla. No se vuelve a buscar en sus documentos, y la conversación continúa.",
+  "Side questions are kept with this chat. With your next message, StarkLLM learns of them.": "Las preguntas al margen se guardan con esta conversación. Con su próximo mensaje, StarkLLM las tendrá en cuenta."
 }
