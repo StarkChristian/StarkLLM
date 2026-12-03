@@ -1059,19 +1059,27 @@ table tr:hover td {
 :root:lang(ar), :root:lang(fa) { --lh-scale: 1.1; } /* 10% more line spacing for Persian and Arabic (owner, 29 Nov 2026) */
 :root:lang(ar) body, :root:lang(fa) body { line-height: calc(1.6 * var(--lh-scale, 1)); }
 
-/* Every paragraph of a message takes the direction of its own first letters, so mixed answers read correctly. */
+/* answer-direction:start (scripts/make-direction-check.mjs copies the rules down to answer-direction:end into the page to check by eye) */
+/* Every block of an answer has its own direction: utils/answerBidi.js sets dir on each paragraph, heading, list item,
+   table cell and block quote, on lists and on tables. A block without dir (other texts with this class) takes the
+   direction of its own first letters. */
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
-/* a paragraph whose first word has the other direction than most of its words ("StarkLLM" in front of a Persian
-   question) gets dir from utils/bidi.js (paragraphDirections): that direction, not the first letter's */
-.bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, td, th)[dir] { unicode-bidi: isolate; }
+.bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table)[dir] { unicode-bidi: isolate; }
+/* a list item that reads the other way than its list keeps its number or bullet inside its own line */
+.bidi-text li.other-direction { list-style-position: inside; }
+/* runs of the other direction inside a block: Latin terms, file names, addresses, quotations, links */
+.bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
+.bidi-text :is(a, bdi)[dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
+/* code is left to right in every answer, whatever the direction of the answer or of the page */
+.bidi-text :is(pre, code, kbd, samp, .code-block-wrapper) { direction: ltr; unicode-bidi: isolate; }
+.bidi-text pre { text-align: left; }
+/* answer-direction:end */
 
 /* Code, file paths, web addresses, e-mail addresses and numbers to type stay left to right in right-to-left text. */
 [dir="rtl"] :is(pre, code, kbd, samp) { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] pre { text-align: left; }
 [dir="rtl"] input:is([type="url"], [type="email"], [type="number"], [type="tel"]) { direction: ltr; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
-/* §54: a link or inline code that utils/bidi.js (isolateLtrRuns) marked left to right inside a right-to-left answer */
-.bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 
 /* §53: names, file names, IDs, paths, model names, e-mail addresses and amounts are islands with their own direction
    (<bdi> in the components, utils/bidi.js); the text of a document is not the UI: each paragraph takes the direction
