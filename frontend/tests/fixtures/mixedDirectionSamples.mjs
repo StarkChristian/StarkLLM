@@ -16,7 +16,7 @@ export const SAMPLES = [
     id: 'fa-files',
     ui: 'rtl',
     title: 'Persian paragraph with inline code, a Windows path, a file name and a web address',
-    look: 'Right to left. The path starts with "C:\\" at its left, the file name with "05-", the address with "https://" and ends with "lang=fa"; the full stop after the address stands left of it, not inside it.',
+    look: 'Right to left. The path starts with "C:\\" at its left, the file name with "05-", the address with "https://" and ends with "lang=fa"; the full stop after the address stands left of it, not inside it. The file name is not broken at a hyphen: it stands whole in one line.',
     // "Open the file settings.json in the folder C:\Users\test\AppData\Roaming\StarkLLM. The report is in 05-tax-office-statement.pdf; guide: https://example.org/docs/install?lang=fa. Then run the command npm run build."
     text: '\u0641\u0627\u06cc\u0644 `settings.json` \u0631\u0627 \u062f\u0631 \u067e\u0648\u0634\u0647 C:\\Users\\test\\AppData\\Roaming\\StarkLLM \u0628\u0627\u0632 \u06a9\u0646\u06cc\u062f. \u06af\u0632\u0627\u0631\u0634 \u062f\u0631 05-tax-office-statement.pdf \u0627\u0633\u062a\u061b \u0631\u0627\u0647\u0646\u0645\u0627: https://example.org/docs/install?lang=fa. \u0633\u067e\u0633 \u062f\u0633\u062a\u0648\u0631 `npm run build` \u0631\u0627 \u0627\u062c\u0631\u0627 \u06a9\u0646\u06cc\u062f.',
   },
@@ -32,7 +32,7 @@ export const SAMPLES = [
     id: 'fa-table',
     ui: 'rtl',
     title: 'Persian table with model names, sizes and one English cell',
-    look: 'The first column ("model") is the rightmost one. Every cell starts at the right edge of its column; "qwen3:14b", "9.3 GB" and "gemma3 (4b)" read left to right; the English cell reads left to right; "87%" keeps its percent sign after the number.',
+    look: 'The first column ("model") is the rightmost one. Every cell starts at the right edge of its column, also the English cell, which reads left to right; "qwen3:14b", "9.3 GB" and "gemma3 (4b)" read left to right; "87%" has its percent sign at the right of the number, not "%87".',
     // header: model | size | note; rows: "for long letters", (English), "87% accuracy in the test"
     text: '| \u0645\u062f\u0644 | \u062d\u062c\u0645 | \u062a\u0648\u0636\u06cc\u062d |\n|---|---|---|\n| qwen3:14b | 9.3 GB | \u0628\u0631\u0627\u06cc \u0646\u0627\u0645\u0647\u200c\u0647\u0627\u06cc \u0637\u0648\u0644\u0627\u0646\u06cc |\n| llama3.2 | 2 GB | Fast, good for short questions |\n| gemma3 (4b) | 3.3 GB | \u062f\u0642\u062a 87% \u062f\u0631 \u0622\u0632\u0645\u0648\u0646 |',
   },
@@ -56,7 +56,7 @@ export const SAMPLES = [
     id: 'fa-code',
     ui: 'rtl',
     title: 'Persian answer with a code block',
-    look: 'The code block is left to right and left-aligned, also the line with the Persian text in quotation marks; the two Persian paragraphs are right to left.',
+    look: 'The code block is left to right and left-aligned. Its second line reads in the order it was written: print, bracket, quotation mark, the Persian word, colon, quotation mark, comma, "2 + 2", bracket. The two Persian paragraphs are right to left.',
     // "Run this script:" ... print("Sum:", 2 + 2) ... "The output must be 4."
     text: '\u0627\u06cc\u0646 \u0627\u0633\u06a9\u0631\u06cc\u067e\u062a \u0631\u0627 \u0627\u062c\u0631\u0627 \u06a9\u0646\u06cc\u062f:\n\n```python\n# total\nprint("\u062c\u0645\u0639:", 2 + 2)\n```\n\n\u062e\u0631\u0648\u062c\u06cc \u0628\u0627\u06cc\u062f `4` \u0628\u0627\u0634\u062f.',
   },
@@ -64,7 +64,7 @@ export const SAMPLES = [
     id: 'ar-answer',
     ui: 'rtl',
     title: 'Arabic answer: paragraph, list and table with English terms, code, a path, an address',
-    look: 'Right to left. "Windows 11" and "16 GB RAM" read as written; the path starts with "~/"; in the list the version, the address and the e-mail address read left to right after the Arabic label; the first table column is the rightmost one.',
+    look: 'Right to left. "Windows 11" and "16 GB RAM" read as written; the path starts with "~/"; in the list the version, the address and the e-mail address read left to right after the Arabic label; the first table column is the rightmost one. The Arabic file name in the last row reads from the right: the name, the dot, then "docx" at the left end, as a right-to-left file list shows such a name.',
     // "To run StarkLLM on Windows 11 you need at least 16 GB RAM. Open the file config.yaml in the folder ~/Documents/StarkLLM then run the command ollama pull qwen3:14b." - "Version: 2.7.2" - "Site: ..." - "Mail: ..." table: file | size | date
     text: '\u0644\u062a\u0634\u063a\u064a\u0644 StarkLLM \u0639\u0644\u0649 Windows 11 \u062a\u062d\u062a\u0627\u062c \u0625\u0644\u0649 16 GB RAM \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644. \u0627\u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641 `config.yaml` \u0641\u064a \u0627\u0644\u0645\u062c\u0644\u062f ~/Documents/StarkLLM \u062b\u0645 \u0646\u0641\u0651\u0630 \u0627\u0644\u0623\u0645\u0631 `ollama pull qwen3:14b`.\n\n- \u0627\u0644\u0625\u0635\u062f\u0627\u0631: 2.7.2\n- \u0627\u0644\u0645\u0648\u0642\u0639: https://example.org/ar/download\n- \u0627\u0644\u0628\u0631\u064a\u062f: support@example.org\n\n| \u0627\u0644\u0645\u0644\u0641 | \u0627\u0644\u062d\u062c\u0645 | \u0627\u0644\u062a\u0627\u0631\u064a\u062e |\n|---|---|---|\n| invoice-2026-11.pdf | 1.2 MB | 2026-11-30 |\n| \u0639\u0642\u062f \u0627\u0644\u0625\u064a\u062c\u0627\u0631.docx | 84 KB | 2026-10-01 |',
   },

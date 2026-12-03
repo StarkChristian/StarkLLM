@@ -1065,12 +1065,19 @@ table tr:hover td {
    direction of its own first letters. */
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table)[dir] { unicode-bidi: isolate; }
+/* every cell of a table starts at the side of the table, also a cell that reads the other way (a column of the
+   Markdown table that is centred or right-aligned keeps that: it is set on the cell itself) */
+.bidi-text table[dir="rtl"] :is(td, th) { text-align: right; }
+.bidi-text table[dir="ltr"] :is(td, th) { text-align: left; }
 /* a list item that reads the other way than its list keeps its number or bullet inside its own line */
 .bidi-text li.other-direction { list-style-position: inside; }
 /* runs of the other direction inside a block: Latin terms, file names, addresses, quotations, links */
 .bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 .bidi-text :is(a, bdi)[dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
-/* code is left to right in every answer, whatever the direction of the answer or of the page */
+/* a short file name, term or address is not broken at its hyphens */
+.bidi-text .keep-together { white-space: nowrap; }
+/* code is left to right in every answer, whatever the direction of the answer or of the page; Arabic or Persian
+   text inside it is isolated (bdi dir="rtl", above), so the code keeps the order it was written in */
 .bidi-text :is(pre, code, kbd, samp, .code-block-wrapper) { direction: ltr; unicode-bidi: isolate; }
 .bidi-text pre { text-align: left; }
 /* answer-direction:end */

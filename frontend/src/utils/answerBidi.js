@@ -19,7 +19,7 @@
 // While an answer is streamed the same rule runs on every piece: a direction is only left when at least three words
 // speak against it, so the first Latin word of a Persian answer does not flip it.
 // Pure, no React: node tests it (tests/answerDirection.test.mjs).
-import { firstStrong, ltrRuns, pageDirection, wordDirections } from './bidi.js';
+import { EXTENSIONS, firstStrong, ltrRuns, pageDirection, wordDirections } from './bidi.js';
 
 const RTL = '\\u0590-\\u08ff\\ufb1d-\\ufdff\\ufe70-\\ufefc';
 const RTL_CHAR = new RegExp(`[${RTL}]`);
@@ -149,7 +149,7 @@ export function blockDirection(text, answerDir = 'ltr') {
 const L = 'A-Za-z\\u00c0-\\u024f';
 const WORD = `\\d*[${L}][${L}0-9]*`;
 const NUM = '\\d+(?:[.,:]\\d+)*';
-const ATOM = `(?:[.#@$\\u20ac\\u00a3~]?${WORD}(?:\\+\\+|[+#])?(?![${L}0-9])|[-\\u2212+]?${NUM}(?:[ \\u00a0]?(?:%|\\u00b0[CF]?))?)`;
+const ATOM = `(?:[.#@$\\u20ac\\u00a3~]?${WORD}(?:\\+\\+|[+#])?(?![${L}0-9])|[-\\u2212+]?[$\\u20ac\\u00a3]?${NUM}(?:[ \\u00a0]?(?:[%\\u2030$\\u20ac\\u00a3]|\\u00b0[CF]?))?)`;
 const JOIN = "(?: [-\\u2013&+\\u00d7=/*] |, |[ \\u00a0]|[-_./:+&'\\u2019\\u00d7=*@\\\\])";
 const CHAIN = `${ATOM}(?:${JOIN}${ATOM})*`;
 const LATIN_RUN = new RegExp([
@@ -187,7 +187,9 @@ export function latinRuns(text) {
     }
     if (!LATIN_LETTER.test(run)) {
       // numbers only: a sum ("2 + 2 = 4"), a signed number ("-5") and a telephone number keep their order
-      if (!/[=+\u00d7*]/.test(run) && !/^[-\u2212]\d/.test(run)) continue;
+      // ... and a number with its percent, per-mille, degree or currency sign: after an Arabic letter the browser
+      // reads digits as Arabic numbers and draws "87%" as "%87"
+      if (!/[=+\u00d7*%\u2030\u00b0$\u20ac\u00a3]/.test(run) && !/^[-\u2212]\d/.test(run)) continue;
     } else if (!/[^A-Za-z\u00c0-\u024f \u00a0]/.test(run)) {
       continue; // plain words
     }
@@ -201,6 +203,17 @@ export function latinRuns(text) {
 // a number after them ("... appears 3 times") stays where the English sentence has it.
 const RW = `[${RTL}][${RTL}\\u200c\\u200d]*`;
 const RTL_RUN = new RegExp(`${RW}(?:(?:[ \\u00a0]|[ \\u00a0]?[-\\u2013/:,][ \\u00a0]?)(?:\\d+(?:[.,:/]\\d+)*%?[ \\u00a0])?${RW})*[!?]*`, 'g');
+
+// A file name in Arabic script with a Latin ending is one right-to-left run in every block: the name, the dot, the
+// ending, read from the right (the ending is drawn at the left end, as a right-to-left file list shows it).
+const RTL_FILE = new RegExp(`${RW}(?:[ \\u00a0_-]${RW}|[ \\u00a0_-]?\\d+)*\\.(?:${EXTENSIONS})(?![\\w])`, 'gi');
+
+/** The file names in Arabic script of a text: [{ start, end }]. */
+export function rtlFileRuns(text) {
+  const out = [];
+  for (const m of String(text ?? '').matchAll(RTL_FILE)) out.push({ start: m.index, end: m.index + m[0].length });
+  return out;
+}
 
 /** The right-to-left runs of a text: [{ start, end }]. */
 export function rtlRuns(text) {
@@ -232,8 +245,10 @@ export function isolatedRuns(text, blockDir = 'ltr') {
   const plain = blockDir === 'rtl'
     ? [...ltrRuns(s), ...latinRuns(s)].map((r) => ({ ...r, dir: 'ltr' }))
     : rtlRuns(s).map((r) => ({ ...r, dir: 'rtl' }));
+  const files = rtlFileRuns(s).map((r) => ({ ...r, dir: 'rtl' }));
   const inQuote = (r) => quotes.some((q) => r.start < q.end && r.end > q.start);
-  const runs = [...quotes, ...plain.filter((r) => !inQuote(r))].sort((a, b) => a.start - b.start || b.end - a.end);
+  const inFile = (r) => files.some((f) => r.start < f.end && r.end > f.start);
+  const runs = [...quotes, ...files.filter((r) => !inQuote(r)), ...plain.filter((r) => !inQuote(r) && !inFile(r))].sort((a, b) => a.start - b.start || b.end - a.end);
   const out = [];
   for (const run of runs) {
     const last = out[out.length - 1];
@@ -245,6 +260,9 @@ export function isolatedRuns(text, blockDir = 'ltr') {
   }
   return out;
 }
+
+// a short left-to-right run (a file name, a term, a short address) is not broken at its hyphens (CSS: .keep-together)
+const KEEP = 40;
 
 const URL_TEXT = /^(?:(?:https?|ftp|file):\/\/|www\.|mailto:)/i;
 
@@ -265,6 +283,7 @@ function isolateInline(children, blockDir, Token) {
       const address = tok.markup === 'linkify' || tok.markup === 'autolink' || URL_TEXT.test(label);
       if (address || !RTL_CHAR.test(label)) {
         if (blockDir === 'rtl') tok.attrSet('dir', 'ltr');
+        if (address && label.length <= KEEP) tok.attrJoin('class', 'keep-together');
       } else if (blockDir === 'ltr' && firstStrong(label) === 'rtl') {
         tok.attrSet('dir', 'rtl');
       }
@@ -275,6 +294,7 @@ function isolateInline(children, blockDir, Token) {
       out.push(tok);
     } else if (tok.type === 'code_inline') {
       tok.attrSet('dir', 'ltr');
+      if (tok.content.length <= KEEP) tok.attrJoin('class', 'keep-together');
       out.push(tok);
     } else if (tok.type === 'text' && !inLink && tok.content) {
       const runs = isolatedRuns(tok.content, blockDir);
@@ -284,6 +304,7 @@ function isolateInline(children, blockDir, Token) {
         text(tok.content.slice(at, start));
         const open = new Token('bdi_open', 'bdi', 1);
         open.attrSet('dir', dir);
+        if (dir === 'ltr' && end - start <= KEEP) open.attrJoin('class', 'keep-together');
         out.push(open);
         text(tok.content.slice(start, end));
         out.push(new Token('bdi_close', 'bdi', -1));
@@ -308,6 +329,20 @@ function plainText(inline) {
   return out;
 }
 
+// Code is left to right, but an Arabic or Persian text inside it (a string, a comment) would take the numbers and
+// signs that follow it into its own run: print("<Persian>:", 2 + 2) was drawn with "2 + 2" in front of the text.
+// Every such run is isolated, so the code keeps the order it was written in.
+const CODE = /(<code[^>]*>)([\s\S]*?)(<\/code>)/g;
+const CODE_RTL = new RegExp(`${RW}(?:[ \\u00a0]+${RW})*`, 'g');
+
+/** The HTML of a code block or of inline code with its right-to-left runs isolated. */
+export function isolateRtlInCode(html) {
+  if (!RTL_CHAR.test(html)) return html;
+  return html.replace(CODE, (all, open, body, close) => open
+    + body.split(/(<[^>]*>)/).map((part, n) => (n % 2 ? part : part.replace(CODE_RTL, '<bdi dir="rtl">$&</bdi>'))).join('')
+    + close);
+}
+
 const majority = (dirs, fallback) => {
   const rtl = dirs.filter((d) => d === 'rtl').length;
   const ltr = dirs.length - rtl;
@@ -319,7 +354,7 @@ const majority = (dirs, fallback) => {
 const CONTAINER = /^(blockquote|bullet_list|ordered_list|list_item|table)_(open|close)$/;
 
 /** markdown-it: every block of an answer gets its dir, lists and tables theirs, and the runs of the other direction
- *  inside a block are isolated (see the head of this file). uiDir: 'rtl' / 'ltr' or a function that gives it. */
+ *  inside a block and inside code are isolated (see the head of this file). uiDir: 'rtl' / 'ltr' or a function that gives it. */
 export function answerDirections(md, uiDir = pageDirection) {
   md.core.ruler.push('answer_directions', (state) => {
     const ui = (typeof uiDir === 'function' ? uiDir() : uiDir) === 'rtl' ? 'rtl' : 'ltr';
@@ -370,11 +405,16 @@ export function answerDirections(md, uiDir = pageDirection) {
       if (inner) {
         const wrap = new state.Token('bdi_open', 'bdi', 1);
         wrap.attrSet('dir', inner);
+        if (inner === 'ltr' && plain.get(tok).length <= KEEP) wrap.attrJoin('class', 'keep-together');
         tok.children = [wrap, ...children, new state.Token('bdi_close', 'bdi', -1)];
       } else {
         tok.children = children;
       }
     }
   });
+  for (const name of ['fence', 'code_block', 'code_inline']) {
+    const rule = md.renderer.rules[name];
+    if (rule) md.renderer.rules[name] = (...args) => isolateRtlInCode(rule(...args));
+  }
   return md;
 }

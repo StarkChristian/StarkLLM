@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  answerDirection, blockDirection, decideDirection, isolatedRuns, lastStrong, latinRuns, quotedRuns, rtlRuns,
+  answerDirection, blockDirection, decideDirection, isolateRtlInCode, isolatedRuns, lastStrong, latinRuns, quotedRuns,
+  rtlFileRuns, rtlRuns,
 } from '../src/utils/answerBidi.js';
 import { sample } from './fixtures/mixedDirectionSamples.mjs';
 import { PAGE, page, renderer } from '../scripts/make-direction-check.mjs';
@@ -17,7 +18,9 @@ import { PAGE, page, renderer } from '../scripts/make-direction-check.mjs';
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 const html = (id) => { const s = sample(id); return renderer(s.ui).render(s.text); };
-const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;
+// a left-to-right run; a short one (at most 40 characters) is not broken at its hyphens
+const ltr = (s) => `<bdi dir="ltr"${s.length <= 40 ? ' class="keep-together"' : ''}>${s}</bdi>`;
+const code = (s) => `<code dir="ltr" class="keep-together">${s}</code>`;
 const runs = (find, s, ...more) => find(s, ...more).map(({ start, end }) => s.slice(start, end));
 
 // Persian
@@ -96,7 +99,9 @@ test('Latin terms with digits or signs are found whole; plain words and plain nu
   // sums, signed numbers and telephone numbers
   assert.deepEqual(find(`2 + 2 = 4 ${AND} -5 ${AND} +49 30 1234567`), ['2 + 2 = 4', '-5', '+49 30 1234567']);
   // plain words, plain numbers, dates and times in digits: the browser shows them right already
-  assert.deepEqual(find(`Visual Studio Code ${AND} StarkLLM ${AND} 2026 ${AND} 1404/09/12 ${AND} 10:30 ${AND} 3-5 ${AND} 87%`), []);
+  assert.deepEqual(find(`Visual Studio Code ${AND} StarkLLM ${AND} 2026 ${AND} 1404/09/12 ${AND} 10:30 ${AND} 3-5`), []);
+  // a number with its percent, per-mille, degree or currency sign: after an Arabic letter "87%" was drawn as "%87"
+  assert.deepEqual(find(`${IN} 87% ${AND} 2.5 % ${AND} 3\u2030 ${AND} 20\u00b0 ${AND} $5 ${AND} 12,50 \u20ac ${AND} -3%`), ['87%', '2.5 %', '3\u2030', '20\u00b0', '$5', '12,50 \u20ac', '-3%']);
   // the ending of an Arabic file name stays with the name
   assert.deepEqual(find(`${CONTRACT}.docx`), []);
 });
@@ -130,11 +135,11 @@ test('Persian paragraph: English terms, numbers with units and a version are iso
 test('Persian paragraph: inline code, a Windows path, a file name and a web address', () => {
   const out = html('fa-files');
   assert.match(out, /^<p dir="rtl">/);
-  assert.ok(out.includes('<code dir="ltr">settings.json</code>'), out);
-  assert.ok(out.includes('<code dir="ltr">npm run build</code>'), out);
+  assert.ok(out.includes(code('settings.json')), out);
+  assert.ok(out.includes(code('npm run build')), out);
   assert.ok(out.includes(ltr('C:\\Users\\test\\AppData\\Roaming\\StarkLLM')), out);
   assert.ok(out.includes(ltr('05-tax-office-statement.pdf')), out);
-  assert.ok(out.includes('<a href="https://example.org/docs/install?lang=fa" dir="ltr">https://example.org/docs/install?lang=fa</a>.'), out);
+  assert.ok(out.includes('<a href="https://example.org/docs/install?lang=fa" dir="ltr" class="keep-together">https://example.org/docs/install?lang=fa</a>.'), out);
 });
 
 test('Persian lists: the list and its items are right to left, an English item is left to right with its marker inside', () => {
@@ -157,7 +162,11 @@ test('Persian table: the table and its cells are right to left, an English cell 
   assert.ok(out.includes(`<td dir="rtl">${ltr('9.3 GB')}</td>`), out);
   assert.ok(out.includes(`<td dir="rtl">${ltr('gemma3 (4b)')}</td>`), out);
   assert.ok(out.includes('<td dir="ltr">Fast, good for short questions</td>'), out);
-  assert.match(out, /<td dir="rtl">[^<]* 87% [^<]*<\/td>/);
+  assert.match(out, /<td dir="rtl">[^<]* <bdi dir="ltr" class="keep-together">87%<\/bdi> [^<]*<\/td>/); // not "%87"
+  // every cell starts at the side of its table, also a cell that reads the other way
+  const css = read('index.css');
+  assert.match(css, /\.bidi-text table\[dir="rtl"\] :is\(td, th\) \{ text-align: right; \}/);
+  assert.match(css, /\.bidi-text table\[dir="ltr"\] :is\(td, th\) \{ text-align: left; \}/);
 });
 
 test('Persian heading with a Latin name in front, an English block quote, a quoted English sentence, an amount', () => {
@@ -176,10 +185,11 @@ test('Persian lines: a telephone number, temperatures and a sum keep their order
 
 test('a code block is not touched (CSS keeps it left to right); the paragraphs around it are right to left', () => {
   const out = html('fa-code');
-  assert.match(out, /<pre><code class="language-python"># total\nprint\(&quot;[^&]+:&quot;, 2 \+ 2\)\n<\/code><\/pre>/);
-  assert.ok(!/<pre[^>]*>[\s\S]*<bdi/.test(out), out);
+  // the Persian text inside the code is isolated: it does not take ": ", 2 + 2" into its run
+  assert.match(out, /<pre><code class="language-python"># total\nprint\(&quot;<bdi dir="rtl">[^<&:]+<\/bdi>:&quot;, 2 \+ 2\)\n<\/code><\/pre>/);
+  assert.ok(!/<pre[^>]*>[\s\S]*<bdi dir="ltr"/.test(out), out);
   assert.equal((out.match(/<p dir="rtl">/g) || []).length, 2);
-  assert.ok(out.includes('<code dir="ltr">4</code>'), out);
+  assert.ok(out.includes(code('4')), out);
   const css = read('index.css');
   assert.match(css, /\.bidi-text :is\(pre, code, kbd, samp, \.code-block-wrapper\) \{ direction: ltr; unicode-bidi: isolate; \}/);
   assert.match(css, /\.bidi-text pre \{ text-align: left; \}/);
@@ -191,10 +201,11 @@ test('Arabic answer: paragraph, list and table', () => {
   for (const run of ['Windows 11', '16 GB RAM', '~/Documents/StarkLLM', '2.7.2', 'support@example.org', 'invoice-2026-11.pdf', '1.2 MB', '84 KB', '2026-11-30']) {
     assert.ok(out.includes(ltr(run)), `${run}: ${out}`);
   }
-  assert.ok(out.includes('<code dir="ltr">ollama pull qwen3:14b</code>.'), out);
-  assert.ok(out.includes('<a href="https://example.org/ar/download" dir="ltr">'), out);
+  assert.ok(out.includes(`${code('ollama pull qwen3:14b')}.`), out);
+  assert.ok(out.includes('<a href="https://example.org/ar/download" dir="ltr" class="keep-together">'), out);
   assert.ok(out.includes('<ul dir="rtl">') && out.includes('<table dir="rtl">'), out);
-  assert.ok(out.includes(`<td dir="rtl">${CONTRACT}.docx</td>`), out); // an Arabic file name is not split
+  // an Arabic file name is one right-to-left run: name, dot, ending (the ending is drawn at the left)
+  assert.ok(out.includes(`<td dir="rtl"><bdi dir="rtl">${CONTRACT}.docx</bdi></td>`), out);
 });
 
 test('English answer that quotes Persian: left to right in the English and in the Persian page, the quotations isolated', () => {
@@ -217,7 +228,7 @@ test('a Persian answer in the English page is right to left', () => {
 });
 
 test('a short English answer in the Persian page keeps its own order', () => {
-  assert.equal(renderer('rtl').render('Thank you!').trim(), '<p dir="rtl"><bdi dir="ltr">Thank you!</bdi></p>');
+  assert.equal(renderer('rtl').render('Thank you!').trim(), '<p dir="rtl"><bdi dir="ltr" class="keep-together">Thank you!</bdi></p>');
   assert.equal(renderer('ltr').render('Thank you!').trim(), '<p dir="ltr">Thank you!</p>');
 });
 
@@ -231,6 +242,34 @@ test('nested lists and a list item with two paragraphs', () => {
   const out = renderer('rtl').render(`- ${FILE} ${INSTALL} ${AND} ${HELLO} ${HOW} ${WORKS}\n  - Run the installer as administrator.\n  - ${MEMORY}: 16 GB\n\n1. ${HELLO} ${HOW} ${WORKS}\n\n   Read the second paragraph in English.\n`);
   assert.match(out, /^<ul dir="rtl">\n<li dir="rtl">[^<]+\n<ul dir="ltr">\n<li dir="ltr">Run the installer as administrator\.<\/li>\n<li dir="rtl" class="other-direction">/);
   assert.match(out, /<ol dir="rtl">\n<li dir="rtl">\n<p dir="rtl">[^<]+<\/p>\n<p dir="ltr">Read the second paragraph in English\.<\/p>/);
+});
+
+test('an Arabic file name with a Latin ending is one right-to-left run in both kinds of block', () => {
+  assert.deepEqual(runs(rtlFileRuns, `Open ${CONTRACT}.docx and ${HELLO} now.`), [`${CONTRACT}.docx`]);
+  assert.deepEqual(runs(rtlFileRuns, `${HELLO}.txt, report.pdf`), [`${HELLO}.txt`]);
+  assert.ok(renderer('ltr').render(`Please open the file ${CONTRACT}.docx now.`).includes(`<bdi dir="rtl">${CONTRACT}.docx</bdi> now.`));
+  assert.ok(renderer('rtl').render(`${FILE} ${CONTRACT}-2.pdf ${INSTALL}`).includes(`${CONTRACT}-2.pdf</bdi>`));
+});
+
+test('code keeps its order: right-to-left text inside it is isolated, in a block and in a line', () => {
+  const line = `print("${HELLO} ${HOW}:", 2 + 2)  # ${MEMORY} 3`;
+  const block = renderer('rtl').render('```\n' + line + '\n```');
+  assert.ok(block.includes(`print(&quot;<bdi dir="rtl">${HELLO} ${HOW}</bdi>:&quot;, 2 + 2)  # <bdi dir="rtl">${MEMORY}</bdi> 3`), block);
+  assert.ok(renderer('ltr').render('    ' + line).includes(`<bdi dir="rtl">${MEMORY}</bdi> 3`)); // an indented code block
+  const inline = renderer('rtl').render(`${FILE} \`echo "${HELLO}" 5\` ${INSTALL}`);
+  assert.ok(inline.includes(`<code dir="ltr" class="keep-together">echo &quot;<bdi dir="rtl">${HELLO}</bdi>&quot; 5</code>`), inline);
+  // highlighted code: tags and attributes are left alone, code without such text is not touched
+  assert.equal(isolateRtlInCode(`<pre><code class="hljs"><span title="${HELLO}">"${HELLO}"</span>, 2</code></pre>`),
+    `<pre><code class="hljs"><span title="${HELLO}">"<bdi dir="rtl">${HELLO}</bdi>"</span>, 2</code></pre>`);
+  assert.equal(isolateRtlInCode('<pre><code>print(2 + 2)</code></pre>'), '<pre><code>print(2 + 2)</code></pre>');
+});
+
+test('a short left-to-right run is not broken at its hyphens; a long one may wrap', () => {
+  const out = html('fa-files');
+  assert.ok(out.includes('<bdi dir="ltr" class="keep-together">05-tax-office-statement.pdf</bdi>'), out);
+  const long = `C:\\Users\\test\\${'very-long-folder-name\\'.repeat(4)}file.txt`;
+  assert.ok(renderer('rtl').render(`${FILE} ${long} ${INSTALL}`).includes(`<bdi dir="ltr">${long}</bdi>`));
+  assert.match(read('index.css'), /\.bidi-text \.keep-together \{ white-space: nowrap; \}/);
 });
 
 // While an answer is streamed the renderer sees it grow word by word.
@@ -262,7 +301,7 @@ test('streaming: an answer in the other language than the page turns once, at it
   assert.equal(changes(persian), 1, persian.join(' '));
   assert.ok(persian.slice(3).every((d) => d === 'rtl'), persian.join(' '));
   // and the first words are already in their own order while the block still has the page's side
-  assert.equal(renderer('rtl').render('The letter').trim(), '<p dir="rtl"><bdi dir="ltr">The letter</bdi></p>');
+  assert.equal(renderer('rtl').render('The letter').trim(), '<p dir="rtl"><bdi dir="ltr" class="keep-together">The letter</bdi></p>');
 });
 
 test('the chat, the summary and the studio use this renderer and the class its CSS rules belong to', () => {

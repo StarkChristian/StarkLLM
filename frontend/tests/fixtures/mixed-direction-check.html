@@ -23,12 +23,19 @@ blockquote { margin-inline: 0; padding-inline-start: 14px; border-inline-start: 
    direction of its own first letters. */
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
 .bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table)[dir] { unicode-bidi: isolate; }
+/* every cell of a table starts at the side of the table, also a cell that reads the other way (a column of the
+   Markdown table that is centred or right-aligned keeps that: it is set on the cell itself) */
+.bidi-text table[dir="rtl"] :is(td, th) { text-align: right; }
+.bidi-text table[dir="ltr"] :is(td, th) { text-align: left; }
 /* a list item that reads the other way than its list keeps its number or bullet inside its own line */
 .bidi-text li.other-direction { list-style-position: inside; }
 /* runs of the other direction inside a block: Latin terms, file names, addresses, quotations, links */
 .bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
 .bidi-text :is(a, bdi)[dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
-/* code is left to right in every answer, whatever the direction of the answer or of the page */
+/* a short file name, term or address is not broken at its hyphens */
+.bidi-text .keep-together { white-space: nowrap; }
+/* code is left to right in every answer, whatever the direction of the answer or of the page; Arabic or Persian
+   text inside it is isolated (bdi dir="rtl", above), so the code keeps the order it was written in */
 .bidi-text :is(pre, code, kbd, samp, .code-block-wrapper) { direction: ltr; unicode-bidi: isolate; }
 .bidi-text pre { text-align: left; }
 </style>
@@ -42,16 +49,16 @@ blockquote { margin-inline: 0; padding-inline-start: 14px; border-inline-start: 
 <p class="look"><b>Look for:</b> Right to left. &quot;Windows 11&quot;, &quot;16 GB RAM&quot;, &quot;RTX 3060&quot;, &quot;qwen3:14b&quot;, &quot;9.3 GB&quot; and &quot;2.7.2&quot; read left to right as written; the brackets close around the version; the full stops stand at the left end.</p>
 <p class="look">Page direction: right to left (Arabic or Persian interface)</p>
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
-<p dir="rtl">&#x628;&#x631;&#x627;&#x6cc; &#x627;&#x62c;&#x631;&#x627;&#x6cc; StarkLLM &#x631;&#x648;&#x6cc; <bdi dir="ltr">Windows 11</bdi> &#x628;&#x647; &#x62d;&#x62f;&#x627;&#x642;&#x644; <bdi dir="ltr">16 GB RAM</bdi> &#x648; &#x6cc;&#x6a9; &#x6a9;&#x627;&#x631;&#x62a; &#x6af;&#x631;&#x627;&#x641;&#x6cc;&#x6a9; &#x645;&#x62b;&#x644; <bdi dir="ltr">RTX 3060</bdi> &#x646;&#x6cc;&#x627;&#x632; &#x62f;&#x627;&#x631;&#x6cc;&#x62f;. &#x645;&#x62f;&#x644; <bdi dir="ltr">qwen3:14b</bdi> &#x62d;&#x62f;&#x648;&#x62f; <bdi dir="ltr">9.3 GB</bdi> &#x641;&#x636;&#x627; &#x645;&#x6cc;&#x200c;&#x6af;&#x6cc;&#x631;&#x62f; (&#x646;&#x633;&#x62e;&#x647; <bdi dir="ltr">2.7.2</bdi>).</p>
+<p dir="rtl">&#x628;&#x631;&#x627;&#x6cc; &#x627;&#x62c;&#x631;&#x627;&#x6cc; StarkLLM &#x631;&#x648;&#x6cc; <bdi dir="ltr" class="keep-together">Windows 11</bdi> &#x628;&#x647; &#x62d;&#x62f;&#x627;&#x642;&#x644; <bdi dir="ltr" class="keep-together">16 GB RAM</bdi> &#x648; &#x6cc;&#x6a9; &#x6a9;&#x627;&#x631;&#x62a; &#x6af;&#x631;&#x627;&#x641;&#x6cc;&#x6a9; &#x645;&#x62b;&#x644; <bdi dir="ltr" class="keep-together">RTX 3060</bdi> &#x646;&#x6cc;&#x627;&#x632; &#x62f;&#x627;&#x631;&#x6cc;&#x62f;. &#x645;&#x62f;&#x644; <bdi dir="ltr" class="keep-together">qwen3:14b</bdi> &#x62d;&#x62f;&#x648;&#x62f; <bdi dir="ltr" class="keep-together">9.3 GB</bdi> &#x641;&#x636;&#x627; &#x645;&#x6cc;&#x200c;&#x6af;&#x6cc;&#x631;&#x62f; (&#x646;&#x633;&#x62e;&#x647; <bdi dir="ltr" class="keep-together">2.7.2</bdi>).</p>
 </div></div></div>
 </section>
 
 <section>
 <h2>2. Persian paragraph with inline code, a Windows path, a file name and a web address</h2>
-<p class="look"><b>Look for:</b> Right to left. The path starts with &quot;C:\&quot; at its left, the file name with &quot;05-&quot;, the address with &quot;https://&quot; and ends with &quot;lang=fa&quot;; the full stop after the address stands left of it, not inside it.</p>
+<p class="look"><b>Look for:</b> Right to left. The path starts with &quot;C:\&quot; at its left, the file name with &quot;05-&quot;, the address with &quot;https://&quot; and ends with &quot;lang=fa&quot;; the full stop after the address stands left of it, not inside it. The file name is not broken at a hyphen: it stands whole in one line.</p>
 <p class="look">Page direction: right to left (Arabic or Persian interface)</p>
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
-<p dir="rtl">&#x641;&#x627;&#x6cc;&#x644; <code dir="ltr">settings.json</code> &#x631;&#x627; &#x62f;&#x631; &#x67e;&#x648;&#x634;&#x647; <bdi dir="ltr">C:\Users\test\AppData\Roaming\StarkLLM</bdi> &#x628;&#x627;&#x632; &#x6a9;&#x646;&#x6cc;&#x62f;. &#x6af;&#x632;&#x627;&#x631;&#x634; &#x62f;&#x631; <bdi dir="ltr">05-tax-office-statement.pdf</bdi> &#x627;&#x633;&#x62a;&#x61b; &#x631;&#x627;&#x647;&#x646;&#x645;&#x627;: <a href="https://example.org/docs/install?lang=fa" dir="ltr">https://example.org/docs/install?lang=fa</a>. &#x633;&#x67e;&#x633; &#x62f;&#x633;&#x62a;&#x648;&#x631; <code dir="ltr">npm run build</code> &#x631;&#x627; &#x627;&#x62c;&#x631;&#x627; &#x6a9;&#x646;&#x6cc;&#x62f;.</p>
+<p dir="rtl">&#x641;&#x627;&#x6cc;&#x644; <code dir="ltr" class="keep-together">settings.json</code> &#x631;&#x627; &#x62f;&#x631; &#x67e;&#x648;&#x634;&#x647; <bdi dir="ltr" class="keep-together">C:\Users\test\AppData\Roaming\StarkLLM</bdi> &#x628;&#x627;&#x632; &#x6a9;&#x646;&#x6cc;&#x62f;. &#x6af;&#x632;&#x627;&#x631;&#x634; &#x62f;&#x631; <bdi dir="ltr" class="keep-together">05-tax-office-statement.pdf</bdi> &#x627;&#x633;&#x62a;&#x61b; &#x631;&#x627;&#x647;&#x646;&#x645;&#x627;: <a href="https://example.org/docs/install?lang=fa" dir="ltr" class="keep-together">https://example.org/docs/install?lang=fa</a>. &#x633;&#x67e;&#x633; &#x62f;&#x633;&#x62a;&#x648;&#x631; <code dir="ltr" class="keep-together">npm run build</code> &#x631;&#x627; &#x627;&#x62c;&#x631;&#x627; &#x6a9;&#x646;&#x6cc;&#x62f;.</p>
 </div></div></div>
 </section>
 
@@ -62,22 +69,22 @@ blockquote { margin-inline: 0; padding-inline-start: 14px; border-inline-start: 
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
 <p dir="rtl">&#x645;&#x631;&#x627;&#x62d;&#x644; &#x646;&#x635;&#x628;:</p>
 <ol dir="rtl">
-<li dir="rtl"><bdi dir="ltr">Docker Desktop 4.36</bdi> &#x631;&#x627; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
-<li dir="rtl">&#x641;&#x627;&#x6cc;&#x644; <code dir="ltr">docker-compose.yml</code> &#x631;&#x627; &#x628;&#x627;&#x632; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
+<li dir="rtl"><bdi dir="ltr" class="keep-together">Docker Desktop 4.36</bdi> &#x631;&#x627; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
+<li dir="rtl">&#x641;&#x627;&#x6cc;&#x644; <code dir="ltr" class="keep-together">docker-compose.yml</code> &#x631;&#x627; &#x628;&#x627;&#x632; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
 <li dir="ltr" class="other-direction">Run the installer as administrator and restart the PC.</li>
-<li dir="rtl">&#x62f;&#x631; &#x67e;&#x627;&#x6cc;&#x627;&#x646; <bdi dir="ltr">C++ Redistributable (x64)</bdi> &#x631;&#x627; &#x647;&#x645; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
+<li dir="rtl">&#x62f;&#x631; &#x67e;&#x627;&#x6cc;&#x627;&#x646; <bdi dir="ltr" class="keep-together">C++ Redistributable (x64)</bdi> &#x631;&#x627; &#x647;&#x645; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
 </ol>
 <ul dir="rtl">
-<li dir="rtl">&#x62d;&#x627;&#x641;&#x638;&#x647;: <bdi dir="ltr">16 GB</bdi></li>
-<li dir="rtl"><bdi dir="ltr">Ollama</bdi></li>
-<li dir="rtl">&#x633;&#x631;&#x639;&#x62a;: <bdi dir="ltr">42 tok/s</bdi></li>
+<li dir="rtl">&#x62d;&#x627;&#x641;&#x638;&#x647;: <bdi dir="ltr" class="keep-together">16 GB</bdi></li>
+<li dir="rtl"><bdi dir="ltr" class="keep-together">Ollama</bdi></li>
+<li dir="rtl">&#x633;&#x631;&#x639;&#x62a;: <bdi dir="ltr" class="keep-together">42 tok/s</bdi></li>
 </ul>
 </div></div></div>
 </section>
 
 <section>
 <h2>4. Persian table with model names, sizes and one English cell</h2>
-<p class="look"><b>Look for:</b> The first column (&quot;model&quot;) is the rightmost one. Every cell starts at the right edge of its column; &quot;qwen3:14b&quot;, &quot;9.3 GB&quot; and &quot;gemma3 (4b)&quot; read left to right; the English cell reads left to right; &quot;87%&quot; keeps its percent sign after the number.</p>
+<p class="look"><b>Look for:</b> The first column (&quot;model&quot;) is the rightmost one. Every cell starts at the right edge of its column, also the English cell, which reads left to right; &quot;qwen3:14b&quot;, &quot;9.3 GB&quot; and &quot;gemma3 (4b)&quot; read left to right; &quot;87%&quot; has its percent sign at the right of the number, not &quot;%87&quot;.</p>
 <p class="look">Page direction: right to left (Arabic or Persian interface)</p>
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
 <table dir="rtl">
@@ -90,19 +97,19 @@ blockquote { margin-inline: 0; padding-inline-start: 14px; border-inline-start: 
 </thead>
 <tbody>
 <tr>
-<td dir="rtl"><bdi dir="ltr">qwen3:14b</bdi></td>
-<td dir="rtl"><bdi dir="ltr">9.3 GB</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">qwen3:14b</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">9.3 GB</bdi></td>
 <td dir="rtl">&#x628;&#x631;&#x627;&#x6cc; &#x646;&#x627;&#x645;&#x647;&#x200c;&#x647;&#x627;&#x6cc; &#x637;&#x648;&#x644;&#x627;&#x646;&#x6cc;</td>
 </tr>
 <tr>
-<td dir="rtl"><bdi dir="ltr">llama3.2</bdi></td>
-<td dir="rtl"><bdi dir="ltr">2 GB</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">llama3.2</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">2 GB</bdi></td>
 <td dir="ltr">Fast, good for short questions</td>
 </tr>
 <tr>
-<td dir="rtl"><bdi dir="ltr">gemma3 (4b)</bdi></td>
-<td dir="rtl"><bdi dir="ltr">3.3 GB</bdi></td>
-<td dir="rtl">&#x62f;&#x642;&#x62a; 87% &#x62f;&#x631; &#x622;&#x632;&#x645;&#x648;&#x646;</td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">gemma3 (4b)</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">3.3 GB</bdi></td>
+<td dir="rtl">&#x62f;&#x642;&#x62a; <bdi dir="ltr" class="keep-together">87%</bdi> &#x62f;&#x631; &#x622;&#x632;&#x645;&#x648;&#x646;</td>
 </tr>
 </tbody>
 </table>
@@ -118,7 +125,7 @@ blockquote { margin-inline: 0; padding-inline-start: 14px; border-inline-start: 
 <blockquote dir="ltr">
 <p dir="ltr">All documents stay on your PC.</p>
 </blockquote>
-<p dir="rtl">&#x627;&#x648; &#x646;&#x648;&#x634;&#x62a;: &#xab;<bdi dir="ltr">Please pay by 12 December 2026.</bdi>&#xbb; &#x648; &#x645;&#x628;&#x644;&#x63a; <bdi dir="ltr">84,20 EUR</bdi> &#x627;&#x633;&#x62a;.</p>
+<p dir="rtl">&#x627;&#x648; &#x646;&#x648;&#x634;&#x62a;: &#xab;<bdi dir="ltr" class="keep-together">Please pay by 12 December 2026.</bdi>&#xbb; &#x648; &#x645;&#x628;&#x644;&#x63a; <bdi dir="ltr" class="keep-together">84,20 EUR</bdi> &#x627;&#x633;&#x62a;.</p>
 </div></div></div>
 </section>
 
@@ -127,35 +134,35 @@ blockquote { margin-inline: 0; padding-inline-start: 14px; border-inline-start: 
 <p class="look"><b>Look for:</b> The telephone number reads &quot;+49 30 1234567&quot;, the temperatures &quot;-5 &#xb0;C&quot; and &quot;80 &#xb0;C&quot;, the sum &quot;2 + 2 = 4&quot;.</p>
 <p class="look">Page direction: right to left (Arabic or Persian interface)</p>
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
-<p dir="rtl">&#x62a;&#x644;&#x641;&#x646;: <bdi dir="ltr">+49 30 1234567</bdi></p>
-<p dir="rtl">&#x62f;&#x645;&#x627;&#x6cc; &#x645;&#x62c;&#x627;&#x632;: <bdi dir="ltr">-5 &#xb0;C</bdi> &#x62a;&#x627; <bdi dir="ltr">80 &#xb0;C</bdi></p>
-<p dir="rtl">&#x62c;&#x645;&#x639;: <bdi dir="ltr">2 + 2 = 4</bdi></p>
+<p dir="rtl">&#x62a;&#x644;&#x641;&#x646;: <bdi dir="ltr" class="keep-together">+49 30 1234567</bdi></p>
+<p dir="rtl">&#x62f;&#x645;&#x627;&#x6cc; &#x645;&#x62c;&#x627;&#x632;: <bdi dir="ltr" class="keep-together">-5 &#xb0;C</bdi> &#x62a;&#x627; <bdi dir="ltr" class="keep-together">80 &#xb0;C</bdi></p>
+<p dir="rtl">&#x62c;&#x645;&#x639;: <bdi dir="ltr" class="keep-together">2 + 2 = 4</bdi></p>
 </div></div></div>
 </section>
 
 <section>
 <h2>7. Persian answer with a code block</h2>
-<p class="look"><b>Look for:</b> The code block is left to right and left-aligned, also the line with the Persian text in quotation marks; the two Persian paragraphs are right to left.</p>
+<p class="look"><b>Look for:</b> The code block is left to right and left-aligned. Its second line reads in the order it was written: print, bracket, quotation mark, the Persian word, colon, quotation mark, comma, &quot;2 + 2&quot;, bracket. The two Persian paragraphs are right to left.</p>
 <p class="look">Page direction: right to left (Arabic or Persian interface)</p>
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
 <p dir="rtl">&#x627;&#x6cc;&#x646; &#x627;&#x633;&#x6a9;&#x631;&#x6cc;&#x67e;&#x62a; &#x631;&#x627; &#x627;&#x62c;&#x631;&#x627; &#x6a9;&#x646;&#x6cc;&#x62f;:</p>
 <pre><code class="language-python"># total
-print(&quot;&#x62c;&#x645;&#x639;:&quot;, 2 + 2)
+print(&quot;<bdi dir="rtl">&#x62c;&#x645;&#x639;</bdi>:&quot;, 2 + 2)
 </code></pre>
-<p dir="rtl">&#x62e;&#x631;&#x648;&#x62c;&#x6cc; &#x628;&#x627;&#x6cc;&#x62f; <code dir="ltr">4</code> &#x628;&#x627;&#x634;&#x62f;.</p>
+<p dir="rtl">&#x62e;&#x631;&#x648;&#x62c;&#x6cc; &#x628;&#x627;&#x6cc;&#x62f; <code dir="ltr" class="keep-together">4</code> &#x628;&#x627;&#x634;&#x62f;.</p>
 </div></div></div>
 </section>
 
 <section>
 <h2>8. Arabic answer: paragraph, list and table with English terms, code, a path, an address</h2>
-<p class="look"><b>Look for:</b> Right to left. &quot;Windows 11&quot; and &quot;16 GB RAM&quot; read as written; the path starts with &quot;~/&quot;; in the list the version, the address and the e-mail address read left to right after the Arabic label; the first table column is the rightmost one.</p>
+<p class="look"><b>Look for:</b> Right to left. &quot;Windows 11&quot; and &quot;16 GB RAM&quot; read as written; the path starts with &quot;~/&quot;; in the list the version, the address and the e-mail address read left to right after the Arabic label; the first table column is the rightmost one. The Arabic file name in the last row reads from the right: the name, the dot, then &quot;docx&quot; at the left end, as a right-to-left file list shows such a name.</p>
 <p class="look">Page direction: right to left (Arabic or Persian interface)</p>
 <div class="page" dir="rtl"><div class="bubble"><div dir="auto" class="bidi-text">
-<p dir="rtl">&#x644;&#x62a;&#x634;&#x63a;&#x64a;&#x644; StarkLLM &#x639;&#x644;&#x649; <bdi dir="ltr">Windows 11</bdi> &#x62a;&#x62d;&#x62a;&#x627;&#x62c; &#x625;&#x644;&#x649; <bdi dir="ltr">16 GB RAM</bdi> &#x639;&#x644;&#x649; &#x627;&#x644;&#x623;&#x642;&#x644;. &#x627;&#x641;&#x62a;&#x62d; &#x627;&#x644;&#x645;&#x644;&#x641; <code dir="ltr">config.yaml</code> &#x641;&#x64a; &#x627;&#x644;&#x645;&#x62c;&#x644;&#x62f; <bdi dir="ltr">~/Documents/StarkLLM</bdi> &#x62b;&#x645; &#x646;&#x641;&#x651;&#x630; &#x627;&#x644;&#x623;&#x645;&#x631; <code dir="ltr">ollama pull qwen3:14b</code>.</p>
+<p dir="rtl">&#x644;&#x62a;&#x634;&#x63a;&#x64a;&#x644; StarkLLM &#x639;&#x644;&#x649; <bdi dir="ltr" class="keep-together">Windows 11</bdi> &#x62a;&#x62d;&#x62a;&#x627;&#x62c; &#x625;&#x644;&#x649; <bdi dir="ltr" class="keep-together">16 GB RAM</bdi> &#x639;&#x644;&#x649; &#x627;&#x644;&#x623;&#x642;&#x644;. &#x627;&#x641;&#x62a;&#x62d; &#x627;&#x644;&#x645;&#x644;&#x641; <code dir="ltr" class="keep-together">config.yaml</code> &#x641;&#x64a; &#x627;&#x644;&#x645;&#x62c;&#x644;&#x62f; <bdi dir="ltr" class="keep-together">~/Documents/StarkLLM</bdi> &#x62b;&#x645; &#x646;&#x641;&#x651;&#x630; &#x627;&#x644;&#x623;&#x645;&#x631; <code dir="ltr" class="keep-together">ollama pull qwen3:14b</code>.</p>
 <ul dir="rtl">
-<li dir="rtl">&#x627;&#x644;&#x625;&#x635;&#x62f;&#x627;&#x631;: <bdi dir="ltr">2.7.2</bdi></li>
-<li dir="rtl">&#x627;&#x644;&#x645;&#x648;&#x642;&#x639;: <a href="https://example.org/ar/download" dir="ltr">https://example.org/ar/download</a></li>
-<li dir="rtl">&#x627;&#x644;&#x628;&#x631;&#x64a;&#x62f;: <bdi dir="ltr">support@example.org</bdi></li>
+<li dir="rtl">&#x627;&#x644;&#x625;&#x635;&#x62f;&#x627;&#x631;: <bdi dir="ltr" class="keep-together">2.7.2</bdi></li>
+<li dir="rtl">&#x627;&#x644;&#x645;&#x648;&#x642;&#x639;: <a href="https://example.org/ar/download" dir="ltr" class="keep-together">https://example.org/ar/download</a></li>
+<li dir="rtl">&#x627;&#x644;&#x628;&#x631;&#x64a;&#x62f;: <bdi dir="ltr" class="keep-together">support@example.org</bdi></li>
 </ul>
 <table dir="rtl">
 <thead>
@@ -167,14 +174,14 @@ print(&quot;&#x62c;&#x645;&#x639;:&quot;, 2 + 2)
 </thead>
 <tbody>
 <tr>
-<td dir="rtl"><bdi dir="ltr">invoice-2026-11.pdf</bdi></td>
-<td dir="rtl"><bdi dir="ltr">1.2 MB</bdi></td>
-<td dir="rtl"><bdi dir="ltr">2026-11-30</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">invoice-2026-11.pdf</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">1.2 MB</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">2026-11-30</bdi></td>
 </tr>
 <tr>
-<td dir="rtl">&#x639;&#x642;&#x62f; &#x627;&#x644;&#x625;&#x64a;&#x62c;&#x627;&#x631;.docx</td>
-<td dir="rtl"><bdi dir="ltr">84 KB</bdi></td>
-<td dir="rtl"><bdi dir="ltr">2026-10-01</bdi></td>
+<td dir="rtl"><bdi dir="rtl">&#x639;&#x642;&#x62f; &#x627;&#x644;&#x625;&#x64a;&#x62c;&#x627;&#x631;.docx</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">84 KB</bdi></td>
+<td dir="rtl"><bdi dir="ltr" class="keep-together">2026-10-01</bdi></td>
 </tr>
 </tbody>
 </table>
@@ -220,15 +227,15 @@ print(&quot;&#x62c;&#x645;&#x639;:&quot;, 2 + 2)
 <div class="page" dir="ltr"><div class="bubble"><div dir="auto" class="bidi-text">
 <p dir="rtl">&#x645;&#x631;&#x627;&#x62d;&#x644; &#x646;&#x635;&#x628;:</p>
 <ol dir="rtl">
-<li dir="rtl"><bdi dir="ltr">Docker Desktop 4.36</bdi> &#x631;&#x627; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
-<li dir="rtl">&#x641;&#x627;&#x6cc;&#x644; <code dir="ltr">docker-compose.yml</code> &#x631;&#x627; &#x628;&#x627;&#x632; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
+<li dir="rtl"><bdi dir="ltr" class="keep-together">Docker Desktop 4.36</bdi> &#x631;&#x627; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
+<li dir="rtl">&#x641;&#x627;&#x6cc;&#x644; <code dir="ltr" class="keep-together">docker-compose.yml</code> &#x631;&#x627; &#x628;&#x627;&#x632; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
 <li dir="ltr" class="other-direction">Run the installer as administrator and restart the PC.</li>
-<li dir="rtl">&#x62f;&#x631; &#x67e;&#x627;&#x6cc;&#x627;&#x646; <bdi dir="ltr">C++ Redistributable (x64)</bdi> &#x631;&#x627; &#x647;&#x645; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
+<li dir="rtl">&#x62f;&#x631; &#x67e;&#x627;&#x6cc;&#x627;&#x646; <bdi dir="ltr" class="keep-together">C++ Redistributable (x64)</bdi> &#x631;&#x627; &#x647;&#x645; &#x646;&#x635;&#x628; &#x6a9;&#x646;&#x6cc;&#x62f;.</li>
 </ol>
 <ul dir="rtl">
-<li dir="rtl">&#x62d;&#x627;&#x641;&#x638;&#x647;: <bdi dir="ltr">16 GB</bdi></li>
-<li dir="rtl"><bdi dir="ltr">Ollama</bdi></li>
-<li dir="rtl">&#x633;&#x631;&#x639;&#x62a;: <bdi dir="ltr">42 tok/s</bdi></li>
+<li dir="rtl">&#x62d;&#x627;&#x641;&#x638;&#x647;: <bdi dir="ltr" class="keep-together">16 GB</bdi></li>
+<li dir="rtl"><bdi dir="ltr" class="keep-together">Ollama</bdi></li>
+<li dir="rtl">&#x633;&#x631;&#x639;&#x62a;: <bdi dir="ltr" class="keep-together">42 tok/s</bdi></li>
 </ul>
 </div></div></div>
 </section>
