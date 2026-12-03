@@ -1245,7 +1245,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow), llm: ollamaChat(s.model, current),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
-      maxSteps: 20, maxMinutes: 8, lookOnly: true,
+      maxSteps: 20, maxMinutes: 8, lookOnly: true, cookies: readSettings(settingsFile(), fs).cookies,
     });
     result = { status: r.status, answer: r.answer || r.error || '', url };
   } catch (e) {
@@ -1415,7 +1415,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     runTask({ task, language, browser: electronBrowser(), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
-      terminal, browserOn, offline, cookies: readSettings(settingsFile(), fs).cookies })
+      terminal, browserOn, offline, cookies: readSettings(settingsFile(), fs).cookies, saveCookies: (choice) => { writeCookies(settingsFile(), fs, choice); } })
       .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {
@@ -1533,9 +1533,10 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null }) {
     return ok ? { ok: true, rules: readRules() } : { error: 'invalid' };
   }));
 
-  // Settings: what a web task chooses on a cookie banner ('necessary' | 'ask' | 'accept'); it holds from the next task on
+  // Settings: the user's choice for cookie banners ('accept' | 'necessary' | '' = not decided, ask at the next banner);
+  // it holds from the next task on
   ipcMain.handle('webtask:settings', allowed(async () => readSettings(settingsFile(), fs)));
-  ipcMain.handle('webtask:set-cookies', allowed(async (_event, value) => writeCookies(settingsFile(), fs, String(value || '')) || { error: 'invalid' }));
+  ipcMain.handle('webtask:set-cookies', allowed(async (_event, value) => writeCookies(settingsFile(), fs, typeof value === 'string' ? value : 'invalid') || { error: 'invalid' }));
 
   // the user takes over: the task waits after its current step; the window comes to the front
   ipcMain.handle('webtask:pause', allowed(async () => {

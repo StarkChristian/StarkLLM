@@ -115,16 +115,16 @@ export default function PrivacyPanel({ token }) {
     if (!bridge || !bridge.sites) return;
     bridge.sites().then((r) => setSiteRules((r && r.rules) || {})).catch(() => {});
   }, []);
-  // what a web task chooses on a cookie banner: 'necessary' (the default), 'ask' or 'accept'
-  const [cookieChoice, setCookieChoice] = useState('necessary');
+  // the user's stored choice for cookie banners in web tasks: 'accept', 'necessary', or '' while not decided
+  const [cookieChoice, setCookieChoice] = useState('');
   useEffect(() => {
     const bridge = webTaskBridge();
     if (!bridge || !bridge.settings) return;
-    bridge.settings().then((r) => { if (r && r.cookies) setCookieChoice(r.cookies); }).catch(() => {});
+    bridge.settings().then((r) => { if (r && typeof r.cookies === 'string') setCookieChoice(r.cookies); }).catch(() => {});
   }, []);
   const chooseCookies = async (value) => {
     const r = await webTaskBridge().setCookies(value);
-    if (r && r.cookies) setCookieChoice(r.cookies);
+    if (r && typeof r.cookies === 'string') setCookieChoice(r.cookies);
   };
   const removeSiteRule = async (host) => {
     const r = await webTaskBridge().setSiteRule(host, null);
@@ -250,10 +250,10 @@ export default function PrivacyPanel({ token }) {
             <fieldset className={styles.choices}>
               <legend>{t('Cookie banners in web tasks')}</legend>
               <p className={styles.summary}>
-                {t('What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.')}
+                {t('The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.')}
               </p>
-              {[['necessary', t('Only necessary (default)')], ['ask', t('Ask me each time')], ['accept', t('Accept all')]].map(([value, label]) => (
-                <label key={value}>
+              {[['accept', t('Accept')], ['necessary', t('Only necessary')], ['', t('Not decided yet (StarkLLM asks at the next cookie banner)')]].map(([value, label]) => (
+                <label key={value || 'undecided'}>
                   <input type="radio" name="webtask-cookies" value={value} checked={cookieChoice === value} onChange={() => chooseCookies(value)} /> {label}
                 </label>
               ))}

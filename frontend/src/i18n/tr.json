@@ -2180,13 +2180,11 @@
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Gizli: StarkLLM panoya hiçbir şey kopyalamaz. Gerekirse metni seçip kendiniz kopyalayın.",
   "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı.",
   "Cookie banners in web tasks": "Web görevlerinde çerez bildirimleri",
-  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "Bir web görevi sırasında bir web sitesi çerez bildirimi gösterdiğinde StarkLLM’in ne seçeceği. Bildirimde yalnızca gerekli çerezler için bir düğme yoksa StarkLLM onu size bırakır ve sizin yerinize asla kabul etmez.",
-  "Only necessary (default)": "Yalnızca gerekli olanlar (varsayılan)",
-  "Ask me each time": "Her seferinde bana sorun",
-  "Accept all": "Tümünü kabul et",
   "Only necessary": "Yalnızca gerekli olanlar",
-  "Leave the banner": "Bildirimi bırakın",
-  "The website {site} shows a cookie banner. What should StarkLLM choose?": "{site} web sitesi bir çerez bildirimi gösteriyor. StarkLLM ne seçsin?",
   "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "Bu bildirimde yalnızca gerekli çerezler için bir düğme yok. Bunu seçerseniz bildirimi StarkLLM tarayıcı penceresinde kendiniz yanıtlarsınız.",
-  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Bu web sitesinin çerez bildiriminde yalnızca gerekli çerezler için bir düğme yok. StarkLLM sizin yerinize çerezleri kabul etmez. Lütfen bildirimi StarkLLM tarayıcı penceresinde kendiniz yanıtlayın, ardından Devam’a basın."
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "Bir web görevi ilk kez bir çerez bildirimiyle karşılaştığında StarkLLM size bir kez sorar ve yanıtınızı tüm web siteleri için hatırlar. Yanıtınızı burada görebilir ve değiştirebilirsiniz. Bildirimde seçiminize uyan bir düğme yoksa StarkLLM onu size bırakır.",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "Henüz karar verilmedi (StarkLLM bir sonraki çerez bildiriminde sorar)",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "{site} web sitesi bir çerez bildirimi gösteriyor. Çerezleri kabul ediyor musunuz, yoksa yalnızca gerekli olanları mı?",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "Seçiminiz bundan sonra tüm web siteleri için hatırlanır. Ayarlar › Gizlilik ve ağ altında değiştirebilirsiniz.",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Bu web sitesinin çerez bildiriminde çerez seçiminize uyan bir düğme yok. Lütfen bildirimi StarkLLM tarayıcı penceresinde kendiniz yanıtlayın, ardından Devam’a basın."
 }

@@ -2180,13 +2180,11 @@
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Riservato: StarkLLM non copia nulla negli appunti. Selezioni il testo e lo copi Lei, se Le serve.",
   "Confidential: web tasks and tasks in a project folder are off.": "Riservato: le attività web e le attività in una cartella di progetto sono disattivate.",
   "Cookie banners in web tasks": "Banner dei cookie nelle attività web",
-  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "Che cosa sceglie StarkLLM quando un sito web mostra un banner dei cookie durante un’attività web. Se un banner non ha un pulsante per i soli cookie necessari, StarkLLM lo lascia a Lei e non lo accetta mai al Suo posto.",
-  "Only necessary (default)": "Solo i necessari (predefinito)",
-  "Ask me each time": "Chiedermelo ogni volta",
-  "Accept all": "Accetta tutti",
   "Only necessary": "Solo i necessari",
-  "Leave the banner": "Lasciare il banner",
-  "The website {site} shows a cookie banner. What should StarkLLM choose?": "Il sito web {site} mostra un banner dei cookie. Che cosa deve scegliere StarkLLM?",
   "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "Questo banner non ha un pulsante per i soli cookie necessari. Se sceglie questa opzione, risponda Lei al banner nella finestra del browser di StarkLLM.",
-  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Il banner dei cookie di questo sito web non ha un pulsante per i soli cookie necessari. StarkLLM non accetta cookie al Suo posto. Risponda Lei al banner nella finestra del browser di StarkLLM, poi prema Continua."
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "La prima volta che un’attività web incontra un banner dei cookie, StarkLLM Le pone la domanda una volta e ricorda la Sua risposta per tutti i siti web. Qui può vederla e modificarla. Se un banner non ha un pulsante che corrisponde alla Sua scelta, StarkLLM lo lascia a Lei.",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "Non ancora deciso (StarkLLM chiede al prossimo banner dei cookie)",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "Il sito web {site} mostra un banner dei cookie. Accetta i cookie o solo quelli necessari?",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "La Sua scelta viene ricordata d’ora in poi per tutti i siti web. Può modificarla in Impostazioni › Privacy e rete.",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "Il banner dei cookie di questo sito web non ha un pulsante che corrisponde alla Sua scelta per i cookie. Risponda Lei al banner nella finestra del browser di StarkLLM, poi prema Continua."
 }

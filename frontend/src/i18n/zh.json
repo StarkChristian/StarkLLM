@@ -2180,13 +2180,11 @@
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "机密：StarkLLM 不向剪贴板复制任何内容。如有需要，请选中文字后自行复制。",
   "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。",
   "Cookie banners in web tasks": "网页任务中的 Cookie 提示",
-  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "网站在网页任务中显示 Cookie 提示时 StarkLLM 的选择。如果提示中没有“仅必要 Cookie”的按钮，StarkLLM 会交给您处理，绝不替您接受。",
-  "Only necessary (default)": "仅必要（默认）",
-  "Ask me each time": "每次都询问我",
-  "Accept all": "全部接受",
   "Only necessary": "仅必要",
-  "Leave the banner": "不处理该提示",
-  "The website {site} shows a cookie banner. What should StarkLLM choose?": "网站 {site} 显示了 Cookie 提示。StarkLLM 应选择什么？",
   "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "此提示没有“仅必要 Cookie”的按钮。如果您选择该项，请您自己在 StarkLLM 浏览器窗口中处理该提示。",
-  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "此网站的 Cookie 提示没有“仅必要 Cookie”的按钮。StarkLLM 不会替您接受 Cookie。请您自己在 StarkLLM 浏览器窗口中处理该提示，然后按“继续”。"
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "网页任务第一次遇到 Cookie 提示时，StarkLLM 会询问您一次，并为所有网站记住您的回答。您可以在此查看和更改。如果提示中没有符合您选择的按钮，StarkLLM 会交给您处理。",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "尚未决定（StarkLLM 会在下一个 Cookie 提示时询问）",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "网站 {site} 显示了 Cookie 提示。您接受 Cookie，还是仅接受必要的 Cookie？",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "从现在起，您的选择将用于所有网站。您可以在“设置 › 隐私与网络”中更改。",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "此网站的 Cookie 提示没有符合您的 Cookie 选择的按钮。请您自己在 StarkLLM 浏览器窗口中处理该提示，然后按“继续”。"
 }

@@ -210,11 +210,11 @@ function nameNeedsYes(el, { lookOnly = false } = {}) {
   return !el.submits && ((el.nav && named) || el.expands) ? '' : 'look';
 }
 
-// Cookie banners: what the user set (Settings > Privacy & network) decides which button is pressed, not the model.
-// 'necessary' (the default): the button that refuses or keeps only the necessary cookies; a banner without one is
-// handed to the user, never accepted. 'ask': one question per banner. 'accept': the button that accepts.
-const COOKIE_CHOICES = ['necessary', 'ask', 'accept'];
-const cookieSetting = (v) => (COOKIE_CHOICES.includes(v) ? v : 'necessary');
+// Cookie banners: the user's own choice decides which button is pressed, not the model. The first time a task meets a
+// banner the user is asked once, and the answer is stored for all sites (Settings > Privacy & network shows it and can
+// change it): 'accept' or 'necessary'; '' is not decided yet. A banner without a fitting button is handed to the user.
+const COOKIE_CHOICES = ['accept', 'necessary'];
+const cookieSetting = (v) => (COOKIE_CHOICES.includes(v) ? v : '');
 // The kind of a button in a cookie banner: 'decline', 'accept' or ''. Its words count first; without words that say
 // it, the consent tool's own name for the button (webtask-page.js: cookies).
 function cookieKind(el) {
@@ -258,6 +258,7 @@ function politeRule(language) {
 }
 
 function systemPrompt(language, { terminal = null, browserOn = true, offline = true, cookies = 'necessary' } = {}) {
+  // cookies: 'accept' | 'necessary' | '' (not decided yet: the user is asked at the first banner)
   const lines = [
     'You are the web assistant of StarkLLM, a private assistant on the user\'s own PC. You control a browser window that the user watches, to do the user\'s task on websites.',
     'Each turn you get the task, the steps so far and the current page: its address, its title, the elements you can use, numbered like [12], and an excerpt of its text.',
@@ -268,7 +269,7 @@ function systemPrompt(language, { terminal = null, browserOn = true, offline = t
     '- Never type passwords, payment card numbers, bank details, one-time codes or ID numbers, and never solve a CAPTCHA. When a page needs one of these or a sign-in, call ask_user so the user does it in the window.',
     '- Never make up data about the user (a name, an e-mail address, a phone number, an address, a date of birth): type only what the task or an answer of the user says. If a form needs more, call ask_user.',
     cookies === 'accept' ? '- On a cookie banner click the button that accepts, so that the page can be used.'
-      : cookies === 'ask' ? '- On a cookie banner click one of its buttons: StarkLLM then asks the user what to choose.'
+      : cookies === '' ? '- On a cookie banner click one of its buttons: StarkLLM asks the user what to choose.'
         : '- On a cookie banner choose the most private option (reject, necessary only). Never accept all cookies.',
     '- If the task names a website (for example Wikipedia or a company), open it directly with open_url. Use search_web only when you do not know the right site. Prefer the official site of a company or service.',
     '- Do not make up deeper addresses of a site (like /de/service/umzug): open its start page or a link you saw, then follow links or use the site\'s own search.',
@@ -437,9 +438,10 @@ const CLICK_LOST_END = 'A click did not reach the page twice, so nothing was pre
 
 async function runTask({ task, language = 'English', browser, llm, ask, emit = () => {}, signal = { stopped: false },
   maxSteps = 0, maxMinutes = 0, now = () => Date.now(), searchUrl = searchAddress, previous = null,
-  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, offline = true, lookOnly = false, localAllowed = null, cookies = 'necessary' }) {
-  // cookies: the user's setting for cookie banners (cookieSetting); a scheduled run never accepts
-  cookies = lookOnly ? 'necessary' : cookieSetting(cookies);
+  siteRule = () => '', saveSiteRule = () => {}, terminal = null, browserOn = true, offline = true, lookOnly = false, localAllowed = null, cookies = '', saveCookies = () => {} }) {
+  // cookies: the user's stored choice for cookie banners (cookieSetting), '' while not decided; saveCookies(choice)
+  // stores the answer to the one question. A scheduled run never asks: without a stored choice it never accepts.
+  cookies = cookieSetting(cookies);
   const flow = createFlow({ task, previous, terminal: Boolean(terminal), lookOnly });
   // lookOnly: a scheduled run, nobody is there to say yes: nothing is sent
   // localAllowed: { origins: [exact addresses of this PC the user allowed], model: the local AI model of the task }, or
@@ -539,41 +541,56 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     return false;
   };
 
-  // A click on a button of a cookie banner (cookieKind): the button that the user's setting names is pressed, whatever
-  // the model chose. -> the element to press, or null when nothing is pressed (the note says why).
-  const cookieAnswers = new Map(); // "Ask me each time": the answer for the banner of a site, for this task
+  // Cookie banners (cookieKind): the button that fits the user's choice is pressed, whatever the model chose.
+  const cookieLeft = new Set(); // sites on which the user did not answer the question: their banner is left alone in this task
+  // what holds now: the stored choice; a scheduled run without one never accepts
+  const cookieWant = () => cookies || (lookOnly ? 'necessary' : '');
+  // a scheduled run only looks, but it follows a stored "accept" on a banner's accepting button
+  const cookieFree = (x) => lookOnly && cookies === 'accept' && cookieKind(x) === 'accept';
+  // a button of the banner of that kind: one whose words say it plainly first, never one that needs a yes of its own
+  const cookieFinder = (needsYes) => (k) => {
+    const all = snap.elements.filter((e) => cookieKind(e) === k && !needsYes(e));
+    return all.find((e) => cookieButton(e.label) === k) || all[0] || null;
+  };
+  // The first banner a task meets while nothing is decided: the user is asked once, and the answer is stored for all
+  // sites and tasks (saveCookies). -> true when the user chose.
+  const askCookies = async (find) => {
+    const host = hostOf(snap.url);
+    const res = await askUser({ type: 'cookies', text: host, url: snap.url, extra: { decline: Boolean(find('decline')), accept: Boolean(find('accept')) } });
+    if (signal.stopped || signal.paused) return false;
+    if (!res || !res.ok || !COOKIE_CHOICES.includes(res.choice)) { cookieLeft.add(host); return false; }
+    cookies = res.choice;
+    try { saveCookies(cookies); } catch (e) { /* asked again in the next task */ }
+    return true;
+  };
+  // -> the element to press, or null when nothing is pressed (the note says why)
   const cookieButtonFor = async (n, el, needsYes) => {
     const host = hostOf(snap.url);
-    const kind = cookieKind(el);
-    // the button of the other kind: one whose words say it plainly first, never one that needs a yes of its own
-    const find = (k) => {
-      const all = snap.elements.filter((e) => cookieKind(e) === k && !needsYes(e));
-      return all.find((e) => cookieButton(e.label) === k) || all[0] || null;
-    };
-    let want = cookieAnswers.get(host) || cookies;
-    if (want === 'ask') {
-      const res = await askUser({ type: 'cookies', text: host, url: snap.url, extra: { decline: Boolean(kind === 'decline' || find('decline')) } });
+    const find = cookieFinder(needsYes);
+    if (!cookieWant() && !cookieLeft.has(host)) {
+      await askCookies(find);
       if (signal.stopped || signal.paused) return null;
-      want = res && res.ok ? (res.choice === 'accept' ? 'accept' : 'necessary') : 'leave';
-      cookieAnswers.set(host, want);
     }
-    if (want === 'leave') {
-      note = `The user wants the cookie banner of ${host} left as it is: none of its buttons is clicked. Go on with the task without the banner; if that is not possible, call finish and say so.`;
+    const want = cookieWant();
+    if (!want) {
+      note = `The user did not say what to choose on cookie banners, so the banner of ${host} is left as it is: none of its buttons is clicked. Go on with the task without the banner; if that is not possible, call finish and say so.`;
       return null;
     }
-    if (want === 'accept') return kind === 'accept' ? el : find('accept') || el;
-    if (kind === 'decline') return el;
-    const decline = find('decline');
-    if (decline) return decline;
-    // no button for "only necessary": the banner is the user's, it is never accepted for them
+    const kind = want === 'accept' ? 'accept' : 'decline';
+    if (cookieKind(el) === kind && !needsYes(el)) return el;
+    const fits = find(kind);
+    if (fits) return fits;
+    // no button that fits the user's choice: the banner is the user's
     const label = short(el.label, 60);
+    const what = want === 'accept' ? 'to accept the cookies' : 'for only the necessary cookies';
+    const chose = want === 'accept' ? 'accept' : 'only necessary';
     if (lookOnly) {
-      step(n, 'refused', `a scheduled task does not accept cookies ("${label}")`);
-      note = `This cookie banner has no button for only the necessary cookies, and a scheduled task never accepts cookies: "${label}" is not clicked. Go on without the banner; if that is not possible, call finish and say what is missing.`;
+      step(n, 'refused', `a scheduled task does not click "${label}" in a cookie banner`);
+      note = `This cookie banner has no button ${what}, and "${label}" is not clicked in a scheduled task. Go on without the banner; if that is not possible, call finish and say what is missing.`;
       return null;
     }
     if (handedOver.has(`cookies ${host}`)) {
-      note = `The cookie banner of ${host} has no button for only the necessary cookies, and the user's setting is "only necessary": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
+      note = `The cookie banner of ${host} has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
       return null;
     }
     handedOver.add(`cookies ${host}`);
@@ -581,8 +598,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     userWasThere = true;
     if (signal.stopped) return null;
     step(n, 'user', res && res.ok ? 'the user answered the cookie banner in the window' : 'the user did not answer the cookie banner');
-    note = res && res.ok ? 'This cookie banner had no button for only the necessary cookies, so the user answered it in the window. Look at the page again.'
-      : `This cookie banner has no button for only the necessary cookies, and the user's setting is "only necessary": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
+    note = res && res.ok ? `This cookie banner had no button ${what}, so the user answered it in the window. Look at the page again.`
+      : `This cookie banner has no button ${what}, and the user's choice is "${chose}": "${label}" is NOT clicked. Go on with the task without the banner; if that is not possible, call finish and say what is missing.`;
     return null;
   };
 
@@ -653,10 +670,24 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     if (ticked) note = note ? `${note} ${ticked}` : ticked;
     const localTool = localTools.localToolFor(snap, localAllowed && localAllowed.origins);
     // on the page of a local tool, its own words for running, switching on and deleting ask like "send" on a website
-    const needsYes = (x) => clickNeedsYes(x, { lookOnly }) || (localTool && localTool.risky.test(String((x && x.label) || '')) ? 'risky' : '');
+    const needsYes = (x) => {
+      const why = clickNeedsYes(x, { lookOnly }) || (localTool && localTool.risky.test(String((x && x.label) || '')) ? 'risky' : '');
+      return why === 'look' && cookieFree(x) ? '' : why;
+    };
+    // the first cookie banner while nothing is decided: the user is asked once, before the model goes on
+    if (snap && !lookOnly && !cookies && !cookieLeft.has(hostOf(snap.url)) && snap.elements.some((e) => cookieKind(e))) {
+      const chose = await askCookies(cookieFinder(needsYes));
+      if (signal.stopped) return finishWith('stopped');
+      if (signal.paused) { n--; continue; }
+      if (chose) {
+        step(n, 'user', `the user chose "${cookies === 'accept' ? 'accept' : 'only necessary'}" for cookie banners`);
+        const told = `This page shows a cookie banner, and the user chose "${cookies === 'accept' ? 'accept' : 'only necessary cookies'}" for cookie banners: click a button of the banner first, then go on with the task.`;
+        note = note ? `${note} ${told}` : told;
+      }
+    }
     let reply;
     try {
-      reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, offline, known: basket.known(userWasThere, snap), toolNotes: localTools.notesOf(localTool), cookies }),
+      reply = await llm(buildMessages({ task, language, history, snap, note, extraText, previous, terminal, browserOn, toolOutput, overview, lastFile, offline, known: basket.known(userWasThere, snap), toolNotes: localTools.notesOf(localTool), cookies: cookieWant() }),
         localTool ? [...tools, localTools.pasteTool(localTool)] : tools);
     } catch (e) {
       // a call that ended because the user stopped or took over
@@ -798,7 +829,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             if (signal.stopped) return finishWith('stopped');
             if (!chosen) break;
             if (chosen !== el) {
-              instead = `In this cookie banner "${short(chosen.label, 60)}" was clicked, not "${short(el.label, 60)}": ${cookieKind(chosen) === 'accept' ? 'the user chose to accept the cookies' : 'the user wants only the necessary cookies'}.`;
+              instead = `In this cookie banner "${short(chosen.label, 60)}" was clicked, not "${short(el.label, 60)}": ${cookieKind(chosen) === 'accept' ? 'the user chose to accept cookies' : lookOnly && !cookies ? 'a scheduled task does not accept cookies the user has not decided about' : 'the user chose only the necessary cookies'}.`;
               el = chosen;
             }
           }
@@ -846,7 +877,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               },
               // held: everything the user did not say yes to; a search or a link to another page only when it sends a form
               effect: yesFor ? null : effectOf(n, now),
-              effectLevel: lookOnly || quiet ? 'all' : 'navigation',
+              effectLevel: (lookOnly && !cookieFree(now)) || quiet ? 'all' : 'navigation',
               pays: Boolean(now.pays),
               wide: Boolean(now.price || now.nearPrice),
             });

@@ -1,5 +1,5 @@
-// Web tasks and cookie banners: the user's setting (Settings > Privacy & network) decides which button of a banner is
-// pressed, not the AI model. "Only necessary" is the default; a banner without such a button goes to the user.
+// Web tasks and cookie banners: the user's own choice decides which button of a banner is pressed, not the AI model.
+// The first banner asks once; the answer is stored for all sites and can be changed under Settings > Privacy & network.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
@@ -33,11 +33,14 @@ const script = (...calls) => async () => {
 async function run(elements, calls, { cookies, lookOnly = false, answer = () => ({ ok: true }) } = {}) {
   const browser = site(elements);
   const asked = [];
+  const saved = [];
   const r = await runTask({ task: 'What is the first headline?', browser, llm: script(...calls, ['finish', { answer: 'done' }]), cookies, lookOnly,
-    ask: async (q) => { asked.push(q); return answer(q); } });
-  return { clicks: browser.clicks, asked, r };
+    saveCookies: (c) => saved.push(c), ask: async (q) => { asked.push(q); return answer(q); } });
+  return { clicks: browser.clicks, asked, saved, r };
 }
+const choose = (choice) => (q) => (q.type === 'cookies' ? { ok: true, choice } : { ok: true });
 const btn = (i, label, more = {}) => ({ i, role: 'button', label, consent: true, ...more });
+const BANNER = [btn(1, 'Accept all'), btn(2, 'Reject all'), btn(3, 'Cookie settings')];
 
 const ACCEPT = {
   en: ['Accept all', 'Accept all cookies', 'Allow all', 'I agree', 'Got it', 'OK'], de: ['Alle akzeptieren', 'Zustimmen', 'Alle zulassen', 'Einverstanden'],
@@ -73,105 +76,128 @@ test('only a button inside a cookie banner has a kind; the name a consent tool g
   assert.strictEqual(cookieKind(btn(1, 'Reject', { also: ['Accept all'] })), 'accept');
 });
 
-test('default "only necessary": the model clicks the accepting button, the declining one is pressed, in ten languages, without a question', async () => {
+test('the first banner a task meets: the user is asked once, before the model goes on, and the answer is stored', async () => {
+  for (const [choice, pressed] of [['accept', 1], ['necessary', 2]]) {
+    // the model clicks the other button each time: the user's answer decides
+    const other = pressed === 1 ? 2 : 1;
+    const { clicks, asked, saved } = await run(BANNER, [['click', { element: other }], ['click', { element: other }]], { answer: choose(choice) });
+    assert.deepStrictEqual(clicks, [pressed, pressed], choice);
+    assert.deepStrictEqual(asked.map((q) => [q.type, q.text, q.extra.decline, q.extra.accept]), [['cookies', 'news.example', true, true]], choice);
+    assert.deepStrictEqual(saved, [choice]);
+  }
+});
+
+test('the question comes also when the model does not touch the banner, and a page without a banner asks nothing', async () => {
+  const met = await run([...BANNER, { i: 4, role: 'link', label: 'More news', nav: true }], [['click', { element: 4 }]], { answer: choose('necessary') });
+  assert.deepStrictEqual([met.clicks, met.asked.map((q) => q.type), met.saved], [[4], ['cookies'], ['necessary']]);
+  const none = await run([{ i: 1, role: 'link', label: 'Reject', nav: true }, { i: 2, role: 'link', label: 'More news', nav: true }], [['click', { element: 2 }]]);
+  assert.deepStrictEqual([none.clicks, none.asked.length, none.saved], [[2], 0, []]);
+});
+
+test('a question that is not answered stores nothing and leaves the banner alone; the task is asked once', async () => {
+  const { clicks, asked, saved } = await run(BANNER, [['click', { element: 1 }], ['click', { element: 2 }]], { answer: () => ({ ok: false }) });
+  assert.deepStrictEqual([clicks, asked.length, saved], [[], 1, []]);
+});
+
+test('stored "only necessary": the declining button is pressed whatever the model clicked, in ten languages, never a question', async () => {
   for (const code of Object.keys(ACCEPT)) {
     for (const decline of DECLINE[code]) {
-      const { clicks, asked } = await run([btn(1, ACCEPT[code][0]), btn(2, decline), btn(3, 'Cookie settings')], [['click', { element: 1 }]]);
-      assert.deepStrictEqual([clicks, asked.length], [[2], 0], `${code} ${decline}`);
+      const { clicks, asked, saved } = await run([btn(1, ACCEPT[code][0]), btn(2, decline), btn(3, 'Cookie settings')], [['click', { element: 1 }]], { cookies: 'necessary' });
+      assert.deepStrictEqual([clicks, asked.length, saved], [[2], 0, []], `${code} ${decline}`);
     }
   }
 });
 
-test('default: the buttons of the usual consent tools are found by the tool\'s own name', async () => {
-  const { clicks, asked } = await run([btn(1, 'Alle akzeptieren', { cookies: 'accept' }), btn(2, 'Weiter ohne', { cookies: 'decline' })], [['click', { element: 1 }]]);
-  assert.deepStrictEqual([clicks, asked.length], [[2], 0]);
+test('stored "accept": the accepting button is pressed whatever the model clicked, in ten languages, never a question', async () => {
+  for (const code of Object.keys(ACCEPT)) {
+    for (const accept of ACCEPT[code]) {
+      const { clicks, asked, saved } = await run([btn(1, DECLINE[code][0]), btn(2, accept)], [['click', { element: 1 }]], { cookies: 'accept' });
+      assert.deepStrictEqual([clicks, asked.length, saved], [[2], 0, []], `${code} ${accept}`);
+    }
+  }
 });
 
-test('default: a banner without a button for "only necessary" is handed to the user, once, and never accepted', async () => {
-  const banner = [btn(1, 'Accept all'), btn(2, 'Cookie settings')];
-  const { clicks, asked, r } = await run(banner, [['click', { element: 1 }], ['click', { element: 1 }]]);
+test('the buttons of the usual consent tools are found by the tool\'s own name', async () => {
+  const tool = [btn(1, 'Alle akzeptieren', { cookies: 'accept' }), btn(2, 'Weiter ohne', { cookies: 'decline' })];
+  assert.deepStrictEqual((await run(tool, [['click', { element: 1 }]], { cookies: 'necessary' })).clicks, [2]);
+  const icons = [btn(1, 'Weiter', { cookies: 'accept' }), btn(2, 'Nur notwendige Cookies')];
+  assert.deepStrictEqual((await run(icons, [['click', { element: 2 }]], { cookies: 'accept' })).clicks, [1]);
+});
+
+test('no fitting button: the banner is handed to the user, once per site, and the other button is never pressed', async () => {
+  for (const [cookies, banner] of [['necessary', [btn(1, 'Accept all'), btn(2, 'Cookie settings')]], ['accept', [btn(1, 'Reject all'), btn(2, 'Cookie settings')]]]) {
+    const { clicks, asked, r } = await run(banner, [['click', { element: 1 }], ['click', { element: 1 }]], { cookies });
+    assert.deepStrictEqual(clicks, [], cookies);
+    assert.deepStrictEqual(asked.map((q) => [q.type, q.text]), [['handoff', 'cookies']], cookies);
+    assert.ok(r.steps.some((s) => s.startsWith('user: the user answered the cookie banner')));
+    const skipped = await run(banner, [['click', { element: 1 }], ['click', { element: 1 }]], { cookies, answer: () => ({ ok: false }) });
+    assert.deepStrictEqual([skipped.clicks, skipped.asked.length], [[], 1], cookies);
+  }
+});
+
+test('the first question says when the banner has no button for "only necessary"; choosing it hands the banner over', async () => {
+  const { clicks, asked, saved } = await run([btn(1, 'Accept all')], [['click', { element: 1 }]], { answer: choose('necessary') });
   assert.deepStrictEqual(clicks, []);
-  assert.deepStrictEqual(asked.map((q) => [q.type, q.text]), [['handoff', 'cookies']]);
-  assert.ok(r.steps.some((s) => s.startsWith('user: the user answered the cookie banner')));
-  // the user skips it: still nothing is accepted
-  const skipped = await run(banner, [['click', { element: 1 }], ['click', { element: 1 }]], { answer: () => ({ ok: false }) });
-  assert.deepStrictEqual([skipped.clicks, skipped.asked.length], [[], 1]);
+  assert.deepStrictEqual(asked.map((q) => q.type), ['cookies', 'handoff']);
+  assert.strictEqual(asked[0].extra.decline, false);
+  assert.deepStrictEqual(saved, ['necessary']);
 });
 
-test('default: declining stays free, and the settings of a banner can be opened', async () => {
-  const { clicks, asked } = await run([btn(1, 'Accept all'), btn(2, 'Reject all'), btn(3, 'Cookie settings')], [['click', { element: 2 }], ['click', { element: 3 }]]);
-  assert.deepStrictEqual([clicks, asked.length], [[2, 3], 0]);
-});
-
-test('default: a "decline" that needs a yes of its own is not pressed in place of the model\'s choice', async () => {
-  const { clicks, asked } = await run([btn(1, 'Accept all'), btn(2, 'Reject all and subscribe')], [['click', { element: 1 }]]);
+test('the settings of a banner can be opened, and a button that needs a yes of its own is not pressed for the user', async () => {
+  const open = await run(BANNER, [['click', { element: 3 }]], { cookies: 'necessary' });
+  assert.deepStrictEqual([open.clicks, open.asked.length], [[3], 0]);
+  const { clicks, asked } = await run([btn(1, 'Accept all'), btn(2, 'Reject all and subscribe')], [['click', { element: 1 }]], { cookies: 'necessary' });
   assert.deepStrictEqual(clicks, []);
   assert.deepStrictEqual(asked.map((q) => q.type), ['handoff']);
 });
 
-test('"Ask me each time": one card per banner, and the answer decides the button', async () => {
-  const banner = [btn(1, 'Accept all'), btn(2, 'Reject all')];
-  const twice = [['click', { element: 1 }], ['click', { element: 1 }]];
-  const necessary = await run(banner, twice, { cookies: 'ask', answer: () => ({ ok: true, choice: 'necessary' }) });
-  assert.deepStrictEqual(necessary.clicks, [2, 2]);
-  assert.deepStrictEqual(necessary.asked.map((q) => [q.type, q.text, q.extra.decline]), [['cookies', 'news.example', true]]);
-  const accept = await run(banner, [['click', { element: 2 }]], { cookies: 'ask', answer: () => ({ ok: true, choice: 'accept' }) });
-  assert.deepStrictEqual([accept.clicks, accept.asked.length], [[1], 1]);
-  const leave = await run(banner, twice, { cookies: 'ask', answer: () => ({ ok: false }) });
-  assert.deepStrictEqual([leave.clicks, leave.asked.length], [[], 1]);
+test('a scheduled run never asks: without a stored choice it never accepts, with one it follows it', async () => {
+  const undecided = await run(BANNER, [['click', { element: 1 }]], { lookOnly: true });
+  assert.deepStrictEqual([undecided.clicks, undecided.asked.length, undecided.saved], [[2], 0, []]);
+  const noButton = await run([btn(1, 'Accept all')], [['click', { element: 1 }]], { lookOnly: true });
+  assert.deepStrictEqual([noButton.clicks, noButton.asked.length, noButton.saved], [[], 0, []]);
+  const accept = await run(BANNER, [['click', { element: 2 }]], { lookOnly: true, cookies: 'accept' });
+  assert.deepStrictEqual([accept.clicks, accept.asked.length], [[1], 0]);
+  const necessary = await run(BANNER, [['click', { element: 1 }]], { lookOnly: true, cookies: 'necessary' });
+  assert.deepStrictEqual([necessary.clicks, necessary.asked.length], [[2], 0]);
+  // a stored "accept" opens nothing else in a scheduled run: a button that sends a form is still not pressed
+  const form = await run([btn(1, 'Accept all', { form: true, submits: true, post: true })], [['click', { element: 1 }]], { lookOnly: true, cookies: 'accept' });
+  assert.deepStrictEqual([form.clicks, form.asked.length], [[], 0]);
 });
 
-test('"Ask me each time": the card says when the banner has no button for "only necessary"; choosing it hands the banner over', async () => {
-  const { clicks, asked } = await run([btn(1, 'Accept all')], [['click', { element: 1 }]], { cookies: 'ask', answer: (q) => (q.type === 'cookies' ? { ok: true, choice: 'necessary' } : { ok: true }) });
-  assert.deepStrictEqual(clicks, []);
-  assert.deepStrictEqual(asked.map((q) => q.type), ['cookies', 'handoff']);
-  assert.strictEqual(asked[0].extra.decline, false);
-});
-
-test('"Accept all": the accepting button is pressed without a question', async () => {
-  const banner = [btn(1, 'Accept all'), btn(2, 'Reject all')];
-  for (const first of [1, 2]) {
-    const { clicks, asked } = await run(banner, [['click', { element: first }]], { cookies: 'accept' });
-    assert.deepStrictEqual([clicks, asked.length], [[1], 0]);
-  }
-});
-
-test('a scheduled run never accepts cookies, whatever the setting', async () => {
-  const none = await run([btn(1, 'Accept all')], [['click', { element: 1 }]], { cookies: 'accept', lookOnly: true });
-  assert.deepStrictEqual([none.clicks, none.asked.length], [[], 0]);
-  const declined = await run([btn(1, 'Accept all'), btn(2, 'Reject all')], [['click', { element: 1 }]], { cookies: 'ask', lookOnly: true });
-  assert.deepStrictEqual([declined.clicks, declined.asked.length], [[2], 0]);
-});
-
-test('a button outside a cookie banner is not touched by the setting', async () => {
-  const { clicks } = await run([{ i: 1, role: 'link', label: 'Reject', nav: true }, { i: 2, role: 'link', label: 'More news', nav: true }], [['click', { element: 2 }]], { cookies: 'accept' });
-  assert.deepStrictEqual(clicks, [2]);
-});
-
-test('the setting: "only necessary" unless one of the three choices is stored', () => {
-  for (const v of ['', 'all', null, undefined, 'ACCEPT', {}]) assert.strictEqual(cookieSetting(v), 'necessary');
-  for (const v of ['necessary', 'ask', 'accept']) assert.strictEqual(cookieSetting(v), v);
+test('the stored choice: "accept", "only necessary" or not decided', () => {
+  for (const v of ['all', 'ask', null, undefined, 'ACCEPT', {}]) assert.strictEqual(cookieSetting(v), '');
+  for (const v of ['necessary', 'accept', '']) assert.strictEqual(cookieSetting(v), v);
   const files = {};
   const fake = { readFileSync: (f) => { if (!(f in files)) throw new Error('none'); return files[f]; }, writeFileSync: (f, t) => { files[f] = t; } };
-  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: 'necessary' });
+  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: '' });
   assert.strictEqual(writeCookies('s.json', fake, 'everything'), null);
   assert.deepStrictEqual(Object.keys(files), []);
-  assert.deepStrictEqual(writeCookies('s.json', fake, 'ask'), { cookies: 'ask' });
-  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: 'ask' });
+  assert.deepStrictEqual(writeCookies('s.json', fake, 'accept'), { cookies: 'accept' });
+  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: 'accept' });
+  assert.deepStrictEqual(writeCookies('s.json', fake, 'necessary'), { cookies: 'necessary' });
+  // "Not decided yet": the next banner asks again
+  assert.deepStrictEqual(writeCookies('s.json', fake, ''), { cookies: '' });
+  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: '' });
   files['s.json'] = '{"cookies":"sell"}';
-  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: 'necessary' });
+  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: '' });
   files['s.json'] = 'not json';
-  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: 'necessary' });
+  assert.deepStrictEqual(readSettings('s.json', fake), { cookies: '' });
 });
 
-test('the model is told the setting, and the app passes it on', () => {
-  assert.match(systemPrompt('English'), /most private option.*Never accept all cookies/);
-  assert.match(systemPrompt('English', { cookies: 'ask' }), /StarkLLM then asks the user what to choose/);
+test('the model is told the choice, and the app passes it on and stores the answer', () => {
+  assert.match(systemPrompt('English', { cookies: 'necessary' }), /most private option.*Never accept all cookies/);
+  assert.match(systemPrompt('English', { cookies: '' }), /StarkLLM asks the user what to choose/);
   assert.match(systemPrompt('English', { cookies: 'accept' }), /click the button that accepts/);
   const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  assert.match(read('webtask.js'), /cookies: readSettings\(settingsFile\(\), fs\)\.cookies/);
-  assert.match(read('webtask.js'), /ipcMain\.handle\('webtask:set-cookies'/);
+  const main = read('webtask.js');
+  assert.match(main, /cookies: readSettings\(settingsFile\(\), fs\)\.cookies, saveCookies: \(choice\) => \{ writeCookies\(settingsFile\(\), fs, choice\); \}/);
+  // a scheduled run gets the stored choice and no way to store one
+  assert.match(main, /lookOnly: true, cookies: readSettings\(settingsFile\(\), fs\)\.cookies,\n/);
+  assert.strictEqual(main.split('saveCookies').length - 1, 1);
+  assert.match(main, /ipcMain\.handle\('webtask:set-cookies'/);
   assert.match(read('preload.js'), /choice: answer && \(answer\.choice === 'accept' \|\| answer\.choice === 'necessary'\)/);
+  assert.match(read('preload.js'), /\['accept', 'necessary', ''\]\.includes\(value\)/);
   // the page tells the names the consent tools give their buttons
   const page = read('webtask-page.js');
   for (const id of ['onetrust-reject-all-handler', 'CybotCookiebotDialogBodyButtonDecline', 'didomi-notice-disagree-button', 'cky-btn-reject', 'cmplz-deny', 'uc-deny-all-button']) assert.ok(page.includes(id), id);

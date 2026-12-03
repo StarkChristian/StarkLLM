@@ -2180,13 +2180,11 @@
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "سرّي: لا ينسخ StarkLLM شيئًا إلى الحافظة. حدّد النص وانسخه بنفسك إن احتجت إليه.",
   "Confidential: web tasks and tasks in a project folder are off.": "سرّي: مهام الويب والمهام في مجلد مشروع متوقفة.",
   "Cookie banners in web tasks": "إشعارات ملفات تعريف الارتباط في مهام الويب",
-  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "ما يختاره StarkLLM عندما يعرض موقع ويب إشعار ملفات تعريف الارتباط أثناء مهمة ويب. إذا لم يكن في الإشعار زر لملفات تعريف الارتباط الضرورية فقط، يترك StarkLLM الإشعار لك ولا يقبله أبدًا نيابةً عنك.",
-  "Only necessary (default)": "الضرورية فقط (الافتراضي)",
-  "Ask me each time": "اسألني في كل مرة",
-  "Accept all": "قبول الكل",
   "Only necessary": "الضرورية فقط",
-  "Leave the banner": "ترك الإشعار",
-  "The website {site} shows a cookie banner. What should StarkLLM choose?": "يعرض الموقع {site} إشعار ملفات تعريف الارتباط. ماذا يختار StarkLLM؟",
   "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "ليس في هذا الإشعار زر لملفات تعريف الارتباط الضرورية فقط. إذا اخترت ذلك، فأجب عن الإشعار بنفسك في نافذة متصفح StarkLLM.",
-  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "ليس في إشعار ملفات تعريف الارتباط لهذا الموقع زر للملفات الضرورية فقط. لا يقبل StarkLLM ملفات تعريف الارتباط نيابةً عنك. يُرجى الإجابة عن الإشعار بنفسك في نافذة متصفح StarkLLM ثم اضغط «متابعة»."
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "في أول مرة تصادف فيها مهمة ويب إشعار ملفات تعريف الارتباط، يسألك StarkLLM مرة واحدة ويتذكر إجابتك لجميع المواقع. يمكنك هنا رؤيتها وتغييرها. إذا لم يكن في الإشعار زر يوافق اختيارك، يترك StarkLLM الإشعار لك.",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "لم يُحدَّد بعد (يسأل StarkLLM عند إشعار ملفات تعريف الارتباط التالي)",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "يعرض الموقع {site} إشعار ملفات تعريف الارتباط. هل تقبل ملفات تعريف الارتباط أم الضرورية فقط؟",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "يُحفظ اختيارك لجميع المواقع من الآن فصاعدًا. يمكنك تغييره في الإعدادات › الخصوصية والشبكة.",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "ليس في إشعار ملفات تعريف الارتباط لهذا الموقع زر يوافق اختيارك. يُرجى الإجابة عن الإشعار بنفسك في نافذة متصفح StarkLLM ثم اضغط «متابعة»."
 }

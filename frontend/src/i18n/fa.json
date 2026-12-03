@@ -2180,13 +2180,11 @@
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "محرمانه: StarkLLM چیزی در کلیپ‌بورد کپی نمی‌کند. اگر لازم دارید، متن را انتخاب کنید و خودتان کپی کنید.",
   "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند.",
   "Cookie banners in web tasks": "پیام‌های کوکی در کارهای وب",
-  "What StarkLLM chooses when a website shows a cookie banner during a web task. If a banner has no button for only the necessary cookies, StarkLLM hands it to you and never accepts it for you.": "آنچه StarkLLM انتخاب می‌کند وقتی وب‌سایتی هنگام یک کار وب پیام کوکی نشان می‌دهد. اگر پیام دکمه‌ای برای «فقط کوکی‌های ضروری» نداشته باشد، StarkLLM آن را به شما می‌سپارد و هرگز به جای شما نمی‌پذیرد.",
-  "Only necessary (default)": "فقط ضروری (پیش‌فرض)",
-  "Ask me each time": "هر بار از من بپرسید",
-  "Accept all": "پذیرفتن همه",
   "Only necessary": "فقط ضروری",
-  "Leave the banner": "پیام را رها کنید",
-  "The website {site} shows a cookie banner. What should StarkLLM choose?": "وب‌سایت {site} پیام کوکی نشان می‌دهد. StarkLLM چه چیزی را انتخاب کند؟",
   "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "این پیام دکمه‌ای برای «فقط کوکی‌های ضروری» ندارد. اگر این را انتخاب کنید، خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ می‌دهید.",
-  "The cookie banner of this website has no button for only the necessary cookies. StarkLLM does not accept cookies for you. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "پیام کوکی این وب‌سایت دکمه‌ای برای «فقط کوکی‌های ضروری» ندارد. StarkLLM به جای شما کوکی‌ها را نمی‌پذیرد. لطفاً خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ دهید و سپس «ادامه» را بزنید."
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "نخستین باری که یک کار وب به پیام کوکی برمی‌خورد، StarkLLM یک بار از شما می‌پرسد و پاسخ شما را برای همهٔ وب‌سایت‌ها به خاطر می‌سپارد. اینجا می‌توانید آن را ببینید و تغییر دهید. اگر پیامی دکمه‌ای مطابق انتخاب شما نداشته باشد، StarkLLM آن را به شما می‌سپارد.",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "هنوز تصمیم گرفته نشده (StarkLLM در پیام کوکی بعدی می‌پرسد)",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "وب‌سایت {site} پیام کوکی نشان می‌دهد. کوکی‌ها را می‌پذیرید یا فقط کوکی‌های ضروری را؟",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "انتخاب شما از این پس برای همهٔ وب‌سایت‌ها به خاطر سپرده می‌شود. می‌توانید آن را در تنظیمات › حریم خصوصی و شبکه تغییر دهید.",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "پیام کوکی این وب‌سایت دکمه‌ای مطابق انتخاب شما برای کوکی‌ها ندارد. لطفاً خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ دهید و سپس «ادامه» را بزنید."
 }
