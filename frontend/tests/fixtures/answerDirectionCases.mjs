@@ -23,13 +23,13 @@ const MORE = [
   '2026-12-05',
   '42',
   'All documents stay on your PC.',
-  'StarkLLM چطور کار می‌کند؟',
-  'سلام is the Persian word for hello.',
-  'سلام',
-  'Docker Desktop 4.36 را نصب کنید.',
-  'گزارش-مالیات.pdf',
+  'StarkLLM \u0686\u0637\u0648\u0631 \u06a9\u0627\u0631 \u0645\u06cc\u200c\u06a9\u0646\u062f\u061f',
+  '\u0633\u0644\u0627\u0645 is the Persian word for hello.',
+  '\u0633\u0644\u0627\u0645',
+  'Docker Desktop 4.36 \u0631\u0627 \u0646\u0635\u0628 \u06a9\u0646\u06cc\u062f.',
+  '\u06af\u0632\u0627\u0631\u0634-\u0645\u0627\u0644\u06cc\u0627\u062a.pdf',
   'Call +49 30 1234567 or write to info@example.org.',
-  '87% دقت',
+  '87% \u062f\u0642\u062a',
 ];
 
 // the blocks of a Markdown answer as the reader sees them: without heading, quote, list and table marks and without
@@ -81,7 +81,7 @@ export function build() {
 
 // JSON with every character outside ASCII as \u escape, one case per line
 export function json() {
-  const ascii = (s) => s.replace(/[\u0080-￿]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  const ascii = (s) => s.replace(/[\u0080-\uffff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
   const data = build();
   const lines = (list) => list.map((x) => `    ${ascii(JSON.stringify(x))}`).join(',\n');
   return `{\n  "texts": [\n${lines(data.texts)}\n  ],\n  "answers": [\n${lines(data.answers)}\n  ]\n}\n`;
