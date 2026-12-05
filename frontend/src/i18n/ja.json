@@ -2203,9 +2203,6 @@
   "The list is full. Remove an entry first.": "リストがいっぱいです。先に項目を 1 つ削除してください。",
   "The local tool could not be added.": "ローカルツールを追加できませんでした。",
   "Local tool (StarkLLM browser window)": "ローカルツール (StarkLLM ブラウザーウィンドウ)",
-  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "AI モデル {model} はツールを使用できないため、このタスクを実行できません。ツールを使用できる 14B 以上のローカルモデル（例: qwen3:14b）を選んでください。StarkLLM が自分でモデルをダウンロードすることはありません。",
-  "Already on this PC and suitable: {models}.": "この PC にすでにあり、適しているモデル: {models}。",
-  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI モデル {model} は小さいモデルです（{size}）。タスクは 14B 以上のモデル（例: qwen3:14b）で安定して動作します。小さいモデルは同じ手順を繰り返して終わらないことがあります。このモデルで続行しますか？",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、ページが変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。停止したサイト: {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "アドレス {address} はブロックされています。StarkLLM のブラウザーはこの PC のアドレスを開きません。チャットでの返答では許可できません。この PC 上のツールは「設定 › {page} › {section}」で許可できます。その後、アドレスを指定してタスクをもう一度開始してください。"
