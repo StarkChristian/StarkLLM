@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.starkllm.app.data.AnswerSources
 import com.starkllm.app.data.ApiException
 import com.starkllm.app.data.AppPrefs
+import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatRequest
 import com.starkllm.app.data.ChatSummary
@@ -116,6 +117,8 @@ data class UiState(
     val reminders: Boolean = false,
     /** the look (ui/Themes.kt), as on the PC; "system" follows the phone's dark or light mode */
     val theme: String = "system",
+    /** the calendar of the dates the app writes */
+    val calendar: CalendarChoice = CalendarChoice.AUTO,
     val introSeen: Boolean = true,
     /** questions asked while the PC could not be reached, of this PC, oldest first (QuestionQueue) */
     val queue: List<QueuedQuestion> = emptyList(),
@@ -149,7 +152,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     init {
         _state.update {
             it.copy(appLock = prefs.appLock, reminders = prefs.reminders, model = prefs.model, workspaceId = prefs.workspaceId,
-                theme = prefs.theme, introSeen = prefs.introSeen,
+                theme = prefs.theme, calendar = prefs.calendar, introSeen = prefs.introSeen,
                 useKnowledgeBase = prefs.useKnowledgeBase)
         }
         store.current()?.let { link ->
@@ -180,7 +183,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             // the top bar says "away · direct" or "away · via relay" from the way the last answer really came, not only
             // from the hello at the start
             _state.update { s -> s.hello?.takeIf { it.route != route }?.let { s.copy(hello = it.copy(viaRelay = route == Route.RELAY, via = route.wire)) } ?: s }
-        })
+        }, calendar = { _state.value.calendar })
     }
 
     private fun deviceName(): String =
@@ -754,7 +757,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- settings of the phone
 
-    fun setAppLock(on: Boolean) {
+    /**
+     * The app lock changes only after the person confirmed it: switched on, so nobody is locked out by a sensor that
+     * does not work; switched off, so whoever holds the open phone cannot take the lock away.
+     */
+    fun changeAppLock(on: Boolean, confirm: (onOk: () -> Unit) -> Unit) = confirm { setAppLock(on) }
+
+    private fun setAppLock(on: Boolean) {
         prefs.appLock = on
         _state.update { it.copy(appLock = on) }
         DeadlinesWidget.update(getApplication())      // the widget shows only a count while the lock is on
@@ -763,6 +772,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setTheme(id: String) {
         prefs.theme = id
         _state.update { it.copy(theme = id) }
+    }
+
+    fun setCalendar(choice: CalendarChoice) {
+        prefs.calendar = choice
+        _state.update { it.copy(calendar = choice) }
+        DeadlinesWidget.update(getApplication())      // the widget shows dates too
     }
 
     fun introDone() {

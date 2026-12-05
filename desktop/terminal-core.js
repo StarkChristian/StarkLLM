@@ -4,8 +4,10 @@
 //
 // The rules the user can rely on are enforced here, in code:
 //  * only inside the chosen folder: paths that leave it (also through links, "..", "~" or another drive) are refused;
-//  * every file change shows the change first and waits for the user's yes ("all changes in this task" possible);
-//  * every command waits for the user's yes, except a few that only look (git status, git diff, dir ...);
+//  * every file change shows the change first and waits for the user's yes ("all changes in this task" possible); a file
+//    that is executed or decides what is executed is also asked in a dialog of the main process (the first source file of
+//    a task, each other file);
+//  * every command waits for the user's yes, except a few that only look (dir, git --version ...);
 //  * commands that change Windows, its security settings or permissions, run hidden or downloaded code, stay running
 //    after the task or reach outside the folder are refused, also when the user would say yes;
 //  * while StarkLLM is fully offline, commands that use the internet (npm install, git push ...) are refused;
@@ -54,9 +56,16 @@ const TERMINAL_TOOL_NAMES = new Set(TERMINAL_TOOLS.map((x) => x.function.name));
 const SECRET_FILE = /(^|[\\/])(\.env(\.[\w-]+)?|\.npmrc|\.pypirc|\.netrc|\.git-credentials|\.htpasswd|id_(rsa|dsa|ecdsa|ed25519)|credentials(\.json)?|secrets?\.(json|ya?ml|toml|txt)|[^\\/]*\.(pem|key|pfx|p12|jks|keystore|kdbx|ovpn|ppk|asc|gpg))$/i;
 const NOT_SECRET = /\.env\.(example|sample|template|dist|defaults)$/i;
 
+// A name as file systems may compare it: one form of each letter, no case, no invisible characters, no dots or spaces at the
+// end of a part (Windows drops them).
+function foldName(rel) {
+  return String(rel || '').normalize('NFKC').replace(/\p{Cf}/gu, '').replace(/\\/g, '/').toLowerCase()
+    .split('/').map((x) => x.replace(/[. ]+$/, '') || x).join('/');
+}
+
 function isSecretFile(rel) {
   const p = String(rel || '');
-  return SECRET_FILE.test(p) && !NOT_SECRET.test(p);
+  return [p, foldName(p)].some((x) => SECRET_FILE.test(x) && !NOT_SECRET.test(x));
 }
 
 // a file path of read_file / write_file that could name a secret file by another name: "x.env::$DATA" (another
@@ -64,6 +73,30 @@ function isSecretFile(rel) {
 function oddFileName(rel) {
   const p = String(rel || '');
   return /:/.test(p.replace(/^[a-z]:/i, '')) || /(^|[\\/])[^\\/]{1,8}~\d/.test(p);
+}
+
+// What a change of a file needs (webtask.js), besides the card of the chat:
+//   ''        nothing: texts, tables, style sheets, pictures (TEXT_EXT)
+//   'source'  one yes per task in a dialog of the main process: program code
+//   'decides' a yes in that dialog for this file: everything else. Scripts and programs, what a build, a test, an editor, a
+//             hook or CI reads, and every kind of file that is not known here or has no ending.
+// .html and .svg are program code: a browser runs the scripts in them. .json, .yaml, .toml, .xml, .ini and the like are
+// 'decides': the same endings hold data and the settings of nearly every build, test and editor tool, and the name does not
+// tell them apart.
+const TEXT_EXT = /\.(txt|text|md|markdown|rst|adoc|csv|tsv|log|css|srt|vtt|po|pot|png|jpe?g|gif|webp|bmp|ico|tiff?|avif|heic|pdf)$/;
+const SOURCE_EXT = /\.(js|mjs|cjs|jsx|ts|mts|cts|tsx|vue|svelte|astro|mdx|py|pyw|pyi|rb|erb|pl|pm|php|lua|r|rmd|jl|tcl|groovy|awk|ipynb|go|rs|java|c|h|cc|cpp|cxx|hh|hpp|hxx|m|mm|cs|fs|vb|kt|swift|dart|scala|clj|cljs|cljc|ex|exs|erl|hrl|hs|ml|mli|elm|nim|zig|v|d|f90|f95|pas|lisp|scm|rkt|sql|graphql|gql|proto|thrift|glsl|vert|frag|wgsl|hlsl|scss|sass|less|styl|html?|xhtml|svg|ejs|hbs|handlebars|mustache|pug|twig|liquid|njk|jinja2?|jsp|aspx|cshtml|razor|tex|coffee)$/;
+const RUNS_NAME = /^((agents|claude|gemini|copilot-instructions|skill)(\.[\w-]+)*\.md|conanfile\.txt|\.?(cursor|windsurf)rules(\.\w+)?|runtime\.txt|packages\.txt|manifest\.in|(setup|conftest|noxfile|sitecustomize|usercustomize|dodo|fabfile|tasks)\.py|(gulpfile|gruntfile|jakefile|karma\.conf|protractor\.conf)\.\w+|sconstruct|wscript|(webpack|rollup)\.\w+\.\w+|package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-(lock|workspace)\.yaml|bun\.lockb?|bunfig\.toml|deno\.jsonc?|(gnu)?makefile|justfile|taskfile\.ya?ml|rakefile|gemfile(\.lock)?|procfile|vagrantfile|jenkinsfile|brewfile|cmakelists\.txt|cmakepresets\.json|cargo\.(toml|lock)|go\.(mod|sum|work)|pyproject\.toml|setup\.cfg|tox\.ini|pytest\.ini|\.?coveragerc|pipfile(\.lock)?|poetry\.lock|uv\.lock|[^/]*(requirements|constraints)[^/]*\.(txt|in|pip)|environment\.ya?ml|pom\.xml|build\.xml|gradlew|mvnw|gradle\.properties|composer\.(json|lock)|mix\.exs|global\.json|nuget\.config|[\w.-]*dockerfile[\w.-]*|containerfile|(docker-)?compose[\w.-]*\.ya?ml|\.gitattributes|\.gitmodules|\.gitconfig|\.gitlab-ci\.ya?ml|\.travis\.ya?ml|\.pre-commit-config\.ya?ml|azure-pipelines\.ya?ml|\.envrc|\.tool-versions|\.?mise\.toml|turbo\.json|nx\.json|lerna\.json|tsconfig[\w.-]*\.json|jsconfig\.json|launch\.json|tasks\.json|build\.rs|[\w.-]+\.config\.\w+|\.[\w-]+rc(\.\w+)?|\.(bash_profile|profile|zprofile|zshenv|bash_login|bash_logout))$/;
+// every folder whose name starts with a dot: settings of tools and editors, instructions for assistants
+const RUNS_DIR = /(^|\/)(\.[^\/.][^\/]*|hooks|node_modules|venv|site-packages|requirements|constraints|[^/]*\.(egg|dist)-info)\//;
+
+// contents: the text before and after; special: 'link' (the same file has another name too, a hard link) or 'exec'
+function kindOfFile(rel, contents = [], special = '') {
+  const r = foldName(rel);
+  const name = r.slice(r.lastIndexOf('/') + 1);
+  if (special === 'link' || RUNS_NAME.test(name) || RUNS_DIR.test(r) || name.startsWith('.')) return 'decides';
+  if (SOURCE_EXT.test(name)) return 'source';
+  if (special || !TEXT_EXT.test(name) || contents.some((c) => /^\uFEFF?(#!|MZ|\u007fELF)/.test(String(c || '')))) return 'decides';
+  return '';
 }
 
 // Commands that are refused, also when the user would say yes: they change more than a project.
@@ -86,8 +119,9 @@ const BLOCKED_COMMANDS = [
 const NETWORK = /(?<![.\\/\w-])(new-object\s+(system\.)?net\.webclient|net\.http\.httpclient|test-netconnection|resolve-dnsname|nslookup|ping|npm\s+(install|i|ci|add|update|upgrade|publish|login|audit|outdated|view|info)|npx|pnpm\s+(install|i|add|update|dlx)|yarn(\s+(install|add|upgrade|dlx))?$|yarn\s+(install|add|upgrade|dlx)|pip3?\s+(install|download)|python3?\s+-m\s+pip\s+(install|download)|uv\s+(add|sync|pip\s+install)|poetry\s+(install|add|update)|git\s+(clone|fetch|pull|push|submodule|ls-remote)|curl|wget|iwr|irm|invoke-webrequest|invoke-restmethod|ssh|scp|sftp|ftp|rsync|nuget|dotnet\s+(restore|add)|cargo\s+(install|add|update|publish|fetch)|go\s+(get|install|mod\s+download)|gem\s+install|bundle(\s+install)?|composer\s+(install|require|update)|docker\s+(pull|push|run|build|login)|gh)\b/i;
 // Commands that delete or throw away work: always asked, also after "allow for this task".
 const DELETES = /\b(rm|rmdir|rd|del|erase|remove-item|ri|unlink)\b|\bgit\s+(clean|reset\s+--hard|checkout\s+(--|\.)|restore|stash\s+(drop|clear)|branch\s+-D|push\s+[^\n]*(-f|--force))\b/i;
-// Commands that only look: run without asking, when they are alone (no ; | > & and no $( )).
-const READ_ONLY = /^(git\s+(status|diff|log|show)(\s+[\w./\\:@^~=-]+)*|git\s+branch(\s+(-a|-v|-vv|-r|--list|--show-current))?|git\s+remote\s+-v|git\s+--version|ls(\s+-[a-z]+)*(\s+[\w./\\-]+)?|dir(\s+[\w./\\-]+)?|pwd|get-childitem(\s+[\w./\\-]+)?|gci|get-location|node\s+(-v|--version)|npm\s+(-v|--version)|python3?\s+(-V|--version)|java\s+-version|dotnet\s+--version|tree(\s+[\w./\\-]+)?)$/i;
+// Commands that only look: run without asking, when they are alone (no ; | > & and no $( )). Commands that use settings of
+// the project (git, dotnet, npm) wait for the user's yes like every other command.
+const READ_ONLY = /^(git\s+--version|ls(\s+-[a-z]+)*(\s+[\w./\\-]+)?|dir(\s+[\w./\\-]+)?|pwd|get-childitem(\s+[\w./\\-]+)?|gci|get-location|node\s+(-v|--version)|python3?\s+(-V|--version)|java\s+-version|tree(\s+[\w./\\-]+)?)$/i;
 
 // A token that names a place outside the project folder: another drive or folder, "..", "~" or an environment
 // variable such as $HOME or %APPDATA%. Returns the token, or ''.
@@ -136,10 +170,9 @@ function classifyCommand(command, { root, platform = process.platform, offline =
   if (network && offline) return { blocked: true, reason: 'it uses the internet, and StarkLLM is fully offline' };
   const deletes = DELETES.test(c);
   const chained = /[;&|<>`]|\$\(/.test(c);
-  const printsFiles = /^git\s+(show|log)\b/i.test(c) && /:|\s-p\b|--patch|\s-u\b|--stat-graph|\s-L/i.test(c);
   // Windows: "dir /Users" may list the root of the drive (in PowerShell /x is a path): asked, not run by itself
   const rootWord = platform === 'win32' && /(^|\s)\/[A-Za-z]{4,}(\s|$)/.test(c);
-  const readOnly = !chained && !network && !deletes && !printsFiles && !rootWord && READ_ONLY.test(c) && !/--output|--ext-diff|--textconv|\s-c\s|--exec/i.test(c);
+  const readOnly = !chained && !network && !deletes && !rootWord && READ_ONLY.test(c);
   return { blocked: false, network, deletes, readOnly };
 }
 
@@ -177,6 +210,10 @@ function diffText(before, after, maxChars = 6000) {
 const SECRET_PATTERNS = [
   [/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g, '[private key hidden]'],
   [/\b(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|glpat-[A-Za-z0-9_-]{20,}|npm_[A-Za-z0-9]{30,})\b/g, '[secret hidden]'],
+  [/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{6,}/g, '[token hidden]'],
+  [/\b((?:authorization|proxy-authorization)["']?\s*[:=]\s*["']?(?:bearer|basic|token|digest)\s+)([^\s"',;]{4,})/gi, '$1[hidden]'],
+  [/\b([a-z][a-z0-9+.-]{1,20}:\/\/[^\s:/@"']{0,100}:)([^\s/@"']{3,})(@)/gi, '$1[hidden]$3'],
+  [/\b((?:AccountKey|SharedAccessKey|Pwd)\s*=\s*)([^\s"';]{4,})/gi, '$1[hidden]'],
   [/\b((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret)["']?\s*[:=]\s*["']?)([^\s"',;]{4,})/gi, '$1[hidden]'],
 ];
 function redact(text) {
@@ -200,9 +237,11 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
   const realRoot = fs.realpathSync(root);
   const folderName = p.basename(realRoot) || realRoot;
   const originals = new Map(); // absolute path -> content before the task (null: the task created the file)
-  const allowedCommands = new Set();
+  const allowedCommands = new Map(); // command -> the files changed since it was allowed for this task
   const refusedCommands = new Set();
   let editsAllowed = false;
+  let sourceAllowed = false; // changing source files of the folder, in this task
+  const allowedFiles = new Set(); // the others that are executed or decide it: each allowed for this task by itself
   const state = { version: 0 };
   // the files the model looked at or changed in this task, newest first: shown again in every step as they are now,
   // so a small model does not have to remember a file it read three steps ago
@@ -214,19 +253,33 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
     const r = p.relative(realRoot, abs);
     return r === '' || (!r.startsWith('..') && !p.isAbsolute(r));
   };
-  // a path of the model -> the absolute path inside the folder, or null; links that lead out are followed and refused
+  // a path of the model -> the absolute path inside the folder, or null. Every part is looked at itself: a link must lead to
+  // something that exists inside the folder; one that leads out, or nowhere (writing would create its target), is refused.
   function resolve(given) {
     const g = String(given == null || given === '' ? '.' : given).trim();
     if (!g || g.includes('\0')) return null;
     const abs = p.resolve(realRoot, g);
     if (!isInside(abs)) return null;
-    let probe = abs;
-    while (!fs.existsSync(probe) && probe !== realRoot) probe = p.dirname(probe);
-    let real;
-    try { real = fs.realpathSync(probe); } catch (e) { return null; }
-    return isInside(real) ? abs : null;
+    let at = realRoot;
+    for (const part of p.relative(realRoot, abs).split(p.sep).filter(Boolean)) {
+      at = p.join(at, part);
+      let st;
+      try {
+        st = fs.lstatSync(at);
+      } catch (e) {
+        if (e && e.code === 'ENOENT') break; // this part and what follows does not exist yet
+        return null;
+      }
+      if (!st.isSymbolicLink()) continue;
+      try {
+        if (!isInside(fs.realpathSync(at))) return null;
+      } catch (e) {
+        return null;
+      }
+    }
+    return abs;
   }
-  const inGitFolder = (abs) => rel(abs).split('/').includes('.git');
+  const inGitFolder = (abs) => [rel(abs), realRel(abs)].some((r) => foldName(r).split('/').includes('.git'));
   // the real name of an existing file (Windows: the long name of "ENV~1", the target of a link)
   const realName = (abs) => {
     try {
@@ -252,19 +305,49 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
 
   function remember(abs) {
     if (originals.has(abs)) return;
-    originals.set(abs, fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null);
+    originals.set(abs, fs.existsSync(abs) ? fs.readFileSync(abs) : null); // the bytes: "Undo" gives back exactly these
   }
 
-  async function change(abs, content, diff, created, ask) {
-    if (!editsAllowed) {
-      const res = await ask({ type: 'edit', text: rel(abs), extra: { diff, created } });
+  // 'link': another name of the same file exists (a hard link), so its name here does not say what it is; 'exec': executable
+  const special = (abs) => {
+    try {
+      const st = fs.statSync(abs);
+      if (st.isFile() && st.nlink > 1) return 'link';
+      return platform !== 'win32' && (st.mode & 0o111) !== 0 ? 'exec' : '';
+    } catch (e) {
+      return '';
+    }
+  };
+  // the place the file has on the disk (a short name, a link in its path), relative to the folder
+  const realRel = (abs) => {
+    let at = abs;
+    const rest = [];
+    while (at !== realRoot && !fs.existsSync(at)) { rest.unshift(p.basename(at)); at = p.dirname(at); }
+    try { return rel(p.join((fs.realpathSync.native || fs.realpathSync)(at), ...rest)); } catch (e) { return rel(abs); }
+  };
+
+  async function change(abs, before, content, diff, created, ask) {
+    // what decides the question, and what must be the same right before the write
+    const place = () => JSON.stringify([resolve(rel(abs)) === abs, realRel(abs), special(abs)]);
+    const was = place();
+    const kinds = [rel(abs), realRel(abs)].map((r) => kindOfFile(r, [before, content], special(abs)));
+    const kind = kinds.includes('decides') ? 'decides' : kinds.includes('source') ? 'source' : '';
+    const native = kind === 'decides' ? !allowedFiles.has(abs) : kind === 'source' && !sourceAllowed;
+    if (native || (kind !== 'decides' && !editsAllowed)) {
+      const res = await ask({ type: 'edit', text: rel(abs), extra: { diff, created },
+        ...(native ? { native: { file: rel(abs), created, source: kind === 'source', diff: diffText(before, content, 10 * MAX_WRITE_CHARS) } } : {}) });
       if (!res || !res.ok) return false;
       if (res.remember) editsAllowed = true;
+      if (kind === 'source') sourceAllowed = true;
+      if (res.remember && kind === 'decides') allowedFiles.add(abs);
     }
+    // meanwhile the file changed, or its path leads elsewhere: what was shown is not what would be written
+    if (place() !== was || (fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '') !== before) return 'changed';
     remember(abs);
     fs.mkdirSync(p.dirname(abs), { recursive: true });
     fs.writeFileSync(abs, content);
     state.version++;
+    for (const since of allowedCommands.values()) since.add(rel(abs));
     return true;
   }
 
@@ -304,6 +387,7 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         if (isSecretFile(r) || isSecretFile(realName(abs)) || oddFileName(r) || inGitFolder(abs)) return { step: { action: 'secret', detail: r }, note: `StarkLLM does not change ${r} (secrets or the .git folder). Ask the user to do it.` };
         const exists = fs.existsSync(abs);
         if (exists && !fs.statSync(abs).isFile()) return { note: `${r} is a folder, not a file.` };
+        if (exists && fs.readFileSync(abs).subarray(0, 8000).includes(0)) return { note: `${r} is not a text file and is not changed.` };
         let before = exists ? fs.readFileSync(abs, 'utf8') : '';
         let after;
         if (name === 'write_file') {
@@ -323,8 +407,9 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
         }
         if (exists && after === before) return { note: `That would not change ${r}.` };
         const diff = diffText(before, after);
-        const ok = await change(abs, after, diff, !exists, ask);
+        const ok = await change(abs, before, after, diff, !exists, ask);
         if (signal && signal.stopped) return {};
+        if (ok === 'changed') return { step: { action: 'changed', detail: r }, note: `${r} changed while the question was open, so nothing was written. Read the file again and make the change for what it is now.` };
         if (!ok) return refusedEdit(r);
         before = null;
         look(r);
@@ -339,16 +424,20 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
           return { step: { action: 'cmdblocked', detail: command, extra: { reason: c.reason } },
             note: `StarkLLM does not run "${command.slice(0, 80)}": ${c.reason}. Do the task another way, or finish and tell the user what they could do themselves.` };
         }
-        if (!c.readOnly && !(allowedCommands.has(command) && !c.deletes)) {
+        // a command that was allowed for this task asks again when files were changed since
+        const since = allowedCommands.get(command);
+        if (!c.readOnly && !(since && !since.size && !c.deletes)) {
           const res = refusedCommands.has(command) ? { ok: false, again: true }
-            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline() } });
+            : await ask({ type: 'command', text: command, extra: { network: c.network, deletes: c.deletes, folder: folderName, offline: offline() },
+              native: { command, network: c.network, deletes: c.deletes, since: Boolean(since), changed: since ? [...since] : [...originals.keys()].map(rel) } });
           if (signal && signal.stopped) return {};
           if (!res || !res.ok) {
             refusedCommands.add(command);
             return { refused: true, refusedKey: `command ${command}`, again: Boolean(res && res.again), step: { action: 'refused', detail: `the user did not allow the command ${command.slice(0, 80)}` },
               note: `The user did NOT allow the command "${command.slice(0, 80)}". Do not run it again. Do the task another way, or finish and say what is missing.` };
           }
-          if (res.remember && !c.deletes) allowedCommands.add(command);
+          if (res.remember && !c.deletes) allowedCommands.set(command, new Set());
+          else allowedCommands.delete(command);
         }
         const r = await run(command, { cwd: realRoot, timeoutMs: commandSeconds * 1000, signal });
         if (!c.readOnly) state.version++; // a command can change files
@@ -369,9 +458,11 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
     const done = [];
     for (const [abs, content] of originals) {
       try {
+        if (resolve(rel(abs)) !== abs) continue; // its path leads elsewhere now
         if (content == null) { if (fs.existsSync(abs)) fs.unlinkSync(abs); }
         else fs.writeFileSync(abs, content);
         done.push(rel(abs));
+        for (const since of allowedCommands.values()) since.add(rel(abs));
       } catch (e) { /* a file the user moved meanwhile stays as it is */ }
     }
     originals.clear();
@@ -385,6 +476,7 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
     for (const r of seen) {
       if (r === skip) continue;
       const abs = p.join(realRoot, ...r.split('/'));
+      if (resolve(r) !== abs || isSecretFile(realName(abs))) continue; // its path leads elsewhere now
       let text;
       try {
         if (!fs.existsSync(abs) || fs.statSync(abs).size > MAX_FILE_BYTES) continue;
@@ -414,4 +506,4 @@ function createTerminal({ root, fs, run, platform = process.platform, offline = 
   };
 }
 
-module.exports = { createTerminal, classifyCommand, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };
+module.exports = { createTerminal, classifyCommand, kindOfFile, foldName, isSecretFile, oddFileName, diffText, clip, redact, tool, TERMINAL_TOOLS, TERMINAL_TOOL_NAMES, COMMAND_SECONDS };

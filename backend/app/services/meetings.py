@@ -504,9 +504,12 @@ def resume(document_id: int) -> bool:
         if not m or not m.audio_path or not os.path.exists(m.audio_path):
             return False
         meeting_id = m.id
+        doc = db.get(models.Document, document_id)
+        by_phone = bool(doc and doc.by_phone)
     finally:
         db.close()
-    threading.Thread(target=transcribe_meeting, args=(meeting_id,), daemon=True).start()
+    from app.core.netguard import start_thread
+    start_thread(transcribe_meeting, meeting_id, phone=by_phone)
     return True
 
 

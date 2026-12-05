@@ -3,7 +3,7 @@
   "script": "cjk",
   "country": "JA",
   "home_accounts": [],
-  "currency": {"JPY": "円|￥"},
+  "currency": {"JPY": "円|￥", "EUR": "ユーロ", "USD": "米ドル|ドル", "CAD": "カナダドル", "AUD": "豪ドル|オーストラリアドル", "HKD": "香港ドル", "TWD": "台湾ドル", "SGD": "シンガポールドル", "GBP": "英ポンド|ポンド", "KRW": "ウォン"},
   "correction_index": ["訂正", "差し替え"],
   "rules": {
     "called_off": "中止と|中止に|取り消し|キャンセルと",
@@ -72,13 +72,12 @@
     "prize": "当選|賞金"
   },
   "reference_labels": {
-    "customer_number": "お客さま番号|お客様番号|診察券番号",
-    "invoice_number": "請求書番号",
-    "contract_number": "契約番号",
-    "policy_number": "証券番号",
-    "file_number": "通知書番号|管理番号",
-    "reference": "計器番号|個人番号"
-  },
+    "customer_number": "お客さま番号|お客様番号|診察券番号|お客様コード|顧客番号|ご契約者番号|加入者番号|利用者番号|ご利用番号",
+    "invoice_number": "請求書番号|請求番号|ご請求番号|請求書No\\.?|伝票番号|インボイス番号",
+    "contract_number": "契約番号|ご契約番号|契約No\\.?",
+    "policy_number": "証券番号|保険証券番号",
+    "file_number": "通知書番号|管理番号|事件番号|受付番号|文書番号|お問い合わせ番号|お問合せ番号|問合せ番号|処理番号",
+    "reference": "計器番号|個人番号|注文番号|照会番号|確認番号|予約番号|参照番号|追跡番号|学籍番号", "tax_number": "納税者番号|整理番号|登録番号", "member_number": "会員番号|組合員番号|被保険者番号", "employee_number": "社員番号|職員番号"},
   "org_name": "株式会社|有限会社|合同会社|医療法人|市役所|区役所|役所|管理局|クリニック|病院|銀行|事務所|協会",
   "address_line": "〒\\d{3}-\\d{4}|\\d+丁目|号室|番地",
   "scam": {

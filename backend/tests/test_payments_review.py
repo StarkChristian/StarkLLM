@@ -497,7 +497,8 @@ def test_a_day_that_does_not_exist_is_not_called_day_or_month_first():
     line = next(l for l in block.split("\n") if l.startswith("- file=a.pdf"))
     assert 'date=IMPOSSIBLE "31.11.2026"' in line and "30.11.2026 or 01.12.2026" in line
     assert "first" not in line and "AMBIGUOUS" not in line
-    slash = text.replace("03.11.2026", "3 November 2026").replace("31.11.2026", "03/12/2026")
+    # (an English letter: a German one is read day first)
+    slash = "Riverbank Utilities\nInvoice no. 4711\nDate: 3 November 2026\n\nPlease pay the amount of 84.20 EUR by 03/12/2026.\n"
     line = next(l for l in overview_block(TODAY, _rows({"a.pdf": slash}), "de").split("\n") if l.startswith("- file=a.pdf"))
     assert "AMBIGUOUS" in line and "day first" in line
 
