@@ -309,12 +309,15 @@ def fit_history(history: list, budget: int) -> tuple:
 
 
 def fit_chat_messages(messages: list, window: int, num_predict=None) -> list:
-    """messages = [system prompt, history..., optional trailing system reminder]: the history made to fit the window.
+    """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
 
-    The system prompt and the reminder are never cut. Room is kept for the answer and a margin for the estimate."""
+    The leading system messages (the system prompt, and notes such as the side questions asked beside the chat) and the
+    reminder are never cut. Room is kept for the answer and a margin for the estimate."""
     if not messages:
         return messages
-    head_n = 1 if messages[0].get("role") == "system" else 0
+    head_n = 0
+    while head_n < len(messages) and messages[head_n].get("role") == "system":
+        head_n += 1
     tail_n = 0
     while len(messages) - tail_n > head_n and messages[len(messages) - 1 - tail_n].get("role") == "system":
         tail_n += 1

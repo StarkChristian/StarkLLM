@@ -187,6 +187,17 @@ def test_the_system_prompt_and_the_reminder_are_never_cut_and_the_whole_fits(cap
     assert "left out" in caplog.text
 
 
+def test_leading_system_notes_stay_with_the_system_prompt():
+    # the note about side questions (services/side_question.py) is a second system message before the history
+    system = {"role": "system", "content": "SYSTEM " + "p" * 20000}
+    side = {"role": "system", "content": "Side questions the user asked beside this chat: ..."}
+    question = {"role": "user", "content": "Und jetzt?"}
+    out = cb.fit_chat_messages([system, side] + _chat(30) + [question], 16384)
+    assert out[0] is system and out[1] is side and out[-1] == question
+    assert out[2]["role"] == "user"
+    assert cb.needed_window(out) <= 16384
+
+
 def test_shortening_comes_before_leaving_out():
     letters = []
     for i in range(4):
