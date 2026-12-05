@@ -22,8 +22,16 @@ export function reduceWebTask(state, e) {
       };
     case 'ask':
       return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}) } };
+    case 'plan':
+      // the plan of the task (desktop/webtask-memory.js, or the plan made up front for a small model): its items, and
+      // the numbers of those that are done
+      return Array.isArray(e.steps) ? { ...state, plan: { steps: e.steps.map(String), done: Array.isArray(e.done) ? e.done.filter(Number.isInteger) : [] } } : state;
+    case 'notes':
+      // what the task wrote down so far (short facts with their site)
+      return Array.isArray(e.notes) ? { ...state, notes: e.notes.map((n) => ({ text: String((n && n.text) || ''), host: String((n && n.host) || '') })).filter((n) => n.text) } : state;
     case 'answer':
-      return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
+      return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null,
+        ...(Array.isArray(e.notes) ? { notes: e.notes } : {}) };
     case 'error':
       // stop: why the task ended, in parts ({ why: 'loop' | 'blocked', ... }), when the desktop app knows it
       return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [], ...(e.stop && typeof e.stop === 'object' ? { stop: e.stop } : {}) };
@@ -60,7 +68,9 @@ export function previousWebTask(messages) {
     if (!m.webTask || m.webTask.status !== 'done') return null;
     const asked = messages[k - 1];
     // a follow-up of a follow-up: the whole task it stood for, not only its last words
-    return { task: m.webTask.fullTask || (asked && asked.role === 'user' ? asked.content : ''), answer: m.webTask.answer || m.content || '' };
+    // with the notes of that task: a follow-up ("and the cheapest of those?") can use what it found
+    const notes = Array.isArray(m.webTask.notes) ? m.webTask.notes.map((n) => n.text).filter(Boolean) : [];
+    return { task: m.webTask.fullTask || (asked && asked.role === 'user' ? asked.content : ''), answer: m.webTask.answer || m.content || '', ...(notes.length ? { notes } : {}) };
   }
   return null;
 }

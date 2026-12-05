@@ -1,0 +1,11 @@
+/* the context meter of a chat (ContextMeter.jsx) */
+.meter { display: flex; flex-direction: column; gap: 4px; margin: 4px 12px 8px; font-size: 0.82em; color: var(--text-secondary, inherit); }
+.row, .summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bar { display: inline-block; inline-size: 120px; block-size: 6px; border-radius: 3px; background: var(--border-color, rgba(127, 127, 127, 0.25)); overflow: hidden; }
+.fill { display: block; block-size: 100%; background: var(--accent-color, #3b82f6); }
+.meter[data-level='high'] .fill { background: #d97706; }
+.meter[data-level='full'] .fill { background: #dc2626; }
+.link { background: none; border: none; padding: 0; color: var(--accent-color, inherit); cursor: pointer; font: inherit; text-decoration: underline; display: inline-flex; align-items: center; gap: 3px; }
+.link:disabled { opacity: 0.6; cursor: default; }
+.text { flex-basis: 100%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 6px 8px; border-radius: 6px; background: var(--bg-secondary, rgba(127, 127, 127, 0.08)); max-block-size: 240px; overflow: auto; }
+.error { color: #dc2626; }

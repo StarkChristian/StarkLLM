@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import WebTaskCard from './WebTaskCard';
+import ContextMeter from './ContextMeter';
 import styles from './ChatArea.module.css';
 import { 
   User, Bot, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
@@ -999,6 +1000,8 @@ export default function ChatArea({
             </div>
           )}
           <h1 className="sr-only">{t('Chat')}</h1>
+          {/* how full the AI model's memory for this chat is, and the summary of older messages (ContextMeter.jsx) */}
+          {chatId && token && <ContextMeter chatId={chatId} token={token} isGenerating={isGenerating} />}
           <div
             className={styles.messages}
             ref={scrollContainerRef}

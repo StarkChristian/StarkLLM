@@ -1602,6 +1602,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
       maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, cookies: readSettings(settingsFile(), fs).cookies,
+      contextWindow: await contextSizer().maxContext(s.model).catch(() => 0),
       planner: fit.profile && fit.profile.planner ? ollamaChat(fit.profile.planner, current) : null,
     });
     result = { status: r.status, answer: r.answer || r.error || '', url };
@@ -1775,7 +1776,9 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
     // what a task read in a local tool is not handed to a task on the internet, nor the other way round
     const prev = opts.previous && typeof opts.previous === 'object' && lastTaskLocal === local
-      ? { task: String(opts.previous.task || '').slice(0, 2000), answer: String(opts.previous.answer || '').slice(0, 4000), private: lastTaskPrivate }
+      ? { task: String(opts.previous.task || '').slice(0, 2000), answer: String(opts.previous.answer || '').slice(0, 4000), private: lastTaskPrivate,
+        // the notes of the task before (webtask-memory.js): short facts it found, at most 15 of 200 characters
+        notes: Array.isArray(opts.previous.notes) ? opts.previous.notes.slice(-15).map((x) => String((x && x.text) || x || '').slice(0, 200)).filter(Boolean) : [] }
       : null;
     // each task works in a tab of its own (made when it opens its first page); a follow-up goes on in the tab of the
     // task before, if it is still open. A new task does not see the page of an earlier one.
@@ -1787,7 +1790,9 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     send({ type: 'started', task, folder: terminal ? terminal.folderName : '', taskId: id, local });
     if (terminal) { lastTerminal = terminal; lastTerminalTask = id; }
     const rules = readRules();
-    runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
+    // the model's largest window: the page text and the files of a step are cut to what is left in it
+    const contextWindow = where.cloud ? 0 : await contextSizer().maxContext(model).catch(() => 0);
+    runTask({ task, language, contextWindow, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile,

@@ -308,11 +308,13 @@ def fit_history(history: list, budget: int) -> tuple:
     return work, report
 
 
-def fit_chat_messages(messages: list, window: int, num_predict=None) -> list:
+def fit_chat_messages(messages: list, window: int, num_predict=None, report: dict = None) -> list:
     """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
 
     The leading system messages (the system prompt, and notes such as the side questions asked beside the chat) and the
-    reminder are never cut. Room is kept for the answer and a margin for the estimate."""
+    reminder are never cut. Room is kept for the answer and a margin for the estimate.
+    report: a dict that gets what the request uses (window, budget, history before and after, used, shortened, dropped),
+    for the context meter of the chat (services/chat_summary.py)."""
     if not messages:
         return messages
     head_n = 0
@@ -325,7 +327,12 @@ def fit_chat_messages(messages: list, window: int, num_predict=None) -> list:
     tail = messages[len(messages) - tail_n:]
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-    fitted, report = fit_history(history, max(0, budget))
+    fitted, report_ = fit_history(history, max(0, budget))
+    if report is not None:
+        report.update(window=int(window), fixed=fixed, budget=max(0, budget), history_before=estimate_messages(history),
+                      history_tokens=report_["tokens"], used=fixed + report_["tokens"], shortened=report_["shortened"],
+                      dropped=report_["dropped"], messages=len(fitted))
+    report = report_
     if report["shortened"] or report["dropped"]:
         logger.info(
             f"Chat context: window {window}, system {fixed} tokens, history budget {budget}: "

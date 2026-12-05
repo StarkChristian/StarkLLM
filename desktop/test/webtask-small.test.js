@@ -152,7 +152,9 @@ test('a model with tools is asked as before: tools, no format, the same prompt',
   assert.match(messages[0].content, /Call exactly one tool per turn/);
   assert.match(messages[1].content, /Call one tool now\./);
   // no cookie choice stored yet: the prompt says that StarkLLM asks at the first banner (webtask-cookies.test.js)
-  assert.strictEqual(systemPrompt('English', { cookies: '' }), messages[0].content);
+  // and the tools note and plan of the working memory (webtask-memory.js)
+  assert.strictEqual(systemPrompt('English', { cookies: '', memory: true }), messages[0].content);
+  assert.ok(tools.some((x) => x.function.name === 'note'));
 });
 
 test('JSON actions keep every rule: a risky click waits for the yes, and a no holds', async () => {

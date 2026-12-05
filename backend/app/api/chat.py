@@ -36,6 +36,7 @@ from app.services import named_files
 from app.services import replaced_notice
 from app.services import household
 from app.services import side_question
+from app.services import chat_summary
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1070,13 +1071,18 @@ def export_docx(req: ExportDocxRequest, current_user: models.User = Depends(get_
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
-def _fit_to_window(messages: list, model_name: str, req, options: dict) -> list:
+def _fit_to_window(messages: list, model_name: str, req, options: dict, chat_id: int = None) -> list:
     """The chat history made to fit the model's context window (services/context_budget.py): the system prompt is
-    never cut; old bulky messages are shortened first, then the oldest left out. On any error: unchanged."""
+    never cut; old bulky messages are shortened first, then the oldest left out. On any error: unchanged.
+    chat_id: what the request uses of the window is kept for the context meter of that chat (chat_summary.usage)."""
     from app.services import context_budget
     try:
         window = options.get("num_ctx") or context_budget.window_for(model_name, req.provider or "ollama", req.base_url)
-        return context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"))
+        report = {}
+        out = context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"), report=report)
+        if chat_id:
+            chat_summary.note_usage(chat_id, report)
+        return out
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
         return messages
@@ -2162,6 +2168,10 @@ LANGUAGE & WRITING QUALITY
                 history = history[:-1]
             if not history or history[-1].role != "user" or history[-1].content != req.message:
                 raise HTTPException(status_code=409, detail="The question to compare is not the last one of the chat")
+        # the running summary of the older messages (services/chat_summary.py) stands in for them in the prompt
+        _summary_block = None
+        if not req.compare:
+            history, _summary_block = chat_summary.apply(history, chat_obj.summary, chat_obj.summary_upto)
 
         # Trigger background memory extraction every 5 messages
         total_messages = db.query(models.Message).filter(models.Message.chat_id == chat_obj.id).count()
@@ -2177,6 +2187,8 @@ LANGUAGE & WRITING QUALITY
                                                           ws_file_list, kb_file_list, web_section, web_context, memory_context,
                                                           dates_section, overview_section, missing_section, safety_section])
         messages = [{"role": "system", "content": system_prompt}]
+        if _summary_block:
+            messages.append(_summary_block)
         # side questions asked beside this chat since the turns above (services/side_question.py): the model is told
         if history and not req.compare:
             try:
@@ -2245,7 +2257,12 @@ LANGUAGE & WRITING QUALITY
         if req.max_tokens is not None:
             options["num_predict"] = req.max_tokens
             
-        messages = _fit_to_window(messages, model_name, req, options)
+        messages = _fit_to_window(messages, model_name, req, options, chat_obj.id)
+        # a long chat: its older messages are summarised after this answer was sent (chat_summary.update_in_background)
+        _usage = chat_summary.usage(chat_obj.id)
+        if not req.compare and chat_summary.should_summarise(_usage, len(history), chat_obj.summary_upto):
+            background_tasks.add_task(chat_summary.update_in_background, chat_obj.id, model_name, req.provider or "ollama",
+                                      req.api_key, req.base_url, _usage.get("window") or 16384)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -2515,6 +2532,71 @@ async def summarize_chat(
         raise HTTPException(status_code=500, detail="LLM returned an empty summary.")
 
     return {"summary": summary, "chat_id": chat_id, "title": chat_obj.title}
+
+
+def _own_chat(db: Session, chat_id: int, current_user) -> "models.Chat":
+    chat_obj = (
+        db.query(models.Chat)
+        .join(models.Workspace, models.Chat.workspace_id == models.Workspace.id)
+        .filter(models.Chat.id == chat_id, household.chat_visible(current_user.id))
+        .first()
+    )
+    if not chat_obj:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    return chat_obj
+
+
+def _context_state(db: Session, chat_obj) -> dict:
+    upto = chat_obj.summary_upto if chat_obj.summary_upto and chat_obj.summary_upto > 0 else 0
+    folded = (db.query(models.Message).filter(models.Message.chat_id == chat_obj.id, models.Message.id <= upto).count()
+              if upto else 0)
+    return chat_summary.state(chat_obj, folded)
+
+
+@router.get("/session/{chat_id}/context")
+def chat_context(chat_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """The context meter of a chat: what its last request used of the model's window, and its running summary."""
+    return _context_state(db, _own_chat(db, chat_id, current_user))
+
+
+class ChatContextSummaryRequest(BaseModel):
+    model: Optional[str] = None
+    provider: Optional[str] = None
+    base_url: Optional[str] = None
+    api_key: Optional[str] = None
+
+
+@router.post("/session/{chat_id}/context/summary")
+def summarise_chat_now(chat_id: int, req: ChatContextSummaryRequest, db: Session = Depends(get_db),
+                       current_user: models.User = Depends(get_current_user)):
+    """Summarise the older messages of this chat for the AI now (the user asked; also after an undo)."""
+    from app.services import context_budget
+    chat_obj = _own_chat(db, chat_id, current_user)
+    model_name = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
+    window = chat_summary.usage(chat_id).get("window") or context_budget.DEFAULT_CONTEXT
+
+    def generate(messages, options):
+        r = llm_service.generate_chat(model_name, messages, False, options, req.provider or "ollama", req.api_key, req.base_url)
+        return ((r or {}).get("message") or {}).get("content", "")
+
+    try:
+        changed = chat_summary.summarise(db, chat_obj, generate, int(window), True)
+    except Exception as e:
+        logger.error(f"Chat summary failed: {e}")
+        raise HTTPException(status_code=502, detail="The AI model could not summarise the chat.")
+    return {**_context_state(db, chat_obj), "changed": bool(changed)}
+
+
+@router.delete("/session/{chat_id}/context/summary")
+def undo_chat_summary(chat_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """Undo the summary: the AI gets the messages themselves again (as many as fit), and the chat is not summarised
+    again until the user asks."""
+    chat_obj = _own_chat(db, chat_id, current_user)
+    chat_obj.summary = None
+    chat_obj.summary_upto = chat_summary.OFF
+    chat_obj.summary_at = None
+    db.commit()
+    return _context_state(db, chat_obj)
 
 
 @router.post("/summarize/{workspace_id}")
