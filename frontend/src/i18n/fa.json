@@ -2178,5 +2178,22 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "دکمه‌های کپی (StarkLLM در کلیپ‌بورد می‌نویسد)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM در هیچ حالتی دادهٔ استفاده (تله‌متری) نمی‌فرستد. حالت پس از راه‌اندازی دوباره حفظ می‌شود و خودِ برنامه و موتور آن را اجرا می‌کنند، نه فقط این صفحه.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "محرمانه: StarkLLM چیزی در کلیپ‌بورد کپی نمی‌کند. اگر لازم دارید، متن را انتخاب کنید و خودتان کپی کنید.",
-  "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند."
+  "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند.",
+  "Local tools on this PC": "ابزارهای محلی روی این رایانه",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "مرورگر StarkLLM صفحه‌های این رایانه یا شبکهٔ خانگی شما را باز نمی‌کند. اینجا می‌توانید به ابزارهای مشخصی که خودتان روی این رایانه اجرا می‌کنید اجازه دهید (برای نمونه n8n). نشانی دقیق را بنویسید: http یا https، سپس 127.0.0.1 یا [::1] یا localhost، و درگاه.",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "یک کار وب فقط وقتی در چنین ابزاری کار می‌کند که کار شما این نشانی را نام ببرد. آنگاه همان‌جا کار می‌کند و نه جای دیگر، و StarkLLM پیش از اجرا، فعال‌سازی، حذف یا فرستادن چیزی می‌پرسد. کارهای زمان‌بندی‌شده هرگز از ابزارهای محلی استفاده نمی‌کنند.",
+  "Address of the local tool": "نشانی ابزار محلی",
+  "No local tool is allowed.": "هیچ ابزار محلی‌ای مجاز نیست.",
+  "This is not an address like http://127.0.0.1:5678.": "این نشانی‌ای مانند http://127.0.0.1:5678 نیست.",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "فقط نشانی‌های این رایانه را می‌توان افزود: 127.0.0.1 یا [::1] یا localhost. نشانی‌های شبکهٔ خانگی یا اینترنت را نمی‌توان افزود.",
+  "Type only the address with its port, without a path or anything after it.": "فقط نشانی را با درگاهش بنویسید، بدون مسیر یا هر چیز دیگری پس از آن.",
+  "This address belongs to StarkLLM itself and cannot be added.": "این نشانی از آنِ خود StarkLLM است و نمی‌توان آن را افزود.",
+  "The list is full. Remove an entry first.": "فهرست پر است. نخست یک مورد را بردارید.",
+  "The local tool could not be added.": "افزودن ابزار محلی ممکن نشد.",
+  "Local tool (StarkLLM browser window)": "ابزار محلی (پنجرهٔ مرورگر StarkLLM)",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "مدل هوش مصنوعی {model} نمی‌تواند از ابزارها استفاده کند و برای همین نمی‌تواند این کار را انجام دهد. لطفاً یک مدل محلی انتخاب کنید که بتواند از ابزارها استفاده کند، با اندازهٔ 14B یا بیشتر، مثلاً qwen3:14b. StarkLLM خودش هیچ مدلی را دانلود نمی‌کند.",
+  "Already on this PC and suitable: {models}.": "از قبل روی این رایانه و مناسب: {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "مدل هوش مصنوعی {model} کوچک است ({size}). کارها با 14B یا بیشتر، مثلاً qwen3:14b، به‌طور مطمئن انجام می‌شوند؛ مدل کوچک‌تر ممکن است همان گام‌ها را بدون به پایان رساندن تکرار کند. با همین مدل ادامه می‌دهید؟",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و صفحه تغییری نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}. محل توقف: {site}.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و چیزی تغییر نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}."
 }

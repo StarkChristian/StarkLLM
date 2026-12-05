@@ -34,6 +34,51 @@ export function webTaskErrorText(text) {
   return s;
 }
 
+// A step of a task in the user's language (the list of steps in the chat, and the step a task stopped at)
+export function webTaskStepText(s) {
+  const d = s.detail || '';
+  switch (s.action) {
+    case 'open': return t('Opened {page}', { page: d });
+    case 'search': return t('Searched for “{words}”', { words: d });
+    case 'click': return t('Clicked {element}', { element: d });
+    case 'type': return t('Typed {text}', { text: d });
+    case 'select': return t('Chose {option}', { option: d });
+    case 'scroll': return d === 'up' ? t('Scrolled up') : t('Scrolled down');
+    case 'back': return t('Went back');
+    case 'paste': return t('Put the ready workflow “{name}” on the canvas', { name: d });
+    case 'read': return t('Read the page {page}', { page: d });
+    case 'asked': return t('Asked you: {question}', { question: d });
+    case 'refused': return t('Not done: you did not allow it');
+    case 'changed': return t('Not done: {file} changed meanwhile', { file: d });
+    case 'secretanswer': return t('Not passed on: your answer looks like a card number, an account number or a code');
+    case 'user': return t('A step for you in the window');
+    case 'problem': return t('Did not work: {reason}', { reason: webTaskErrorText(d) });
+    case 'blocked': return t('Not opened: {site} (site rules)', { site: d });
+    case 'list': return t('Listed {folder}', { folder: d });
+    case 'readfile': return t('Read {file}', { file: d });
+    case 'edit': return t('Changed {file}', { file: d });
+    case 'create': return t('Created {file}', { file: d });
+    case 'command': return t('Ran {command}', { command: d });
+    case 'cmdblocked': return t('Not run, StarkLLM does not run such commands: {command}', { command: d });
+    case 'secret': return t('Not read or changed, it may hold secrets: {file}', { file: d });
+    default: return d;
+  }
+}
+
+// Why a task ended without an answer. A task that went in circles (desktop/webtask-small.js, the loop guard) says what
+// was done, where it stopped and why: the step, the number of steps before it and the site, from the parts the desktop
+// app sends (stop), not from its English sentence.
+export function webTaskEndText(task) {
+  const stop = task && task.stop;
+  if (stop && stop.why === 'loop') {
+    const values = { step: webTaskStepText({ action: String(stop.action || ''), detail: String(stop.detail || '') }), steps: String(Number(stop.steps) || 0), site: String(stop.site || '') };
+    return stop.site
+      ? t('StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.', values)
+      : t('StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.', values);
+  }
+  return webTaskErrorText(task && task.error);
+}
+
 // What the desktop app itself found when it compared the last answer of a web task with the page (webtask-basket.js):
 // lines under the answer, in the user's language. The texts of the page in them cannot become links or formatting.
 const plain = (s) => String(s || '').replace(/[\[\]()<>*_`|\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
@@ -49,4 +94,18 @@ export function webTaskFactLines(facts) {
   if (some(facts.sent).length) out.push(t('Sent in this task with your yes: {items}.', { items: quoted(some(facts.sent)) }));
   else if (facts.sent === 'unknown') out.push(t('You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.'));
   return out;
+}
+
+// Before a task starts the desktop app asks Ollama about the chosen model (desktop/webtask-model.js).
+// A model without tools does not start: the user is told which kind of model fits, and which fitting ones are already
+// on this PC. StarkLLM downloads none by itself.
+export function modelNoToolsText(model, installed = []) {
+  const text = t('The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.', { model: String(model || '') });
+  const have = (Array.isArray(installed) ? installed : []).map(String).filter(Boolean).slice(0, 3);
+  return have.length ? `${text} ${t('Already on this PC and suitable: {models}.', { models: list(have) })}` : text;
+}
+
+// A model with tools under about 14B: the user is told once that it may go in circles, and decides
+export function smallModelQuestion(model, size) {
+  return t('The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?', { model: String(model || ''), size: String(size || '') });
 }

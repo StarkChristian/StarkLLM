@@ -30,7 +30,7 @@ import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskErrorText, webTaskFactLines } from './utils/webTaskText';
+import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { UI_LOCALE, list } from './utils/locale';
@@ -849,7 +849,13 @@ export default function App() {
       });
     });
     try {
-      const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '', browser: useWebTask && !offline });
+      const startWith = { task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '', browser: useWebTask && !offline };
+      let r = await bridge.start(startWith);
+      // a small model that can use tools: told once, and the user decides whether to go on with it
+      if (r && r.error === 'model-small') {
+        if (!window.confirm(smallModelQuestion(currentModel, r.size))) { fail(t('The web task was stopped.')); return; }
+        r = await bridge.start({ ...startWith, smallOk: true });
+      }
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
         // the user said no to the folder in the desktop app's own question
@@ -861,6 +867,7 @@ export default function App() {
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
           : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
           : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
+          : r && r.error === 'model-no-tools' ? modelNoToolsText(currentModel, r.installed)
             : t('The web task could not start.');
         fail(why);
         return;
@@ -873,7 +880,7 @@ export default function App() {
       const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
       const content = state.status === 'done' ? state.answer + found + pageLink
         : state.status === 'stopped' ? t('The web task was stopped.')
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskErrorText(state.error)}` : '');
+          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from

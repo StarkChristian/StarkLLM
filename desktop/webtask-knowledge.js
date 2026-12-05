@@ -59,7 +59,11 @@ function templateOf(tool, name, { model = '' } = {}) {
   if (!tool || !tool.templates.includes(key)) return '';
   let text = fs.readFileSync(path.join(DIR, tool.id, `${key}.json`), 'utf8');
   const m = String(model || '');
-  if (m && /^[\w.:/-]{1,80}$/.test(m)) text = text.split('MODEL_NAME').join(m);
+  if (m && /^[\w.:/-]{1,80}$/.test(m)) {
+    // the note on the canvas asked the user to put a model there: now it says which one is there
+    text = text.replace(/In (\\"[^"\\]+\\") replace MODEL_NAME by a model of your local AI\./g, `$1 uses your local AI model ${m}, the one chosen in StarkLLM.`);
+    text = text.split('MODEL_NAME').join(m);
+  }
   return text;
 }
 

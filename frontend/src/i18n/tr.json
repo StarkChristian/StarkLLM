@@ -2178,5 +2178,22 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Kopyalama düğmeleri (StarkLLM panoya yazar)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM hiçbir modda kullanım verisi (telemetri) göndermez. Mod yeniden başlatmadan sonra korunur ve yalnızca bu sayfa tarafından değil, uygulama ve motoru tarafından uygulanır.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Gizli: StarkLLM panoya hiçbir şey kopyalamaz. Gerekirse metni seçip kendiniz kopyalayın.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı."
+  "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı.",
+  "Local tools on this PC": "Bu bilgisayardaki yerel araçlar",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "StarkLLM’in tarayıcısı bu bilgisayarın veya ev ağınızın sayfalarını açmaz. Burada, bu bilgisayarda kendi çalıştırdığınız tek tek araçlara izin verebilirsiniz (örneğin n8n). Tam adresi yazın: http veya https, sonra 127.0.0.1, [::1] ya da localhost ve bağlantı noktası.",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "Bir web görevi böyle bir araçta yalnızca göreviniz bu adresi andığında çalışır. O zaman yalnızca orada çalışır, başka hiçbir yerde çalışmaz ve StarkLLM bir şeyi çalıştırmadan, etkinleştirmeden, silmeden veya göndermeden önce sorar. Zamanlanmış görevler yerel araçları asla kullanmaz.",
+  "Address of the local tool": "Yerel aracın adresi",
+  "No local tool is allowed.": "İzin verilen yerel araç yok.",
+  "This is not an address like http://127.0.0.1:5678.": "Bu, http://127.0.0.1:5678 gibi bir adres değil.",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "Yalnızca bu bilgisayarın adresleri eklenebilir: 127.0.0.1, [::1] veya localhost. Ev ağının ya da internetin adresleri eklenemez.",
+  "Type only the address with its port, without a path or anything after it.": "Yalnızca adresi ve bağlantı noktasını yazın; yol ya da sonrasında başka bir şey olmadan.",
+  "This address belongs to StarkLLM itself and cannot be added.": "Bu adres StarkLLM’in kendisine aittir ve eklenemez.",
+  "The list is full. Remove an entry first.": "Liste dolu. Önce bir girdiyi kaldırın.",
+  "The local tool could not be added.": "Yerel araç eklenemedi.",
+  "Local tool (StarkLLM browser window)": "Yerel araç (StarkLLM tarayıcı penceresi)",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "{model} yapay zekâ modeli araç kullanamadığı için bu görevi yapamaz. Lütfen araç kullanabilen, 14B veya daha büyük yerel bir model seçin; örneğin qwen3:14b. StarkLLM kendiliğinden hiçbir model indirmez.",
+  "Already on this PC and suitable: {models}.": "Bu bilgisayarda zaten bulunan ve uygun olanlar: {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "{model} yapay zekâ modeli küçük ({size}). Görevler 14B veya daha büyük bir modelle, örneğin qwen3:14b ile güvenilir biçimde çalışır; daha küçük bir model aynı adımları bitirmeden tekrarlayabilir. Bu modelle devam edilsin mi?",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve sayfa değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}. Durduğu site: {site}.",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve hiçbir şey değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}."
 }

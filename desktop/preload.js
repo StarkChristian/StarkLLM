@@ -150,6 +150,8 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       folder: opts && opts.folder ? String(opts.folder) : '',
       // a task with a project folder uses the browser only when the user switched the web task on too
       browser: Boolean(opts && opts.browser),
+      // the user was told that the model is small and goes on with it
+      smallOk: Boolean(opts && opts.smallOk),
     }),
     // the terminal: the project folder (chosen in the folder dialog), and undoing the file changes of the last task
     chooseFolder: () => ipcRenderer.invoke('webtask:choose-folder'),
@@ -160,6 +162,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     // the user's site rules (Settings): { rules: { host: 'allow' | 'block' } }; rule null removes one
     sites: () => ipcRenderer.invoke('webtask:sites'),
     setSiteRule: (host, rule) => ipcRenderer.invoke('webtask:site-rule', String(host || ''), rule === 'allow' || rule === 'block' ? rule : null),
+    // local tools the user allowed (Settings): { origins: [{ origin, added, used }] }. Adding one asks in a dialog of the
+    // app itself; the text is only what the user typed
+    localTools: () => ipcRenderer.invoke('webtask:local-origins'),
+    addLocalTool: (text) => ipcRenderer.invoke('webtask:local-origin-add', String(text || '').slice(0, 200)),
+    removeLocalTool: (origin) => ipcRenderer.invoke('webtask:local-origin-remove', String(origin || '').slice(0, 200)),
     stop: () => ipcRenderer.invoke('webtask:stop'),
     // the user takes over the window and hands it back
     pause: () => ipcRenderer.invoke('webtask:pause'),
