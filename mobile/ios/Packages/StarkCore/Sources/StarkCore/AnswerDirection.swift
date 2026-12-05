@@ -100,7 +100,7 @@ public enum AnswerDirection {
         + "|css|log|ini|cfg|conf|toml|sql|db|ics|vcf"
     static let currencies = "EUR|USD|GBP|CHF|TRY|JPY|CNY|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|INR|BRL|MXN|IRR|IRT|AED|SAR|EGP|QAR|KWD"
     static let amount = #"\d+(?:[.,]\d+)*"#
-    static let openEnd = #"[^\s<>"'«»،؛؟]"#
+    static let openEnd = #"[^\s<>"'\u00ab\u00bb\u060c\u061b\u061f]"#
 
     static let ltrRun = JSRegex([
         #"(?:https?|ftp|file):\/\/"# + openEnd + "+",
@@ -142,7 +142,7 @@ public enum AnswerDirection {
 
     // ── measuring a text (answerBidi.js) ──────────────────────────────────────────────────────────────────────────
 
-    static let rtl = #"֐-ࣿיִ-﷿ﹰ-ﻼ"#
+    static let rtl = #"\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc"#
 
     /// the text with the runs replaced by a space (runs in order; one inside the one before is skipped)
     static func without(_ text: [UInt16], _ runs: [DirectionRun]) -> [UInt16] {
@@ -164,9 +164,9 @@ public enum AnswerDirection {
         string(without(Array(text.utf16), ltrRuns(text)))
     }
 
-    static let quoted = JSRegex(#"(["“„«])([^"“”„«»\n]{1,400})(["”“»])"#)
+    static let quoted = JSRegex(#"(["\u201c\u201e\u00ab])([^"\u201c\u201d\u201e\u00ab\u00bb\n]{1,400})(["\u201d\u201c\u00bb])"#)
     static let closes: [String: String] = ["\"": "\"", "\u{201c}": "\u{201d}", "\u{201e}": "\u{201c}\u{201d}", "\u{ab}": "\u{bb}"]
-    static let quoteOpen = JSRegex(#"["“„«]"#)
+    static let quoteOpen = JSRegex(#"["\u201c\u201e\u00ab]"#)
 
     static func quotations(_ text: String) -> [DirectionRun] {
         quoted.matches(text).compactMap { m in
@@ -186,8 +186,8 @@ public enum AnswerDirection {
     }
 
     /// a Latin word as a sentence has it ("the", "opens"), not a name ("Docker") or a term ("qwen3")
-    static let sentenceWord = JSRegex(#"^[^A-Za-zÀ-ɏ\d]*[a-zß-ÿ][A-Za-zÀ-ɏ'’-]*[^A-Za-zÀ-ɏ\d]*$"#)
-    static let spaces = JSRegex(#"[  ]+"#)
+    static let sentenceWord = JSRegex(#"^[^A-Za-z\u00c0-\u024f\d]*[a-z\u00df-\u00ff][A-Za-z\u00c0-\u024f'\u2019-]*[^A-Za-z\u00c0-\u024f\d]*$"#)
+    static let spaces = JSRegex(#"[ \u00a0]+"#)
 
     struct Measure {
         let first: TextDirection?
@@ -252,12 +252,12 @@ public enum AnswerDirection {
 
     // ── Latin terms in a right-to-left block ──────────────────────────────────────────────────────────────────────
 
-    static let l = #"A-Za-zÀ-ɏ"#
+    static let l = #"A-Za-z\u00c0-\u024f"#
     static let word = #"\d*["# + l + "][" + l + "0-9]*"
     static let num = #"\d+(?:[.,:]\d+)*"#
-    static let atom = #"(?:[.#@$€£~]?"# + word + #"(?:\+\+|[+#])?(?!["# + l + #"0-9])|[-−+]?[$€£]?"#
-        + num + #"(?:[  ]?(?:[%‰$€£]|°[CF]?))?)"#
-    static let join = #"(?: [-–&+×=/*] |, |[  ]|[-_./:+&'’×=*@\\])"#
+    static let atom = #"(?:[.#@$\u20ac\u00a3~]?"# + word + #"(?:\+\+|[+#])?(?!["# + l + #"0-9])|[-\u2212+]?[$\u20ac\u00a3]?"#
+        + num + #"(?:[ \u00a0]?(?:[%\u2030$\u20ac\u00a3]|\u00b0[CF]?))?)"#
+    static let join = #"(?: [-\u2013&+\u00d7=/*] |, |[ \u00a0]|[-_./:+&'\u2019\u00d7=*@\\])"#
     static let chain = atom + "(?:" + join + atom + ")*"
     static let latinRun = JSRegex([
         #"(?<![\w+])\+\d[\d ()/-]{5,}\d"#, // a telephone number: +49 30 1234567
@@ -268,14 +268,14 @@ public enum AnswerDirection {
     static let units = Set(("GB MB KB TB PB GiB MiB KiB kB Gb Mb kb bit bits byte bytes kg g mg km m cm mm nm mi ft ms s "
         + "sec min h hr Hz kHz MHz GHz W kW MW GW Wh kWh MWh V mV kV A mA mAh Ah K px pt em rem dpi ppi fps rpm bps kbps Mbps "
         + "Gbps l L ml mL x AM PM am pm token tokens tok core cores thread threads GPU CPU RAM VRAM EUR USD GBP CHF").split(separator: " ").map(String.init))
-    static let leadingNumbers = JSRegex(#"^((?:[-−+]?"# + num + #"(?:[  ]?(?:%|°))?(?:, |[  ]))+)([.#@$€£~]?\d*["# + l + "][" + l + "0-9]*)")
-    static let lastNumber = JSRegex(#"[-−+]?"# + num + #"[  ]$"#)
+    static let leadingNumbers = JSRegex(#"^((?:[-\u2212+]?"# + num + #"(?:[ \u00a0]?(?:%|\u00b0))?(?:, |[ \u00a0]))+)([.#@$\u20ac\u00a3~]?\d*["# + l + "][" + l + "0-9]*)")
+    static let lastNumber = JSRegex(#"[-\u2212+]?"# + num + #"[ \u00a0]$"#)
     static let latinLetter = JSRegex("[" + l + "]")
-    static let leadingSign = JSRegex(#"^[.#@$€£~]"#)
+    static let leadingSign = JSRegex(#"^[.#@$\u20ac\u00a3~]"#)
     static let beforeSign = JSRegex(#"[\s([]"#)
-    static let numberSign = JSRegex(#"[=+×*%‰°$€£]"#)
-    static let negative = JSRegex(#"^[-−]\d"#)
-    static let notPlainWords = JSRegex(#"[^A-Za-zÀ-ɏ  ]"#)
+    static let numberSign = JSRegex(#"[=+\u00d7*%\u2030\u00b0$\u20ac\u00a3]"#)
+    static let negative = JSRegex(#"^[-\u2212]\d"#)
+    static let notPlainWords = JSRegex(#"[^A-Za-z\u00c0-\u024f \u00a0]"#)
 
     /// The Latin terms of a text that need isolation in right-to-left text
     public static func latinRuns(_ text: String) -> [DirectionRun] {
@@ -311,9 +311,9 @@ public enum AnswerDirection {
 
     // ── right-to-left words in a left-to-right block ──────────────────────────────────────────────────────────────
 
-    static let rw = "[" + rtl + "][" + rtl + #"‌‍]*"#
-    static let rtlRun = JSRegex(rw + #"(?:(?:[  ]|[  ]?[-–/:,][  ]?)(?:\d+(?:[.,:/]\d+)*%?[  ])?"# + rw + #")*[!?]*"#)
-    static let rtlFile = JSRegex(rw + #"(?:[  _-]"# + rw + #"|[  _-]?\d+)*\.(?:"# + extensions + #")(?![\w])"#, caseInsensitive: true)
+    static let rw = "[" + rtl + "][" + rtl + #"\u200c\u200d]*"#
+    static let rtlRun = JSRegex(rw + #"(?:(?:[ \u00a0]|[ \u00a0]?[-\u2013/:,][ \u00a0]?)(?:\d+(?:[.,:/]\d+)*%?[ \u00a0])?"# + rw + #")*[!?]*"#)
+    static let rtlFile = JSRegex(rw + #"(?:[ \u00a0_-]"# + rw + #"|[ \u00a0_-]?\d+)*\.(?:"# + extensions + #")(?![\w])"#, caseInsensitive: true)
 
     /// The file names in Arabic script of a text
     public static func rtlFileRuns(_ text: String) -> [DirectionRun] {
