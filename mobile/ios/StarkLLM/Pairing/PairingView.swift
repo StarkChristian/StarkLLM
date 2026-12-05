@@ -13,6 +13,7 @@ struct PairingView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
     var onPaired: () -> Void = {}
+    @ScaledMetric(relativeTo: .largeTitle) private var check: CGFloat = 48
 
     var body: some View {
         NavigationStack {
@@ -92,7 +93,7 @@ struct PairingView: View {
             ProgressView { Text("pairing_progress") }
         case .paired(let name, let version):
             VStack(spacing: 12) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 48)).foregroundStyle(Brand.violet)
+                Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(Brand.violet)
                     .accessibilityHidden(true)
                 Text("connected").font(.title2.bold())
                 Text(name).font(.headline)

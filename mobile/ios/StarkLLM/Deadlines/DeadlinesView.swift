@@ -53,6 +53,7 @@ private struct DeadlineCard: View {
                 if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
                     Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
+                        // the row would otherwise cut it to one line with the largest text
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {

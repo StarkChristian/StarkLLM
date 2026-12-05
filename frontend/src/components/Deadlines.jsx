@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
+import IndexProblem from './IndexProblem';
+import { indexUnreadable } from '../utils/indexState';
 import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { isolate } from '../utils/bidi';
 import { downloadFile } from '../utils/download';
@@ -15,7 +17,8 @@ import styles from './Deadlines.module.css';
 
 const KIND_LABEL = { deadline: t('Deadline'), payment: t('Payment'), appointment: t('Appointment'), objection: t('Objection deadline') };
 // the last day to give notice, or to cancel or refuse a renewal, is no payment
-export const kindLabel = (d) => (d.notice || d.cancel ? t('Last day to give notice') : (KIND_LABEL[d.kind] || d.kind));
+// and a refund or credit is money the user gets
+export const kindLabel = (d) => (d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : (KIND_LABEL[d.kind] || d.kind));
 const REMINDER_CHOICES = [7, 3, 1, 0];  // days before; 0 = on the day
 const STATE_CLASS = { overdue: 'stateOverdue', today: 'stateToday', soon: 'stateSoon', upcoming: 'stateUpcoming' };
 
@@ -112,7 +115,8 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
     return (
       <>
         {scopeNote && <p className={styles.note}>{scopeNote}</p>}
-        <EmptyState icon={CalendarClock} title={t('No deadlines')} hint={t('When a letter names a deadline, a payment date or an appointment, it shows up here.')} />
+        <IndexProblem index={data.index} />
+        {!indexUnreadable(data.index) && <EmptyState icon={CalendarClock} title={t('No deadlines')} hint={t('When a letter names a deadline, a payment date or an appointment, it shows up here.')} />}
       </>
     );
   }
@@ -121,6 +125,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
   return (
     <div className={styles.wrap}>
       {scopeNote && <p className={styles.note}>{scopeNote}</p>}
+      <IndexProblem index={data.index} />
       <div className={styles.toolbar}>
         <span className={styles.summary}>
           {counts.overdue > 0 && <span className={styles.stateOverdue}>{t('{count} overdue', { count: counts.overdue })}</span>}

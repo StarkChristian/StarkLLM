@@ -28,6 +28,18 @@ const until = async (fn, ms = 10000) => {
   return false;
 };
 const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
+// what happened on the PC side, with times, in the log of the test (standard error): a failed run can be read
+const t0 = Date.now();
+const log = (m) => console.error(`[relay-harness ${((Date.now() - t0) / 1000).toFixed(2)} s] ${m}`);
+class LoggedWebSocket extends WebSocket {
+  constructor(url, ...rest) {
+    super(url, ...rest);
+    const what = new URL(url).pathname;
+    this.on('open', () => log(`pc: ${what} open`));
+    this.on('close', (code) => log(`pc: ${what} closed (${code})`));
+    this.on('error', (e) => log(`pc: ${what} error: ${e.message}`));
+  }
+}
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starklink-relay-'));
@@ -37,6 +49,7 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
   const guard = createGuard({ dir: null });
   const engine = http.createServer((req, res) => {
     // like the real engine: an upload is answered after it was read
+    log(`engine: ${req.method} ${req.url} (${req.headers['content-length'] || 'no'} bytes)`);
     req.resume();
     req.on('end', () => {
       if (!req.headers.authorization) { res.writeHead(401); res.end('{}'); return; }
@@ -51,7 +64,12 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
     });
   });
   await listen(engine);
-  const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay') });
+  const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay'), log: (m) => log(`relay: ${m}`) });
+  relayServer.on('upgrade', (req, socket) => {
+    const what = String(req.url).split('?')[0];
+    log(`relay: asked for ${what}`);
+    socket.once('close', () => log(`relay: ${what} closed`));
+  });
   await listen(relayServer);
   const relayPort = relayServer.address().port;
   const link = createPhoneLink({
@@ -59,8 +77,8 @@ const listen = (server) => new Promise((r) => server.listen(0, '127.0.0.1', r));
     getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
     now: () => Date.now() + later,
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
-    firstPort: 0, listenHost: '127.0.0.1',
-    relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WebSocket }),
+    firstPort: 0, listenHost: '127.0.0.1', log,
+    relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, log, WebSocketImpl: LoggedWebSocket }),
   });
   await link.setEnabled(true);
   const q = new URL(link.startPairing().uri).searchParams;

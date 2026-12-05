@@ -69,13 +69,9 @@ struct RowLabelStyle: LabelStyle {
     }
 }
 
-/// The icon of a button in the question field: it grows with the text, and not over the size of its button
-struct FieldIcon: View {
-    let name: String
-    var weight = Font.Weight.semibold
-    @ScaledMetric(relativeTo: .body) private var size = 17.0
-
-    var body: some View {
-        Image(systemName: name).font(.system(size: min(size, 26), weight: weight))
-    }
+/// The round buttons beside the question grow with the text, up to 1.6 times, so the bar keeps room for the question.
+/// Held long, they show large in the middle of the screen (the large content viewer).
+struct BarScale: DynamicProperty {
+    @ScaledMetric(relativeTo: .body) private var raw: CGFloat = 1
+    var value: CGFloat { min(max(raw, 1), 1.6) }
 }

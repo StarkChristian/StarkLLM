@@ -9,6 +9,7 @@ import { TierBadge } from './McpServers';
 
 // read tools allowed for the session run by themselves once, in the newest answer only (not again on a re-render or
 // when an older chat is opened)
+const MAX_AUTO_RUNS = 8; // in a row for one question; then the card asks again
 const autoRan = new Set();
 const autoKey = (chatId, raw) => `${chatId || ''}|${raw || ''}`;
 function alreadyRan(key) {
@@ -36,7 +37,10 @@ export default function ToolCallCard({
   onToolExecuted,
   onSendToolResult,
   chatId,
-  isLatest
+  isLatest,
+  content = false, // documents, mails or web pages are in this chat
+  fresh = true, // the answer was written just now, not loaded with an old chat
+  toolRuns = 0 // results of tools since the user's last question
 }) {
   const [editedArgs, setEditedArgs] = useState(() => {
     if (parsedCall && parsedCall.arguments) {
@@ -75,7 +79,7 @@ export default function ToolCallCard({
     if (!external || isBrokenJson) return;
     const b = mcpBridge();
     if (!b || !b.check) return;
-    b.check(toolName, chatId, (parsedCall && parsedCall.arguments) || {}).then((r) => {
+    b.check(toolName, chatId, (parsedCall && parsedCall.arguments) || {}, content).then((r) => {
       if (!r || !r.ok) return;
       const filled = filledArguments(r);
       if (filled) {
@@ -88,7 +92,7 @@ export default function ToolCallCard({
 
   const runRef = useRef(null);
   useEffect(() => {
-    if (!policy || !policy.sessionAllowed || !isLatest || status !== 'pending') return;
+    if (!policy || !policy.sessionAllowed || !isLatest || !fresh || toolRuns >= MAX_AUTO_RUNS || status !== 'pending') return;
     const key = autoKey(chatId, rawCallText);
     if (alreadyRan(key)) return;
     markRan(key);
@@ -193,10 +197,12 @@ export default function ToolCallCard({
       if (!bridge) { setExecError(t('Tools of MCP servers work in the StarkLLM desktop app only.')); setStatus('error'); return; }
       setStatus('running');
       setExecError(null);
-      if (auto !== true && allowForSession && policy && policy.canAllowSession && bridge.allowSession) await bridge.allowSession(toolName);
-      const r = await bridge.call(toolName, argsObj, { confirmed: auto !== true, checked, chatId });
+      if (auto !== true && allowForSession && policy && policy.canAllowSession && bridge.allowSession) await bridge.allowSession(toolName, chatId);
+      const r = await bridge.call(toolName, argsObj, { confirmed: auto !== true, checked, chatId, content });
       if (!r || !r.ok) {
         const why = r && r.error;
+        // the desktop app asked in its own dialog and the user said no: the card waits as before
+        if (why === 'cancelled' || why === 'busy') { setStatus('pending'); return; } // busy: another question is open, nobody was asked
         setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
             : why === 'needs-approval' ? t('This tool needs your confirmation.') : (r && r.message) || t('Execution error'));

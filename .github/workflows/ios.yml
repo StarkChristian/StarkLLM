@@ -9,6 +9,10 @@ on:
       - "relay/**"
       - "desktop/phonelink.js"
       - "desktop/phone-relay.js"
+      # the desktop's answer-direction rule, which StarkCore ports and checks against these shared cases
+      - "frontend/src/utils/answerBidi.js"
+      - "frontend/src/utils/bidi.js"
+      - "frontend/tests/fixtures/answerDirection*"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]
@@ -20,40 +24,49 @@ on:
 permissions:
   contents: read
 
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ios-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   XCODEGEN_VERSION: "2.49.0"
   # SHA-256 of xcodegen.zip of that release (github.com/yonaskolb/XcodeGen/releases)
   XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
+  # a fixed image, Xcode and simulators instead of "latest" and "the first available": a run does not change because
+  # the image did. macos-15 lists Xcode 26.3 with the iOS 26.2 simulators (its default Xcode, 16.4, is too old).
+  XCODE_APP: /Applications/Xcode_26.3.app
+  IPHONE: "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2"
+  IPAD: "platform=iOS Simulator,name=iPad Pro 13-inch (M4),OS=26.2"
 
 jobs:
   test:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 30
     defaults:
       run:
         working-directory: mobile/ios
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode
+        run: sudo xcode-select -s "$XCODE_APP"
       - name: XcodeGen
         run: |
-          curl -fsSLo "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
           echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Unit tests (iPhone and iPad simulators)
         run: |
           xcodebuild -version
-          # the first available iPhone and iPad simulators of the runner's Xcode
-          for kind in iPhone iPad; do
-            device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('$kind')))")
-            xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
-              -derivedDataPath build/DerivedData -resultBundlePath "build/StarkLLM-$kind.xcresult"
-          done
+          xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPHONE" \
+            -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM-iPhone.xcresult
+          xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPAD" \
+            -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM-iPad.xcresult
       # the app itself right to left: layouts that only go wrong there
       - name: Low screen, right to left
         run: |
-          device=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r,l in d.items() if 'iOS' in r for x in l if x['name'].startswith('iPhone')))")
-          xcodebuild test-without-building -project StarkLLM.xcodeproj -scheme StarkLLM -destination "id=$device" \
+          xcodebuild test-without-building -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPHONE" \
             -derivedDataPath build/DerivedData -only-testing:StarkLLMTests/LowScreenTests -testLanguage fa
       # the packages on macOS too: there the relay test runs against relay/server.js and desktop/phonelink.js with
       # Node (the Simulator cannot start programs)
