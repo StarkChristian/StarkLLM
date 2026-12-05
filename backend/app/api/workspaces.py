@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.core import text_cache
 from app.db.session import get_db
 from app.db import models
 from pydantic import BaseModel
@@ -74,6 +75,7 @@ def delete_workspace_completely(db: Session, ws: models.Workspace):
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id).delete(synchronize_session=False)
     db.delete(ws)
     db.commit()
+    text_cache.forget_all()                                        # nothing read from its letters stays in memory
     return later
 
 
