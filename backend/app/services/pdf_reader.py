@@ -16,6 +16,7 @@ else that takes long happens outside of it.
 """
 import builtins
 import ctypes
+import itertools
 import math
 import re
 import threading
@@ -24,7 +25,38 @@ from typing import Dict, Iterator, List, Optional, Tuple
 import pypdfium2 as pdfium
 import pypdfium2.raw as c
 
-_LOCK = threading.RLock()
+# ---- limits for files that come from strangers (a page that is beyond one is left out, and the document says so)
+MAX_PAGES = 20_000
+MAX_SCANNED = 3_000            # pages of one file that are turned into pictures and read
+MAX_OBJECTS = 200_000          # objects of a page, those in forms counted each time they are drawn
+MAX_CHARS = 400_000            # characters of a page
+MAX_SEGMENTS = 400_000         # parts of the paths of a page
+MAX_ACTUAL_TEXT = 2_000        # bytes of what an object says it stands for
+MAX_SPACES = 200               # spaces put into one gap
+MAX_CROSSINGS = 6_000          # of lines, when tables are looked for
+MAX_FILLS = 2_000              # filled areas looked at behind white text
+MAX_OUTLINE = 10_000
+MAX_PICTURE = 178_956_970      # pixels of one picture on a page (ocr_service.py has the same for picture files)
+MAX_AREA = 40_000_000          # pixels of the picture made of a page
+LOCK_SECONDS = 300
+
+
+class _Lock:
+    """One thread at a time in PDFium. A page that takes very long does not stop everything else for good: who waits for
+    it longer than LOCK_SECONDS gets an error instead."""
+
+    def __init__(self):
+        self._lock = threading.RLock()
+
+    def __enter__(self):
+        if not self._lock.acquire(timeout=LOCK_SECONDS):
+            raise PdfBusy("Another PDF file is being read and takes very long. Please try again later.")
+
+    def __exit__(self, *_):
+        self._lock.release()
+
+
+_LOCK = _Lock()
 
 SPACE = 0.15      # a gap from here (in font sizes) is a space
 LINE_GAP = 0.8    # ... and from here another line (the next column of a table)
@@ -41,6 +73,34 @@ class PdfError(Exception):
     """The file could not be opened as a PDF, or a page of it could not be read."""
 
 
+class PdfBusy(PdfError):
+    """Another file holds PDFium."""
+
+
+class TooComplex(PdfError):
+    """A page beyond one of the limits above."""
+
+
+# what the user reads next to a file that lost its end (a broken download, a copy that was cut): what can still be found
+# in such a file is often one line and unreadable characters, and nothing says which pages are missing
+INCOMPLETE = "This PDF file is incomplete or damaged: its end is missing. Please get the file again."
+
+
+def _has_end(path: str) -> bool:
+    """A PDF file ends with %%EOF (looked for in its last part, as other readers do)."""
+    try:
+        with builtins.open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 2048))
+            return b"%%EOF" in f.read()
+    except OSError:
+        return True
+
+
+def left_out_note(number: int) -> str:
+    return f"[Page {number} of this file was left out: it is too large or too complex to be read.]"
+
+
 def open(path: str) -> "Document":  # noqa: A001 - pdf_reader.open(path)
     return Document(path)
 
@@ -50,7 +110,9 @@ class Document:
 
     def __init__(self, path: str):
         self.needs_pass = False
+        self.incomplete = False   # the file lost its end: pages can be read by chance, the document as a whole cannot
         self._pdf = None
+        self.scanned = 0
         with _LOCK:
             try:
                 self._pdf = pdfium.PdfDocument(str(path))
@@ -63,6 +125,9 @@ class Document:
                 self._pdf = _repaired(path)
                 if self._pdf is None:
                     raise PdfError(f"Failed to open file '{path}' as type pdf.") from e
+                self.incomplete = True
+            if not self.incomplete and not _has_end(str(path)):
+                self.incomplete = True
             try:
                 if self._pdf.get_formtype() != c.FORMTYPE_NONE:
                     self._pdf.init_forms()  # the values of form fields get their look
@@ -82,7 +147,8 @@ class Document:
                 self._pdf = None
 
     def __del__(self):
-        self.close()  # under the lock too: pypdfium2 would do it whenever Python cleans up
+        if getattr(self, "_pdf", None) is not None:
+            self.close()  # under the lock too: pypdfium2 would do it whenever Python cleans up
 
     def __len__(self) -> int:
         if self._pdf is None:
@@ -94,7 +160,18 @@ class Document:
         """The number of pages; a file that needs a password is an error, not an empty document."""
         if self.needs_pass:
             raise PdfError("document closed or encrypted")
-        return len(self)
+        pages = len(self)
+        if pages > MAX_PAGES:
+            raise PdfError(f"The file has more than {MAX_PAGES} pages.")
+        return pages
+
+    def whole_pages(self) -> int:
+        """readable_pages() for a document that is taken into the search: a file without its end is an error there, not
+        a document that "is ready" with a part of its text."""
+        pages = self.readable_pages()
+        if self.incomplete:
+            raise PdfError(INCOMPLETE)
+        return pages
 
     def __getitem__(self, number: int) -> "Page":
         if self._pdf is None:
@@ -113,30 +190,45 @@ class Document:
             raise PdfError("document closed or encrypted")
         out = []
         with _LOCK:
-            for mark in self._pdf.get_toc():
+            for mark in itertools.islice(self._pdf.get_toc(), MAX_OUTLINE):
                 dest = mark.get_dest()
                 index = dest.get_index() if dest else None
                 out.append((mark.level + 1, mark.get_title(), index + 1 if index is not None else -1))
         return out
 
 
-_CATALOG = re.compile(rb"(\d+)\s+(\d+)\s+obj\b(?:(?!endobj).){0,2000}?/Type\s*/Catalog\b", re.S)
+_OBJECT = re.compile(rb"(\d{1,9})\s+(\d{1,5})\s+obj\b")
+_TYPE = re.compile(rb"/Type\s*\Z")
+
+
+def _catalogs(data: bytes) -> Iterator[Tuple[int, int]]:
+    """(number, generation) of the catalogs of a file, the last one first."""
+    end = len(data)
+    for _ in range(50):
+        end = data.rfind(b"/Catalog", 0, end)
+        if end < 0:
+            return
+        before = data[max(0, end - 2100):end]
+        start = before.rfind(b"endobj") + 1
+        found = list(_OBJECT.finditer(before, max(0, start)))
+        if found and _TYPE.search(before[-40:]):
+            yield int(found[-1].group(1)), int(found[-1].group(2))
 
 
 def _repaired(path: str):
     """A file that lost its end (a broken download) has no trailer, and PDFium finds the pages only through one."""
     with builtins.open(path, "rb") as f:
         data = f.read()
-    found = list(_CATALOG.finditer(data)) if b"%PDF-" in data[:1024] else []
-    if not found:
+    if b"%PDF-" not in data[:1024]:
         return None
-    number, generation = (int(n) for n in found[-1].groups())
-    end = f"\nendobj\ntrailer\n<< /Root {number} {generation} R /Size 1 >>\nstartxref\n0\n%%EOF\n".encode()
-    try:
-        pdf = pdfium.PdfDocument(data + end)
-        return pdf if len(pdf) else None
-    except pdfium.PdfiumError:
-        return None
+    for number, generation in _catalogs(data):
+        end = f"\nendobj\ntrailer\n<< /Root {number} {generation} R /Size 1 >>\nstartxref\n0\n%%EOF\n".encode()
+        try:
+            pdf = pdfium.PdfDocument(data + end)
+            return pdf if len(pdf) else None
+        except pdfium.PdfiumError:
+            return None
+    return None
 
 
 class Page:
@@ -158,8 +250,8 @@ class Page:
         self._shapes: Optional[List[Dict]] = None
 
     def __del__(self):
-        with _LOCK:
-            if self._page is not None:
+        if self._page is not None:
+            with _LOCK:
                 self._page.close()
 
     # ------------------------------------------------------------------------------------------------- text
@@ -188,6 +280,8 @@ class Page:
             try:
                 raw = textpage.raw
                 high = 0
+                if textpage.count_chars() > MAX_CHARS:
+                    raise TooComplex(f"page {self.number + 1} has too many characters")
                 for i in range(textpage.count_chars()):
                     if c.FPDFText_IsGenerated(raw, i) == 1:
                         continue  # PDFium's own spaces and line ends: ours are made from the places
@@ -228,23 +322,50 @@ class Page:
 
     # ------------------------------------------------------------------------------------------------- picture
 
-    def image(self, dpi: int):
-        """The page as a PIL image (RGB), turned the way the page is shown."""
+    def image(self, dpi: int, longest: int = 6000):
+        """The page as a PIL image (RGB), turned the way the page is shown; a large page with fewer dots, so that its long
+        side has at most `longest` pixels."""
         with _LOCK:
-            return self._page.render(scale=dpi / 72, may_draw_forms=True).to_pil().convert("RGB")
+            width, height = (abs(float(x)) for x in self._page.get_size())
+            if not (0 < width < 1e7 and 0 < height < 1e7):
+                raise TooComplex(f"page {self.number + 1} has no size that can be drawn")
+            scale = min(dpi / 72, longest / max(width, height), math.sqrt(MAX_AREA / (width * height)))
+            _check_pictures(self._page.raw)
+            return self._page.render(scale=scale, may_draw_forms=True).to_pil().convert("RGB")
+
+    def blank(self) -> bool:
+        """Nothing is drawn on the page."""
+        with _LOCK:
+            return c.FPDFPage_CountObjects(self._page.raw) == 0
+
+    def may_scan(self) -> bool:
+        """Counted for the whole file."""
+        self._doc.scanned += 1
+        return self._doc.scanned <= MAX_SCANNED
+
+    def scan_note(self):
+        """Once, for the first page that is not read any more."""
+        from app.services.ocr_service import PageText
+        if self._doc.scanned != MAX_SCANNED + 1:
+            return None
+        return PageText(text=f"[Only the first {MAX_SCANNED} scanned pages of this file were read.]", method="ocr", page=self.number)
 
     # ------------------------------------------------------------------------------------------------- drawings
 
     def shapes(self) -> List[Dict]:
         """The paths of the page: bbox, fill (r, g, b, alpha) or None, and their straight lines."""
         if self._shapes is None:
-            self._shapes = []
             with _LOCK:
-                _walk(self._page.raw, c.FPDFPage_CountObjects, c.FPDFPage_GetObject, _IDENTITY, 0, self._shapes)
+                found: List[Dict] = []
+                _walk(self._page.raw, c.FPDFPage_CountObjects, c.FPDFPage_GetObject, _IDENTITY, 0, found, _Budget())
+                self._shapes = found
         return self._shapes
 
     def fills(self) -> List[Tuple[Tuple[float, float, float, float], Tuple[int, int, int, int]]]:
-        return [(s["bbox"], s["fill"]) for s in self.shapes() if s["fill"]]
+        out = [(s["bbox"], s["fill"]) for s in self.shapes() if s["fill"]]
+        if len(out) > MAX_FILLS:      # the largest ones: text stands on them
+            out = sorted(out, key=lambda f: (f[0][2] - f[0][0]) * (f[0][3] - f[0][1]), reverse=True)[:MAX_FILLS]
+        return out
 
     def has_table(self) -> bool:
         """Whether lines on the page form a grid of at least two columns with text in it."""
@@ -258,15 +379,54 @@ class Page:
 
 # ----------------------------------------------------------------------------------------------------- text lines
 
-def _text_objects(holder, count, get, outer, depth: int, out: Dict[int, Dict]) -> None:
+class _Budget:
+    """What may be looked at on one page."""
+
+    def __init__(self):
+        self.objects, self.segments, self.pixels = 0, 0, 0
+
+    def object(self) -> None:
+        self.objects += 1
+        if self.objects > MAX_OBJECTS:
+            raise TooComplex("the page has too many objects")
+
+    def path(self, parts: int) -> None:
+        self.segments += parts
+        if self.segments > MAX_SEGMENTS:
+            raise TooComplex("the page has too many lines")
+
+
+def _check_pictures(page) -> None:
+    """Raises TooComplex for a page with a picture that needs too much memory to be drawn."""
+    budget = _Budget()
+
+    def look(holder, count, get, depth):
+        for i in range(max(count(holder), 0)):
+            obj = get(holder, i)
+            budget.object()
+            kind = c.FPDFPageObj_GetType(obj)
+            if kind == c.FPDF_PAGEOBJ_IMAGE:
+                w, h = ctypes.c_uint(), ctypes.c_uint()
+                if c.FPDFImageObj_GetImagePixelSize(obj, w, h):
+                    budget.pixels += w.value * h.value
+                    if w.value * h.value > MAX_PICTURE or budget.pixels > 4 * MAX_PICTURE:
+                        raise TooComplex("the page has a picture that is too large")
+            elif kind == c.FPDF_PAGEOBJ_FORM and depth < _MAX_FORM_DEPTH:
+                look(obj, c.FPDFFormObj_CountObjects, c.FPDFFormObj_GetObject, depth + 1)
+    look(page, c.FPDFPage_CountObjects, c.FPDFPage_GetObject, 0)
+
+
+def _text_objects(holder, count, get, outer, depth: int, out: Dict[int, Dict], budget: Optional[_Budget] = None) -> None:
     """The text objects of a page in the order of its content."""
+    budget = budget or _Budget()
     for i in range(max(count(holder), 0)):
         obj = get(holder, i)
+        budget.object()
         kind = c.FPDFPageObj_GetType(obj)
         if kind == c.FPDF_PAGEOBJ_TEXT:
             out[ctypes.cast(obj, ctypes.c_void_p).value or 0] = {"n": len(out), "outer": outer}
         elif kind == c.FPDF_PAGEOBJ_FORM and depth < _MAX_FORM_DEPTH:
-            _text_objects(obj, c.FPDFFormObj_CountObjects, c.FPDFFormObj_GetObject, _times(_matrix(obj), outer), depth + 1, out)
+            _text_objects(obj, c.FPDFFormObj_CountObjects, c.FPDFFormObj_GetObject, _times(_matrix(obj), outer), depth + 1, out, budget)
 
 
 def _actual_text(obj) -> Optional[str]:
@@ -275,6 +435,8 @@ def _actual_text(obj) -> Optional[str]:
         mark = c.FPDFPageObj_GetMark(obj, i)
         size = ctypes.c_ulong()
         if not c.FPDFPageObjMark_GetParamBlobValue(mark, b"ActualText", None, 0, size) or not size.value:
+            continue
+        if size.value > MAX_ACTUAL_TEXT:     # it is asked for at every object it stands around
             continue
         data = (ctypes.c_ubyte * size.value)()
         if c.FPDFPageObjMark_GetParamBlobValue(mark, b"ActualText", data, size.value, size):
@@ -317,7 +479,7 @@ def _right_to_left(chars: List[Dict], order: Dict[int, Dict]) -> List[Dict]:
     for key, place in order.items():
         obj = ctypes.cast(key, c.FPDF_PAGEOBJECT)
         glyph = {"n": place["n"], "text": _actual_text(obj), "box": _bounds(obj, place["outer"])}
-        if group and not _same_letter(glyph, group, drawn):
+        if group and (len(group) >= 32 or not _same_letter(glyph, group, drawn)):
             out += _letter(group, drawn)
             group = []
         group.append(glyph)
@@ -499,7 +661,7 @@ def _split_ltr(row: List[Dict]) -> List[List[Dict]]:
             # PDFium gives one space of a row of spaces; the others are put back
             width = max(prev["place"][1] - prev["place"][0], 0.15 * size)
             box = (prev["bbox"][2], prev["bbox"][1], ch["bbox"][0], prev["bbox"][3])
-            parts[-1] += [_space(prev, prev["place"][1], ch["place"][0], box, " " * max(1, round(gap * size / width))), ch]
+            parts[-1] += [_space(prev, prev["place"][1], ch["place"][0], box, " " * max(1, min(MAX_SPACES, round(gap * size / width)))), ch]
         else:
             parts.append([ch])
     return parts
@@ -559,13 +721,15 @@ def _matrix(obj):
     return (m.a, m.b, m.c, m.d, m.e, m.f) if c.FPDFPageObj_GetMatrix(obj, m) else _IDENTITY
 
 
-def _walk(holder, count, get, outer, depth: int, out: List[Dict]) -> None:
+def _walk(holder, count, get, outer, depth: int, out: List[Dict], budget: _Budget) -> None:
     for i in range(max(count(holder), 0)):
         obj = get(holder, i)
+        budget.object()
         kind = c.FPDFPageObj_GetType(obj)
         if kind == c.FPDF_PAGEOBJ_FORM and depth < _MAX_FORM_DEPTH:
-            _walk(obj, c.FPDFFormObj_CountObjects, c.FPDFFormObj_GetObject, _times(_matrix(obj), outer), depth + 1, out)
+            _walk(obj, c.FPDFFormObj_CountObjects, c.FPDFFormObj_GetObject, _times(_matrix(obj), outer), depth + 1, out, budget)
         elif kind == c.FPDF_PAGEOBJ_PATH:
+            budget.path(max(c.FPDFPath_CountSegments(obj), 0))
             out.append(_shape(obj, _times(_matrix(obj), outer)))
 
 
@@ -641,6 +805,8 @@ def _tables(edges) -> List[Tuple[float, float, float, float]]:
         for j, (x, y0, y1) in enumerate(upright):
             if x0 - _SNAP <= x <= x1 + _SNAP and y0 - _SNAP <= y <= y1 + _SNAP:
                 corners[(i, j)] = True
+    if len(corners) > MAX_CROSSINGS:
+        return []
     cells = []
     for i, j in corners:
         # the smallest rectangle up and to the right whose four corners are crossings of the same lines
