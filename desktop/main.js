@@ -215,6 +215,23 @@ function initApp() {
     }, { authorization: `Bearer ${String(session || '')}` });
     return { ok: r.ok, status: r.status, detail: r.detail, folder: r.ok ? r.data : null };
   });
+  // Settings > Notes apps: an Obsidian vault as a knowledge source. As for watched folders, the engine is given only a
+  // folder that was chosen in this dialog (backend/app/api/note_vaults.py).
+  const chosenVaults = new Set();
+  ipcMain.handle('notes:choose-vault', async (event) => {
+    if (!fromApp(event)) return { error: 'not allowed' };
+    const r = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory'] });
+    if (r.canceled || !r.filePaths[0]) return { canceled: true };
+    chosenVaults.add(r.filePaths[0]);
+    return { folder: r.filePaths[0] };
+  });
+  ipcMain.handle('notes:add-vault', async (event, session, folder) => {
+    const wanted = String(folder || '');
+    if (!chosenVaults.has(wanted)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    const r = await askEngine(event, 'A notes vault, chosen in the folder dialog', '/api/v1/note-vaults/', { vault_path: wanted, kind: 'obsidian' },
+      { authorization: `Bearer ${String(session || '')}` });
+    return { ok: r.ok, status: r.status, detail: r.detail, vault: r.ok ? r.data : null };
+  });
   exportPdf.register(ipcMain, { fromApp }); // chats and answers as PDF (docs/roadmap-2026-12.md, R1)
   // tool servers (MCP) the user added: started by the desktop app, each call after a yes in the chat (docs/roadmap-2026-12.md, R6)
   const confirm = createConfirm({ dialog, parent: () => mainWindow, showText: showLongText });

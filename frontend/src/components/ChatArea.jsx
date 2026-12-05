@@ -4,9 +4,10 @@ import styles from './ChatArea.module.css';
 import { 
   User, Bot, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle, Sparkles, Code, BookOpen, Upload, CalendarClock,
-  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion
+  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, NotebookPen
 } from 'lucide-react';
 import RememberThis from './RememberThis';
+import SaveToNotes from './SaveToNotes';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/github-dark.css';
@@ -241,6 +242,7 @@ const ChatMessageRenderer = React.memo(({
   onExportAnswer,
   onKeepCompared,
   onRemember,
+  onSaveToNotes,
   onOpenMemory,
   chatId,
   isLatest,
@@ -494,6 +496,16 @@ const ChatMessageRenderer = React.memo(({
                 </button>
               )}
 
+              {onSaveToNotes && msg.role === 'assistant' && !msg.greeting && (
+                <button
+                  className={styles.actionBtn}
+                  onClick={() => onSaveToNotes(msg)}
+                  title={t('Save to Obsidian')}
+                >
+                  <NotebookPen size={14} />
+                </button>
+              )}
+
               {msg.role === 'user' && editingIndex !== i && onEdit && (
                 <button 
                   className={styles.actionBtn} 
@@ -643,6 +655,7 @@ export default function ChatArea({
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
   const [remembering, setRemembering] = useState(null); // the message "Remember this" was clicked on
+  const [savingNote, setSavingNote] = useState(null); // the answer "Save to Obsidian" was clicked on
 
   const loadEvidence = useCallback(async (msg) => {
     if (!chatId || !token) return null;
@@ -1036,6 +1049,7 @@ export default function ChatArea({
               onExportAnswer={onExportAnswer}
               onKeepCompared={onKeepCompared}
               onRemember={workspaceId && token ? setRemembering : null}
+              onSaveToNotes={token ? setSavingNote : null}
               onOpenMemory={onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
@@ -1066,6 +1080,14 @@ export default function ChatArea({
           token={token}
           onClose={() => setRemembering(null)}
           onSaved={() => toast.success(t('Saved to memory.'))}
+        />
+      )}
+      {savingNote && (
+        <SaveToNotes
+          msg={savingNote}
+          token={token}
+          onClose={() => setSavingNote(null)}
+          onSaved={(path) => toast.success(t('Saved in your vault: {path}', { path }))}
         />
       )}
       {viewing && (

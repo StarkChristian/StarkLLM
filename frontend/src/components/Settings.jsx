@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail, NotebookPen } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
+import NoteVaults from './NoteVaults';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
@@ -38,6 +39,7 @@ const SECTIONS = [
   { id: 'rag',      label: t('Document search'), icon: Database },
   { id: 'kb',       label: t('Knowledge Base'), icon: Shield },
   { id: 'watch',    label: t('Letters from a folder'), icon: FolderOpen },
+  { id: 'notes',    label: t('Notes apps'), icon: NotebookPen },
   { id: 'connections', label: t('Connections'), icon: Plug },
   { id: 'mcp',      label: t('Local Tools'),   icon: Terminal },
   { id: 'dev-api',  label: t('Other apps'), icon: Server },
@@ -1273,6 +1275,8 @@ print(response.choices[0].message.content)`;
 
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}
+          {/* ───── Notes apps (Obsidian vault) ───── */}
+          {shown === 'notes' && <NoteVaults token={token} />}
           {/* ───── Your details for reply letters ───── */}
           {shown === 'letters' && <LetterProfileSettings token={token} />}
           {shown === 'mail' && <MailImportSettings token={token} />}

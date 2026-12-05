@@ -248,6 +248,21 @@ class KnowledgeBaseDocument(Base):
 # folder, Downloads\Letters) go into the inbox of a workspace (services/watch_service.py). Separate from the
 # knowledge base folders: those are searched where they are, these are imported like an upload.
 # ---------------------------------------------------------------------------
+class NoteVault(Base):
+    """A notes app's vault (Obsidian) of the user: a knowledge base folder that takes only its Markdown notes
+    (services/note_vaults.py). The path is the folder's; removing the folder removes the vault."""
+    __tablename__ = "note_vaults"
+
+    id           = Column(Integer, primary_key=True, index=True)
+    user_id      = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    kb_folder_id = Column(Integer, ForeignKey("knowledge_base_folders.id", ondelete="CASCADE"), nullable=False,
+                          unique=True, index=True)
+    kind         = Column(String, nullable=False, default="obsidian")    # obsidian (logseq later)
+    created_at   = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    folder = relationship("KnowledgeBaseFolder")
+
+
 class WatchedFolder(Base):
     __tablename__ = "watched_folders"
 
