@@ -2178,5 +2178,6 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "دکمه‌های کپی (StarkLLM در کلیپ‌بورد می‌نویسد)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM در هیچ حالتی دادهٔ استفاده (تله‌متری) نمی‌فرستد. حالت پس از راه‌اندازی دوباره حفظ می‌شود و خودِ برنامه و موتور آن را اجرا می‌کنند، نه فقط این صفحه.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "محرمانه: StarkLLM چیزی در کلیپ‌بورد کپی نمی‌کند. اگر لازم دارید، متن را انتخاب کنید و خودتان کپی کنید.",
-  "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند."
+  "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند.",
+  "This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.": "این مرحله با شماست: «{label}». پذیرفتن شرایط یا دادن رضایت تصمیم خود شماست؛ برای همین StarkLLM این گزینه را تیک نمی‌زند. اگر موافقید، خودتان آن را در پنجرهٔ مرورگر StarkLLM تیک بزنید و سپس «ادامه» را بزنید."
 }

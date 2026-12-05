@@ -2178,5 +2178,6 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "コピーボタン (StarkLLM がクリップボードに書き込みます)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM はどのモードでも利用データ (テレメトリ) を送信しません。モードは再起動後も保たれ、このページだけでなくアプリとエンジンが守ります。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "機密: StarkLLM はクリップボードに何もコピーしません。必要な場合は、テキストを選択してご自身でコピーしてください。",
-  "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。"
+  "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。",
+  "This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.": "この手順はあなたが行ってください: 「{label}」。規約への同意や承諾はご自身の判断で行うものなので、StarkLLM はこのチェックを入れません。同意する場合は、StarkLLM のブラウザーウィンドウでご自身でチェックを入れてから、「続行」を押してください。"
 }

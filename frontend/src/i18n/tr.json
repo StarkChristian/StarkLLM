@@ -2178,5 +2178,6 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Kopyalama düğmeleri (StarkLLM panoya yazar)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM hiçbir modda kullanım verisi (telemetri) göndermez. Mod yeniden başlatmadan sonra korunur ve yalnızca bu sayfa tarafından değil, uygulama ve motoru tarafından uygulanır.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Gizli: StarkLLM panoya hiçbir şey kopyalamaz. Gerekirse metni seçip kendiniz kopyalayın.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı."
+  "Confidential: web tasks and tasks in a project folder are off.": "Gizli: web görevleri ve proje klasöründeki görevler kapalı.",
+  "This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.": "Bu adım sizin için: “{label}”. Koşulları kabul etmek ya da onay vermek sizin kararınızdır; bu yüzden StarkLLM bu kutuyu işaretlemez. Kabul ediyorsanız kutuyu StarkLLM tarayıcı penceresinde kendiniz işaretleyin, sonra Devam’a basın."
 }

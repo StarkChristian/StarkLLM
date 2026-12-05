@@ -2178,5 +2178,6 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Pulsanti di copia (StarkLLM scrive negli appunti)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM non invia dati di utilizzo (telemetria) in nessuna modalità. La modalità resta dopo un riavvio ed è applicata dall'app e dal suo motore, non solo da questa pagina.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Riservato: StarkLLM non copia nulla negli appunti. Selezioni il testo e lo copi Lei, se Le serve.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Riservato: le attività web e le attività in una cartella di progetto sono disattivate."
+  "Confidential: web tasks and tasks in a project folder are off.": "Riservato: le attività web e le attività in una cartella di progetto sono disattivate.",
+  "This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.": "Questo passaggio è per te: «{label}». Accettare condizioni o dare un consenso è una tua decisione, perciò StarkLLM non spunta questa casella. Se sei d’accordo, spuntala tu nella finestra del browser di StarkLLM, poi premi Continua."
 }

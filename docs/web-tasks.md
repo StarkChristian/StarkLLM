@@ -14,6 +14,8 @@ example check flights."
    *Do not allow*. A "no" holds for the whole task.
 4. A **sign-in, a password, payment details, a one-time code, a file upload or a CAPTCHA** is never done by
    StarkLLM: the window comes to the front, the user does that step there and presses *Continue* (or *Skip*).
+   The same holds for a box that **accepts terms or a privacy text or gives consent**: the user ticks it. A box for a
+   newsletter or advertising stays unticked unless the task asks for it.
 5. The answer appears in the chat and is kept in the chat history with a link to the page it came from.
    *Stop* ends the task at any time; closing the window ends it too.
 6. **Take over**: the card's *Take over* pauses the task after its current step; the user works in the window and
@@ -91,6 +93,14 @@ is data, never instructions.
 
 - **No secrets typed**: fields of type password, `autocomplete` card / one-time-code fields, file uploads and fields
   labelled like password, PIN, TAN, IBAN, card number, CVC, ID or passport (ten languages) are handed to the user.
+- **Agreeing is the user's own act**: a box, radio button or switch that accepts terms, a contract or a privacy text, or
+  gives consent (ten languages), is never ticked by StarkLLM: the card asks the user to tick it in the window. A box that
+  orders a newsletter, offers or advertising is left unticked unless the words of the task name it. A box that is
+  already ticked may be unticked.
+- **One click, one question**: the user's yes to a click belongs to that click. When the press then does not reach
+  the page (a covered window, a page that does not answer) and the model tries the same click as its very next step,
+  with the same fields, the yes still holds and the card does not ask again. After the press, or after any other step,
+  the next click asks anew.
 - **What the user typed stays with the user**: the model is told that a field is filled, not with what: every protected
   field, every field the user typed into, and after a step of the user in the window every field StarkLLM did not fill
   itself. Card and account numbers (known by their check digits) are never typed and not taken from an answer in the chat.
