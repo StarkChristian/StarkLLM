@@ -2227,5 +2227,7 @@
   "Use {model}": "استفاده از {model}",
   "Continue yourself in the window": "خودتان در پنجره ادامه دهید",
   "Retry with {model}": "تلاش دوباره با {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: مرورگر StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: مرورگر StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید.",
+  "E-mail": "ایمیل",
+  "Attachment of {name}": "پیوست {name}"
 }

@@ -251,7 +251,8 @@ def _adding_to(workspace_id: int):
         return _ADD_LOCKS.setdefault(workspace_id, threading.Lock())
 
 
-def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int):
+def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, display_name: str, ext: str, size: int,
+                       parent_id: Optional[int] = None):
     """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
     copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
     at once was stored several times."""
@@ -261,7 +262,7 @@ def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, disp
             os.remove(file_path)
             return same, True
         doc = models.Document(workspace_id=workspace_id, added_by=user_id, filename=display_name, filepath=file_path,
-                              file_type=ext, status=DocStatus.UPLOADING)
+                              file_type=ext, status=DocStatus.UPLOADING, parent_id=parent_id)
         db.add(doc)
         db.commit()
     db.refresh(doc)
@@ -283,6 +284,10 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
 
     # Kick off background indexing thread (does not block the HTTP response)
     _start_indexing(db, doc, workspace_id, user_id, file_path)
+    from app.services import mail_files
+    if mail_files.is_mail(display_name):
+        # a saved mail: its attachments become documents of their own, linked to it (read one after the other)
+        netguard.start_thread(mail_files.store_attachments, doc.id, workspace_id, user_id, file_path)
     return doc, False
 
 
@@ -305,11 +310,12 @@ def add_file_from_disk(db, workspace_id: int, user_id: int, source_path: str, di
     return _register_saved_file(db, workspace_id, user_id, file_path, display_name, ext, vault.size(file_path))
 
 
-def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, data: bytes):
+def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, data: bytes, parent_id: Optional[int] = None):
     """The upload pipeline for a file that does not come from the browser (Letters from e-mail, docs/mail-import.md):
     stored protected while protection is on, a document of the workspace with the same bytes is kept instead
     (duplicate), otherwise a new document is read like an upload (text, OCR, facts, the checks for scams and for notes
-    to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate)."""
+    to the AI). Runs the reading in the calling thread: the caller is a background job. Returns (document, duplicate).
+    parent_id: the attachment of a saved mail (services/mail_files.py) is linked to the mail's document."""
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     display = os.path.basename((filename or "").replace("\\", "/")) or "attachment"
     ext = (display.rsplit(".", 1)[-1] if "." in display else "").lower()
@@ -321,8 +327,12 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
         if os.path.exists(file_path):
             os.remove(file_path)
         raise
-    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
+    doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path),
+                                        parent_id=parent_id)
     if duplicate:
+        if parent_id and doc.parent_id is None and doc.id != parent_id:
+            doc.parent_id = parent_id   # already there: linked to the mail too, unless it is another mail's
+            db.commit()
         return doc, True
     _index_document_background(doc.id, workspace_id, user_id, file_path)
     return doc, False
@@ -347,6 +357,8 @@ def upload_document(
 
     # Validate file extension
     ALLOWED_EXTENSIONS = {'pdf', 'txt', 'png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff', 'md', 'markdown', 'csv', 'docx', 'xlsx', 'epub', 'pptx', 'html', 'json', 'xml', 'log'}
+    # saved e-mails: the mail is a document, its attachments become documents of their own (services/mail_files.py)
+    ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {'eml'}
     # recordings (meetings, voice memos): written down with times by the speech model on this PC (R3)
     from app.services.recordings import RECORDING_EXTENSIONS, MAX_BYTES as RECORDING_MAX_BYTES
     ALLOWED_EXTENSIONS = ALLOWED_EXTENSIONS | {e.lstrip('.') for e in RECORDING_EXTENSIONS}
@@ -1038,6 +1050,7 @@ def get_documents(
     ).order_by(models.Document.created_at.desc()).all()
 
     added = household.names(db, [d.added_by for d in docs]) if ws.shared else {}
+    names = {d.id: d.filename for d in docs}   # "Attachment of <mail>"
     result = []
     for d in docs:
         exists = os.path.exists(d.filepath) if d.filepath else False
@@ -1063,6 +1076,8 @@ def get_documents(
             "error_message": d.error_message,
             "summary_status": d.summary_status,
             "added_by": added.get(d.added_by),   # shared workspace: who added it
+            "parent_id": d.parent_id if d.parent_id in names else None,
+            "parent_name": names.get(d.parent_id) if d.parent_id else None,
         })
 
     return result
@@ -1222,6 +1237,8 @@ async def delete_document(
 
     if ws.shared:
         household.log(db, ws.id, current_user.id, "document_deleted", detail=doc.filename)
+    # the attachments of a deleted mail stay as documents of their own
+    db.query(models.Document).filter(models.Document.parent_id == doc.id).update({models.Document.parent_id: None})
     db.delete(doc)
     db.commit()
     return {"status": "deleted", "document_id": document_id}

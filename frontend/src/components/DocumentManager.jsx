@@ -3,7 +3,7 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX
+  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, Mail, Paperclip
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
@@ -782,7 +782,9 @@ export default function DocumentManager({
                     onClick={() => setSelectedDoc(doc)}
                   >
                     <div className={styles.docItemIconWrap}>
-                      <FileText size={18} className={styles.docItemIcon} />
+                      {doc.file_type === 'eml'
+                        ? <Mail size={18} className={styles.docItemIcon} aria-label={t('E-mail')} />
+                        : <FileText size={18} className={styles.docItemIcon} />}
                       <div style={{ position: 'absolute', bottom: -2, insetInlineEnd: -2 }}>
                         <StatusDot status={doc.status} />
                       </div>
@@ -793,6 +795,15 @@ export default function DocumentManager({
                         <span>{bytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
                         <span>{formatRelativeDate(doc.created_at)}</span>
+                        {doc.parent_name && (
+                          // an attachment of a saved mail (backend services/mail_files.py)
+                          <>
+                            <span className={styles.metaDot}>•</span>
+                            <span className={styles.docParent} title={doc.parent_name} dir="auto">
+                              <Paperclip size={11} aria-hidden="true" /> {t('Attachment of {name}', { name: doc.parent_name })}
+                            </span>
+                          </>
+                        )}
                         {isInProgress(doc) && (
                           <>
                             <span className={styles.metaDot}>•</span>
