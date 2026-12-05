@@ -154,7 +154,7 @@
   "StarkLLM is working here": "StarkLLM burada çalışıyor",
   "You have taken over": "Kontrolü siz aldınız",
   "StarkLLM is fully offline: web pages are not opened.": "StarkLLM tamamen çevrimdışı: web sayfaları açılmaz.",
-  "StarkLLM's browser does not open pages of this PC or your home network (for example your router).": "StarkLLM’in tarayıcısı bu bilgisayarın veya ev ağınızın sayfalarını açmaz (örneğin modeminiz).",
+  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "Lucy by StarkLLM bu bilgisayarın veya ev ağınızın sayfalarını açmaz (örneğin modeminiz).",
   "This page could not be opened.": "Bu sayfa açılamadı.",
   "Not opened": "Açılmadı",
   "Downloading AI model {model}: {percent} % ({done} of {total})": "Yapay zeka modeli {model} indiriliyor: %{percent} ({done} / {total})",
@@ -275,7 +275,7 @@
   "Use this cloud model for tasks?": "Bu bulut modeli görevlerde kullanılsın mı?",
   "The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.": "{model} yapay zekâ modeli bu bilgisayarda değil, {host} üzerinde çalışır. Üzerinde çalıştığı her şey oraya gönderilir: okuduğu sayfalar ve bir proje klasörü varsa dosyalarınız ile komutların çıktısı.",
   "Let this scheduled task use your sign-ins?": "Bu zamanlanmış görev oturumlarınızı kullansın mı?",
-  "It then opens pages the way you see them when you are signed in in StarkLLM's browser, also when you are not there. It only looks.": "O zaman sayfaları, StarkLLM tarayıcısında oturum açtığınızda gördüğünüz gibi açar; siz orada olmadığınızda da. Yalnızca bakar.",
+  "It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.": "O zaman sayfaları, Lucy by StarkLLM’de oturum açtığınızda gördüğünüz gibi açar; siz orada olmadığınızda da. Yalnızca bakar.",
   "your documents, mails or web pages": "belgeleriniz, e-postalarınız veya web sayfaları",
   "Use a new passphrase for the automatic backup?": "Otomatik yedekleme için yeni bir parola ifadesi kullanılsın mı?",
   "Whoever knows it can open the backups. Say yes only if you typed it yourself just now in Settings.": "Bunu bilen herkes yedekleri açabilir. Yalnızca az önce Ayarlar'da kendiniz yazdıysanız onaylayın.",
@@ -307,6 +307,6 @@
   "Local tool allowed: {origin}": "İzin verilen yerel araç: {origin}",
   "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Ayarlar’da izin verdiğiniz, bu bilgisayardaki bir araç. Bu sekme yalnızca bu adrese ulaşır, başka hiçbir yere ulaşmaz.",
   "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Bu sekme yalnızca {origin} yerel aracı içindir. Başka adresler bu sekmede açılmaz.",
-  "Allow this local tool for StarkLLM's browser?": "Bu yerel araca StarkLLM’in tarayıcısı için izin verilsin mi?",
-  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "StarkLLM’in tarayıcısı bu bilgisayardaki bu adresi açabilecek ve yapay zekâ modeli, bu adresi anan bir görevde orada çalışabilecek. Orada bir şeyleri değiştirebilir, silebilir ve bu aracın başlatabildiği şeyleri başlatabilir; StarkLLM böyle bir tıklamadan önce size sorar. Yalnızca kendi çalıştırdığınız araçları ekleyin."
+  "Allow this local tool for Lucy by StarkLLM?": "Bu yerel araca Lucy by StarkLLM için izin verilsin mi?",
+  "Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Lucy by StarkLLM bu bilgisayardaki bu adresi açabilecek ve yapay zekâ modeli, bu adresi anan bir görevde orada çalışabilecek. Orada bir şeyleri değiştirebilir, silebilir ve bu aracın başlatabildiği şeyleri başlatabilir; StarkLLM böyle bir tıklamadan önce size sorar. Yalnızca kendi çalıştırdığınız araçları ekleyin."
 }

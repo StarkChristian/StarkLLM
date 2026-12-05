@@ -682,7 +682,7 @@ function messagePage(title, text, url) {
     + `<h2 style="margin:0 0 12px">${esc(title)}</h2><p>${esc(text)}</p><p style="color:#5b6478;word-break:break-all">${esc(url)}</p>`;
 }
 
-const localWords = () => t('StarkLLM\'s browser does not open pages of this PC or your home network (for example your router).');
+const localWords = () => t('Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).');
 
 // An answer from this PC or the home network had already begun when its address showed (a public name that leads
 // there the second time): the page does not stay, whatever part of it asked; the same page as for a local address.

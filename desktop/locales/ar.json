@@ -154,7 +154,7 @@
   "StarkLLM is working here": "StarkLLM يعمل هنا",
   "You have taken over": "لقد توليت التحكم",
   "StarkLLM is fully offline: web pages are not opened.": "StarkLLM في وضع دون اتصال بالكامل: لا تُفتح صفحات الويب.",
-  "StarkLLM's browser does not open pages of this PC or your home network (for example your router).": "لا يفتح متصفح StarkLLM صفحات هذا الكمبيوتر أو شبكتك المنزلية (مثل جهاز التوجيه).",
+  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "لا يفتح Lucy by StarkLLM صفحات هذا الكمبيوتر أو شبكتك المنزلية (مثل جهاز التوجيه).",
   "This page could not be opened.": "تعذّر فتح هذه الصفحة.",
   "Not opened": "لم تُفتح",
   "Downloading AI model {model}: {percent} % ({done} of {total})": "جارٍ تنزيل نموذج الذكاء الاصطناعي {model}: {percent} % ({done} من {total})",
@@ -275,7 +275,7 @@
   "Use this cloud model for tasks?": "هل تريد استخدام هذا النموذج السحابي للمهام؟",
   "The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.": "لا يعمل نموذج الذكاء الاصطناعي {model} على هذا الحاسوب بل لدى {host}. يُرسَل إليه كل ما يعمل عليه: الصفحات التي يقرؤها، ومع مجلد مشروع ملفاتك ومخرجات الأوامر.",
   "Let this scheduled task use your sign-ins?": "هل تسمح لهذه المهمة المجدولة باستخدام عمليات تسجيل دخولك؟",
-  "It then opens pages the way you see them when you are signed in in StarkLLM's browser, also when you are not there. It only looks.": "عندئذٍ تفتح الصفحات كما تراها أنت حين تكون مسجّل الدخول في متصفح StarkLLM، حتى في غيابك. وهي تكتفي بالاطلاع.",
+  "It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.": "عندئذٍ تفتح الصفحات كما تراها أنت حين تكون مسجّل الدخول في Lucy by StarkLLM، حتى في غيابك. وهي تكتفي بالاطلاع.",
   "your documents, mails or web pages": "مستنداتك أو رسائلك أو صفحات الويب",
   "Use a new passphrase for the automatic backup?": "هل تُستخدم عبارة مرور جديدة للنسخ الاحتياطي التلقائي؟",
   "Whoever knows it can open the backups. Say yes only if you typed it yourself just now in Settings.": "من يعرفها يستطيع فتح النسخ الاحتياطية. وافق فقط إذا كتبتها بنفسك الآن في الإعدادات.",
@@ -307,6 +307,6 @@
   "Local tool allowed: {origin}": "أداة محلية مسموح بها: {origin}",
   "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "أداة على هذا الكمبيوتر سمحتَ بها في الإعدادات. تصل علامة التبويب هذه إلى هذا العنوان فقط، ولا شيء غيره.",
   "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "علامة التبويب هذه مخصصة للأداة المحلية {origin} فقط. لا تُفتح فيها عناوين أخرى.",
-  "Allow this local tool for StarkLLM's browser?": "هل تريد السماح بهذه الأداة المحلية لمتصفح StarkLLM؟",
-  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "سيتمكن متصفح StarkLLM من فتح هذا العنوان على هذا الكمبيوتر، ويمكن لنموذج الذكاء الاصطناعي أن يعمل هناك في مهمة تذكر هذا العنوان. يستطيع هناك تغيير أشياء وحذفها وتشغيل ما تستطيع هذه الأداة تشغيله؛ ويسألك StarkLLM قبل نقرة كهذه. أضف فقط الأدوات التي تشغّلها بنفسك."
+  "Allow this local tool for Lucy by StarkLLM?": "هل تريد السماح بهذه الأداة المحلية لـ Lucy by StarkLLM؟",
+  "Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "سيتمكن Lucy by StarkLLM من فتح هذا العنوان على هذا الكمبيوتر، ويمكن لنموذج الذكاء الاصطناعي أن يعمل هناك في مهمة تذكر هذا العنوان. يستطيع هناك تغيير أشياء وحذفها وتشغيل ما تستطيع هذه الأداة تشغيله؛ ويسألك StarkLLM قبل نقرة كهذه. أضف فقط الأدوات التي تشغّلها بنفسك."
 }

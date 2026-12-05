@@ -154,7 +154,7 @@
   "StarkLLM is working here": "StarkLLM sta lavorando qui",
   "You have taken over": "Hai preso il controllo",
   "StarkLLM is fully offline: web pages are not opened.": "StarkLLM è completamente offline: le pagine web non vengono aperte.",
-  "StarkLLM's browser does not open pages of this PC or your home network (for example your router).": "Il browser di StarkLLM non apre pagine di questo PC o della rete di casa (ad esempio il router).",
+  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "Lucy by StarkLLM non apre pagine di questo PC o della rete di casa (ad esempio il router).",
   "This page could not be opened.": "Non è stato possibile aprire questa pagina.",
   "Not opened": "Non aperta",
   "Downloading AI model {model}: {percent} % ({done} of {total})": "Download del modello IA {model}: {percent} % ({done} di {total})",
@@ -275,7 +275,7 @@
   "Use this cloud model for tasks?": "Usare questo modello cloud per le attività?",
   "The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.": "Il modello di IA {model} non funziona su questo PC, ma presso {host}. Tutto ciò con cui lavora viene inviato lì: le pagine che legge e, con una cartella di progetto, i Suoi file e l’output dei comandi.",
   "Let this scheduled task use your sign-ins?": "Consentire a questa attività pianificata di usare i Suoi accessi?",
-  "It then opens pages the way you see them when you are signed in in StarkLLM's browser, also when you are not there. It only looks.": "In tal caso apre le pagine come Lei le vede quando ha effettuato l’accesso nel browser di StarkLLM, anche quando Lei non c’è. Si limita a guardare.",
+  "It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.": "In tal caso apre le pagine come Lei le vede quando ha effettuato l’accesso in Lucy by StarkLLM, anche quando Lei non c’è. Si limita a guardare.",
   "your documents, mails or web pages": "i Suoi documenti, e-mail o pagine web",
   "Use a new passphrase for the automatic backup?": "Usare una nuova passphrase per il backup automatico?",
   "Whoever knows it can open the backups. Say yes only if you typed it yourself just now in Settings.": "Chi la conosce può aprire i backup. Accetti solo se l'ha appena digitata Lei stesso nelle impostazioni.",
@@ -307,6 +307,6 @@
   "Local tool allowed: {origin}": "Strumento locale consentito: {origin}",
   "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Uno strumento di questo PC che ha consentito nelle Impostazioni. Questa scheda raggiunge solo questo indirizzo, nient’altro.",
   "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Questa scheda è solo per lo strumento locale {origin}. Altri indirizzi non vi vengono aperti.",
-  "Allow this local tool for StarkLLM's browser?": "Consentire questo strumento locale per il browser di StarkLLM?",
-  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Il browser di StarkLLM potrà aprire questo indirizzo su questo PC, e il modello di IA potrà lavorarci in un’attività che lo nomina. Lì può modificare ed eliminare cose e avviare ciò che questo strumento può avviare; StarkLLM Le chiede prima di un clic del genere. Aggiunga solo strumenti che gestisce Lei."
+  "Allow this local tool for Lucy by StarkLLM?": "Consentire questo strumento locale per Lucy by StarkLLM?",
+  "Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Lucy by StarkLLM potrà aprire questo indirizzo su questo PC, e il modello di IA potrà lavorarci in un’attività che lo nomina. Lì può modificare ed eliminare cose e avviare ciò che questo strumento può avviare; StarkLLM Le chiede prima di un clic del genere. Aggiunga solo strumenti che gestisce Lei."
 }

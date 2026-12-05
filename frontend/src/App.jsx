@@ -663,7 +663,7 @@ export default function App() {
     }
   };
 
-  // ── Web task: StarkLLM does the task on websites in its own browser window (desktop app) ──
+  // ── Web task: StarkLLM does the task on websites in its own browser, Lucy by StarkLLM (desktop app) ──
   const updateWebTask = (fn) => {
     const live = liveWebTaskRef.current;
     if (live) {

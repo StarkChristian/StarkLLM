@@ -154,7 +154,7 @@
   "StarkLLM is working here": "StarkLLM arbeitet hier",
   "You have taken over": "Sie haben übernommen",
   "StarkLLM is fully offline: web pages are not opened.": "StarkLLM ist vollständig offline: Webseiten werden nicht geöffnet.",
-  "StarkLLM's browser does not open pages of this PC or your home network (for example your router).": "Der Browser von StarkLLM öffnet keine Seiten dieses PCs oder Ihres Heimnetzes (zum Beispiel Ihres Routers).",
+  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "Lucy by StarkLLM öffnet keine Seiten dieses PCs oder Ihres Heimnetzes (zum Beispiel Ihres Routers).",
   "This page could not be opened.": "Diese Seite konnte nicht geöffnet werden.",
   "Not opened": "Nicht geöffnet",
   "Downloading AI model {model}: {percent} % ({done} of {total})": "KI-Modell {model} wird heruntergeladen: {percent} % ({done} von {total})",
@@ -275,7 +275,7 @@
   "Use this cloud model for tasks?": "Dieses Cloud-Modell für Aufgaben verwenden?",
   "The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.": "Das KI-Modell {model} läuft nicht auf diesem PC, sondern bei {host}. Alles, womit es arbeitet, wird dorthin gesendet: die Seiten, die es liest, und bei einem Projektordner Ihre Dateien und die Ausgabe von Befehlen.",
   "Let this scheduled task use your sign-ins?": "Darf diese geplante Aufgabe Ihre Anmeldungen verwenden?",
-  "It then opens pages the way you see them when you are signed in in StarkLLM's browser, also when you are not there. It only looks.": "Sie öffnet dann Seiten so, wie Sie sie sehen, wenn Sie im Browser von StarkLLM angemeldet sind, auch wenn Sie nicht da sind. Sie sieht nur nach.",
+  "It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.": "Sie öffnet dann Seiten so, wie Sie sie sehen, wenn Sie in Lucy by StarkLLM angemeldet sind, auch wenn Sie nicht da sind. Sie sieht nur nach.",
   "your documents, mails or web pages": "Ihren Dokumenten, E-Mails oder Webseiten",
   "Use a new passphrase for the automatic backup?": "Eine neue Passphrase für die automatische Sicherung verwenden?",
   "Whoever knows it can open the backups. Say yes only if you typed it yourself just now in Settings.": "Wer sie kennt, kann die Sicherungen öffnen. Stimmen Sie nur zu, wenn Sie sie gerade selbst in den Einstellungen eingegeben haben.",
@@ -307,6 +307,6 @@
   "Local tool allowed: {origin}": "Lokales Werkzeug erlaubt: {origin}",
   "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Ein Werkzeug auf diesem PC, das Sie in den Einstellungen erlaubt haben. Dieser Tab erreicht nur diese Adresse, sonst nichts.",
   "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Dieser Tab ist nur für das lokale Werkzeug {origin}. Andere Adressen werden darin nicht geöffnet.",
-  "Allow this local tool for StarkLLM's browser?": "Dieses lokale Werkzeug für den Browser von StarkLLM erlauben?",
-  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Der Browser von StarkLLM kann dann diese Adresse auf diesem PC öffnen, und das KI-Modell kann dort in einer Aufgabe arbeiten, die sie nennt. Es kann dort Dinge ändern und löschen und starten, was dieses Werkzeug starten kann; StarkLLM fragt Sie vor einem solchen Klick. Fügen Sie nur Werkzeuge hinzu, die Sie selbst betreiben."
+  "Allow this local tool for Lucy by StarkLLM?": "Dieses lokale Werkzeug für Lucy by StarkLLM erlauben?",
+  "Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Lucy by StarkLLM kann dann diese Adresse auf diesem PC öffnen, und das KI-Modell kann dort in einer Aufgabe arbeiten, die sie nennt. Es kann dort Dinge ändern und löschen und starten, was dieses Werkzeug starten kann; StarkLLM fragt Sie vor einem solchen Klick. Fügen Sie nur Werkzeuge hinzu, die Sie selbst betreiben."
 }
