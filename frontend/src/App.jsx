@@ -1,7 +1,9 @@
+import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
+import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
 import KnowledgeBase from './components/KnowledgeBase';
@@ -19,8 +21,11 @@ import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
 import HealthBanner from './components/HealthBanner';
-import OfflineBanner, { useOffline } from './components/OfflineBanner';
+import OfflineBanner from './components/OfflineBanner';
+import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
+import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
+import WebTaskModelHint from './components/WebTaskModelHint';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -28,7 +33,7 @@ import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskErrorText } from './utils/webTaskText';
+import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { UI_LOCALE, list } from './utils/locale';
@@ -39,6 +44,8 @@ import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
 import { t, language } from './i18n';
+import { indexingError } from './utils/indexingError';
+import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
 import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
@@ -157,7 +164,13 @@ export default function App() {
   const [strayWebTask, setStrayWebTask] = useState(false);
   const webTaskStopRef = useRef(null); // ends the chat's wait for the running task soon (after "Stop" or a closed window)
   const activeChatIdRef = useRef(null);
-  const offline = useOffline(token); // the fully offline switch (Settings > Privacy & network)
+  // the privacy switch of the top bar: connected, offline (the fully offline switch), confidential
+  const privacyLevel = usePrivacyLevel(token);
+  const offline = privacyLevel !== 'connected';
+  // confidential: the copy buttons copy nothing (the desktop app refuses the clipboard too) and say why
+  useEffect(() => (privacyLevel === 'confidential'
+    ? installClipboardGuard(navigator.clipboard, () => toast.warning(t('Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.')))
+    : undefined), [privacyLevel]);
   // "Fully offline" turns web tasks off; they stay off when it is turned off again (2.5.0 acceptance test: the
   // "Web task" switch was on again by itself after "Fully offline" was turned off)
   useEffect(() => { if (offline) setUseWebTask(false); }, [offline]);
@@ -198,7 +211,9 @@ export default function App() {
 
   const handleLogout = () => {
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
-    try { const old = localStorage.getItem('token'); if (old) window.starkllmDesktop?.phoneLink?.signedOut?.(old); } catch (e) { /* not the desktop app */ }
+    let old = null;
+    try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
+    if (old) endSession(old, window.starkllmDesktop?.phoneLink);
     setToken(null);
     setUsername('');
     localStorage.removeItem('token');
@@ -517,7 +532,7 @@ export default function App() {
         changed = true;
         const name = d.filename || '';
         return d.status === 'failed'
-          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: d.error_message || t('unknown error') }) }
+          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
           : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
       });
       return changed ? next : prev;
@@ -676,10 +691,19 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
+  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
+  const chooseModel = (modelName) => {
+    setCurrentModel(modelName);
+    localStorage.setItem('default_model', modelName);
+  };
+
   const handleWebTaskReply = async (qid, answer) => {
     const bridge = webTaskBridge();
+    const open = liveWebTaskRef.current?.card?.webTask?.ask || null;
     updateWebTask(w => webTaskAnswered(w, qid));
-    if (bridge) await bridge.reply(qid, answer);
+    const r = bridge ? await bridge.reply(qid, answer) : null;
+    // the desktop app has another question of its own open: nobody was asked, so the question is shown again
+    if (r && r.error === 'busy' && open && open.qid === qid) updateWebTask(w => (w.ask ? w : { ...w, ask: open }));
   };
 
   // "Save this page to the workspace": the text the StarkLLM window shows, kept as a document (no new download)
@@ -745,8 +769,11 @@ export default function App() {
     return Boolean(r && r.ok);
   };
 
-  const handleWebTask = async (text) => {
+  // retry: the task of a card again with another model that is already on this PC ("Retry with {model}"); it is a web
+  // task again, whatever the switches above the message box say now
+  const handleWebTask = async (text, retry = null) => {
     const bridge = webTaskBridge();
+    const taskModel = (retry && retry.model) || currentModel;
     if (webTaskRunningRef.current) {
       // one task at a time; the running one (maybe in another chat) keeps its card
       setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() },
@@ -791,7 +818,7 @@ export default function App() {
       user: { role: 'user', content: text, timestamp: new Date() },
       card: null,
     };
-    live.card = { role: 'assistant', content: '', timestamp: new Date(), webTask: { ...initialWebTask(text), model: currentModel, fullTask }, liveId: live.id };
+    live.card = { role: 'assistant', content: '', timestamp: new Date(), webTask: { ...initialWebTask(text), model: taskModel, fullTask }, liveId: live.id };
     liveWebTaskRef.current = live;
     setMessages(prev => [...prev.filter(m => !m.greeting).map(m => (m.compare ? { ...m, compare: null } : m)), live.user, live.card]);
     const fail = (message) => {
@@ -799,12 +826,12 @@ export default function App() {
       setWebTaskContent(message);
       liveWebTaskRef.current = null;
     };
-    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !currentModel) {
+    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel) {
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
     // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
-    const terminalTask = isTerminalTask({ useTerminal, terminalFolder });
+    const terminalTask = !retry && isTerminalTask({ useTerminal, terminalFolder });
     setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
     webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
     let state = initialWebTask();
@@ -835,13 +862,25 @@ export default function App() {
       });
     });
     try {
-      const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '' });
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
+      let r = await bridge.start(startWith);
+      // a small model that can use tools: told once, and the user decides whether to go on with it
+      if (r && r.error === 'model-small') {
+        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(t('The web task was stopped.')); return; }
+        r = await bridge.start({ ...startWith, smallOk: true });
+      }
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
+        // the user said no to the folder in the desktop app's own question
+        if (r && r.error === 'cancelled') { fail(t('The web task was stopped.')); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
+          : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
+          : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
+          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
+          : r && r.error === 'model-no-tools' ? modelNoToolsText(taskModel, r.installed)
             : t('The web task could not start.');
         fail(why);
         return;
@@ -850,9 +889,11 @@ export default function App() {
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
-      const content = state.status === 'done' ? state.answer + pageLink
+      // what the app itself found against the page stands under the answer, whatever the model wrote
+      const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
+      const content = state.status === 'done' ? state.answer + found + pageLink
         : state.status === 'stopped' ? t('The web task was stopped.')
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskErrorText(state.error)}` : '');
+          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from
@@ -1101,7 +1142,10 @@ export default function App() {
         });
 
       if (response.status === 401) { handleLogout(); return; }
-      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      if (!response.ok) {
+        const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
+        throw new Error((refused && typeof refused.detail === 'string' && engineText(refused.detail)) || `API error: ${response.status}`);
+      }
 
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
@@ -1795,6 +1839,10 @@ export default function App() {
 
       {/* Main content */}
       <main id="main-content" tabIndex={-1} className="app-main">
+      {/* the top bar with the privacy switch, above every page */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+      <PrivacyBar token={token} level={privacyLevel} />
+      <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
           <Dashboard
@@ -1819,15 +1867,19 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} token={token} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
         )}
 
         {activeView === 'chat' && (
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-            <OfflineBanner offline={offline} />
+            <OfflineBanner offline={offline} level={privacyLevel} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
+            )}
+            {webTaskBridge() && (
+              <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
             )}
             <HealthBanner token={token} />
             <ChatArea 
@@ -1855,10 +1907,16 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
-                onSchedule: async (task, rule) => {
+                onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
+                // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                onOpenLocalTools: () => {
+                  try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
+                  setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');
+                },
+                onSchedule: async (task, rule, signedIn) => {
                   const b = webTaskBridge();
                   if (!b || !b.schedules) return false;
-                  const r = await b.schedules.add({ task, rule, model: currentModel, language: language(), workspaceId: activeWorkspace && activeWorkspace.id });
+                  const r = await b.schedules.add({ task, rule, signedIn, model: currentModel, language: language(), workspaceId: activeWorkspace && activeWorkspace.id });
                   return Boolean(r && r.ok);
                 },
               } : null}
@@ -1897,6 +1955,8 @@ export default function App() {
           </div>
         )}
       </ErrorBoundary>
+      </div>
+      </div>
       </main>
 
       <HouseholdModal
@@ -2019,10 +2079,7 @@ export default function App() {
         onClose={() => setShowModelHub(false)}
         token={token}
         currentModel={currentModel}
-        onModelSelect={(modelName) => {
-          setCurrentModel(modelName);
-          localStorage.setItem('default_model', modelName);
-        }}
+        onModelSelect={chooseModel}
       />
 
       {/* AI Studio Modal - Offline Document Synthesis */}
@@ -2033,6 +2090,9 @@ export default function App() {
         token={token}
         selectedModel={currentModel}
       />
+
+      {/* A side question about a selected text: beside the chat, never part of it (components/SideQuestion.jsx) */}
+      <SideQuestion token={token} workspaceId={activeWorkspace?.id} chatId={activeChatId} chatVisible={activeView === 'chat'} messages={messages} model={currentModel} />
     </div>
   );
 }

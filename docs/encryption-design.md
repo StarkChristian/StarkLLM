@@ -114,8 +114,8 @@ The cost is the unprotected items listed above. They are listed because they are
   protection. A memory fake implements the same interface for tests. If no key store is available, protection cannot be
   turned on (a clear message, never a silent weaker mode).
 * **Delivery.** After the engine is up, the desktop app unwraps the key and sends it to the engine
-  (`POST /api/v1/system/protection/unlock`), authenticated by an HMAC of the engine's secret (the same idea as the
-  local session). The engine keeps it in memory only. The environment variable `STARKLLM_DATA_KEY` does the same for
+  (`POST /api/v1/system/protection/unlock`), encrypted for that one request, after the engine proved that it knows
+  the installation's secret (`desktop/engine-trust.js`, `backend/app/core/app_auth.py`). The engine keeps it in memory only. The environment variable `STARKLLM_DATA_KEY` does the same for
   a headless server. A restart needs no user action on the normal path.
 * **Subkeys** are derived with HKDF-SHA256 per purpose; each file has its own random salt (own file key); each stored
   value has a random 96-bit nonce; the column name is authenticated data, so a value cannot be moved to another column.
@@ -123,6 +123,8 @@ The cost is the unprotected items listed above. They are listed because they are
   and **refuses to write** (it never falls back to plain text). The engine verifies a delivered key against a public
   fingerprint (`key_id` in `data/protection/state.json`) and refuses a different one.
 * **Optional passphrase.** The data key is additionally wrapped with scrypt(passphrase), and the key store copy is removed.
+  A previous key that is kept for an undone restore is wrapped with the passphrase too (`data-key.previous-passphrase.json`, the next
+  one `-2.json`, and so on; none is written over).
   StarkLLM then asks for the passphrase at every start. (Implemented and tested in `data-key.js`; the start-up
   prompt in the app window is not built yet, see "Open points".)
 * **Start-up passphrase screen** (`desktop/unlock.html`, `unlock-flow.js`). With the passphrase on, the engine is locked again at every

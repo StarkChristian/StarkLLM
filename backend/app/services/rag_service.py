@@ -176,45 +176,52 @@ def _fold(text :str )->str :
 
 
 class HTMLTextExtractor (HTMLParser ):
+    """The text of a page. Elements that are in the page but not on the screen (display:none, white, zero size ...) are
+    left out; their number is in `hidden` so that the import can tell the user (untrusted.py)."""
+    IGNORED ={"script","style","head"}
+    IN_HEAD ={"html","head","title","base","link","meta","style","script","noscript","template"}
+
     def __init__ (self ):
         super ().__init__ ()
         self .reset ()
         self .fed =[]
-        self .ignore_tags ={"script","style","head"}
         self .current_ignore =set ()
-        self .hidden_depth =0
-        self .hidden =0
+        self .shown =untrusted .HtmlVisibility ()
 
-    # elements that are in the page but not on the screen (display:none, white, zero size ...) are left out; their number is
-    # in self.hidden so that the import can tell the user (untrusted.py)
-    VOID ={"br","hr","img","input","meta","link","area","base","col","embed","source","track","wbr"}
+    @property
+    def hidden (self ):
+        return self .shown .hidden
 
     def handle_starttag (self ,tag ,attrs ):
-        if tag in self .ignore_tags :
+        if tag not in self .IN_HEAD :
+            self .current_ignore .discard ("head")# </head> may be left out
+        if tag in self .IGNORED :
             self .current_ignore .add (tag )
-        if tag in self .VOID :
-            return
-        if self .hidden_depth :
-            self .hidden_depth +=1
-        elif untrusted .html_element_is_hidden (attrs ):
-            self .hidden_depth =1
-            self .hidden +=1
+        self .shown .start (tag ,attrs )
 
     def handle_endtag (self ,tag ):
-        if self .hidden_depth and tag not in self .VOID :
-            self .hidden_depth -=1
-        if tag in self .ignore_tags :
+        self .shown .end (tag )
+        if tag in self .IGNORED :
             self .current_ignore .discard (tag )
         if tag in {"p","br","div","h1","h2","h3","h4","h5","h6","li","tr","td"}:
             self .fed .append (" ")
 
     def handle_data (self ,d ):
-        if not self .current_ignore and not self .hidden_depth :
+        if "style"in self .current_ignore :
+            self .shown .style_text (d )
+        elif not self .current_ignore and not self .shown .left_out (d ):
             self .fed .append (d )
 
     def get_data (self ):
+        self .close ()# text after the last tag
         text ="".join (self .fed )
         return " ".join (text .split ())
+
+    def text_with_note (self ):
+        """The text, and the note about hidden parts. When everything was hidden, the note alone says why it is empty."""
+        text =self .get_data ()
+        note =untrusted .hidden_marker (self .hidden )if self .hidden else ""
+        return "\n\n".join (x for x in (text ,note )if x )
 
 
 # passages of a file named in the question that join the candidates when the searches did not bring them
@@ -332,10 +339,14 @@ class RAGService :
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
                 pdf_chunks_created =0 
 
-                for page_num in range (doc .readable_pages ()):
-                    page =doc [page_num ]
+                for page_num in range (doc .whole_pages ()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
-                    text ,hidden_parts =untrusted .pdf_page_text (page )
+                    try :
+                        page =doc [page_num ]
+                        text ,hidden_parts =untrusted .pdf_page_text (page )
+                    except pdf_reader .TooComplex as e :
+                        logger .warning (f"RAG: page {page_num +1 } left out ({e })")
+                        page ,text ,hidden_parts =None ,pdf_reader .left_out_note (page_num +1 ),0
                     if hidden_parts and text .strip ():
                         text =text +"\n"+untrusted .hidden_marker (hidden_parts )
 
@@ -425,7 +436,7 @@ class RAGService :
                     html_content = f.read()
                 extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
-                text = extractor.get_data()
+                text = extractor.text_with_note()   # the user is told about hidden parts, like for a PDF
                 file_chunks = self._semantic_chunk_text(text)
                 for idx, chunk in enumerate(file_chunks):
                     if chunk.strip():
@@ -443,6 +454,8 @@ class RAGService :
                 try:
                     import docx
 
+                    from app.services import book_formats
+                    book_formats.check_office(read_path, "docx")
                     doc = docx.Document(read_path)
                     sections = []
                     current_heading = "General"
@@ -465,6 +478,7 @@ class RAGService :
                     if current_texts:
                         sections.append((current_heading, "\n".join(current_texts)))
                     table_rows = []
+                    budget = book_formats.TextBudget()     # a merged cell is read again in each row it covers
                     for table in doc.tables:
                         for row in table.rows:
                             cells = []
@@ -473,6 +487,7 @@ class RAGService :
                                 hidden_parts += sum(n for _, n in cell_parts)
                                 t = "\n".join(x for x, _ in cell_parts).strip() if any(n for _, n in cell_parts) else c.text.strip()
                                 if t and (not cells or cells[-1] != t):
+                                    budget.add(len(t), 1)
                                     cells.append(t)
                             if cells:
                                 table_rows.append(" | ".join(cells) + ".")
@@ -588,15 +603,14 @@ class RAGService :
 
             # ---------------------------------------------------------------- XLSX
             elif file_ext == ".xlsx":
-                import openpyxl
-
-                wb = openpyxl.load_workbook(read_path, read_only=True, data_only=True)
+                from app.services import book_formats
+                wb = book_formats.open_workbook(read_path)
+                budget = book_formats.TextBudget()
                 try:
                     idx = 0
                     for sheet in wb.worksheets:
                         lines = []
-                        for row in sheet.iter_rows(values_only=True):
-                            cells = ["" if c is None else str(c) for c in row]
+                        for cells in book_formats.sheet_rows(sheet, budget):
                             if any(c.strip() for c in cells):
                                 lines.append(" | ".join(cells).rstrip(" |"))
                         if not lines:
@@ -792,16 +806,19 @@ class RAGService :
             # Public indexing methods
             # ------------------------------------------------------------------
 
-    def add_document (self ,workspace_id :int ,user_id :int ,file_path :str ,display_name :str =None ,rebuild :bool =False ):
+    def add_document (self ,workspace_id :int ,user_id :int ,file_path :str ,display_name :str =None ,rebuild :bool =False ,on_read =None ):
         """Index a file into a workspace-scoped ChromaDB collection.
 
         display_name is the name the user uploaded; the file on disk carries a hash prefix ("529bb309_notes.md"),
         and citations are built from file_name, so they showed that prefix.
         rebuild: the user asked for a new index; with another embedding model the whole workspace moves to it.
+        on_read: called when the file was read, before its passages are embedded.
         """
         collection =self .get_or_create_collection (workspace_id ,user_id )
         logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
         chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+        if on_read :
+            on_read ()
         if display_name :
             for m in metadatas :
                 m ["file_name"]=display_name
@@ -1203,7 +1220,7 @@ class RAGService :
                 ws_lists .append ((q_ws ,weight ))
             except Exception as e :
                 status ["search_failed"]=True
-                logger.error (f"RAG: Workspace query failed for '{q }': {e }")
+                logger.error (f"RAG: Workspace query failed: {type (e ).__name__ }")
 
                 # ---- KB collection search (if enabled)
             if use_kb :
@@ -1215,7 +1232,7 @@ class RAGService :
                     kb_lists .append ((q_kb ,weight ))
                 except Exception as e :
                     status ["search_failed"]=True
-                    logger.error (f"RAG: KB query failed for '{q }': {e }")
+                    logger.error (f"RAG: KB query failed: {type (e ).__name__ }")
 
         # 2. One candidate list per collection: a single query's list as it is, several fused (RRF, weighted)
         ws_candidates =self ._fuse_query_lists (ws_lists )
@@ -1480,7 +1497,7 @@ class RAGService :
                 if rq not in final_queries :
                     final_queries .append (rq )
 
-            logger.info (f"RAG [query-rewriting]: Expanded '{query }' → {final_queries }")
+            logger.info (f"RAG [query-rewriting]: {len (final_queries )} queries (the texts are not logged)")
             return final_queries 
         except Exception as e :
             logger.error (f"RAG [query-rewriting] Warning: Failed to rewrite query: {e }. Using original.")
@@ -1702,6 +1719,27 @@ class RAGService :
             cid =cand .get ("id")or hashlib .md5 (cand ["content"].encode ()).hexdigest ()
             rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+(1.0 +words_first )/(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
+
+        # A question in Arabic script, kanji or kana that quotes a reference number ("ZK-4103"): the same letter can
+        # be there in several languages, each with the number. The words of the number are in all of them, and the
+        # short question shares hardly a word with its own letter, so the English or German one came first (test on
+        # a Windows PC, 2.7.2: the right file for 0 of 5 Arabic questions). A passage with the number in the
+        # question's script goes first; of those, the one in its language (Arabic and Persian share the script).
+        asked =question or query_text
+        folded_asked =_fold (asked or "")
+        codes =search_words .code_patterns (folded_asked )if search_words .question_terms (folded_asked )else []
+        if codes :
+            from app .services .language_detect import script_language
+            asked_language =script_language (asked )
+            for cid ,cand in all_by_id .items ():
+                text =cand .get ("content")or ""
+                if text .isascii ():
+                    continue
+                folded_text =_fold (text )
+                if search_words .holds_code (codes ,folded_text )and search_words .in_script_of (folded_asked ,folded_text ):
+                    rrf_scores [cid ]+=1.0
+                    if asked_language and script_language (text )==asked_language :
+                        rrf_scores [cid ]+=1.0
 
         def cand_name (cand ):
             meta =cand .get ("metadata")or {}
