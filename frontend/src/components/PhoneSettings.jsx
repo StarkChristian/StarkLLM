@@ -22,6 +22,7 @@ const MESSAGES = {
   'no-network': t('This PC is not connected to a home network (Wi-Fi or cable), so a phone cannot reach it.'),
   'too-many-devices': t('Ten phones are paired already. Remove one first.'),
   'not-on': t('Turn on the phone link first.'),
+  'no-account': t('StarkLLM could not tell which account is signed in here. Please try again in a moment.'),
 };
 const say = (code, fallback) => MESSAGES[code] || fallback || t('The phone link could not start.');
 

@@ -6,6 +6,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+// the request of the desktop app, as the app itself makes it (desktop/engine-trust.js)
+const { appRequest } = createRequire(import.meta.url)('../../desktop/engine-trust.js');
 
 export const userData = path.join(os.homedir(), 'Library', 'Application Support', 'StarkLLM');
 export const engineLog = path.join(userData, 'engine.log');
@@ -129,7 +132,6 @@ export function launch(appPath, { out, env = {}, name = 'app', args = [] } = {})
 // calls of the engine as the local user of the app
 export async function session() {
   const secret = read(path.join(userData, 'secret.key')).trim();
-  const key = crypto.createHmac('sha256', secret).update('starkllm-desktop-session').digest('hex');
   const call = async (method, url, { headers = {}, json, form, seconds = 600, raw = false, expect = null } = {}) => {
     const res = await fetch(api + url, { method, headers: { ...headers, ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: form || (json ? JSON.stringify(json) : undefined), signal: AbortSignal.timeout(seconds * 1000) });
     if (expect) return { status: res.status, body: await res.text(), headers: res.headers };
@@ -140,7 +142,9 @@ export async function session() {
     if (value && typeof value === 'object') Object.defineProperty(value, 'responseHeaders', { value: res.headers, enumerable: false });
     return value;
   };
-  const { access_token: token } = await call('POST', '/api/v1/auth/desktop-session', { headers: { 'X-Desktop-Key': key } });
+  const first = await appRequest({ apiUrl: api, secret, path: '/api/v1/auth/desktop-session', timeoutMs: 60000 });
+  if (!first.ok) fail(`POST /api/v1/auth/desktop-session: HTTP ${first.status} ${(await first.text()).slice(0, 300)}`);
+  const { access_token: token } = await first.json();
   const auth = { Authorization: `Bearer ${token}` };
   return {
     call: (method, url, opts = {}) => call(method, url, { ...opts, headers: { ...auth, ...(opts.headers || {}) } }),

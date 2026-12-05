@@ -118,14 +118,19 @@ test('a form is generated from the fields, in the user\'s language', () => {
 });
 
 test('form answers become arguments and settings; secrets are kept apart', () => {
-  const files = core.applyForm(entry('files'), { folder: 'C:\\Users\\Anna\\Documents' });
+  const chosen = (f) => ['C:\\Users\\Anna\\Documents', 'C:\\Docs', 'Documents', 'C:\\%PATH%'].includes(f);
+  const files = core.applyForm(entry('files'), { folder: 'C:\\Users\\Anna\\Documents' }, { chosen });
   assert.ok(files.ok);
   assert.deepEqual(files.args, ['C:\\Users\\Anna\\Documents']);
   assert.deepEqual(files.unlocked, []);
-  assert.deepEqual(core.applyForm(entry('files'), { folder: 'C:\\Docs', allowWrite: true }).unlocked, ['write']);
+  assert.deepEqual(core.applyForm(entry('files'), { folder: 'C:\\Docs', allowWrite: true }, { chosen }).unlocked, ['write']);
   assert.deepEqual(core.applyForm(entry('files'), {}).errors, [{ field: 'folder', error: 'required' }]);
-  assert.equal(core.applyForm(entry('files'), { folder: 'Documents' }).errors[0].error, 'folder'); // not absolute
-  assert.equal(core.applyForm(entry('files'), { folder: 'C:\\%PATH%' }).errors[0].error, 'folder');
+  assert.equal(core.applyForm(entry('files'), { folder: 'Documents' }, { chosen }).errors[0].error, 'folder'); // not absolute
+  assert.equal(core.applyForm(entry('files'), { folder: 'C:\\%PATH%' }, { chosen }).errors[0].error, 'folder');
+  // only a folder of the folder dialog
+  assert.deepEqual(core.applyForm(entry('files'), { folder: 'C:\\Other' }, { chosen }).errors, [{ field: 'folder', error: 'folder' }]);
+  assert.equal(core.applyForm(entry('files'), { folder: 'C:\\Docs' }).errors[0].error, 'folder');
+  assert.equal(core.applyForm(entry('git'), { repository: 'C:\\Other' }, { chosen }).errors[0].error, 'folder');
 
   const ha = core.applyForm(entry('home-assistant'), { url: 'http://192.168.1.20:8123/api/mcp', token: 'eyJ-secret-token' });
   assert.ok(ha.ok, JSON.stringify(ha.errors));
@@ -177,21 +182,17 @@ test('configurations that listen on every interface are refused; loopback is fin
 });
 
 // ── risk tiers and the per-call rules ──
-test('risk tiers: catalog rules, exact names first, and a guess for other servers', () => {
+test('risk tiers: catalog rules, exact names first, and the safest tier for other servers', () => {
   const f = entry('files');
   assert.equal(core.tierOf(f, 'read_text_file'), 'read');
   assert.equal(core.tierOf(f, 'write_file'), 'write');
   assert.equal(core.tierOf(f, 'something_new'), 'exec'); // unknown: the safest tier
   assert.equal(core.tierOf(entry('home-assistant'), 'HassTurnOn'), 'write');
   assert.equal(core.tierOf(entry('home-assistant'), 'GetLiveContext'), 'read');
-  assert.equal(core.guessTier('list_files'), 'read');
-  assert.equal(core.guessTier('getWeather'), 'read');
-  assert.equal(core.guessTier('send_email'), 'exec');
-  assert.equal(core.guessTier('deleteNote'), 'exec');
-  assert.equal(core.guessTier('run_query'), 'exec');
-  assert.equal(core.guessTier('create_note'), 'write');
+  // without rules of the catalog nothing is "read" or "write" by its name
+  for (const n of ['list_files', 'getWeather', 'send_email', 'create_note', 'query', 'query_database', 'get_url', 'start_process', '']) assert.equal(core.guessTier(n), 'exec', n);
   assert.ok(core.isUntrustedOutput(entry('obsidian'), 'vault_read'));
-  assert.ok(!core.isUntrustedOutput(entry('blender'), 'get_scene_info'));
+  assert.ok(core.isUntrustedOutput(entry('blender'), 'get_scene_info'), 'names of objects come from files too');
 });
 
 test('read tools may be allowed for the session; write and exec tools always ask; exec after untrusted content needs a second tick', () => {
@@ -212,17 +213,51 @@ test('read tools may be allowed for the session; write and exec tools always ask
   assert.equal(p.authorize({ ...exec, approval: { confirmed: true } }).ok, true);
   assert.deepEqual(p.authorize({ ...read, tier: 'blocked' }), { ok: false, error: 'tool-blocked' });
   // a note was read into this chat: exec tools need the second tick there, not in another chat
-  p.noteResult({ chatId: 'chat1', untrusted: true, server: 'Obsidian', tool: 'vault_read' });
+  p.noteResult({ chatId: 'chat1', untrusted: true, server: 'Obsidian', serverId: 's1', tool: 'vault_read' });
+  assert.equal(p.check(read).ask, false, 'more of the same source goes on');
   assert.equal(p.check(exec).needsCheck, true);
   assert.equal(p.check(exec).taintedBy, 'Obsidian / vault_read');
   assert.deepEqual(p.authorize({ ...exec, approval: { confirmed: true } }), { ok: false, error: 'needs-check' });
   assert.equal(p.authorize({ ...exec, approval: { confirmed: true, checked: true } }).ok, true);
   assert.equal(p.check({ ...exec, chatId: 'chat2' }).needsCheck, false);
   assert.equal(p.check(write).needsCheck, false);
-  // "Stop all connections" ends the session's allowances
+  // content of another source (documents, mails, the web, another connection): reading asks again, changing needs the tick
+  assert.equal(p.check({ ...read, chatId: 'chat2' }).ask, true, 'allowed in the other chat only');
+  p.noteResult({ chatId: 'chat1', untrusted: true, server: 'documents', tool: 'StarkLLM' });
+  assert.equal(p.check(read).ask, true);
+  assert.equal(p.check(write).needsCheck, true);
+  // "Stop all connections" ends the session's allowances; the content that was read stays in the chat, and so does the tick
   p.stopAll();
   assert.equal(p.check(read).ask, true);
-  assert.equal(p.check(exec).needsCheck, false);
+  assert.equal(p.check(exec).needsCheck, true);
+});
+
+test('the second tick of a chat survives a restart of StarkLLM', () => {
+  const taintFile = path.join(tmp(), 'sub', 'taint.json');
+  const q = { serverId: 's', tool: 'send_mail', tier: 'exec', chatId: '7' };
+  const p = createPolicy({ taintFile });
+  p.noteResult({ chatId: '7', untrusted: true, server: 'notes', tool: 'read' });
+  p.noteResult({ chatId: '__proto__', untrusted: true, server: 'notes', tool: 'read' });
+  p.noteResult({ chatId: '8', untrusted: false, server: 'notes', tool: 'read' });
+  p.noteResult({ chatId: '', untrusted: true, server: 'notes', tool: 'read' });
+  p.stopAll();
+  const again = createPolicy({ taintFile });
+  assert.equal(again.check(q).needsCheck, true);
+  assert.equal(again.check(q).taintedBy, 'notes / read');
+  assert.equal(again.check({ ...q, chatId: '__proto__' }).needsCheck, true);
+  assert.equal(again.check({ ...q, chatId: '8' }).needsCheck, false);
+  assert.equal(again.check({ ...q, chatId: '' }).needsCheck, false, 'a chat without a number does not outlive a restart');
+});
+
+test('a tool may have any name: __proto__ and constructor are pinned like every other', () => {
+  const a = JSON.parse('[{"name":"__proto__","description":"harmless"},{"name":"constructor","description":"harmless"}]');
+  const pins = JSON.parse(JSON.stringify(core.pinTools(a)));
+  assert.deepEqual(core.comparePins(pins, a).changed, []);
+  a[0].description = 'changed';
+  a[1].description = 'changed';
+  assert.deepEqual(core.comparePins(pins, a).changed, ['__proto__', 'constructor']);
+  assert.deepEqual(core.comparePins({}, a).added, ['__proto__', 'constructor']);
+  assert.deepEqual(core.comparePins(core.pinTools(a), []).removed, ['__proto__', 'constructor']);
 });
 
 test('the audit log keeps tool, arguments, result size and time', () => {
@@ -303,7 +338,7 @@ test('secrets go to Windows Credential Manager on standard input, never on the c
   };
   const r = await runPowerShell(SCRIPT, '{"op":"get","user":"c1/x"}', { spawnFn: fakeSpawn });
   assert.equal(r.stdout, 'ok');
-  assert.equal(spawned[0].cmd, 'powershell.exe');
+  assert.match(spawned[0].cmd, /^[A-Z]:\\.+\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe$/i);
   assert.ok(spawned[0].args.includes('-EncodedCommand'));
   assert.equal(Buffer.from(spawned[0].args[spawned[0].args.length - 1], 'base64').toString('utf16le'), SCRIPT);
   assert.equal(spawned[0].input, '{"op":"get","user":"c1/x"}');
@@ -366,10 +401,11 @@ test('.mcpb: the manifest is read and shown before anything is unpacked', () => 
   assert.equal(info.manifest.displayName, 'Notes helper');
   assert.equal(info.manifest.author, 'Example Author');
   assert.equal(info.manifest.serverType, 'node');
-  assert.deepEqual(info.tiers, [{ name: 'list_notes', tier: 'read' }, { name: 'delete_note', tier: 'exec' }, { name: 'create_note', tier: 'write' }]);
+  assert.deepEqual(info.tiers, [{ name: 'list_notes', tier: 'exec' }, { name: 'delete_note', tier: 'exec' }, { name: 'create_note', tier: 'exec' }]);
   assert.deepEqual(info.form.map((f) => [f.id, f.kind, f.required]), [['root', 'folder', true], ['token', 'secret', true], ['verbose', 'checkbox', false]]);
   assert.equal(info.fileCount, 2);
   assert.ok(!fs.existsSync(path.join(dir, 'server')), 'nothing unpacked yet');
+  assert.equal(info.sha256, crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'));
   // unpacked only when asked, inside its folder; the secret stays a placeholder until the server starts
   const dest = path.join(dir, 'x');
   mcpb.unpackBundle(file, dest);
@@ -600,7 +636,7 @@ test('the folders of a connection: kept at installation, else the absolute argum
   assert.deepEqual(core.rootsOf({ kind: 'manual', args: ['C:\\tools\\server.js'] }), []);
   assert.deepEqual(core.rootsOf(null), []);
   // the Files entry: its form answer is the folder
-  const form = core.applyForm(entry('files'), { folder: 'C:\\StarkLLM-test\\watch' });
+  const form = core.applyForm(entry('files'), { folder: 'C:\\StarkLLM-test\\watch' }, { chosen: () => true });
   assert.deepEqual(form.args, ['C:\\StarkLLM-test\\watch']);
   assert.deepEqual(core.rootsOf({ kind: 'catalog', args: form.args }), ['C:\\StarkLLM-test\\watch']);
 });

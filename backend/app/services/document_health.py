@@ -77,6 +77,8 @@ def inspect_docx(path: str) -> Dict:
         if head == OLE_MAGIC:
             out["encrypted"] = True
             return out
+        from app.services import book_formats
+        book_formats.check_office(path, "docx")     # before anything is unpacked
         with zipfile.ZipFile(path) as z:
             xml = z.read("word/document.xml").decode("utf-8", errors="replace")
     except Exception as e:

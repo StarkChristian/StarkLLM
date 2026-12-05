@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Users, Loader, UserPlus, LogOut, Trash2, Check, History, Lock } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
 import { t } from '../i18n';
+import { isolate } from '../utils/bidi';
 import { UI_LOCALE } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
@@ -108,7 +109,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
             <h4>{t('Invitations')}</h4>
             {data.invitations.map((i) => (
               <div key={i.workspace_id} style={row}>
-                <span style={{ flex: 1 }}>{t('{name} invites you to the shared workspace {workspace}.', { name: i.owner, workspace: i.name })}</span>
+                <span style={{ flex: 1 }}>{t('{name} invites you to the shared workspace {workspace}.', { name: isolate(i.owner), workspace: isolate(i.name) })}</span>
                 <button className={styles.saveBtn} onClick={() => call(`/api/v1/household/invitations/${i.workspace_id}/accept`)}>
                   <Check size={14} /> {t('Accept')}
                 </button>
@@ -125,19 +126,19 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
             <div style={row}>
               <strong style={{ flex: 1 }}>{ws.name}</strong>
               {ws.protected && <span style={muted} title={t('The letters of this workspace are encrypted with its own key.')}><Lock size={12} /></span>}
-              <span style={muted}>{ws.role === 'owner' ? t('You are the owner') : t('Owner: {name}', { name: ws.owner })}</span>
+              <span style={muted}>{ws.role === 'owner' ? t('You are the owner') : t('Owner: {name}', { name: isolate(ws.owner) })}</span>
             </div>
             <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0' }}>
               {ws.members.map((m) => (
                 <li key={m.user_id} style={row}>
                   <span style={{ flex: 1 }}>
-                    {m.name} <span style={muted}>
+                    <bdi>{m.name}</bdi> <span style={muted}>
                       · {m.role === 'owner' ? t('Owner') : m.status === 'invited' ? t('Invited') : t('Member')}
                     </span>
                   </span>
                   {ws.role === 'owner' && m.role !== 'owner' && (
                     <button className={styles.cancelBtn} title={m.status === 'invited' ? t('Withdraw the invitation') : t('Remove from the workspace')}
-                      onClick={() => window.confirm(t('Remove {name} from {workspace}? {name} loses access at once.', { name: m.name, workspace: ws.name }))
+                      onClick={() => window.confirm(t('Remove {name} from {workspace}? {name} loses access at once.', { name: isolate(m.name), workspace: isolate(ws.name) }))
                         && call(`/api/v1/household/workspaces/${ws.id}/members/${m.user_id}`, 'DELETE')}>
                       <Trash2 size={14} />
                     </button>
