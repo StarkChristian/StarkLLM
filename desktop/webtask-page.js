@@ -232,6 +232,14 @@ function pageScript() {
     }
     return false;
   };
+  // OneTrust, Cookiebot, Didomi, CookieYes, Complianz, TrustArc, Osano, Iubenda, CookieScript, Cookie Consent, Usercentrics,
+  // consentmanager, Klaro, Borlabs: the id, class or test id of their buttons
+  const TOOL_DECLINE = /onetrust-reject-all-handler|ot-pc-refuse-all-handler|CybotCookiebotDialogBodyButtonDecline|CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll|didomi-notice-disagree-button|didomi-continue-without-agreeing|cky-btn-reject|cmplz-deny|truste-consent-required|osano-cm-den(y|ied)|iubenda-cs-reject-btn|cookiescript_reject|cc-deny|uc-deny-all-button|cmpboxbtnno|cm-btn-decline|cn-decline|brlbs-btn-accept-only-essential|cookie-?(reject|decline|deny|refuse)/i;
+  const TOOL_ACCEPT = /onetrust-accept-btn-handler|accept-recommended-btn-handler|CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll|CybotCookiebotDialogBodyButtonAccept|didomi-notice-agree-button|cky-btn-accept|cmplz-accept|truste-consent-button|osano-cm-accept|iubenda-cs-accept-btn|cookiescript_accept|cc-allow|uc-accept-all-button|cmpboxbtnyes|cm-btn-accept|cn-accept|brlbs-btn-accept-all|cookie-?accept/i;
+  const toolButton = (el) => {
+    const names = `${el.id || ''} ${el.getAttribute('class') || ''} ${el.getAttribute('data-testid') || ''}`;
+    return TOOL_DECLINE.test(names) ? 'decline' : TOOL_ACCEPT.test(names) ? 'accept' : '';
+  };
   // what the rules need to know about the form of an element: inside one, sends it, part of a search, says nothing
   const formOf = (el) => {
     const form = el.form || el.closest('form');
@@ -256,6 +264,8 @@ function pageScript() {
     // only shows something: a tab, a summary, a button that says it opens or closes a part of the page
     if (!sends && tag !== 'a' && (roleOf(el) === 'tab' || tag === 'summary' || el.hasAttribute('aria-expanded'))) out.expands = true;
     if (inConsent(el)) out.consent = true;
+    // a button of a usual consent tool, by the tool's own name for it (its label can be an icon or the site's own words)
+    if (out.consent) { const c = toolButton(el); if (c) out.cookies = c; }
     if (isToggle(el)) out.toggle = true;
     if (canPay(el)) out.pays = true;
     const says = labelOf(el);

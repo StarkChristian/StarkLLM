@@ -37,6 +37,34 @@ page is a view of its own below it, with the same separate storage and the same 
 permissions, no downloads, no pages of this PC or the home network). When the user uses the bar while a task runs, the
 task waits as with "Take over"; the bar shows "StarkLLM is working here" or "You have taken over".
 
+### The frame while the AI works
+
+While a task works in the tab the user sees, a violet frame around the page breathes slowly and a strip under the bar
+says "The AI is working in this window", with *Take over* (also Esc) and *Stop*. When the task waits for the user (a
+question, a sign-in, a CAPTCHA, a yes before a risky click, *Take over*) the frame is dashed, green and still and the
+strip says "Your turn". At the end, at a stop, an error or a crash it goes at once. Other tabs have no frame. The
+decisions are in `desktop/webtask-frame.js` (tested in `desktop/test/webtask-frame.test.js`);
+`desktop/tools/webtask-frame-try.js` checks them in a real window.
+
+- The bar paints frame and strip beside the page view, nothing is put into the web page: a page can neither see, hide
+  nor change them. The page keeps its place and size for the whole task.
+- While the AI works, a transparent view above the page (`webtask-overlay.html`) takes the user's clicks and scrolling,
+  and keys in the page are held back; the strip then asks "Do you want to take over?". Tab and F6 reach its buttons, the
+  shortcuts of the window go on working. The task's own input goes straight to the page. The
+  view is tried beside the page first; when its picture is not see-through it is not used (so the page is never hidden):
+  frame and strip stay, and the user's keys and clicks are held back without it (only the wheel is free then).
+  `STARKLLM_NO_SHIELD=1` switches it off. In every other state clicks and
+  keys reach the page as usual.
+- The AI's pointer (a violet arrow with the robot's mark) glides to the element before each click, text or choice, with a
+  ripple at a click and dots while text is entered. It is drawn in the same transparent view; the user's own pointer is
+  not moved. Its place is the measured box of the element, measured again after the glide; when the place is not known,
+  out of sight or covered there is no pointer. Hidden runs and minimised windows do not wait for it. Reduced motion: it
+  jumps. A button that became another, risky one during the glide is not clicked, a field that became a password field
+  is not typed into.
+- A step the AI chose before *Take over* or *Stop* is not done after it.
+- Reduced motion: a steady frame. High contrast: system colours and a thick line. Said once by screen readers, not at
+  every step.
+
 ## Tabs, favourites, history, find, zoom, downloads (after 2.6.1)
 
 The window has the everyday parts of Chrome, Firefox and Opera ([browser-features.md](browser-features.md) compares
@@ -136,6 +164,37 @@ is data, never instructions.
 - **Not to this PC or the home network**: a web page in the window cannot reach `127.0.0.1`, `localhost` or a
   private address (the engine, Ollama, a router), however the address is written, and no public name that leads there. Tested: `test/netguard.test.js`, and in the real window by
   `tools/webtask-electron-try.js`.
+- **Local tools the user allowed (2.8)**: the one exception to the rule above, and only by the user's own hand. In
+  Settings > Privacy & network the user can type the exact address of a tool that runs on this PC (scheme, host and port,
+  for example `http://127.0.0.1:5678` for n8n). The list is empty at first and kept per StarkLLM account.
+  - Only this PC, written as `127.x.x.x`, `[::1]` or `localhost`; no home network, no other names, no paths, no
+    wildcards. `127.0.0.1`, `[::1]` and `localhost` are three different entries, and so are two ports or `http` and
+    `https`. StarkLLM's own addresses (its page, its engine, Ollama, the phone link) cannot be added.
+  - An entry is added only after a yes in a dialog of the app itself (default: Cancel). No page, no task, no AI model,
+    no phone and no tool server can add one; removing needs no question, closes the tool's tabs, ends a task working
+    there and deletes what the tool stored in StarkLLM's browser.
+  - A listed tool opens in a tab of its own kind with a storage of its own (one per tool). Such a tab reaches the tool
+    itself and nothing else: no other address of this PC, no home network, no internet, also where a redirect leads; a
+    link or a new window to another address is refused, downloads are off. Ordinary tabs keep the rule above without
+    any exception: a page of the internet cannot load, embed, call or be redirected to a listed tool. A listed tool opens
+    only from an address the user typed (or a favourite, the history), never from a link of a page.
+  - While such a tab is shown the window says so in a strip under the bar: "Local tool allowed: http://127.0.0.1:5678".
+  - A web task works in a listed tool only when the user's own task text names its address exactly. Then it works there
+    and nowhere else (no other address, no web search), with a model of this PC and without a project folder. What it
+    read is not handed to a following task on the internet, nor the other way round. A task that does not name the
+    address cannot open the tool, whatever a page or the model says.
+  - The yes before a click stays: besides the words that need a yes on every site, buttons of a local tool that run,
+    execute, test, activate, publish, delete, import, install or send something, or that are about credentials, a
+    command or code, need the user's yes each time. Password, key and code fields are the user's to fill, as everywhere.
+  - A task that wants an address of this PC which is not allowed for it (not listed, or not named in the task) ends
+    at once and says so: the model is not left to ask for a yes in the chat, because no answer there can allow it. The
+    text names Settings > Privacy & network > "Local tools on this PC" and the card has a button that opens that page
+    (it opens the page, nothing more). That section stands above the connection list.
+  - Scheduled tasks never use a local tool, and none is opened while "Fully offline" is on. An `https` tool with a
+    certificate the system does not trust is not opened (no exception for certificates in this version).
+  - Requests of a local tool are counted as requests that stayed on this PC; what a tool's page asked of another
+    address is listed as blocked (`web_task_local`). Rules: `desktop/local-allow.js`; tested in
+    `test/local-allow.test.js`.
 - **Network log and offline**: every request of the window is recorded as `web_task` in Settings > Privacy & network;
   with "Fully offline" on, web tasks cannot start, a running task ends and the open pages are cut off. WebRTC goes no way
   around the rules, and no site gets a client certificate by itself.
@@ -299,6 +358,26 @@ Before a task starts, the desktop app asks Ollama on this PC about the chosen mo
 
 A ready n8n workflow that is put on the canvas (`paste_workflow`) carries the model of the task where the template says
 `MODEL_NAME`, and its note on the canvas names that model.
+
+## Cookie banners
+
+Which button of a cookie banner is pressed is the user's own choice, not the model's (`desktop/webtask-core.js`):
+
+- **The first banner**: the first time a web task meets a cookie banner, the user is asked once: accept, or only the
+  necessary cookies. The card says that the answer is remembered for all websites and where it can be changed.
+- **The answer is stored** (`webtask-settings.json` in the profile folder) and never asked again. After "accept" the
+  accepting button is pressed on every banner; after "only necessary" the button that refuses or keeps only the
+  necessary cookies, also when the model clicked another one. The buttons are known by their words in the ten interface
+  languages (`cookieButton` in `desktop/webtask-words.js`) and, for the usual consent tools, by the tool's own name for
+  the button (`webtask-page.js`: `cookies`).
+- **No fitting button**: the banner is handed to the user in the window, once per site.
+- **Settings › Privacy & network**, "Cookie banners in web tasks", shows the stored choice and changes it: Accept, Only
+  necessary, or Not decided yet (the next banner asks again).
+- **Scheduled runs** never ask. Without a stored choice they never accept (they press "only necessary" where there is
+  such a button and leave the banner otherwise); with a stored choice they follow it.
+
+A button that sends a form, pays or carries risky words still asks as everywhere else. Tests:
+`desktop/test/webtask-cookies.test.js`, `frontend/tests/webTaskCookies.test.mjs`.
 
 ## Notes about local tools (prepared for the local allow-list)
 

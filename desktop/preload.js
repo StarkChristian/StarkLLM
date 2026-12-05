@@ -158,10 +158,19 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     undo: (taskId) => ipcRenderer.invoke('webtask:undo', String(taskId || '')),
     reply: (qid, answer) => ipcRenderer.invoke('webtask:reply', String(qid || ''), {
       ok: Boolean(answer && answer.ok), text: String((answer && answer.text) || ''), remember: Boolean(answer && answer.remember),
+      choice: answer && (answer.choice === 'accept' || answer.choice === 'necessary') ? answer.choice : '',
     }),
+    // the user's choice for cookie banners (Settings): { cookies: 'accept' | 'necessary' | '' (not decided yet) }
+    settings: () => ipcRenderer.invoke('webtask:settings'),
+    setCookies: (value) => ipcRenderer.invoke('webtask:set-cookies', ['accept', 'necessary', ''].includes(value) ? value : 'invalid'),
     // the user's site rules (Settings): { rules: { host: 'allow' | 'block' } }; rule null removes one
     sites: () => ipcRenderer.invoke('webtask:sites'),
     setSiteRule: (host, rule) => ipcRenderer.invoke('webtask:site-rule', String(host || ''), rule === 'allow' || rule === 'block' ? rule : null),
+    // local tools the user allowed (Settings): { origins: [{ origin, added, used }] }. Adding one asks in a dialog of the
+    // app itself; the text is only what the user typed
+    localTools: () => ipcRenderer.invoke('webtask:local-origins'),
+    addLocalTool: (text) => ipcRenderer.invoke('webtask:local-origin-add', String(text || '').slice(0, 200)),
+    removeLocalTool: (origin) => ipcRenderer.invoke('webtask:local-origin-remove', String(origin || '').slice(0, 200)),
     stop: () => ipcRenderer.invoke('webtask:stop'),
     // the user takes over the window and hands it back
     pause: () => ipcRenderer.invoke('webtask:pause'),
