@@ -187,6 +187,8 @@ def _sha256(path: str) -> str:
 class _Model:
     def __init__(self, folder: str):
         import numpy as np
+        from app.core import onnx_quiet
+        onnx_quiet.quiet()
         import onnxruntime as ort
         from tokenizers import Tokenizer
 
