@@ -116,8 +116,8 @@ const EXTRA = [
 ];
 
 const results = [];
-// A11Y_CONTRAST_PENDING=light,doodle,flowers: the colour contrast of these themes is reported but does not fail the
-// check (their fix is on the branch fix261/theme; drop the variable once it is merged).
+// A11Y_CONTRAST_PENDING=<theme,...>: the colour contrast of these themes is reported but does not fail the check
+// (for a theme still being worked on locally; CI sets no exception).
 const PENDING = (process.env.A11Y_CONTRAST_PENDING || '').split(',').filter(Boolean);
 const pending = [];
 const errors = [];

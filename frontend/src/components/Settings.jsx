@@ -1087,7 +1087,7 @@ print(response.choices[0].message.content)`;
 
               <div className={styles.formGroup}>
                 <label className={styles.label}>{t('Configured Servers (Local Only)')}</label>
-                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #333', fontSize: '0.88rem' }}>
+                <div className={styles.serverBox}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong>{t('StarkLLM Builtin (In-Process)')}</strong>
                     <span className="badge badge-success" style={{ fontSize: '0.75rem' }}>{t('CONNECTED (READ-ONLY)')}</span>
