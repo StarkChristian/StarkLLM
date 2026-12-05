@@ -150,16 +150,31 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       folder: opts && opts.folder ? String(opts.folder) : '',
       // a task with a project folder uses the browser only when the user switched the web task on too
       browser: Boolean(opts && opts.browser),
+      // the user was told that the model is small and goes on with it
+      smallOk: Boolean(opts && opts.smallOk),
     }),
+    // how the installed models suit web tasks ({ fits: { name: 'good' | 'limited' | 'unsuitable' | '' } }), and for one
+    // model a stronger one that is already on this PC ({ fit, stronger }); nothing is downloaded
+    modelFits: (models) => ipcRenderer.invoke('webtask:model-fits', (Array.isArray(models) ? models : []).slice(0, 40).map((m) => String(m || '').slice(0, 200))),
+    modelAdvice: (model) => ipcRenderer.invoke('webtask:model-advice', String(model || '').slice(0, 200)),
     // the terminal: the project folder (chosen in the folder dialog), and undoing the file changes of the last task
     chooseFolder: () => ipcRenderer.invoke('webtask:choose-folder'),
     undo: (taskId) => ipcRenderer.invoke('webtask:undo', String(taskId || '')),
     reply: (qid, answer) => ipcRenderer.invoke('webtask:reply', String(qid || ''), {
       ok: Boolean(answer && answer.ok), text: String((answer && answer.text) || ''), remember: Boolean(answer && answer.remember),
+      choice: answer && (answer.choice === 'accept' || answer.choice === 'necessary') ? answer.choice : '',
     }),
+    // the user's choice for cookie banners (Settings): { cookies: 'accept' | 'necessary' | '' (not decided yet) }
+    settings: () => ipcRenderer.invoke('webtask:settings'),
+    setCookies: (value) => ipcRenderer.invoke('webtask:set-cookies', ['accept', 'necessary', ''].includes(value) ? value : 'invalid'),
     // the user's site rules (Settings): { rules: { host: 'allow' | 'block' } }; rule null removes one
     sites: () => ipcRenderer.invoke('webtask:sites'),
     setSiteRule: (host, rule) => ipcRenderer.invoke('webtask:site-rule', String(host || ''), rule === 'allow' || rule === 'block' ? rule : null),
+    // local tools the user allowed (Settings): { origins: [{ origin, added, used }] }. Adding one asks in a dialog of the
+    // app itself; the text is only what the user typed
+    localTools: () => ipcRenderer.invoke('webtask:local-origins'),
+    addLocalTool: (text) => ipcRenderer.invoke('webtask:local-origin-add', String(text || '').slice(0, 200)),
+    removeLocalTool: (origin) => ipcRenderer.invoke('webtask:local-origin-remove', String(origin || '').slice(0, 200)),
     stop: () => ipcRenderer.invoke('webtask:stop'),
     // the user takes over the window and hands it back
     pause: () => ipcRenderer.invoke('webtask:pause'),

@@ -73,6 +73,10 @@ function isPeriod(label) {
 // The whole label of a button that declines cookies. Only inside a cookie banner (webtask-page.js, consent): elsewhere
 // "Reject" can refuse an offer or an invitation.
 const DECLINE = new Set([
+  // the usual consent tools (OneTrust, Cookiebot, Usercentrics, Didomi, CookieYes, Complianz, TrustArc, Iubenda, Osano)
+  'Deny', 'Deny all', 'Disagree', 'Disagree and close', 'Do not accept', 'Do not consent', 'Reject non-essential', 'Reject optional cookies', 'Required only', 'Strictly necessary only', 'Functional only', 'Use necessary cookies only',
+  'Verweigern', 'Nicht zustimmen', 'Ablehnen und schließen', 'Nicht zustimmen und schließen', 'Nur funktionale', 'Nur funktionale Cookies', 'Nur technisch notwendige', 'Optionale ablehnen',
+  'Denegar', 'No aceptar', 'Rechazar y cerrar', 'Solo funcionales', 'Refuser et fermer', 'Ne pas accepter', 'Fonctionnels uniquement', 'Nega', 'Non accetto', 'Rifiuta e chiudi', 'Solo funzionali', 'Kabul etme', 'Reddet ve kapat', 'Yalnızca zorunlu',
   'Reject', 'Reject all', 'Reject all cookies', 'Decline', 'Decline all', 'Refuse all', 'Only necessary', 'Necessary only', 'Necessary cookies only', 'Only necessary cookies', 'Use necessary cookies only', 'Essential only', 'Essential cookies only', 'Accept only necessary', 'Continue without accepting',
   'Ablehnen', 'Alle ablehnen', 'Alles ablehnen', 'Alle Cookies ablehnen', 'Nur notwendige', 'Nur notwendige Cookies', 'Nur erforderliche', 'Nur erforderliche Cookies', 'Nur essenzielle', 'Nur essenzielle Cookies', 'Nur notwendige akzeptieren', 'Nur notwendige Cookies akzeptieren', 'Nur notwendige Cookies verwenden', 'Weiter ohne Einwilligung', 'Ohne Einwilligung fortfahren',
   'Rechazar', 'Rechazar todo', 'Rechazar todas', 'Rechazar cookies', 'Rechazar todas las cookies', 'Solo necesarias', 'Solo las necesarias', 'Solo cookies necesarias', 'Continuar sin aceptar',
@@ -85,6 +89,47 @@ const DECLINE = new Set([
   '拒否', '拒否する', 'すべて拒否', 'すべて拒否する', '全て拒否', 'すべての Cookie を拒否', '必要なもののみ', '必要な Cookie のみ', '必須 Cookie のみ', '同意しない',
 ].map(tight));
 const isDecline = (label) => DECLINE.has(tight(label));
+
+// ── Cookie banners: which kind of button (the user's setting decides which one is pressed, webtask-core.js) ──
+// Only inside a cookie banner (webtask-page.js, consent). 'decline': refuses, or only the necessary cookies; 'accept':
+// agrees to more than those; '': neither (settings, a link to the policy, saving a selection).
+const edge = (list) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${list.join('|')})(?![\\p{L}\\p{N}])`, 'u');
+const ACCEPT_LATIN = edge(['accept\\p{L}*', 'agree\\p{L}*', 'allow\\p{L}*', 'consent\\p{L}*', 'got it', 'understood', 'i understand', 'ok', 'okay', 'yes',
+  'akzeptier\\p{L}*', 'annehmen', 'zustimm\\p{L}*', 'stimme zu', 'einverstanden', 'erlaub\\p{L}*', 'zulassen', 'verstanden', 'einwillig\\p{L}*', 'ja',
+  'acept\\p{L}*', 'permit\\p{L}*', 'consient\\p{L}*', 'de acuerdo', 'entendido', 'si', 'sí',
+  'accepte\\p{L}*', 'autoris\\p{L}*', "j'accepte", "d'accord", 'compris', 'oui',
+  'accett\\p{L}*', 'acconsent\\p{L}*', 'consent\\p{L}*', 'ho capito', 'va bene', 'sì',
+  'kabul\\p{L}*', 'izin ver\\p{L}*', 'onayl\\p{L}*', 'anladim', 'tamam', 'evet']);
+const NOT_LATIN = edge(['not', "don't", 'do not', 'without', 'no', 'non', 'nicht', 'ohne', 'kein\\p{L}*', 'sin', 'sans', 'ne', 'pas', 'senza', 'etme\\p{L}*', 'etmiyorum', 'olmadan', 'hayir']);
+const NEEDED_LATIN = edge(['necessary', 'essential', 'required', 'functional', 'notwendig\\p{L}*', 'erforderlich\\p{L}*', 'essenziell\\p{L}*', 'essentiell\\p{L}*', 'funktional\\p{L}*',
+  'necesari\\p{L}*', 'esencial\\p{L}*', 'nécessaire\\p{L}*', 'essentiel\\p{L}*', 'necessar\\p{L}*', 'essenzial\\p{L}*', 'gerekli', 'zorunlu']);
+const REJECT_LATIN = edge(['reject\\p{L}*', 'declin\\p{L}*', 'refuse\\p{L}*', 'deny', 'disagree\\p{L}*', 'ablehnen', 'lehne ab', 'verweigern', 'rechaz\\p{L}*', 'denegar', 'refus\\p{L}*', 'rifiut\\p{L}*', 'nega', 'reddet\\p{L}*']);
+// more than the necessary ones: "all", or a kind of cookie that is not necessary
+const MORE_LATIN = edge(['all', 'alle', 'alles', 'todo', 'todas', 'todos', 'tout', 'tous', 'toutes', 'tutto', 'tutti', 'tutte', 'tüm', 'tümünü', 'hepsi\\p{L}*', 'marketing', 'analytics', 'statisti\\p{L}*', 'selection', 'auswahl']);
+const ACCEPT_ALEF = [words(['\u0642\u0628\u0648\u0644', '\u0623\u0642\u0628\u0644', '\u0645\u0648\u0627\u0641\u0642', '\u0623\u0648\u0627\u0641\u0642', '\u0645\u0648\u0627\u0641\u0642\u0629', '\u0627\u0644\u0633\u0645\u0627\u062d', '\u0633\u0645\u0627\u062d', '\u062d\u0633\u0646\u0627', '\u0641\u0647\u0645\u062a']), words(['\u067e\u0630\u06cc\u0631\u0641\u062a\u0646', '\u0645\u06cc\u200c\u067e\u0630\u06cc\u0631\u0645', '\u067e\u0630\u06cc\u0631\u0634', '\u0642\u0628\u0648\u0644', '\u0645\u0648\u0627\u0641\u0642\u0645', '\u0645\u0648\u0627\u0641\u0642\u062a', '\u0627\u062c\u0627\u0632\u0647', '\u0628\u0627\u0634\u0647', '\u0645\u062a\u0648\u062c\u0647 \u0634\u062f\u0645', '\u062a\u0623\u06cc\u06cc\u062f'])];
+const NOT_ALEF = [words(['\u0644\u0627', '\u0639\u062f\u0645', '\u0628\u062f\u0648\u0646', '\u0631\u0641\u0636', '\u0627\u0631\u0641\u0636']), words(['\u0646\u0645\u06cc\u200c\u067e\u0630\u06cc\u0631\u0645', '\u0646\u067e\u0630\u06cc\u0631\u0641\u062a\u0646', '\u0639\u062f\u0645', '\u0628\u062f\u0648\u0646', '\u0631\u062f', '\u0645\u062e\u0627\u0644\u0641\u0645'])];
+const NEEDED_ALEF = [words(['\u0636\u0631\u0648\u0631\u064a', '\u0627\u0644\u0636\u0631\u0648\u0631\u064a\u0629', '\u0636\u0631\u0648\u0631\u064a\u0629', '\u0627\u0644\u0644\u0627\u0632\u0645\u0629', '\u0627\u0644\u0623\u0633\u0627\u0633\u064a\u0629'], AR_PREFIX), words(['\u0636\u0631\u0648\u0631\u06cc', '\u0644\u0627\u0632\u0645', '\u0627\u0644\u0632\u0627\u0645\u06cc'])];
+const REJECT_ALEF = [words(['\u0631\u0641\u0636', '\u0627\u0631\u0641\u0636', '\u0644\u0627 \u0623\u0648\u0627\u0641\u0642']), words(['\u0631\u062f', '\u0646\u067e\u0630\u06cc\u0631\u0641\u062a\u0646', '\u0646\u0645\u06cc\u200c\u067e\u0630\u06cc\u0631\u0645', '\u0645\u062e\u0627\u0644\u0641\u0645'])];
+const ACCEPT_CJK = ['接受', '同意', '允许', '允許', '好的', '知道了', '确定', '確定', '許可', '承諾', '受け入れ', '了解', 'はい'].map(tight);
+const NOT_CJK = ['不', '拒', 'ない', 'しません', 'せず'].map(tight);
+const NEEDED_CJK = ['必要', '必需', '必須'].map(tight);
+const REJECT_CJK = ['拒绝', '拒絕', '不同意', '不接受', '拒否', '同意しない', '許可しない'].map(tight);
+const has = (label, latin, alef, cjk) => {
+  const f = fold(label);
+  const t = tight(label);
+  return latin.test(f) || alef.some((re) => re.test(f)) || cjk.some((w) => t.includes(w));
+};
+function cookieButton(label) {
+  if (isDecline(label)) return 'decline';
+  const accepts = has(label, ACCEPT_LATIN, ACCEPT_ALEF, ACCEPT_CJK);
+  const not = has(label, NOT_LATIN, NOT_ALEF, NOT_CJK);
+  const needed = has(label, NEEDED_LATIN, NEEDED_ALEF, NEEDED_CJK);
+  const more = MORE_LATIN.test(fold(label)) || /全部|所有|すべて|全て/.test(String(label || ''));
+  if (needed && !more) return 'decline';
+  if (has(label, REJECT_LATIN, REJECT_ALEF, REJECT_CJK) && !accepts) return 'decline';
+  if (accepts && not) return more || needed ? '' : 'decline';
+  return accepts ? 'accept' : '';
+}
 
 // Whole labels, without signs around them ("Continue \u2192"). Inside a longer label they mean too many things.
 const whole = (s) => tight(s).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
@@ -153,4 +198,4 @@ function isOptIn(text) {
   return Boolean(l) && (OPTIN_WORD.test(l) || OPTIN_PART.some((w) => l.includes(w)) || OPTIN_ALEF.some((re) => re.test(l)));
 }
 
-module.exports = { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, agreementOf, isOptIn };
+module.exports = { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn };

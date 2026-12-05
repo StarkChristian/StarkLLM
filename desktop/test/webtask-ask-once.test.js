@@ -139,7 +139,8 @@ test('the terms box is handed over to the user and never ticked by StarkLLM', as
   assert.deepEqual(r.asked[0].extra, { how: 'agree' });
   assert.deepEqual(r.steps.map((s) => s.action), ['user']);
   assert.match(r.llm.seen[1], /user's own step/);
-  assert.match(r.llm.seen[2], /Never click it/);
+  // the same click again: the loop guard (same step, same page) or the box rule stops it; either way it is not pressed
+  assert.match(r.llm.seen[2], /Never click it|It was not done again/);
   assert.equal(r.result.status, 'done');
 });
 
