@@ -32,6 +32,8 @@
   "You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.": "لديك الإصدار {current}. يستطيع StarkLLM تنزيله وتثبيته الآن؛ ويمكنك مواصلة العمل أثناء التنزيل. ستبقى محادثاتك ومستنداتك، ويتم نسخ قاعدة البيانات احتياطيًا أولًا.",
   "Download and install": "تنزيل وتثبيت",
   "The update could not be downloaded.": "تعذّر تنزيل التحديث.",
+  "The database could not be backed up, so the update was not installed.": "تعذّر نسخ قاعدة البيانات احتياطيًا، لذلك لم يُثبَّت التحديث.",
+  "{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with \"Check for updates\".": "{error}\n\nيواصل StarkLLM العمل بالإصدار {current}؛ ولم تتغير محادثاتك ومستنداتك. تأكد من وجود مساحة خالية كافية على القرص، ثم حاول مجددًا عبر «التحقق من وجود تحديثات».",
   "{error}\n\nYou can install it from the download page instead.": "{error}\n\nيمكنك تثبيته من صفحة التنزيل بدلًا من ذلك.",
   "Close": "إغلاق",
   "StarkLLM {version} is ready to install.": "StarkLLM {version} جاهز للتثبيت.",
