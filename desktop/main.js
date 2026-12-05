@@ -247,7 +247,19 @@ function initApp() {
     return { ok: true };
   });
   registerPhoneLinkHandlers();
-  webtask.register(ipcMain, { fromApp, log: logLine, confirm });
+  // StarkLLM's own ports on this PC (its page, its engine, the phone link): never a "local tool" of the browser window
+  const ownPorts = () => {
+    const ports = [];
+    for (const address of [APP_URL, apiUrl()]) {
+      try { const u = new URL(address); ports.push(Number(u.port) || (u.protocol === 'https:' ? 443 : 80)); } catch (e) { /* no address yet */ }
+    }
+    try {
+      const s = phoneLink ? phoneLink.status() : null;
+      if (s) ports.push(Number(s.port) || 0, Number(s.direct && s.direct.port) || 0);
+    } catch (e) { /* the phone link is off */ }
+    return ports.filter(Boolean);
+  };
+  webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
   // commands of a web task end with StarkLLM; the browser window's lists are written
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); });
   registerProtectionHandlers();

@@ -401,9 +401,10 @@ function accountAfter({ account = '', session = '' }, { user = '', token = '' })
 }
 
 // The height of the bar above the page: tabs, address bar, the favourites bar when shown, the find row when open.
-const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40 };
-function topHeight({ favouritesBar = false, find = false } = {}) {
-  return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0);
+// local: the strip of a tab that shows a local tool the user allowed ("Local tool allowed: …")
+const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40, local: 28 };
+function topHeight({ favouritesBar = false, find = false, local = false } = {}) {
+  return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0) + (local ? HEIGHTS.local : 0);
 }
 
 module.exports = {

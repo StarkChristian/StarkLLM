@@ -292,5 +292,21 @@
   "Make StarkLLM less private?": "StarkLLM daha az gizli olsun mu?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM, açtığınız özellikler için interneti yeniden kullanabilir: web araması, web görevleri, güncellemeler, model indirmeleri ve telefon bağlantısı.",
   "Stay private": "Gizli kal",
-  "Allow connections": "Bağlantılara izin ver"
+  "Allow connections": "Bağlantılara izin ver",
+  "The AI is working in this window": "Yapay zekâ bu pencerede çalışıyor",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "Lütfen burada tıklamayın ve yazmayın. Kendiniz bir şey yapmak isterseniz “Devral”ı seçin.",
+  "Do you want to take over?": "Devralmak ister misiniz?",
+  "The AI is still working. Your click or key did not reach the page.": "Yapay zekâ hâlâ çalışıyor. Tıklamanız veya tuşunuz sayfaya ulaşmadı.",
+  "Your turn": "Sıra sizde",
+  "The AI is waiting. Hand the window back when you are done.": "Yapay zekâ bekliyor. İşiniz bitince pencereyi geri verin.",
+  "The AI is waiting for you. What it needs is in the chat.": "Yapay zekâ sizi bekliyor. Neye ihtiyacı olduğu sohbette yazıyor.",
+  "Go to the chat": "Sohbete git",
+  "Take over": "Devral",
+  "Stop": "Durdur",
+  "Hand back to StarkLLM": "StarkLLM’e geri ver",
+  "Local tool allowed: {origin}": "İzin verilen yerel araç: {origin}",
+  "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Ayarlar’da izin verdiğiniz, bu bilgisayardaki bir araç. Bu sekme yalnızca bu adrese ulaşır, başka hiçbir yere ulaşmaz.",
+  "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Bu sekme yalnızca {origin} yerel aracı içindir. Başka adresler bu sekmede açılmaz.",
+  "Allow this local tool for StarkLLM's browser?": "Bu yerel araca StarkLLM’in tarayıcısı için izin verilsin mi?",
+  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "StarkLLM’in tarayıcısı bu bilgisayardaki bu adresi açabilecek ve yapay zekâ modeli, bu adresi anan bir görevde orada çalışabilecek. Orada bir şeyleri değiştirebilir, silebilir ve bu aracın başlatabildiği şeyleri başlatabilir; StarkLLM böyle bir tıklamadan önce size sorar. Yalnızca kendi çalıştırdığınız araçları ekleyin."
 }
