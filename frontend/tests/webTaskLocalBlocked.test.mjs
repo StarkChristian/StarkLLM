@@ -35,7 +35,7 @@ test('the text is in every language, with the address and the names of the page 
     const text = d[KEY];
     assert.ok(text && text !== KEY, code);
     for (const part of ['{address}', '{page}', '{section}']) assert.ok(text.includes(part), `${code} ${part}`);
-    assert.ok(!/[?؟？]/.test(text), `${code}: no question`);
+    assert.ok(!/[?\u061F\uFF1F]/.test(text), `${code}: no question`);
     assert.ok(d['Privacy & network'] && d['Local tools on this PC'] && d['Open Settings'], code);
   }
 });
