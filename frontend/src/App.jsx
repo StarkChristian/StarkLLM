@@ -13,6 +13,8 @@ import Settings from './components/Settings';
 import ErrorBoundary from './components/ErrorBoundary';
 import DialogBox from './components/DialogBox';
 import DocumentManager from './components/DocumentManager';
+import MorningBrief from './components/MorningBrief';
+import DueNotifier from './components/DueNotifier';
 import MemoryManager from './components/MemoryManager';
 import { parseMemoryHeader, memorySources } from './utils/memory';
 import GlobalSearch from './components/GlobalSearch';
@@ -1837,6 +1839,9 @@ export default function App() {
       {/* the top bar with the privacy switch, above every page */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
       <PrivacyBar token={token} level={privacyLevel} />
+      {/* the morning brief (once a day, optional) and the due-date notice (off by default), owner 29 Nov */}
+      <MorningBrief token={token} onOpenDocuments={activeWorkspace ? () => setShowDocManager(true) : null} />
+      <DueNotifier token={token} />
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (

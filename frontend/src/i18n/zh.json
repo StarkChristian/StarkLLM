@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "无法保存状态。",
   "Letter status": "信件状态",
   "Remove due date": "移除到期日",
-  "With a due date": "有到期日"
+  "With a due date": "有到期日",
+  "{count} due today": "{count} 今天到期",
+  "{count} due tomorrow": "{count} 明天到期",
+  "Letters with a due date": "有到期日的信件",
+  "Morning brief": "晨间简报",
+  "Overdue ({count})": "已逾期（{count}）",
+  "Due soon ({count})": "即将到期（{count}）",
+  "New documents ({count})": "新文档（{count}）",
+  "Open my documents": "打开我的文档",
+  "Unfinished tasks ({count})": "未完成的任务（{count}）",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "在这台电脑上生成。您可以在“设置 > 晨间简报”中关闭简报。",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "每天第一次启动时：已逾期或即将到期的信件、新文档和未完成的任务。根据您为信件设定的状态，在这台电脑上生成。",
+  "Show the morning brief": "显示晨间简报",
+  "Desktop notification for due dates": "到期日桌面通知",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "有已逾期、今天或明天到期的信件时，每天通知一次。通知中不显示任何信件的名称。"
 }

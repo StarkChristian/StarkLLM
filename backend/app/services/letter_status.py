@@ -88,3 +88,39 @@ def of_user(db, user_id: int) -> list:
                         models.LetterStatus.document_id.in_(list(kb))).all())
         out += [{**as_dict(r), "filename": kb[r.document_id], "workspace_id": None} for r in rows]
     return sorted(out, key=lambda s: (s["due_date"] or "9999-99-99", s["scope"], s["document_id"]))
+
+
+SOON_DAYS = 3
+
+
+def is_open(mark: dict) -> bool:
+    """A due day that still matters: not paid, not replied."""
+    return bool(mark.get("due_date")) and mark.get("status") not in ("paid", "replied")
+
+
+def morning_brief(db, user_id: int, today: date, since=None, soon_days: int = SOON_DAYS) -> dict:
+    """The morning brief of the app (owner 29 Nov), computed on this PC: overdue and soon due letters (from the
+    letter status), documents added since the last brief, and unfinished tasks of meetings. Names only, no text."""
+    from datetime import datetime, timedelta
+    marks = [m for m in of_user(db, user_id) if is_open(m)]
+    day, until = today.isoformat(), (today + timedelta(days=soon_days)).isoformat()
+    overdue = [m for m in marks if m["due_date"] < day]
+    due = [m for m in marks if day <= m["due_date"] <= until]
+    since = since or (datetime.utcnow() - timedelta(days=1))
+    docs = (db.query(models.Document.id, models.Document.filename, models.Document.workspace_id, models.Document.created_at)
+            .join(models.Workspace, models.Document.workspace_id == models.Workspace.id)
+            .filter(household.ws_visible(user_id), models.Document.created_at >= since)
+            .order_by(models.Document.created_at.desc()).all())
+    tasks = (db.query(models.MeetingTask)
+             .filter(models.MeetingTask.user_id == user_id, models.MeetingTask.done == 0)
+             .order_by(models.MeetingTask.due_date.is_(None), models.MeetingTask.due_date, models.MeetingTask.id).all())
+    return {
+        "today": day,
+        "overdue": overdue,
+        "due": due,
+        "new_documents": {"count": len(docs), "items": [
+            {"id": d[0], "filename": d[1], "workspace_id": d[2], "created_at": d[3].isoformat() if d[3] else None}
+            for d in docs[:5]]},
+        "unfinished_tasks": {"count": len(tasks), "items": [
+            {"id": t.id, "text": t.text, "due_date": t.due_date, "document_id": t.document_id} for t in tasks[:5]]},
+    }

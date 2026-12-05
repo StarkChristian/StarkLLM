@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "Durum kaydedilemedi.",
   "Letter status": "Mektup durumu",
   "Remove due date": "Son tarihi kaldır",
-  "With a due date": "Son tarihi olanlar"
+  "With a due date": "Son tarihi olanlar",
+  "{count} due today": "{count} bugün son gün",
+  "{count} due tomorrow": "{count} yarın son gün",
+  "Letters with a due date": "Son tarihi olan mektuplar",
+  "Morning brief": "Sabah özeti",
+  "Overdue ({count})": "Gecikmiş ({count})",
+  "Due soon ({count})": "Yakında son gün ({count})",
+  "New documents ({count})": "Yeni belgeler ({count})",
+  "Open my documents": "Belgelerimi aç",
+  "Unfinished tasks ({count})": "Bitmemiş görevler ({count})",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "Bu bilgisayarda hazırlandı. Özeti Ayarlar, Sabah özeti bölümünden kapatabilirsiniz.",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "Günün ilk açılışında: son tarihi geçmiş veya yaklaşan mektuplar, yeni belgeler ve bitmemiş görevler. Mektuplarınıza verdiğiniz durumdan bu bilgisayarda hazırlanır.",
+  "Show the morning brief": "Sabah özetini göster",
+  "Desktop notification for due dates": "Son tarihler için masaüstü bildirimi",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "Son tarihi geçmiş, bugün ya da yarın olan mektuplar olduğunda günde bir kez. Bildirim hiçbir mektubun adını vermez."
 }

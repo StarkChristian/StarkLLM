@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "ステータスを保存できませんでした。",
   "Letter status": "手紙のステータス",
   "Remove due date": "期限を削除",
-  "With a due date": "期限あり"
+  "With a due date": "期限あり",
+  "{count} due today": "今日が期限：{count}",
+  "{count} due tomorrow": "明日が期限：{count}",
+  "Letters with a due date": "期限のある手紙",
+  "Morning brief": "朝のまとめ",
+  "Overdue ({count})": "期限切れ（{count}）",
+  "Due soon ({count})": "まもなく期限（{count}）",
+  "New documents ({count})": "新しい文書（{count}）",
+  "Open my documents": "マイ文書を開く",
+  "Unfinished tasks ({count})": "未完了のタスク（{count}）",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "この PC で作成しました。設定の「朝のまとめ」でオフにできます。",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "その日最初の起動時に：期限切れまたはまもなく期限の手紙、新しい文書、未完了のタスク。手紙に付けたステータスをもとに、この PC で作成します。",
+  "Show the morning brief": "朝のまとめを表示",
+  "Desktop notification for due dates": "期限のデスクトップ通知",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "期限切れ、今日または明日が期限の手紙があるとき、1 日 1 回通知します。通知に手紙の名前は表示されません。"
 }

@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "Le statut n'a pas pu être enregistré.",
   "Letter status": "Statut du courrier",
   "Remove due date": "Supprimer l'échéance",
-  "With a due date": "Avec une échéance"
+  "With a due date": "Avec une échéance",
+  "{count} due today": "{count} à régler aujourd'hui",
+  "{count} due tomorrow": "{count} à régler demain",
+  "Letters with a due date": "Courriers avec une échéance",
+  "Morning brief": "Point du matin",
+  "Overdue ({count})": "En retard ({count})",
+  "Due soon ({count})": "Bientôt à régler ({count})",
+  "New documents ({count})": "Nouveaux documents ({count})",
+  "Open my documents": "Ouvrir mes documents",
+  "Unfinished tasks ({count})": "Tâches non terminées ({count})",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "Préparé sur ce PC. Vous pouvez désactiver le point dans Réglages, Point du matin.",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "Au premier démarrage de la journée : courriers en retard ou bientôt à régler, nouveaux documents et tâches non terminées. Préparé sur ce PC à partir du statut que vous avez donné à vos courriers.",
+  "Show the morning brief": "Afficher le point du matin",
+  "Desktop notification for due dates": "Notification de bureau pour les échéances",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "Une fois par jour lorsque des courriers sont en retard ou à régler aujourd'hui ou demain. La notification ne nomme aucun courrier."
 }

@@ -151,6 +151,15 @@ function initApp() {
   applyOffline();
   updater = createUpdater({ app, dialog, shell, net, autoUpdater, getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
+  // The due-date notice of the page (Settings > Morning brief, off by default): only the app's own page, short texts
+  ipcMain.on('desktop:notify', (event, title, body) => {
+    if (!fromAppPage(event)) return;
+    try {
+      if (Notification.isSupported()) new Notification({ title: String(title || 'StarkLLM').slice(0, 120), body: String(body || '').slice(0, 240) }).show();
+    } catch (e) {
+      // a missing notification must not matter
+    }
+  });
   // The web UI tells the desktop app which language the user chose (Settings > Language), for dialogs and the tray menu
   ipcMain.on('desktop:set-language', (event, code) => {
     if (!fromAppPage(event) || !i18n.supported(code) || i18n.supported(code) === i18n.language()) return;

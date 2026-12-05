@@ -1,6 +1,7 @@
 """Reply letters from the inbox (services/reply_letters.py) and the user's details for them.
 
 GET/PUT /letters/profile   the user's name and address, protected at rest, on this PC only
+GET     /letters/brief     the morning brief: due and overdue letters, new documents, unfinished tasks
 GET     /letters/status    the letters the user marked replied, waiting or paid, or gave a due day
 PUT     /letters/status/{scope}/{id}   mark one (services/letter_status.py)
 POST    /letters/draft     a draft reply to one letter of the inbox, to edit, export or copy
@@ -67,6 +68,22 @@ def put_status(scope: str, document_id: int, body: StatusIn, db: Session = Depen
     db.commit()
     return letter_status.as_dict(row) if row else {"scope": scope, "document_id": document_id, "status": None,
                                                     "due_date": None}
+
+
+@router.get("/brief")
+def get_brief(today: Optional[str] = None, since: Optional[str] = None, db: Session = Depends(get_db),
+              current_user: models.User = Depends(get_current_user)):
+    """The morning brief: overdue and soon due letters, new documents since `since` (UTC, ISO; else the last day) and
+    unfinished tasks. `today` is the day on the user's PC (yyyy-mm-dd). Computed here; nothing leaves the PC."""
+    from datetime import datetime, timezone
+    try:
+        day = date.fromisoformat(today) if today else date.today()
+        after = datetime.fromisoformat(since) if since else None
+        if after is not None and after.tzinfo is not None:
+            after = after.astimezone(timezone.utc).replace(tzinfo=None)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="today is yyyy-mm-dd, since an ISO time.")
+    return letter_status.morning_brief(db, current_user.id, day, since=after)
 
 
 def profile_of(db: Session, user_id: int) -> dict:

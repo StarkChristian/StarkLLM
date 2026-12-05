@@ -1,0 +1,95 @@
+.card {
+  margin: 10px 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary, var(--bg-hover));
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.head h2 {
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+.today {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.close {
+  margin-inline-start: auto;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.part {
+  min-width: 180px;
+  flex: 1;
+}
+
+.part h3 {
+  font-size: 0.8rem;
+  margin: 0 0 4px;
+  color: var(--text-secondary);
+}
+
+.part ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.part li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.overdue {
+  color: var(--danger) !important;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.link {
+  background: transparent;
+  border: none;
+  padding: 4px 0 0;
+  color: var(--accent-bright);
+  cursor: pointer;
+  font: inherit;
+}
+
+.note {
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}

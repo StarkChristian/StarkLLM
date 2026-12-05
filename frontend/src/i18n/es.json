@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "No se pudo guardar el estado.",
   "Letter status": "Estado de la carta",
   "Remove due date": "Quitar la fecha de vencimiento",
-  "With a due date": "Con fecha de vencimiento"
+  "With a due date": "Con fecha de vencimiento",
+  "{count} due today": "{count} vencen hoy",
+  "{count} due tomorrow": "{count} vencen mañana",
+  "Letters with a due date": "Cartas con fecha de vencimiento",
+  "Morning brief": "Resumen matinal",
+  "Overdue ({count})": "Vencidas ({count})",
+  "Due soon ({count})": "Vencen pronto ({count})",
+  "New documents ({count})": "Documentos nuevos ({count})",
+  "Open my documents": "Abrir mis documentos",
+  "Unfinished tasks ({count})": "Tareas pendientes ({count})",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "Hecho en este PC. Puede desactivar el resumen en Ajustes, Resumen matinal.",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "Al primer inicio del día: cartas vencidas o que vencen pronto, documentos nuevos y tareas pendientes. Se hace en este PC a partir del estado que dio a sus cartas.",
+  "Show the morning brief": "Mostrar el resumen matinal",
+  "Desktop notification for due dates": "Notificación de escritorio para fechas de vencimiento",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "Una vez al día cuando hay cartas vencidas o que vencen hoy o mañana. La notificación no nombra ninguna carta."
 }

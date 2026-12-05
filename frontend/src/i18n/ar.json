@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "تعذّر حفظ الحالة.",
   "Letter status": "حالة الرسالة",
   "Remove due date": "إزالة تاريخ الاستحقاق",
-  "With a due date": "لها تاريخ استحقاق"
+  "With a due date": "لها تاريخ استحقاق",
+  "{count} due today": "{count} مستحقة اليوم",
+  "{count} due tomorrow": "{count} مستحقة غدًا",
+  "Letters with a due date": "رسائل لها تاريخ استحقاق",
+  "Morning brief": "موجز الصباح",
+  "Overdue ({count})": "متأخرة ({count})",
+  "Due soon ({count})": "مستحقة قريبًا ({count})",
+  "New documents ({count})": "مستندات جديدة ({count})",
+  "Open my documents": "فتح مستنداتي",
+  "Unfinished tasks ({count})": "مهام غير منجزة ({count})",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "أُعدّ على هذا الحاسوب. يمكنك إيقاف الموجز من الإعدادات، موجز الصباح.",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "عند أول تشغيل في اليوم: الرسائل المتأخرة أو المستحقة قريبًا، والمستندات الجديدة، والمهام غير المنجزة. يُعدّ على هذا الحاسوب من الحالة التي أعطيتها لرسائلك.",
+  "Show the morning brief": "عرض موجز الصباح",
+  "Desktop notification for due dates": "إشعار على سطح المكتب لتواريخ الاستحقاق",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "مرة في اليوم عندما تكون رسائل متأخرة أو مستحقة اليوم أو غدًا. لا يذكر الإشعار اسم أي رسالة."
 }

@@ -2237,5 +2237,19 @@
   "The status could not be saved.": "وضعیت ذخیره نشد.",
   "Letter status": "وضعیت نامه",
   "Remove due date": "حذف مهلت",
-  "With a due date": "دارای مهلت"
+  "With a due date": "دارای مهلت",
+  "{count} due today": "{count} مهلتش امروز است",
+  "{count} due tomorrow": "{count} مهلتش فردا است",
+  "Letters with a due date": "نامه‌های دارای مهلت",
+  "Morning brief": "خلاصهٔ صبح",
+  "Overdue ({count})": "گذشته از مهلت ({count})",
+  "Due soon ({count})": "مهلت نزدیک ({count})",
+  "New documents ({count})": "سندهای تازه ({count})",
+  "Open my documents": "باز کردن سندهای من",
+  "Unfinished tasks ({count})": "کارهای ناتمام ({count})",
+  "Made on this PC. You can turn the brief off in Settings, Morning brief.": "روی همین رایانه ساخته شد. می‌توانید خلاصه را در تنظیمات، خلاصهٔ صبح خاموش کنید.",
+  "At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.": "در نخستین اجرای هر روز: نامه‌هایی که مهلتشان گذشته یا نزدیک است، سندهای تازه و کارهای ناتمام. روی همین رایانه از وضعیتی که به نامه‌هایتان داده‌اید ساخته می‌شود.",
+  "Show the morning brief": "نمایش خلاصهٔ صبح",
+  "Desktop notification for due dates": "اعلان دسکتاپ برای مهلت‌ها",
+  "Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.": "روزی یک بار، وقتی مهلت نامه‌هایی گذشته یا امروز یا فردا است. اعلان نام هیچ نامه‌ای را نمی‌آورد."
 }
