@@ -25,7 +25,8 @@ export function reduceWebTask(state, e) {
     case 'answer':
       return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
     case 'error':
-      return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [] };
+      // stop: why the task ended, in parts ({ why: 'loop' | 'blocked', ... }), when the desktop app knows it
+      return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [], ...(e.stop && typeof e.stop === 'object' ? { stop: e.stop } : {}) };
     case 'stopped':
       return { ...state, status: 'stopped', ask: null, paused: false, files: e.files || state.files || [] };
     case 'window-closed':
@@ -92,6 +93,36 @@ export const chatTitleOf = (text) => String(text || '').replace(/\s+/g, ' ').tri
 const desktopWebTask = () => (typeof window !== 'undefined' && window.starkllmDesktop && window.starkllmDesktop.webTask) || null;
 export const webTaskBridge = () => { const b = desktopWebTask(); return b && b.available !== false ? b : null; };
 export const webTasksOffHere = () => { const b = desktopWebTask(); return Boolean(b && b.available === false); };
+
+// What the desktop app knows about a model for web tasks: { fit: 'good' | 'limited' | 'unsuitable' | '', stronger }.
+// stronger: a model that is already on this PC and suits web tasks better ('' when there is none). Asked once a minute
+// per model at most; an older desktop app, or one that fails, knows nothing.
+const ADVICE_FOR_MS = 60 * 1000;
+const adviceCache = new Map();
+export function modelAdviceOf(bridge, model, now = Date.now()) {
+  const name = String(model || '').trim();
+  const nothing = { fit: '', stronger: '' };
+  if (!name || !bridge || typeof bridge.modelAdvice !== 'function') return Promise.resolve(nothing);
+  const had = adviceCache.get(name);
+  if (had && now - had.at < ADVICE_FOR_MS) return had.advice;
+  const advice = Promise.resolve().then(() => bridge.modelAdvice(name)).then((r) => {
+    const fit = r && ['good', 'limited', 'unsuitable'].includes(r.fit) ? r.fit : '';
+    const stronger = r && typeof r.stronger === 'string' && r.stronger !== name ? r.stronger.slice(0, 200) : '';
+    return { fit, stronger: fit === 'limited' || fit === 'unsuitable' ? stronger : '' };
+  }).catch(() => nothing);
+  adviceCache.set(name, { at: now, advice });
+  if (adviceCache.size > 50) adviceCache.delete(adviceCache.keys().next().value);
+  return advice;
+}
+
+// After a web task that stopped or was not finished: may the card offer "Retry with {model}"? Only for a web task
+// (not a task in a project folder) that has its text, and only with a stronger model that is already on this PC.
+export function retryModelOf(task, advice) {
+  if (!task || task.folder || !String(task.fullTask || task.task || '').trim()) return '';
+  if (task.status !== 'error' && task.status !== 'stopped') return '';
+  const stronger = advice && typeof advice.stronger === 'string' ? advice.stronger : '';
+  return stronger && stronger !== task.model ? stronger : '';
+}
 
 // Where a question goes: 'task' (the web task / terminal of the desktop app) or 'chat'. Only the switches above the
 // message box decide it, nothing left over from an earlier task (2.7.0 rc1 §50: questions went on to the task runner

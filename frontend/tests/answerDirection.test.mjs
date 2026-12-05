@@ -348,3 +348,11 @@ test('long mixed text is rendered in a moment', () => {
     }
   }
 });
+
+// the iOS app ports this rule (StarkCore/AnswerDirection.swift) and checks itself against fixtures/answerDirection.json:
+// the file must be what the rule gives today (made again as fixtures/answerDirectionCases.mjs says)
+test('the shared cases of the iOS port are those of this rule', async () => {
+  const { json } = await import('./fixtures/answerDirectionCases.mjs');
+  const file = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'answerDirection.json'), 'utf8');
+  assert.equal(file, json(), 'fixtures/answerDirection.json is out of date: make it again (fixtures/answerDirectionCases.mjs)');
+});

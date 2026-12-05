@@ -294,5 +294,21 @@
   "Make StarkLLM less private?": "هل تريد جعل StarkLLM أقل خصوصية؟",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "سيتمكن StarkLLM عندها من استخدام الإنترنت من جديد للميزات التي فعّلتها: البحث على الويب، مهام الويب، التحديثات، تنزيل النماذج وربط الهاتف.",
   "Stay private": "البقاء في الوضع الخاص",
-  "Allow connections": "السماح بالاتصالات"
+  "Allow connections": "السماح بالاتصالات",
+  "The AI is working in this window": "الذكاء الاصطناعي يعمل في هذه النافذة",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "يُرجى عدم النقر أو الكتابة هنا. إذا أردت القيام بشيء بنفسك، فاختر «تولَّ الأمر».",
+  "Do you want to take over?": "هل تريد تولّي الأمر؟",
+  "The AI is still working. Your click or key did not reach the page.": "لا يزال الذكاء الاصطناعي يعمل. لم تصل نقرتك أو ضغطتك إلى الصفحة.",
+  "Your turn": "دورك الآن",
+  "The AI is waiting. Hand the window back when you are done.": "الذكاء الاصطناعي ينتظر. أعد النافذة عندما تنتهي.",
+  "The AI is waiting for you. What it needs is in the chat.": "الذكاء الاصطناعي في انتظارك. ما يحتاجه مكتوب في المحادثة.",
+  "Go to the chat": "الانتقال إلى المحادثة",
+  "Take over": "تولَّ الأمر",
+  "Stop": "إيقاف",
+  "Hand back to StarkLLM": "إعادة التحكم إلى StarkLLM",
+  "Local tool allowed: {origin}": "أداة محلية مسموح بها: {origin}",
+  "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "أداة على هذا الكمبيوتر سمحتَ بها في الإعدادات. تصل علامة التبويب هذه إلى هذا العنوان فقط، ولا شيء غيره.",
+  "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "علامة التبويب هذه مخصصة للأداة المحلية {origin} فقط. لا تُفتح فيها عناوين أخرى.",
+  "Allow this local tool for StarkLLM's browser?": "هل تريد السماح بهذه الأداة المحلية لمتصفح StarkLLM؟",
+  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "سيتمكن متصفح StarkLLM من فتح هذا العنوان على هذا الكمبيوتر، ويمكن لنموذج الذكاء الاصطناعي أن يعمل هناك في مهمة تذكر هذا العنوان. يستطيع هناك تغيير أشياء وحذفها وتشغيل ما تستطيع هذه الأداة تشغيله؛ ويسألك StarkLLM قبل نقرة كهذه. أضف فقط الأدوات التي تشغّلها بنفسك."
 }

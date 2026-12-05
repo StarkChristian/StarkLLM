@@ -294,5 +294,21 @@
   "Make StarkLLM less private?": "StarkLLM のプライバシーを弱めますか?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM は、オンにした機能のためにまたインターネットを使えるようになります: Web 検索、Web タスク、更新、モデルのダウンロード、スマートフォン連携。",
   "Stay private": "このままにする",
-  "Allow connections": "接続を許可する"
+  "Allow connections": "接続を許可する",
+  "The AI is working in this window": "AI がこのウィンドウで作業中です",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "ここではクリックや入力をしないでください。ご自分で操作する場合は「引き継ぐ」を選んでください。",
+  "Do you want to take over?": "引き継ぎますか？",
+  "The AI is still working. Your click or key did not reach the page.": "AI はまだ作業中です。クリックやキー入力はページに届いていません。",
+  "Your turn": "あなたの番です",
+  "The AI is waiting. Hand the window back when you are done.": "AI は待っています。終わったらウィンドウを戻してください。",
+  "The AI is waiting for you. What it needs is in the chat.": "AI があなたを待っています。必要なことはチャットに書かれています。",
+  "Go to the chat": "チャットへ移動",
+  "Take over": "引き継ぐ",
+  "Stop": "停止",
+  "Hand back to StarkLLM": "StarkLLM に戻す",
+  "Local tool allowed: {origin}": "許可されたローカルツール: {origin}",
+  "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "設定で許可した、この PC 上のツールです。このタブはこのアドレスにのみ接続し、ほかには接続しません。",
+  "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "このタブはローカルツール {origin} 専用です。ほかのアドレスはこのタブでは開きません。",
+  "Allow this local tool for StarkLLM's browser?": "このローカルツールを StarkLLM のブラウザーに許可しますか？",
+  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "StarkLLM のブラウザーがこの PC 上のこのアドレスを開けるようになり、AI モデルはこのアドレスを挙げたタスクでそこで作業できます。そこでは内容の変更や削除、このツールが開始できるものの開始ができます。そのようなクリックの前に StarkLLM が確認します。ご自身で動かしているツールだけを追加してください。"
 }

@@ -99,6 +99,19 @@ class Message(Base):
     chat = relationship("Chat", back_populates="messages")
 
 
+class SideQuestion(Base):
+    """A side question asked beside a chat about a selected piece of text (services/side_question.py): what was
+    selected, where, the question and the answer. Not a message of the chat; deleted with it."""
+    __tablename__ = "side_questions"
+    id = Column(Integer, primary_key=True, index=True)
+    chat_id = Column(Integer, ForeignKey("chats.id"), index=True)
+    selection = Column(ProtectedText("side_questions.selection"))
+    source = Column(ProtectedText("side_questions.source"), nullable=True)   # "answer", or a file name with its page
+    question = Column(ProtectedText("side_questions.question"))
+    answer = Column(ProtectedText("side_questions.answer"))
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 # Workspace document status constants
 class DocStatus:
     UPLOADING  = "uploading"

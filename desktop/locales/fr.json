@@ -294,5 +294,21 @@
   "Make StarkLLM less private?": "Rendre StarkLLM moins privé ?",
   "StarkLLM may then use the internet again for the features you turned on: web search, web tasks, updates, model downloads and the phone link.": "StarkLLM pourra alors de nouveau utiliser Internet pour les fonctions que vous avez activées : recherche web, tâches web, mises à jour, téléchargements de modèles et liaison avec le téléphone.",
   "Stay private": "Rester privé",
-  "Allow connections": "Autoriser les connexions"
+  "Allow connections": "Autoriser les connexions",
+  "The AI is working in this window": "L’IA travaille dans cette fenêtre",
+  "Please do not click or type here. If you want to do something yourself, choose “Take over”.": "Merci de ne pas cliquer ni taper ici. Pour agir vous-même, choisissez « Reprendre la main ».",
+  "Do you want to take over?": "Voulez-vous reprendre la main ?",
+  "The AI is still working. Your click or key did not reach the page.": "L’IA travaille encore. Votre clic ou votre touche n’a pas atteint la page.",
+  "Your turn": "À vous",
+  "The AI is waiting. Hand the window back when you are done.": "L’IA attend. Rendez la fenêtre quand vous avez terminé.",
+  "The AI is waiting for you. What it needs is in the chat.": "L’IA vous attend. Ce dont elle a besoin est indiqué dans le chat.",
+  "Go to the chat": "Aller au chat",
+  "Take over": "Reprendre la main",
+  "Stop": "Arrêter",
+  "Hand back to StarkLLM": "Rendre la main à StarkLLM",
+  "Local tool allowed: {origin}": "Outil local autorisé : {origin}",
+  "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "Un outil de ce PC que vous avez autorisé dans les Paramètres. Cet onglet n’atteint que cette adresse, rien d’autre.",
+  "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "Cet onglet est réservé à l’outil local {origin}. Les autres adresses n’y sont pas ouvertes.",
+  "Allow this local tool for StarkLLM's browser?": "Autoriser cet outil local pour le navigateur de StarkLLM ?",
+  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Le navigateur de StarkLLM pourra ouvrir cette adresse sur ce PC, et le modèle d’IA pourra y travailler dans une tâche qui la nomme. Il peut y modifier et supprimer des choses et lancer ce que cet outil peut lancer ; StarkLLM vous demande avant un tel clic. N’ajoutez que des outils que vous faites fonctionner vous-même."
 }

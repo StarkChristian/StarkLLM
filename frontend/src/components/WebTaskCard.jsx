@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat } from 'lucide-react';
+import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
-import { webTaskErrorText } from '../utils/webTaskText';
+import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
+import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
 import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
@@ -10,36 +11,6 @@ import { ruleInWords } from '../utils/scheduleWords';
 // A web task in the chat (docs/web-tasks.md): StarkLLM works in its own browser window; here the user sees each
 // step, answers its questions, allows or refuses a risky click, and does a sign-in, a payment or a CAPTCHA in the
 // window before pressing "Continue".
-
-function stepText(s) {
-  const d = s.detail || '';
-  switch (s.action) {
-    case 'open': return t('Opened {page}', { page: d });
-    case 'search': return t('Searched for “{words}”', { words: d });
-    case 'click': return t('Clicked {element}', { element: d });
-    case 'type': return t('Typed {text}', { text: d });
-    case 'select': return t('Chose {option}', { option: d });
-    case 'scroll': return d === 'up' ? t('Scrolled up') : t('Scrolled down');
-    case 'back': return t('Went back');
-    case 'paste': return t('Put the ready workflow “{name}” on the canvas', { name: d });
-    case 'read': return t('Read the page {page}', { page: d });
-    case 'asked': return t('Asked you: {question}', { question: d });
-    case 'refused': return t('Not done: you did not allow it');
-    case 'changed': return t('Not done: {file} changed meanwhile', { file: d });
-    case 'secretanswer': return t('Not passed on: your answer looks like a card number, an account number or a code');
-    case 'user': return t('A step for you in the window');
-    case 'problem': return t('Did not work: {reason}', { reason: webTaskErrorText(d) });
-    case 'blocked': return t('Not opened: {site} (site rules)', { site: d });
-    case 'list': return t('Listed {folder}', { folder: d });
-    case 'readfile': return t('Read {file}', { file: d });
-    case 'edit': return t('Changed {file}', { file: d });
-    case 'create': return t('Created {file}', { file: d });
-    case 'command': return t('Ran {command}', { command: d });
-    case 'cmdblocked': return t('Not run, StarkLLM does not run such commands: {command}', { command: d });
-    case 'secret': return t('Not read or changed, it may hold secrets: {file}', { file: d });
-    default: return d;
-  }
-}
 
 // what a step of the terminal shows when it is opened: the output of a command or the change of a file
 function StepDetails({ s }) {
@@ -177,6 +148,22 @@ function AskBox({ ask, onReply }) {
       </div>
     );
   }
+  if (ask.kind === 'cookies') {
+    return (
+      <div className={`${styles.ask} ${styles.askHandoff}`} role="alert">
+        <ShieldAlert size={18} />
+        <div className={styles.askBody}>
+          <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
+          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
+          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.')}</p>}
+          <div className={styles.askButtons}>
+            <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
+            <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true, choice: 'necessary' })}>{t('Only necessary')}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (ask.kind === 'handoff') {
     const captcha = ask.text === 'captcha';
     return (
@@ -186,6 +173,10 @@ function AskBox({ ask, onReply }) {
           <p>
             {captcha
               ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
+              : ask.text === 'cookies'
+              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
+              : x.how === 'agree'
+              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })
               : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
@@ -262,13 +253,24 @@ export function smallModel(name) {
   return Boolean(m && parseFloat(m[1]) < 14);
 }
 
-export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule }) {
+export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onRetryWith, onOpenLocalTools }) {
   const running = task.status === 'starting' || task.status === 'running';
   const [saved, setSaved] = useState('');
   const [taskSaved, setTaskSaved] = useState('');
   const [undone, setUndone] = useState('');
   const [stepsOpen, setStepsOpen] = useState(false);
   const files = task.files || [];
+  // a web task that stopped or was not finished: the user can go on in the window, or try again with a stronger model
+  // that is already on this PC (the desktop app names it; nothing is downloaded)
+  const ended = (task.status === 'error' || task.status === 'stopped') && !task.folder;
+  const [advice, setAdvice] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (!ended || !onRetryWith || !task.model) return undefined;
+    modelAdviceOf(webTaskBridge(), task.model).then((a) => { if (live) setAdvice(a); });
+    return () => { live = false; };
+  }, [ended, task.model, Boolean(onRetryWith)]);
+  const retryModel = onRetryWith ? retryModelOf(task, advice) : '';
   const undo = async () => {
     setUndone('working');
     const ok = await onUndo(task.taskId);
@@ -330,7 +332,15 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
         </details>
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
-      {task.error && <p className={styles.error} role="alert">{webTaskErrorText(task.error)}</p>}
+      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
+      {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
+        // it only opens the page where the user can allow a tool; nothing is allowed from the chat
+        <div className={styles.saveRow}>
+          <button type="button" className={styles.secondary} onClick={onOpenLocalTools}>
+            <Settings size={14} /> {t('Open Settings')}
+          </button>
+        </div>
+      )}
       {task.status === 'done' && onSavePage && webPage && (
         <div className={styles.saveRow}>
           <button type="button" className={styles.secondary} onClick={save} disabled={saved === 'saving' || saved === 'saved'}>
@@ -365,7 +375,21 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
           <RepeatForm onSchedule={onSchedule} task={task.fullTask || task.task} />
         </div>
       )}
-      {task.status === 'error' && smallModel(task.model) && (
+      {ended && ((onShowWindow && webPage) || retryModel) && (
+        <div className={styles.saveRow}>
+          {onShowWindow && webPage && (
+            <button type="button" className={styles.secondary} onClick={onShowWindow}>
+              <Hand size={14} /> {t('Continue yourself in the window')}
+            </button>
+          )}
+          {retryModel && (
+            <button type="button" className={styles.secondary} onClick={() => onRetryWith(task, retryModel)}>
+              <Repeat size={14} /> {t('Retry with {model}', { model: retryModel })}
+            </button>
+          )}
+        </div>
+      )}
+      {task.status === 'error' && smallModel(task.model) && !retryModel && (
         // measured (docs/web-tasks.md): 7B models finish few web tasks, 14B and larger finish them
         <p className={styles.hint}>{t('Web tasks work much better with a larger local model (14B or more, for example qwen3:14b).')}</p>
       )}
