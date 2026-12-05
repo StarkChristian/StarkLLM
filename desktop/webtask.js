@@ -22,6 +22,7 @@ const { engineBase } = require('./native-engine');
 const path = require('path');
 const { spawn, execFile } = require('child_process');
 const { runTask } = require('./webtask-core');
+const { readSettings, writeCookies } = require('./webtask-settings');
 const { taskLanguage } = require('./task-language');
 const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
@@ -1332,6 +1333,9 @@ function electronBrowser(getWindow = null, signal = null) {
   };
 }
 
+// The user's settings for web tasks (webtask-settings.js): what is chosen on a cookie banner
+const settingsFile = () => path.join(app.getPath('userData'), 'webtask-settings.json');
+
 // The user's site rules (Settings > Privacy & network): { "host": "allow" | "block" }, kept in the profile folder.
 function rulesFile() {
   return path.join(app.getPath('userData'), 'webtask-sites.json');
@@ -1573,7 +1577,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow, signal), llm: ollamaChat(s.model, current),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
-      maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile,
+      maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, cookies: readSettings(settingsFile(), fs).cookies,
     });
     result = { status: r.status, answer: r.answer || r.error || '', url };
   } catch (e) {
@@ -1763,7 +1767,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
       terminal, browserOn, offline, localTool: local, model: profile,
       // the notes and ready workflows of a known tool (webtask-knowledge.js) only at the address the user allowed for this task
-      localAllowed: local ? { origins: [local], model: where.cloud ? '' : model } : null })
+      localAllowed: local ? { origins: [local], model: where.cloud ? '' : model } : null,
+      cookies: readSettings(settingsFile(), fs).cookies, saveCookies: (choice) => { writeCookies(settingsFile(), fs, choice); } })
       .then((r) => { lastTaskPrivate = Boolean(terminal || (r && r.private)); lastTaskLocal = local; })
       .catch((e) => send({ type: 'error', text: e.message }))
       .finally(() => {
@@ -1806,7 +1811,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     }
     nativeQuestions.delete(id);
     pending.delete(id);
-    resolve({ ok, text: String(answer.text || '').slice(0, 1000), remember: ok && Boolean(answer.remember) });
+    // choice: the answer to the question about a cookie banner
+    resolve({ ok, text: String(answer.text || '').slice(0, 1000), remember: ok && Boolean(answer.remember), choice: ok && (answer.choice === 'accept' || answer.choice === 'necessary') ? answer.choice : '' });
     sendBar(); // the AI goes on
     return { ok: true };
   }));
@@ -1882,6 +1888,11 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     const ok = writeRule(host, rule === 'allow' || rule === 'block' ? rule : null);
     return ok ? { ok: true, rules: readRules() } : { error: 'invalid' };
   }));
+
+  // Settings: the user's choice for cookie banners ('accept' | 'necessary' | '' = not decided, ask at the next banner);
+  // it holds from the next task on
+  ipcMain.handle('webtask:settings', allowed(async () => readSettings(settingsFile(), fs)));
+  ipcMain.handle('webtask:set-cookies', allowed(async (_event, value) => writeCookies(settingsFile(), fs, typeof value === 'string' ? value : 'invalid') || { error: 'invalid' }));
 
   // Settings: the local tools the user allowed. Adding one: the address is checked, then the main process asks in a
   // dialog of its own; only that yes counts. Removing needs no question.
