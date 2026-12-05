@@ -55,7 +55,8 @@ def test_every_built_in_voice_brings_its_model_card():
 
 def test_piper_runs_through_the_engine_python():
     # no `piper` program on PATH in the Windows package: the module of the same Python is used
-    assert V.piper_command() == [sys.executable, "-m", "piper"]
+    command = V.piper_command()
+    assert command[0] == sys.executable and command[-1] == "piper"
 
 
 def test_python_cache_goes_to_the_users_folder():

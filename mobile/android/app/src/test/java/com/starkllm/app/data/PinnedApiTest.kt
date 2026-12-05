@@ -50,6 +50,24 @@ class PinnedApiTest {
     }
 
     @Test
+    fun theCalendarGoesWithEachRequestUnlessItIsByLanguage() = runBlocking {
+        var choice = CalendarChoice.AUTO
+        val api = StarkApi(listOf("127.0.0.1"), server.port, pin, "TOKEN", calendar = { choice })
+        val sent = CalendarChoice.entries.map {
+            choice = it
+            reply("[]")
+            api.workspaces()
+            server.takeRequest().headers[CalendarChoice.HEADER]
+        }
+        assertEquals(listOf(null, "gregory", "persian", "islamic-umalqura"), sent)
+        // a question too
+        choice = CalendarChoice.GREGORY
+        reply("Yes", 200, "X-Chat-ID" to "42")
+        api.ask(ChatRequest(workspaceId = 3, message = "When?")) {}
+        assertEquals("gregory", server.takeRequest().headers[CalendarChoice.HEADER])
+    }
+
+    @Test
     fun anotherCertificateIsRefusedBeforeAnythingIsSent() = runBlocking {
         reply("[]")
         val other = Pinning.fingerprintOf(HeldCertificate.Builder().build().certificate)

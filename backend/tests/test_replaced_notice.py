@@ -93,6 +93,7 @@ def chat(monkeypatch):
     prompts, reply, broken = [], {"text": "The new bill says 196,30 Euro."}, {"on": False}
     monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
     monkeypatch.setattr(rag_service, "bridge_query", lambda *a, **k: None)
+    monkeypatch.setattr("app.core.netguard.model_host", lambda *a, **k: "")   # the model runs on this PC (asked for a phone)
     monkeypatch.setattr("app.services.llm_service.llm_service.generate_embeddings", lambda *a, **k: [1.0, 0.0])
 
     def model(m, messages, stream=False, *a, **k):

@@ -1,4 +1,5 @@
 import os
+import shutil
 import tempfile
 import traceback
 import logging
@@ -8,6 +9,7 @@ from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.db import models
 from app.services import dictation
+from app.services import vault
 from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language
 from pydantic import BaseModel
 from typing import Optional
@@ -176,8 +178,9 @@ def forget_languages(ui_language: Optional[str] = None, db: Session = Depends(ge
     return dictation.summary(dictation.read_profile(db, current_user.id), ui_language)
 
 @router.post("/synthesize")
-async def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
-    temp_audio_path = tempfile.mktemp(suffix=".wav")
+def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
+    fd, temp_audio_path = tempfile.mkstemp(suffix=".wav", dir=vault.temp_dir())
+    os.close(fd)
     try:
         voice_service.synthesize(req.text, temp_audio_path, req.voice or (voice_for_language(req.language) if req.language else None))
         mark_ai_generated(temp_audio_path)

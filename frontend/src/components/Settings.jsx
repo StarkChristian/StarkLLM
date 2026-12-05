@@ -24,6 +24,7 @@ import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/mode
 import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
+import { engineText } from '../utils/engineTexts';
 import { t, language, setLanguage } from '../i18n';
 import { languageName } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
@@ -83,9 +84,10 @@ const isEmbeddingModel = (m) => /embed/i.test(m);
 
 const FONT_SIZES = [['small', t('Small')], ['medium', t('Medium')], ['large', t('Large')]];
 
-export default function Settings({ token, username, activeWorkspace, currentModel, section }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
+  const [exampleKey, setExampleKey] = useState(false);
   // Only in the desktop app (preload.js): starts the same update check as the tray menu.
   const desktop = typeof window !== 'undefined' ? window.starkllmDesktop : undefined;
   const [updateState, setUpdateState] = useState('');
@@ -108,11 +110,13 @@ export default function Settings({ token, username, activeWorkspace, currentMode
   useEffect(() => {
     fetch('/api/v1/version')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && d.version && setAppVersion(d.version))
+      .then((d) => { if (d && d.version) { setAppVersion(d.version); setExampleKey(d.own_key === false); } })
       .catch(() => {});
   }, []);
   // Account
   const [newPassword, setNewPassword] = useState('');
+  const [currentPw, setCurrentPw] = useState('');
+  const [hasPassword, setHasPassword] = useState(true);   // the "local" account has none until one is chosen here
   const [confirmPw, setConfirmPw] = useState('');
   const [pwMsg, setPwMsg] = useState(null);
   const [pwLoading, setPwLoading] = useState(false);
@@ -158,6 +162,7 @@ print(response.choices[0].message.content)`;
       .then(res => res.json())
       .then(data => {
         setIsAdmin(data.is_admin !== false);
+        setHasPassword(data.has_password !== false);
         if (data.profile_context) setProfileContext(data.profile_context);
         if (data.custom_instructions) setCustomInstructions(data.custom_instructions);
         
@@ -425,15 +430,21 @@ print(response.choices[0].message.content)`;
       const res = await fetch('/api/v1/auth/change-password', {
         method: 'POST',
         headers: getHeaders(),
-        body: JSON.stringify({ new_password: newPassword })
+        body: JSON.stringify({ new_password: newPassword, current_password: currentPw })
       });
       if (res.ok) {
+        // the sessions of before have ended (other windows sign in again); this window gets a new one
+        const data = await res.json().catch(() => ({}));
+        if (data.access_token && onSession) onSession(data.access_token);
+        setHasPassword(true);
+        setCurrentPw('');
         setPwMsg({ type: 'success', text: t('Password changed successfully!') });
         setNewPassword('');
         setConfirmPw('');
       } else {
         const err = await res.json().catch(() => ({}));
-        setPwMsg({ type: 'error', text: err.detail || t('Failed to change password.') });
+        setPwMsg({ type: 'error', text: err.detail === 'The current password is not correct.'
+          ? t('The current password is not correct.') : (engineText(err.detail) || t('Failed to change password.')) });
       }
     } catch {
       setPwMsg({ type: 'error', text: t('Network error. Please try again.') });
@@ -500,10 +511,15 @@ print(response.choices[0].message.content)`;
                 <User size={18} />
                 <h2>{t('Account Settings')}</h2>
               </div>
+              {exampleKey && (
+                <div className={`${styles.msg} ${styles.msgError}`} role="alert">
+                  {t('This StarkLLM runs with the published example key (SECRET_KEY). Set a key of your own before you keep personal documents in it.')}
+                </div>
+              )}
 
               <div className={styles.formGroup}>
                 <label className={styles.label}>{t('Username')}</label>
-                <div className={styles.staticField}>{username || '—'}</div>
+                <div className={styles.staticField}>{username ? <bdi>{username}</bdi> : '—'}</div>
                 <p className={styles.hint}>{t('Your username cannot be changed after registration.')}</p>
               </div>
 
@@ -514,6 +530,21 @@ print(response.choices[0].message.content)`;
                   <Shield size={15} />
                   {t('Change Password')}
                 </div>
+
+                {hasPassword && (
+                  <div className={styles.formGroup}>
+                    <label className={styles.label} htmlFor="set-field-0">{t('Current Password')}</label>
+                    <input id="set-field-0"
+                      type="password"
+                      className="input-field"
+                      placeholder={t('Enter your current password')}
+                      value={currentPw}
+                      onChange={e => setCurrentPw(e.target.value)}
+                      autoComplete="current-password"
+                      required
+                    />
+                  </div>
+                )}
 
                 <div className={styles.formGroup}>
                   <label className={styles.label} htmlFor="set-field-1">{t('New Password')}</label>

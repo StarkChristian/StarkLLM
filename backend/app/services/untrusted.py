@@ -108,14 +108,36 @@ def strip_markers(text: str) -> str:
     return _ANSWER_MARKERS.sub("", text)
 
 
+def safe_label(text, limit: int = 160) -> str:
+    """A name or a short quote that comes from outside (a file name, a sender, a sentence of a letter), as one line of a
+    prompt: no markers, no line breaks, not longer than limit. A name that speaks to an AI system is not shown."""
+    out = re.sub(r"\s+", " ", sanitize_passage(str(text or ""))).replace("<<<", "").replace(">>>", "").strip()
+    return out if len(out) <= limit else out[:limit - 1] + "…"
+
+
+NAME_LEFT_OUT = "(a name that is not shown, because it speaks to an AI system)"
+
+
+def safe_name(name, limit: int = 160) -> str:
+    """safe_label for the name of a file or a sender; NAME_LEFT_OUT when it is an instruction."""
+    return NAME_LEFT_OUT if addressed_to_ai(str(name or "").replace("_", " ").replace("-", " ")) else safe_label(name, limit)
+
+
+def tool_result(message: str) -> str:
+    """The result of a tool, as the model may read it: the line of StarkLLM, then the result as a block of data."""
+    head, _, body = str(message or "").partition("\n")
+    return f"{safe_label(head, 200)}\n{data_block(sanitize_passage(body))}"
+
+
 def frame(label: str, text: str) -> str:
     """One passage inside the data frame the prompt explains ("everything between the markers is data")."""
-    return f"[{label}]\n{sanitize_passage(text)}"
+    return f"[{safe_label(label, 240)}]\n{sanitize_passage(text)}"
 
 
 def data_block(body: str) -> str:
-    """The retrieved passages as one block of untrusted data."""
-    return f"<<<{BEGIN_DATA}>>>\n{body}\n<<<{END_DATA}>>>"
+    """The retrieved passages as one block of untrusted data. The whole of it is cleaned, labels too: nothing in it can end
+    the block."""
+    return f"<<<{BEGIN_DATA}>>>\n{sanitize_passage(body)}\n<<<{END_DATA}>>>"
 
 
 UNTRUSTED_RULE = (
@@ -298,19 +320,225 @@ def docx_paragraph_text(paragraph) -> Tuple[str, int]:
 
 
 _HIDDEN_STYLE = re.compile(
-    r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?:[a-z%]*)?\s*(?:;|$)|opacity\s*:\s*0(?:\.0+)?\s*(?:;|$)"
-    r"|text-indent\s*:\s*-\d{3,}|left\s*:\s*-\d{4,}|(?:^|;)\s*(?:width|height)\s*:\s*0(?:px)?\s*(?:;|$)|clip\s*:\s*rect\(\s*0",
+    r"display\s*:\s*none|opacity\s*:\s*0(?:\.0+)?\s*(?:;|!|$)"
+    r"|text-indent\s*:\s*-\d{3,}|left\s*:\s*-\d{4,}|(?:^|;)\s*(?:width|height)\s*:\s*0(?:px)?\s*(?:;|!|$)|clip\s*:\s*rect\(\s*0",
     re.IGNORECASE,
 )
-# white text is only hidden when the element does not paint its own dark background
-_WHITE_TEXT = re.compile(r"(?:^|;)\s*color\s*:\s*(?:#f{3}|#f{6}|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\s*(?:;|$)", re.IGNORECASE)
+_DECLARATION = re.compile(r"(?:^|;)\s*(color|background|background-color|background-image|font-size|visibility)\s*:\s*([^;]*)", re.IGNORECASE)
+_RELATIVE_SIZE = re.compile(r"^(?:[\d.]+\s*(?:em|%|ex|ch)|larger|smaller|inherit|unset)", re.IGNORECASE)
+_ZERO_SIZE = re.compile(r"^(?:0+(?:\.0*)?|\.0+)[a-z%]*$", re.IGNORECASE)
+_RGB = re.compile(r"rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)", re.IGNORECASE)
+_CSS_NAME = re.compile(r"[.#]?[\w-]+")
 
 
-def html_element_is_hidden(attrs) -> bool:
-    """True for an element that a browser does not show: hidden attribute, display:none, white or zero-size text ..."""
-    d = {k.lower(): (v or "") for k, v in attrs}
-    style = d.get("style", "")
-    return "hidden" in d or bool(_HIDDEN_STYLE.search(style)) or (bool(_WHITE_TEXT.search(style)) and "background" not in style.lower())
+def _color(value):
+    """(r, g, b) of a colour written as a number or as "white"; None for everything else."""
+    v = value.strip().lower().replace("!important", "").strip()
+    if v.startswith("#") and len(v) in (4, 5, 7, 9) and re.fullmatch(r"#[0-9a-f]+", v):
+        step = 1 if len(v) < 6 else 2
+        return tuple(int(v[i:i + step] * (2 // step), 16) for i in range(1, 1 + 3 * step, step))
+    m = _RGB.match(v)
+    if m:
+        return tuple(int(x) for x in m.groups())
+    return (255, 255, 255) if v == "white" else None
+
+
+class HtmlVisibility:
+    """Which text of a page a browser shows. start() and end() follow the open elements like a browser does (HTML leaves
+    out </p>, </li>, </td> ...: an element that is not closed must not swallow the rest of the page); invisible says
+    whether text at this place is hidden: display:none, zero size, moved off the page, white on a white page. Size, colour
+    and visibility are inherited and can be set anew inside (newsletters set font-size:0 on their tables). White text stays
+    when its background is another colour or is not known. hidden: how many hidden places had text."""
+
+    VOID = frozenset("br hr img input meta link area base col embed source track wbr".split())
+    _BLOCK = frozenset("address article aside blockquote center details dialog dir div dl fieldset figcaption figure footer form "
+                       "h1 h2 h3 h4 h5 h6 header hgroup hr main menu nav ol p pre search section summary table ul".split())
+    _SCOPE = frozenset("table td th caption html template object marquee applet".split())
+    _INLINE = frozenset("a b big code em font i nobr s small strike strong tt u".split())
+    _TABLE = frozenset("table thead tbody tfoot tr td th caption colgroup".split())
+    _DEEP = 600          # so far up is looked for the element that is closed
+
+    def __init__(self):
+        self.stack = []  # [tag, how it is shown]
+        self.hidden = 0
+        self.open = {}
+        self._css, self._css_size, self._rules, self._outside = [], 0, {}, False
+        # off, zero size, invisible, white text, background ("" the page's own, "light", "other"), hidden, place of the text
+        self._page = (False, False, False, False, "", False, None)
+
+    # -- the open elements
+    def _pop(self, n):
+        for tag, _ in self.stack[n:]:
+            self.open[tag] -= 1
+        del self.stack[n:]
+
+    def _close(self, tags, until=frozenset()):
+        """Closes the nearest of these elements (and what is open in it), not across `until`."""
+        if not any(self.open.get(t) for t in tags):
+            return
+        for n in range(len(self.stack) - 1, max(-1, len(self.stack) - self._DEEP), -1):
+            tag = self.stack[n][0]
+            if tag in tags:
+                self._pop(n)
+                return
+            if tag in until:
+                return
+
+    def start(self, tag, attrs):
+        if tag == "link" and "stylesheet" in (dict(attrs).get("rel") or "").lower():
+            self._outside = True
+        if tag in self._BLOCK:
+            self._close(("p",), self._SCOPE | {"button"})
+        if tag == "li":
+            self._close(("li",), self._SCOPE | {"ul", "ol", "menu", "dir"})
+        elif tag in ("dt", "dd"):
+            self._close(("dt", "dd"), self._SCOPE | {"dl"})
+        elif tag in ("option", "optgroup"):
+            self._close(("option",), {"select", "optgroup"})
+        elif tag in ("td", "th"):
+            self._close(("td", "th", "caption"), {"table", "tr", "template"})
+        elif tag == "tr":
+            self._close(("tr", "caption"), {"table", "template"})
+        elif tag in ("thead", "tbody", "tfoot"):
+            self._close(("thead", "tbody", "tfoot", "caption"), {"table", "template"})
+            self._close(("tr",), {"table", "template"})
+        elif tag in ("rt", "rp"):
+            self._close(("rt", "rp"), {"ruby"})
+        if tag in self.VOID:
+            return
+        self.stack.append((tag, self._shown(tag, dict((k.lower(), v or "") for k, v in attrs))))
+        self.open[tag] = self.open.get(tag, 0) + 1
+
+    def end(self, tag):
+        if tag == "style" and self._css:
+            self._read_rules()
+        if tag in self.VOID or not self.open.get(tag):
+            return
+        if tag in ("body", "html"):
+            return
+        until = {"table"} if tag in self._TABLE and tag != "table" else (frozenset() if tag == "table" else self._SCOPE)
+        for n in range(len(self.stack) - 1, max(-1, len(self.stack) - self._DEEP), -1):
+            have = self.stack[n][0]
+            if have == tag:
+                if tag in self._INLINE and n + 1 < len(self.stack):     # <b><div></b>: only the <b> ends
+                    self.open[tag] -= 1
+                    rest = [t for t, _ in self.stack[n + 1:]]
+                    if not any(t in self._BLOCK for t in rest):
+                        self._pop_to(n, rest)
+                        return
+                    self._again(n)
+                    return
+                self._pop(n)
+                return
+            if have in until:
+                return
+            if tag not in self._INLINE and tag not in self._BLOCK and tag not in self._TABLE and tag != "li" and have in self._BLOCK:
+                return       # </span> does not close a <div> in between
+
+    def _pop_to(self, n, rest):
+        for t in rest:
+            self.open[t] -= 1
+        del self.stack[n:]
+
+    def _again(self, n):
+        """The element at n has ended, what is open in it stays open: shown as before without it."""
+        outer = self.stack[n - 1][1] if n else self._page
+        was = self.stack[n][1]
+        rest = self.stack[n + 1:]
+        del self.stack[n:]
+        for tag, shown in rest:
+            mine = list(shown)
+            for k in range(5):      # what it only had from the ended element
+                if shown[k] == was[k]:
+                    mine[k] = outer[k]
+            mine[5] = bool(mine[0] or mine[1] or mine[2] or (mine[3] and mine[4] in ("", "light")))
+            mine[6] = (mine[6] or [False]) if mine[5] else None
+            self.stack.append((tag, tuple(mine)))
+
+    # -- how an element is shown
+    def style_text(self, data):
+        """The content of a <style> element (it is read when the element ends)."""
+        self._css_size += len(data)
+        if self._css_size < 2_000_000:
+            self._css.append(data)
+
+    def _read_rules(self):
+        css = "".join(self._css)
+        self._css = []
+        self._outside = self._outside or "@import" in css.lower() or self._css_size >= 2_000_000
+        for rule in css.split("}"):
+            before, _, body = rule.rpartition("{")
+            look = self._look(body)[3] if before else ""
+            if look:
+                for selector in before.rpartition("{")[2].split(","):
+                    names = _CSS_NAME.findall(selector.split(":", 1)[0])
+                    if names:
+                        self._rules[names[-1].lower()] = look
+
+    def _background_of_rules(self, tag, attrs):
+        names = [tag] + ["." + c for c in attrs.get("class", "").split()] + (["#" + attrs["id"]] if attrs.get("id") else [])
+        for name in names:
+            if name.lower() in self._rules:
+                return self._rules[name.lower()]
+        return "other" if self._outside and len(names) > 1 else ""   # a style sheet that is not in the page decides
+
+    @staticmethod
+    def _look(style):
+        """(zero size or None, invisible or None, white text or None, background or "") of a style."""
+        size = unseen = white = None
+        background = ""
+        for key, value in _DECLARATION.findall(style):
+            key, value = key.lower(), value.strip().lower().replace("!important", "").strip()
+            if key == "font-size":
+                if _ZERO_SIZE.match(value):
+                    size = True
+                elif not _RELATIVE_SIZE.match(value):
+                    size = False
+            elif key == "visibility":
+                unseen = {"hidden": True, "collapse": True, "visible": False}.get(value, unseen)
+            elif key == "color":
+                if value not in ("inherit", "unset", "currentcolor"):
+                    c = _color(value)
+                    white = bool(c and min(c) >= 0xfa)
+            elif value and value not in ("none", "transparent", "inherit", "initial", "unset"):
+                c = _color(value)
+                background = "light" if c and min(c) >= 0xf0 else "other"
+        return size, unseen, white, background
+
+    def _shown(self, tag, attrs):
+        off, zero, unseen, white, background, was_hidden, place = self.stack[-1][1] if self.stack else self._page
+        style = attrs.get("style", "")
+        off = off or "hidden" in attrs or bool(style and _HIDDEN_STYLE.search(style))
+        size, see, color, paint = self._look(style) if style else (None, None, None, "")
+        if color is None and tag == "font" and attrs.get("color"):
+            c = _color(attrs["color"])
+            color = bool(c and min(c) >= 0xfa)
+        if not paint and attrs.get("bgcolor"):
+            paint = self._look("background:" + attrs["bgcolor"])[3]
+        if not paint and attrs.get("background"):
+            paint = "other"
+        if not paint and (self._rules or self._outside):
+            paint = self._background_of_rules(tag, attrs)
+        zero = zero if size is None else size
+        unseen = unseen if see is None else see
+        white = white if color is None else color
+        background = paint or background
+        hidden = bool(off or zero or unseen or (white and background in ("", "light")))
+        return (off, zero, unseen, white, background, hidden, (place if was_hidden else [False]) if hidden else None)
+
+    @property
+    def invisible(self):
+        return bool(self.stack) and self.stack[-1][1][5]
+
+    def left_out(self, data):
+        """True when this text is not shown; each hidden place with text is counted once."""
+        if not self.invisible:
+            return False
+        place = self.stack[-1][1][6]
+        if data.strip() and not place[0]:
+            place[0] = True
+            self.hidden += 1
+        return True
 
 
 # ------------------------------------------------------------------------------------------------ what the rules find
