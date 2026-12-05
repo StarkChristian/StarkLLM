@@ -11,6 +11,7 @@
 //    user set for that server; it ends with StarkLLM and with the offline switch.
 
 const { spawn } = require('child_process');
+const { system32 } = require('./programs');
 
 const PROTOCOL = '2025-06-18';
 const CALL_SECONDS = 60;
@@ -63,7 +64,7 @@ class StdioConnection {
       throw new Error('an argument has % or ! or a line break, which the Windows command shell would change; start the server program directly (its .exe)');
     }
     this.child = viaShell
-      ? spawnFn([command, ...args].map(quote).join(' '), [], { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: true })
+      ? spawnFn([command, ...args].map(quote).join(' '), [], { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, shell: system32('cmd') })
       : spawnFn(command, args, { cwd: cwd || undefined, env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
     this.child.stdin.on('error', () => {}); // the server ended: the pending calls fail with its exit message
     this.pending = new Map();
@@ -126,7 +127,7 @@ class StdioConnection {
     this.closed = true;
     if (process.platform === 'win32' && this.child.pid) {
       // the server with every program it started (a .cmd launcher starts node, which starts the server)
-      require('child_process').execFile('taskkill', ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
+      require('child_process').execFile(system32('taskkill'), ['/pid', String(this.child.pid), '/T', '/F'], { windowsHide: true }, () => {});
     } else {
       try { this.child.kill(); } catch (e) { /* gone */ }
     }

@@ -341,8 +341,7 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
             SectionLabel(stringResource(R.string.nav_settings), start = 4.dp)
             SettingSwitch(Icons.Filled.Lock, lockTitle, stringResource(if (canLock) R.string.app_lock_hint else R.string.app_lock_unavailable),
                 state.appLock, enabled = canLock) { on ->
-                // turning it on is confirmed once, so nobody is locked out by a sensor that does not work
-                if (on) confirmPerson(activity, lockTitle, null) { vm.setAppLock(true) } else vm.setAppLock(false)
+                vm.changeAppLock(on) { ok -> confirmPerson(activity, lockTitle, null, ok) }
             }
             SettingSwitch(Icons.Filled.Notifications, stringResource(R.string.reminders), stringResource(R.string.reminders_hint), state.reminders) { on ->
                 if (on && Build.VERSION.SDK_INT >= 33 &&

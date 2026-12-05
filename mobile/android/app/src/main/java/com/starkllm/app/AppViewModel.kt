@@ -970,7 +970,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ---- settings of the phone
 
-    fun setAppLock(on: Boolean) {
+    /**
+     * The app lock changes only after the person confirmed it: switched on, so nobody is locked out by a sensor that
+     * does not work; switched off, so whoever holds the open phone cannot take the lock away.
+     */
+    fun changeAppLock(on: Boolean, confirm: (onOk: () -> Unit) -> Unit) = confirm { setAppLock(on) }
+
+    private fun setAppLock(on: Boolean) {
         prefs.appLock = on
         _state.update { it.copy(appLock = on) }
         DeadlinesWidget.update(getApplication())      // the widget shows only a count while the lock is on

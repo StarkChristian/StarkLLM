@@ -119,9 +119,9 @@ test('markdown: a paragraph with a word of the other direction in front gets dir
 
 test('the bubbles, the chat titles and the message box use the same rule', () => {
   const chat = read('components/ChatArea.jsx');
-  assert.match(chat, /paragraphDirections\(md\)/);
+  assert.match(chat, /answerDirections\(md\)/);
   assert.match(chat, /textDirection\(text, pageDirection\(\)\) === 'rtl'/);
-  assert.match(read('index.css'), /\.bidi-text :is\(p, li, h1, h2, h3, h4, h5, h6, td, th\)\[dir\] \{ unicode-bidi: isolate; \}/);
+  assert.match(read('index.css'), /\.bidi-text :is\(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table\)\[dir\] \{ unicode-bidi: isolate; \}/);
   assert.match(read('components/Sidebar.jsx'), /className=\{styles\.chatName\} dir=\{chat\.title && chat\.title !== 'New Chat' \? \(textDirection\(chat\.title, pageDirection\(\)\)/);
   const bar = read('components/InputBar.jsx');
   assert.match(bar, /const typed = boxDirection\(text, pageDirection\(\)\)/);
