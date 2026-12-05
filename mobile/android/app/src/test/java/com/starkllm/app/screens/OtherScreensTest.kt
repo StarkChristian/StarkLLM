@@ -58,6 +58,19 @@ class OtherScreensTest : ScreenTest() {
     }
 
     @Test
+    fun theAppLockChangesOnlyAfterThePersonConfirmed() {
+        show { _, vm -> DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines), vm, openDrawer = {}) }
+        vm.changeAppLock(true) { ok -> ok() }
+        assertTrue(vm.state.value.appLock)
+        var asked = 0
+        vm.changeAppLock(false) { asked++ }                  // refused or cancelled: the fingerprint was not given
+        assertEquals(1, asked)
+        assertTrue("switched off without the person", vm.state.value.appLock)
+        vm.changeAppLock(false) { ok -> ok() }
+        assertEquals(false, vm.state.value.appLock)
+    }
+
+    @Test
     fun deadlinesAreLabelledForTalkBack() {
         show { a, vm -> DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines), vm, openDrawer = {}) }
         assertEveryTapTargetIsLabelled()

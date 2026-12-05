@@ -314,6 +314,71 @@ def test_restore_of_a_protected_backup_returns_the_key_and_reads_the_documents(w
     assert not os.path.exists(os.path.join(world.paths.protection_dir, "data-key.b64"))   # the key is not left on disk
 
 
+def test_the_key_of_a_protected_backup_is_never_a_file(world, monkeypatch):
+    import builtins
+    protect(world)
+    key = protection.key
+    world.fill()
+    secrets_ = (key, base64.b64encode(key), key.hex().encode())
+    written = []
+    real = builtins.open
+
+    class Spy:
+        def __init__(self, f, name):
+            self.__dict__.update(_f=f, _name=name)
+
+        def write(self, data):
+            if isinstance(data, (bytes, bytearray)) and any(x in bytes(data) for x in secrets_):
+                written.append(self._name)
+            return self._f.write(data)
+
+        def __getattr__(self, n):
+            return getattr(self._f, n)
+
+        def __enter__(self):
+            self._f.__enter__()
+            return self
+
+        def __exit__(self, *a):
+            return self._f.__exit__(*a)
+
+        def __iter__(self):
+            return iter(self._f)
+    monkeypatch.setattr(builtins, "open", lambda p, mode="r", *a, **k: Spy(real(p, mode, *a, **k), str(p)) if "w" in mode and "b" in mode else real(p, mode, *a, **k))
+
+    def on_disk():
+        out = []
+        for d, _, fs in os.walk(world.paths.root):
+            for f in fs:
+                with real(os.path.join(d, f), "rb") as x:
+                    if any(v in x.read() for v in secrets_):
+                        out.append(f)
+        return out
+    path = make(world)
+    bk.restore_test(path, PASS)
+    assert bk._unpacked_keys == {}
+    bk.stage_restore(path, PASS, world.paths)
+    assert bk.staged_data_key(world.paths) == base64.b64encode(key).decode()
+    assert on_disk() == [] and written == []
+    result = bk.apply_pending_restore(world.paths)
+    assert result["data_key"] == base64.b64encode(key).decode()
+    assert on_disk() == [] and written == [] and bk._unpacked_keys == {}
+
+
+def test_a_restore_that_an_older_version_staged_is_finished_with_its_key(world):
+    protect(world)
+    key = protection.key
+    world.fill()
+    path = make(world)
+    bk.stage_restore(path, PASS, world.paths)
+    bk._forget_key(world.paths.staging)                # a new start; the older version left the key in the folder
+    with open(os.path.join(world.paths.staging, "protection", "data-key.b64"), "wb") as f:
+        f.write(base64.b64encode(key))
+    result = bk.apply_pending_restore(world.paths)
+    assert result["data_key"] == base64.b64encode(key).decode()
+    assert not os.path.exists(os.path.join(world.paths.protection_dir, "data-key.b64"))
+
+
 def test_wrong_passphrase_or_damaged_file_changes_nothing_when_restoring(world):
     world.fill()
     path = make(world)

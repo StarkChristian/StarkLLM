@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { sameOrigin, isWebLink, permissionAllowed, displayCaptureAllowed, DISPLAY_ARM_MS } = require('../window-security');
+const { sameOrigin, isWebLink, isAppPage, navigation, permissionAllowed, displayCaptureAllowed, DISPLAY_ARM_MS } = require('../window-security');
 
 const APP = 'http://localhost:5173';
 
@@ -37,4 +37,28 @@ test('the sound of this PC for a meeting: Windows, the app page, and only right 
   assert.ok(!displayCaptureAllowed('https://evil.example/', APP, now - 500, now, 'win32'), 'no other page');
   assert.ok(!displayCaptureAllowed(`${APP}/`, APP, now - 500, now, 'linux'), 'loopback is Windows only');
   assert.ok(!permissionAllowed('display-capture', `${APP}/`, APP), 'not one of the standing permissions');
+});
+
+test('the window shows the page of the app and nothing else of its origin', () => {
+  assert.ok(isAppPage(`${APP}/`, APP) && isAppPage(`${APP}/?x=1#y`, APP) && isAppPage(`${APP}/index.html`, APP));
+  for (const p of ['/docs', '/redoc', '/openapi.json', '/api/v1/documents/1/1/file', '/v1/models', '/health', '/mcp', '/assets/x.svg', '//evil.example/']) assert.ok(!isAppPage(APP + p, APP), p);
+  const nav = (url, current = `${APP}/`) => navigation(url, { current, appUrl: APP, ownPages: ['file:///C:/app/splash.html', 'file:///C:/app/unlock.html'] });
+  assert.equal(nav(`${APP}/`), 'allow');
+  assert.equal(nav(`${APP}/docs`), 'deny');
+  assert.equal(nav(`${APP}/api/v1/x`), 'deny');
+  assert.equal(nav('https://example.com/'), 'browser');
+  assert.equal(nav('http://127.0.0.1:5173/docs'), 'browser');
+  for (const u of ['file:///C:/Users/x/a.html', 'file://host/share/splash.html', 'file:///C:/other/splash.html', 'javascript:alert(1)', 'data:text/html,x', 'search-ms:query=x', 'ms-settings:', 'about:blank', 'blob:http://localhost:5173/x']) assert.equal(nav(u), 'deny', u);
+});
+
+test('the buttons of the start-problem page work on that page only', () => {
+  const nav = (url, current) => navigation(url, { current, appUrl: APP, ownPages: ['file:///C:/app/splash.html'] });
+  const problem = 'data:text/html;charset=utf-8,%3C!DOCTYPE';
+  assert.equal(nav('starkllm-retry:', problem), 'retry');
+  assert.equal(nav('starkllm-continue:', problem), 'continue');
+  assert.equal(nav('starkllm-install-ollama:', problem), 'install-ollama');
+  assert.equal(nav('starkllm-retry:', 'file:///C:/app/splash.html?x'), 'retry');
+  for (const current of [`${APP}/`, 'https://example.com/', 'file:///C:/other/page.html', '', 'data:text/plain,x']) {
+    for (const u of ['starkllm-retry:', 'starkllm-continue:', 'starkllm-install-ollama:go']) assert.equal(nav(u, current), 'deny', `${u} from ${current}`);
+  }
 });

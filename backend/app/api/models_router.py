@@ -11,11 +11,14 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from app.api.auth import get_current_user
+from app.api.system import admin_only
 from app.services.llm_service import llm_service, RECOMMENDED_MODELS
 from app.services import model_fit
 
 # Every route here lists, downloads or deletes models on the PC's Ollama, so a logged-in user is required.
 router = APIRouter(dependencies=[Depends(get_current_user)])
+# they belong to the PC (other programs use them too), so one account must not remove or fill up what all use
+models_admin = admin_only("Only the administrator of this PC may download or delete models.")
 logger = logging.getLogger(__name__)
 
 
@@ -66,7 +69,7 @@ def get_hardware():
     return {"hardware": hw, "recommendation": model_fit.recommendation(hw, _catalog_sizes())}
 
 
-@router.post("/models/pull")
+@router.post("/models/pull", dependencies=[Depends(models_admin)])
 def pull_model(req: PullModelRequest):
     """Stream model download progress from Ollama."""
     return StreamingResponse(
@@ -75,7 +78,7 @@ def pull_model(req: PullModelRequest):
     )
 
 
-@router.delete("/models/{model_name:path}")
+@router.delete("/models/{model_name:path}", dependencies=[Depends(models_admin)])
 def delete_model(model_name: str):
     """Delete an installed model from Ollama."""
     success = llm_service.delete_model(model_name)
