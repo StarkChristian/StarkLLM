@@ -114,6 +114,10 @@ class TestDataConnectorsAndRAG:
 
 
 class TestCodeExecutionSandbox:
+    @pytest.fixture(autouse=True)
+    def turned_on(self, monkeypatch):
+        monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+
     def test_successful_python_execution(self, auth_headers):
         code = "print(2 ** 10)\nprint('Sandbox Execution Verified')"
         res = client.post(

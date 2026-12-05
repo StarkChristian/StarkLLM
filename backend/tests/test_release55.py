@@ -1,17 +1,16 @@
 """Release test section 55 (2.7.0 rc7, Arabic and Chinese): what was code and is fixed here.
 
-1. Arabic PDFs: names fell apart ("\u0627\u0644\u0647\u064a\u0626 \u0629 \u0627\u0644\u0648\u0637 \u0646 \u064a \u0629") and lost their first letter ("\u0628\u0643\u0629" for "\u0634\u0628\u0643\u0629"). MuPDF added spaces of its
-   own next to glyphs without width, broke lines in two, and PyMuPDF's rawdict left out characters MuPDF has.
+1. Arabic PDFs: names fell apart ("\u0627\u0644\u0647\u064a\u0626 \u0629 \u0627\u0644\u0648\u0637 \u0646 \u064a \u0629") and lost their first letter ("\u0628\u0643\u0629" for "\u0634\u0628\u0643\u0629"). The PDF library of that
+   time added spaces next to glyphs without width, broke lines in two and left out characters.
 2. "¥142.45" in a Chinese letter was read as JPY.
 4. "Which letters are scams?" retrieved one unrelated letter, so the red box for the fake letter did not appear.
 """
 import os
 from datetime import date
 
-import fitz
 import pytest
 
-from app.services import untrusted
+from app.services import pdf_reader, untrusted
 from app.services.dates_service import find_dates, yen_currency
 from app.services.facts_service import amounts, document_facts
 
@@ -21,11 +20,8 @@ FAKE = os.path.join(KIT, "07-al-hayaa-al-wataniya-tahsil-indhar.pdf")
 
 
 def _pages(path):
-    doc = fitz.open(path)
-    try:
+    with pdf_reader.open(path) as doc:
         return {i + 1: untrusted.pdf_page_text(page)[0] for i, page in enumerate(doc)}
-    finally:
-        doc.close()
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -71,10 +67,13 @@ def test_two_parts_of_one_row_are_one_line():
 
 
 def test_a_latin_pdf_is_read_as_before(tmp_path):
-    doc = fitz.open()
-    page = doc.new_page()
-    page.insert_text((72, 72), "Total due 63.40 GBP")
-    assert untrusted.pdf_page_text(page) == (page.get_text("text"), 0)
+    from tools.pdf_writer import Pdf
+    doc = Pdf()
+    doc.page().text(72, 72, "Total due 63.40 GBP")
+    doc.save(tmp_path / "latin.pdf")
+    page = pdf_reader.open(tmp_path / "latin.pdf")[0]
+    assert untrusted.pdf_page_text(page) == (page.text(), 0)
+    assert page.text() == "Total due 63.40 GBP\n"
 
 
 # ---------------------------------------------------------------------------------------------------------------

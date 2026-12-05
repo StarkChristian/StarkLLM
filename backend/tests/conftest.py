@@ -1,7 +1,13 @@
-"""Shared by all backend tests."""
+"""Shared by all backend tests.
+
+A key of its own for the tests: with the published example key the engine takes no session that names no password, and
+app_auth answers nothing. Tests about that key set it themselves."""
+import os
 import sys
 
 import pytest
+
+os.environ.setdefault("SECRET_KEY", "tests-" + "0" * 58)
 
 
 @pytest.fixture(autouse=True)

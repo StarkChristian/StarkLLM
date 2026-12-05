@@ -11,20 +11,28 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn, execFile, execFileSync } = require('child_process');
-const { download } = require('./ollama-install');
+const { download, powershell } = require('./ollama-install');
 const { formatBytes } = require('./progress');
 const { getShared } = require('./netguard');
+const { system32 } = require('./programs');
 const { t } = require('./i18n');
 
-const RELEASES = process.env.STARKLLM_RELEASES_URL || 'https://github.com/StarkChristian/StarkLLM/releases/download';
+const OFFICIAL = 'https://github.com/StarkChristian/StarkLLM/releases/download';
+// for tests and runs from source; an installed app takes its engine from the official place only (ensurePackage)
+const RELEASES = process.env.STARKLLM_RELEASES_URL || OFFICIAL;
 
 // The package of this system: Windows on x64, macOS on Apple Silicon.
 function packageName(version, platform = process.platform) {
   return platform === 'darwin' ? `StarkLLM-engine-v${version}-mac-arm64.tar.gz` : `StarkLLM-engine-v${version}-win-x64.zip`;
 }
 
-function packageUrl(version, platform = process.platform) {
-  return `${RELEASES}/v${version}/${packageName(version, platform)}`;
+function packageUrl(version, platform = process.platform, releases = RELEASES) {
+  return `${releases}/v${version}/${packageName(version, platform)}`;
+}
+
+// The engine package for macOS is for Apple silicon only: nothing is downloaded or started on an Intel Mac.
+function unsupportedMac({ platform = process.platform, arch = process.arch } = {}) {
+  return platform === 'darwin' && arch !== 'arm64';
 }
 
 // The package's own Python.
@@ -77,6 +85,26 @@ function bundledPackage(resourcesPath, platform = process.platform) {
   return fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir, platform)) ? dir : null;
 }
 
+// An installed app whose own engine files are missing. It downloads an engine only when its build says which one: the
+// checksum beside a download says nothing about who made it.
+class EngineMissingError extends Error {
+  constructor(why) {
+    super(why);
+    this.code = 'STARKLLM_ENGINE_MISSING';
+  }
+}
+
+// resources/engine-package.json of an installed app, written by its build: { "name": ..., "sha256": ... }. Part of what is
+// signed or installed with the app.
+function expectedPackage(resourcesPath, name) {
+  try {
+    const p = JSON.parse(fs.readFileSync(path.join(resourcesPath, 'engine-package.json'), 'utf8'));
+    return p && p.name === name && /^[0-9a-f]{64}$/.test(p.sha256) ? p.sha256 : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function packageVersion(dir) {
   try {
     return JSON.parse(fs.readFileSync(path.join(dir, 'engine.json'), 'utf8')).version || null;
@@ -110,7 +138,7 @@ function readText(url, deps, onHop) {
 // tar.exe is part of Windows, /usr/bin/tar part of macOS; both are bsdtar and read .zip and .tar.gz.
 function unzip(zip, dir, platform = process.platform) {
   return new Promise((resolve, reject) => {
-    execFile(platform === 'darwin' ? '/usr/bin/tar' : 'tar.exe', ['-xf', zip, '-C', dir], { windowsHide: true, timeout: 20 * 60 * 1000 }, (err, stdout, stderr) => {
+    execFile(platform === 'darwin' ? '/usr/bin/tar' : system32('tar'), ['-xf', zip, '-C', dir], { windowsHide: true, timeout: 20 * 60 * 1000 }, (err, stdout, stderr) => {
       if (err) reject(new Error(`could not unpack the engine (${String(stderr).trim() || err.message})`));
       else resolve();
     });
@@ -122,9 +150,10 @@ function unzip(zip, dir, platform = process.platform) {
  * A local zip (STARKLLM_ENGINE_PACKAGE, for tests) is used instead of the download.
  * onStatus(text, fraction) shows the progress on the start screen.
  */
-async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () => {}, env = process.env, deps = {}, bundled = null } = {}) {
+async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () => {}, env = process.env, deps = {}, bundled = null, packaged = false, expected: built = null } = {}) {
   const d = { download, unzip, sha256File, tmpdir: require('os').tmpdir, ...deps };
   const guard = d.guard || getShared();
+  if (packaged) env = { ...env, STARKLLM_ENGINE_PACKAGE: undefined };
   // the package inside the installer: nothing to download or unpack. Copies downloaded by older versions are removed.
   if (bundled && !env.STARKLLM_ENGINE_PACKAGE) {
     const v = packageVersion(bundled);
@@ -132,15 +161,19 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     removeDownloadedPackages(baseDir, log);
     return bundled;
   }
+  // an installed app without its engine files: not a copy somewhere else, and no download that only its own checksum names
+  if (packaged && !built) throw new EngineMissingError('the engine files of the installation are missing');
   const dir = path.join(baseDir, version);
-  if (fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir))) return dir;
+  const stamp = path.join(dir, '.package-sha256');     // which download it came from
+  if (fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir))
+    && (!packaged || (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === built))) return dir;
 
   fs.mkdirSync(baseDir, { recursive: true });
   let zip = env.STARKLLM_ENGINE_PACKAGE;
   let fromDownload = false;
   if (!zip) {
     zip = path.join(baseDir, packageName(version) + '.part');
-    const url = packageUrl(version);
+    const url = packageUrl(version, process.platform, packaged ? OFFICIAL : RELEASES);
     log(`downloading the engine package ${url}`);
     // recorded in the network list, and refused (OfflineError, before anything is sent) while fully offline
     const purpose = `Download of the StarkLLM engine ${version} (engine package without Docker)`;
@@ -151,14 +184,16 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
         // the switch was turned on during the download: the next start refuses; this callback must not throw
       }
     };
-    const sum = guard.begin('engine_download', url + '.sha256', purpose);
-    let expected;
-    try {
-      expected = parseSha256(await readText(url + '.sha256', d, onHop));
-      sum.finish({ status: 200 });
-    } catch (e) {
-      sum.fail(e);
-      throw e;
+    let expected = built;
+    if (!expected) {
+      const sum = guard.begin('engine_download', url + '.sha256', purpose);
+      try {
+        expected = parseSha256(await readText(url + '.sha256', d, onHop));
+        sum.finish({ status: 200 });
+      } catch (e) {
+        sum.fail(e);
+        throw e;
+      }
     }
     if (!expected) throw new Error('the checksum of the engine package could not be read');
     onStatus(t('Downloading the StarkLLM engine...'), null);
@@ -175,6 +210,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     const actual = await d.sha256File(zip);
     if (actual !== expected) {
       fs.rmSync(zip, { force: true });
+      if (built) throw new EngineMissingError('the engine package is not the one this version was built with');
       throw new Error('the downloaded engine package is damaged (wrong checksum); please try again');
     }
     fromDownload = true;
@@ -186,6 +222,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
   fs.mkdirSync(tmp, { recursive: true });
   await d.unzip(zip, tmp);
   if (!fs.existsSync(path.join(tmp, 'engine.json'))) throw new Error('the engine package is incomplete (engine.json is missing)');
+  if (packaged) fs.writeFileSync(path.join(tmp, '.package-sha256'), built);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.renameSync(tmp, dir);
   if (fromDownload) fs.rmSync(zip, { force: true });
@@ -243,6 +280,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
     OLLAMA_BASE_URL: ollamaUrl,
     SECRET_KEY: secret,
     STARKLLM_ENGINE_BUILD: build,
+    STARKLLM_PUBLISHED_PORTS: '', // Docker only: without it the engine names the port it listens on itself (app_auth.py)
     // the "fully offline" switch: the engine starts with it on and refuses every connection except to this PC
     STARKLLM_OFFLINE: offline ? '1' : '',
     STARKLLM_KB_SYNC: kbSync || '',
@@ -251,6 +289,7 @@ function nativeEnv(dir, { kbDir, secret, build, models = {}, ollamaUrl, offline 
     DEFAULT_EMBEDDING_MODEL: models.embedding || env.DEFAULT_EMBEDDING_MODEL || 'nomic-embed-text',
     HF_HUB_DISABLE_TELEMETRY: '1',
     DO_NOT_TRACK: '1',
+    ORT_DISABLE_TELEMETRY: '1', // onnxruntime (backend/app/core/onnx_quiet.py): set before Python starts
     ANONYMIZED_TELEMETRY: 'False',
     RAGAS_DO_NOT_TRACK: 'true',
     PYTHONUNBUFFERED: '1',
@@ -306,7 +345,7 @@ function stopNative() {
   if (!child || child.exitCode !== null) return;
   if (process.platform === 'win32') {
     try {
-      execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 15000, stdio: 'ignore' });
+      execFileSync(system32('taskkill'), ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 15000, stdio: 'ignore' });
     } catch (e) {
       // already gone, or taskkill timed out: nothing more to do here
     }
@@ -336,6 +375,63 @@ function processState(pid) {
   }
 }
 
+// the engine the app started itself, while it runs (engine-trust.js), else null
+function runningEngine() {
+  return engineProcess && engineProcess.exitCode === null && engineProcess.signalCode === null ? engineProcess : null;
+}
+
+// An engine of StarkLLM without Docker that an earlier run left behind (the app ended without stopping it, or an older
+// version): the program that listens on 127.0.0.1:<port>, only when its file is the Python of an engine package of this
+// installation and it belongs to this Windows user. Returns { pid, file } or null.
+const LISTENER_SCRIPT = "$c = Get-NetTCPConnection -State Listen -LocalPort ([int]$env:STARKLLM_PORT) -ErrorAction SilentlyContinue | Where-Object { $_.LocalAddress -eq '127.0.0.1' } | Select-Object -First 1; if ($c) { $p = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue; [string]$c.OwningProcess + '|' + $p.Path }";
+
+async function leftEngine(port, engineDirs, { ps = powershell } = {}) {
+  let out = '';
+  try {
+    out = String(await ps(LISTENER_SCRIPT, { STARKLLM_PORT: String(Number(port)) })).trim();
+  } catch (e) {
+    return null;
+  }
+  const m = /^(\d+)\|(.+)$/.exec(out);
+  if (!m || Number(m[1]) <= 4) return null;
+  const file = path.win32.resolve(m[2]).toLowerCase();
+  const ours = engineDirs.filter(Boolean).map((d) => path.win32.resolve(d).toLowerCase() + '\\')
+    .some((d) => file.startsWith(d) && file.endsWith('\\runtime\\python.exe'));
+  return ours ? { pid: Number(m[1]), file: m[2] } : null;
+}
+
+// The same on a Mac: the program that listens on the port belongs to this user and is the Python of an engine package of this
+// installation (also of the version before an update: the folders are the same, or folders of versions in engineBase()).
+function leftEngineMac(port, engineDirs, { exec = execFileSync, uid = process.getuid ? process.getuid() : -1 } = {}) {
+  const ask = (file, args) => String(exec(file, args, { timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] }));
+  try {
+    const pid = Number((/^p(\d+)$/m.exec(ask('/usr/sbin/lsof', ['-nP', `-iTCP@127.0.0.1:${Number(port)}`, '-sTCP:LISTEN', '-Fp'])) || [])[1]);
+    if (!(pid > 1)) return null;
+    const m = /^\s*(\d+)\s+(\/.+?)\s*$/.exec(ask('/bin/ps', ['-o', 'uid=,comm=', '-p', String(pid)]));
+    if (!m || Number(m[1]) !== uid) return null;
+    const file = path.posix.resolve(m[2]);
+    const ours = engineDirs.filter(Boolean).map((d) => path.posix.resolve(d) + '/').some((d) => file.startsWith(d) && /^([^/]+\/)?runtime\//.test(file.slice(d.length)));
+    return ours ? { pid, file } : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function stopLeftEngine(port, engineDirs, { platform = process.platform, ps, exec = execFileSync, uid, stop = stopGroup, log = () => {} } = {}) {
+  if (platform !== 'win32' && platform !== 'darwin') return false;
+  const left = platform === 'darwin' ? leftEngineMac(port, engineDirs, { exec, ...(uid === undefined ? {} : { uid }) }) : await leftEngine(port, engineDirs, ps ? { ps } : {});
+  if (!left) return false;
+  try {
+    if (platform === 'darwin') stop(left.pid);
+    else exec(system32('taskkill'), ['/pid', String(left.pid), '/t', '/f'], { windowsHide: true, timeout: 15000, stdio: 'ignore' });
+    log(`stopped the engine an earlier run left behind (${left.file})`);
+    return true;
+  } catch (e) {
+    log(`could not stop the engine an earlier run left behind: ${e.message}`);
+    return false;
+  }
+}
+
 // What the engine's log says about a failed start. Windows refuses to load a program file it does not trust
 // (Smart App Control, or another application control rule): Python then reports
 //   ImportError: DLL load failed while importing _ext: An Application Control policy has blocked this file.
@@ -355,4 +451,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { START_MARKER, lastRun, blockedFile, packageName, packageUrl, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, sha256File };
+module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };

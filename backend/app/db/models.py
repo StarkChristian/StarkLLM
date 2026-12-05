@@ -13,7 +13,12 @@ class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String, unique=True, index=True)
+    # core/names.py: what the name is compared by, unique (db/schema.py); empty for an older name that is like another one
+    name_key = Column(String, nullable=True)
     hashed_password = Column(String)
+    own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
+    # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
+    own_password_for = Column(String, nullable=True)
     profile_context = Column(ProtectedText("users.profile_context", locked_value=None), nullable=True)
     custom_instructions = Column(ProtectedText("users.custom_instructions", locked_value=None), nullable=True)
     default_model = Column(String, nullable=True)
@@ -26,6 +31,11 @@ class User(Base):
     knowledge_base_folders = relationship(
         "KnowledgeBaseFolder", back_populates="user", cascade="all, delete-orphan"
     )
+
+
+def _phone_mark():
+    from app.core import netguard
+    return 1 if netguard.is_phone_request() else None
 
 
 class Workspace(Base):
@@ -89,6 +99,19 @@ class Message(Base):
     chat = relationship("Chat", back_populates="messages")
 
 
+class SideQuestion(Base):
+    """A side question asked beside a chat about a selected piece of text (services/side_question.py): what was
+    selected, where, the question and the answer. Not a message of the chat; deleted with it."""
+    __tablename__ = "side_questions"
+    id = Column(Integer, primary_key=True, index=True)
+    chat_id = Column(Integer, ForeignKey("chats.id"), index=True)
+    selection = Column(ProtectedText("side_questions.selection"))
+    source = Column(ProtectedText("side_questions.source"), nullable=True)   # "answer", or a file name with its page
+    question = Column(ProtectedText("side_questions.question"))
+    answer = Column(ProtectedText("side_questions.answer"))
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 # Workspace document status constants
 class DocStatus:
     UPLOADING  = "uploading"
@@ -109,6 +132,8 @@ class Document(Base):
     status = Column(String, default=DocStatus.INDEXED, nullable=False)
     error_message = Column(ProtectedText("documents.error_message", locked_value=None), nullable=True)
     # layered summaries of large documents (services/summaries.py): None, queued, "<done>/<total>", done, small, failed
+    by_phone = Column(Integer, nullable=True, default=_phone_mark)         # 1: added by a paired phone, only models on this PC read it by themselves
+    index_attempts = Column(Integer, nullable=True)   # how often a cut-off reading was started again (documents.py)
     summary_status = Column(String, nullable=True)
     added_by = Column(Integer, nullable=True)   # the account that added it ("Added by Anna" in a shared workspace)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -496,6 +521,7 @@ class MailAccount(Base):
     created_at = Column(DateTime, default=datetime.utcnow)       # mails before this are imported only on request
     last_check_at = Column(DateTime, nullable=True)
     last_error = Column(String, nullable=True)                   # a code (login_failed, tls_failed, ...), no server text
+    secret_for = Column(String, nullable=True)                   # fingerprint of the server the saved password belongs to
     state = Column(ProtectedText("mail_accounts.state", locked_value="{}"), nullable=True)  # JSON {folder: {uidvalidity, last_uid}}
 
 
@@ -542,6 +568,31 @@ def _forget_deleted_documents(session, _context):
         forget_documents(session.connection(), "kb", kb)
 
 
+def fill_missing_days(session) -> int:
+    """The day a document was added is what a date without a year is counted from in a letter without a date
+    (dates_service.letter_dates), so every document needs one that stays. A document of an old version without it gets
+    it once, stored: the day of its file, else the day of the next document added after it, else a day before the list of
+    new letters starts (a document does not become new by this). Returns how many rows were filled."""
+    import os
+    from datetime import timedelta
+    filled = 0
+    for doc in session.query(Document).filter(Document.created_at.is_(None)).order_by(Document.id).all():
+        day = None
+        try:
+            day = datetime.utcfromtimestamp(os.path.getmtime(doc.filepath)) if doc.filepath else None
+        except (OSError, ValueError, OverflowError):
+            pass
+        if day is None:
+            later = (session.query(Document.created_at).filter(Document.id > doc.id, Document.created_at.isnot(None))
+                     .order_by(Document.id).first())
+            day = later[0] if later else datetime.utcnow() - timedelta(days=31)
+        doc.created_at = day
+        filled += 1
+    if filled:
+        session.commit()
+    return filled
+
+
 def forget_orphans(session) -> int:
     """Remove decisions about documents that no longer exist; returns how many rows went."""
     removed = 0
@@ -553,3 +604,10 @@ def forget_orphans(session) -> int:
             removed += result.rowcount or 0
     session.commit()
     return removed
+
+
+class EndedSession(Base):
+    """A session that was signed out before it ran out (api/auth.py): its SHA-256 until then, never the session."""
+    __tablename__ = "ended_sessions"
+    digest = Column(String, primary_key=True)
+    ends = Column(Integer, nullable=False)          # when it would have run out (Unix time); then the row goes

@@ -75,8 +75,12 @@ class ProtectionState:
                 try:
                     with open(self.state_path, "r", encoding="utf-8") as f:
                         self._state_cache = json.load(f)
-                except (OSError, ValueError):
+                except FileNotFoundError:
                     self._state_cache = {"version": 1, "enabled": False}
+                except (OSError, ValueError) as e:
+                    # it is there and cannot be read: nothing is written in plain because of that
+                    logger.error("The state of the protection cannot be read (%s); everything stays locked", type(e).__name__)
+                    return {"version": 1, "enabled": True, "broken": True}
             return dict(self._state_cache)
 
     def save_state(self, **changes) -> dict:
@@ -87,6 +91,8 @@ class ProtectionState:
             tmp = self.state_path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(state, f, indent=2)
+                f.flush()
+                os.fsync(f.fileno())
             os.replace(tmp, self.state_path)       # atomic: a crash leaves the old or the new file, never half
             self._state_cache = state
             return dict(state)

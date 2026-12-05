@@ -11,6 +11,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.system import ExecuteCodeRequest, check_code, execute_code
 
 
+@pytest.fixture(autouse=True)
+def turned_on(monkeypatch):
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+
+
 def run(code, timeout=5, language="python"):
     return execute_code(ExecuteCodeRequest(code=code, language=language, timeout_seconds=timeout), current_user=None)
 
@@ -57,7 +62,7 @@ def test_off_on_macos_whatever_the_setting_says(monkeypatch):
     for value in ("on", "1", ""):
         monkeypatch.setenv("STARKLLM_CODE_RUNNER", value)
         assert code_runner_enabled("darwin") is False
-        assert code_runner_enabled("linux") is True
+        assert code_runner_enabled("linux") is (value != "")     # in Docker: only when it was turned on
     monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
     monkeypatch.setattr("app.api.system.RUNNER_PLATFORM", "darwin")
     with pytest.raises(HTTPException) as e:

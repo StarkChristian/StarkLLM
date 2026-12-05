@@ -158,6 +158,12 @@
     <string name="theme_matrix">マトリックスコード</string>
     <string name="theme_stars">星降る夜</string>
     <string name="theme_system">自動</string>
+    <string name="calendar">暦</string>
+    <string name="calendar_auto">自動（言語に合わせる）</string>
+    <string name="calendar_gregory">西暦（グレゴリオ暦）</string>
+    <string name="calendar_persian">イラン暦（イラン、アフガニスタン）</string>
+    <string name="calendar_islamic">イスラム暦（ヒジュラ暦）</string>
+    <string name="calendar_hint">StarkLLM が表示する日付の暦です。言語と文書は変わりません。</string>
     <string name="appearance">外観</string>
     <string name="nav_guide">ヘルプとガイド</string>
     <string name="lucy">Lucy、StarkLLM のロボット</string>

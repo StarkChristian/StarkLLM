@@ -5,6 +5,9 @@ import EmptyState from './EmptyState';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
+import { indexingError } from '../utils/indexingError';
+import { engineText } from '../utils/engineTexts';
+import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
 import DialogBox from './DialogBox';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -455,7 +458,7 @@ function FolderRow({ folder, token, onRefresh }) {
 
   const handleDeleteFolder = async (e) => {
     e.stopPropagation();
-    if (!window.confirm(t('Remove the folder "{name}" from your Knowledge Base?', { name: folder.folder_name }) + '\n\n' + t('Its search data is removed. The files on your computer are NOT deleted.'))) {
+    if (!window.confirm(t('Remove the folder "{name}" from your Knowledge Base?', { name: folder.folder_name }) + '\n\n' + t('Its search data is removed now, and from the files of the search index the next time StarkLLM starts. The files on your computer are NOT deleted.'))) {
       return;
     }
     setScanning(true);
@@ -464,11 +467,12 @@ function FolderRow({ folder, token, onRefresh }) {
         method: 'DELETE',
         headers: authHeaders,
       });
-      if (res.ok || res.status === 204) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        if (deletedLater(data)) window.alert(deletedLater(data));   // the card goes away: a message in it would not be seen
         onRefresh();
       } else {
-        const data = await res.json();
-        showMsg('err', data.detail || t('Delete failed.'));
+        showMsg('err', deleteProblem(res.status, data.detail, t('Delete failed.')));
         setScanning(false);
       }
     } catch {
@@ -584,7 +588,7 @@ function FolderRow({ folder, token, onRefresh }) {
               </div>
               <StatusBadge status={doc.status} />
               {doc.status === 'failed' && doc.error_message && (
-                <span className={styles.docError} title={doc.error_message}>⚠</span>
+                <span className={styles.docError} title={indexingError(doc.error_message)}>⚠</span>
               )}
               {doc.status === 'indexed' && (
                 <button
@@ -687,7 +691,7 @@ export default function KnowledgeBase({ token }) {
         body: JSON.stringify({ folder_path: folderPath, folder_name: folderName }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || t('Failed to add folder.'));
+      if (!res.ok) throw new Error(engineText(data.detail) || t('Failed to add folder.'));
       setFolders(prev => [...prev, data]);
       setShowModal(false);
       return true;

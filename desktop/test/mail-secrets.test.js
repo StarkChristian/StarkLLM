@@ -3,10 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const fs = require('fs');
+const { fakeEngine } = require('../testdata/fake-engine');
 const os = require('os');
 const path = require('path');
 const { createMemoryKeyStore } = require('../data-key');
-const { MailSecrets, mailToken, deliverPasswords, forgetPasswords } = require('../mail-secrets');
+const { MailSecrets, deliverPasswords, forgetPasswords } = require('../mail-secrets');
 
 const PASSWORD = 'test-app-password-' + crypto.randomBytes(6).toString('hex');   // made up for the test
 
@@ -43,24 +44,18 @@ test('a password of another Windows account (another key) is left out, not shown
   assert.deepEqual(new MailSecrets({ dir, keyStore: createMemoryKeyStore() }).passwords(), {});
 });
 
-test('the engine gets the passwords with the token derived from its secret, and forgets them on request', async () => {
-  const calls = [];
-  const fetchImpl = async (url, opts) => {
-    calls.push({ url, opts });
-    return { ok: true, json: async () => ({ known: [7], unknown: [9] }) };
-  };
-  const r = await deliverPasswords({ apiUrl: 'http://127.0.0.1:8000', secret: 's3cret', passwords: { 7: PASSWORD, 9: 'x' }, fetchImpl });
+test('our engine gets the passwords encrypted, and forgets them on request', async () => {
+  const e = fakeEngine({ secret: 's3cret', answer: () => ({ status: 200, body: { known: [7], unknown: [9] } }) });
+  const r = await deliverPasswords({ apiUrl: 'http://127.0.0.1:8000', secret: 's3cret', passwords: { 7: PASSWORD, 9: 'x' }, fetchImpl: e.fetchImpl });
   assert.deepEqual(r, { ok: true, known: [7], unknown: [9] });
-  assert.equal(calls[0].url, 'http://127.0.0.1:8000/api/v1/mail/internal/passwords');
-  const expected = crypto.createHmac('sha256', 's3cret').update('starkllm-mail-secrets').digest('hex');
-  assert.equal(calls[0].opts.headers['X-StarkLLM-Internal'], expected);
-  assert.equal(mailToken('s3cret'), expected);
-  assert.deepEqual(JSON.parse(calls[0].opts.body), { passwords: { 7: PASSWORD, 9: 'x' } });
-  assert.deepEqual(await deliverPasswords({ apiUrl: 'x', secret: 's', passwords: {}, fetchImpl }), { ok: true, known: [], unknown: [] });
-  assert.equal(calls.length, 1);   // nothing to hand over: no request
-  await forgetPasswords({ apiUrl: 'http://127.0.0.1:8000', secret: 's3cret', fetchImpl });
-  assert.equal(calls[1].url, 'http://127.0.0.1:8000/api/v1/mail/internal/forget');
-  assert.deepEqual(JSON.parse(calls[1].opts.body), { ids: null });
+  assert.equal(e.urls[1], 'http://127.0.0.1:8000/api/v1/mail/internal/passwords');
+  assert.deepEqual(e.seen[0].value, { passwords: { 7: PASSWORD, 9: 'x' } });
+  assert.ok(!e.seen[0].body.includes(PASSWORD));
+  assert.deepEqual(await deliverPasswords({ apiUrl: 'http://127.0.0.1:8000', secret: 's', passwords: {}, fetchImpl: e.fetchImpl }), { ok: true, known: [], unknown: [] });
+  assert.equal(e.urls.length, 2);   // nothing to hand over: no request
+  await forgetPasswords({ apiUrl: 'http://127.0.0.1:8000', secret: 's3cret', fetchImpl: e.fetchImpl });
+  assert.equal(e.urls[3], 'http://127.0.0.1:8000/api/v1/mail/internal/forget');
+  assert.deepEqual(e.seen[1].value, { ids: null });
 });
 
 test('only the app page may store a password, and the page has no way to read one back', () => {

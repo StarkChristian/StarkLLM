@@ -16,6 +16,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const integratedGpu = require('./igpu');
+const { system32, findProgram } = require('./programs');
 
 const GIB = 1024 ** 3;
 const DISPLAY_CLASS = 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}';
@@ -119,7 +120,7 @@ function macGraphics({ arch, cpuName, ramTotal }) {
  * deps.run(cmd, args, opts) -> { code, lines }; deps.integrated: { name, totalBytes } Ollama uses (igpu.js) or null.
  * Returns { source, detected_at, ram_total, ram_free, cpu: { name, cores }, gpus: [...], disk_free }.
  */
-async function detectHardware({ run, integrated = null, platform = process.platform, arch = process.arch, env = process.env, osmod = os, statfs, now = () => new Date() } = {}) {
+async function detectHardware({ run, integrated = null, platform = process.platform, arch = process.arch, env = process.env, osmod = os, statfs, exists, now = () => new Date() } = {}) {
   const ramTotal = osmod.totalmem();
   const cpus = osmod.cpus() || [];
   const hw = {
@@ -138,10 +139,11 @@ async function detectHardware({ run, integrated = null, platform = process.platf
     hw.gpus = macGraphics({ arch, cpuName: hw.cpu.name, ramTotal });
     return hw;
   }
-  const smi = await run('nvidia-smi', ['--query-gpu=name,memory.total,memory.free', '--format=csv,noheader,nounits'], { timeoutMs: 8000 });
+  const nvidia = findProgram('nvidia-smi', { env, platform, exists });
+  const smi = !nvidia ? { code: -1, lines: [] } : await run(nvidia, ['--query-gpu=name,memory.total,memory.free', '--format=csv,noheader,nounits'], { timeoutMs: 8000 });
   if (smi.code === 0) hw.gpus.push(...parseNvidiaSmi(smi.lines));
   if (platform === 'win32') {
-    const query = (value) => run('reg', ['query', DISPLAY_CLASS, '/s', '/v', value], { timeoutMs: 8000 }).then((r) => r.lines || [], () => []);
+    const query = (value) => run(system32('reg', env), ['query', DISPLAY_CLASS, '/s', '/v', value], { timeoutMs: 8000 }).then((r) => r.lines || [], () => []);
     const [desc, qw, dw] = [await query('DriverDesc'), await query('HardwareInformation.qwMemorySize'), await query('HardwareInformation.MemorySize')];
     for (const g of parseDisplayAdapters({ desc, qw, dw })) {
       if (g.vendor === 'NVIDIA' && hw.gpus.some((n) => n.vendor === 'NVIDIA')) continue; // nvidia-smi knows better
