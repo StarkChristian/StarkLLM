@@ -485,11 +485,11 @@ RULES: Dict[str, Dict[str, str]] = {
         "en": r"by|until|no later than|before|due on|due",
         "fr": rf"avant le|avant|au plus tard le|au plus tard|jusqu{_A}au|jusqu{_A}à|d{_A}ici le|le plus tard le",
         "es": r"antes del|antes de|hasta el|hasta|a más tardar el|a más tardar|como máximo el|vence el|vencimiento",
-        "it": r"entro il|entro e non oltre il|entro|non oltre il|fino al|sino al|scadenza",
+        "it": r"entro il|entro e non oltre il|entro e non oltre|entro|non oltre il|fino al|sino al|scadenza|prima del|prima dell['’]",
         "tr": r"son [öo]deme tarihi|son tarih|en geç",
     },
     # after a date (Turkish writes the word behind it): "15.12.2026 tarihine kadar"
-    "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?(?:e|a) kadar|e kadar|a kadar|tarihine dek"},
+    "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?y?(?:e|a) kadar|e kadar|a kadar|tarihine dek|gün(?:ü|üne) (?:mesai bitimine )?kadar"},
     "appointment": {
         "de": r"termin\w*|einladung|eingeladen|kommen sie|erscheinen|vorsprache|vorstellungsgespräch|sprechstunde",
         "en": r"appointment|interview|meeting|please come|attend",
@@ -523,9 +523,9 @@ RULES: Dict[str, Dict[str, str]] = {
     "called_off": {
         "en": r"(?:is|are|was|were|has been|have been|had to be) (?:\w+ )?(?:cancelled|canceled|called off)|will not take place|cannot take place",
         "de": r"(?:ist|sind|wurde|wurden|wird|werden musste) (?:(?!am |auf )\S+ ){0,5}?abgesagt(?! werden)|fällt (?:(?!am |auf )\S+ ){0,4}?aus|"
-              r"entfällt|findet nicht statt|kann nicht stattfinden",
+              r"entfällt|findet nicht statt|kann (?:\w+ ){0,2}nicht stattfinden|(?:muss|müssen|musste) (?:\w+ ){0,2}(?:entfallen|ausfallen)",
         "fr": r"(?:n['’])?(?:est|sont|a été|ont été) (?:pas )?annulé\w*|n['’]aura pas lieu",
-        "es": r"(?:ha|han) sido cancelad\w+|queda\w* cancelad\w+|está cancelad\w+|no tendrá lugar",
+        "es": r"(?:ha|han) sido (?:cancel|anul)ad\w+|queda\w* (?:cancel|anul)ad\w+|está (?:cancel|anul)ad\w+|no tendrá lugar",
         "it": r"(?:è|sono|è stat[oa]|sono stat[ie]) annullat\w|non avrà luogo", "tr": r"iptal edil(?:miştir|mıştır|di|miş)",
     },
     "off_first": {
@@ -554,7 +554,7 @@ RULES: Dict[str, Dict[str, str]] = {
     },
     "new_day": {
         "en": r"to|new(?: date| appointment)?(?: is)?(?: on)?:?", "de": r"auf(?: den)?|neuer termin(?: ist)?(?: am)?:?|neu(?: am)?:?", "fr": r"au|nouveau(?: rendez-vous)?(?: est)?(?: le)?",
-        "es": r"al|nueva (?:cita|fecha)(?: es)?(?: el)?", "it": r"al|all['’]|nuov[oa] (?:appuntamento|data)(?: è)?(?: il| l['’])?", "tr": r"yeni (?:tarih|randevunuz)",
+        "es": r"al|nueva (?:cita|fecha)(?: es)?(?: el)?", "it": r"al|all['’]|a|nuov[oa] (?:appuntamento|data)(?: è)?(?: il| l['’])?", "tr": r"yeni (?:tarih|randevunuz)",
     },
     "old_after": {"tr": r"['’]?(?:d[ae]n|t[ae]n)"},
     "new_after": {"tr": r"['’]?y?[ae](?!\w)|tarihine"},
@@ -678,8 +678,8 @@ RULES: Dict[str, Dict[str, str]] = {
     # entro", "recurso hasta", "itiraz". Its date is a deadline to act, never the day an amount is due (§49: a tax of
     # £3,391.70 was paired with the appeal date). dates_service gives such a date the kind "objection" and no amount.
     "objection": {
-        "en": r"appeal\w*|objection|object to|dispute (?:this|the) (?:decision|notice|assessment|calculation)",
-        "de": r"einspruch\w*|widerspruch\w*|widersprechen|rechtsbehelf\w*|klage erheben",
+        "en": r"appeal\w*|objections?|object to|(?:dispute|contest|challenge) (?:this|the|your) (?:decision|notice|assessment|calculation|bill|invoice|charge|statement)",
+        "de": r"einspruch\w*|widerspruch\w*|widersprechen|rechtsbehelf\w*|klage erheben|einwänd\w*|einwend\w*|anfecht\w*",
         "fr": r"contest\w*|réclamation|recours|opposition",
         "es": r"recurso|recurrir|alegaciones|impugna\w*",
         "it": r"ricors\w*|impugna\w*|opposizione|autotutela",
