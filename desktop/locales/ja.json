@@ -32,6 +32,8 @@
   "You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.": "現在のバージョンは {current} です。StarkLLM は今すぐダウンロードしてインストールできます。ダウンロード中も作業を続けられます。チャットとドキュメントはそのまま残り、データベースは先にバックアップされます。",
   "Download and install": "ダウンロードしてインストール",
   "The update could not be downloaded.": "更新をダウンロードできませんでした。",
+  "The database could not be backed up, so the update was not installed.": "データベースをバックアップできなかったため、更新はインストールされませんでした。",
+  "{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with \"Check for updates\".": "{error}\n\nStarkLLM はバージョン {current} のまま動作を続けます。チャットとドキュメントは変更されていません。ディスクの空き容量が十分にあることを確認してから、「更新を確認する」でもう一度お試しください。",
   "{error}\n\nYou can install it from the download page instead.": "{error}\n\n代わりにダウンロードページからインストールできます。",
   "Close": "閉じる",
   "StarkLLM {version} is ready to install.": "StarkLLM {version} をインストールする準備ができました。",
