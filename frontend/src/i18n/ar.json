@@ -2227,5 +2227,21 @@
   "Use {model}": "استخدام {model}",
   "Continue yourself in the window": "المتابعة بنفسك في النافذة",
   "Retry with {model}": "إعادة المحاولة باستخدام {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "العنوان {address} محظور: متصفح StarkLLM لا يفتح عناوين هذا الكمبيوتر، ولا يمكن السماح به بإجابة في المحادثة. يمكنك السماح بأداة على هذا الكمبيوتر من الإعدادات › {page} › «{section}»، ثم ابدأ المهمة من جديد واذكر العنوان."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "العنوان {address} محظور: متصفح StarkLLM لا يفتح عناوين هذا الكمبيوتر، ولا يمكن السماح به بإجابة في المحادثة. يمكنك السماح بأداة على هذا الكمبيوتر من الإعدادات › {page} › «{section}»، ثم ابدأ المهمة من جديد واذكر العنوان.",
+  "Plan": "الخطة",
+  "done": "تم",
+  "Found so far ({count})": "ما وُجد حتى الآن ({count})",
+  "Noted: {fact}": "دُوِّن: {fact}",
+  "Plan: {done} of {count} done": "الخطة: تم {done} من {count}",
+  "Made a plan": "أُعدّت خطة",
+  "How full the AI model's memory for this chat was in the last answer. When it fills up, StarkLLM summarises older messages for the AI; they stay here for you.": "مدى امتلاء ذاكرة نموذج الذكاء الاصطناعي لهذه المحادثة في آخر إجابة. عندما تمتلئ، يلخّص StarkLLM الرسائل الأقدم للذكاء الاصطناعي؛ وتبقى هنا لك.",
+  "Conversation memory: {percent} % full": "ذاكرة المحادثة: ممتلئة بنسبة {percent}٪",
+  "Conversation memory": "ذاكرة المحادثة",
+  "Summarise earlier messages now": "لخّص الرسائل الأقدم الآن",
+  "Earlier messages are summarised for the AI ({count}). They are still here for you.": "الرسائل الأقدم ملخّصة للذكاء الاصطناعي ({count}). وتبقى هنا لك.",
+  "Hide summary": "إخفاء الملخّص",
+  "Show summary": "عرض الملخّص",
+  "Undo summary": "التراجع عن الملخّص",
+  "The summary could not be made.": "تعذّر إنشاء الملخّص.",
+  "The summary could not be undone.": "تعذّر التراجع عن الملخّص."
 }

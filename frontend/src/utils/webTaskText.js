@@ -53,6 +53,11 @@ export function webTaskStepText(s) {
     case 'paste': return t('Put the ready workflow “{name}” on the canvas', { name: d });
     case 'read': return t('Read the page {page}', { page: d });
     case 'asked': return t('Asked you: {question}', { question: d });
+    case 'note': return t('Noted: {fact}', { fact: d });
+    case 'plan': {
+      const m = /^(\d+)\/(\d+)$/.exec(d);
+      return m ? t('Plan: {done} of {count} done', { done: m[1], count: m[2] }) : t('Made a plan');
+    }
     case 'refused': return t('Not done: you did not allow it');
     case 'changed': return t('Not done: {file} changed meanwhile', { file: d });
     case 'secretanswer': return t('Not passed on: your answer looks like a card number, an account number or a code');

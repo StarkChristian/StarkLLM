@@ -2227,5 +2227,21 @@
   "Use {model}": "استفاده از {model}",
   "Continue yourself in the window": "خودتان در پنجره ادامه دهید",
   "Retry with {model}": "تلاش دوباره با {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: مرورگر StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: مرورگر StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید.",
+  "Plan": "برنامه",
+  "done": "انجام شد",
+  "Found so far ({count})": "یافته‌ها تا اینجا ({count})",
+  "Noted: {fact}": "یادداشت شد: {fact}",
+  "Plan: {done} of {count} done": "برنامه: {done} از {count} انجام شد",
+  "Made a plan": "برنامه‌ای ساخته شد",
+  "How full the AI model's memory for this chat was in the last answer. When it fills up, StarkLLM summarises older messages for the AI; they stay here for you.": "حافظهٔ مدل هوش مصنوعی برای این گفتگو در آخرین پاسخ چقدر پر بود. وقتی پر شود، StarkLLM پیام‌های قدیمی‌تر را برای هوش مصنوعی خلاصه می‌کند؛ این پیام‌ها اینجا برای شما می‌مانند.",
+  "Conversation memory: {percent} % full": "حافظهٔ گفتگو: {percent}٪ پر",
+  "Conversation memory": "حافظهٔ گفتگو",
+  "Summarise earlier messages now": "همین حالا پیام‌های قدیمی‌تر را خلاصه کن",
+  "Earlier messages are summarised for the AI ({count}). They are still here for you.": "پیام‌های قدیمی‌تر برای هوش مصنوعی خلاصه شده‌اند ({count}). اینجا برای شما می‌مانند.",
+  "Hide summary": "پنهان کردن خلاصه",
+  "Show summary": "نمایش خلاصه",
+  "Undo summary": "لغو خلاصه",
+  "The summary could not be made.": "خلاصه ساخته نشد.",
+  "The summary could not be undone.": "خلاصه لغو نشد."
 }

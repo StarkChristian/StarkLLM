@@ -2227,5 +2227,21 @@
   "Use {model}": "Utiliser {model}",
   "Continue yourself in the window": "Continuer vous-même dans la fenêtre",
   "Retry with {model}": "Réessayer avec {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "L'adresse {address} est bloquée : le navigateur de StarkLLM n'ouvre pas les adresses de ce PC, et une réponse dans le chat ne peut pas l'autoriser. Vous pouvez autoriser un outil de ce PC dans Paramètres › {page} › « {section} ». Relancez ensuite la tâche en indiquant l'adresse."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "L'adresse {address} est bloquée : le navigateur de StarkLLM n'ouvre pas les adresses de ce PC, et une réponse dans le chat ne peut pas l'autoriser. Vous pouvez autoriser un outil de ce PC dans Paramètres › {page} › « {section} ». Relancez ensuite la tâche en indiquant l'adresse.",
+  "Plan": "Plan",
+  "done": "fait",
+  "Found so far ({count})": "Trouvé jusqu'ici ({count})",
+  "Noted: {fact}": "Noté : {fact}",
+  "Plan: {done} of {count} done": "Plan : {done} sur {count} faits",
+  "Made a plan": "Plan établi",
+  "How full the AI model's memory for this chat was in the last answer. When it fills up, StarkLLM summarises older messages for the AI; they stay here for you.": "Le niveau de remplissage de la mémoire du modèle d'IA pour cette conversation lors de la dernière réponse. Quand elle est pleine, StarkLLM résume les messages plus anciens pour l'IA ; ils restent ici pour vous.",
+  "Conversation memory: {percent} % full": "Mémoire de la conversation : {percent} % pleine",
+  "Conversation memory": "Mémoire de la conversation",
+  "Summarise earlier messages now": "Résumer maintenant les messages plus anciens",
+  "Earlier messages are summarised for the AI ({count}). They are still here for you.": "Les messages plus anciens sont résumés pour l'IA ({count}). Ils restent ici pour vous.",
+  "Hide summary": "Masquer le résumé",
+  "Show summary": "Afficher le résumé",
+  "Undo summary": "Annuler le résumé",
+  "The summary could not be made.": "Le résumé n'a pas pu être créé.",
+  "The summary could not be undone.": "Le résumé n'a pas pu être annulé."
 }

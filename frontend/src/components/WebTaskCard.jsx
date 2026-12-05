@@ -329,6 +329,26 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
           </ol>
         </details>
       )}
+      {task.plan && task.plan.steps.length > 0 && (
+        <div className={styles.memory}>
+          <span className={styles.memoryTitle}>{t('Plan')}</span>
+          <ol>
+            {task.plan.steps.map((x, k) => (
+              <li key={k} className={task.plan.done.includes(k + 1) ? styles.done : undefined}>
+                {task.plan.done.includes(k + 1) ? <CheckCircle size={12} aria-label={t('done')} /> : null} <bdi>{x}</bdi>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {task.notes && task.notes.length > 0 && (
+        <details className={styles.memory}>
+          <summary className={styles.memoryTitle}>{t('Found so far ({count})', { count: task.notes.length })}</summary>
+          <ul>
+            {task.notes.map((x, k) => <li key={k}><bdi>{x.text}</bdi>{x.host ? <span className={styles.host}> · <bdi>{x.host}</bdi></span> : null}</li>)}
+          </ul>
+        </details>
+      )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
       {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
       {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (

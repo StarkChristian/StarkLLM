@@ -34,6 +34,10 @@ ADDED_COLUMNS = (
     ("documents", "index_attempts", "INTEGER"),
     ("documents", "by_phone", "INTEGER"),
     ("mail_accounts", "secret_for", "TEXT"),
+    # 2.8: the running summary of a long chat (services/chat_summary.py)
+    ("chats", "summary", "TEXT"),
+    ("chats", "summary_upto", "INTEGER"),
+    ("chats", "summary_at", "DATETIME"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

@@ -78,6 +78,11 @@ class Chat(Base):
     title = Column(ProtectedText("chats.title", locked_value="\U0001F512"))
     is_pinned = Column(Integer, default=0, nullable=False)  # 0 = unpinned, 1 = pinned
     created_at = Column(DateTime, default=datetime.utcnow)
+    # the running summary of the older messages (services/chat_summary.py): the prompt carries it instead of the
+    # messages up to summary_upto (a message id; -1: the user undid it, not again until asked). The messages stay.
+    summary = Column(ProtectedText("chats.summary"), nullable=True)
+    summary_upto = Column(Integer, nullable=True)
+    summary_at = Column(DateTime, nullable=True)
 
     workspace = relationship("Workspace", back_populates="chats")
     folder = relationship("ChatFolder", back_populates="chats")

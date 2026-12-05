@@ -2227,5 +2227,21 @@
   "Use {model}": "使用 {model}",
   "Continue yourself in the window": "自己在窗口中继续",
   "Retry with {model}": "用 {model} 重试",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。"
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。",
+  "Plan": "计划",
+  "done": "已完成",
+  "Found so far ({count})": "目前找到的内容（{count}）",
+  "Noted: {fact}": "已记下：{fact}",
+  "Plan: {done} of {count} done": "计划：已完成 {done}/{count}",
+  "Made a plan": "已制定计划",
+  "How full the AI model's memory for this chat was in the last answer. When it fills up, StarkLLM summarises older messages for the AI; they stay here for you.": "上一次回答时，AI 模型为此对话使用的记忆有多满。记忆快满时，StarkLLM 会为 AI 总结较早的消息；这些消息仍保留在这里供您查看。",
+  "Conversation memory: {percent} % full": "对话记忆：已用 {percent}%",
+  "Conversation memory": "对话记忆",
+  "Summarise earlier messages now": "立即总结较早的消息",
+  "Earlier messages are summarised for the AI ({count}). They are still here for you.": "较早的消息已为 AI 总结（{count}）。它们仍保留在这里供您查看。",
+  "Hide summary": "隐藏摘要",
+  "Show summary": "显示摘要",
+  "Undo summary": "撤销摘要",
+  "The summary could not be made.": "无法生成摘要。",
+  "The summary could not be undone.": "无法撤销摘要。"
 }

@@ -2227,5 +2227,21 @@
   "Use {model}": "{model} modelini kullan",
   "Continue yourself in the window": "Pencerede kendiniz devam edin",
   "Retry with {model}": "{model} ile yeniden dene",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "{address} adresi engellendi: StarkLLM'in tarayıcısı bu bilgisayarın adreslerini açmaz ve sohbette verilen bir yanıt buna izin veremez. Bu bilgisayardaki bir araca Ayarlar › {page} › “{section}” bölümünden izin verebilirsiniz. Ardından görevi yeniden başlatın ve adresi belirtin."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "{address} adresi engellendi: StarkLLM'in tarayıcısı bu bilgisayarın adreslerini açmaz ve sohbette verilen bir yanıt buna izin veremez. Bu bilgisayardaki bir araca Ayarlar › {page} › “{section}” bölümünden izin verebilirsiniz. Ardından görevi yeniden başlatın ve adresi belirtin.",
+  "Plan": "Plan",
+  "done": "tamam",
+  "Found so far ({count})": "Şimdiye kadar bulunan ({count})",
+  "Noted: {fact}": "Not alındı: {fact}",
+  "Plan: {done} of {count} done": "Plan: {count} maddeden {done} tanesi tamam",
+  "Made a plan": "Plan yapıldı",
+  "How full the AI model's memory for this chat was in the last answer. When it fills up, StarkLLM summarises older messages for the AI; they stay here for you.": "Son yanıtta yapay zekâ modelinin bu sohbet için belleğinin ne kadar dolu olduğu. Dolduğunda StarkLLM eski mesajları yapay zekâ için özetler; burada sizin için kalırlar.",
+  "Conversation memory: {percent} % full": "Sohbet belleği: %{percent} dolu",
+  "Conversation memory": "Sohbet belleği",
+  "Summarise earlier messages now": "Eski mesajları şimdi özetle",
+  "Earlier messages are summarised for the AI ({count}). They are still here for you.": "Eski mesajlar yapay zekâ için özetlendi ({count}). Burada sizin için duruyorlar.",
+  "Hide summary": "Özeti gizle",
+  "Show summary": "Özeti göster",
+  "Undo summary": "Özeti geri al",
+  "The summary could not be made.": "Özet oluşturulamadı.",
+  "The summary could not be undone.": "Özet geri alınamadı."
 }

@@ -1,4 +1,5 @@
 import { endSession } from './utils/endSession';
+import { UNAUTHORIZED_EVENT } from './api/client';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import Sidebar from './components/Sidebar';
@@ -208,6 +209,13 @@ export default function App() {
     ...extraHeaders
   });
 
+  // a call through the API client (api/client.js) that got "signed out" (401)
+  useEffect(() => {
+    const out = () => handleLogoutRef.current();
+    window.addEventListener(UNAUTHORIZED_EVENT, out);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, out);
+  }, []);
+
   const handleLogout = () => {
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
     let old = null;
@@ -226,6 +234,8 @@ export default function App() {
     setWorkspacesError(null);
     setLoadingWorkspaces(false);
   };
+  const handleLogoutRef = useRef(handleLogout);
+  handleLogoutRef.current = handleLogout;
 
   // ── Chat Summary hook ──
   const {
