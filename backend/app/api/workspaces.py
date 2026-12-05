@@ -123,6 +123,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id).all()]
     if chat_ids:
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
+        db.query(models.SideQuestion).filter(models.SideQuestion.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     try:
         retry_locked(lambda: memory_service.clear_memories(ws.id))
