@@ -80,8 +80,8 @@ public enum AnswerLayout {
         (direction == .rtl ? rli : lri) + text + pdi
     }
 
-    static let rtlInCode = JSRegex("[" + AnswerDirection.rtl + "][" + AnswerDirection.rtl + #"‌‍]*(?:[  ]+["#
-        + AnswerDirection.rtl + "][" + AnswerDirection.rtl + #"‌‍]*)*"#)
+    static let rtlInCode = JSRegex("[" + AnswerDirection.rtl + "][" + AnswerDirection.rtl + #"\u200c\u200d]*(?:[ \u00a0]+["#
+        + AnswerDirection.rtl + "][" + AnswerDirection.rtl + #"\u200c\u200d]*)*"#)
 
     /// Code is left to right, but Arabic or Persian text in it would take the numbers and signs after it into its
     /// own run: every such run is isolated, so the code keeps the order it was written in (answerBidi.js
