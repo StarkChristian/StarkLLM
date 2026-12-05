@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
 import { Mic, Send, Square, Loader, Database, Globe, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
@@ -7,8 +7,9 @@ import { useToast } from './Toast';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
 import { isSingular } from '../utils/taxPack';
-import { isWebTaskTemplate, webTaskBridge, terminalChip } from '../utils/webTask';
+import { isWebTaskTemplate, webTaskBridge, webTasksOffHere, terminalChip } from '../utils/webTask';
 import { boxDirection, isolate, pageDirection, splitAround } from '../utils/bidi';
+import { sendButtonAction } from '../utils/sendButton';
 
 // the entry of the second-model list that turns comparing off (no model has this name)
 const COMPARE_OFF = ' off';
@@ -86,6 +87,20 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     if (text.trim()) {
       onSendMessage(text);
       setText('');
+    }
+  };
+
+  // Send turns into Stop (and back) under the pointer: the second click of a double click does neither (B13)
+  const buttonTimes = useRef({ startedAt: -Infinity, stoppedAt: -Infinity });
+  useLayoutEffect(() => {
+    if (isGenerating) buttonTimes.current.startedAt = performance.now();
+  }, [isGenerating]);
+  const pressSendOrStop = () => {
+    const action = sendButtonAction({ isGenerating, now: performance.now(), ...buttonTimes.current });
+    if (action === 'send') handleSend();
+    if (action === 'stop') {
+      buttonTimes.current.stoppedAt = performance.now();
+      onStopGeneration();
     }
   };
 
@@ -243,6 +258,19 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         </button>
         {useWebSearch && (
           <span className={styles.onlineNote} role="status">{t('Your question is sent to DuckDuckGo (if it does not answer, to Startpage, then Mojeek, then Wikipedia).')}</span>
+        )}
+        {webTasksOffHere() && (
+          <button
+            className={styles.kbToggle}
+            onClick={() => toast.info(t('Web tasks and the terminal are not available on the Mac yet.'))}
+            aria-disabled={true}
+            style={{ opacity: 0.6 }}
+            title={t('Web tasks and the terminal are not available on the Mac yet.')}
+            type="button"
+          >
+            <TerminalSquare size={16} />
+            {t('Web task')} · {t('Terminal')}
+          </button>
         )}
         {webTaskAvailable && (
           <button
@@ -463,11 +491,11 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             ) : <Mic size={24} />}
           </button>
           {isGenerating ? (
-            <button className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={onStopGeneration} title={t('Stop generating')} aria-label={t('Stop generating')}>
+            <button className={`${styles.iconBtn} ${styles.stopBtn}`} onClick={pressSendOrStop} title={t('Stop generating')} aria-label={t('Stop generating')}>
               <Square size={18} />
             </button>
           ) : (
-            <button className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={handleSend} title={t('Send message')} aria-label={t('Send message')}>
+            <button className={`${styles.iconBtn} ${styles.sendBtn}`} onClick={pressSendOrStop} title={t('Send message')} aria-label={t('Send message')}>
               <Send size={22} />
             </button>
           )}

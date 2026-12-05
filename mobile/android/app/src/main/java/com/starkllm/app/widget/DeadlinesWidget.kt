@@ -34,7 +34,7 @@ class DeadlinesWidget : AppWidgetProvider() {
         }
 
         fun line(context: Context, d: Deadline): String {
-            val date = Dates.deadline(d.date, context.resources.configuration.locales[0])
+            val date = Dates.deadline(d.date, context.resources.configuration.locales[0], AppPrefs(context).calendar)
             val what = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
             val mark = if (d.state == "overdue" || d.state == "today") "● " else ""
             return "$mark$date  $what"

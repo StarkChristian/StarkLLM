@@ -107,6 +107,16 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    @Test func theStatusAndAnAction() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.pcStatus().level == "manage")
+        #expect(try await link.engineStatus().textModel?.status == "online")
+        #expect(try await link.action("backup-now"))
+        #expect(pc.requests.last?.method == .POST && pc.requests.last?.uri == "/phone/v1/actions/backup-now")
+    }
+
     @Test func aRecordingBecomesText() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
@@ -163,11 +173,22 @@ struct PhoneLinkTests {
         let file = try tempFile(60_000_000)
         defer { try? FileManager.default.removeItem(at: file) }
         let progress = Numbers()
-        let task = Task { try await link.upload(workspaceID: 1, file: file, fileName: "a.pdf", mimeType: "application/pdf") { progress.add($0) } }
-        for _ in 0..<500 where progress.values.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        let task = Task { try await link.upload(workspaceID: 8, file: file, fileName: "a.pdf", mimeType: "application/pdf") { progress.add($0) } }
+        // cancelled when the PC has seen the request and takes no more of it: not before, and never after the end
+        for _ in 0..<5000 where pc.requests.isEmpty || progress.values.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(pc.requests.count == 1)
         task.cancel()
+        // a cancel that does not work fails here instead of waiting for ever
+        let release = Task {
+            try await Task.sleep(for: .seconds(10))
+            try await pc.readOn()
+        }
+        defer { release.cancel() }
         await #expect(throws: CancellationError.self) { _ = try await task.value }
         #expect((progress.values.last ?? 1) < 1)
+        try? await pc.readOn()      // the connection may be gone already
+        for _ in 0..<5000 where pc.closed.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(pc.closed == ["/api/v1/documents/8/upload"] && pc.completed.isEmpty, "the PC saw the break, and never the end")
         #expect(pc.requests.count == 1)
     }
 

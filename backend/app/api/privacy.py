@@ -1,17 +1,21 @@
 """Settings > Privacy: the fully offline switch and the list of outgoing connections (roadmap phase 3)."""
 import csv
+import logging
 import io
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel
 
-from app.api.auth import desktop_key_valid, get_current_user
+from app.api.auth import get_current_user
 from app.api.system import is_admin
 from app.core import netguard
+from app.core.app_auth import require_app
 from app.db import models
 from app.db.session import get_db
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 CSV_COLUMNS = ["time", "source", "feature", "purpose", "host", "port", "method", "zone", "outcome", "bytes_out",
@@ -46,12 +50,38 @@ def put_offline(body: OfflineSwitch, current_user: models.User = Depends(get_cur
 
 
 @router.put("/offline/desktop")
-def put_offline_desktop(body: OfflineSwitch, x_desktop_key: str = Header(default="")):
+def put_offline_desktop(body: OfflineSwitch, _app=Depends(require_app)):
     """The switch of the desktop app on this PC: the person at the app owns the PC (like the first-start question), so
-    it may turn it on and off. Authorised by the same key as /auth/desktop-session."""
-    if not desktop_key_valid(x_desktop_key):
-        raise HTTPException(status_code=403, detail="Not allowed")
+    it may turn it on and off. Authorised like /auth/desktop-session (core/app_auth.py)."""
     netguard.set_offline(body.enabled, set_by=None)
+    return netguard.status()
+
+
+class LevelSwitch(BaseModel):
+    level: Literal["connected", "offline", "confidential"]
+
+
+def _loosens(wanted: str) -> bool:
+    return netguard.LEVELS.index(wanted) < netguard.LEVELS.index(netguard.level())
+
+
+@router.put("/level")
+def put_level(body: LevelSwitch, current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
+    """The privacy switch (connected, offline, confidential): the fully offline switch with one more step. A more
+    private level is always allowed; a less private one follows the rule of /offline (the administrator, or the
+    account that left "connected")."""
+    if _loosens(body.level):
+        set_by = netguard.offline_set_by()
+        if not (is_admin(current_user, db) or (set_by is not None and set_by == current_user.id)):
+            raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
+    netguard.set_level(body.level, set_by=current_user.id)
+    return netguard.status()
+
+
+@router.put("/level/desktop")
+def put_level_desktop(body: LevelSwitch, _app=Depends(require_app)):
+    """The privacy switch of the desktop app on this PC (see /offline/desktop)."""
+    netguard.set_level(body.level, set_by=None)
     return netguard.status()
 
 
@@ -61,8 +91,12 @@ def get_network_log(limit: int = Query(500, ge=1, le=5000), current_user: models
 
 
 @router.delete("/network-log")
-def delete_network_log(current_user: models.User = Depends(get_current_user)):
+def delete_network_log(current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
+    # it is one list for the whole PC
+    if not is_admin(current_user, db):
+        raise HTTPException(status_code=403, detail="Only the administrator of this PC may clear the list of connections.")
     netguard.clear_log()
+    logger.warning("The list of connections was cleared (account %s)", current_user.id)
     return {"ok": True}
 
 

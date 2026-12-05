@@ -23,6 +23,10 @@ final class PCModel {
     private(set) var deadlines: [Deadline]? { didSet { if let deadlines { onDeadlines?(deadlines) } } }
     /// the deadlines were read or changed (the widget)
     var onDeadlines: (([Deadline]) -> Void)?
+    private(set) var status: PCStatus?
+    private(set) var engine: EngineStatus?
+    /// the action on the PC that is running
+    private(set) var actionRunning: String?
     private(set) var models: [String] = []
     private(set) var busy = false
     var notice: String?
@@ -98,6 +102,8 @@ final class PCModel {
     /// "ask" phones may ask; deleting a chat needs "work" or "manage"
     var canSend: Bool { hello?.level == "work" || hello?.level == "manage" }
 
+    var canManage: Bool { hello?.level == "manage" }
+
     /// the PC answers: how it is reached, for the line under its name
     var connectionText: String {
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
@@ -111,6 +117,14 @@ final class PCModel {
     func routeChanged(_ route: Route) {
         hello?.via = route.rawValue
         hello?.viaRelay = route == .relay
+    }
+
+    /// another PC is used now: nothing more is asked or sent here; its waiting questions go on waiting for it
+    func retire() {
+        gone = true
+        retry?.cancel()
+        onDeadlines = nil
+        answering?.stop()
     }
 
     /// the pairing ends: nothing of this PC stays in the settings, and its waiting questions are dropped
@@ -319,6 +333,49 @@ final class PCModel {
         private var id: Int?
         func set(_ v: Int) { lock.withLock { id = v } }
         var value: Int? { lock.withLock { id } }
+    }
+
+    // MARK: this PC
+
+    func refreshPC() async {
+        await request {
+            do {
+                let s = try await service.pcStatus()
+                status = s
+                hello?.level = s.level
+            } catch let error as APIError where error.problem == .server {
+                // a PC with the first phone link has no status page: the screen shows what it knows
+            }
+            if let e = try? await service.engineStatus() { engine = e }
+        }
+    }
+
+    /// an action on the PC, after the device confirmed the person
+    func runAction(_ name: String, check: PersonCheck) async {
+        guard canManage, actionRunning == nil, ["backup-now", "go-offline"].contains(name) else { return }
+        guard check.available else {
+            notice = String(localized: "app_lock_unavailable_ios")
+            return
+        }
+        actionRunning = name
+        defer { actionRunning = nil }
+        guard await check.confirm(String(localized: name == "go-offline" ? "action_offline" : "action_backup")) else { return }
+        notice = nil
+        info = nil
+        do {
+            let ok = try await service.action(name)
+            if name == "go-offline" {
+                // the PC answers before it switches: only that it accepted is known here
+                if ok { info = String(localized: "action_offline_accepted_ios") } else { notice = String(localized: "action_offline_failed_ios") }
+            } else if ok {
+                info = String(localized: "action_backup_done")
+            } else {
+                notice = String(localized: "action_backup_failed")
+            }
+            if name == "backup-now", let s = try? await service.pcStatus() { status = s }
+        } catch {
+            failed(error)
+        }
     }
 
     // MARK: deadlines

@@ -164,6 +164,11 @@ class FakeChat: ChatService, @unchecked Sendable {
     private var _transcribed: [String] = []
     var transcribed: [String] { lock.withLock { _transcribed } }
     var transcript = "how much"
+    private var _actions: [String] = []
+    var actions: [String] { lock.withLock { _actions } }
+    var actionOK = true
+    var level = "work"
+    var statusFails: Problem?
     var statuses: [String] = []
     var uploadFails: Problem?
     var uploadHangs = false
@@ -179,7 +184,7 @@ class FakeChat: ChatService, @unchecked Sendable {
 
     func hello() async throws -> Hello {
         if let helloFails { throw APIError(helloFails) }
-        return Hello(pcName: "PC", version: "2.7.0", signedIn: true, via: "home")
+        return Hello(pcName: "PC", version: "2.7.0", signedIn: true, level: level, via: "home")
     }
     func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
     func models() async throws -> [String] { ["m1"] }
@@ -217,6 +222,17 @@ class FakeChat: ChatService, @unchecked Sendable {
         if let askFails { throw APIError(askFails) }
         lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(language ?? "") \(audio.count)") }
         return transcript
+    }
+    func pcStatus() async throws -> PCStatus {
+        if let statusFails { throw APIError(statusFails) }
+        return try JSONDecoder().decode(PCStatus.self, from: Data(#"{"version":"2.7.0","level":"\#(level)"}"#.utf8))
+    }
+    func engineStatus() async throws -> EngineStatus {
+        try JSONDecoder().decode(EngineStatus.self, from: Data(#"{"text_model":{"name":"qwen3:8b","status":"online"}}"#.utf8))
+    }
+    func action(_ name: String) async throws -> Bool {
+        lock.withLock { _actions.append(name) }
+        return actionOK
     }
     func setDeadlineDone(key: String, done: Bool) async throws {
         if deleteFails { throw APIError(.notAllowed) }
