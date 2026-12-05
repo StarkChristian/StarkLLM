@@ -20,7 +20,8 @@ import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
-import { isolate, isolateLtrRuns, pageDirection, paragraphDirections, splitAround, textDirection } from '../utils/bidi';
+import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
+import { answerDirections } from '../utils/answerBidi';
 import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
@@ -107,11 +108,10 @@ md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
 boundLinkify(md);
 blockRemoteImages(md);
 cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
-// a paragraph that starts with a word of the other direction ("StarkLLM" in front of a Persian question) takes the
-// direction of most of its words, like the message box (utils/bidi.js)
-paragraphDirections(md);
-// file names, web addresses, paths, Latin dates and versions in an Arabic or Persian answer stay in their order (§54)
-isolateLtrRuns(md);
+// every paragraph, heading, list item, table cell and block quote of an answer gets its own direction, lists and
+// tables theirs, and Latin terms, numbers with units, file names, addresses and quotations of the other direction
+// stay in their order (utils/answerBidi.js)
+answerDirections(md);
 
 
 // Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default

@@ -3,7 +3,12 @@ import { list } from './locale';
 
 // The desktop app reports why a web task or a step did not work in English (webtask-core.js, webtask.js): the known
 // texts are shown in the user's language; others (for example from Ollama) stay as they are.
+// a task wanted an address of this PC that is not allowed for it (webtask-core.js): the card offers the settings page
+const LOCAL_BLOCKED = /^The address (\S+) of this PC is blocked and was not opened\.$/;
+export const isLocalBlocked = (text) => LOCAL_BLOCKED.test(String(text || ''));
+
 const KNOWN = [
+  [LOCAL_BLOCKED, (m) => t('The address {address} is blocked: StarkLLM\'s browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: t('Privacy & network'), section: t('Local tools on this PC') })],
   [/^The task took longer than (\d+) minutes and was ended\.$/, (m) => t('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
   [/^The AI model did not choose a step three times in a row\.$/, () => t('The AI model did not choose a step three times in a row.')],
   [/^The AI model repeated the same step without getting further\./, () => t('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],

@@ -2186,5 +2186,18 @@
   "Not decided yet (StarkLLM asks at the next cookie banner)": "尚未决定（StarkLLM 会在下一个 Cookie 提示时询问）",
   "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "网站 {site} 显示了 Cookie 提示。您接受 Cookie，还是仅接受必要的 Cookie？",
   "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "从现在起，您的选择将用于所有网站。您可以在“设置 › 隐私与网络”中更改。",
-  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "此网站的 Cookie 提示没有符合您的 Cookie 选择的按钮。请您自己在 StarkLLM 浏览器窗口中处理该提示，然后按“继续”。"
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "此网站的 Cookie 提示没有符合您的 Cookie 选择的按钮。请您自己在 StarkLLM 浏览器窗口中处理该提示，然后按“继续”。",
+  "Local tools on this PC": "这台电脑上的本地工具",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "StarkLLM 的浏览器不会打开这台电脑或您家庭网络中的页面。您可以在这里允许您自己在这台电脑上运行的个别工具（例如 n8n）。请输入准确的地址：http 或 https，然后是 127.0.0.1、[::1] 或 localhost，以及端口。",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "只有当您的任务提到这个地址时，网页任务才会在这样的工具中工作。届时它只在那里工作，不去别处；在运行、激活、删除或发送任何内容之前，StarkLLM 会先询问。计划的任务绝不会使用本地工具。",
+  "Address of the local tool": "本地工具的地址",
+  "No local tool is allowed.": "尚未允许任何本地工具。",
+  "This is not an address like http://127.0.0.1:5678.": "这不是像 http://127.0.0.1:5678 这样的地址。",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "只能添加这台电脑的地址：127.0.0.1、[::1] 或 localhost。家庭网络或互联网的地址不能添加。",
+  "Type only the address with its port, without a path or anything after it.": "请只输入地址及其端口，不要带路径或其后的任何内容。",
+  "This address belongs to StarkLLM itself and cannot be added.": "这个地址属于 StarkLLM 本身，不能添加。",
+  "The list is full. Remove an entry first.": "列表已满。请先移除一项。",
+  "The local tool could not be added.": "无法添加本地工具。",
+  "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）",
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。"
 }
