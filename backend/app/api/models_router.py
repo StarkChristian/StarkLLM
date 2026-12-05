@@ -9,10 +9,9 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from sqlalchemy import func
 
-from app.api.auth import LOCAL_USERNAME, get_current_user
-from app.api.system import is_admin
+from app.api.auth import get_current_user
+from app.api.system import admin_only, is_admin
 from app.db import models as db_models
 from app.db.session import get_db
 from app.services.llm_service import llm_service, RECOMMENDED_MODELS
@@ -20,29 +19,14 @@ from app.services import model_fit
 
 # Every route here lists, downloads or deletes models on the PC's Ollama, so a logged-in user is required.
 router = APIRouter(dependencies=[Depends(get_current_user)])
+# they belong to the PC (other programs use them too), so one account must not remove or fill up what all use
+models_admin = admin_only("Only the administrator of this PC may download or delete models.")
 logger = logging.getLogger(__name__)
 
 
-ADMIN_ONLY = "Only the administrator of this StarkLLM can install or delete AI models."
-
-
 def can_manage_models(user, db) -> bool:
-    """The models are shared by all accounts of this PC, so installing and deleting them is for the administrator (the
-    first account). On a PC that started without sign-up the first account is the "local" one; as soon as another
-    account exists nobody can sign in as "local" any more (desktop_session), and the first account after it counts too,
-    otherwise no one could install a model there."""
-    if is_admin(user, db):
-        return True
-    first_name = db.query(db_models.User.username).order_by(db_models.User.id).limit(1).scalar()
-    if first_name != LOCAL_USERNAME:
-        return False
-    return user.id == db.query(func.min(db_models.User.id)).filter(db_models.User.username != LOCAL_USERNAME).scalar()
-
-
-def require_model_admin(current_user: db_models.User = Depends(get_current_user), db=Depends(get_db)) -> db_models.User:
-    if not can_manage_models(current_user, db):
-        raise HTTPException(status_code=403, detail=ADMIN_ONLY)
-    return current_user
+    """Whether this account may install and delete models: the administrator (the same rule as models_admin)."""
+    return is_admin(user, db)
 
 
 class PullModelRequest(BaseModel):
@@ -94,8 +78,8 @@ def get_hardware(current_user: db_models.User = Depends(get_current_user), db=De
             "can_manage": can_manage_models(current_user, db)}
 
 
-@router.post("/models/pull")
-def pull_model(req: PullModelRequest, current_user: db_models.User = Depends(require_model_admin)):
+@router.post("/models/pull", dependencies=[Depends(models_admin)])
+def pull_model(req: PullModelRequest):
     """Stream model download progress from Ollama."""
     return StreamingResponse(
         llm_service.pull_model_stream(req.model_name),
@@ -103,8 +87,8 @@ def pull_model(req: PullModelRequest, current_user: db_models.User = Depends(req
     )
 
 
-@router.delete("/models/{model_name:path}")
-def delete_model(model_name: str, current_user: db_models.User = Depends(require_model_admin)):
+@router.delete("/models/{model_name:path}", dependencies=[Depends(models_admin)])
+def delete_model(model_name: str):
     """Delete an installed model from Ollama."""
     success = llm_service.delete_model(model_name)
     if not success:

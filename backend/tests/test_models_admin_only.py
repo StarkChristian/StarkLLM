@@ -44,23 +44,11 @@ def test_the_first_account_manages_the_models_and_the_others_do_not(db):
     assert not models_router.can_manage_models(cem, db)
 
 
-def test_the_only_person_of_a_pc_without_sign_up_manages_the_models(db):
-    assert models_router.can_manage_models(_user(db, "local"), db)
-
-
-def test_when_accounts_were_added_later_the_first_one_that_can_sign_in_counts(db):
-    """desktop_session refuses the "local" account once others exist: without this nobody could install a model."""
-    _user(db, "local")
-    anna, ben = _user(db, "anna"), _user(db, "ben")
-    assert models_router.can_manage_models(anna, db)
-    assert not models_router.can_manage_models(ben, db)
-
-
 def test_everyone_else_is_refused_with_a_reason(db):
     anna, ben = _user(db, "anna"), _user(db, "ben")
-    assert models_router.require_model_admin(current_user=anna, db=db) is anna
+    assert models_router.models_admin(current_user=anna, db=db) is anna
     with pytest.raises(HTTPException) as e:
-        models_router.require_model_admin(current_user=ben, db=db)
+        models_router.models_admin(current_user=ben, db=db)
     assert e.value.status_code == 403 and "administrator" in e.value.detail
 
 
@@ -88,7 +76,8 @@ def ollama(monkeypatch):
 
 
 def test_an_ordinary_account_neither_installs_nor_deletes(headers, ollama, monkeypatch):
-    monkeypatch.setattr(models_router, "can_manage_models", lambda user, db: False)
+    monkeypatch.setattr(models_router, "is_admin", lambda user, db: False)
+    monkeypatch.setattr("app.api.system.is_admin", lambda user, db: False)
     assert client.post(f"{API}/pull", json={"model_name": "qwen3:8b"}, headers=headers).status_code == 403
     assert client.delete(f"{API}/qwen3:8b", headers=headers).status_code == 403
     assert ollama == []  # Ollama was not asked
@@ -102,6 +91,7 @@ def test_an_ordinary_account_still_sees_and_chooses_models(headers, ollama, monk
 
 def test_the_administrator_installs_and_deletes(headers, ollama, monkeypatch):
     monkeypatch.setattr(models_router, "can_manage_models", lambda user, db: True)
+    monkeypatch.setattr("app.api.system.is_admin", lambda user, db: True)
     assert client.get(f"{API}/hardware", headers=headers).json()["can_manage"] is True
     assert client.post(f"{API}/pull", json={"model_name": "qwen3:8b"}, headers=headers).status_code == 200
     assert client.delete(f"{API}/qwen3:8b", headers=headers).status_code == 200

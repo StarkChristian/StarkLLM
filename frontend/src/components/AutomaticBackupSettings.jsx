@@ -25,6 +25,7 @@ const MESSAGES = {
   busy: t('Documents are still being processed. The backup will be tried again later.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.'),
   'copy-failed': t('The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.'),
+  'copy-not-tested': t('The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.'),
   'no-key-store': t('This PC has no safe place for the passphrase (the Windows key store is not available).'),
   running: t('A backup is already running.'),
 };

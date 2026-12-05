@@ -39,8 +39,8 @@
 }
 
 .title {
-  font-size: var(--text-base);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 600;
   color: var(--text-primary);
   margin: 0;
 }
@@ -260,3 +260,18 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+
+/* "Turn on live prices": a button, not a line that looks like a text field */
+.turnOn {
+  align-self: flex-start;
+  padding: 9px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-active);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.turnOn:hover { border-color: var(--accent-bright); }
