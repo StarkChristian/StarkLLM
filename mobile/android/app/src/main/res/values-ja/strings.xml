@@ -48,6 +48,7 @@
     <string name="stop">停止</string>
     <string name="thinking">ドキュメントを読んでいます…</string>
     <string name="answer_failed">回答が途中で途切れました。</string>
+    <string name="answer_stopped">回答を停止しました。</string>
     <string name="answer_sent_waiting">送信済み、回答を待っています…</string>
     <string name="unverified_quotes">StarkLLM は、引用されたこれらの語句をドキュメント内で見つけられませんでした。頼る前に確認してください:</string>
     <string name="pc_version">PC の StarkLLM %1$s</string>

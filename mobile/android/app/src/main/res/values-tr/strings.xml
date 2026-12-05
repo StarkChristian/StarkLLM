@@ -48,6 +48,7 @@
     <string name="stop">Durdur</string>
     <string name="thinking">Belgeler okunuyor…</string>
     <string name="answer_failed">Yanıt yarıda kesildi.</string>
+    <string name="answer_stopped">Yanıt durduruldu.</string>
     <string name="answer_sent_waiting">Gönderildi, yanıt bekleniyor…</string>
     <string name="unverified_quotes">StarkLLM alıntılanan bu sözleri belgelerde bulamadı. Bunlara güvenmeden önce kontrol edin:</string>
     <string name="pc_version">Bilgisayarda StarkLLM %1$s</string>

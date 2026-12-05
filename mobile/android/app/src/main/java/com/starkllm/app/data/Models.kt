@@ -200,10 +200,13 @@ data class NewChat(val id: Int, val title: String = "")
 
 @Serializable
 data class SessionMessage(
+    /** null for the answer the PC is still writing (status "generating"): it is not saved yet */
     val id: Int? = null,
     val role: String,
     val content: String = "",
     val sources: JsonElement? = null,
+    /** "complete", "generating", "stopped" or "error" (the PC's docs/phone-answer-api.md); older PCs send none */
+    val status: String? = null,
 )
 
 @Serializable
@@ -211,6 +214,21 @@ data class Session(
     @SerialName("chat_id") val chatId: Int,
     val title: String = "",
     val messages: List<SessionMessage> = emptyList(),
+    /** an answer of this chat is being written now; null: an older PC, which does not say (AnswerWatch) */
+    val generating: Boolean? = null,
+    /** the state of the chat's latest answer: "generating", "complete", "stopped", "error", or null (none known) */
+    @SerialName("answer_status") val answerStatus: String? = null,
+    @SerialName("answer_error") val answerError: String? = null,
+)
+
+/** The PC's answer to Stop (POST /api/v1/chat/session/{id}/stop) */
+@Serializable
+data class StopResult(
+    /** false: no answer was being written (not an error) */
+    val stopped: Boolean = false,
+    @SerialName("message_id") val messageId: Int? = null,
+    val generating: Boolean = false,
+    @SerialName("answer_status") val answerStatus: String? = null,
 )
 
 @Serializable
@@ -253,4 +271,6 @@ data class ChatLine(
     val failed: Boolean = false,
     /** the question went to the PC, but the connection broke before the answer was in: the answer is fetched later */
     val waiting: Boolean = false,
+    /** the PC's state of this message: "complete", "generating", "stopped", "error"; null from an older PC */
+    val status: String? = null,
 )

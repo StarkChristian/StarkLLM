@@ -48,6 +48,7 @@
     <string name="stop">Interrompi</string>
     <string name="thinking">Lettura dei documenti…</string>
     <string name="answer_failed">La risposta si è interrotta.</string>
+    <string name="answer_stopped">La risposta è stata fermata.</string>
     <string name="answer_sent_waiting">Inviato, in attesa della risposta…</string>
     <string name="unverified_quotes">StarkLLM non ha trovato queste parole citate nei documenti. Verificatele prima di farvi affidamento:</string>
     <string name="pc_version">StarkLLM %1$s sul PC</string>

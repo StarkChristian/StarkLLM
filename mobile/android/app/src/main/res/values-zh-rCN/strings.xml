@@ -48,6 +48,7 @@
     <string name="stop">停止</string>
     <string name="thinking">正在阅读文档…</string>
     <string name="answer_failed">回答被中断了。</string>
+    <string name="answer_stopped">回答已停止。</string>
     <string name="answer_sent_waiting">已发送，正在等待回答…</string>
     <string name="unverified_quotes">StarkLLM 在文档中没有找到这些引用的文字。在依赖它们之前请先核实：</string>
     <string name="pc_version">电脑上的 StarkLLM %1$s</string>

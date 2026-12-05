@@ -8,7 +8,9 @@ import android.provider.Settings
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.starkllm.app.data.AnswerEnd
 import com.starkllm.app.data.AnswerSources
+import com.starkllm.app.data.AnswerWatch
 import com.starkllm.app.data.ApiException
 import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.CalendarChoice
@@ -28,6 +30,7 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.Route
 import com.starkllm.app.data.RecentChat
+import com.starkllm.app.data.Session
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
@@ -67,7 +70,11 @@ sealed interface Screen {
 data class Notice(val problem: Problem?, val notACode: Boolean = false)
 
 /** A waiting question the PC has answered meanwhile: the home screen offers to open its chat */
-data class Answered(val id: String, val workspace: Workspace, val chatId: Int, val question: String)
+data class Answered(
+    val id: String, val workspace: Workspace, val chatId: Int, val question: String,
+    /** null: arrived complete; else how the answer ended ("stopped", "error") or "generating" (still being written) */
+    val status: String? = null,
+)
 
 /**
  * What the app says after an action on the PC. The PC answers "go offline" before it does it (its link to the phone
@@ -126,9 +133,13 @@ data class UiState(
     val queueSending: String? = null,
     /** waiting questions the PC answered since the app was opened */
     val answered: List<Answered> = emptyList(),
+    /** the chat whose answer the PC is still writing and the app fetches every 2 s (AnswerWatch); null: none */
+    val following: Int? = null,
 ) {
     val level: String get() = hello?.level ?: "work"
-    val answering: Boolean get() = answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor
+    // an answer is coming in on this screen: through the stream, or fetched while the PC writes it
+    val answering: Boolean get() = (answeringFor != null && (screen as? Screen.Chat)?.nonce == answeringFor) ||
+        (following != null && (screen as? Screen.Chat)?.chatId == following)
     val canSend: Boolean get() = level == "work" || level == "manage"
     val canManage: Boolean get() = level == "manage"
     val workspace: Workspace? get() = workspaces?.firstOrNull { it.id == workspaceId } ?: workspaces?.firstOrNull()
@@ -147,6 +158,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
     private var answer: Job? = null
+    private var followJob: Job? = null
     private var loads = 0
 
     init {
@@ -352,7 +364,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun openChat(ws: Workspace, chat: ChatSummary) {
         val from = _state.value.screen.let { if (it is Screen.Chat) it.from else it }
         _state.update { it.copy(screen = Screen.Chat(ws, chat.id, chat.title, from), lines = emptyList()) }
-        request { a -> loadChat(a, chat.id) }
+        request { a -> if (loadChat(a, chat.id).generating == true) followChat(chat.id) }
     }
 
     fun newChat(ws: Workspace) = _state.update {
@@ -364,14 +376,85 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { s -> s.copy(chats = s.chats?.filter { it.id != chat.id }, recent = s.recent.filter { it.chat.id != chat.id }) }
     }
 
-    private suspend fun loadChat(a: StarkApi, chatId: Int) {
+    private suspend fun loadChat(a: StarkApi, chatId: Int): Session {
         val session = a.session(chatId)
+        show(chatId, session)
+        return session
+    }
+
+    /** the chat as the PC has it, when it is the chat on the screen; an answer still being written shows as coming in */
+    private fun show(chatId: Int, session: Session) {
         val lines = session.messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources)) }
+            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources), streaming = it.status == "generating", status = it.status) }
         _state.update { s ->
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s
         }
+    }
+
+    /**
+     * Fetches the chat and, while the PC is still writing its answer, again every 2 s (AnswerWatch), so that the growing
+     * answer shows; ends with the saved answer (complete, stopped or error). Only while this chat is open. An older PC
+     * is fetched once, as before. onEnd: how it ended (not called when the PC cannot be reached).
+     */
+    private fun followChat(chatId: Int, onEnd: (AnswerEnd) -> Unit = {}) {
+        val a = api ?: return
+        if (followJob?.isActive == true && _state.value.following == chatId) return
+        followJob?.cancel()
+        followJob = viewModelScope.launch {
+            _state.update { it.copy(following = chatId) }
+            try {
+                val end = AnswerWatch.follow(
+                    fetch = { a.session(chatId) },
+                    onUpdate = { show(chatId, it) },
+                    wanted = { (_state.value.screen as? Screen.Chat)?.chatId == chatId },
+                )
+                onEnd(end)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // the PC cannot be reached now: the chat is fetched again on the next connection
+            } finally {
+                _state.update { s -> if (s.following == chatId) s.copy(following = null) else s }
+            }
+        }
+    }
+
+    /** The app is in the foreground again: the open chat is fetched again, with an answer the PC may still be writing */
+    fun resumed() {
+        val chatId = (_state.value.screen as? Screen.Chat)?.chatId ?: return
+        if (_state.value.answeringFor != null || api == null) return
+        followChat(chatId)
+    }
+
+    /** the queue's "sent" questions of this chat: settled, their answer is on the screen */
+    private fun settledIn(chatId: Int) {
+        val link = _state.value.link ?: return
+        questions.sentTo(link.id).filter { it.chatId == chatId }.forEach { questions.remove(it.id) }
+        _state.update { it.copy(queue = questions.forPc(link.id)) }
+    }
+
+    /** how an answer that did not arrive complete ended, for the home screen (Answered.status) */
+    private fun statusOf(s: Session?): String? = when {
+        s == null || AnswerWatch.arrived(s) -> null
+        s.generating == true -> "generating"
+        else -> s.answerStatus ?: "error"
+    }
+
+    /**
+     * After a stream that ended: the answer has arrived only when the PC says it is complete. While the PC is still
+     * writing it, it is fetched every 2 s (AnswerWatch). Returns the last state fetched (null: the PC cannot be reached).
+     */
+    private suspend fun finalAnswer(a: StarkApi, chatId: Int): Session? {
+        var last: Session? = null
+        try {
+            AnswerWatch.follow(fetch = { a.session(chatId) }, onUpdate = { last = it; show(chatId, it) })
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // keeps the last state fetched
+        }
+        return last
     }
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
@@ -450,6 +533,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // the source line and the quotation check are saved with the answer once it is complete
                 if ((_state.value.screen as? Screen.Chat)?.nonce == nonce) {
                     runCatching { loadChat(a, chatId) }
+                        // the stream ended, but the PC is still writing: a cut-off stream, not an arrived answer
+                        .onSuccess { s -> if (s.generating == true) followChat(chatId) }
                         .onFailure { here { s -> s.copy(lines = s.lines.map { l -> l.copy(streaming = false) }) } }
                 }
                 runCatching { _state.value.workspaces?.let { loadRecent(a, it) } }
@@ -468,6 +553,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     _state.update { it.copy(hello = null) }
                     waitForPc()
+                    // the PC may still be reachable another way: its answer is fetched at once
+                    askedIn?.let { id -> followChat(id) { end -> if (end != AnswerEnd.GAVE_UP && end != AnswerEnd.LEFT) settledIn(id) } }
                 } else if (!reached && keepsForLater(e) && keep(screen, request)) {
                     // the question waits on the phone; the chat shows what it showed before it was asked
                     here { s ->
@@ -491,8 +578,31 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /**
+     * Stop: asks the PC to stop the answer (closing the connection no longer stops it; the PC saves what it has) and
+     * shows the saved answer. An older PC has no such call: there closing the connection stops it, as before.
+     */
     fun stop() {
-        answer?.cancel()
+        val streaming = answer?.takeIf { it.isActive }
+        val a = api
+        val chatId = (_state.value.screen as? Screen.Chat)?.chatId
+        if (a == null || chatId == null) {
+            streaming?.cancel()      // the PC has not named the chat yet: only the connection can be closed
+            return
+        }
+        viewModelScope.launch {
+            val stopped = try {
+                a.stopAnswer(chatId)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false       // an older PC (no such call) or no connection: closing the connection is what is left
+            }
+            streaming?.cancel()
+            followJob?.cancel()
+            if (stopped) runCatching { loadChat(a, chatId) }
+        }
     }
 
     // ---- questions that wait for the PC
@@ -557,6 +667,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val hello = runCatching { a.hello() }.getOrNull() ?: continue
                 _state.update { it.copy(hello = hello, notice = null) }
                 refreshAll()
+                resumed()       // the open chat, with an answer the PC wrote meanwhile
             }
         }
     }
@@ -603,11 +714,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         break
                     }
                     if (outcome == QuestionQueue.Outcome.ANSWERED) {
+                        // the stream ended; arrived is only a complete answer (the PC may still be writing it). The chat
+                        // that is open on the screen shows it at once.
+                        val final = finalAnswer(a, chatId)
                         val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
-                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text)) }
-                        // the chat that is open on the screen shows the answer at once
-                        val open = _state.value.screen as? Screen.Chat
-                        if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
+                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text, status = statusOf(final))) }
                     }
                 } finally {
                     _state.update { it.copy(queueSending = null) }
@@ -636,14 +747,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             return false
         }
         for (q in sent) {
-            questions.remove(q.id)
             val chatId = q.chatId
+            val open = (_state.value.screen as? Screen.Chat)?.chatId == chatId
+            // the PC may still be writing the answer: not arrived yet; the open chat shows it growing
+            val session = if (chatId == null) null else (runCatching { a.session(chatId) }.getOrNull() ?: continue)
+            if (session?.generating == true) {
+                if (open && chatId != null) followChat(chatId) { end -> if (end != AnswerEnd.GAVE_UP && end != AnswerEnd.LEFT) settledIn(chatId) }
+                continue
+            }
+            questions.remove(q.id)
             val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
             _state.update { s ->
-                s.copy(queue = questions.forPc(link.id), answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text) else s.answered)
+                s.copy(queue = questions.forPc(link.id),
+                    answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text, status = statusOf(session)) else s.answered)
             }
-            val open = _state.value.screen as? Screen.Chat
-            if (chatId != null && open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
+            if (chatId != null && session != null && open && _state.value.answeringFor == null) show(chatId, session)
         }
         return true
     }

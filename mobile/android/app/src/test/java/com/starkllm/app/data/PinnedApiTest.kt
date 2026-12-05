@@ -143,6 +143,31 @@ class PinnedApiTest {
         assertTrue(answer.isCancelled)
     }
 
+    @Test
+    fun stopIsNeverReportedAsABrokenConnection() = runBlocking {
+        // Stop closes the connection from another thread; the read that ends with it must see the cancellation, not an
+        // error (an error would say the connection broke and keep the question as sent). Many times: it is a race.
+        val failures = java.util.concurrent.atomic.AtomicInteger()
+        repeat(40) {
+            server.enqueue(
+                MockResponse.Builder().body("word ".repeat(200_000)).addHeader("X-Chat-ID", "7")
+                    .throttleBody(4_000, 20, TimeUnit.MILLISECONDS).build()
+            )
+            val firstWords = CompletableDeferred<Unit>()
+            val answer = launch(Dispatchers.Default) {
+                try {
+                    api().ask(ChatRequest(workspaceId = 3, message = "A long answer, please")) { firstWords.complete(Unit) }
+                } catch (e: ApiException) {
+                    failures.incrementAndGet()
+                }
+            }
+            withTimeout(10_000) { firstWords.await() }
+            answer.cancel()
+            withTimeout(3_000) { answer.join() }
+        }
+        assertEquals(0, failures.get())
+    }
+
     /** A device in the Wi-Fi with its own certificate, at the same port as the PC */
     private fun otherDevice(address: String): MockWebServer {
         val other = MockWebServer()

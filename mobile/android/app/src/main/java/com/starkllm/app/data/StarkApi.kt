@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -394,6 +393,12 @@ class StarkApi(
 
     suspend fun session(chatId: Int): Session = get("/api/v1/chat/session/$chatId", Session.serializer())
 
+    /**
+     * Stops the answer the PC is writing in this chat and returns once the PC saved what it has. Closing the connection
+     * no longer stops an answer (the PC finishes it for a phone that went away). An older PC has no such call (404).
+     */
+    suspend fun stopAnswer(chatId: Int): StopResult = post("/api/v1/chat/session/$chatId/stop", "{}", StopResult.serializer())
+
     suspend fun newChat(workspaceId: Int): NewChat = post("/api/v1/chat/sessions/$workspaceId", "{}", NewChat.serializer())
 
     suspend fun deleteChat(chatId: Int) = withContext(Dispatchers.IO) {
@@ -440,6 +445,7 @@ class StarkApi(
      * question went out throws SENT: the question is not sent again.
      */
     suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+        val scope = this
         val calls = Calls()
         // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
         // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
@@ -471,7 +477,9 @@ class StarkApi(
                         chatId
                     }
                 } catch (e: IOException) {
-                    currentCoroutineContext().ensureActive()     // stopped: a CancellationException, not an error
+                    // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
+                    // its children are, so also when the watcher closed the connection before this child was cancelled
+                    scope.ensureActive()
                     // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
                     // and saves the answer on its own, the app fetches it later; never asked a second time
                     throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())
