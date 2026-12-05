@@ -2178,5 +2178,8 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "复制按钮（StarkLLM 写入剪贴板）",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM 在任何模式下都不发送使用数据（遥测）。模式在重启后保持不变，并由应用及其引擎强制执行，而不仅仅是这个页面。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "机密：StarkLLM 不向剪贴板复制任何内容。如有需要，请选中文字后自行复制。",
-  "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。"
+  "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。",
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "AI 模型 {model} 不能使用工具，因此无法完成此任务。请选择能够使用工具、14B 或更大的本地模型，例如 qwen3:14b。StarkLLM 不会自行下载任何模型。",
+  "Already on this PC and suitable: {models}.": "这台电脑上已有且合适的模型：{models}。",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI 模型 {model} 较小（{size}）。任务在 14B 或更大的模型（例如 qwen3:14b）上才能可靠完成；较小的模型可能会重复相同的步骤而无法完成。要继续使用此模型吗？"
 }
