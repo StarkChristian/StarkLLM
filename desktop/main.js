@@ -1,9 +1,11 @@
+process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
 const { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
-const { sameOrigin, isWebLink, permissionAllowed, displayCaptureAllowed } = require('./window-security');
+const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
 const fs = require('fs');
 const path = require('path');
 const { diagnose, buildErrorPage } = require('./diagnostics');
-const { startEngine, userPaths, secretKey, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile } = require('./engine');
+const { startEngine, userPaths, forgetFailedUpdate, apiUrl, stopNativeEngine, engineSettingsFile, engineSecret, trust, ours, notOurs, runsWithoutDocker } = require('./engine');
+const { localFetch, appRequest, createEngineGate, PAGE_MS } = require('./engine-trust');
 const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
@@ -18,20 +20,36 @@ const i18n = require('./i18n');
 const { t } = i18n;
 const { initShared } = require('./netguard');
 const webtask = require('./webtask');
+const { accountAfter } = require('./browser-core');
 const { askOfflineChoice } = require('./offline-choice');
-const { desktopKey, setEngineOffline, switchOffline } = require('./engine-offline');
+const { setEngineLevel, switchLevel } = require('./engine-offline');
+const { isLevel, isLoosening, morePrivate, permissionBlocked, confirmLoosening } = require('./privacy-level');
 const { createPhoneLink } = require('./phonelink');
 const { qrMatrix } = require('./qr');
 const exportPdf = require('./export-pdf');
+const { pageAddress, resolverRules, onThisPc } = require('./local-address');
 const mcp = require('./mcp');
 const connections = require('./connections');
 const { macMenuTemplate } = require('./mac-menu');
+const { createConfirm } = require('./native-confirm');
+const { showText } = require('./long-text');
 
 let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 
-const APP_URL = process.env.STARKLLM_URL || `http://localhost:${process.env.STARKLLM_UI_PORT || 5173}`;
+const APP_URL = pageAddress(process.env.STARKLLM_URL || `http://localhost:${process.env.STARKLLM_UI_PORT || 5173}`);
+// The window reaches the engine at 127.0.0.1 only, where it listens. The page keeps its origin, and with it what it saved
+// (local-address.js).
+const rules = resolverRules(APP_URL, app.commandLine.getSwitchValue('host-resolver-rules'));
+if (rules) app.commandLine.appendSwitch('host-resolver-rules', rules);
+// The current folder is the app's own, not the one StarkLLM was started from (a project folder, Downloads ...)
+const startFolder = process.cwd();
+try {
+  process.chdir(app.isPackaged ? path.dirname(process.execPath) : __dirname);
+} catch (e) {
+  // the folder cannot be entered: programs are started with full paths anyway
+}
 let starting = false;
 let updater = null;
 
@@ -48,12 +66,12 @@ const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
   app.quit();
 } else {
-  app.on('second-instance', (_event, argv) => {
+  app.on('second-instance', (_event, argv, folder) => {
     // StarkLLM still runs without its main window (another window kept it open): starting it again brings the main
     // window back instead of showing nothing (2.7.0 rc2 §51)
     if ((!mainWindow || mainWindow.isDestroyed()) && app.isReady()) createMainWindow();
     // a .mcpb bundle opened while StarkLLM runs: Settings › Connections shows it and asks first (connections.js)
-    for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, mainWindow);
+    for (const a of argv || []) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(folder || startFolder, a), mainWindow);
     if (mainWindow) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       mainWindow.show();
@@ -94,6 +112,23 @@ let guard = null;
 let offlineQuestionDone = null;
 const offlineQuestionAnswered = new Promise((resolve) => { offlineQuestionDone = resolve; });
 
+// Every request of the window to its engine: only to an engine that proved itself (engine-trust.js).
+const engineGate = createEngineGate({ appUrl: APP_URL, apiUrl, trust });
+
+// A long text of a native question (native-confirm.js): plain text in a window without scripts and without the bridge.
+// -> true when it was shown (long-text.js)
+function showLongText(text, title) {
+  return showText({ text, dir: app.getPath('userData'), makeWindow: () => {
+    const modal = Boolean(mainWindow && !mainWindow.isDestroyed());
+    const win = new BrowserWindow({ width: 900, height: 700, title, parent: modal ? mainWindow : undefined, modal,
+      autoHideMenuBar: true, backgroundColor: '#ffffff', webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, javascript: false, partition: 'starkllm-text' } });
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.on('will-navigate', (event) => event.preventDefault());
+    win.on('page-title-updated', (event) => event.preventDefault());
+    return win;
+  } });
+}
+
 // What the switch changes besides the rules of the network layer: Chromium downloads spell-check dictionaries from
 // Google's servers on Windows, which is a connection the page's request hook does not see, so spell check is off while
 // the app is fully offline.
@@ -108,7 +143,11 @@ function applyOffline() {
 function initApp() {
   i18n.init(app.getPath('userData'), app.getLocale());  // the language the user chose in Settings, else Windows's
   guard = initShared(app.getPath('userData'));
-  guard.attachSession(session.defaultSession);
+  guard.attachSession(session.defaultSession, {
+    gate: engineGate,
+    // a connection to the engine broke: it proves itself again before the next request
+    failed: (d) => { if (/ERR_(CONNECTION|SOCKET|EMPTY_RESPONSE|ADDRESS)/.test(String(d.error)) && sameOrigin(onThisPc(d.url), onThisPc(APP_URL))) trust.forget(); }
+  });
   applyOffline();
   updater = createUpdater({ app, dialog, shell, net, autoUpdater, getWindow: () => mainWindow, log: logLine, onChange: () => refreshTrayMenu(),
     onStatus: (s) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:status', s); } });
@@ -141,25 +180,65 @@ function initApp() {
   // Settings > Privacy: the fully offline switch and the list of connections of the app (only the app's own page may ask)
   const fromApp = (event) => Boolean(event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL));
   // Settings > Letters from a folder: the folder dialog (the engine watches the folder; the app only asks for it)
+  const chosenFolders = new Set();
   ipcMain.handle('watch:choose-folder', async (event) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     const r = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory'] });
-    return r.canceled || !r.filePaths[0] ? { canceled: true } : { folder: r.filePaths[0] };
+    if (r.canceled || !r.filePaths[0]) return { canceled: true };
+    chosenFolders.add(r.filePaths[0]);
+    return { folder: r.filePaths[0] };
+  });
+  // What the engine does only for this app: creating an account (the login page of the window) and, without Docker,
+  // watching a folder (one that was chosen in the dialog above).
+  const askEngine = async (event, purpose, path, body, headers = {}) => {
+    if (!fromApp(event)) return { ok: false, status: 403, detail: 'not allowed' };
+    try {
+      const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path, body, headers, fetchImpl: engineFetch(purpose) });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, detail: typeof data.detail === 'string' ? data.detail : '', data };
+    } catch (e) {
+      logLine(`engine not asked (${purpose}): ${e.message}`);
+      return { ok: false, status: 502, detail: '' };
+    }
+  };
+  ipcMain.handle('auth:register', async (event, username, password) => {
+    const r = await askEngine(event, 'A new account on this PC', '/api/v1/auth/register', { username: String(username || ''), password: String(password || '') });
+    return { ok: r.ok, status: r.status, detail: r.detail };
+  });
+  // with Docker a folder is a path inside the container: it is typed, and the page adds it itself
+  ipcMain.handle('watch:chosen-only', (event) => fromApp(event) && runsWithoutDocker());
+  ipcMain.handle('watch:add', async (event, session, f) => {
+    const folder = String((f && f.folder_path) || '');
+    if (!chosenFolders.has(folder)) return { ok: false, status: 403, detail: 'This can only be done in the StarkLLM window on this PC.' };
+    const r = await askEngine(event, 'A folder to watch, chosen in the folder dialog', '/api/v1/watch-folders/', {
+      folder_path: folder, workspace_id: Number(f.workspace_id) || 0, import_existing: Boolean(f.import_existing), move_imported: Boolean(f.move_imported)
+    }, { authorization: `Bearer ${String(session || '')}` });
+    return { ok: r.ok, status: r.status, detail: r.detail, folder: r.ok ? r.data : null };
   });
   exportPdf.register(ipcMain, { fromApp }); // chats and answers as PDF (docs/roadmap-2026-12.md, R1)
   // tool servers (MCP) the user added: started by the desktop app, each call after a yes in the chat (docs/roadmap-2026-12.md, R6)
-  mcp.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl') });
+  const confirm = createConfirm({ dialog, parent: () => mainWindow, showText: showLongText });
+  questions = confirm;
+  mcp.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, confirm,
+    auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl'), taintFile: path.join(app.getPath('userData'), 'connections-taint.json') });
   // Settings › Connections: the catalog, installations through the bundled runtimes, .mcpb bundles (docs/connections.md)
-  connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine });
-  for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(a, null);
+  connections.register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, confirm });
+  for (const a of process.argv.slice(1)) if (/\.(mcpb|dxt)$/i.test(a)) connections.openBundleFile(path.resolve(startFolder, a), null);
   app.on('will-quit', () => mcp.stopAll());
-  const privacyState = () => ({ offline: guard.isOffline(), localCounts: guard.localCounts() });
+  const privacyState = () => ({ offline: guard.isOffline(), level: guard.getLevel(), localCounts: guard.localCounts() });
   ipcMain.handle('privacy:get', (event) => (fromApp(event) ? privacyState() : { error: 'not allowed' }));
   // sets the app and the engine (engine-offline.js); the answer says what the engine did
   ipcMain.handle('privacy:set-offline', async (event, on) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     const r = await switchAppAndEngineOffline(Boolean(on), 'settings');
     return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail };
+  });
+  // the privacy switch of the top bar (privacy-level.js): the page asks before it loosens; the level is enforced here
+  ipcMain.handle('privacy:set-level', async (event, level) => {
+    if (!fromApp(event)) return { error: 'not allowed' };
+    if (!isLevel(level)) return { error: 'unknown level' };
+    const r = await switchAppAndEngineLevel(level, 'privacy switch');
+    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail };
   });
   ipcMain.handle('privacy:log', (event, limit) => (fromApp(event) ? guard.list(Math.min(Number(limit) || 500, 5000)) : { error: 'not allowed' }));
   ipcMain.handle('privacy:clear-log', (event) => {
@@ -168,7 +247,7 @@ function initApp() {
     return { ok: true };
   });
   registerPhoneLinkHandlers();
-  webtask.register(ipcMain, { fromApp, log: logLine });
+  webtask.register(ipcMain, { fromApp, log: logLine, confirm });
   // commands of a web task end with StarkLLM; the browser window's lists are written
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); });
   registerProtectionHandlers();
@@ -190,9 +269,10 @@ function initApp() {
     meetingArmedAt = Date.now();
     return { ok: true };
   });
+  // confidential (the privacy switch): the page writes nothing to the clipboard
   const allowed = (permission, url, details) => (permission === 'display-capture'
     ? displayCaptureAllowed(url, APP_URL, meetingArmedAt)
-    : permissionAllowed(permission, url, APP_URL, details));
+    : !permissionBlocked(permission, guard.getLevel()) && permissionAllowed(permission, url, APP_URL, details));
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
     callback(allowed(permission, (details && details.requestingUrl) || wc.getURL(), details || {}));
   });
@@ -282,26 +362,30 @@ function createMainWindow() {
     return { action: 'deny' };
   });
 
-  mainWindow.webContents.on('will-navigate', (event, url) => {
-    if (isWebLink(url) && !sameOrigin(url, APP_URL)) {
-      // a link in an answer or a document: the browser opens it, the app stays where it is
-      event.preventDefault();
-      shell.openExternal(url);
-    } else if (url.startsWith('file:') && !url.endsWith('splash.html')) {
-      // a file dropped outside the drop area must not replace the app
-      event.preventDefault();
-    } else if (url.startsWith('starkllm-install-ollama:')) {
-      event.preventDefault();
-      installOllamaThenStart();
-    } else if (url.startsWith('starkllm-retry:')) {
-      event.preventDefault();
+  const contents = mainWindow.webContents;
+  const ownPages = [pathToFileURL(path.join(__dirname, 'splash.html')).href, pathToFileURL(UNLOCK_PAGE).href];
+  const navigate = (event, url) => {
+    const what = navigation(url, { current: contents.getURL(), appUrl: APP_URL, ownPages });
+    if (what === 'allow') return;
+    // a file dropped outside the drop area, an answer of the engine, another scheme: the app stays where it is
+    event.preventDefault();
+    // a link in an answer or a document: the browser opens it
+    if (what === 'browser') shell.openExternal(url);
+    else if (what === 'install-ollama') installOllamaThenStart();
+    else if (what === 'retry') {
       // Retry also tries a new engine again at once, instead of a day after it failed
       forgetFailedUpdate();
       retryConnection();
-    } else if (url.startsWith('starkllm-continue:')) {
-      event.preventDefault();
-      mainWindow.loadURL(APP_URL);
-    }
+    } else if (what === 'continue') loadApp();
+  };
+  contents.on('will-navigate', navigate);
+  contents.on('will-redirect', (event, url, _inPage, isMainFrame) => { if (isMainFrame) navigate(event, url); });
+  // the app has no frames
+  contents.on('will-frame-navigate', (event) => { if (!event.isMainFrame) event.preventDefault(); });
+  // the engine did not prove itself (engineGate) or went away while the window was open: say so instead of a blank page
+  mainWindow.webContents.on('did-fail-load', (_event, code, _text, url, isMainFrame) => {
+    if (!isMainFrame || code !== -20 || !sameOrigin(url, APP_URL)) return; // -20: blocked by the gate
+    showUntrusted();
   });
 
   mainWindow.on('close', (event) => {
@@ -347,6 +431,21 @@ async function startAndLoad() {
   }
 }
 
+// The window opens the app only from an engine that proved itself right before (the gate checks again when it loads)
+async function showUntrusted() {
+  const r = await trust.check(onThisPc(APP_URL), { timeoutMs: PAGE_MS });
+  const port = new URL(onThisPc(APP_URL)).port || 80;
+  logLine(`the window did not open the engine: ${r.ok ? 'it proved itself meanwhile' : r.code}`);
+  await showEngineProblem({ ok: false, native: new URL(apiUrl()).origin === new URL(onThisPc(APP_URL)).origin, stage: 'engine', warnings: [],
+    detail: r.code === 'engine-not-ours' ? notOurs(port) : t('The StarkLLM engine did not start. Its log is in {log}.', { log: userPaths().log }) });
+}
+
+async function loadApp() {
+  if (!(await ours(APP_URL))) { await showUntrusted(); return false; }
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL(APP_URL).catch(() => {}); // a refused load is answered by did-fail-load
+  return true;
+}
+
 async function showEngineProblem(result) {
   const diagnosis = await diagnose({ ...result, logFile: userPaths().log });
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -361,17 +460,23 @@ const SPLASH_FADE_MS = 350;
 let splashShownAt = 0;
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// Single user on this PC: the backend signs in a "local" user when it gets the key derived from the engine's
-// SECRET_KEY (see backend/app/api/auth.py, desktop-session). Refused (409) once other accounts exist.
+// Single user on this PC: the backend signs in a "local" user for a request only this app can make (engine-trust.js,
+// backend/app/api/auth.py, desktop-session). Refused (409) once other accounts exist.
 let localToken = null;
+let questions = null; // native-confirm.js; without it nothing that needs a yes is done
+const notDone = () => ({ error: 'cancelled', message: t('Nothing was changed.') });
+// The session of "local" that was signed in with its password in this window: for backups and the phones of that account
+// while it is signed in. It is never given to a page (desktop:local-token): after signing out, the password is asked for.
+let localPasswordSession = null;
+const localSession = () => localPasswordSession || localToken;
 // The phone link: the session of each account signed in in this window (account -> session), in memory only. A phone
 // paired while an account was signed in here uses that account (Settings > Phone; several accounts on one PC).
 const phoneSessions = new Map();
 
 async function accountOf(token) {
-  if (!token) return '';
+  if (!token || !(await trust.current(apiUrl()))) return '';
   try {
-    const res = await guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', 'Which account is signed in, for the phone link')(`${apiUrl()}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+    const res = await guard.wrapFetch(localFetch, 'local_engine', 'Which account is signed in, for the phone link')(`${apiUrl()}/api/v1/auth/me`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return '';
     const me = await res.json();
     return typeof me.username === 'string' ? me.username : '';
@@ -389,7 +494,7 @@ async function keepPhoneSession(token) {
 // a long session for a phone of this account (it outlives restarts; a new password or signing out here ends it)
 async function phoneSessionFor(token) {
   try {
-    const res = await guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', 'A session for a paired phone')(`${apiUrl()}/api/v1/auth/phone-session`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'X-Desktop-Key': desktopKey(engineSecret()) }, signal: AbortSignal.timeout(8000) });
+    const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/phone-session', headers: { authorization: `Bearer ${token}` }, fetchImpl: engineFetch('A session for a paired phone') });
     if (!res.ok) return '';
     return (await res.json()).access_token || '';
   } catch (e) {
@@ -409,8 +514,7 @@ function phoneSealAvailable() {
 
 async function fetchLocalSession() {
   try {
-    const key = desktopKey(engineSecret());
-    const res = await guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', 'Sign-in of the local user at the engine on this PC')(`${apiUrl()}/api/v1/auth/desktop-session`, { method: 'POST', headers: { 'X-Desktop-Key': key }, signal: AbortSignal.timeout(8000) });
+    const res = await appRequest({ apiUrl: apiUrl(), secret: engineSecret(), path: '/api/v1/auth/desktop-session', fetchImpl: engineFetch('Sign-in of the local user at the engine on this PC') });
     if (res.ok) {
       localToken = (await res.json()).access_token || null;
       logLine('signed in as the local user');
@@ -434,10 +538,6 @@ function keyManager() {
   return dataKeys;
 }
 
-function engineSecret() {
-  return process.env.SECRET_KEY || secretKey(userPaths().secret);
-}
-
 // Hands the key to the engine (if protection was set up on this PC). Returns { ok } or { error, message }.
 async function unlockEngine(passphrase) {
   const keys = keyManager();
@@ -447,7 +547,8 @@ async function unlockEngine(passphrase) {
     const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
     key.fill(0);
     if (!r.ok) {
-      logLine(`protection: the engine refused the key (${r.status})`);
+      logLine(`protection: the engine refused the key (${r.error || r.status})`);
+      if (r.error === 'engine-not-ours') return { error: r.error, message: notOurs(new URL(apiUrl()).port) };
       return { error: 'engine-refused', message: r.detail || `The engine refused the key (${r.status}).` };
     }
     logLine('protection: engine unlocked');
@@ -478,7 +579,8 @@ function registerProtectionHandlers() {
   ipcMain.handle('protection:create-key', guard(async () => {
     const { recoveryKey } = keyManager().create();
     const unlocked = await unlockEngine();
-    return unlocked.error ? unlocked : { recoveryKey };
+    // the key is on this PC now, so its recovery key is shown also when the engine did not take it yet
+    return unlocked.error ? { ...unlocked, recoveryKey } : { recoveryKey };
   }));
   ipcMain.handle('protection:unlock', guard((passphrase) => unlockEngine(passphrase)));
   ipcMain.handle('protection:recover', guard(async (recoveryKey) => {
@@ -500,7 +602,8 @@ function registerProtectionHandlers() {
     return { ok: true };
   }));
   // Protection switched off for good: remove the key (documents are plain again, nothing needs it).
-  ipcMain.handle('protection:forget-key', guard(() => {
+  ipcMain.handle('protection:forget-key', guard(async () => {
+    if (!questions || !(await questions.forgetKey())) return notDone();
     keyManager().forget();
     return { ok: true };
   }));
@@ -531,13 +634,13 @@ function mailSecrets() {
 }
 
 function engineFetch(purpose) {
-  return guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', purpose);
+  return guard.wrapFetch(localFetch, 'local_engine', purpose);
 }
 
-async function deliverMailPasswords(ids) {
+async function deliverMailPasswords(ids, { fresh = [] } = {}) {
   const secrets = mailSecrets();
   const passwords = secrets.passwords(ids);
-  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fetchImpl: engineFetch('Mail passwords for the engine on this PC') });
+  const r = await deliverPasswords({ apiUrl: apiUrl(), secret: engineSecret(), passwords, fresh, fetchImpl: engineFetch('Mail passwords for the engine on this PC') });
   if (r.ok && r.known.length) mailDelivered = true;
   for (const id of r.unknown || []) secrets.remove(id);       // the account was removed in the engine
   if (!r.ok && Object.keys(passwords).length) logLine(`mail import: the engine refused the passwords (${r.status})`);
@@ -556,7 +659,8 @@ function registerMailHandlers() {
   ipcMain.handle('mail:available', allowed(() => ({ available: mailSecrets().available() })));
   ipcMain.handle('mail:set-password', allowed(async (id, password) => {
     mailSecrets().set(id, password);
-    const r = await deliverMailPasswords([Number(id)]);
+    // typed in just now: good for the server the account has now (a saved one is never sent to another server)
+    const r = await deliverMailPasswords([Number(id)], { fresh: [Number(id)] });
     return r.ok ? { ok: true } : { error: 'engine-refused' };
   }));
   ipcMain.handle('mail:forget-password', allowed(async (id) => {
@@ -592,7 +696,10 @@ function backupScheduler() {
     scheduler = new BackupScheduler({
       dir: path.join(app.getPath('userData'), 'protection'),
       keyStore: keyManager().keyStore,
-      getApi: () => (localToken ? { url: apiUrl(), token: localToken } : null),
+      getApi: async () => {
+        const token = localSession();
+        return token && (await trust.current(apiUrl())) ? { url: apiUrl(), token } : null;
+      },
       notify: (title, body) => {
         try {
           if (Notification.isSupported()) new Notification({ title, body }).show();
@@ -618,9 +725,19 @@ function registerBackupHandlers() {
   ipcMain.handle('backup:status', guard(() => backupScheduler().status()));
   ipcMain.handle('backup:choose-folder', guard(async () => {
     const r = await dialog.showOpenDialog(mainWindow, { properties: ['openDirectory', 'createDirectory'] });
-    return r.canceled || !r.filePaths[0] ? { canceled: true } : { folder: r.filePaths[0] };
+    if (r.canceled || !r.filePaths[0]) return { canceled: true };
+    chosen.add(r.filePaths[0]);
+    return { folder: r.filePaths[0] };
   }));
-  ipcMain.handle('backup:configure', guard((settings) => backupScheduler().configure(settings || {})));
+  // the folder is the one of now or one the user chose in the dialog; another passphrase needs a yes
+  const chosen = new Set();
+  ipcMain.handle('backup:configure', guard(async (settings) => {
+    const { folder, keep, intervalDays, passphrase } = settings || {};
+    const now = backupScheduler().status();
+    if (folder !== undefined && folder !== now.folder && !chosen.has(folder)) return notDone();
+    if (passphrase && now.hasPassphrase && (!questions || !(await questions.newBackupPassphrase({ folder: folder || now.folder })))) return notDone();
+    return backupScheduler().configure({ folder, keep, intervalDays, passphrase });
+  }));
   ipcMain.handle('backup:run-now', guard(() => backupScheduler().runNow()));
   ipcMain.handle('backup:disable', guard(() => backupScheduler().disable()));
 }
@@ -633,7 +750,8 @@ function phone() {
     phoneLink = createPhoneLink({
       dir: path.join(app.getPath('userData'), 'phone'),
       guard,
-      getApi: () => ({ url: apiUrl(), token: localToken }),
+      getApi: () => ({ url: apiUrl(), token: localSession() }),
+      engineReady: () => trust.current(apiUrl()),
       // tests of phones away from home in the home network: only connections through the relay (127.0.0.1) are taken
       ...(process.env.STARKLLM_PHONE_RELAY_ONLY === '1' ? { remoteAllowed: (address) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(String(address)) } : {}),
       refreshToken: fetchLocalSession,
@@ -691,16 +809,27 @@ function registerPhoneLinkHandlers() {
   };
   ipcMain.handle('phone:status', allowed(() => phone().status()));
   ipcMain.handle('phone:enable', allowed((on) => phone().setEnabled(Boolean(on))));
+  const yes = async (what, name) => Boolean(questions) && questions.phone({ what, name });
+  let browserOwner = { account: '', session: '' };
   // the account signed in in the window: also the owner of the browser window's favourites, history and downloads list
   ipcMain.handle('phone:user-session', allowed(async (token) => {
     const user = await keepPhoneSession(token);
-    webtask.setAccount(user);
+    if (user === 'local' && String(token) !== localToken) {
+      localPasswordSession = String(token);       // its newest session: a new password ends the one before
+      if (localToken) await fetchLocalSession();  // still without a password, or not any more
+    }
+    browserOwner = accountAfter(browserOwner, { user, token: String(token || '') });
+    webtask.setAccount(browserOwner.account);
     return { ok: Boolean(user) };
   }));
   // signing out in the window: the phones of that account are no longer paired; its browser window closes
   ipcMain.handle('phone:signed-out', allowed(async (token) => {
+    browserOwner = { account: '', session: '' };
     webtask.setAccount('');
+    const own = localPasswordSession !== null && localPasswordSession === String(token || '');
+    if (own) localPasswordSession = null;
     const user = await accountOf(String(token || ''));
+    if (user === 'local' || !user) localPasswordSession = null;   // also when the engine could not say whose it was
     if (!user) return { ok: false };
     phoneSessions.delete(user);
     phone().removeDevicesOf(user);
@@ -708,17 +837,24 @@ function registerPhoneLinkHandlers() {
   }));
   ipcMain.handle('phone:pair', allowed(async (token) => {
     const user = await keepPhoneSession(token);
-    const session = user ? await phoneSessionFor(String(token)) : '';
+    // without the account's name the phone would be a phone of the "local" account of this PC
+    if (!user) return { error: 'no-account' };
+    if (!(await yes('pair'))) return notDone();
+    const session = await phoneSessionFor(String(token));
     const p = phone().startPairing({ user, session });
     return p.error ? p : { ...p, qr: qrMatrix(p.uri) };
   }));
   ipcMain.handle('phone:cancel-pair', allowed(() => phone().cancelPairing()));
   ipcMain.handle('phone:remove', allowed((id) => phone().removeDevice(String(id || ''))));
-  ipcMain.handle('phone:set-level', allowed((id, level) => phone().setLevel(String(id || ''), String(level || ''))));
-  ipcMain.handle('phone:set-away', allowed((on) => phone().setAway(Boolean(on))));
+  ipcMain.handle('phone:set-level', allowed(async (id, level) => {
+    const d = (phone().status().devices || []).find((x) => x.id === String(id || ''));
+    if (level === 'manage' && d && d.level !== 'manage' && !(await yes('manage', d.name))) return notDone();
+    return phone().setLevel(String(id || ''), String(level || ''));
+  }));
+  ipcMain.handle('phone:set-away', allowed(async (on) => (on && !phone().status().away && !(await yes('away')) ? notDone() : phone().setAway(Boolean(on)))));
   ipcMain.handle('phone:set-device-away', allowed((id, on) => phone().setDeviceAway(String(id || ''), Boolean(on))));
   ipcMain.handle('phone:set-direct', allowed((on) => phone().setDirect(Boolean(on))));
-  ipcMain.handle('phone:set-port-map', allowed((on) => phone().setPortMap(Boolean(on))));
+  ipcMain.handle('phone:set-port-map', allowed(async (on) => (on && !(await yes('router')) ? notDone() : phone().setPortMap(Boolean(on)))));
 }
 
 let backupTimer = null;
@@ -730,6 +866,7 @@ function startBackupSchedule() {
 }
 
 async function showApp() {
+  if (!(await ours(APP_URL))) { await showUntrusted(); return; }   // before any key, password or session
   if (!engineUnlocked) {
     if (keyManager().status().passphrase) {
       await lockEngine({ apiUrl: apiUrl(), secret: engineSecret() });
@@ -745,7 +882,7 @@ async function showApp() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   await mainWindow.webContents.executeJavaScript("document.body.classList.add('leaving')").catch(() => {});
   await wait(SPLASH_FADE_MS);
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.loadURL(APP_URL);
+  if (!(await loadApp())) return;
   startBackupSchedule();
   phone().start().catch((e) => logLine(`phone link: ${e.message}`));
 }
@@ -799,18 +936,28 @@ function createTray() {
 }
 
 // The switch lives in the app and in the engine; Settings and the tray menu set both (engine-offline.js: "offline"
-// wins, and the engine accepts the desktop app with the key derived from its SECRET_KEY, whoever is signed in).
-async function switchAppAndEngineOffline(on, from) {
+// wins, and the engine accepts the desktop app, whoever is signed in).
+// "On" is at least offline (a confidential app stays confidential), "off" is connected.
+function switchAppAndEngineOffline(on, from) {
+  return switchAppAndEngineLevel(on ? morePrivate(guard.getLevel(), 'offline') : 'connected', from);
+}
+
+// The privacy switch (privacy-level.js): connected, offline (the fully offline switch) or confidential. One state for
+// the page, the tray menu and a phone; the more private side of app and engine wins.
+async function switchAppAndEngineLevel(level, from) {
+  const on = level !== 'connected';
   if (on) webtask.stopForOffline(); // a web task that runs ends with the switch
   if (on) mcp.stopEverything(); // tool servers end with the offline switch (and read tools allowed for the session)
-  const setEngine = (value) => setEngineOffline({
-    fetchFn: guard.wrapFetch((u, o) => net.fetch(u, o), 'local_engine', 'Fully offline switch of the engine on this PC'),
-    apiUrl: apiUrl(), key: desktopKey(engineSecret()), on: value
+  const setEngine = (value) => setEngineLevel({
+    fetchFn: engineFetch('Fully offline switch of the engine on this PC'),
+    apiUrl: apiUrl(), secret: engineSecret(), level: value
   });
-  const r = await switchOffline({ guard, on, setEngine });
-  logLine(`fully offline: ${r.offline ? 'on' : 'off'} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : (r.engine ? 'on' : 'off')}`);
+  const r = await switchLevel({ guard, level, setEngine });
+  logLine(`privacy switch: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
+  webtask.setOffline(r.offline);
   applyOffline();
   refreshTrayMenu();
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('privacy:level', r.level);
   // fully offline closes the phone link; back online, it opens again if the user turned it on
   if (phoneLink) phoneLink.start().catch((e) => logLine(`phone link: ${e.message}`));
   return r;
@@ -885,11 +1032,20 @@ function refreshTrayMenu() {
     },
     { type: 'separator' },
     {
-      label: guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
+      label: guard && guard.isConfidential() ? t('Confidential: on (documents never leave this PC)')
+        : guard && guard.isOffline() ? t('Fully offline: on (no connections)') : t('Fully offline: off'),
       type: 'checkbox',
       checked: Boolean(guard && guard.isOffline()),
-      click: (item) => {
-        switchAppAndEngineOffline(item.checked, 'tray menu').catch((e) => logLine(`fully offline (tray menu): ${e.message}`));
+      click: async (item) => {
+        try {
+          // more private at once; less private only after a yes (privacy-level.js)
+          const yes = item.checked || !isLoosening(guard.getLevel(), 'connected')
+            || await confirmLoosening({ dialog, parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined, t });
+          if (yes) await switchAppAndEngineOffline(item.checked, 'tray menu');
+        } catch (e) {
+          logLine(`fully offline (tray menu): ${e.message}`);
+        }
+        refreshTrayMenu(); // the check mark shows what is set, not what was clicked
       }
     },
     ...(process.platform === 'win32' ? [{

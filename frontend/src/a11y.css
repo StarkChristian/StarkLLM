@@ -104,12 +104,9 @@ aside :focus-visible,
 
 /* The StarkLLM mark has dark violet bands (1.2:1 on the violet glow of the dark themes). On dark themes it gets a thin
    light edge, so that its outline is at least 3:1 in every theme; on light themes a dark one
-   (its light bands are faint there). */
-:root {
-  --logo-outline: drop-shadow(1px 0 0 #ece2ff) drop-shadow(-1px 0 0 #ece2ff) drop-shadow(0 1px 0 #ece2ff) drop-shadow(0 -1px 0 #ece2ff);
-  --logo-outline-small: drop-shadow(0.6px 0 0 #ece2ff) drop-shadow(-0.6px 0 0 #ece2ff) drop-shadow(0 0.6px 0 #ece2ff) drop-shadow(0 -0.6px 0 #ece2ff);
-}
-[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] {
-  --logo-outline: drop-shadow(0.7px 0 0 #3d0c8c) drop-shadow(-0.7px 0 0 #3d0c8c) drop-shadow(0 0.7px 0 #3d0c8c) drop-shadow(0 -0.7px 0 #3d0c8c);
-  --logo-outline-small: drop-shadow(0.4px 0 0 #3d0c8c) drop-shadow(-0.4px 0 0 #3d0c8c) drop-shadow(0 0.4px 0 #3d0c8c) drop-shadow(0 -0.4px 0 #3d0c8c);
-}
+   (its light bands are faint there). The edge is part of the drawing (public/logo-f-on-dark.svg and -on-light.svg,
+   made by scripts/logo-variants.mjs), not a CSS filter: stacked drop-shadows without blur gave a staircase edge.
+   BrandLogo puts both drawings on the page, the theme shows one of them. */
+.logo-on-light { display: none !important; }
+[data-theme="light"] .logo-on-dark, [data-theme="doodle"] .logo-on-dark, [data-theme="flowers"] .logo-on-dark { display: none !important; }
+[data-theme="light"] .logo-on-light, [data-theme="doodle"] .logo-on-light, [data-theme="flowers"] .logo-on-light { display: inline !important; }

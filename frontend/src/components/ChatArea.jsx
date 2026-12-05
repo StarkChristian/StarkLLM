@@ -20,14 +20,17 @@ import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
-import { isolate, isolateLtrRuns, pageDirection, paragraphDirections, splitAround, textDirection } from '../utils/bidi';
+import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
+import { answerDirections } from '../utils/answerBidi';
 import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
+import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import BrandLogo from './BrandLogo';
 
 // the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
 // "tax-…-09.pdf" was shown as "tax--09")
@@ -102,13 +105,13 @@ const md = new MarkdownIt({
 });
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
+boundLinkify(md);
 blockRemoteImages(md);
 cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
-// a paragraph that starts with a word of the other direction ("StarkLLM" in front of a Persian question) takes the
-// direction of most of its words, like the message box (utils/bidi.js)
-paragraphDirections(md);
-// file names, web addresses, paths, Latin dates and versions in an Arabic or Persian answer stay in their order (§54)
-isolateLtrRuns(md);
+// every paragraph, heading, list item, table cell and block quote of an answer gets its own direction, lists and
+// tables theirs, and Latin terms, numbers with units, file names, addresses and quotations of the other direction
+// stay in their order (utils/answerBidi.js)
+answerDirections(md);
 
 
 // Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default
@@ -190,6 +193,27 @@ function parseContentWithToolCalls(content) {
   return segments;
 }
 
+// written in the last minutes, not an old answer that was opened again
+function isFresh(msg) {
+  const at = msg.timestamp instanceof Date ? msg.timestamp : serverDate(msg.created_at || msg.timestamp);
+  const ms = at ? Number(at) : NaN;
+  return !Number.isFinite(ms) || Date.now() - ms < 5 * 60 * 1000;
+}
+
+// results of tools since the user's last own question
+function toolRunsOf(messages) {
+  let n = 0;
+  for (let k = messages.length - 1; k >= 0; k--) {
+    if (messages[k].role !== 'user') continue;
+    if (!toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) break;
+    n++;
+  }
+  return n;
+}
+
+// documents, mails or web pages were read for an answer of this chat
+const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
+
 const ChatMessageRenderer = React.memo(({
   msg,
   i,
@@ -219,10 +243,13 @@ const ChatMessageRenderer = React.memo(({
   onOpenMemory,
   chatId,
   isLatest,
-  toolResult
+  toolResult,
+  chatContent,
+  toolRuns
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
-  const contentSegments = msg.role === 'assistant' ? parseContentWithToolCalls(msg.content) : null;
+  // the answer of a web task is text of the web and never a tool call
+  const contentSegments = msg.role === 'assistant' && !msg.webTask && !(msg.sources && msg.sources.web_task) ? parseContentWithToolCalls(msg.content) : null;
   const [localFeedback, setLocalFeedback] = useState(msg.feedback || null);
 
   const handleFeedback = useCallback(async (value) => {
@@ -304,6 +331,9 @@ const ChatMessageRenderer = React.memo(({
                         onSendToolResult={onSendToolResult}
                         chatId={chatId}
                         isLatest={isLatest}
+                        content={chatContent}
+                        fresh={isFresh(msg)}
+                        toolRuns={toolRuns}
                       />
                     );
                   }
@@ -605,6 +635,9 @@ export default function ChatArea({
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
+  // for the cards of tools: what is in this chat, and how many ran by themselves since the last question
+  const chatContent = hasContent(messages);
+  const toolRuns = toolRunsOf(messages);
   const [editText, setEditText] = useState("");
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -854,7 +887,7 @@ export default function ChatArea({
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
         <div className={styles.welcomeContainer}>
-          <img src="/logo-f.svg" alt="StarkLLM" className={styles.welcomeLogo} />
+          <BrandLogo alt="StarkLLM" className={styles.welcomeLogo} />
           <h1 className={styles.welcomeTitle}>StarkLLM</h1>
           <p className={styles.welcomeSubtitle}>
             {t('Your private assistant for letters and documents, on this PC.')}
@@ -996,6 +1029,8 @@ export default function ChatArea({
               onOpenMemory={onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
+              chatContent={chatContent}
+              toolRuns={i === messages.length - 1 ? toolRuns : 0}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
             />
           ))}

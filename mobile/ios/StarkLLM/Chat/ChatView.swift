@@ -204,6 +204,7 @@ struct InputBar: View {
     let stop: () -> Void
     @State private var dictation = DictationModel()
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
     // not private: a private property would make the memberwise initializer private on older compilers
     var scale = BarScale()
 
@@ -234,6 +235,8 @@ struct InputBar: View {
             AttachMenu(pc: pc, workspace: workspace)
             TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
                 .lineLimit(1...6)
+                // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
+                .id(size)
                 .padding(.vertical, 11)
             if answering {
                 round("stop.fill", label: "stop", action: stop)
