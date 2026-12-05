@@ -10,6 +10,11 @@ the documents' language (one short call, cached), and the search runs with both 
 (rag_service.query_merged). The eval in eval/retrieval/README.md has the numbers. Latin-script questions about
 Latin-script documents never take this path: no extra call, the same search as before.
 
+A workspace can hold letters in several languages. The profile then names the language of most of them, and the
+question's own letter may be in the question's language: rag_service.bridge_query first looks for a passage in the
+question's script that shares its words (search_words.own_language_match) and, when there is one, searches the
+question as it was written, without a translation (2.7.2).
+
 The translation goes to the chat model the user chose for the answer, which gets the question anyway. It is skipped
 when that model is not a local one.
 """

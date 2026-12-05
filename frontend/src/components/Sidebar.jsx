@@ -8,12 +8,14 @@ import {
   FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';
+import { keyName, shortcutText } from '../utils/shortcuts';
 import EmptyState from './EmptyState';
 import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
 import { pageDirection, textDirection } from '../utils/bidi';
+import BrandLogo from './BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -381,7 +383,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <img src="/logo-f.svg" alt="" className={styles.brandLogo} />
+        <BrandLogo small className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 
@@ -389,11 +391,11 @@ export default function Sidebar({
       <button
         className={styles.globalSearchBtn}
         onClick={onGlobalSearch}
-        title={t('Global Search (Ctrl+K)')}
+        title={shortcutText(t('Global Search (Ctrl+K)'))}
       >
         <Search size={14} className={styles.globalSearchIcon} />
         <span className={styles.globalSearchLabel}>{t('Search everything…')}</span>
-        <kbd className={styles.globalSearchKbd} aria-hidden="true">Ctrl K</kbd>
+        <kbd className={styles.globalSearchKbd} aria-hidden="true">{keyName('Ctrl')} K</kbd>
       </button>
 
       {/* ── Top navigation ── */}
@@ -709,7 +711,7 @@ export default function Sidebar({
             <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon, #c084fc)' }} />
             <div className={styles.modelDetails}>
               <span className={styles.modelLabel}>{t('AI Studio')}</span>
-              <span className={styles.modelValue} style={{ color: 'var(--studio-text, #a78bfa)' }}>{t('Podcast • Briefing • Quiz')}</span>
+              <span className={styles.modelValue} style={{ color: 'var(--studio-text, #a78bfa)', whiteSpace: 'normal' }}>{t('Podcast • Briefing • Quiz')}</span>
             </div>
           </button>
         </div>
@@ -721,7 +723,7 @@ export default function Sidebar({
           <div className={styles.avatar} aria-hidden="true">
             {isLocal ? <Monitor size={14} /> : (username ? username[0].toUpperCase() : '?')}
           </div>
-          <span className={styles.username}>{isLocal ? t('This PC') : (username || t('User'))}</span>
+          <span className={styles.username}>{isLocal ? t('This PC') : (username ? <bdi>{username}</bdi> : t('User'))}</span>
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>

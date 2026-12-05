@@ -14,6 +14,7 @@ from fastapi.background import BackgroundTasks
 from app.api.auth import get_current_user
 from app.core.protection import protection
 from app.db import models
+from app.db.schema import SchemaFailed, ensure_schema, ensure_schema_of_file
 from sqlalchemy import func
 from app.db.session import engine, get_db
 import sqlite3
@@ -27,12 +28,18 @@ def is_admin(user: models.User, db) -> bool:
     return user.id == db.query(func.min(models.User.id)).scalar()
 
 
-def require_admin(current_user: models.User = Depends(get_current_user), db=Depends(get_db)) -> models.User:
-    """The instance owner (first registered account) is the only administrator.
-    Backup/restore expose or replace the data of ALL users, so ordinary accounts must not reach them."""
-    if not is_admin(current_user, db):
-        raise HTTPException(status_code=403, detail="Only the instance administrator may use backup/restore.")
-    return current_user
+def admin_only(detail: str):
+    """A dependency that lets only the administrator through. detail: what the others are told; it names what they
+    wanted to do (an account that asked for a reading language was told about backup/restore)."""
+    def dependency(current_user: models.User = Depends(get_current_user), db=Depends(get_db)) -> models.User:
+        if not is_admin(current_user, db):
+            raise HTTPException(status_code=403, detail=detail)
+        return current_user
+    return dependency
+
+
+# Backup/restore expose or replace the data of ALL users, so ordinary accounts must not reach them.
+require_admin = admin_only("Only the instance administrator may use backup/restore.")
 
 
 def _validate_backup_db(path: str) -> None:
@@ -141,6 +148,15 @@ async def restore_system(
         
         _validate_backup_db(os.path.join(extract_dir, "starkllm.db"))
 
+        # a backup of an older version has the tables of that version: they are completed before anything is replaced
+        try:
+            from app.services.backup_service import keep_files_inside
+            keep_files_inside(os.path.join(extract_dir, "starkllm.db"))
+            ensure_schema_of_file(os.path.join(extract_dir, "starkllm.db"))
+        except SchemaFailed as e:
+            logger.error(f"Restore: {e}")
+            raise HTTPException(status_code=500, detail="The backup could not be brought to this version. Nothing was changed.")
+
         # 1. Close SQLAlchemy connections to release sqlite locks
         engine.dispose()
         
@@ -148,6 +164,8 @@ async def restore_system(
         try:
             # We copy files over individually to overwrite
             shutil.copytree(extract_dir, DATA_DIR, dirs_exist_ok=True)
+            engine.dispose()
+            ensure_schema(engine)
         except PermissionError:
             # This is extremely common on Windows for active SQLite / ChromaDB files
             raise HTTPException(
@@ -157,6 +175,11 @@ async def restore_system(
                        "the 'data' folder, and restart the server."
             )
             
+        except SchemaFailed as e:
+            logger.error(f"Restore: {e}")
+            raise HTTPException(status_code=500, detail="The backup was put in place, but the database could not be "
+                                "brought to this version. Restart StarkLLM.")
+
         return {"status": "success", "message": "Restore completed successfully. Please reload the page."}
         
     except HTTPException:
@@ -238,14 +261,16 @@ def _limit_resources(cpu_seconds: int):
     return apply
 
 
-CODE_RUNNER_OFF = ("Running code is off in StarkLLM without Docker: the runner needs the isolation of the Docker "
-                   "container. It comes back when StarkLLM has its own sandbox.")
+CODE_RUNNER_OFF = "Running code is off in StarkLLM. It comes back when StarkLLM has its own sandbox."
 
 
 def code_runner_enabled() -> bool:
-    """Off in the engine without Docker (the desktop app sets STARKLLM_CODE_RUNNER=off, owner decision 2026-11-16):
-    there the runner would run with the user's rights on the PC itself, and the memory/time limits are POSIX only."""
-    return os.getenv("STARKLLM_CODE_RUNNER", "").strip().lower() not in ("off", "0", "false", "no")
+    """Off unless the person who runs the engine in Docker turns it on (STARKLLM_CODE_RUNNER=on): the code runs in the same
+    container as the engine, and what it may not do is a list of words, not a wall. Never on in the engine without Docker:
+    there it would run with the user's rights on the PC itself."""
+    if os.getenv("STARKLLM_NATIVE_ENGINE", "").strip() == "1":
+        return False
+    return os.getenv("STARKLLM_CODE_RUNNER", "").strip().lower() in ("on", "1", "true", "yes")
 
 
 class ExecuteCodeRequest(BaseModel):

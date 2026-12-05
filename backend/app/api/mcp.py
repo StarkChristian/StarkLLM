@@ -1,3 +1,4 @@
+import json
 import logging
 from typing import Dict, Any, Optional, List
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -7,6 +8,7 @@ from pydantic import BaseModel
 from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
+from app.api.system import is_admin
 from app.services import household
 from app.services.mcp_service import mcp_service, TOOL_SCHEMAS
 
@@ -49,9 +51,14 @@ def get_mcp_config(current_user: models.User = Depends(get_current_user)):
 @router.post("/config")
 def update_mcp_config(
     req: MCPConfigUpdate,
-    current_user: models.User = Depends(get_current_user)
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
-    """Update local tools settings (enable/disable host, toggle individual tools)."""
+    """Update local tools settings (enable/disable host, toggle individual tools). They hold for every account."""
+    if not is_admin(current_user, db):
+        raise HTTPException(status_code=403, detail="Only the administrator of this PC may change the local tools.")
+    if req.servers is not None and len(json.dumps(req.servers)) > 64 * 1024:
+        raise HTTPException(status_code=413, detail="The list of servers is too long.")
     try:
         updated = mcp_service.update_config(req.dict(exclude_unset=True))
         return {"status": "success", "config": updated}

@@ -9,14 +9,17 @@ const fs = require('fs');
 const path = require('path');
 const client = require('./mcp-client');
 const core = require('./connections-core');
+const { t } = require('./i18n');
 const { createPolicy } = require('./tool-policy');
 const { getShared } = require('./netguard');
+const { featureOn } = require('./platform-features');
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
 let isOffline = () => false;
 let policy = createPolicy();
 let secretStore = null; // set by connections.js (secret-store.js)
+let confirm = null; // the native questions (native-confirm.js); without them nothing that needs one is done
 let resolveLaunch = () => null; // set by connections.js: catalog and bundle entries -> { command, args, env }
 let log = () => {};
 
@@ -48,6 +51,8 @@ function serverEnv(extra) {
   const env = {};
   for (const [k, v] of Object.entries(process.env)) {
     if (/token|secret|passw|pwd$|api_?key|private|credential|^starkllm|^electron|^aws_|^azure_|^gh_|^github_/i.test(k)) continue;
+    // another package index, start-up code or search path of the user's own tools does not reach ours
+    if (/^(uv_|pip_|npm_config_|node_options$|node_path$|python(path|home|startup|inspect|userbase)$|ld_preload$|ld_library_path$|dyld_)/i.test(k)) continue;
     env[k] = v;
   }
   for (const [k, v] of Object.entries(extra || {})) if (/^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(k)) env[k] = String(v).slice(0, 4000);
@@ -78,7 +83,8 @@ function cleanServer(input, id) {
 }
 
 // ── tiers of a server's tools ──
-// catalog entries carry the catalog's rules; other servers: guessed from the name, and their output counts as untrusted
+// catalog entries carry the catalog's rules. Other servers (added by hand, a .mcpb bundle) have none: every tool is "exec"
+// (each call is asked in a dialog of the main process). Their own output counts as untrusted.
 function toolTier(entry, tool) {
   return entry.rules ? core.tierOf(entry.rules, tool) : core.guessTier(tool);
 }
@@ -116,6 +122,7 @@ async function readSecrets(entry) {
 
 async function start(entry) {
   stop(entry.id);
+  if (entry.transport !== 'http' && !featureOn('programConnections')) throw new Error('not-on-mac');
   if (isOffline()) throw new Error('StarkLLM is fully offline: tool servers are off.');
   const bind = core.checkBinding({ args: entry.args || [], env: entry.env || {}, url: entry.url || '', allowLan: Boolean(entry.allowLan) });
   if (bind) throw new Error(bind === 'binds-all' ? 'refused: this server would listen on every network interface (0.0.0.0)' : `refused: ${bind}`);
@@ -148,9 +155,11 @@ async function start(entry) {
     let current = readServers().find((s) => s.id === entry.id) || entry;
     // pins: taken at the first start after installation; a later change of a tool turns it off until the user looks again
     if (!current.pins) {
-      current = updateServer(entry.id, (s) => ({ ...s, pins: core.pinTools(r.raw), changedTools: [] })) || current;
+      current = updateServer(entry.id, (s) => ({ ...s, ...core.pinned(r.raw), changedTools: [] })) || current;
     } else {
       const cmp = core.comparePins(current.pins, r.raw);
+      // an installation of before: the texts of the tools that are still the pinned ones are kept for a later comparison
+      if (!current.pinned) current = updateServer(entry.id, (s) => ({ ...s, pinned: core.pinnedTexts(r.raw.filter((t) => !cmp.changed.includes(t.name) && !cmp.added.includes(t.name))) })) || current;
       const changed = [...cmp.changed, ...cmp.added];
       if (changed.length) {
         log(`MCP server ${entry.name}: tools changed since installation: ${changed.join(', ')}`);
@@ -210,16 +219,17 @@ function lookup(name) {
   return { p, s, c, tier: toolTier(s, p.tool) };
 }
 
-function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => {}, auditFile = null }) {
+function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => {}, auditFile = null, taintFile = null, confirm: ask = null }) {
   isOffline = offline;
   log = logFn;
-  policy = createPolicy({ auditFile });
+  confirm = ask;
+  policy = createPolicy({ auditFile, taintFile });
   const allowed = (fn) => async (event, ...args) => {
     if (!fromApp(event)) return { error: 'not-allowed' };
     try {
       return await fn(event, ...args);
     } catch (e) {
-      return { error: 'failed', message: String(e.message || e).slice(0, 300) };
+      return { error: e && e.code === 'STARKLLM_BUSY' ? 'busy' : 'failed', message: String(e.message || e).slice(0, 300) };
     }
   };
   ipcMain.handle('mcp:list', allowed(async () => ({ servers: view() })));
@@ -228,7 +238,10 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (list.length >= MAX_SERVERS) return { error: 'too-many' };
     const entry = cleanServer(input, `s${Date.now().toString(36)}`);
     if (!entry) return { error: 'invalid' };
-    writeServers([...list, entry]);
+    if (entry.transport !== 'http' && !featureOn('programConnections')) return { error: 'not-on-mac' };
+    if (!confirm || !(await confirm.addServer(entry))) return { error: 'cancelled' };
+    if (readServers().length >= MAX_SERVERS) return { error: 'too-many' };
+    writeServers([...readServers(), entry]);
     log(`MCP server added: ${entry.name} (${entry.transport})`);
     try { await start(entry); } catch (e) { /* shown in the list */ }
     return { ok: true, servers: view() };
@@ -260,25 +273,38 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   // the user looked at the changed tools: pin them again (they stay off until turned on)
   ipcMain.handle('mcp:accept-changes', allowed(async (_e, id) => {
     const c = connections.get(String(id));
-    if (!c || !c.conn) return { error: 'not-running' };
-    updateServer(String(id), (s) => ({ ...s, pins: core.pinTools(c.raw), changedTools: [] }));
+    const entry = readServers().find((s) => s.id === String(id));
+    if (!c || !c.conn || !entry) return { error: 'not-running' };
+    const shown = JSON.stringify(c.raw);
+    const tools = c.raw.filter((t) => (entry.changedTools || []).includes(t.name)).map((t) => ({ name: t.name, ...core.toolText(t), before: Object.hasOwn(entry.pinned || {}, t.name) ? entry.pinned[t.name] : null }));
+    if (tools.length && (!confirm || !(await confirm.acceptTools({ server: entry.name, tools })))) return { error: 'cancelled', servers: view() };
+    // exactly what was shown, still running
+    if (connections.get(String(id)) !== c || !c.conn || JSON.stringify(c.raw) !== shown) return { error: 'not-running', servers: view() };
+    updateServer(String(id), (s) => ({ ...s, ...core.pinned(c.raw), changedTools: [] }));
     return { ok: true, servers: view() };
   }));
   ipcMain.handle('mcp:enabled-tools', allowed(async () => ({ tools: enabledTools() })));
   // what the tool card must ask: { tier, ask, canAllowSession, needsCheck, ... }
   // with the model's arguments: a required path it left out is filled with the connection's only folder, so the card
   // shows what will run (§52)
-  ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args) => {
+  // content: the page says that documents, mails or web pages are in this chat (it can only make the rules stricter)
+  ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args, content) => {
     const l = lookup(name);
     if (l.error) return l;
+    if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(l.s);
     const fill = args && typeof args === 'object' ? core.fillToolArgs(toolSchema(l), args, roots) : null;
-    return { ok: true, ...policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId }), server: l.s.name, roots, fill };
+    const c = policy.check({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId });
+    // a tool that can run programs, send or delete: the main process asks (mcp:call), with the second tick when it is needed
+    if (l.tier === 'exec') Object.assign(c, { native: true, needsCheck: false, canAllowSession: false });
+    return { ok: true, ...c, server: l.s.name, roots, fill };
   }));
-  ipcMain.handle('mcp:allow-session', allowed(async (_e, name) => {
+  ipcMain.handle('mcp:allow-session', allowed(async (_e, name, chatId) => {
     const l = lookup(name);
     if (l.error) return l;
-    return policy.allowSession({ serverId: l.s.id, tool: l.p.tool, tier: l.tier }) ? { ok: true } : { error: 'not-read-tool' };
+    if (!l.s.rules && l.tier === 'exec') return { error: 'not-read-tool' };
+    if (!l.s.rules) return { ok: true };
+    return policy.allowSession({ serverId: l.s.id, tool: l.p.tool, tier: l.tier, chatId }) ? { ok: true } : { error: 'not-read-tool' };
   }));
   // one call, after the user's yes in the tool card of the chat (or a read tool allowed for this session)
   ipcMain.handle('mcp:call', allowed(async (_e, name, args, approval) => {
@@ -288,11 +314,35 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     if (!(s.enabledTools || []).includes(p.tool) || toolLocked(s, p.tool)) return { error: 'tool-off' };
     if (isOffline()) return { error: 'offline' };
     const a = approval && typeof approval === 'object' ? approval : {};
-    const auth = policy.authorize({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId, approval: a });
+    if (a.content === true) policy.noteResult({ chatId: a.chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
     const roots = core.rootsOf(s);
     const fill = core.fillToolArgs(toolSchema(l), args, roots);
     args = fill.args;
     const base = { server: s.name, serverId: s.id, tool: p.tool, tier, args };
+    // the page's yes is enough for reading and writing; a tool that can run programs, send or delete runs only after the
+    // yes in a dialog of the main process, which shows exactly these arguments (the page cannot answer it)
+    const given = { confirmed: a.confirmed === true, checked: a.checked === true };
+    if (tier === 'exec') {
+      given.checked = false;
+      if (given.confirmed && !fill.missing.length) {
+        const c0 = policy.check({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId });
+        const yes = confirm ? await confirm.runTool({ server: s.name, tool: p.tool, args, taintedBy: c0.needsCheck ? c0.taintedBy : '' }) : false;
+        if (!yes) {
+          policy.audit({ ...base, outcome: 'refused', error: 'cancelled' });
+          return { error: 'cancelled' };
+        }
+        given.checked = true;
+        // meanwhile the server may have ended, the tool may be off, or StarkLLM may be offline
+        const again = lookup(name);
+        if (again.error) return again;
+        if (again.c.conn !== c.conn || again.tier !== tier) return { error: 'not-running' };
+        if (!(again.s.enabledTools || []).includes(p.tool) || toolLocked(again.s, p.tool)) return { error: 'tool-off' };
+        if (isOffline()) return { error: 'offline' };
+        // untrusted content came into the chat while the question was open: ask again with the warning
+        if (!c0.needsCheck && policy.check({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId }).needsCheck) given.checked = false;
+      }
+    }
+    const auth = policy.authorize({ serverId: s.id, tool: p.tool, tier, chatId: a.chatId, approval: given });
     if (!auth.ok) {
       policy.audit({ ...base, outcome: 'refused', error: auth.error });
       return { error: auth.error };
@@ -307,7 +357,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     try {
       const text = await client.callTool(c.conn, p.tool, args);
       policy.audit({ ...base, resultBytes: Buffer.byteLength(text, 'utf8'), ms: Date.now() - t0, auto: auth.auto });
-      policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, tool: p.tool });
+      policy.noteResult({ chatId: a.chatId, untrusted: untrustedOutput(s, p.tool), server: s.name, serverId: s.id, tool: p.tool });
       return { ok: true, result: text, tier, filled: fill.filled };
     } catch (e) {
       policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });

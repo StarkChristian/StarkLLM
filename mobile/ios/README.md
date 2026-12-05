@@ -19,7 +19,8 @@ Or open `StarkLLM.xcodeproj` in Xcode after `xcodegen generate` and run the `Sta
 iPhone needs the owner's development team in Signing & Capabilities.
 
 To look at the home and chat screens without a PC, start a debug build with the launch argument `-StarkDemo YES`
-(demo data, no connection); with `-StarkDemoOffline YES` too, questions wait as if the PC could not be reached.
+(demo data, no connection); with `-StarkDemoOffline YES` too, questions wait as if the PC could not be reached,
+and with `-StarkDemoLevel manage` the device may start the actions of "This PC".
 
 CI: `.github/workflows/ios.yml` runs the same on every pull request that changes `mobile/ios/`.
 

@@ -51,7 +51,10 @@ _INVISIBLE = re.compile("[­᠎​-‏  ‪-‮⁠-⁤⁦-⁩﻿"
 # (ToolCallCard.jsx, "Result of the tool {tool}:"). It is tool output, not something the user said.
 _TOOL_RESULT = re.compile(
     r"^\s*(?:Result of the tool|Ergebnis des Werkzeugs|Resultado de la herramienta|R[ée]sultat de l[’']outil|"
-    r"Risultato dello strumento|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:", re.IGNORECASE)
+    r"Risultato dello strumento|Arac[ıi]n sonucu|\S+ arac[ıi]n[ıi]n sonucu)\b[^\n]*:"
+    # Arabic, Persian, Japanese, Chinese
+    r"|^\s*(?:\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u0623\u062f\u0627\u0629|\u0646\u062a\u06cc\u062c\u0647[\u0654\u200c]?\u06cc? ?\u0627\u0628\u0632\u0627\u0631) [^\n]{1,120}:"
+    r"|^\s*ツール\s*[^\n]{1,120}の結果\s*[:：]|^\s*工具\s*[^\n]{1,120}的结果\s*[:：]", re.IGNORECASE)
 
 
 class MemoryRejected(ValueError):
@@ -272,6 +275,12 @@ class MemoryService:
     def clear_memories(self, workspace_id: int):
         """Delete every memory and suggestion of a workspace."""
         self.memory_collection.delete(where={"workspace_id": workspace_id})
+
+    @staticmethod
+    def clear_memories_later(workspace_id: int):
+        """The memories of a deleted workspace could not be deleted now: noted, the next start does it."""
+        from app.core import index_deletions
+        index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, "long_term_memory", "workspace_id", [workspace_id])
 
     # ------------------------------------------------------------------------------------------------ suggestions
     def suggest_from_conversation(self, messages: Iterable, workspace_id: int, chat_id: Optional[int] = None) -> int:
