@@ -43,4 +43,24 @@ function displayCaptureAllowed(requestingUrl, appUrl, armedAt, now = Date.now(),
   return now >= armedAt && now - armedAt <= DISPLAY_ARM_MS;
 }
 
-module.exports = { sameOrigin, isWebLink, permissionAllowed, originOf, displayCaptureAllowed, DISPLAY_ARM_MS };
+// The app is one page. Other addresses of the same origin (the engine's answers, files) are never opened in the window.
+function isAppPage(url, appUrl) {
+  if (!sameOrigin(url, appUrl)) return false;
+  return ['/', '/index.html'].includes(new URL(url).pathname);
+}
+
+// What a link or a script in the window may do (will-navigate, will-redirect). current: the page that is shown.
+// 'allow'; 'browser' (a web link: the user's browser opens it); 'retry', 'continue', 'install-ollama' (the buttons of the
+// app's own start-problem page, which only the main process can show: a page of the app or a document cannot use them);
+// 'deny' for everything else.
+const OWN_ACTIONS = { 'starkllm-retry:': 'retry', 'starkllm-continue:': 'continue', 'starkllm-install-ollama:': 'install-ollama' };
+function navigation(url, { current, appUrl, ownPages = [] }) {
+  const own = String(current || '').startsWith('data:text/html;charset=utf-8,') || ownPages.includes(String(current || '').split(/[?#]/)[0]);
+  const action = Object.keys(OWN_ACTIONS).find((scheme) => String(url).startsWith(scheme));
+  if (action) return own ? OWN_ACTIONS[action] : 'deny';
+  if (isAppPage(url, appUrl)) return 'allow';
+  if (isWebLink(url) && !sameOrigin(url, appUrl)) return 'browser';
+  return ownPages.includes(String(url).split(/[?#]/)[0]) && own ? 'allow' : 'deny';
+}
+
+module.exports = { isAppPage, navigation, sameOrigin, isWebLink, permissionAllowed, originOf, displayCaptureAllowed, DISPLAY_ARM_MS };

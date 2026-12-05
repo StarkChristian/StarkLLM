@@ -6,12 +6,13 @@ const path = require('path');
 const crypto = require('crypto');
 const { classify, hostOf } = require('./netguard');
 
-const LANGS = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja']; // the UI languages (frontend/src/i18n)
+const LANGS = ['en', 'de', 'es', 'fr', 'it', 'tr', 'zh', 'ja', 'ar', 'fa']; // the UI languages (frontend/src/i18n)
 const TIERS = ['read', 'write', 'exec'];
 const FIELD_KINDS = ['folder', 'secret', 'url', 'text', 'number', 'checkbox'];
 const CATEGORIES = ['files', 'notes', 'research', 'home', '3d', 'images', 'video', 'developer', 'office', 'system', 'bundle'];
 const NETWORK = ['offline', 'lan', 'cloud'];
 const RUNTIMES = ['npm', 'uv', 'builtin', 'none'];
+const PLATFORMS = ['win32', 'darwin', 'linux']; // an entry with "platforms" is offered only there
 const CATALOG_FILE = path.join(__dirname, 'connections', 'catalog.json');
 const CONNECTORS_DIR = path.join(__dirname, 'connectors');
 // an exact version: 1.2.3, 2026.11.27, 1.0.0-rc.1 (no ranges, no "latest")
@@ -62,6 +63,13 @@ function checkUrl(url, { allowLan = false } = {}) {
 // a configuration that would make a server listen on every interface is refused
 function checkBinding({ args = [], env = {}, url = '', allowLan = false } = {}) {
   for (const a of args) if (ALL_INTERFACES.test(String(a).trim())) return 'binds-all';
+  // "--host 0", "--host=*", "--bind 0:0:0:0:0:0:0:0": other ways to say the same
+  const every = (v) => /^\[?(0|0x0+|\*|\+|0*(:0*){7}|::0*|0(\.0){0,3})\]?(:\d+)?$/i.test(String(v).trim());
+  const list = args.map((x) => String(x).trim());
+  for (let k = 0; k < list.length; k++) {
+    const m = list[k].match(/^--?(?:[\w-]*(?:host|bind|listen|address|addr|interface)[\w-]*|b)(?:=(.*))?$/i);
+    if (m && every(m[1] === undefined ? list[k + 1] || 'x' : m[1])) return 'binds-all';
+  }
   for (const [k, v] of Object.entries(env || {})) {
     if (ALL_INTERFACES.test(String(v).trim())) return 'binds-all';
     // HOST=:: and the like
@@ -93,6 +101,7 @@ function validateCatalog(cat) {
     if (e.lastUpdate && !/^\d{4}-\d{2}-\d{2}$/.test(e.lastUpdate)) err(id, 'lastUpdate is YYYY-MM-DD');
     if (e.needsApp != null && !isLocalized(e.needsApp, texts)) err(id, 'needsApp needs six languages');
     for (const s of e.steps || []) if (!isLocalized(s, texts)) err(id, 'a step needs six languages');
+    if (e.platforms !== undefined && (!Array.isArray(e.platforms) || !e.platforms.length || e.platforms.some((p) => !PLATFORMS.includes(p)))) err(id, 'platforms');
     if (e.advanced && !isLocalized(e.advancedWarning, texts)) err(id, 'an advanced entry needs a warning in six languages');
     if (e.status === 'planned') continue;
     const p = e.package || {};
@@ -174,8 +183,9 @@ const BAD_TEXT = /[\u0000-\u001f\u007f]/;
 // Windows paths (C:\..., \\server\share) or absolute POSIX paths
 const ABSOLUTE = /^([A-Za-z]:[\\/]|\\\\[^\\/]+[\\/][^\\/]+|\/)/;
 
-// the user's answers -> the parts of a server entry; secrets come back apart and never enter the entry
-function applyForm(entry, values = {}) {
+// the user's answers -> the parts of a server entry; secrets come back apart and never enter the entry.
+// chosen(folder): whether the folder was chosen in the folder dialog of this run (a typed one is refused)
+function applyForm(entry, values = {}, { chosen = () => false } = {}) {
   const errors = [];
   const v = {};
   const secrets = {};
@@ -197,7 +207,7 @@ function applyForm(entry, values = {}) {
     if (f.kind === 'secret') { secrets[f.id] = s; continue; }
     if (f.kind === 'folder') {
       // the command shell expands %VAR% and !VAR!; a folder with them is refused (mcp-client.js says why)
-      if (!ABSOLUTE.test(s) || /[%!"<>|]/.test(s)) { errors.push({ field: f.id, error: 'folder' }); continue; }
+      if (!ABSOLUTE.test(s) || /[%!"<>|]/.test(s) || !chosen(s)) { errors.push({ field: f.id, error: 'folder' }); continue; }
     }
     if (f.kind === 'number') {
       const n = Number(s);
@@ -246,20 +256,9 @@ function tierOf(entry, toolName) {
   return TIERS.includes(entry.defaultTier) ? entry.defaultTier : 'exec';
 }
 
-const EXEC_WORDS = new Set(['delete', 'remove', 'rm', 'unlink', 'send', 'exec', 'execute', 'run', 'eval', 'shell', 'command', 'cmd', 'script',
-  'code', 'post', 'publish', 'email', 'mail', 'drop', 'kill', 'format', 'install', 'uninstall', 'reset', 'push', 'purge', 'destroy', 'transfer',
-  'pay', 'payment', 'tweet', 'sms', 'call', 'powershell', 'bash', 'terminal', 'sudo', 'wipe', 'truncate']);
-const READ_VERBS = new Set(['get', 'list', 'read', 'search', 'find', 'fetch', 'show', 'describe', 'query', 'view', 'count', 'status', 'lookup',
-  'inspect', 'preview', 'browse', 'ls', 'info', 'stat', 'check']);
-
-// a tool of a server outside the catalog (a .mcpb bundle, a server added by hand): guessed from its name.
-// The server's own hints (readOnlyHint ...) come from the server and are not trusted for this.
-function guessTier(toolName) {
-  const words = String(toolName || '').replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-  if (words.some((w) => EXEC_WORDS.has(w))) return 'exec';
-  if (words.length && READ_VERBS.has(words[0])) return 'read';
-  return 'write';
-}
+// A tool of a server outside the catalog (a .mcpb bundle, a server added by hand): nothing says what it does, so each
+// call is asked in the dialog of the main process. Neither the name nor the server's own hints (readOnlyHint ...) change that.
+const guessTier = () => 'exec';
 
 const isUntrustedOutput = (entry, toolName) => matches(entry.untrustedOutput, String(toolName || ''));
 
@@ -276,28 +275,45 @@ function hashTool(tool) {
 }
 
 function pinTools(rawTools) {
-  const pins = {};
+  const pins = Object.create(null); // a tool may be called __proto__ or constructor
   for (const t of rawTools || []) if (t && t.name) pins[t.name] = hashTool(t);
   return pins;
 }
 
+// what a tool says about itself: shown when it changed, and kept (cut when it is long) to show what it was
+const cut = (text, max) => (text.length > max ? `${text.slice(0, max)}… (${text.length})` : text);
+const toolText = (t) => ({ description: String(t.description || ''), schema: canonical(t.inputSchema || t.parameters || {}) });
+function pinnedTexts(rawTools) {
+  const out = Object.create(null);
+  for (const t of rawTools || []) if (t && t.name) out[t.name] = { description: cut(toolText(t).description, 4000), schema: cut(toolText(t).schema, 20000) };
+  return out;
+}
+const pinned = (rawTools) => ({ pins: pinTools(rawTools), pinned: pinnedTexts(rawTools) });
+
 // what changed since the pins were taken: changed and added tools need the user's look again
 function comparePins(pins, rawTools) {
   const now = pinTools(rawTools);
+  const known = (n) => Boolean(pins) && Object.prototype.hasOwnProperty.call(pins, n);
   const changed = [];
   const added = [];
   for (const [name, h] of Object.entries(now)) {
-    if (!(name in (pins || {}))) added.push(name);
+    if (!known(name)) added.push(name);
     else if (pins[name] !== h) changed.push(name);
   }
   const removed = Object.keys(pins || {}).filter((n) => !(n in now));
   return { changed, added, removed, current: now };
 }
 
+// false for an app that exists only on another system (Windows control, Excel and Word through COM)
+const onPlatform = (entry, platform = process.platform) => !entry.platforms || entry.platforms.includes(platform);
+
+// true for an entry that downloads or starts a program; false for one that only talks to an address
+const startsProgram = (entry) => entry.transport === 'stdio' || ['npm', 'uv', 'builtin'].includes((entry.package || {}).runtime);
+
 // the catalog as the Settings page shows it, in one language
-function catalogView(cat, lang = 'en') {
+function catalogView(cat, lang = 'en', platform = process.platform) {
   const texts = cat.texts || {};
-  return cat.entries.map((e) => ({
+  return cat.entries.filter((e) => onPlatform(e, platform)).map((e) => ({
     id: e.id,
     status: e.status,
     advanced: Boolean(e.advanced),
@@ -368,6 +384,6 @@ function missingArgsText(tool, missing, roots) {
 module.exports = {
   LANGS, TIERS, FIELD_KINDS, CATALOG_FILE, EXACT_VERSION,
   loadCatalog, validateCatalog, text, formFor, applyForm, checkUrl, checkBinding,
-  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, comparePins, canonical, catalogView, glob,
+  tierOf, guessTier, isUntrustedOutput, hashTool, pinTools, pinned, pinnedTexts, toolText, comparePins, canonical, catalogView, onPlatform, startsProgram, glob,
   rootsOf, fillToolArgs, missingArgsText, PATH_ARGS,
 };

@@ -128,17 +128,17 @@ def test_a_tilted_photo_loses_no_words(tmp_path, no_vision):
 
 @needs_german_ocr
 def test_a_scanned_pdf_page_is_read_and_cited_by_page(tmp_path, no_vision, plain_chunks):
-    import fitz
+    from app.services import pdf_reader
+    from tools.pdf_writer import Pdf
 
     scan = tmp_path / "scan.png"
     letter_image().save(scan)
     pdf = tmp_path / "bescheid.pdf"
-    doc = fitz.open()
-    doc.new_page()  # page 1 has no text at all: it must not stop page 2
-    page = doc.new_page(width=595, height=842)
-    page.insert_image(page.rect, filename=str(scan))
+    doc = Pdf()
+    doc.page()  # page 1 has no text at all: it must not stop page 2
+    doc.page().image(scan)
     doc.save(pdf)
-    assert fitz.open(pdf)[1].get_text().strip() == ""  # no text layer: a real scan
+    assert pdf_reader.open(pdf)[1].text().strip() == ""  # no text layer: a real scan
 
     chunks, metas, ids = rag_service._process_file_to_chunks(str(pdf))
     assert "1.234,56" in " ".join(chunks)

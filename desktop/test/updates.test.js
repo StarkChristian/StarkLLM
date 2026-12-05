@@ -37,7 +37,7 @@ test('a release younger than the minimum age is held back, then offered', () => 
   assert.strictEqual(decide({ tag_name: 'v2.0.15' }, '2.0.14', {}, { now: 0, minAgeMs: AUTO_MIN_RELEASE_AGE_MS }).show, true, 'no publish date: offered');
 });
 
-function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false, version = '2.0.3', packaged = false, autoUpdater = null, onStatus, spawn } = {}) {
+function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false, version = '2.0.3', packaged = false, autoUpdater = null, onStatus, spawn, platform = 'win32' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-upd-'));
   const calls = { fetch: 0, dialogs: [], opened: [], quit: 0 };
   const deps = {
@@ -62,6 +62,7 @@ function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false,
     autoUpdater,
     onStatus,
     spawn,
+    platform, // Windows on every system the tests run on
     quit: () => { calls.quit++; }
   };
   return { u: createUpdater(deps), calls, dir };
@@ -290,4 +291,53 @@ test('a version newer than the latest release (a test build) is offered nothing,
   assert.ok(!decide({ tag_name: 'v2.7.0' }, '2.7.0', {}).ahead, 'the same version is not ahead');
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'updates.js'), 'utf8');
   assert.doesNotMatch(src, /allowDowngrade\s*=\s*true/, 'electron-updater must never install an older version');
+});
+
+// ── macOS: no signed Mac release yet ──
+test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check says that there are no Mac updates', async () => {
+  const au = fakeUpdater();
+  const sp = fakeSpawn();
+  const { u, calls, dir } = harness({ answers: [0, 0, 0, 0], packaged: true, autoUpdater: au, spawn: sp.spawn, platform: 'darwin' });
+  u.setEnabled(true); // even when the check on start is on
+  await u.onStart();
+  assert.strictEqual(calls.dialogs.length, 0, 'no question and no offer on start');
+  // Settings > About: the page shows the sentence itself
+  const page = await u.check({ manual: true, inPage: true });
+  assert.deepStrictEqual(page, { show: false, note: 'There are no StarkLLM updates for Mac yet.' });
+  assert.strictEqual(calls.dialogs.length, 0);
+  await u.check({ manual: true });
+  assert.deepStrictEqual(calls.dialogs, ['There are no StarkLLM updates for Mac yet.']);
+  u.installOnQuit();
+  await flush();
+  assert.strictEqual(calls.fetch, 0, 'GitHub is not contacted');
+  assert.deepStrictEqual(au.calls, [], 'electron-updater is not used');
+  assert.deepStrictEqual(sp.runs, [], 'no installer');
+  assert.deepStrictEqual(calls.opened, [], 'no download page');
+  assert.ok(!fs.existsSync(path.join(dir, 'backups')));
+});
+
+test('the page and the menus of a Mac follow the updater', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  assert.match(main, /note: r && r\.note, upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
+  assert.match(main, /process\.platform === 'darwin' \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
+});
+
+test('the installer is checked again right before it starts: a file changed after the download is not started', async () => {
+  const crypto = require('crypto');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-inst-'));
+  for (const changed of [false, true]) {
+    const au = fakeUpdater();
+    au.installerPath = path.join(dir, 'Setup.exe');
+    fs.writeFileSync(au.installerPath, 'the installer');
+    const sha512 = crypto.createHash('sha512').update('the installer').digest('base64');
+    au.checkForUpdates = async () => ({ updateInfo: { version: '2.1.0', files: [{ url: 'Setup.exe', sha512 }], sha512 } });
+    const sp = fakeSpawn();
+    const { u } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, spawn: sp.spawn });
+    await u.onStart(); // "When I quit"
+    if (changed) fs.writeFileSync(au.installerPath, 'another program');
+    u.installOnQuit();
+    await new Promise((r) => setTimeout(r, 100));
+    assert.strictEqual(sp.runs.length, changed ? 0 : 1);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
 });

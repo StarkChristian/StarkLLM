@@ -10,7 +10,8 @@ from fastapi.testclient import TestClient
 from app.core.chroma_store import open_chroma
 from app.api import backup as backup_api
 from app.api import protection as protection_api
-from app.api.auth import get_current_user
+from app.api.auth import create_access_token, get_current_user
+from app.api.protection import require_admin as protection_admin
 from app.api.system import require_admin
 from app.core import crypto
 from app.core.config import settings
@@ -20,6 +21,7 @@ from app.services import backup_service as bk
 from app.services import protection_migration as mig
 from app.services import vault
 from app.services.rag_service import rag_service
+from app_requests import app_request
 from test_encrypted_backup import LETTER, World  # the same fake data folder
 
 PASS = "correct horse battery staple"
@@ -45,52 +47,52 @@ def api(tmp_path, monkeypatch):
     monkeypatch.setattr(backup_api, "_reopen_live_state", lambda key: None)
     app.dependency_overrides[get_current_user] = lambda: FakeUser()
     app.dependency_overrides[require_admin] = lambda: FakeUser()
-    yield type("Api", (), {"client": TestClient(app), "world": world, "tmp": tmp_path})
+    app.dependency_overrides[protection_admin] = lambda: FakeUser()
+    session = create_access_token({"sub": "owner"})      # only who has a session may send a backup (core/body_limit.py)
+    yield type("Api", (), {"client": TestClient(app, headers={"Authorization": "Bearer " + session}), "world": world, "tmp": tmp_path})
     app.dependency_overrides.clear()
     protection.set_directory(None)
     protection.clear_key()
     protection._state_cache = None
 
 
-def _unlock_headers():
-    return {"X-StarkLLM-Internal": protection_api.internal_token()}
+UNLOCK, LOCK = "/api/v1/system/protection/unlock", "/api/v1/system/protection/lock"
 
 
-def test_unlock_token_matches_the_desktop_app(api):
-    # the same value is asserted in desktop/test/data-key.test.js: both sides must compute the same token
-    assert protection_api.internal_token() == "b69f9c3abf79e9a34f37e485a935c1483b0ce1a9090ee53ad5ac047ac2ad8efd"
+def _unlock(api, key):
+    return app_request(api.client, "POST", UNLOCK, sealed={"key": key})
 
 
-def test_unlock_needs_the_internal_token(api):
+def test_unlock_is_for_the_desktop_app_only_and_never_in_clear(api):
     key = base64.b64encode(crypto.new_key()).decode()
     assert api.client.post("/api/v1/system/protection/unlock", json={"key": key}).status_code == 403
     assert api.client.post("/api/v1/system/protection/unlock", json={"key": key},
                            headers={"X-StarkLLM-Internal": "wrong"}).status_code == 403
     assert protection.key is None
-    r = api.client.post("/api/v1/system/protection/unlock", json={"key": key}, headers=_unlock_headers())
+    assert app_request(api.client, "POST", UNLOCK, {"key": key}).status_code == 422, "a key in clear is not taken"
+    assert protection.key is None
+    r = _unlock(api, key)
     assert r.status_code == 200 and r.json()["key_available"] is True and r.json()["enabled"] is False
 
 
 def test_lock_forgets_the_key_and_needs_the_token(api):
     key = base64.b64encode(crypto.new_key()).decode()
-    api.client.post("/api/v1/system/protection/unlock", json={"key": key}, headers=_unlock_headers())
+    _unlock(api, key)
     protection.mark_enabled(True)
     assert api.client.post("/api/v1/system/protection/lock").status_code == 403
     assert protection.key is not None
-    r = api.client.post("/api/v1/system/protection/lock", headers=_unlock_headers())
+    r = app_request(api.client, "POST", LOCK)
     assert r.status_code == 200 and r.json()["locked"] is True and protection.key is None
-    again = api.client.post("/api/v1/system/protection/unlock", json={"key": key}, headers=_unlock_headers())
+    again = _unlock(api, key)
     assert again.status_code == 200 and again.json()["locked"] is False       # the same key opens it again
 
 
 def test_unlock_rejects_a_bad_key_and_a_wrong_key(api):
-    h = _unlock_headers()
-    assert api.client.post("/api/v1/system/protection/unlock", json={"key": "not base64!"}, headers=h).status_code == 400
-    assert api.client.post("/api/v1/system/protection/unlock", json={"key": base64.b64encode(b"short").decode()},
-                           headers=h).status_code == 400
+    assert _unlock(api, "not base64!").status_code == 400
+    assert _unlock(api, base64.b64encode(b"short").decode()).status_code == 400
     protection.set_key(crypto.new_key()); protection.mark_enabled(True); protection.clear_key()
     other = base64.b64encode(crypto.new_key()).decode()
-    assert api.client.post("/api/v1/system/protection/unlock", json={"key": other}, headers=h).status_code == 403
+    assert _unlock(api, other).status_code == 403
 
 
 def test_status_and_dry_run_over_http(api):
@@ -232,8 +234,8 @@ def test_upload_index_preview_and_duplicate_with_protection_on(tmp_path, monkeyp
     monkeypatch.setattr(llm_service, "generate_embeddings_batch", lambda model, chunks: [[0.1, 0.2, 0.3] for _ in chunks])
     monkeypatch.setattr(llm_service, "generate_embeddings", lambda model, text: [0.1, 0.2, 0.3])
     threads = []
-    real_thread = docs_api.threading.Thread
-    monkeypatch.setattr(docs_api.threading, "Thread", lambda *a, **k: threads.append(real_thread(*a, **k)) or threads[-1])
+    start = docs_api.netguard.start_thread
+    monkeypatch.setattr(docs_api.netguard, "start_thread", lambda *a, **k: threads.append(start(*a, **k)) or threads[-1])
     name = f"prot_{uuid.uuid4().hex[:8]}"
     db = SessionLocal()
     try:
@@ -275,16 +277,16 @@ def test_lock_also_drops_the_decrypted_search_index_from_memory(api, tmp_path, m
     from app.services import secure_index
     monkeypatch.setattr(settings, "SECURE_INDEX_DIR", str(tmp_path / "secure"))
     key = base64.b64encode(crypto.new_key()).decode()
-    api.client.post("/api/v1/system/protection/unlock", json={"key": key}, headers=_unlock_headers())
+    _unlock(api, key)
     protection.mark_enabled(True)
     secure_index.release()
     coll = secure_index.secure_client().get_or_create_collection("user_1_workspace_1", metadata={"hnsw:space": "cosine"})
     coll.add(ids=["a"], documents=["Kuendigung Mueller"], embeddings=[[0.1, 0.2, 0.3]], metadatas=[{"page": 1}])
     assert coll.get(ids=["a"])["documents"] == ["Kuendigung Mueller"]
-    assert api.client.post("/api/v1/system/protection/lock", headers=_unlock_headers()).status_code == 200
+    assert app_request(api.client, "POST", LOCK).status_code == 200
     assert secure_index._client is None                              # the decrypted rows are no longer held in memory
     with pytest.raises(ProtectionLocked):
         secure_index.secure_client().get_or_create_collection("user_1_workspace_1").get(ids=["a"])
-    api.client.post("/api/v1/system/protection/unlock", json={"key": key}, headers=_unlock_headers())
+    _unlock(api, key)
     assert secure_index.secure_client().get_or_create_collection("user_1_workspace_1").get(ids=["a"])["documents"] == ["Kuendigung Mueller"]
     secure_index.release()
