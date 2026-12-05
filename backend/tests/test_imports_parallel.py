@@ -157,7 +157,7 @@ def test_a_slow_page_import_does_not_stop_the_engine(space, monkeypatch):
     def slow(*a, **k):
         time.sleep(1.5)
         return Page()
-    monkeypatch.setattr(D.netguard, "get", slow)
+    monkeypatch.setattr(D.netguard, "fetch", slow)
     worst, status = slowest_health_answer(space, lambda c: c.post(f"/api/v1/documents/{space.ws}/ingest-url", json={"url": "https://example.org/"}))
     assert status == 200 and worst < 0.8
 

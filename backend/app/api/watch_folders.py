@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.auth import get_current_user
+from app.api.auth import get_current_user, require_desktop_app
 from app.db import models
 from app.db.session import get_db
 from app.services import household, watch_service
@@ -73,8 +73,8 @@ def list_folders(db: Session = Depends(get_db), current_user: models.User = Depe
     return [_out(db, f) for f in folders]
 
 
-@router.post("/")
-@router.post("", include_in_schema=False)
+@router.post("/", dependencies=[Depends(require_desktop_app)])   # the path comes from the app's folder dialog
+@router.post("", include_in_schema=False, dependencies=[Depends(require_desktop_app)])
 def add_folder(body: FolderIn, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     _workspace(db, current_user, body.workspace_id)
     try:

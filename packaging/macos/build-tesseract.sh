@@ -8,7 +8,7 @@ set -euo pipefail
 
 OUT=${1:?output folder}
 [ ! -e "$OUT" ] || { echo "$OUT exists already: name a new folder" >&2; exit 1; }
-MIN_MACOS=14.0
+MIN_MACOS=15.0
 
 LIBPNG_URL=https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz
 LIBPNG_SHA256=2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5

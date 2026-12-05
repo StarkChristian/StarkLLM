@@ -4,11 +4,10 @@
 // them down; the page that typed one in never gets it back.
 //
 // The key store is the same interface as in data-key.js: { name, isAvailable(), wrap(Buffer), unwrap(Buffer) }.
-const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { appRequest, EngineTrustError } = require('./engine-trust');
 
-const MAIL_CONTEXT = 'starkllm-mail-secrets';
 const MAX_PASSWORD = 1024;
 
 class MailSecretError extends Error {
@@ -91,20 +90,18 @@ class MailSecrets {
   }
 }
 
-// The engine accepts passwords only with this token, derived from the secret only the app and the engine know.
-function mailToken(secret) {
-  return crypto.createHmac('sha256', secret).update(MAIL_CONTEXT).digest('hex');
-}
-
-// Hands passwords to the engine's memory. Returns { ok, known, unknown } (unknown: accounts the engine does not have).
-async function deliverPasswords({ apiUrl, secret, passwords, fetchImpl }) {
+// Hands passwords to the engine's memory, encrypted, after it proved that it is ours (engine-trust.js). Returns { ok,
+// known, unknown } (unknown: accounts the engine does not have).
+// fresh: the accounts whose password was typed in just now; the engine takes a saved one only for the server it was saved for.
+async function deliverPasswords({ apiUrl, secret, passwords, fresh = [], fetchImpl }) {
   if (!Object.keys(passwords).length) return { ok: true, known: [], unknown: [] };
-  const res = await fetchImpl(`${apiUrl}/api/v1/mail/internal/passwords`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-StarkLLM-Internal': mailToken(secret) },
-    body: JSON.stringify({ passwords }),
-    signal: AbortSignal.timeout(8000)
-  });
+  let res;
+  try {
+    res = await appRequest({ apiUrl, secret, path: '/api/v1/mail/internal/passwords', sealed: { passwords, ...(fresh.length ? { fresh } : {}) }, fetchImpl });
+  } catch (e) {
+    if (e instanceof EngineTrustError && e.code === 'engine-not-ours') return { ok: false, status: e.code, known: [], unknown: [] };
+    throw e;
+  }
   if (!res.ok) return { ok: false, status: res.status, known: [], unknown: [] };
   const body = await res.json();
   return { ok: true, known: body.known || [], unknown: body.unknown || [] };
@@ -113,16 +110,11 @@ async function deliverPasswords({ apiUrl, secret, passwords, fetchImpl }) {
 // The engine forgets the passwords (ids: those accounts; null: all, when the app quits).
 async function forgetPasswords({ apiUrl, secret, ids = null, fetchImpl, timeoutMs = 3000 }) {
   try {
-    const res = await fetchImpl(`${apiUrl}/api/v1/mail/internal/forget`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-StarkLLM-Internal': mailToken(secret) },
-      body: JSON.stringify({ ids }),
-      signal: AbortSignal.timeout(timeoutMs)
-    });
+    const res = await appRequest({ apiUrl, secret, path: '/api/v1/mail/internal/forget', body: { ids }, fetchImpl, timeoutMs });
     return { ok: res.ok };
   } catch (e) {
     return { ok: false, error: e.message };
   }
 }
 
-module.exports = { MailSecrets, MailSecretError, mailToken, deliverPasswords, forgetPasswords, MAIL_CONTEXT };
+module.exports = { MailSecrets, MailSecretError, deliverPasswords, forgetPasswords };

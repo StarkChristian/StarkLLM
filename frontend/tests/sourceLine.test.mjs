@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answerLineRange } from '../src/utils/sourceLine.js';
 
-// the page text of the tour letter Stadtwerke-Rechnung.pdf as the engine reads it (PyMuPDF, one text line per line)
+// the page text of the tour letter Stadtwerke-Rechnung.pdf as the engine reads it (one text line per line)
 const LETTER = [
   'Stadtwerke Musterstadt GmbH', 'Am Wasserturm 5', '12345 Musterstadt', '0000 123456-0', 'kundenservice@stadtwerke-',
   'musterstadt.example', 'Stadtwerke Musterstadt GmbH · Am Wasserturm 5 · 12345', 'Musterstadt', 'Frau Anna Becker',

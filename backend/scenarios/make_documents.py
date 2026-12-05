@@ -1,17 +1,16 @@
 """Writes the scenario documents (documents.py) as real files: text PDFs, a scanned PDF without a text layer, and a
 tilted phone photo with shadow and noise, so OCR and the whole upload path are tested, not only the text.
 
-    python -m scenarios.make_documents <folder>      (from backend/, needs Pillow and PyMuPDF)
+    python -m scenarios.make_documents <folder>      (from backend/, needs Pillow)
 """
-import io
 import random
 import sys
 from pathlib import Path
 
-import fitz  # PyMuPDF
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from scenarios.documents import DOCUMENTS
+from tools.pdf_writer import Pdf
 
 FONTS = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -27,24 +26,15 @@ def _font(size):
     return ImageFont.load_default(size=size)
 
 
-def pdf_font() -> dict:
-    """A TrueType font with the euro sign when there is one; PyMuPDF's built-in Helvetica writes "?" for "€"."""
-    for f in FONTS:
-        if Path(f).exists():
-            return {"fontname": "dejavu", "fontfile": f}
-    return {"fontname": "helv"}
-
-
 def write_pdf(text: str, path: Path):
-    doc = fitz.open()
+    doc = Pdf()
     lines = text.splitlines()
     start = 0
     while start < len(lines):
-        page = doc.new_page(width=595, height=842)  # A4
-        # as many lines as fit; insert_textbox writes nothing and returns < 0 when the text does not fit
+        page = doc.page()  # A4
+        # as many lines as fit
         for end in range(len(lines), start, -1):
-            if page.insert_textbox(fitz.Rect(56, 56, 540, 800), "\n".join(lines[start:end]),
-                                   fontsize=9.5, **pdf_font()) >= 0:
+            if page.box(56, 56, 540, 800, "\n".join(lines[start:end]), 9.5):
                 break
         start = end
     doc.save(path)
@@ -73,11 +63,8 @@ def write_scan(text: str, path: Path, seed=7):
         x, y = rnd.randrange(page.width), rnd.randrange(page.height)
         px[x, y] = rnd.choice((90, 160, 200))
     page = page.filter(ImageFilter.GaussianBlur(0.6))
-    buf = io.BytesIO()
-    page.save(buf, "PNG")
-    doc = fitz.open()
-    pdf_page = doc.new_page(width=595, height=842)
-    pdf_page.insert_image(pdf_page.rect, stream=buf.getvalue())
+    doc = Pdf()
+    doc.page().image(page)
     doc.save(path)
 
 

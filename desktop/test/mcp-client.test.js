@@ -80,3 +80,16 @@ test('servers from the Settings form are checked; secrets stay out of their envi
   delete process.env.GITHUB_TOKEN;
   delete process.env.STARKLLM_SECRET_X;
 });
+
+test('settings of the user\'s own package tools do not reach ours; what a connection sets itself does', () => {
+  const set = { UV_INDEX_URL: 'https://x.invalid', PIP_INDEX_URL: 'x', npm_config_registry: 'x', NODE_OPTIONS: '--require x', PYTHONPATH: 'x', PYTHONSTARTUP: 'x', PYTHONIOENCODING: 'utf-8' };
+  Object.assign(process.env, set);
+  try {
+    const env = serverEnv({ UV_TOOL_DIR: 'ours', npm_config_registry: 'https://registry.npmjs.org' });
+    assert.deepEqual(Object.keys(set).filter((k) => k in env), ['npm_config_registry', 'PYTHONIOENCODING']);
+    assert.equal(env.npm_config_registry, 'https://registry.npmjs.org');
+    assert.equal(env.UV_TOOL_DIR, 'ours');
+  } finally {
+    for (const k of Object.keys(set)) delete process.env[k];
+  }
+});

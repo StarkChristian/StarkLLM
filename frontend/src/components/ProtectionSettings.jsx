@@ -33,6 +33,7 @@ const ENGINE_TEXT = {
   'Other programs running under your Windows account': t('Other programs running under your Windows account'),
   'The key is not available: unlock StarkLLM first.': t('The key is not available: unlock StarkLLM first.'),
   'Documents are still being processed. Try again when they are finished.': t('Documents are still being processed. Try again when they are finished.'),
+  'Only the administrator of this StarkLLM can change the protection of the data.': t('Only the administrator of this StarkLLM can change the protection of the data.'),
   'Not enough free disk space to convert the largest document.': t('Not enough free disk space to convert the largest document.'),
 };
 const engineText = (text) => ENGINE_TEXT[text] || text;
@@ -57,7 +58,7 @@ export default function ProtectionSettings({ token }) {
   const call = useCallback(async (path, options = {}) => {
     const res = await fetch(`/api/v1/system/protection${path}`, { headers, ...options });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : t('Something went wrong.'));
+    if (!res.ok) throw new Error(typeof body.detail === 'string' ? engineText(body.detail) : t('Something went wrong.'));
     return body;
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -110,10 +111,8 @@ export default function ProtectionSettings({ token }) {
         setPlan(await call('/plan', { method: 'POST', body: JSON.stringify({ direction: 'enable' }) }));
       } else {
         const r = await bridge().createKey();
+        if (r.recoveryKey) { setRecoveryKey(r.recoveryKey); setSaved(false); setStep('key'); }
         if (r.error) throw new Error(r.message);
-        setRecoveryKey(r.recoveryKey);
-        setSaved(false);
-        setStep('key');
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };

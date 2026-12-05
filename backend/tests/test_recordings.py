@@ -92,7 +92,7 @@ def test_real_speech_is_written_down_with_times():
     from app.services.voice_service import voice_service
     with tempfile.TemporaryDirectory() as d:
         wav = os.path.join(d, "memo.wav")
-        voice_service.synthesize("Good morning. The budget for December is four thousand two hundred euros.", wav, voice="en_US-lessac-medium")
+        voice_service.synthesize("Good morning. The budget for December is four thousand two hundred euros.", wav, voice="en_US-mike-medium")
         out = rec.transcribe(wav, language="en")
     text = " ".join(p["text"] for p in out["passages"]).lower()
     assert text.startswith("[00:00:0")
