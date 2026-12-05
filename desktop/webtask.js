@@ -32,6 +32,7 @@ const { PAGE_SCRIPT } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
+const { modelFit, suitableInstalled, readToldSmall, rememberToldSmall } = require('./webtask-model');
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
@@ -1497,6 +1498,20 @@ async function modelNotAllowed(model, confirm) {
   return { error: '', cloud: true };
 }
 
+// Before a task starts: can the model do it (webtask-model.js)? -> '' or { error, ... } for the page.
+// 'model-no-tools': the task does not start; installed: fitting models that are already on this PC (nothing is downloaded).
+// 'model-small': told once per model; the user goes on with smallOk. A scheduled run (nobody is there) is not held up by it.
+const toldSmallFile = () => path.join(app.getPath('userData'), 'webtask-small-models.json');
+async function modelCannot(model, { smallOk = false, scheduled = false } = {}) {
+  const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says whether the model of a task can use tools and how large it is');
+  const fit = await modelFit({ model, post, baseUrl: OLLAMA_URL });
+  if (fit.verdict === 'no-tools') return { error: 'model-no-tools', model, installed: await suitableInstalled({ post, baseUrl: OLLAMA_URL, not: model }) };
+  if (fit.verdict !== 'small' || scheduled || readToldSmall(toldSmallFile(), fs).includes(model)) return '';
+  if (!smallOk) return { error: 'model-small', model, size: fit.size };
+  rememberToldSmall(toldSmallFile(), fs, model);
+  return '';
+}
+
 // ── Scheduled web tasks (docs/roadmap-2026-12.md, R5; rules in schedule-core.js) ──
 function schedulesFile() {
   return path.join(app.getPath('userData'), 'webtask-schedules.json');
@@ -1537,6 +1552,8 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   if (getShared().isOffline()) return { error: 'offline' };
   const where = await modelNotAllowed(s.model, null);
   if (where.error) return { error: where.error };
+  const cannot = await modelCannot(s.model, { scheduled: true });
+  if (cannot) return cannot;
   if (current || userStarting) return { error: 'busy' };
   const signal = { stopped: false, paused: false, untilResumed: async () => {}, resume: () => {} };
   const abort = new AbortController();
@@ -1663,6 +1680,11 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     }
     const where = await modelNotAllowed(model, confirm);
     if (where.error) return { error: where.error };
+    // a model of this PC that cannot use tools does not start; a small one is told once (a cloud model is not of this PC)
+    if (!where.cloud) {
+      const cannot = await modelCannot(model, { smallOk: opts.smallOk === true });
+      if (cannot) return cannot;
+    }
     if (current && !current.scheduled) return { error: 'busy' };
     if (current && current.scheduled) {
       userStarting = true; // the user's own task comes first
@@ -1819,6 +1841,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     if (!s) return { error: 'invalid' };
     const where = await modelNotAllowed(s.model, null);
     if (where.error) return { error: where.error };
+    const cannot = await modelCannot(s.model, { scheduled: true });
+    if (cannot) return cannot;
     if (s.signedIn && !(confirm && confirm.useSignIns && await confirm.useSignIns({ task: s.task }))) return { error: 'cancelled' };
     writeSchedules([...readSchedules(), s].slice(0, schedule.MAX_SCHEDULES));
     scheduleChanged();

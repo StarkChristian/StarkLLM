@@ -55,3 +55,17 @@ export function webTaskFactLines(facts) {
   else if (facts.sent === 'unknown') out.push(t('You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.'));
   return out;
 }
+
+// Before a task starts the desktop app asks Ollama about the chosen model (desktop/webtask-model.js).
+// A model without tools does not start: the user is told which kind of model fits, and which fitting ones are already
+// on this PC. StarkLLM downloads none by itself.
+export function modelNoToolsText(model, installed = []) {
+  const text = t('The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.', { model: String(model || '') });
+  const have = (Array.isArray(installed) ? installed : []).map(String).filter(Boolean).slice(0, 3);
+  return have.length ? `${text} ${t('Already on this PC and suitable: {models}.', { models: list(have) })}` : text;
+}
+
+// A model with tools under about 14B: the user is told once that it may go in circles, and decides
+export function smallModelQuestion(model, size) {
+  return t('The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?', { model: String(model || ''), size: String(size || '') });
+}
