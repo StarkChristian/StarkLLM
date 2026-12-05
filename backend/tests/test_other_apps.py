@@ -18,6 +18,9 @@ client = TestClient(app)
 @pytest.fixture
 def user(tmp_path, monkeypatch):
     monkeypatch.setattr(connections_service, "CONFIG_PATH", str(tmp_path / "connections.json"))
+    from app.api import connections, system
+    for module in (connections, system):   # the administrator of this PC
+        monkeypatch.setattr(module, "is_admin", lambda user, db: True)
     name = f"apps_{uuid.uuid4().hex[:8]}"
     db = SessionLocal()
     try:
@@ -42,7 +45,7 @@ def _key(user):
 
 
 def test_off_by_default_and_a_key_is_needed(user):
-    assert client.get("/api/v1/connections", headers=user["headers"]).json() == {"enabled": False, "keys": []}
+    assert client.get("/api/v1/connections", headers=user["headers"]).json() == {"enabled": False, "keys": [], "can_switch": True}
     r = client.get("/v1/models")
     assert r.status_code == 401 and "turned off" in r.json()["detail"]
     key = _key(user)["key"]
