@@ -1,0 +1,17 @@
+{
+ "about": "Complex documents of the scenario kit 2.6.1: cells of tables in PDF letters, and the same kind of questions on the letters that are phone photos (scans: slightly turned, shadow, uneven light; read by text recognition). Right when every value of expect_all is in the answer and the source file is among the answer's sources. Values from the letters' source (kit _src/_build). Written 6 Dec 2026.",
+ "questions": [
+  {"id": "cx-en-scan-1", "lang": "en", "kind": "scan", "file": "01-brightwater-energy-bill.png", "q": "On the Brightwater energy bill, how many kWh of gas did I use, and at what unit rate?", "expect_all": ["1,980", "6.24"]},
+  {"id": "cx-en-scan-2", "lang": "en", "kind": "scan", "file": "01-brightwater-energy-bill.png", "q": "What is the standing charge for gas on the Brightwater bill, and how much VAT is charged?", "expect_all": ["28.80", "17.65"]},
+  {"id": "cx-de-scan-1", "lang": "de", "kind": "scan", "file": "01-stadtwerke-jahresabrechnung-strom.png", "q": "Wie viele kWh haben wir laut Stromabrechnung der Stadtwerke verbraucht, und wie hoch ist der Arbeitspreis pro kWh?", "expect_all": ["3.840", "32,18"]},
+  {"id": "cx-de-scan-2", "lang": "de", "kind": "scan", "file": "08-musikschule-mahnung.png", "q": "Welche Beträge stehen in der Mahnung der Musikschule für Oktober und November, und wie hoch ist die Mahngebühr?", "expect_all": ["68", "5,00"]},
+  {"id": "cx-fa-scan-1", "lang": "fa", "kind": "scan", "file": "01-towzi-barq-nemuneh-ghabz-barq.png", "q": "در قبض برق، مصرف پله ۴ چند کیلووات‌ساعت بود و مبلغ آن چقدر است؟", "expect_all": ["12", "63,840"]},
+  {"id": "cx-fa-scan-2", "lang": "fa", "kind": "scan", "file": "01-towzi-barq-nemuneh-ghabz-barq.png", "q": "مالیات بر ارزش افزوده و آبونمان در قبض برق چقدر است؟", "expect_all": ["66,684", "52,000"]},
+  {"id": "cx-ar-scan-1", "lang": "ar", "kind": "scan", "file": "01-hayat-al-mithal-kahraba-miyah.png", "q": "كم كان استهلاك المياه بالمتر المكعب في فاتورة الكهرباء والمياه، وكم كلفته؟", "expect_all": ["9.4", "74.45"]},
+  {"id": "cx-ar-scan-2", "lang": "ar", "kind": "scan", "file": "01-hayat-al-mithal-kahraba-miyah.png", "q": "كم تعرفة الوقود في فاتورة الكهرباء والمياه، وكم ضريبة القيمة المضافة؟", "expect_all": ["36.72", "13.10"]},
+  {"id": "cx-en-table-1", "lang": "en", "kind": "table", "file": "07-smilewell-dental-invoice.pdf", "q": "On the Smilewell invoice, what did the white filling cost, and how much were the bitewing X-rays in total?", "expect_all": ["145", "36"]},
+  {"id": "cx-en-table-2", "lang": "en", "kind": "table", "file": "05-national-tax-office-statement.pdf", "q": "What is my taxable income on the tax statement, and how much are the Class 4 contributions?", "expect_all": ["26,162", "1,551"]},
+  {"id": "cx-de-table-1", "lang": "de", "kind": "table", "file": "07-zahnarzt-rechnung-korrigiert.pdf", "q": "Was kostet laut korrigierter Zahnarztrechnung die professionelle Zahnreinigung, und für wie viele Zähne wurde sie berechnet?", "expect_all": ["101,42", "28"]},
+  {"id": "cx-de-table-2", "lang": "de", "kind": "table", "file": "04-finanzamt-steuerbescheid-2025.pdf", "q": "Wie hoch ist die festgesetzte Einkommensteuer im Steuerbescheid, und wie viel Lohnsteuer wurde schon abgezogen?", "expect_all": ["12.884", "11.946"]}
+ ]
+}

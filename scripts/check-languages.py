@@ -30,6 +30,8 @@ TRANSLATIONS = re.compile(
     r"|backend/tests/test_deadlines\.py"
     # the Persian page, tasks and answer patterns of an evaluation
     r"|eval/plan-choice/lang/fa\.json"
+    # the Persian and Arabic questions of the evaluation kit and the words its scoring reads in answers
+    r"|eval/kit/(score\.py|questions/(unanswerable|complex)\.json)"
     r"|frontend/tests/locales\.test\.mjs)$"
 )
 

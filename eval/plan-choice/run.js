@@ -59,6 +59,16 @@ function startMeter() {
     req.on('data', (c) => { body += c; });
     req.on('end', async () => {
       const t0 = Date.now();
+      // since 2.8 the web task also asks Ollama about the model (/api/show: tools, size; /api/tags): those calls are
+      // passed on with their own method and not counted as steps; the stand-in model is a large one with tools
+      if (!req.url.startsWith('/api/chat')) {
+        let status = 200;
+        let text;
+        if (fakeModel) text = JSON.stringify(req.url.startsWith('/api/show') ? { capabilities: ['completion', 'tools'], details: { parameter_size: '14.8B' } } : { models: [] });
+        else [status, text] = await post(opt.ollama + req.url, body, req.method).catch((e) => [502, e.message]);
+        res.writeHead(status, { 'Content-Type': 'application/json' });
+        return res.end(text);
+      }
       const asked = JSON.parse(body || '{}');
       const prompt = String(((asked.messages || []).slice(-1)[0] || {}).content || '');
       try {
@@ -180,7 +190,7 @@ async function runOne({ task, lang, model, run, fake = null, folder }) {
     if (c >= opt.maxTemp + 2) { heat = c; handlers['webtask:stop']({}); }
   }, 10000);
   const limit = setTimeout(() => handlers['webtask:stop']({}), 20 * 60000);
-  const r = await handlers['webtask:start']({ sender }, { task: words.tasks[task].replace('{url}', url), model: fake ? 'fake' : model, language: lang });
+  const r = await handlers['webtask:start']({ sender }, { task: words.tasks[task].replace('{url}', url), model: fake ? 'fake' : model, language: lang, smallOk: true });
   if (r.ok) await done;
   clearInterval(watch);
   clearTimeout(limit);

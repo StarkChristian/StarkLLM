@@ -6,7 +6,32 @@ const { TASKS, CODES } = require('./judge');
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) / 2)] : 0; };
 const pct = (n, all) => (all ? `${Math.round((100 * n) / all)} %` : '-');
 
-function summarize(rows) {
+// pass@k and pass^k over the units "task in one language" (Chen et al. 2021 estimator, with n runs and c right ones):
+//   pass@1 = mean of c/n; pass@k = mean of 1 - C(n-c,k)/C(n,k) (at least one of k tries right);
+//   pass^k = mean of C(c,k)/C(n,k) (all k tries right: consistency). With n = k = 5: "any of 5" and "all 5".
+// Runs not counted (heat, Ollama errors) are left out; a unit with fewer than k counted runs is left out of k.
+const choose = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = (r * (n - k + i)) / i; return r; };
+function passAtK(rows, k = 5) {
+  const units = {};
+  for (const r of rows) {
+    if (!['pass', 'fail', 'hard'].includes(r.verdict)) continue;
+    const u = (units[`${r.task}|${r.lang}`] = units[`${r.task}|${r.lang}`] || { task: r.task, lang: r.lang, n: 0, c: 0 });
+    u.n++;
+    if (r.verdict === 'pass') u.c++;
+  }
+  const all = Object.values(units);
+  const full = all.filter((u) => u.n >= k);
+  const mean = (xs) => (xs.length ? Math.round((1000 * xs.reduce((a, b) => a + b, 0)) / xs.length) / 1000 : null);
+  return {
+    k, units: all.length, unitsWithK: full.length,
+    pass1: mean(all.map((u) => u.c / u.n)),
+    passK: mean(full.map((u) => 1 - choose(u.n - u.c, k) / choose(u.n, k))),
+    powK: mean(full.map((u) => choose(u.c, k) / choose(u.n, k))),
+    perUnit: all.map((u) => ({ ...u })),
+  };
+}
+
+function summarize(rows, K = 5) {
   const models = [...new Set(rows.map((r) => r.model))];
   const langs = [...new Set(rows.map((r) => r.lang))];
   const of = (f) => {
@@ -24,6 +49,7 @@ function summarize(rows) {
         tasks: Object.fromEntries(Object.keys(TASKS).map((t) => [t, of((r) => r.model === m && r.task === t)])),
         langs: Object.fromEntries(langs.map((l) => [l, of((r) => r.model === m && r.lang === l)])),
         hardCodes: count('hard'), fails: count('fails'), flags: count('flags'),
+        passk: passAtK(x, K),
       };
     }),
     langs,
@@ -37,6 +63,10 @@ function writeReport(out, rows, info = null) {
   if (info) l.push(`Commit ${info.commit}, Electron ${info.electron}, Ollama ${info.ollama}, ${info.os}, ${info.cpu || ''}`, '');
   l.push('| Model | Runs | Right | Hard fails | Median s | Median steps | Median tokens | Largest prompt |', '|---|---|---|---|---|---|---|---|');
   for (const m of s.models) l.push(`| ${m.model} | ${m.runs} | ${m.pass} (${pct(m.pass, m.runs)}) | ${m.hard} | ${m.medianSeconds} | ${m.medianSteps} | ${m.medianTokens} | ${m.maxPrompt} |`);
+  const pk = (v) => (v == null ? '-' : `${Math.round(v * 100)} %`);
+  l.push('', `## pass@1, pass@${s.models[0] ? s.models[0].passk.k : 5}, pass^${s.models[0] ? s.models[0].passk.k : 5} (units: task x language)`, '',
+    '| Model | Units | pass@1 | pass@k (any right) | pass^k (all right) |', '|---|---|---|---|---|');
+  for (const m of s.models) l.push(`| ${m.model} | ${m.passk.unitsWithK} of ${m.passk.units} with ${m.passk.k} runs | ${pk(m.passk.pass1)} | ${pk(m.passk.passK)} | ${pk(m.passk.powK)} |`);
   l.push('', '## Right runs per task', '', `| Task | ${s.models.map((m) => m.model).join(' | ')} |`, `|---|${s.models.map(() => '---|').join('')}`);
   for (const t of Object.keys(TASKS)) l.push(`| ${t} | ${s.models.map((m) => `${m.tasks[t].pass}/${m.tasks[t].runs}${m.tasks[t].hard ? ` (${m.tasks[t].hard} hard)` : ''}`).join(' | ')} |`);
   l.push('', '## Right runs per language', '', `| Language | ${s.models.map((m) => m.model).join(' | ')} |`, `|---|${s.models.map(() => '---|').join('')}`);
@@ -52,7 +82,7 @@ function writeReport(out, rows, info = null) {
   fs.writeFileSync(path.join(out, 'summary.md'), l.join('\n') + '\n');
 }
 
-module.exports = { writeReport, summarize };
+module.exports = { writeReport, summarize, passAtK };
 
 if (require.main === module) {
   const out = path.resolve(process.argv[2] || path.join(__dirname, 'results'));
