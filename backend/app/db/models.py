@@ -487,7 +487,24 @@ class WorkspaceActivity(Base):
 from sqlalchemy import delete as _delete, event as _event, select as _select, update as _update  # noqa: E402
 from sqlalchemy.orm import Session as _Session  # noqa: E402
 
-DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, MeetingRecording, MeetingTask)
+class LetterStatus(Base):
+    """What the user did about a letter (owner 29 Nov): replied, waiting for an answer, or paid, and an optional due day
+    of the user's own. Set by the user only; the morning brief and the due-date notice read it. For a document of a
+    shared workspace it is the household's one status, kept under the owner's id like DocumentReview."""
+    __tablename__ = "letter_status"
+    __table_args__ = (UniqueConstraint("user_id", "scope", "document_id", name="ux_letter_status_document"),)
+
+    id          = Column(Integer, primary_key=True, index=True)
+    user_id     = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    scope       = Column(String, nullable=False)                 # "ws" or "kb"
+    document_id = Column(Integer, nullable=False, index=True)
+    status      = Column(String, nullable=True)                  # "replied", "waiting", "paid", or empty
+    due_date    = Column(String, nullable=True)                  # ISO yyyy-mm-dd, the user's own
+    actor_id    = Column(Integer, nullable=True)                 # who made the last change (shared workspaces)
+    updated_at  = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+DOCUMENT_LINKED = (DocumentReview, DateChoice, DeadlineReminder, DeadlineDone, MeetingRecording, MeetingTask, LetterStatus)
 
 
 def _remove_meeting_audio(connection_or_session, condition) -> None:

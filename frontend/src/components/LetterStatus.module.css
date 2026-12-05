@@ -1,0 +1,68 @@
+.badges {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.68rem;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.replied { border-color: var(--accent-bright); color: var(--accent-bright); }
+.waiting { border-color: var(--warning); color: var(--warning); }
+.paid { border-color: var(--success); color: var(--success); }
+.overdue { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+.today { border-color: var(--danger); color: var(--danger); }
+.soon { border-color: var(--warning); color: var(--warning); }
+.later { color: var(--text-secondary); }
+.settled { color: var(--text-secondary); opacity: 0.8; }
+
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 0.8rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-secondary);
+}
+
+.field select,
+.field input {
+  font: inherit;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary, transparent);
+  color: var(--text-primary);
+}
+
+.shownDay {
+  color: var(--text-primary);
+  padding-bottom: 5px;
+}
+
+.clear {
+  font: inherit;
+  background: transparent;
+  border: none;
+  color: var(--accent-bright);
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.error {
+  color: var(--danger);
+}
