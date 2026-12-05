@@ -9,6 +9,7 @@ For each StarkLLM desktop release (`X.Y.Z`). The rules behind it are in [docs/RU
 - [ ] Risky changes (class R): Windows workflows green; fresh install and update from the last release tested on a
       real Windows PC.
 - [ ] `RELEASE_NOTES.md`: what changed for users, in plain words.
+- [ ] Dependencies changed: `THIRD-PARTY.md` written again (`scripts/third-party.py`).
 - [ ] Version in `desktop/package.json`, `desktop/package-lock.json` and `backend/app/core/config.py`.
 
 ## Release

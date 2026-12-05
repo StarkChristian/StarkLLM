@@ -23,11 +23,6 @@ from sqlalchemy.orm import Session
 
 # Try to import document processing libraries
 try:
-    import fitz  # PyMuPDF
-except ImportError:
-    fitz = None
-
-try:
     import docx  # python-docx
 except ImportError:
     docx = None
@@ -35,12 +30,14 @@ except ImportError:
 from app.core.config import settings
 from app.db import models
 from app.db.models import KnowledgeBaseFolder, KnowledgeBaseDocument, KBDocStatus
+from app.core import index_deletions
+from app.core.index_retry import IndexBusy, is_locked, retry_locked
 from app.core.protection import ProtectionLocked, protection
-from app.services.rag_service import rag_service
+from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
 from app.services.vision_service import vision_service
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
-from app.services import untrusted
+from app.services import pdf_reader, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -258,18 +255,28 @@ class KBService:
                 raise ValueError(f"KnowledgeBaseFolder with ID {folder_id} not found or unauthorized")
 
             logger.info(f"Deleting folder ID {folder_id} (path: '{folder.folder_path}')")
+            later = False
 
             # 1. Purge from ChromaDB
             docs = db.query(KnowledgeBaseDocument).filter(KnowledgeBaseDocument.folder_id == folder_id).all()
             if docs:
                 doc_ids = [doc.id for doc in docs]
+                # if the index is in use, the folder stays and the user can try again: without its records nothing would
+                # ever delete the text (an error was logged and forgotten here)
                 try:
-                    collection = rag_service.get_or_create_kb_collection(user_id)
-                    # Delete by finding all document IDs
-                    collection.delete(where={"document_id": {"$in": doc_ids}})
+                    retry_locked(lambda: rag_service.get_or_create_kb_collection(user_id)
+                                 .delete(where={"document_id": {"$in": doc_ids}}))
                     logger.info(f"Purged {len(doc_ids)} documents from ChromaDB for folder ID {folder_id}")
+                except ProtectionLocked:
+                    raise
                 except Exception as e:
-                    logger.warning(f"Failed to purge chunks for deleted folder {folder_id}: {e}")
+                    if is_locked(e):
+                        raise IndexBusy()
+                    # damaged: the folder can be removed all the same; what is left is noted first, on the disk
+                    logger.error(f"The text of folder {folder_id} could not be deleted, it is done at the next start: {e}")
+                    index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, rag_service.get_kb_collection_name(user_id),
+                                         "document_id", doc_ids)
+                    later = True
 
             # 2. Delete document records from DB (cascade typically handles this, but we do it explicitly to be safe if cascade isn't set up)
             from app.db.models import forget_documents
@@ -280,7 +287,7 @@ class KBService:
             db.delete(folder)
             db.commit()
             logger.info(f"Successfully deleted folder ID {folder_id}")
-            return True
+            return "later" if later else True               # "later": its text is deleted at the next start
 
         except Exception as e:
             db.rollback()
@@ -400,10 +407,13 @@ class KBService:
                 logger.info(f"File deleted from disk: {abs_filepath}")
                 try:
                     collection = rag_service.get_or_create_kb_collection(folder.user_id)
-                    collection.delete(where={"document_id": doc_to_delete.id})
+                    retry_locked(lambda: collection.delete(where={"document_id": doc_to_delete.id}), pauses=(0.2, 0.5, 1.0))
                 except Exception as e:
-                    logger.warning(f"Failed to purge chunks for deleted doc {doc_to_delete.id}: {e}")
-                
+                    logger.warning(f"Could not purge the text of deleted document {doc_to_delete.id}, trying again later: {e}")
+                    self._missing_since[doc_to_delete.id] = now - MISSING_SECONDS
+                    waiting = waiting or is_locked(e)       # its record stays until its text is gone; in use: soon again
+                    continue
+
                 db.delete(doc_to_delete)
                 deleted_count += 1
                 
@@ -593,15 +603,17 @@ class KBService:
             }
 
             if file_type == "pdf":
-                if not fitz:
-                    raise ImportError("PyMuPDF (fitz) is not installed")
                 logger.info(f"KB: Extracting PDF page by page: {file_path}")
-                pdf_doc = fitz.open(file_path)
+                pdf_doc = pdf_reader.open(file_path)
                 pdf_chunk_count = 0
-                for page_num in range(len(pdf_doc)):
-                    page = pdf_doc.load_page(page_num)
+                for page_num in range(pdf_doc.whole_pages()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
-                    text, hidden_parts = untrusted.pdf_page_text(page)
+                    try:
+                        page = pdf_doc[page_num]
+                        text, hidden_parts = untrusted.pdf_page_text(page)
+                    except pdf_reader.TooComplex as e:
+                        logger.warning(f"KB: page {page_num + 1} left out ({e})")
+                        page, text, hidden_parts = None, pdf_reader.left_out_note(page_num + 1), 0
                     if hidden_parts and text.strip():
                         text = text + "\n" + untrusted.hidden_marker(hidden_parts)
                     if text and text.strip():
@@ -635,11 +647,14 @@ class KBService:
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
                                 pdf_chunk_count, page=page_num, vision_locator=f"Page {page_num + 1} (Vision)",
                             )
+                pdf_doc.close()
 
             elif file_type == "docx":
                 if not docx:
                     raise ImportError("python-docx is not installed")
                 logger.info(f"KB: Extracting DOCX sections: {file_path}")
+                from app.services import book_formats
+                book_formats.check_office(file_path, "docx")
                 docx_doc = docx.Document(file_path)
                 sections = []
                 current_heading = "General"
@@ -735,13 +750,13 @@ class KBService:
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
                 logger.info(f"KB: Extracting text/data file ({file_type}): {file_path}")
                 if file_type == "xlsx":
-                    import openpyxl
-                    wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+                    from app.services import book_formats
+                    wb = book_formats.open_workbook(file_path)
+                    budget = book_formats.TextBudget()
                     lines = []
                     for ws in wb.worksheets:
                         lines.append(f"Sheet: {ws.title}")
-                        for row in ws.iter_rows(values_only=True):
-                            cells = ["" if c is None else str(c) for c in row]
+                        for cells in book_formats.sheet_rows(ws, budget):
                             if any(cells):
                                 lines.append(" | ".join(cells))
                         lines.append("")
@@ -772,31 +787,10 @@ class KBService:
                 logger.info(f"KB: Extracting HTML: {file_path}")
                 with open(file_path, "r", encoding="utf-8-sig", errors="ignore") as f:
                     html_content = f.read()
-                from html.parser import HTMLParser as _HP
-
-                class _TextExtractor(_HP):
-                    def __init__(self):
-                        super().__init__()
-                        self._parts = []
-                        self._skip = set()
-
-                    def handle_starttag(self, tag, attrs):
-                        if tag in {"script", "style", "head"}:
-                            self._skip.add(tag)
-
-                    def handle_endtag(self, tag):
-                        self._skip.discard(tag)
-
-                    def handle_data(self, d):
-                        if not self._skip:
-                            self._parts.append(d)
-
-                    def text(self):
-                        return " ".join(" ".join(self._parts).split())
-
-                extractor = _TextExtractor()
+                # the same reader as for an upload: text the page hides is left out, and the user is told
+                extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
-                html_text = extractor.text()
+                html_text = extractor.text_with_note()
                 html_chunks = rag_service._semantic_chunk_text(html_text)
                 html_chunk_count = 0
                 for c in html_chunks:

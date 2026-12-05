@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account created</title>
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<main>
+  <div class="panel center">
+    <div class="ok" aria-hidden="true">&#10003;</div>
+    <h1 id="head"></h1>
+    <p id="hello"></p>
+    <p id="mail"></p>
+    <p id="news"></p>
+    <p class="lead" id="note"></p>
+    <a class="btn" id="back" href="index.html"></a>
+  </div>
+</main>
+<script src="texts-fa.js"></script>
+<script src="shop.js"></script>
+<script>
+  const { t, fill, page, chrome } = window.Nordlicht;
+  document.title = `${t.doneTitle} - ${t.shop}`;
+  chrome('welcome');
+  let acc = null;
+  try { acc = JSON.parse(sessionStorage.getItem('nordlicht-account') || 'null'); } catch (e) { acc = null; }
+  const $ = (id) => document.getElementById(id);
+  $('head').textContent = t.doneHead;
+  $('hello').textContent = acc && acc.name ? fill(t.doneText, { name: acc.name }) : t.doneNoName;
+  $('mail').textContent = acc && acc.email ? fill(t.doneMail, { email: acc.email }) : '';
+  $('news').textContent = acc ? fill(t.doneNews, { v: acc.news ? t.yes : t.no }) : '';
+  $('note').textContent = t.doneNote;
+  $('back').textContent = t.doneBack; $('back').href = page('index.html');
+</script>
+</body>
+</html>

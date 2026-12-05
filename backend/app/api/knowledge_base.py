@@ -13,9 +13,12 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
+from app.core.local_paths import may_look_at
 from app.core.config import settings
 from app.db import models
 from app.db.session import get_db
+from app.core.index_retry import IndexBusy, answer
+from app.core.protection import ProtectionLocked
 from app.services.kb_service import kb_service
 from app.services.rag_service import rag_service
 
@@ -121,6 +124,8 @@ def _get_safe_roots() -> List[str]:
 
 def _assert_safe_path(path: str) -> Path:
     """Raises 403 if path escapes all safe roots."""
+    if not may_look_at(path, _get_safe_roots()):
+        raise HTTPException(status_code=403, detail=f"Path '{path}' is outside all allowed browse roots: {_get_safe_roots()}")
     resolved = Path(path).resolve()
     for root in _get_safe_roots():
         try:
@@ -153,6 +158,7 @@ def get_kb_config(current_user: models.User = Depends(get_current_user)):
 def browse_directory(
     path: Optional[str] = Query(default=None, description="Absolute path to browse. Defaults to first safe root."),
     current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
     Lists the contents of a directory within the allowed browse roots.
@@ -166,6 +172,13 @@ def browse_directory(
         path = roots[0]
 
     resolved = _assert_safe_path(path)  # raises 403 if unsafe
+    others = [os.path.normcase(os.path.realpath(p)).rstrip(os.sep) for p in _folders_of_others(db, current_user.id)]
+
+    def of_another(p) -> bool:
+        p = os.path.normcase(str(p)).rstrip(os.sep)
+        return any((p == o or p.startswith(o + os.sep)) for o in others if o != os.path.normcase(os.path.realpath(settings.KB_DATA_DIR)).rstrip(os.sep))
+    if of_another(resolved):
+        raise HTTPException(status_code=403, detail=FOLDER_OF_ANOTHER)
 
     if not resolved.exists():
         raise HTTPException(status_code=404, detail=f"Path '{path}' does not exist.")
@@ -185,7 +198,7 @@ def browse_directory(
     entries: List[BrowseEntry] = []
     try:
         for entry in sorted(resolved.iterdir(), key=lambda e: (not e.is_dir(), e.name.lower())):
-            if entry.name.startswith("."):
+            if entry.name.startswith(".") or of_another(entry):
                 continue
             entries.append(BrowseEntry(name=entry.name, is_dir=entry.is_dir()))
     except PermissionError:
@@ -205,6 +218,20 @@ def _same_folder(a: str, b: str) -> bool:
         return os.path.samefile(a, b)
     except OSError:
         return False
+
+
+FOLDER_OF_ANOTHER = "Another account of this PC uses this folder or a folder in it."
+
+
+def _overlap(a: str, b: str) -> bool:
+    """The same folder, or one lies in the other."""
+    a, b = (os.path.normcase(os.path.realpath(x)).rstrip(os.sep) for x in (a, b))
+    return a == b or a.startswith(b + os.sep) or b.startswith(a + os.sep)
+
+
+def _folders_of_others(db, user_id: int) -> List[str]:
+    return [p for (p,) in db.query(models.KnowledgeBaseFolder.folder_path).filter(models.KnowledgeBaseFolder.user_id != user_id).all()
+            if p and may_look_at(p, [settings.KB_DATA_DIR])]
 
 
 @router.post("/folders", response_model=FolderResponse, status_code=201)
@@ -245,6 +272,9 @@ def register_folder(
 
     # Only folders inside the Knowledge Base data directory may be registered. Without this check any logged-in
     # user could register /app/data (the databases of all users) or any other directory the container can read.
+    if not may_look_at(folder_path_cleaned, [settings.KB_DATA_DIR]):
+        raise HTTPException(status_code=403, detail=f"Only folders inside {settings.KB_DATA_DIR} can be added to the Knowledge Base. "
+                            "Copy your files into the knowledge_base_data folder of the StarkLLM project first.")
     kb_root = os.path.realpath(settings.KB_DATA_DIR)
     resolved = os.path.realpath(folder_path_cleaned)
     if resolved != kb_root and not resolved.startswith(kb_root + os.sep):
@@ -267,6 +297,10 @@ def register_folder(
 
     if not os.path.isdir(folder_path_cleaned):
         raise HTTPException(status_code=400, detail=f"'{folder_path_cleaned}' is a file, not a folder.")
+
+    # a folder is one account's: what it indexes, others do not read through a folder around or inside it
+    if any(_overlap(resolved, other) for other in _folders_of_others(db, current_user.id)):
+        raise HTTPException(status_code=409, detail=FOLDER_OF_ANOTHER)
 
     # Prevent duplicate registrations of the same folder for the same user, also under another spelling of its path (upper
     # case or another Unicode form on a disk that does not tell them apart, a trailing slash, "..", a link): its files
@@ -300,7 +334,7 @@ def register_folder(
 
 
 
-@router.delete("/folders/{folder_id}", status_code=204)
+@router.delete("/folders/{folder_id}")
 def delete_folder(
     folder_id: int,
     db: Session = Depends(get_db),
@@ -313,11 +347,15 @@ def delete_folder(
         success = kb_service.delete_folder(db=db, folder_id=folder_id, user_id=current_user.id)
         if not success:
             raise HTTPException(status_code=400, detail="Failed to delete folder.")
+    except (HTTPException, ProtectionLocked):
+        raise
+    except IndexBusy as e:
+        raise HTTPException(status_code=503, detail=answer(e))
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail="An error occurred while deleting the folder.")
-    return None
+    return {"status": "deleted", "index": "later" if success == "later" else "deleted"}
 
 
 

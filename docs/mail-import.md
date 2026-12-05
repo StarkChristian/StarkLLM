@@ -56,7 +56,8 @@ notes to the AI.
   `mail-secrets.json` in the app's profile folder, each password wrapped by DPAPI (`desktop/mail-secrets.js`).
 * The page hands it to the desktop app once (`window.starkllmDesktop.mail.setPassword`), and never gets it back.
 * The engine gets it **in memory** from the desktop app after the start (`POST /api/v1/mail/internal/passwords`,
-  which only the desktop app can call: its token is derived from the engine's secret). The engine never writes it to
+  which only the desktop app can call, after the engine proved itself; the passwords are encrypted for that one request,
+  `desktop/engine-trust.js`). The engine never writes it to
   the database, a file or a log; the account endpoints have no password field at all, and an unknown field is
   refused. When the app quits, it asks the engine to forget the passwords.
 * In a plain browser (engine without the desktop app) there is no safe place for a password: Settings says so and

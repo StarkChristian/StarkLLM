@@ -69,8 +69,16 @@ test('the Mac gets the same versions, pinned, where the app looks for them', () 
   }
 });
 
+test('the Mac app needs macOS 15, and everything in it is built and checked for 15', () => {
+  assert.strictEqual(pkg.build.mac.minimumSystemVersion, '15.0');
+  const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
+  assert.match(read('packaging', 'macos', 'build-tesseract.sh'), /^MIN_MACOS=15\.0$/m);
+  assert.match(read('packaging', 'macos', 'check_macho.py'), /^MIN_MACOS = \(15, 0\)$/m);
+  assert.deepStrictEqual(read('packaging', 'macos', 'build-engine.sh').match(/--platform macosx_\S+/g), ['--platform macosx_15_0_arm64']);
+  assert.match(read('.github', 'workflows', 'desktop-mac.yml'), /LSMinimumSystemVersion raw "\$plist"\)" = 15\.0 \]/);
+});
+
 test('the Mac build is for tests only: no release workflow builds or uploads it', () => {
-  assert.strictEqual(pkg.build.mac.minimumSystemVersion, '14.0');
   assert.match(pkg.scripts['dist:mac-test'], /--publish never/);
   const dir = path.join(root, '.github', 'workflows');
   for (const f of ['desktop-mac.yml', 'engine-package-mac.yml']) {

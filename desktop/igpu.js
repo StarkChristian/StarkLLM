@@ -13,6 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { system32 } = require('./programs');
 
 const VAR = 'OLLAMA_IGPU_ENABLE';
 const SETTING = 'integratedGpu'; // in settings.json: { mode: 'auto' | 'off', setByStarkLLM, name }
@@ -86,7 +87,7 @@ function writeSetting(file, patch) {
 const userVar = {
   read() {
     try {
-      const out = execFileSync('reg', ['query', 'HKCU\\Environment', '/v', VAR], { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+      const out = execFileSync(system32('reg'), ['query', 'HKCU\\Environment', '/v', VAR], { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
       const m = out.match(new RegExp(`${VAR}\\s+REG_\\w+\\s+(.*)`));
       return m ? m[1].trim() : null;
     } catch (e) {
@@ -95,7 +96,7 @@ const userVar = {
   },
   write(value) {
     const args = value == null ? ['delete', 'HKCU\\Environment', '/v', VAR, '/f'] : ['add', 'HKCU\\Environment', '/v', VAR, '/t', 'REG_SZ', '/d', value, '/f'];
-    execFileSync('reg', args, { windowsHide: true, stdio: 'ignore' });
+    execFileSync(system32('reg'), args, { windowsHide: true, stdio: 'ignore' });
   }
 };
 

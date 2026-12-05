@@ -17,7 +17,7 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
 | Engine package without Homebrew, Docker or another Python | `smoke-engine.sh` with an empty environment | CI | proven R1 (370 MB, 764 MB unpacked, 9921 files) |
-| Every program file: arm64, nothing from outside, built for macOS 14, signature intact | `check_macho.py` | CI | proven R1 (221 files of the engine, 237 of the app, 0 problems) |
+| Every program file: arm64, nothing from outside, built for macOS 15 or older, signature intact | `check_macho.py` | CI | proven R1, with macOS 14 as the limit (221 files of the engine, 237 of the app, 0 problems) |
 | Nothing is written into the package or the app | file list before and after | CI | proven R1 |
 | App out of the zip equals the signed app | `compare_trees.py`, `codesign --strict` | CI | proven R1 (14457 entries, 0 different; ad-hoc signature) |
 | Hardened runtime | signature flags of app, helper, python, tesseract, node, uv | CI | partly R1: with library validation switched off for the ad-hoc test; library validation needs ID |
@@ -29,7 +29,8 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Signed in as the local user | the same | CI | proven R1 |
 | Quitting ends app and engine | the same | CI | proven R1 (1.9 s) |
 | Open files limit | engine log | CI | proven R1 for the package (raised from 256 to 10240). In the app Electron itself raises it (1048575 seen) |
-| Runs on macOS 14 (the minimum in Info.plist) | start on it | Mac | not tested: GitHub has no macOS 14 image any more. Raising the minimum to 15 is a question for the owner before a release |
+| Runs on macOS 15 (the minimum in Info.plist) | `mac-first-start.mjs` | CI | proven R1 (15.8.2) |
+| macOS 14 | it is not supported; what the Finder says there | Mac | not tested |
 | Runs on macOS 26 | `mac-suites.yml`, smoke test | CI | not tested: no runner was free (R2) |
 | Intel Mac: says that Apple silicon is needed | unit test | CI | not tested on one (the build is arm64 only) |
 | Gatekeeper, notarization, first start of a downloaded dmg | download with a browser, open | ID | not tested |

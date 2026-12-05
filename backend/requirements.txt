@@ -7,11 +7,14 @@ python-multipart==0.0.32
 chromadb==1.5.9
 faster-whisper==1.2.1
 piper-tts==1.8.0
-pymupdf==2.0
+pypdfium2==5.15.2
 requests==2.34.2
 pytesseract==0.3.13
 Pillow==13.0.0
 flashrank==0.2.10
+# used by piper-tts, faster-whisper, chromadb and flashrank. 1.28.0 is the last version without an uploader of its own in
+# the Windows, Linux and macOS wheels (tests/test_native_network.py; raise it only with that test)
+onnxruntime==1.28.0
 # pandas: the chat's code runner offers it to the user's own snippets (app/api/system.py, tests/test_code_runner.py)
 pandas==3.1.0
 python-jose[cryptography]==3.5.0

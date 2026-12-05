@@ -60,6 +60,11 @@ jobs:
         with:
           node-version: 22
 
+      # a text that is still to be decided is not released
+      - name: No text is pending
+        if: inputs.sign
+        run: node desktop/build/check-texts.js
+
       - name: Install
         working-directory: desktop
         run: npm ci --no-audit --no-fund
@@ -88,6 +93,9 @@ jobs:
           $want = ((Get-Content "$($zip.FullName).sha256" -Raw) -split '\s+')[0].ToLower()
           $got = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLower()
           if ($want -ne $got) { throw "the engine package checksum does not match ($got, expected $want)" }
+          # the app knows which package it was built with (native-engine.js, expectedPackage): attach this very file to the release
+          New-Item -ItemType Directory -Force 'desktop/build/engine-package' | Out-Null
+          @{ name = $zip.Name; sha256 = $got } | ConvertTo-Json | Set-Content 'desktop/build/engine-package/engine-package.json' -Encoding ascii
           $dir = 'desktop/build/engine-native'
           New-Item -ItemType Directory -Force $dir | Out-Null
           tar.exe -xf $zip.FullName -C $dir

@@ -15,7 +15,7 @@ from app.services.locale_rules import (
     JALALI_YEAR_WORD, MONTHS, MONTH_PATTERN, NOSPACE, NOTICE_WORDS, NUMBER_WORDS,
     PERIOD_BEFORE, PERIOD_UNITS, SHORT_MONTH_PATTERN, SHORT_MONTH_PATTERN_EN, SHORT_MONTH_PATTERN_SAFE, THREE_DECIMALS, WB,
     bounded, compiled, currency_code, jalali_month_length, jalali_month_number, jalali_to_gregorian, month_number,
-    normalize_digits, rule,
+    normalize_digits, rule, type_patterns,
 )
 
 _MONTH_NAMES = MONTH_PATTERN
@@ -89,14 +89,22 @@ SHORT_LINE = 60  # shorter lines without an end mark are headings, address lines
 APPOINTMENT_WORDS = compiled("appointment")
 # 10:30, 10.30 Uhr, 3:30 pm, 9 am, 14h30, "a las 10:30", "alle ore 9", "saat 10:30"
 TIME_OF_DAY = re.compile(
-    r"\b(?P<h>[01]?\d|2[0-3]):(?P<min>[0-5]\d)(?:\s?(?P<ap>am|pm|a\.m\.|p\.m\.))?(?![\d:])"
-    r"|\b(?P<h1>[01]?\d|2[0-3])\.(?P<min1>[0-5]\d)\s?(?:uhr|h\b|am\b|pm\b)"
+    rf"(?:\b|(?<=[{NOSPACE}]))(?<!\d)(?P<h>[01]?\d|2[0-3]):(?P<min>[0-5]\d)(?:\s?(?P<ap>am|pm|a\.m\.|p\.m\.))?(?![\d:])"
+    r"|\b(?P<h1>[01]?\d|2[0-3])\.(?P<min1>[0-5]\d)\s?(?:uhr|h\b|(?P<ap1>am|pm)\b)"
     r"|\b(?P<h2>[01]?\d|2[0-3]) uhr\b"
     r"|\b(?P<h3>1[0-2]|0?[1-9])\s?(?P<ap3>am|pm)\b"
     r"|\b(?P<h4>[01]?\d|2[0-3])\s?h\s?(?P<min4>[0-5]\d)?\b"
-    r"|\b(?:a las|a la|alle ore|alle|ore|saat)\s+(?P<h5>[01]?\d|2[0-3])(?:[:.](?P<min5>[0-5]\d))?\b",
+    r"|\b(?:a las|a la|alle ore|alle|ore|saat)\s+(?P<h5>[01]?\d|2[0-3])(?:[:.](?P<min5>[0-5]\d))?\b"
+    r"|(?<!\d)(?P<h6>[01]?\d|2[0-3])\s?[时時点點](?:\s?(?P<min6>[0-5]?\d)\s?分)?",
     re.IGNORECASE,
 )
+# between a date and its time of day: "on 9 December 2026 at 10:30", "am 18.11.2026 um 10:30 Uhr", "le 9 décembre 2026 à
+# 10h30", "10 Aralık 2026 Perşembe günü saat 14:45", "12月10日（木）14時45分", "4 December 2026, between 9:00 and 11:00"
+CLOCK_JOIN = re.compile(
+    r"^[\s\u200c]*(?:[,\u060c(（]\s*)?(?:(?:pazartesi|salı|çarşamba|perşembe|cuma|cumartesi|pazar)\s+)?(?:günü,?\s+)?"
+    r"(?:[月火水木金土日](?:曜日)?|(?:星期|周)[一二三四五六日])?[)）]?\s*"
+    r"(?:(?:at|um|gegen|à|a|alle|between|zwischen|entre|tra le|fra le|entre las|\u0627\u0644\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u062a)\s*)?"
+    r"(?:下午|上午|午后|午後|午前)?", re.IGNORECASE)
 # the label of the date of the letter ("Datum:"), or of an earlier document ("Rechnung vom"): not something to do
 LETTER_DATE = re.compile(rf"{WB}(?:{rule('letter_date_label')}|{rule('document_date_ref')})\s*:?\s*$", re.IGNORECASE)
 # "Due date: 15.12.2026" and "Zahlungsziel" are deadlines even though they end in "date"
@@ -110,24 +118,39 @@ def _numbers():
     # India, Pakistan, Nepal: 1,23,456.00 (lakh and crore: two digits between the commas, three at the end); and three
     # decimals of a number without separators, only beside a currency that has them (1250.500 KWD)
     three = "|".join(THREE_DECIMALS)
-    return (rf"(?<![\d.,'’  ])(?:\d{{1,2}}(?:,\d{{2}})+,\d{{3}}|\d{{1,3}}(?:{sep}\d{{3}})+"
+    # not behind another mark ("1\u3001200\u5186", "2\uff0c300\u5143", "125/000"): part of a number, or two numbers; and never a
+    # number a scan cut ("101.O1", "96.2O", "1,O88.50"): it is not read at all
+    doubt = r"(?<!\d[/\u3001\uff0c\u060c])(?<![\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])"
+    cut = r"(?![.,]?\d{0,2}[OoIl|][\dOoIl|.,]*(?![^\W\d_]))"
+    return (doubt + rf"(?<![\d.,'’  ])(?:\d{{1,2}}(?:,\d{{2}})+,\d{{3}}|\d{{1,3}}(?:{sep}\d{{3}})+"
             rf"|\d{{4,}}[.,]\d{{3}}(?=\s?(?:{three}))|(?:(?<=(?:{three}))|(?<=(?:{three})\s))\d{{4,}}[.,]\d{{3}}|\d+)"
-            r"(?:[.,]\d{1,2}(?!\d)|[.,][-–—]{1,2}(?!\w))?(?!\d|[.,]\d)")
+            r"(?:[.,]\d{1,2}(?!\d)|[.,][-–—]{1,2}(?!\w))?(?!\d|[.,]\d)" + cut)
 
 
 NUMBER = _numbers()
 # Chinese and Japanese count large sums in ten thousands: "200\u4e07\u5143" is 2,000,000 CNY, "70\u4e07\u5186" 700,000 JPY (and
 # \u4ebf/\u5104, a hundred million). The sign stands between the number and the currency (release test \u00a755, zh/03, ja/03).
-CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\u5104": 100_000_000}
-_MULTIPLIER = "[" + "".join(CJK_MULTIPLIERS) + "]"
+CJK_MULTIPLIERS = {"\u4e07": 10_000, "\u842c": 10_000, "\u4ebf": 100_000_000, "\u5104": 100_000_000, "\u5343": 1000, "\u767e": 100}
+CJK_MULTIPLIERS.update({a + b: CJK_MULTIPLIERS[a] * CJK_MULTIPLIERS[b] for a in "\u5343\u767e" for b in "\u4e07\u842c\u4ebf\u5104"})
+_MULTIPLIER = "(?:" + "|".join(sorted(CJK_MULTIPLIERS, key=len, reverse=True)) + ")"
+# Persian says thousand, million and billion as words: "\u06f2\u06f5\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646" is 250,000, "\u06f2 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f5\u06f0\u06f0 \u0647\u0632\u0627\u0631" 2,500,000
+PERSIAN_SCALES = {"\u0647\u0632\u0627\u0631": 1000, "\u0645\u06cc\u0644\u06cc\u0648\u0646": 10**6, "\u0645\u06cc\u0644\u06cc\u0627\u0631\u062f": 10**9}
+_PERSIAN_SCALE = "(?:" + "|".join(w.replace("\u06cc", "[\u06cc\u064a]") for w in PERSIAN_SCALES) + ")"
+_PART = r"\d{1,3}(?:,\d{3})+|\d+(?:\.\d{1,2})?"
+_JOIN = r"[\s\u200c]{0,2}"
+# a number of several parts: "1\u4e072,340\u5186", "3\u4e075\u5343\u5186", and the Persian ones above
+_MIXED = (rf"(?:{_PART}){_MULTIPLIER}(?:(?:{_PART}){_MULTIPLIER})*(?:{_PART})(?:{_MULTIPLIER})?|"
+          rf"(?:{_PART}){_JOIN}{_PERSIAN_SCALE}(?:{_JOIN}\u0648{_JOIN}(?:{_PART}){_JOIN}{_PERSIAN_SCALE})*(?:{_JOIN}\u0648{_JOIN}(?:{_PART}))?")
+_MIXED_PART = re.compile(rf"(?P<n>{_PART}){_JOIN}(?P<x>{_MULTIPLIER}|{_PERSIAN_SCALE})?")
 # a currency and its number stand on one line: "\u5143\n200" is the end of one table cell and the start of the next
-_GAP = r"[^\S\n]?"
+# (with a half-space or a direction mark: "\u06f1\u06f2\u06f5\u066c\u06f0\u06f0\u06f0\u200c\u062a\u0648\u0645\u0627\u0646")
+_GAP = r"[\u200c\u200e\u200f]?[^\S\n]?[\u200c\u200e\u200f]?"
 # "€1.2m", "$5k", "EUR 1.5 million": right behind the number ("€5 m" and "£3.00/m³" are none)
 _SCALE = r"(?:m|mn|bn|k)(?![\w³²/])|[^\S\n]?(?:mio\.?|mrd\.?|millions?|millionen|billions?|milliarden)(?!\w)"
 _SCALES = {"m": 10**6, "mn": 10**6, "mio": 10**6, "million": 10**6, "millions": 10**6, "millionen": 10**6, "k": 1000,
            "bn": 10**9, "mrd": 10**9, "billion": 10**9, "billions": 10**9, "milliarden": 10**9}
 _AMOUNT_PATTERN = re.compile(rf"(?:(?P<c1>{CURRENCY}){_GAP}(?P<n1>{NUMBER})(?P<x1>{_MULTIPLIER}|{_SCALE})?)|"
-                             rf"(?:(?P<n2>{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
+                             rf"(?:(?P<n2>(?<![\d.,/\u3001\uff0c\u060c\u4e07\u842c\u4ebf\u5104\u5343\u767e\u5341])(?:{_MIXED})|{NUMBER}){_GAP}(?P<x2>{_MULTIPLIER})?{_GAP}(?P<c2>{CURRENCY}))",
                              re.IGNORECASE)
 
 # "Electricity October 2026 GBP 129.40", "Water Q3 2026 CHF 64.70", "Abschlag November 2026 EUR 58,10": the year of the
@@ -146,6 +169,33 @@ _YEAR_CONTEXT = re.compile(
     r"|\b[QH][1-4]|\b[1-4]\.?\s?(?:quartal|quarter|trimestre|çeyrek)|\bFY"
     r"|\b(?:year|jahr|año|ano|année|annee|anno|yıl|yil|ejercicio|exercice|geschäftsjahr|steuerjahr|tax year))"
     r"\W{0,3}$", re.IGNORECASE)
+
+
+def mixed_number(written: str) -> Optional[Decimal]:
+    """The value of a number of several parts ("1\u4e072,340", "3\u4e075\u5343", "2 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 500 \u0647\u0632\u0627\u0631"); None for any other, and
+    when the parts do not get smaller, each less than the scale before it."""
+    total, before, scaled = Decimal(0), None, False
+    for m in _MIXED_PART.finditer(written):
+        word = (m.group("x") or "").replace("\u064a", "\u06cc")
+        scale = CJK_MULTIPLIERS.get(word) or PERSIAN_SCALES.get(word) or 1
+        value = Decimal(m.group("n").replace(",", "")) * scale
+        if before is not None and (scale >= before or value >= before):
+            return None
+        total, before, scaled = total + value, scale, scaled or scale > 1
+    return total if scaled else None
+
+
+# a number in words goes on in figures: "\u067e\u0627\u0646\u0635\u062f \u0648 \u06f2\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646", "\u06cc\u06a9 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0648 \u06f5\u06f0\u06f0 \u0647\u0632\u0627\u0631 \u062a\u0648\u0645\u0627\u0646"
+_WORDS_BEFORE = re.compile(rf"(?:{_PERSIAN_SCALE}|\u0635\u062f|\u062f\u0648[\u06cc\u064a]\u0633\u062a|\u0633[\u06cc\u064a]\u0635\u062f|\u067e\u0627\u0646\u0635\u062f|\u0628[\u06cc\u064a]\u0633\u062a|\u0633[\u06cc\u064a]|\u0686\u0647\u0644|\u067e\u0646\u062c\u0627\u0647|\u0634\u0635\u062a|\u0647\u0641\u062a\u0627\u062f|\u0647\u0634\u062a\u0627\u062f|"
+                           r"\u0646\u0648\u062f|\u062f\u0647)\s+\u0648\s+$")
+
+
+def _doubtful(text: str, m) -> bool:
+    """No amount: zeros only ("000"), a number in words that goes on in figures, parts that make no number."""
+    number = m.group("n1") or m.group("n2")
+    if re.fullmatch(r"0{2,}", number) or _WORDS_BEFORE.search(text[max(0, m.start() - 24):m.start()]):
+        return True
+    return bool(m.group("n2") and re.search(rf"\d{_JOIN}(?:{_MULTIPLIER}|{_PERSIAN_SCALE})", number) and mixed_number(number) is None)
 
 
 def _year_before_amount(text: str, m) -> bool:
@@ -239,6 +289,9 @@ class _AmountPattern:
             if _year_before_amount(text[:end], m) or _unit_before_amount(text, m):
                 pos = m.start("c2")  # the next match starts at the currency
                 continue
+            if _doubtful(text[:end], m):
+                pos = m.end()
+                continue
             whole = _grouped(text[:endpos], m)
             if whole is None:
                 pos = m.end()
@@ -281,6 +334,13 @@ OPT_OUT = compiled("opt_out")
 PAY_VERB = compiled("pay_verb")
 # "le prix est fixe jusqu'au 31/12/2027", "prezzo bloccato fino al 30/06/2027": how long a price runs, nothing to do
 VALID_UNTIL = compiled("valid_until")
+SET_FOR, SET_YOUR, COMES_ON = compiled("set_for"), compiled("set_your"), compiled("comes_on")
+CALLED_OFF, MOVED = compiled("called_off"), compiled("moved")
+OFF_FIRST, OFF_AROUND, OFF_NOT, OFF_IF = (compiled(name) for name in ("off_first", "off_around", "off_not", "off_if"))
+OLD_DAY, NEW_DAY = compiled("old_day", WB + r"(?:{})\s*$"), compiled("new_day", WB + r"(?:{})\s*$")
+OLD_AFTER, NEW_AFTER = compiled("old_after", r"\s*(?:{})"), compiled("new_after", r"\s*(?:{})")
+ORGANISATION, ADDRESSEE = compiled("organisation"), compiled("addressee")
+SALUTATION = compiled("salutation", WB + r"(?:{})")
 # "ab dem 01.02.2027 beträgt Ihr Beitrag …": the day something changes, not something to do or pay
 FROM_DATE = compiled("from_date", WB + r"(?:{})\s*$")
 FROM_DATE_AFTER = re.compile(rf"^\s*(?:{rule('from_date_after')}){_END}", re.IGNORECASE)
@@ -480,6 +540,9 @@ def amount_parts(a, text: Optional[str] = None) -> Tuple[str, Optional[str], str
     written = (a.group("n1") or a.group("n2") or "").replace("\u00a0", " ").replace("\u202f", " ").strip()
     sign = (a.group("c1") or a.group("c2") or "").strip()
     code = yen_currency(text if text is not None else a.string) if sign in _YEN_SIGNS else currency_code(sign)
+    mixed = mixed_number(written)
+    if mixed is not None:  # "1\u4e072,340" -> 12340.00, written out as "12,340"
+        return f"{mixed:,.2f}".removesuffix(".00"), f"{mixed:.2f}", code
     value = parse_number(written, code)
     scale = (a.group("x1") or a.group("x2") or "").strip()
     factor = CJK_MULTIPLIERS.get(scale) or _SCALES.get(scale.lower().rstrip("."))
@@ -593,6 +656,20 @@ def date_order_evidence(text: str) -> Optional[str]:
     return None
 
 
+# languages whose countries write the day first. English is written both ways; Chinese and Japanese write the year first.
+_DAY_FIRST = ("German", "Turkish", "French", "Spanish", "Italian", "Arabic", "Persian")
+_ENGLISH = re.compile(r"(?<!\w)(?:the|and|your|please|dear|you|is)(?!\w)", re.IGNORECASE)
+
+
+def language_order(text: str) -> Optional[str]:
+    """"dmy" when the letter is written in a language that writes the day first and names no dollar (a Spanish letter from the
+    US or a French one from Canada may put the month first), else None: both readings are shown and the user chooses."""
+    if not text or re.search(r"\$|\bUSD\b|\bCAD\b", text) or len(_ENGLISH.findall(text)) >= 2:
+        return None
+    from app.services.language_detect import language_of
+    return "dmy" if language_of(text) in _DAY_FIRST else None
+
+
 def ambiguous_readings(m, order_known: bool) -> Optional[dict]:
     """The two readings of a slash date like 03/04/2026 when nothing in the letter says which is meant, else None:
     {"dmy": "2026-04-03", "mdy": "2026-03-04"}. Never a guess: the caller shows both and the user chooses."""
@@ -625,9 +702,11 @@ def date_order(text: str) -> str:
 def _clock(m) -> str:
     """hh:mm of a TIME_OF_DAY match."""
     g = m.groupdict()
-    hour = int(g["h"] or g["h1"] or g["h2"] or g["h3"] or g["h4"] or g["h5"] or 0)
-    minute = g["min"] or g["min1"] or g["min4"] or g["min5"] or "00"
-    ampm = (g["ap"] or g["ap3"] or "").lower().replace(".", "")
+    hour = int(g["h"] or g["h1"] or g["h2"] or g["h3"] or g["h4"] or g["h5"] or g["h6"] or 0)
+    minute = (g["min"] or g["min1"] or g["min4"] or g["min5"] or g["min6"] or "00").zfill(2)
+    ampm = (g["ap"] or g["ap1"] or g["ap3"] or "").lower().replace(".", "")
+    if m.string[max(0, m.start() - 2):m.start()] in ("\u4e0b\u5348", "\u5348\u540e", "\u5348\u5f8c"):  # in the afternoon
+        ampm = "pm"
     if ampm == "pm" and hour < 12:
         hour += 12
     elif ampm == "am" and hour == 12:
@@ -660,6 +739,11 @@ def plain_markup(text: str) -> str:
     return "\n".join(out)
 
 
+_CLOCK_WORD = r"(?:at|um|gegen|à|alle(?: ore)?|ore|a las|saat|\u0627\u0644\u0633\u0627\u0639\u0629|\u0633\u0627\u0639\u062a)"
+_CLOCK_LINE_END = re.compile(rf"(?:(?<!\d)(?:20\d\d|1[34]\d\d)|\u65e5)[,\u060c]?(?:\s+{_CLOCK_WORD})?$", re.IGNORECASE)
+_CLOCK_LINE_START = re.compile(rf"(?:{_CLOCK_WORD}\s+)?(?:[01]?\d|2[0-3])(?:[:.h][0-5]\d|\s?uhr|\s?[ap]m\b)", re.IGNORECASE)
+
+
 def _sentences(text: str) -> List[str]:
     """Lines, and sentences within long lines; a sentence may run over a line break ("… bis zum\\n15.12.2026").
     Short lines without an end mark (letterhead, address, "Nachzahlung: 268,40 EUR") stand alone: in a PDF every
@@ -679,6 +763,11 @@ def _sentences(text: str) -> List[str]:
         if following[:1].isalnum() and any(a.search(stripped) and b.match(following) for a, b in _BROKEN_DATE):
             # a date goes on in the next line
             joined = joined.rstrip() + ("" if stripped.endswith(("/", "-")) else " ")
+            lines[i + 1] = following
+            continue
+        if len(stripped) > 25 and _CLOCK_LINE_END.search(stripped) and _CLOCK_LINE_START.match(following):
+            # "... für Donnerstag, den 10. Dezember 2026, um" / "14:45 Uhr in Raum 2": its time goes on in the next line
+            joined = joined.rstrip() + " "
             lines[i + 1] = following
             continue
         label_value = re.match(r"^[\w .()/-]{2,45}:\s+\S", stripped) and not stripped.endswith((".", ","))
@@ -764,6 +853,25 @@ def letter_total(text: str):
     return asking[0] if asking and len({amount_parts(a)[1:] for a in asking}) == 1 else None
 
 
+# a day that is past when the letter is written is a due day by these words right beside it ("war am 01.11.2026 fällig",
+# "due on 1 November 2026"); anything else before the letter is an earlier paper
+_DUE_BESIDE = re.compile(r"(?<!\w)(?:due|overdue|payable|f[äa]llig\w*|zahlbar|zahlungsziel|frist|[ée]ch[ée]ance|[ée]chu\w*|exigible|limite|límite|venc\w+|vence\w*|scad\w+|"
+                         r"vade\w*|son [öo]deme)|期限|到期|期日|\u0645\u0647\u0644\u062a|\u0633\u0631\u0631\u0633\u06cc\u062f|\u0627\u0633\u062a\u062d\u0642\u0627\u0642|\u0645\u0633\u062a\u062d\u0642|\u064a\u0633\u062a\u062d\u0642|\u062a\u0633\u062a\u062d\u0642", re.IGNORECASE)
+_TITLE_KINDS = ("debt_collection", "reminder", "tax_notice", "payment_notice", "invoice", "insurance", "statement")
+_TITLE = re.compile(rf"{WB}(?:" + "|".join(p for k, p in type_patterns() if k in _TITLE_KINDS) + r"|avis|aviso|avviso|notice|reminder|sollecito|rappel)",
+                    re.IGNORECASE)
+_TITLE_START = re.compile(r"(?:avis d|aviso d|avviso d|notice of)", re.IGNORECASE)  # "Aviso de vencimiento" names a letter, "Vencimiento" a day
+_DAY_LABEL = re.compile(r"(?<!\w)(?:due|date|datum|fecha|data|f[äa]llig\w*|zahlbar|bis|am|payable)(?!\w)|tarihi|期|日|\u062a\u0627\u0631\u06cc\u062e|\u062a\u0627\u0631\u064a\u062e|\u0645\u0647\u0644\u062a|\u0645\u0648\u0639\u062f", re.IGNORECASE)
+
+
+def _is_letter_title(line: str) -> bool:
+    """A short line that names what the letter is ("Zahlungserinnerung", "Avis d'échéance", "Payment reminder"): the date
+    below it is the letter's own. "Scadenza", "Due date", "Zahlbar bis" are labels of a day."""
+    if line.rstrip().endswith((":", "：")) or _DAY_LABEL.search(line):
+        return False
+    return bool(_TITLE_START.match(line)) or (bool(_TITLE.search(line)) and not BY_DATE.search(line))
+
+
 def _alone(sentence: str, m) -> bool:
     """The date is all the sentence holds: a table printed as one cell per line ("Son ödeme tarihi" / "4 Aralık 2026"),
     also with the same day in another calendar in brackets behind it ("令和8年12月25日（2026年12月25日）")."""
@@ -813,6 +921,85 @@ def _line_number(text: str, literal: str, sentence: str) -> Optional[int]:
 OCR_GLUED = re.compile(r"\b(pay|payable|due)(by|on|before|until)\b", re.IGNORECASE)
 
 
+def _has_clock(sentence: str, end: int) -> bool:
+    """A time of day right after a date that ends at `end`: "9 December 2026 at 10:30"."""
+    rest = sentence[end:end + 60]
+    return bool(TIME_OF_DAY.match(rest[CLOCK_JOIN.match(rest).end():]) or TIME_OF_DAY.match(rest.lstrip(" ,(\uff08")))
+
+
+def _set_for(sentence: str) -> bool:
+    """Something is set for the reader ("we have booked your eye check for ...") or somebody comes: with a day and a time
+    of day, an appointment. A concert, an opening time or a power cut is none."""
+    return bool(COMES_ON.search(sentence) or (SET_YOUR.search(sentence) and (
+        SET_FOR.search(sentence) or MOVED.search(sentence))))
+
+
+# an article between a date and the words behind it starts a subject of its own ("... takes place, the course is cancelled")
+_OWN_SUBJECT = re.compile(r"(?<!\w)(?:the|a|an|our|der|die|das|ein|eine|unser\w*|le|la|les|un|une|notre|el|los|las|una|il|lo|i|gli)(?!\w)",
+                          re.IGNORECASE)
+# what parts the cancelling words from a date: another clause or sentence, "and", "but"
+_CLAUSE_END = re.compile(r"[,;:\u060c，；、。()（）]|[.!?](?:\s|$)|(?<!\w)(?:and|but|while|und|aber|sondern|although|because|obwohl|weil|da|et|mais|y|pero|e|ma|ve|ama|"
+                         r"ancak|\u0648|\u0627\u0645\u0627|\u0648\u0644\u06cc)(?!\w)", re.IGNORECASE)
+_CLOCK_TAIL = re.compile(r"(?:\s*(?:uhr|h)(?!\w))?(?:\s*(?:and|und|et|y|e|bis|to|[-–])\s*\d{1,2}[:.h]\d{2}(?:\s*uhr)?)?", re.IGNORECASE)
+
+
+def _with_clock(sentence: str, end: int) -> int:
+    """Where a date that ends at `end` ends with its time of day ("4 December 2026, between 9:00 and 11:00")."""
+    if not _has_clock(sentence, end):
+        return end
+    clock = TIME_OF_DAY.search(sentence, end, end + 60)
+    return _CLOCK_TAIL.match(sentence, clock.end()).end() if clock else end
+
+
+def _called_off_days(sentence: str, spans: list) -> set:
+    """The starts of the dates (spans: (start, end) of every date in the sentence) whose appointment does not take place. A
+    lost appointment is worse than a cancelled one that is shown, so only when the words are sure: the cancelling words
+    stand with that date in one clause, not negated and not conditional; of a moved appointment the day after "from",
+    "instead of" or "previously" goes, and the other, with "to" or "new" in front of it, stays. When unsure, all stay."""
+    spans = sorted((start, _with_clock(sentence, end)) for start, end in spans)
+    off = set()
+    moved = MOVED.search(sentence)
+    if moved and len(spans) > 1 and not OFF_NOT.search(sentence[max(0, moved.start() - 14):moved.start()]) \
+            and not OFF_IF.search(sentence[:moved.start()]):
+        old, new = [], []
+        for start, end in spans:
+            lead, behind = sentence[max(0, start - 34):start], sentence[end:end + 12]
+            if OLD_DAY.search(lead) or OLD_AFTER.match(behind):
+                old.append(start)
+            elif NEW_DAY.search(lead) or NEW_AFTER.match(behind):
+                new.append(start)
+        if new and not old:  # "your appointment on the 4th has been rescheduled to the 8th"
+            old = [start for start, _ in spans if start < new[0] and start not in new]
+        if len(old) < len(spans):
+            off.update(old)
+    for m in [*CALLED_OFF.finditer(sentence), *OFF_FIRST.finditer(sentence), *OFF_AROUND.finditer(sentence)]:
+        words, around = m.group(0), m.re is OFF_AROUND
+        held = re.search(r"(?:not|nicht|pas|no|non) (?:take|statt|stattfinden|lieu|tendr|avr)", words, re.IGNORECASE)
+        if not held and (OFF_NOT.search(words) or OFF_NOT.search(sentence[max(0, m.start() - 14):m.start()])
+                         or OFF_NOT.match(sentence, m.end())):
+            continue
+        clause = sentence[:m.start()]
+        for stop in re.finditer(r"[;。]|[.!?]\s", sentence[:m.start()]):
+            clause = sentence[stop.end():m.start()]
+        if OFF_IF.search(clause) or re.match(r"[^。]{0,4}(?:場合|なら)", sentence[m.end():]):
+            continue
+        for start, end in spans:
+            if end <= m.start():
+                between = sentence[end:m.start()]
+                if _OWN_SUBJECT.search(between):
+                    continue
+            elif m.end() <= start and OFF_FIRST.search(words):
+                between = sentence[m.end():start]
+            elif around and m.start() < start and end < m.end():
+                between = sentence[m.start():start]
+            else:
+                continue
+            if len(between) <= 60 and not _CLAUSE_END.search(between) and not any(
+                    start < other < m.start() or m.end() <= other < start for other, _ in spans):
+                off.add(start)
+    return off
+
+
 def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional[str] = None,
                written: Optional[str] = None) -> List[FoundDate]:
     """Deadlines, payments, appointments, objection deadlines and changes in a document's text, in the order they
@@ -837,8 +1024,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
     from app.services.solar_hijri import weekday_before, year_from
     sentences = _sentences(text)
     # order_hint: what the whole document says about slash dates, when text is only one page of it
+    order_hint = order_hint or date_order_evidence(text)
     order = order_hint or date_order(text)
-    order_known = order_hint is not None or date_order_evidence(text) is not None
+    order_known = order_hint is not None
+    by_language = not order_known and order == language_order(text)
     reference = reference or letter_day or date.today()
     back = 0 if letter_day else UNDATED_GRACE
     total = False  # the letter's total, looked up once when needed
@@ -863,12 +1052,15 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                                  weekday_before(sentence, m.start()))
                 if when and when >= letter_day:
                     matches.append((m, when))
+        off = _called_off_days(sentence, [x[0].span() for x in matches if x[1]])
         # "Ihre Kündigung zum 31.12.2026 muss uns bis zum 30.11.2026 vorliegen": with several dates, the one right after
         # "bis zum" / "by" is the deadline, the others only describe it
         marked = [x for x in matches if BY_DATE.search(sentence[max(0, x[0].start() - 22):x[0].start()])
                   or BY_DATE_AFTER.search(sentence[x[0].end():x[0].end() + 30])]
         if marked and len(matches) > 1:
-            matches = marked
+            # a date with a time of day is a date of its own: "booked for 9 December 2026 at 10:30. If you cannot
+            # attend, please cancel by 7 December 2026"
+            matches = marked + [x for x in matches if x not in marked and _has_clock(sentence, x[0].end())]
         for m, when in sorted(matches, key=lambda x: x[0].start()):
             if not when or not (2000 <= when.year <= 2100):
                 continue
@@ -876,7 +1068,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             lead = ""
             if index > 0 and _alone(sentence, m):
                 prev = sentences[index - 1]
-                if len(prev) < SHORT_LINE and not any(p.search(prev) for p in DATE_PATTERNS):
+                if len(prev) < SHORT_LINE and not any(p.search(prev) for p in DATE_PATTERNS) and not _is_letter_title(prev):
                     lead = prev  # the label of the date, on the line above
             ctx = f"{lead} {sentence}" if lead else sentence  # the words that say what the date is
             before = (f"{lead} " if lead else "") + sentence[: m.start()]
@@ -885,11 +1077,12 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             if LETTER_DATE.search(before[-34:]) and not NOT_LETTER_DATE.search(before[-34:]) \
                     and not BY_DATE.search(before[-34:]):
                 continue
-            clock = TIME_OF_DAY.search(sentence[m.end():m.end() + 40])
+            clock = TIME_OF_DAY.search(sentence, m.end(), m.end() + 40)
             time_of_day = _clock(clock) if clock else None
             # "Zeitraum 01.01.2025 bis 31.12.2025": the end of a period, not a deadline; its start and a meter reading date
             # neither ("Fatura Dönemi 15.10.2026 - 14.11.2026", "Okuma tarihi 14.11.2026")
-            if PERIOD_END.search(before[-30:]):
+            new_day = bool(off) and m.start() not in off and bool(MOVED.search(sentence))
+            if PERIOD_END.search(before[-30:]) and not new_day:
                 continue
             if PERIOD_LABEL.search(before[-40:]) and not BY_DATE.search(before[-22:]):
                 continue
@@ -916,6 +1109,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "objection"
             elif APPOINTMENT_WORDS.search(ctx) and (clock or not DEADLINE_WORDS.search(ctx)):
                 kind = "appointment"
+            elif not by and _has_clock(sentence, m.end()) and when > reference and when.isoformat() > (written or "") \
+                    and _set_for(sentence):
+                kind = "appointment"  # a day with a time of day, after the letter was written, set for the reader
             elif not by and _NOSPACE_CHAR.match(sentence[m.end():m.end() + 1] or " ") \
                     and FROM_DATE_AFTER.search(sentence[m.end():m.end() + 30]):
                 kind = "change"  # "2026年12月8日よりサービスを一時停止", "自2026年12月8日起暂停": from that day on
@@ -927,6 +1123,8 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "payment"
             else:
                 continue
+            if kind == "appointment" and m.start() in off:
+                continue  # cancelled, or moved to another day
             if kind in ("deadline", "payment") and not notice and not pays and VALID_UNTIL.search(ctx):
                 continue  # "le prix est fixe jusqu'au 31/12/2027": how long the price runs
             # the label above a sentence that starts with the date says what it is for: "継続されない場合" /
@@ -945,6 +1143,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             if key in positions and found[positions[key]].amount and not several:
                 continue
             if written and kind in ("deadline", "payment", "appointment") and not notice and key[0] <= written:
+                if kind != "appointment" and key[0] < written and not (by or received or lead) and not _DUE_BESIDE.search(" ".join((
+                        sentences[index - 1] if index and not sentence[:m.start()].strip() and len(sentences[index - 1]) < SHORT_LINE else "",
+                        sentence[max(0, m.start() - 28):m.start()], sentence[m.end():m.end() + 22]))):
+                    continue  # "our invoice of 2 November is cancelled", "2026年11月2日付の請求書": an earlier paper, no day to act on
                 history.add(key)  # before the letter was written: the treatment, the offence, the earlier invoice
             # the amount is often named just before: "Die Nachzahlung beträgt 1.234,56 EUR. Bitte zahlen Sie bis …";
             # a fee ("Mahngebühr von 10,00 EUR") only when no other amount is there
@@ -1003,7 +1205,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                                  for k, v in nearest.items()} if notice else dict(nearest)
             if notice:
                 item.notice = notice
-            readings = ambiguous_readings(m, order_known)
+            # the language settles the order of a day the letter calls a deadline or an appointment; a day that stands there as a
+            # payment only because the sentence speaks of one ("remplace la facture du 12/11/2026") stays open
+            readings = ambiguous_readings(m, order_known or (by_language and (bool(by) or kind != "payment")))
             if readings and notice:  # both readings of the contract end, each counted back
                 readings = {k: minus_period(date.fromisoformat(v), notice["count"], notice["unit"]).isoformat()
                             for k, v in readings.items()}
@@ -1257,13 +1461,72 @@ def letter_date_line(text: str) -> Optional[Tuple[str, str]]:
         if d:
             return d.isoformat(), m.group(0).strip()
     head = "\n".join(text.splitlines()[:INLINE_DATE_LINES])
+    standing = _standing_date(text, order)
     for m in LETTER_DATE_LINE_END.finditer(head):
         if _NOT_LETTER_DATE.search(head[max(0, m.start() - 30):m.start()]):
             continue
         d = _first_date(m.group("rest"), order)
         if d:
             return d.isoformat(), m.group(0).strip()
+    return standing
+
+
+_WEEKDAY = (r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|lundi|mardi|"
+            r"mercredi|jeudi|vendredi|samedi|dimanche|lunes|martes|miércoles|jueves|viernes|sábado|domingo|lunedì|martedì|"
+            r"mercoledì|giovedì|venerdì|sabato|domenica")
+# what may stand in front of a date that is alone on its line: a weekday, or a place and a comma
+_ALONE_LEAD = re.compile(rf"^(?:(?:{_WEEKDAY})[,\s]\s*|[^\W\d_][^\d,\u060c\uff0c:]{{1,40}}[,\u060c\uff0c]\s*)?(?:den |le |the |on |il |el )?",
+                         re.IGNORECASE)
+_PERSON_LINE = re.compile(r"^(?:{0})(?!\w)".format(rule("addressee")), re.IGNORECASE)
+_CONTACT_LINE = re.compile(r"@|\+\d|\d{4,}|(?:tel|fax|www)\b|\d\s*[a-z]?$|^\d+\s", re.IGNORECASE)
+STANDING_LINES, STANDING_HEAD = 40, 12
+
+
+def _date_alone(line: str, order: str) -> Optional[date]:
+    """The date a line consists of ("23 November 2026", "Montag, 23. November 2026", "Fernley, 23 November 2026")."""
+    body = line[_ALONE_LEAD.match(line).end():].strip(" .")
+    for p in DATE_PATTERNS:
+        m = p.fullmatch(body) or p.fullmatch(line.strip(" ."))
+        when = _parse(m, order) if m else None
+        if when and 2000 <= when.year <= 2100:
+            return when
     return None
+
+
+def _standing_date(text: str, order: str) -> Optional[Tuple[str, str]]:
+    """The date that stands alone between the address block and the salutation, when the letter has no labelled one:
+    (ISO, line) or None. Precision first. The line above is the sender (an organisation by its name), an address or the
+    person the letter goes to, never a label or a title ("Delivery", "Summer party"); a salutation or a subject follows;
+    no other line of the head is a date, a price or a sentence; and no day to answer by lies before it (an event)."""
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()][:STANDING_LINES]
+    alone = [(i, when) for i, when in ((i, _date_alone(l, order)) for i, l in enumerate(lines)) if when]
+    if len({when for _, when in alone}) != 1 or not 1 <= alone[0][0] <= STANDING_HEAD:
+        return None
+    at, when = alone[0]
+    head, above = lines[:at], lines[at - 1]
+    for line in head:
+        if len(line) > 90 or AMOUNT.search(line) or any(p.search(line) for p in DATE_PATTERNS) \
+                or (len(line.split()) >= 6 and line.endswith((".", "!", "?"))):
+            return None
+    from app.services.facts_service import LEGAL_FORM, _address_line
+    organisation = bool(ORGANISATION.search(lines[0]) or LEGAL_FORM.search(lines[0]))
+    by = BY_DATE.search(above)  # as a word: the Arabic word for "before" also ends the word for "future" (a school's name)
+    if above.endswith(":") or (by and not above[:by.start()][-1:].isalpha()) or DEADLINE_WORDS.search(above) or _NOT_LETTER_DATE.search(above):
+        return None
+    if not (at == 1 and organisation) and not (at > 1 and (_address_line(above) or _CONTACT_LINE.search(above)
+                                                          or _PERSON_LINE.match(above))):
+        return None
+    after = lines[at + 1:at + 5]
+    if not after or not any(SALUTATION.match(l) or (len(l) < 60 and _NOSPACE_CHAR.search(l) and SALUTATION.search(l)) for l in after):
+        return None
+    if any(AMOUNT.search(l) for l in after[:1]):
+        return None
+    for p in DATE_PATTERNS:  # "Summer party / 12 June 2027 ... tell us by 1 June 2027": an event, not the letter's day
+        for m in p.finditer(text):
+            other = _parse(m, order)
+            if other and other < when and BY_DATE.search(text[max(0, m.start() - 22):m.start()]):
+                return None
+    return when.isoformat(), lines[at]
 
 
 def letter_date(text: str) -> Optional[str]:
