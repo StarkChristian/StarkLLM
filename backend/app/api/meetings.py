@@ -21,7 +21,6 @@ import json
 import logging
 import os
 import secrets
-import threading
 from datetime import date, datetime
 from typing import Optional
 
@@ -31,6 +30,7 @@ from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
 from app.core.config import settings
+from app.core.netguard import start_thread
 from app.core.protection import ProtectionLocked
 from app.db import models
 from app.db.models import DocStatus
@@ -159,7 +159,7 @@ def stop_recording(sid: str, body: StopIn = None, db: Session = Depends(get_db),
         m = stop_session(db, current_user.id, sid, (body.title if body else None))
     except ProtectionLocked:
         raise
-    threading.Thread(target=meetings.transcribe_meeting, args=(m.id,), daemon=True).start()
+    start_thread(meetings.transcribe_meeting, m.id)
     return _meeting_out(m)
 
 

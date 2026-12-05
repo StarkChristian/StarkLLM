@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
-import { webTaskErrorText } from '../utils/webTaskText';
+import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
+import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
 import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
@@ -10,33 +11,6 @@ import { ruleInWords } from '../utils/scheduleWords';
 // A web task in the chat (docs/web-tasks.md): StarkLLM works in its own browser window; here the user sees each
 // step, answers its questions, allows or refuses a risky click, and does a sign-in, a payment or a CAPTCHA in the
 // window before pressing "Continue".
-
-function stepText(s) {
-  const d = s.detail || '';
-  switch (s.action) {
-    case 'open': return t('Opened {page}', { page: d });
-    case 'search': return t('Searched for “{words}”', { words: d });
-    case 'click': return t('Clicked {element}', { element: d });
-    case 'type': return t('Typed {text}', { text: d });
-    case 'select': return t('Chose {option}', { option: d });
-    case 'scroll': return d === 'up' ? t('Scrolled up') : t('Scrolled down');
-    case 'back': return t('Went back');
-    case 'read': return t('Read the page {page}', { page: d });
-    case 'asked': return t('Asked you: {question}', { question: d });
-    case 'refused': return t('Not done: you did not allow it');
-    case 'user': return t('A step for you in the window');
-    case 'problem': return t('Did not work: {reason}', { reason: webTaskErrorText(d) });
-    case 'blocked': return t('Not opened: {site} (site rules)', { site: d });
-    case 'list': return t('Listed {folder}', { folder: d });
-    case 'readfile': return t('Read {file}', { file: d });
-    case 'edit': return t('Changed {file}', { file: d });
-    case 'create': return t('Created {file}', { file: d });
-    case 'command': return t('Ran {command}', { command: d });
-    case 'cmdblocked': return t('Not run, StarkLLM does not run such commands: {command}', { command: d });
-    case 'secret': return t('Not read or changed, it may hold secrets: {file}', { file: d });
-    default: return d;
-  }
-}
 
 // what a step of the terminal shows when it is opened: the output of a command or the change of a file
 function StepDetails({ s }) {
@@ -66,8 +40,25 @@ function Diff({ text }) {
   );
 }
 
+// Characters that cannot be seen or turn the direction are shown by their number: what the page wrote cannot look like
+// something else
+const ZWNJ = String.fromCharCode(0x200c); // belongs to Persian words
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+export const shown = (s) => String(s || '').replace(HIDDEN, (c) => (c === ZWNJ || c === String.fromCharCode(10) ? c : `[U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}]`));
+// a text of the page, kept apart from the sentence around it
+const Page = ({ children }) => <bdi className={styles.pageText}>{shown(children)}</bdi>;
+const hostOf = (url) => { try { return new URL(url).hostname; } catch { return ''; } };
+// a sentence with one text of the page in it ("StarkLLM wants to click “{label}” …")
+function Sentence({ text, mark, value }) {
+  const [a, ...b] = String(text).split(mark);
+  return <>{a}<Page>{value}</Page>{b.join(mark)}</>;
+}
+
 function AskBox({ ask, onReply }) {
   const [answer, setAnswer] = useState('');
+  // the buttons that allow something wake up a moment later: a click that was meant for something else does not allow it
+  const [awake, setAwake] = useState(false);
+  useEffect(() => { const timer = setTimeout(() => setAwake(true), 700); return () => clearTimeout(timer); }, []);
   const x = ask.extra || {};
   if (ask.kind === 'command') {
     return (
@@ -111,11 +102,28 @@ function AskBox({ ask, onReply }) {
       <div className={`${styles.ask} ${styles.askRisky}`} role="alert">
         <ShieldAlert size={18} />
         <div className={styles.askBody}>
-          <p>{t('StarkLLM wants to click “{label}”. This can buy, book, pay, send or delete something.', { label: ask.text })}</p>
-          <p className={styles.askHost}>{ask.url}</p>
+          {(hostOf(ask.url) || x.host) && <p className={styles.askSite} dir="ltr">{x.how === 'address' || x.how === 'effect' || x.how === 'search' ? shown(x.host) : hostOf(ask.url)}</p>}
+          <p>{x.how === 'enter' ? t('StarkLLM wants to type this text into a field and press Enter. This can send something.')
+            : x.how === 'type' ? t('StarkLLM wants to type this text into a page. It may hold something StarkLLM read in your files, in a page you are signed in to or on another site.')
+              : x.how === 'address' ? t('StarkLLM wants to open this address. It may hold something StarkLLM read in your files, in a page you are signed in to or on another site, or it may change something there.')
+                : x.how === 'search' ? t('StarkLLM wants to search the web with these words. They may hold something StarkLLM read in your files or in a page you are signed in to.')
+                  : x.how === 'effect' ? <Sentence text={t('After the click on “{label}” the page wants to send something that can change, order or delete something. Nothing is sent yet.', { label: '@@' })} mark={'@@'} value={ask.text} />
+                    : x.how === 'unnamed' ? t('StarkLLM wants to click a button without a name in a form. This can buy, book, pay, send or delete something.')
+                      : <Sentence text={t('StarkLLM wants to click “{label}”. This can buy, book, pay, send or delete something.', { label: '@@' })} mark={'@@'} value={ask.text} />}</p>
+          {['enter', 'type', 'address', 'search'].includes(x.how) && <pre className={styles.command} dir="auto">{shown(x.how === 'enter' ? x.value : ask.text)}</pre>}
+          {(x.how === 'enter' || x.how === 'type') && (x.how === 'enter' ? ask.text : x.label) && <p className={styles.askHost}>{t('Field:')} <Page>{x.how === 'enter' ? ask.text : x.label}</Page></p>}
+          {Array.isArray(x.sends) && x.sends.length > 0 && (
+            <>
+              <p className={styles.askHost}>{t('The fields of the page hold:')}</p>
+              <pre className={styles.command} dir="auto">{x.sends.map((f) => `${shown(f.label)}: ${f.filled ? t('(filled in by you, not shown here)') : shown(f.value)}`).join('\n')}</pre>
+            </>
+          )}
+          {Array.isArray(x.also) && x.also.length > 0 && <p className={styles.warn}>{t('The page shows on it:')} {x.also.map((a, k) => <React.Fragment key={k}>{k > 0 && ' · '}<Page>{a}</Page></React.Fragment>)}</p>}
+          <p className={styles.askHost} dir="ltr">{shown(ask.url)}</p>
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not allow')}</button>
-            <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true })}>{t('Allow this click')}</button>
+            {x.remember && <button type="button" className={styles.secondary} disabled={!awake} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{x.how === 'search' ? t('Allow searches in this task') : t('Allow for this site in this task')}</button>}
+            <button type="button" className={styles.primary} disabled={!awake} onClick={() => onReply(ask.qid, { ok: true })}>{x.how ? (x.how === 'unnamed' ? t('Allow this click') : t('Allow')) : t('Allow this click')}</button>
           </div>
         </div>
       </div>
@@ -129,12 +137,28 @@ function AskBox({ ask, onReply }) {
       <div className={`${styles.ask} ${styles.askRisky}`} role="alert">
         <ShieldAlert size={18} />
         <div className={styles.askBody}>
-          <p>{t('StarkLLM wants to work on {site}.', { site: ask.text })} {why} {t('Allow it?')}</p>
+          <p>{t('StarkLLM wants to work on {site}.', { site: shown(ask.text) })} {why} {t('Allow it?')}</p>
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false, remember: true })}>{t('Never on this site')}</button>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Not now')}</button>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{t('Always allow this site')}</button>
             <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true })}>{t('Allow for this task')}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (ask.kind === 'cookies') {
+    return (
+      <div className={`${styles.ask} ${styles.askHandoff}`} role="alert">
+        <ShieldAlert size={18} />
+        <div className={styles.askBody}>
+          <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
+          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
+          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.')}</p>}
+          <div className={styles.askButtons}>
+            <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
+            <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true, choice: 'necessary' })}>{t('Only necessary')}</button>
           </div>
         </div>
       </div>
@@ -149,7 +173,9 @@ function AskBox({ ask, onReply }) {
           <p>
             {captcha
               ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
-              : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: ask.text })}
+              : ask.text === 'cookies'
+              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
+              : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Skip')}</button>
@@ -163,7 +189,8 @@ function AskBox({ ask, onReply }) {
     <div className={styles.ask} role="alert">
       <Compass size={18} />
       <div className={styles.askBody}>
-        <p>{ask.text}</p>
+        <p dir="auto">{shown(ask.text)}</p>
+        <p className={styles.hint}>{t('Never enter passwords, codes or card numbers here. Enter those yourself in the StarkLLM browser window.')}</p>
         <form onSubmit={(e) => { e.preventDefault(); onReply(ask.qid, { ok: Boolean(answer.trim()), text: answer.trim() }); }}>
           <input className={styles.askInput} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={t('Your answer')} aria-label={t('Your answer')} autoFocus />
           <div className={styles.askButtons}>
@@ -182,10 +209,11 @@ function RepeatForm({ onSchedule, task }) {
   const [time, setTime] = useState('08:00');
   const [weekday, setWeekday] = useState(1);
   const [state, setState] = useState('');
+  const [signedIn, setSignedIn] = useState(false);
   const save = async () => {
     setState('saving');
     const rule = every === 'week' ? { every, time, weekday: Number(weekday) } : { every, time };
-    const ok = await onSchedule(task, rule);
+    const ok = await onSchedule(task, rule, signedIn);
     setState(ok ? `saved:${ruleInWords(rule)}` : 'failed');
   };
   if (state.startsWith('saved:')) {
@@ -210,6 +238,7 @@ function RepeatForm({ onSchedule, task }) {
         </select>
       )}
       <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t('Time')} />
+      <label><input type="checkbox" checked={signedIn} onChange={(e) => setSignedIn(e.target.checked)} /> {t('May use your sign-ins of the StarkLLM browser')}</label>
       <button type="button" className={styles.primary} onClick={save} disabled={state === 'saving' || !/^\d{2}:\d{2}$/.test(time)}>{t('Schedule')}</button>
       {state === 'failed' && <span className={styles.error}>{t('The task could not be scheduled.')}</span>}
     </span>
@@ -222,13 +251,24 @@ export function smallModel(name) {
   return Boolean(m && parseFloat(m[1]) < 14);
 }
 
-export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule }) {
+export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onRetryWith, onOpenLocalTools }) {
   const running = task.status === 'starting' || task.status === 'running';
   const [saved, setSaved] = useState('');
   const [taskSaved, setTaskSaved] = useState('');
   const [undone, setUndone] = useState('');
   const [stepsOpen, setStepsOpen] = useState(false);
   const files = task.files || [];
+  // a web task that stopped or was not finished: the user can go on in the window, or try again with a stronger model
+  // that is already on this PC (the desktop app names it; nothing is downloaded)
+  const ended = (task.status === 'error' || task.status === 'stopped') && !task.folder;
+  const [advice, setAdvice] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (!ended || !onRetryWith || !task.model) return undefined;
+    modelAdviceOf(webTaskBridge(), task.model).then((a) => { if (live) setAdvice(a); });
+    return () => { live = false; };
+  }, [ended, task.model, Boolean(onRetryWith)]);
+  const retryModel = onRetryWith ? retryModelOf(task, advice) : '';
   const undo = async () => {
     setUndone('working');
     const ok = await onUndo(task.taskId);
@@ -290,7 +330,15 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
         </details>
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
-      {task.error && <p className={styles.error} role="alert">{webTaskErrorText(task.error)}</p>}
+      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
+      {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
+        // it only opens the page where the user can allow a tool; nothing is allowed from the chat
+        <div className={styles.saveRow}>
+          <button type="button" className={styles.secondary} onClick={onOpenLocalTools}>
+            <Settings size={14} /> {t('Open Settings')}
+          </button>
+        </div>
+      )}
       {task.status === 'done' && onSavePage && webPage && (
         <div className={styles.saveRow}>
           <button type="button" className={styles.secondary} onClick={save} disabled={saved === 'saving' || saved === 'saved'}>
@@ -325,7 +373,21 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
           <RepeatForm onSchedule={onSchedule} task={task.fullTask || task.task} />
         </div>
       )}
-      {task.status === 'error' && smallModel(task.model) && (
+      {ended && ((onShowWindow && webPage) || retryModel) && (
+        <div className={styles.saveRow}>
+          {onShowWindow && webPage && (
+            <button type="button" className={styles.secondary} onClick={onShowWindow}>
+              <Hand size={14} /> {t('Continue yourself in the window')}
+            </button>
+          )}
+          {retryModel && (
+            <button type="button" className={styles.secondary} onClick={() => onRetryWith(task, retryModel)}>
+              <Repeat size={14} /> {t('Retry with {model}', { model: retryModel })}
+            </button>
+          )}
+        </div>
+      )}
+      {task.status === 'error' && smallModel(task.model) && !retryModel && (
         // measured (docs/web-tasks.md): 7B models finish few web tasks, 14B and larger finish them
         <p className={styles.hint}>{t('Web tasks work much better with a larger local model (14B or more, for example qwen3:14b).')}</p>
       )}

@@ -9,7 +9,7 @@ app.whenReady().then(async () => {
   require("../netguard").initShared(fs.mkdtempSync("/tmp/mcp-net-"));
   const mcp = require("../mcp");
   const h = {};
-  mcp.register({ handle: (n, f) => { h[n] = f; } }, { fromApp: () => true, log: (l) => console.log("log:", l) });
+  mcp.register({ handle: (n, f) => { h[n] = f; } }, { confirm: { addServer: async () => true, runTool: async () => true }, fromApp: () => true, log: (l) => console.log("log:", l) });
   const ev = {};
   const added = await h["mcp:add"](ev, { name: "Fake", transport: "stdio", command: "node", args: [path.join(__dirname, "..", "testdata", "fake-mcp-server.js")], env: {} });
   const s = added.servers[0];

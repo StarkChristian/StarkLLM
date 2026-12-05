@@ -24,6 +24,8 @@
 .askHandoff { border-color: var(--accent-color, #6d5dfc); }
 .askBody { flex: 1; min-width: 0; }
 .askBody p { margin: 0 0 6px; }
+.askSite { font-size: 1.05em; font-weight: 700; overflow-wrap: anywhere; text-align: start; }
+.pageText { overflow-wrap: anywhere; font-weight: 600; }
 .askHost { font-size: 0.85em; color: var(--text-secondary, inherit); overflow-wrap: anywhere; }
 .askButtons { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
 .askInput { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border-color, #888); background: transparent; color: inherit; }
