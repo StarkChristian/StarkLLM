@@ -389,6 +389,34 @@ blocked page; 14B and more worked.
 - **Sampling.** Ollama ignores the repeat, presence and frequency penalties, so none is sent. A small model gets a
   temperature of 0.3 (at 0 it repeats the same wrong step for ever), raised by 0.15 after each repeat that was noticed,
   up to 0.7; `num_ctx` and `num_predict` are always set; thinking is off for every step.
+- **The short view of a page.** A small model does not get the whole page. It gets the sections of the page first
+  (its headings, numbered `§1`, `§2`, at most 24), then at most 40 elements (fields first, then buttons and choices,
+  then links; what the window shows before what is below; always in the order of the page) and the first 1200
+  characters of the text. "N of M elements are shown" tells it when there is more. With `read` and the number of a
+  section it reads that section only, the page goes there, and the next view shows the elements of that section first.
+  All of it stays inside the frame of untrusted page text.
+- **A small vocabulary.** Seven actions instead of twelve: `search`, `click`, `fill`, `fill_and_submit`, `read`, `ask`,
+  `finish` (and `paste` in a known local tool), with two worked examples in the prompt. Two are compound: `search` searches the web (or opens an address
+  that is given in full), and `fill_and_submit` types and presses Enter. `click` with a text chooses the option of a
+  drop-down list. Each becomes a step of the loop above, so `fill_and_submit` outside a search field asks the user
+  first, like Enter does for a larger model, and a button that sends, orders or pays keeps its yes-card. Cookie banners
+  are handled by code as before. A small model with tools gets the same seven as tools.
+- **A plan first.** Before the first step one call makes a plan of 3 to 6 short steps (held to a JSON schema; numbered
+  lines are read too). It sees the task and the name of the site that is open, never the text of a page. The model
+  that acts then sees the task and only the step that is to be done now ("Step 2 of 4 of the plan, do this now: ...").
+  The next step comes after a step that changed the page or the address, or after a read. When a step is noticed as a
+  repeat or its site is blocked, a new plan is made once; after that the task goes on with the plan it has. No plan
+  (the call failed or gave nothing usable) is no error: the task runs without one. `webtask-model-settings.json` in
+  the profile folder: `{"planner": "bigger"}` lets a larger model that is already on this PC make the plan while the
+  small one acts (nothing is downloaded; without such a model the small one plans), `"off"` switches the plan off.
+- **In the app.** The model list shows for each installed model "Web tasks: good / limited / not suitable", from what
+  Ollama says about it: good is tools and about 14B or more; limited is a small model or one without tools; not
+  suitable is under 3B or no chat model. With "Web task" on and a weak model chosen, a line above the chat says so and
+  offers the stronger model that is already on this PC with one click ("Use {model}"). After a task that stopped or
+  was not finished the card offers "Continue yourself in the window" and "Retry with {model}". StarkLLM never
+  downloads a model for any of this.
+- Tests: `desktop/test/webtask-small.test.js`, `desktop/test/webtask-small-pages.test.js` (a scripted stand-in model;
+  no real model runs), `frontend/tests/webTaskSmall.test.mjs`, `frontend/tests/webTaskSuitability.test.mjs`.
 
 ## Cookie banners
 

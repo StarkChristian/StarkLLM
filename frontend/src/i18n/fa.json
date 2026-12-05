@@ -2205,5 +2205,17 @@
   "Local tool (StarkLLM browser window)": "ابزار محلی (پنجرهٔ مرورگر StarkLLM)",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و صفحه تغییری نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}. محل توقف: {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و چیزی تغییر نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}.",
+  "Web tasks: good": "کارهای وب: خوب",
+  "Web tasks: limited": "کارهای وب: محدود",
+  "Web tasks: not suitable": "کارهای وب: نامناسب",
+  "This model can use tools and is large enough for web tasks.": "این مدل می‌تواند از ابزارها استفاده کند و برای کارهای وب به اندازهٔ کافی بزرگ است.",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "این مدل کوچک است یا نمی‌تواند از ابزارها استفاده کند: کارهای وب ساده را انجام می‌دهد و ممکن است در کارهای طولانی‌تر زودتر متوقف شود.",
+  "This model is too small for web tasks, or it is not a chat model.": "این مدل برای کارهای وب بیش از حد کوچک است، یا مدل گفتگو نیست.",
+  "{model} can do only simple web tasks.": "{model} فقط کارهای وب ساده را انجام می‌دهد.",
+  "{model} is not suitable for web tasks.": "{model} برای کارهای وب مناسب نیست.",
+  "{model} is already on this PC and suits web tasks better.": "{model} از قبل روی این رایانه است و برای کارهای وب مناسب‌تر است.",
+  "Use {model}": "استفاده از {model}",
+  "Continue yourself in the window": "خودتان در پنجره ادامه دهید",
+  "Retry with {model}": "تلاش دوباره با {model}",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: مرورگر StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید."
 }

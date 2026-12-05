@@ -2205,5 +2205,17 @@
   "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，而页面没有变化。该步骤：{step}。此前已完成的步骤数：{steps}。停止于 {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",
+  "Web tasks: good": "网页任务：良好",
+  "Web tasks: limited": "网页任务：有限",
+  "Web tasks: not suitable": "网页任务：不适合",
+  "This model can use tools and is large enough for web tasks.": "此模型可以使用工具，规模也足以完成网页任务。",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "此模型较小或无法使用工具：可以完成简单的网页任务，较长的任务可能会提前停止。",
+  "This model is too small for web tasks, or it is not a chat model.": "此模型对网页任务来说太小，或者不是聊天模型。",
+  "{model} can do only simple web tasks.": "{model} 只能完成简单的网页任务。",
+  "{model} is not suitable for web tasks.": "{model} 不适合网页任务。",
+  "{model} is already on this PC and suits web tasks better.": "{model} 已在这台电脑上，更适合网页任务。",
+  "Use {model}": "使用 {model}",
+  "Continue yourself in the window": "自己在窗口中继续",
+  "Retry with {model}": "用 {model} 重试",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。"
 }

@@ -87,7 +87,10 @@ async function modelProfile({ model, post, baseUrl, settings = {} }) {
   }
 }
 
-// The settings of tasks with small models, kept in the profile folder: { jsonActions: 'auto' | 'small' | 'off' }.
+// The settings of tasks with small models, kept in the profile folder:
+//   { jsonActions: 'auto' | 'small' | 'off', planner: 'same' | 'bigger' | 'off' }
+// planner: who makes the plan of a small model: the model itself ('same', the default), a larger model that is already
+// on this PC ('bigger'; without one, the model itself), or nobody ('off').
 // A missing or broken file is the default.
 function readModelSettings(file, fs) {
   try {
@@ -96,6 +99,41 @@ function readModelSettings(file, fs) {
   } catch (e) {
     return {};
   }
+}
+
+const plannerOf = (settings) => (['bigger', 'off'].includes(settings && settings.planner) ? settings.planner : 'same');
+
+// How well a model of this PC suits web tasks, for the badge in the model list (docs/web-tasks.md, "Small models"):
+//  'good': tools and about 14B or more; 'limited': it can do simple tasks (small, or without tools: JSON actions);
+//  'unsuitable': no chat model at all (an embedding model), or under 3B; '': not known, or not a model of this PC.
+const TOO_SMALL_BELOW = 3;
+function suitability(show, model) {
+  if (!show || typeof show !== 'object' || cloudName(model) || remoteOf(show)) return '';
+  const caps = Array.isArray(show.capabilities) ? show.capabilities.map((c) => String(c).toLowerCase()) : null;
+  const billions = sizeOf(show, model);
+  if (caps && !caps.includes('completion')) return 'unsuitable';
+  if (billions != null && billions < TOO_SMALL_BELOW) return 'unsuitable';
+  const verdict = judge(show, model).verdict;
+  if (verdict === 'no-tools' || verdict === 'small') return 'limited';
+  return verdict === 'ok' && caps ? 'good' : '';
+}
+
+// -> { name: 'good' | 'limited' | 'unsuitable' | '' } for the installed models named (at most 40; Ollama is asked with
+// /api/show only, nothing is downloaded)
+async function suitabilityOf({ models, post, baseUrl }) {
+  const out = {};
+  for (const name of [...new Set((Array.isArray(models) ? models : []).map((m) => String(m || '').slice(0, 200)).filter(Boolean))].slice(0, 40)) {
+    out[name] = suitability(await showOf({ model: name, post, baseUrl }).catch(() => null), name);
+  }
+  return out;
+}
+
+// For the model the user chose: how it suits web tasks, and a stronger model that is already on this PC ('' when the
+// chosen one is good, when nothing is known, or when there is none). Never a model that would have to be downloaded.
+async function adviceFor({ model, post, baseUrl }) {
+  const fit = suitability(await showOf({ model, post, baseUrl }).catch(() => null), model);
+  const stronger = fit === 'limited' || fit === 'unsuitable' ? (await suitableInstalled({ post, baseUrl, not: model, limit: 1 }))[0] || '' : '';
+  return { fit, stronger };
 }
 
 // Models that are already on this PC and fit (tools, about 14B or more), to name them to the user: at most `limit`,
@@ -143,4 +181,4 @@ function rememberToldSmall(file, fs, model) {
   return next;
 }
 
-module.exports = { modelProfile, profileOf, readModelSettings, LOOP_SMALL_BELOW, modelFit, judge, sizeOf, billionsOf, suitableInstalled, readToldSmall, rememberToldSmall, SMALL_BELOW };
+module.exports = { suitability, suitabilityOf, adviceFor, plannerOf, modelProfile, profileOf, readModelSettings, LOOP_SMALL_BELOW, modelFit, judge, sizeOf, billionsOf, suitableInstalled, readToldSmall, rememberToldSmall, SMALL_BELOW };

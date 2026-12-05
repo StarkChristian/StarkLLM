@@ -23,6 +23,7 @@ import OfflineBanner from './components/OfflineBanner';
 import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
 import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
+import WebTaskModelHint from './components/WebTaskModelHint';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
@@ -687,6 +688,12 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
+  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
+  const chooseModel = (modelName) => {
+    setCurrentModel(modelName);
+    localStorage.setItem('default_model', modelName);
+  };
+
   const handleWebTaskReply = async (qid, answer) => {
     const bridge = webTaskBridge();
     const open = liveWebTaskRef.current?.card?.webTask?.ask || null;
@@ -759,8 +766,11 @@ export default function App() {
     return Boolean(r && r.ok);
   };
 
-  const handleWebTask = async (text) => {
+  // retry: the task of a card again with another model that is already on this PC ("Retry with {model}"); it is a web
+  // task again, whatever the switches above the message box say now
+  const handleWebTask = async (text, retry = null) => {
     const bridge = webTaskBridge();
+    const taskModel = (retry && retry.model) || currentModel;
     if (webTaskRunningRef.current) {
       // one task at a time; the running one (maybe in another chat) keeps its card
       setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() },
@@ -805,7 +815,7 @@ export default function App() {
       user: { role: 'user', content: text, timestamp: new Date() },
       card: null,
     };
-    live.card = { role: 'assistant', content: '', timestamp: new Date(), webTask: { ...initialWebTask(text), model: currentModel, fullTask }, liveId: live.id };
+    live.card = { role: 'assistant', content: '', timestamp: new Date(), webTask: { ...initialWebTask(text), model: taskModel, fullTask }, liveId: live.id };
     liveWebTaskRef.current = live;
     setMessages(prev => [...prev.filter(m => !m.greeting).map(m => (m.compare ? { ...m, compare: null } : m)), live.user, live.card]);
     const fail = (message) => {
@@ -813,12 +823,12 @@ export default function App() {
       setWebTaskContent(message);
       liveWebTaskRef.current = null;
     };
-    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !currentModel) {
+    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel) {
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
     // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
-    const terminalTask = isTerminalTask({ useTerminal, terminalFolder });
+    const terminalTask = !retry && isTerminalTask({ useTerminal, terminalFolder });
     setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
     webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
     let state = initialWebTask();
@@ -849,11 +859,11 @@ export default function App() {
       });
     });
     try {
-      const startWith = { task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '', browser: useWebTask && !offline };
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {
-        if (!window.confirm(smallModelQuestion(currentModel, r.size))) { fail(t('The web task was stopped.')); return; }
+        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(t('The web task was stopped.')); return; }
         r = await bridge.start({ ...startWith, smallOk: true });
       }
       if (!r || r.error) {
@@ -867,7 +877,7 @@ export default function App() {
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
           : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
           : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
-          : r && r.error === 'model-no-tools' ? modelNoToolsText(currentModel, r.installed)
+          : r && r.error === 'model-no-tools' ? modelNoToolsText(taskModel, r.installed)
             : t('The web task could not start.');
         fail(why);
         return;
@@ -1861,6 +1871,10 @@ export default function App() {
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
             )}
+            {webTaskBridge() && (
+              <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
+            )}
             <HealthBanner token={token} />
             <ChatArea 
               messages={messages} 
@@ -1887,6 +1901,7 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
+                onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
                 // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
                 onOpenLocalTools: () => {
                   try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
@@ -2058,10 +2073,7 @@ export default function App() {
         onClose={() => setShowModelHub(false)}
         token={token}
         currentModel={currentModel}
-        onModelSelect={(modelName) => {
-          setCurrentModel(modelName);
-          localStorage.setItem('default_model', modelName);
-        }}
+        onModelSelect={chooseModel}
       />
 
       {/* AI Studio Modal - Offline Document Synthesis */}

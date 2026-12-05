@@ -2205,5 +2205,17 @@
   "Local tool (StarkLLM browser window)": "Herramienta local (ventana de navegador de StarkLLM)",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y la página no cambió. El paso: {step}. Pasos realizados antes: {steps}. Se detuvo en {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM detuvo esta tarea: el modelo de IA eligió tres veces el mismo paso y nada cambió. El paso: {step}. Pasos realizados antes: {steps}.",
+  "Web tasks: good": "Tareas web: bien",
+  "Web tasks: limited": "Tareas web: limitado",
+  "Web tasks: not suitable": "Tareas web: no adecuado",
+  "This model can use tools and is large enough for web tasks.": "Este modelo puede usar herramientas y es lo bastante grande para las tareas web.",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "Este modelo es pequeño o no puede usar herramientas: puede hacer tareas web sencillas y quizá se detenga antes de tiempo en las más largas.",
+  "This model is too small for web tasks, or it is not a chat model.": "Este modelo es demasiado pequeño para las tareas web, o no es un modelo de chat.",
+  "{model} can do only simple web tasks.": "{model} solo puede hacer tareas web sencillas.",
+  "{model} is not suitable for web tasks.": "{model} no es adecuado para las tareas web.",
+  "{model} is already on this PC and suits web tasks better.": "{model} ya está en este PC y es más adecuado para las tareas web.",
+  "Use {model}": "Usar {model}",
+  "Continue yourself in the window": "Continuar usted mismo en la ventana",
+  "Retry with {model}": "Reintentar con {model}",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: el navegador de StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección."
 }

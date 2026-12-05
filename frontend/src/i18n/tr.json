@@ -2205,5 +2205,17 @@
   "Local tool (StarkLLM browser window)": "Yerel araç (StarkLLM tarayıcı penceresi)",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve sayfa değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}. Durduğu site: {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM bu görevi durdurdu: yapay zekâ modeli aynı adımı üç kez seçti ve hiçbir şey değişmedi. Adım: {step}. Bundan önce yapılan adım sayısı: {steps}.",
+  "Web tasks: good": "Web görevleri: iyi",
+  "Web tasks: limited": "Web görevleri: sınırlı",
+  "Web tasks: not suitable": "Web görevleri: uygun değil",
+  "This model can use tools and is large enough for web tasks.": "Bu model araç kullanabilir ve web görevleri için yeterince büyüktür.",
+  "This model is small or cannot use tools: it can do simple web tasks and may stop early on longer ones.": "Bu model küçük veya araç kullanamıyor: basit web görevlerini yapabilir, daha uzun görevlerde erken durabilir.",
+  "This model is too small for web tasks, or it is not a chat model.": "Bu model web görevleri için çok küçük veya bir sohbet modeli değil.",
+  "{model} can do only simple web tasks.": "{model} yalnızca basit web görevlerini yapabilir.",
+  "{model} is not suitable for web tasks.": "{model} web görevleri için uygun değil.",
+  "{model} is already on this PC and suits web tasks better.": "{model} bu bilgisayarda zaten var ve web görevleri için daha uygun.",
+  "Use {model}": "{model} modelini kullan",
+  "Continue yourself in the window": "Pencerede kendiniz devam edin",
+  "Retry with {model}": "{model} ile yeniden dene",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "{address} adresi engellendi: StarkLLM'in tarayıcısı bu bilgisayarın adreslerini açmaz ve sohbette verilen bir yanıt buna izin veremez. Bu bilgisayardaki bir araca Ayarlar › {page} › “{section}” bölümünden izin verebilirsiniz. Ardından görevi yeniden başlatın ve adresi belirtin."
 }
