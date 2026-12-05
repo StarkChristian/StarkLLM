@@ -29,8 +29,9 @@ struct TableView: View {
                 }
             }
             .font(.callout)
+            // the box as wide as the table, so the lines between the rows reach its edges
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
         }
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
     }
 
     private func cell(_ text: String) -> some View {
