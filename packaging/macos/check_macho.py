@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Every program file (Mach-O) of a folder: runs on Apple Silicon, needs no library from outside the folder or macOS,
-runs on macOS 14, and has an intact signature. With --sign each file is signed ad-hoc first (tests only; releases are
+runs on macOS 15, and has an intact signature. With --sign each file is signed ad-hoc first (tests only; releases are
 signed with a Developer ID, docs/macos-port-plan.md P2).
 
     python3 packaging/macos/check_macho.py <folder> [--sign]
@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 MAGIC = {b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"}
-MIN_MACOS = (14, 0)
+MIN_MACOS = (15, 0)
 SYSTEM = ("/usr/lib/", "/System/Library/", "@rpath/", "@loader_path", "@executable_path")
 
 

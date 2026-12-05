@@ -12,12 +12,12 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { appRequest, EngineTrustError } = require('./engine-trust');
 
 const KEY_BYTES = 32;
 const MIN_PASSPHRASE = 12;
 const AAD = Buffer.from('starkllm-data-key-v1');
 const SCRYPT = { N: 2 ** 15, r: 8, p: 1 };
-const UNLOCK_CONTEXT = 'starkllm-protection-unlock';
 
 class DataKeyError extends Error {
   constructor(code, message) {
@@ -212,15 +212,64 @@ class DataKeyManager {
   install(key) {
     this.requireKeyStore();
     if (!Buffer.isBuffer(key) || key.length !== KEY_BYTES) throw new DataKeyError('bad-key', 'The key must be 32 bytes.');
-    if (fs.existsSync(this.file('data-key.wrapped'))) fs.copyFileSync(this.file('data-key.wrapped'), this.file('data-key.previous'));
+    // the same key again (a restore on the same PC) is not a previous key: no second copy of it is made
+    if (fs.existsSync(this.file('data-key.wrapped')) && !this.wraps('data-key.wrapped', key)) this.keepPrevious();
     // in passphrase mode the older key is only wrapped with the passphrase: keep that envelope (still locked) for an undone restore
-    if (fs.existsSync(this.file('data-key.passphrase.json'))) fs.copyFileSync(this.file('data-key.passphrase.json'), this.file('data-key.previous-passphrase.json'));
+    if (fs.existsSync(this.file('data-key.passphrase.json'))) fs.copyFileSync(this.file('data-key.passphrase.json'), this.file(this.freeName('data-key.previous-passphrase', '.json')));
     const recovery = crypto.randomBytes(KEY_BYTES);
     const salt = crypto.randomBytes(16);
     this.write('data-key.recovery.json', JSON.stringify(seal(recoveryKek(recovery, salt), key, { salt: b64(salt) })));
     this.write('data-key.wrapped', this.keyStore.wrap(key));
     this.remove('data-key.passphrase.json');
     return { recoveryKey: formatRecoveryKey(recovery) };
+  }
+
+  // a name that is not taken: no key that was kept is written over
+  freeName(base, ext = '') {
+    let name = `${base}${ext}`;
+    for (let n = 2; fs.existsSync(this.file(name)); n++) name = `${base}-${n}${ext}`;
+    return name;
+  }
+
+  // the newest previous key is data-key.previous; the ones before it keep their own files
+  keepPrevious() {
+    if (fs.existsSync(this.file('data-key.previous'))) fs.renameSync(this.file('data-key.previous'), this.file(this.freeName('data-key.previous', '.wrapped')));
+    fs.copyFileSync(this.file('data-key.wrapped'), this.file('data-key.previous'));
+  }
+
+  // the file holds this key, opened with the key store (false when it cannot be opened)
+  wraps(name, key) {
+    let k = null;
+    try {
+      k = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
+      return k.length === key.length && crypto.timingSafeEqual(k, key);
+    } catch (e) {
+      return false;
+    } finally {
+      if (k) k.fill(0);
+    }
+  }
+
+  // With a passphrase nothing that opens without it stays here: a previous key is wrapped with the passphrase too (the
+  // undone restore it is kept for then needs the passphrase), a copy of the current key is removed.
+  lockPrevious(passphrase, currentKey) {
+    for (const name of this.previousFiles()) this.lockOne(name, passphrase, currentKey);
+  }
+
+  lockOne(name, passphrase, currentKey) {
+    if (!this.wraps(name, currentKey)) {
+      let old;
+      try {
+        old = this.keyStore.unwrap(fs.readFileSync(this.file(name)));
+      } catch (e) {
+        return; // the key store does not open it now (another Windows account): nobody else here can either
+      }
+      const target = this.freeName('data-key.previous-passphrase', '.json'); // none is written over
+      const kdf = { name: 'scrypt', ...this.scrypt, salt: b64(crypto.randomBytes(16)) };
+      this.write(target, JSON.stringify(seal(passphraseKek(passphrase, kdf), old, { kdf })));
+      old.fill(0);
+    }
+    this.remove(name);
   }
 
   // The key, for handing to the engine. Throws DataKeyError('passphrase-needed') in passphrase mode.
@@ -230,6 +279,8 @@ class DataKeyManager {
       const env = this.readJson('data-key.passphrase.json');
       const key = env && open(passphraseKek(passphrase, env.kdf), env);
       if (!key) throw new DataKeyError('wrong-passphrase', 'The passphrase is not right.');
+      // left by versions up to 2.7.0: locked as well, as soon as the passphrase is known
+      try { this.lockPrevious(passphrase, key); } catch (e) { /* tried again next time */ }
       return key;
     }
     let wrapped;
@@ -267,6 +318,7 @@ class DataKeyManager {
     const kdf = { name: 'scrypt', ...this.scrypt, salt: b64(crypto.randomBytes(16)) };
     this.write('data-key.passphrase.json', JSON.stringify(seal(passphraseKek(passphrase, kdf), currentKey, { kdf })));
     this.remove('data-key.wrapped');
+    this.lockPrevious(passphrase, currentKey);
   }
 
   disablePassphrase(passphrase) {
@@ -276,24 +328,37 @@ class DataKeyManager {
     this.remove('data-key.passphrase.json');
   }
 
+  lockedPrevious() {
+    try {
+      return fs.readdirSync(path.dirname(this.file('x'))).filter((f) => /^data-key\.previous-passphrase(-\d+)?\.json$/.test(f));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  previousFiles() {
+    try {
+      return fs.readdirSync(path.dirname(this.file('x'))).filter((f) => /^data-key\.previous(\.wrapped|-\d+\.wrapped)?$/.test(f));
+    } catch (e) {
+      return [];
+    }
+  }
+
   // Protection is off for good and the user wants the key gone (the recovery key stops working as well).
   forget() {
-    for (const f of ['data-key.wrapped', 'data-key.recovery.json', 'data-key.passphrase.json', 'data-key.previous', 'data-key.previous-passphrase.json']) this.remove(f);
+    for (const f of ['data-key.wrapped', 'data-key.recovery.json', 'data-key.passphrase.json', ...this.previousFiles(), ...this.lockedPrevious()]) this.remove(f);
   }
 }
 
-// The engine accepts the key only with a token derived from its secret (the same idea as the local session).
-function unlockToken(secret) {
-  return crypto.createHmac('sha256', secret).update(UNLOCK_CONTEXT).digest('hex');
-}
-
-async function deliverKey({ apiUrl, secret, key, fetchImpl = fetch }) {
-  const res = await fetchImpl(`${apiUrl}/api/v1/system/protection/unlock`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-StarkLLM-Internal': unlockToken(secret) },
-    body: JSON.stringify({ key: key.toString('base64') }),
-    signal: AbortSignal.timeout(8000)
-  });
+// The key goes to the engine only after it proved that it is ours, encrypted for that one request (engine-trust.js).
+async function deliverKey({ apiUrl, secret, key, fetchImpl }) {
+  let res;
+  try {
+    res = await appRequest({ apiUrl, secret, path: '/api/v1/system/protection/unlock', sealed: { key: key.toString('base64') }, fetchImpl });
+  } catch (e) {
+    if (e instanceof EngineTrustError && e.code === 'engine-not-ours') return { ok: false, status: 0, error: e.code, detail: e.message };
+    throw e;
+  }
   if (res.ok) return { ok: true };
   let detail = '';
   try {
@@ -304,11 +369,9 @@ async function deliverKey({ apiUrl, secret, key, fetchImpl = fetch }) {
   return { ok: false, status: res.status, detail };
 }
 
-async function lockEngine({ apiUrl, secret, fetchImpl = fetch, timeoutMs = 3000 }) {
+async function lockEngine({ apiUrl, secret, fetchImpl, timeoutMs = 3000 }) {
   try {
-    const res = await fetchImpl(`${apiUrl}/api/v1/system/protection/lock`, {
-      method: 'POST', headers: { 'X-StarkLLM-Internal': unlockToken(secret) }, signal: AbortSignal.timeout(timeoutMs)
-    });
+    const res = await appRequest({ apiUrl, secret, path: '/api/v1/system/protection/lock', fetchImpl, timeoutMs });
     return { ok: res.ok };
   } catch (e) {
     return { ok: false, error: e.message };
@@ -318,5 +381,5 @@ async function lockEngine({ apiUrl, secret, fetchImpl = fetch, timeoutMs = 3000 
 module.exports = {
   lockEngine,
   MIN_PASSPHRASE, DataKeyManager, DataKeyError, createSafeStorageKeyStore, createMemoryKeyStore,
-  formatRecoveryKey, parseRecoveryKey, unlockToken, deliverKey, KEY_BYTES
+  formatRecoveryKey, parseRecoveryKey, deliverKey, KEY_BYTES
 };

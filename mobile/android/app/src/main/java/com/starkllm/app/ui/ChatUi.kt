@@ -119,6 +119,7 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
+import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
@@ -335,7 +336,7 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
                 Text(stringResource(if (state.deadlines == null) R.string.loading else R.string.no_deadlines), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
             }
-            open.forEach { d -> DeadlineRow(d) }
+            open.forEach { d -> DeadlineRow(d, state.calendar) }
         }
     }
 }
@@ -345,16 +346,18 @@ private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
  * The amount is never cut: a long sender gives way (ends with "…") before it.
  */
 @Composable
-private fun DeadlineRow(d: Deadline) {
+private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     val color = stateColor(d)
-    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale) { Dates.deadline(d.date, locale) } }
+    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale, calendar) { Dates.deadline(d.date, locale, calendar) } }
     val rel = relativeText(d)
+    // two dates (another calendar and the letter's own) and how urgent it is may need a second line
+    val longDate = calendar.of(LocalConfiguration.current.locales[0]) != CalendarChoice.GREGORY
     val who = d.sender ?: d.title ?: d.filename
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 7.dp).size(8.dp).clip(CircleShape).background(color))
         Column(Modifier.padding(start = 8.dp)) {
             Text(if (rel.isEmpty()) date else "$date · $rel", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("deadline-when"))
+                color = color, maxLines = if (longDate) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("deadline-when"))
             if (who != null || d.amount != null) {
                 Row {
                     if (who != null) Text(who, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,

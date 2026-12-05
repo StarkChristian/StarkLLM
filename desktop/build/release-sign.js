@@ -23,6 +23,7 @@ const { makeTestCert } = require('./make-test-cert');
 const { refreshUpdateInfo } = require('./refresh-update-info');
 const { checkTree } = require('./check-signed');
 const { checkPublisher } = require('./check-publisher');
+const { pendingTexts } = require('./check-texts');
 
 const root = path.join(__dirname, '..');
 
@@ -61,6 +62,8 @@ async function main() {
   step(0, `Preflight (${mode}, version ${pkg.version})`);
   if (mode === 'certum') {
     if (process.platform !== 'win32') throw new Error('STARKLLM_SIGN=certum needs Windows with SimplySign Desktop');
+    const pending = pendingTexts(path.join(root, '..'));
+    if (pending.length) throw new Error(`texts are still to be decided, so nothing is signed for a release:\n  ${pending.join('\n  ')}`);
     if (!names.length) throw new Error('publisherName is not set in package.json. Run: node build/check-publisher.js --from-store <thumbprint>, put the line into package.json, build the unsigned app folder again.');
     sign.signArgs('certum', 'x.exe'); // validates the thumbprint / subject settings
     sig.signtoolPath();
