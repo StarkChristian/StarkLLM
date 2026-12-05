@@ -92,7 +92,8 @@
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>
     <string name="action_backup_failed">Bilgisayardaki yedekleme olmadı. Bilgisayarda Ayarlar &gt; Yedekleme\'ye bakın.</string>
-    <string name="action_offline_done">Bilgisayardaki StarkLLM şimdi tamamen çevrimdışı. Bilgisayarda geri açtığınızda telefon yeniden ulaşabilir.</string>
+    <string name="action_offline_started">Bilgisayar StarkLLM\'i tamamen çevrimdışı yapıyor. Lütfen bilgisayarda kontrol edin.</string>
+    <string name="action_offline_failed">Bilgisayardaki StarkLLM çevrimdışı yapılamadı. Bilgisayarda Ayarlar &gt; Gizlilik ve ağ bölümüne bakın.</string>
     <string name="state_overdue">Gecikmiş</string>
     <string name="state_today">Bugün</string>
     <string name="state_soon">Bu hafta</string>
@@ -157,6 +158,12 @@
     <string name="theme_matrix">Matrix Kodu</string>
     <string name="theme_stars">Yıldızlı Gece</string>
     <string name="theme_system">Otomatik</string>
+    <string name="calendar">Takvim</string>
+    <string name="calendar_auto">Otomatik, dile göre</string>
+    <string name="calendar_gregory">Miladi</string>
+    <string name="calendar_persian">Hicri şemsi (İran, Afganistan)</string>
+    <string name="calendar_islamic">Hicri kameri</string>
+    <string name="calendar_hint">StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır.</string>
     <string name="appearance">Görünüm</string>
     <string name="nav_guide">Yardım ve rehber</string>
     <string name="lucy">StarkLLM robotu Lucy</string>

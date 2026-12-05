@@ -1,7 +1,8 @@
 // §53: the reading languages of Settings › Reading photos and scans are named in the UI language.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ocrLanguageName, TESSERACT_LANGUAGES } from '../src/utils/ocrLanguages.js';
+import fs from 'node:fs';
+import { ocrLanguageName, TESSERACT_LANGUAGES, ocrFailure, ocrFailureDetail } from '../src/utils/ocrLanguages.js';
 
 test('a Tesseract code is named by the browser in the UI language', () => {
   assert.equal(ocrLanguageName('nld', 'de'), 'Niederländisch');
@@ -22,4 +23,28 @@ test('every language the engine offers has a tag (backend/app/services/ocr_langu
     'hin', 'ben', 'urd', 'ind', 'msa', 'vie', 'tha', 'jpn', 'kor', 'chi_sim', 'chi_tra']) {
     assert.ok(TESSERACT_LANGUAGES[code], code);
   }
+});
+
+test('every way a click on the page can fail has its own text', () => {
+  assert.equal(ocrFailure(403, 'Only the administrator of this StarkLLM can add languages.', true), 'admin');
+  assert.equal(ocrFailure(409, 'Fully offline mode is on: turn it off ...', true), 'offline');
+  assert.equal(ocrFailure(409, 'Text recognition (Tesseract) is not available on this installation.', true), 'no_ocr');
+  assert.equal(ocrFailure(409, 'Not installed yet: fas. Download the language first.', false), 'not_installed');
+  assert.equal(ocrFailure(502, 'The language pack could not be downloaded (x). Check the internet connection and try again.', true), 'download');
+  assert.equal(ocrFailure(0, undefined, true), 'unreachable');
+  assert.equal(ocrFailure(500, undefined, true), 'other');
+});
+
+test('the reason of a failed download is shown without the English sentence around it', () => {
+  assert.equal(ocrFailureDetail('The language pack could not be downloaded (read timed out (120 s)). Check the internet connection and try again.'), 'read timed out (120 s)');
+  assert.equal(ocrFailureDetail('This language is not offered.'), 'This language is not offered.');
+  assert.equal(ocrFailureDetail([{ msg: 'Field required' }]), 'Field required');
+  assert.equal(ocrFailureDetail(undefined), '');
+});
+
+test('the page shows a failure next to its button and tells other accounts before they click', () => {
+  const src = fs.readFileSync(new URL('../src/components/OcrSettings.jsx', import.meta.url), 'utf8');
+  assert.match(src, /lang\.code === failure\?\.key && <p [^>]*role="alert"/);
+  assert.match(src, /failure\?\.key === 'save' && <p [^>]*role="alert"/);
+  assert.match(src, /can_manage !== false/);
 });

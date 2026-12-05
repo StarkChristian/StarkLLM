@@ -108,7 +108,7 @@ function windowFor(need, maxSize) {
 
 /**
  * deps.post(url, init) -> fetch-like response (through the network layer); deps.ollamaUrl; deps.hardwareFile: path of
- * <data>/hardware.json; deps.env; deps.now. Returns { maxContext(model), numCtx(model, messages, tools) }.
+ * <data>/hardware.json; deps.env; deps.now. Returns { maxContext(model), numCtx(model, messages, tools, numPredict) }.
  */
 function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, now = () => Date.now() }) {
   const cache = new Map();
@@ -147,9 +147,9 @@ function createContextSizer({ post, ollamaUrl, hardwareFile, env = process.env, 
     cache.set(model, { size, at: now(), ttl });
     return size;
   }
-  async function numCtx(model, messages, tools) {
+  async function numCtx(model, messages, tools, numPredict) {
     const max = await maxContext(model);
-    const size = Math.max(windowFor(neededWindow(messages, tools), max), Math.min(used.get(model) || 0, max));
+    const size = Math.max(windowFor(neededWindow(messages, tools, numPredict), max), Math.min(used.get(model) || 0, max));
     used.set(model, size);
     return size;
   }

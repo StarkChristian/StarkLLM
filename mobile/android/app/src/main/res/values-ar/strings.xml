@@ -92,7 +92,8 @@
     <string name="dictation_empty">لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث.</string>
     <string name="action_backup_done">اكتمل النسخ الاحتياطي على الكمبيوتر وتم اختباره.</string>
     <string name="action_backup_failed">لم ينجح النسخ الاحتياطي على الكمبيوتر. راجع الإعدادات &gt; النسخ الاحتياطي على الكمبيوتر.</string>
-    <string name="action_offline_done">أصبح StarkLLM على الكمبيوتر الآن في وضع دون اتصال بالكامل. يمكن للهاتف الوصول إليه مجددًا عندما تعيد تشغيل الاتصال على الكمبيوتر.</string>
+    <string name="action_offline_started">يحوّل الكمبيوتر StarkLLM إلى وضع دون اتصال بالكامل. يُرجى التحقق من ذلك على الكمبيوتر.</string>
+    <string name="action_offline_failed">لم يتحول StarkLLM على الكمبيوتر إلى وضع دون اتصال. راجع الإعدادات &gt; الخصوصية والشبكة على الكمبيوتر.</string>
     <string name="state_overdue">متأخر</string>
     <string name="state_today">اليوم</string>
     <string name="state_soon">هذا الأسبوع</string>
@@ -157,6 +158,12 @@
     <string name="theme_matrix">كود ماتريكس</string>
     <string name="theme_stars">ليلة مرصّعة بالنجوم</string>
     <string name="theme_system">تلقائي</string>
+    <string name="calendar">التقويم</string>
+    <string name="calendar_auto">تلقائي حسب اللغة</string>
+    <string name="calendar_gregory">الميلادي</string>
+    <string name="calendar_persian">الهجري الشمسي (إيران وأفغانستان)</string>
+    <string name="calendar_islamic">الهجري القمري</string>
+    <string name="calendar_hint">تقويم التواريخ التي يكتبها StarkLLM. تبقى لغتك ومستنداتك كما هي.</string>
     <string name="appearance">المظهر</string>
     <string name="nav_guide">المساعدة والدليل</string>
     <string name="lucy">Lucy، روبوت StarkLLM</string>

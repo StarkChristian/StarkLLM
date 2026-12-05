@@ -154,7 +154,7 @@ export function paragraphDirections(md, uiDir = pageDirection) {
 
 const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December'
   + '|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec';
-const EXTENSIONS = 'pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|txt|md|csv|tsv|json|xml|ya?ml|html?|epub|eml|msg|png|jpe?g|gif'
+export const EXTENSIONS = 'pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|txt|md|csv|tsv|json|xml|ya?ml|html?|epub|eml|msg|png|jpe?g|gif'
   + '|webp|bmp|tiff?|heic|svg|mp3|mp4|m4a|wav|ogg|webm|mov|zip|7z|rar|tar|gz|exe|msi|ps1|bat|cmd|sh|py|m?js|jsx|tsx?'
   + '|css|log|ini|cfg|conf|toml|sql|db|ics|vcf';
 const CURRENCIES = 'EUR|USD|GBP|CHF|TRY|JPY|CNY|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|INR|BRL|MXN|IRR|IRT|AED|SAR|EGP|QAR|KWD';

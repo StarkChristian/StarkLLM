@@ -1,58 +1,64 @@
+/* the same card as the others of the start page */
 .widget {
-  /* one surface in the theme's colours: the fixed dark gradient and the gold glow in the top corner made the card
-     two-toned, and looked out of place on light and pattern themes */
-  background: var(--bg-card);
+  background: var(--grad-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: 24px;
-  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  position: relative;
-  overflow: hidden;
-  height: 100%;
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--text-secondary);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.icon { color: var(--accent-bright); }
+.title { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+@container (min-width: 380px) {
+  .body { flex-direction: row; gap: 28px; text-align: start; }
 }
 
-.icon {
-  color: var(--accent-bright);
-}
+.face { width: 148px; height: 148px; flex: none; }
+.dial { fill: none; stroke: var(--border-color); stroke-width: 3; }
+.seconds { fill: none; stroke: var(--accent-bright); stroke-width: 3; stroke-linecap: round; }
+.tick, .tickMain { stroke: var(--text-secondary); stroke-linecap: round; }
+.tick { stroke-width: 1.2; opacity: 0.6; }
+.tickMain { stroke-width: 2.2; }
+.hour, .minute { stroke: var(--text-primary); stroke-linecap: round; }
+.hour { stroke-width: 4.6; }
+.minute { stroke-width: 2.8; }
+.hub { fill: var(--accent-bright); }
 
-.title {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
+.text { min-width: 0; }
 .timeDisplay {
-  font-size: 2.2rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 2.9rem;
+  line-height: 1.05;
+  font-weight: 300;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  /* one colour: the white-to-gold gradient made the hours white and the seconds gold, and the white part was
-     hard to read on light themes */
 }
-
-.dateDisplay {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.calIcon {
-  color: var(--accent-bright);
-}
+.colon { padding: 0 1px; opacity: 0.55; }
+.sec { margin-left: 7px; font-size: 1.1rem; font-weight: 500; letter-spacing: 0; color: var(--accent-bright); }
+.weekday { margin-top: 10px; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.dateDisplay { margin-top: 2px; font-size: var(--text-sm); color: var(--text-secondary); }
