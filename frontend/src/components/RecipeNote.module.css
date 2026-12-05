@@ -1,0 +1,13 @@
+.note { margin-top: 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font-size: 0.78rem; color: var(--text-secondary); }
+.summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; cursor: pointer; list-style-position: inside; }
+.summary:focus-visible { outline: 2px solid var(--accent-bright); outline-offset: 2px; }
+.short { color: var(--text-muted); }
+.body { display: flex; flex-direction: column; gap: 4px; padding: 4px 12px 10px; border-top: 1px solid var(--border-subtle); }
+.line { margin: 0; overflow-wrap: anywhere; }
+.numbers { margin: 0; padding-inline-start: 18px; }
+.numbers ul { margin: 2px 0; padding-inline-start: 16px; }
+.value { font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.failed { color: var(--warning, #f59e0b); }
+.progress { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; }
+.progress textarea { width: 100%; font-size: 0.78rem; resize: vertical; }
+.progressLabel { font-weight: 600; }

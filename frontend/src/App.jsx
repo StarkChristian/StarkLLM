@@ -15,6 +15,7 @@ import DialogBox from './components/DialogBox';
 import DocumentManager from './components/DocumentManager';
 import MemoryManager from './components/MemoryManager';
 import { parseMemoryHeader, memorySources } from './utils/memory';
+import { parseRecipeHeader, recipeInfo } from './utils/recipes';
 import GlobalSearch from './components/GlobalSearch';
 import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
@@ -440,6 +441,7 @@ export default function App() {
                 webSources: m.sources.web || [],
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
+                recipe: recipeInfo(m.sources.recipe),
               } : m))
           : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
       ));
@@ -1169,6 +1171,8 @@ export default function App() {
       const cloudHostHeader = response.headers.get('X-Cloud-Provider') || null;
       const sourcesModeHeader = response.headers.get('X-Sources-Mode') || null;
       const memoryUsed = parseMemoryHeader(response.headers.get('X-Memory-Sources'));
+      // an answer that used a recipe of the workspace shows what it read (components/RecipeNote.jsx)
+      const recipeUsed = parseRecipeHeader(response.headers.get('X-Recipe'));
       let docWarnings = [];
       try { docWarnings = JSON.parse(decodeURIComponent(response.headers.get('X-Doc-Warnings') || '%5B%5D')); } catch { docWarnings = []; }
 
@@ -1209,6 +1213,7 @@ export default function App() {
             webSources: webSourcesData,
             cloudHost: cloudHostHeader,
             memorySources: memoryUsed,
+            recipe: recipeUsed,
             warnings: docWarnings
           };
           return msgs;

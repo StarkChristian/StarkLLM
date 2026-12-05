@@ -248,6 +248,21 @@ class KnowledgeBaseDocument(Base):
 # folder, Downloads\Letters) go into the inbox of a workspace (services/watch_service.py). Separate from the
 # knowledge base folders: those are searched where they are, these are imported like an upload.
 # ---------------------------------------------------------------------------
+class WorkspaceRecipeFile(Base):
+    """One recipe file of a workspace (services/recipes.py): kind is map (STARK.md), guide (GUIDE.md), step
+    (steps/<name>.md) or progress (PROGRESS.md). active 0: a file of an imported hand-over that waits until the user
+    has read and accepted it; nothing uses it before."""
+    __tablename__ = "workspace_recipe_files"
+
+    id           = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(Integer, ForeignKey("workspaces.id", ondelete="CASCADE"), nullable=False, index=True)
+    kind         = Column(String, nullable=False)
+    name         = Column(String, default="", nullable=False)   # the name of a step file, "" for the others
+    content      = Column(ProtectedText("workspace_recipe_files.content"), nullable=True)
+    active       = Column(Integer, default=1, nullable=False)
+    updated_at   = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
 class WatchedFolder(Base):
     __tablename__ = "watched_folders"
 

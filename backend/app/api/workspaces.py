@@ -71,6 +71,8 @@ def delete_workspace_completely(db: Session, ws: models.Workspace):
     chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)   # its text leaves the index files at the next start
     later = _purge_workspace_data(db, ws, ws.user_id)
     household.purge(db, ws)
+    from app.services import recipes
+    recipes.purge(db, ws.id)
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id).delete(synchronize_session=False)
     db.delete(ws)
     db.commit()

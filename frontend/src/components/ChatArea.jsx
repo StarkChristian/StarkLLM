@@ -32,6 +32,7 @@ import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { openSideQuestions } from '../utils/sideQuestion';
 import BrandLogo from './BrandLogo';
+import RecipeNote from './RecipeNote';
 
 // the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
 // "tax-…-09.pdf" was shown as "tax--09")
@@ -442,6 +443,9 @@ const ChatMessageRenderer = React.memo(({
                     })
                   )}
                 </div>
+              )}
+              {msg.role === 'assistant' && msg.recipe && (
+                <RecipeNote recipe={msg.recipe} workspaceId={workspaceId} token={token} />
               )}
             </>
           )
