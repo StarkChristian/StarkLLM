@@ -9,6 +9,10 @@ on:
       - "relay/**"
       - "desktop/phonelink.js"
       - "desktop/phone-relay.js"
+      # the desktop's answer-direction rule, which StarkCore ports and checks against these shared cases
+      - "frontend/src/utils/answerBidi.js"
+      - "frontend/src/utils/bidi.js"
+      - "frontend/tests/fixtures/answerDirection*"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]
