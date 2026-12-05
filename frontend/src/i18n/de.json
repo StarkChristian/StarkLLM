@@ -2179,6 +2179,7 @@
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie). Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von dieser Seite.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Vertraulich: StarkLLM kopiert nichts in die Zwischenablage. Markieren Sie den Text und kopieren Sie ihn selbst, wenn Sie ihn brauchen.",
   "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus.",
+  "This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.": "Dieser Schritt ist für Sie: „{label}“. Bedingungen anzunehmen oder eine Einwilligung zu geben ist Ihre eigene Entscheidung, deshalb setzt StarkLLM dieses Häkchen nicht. Wenn Sie einverstanden sind, setzen Sie es selbst im StarkLLM-Browserfenster und drücken Sie dann auf Weiter.",
   "Ask about this": "Dazu fragen",
   "Side question": "Nebenfrage",
   "Side questions": "Nebenfragen",
