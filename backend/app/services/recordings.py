@@ -105,10 +105,38 @@ def transcribe(path: str, language: Optional[str] = None, model=None) -> Dict:
     return _transcribe_with(voice_service.model, path, language, "base")
 
 
+def check_length(path: str, seconds: float, message: str) -> None:
+    """Raises RecordingError for a recording longer than that, before anything of it is decoded (a small file can hold
+    days). Read from its packets: the length a file states can be missing. What cannot be read here the decoder says."""
+    import av
+    total, last = 0.0, 0.0
+    try:
+        container = av.open(path, mode="r")
+    except Exception:
+        return
+    with container:
+        stream = next(iter(container.streams.audio), None)
+        if stream is None:
+            return
+        try:
+            for packet in container.demux(stream):
+                base = float(packet.time_base or 0)
+                total += float(packet.duration or 0) * base
+                if packet.pts is not None:
+                    last = max(last, float(packet.pts) * base)
+                if max(total, last) > seconds:
+                    raise RecordingError(message)
+        except RecordingError:
+            raise
+        except Exception:
+            return
+
+
 def _transcribe_with(model, path: str, language: Optional[str], name: str) -> Dict:
     if model is None:
         raise RecordingError("The speech model is not available on this PC (it is downloaded once, while online).")
     code = (language or "").lower().split("-")[0] or None
+    check_length(path, MAX_HOURS * 3600, f"The recording is longer than {MAX_HOURS} hours.")
     # the voice activity filter skips silence: faster, and no invented words in quiet parts
     segments, info = model.transcribe(path, beam_size=5, language=code, vad_filter=True)
     duration = float(getattr(info, "duration", 0) or 0)

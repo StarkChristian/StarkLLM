@@ -42,6 +42,7 @@ offline" switch does to it. Feature = the key shown in the list.
 | D13 | Terminal of tasks ([web-tasks.md](web-tasks.md#terminal-help-with-code-in-a-project-folder)) | none by StarkLLM itself; a command the user allowed may connect (for example `npm install`, `git push`) | only with a project folder the user chose and a yes for each command (a few looking commands run without asking) | commands run as programs of the user, **not** through StarkLLM's network layer, so they are not in the network log | yes: per command; Stop | **off** | commands that use the internet are refused; the folder can still be used | (not recorded) |
 | D14 | Phones away from home ([phone-away.md](phone-away.md)) | the StarkLLM relay (`relay.starkllm.com`, WebSocket) | only while "Phones away from home" is on in Settings › Phone and at least one phone is allowed away from home | the relay introduces a paired phone to this PC and passes the bytes on; the TLS stays between the phone and this PC (certificate pinned at pairing), so the relay sees encrypted bytes only, no content and no device token | yes: the switch, and per phone | **off** | the relay connection is closed | `phone_relay` (out), `phone_link` from "StarkLLM relay" (in) |
 | D14b | Phones away from home, directly ([phone-away.md](phone-away.md#direct-connection-option-15)) | a paired phone itself: over IPv6 this PC connects to the phone's address and port for up to 8 seconds while the phone connects to this PC (the outgoing attempt opens the home router's firewall for exactly that phone); or the phone connects to the router port of D14c | only while "Phones away from home" and "Try a direct connection first" are on and the phone is allowed away from home; the phone asks for it through its connection over the relay | a faster way without the relay; the relay stays the fallback. Before TLS the phone shows a key that is valid for 15 minutes and this phone only (HMAC, a nonce counts once); then the same TLS with the pinned certificate, device token and rules as at home. The log names "paired phone (direct)", not the phone's address | yes: the switch, and per phone | on with "away from home" (it opens no port by itself) | refused, keys dropped | `phone_direct` (in and out) |
+| D12b | Local tools in the StarkLLM browser window ([web-tasks.md](web-tasks.md)) | only the address on this PC the user typed (for example `http://127.0.0.1:5678`): `127.x.x.x`, `[::1]` or `localhost` with its port; never the home network or the internet | only after the user typed the address in Settings > Privacy & network and said yes in a dialog of the app; a task works there only when its text names the address | the user's own tool on this PC is opened in a tab of its own with its own storage; that tab reaches nothing else, and pages of the internet cannot reach the tool | yes: Remove in Settings; a yes before every click that runs, activates, deletes or sends | **off** (empty list) | not opened | `web_task_local` |
 | D14c | Router port for phones (UPnP / NAT-PMP) | the router of the home network only (the address that answered the UPnP discovery, a home-network address; or x.y.z.1 for NAT-PMP). The SOAP requests name the XML namespaces `schemas.xmlsoap.org`, which are never contacted | only after the user turned on "Open a port on the router" | the router forwards one TCP port to StarkLLM (lease one hour, renewed while on); behind it only phones with a valid key get an answer, everything else is closed without a word. Removed when the setting goes off, the phone link stops, StarkLLM quits or goes fully offline | yes | **off** | not asked; an existing port is removed | `port_mapping` |
 | D14 | Tool servers (MCP) the user added (Settings › Tools; `desktop/mcp.js`, docs/roadmap-2026-12.md R6) | a server on this PC only: a program StarkLLM starts, or `127.0.0.1` / `localhost` (calls to an address are in the network log as `mcp`) | only servers the user added; each tool off until turned on; each call after a yes in the chat | the program is the user's own choice and runs with the user's rights: what it connects to itself is **not** controlled by StarkLLM (the Settings page says so); it gets no secrets from StarkLLM's environment | yes: per tool and per call; Stop; Remove | **off** | servers are stopped and do not start | `mcp` |
 | D15 | Installing a connection (Settings › Connections, [connections.md](connections.md); `desktop/connections.js`, `desktop/runtimes.js`) | npm packages: `registry.npmjs.org`; Python packages: `pypi.org` and `files.pythonhosted.org`; the Python that uv manages: `github.com` (astral-sh/python-build-standalone releases) and the release file host it redirects to | only after the user pressed Install on a catalog entry or a `.mcpb` bundle (Python bundles need Python once); the DaVinci Resolve helper downloads its Python packages from PyPI during its one-time setup | install the pinned package version into StarkLLM's own folder with the bundled uv or Node; no install scripts of npm packages run (`--ignore-scripts`) | yes, every time | **off** | refused before anything is started; the page says why | `connection_install` |
@@ -103,8 +104,9 @@ Any new online feature must use `app/core/netguard.py` (the backend test then co
    administrator of this StarkLLM, or the account that turned "Fully offline" on, can turn it off." When it came from
    `STARKLLM_OFFLINE=1` or the desktop app (no account), only the administrator or the desktop app turn it off. The
    switch of the desktop app (Settings in the app, tray menu) always sets both the app and the engine
-   (`PUT /api/v1/privacy/offline/desktop` with the same `X-Desktop-Key` as the desktop session): the person at the app
-   owns the PC. If the engine cannot be reached, the app says so; turning it on still takes effect in the app at once,
+   (`PUT /api/v1/privacy/offline/desktop`, and `PUT /api/v1/privacy/level/desktop` for the privacy switch, as a request
+   that only the desktop app of this installation can make, like its sign-in at the engine: `desktop/engine-trust.js`,
+   `backend/app/core/app_auth.py`): the person at the app owns the PC. If the engine cannot be reached, the app says so; turning it on still takes effect in the app at once,
    and turning it off is allowed in the app so that a first start that chose "offline" can still download the engine.
 
 Limits, honestly: the guard cannot stop a client that is written in another language and does not go through
@@ -112,3 +114,33 @@ Limits, honestly: the guard cannot stop a client that is written in another lang
 it cannot control other programs (Ollama, Docker, Windows). The proof that the engine itself makes no connection is the
 run without a network in [verify-privacy.md](verify-privacy.md): for the installed engine a firewall rule for its own
 `python.exe`, for the source code `docker run --network none`, which the test suite also does.
+
+## The privacy switch: Connected, Offline, Confidential
+
+The top bar of the app shows one switch with three levels, on every page; Settings › Privacy & network shows the same
+switch and a table of what each level blocks. It is the "Fully offline" switch with one more step, not a second
+mechanism: one state, kept in the profile of the desktop app (`privacy.json`) and in the engine (`data/privacy.json`),
+enforced by the network layers (`desktop/netguard.js`, `backend/app/core/netguard.py`), not only by the page.
+
+| | Connected | Offline | Confidential |
+|---|---|---|---|
+| Chat, documents, search, the AI model on this PC | yes | yes | yes |
+| Web search, imports from the web | yes, when turned on | no | no |
+| Web tasks (StarkLLM browser window) | yes | no | no |
+| Updates and downloads (models, languages, engine) | yes | no | no |
+| Online AI providers, cloud models | yes, when set up | no | no |
+| Letters from e-mail, live prices | yes, when turned on | no | no |
+| Phone link (home network, relay, direct) | yes, when turned on | no | no |
+| Tool servers (MCP), installing connections | yes | no | no |
+| Tasks in a project folder (terminal) | yes | yes (no command that uses the internet) | no |
+| The app's copy buttons (clipboard) | yes | yes | no |
+
+* **Offline** is "Fully offline" as described above: every connection that would leave this PC is refused and listed
+  as blocked.
+* **Confidential** is Offline, and the desktop app also starts no task in a project folder and refuses its own page
+  the permission to write to the clipboard (Windows can carry the clipboard to other devices). Selecting text and
+  copying it yourself still works: that is your action, not the app's.
+* A more private level is set at once. A less private level asks first, in the page and in the tray menu. In a
+  browser (several accounts), a less private level is for the administrator or the account that left "Connected".
+* The level survives a restart. When the app and the engine disagree, the more private one wins.
+* StarkLLM sends no usage data (telemetry) at any level.

@@ -58,6 +58,13 @@ export function formProblem(form, { needPassword }) {
   return null;
 }
 
+// A saved password is never sent to another server: when the server changes, it is typed again.
+export function serverChanged(form, acc) {
+  if (!acc) return false;
+  return String(form.host || '').trim().toLowerCase() !== String(acc.host || '').toLowerCase()
+    || Number(form.port) !== Number(acc.port) || form.security !== acc.security;
+}
+
 // Switching the encryption moves a standard port along; a port the user typed stays.
 export function portFor(security, currentPort) {
   const standard = Object.values(SECURITY_PORTS);

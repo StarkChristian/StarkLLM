@@ -443,3 +443,39 @@ test('the router port is removed when StarkLLM quits or goes fully offline', asy
   assert.strictEqual(mapper.unmapped, 2);
   assert.strictEqual(link.status().direct.active, false);
 });
+
+test('the router port turned off while the router is asked, or during a renewal: nothing stays open', async () => {
+  const open = new Set();
+  let n = 0;
+  let hold = null;
+  const natpmpImpl = async (_gw, req) => {
+    const out = Buffer.alloc(16);
+    if (req.length === 2) { out[1] = 128; Buffer.from([84, 130, 12, 7]).copy(out, 8); return out; }
+    if (req.readUInt32BE(8) === 0) { open.clear(); return out; }
+    if (hold) await hold;
+    n += 1;
+    open.add(n);
+    out[1] = 130; out.writeUInt16BE(47700, 10);
+    return out;
+  };
+  const timers = [];
+  const m = createPortMapper({ guard: createGuard({ dir: null }), discoverImpl: async () => null, natpmpImpl,
+    interfaces: () => ({ eth: [{ family: 'IPv4', internal: false, address: '192.168.1.5', netmask: '255.255.255.0' }] }),
+    setTimer: (f) => { timers.push(f); return timers.length; }, clearTimer: () => {} });
+  let go;
+  hold = new Promise((r) => { go = r; });
+  const asked = m.map(47700);
+  await new Promise((r) => setImmediate(r));
+  await m.unmap();
+  go(); hold = null;
+  assert.deepStrictEqual(await asked, { error: 'off' });
+  assert.deepStrictEqual([open.size, m.state(), m.mapping()], [0, 'off', null]);
+  assert.strictEqual((await m.map(47700)).protocol, 'nat-pmp');
+  hold = new Promise((r) => { go = r; });
+  timers.at(-1)(); // the renewal
+  await new Promise((r) => setTimeout(r, 5));
+  await m.unmap();
+  go();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepStrictEqual([open.size, m.state(), m.mapping()], [0, 'off', null]);
+});

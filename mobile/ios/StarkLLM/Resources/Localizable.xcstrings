@@ -6981,7 +6981,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏StarkLLM %1$@ على الكمبيوتر"
+            "value": "‏StarkLLM %1$@‎ على الكمبيوتر"
           }
         },
         "de": {
@@ -7005,7 +7005,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏StarkLLM %1$@ روی رایانه"
+            "value": "‏StarkLLM %1$@‎ روی رایانه"
           }
         },
         "fr": {

@@ -10,12 +10,12 @@ import subprocess
 import tempfile
 import threading
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
 from app.core.config import settings
-from app.services import ocr_languages
+from app.services import ocr_languages, vault
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +28,14 @@ MIN_CONFIDENCE = 45.0
 PDF_DPI = 300
 MIN_LONG_SIDE = 2000
 MAX_LONG_SIDE = 4200
+# limits for files that come from strangers: a page of a PDF is drawn at most this large (pixels on the long side), and a
+# picture file has at most this many pages and pixels per page (A3 at 600 dpi has 70 million)
+MAX_RENDER = 6000
+# the contents decide what a picture is, not its name: only these (others start further programs or old decoders)
+READ_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP", "GIF")
+MAX_FRAMES = 500
+MAX_PIXELS = 178_956_970     # as Pillow's own limit
+FULL_PIXELS = 120_000_000     # a larger picture is read at half its size
 VISION_LONG_SIDE = 1600
 # Tilt of a hand-held photo that is straightened before reading (degrees).
 MAX_SKEW = 10
@@ -50,6 +58,10 @@ class OcrResult:
     @property
     def readable(self) -> bool:
         return len(self.text.strip()) >= MIN_TEXT_CHARS and self.confidence >= MIN_CONFIDENCE
+
+
+class PagesLeftOut(ValueError):
+    """The pages read so far are not all pages of the file; the message becomes part of its text."""
 
 
 @dataclass
@@ -223,25 +235,44 @@ class OcrService:
         best = max((coarse + a / 10 for a in range(-5, 6)), key=sharpness)
         return round(best, 1) if abs(best) >= MIN_SKEW else 0.0
 
-    def frames(self, path: str) -> List[Image.Image]:
-        """Every page of a picture file (a TIFF from a fax or scanner can have several)."""
-        with Image.open(path) as img:
-            return [frame.copy() for frame in ImageSequence.Iterator(img)]
+    def frames(self, path: str) -> Iterator[Image.Image]:
+        """Every page of a picture file (a TIFF from a fax or scanner can have several), one after the other: only the
+        page that is being read is in memory."""
+        with Image.open(path, formats=READ_FORMATS) as img:
+            for number, frame in enumerate(ImageSequence.Iterator(img)):
+                if number >= MAX_FRAMES:
+                    raise PagesLeftOut(f"[Only the first {MAX_FRAMES} pages of this picture were read.]")
+                if frame.width * frame.height > MAX_PIXELS:
+                    if number:
+                        raise PagesLeftOut(f"[Only the first {number} pages of this picture were read, the next one is too large.]")
+                    raise ValueError("The picture is too large.")
+                if frame.width * frame.height > FULL_PIXELS:
+                    yield (frame if frame.mode in ("L", "RGB") else frame.convert("L" if frame.mode == "1" else "RGB")).reduce(2)
+                else:
+                    yield frame.copy()
 
     # ---------------------------------------------------------------- used by the indexers
 
     def text_of_picture(self, path: str, vision_prompt: Optional[str] = None) -> List[PageText]:
         """Text of every page of a photo or scanned picture: OCR, or the vision model when OCR finds nothing."""
         pages = []
-        for number, frame in enumerate(self.frames(path)):
-            page = self._text_of_frame(frame, number, vision_prompt, f"{os.path.basename(path)} page {number + 1}")
-            if page:
-                pages.append(page)
+        number = 0
+        try:
+            for number, frame in enumerate(self.frames(path)):
+                page = self._text_of_frame(frame, number, vision_prompt, f"{os.path.basename(path)} page {number + 1}")
+                if page:
+                    pages.append(page)
+        except PagesLeftOut as e:     # what was read stays, and the document says that something is missing
+            pages.append(PageText(text=str(e), method="ocr", page=number + 1))
         return pages
 
     def text_of_scanned_pdf_page(self, page, page_num: int, vision_prompt: str = SCANNED_PAGE_PROMPT) -> Optional[PageText]:
         """Text of a PDF page that has no text layer (a scan)."""
-        return self._text_of_frame(page.image(PDF_DPI), page_num, vision_prompt, f"page {page_num + 1}")
+        if page.blank():
+            return None     # nothing is drawn on it: not worth a picture (a small file can have very many such pages)
+        if not page.may_scan():
+            return page.scan_note()
+        return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, vision_prompt, f"page {page_num + 1}")
 
     def _text_of_frame(self, img: Image.Image, number: int, vision_prompt: Optional[str], label: str) -> Optional[PageText]:
         if self.available:
@@ -265,7 +296,8 @@ class OcrService:
         img = ImageOps.exif_transpose(img).convert("RGB")
         if max(img.size) > VISION_LONG_SIDE:
             img.thumbnail((VISION_LONG_SIDE, VISION_LONG_SIDE), Image.LANCZOS)
-        fd, temp_path = tempfile.mkstemp(suffix=".png")
+        # StarkLLM's own scratch folder (emptied at each start), not the folder all programs share
+        fd, temp_path = tempfile.mkstemp(suffix=".png", dir=vault.temp_dir())
         os.close(fd)
         try:
             img.save(temp_path, format="PNG")

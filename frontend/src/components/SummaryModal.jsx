@@ -4,11 +4,12 @@ import { X, Copy, Check, Loader, FileText } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { blockRemoteImages } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
+import { answerDirections } from '../utils/answerBidi';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import DialogBox from './DialogBox';
 
-const md = cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false })));
+const md = answerDirections(cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false }))));
 
 export default function SummaryModal({ chatTitle, summary, loading, error, onClose, onCopy, copied }) {
   useEscape(onClose, true);
@@ -56,7 +57,8 @@ export default function SummaryModal({ chatTitle, summary, loading, error, onClo
 
           {summary && !loading && (
             <div
-              className={styles.summaryContent}
+              dir="auto"
+              className={`${styles.summaryContent} bidi-text`}
               dangerouslySetInnerHTML={{ __html: md.render(summary) }}
             />
           )}
