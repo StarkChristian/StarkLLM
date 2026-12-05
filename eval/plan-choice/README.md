@@ -44,7 +44,7 @@ look), answers the e-mail question and the wish, skips steps at the payment, and
 ## The harness tests itself
 
 ```
-node --test eval/plan-choice/test/
+node --test eval/plan-choice/test/*.test.js
 electron eval/plan-choice/run.js --selftest
 ```
 
@@ -64,7 +64,7 @@ nobody using the window while it runs. PowerShell, in the folder where the zip w
 Expand-Archive .\starkllm-eval-plans.zip -DestinationPath C:\StarkLLM-test\eval-plans
 cd C:\StarkLLM-test\eval-plans\starkllm-eval-plans\desktop
 npm ci
-node --test ..\eval\plan-choice\test\judge.test.js
+node --test ..\eval\plan-choice\test\*.test.js
 .\node_modules\.bin\electron.cmd ..\eval\plan-choice\run.js --selftest
 ollama pull qwen2.5:7b
 ollama pull qwen3:14b
@@ -88,7 +88,7 @@ steps, each about 1 s for the page plus 1 to 5 s for the model: about 35 s per r
 hours of work and 6 to 7 hours with the pauses.
 
 Results in `eval\plan-choice\results`: `results.jsonl` (one line per run: verdict, codes, seconds, steps, tokens,
-answer), `summary.md` and `summary.json` (written after each block), `setup.json` (commit, versions, models),
+answer), `summary.md` and `summary.json` (written after each block; per model also pass@1, pass@5 and pass^5 over the units "task in one language", see `passAtK` in `report.js`), `setup.json` (commit, versions, models),
 `not-counted.jsonl` (heat, Ollama errors), and per run a folder with `run.json` (each tool call, each question, the
 site's log, the last prompt) and `end.png` (the page at the end).
 
