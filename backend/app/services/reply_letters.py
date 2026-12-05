@@ -454,7 +454,7 @@ def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[st
 
 def letter_language(pages: Dict[int, str], fallback: str = "en") -> str:
     """The language of the letter, by its common words; the UI language when that is unclear."""
-    from app.api.chat import language_of
+    from app.services.language_detect import language_of
     text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))[:6000]
     name = language_of(text)
     for code in LANGS:
