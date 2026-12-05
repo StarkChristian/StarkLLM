@@ -2112,7 +2112,7 @@
   "The server did not finish its answer within {n} seconds.": "سرور پاسخ خود را در {n} ثانیه به پایان نرساند.",
   "The page redirects too often.": "صفحه بیش از حد به جای دیگر هدایت می‌کند.",
   "The page leads to an address that is not a web page.": "صفحه به نشانی‌ای می‌رسد که صفحهٔ وب نیست.",
-  "This model runs online, not on your PC. Questions from the phone are answered only by models on the PC. Choose another model.": "این مدل آنلاین کار می‌کند و روی رایانهٔ شما نیست. به پرسش‌های گوشی فقط مدل‌های روی رایانه پاسخ می‌دهند. مدل دیگری انتخاب کنید.",
+  "This model runs online, not on your PC. Questions from the phone are answered only by models on the PC. Choose another model.": "این مدل آنلاین کار می‌کند و روی رایانه شما نیست. به پرسش‌های گوشی فقط مدل‌های روی رایانه پاسخ می‌دهند. مدل دیگری انتخاب کنید.",
   "The backup could not be brought to this version. Nothing was changed.": "فایل پشتیبان را نمی‌شد با این نسخه سازگار کرد. چیزی تغییر نکرد.",
   "The backup was put in place, but the database could not be brought to this version. Restart StarkLLM.": "فایل پشتیبان جایگزین شد، ولی پایگاه داده را نمی‌شد با این نسخه سازگار کرد. StarkLLM را دوباره راه‌اندازی کنید.",
   "The database could not be brought to this version. Restart StarkLLM.": "پایگاه داده را نمی‌شد با این نسخه سازگار کرد. StarkLLM را دوباره راه‌اندازی کنید.",
