@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail, History } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
@@ -7,6 +7,8 @@ import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
+import AuditLogSettings from './AuditLogSettings';
+import { reportEvent } from '../utils/auditLog';
 import { useLucyVisible } from './Lucy';
 import { setHidden as setLucyHidden } from '../utils/lucy';
 import ProtectionSettings from './ProtectionSettings';
@@ -42,6 +44,7 @@ const SECTIONS = [
   { id: 'mcp',      label: t('Local Tools'),   icon: Terminal },
   { id: 'dev-api',  label: t('Other apps'), icon: Server },
   { id: 'privacy',  label: t('Privacy & network'), icon: ShieldCheck },
+  { id: 'activity', label: t('Activity log'), icon: History },
   { id: 'phone',    label: t('Phone'),          icon: Smartphone },
   { id: 'ui',       label: t('Appearance'),    icon: Palette },
   { id: 'language', label: t('Language & Locale'), icon: Globe },
@@ -174,6 +177,7 @@ print(response.choices[0].message.content)`;
   }, [token]);
 
   const saveInstructions = async () => {
+    reportEvent(token, 'settings_changed', 'custom_instructions');
     setInstructionsLoading(true);
     try {
       const res = await fetch('/api/v1/auth/instructions', {
@@ -237,6 +241,7 @@ print(response.choices[0].message.content)`;
   }, []);
 
   const saveModelSettings = async () => {
+    reportEvent(token, 'settings_changed', 'model');
     setModelLoading(true);
     try {
       localStorage.setItem('llm_provider', provider);
@@ -319,6 +324,7 @@ print(response.choices[0].message.content)`;
   }, [token]);
 
   const saveMcpSettings = async (override) => {
+    reportEvent(token, 'settings_changed', 'local_tools');
     setMcpLoading(true);
     const payload = {
       enabled: override && override.enabled !== undefined ? override.enabled : mcpEnabled,
@@ -363,6 +369,7 @@ print(response.choices[0].message.content)`;
   }, [token, activeWorkspace]);
 
   const saveWsSystemPrompt = async () => {
+    reportEvent(token, 'settings_changed', 'workspace_instructions');
     if (!activeWorkspace) return;
     setWsPromptLoading(true);
     try {
@@ -452,6 +459,7 @@ print(response.choices[0].message.content)`;
   };
 
   const saveRag = () => {
+    reportEvent(token, 'settings_changed', 'document_search');
     localStorage.setItem('rag_semantic_chunking', semanticChunking);
     localStorage.setItem('rag_hybrid_search', hybridSearch);
     localStorage.setItem('rag_query_rewriting', queryRewriting);
@@ -461,12 +469,14 @@ print(response.choices[0].message.content)`;
   };
 
   const saveKb = () => {
+    reportEvent(token, 'settings_changed', 'knowledge_base');
     localStorage.setItem('kb_auto_index', autoIndex);
     setKbSaved(true);
     setTimeout(() => setKbSaved(false), 2000);
   };
 
   const saveUi = () => {
+    reportEvent(token, 'settings_changed', 'appearance');
     localStorage.setItem('ui_font_size', fontSize);
     localStorage.setItem('ui_theme', theme);
     document.documentElement.style.fontSize =
@@ -1111,6 +1121,8 @@ print(response.choices[0].message.content)`;
           {/* ───── Privacy: fully offline switch and the list of connections ───── */}
           {shown === 'privacy' && <PrivacyPanel token={token} />}
 
+          {shown === 'activity' && <AuditLogSettings token={token} />}
+
           {shown === 'phone' && <PhoneSettings />}
 
           {/* ───── UI ───── */}
@@ -1237,7 +1249,7 @@ print(response.choices[0].message.content)`;
                     <div
                       key={lang.code}
                       className={`${styles.languageCard} ${isActive ? styles.languageCardActive : ''}`}
-                      onClick={() => setLanguage(lang.code)}
+                      onClick={() => { if (lang.code !== language()) reportEvent(token, 'settings_changed', `language.${lang.code}`); setLanguage(lang.code); }}
                     >
                       <div className={styles.languageHeaderRow}>
                         <div className={styles.languageTitleGroup}>

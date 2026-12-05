@@ -14,6 +14,7 @@ import re
 from typing import Optional, List
 from pydantic import BaseModel
 from app.services.rag_service import rag_service, HTMLTextExtractor
+from app.services import audit_log
 from app.services.llm_service import describe_indexing_error
 from app.core.config import settings
 from app.core import netguard
@@ -410,6 +411,7 @@ def upload_document(
             "duplicate": True,
         }
 
+    audit_log.record(current_user.id, "document_added", target=ext.lstrip(".") or "file", workspace_id=workspace_id)
     return {
         "id": doc.id,
         "filename": doc.filename,
@@ -504,6 +506,7 @@ def ingest_url(
 
     _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
+    audit_log.record(current_user.id, "document_added", actor="user", target="web", workspace_id=workspace_id)
     return {
         "id": doc.id,
         "filename": doc.filename,
@@ -576,6 +579,7 @@ def ingest_page(
 
     _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
+    audit_log.record(current_user.id, "document_added", actor="user", target="web_task_page", workspace_id=workspace_id)
     return {
         "id": doc.id,
         "filename": doc.filename,
@@ -717,6 +721,7 @@ def ingest_youtube(
 
     _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
+    audit_log.record(current_user.id, "document_added", actor="user", target="youtube", workspace_id=workspace_id)
     return {
         "id": doc.id,
         "filename": doc.filename,
@@ -931,6 +936,7 @@ def ingest_github(
 
     _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
+    audit_log.record(current_user.id, "document_added", actor="user", target="github", workspace_id=workspace_id)
     return {
         "id": doc.id,
         "filename": doc.filename,
@@ -1003,6 +1009,7 @@ def ingest_note(
 
     _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
+    audit_log.record(current_user.id, "document_added", actor="user", target="note", workspace_id=workspace_id)
     return {
         "id": doc.id,
         "filename": doc.filename,
@@ -1222,8 +1229,10 @@ async def delete_document(
 
     if ws.shared:
         household.log(db, ws.id, current_user.id, "document_deleted", detail=doc.filename)
+    kind = doc.file_type
     db.delete(doc)
     db.commit()
+    audit_log.record(current_user.id, "document_deleted", target=kind, workspace_id=workspace_id)
     return {"status": "deleted", "document_id": document_id}
 
 

@@ -904,6 +904,8 @@ def get_dates_calendar(
     today, items, dates = document_dates(db, current_user.id, past_days=0)
     _readable_or_503(index_state(items))
     body = dates_calendar(today, dates, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), lang)
+    from app.services import audit_log
+    audit_log.record(current_user.id, "export", target="dates_calendar")
     return Response(body, media_type="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": 'attachment; filename="StarkLLM-dates.ics"'})
 
@@ -1129,5 +1131,7 @@ def get_deadlines_calendar(
         name = "StarkLLM-deadlines.ics"
     chosen = [{**d, "kind": "incoming"} if d["incoming"] else d for d in chosen]  # its own word in the calendar
     body = deadlines_calendar(chosen, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), lang)
+    from app.services import audit_log
+    audit_log.record(current_user.id, "export", target="deadlines_calendar")
     return Response(body, media_type="text/calendar; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{name}"'})

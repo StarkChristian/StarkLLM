@@ -1041,6 +1041,8 @@ def record_web_task(
     db.add(models.Message(chat_id=chat_obj.id, role="assistant", content=answer,
                           sources=json.dumps({"web_task": True, "answer": req.answer.strip()[:4000]})))
     db.commit()
+    from app.services import audit_log
+    audit_log.record(current_user.id, "web_task_run", actor="ai", workspace_id=ws.id)   # no task, no address
     return {"chat_id": chat_obj.id}
 
 
@@ -1067,6 +1069,8 @@ def export_docx(req: ExportDocxRequest, current_user: models.User = Depends(get_
     data = chat_to_docx(req.title, [m.model_dump() for m in req.messages],
                         labels={k: str(v)[:80] for k, v in list(req.labels.items())[:10]}, date_text=req.date_text,
                         letter=req.letter, lang=req.lang)
+    from app.services import audit_log
+    audit_log.record(current_user.id, "export", target="reply_letter_docx" if req.letter else "chat_docx")
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
