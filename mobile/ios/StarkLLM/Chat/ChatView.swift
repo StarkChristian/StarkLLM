@@ -205,6 +205,8 @@ struct InputBar: View {
     @State private var dictation = DictationModel()
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -251,13 +253,15 @@ struct InputBar: View {
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: image).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34)
+            Image(systemName: image).font(.system(size: 17 * scale.value, weight: .bold)).foregroundStyle(.white)
+                .frame(width: 34 * scale.value, height: 34 * scale.value)
                 .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
-                .frame(width: 44, height: 44)
+                .frame(width: 44 * scale.value, height: 44 * scale.value)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
+        .accessibilityShowsLargeContentViewer { Image(systemName: image); Text(label) }
     }
 }
 
