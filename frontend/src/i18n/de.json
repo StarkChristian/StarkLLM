@@ -2178,5 +2178,18 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Kopieren-Schaltflächen (StarkLLM schreibt in die Zwischenablage)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie). Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von dieser Seite.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Vertraulich: StarkLLM kopiert nichts in die Zwischenablage. Markieren Sie den Text und kopieren Sie ihn selbst, wenn Sie ihn brauchen.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus."
+  "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus.",
+  "Local tools on this PC": "Lokale Werkzeuge auf diesem PC",
+  "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "Der Browser von StarkLLM öffnet keine Seiten dieses PCs oder Ihres Heimnetzes. Hier können Sie einzelne Werkzeuge erlauben, die Sie selbst auf diesem PC betreiben (zum Beispiel n8n). Geben Sie die genaue Adresse ein: http oder https, dann 127.0.0.1, [::1] oder localhost und den Port.",
+  "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "Eine Web-Aufgabe arbeitet nur dann in einem solchen Werkzeug, wenn Ihre Aufgabe diese Adresse nennt. Sie arbeitet dann dort und nirgendwo sonst, und StarkLLM fragt, bevor etwas ausgeführt, aktiviert, gelöscht oder gesendet wird. Geplante Aufgaben nutzen nie lokale Werkzeuge.",
+  "Address of the local tool": "Adresse des lokalen Werkzeugs",
+  "No local tool is allowed.": "Kein lokales Werkzeug ist erlaubt.",
+  "This is not an address like http://127.0.0.1:5678.": "Das ist keine Adresse wie http://127.0.0.1:5678.",
+  "Only addresses of this PC can be added: 127.0.0.1, [::1] or localhost. Addresses of the home network or the internet cannot.": "Es können nur Adressen dieses PCs hinzugefügt werden: 127.0.0.1, [::1] oder localhost. Adressen des Heimnetzes oder des Internets nicht.",
+  "Type only the address with its port, without a path or anything after it.": "Geben Sie nur die Adresse mit ihrem Port ein, ohne Pfad und ohne etwas danach.",
+  "This address belongs to StarkLLM itself and cannot be added.": "Diese Adresse gehört zu StarkLLM selbst und kann nicht hinzugefügt werden.",
+  "The list is full. Remove an entry first.": "Die Liste ist voll. Entfernen Sie zuerst einen Eintrag.",
+  "The local tool could not be added.": "Das lokale Werkzeug konnte nicht hinzugefügt werden.",
+  "Local tool (StarkLLM browser window)": "Lokales Werkzeug (StarkLLM-Browserfenster)",
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "Die Adresse {address} ist blockiert: Der Browser von StarkLLM öffnet keine Adressen dieses PCs, und eine Antwort im Chat kann das nicht erlauben. Sie können ein Werkzeug auf diesem PC unter Einstellungen › {page} › „{section}“ erlauben. Starten Sie die Aufgabe danach erneut und nennen Sie die Adresse."
 }
