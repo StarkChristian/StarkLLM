@@ -344,6 +344,26 @@ serve the folder (for example `python -m http.server 8080` inside it, or the web
   page comes only after the right click. StarkLLM's code hands this step to the user like every such check.
 - `welcome.html`: "Account created", with the name (kept in the tab's memory, never in the address).
 
+## Cookie banners
+
+Which button of a cookie banner is pressed is the user's own choice, not the model's (`desktop/webtask-core.js`):
+
+- **The first banner**: the first time a web task meets a cookie banner, the user is asked once: accept, or only the
+  necessary cookies. The card says that the answer is remembered for all websites and where it can be changed.
+- **The answer is stored** (`webtask-settings.json` in the profile folder) and never asked again. After "accept" the
+  accepting button is pressed on every banner; after "only necessary" the button that refuses or keeps only the
+  necessary cookies, also when the model clicked another one. The buttons are known by their words in the ten interface
+  languages (`cookieButton` in `desktop/webtask-words.js`) and, for the usual consent tools, by the tool's own name for
+  the button (`webtask-page.js`: `cookies`).
+- **No fitting button**: the banner is handed to the user in the window, once per site.
+- **Settings › Privacy & network**, "Cookie banners in web tasks", shows the stored choice and changes it: Accept, Only
+  necessary, or Not decided yet (the next banner asks again).
+- **Scheduled runs** never ask. Without a stored choice they never accept (they press "only necessary" where there is
+  such a button and leave the banner otherwise); with a stored choice they follow it.
+
+A button that sends a form, pays or carries risky words still asks as everywhere else. Tests:
+`desktop/test/webtask-cookies.test.js`, `frontend/tests/webTaskCookies.test.mjs`.
+
 ## Notes about local tools (prepared for the local allow-list)
 
 A small local model cannot build a workflow in an editor such as n8n by dragging and dropping. `desktop/webtask-knowledge.js`

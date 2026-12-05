@@ -126,6 +126,17 @@ export default function PrivacyPanel({ token }) {
     if (!bridge || !bridge.sites) return;
     bridge.sites().then((r) => setSiteRules((r && r.rules) || {})).catch(() => {});
   }, []);
+  // the user's stored choice for cookie banners in web tasks: 'accept', 'necessary', or '' while not decided
+  const [cookieChoice, setCookieChoice] = useState('');
+  useEffect(() => {
+    const bridge = webTaskBridge();
+    if (!bridge || !bridge.settings) return;
+    bridge.settings().then((r) => { if (r && typeof r.cookies === 'string') setCookieChoice(r.cookies); }).catch(() => {});
+  }, []);
+  const chooseCookies = async (value) => {
+    const r = await webTaskBridge().setCookies(value);
+    if (r && typeof r.cookies === 'string') setCookieChoice(r.cookies);
+  };
   const removeSiteRule = async (host) => {
     const r = await webTaskBridge().setSiteRule(host, null);
     if (r && r.rules) setSiteRules(r.rules);
@@ -233,6 +244,19 @@ export default function PrivacyPanel({ token }) {
             <button type="button" className={styles.btn} onClick={clearBrowser}><Trash2 size={14} /> {t('Delete its cookies and sign-ins')}</button>
             {browserCleared && <span className={styles.muted}>{t('Deleted.')}</span>}
           </div>
+          {webTaskBridge().settings && (
+            <fieldset className={styles.choices}>
+              <legend>{t('Cookie banners in web tasks')}</legend>
+              <p className={styles.summary}>
+                {t('The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.')}
+              </p>
+              {[['accept', t('Accept')], ['necessary', t('Only necessary')], ['', t('Not decided yet (StarkLLM asks at the next cookie banner)')]].map(([value, label]) => (
+                <label key={value || 'undecided'}>
+                  <input type="radio" name="webtask-cookies" value={value} checked={cookieChoice === value} onChange={() => chooseCookies(value)} /> {label}
+                </label>
+              ))}
+            </fieldset>
+          )}
           <p className={styles.summary}>
             {t('Banks, payment, health and government sites: StarkLLM asks before it works there. Adult sites are blocked. Your answers "always" and "never" are listed here.')}
           </p>

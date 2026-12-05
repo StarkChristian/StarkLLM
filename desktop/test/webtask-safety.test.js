@@ -195,7 +195,8 @@ test('a cookie banner can be declined in ten languages, without a question, also
     for (const label of labels) {
       for (const el of [{}, { form: true, submits: true }, { form: true, submits: true, post: true, dialog: true }, { role: 'link' }]) {
         const b = { i: 1, role: 'button', label, consent: true, ...el };
-        for (const mode of [{}, LOOK]) {
+        // the user's stored choice "only necessary"; a scheduled run declines also without a stored choice
+        for (const mode of [{ cookies: 'necessary' }, LOOK]) {
           const r = await run([b], [['click', { element: 1 }]], mode);
           assert.deepEqual([r.did, r.asked.length], [['click 1'], 0], `${code} ${label}`);
         }
