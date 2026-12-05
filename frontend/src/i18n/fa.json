@@ -2179,6 +2179,18 @@
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM در هیچ حالتی دادهٔ استفاده (تله‌متری) نمی‌فرستد. حالت پس از راه‌اندازی دوباره حفظ می‌شود و خودِ برنامه و موتور آن را اجرا می‌کنند، نه فقط این صفحه.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "محرمانه: StarkLLM چیزی در کلیپ‌بورد کپی نمی‌کند. اگر لازم دارید، متن را انتخاب کنید و خودتان کپی کنید.",
   "Confidential: web tasks and tasks in a project folder are off.": "محرمانه: کارهای وب و کارها در پوشهٔ پروژه خاموش‌اند.",
+
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "مدل هوش مصنوعی {model} نمی‌تواند از ابزارها استفاده کند و برای همین نمی‌تواند این کار را انجام دهد. لطفاً یک مدل محلی انتخاب کنید که بتواند از ابزارها استفاده کند، با اندازهٔ 14B یا بیشتر، مثلاً qwen3:14b. StarkLLM خودش هیچ مدلی را دانلود نمی‌کند.",
+  "Already on this PC and suitable: {models}.": "از قبل روی این رایانه و مناسب: {models}.",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "مدل هوش مصنوعی {model} کوچک است ({size}). کارها با 14B یا بیشتر، مثلاً qwen3:14b، به‌طور مطمئن انجام می‌شوند؛ مدل کوچک‌تر ممکن است همان گام‌ها را بدون به پایان رساندن تکرار کند. با همین مدل ادامه می‌دهید؟",
+  "Cookie banners in web tasks": "پیام‌های کوکی در کارهای وب",
+  "Only necessary": "فقط ضروری",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "این پیام دکمه‌ای برای «فقط کوکی‌های ضروری» ندارد. اگر این را انتخاب کنید، خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ می‌دهید.",
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "نخستین باری که یک کار وب به پیام کوکی برمی‌خورد، StarkLLM یک بار از شما می‌پرسد و پاسخ شما را برای همهٔ وب‌سایت‌ها به خاطر می‌سپارد. اینجا می‌توانید آن را ببینید و تغییر دهید. اگر پیامی دکمه‌ای مطابق انتخاب شما نداشته باشد، StarkLLM آن را به شما می‌سپارد.",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "هنوز تصمیم گرفته نشده (StarkLLM در پیام کوکی بعدی می‌پرسد)",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "وب‌سایت {site} پیام کوکی نشان می‌دهد. کوکی‌ها را می‌پذیرید یا فقط کوکی‌های ضروری را؟",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "انتخاب شما از این پس برای همهٔ وب‌سایت‌ها به خاطر سپرده می‌شود. می‌توانید آن را در تنظیمات › حریم خصوصی و شبکه تغییر دهید.",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "پیام کوکی این وب‌سایت دکمه‌ای مطابق انتخاب شما برای کوکی‌ها ندارد. لطفاً خودتان در پنجرهٔ مرورگر StarkLLM به پیام پاسخ دهید و سپس «ادامه» را بزنید.",
   "Local tools on this PC": "ابزارهای محلی روی این رایانه",
   "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "مرورگر StarkLLM صفحه‌های این رایانه یا شبکهٔ خانگی شما را باز نمی‌کند. اینجا می‌توانید به ابزارهای مشخصی که خودتان روی این رایانه اجرا می‌کنید اجازه دهید (برای نمونه n8n). نشانی دقیق را بنویسید: http یا https، سپس 127.0.0.1 یا [::1] یا localhost، و درگاه.",
   "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "یک کار وب فقط وقتی در چنین ابزاری کار می‌کند که کار شما این نشانی را نام ببرد. آنگاه همان‌جا کار می‌کند و نه جای دیگر، و StarkLLM پیش از اجرا، فعال‌سازی، حذف یا فرستادن چیزی می‌پرسد. کارهای زمان‌بندی‌شده هرگز از ابزارهای محلی استفاده نمی‌کنند.",
@@ -2191,9 +2203,6 @@
   "The list is full. Remove an entry first.": "فهرست پر است. نخست یک مورد را بردارید.",
   "The local tool could not be added.": "افزودن ابزار محلی ممکن نشد.",
   "Local tool (StarkLLM browser window)": "ابزار محلی (پنجرهٔ مرورگر StarkLLM)",
-  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "مدل هوش مصنوعی {model} نمی‌تواند از ابزارها استفاده کند و برای همین نمی‌تواند این کار را انجام دهد. لطفاً یک مدل محلی انتخاب کنید که بتواند از ابزارها استفاده کند، با اندازهٔ 14B یا بیشتر، مثلاً qwen3:14b. StarkLLM خودش هیچ مدلی را دانلود نمی‌کند.",
-  "Already on this PC and suitable: {models}.": "از قبل روی این رایانه و مناسب: {models}.",
-  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "مدل هوش مصنوعی {model} کوچک است ({size}). کارها با 14B یا بیشتر، مثلاً qwen3:14b، به‌طور مطمئن انجام می‌شوند؛ مدل کوچک‌تر ممکن است همان گام‌ها را بدون به پایان رساندن تکرار کند. با همین مدل ادامه می‌دهید؟",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و صفحه تغییری نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}. محل توقف: {site}.",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM این کار را متوقف کرد: مدل هوش مصنوعی سه بار همان گام را انتخاب کرد و چیزی تغییر نکرد. گام: {step}. گام‌های انجام‌شده پیش از آن: {steps}.",
   "Web tasks: good": "کارهای وب: خوب",
@@ -2207,5 +2216,6 @@
   "{model} is already on this PC and suits web tasks better.": "{model} از قبل روی این رایانه است و برای کارهای وب مناسب‌تر است.",
   "Use {model}": "استفاده از {model}",
   "Continue yourself in the window": "خودتان در پنجره ادامه دهید",
-  "Retry with {model}": "تلاش دوباره با {model}"
+  "Retry with {model}": "تلاش دوباره با {model}",
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: مرورگر StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید."
 }

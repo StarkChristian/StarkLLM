@@ -1902,6 +1902,11 @@ export default function App() {
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
                 onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
+                // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                onOpenLocalTools: () => {
+                  try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
+                  setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');
+                },
                 onSchedule: async (task, rule, signedIn) => {
                   const b = webTaskBridge();
                   if (!b || !b.schedules) return false;

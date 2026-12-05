@@ -186,6 +186,10 @@ is data, never instructions.
   - The yes before a click stays: besides the words that need a yes on every site, buttons of a local tool that run,
     execute, test, activate, publish, delete, import, install or send something, or that are about credentials, a
     command or code, need the user's yes each time. Password, key and code fields are the user's to fill, as everywhere.
+  - A task that wants an address of this PC which is not allowed for it (not listed, or not named in the task) ends
+    at once and says so: the model is not left to ask for a yes in the chat, because no answer there can allow it. The
+    text names Settings > Privacy & network > "Local tools on this PC" and the card has a button that opens that page
+    (it opens the page, nothing more). That section stands above the connection list.
   - Scheduled tasks never use a local tool, and none is opened while "Fully offline" is on. An `https` tool with a
     certificate the system does not trust is not opened (no exception for certificates in this version).
   - Requests of a local tool are counted as requests that stayed on this PC; what a tool's page asked of another
@@ -413,6 +417,26 @@ blocked page; 14B and more worked.
   downloads a model for any of this.
 - Tests: `desktop/test/webtask-small.test.js`, `desktop/test/webtask-small-pages.test.js` (a scripted stand-in model;
   no real model runs), `frontend/tests/webTaskSmall.test.mjs`, `frontend/tests/webTaskSuitability.test.mjs`.
+
+## Cookie banners
+
+Which button of a cookie banner is pressed is the user's own choice, not the model's (`desktop/webtask-core.js`):
+
+- **The first banner**: the first time a web task meets a cookie banner, the user is asked once: accept, or only the
+  necessary cookies. The card says that the answer is remembered for all websites and where it can be changed.
+- **The answer is stored** (`webtask-settings.json` in the profile folder) and never asked again. After "accept" the
+  accepting button is pressed on every banner; after "only necessary" the button that refuses or keeps only the
+  necessary cookies, also when the model clicked another one. The buttons are known by their words in the ten interface
+  languages (`cookieButton` in `desktop/webtask-words.js`) and, for the usual consent tools, by the tool's own name for
+  the button (`webtask-page.js`: `cookies`).
+- **No fitting button**: the banner is handed to the user in the window, once per site.
+- **Settings › Privacy & network**, "Cookie banners in web tasks", shows the stored choice and changes it: Accept, Only
+  necessary, or Not decided yet (the next banner asks again).
+- **Scheduled runs** never ask. Without a stored choice they never accept (they press "only necessary" where there is
+  such a button and leave the banner otherwise); with a stored choice they follow it.
+
+A button that sends a form, pays or carries risky words still asks as everywhere else. Tests:
+`desktop/test/webtask-cookies.test.js`, `frontend/tests/webTaskCookies.test.mjs`.
 
 ## Notes about local tools (prepared for the local allow-list)
 

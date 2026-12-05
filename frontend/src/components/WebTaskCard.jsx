@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat } from 'lucide-react';
+import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
-import { webTaskStepText as stepText, webTaskEndText } from '../utils/webTaskText';
+import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
 import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
 import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
@@ -148,6 +148,22 @@ function AskBox({ ask, onReply }) {
       </div>
     );
   }
+  if (ask.kind === 'cookies') {
+    return (
+      <div className={`${styles.ask} ${styles.askHandoff}`} role="alert">
+        <ShieldAlert size={18} />
+        <div className={styles.askBody}>
+          <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
+          <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
+          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.')}</p>}
+          <div className={styles.askButtons}>
+            <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
+            <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true, choice: 'necessary' })}>{t('Only necessary')}</button>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (ask.kind === 'handoff') {
     const captcha = ask.text === 'captcha';
     return (
@@ -157,6 +173,8 @@ function AskBox({ ask, onReply }) {
           <p>
             {captcha
               ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
+              : ask.text === 'cookies'
+              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
               : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
@@ -233,7 +251,7 @@ export function smallModel(name) {
   return Boolean(m && parseFloat(m[1]) < 14);
 }
 
-export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onRetryWith }) {
+export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onRetryWith, onOpenLocalTools }) {
   const running = task.status === 'starting' || task.status === 'running';
   const [saved, setSaved] = useState('');
   const [taskSaved, setTaskSaved] = useState('');
@@ -313,6 +331,14 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
       {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
+      {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
+        // it only opens the page where the user can allow a tool; nothing is allowed from the chat
+        <div className={styles.saveRow}>
+          <button type="button" className={styles.secondary} onClick={onOpenLocalTools}>
+            <Settings size={14} /> {t('Open Settings')}
+          </button>
+        </div>
+      )}
       {task.status === 'done' && onSavePage && webPage && (
         <div className={styles.saveRow}>
           <button type="button" className={styles.secondary} onClick={save} disabled={saved === 'saving' || saved === 'saved'}>

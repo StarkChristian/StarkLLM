@@ -262,6 +262,30 @@ test('without the user\'s words nothing changes: the model cannot choose a local
   assert.doesNotMatch(JSON.stringify(llm.seen[0]), /allowed the tool/);
 });
 
+test('an address of this PC that is not allowed: the task ends and names it; nobody is asked for a yes', async () => {
+  for (const url of ['http://127.0.0.1:5678/workflows', 'http://localhost:5678/', 'http://[::1]:5678/']) {
+    const browser = toolBrowser(TOOL);
+    const asked = [];
+    const llm = script(['open_url', { url }], ['ask_user', { question: 'The address is blocked. May I open this local address?' }], ['open_url', { url }]);
+    const events = [];
+    const r = await runTask({ task: 'Open my n8n and list the workflows', browser, llm, emit: (e) => events.push(e), ask: async (q) => { asked.push(q); return { ok: true, text: 'yes' }; } });
+    assert.equal(r.status, 'error');
+    assert.equal(r.error, `The address ${new URL(url).origin} of this PC is blocked and was not opened.`);
+    assert.deepEqual(browser.opened, [], 'not opened');
+    assert.deepEqual(asked, [], 'no question: an answer in the chat could not allow it');
+    assert.equal(llm.seen.length, 1, 'the task ended at once');
+    assert.equal(events.filter((e) => e.type === 'error').length, 1);
+  }
+  // a scheduled run goes on as before (it never uses a local tool and has no settings page to point to)
+  const browser = toolBrowser(TOOL);
+  const r = await runTask({ task: 'x', browser, llm: script(['open_url', { url: `${N8N}/` }], ['finish', { answer: 'x' }]), lookOnly: true, ask: async () => ({ ok: false }) });
+  assert.notEqual(r.error, `The address ${N8N} of this PC is blocked and was not opened.`);
+  // the home network and the internet are not this rule's business
+  const far = toolBrowser({ ...TOOL, 'https://example.org/': { title: 'Example', elements: [], text: 'x' } });
+  const r2 = await runTask({ task: 'x', browser: far, llm: script(['open_url', { url: 'https://example.org/' }], ['finish', { answer: 'x' }]), ask: async () => ({ ok: true }) });
+  assert.equal(r2.status, 'done');
+});
+
 test('a scheduled run and a task with a project folder never work in a local tool', async () => {
   const browser = toolBrowser(TOOL);
   const llm = script(['finish', { answer: 'x' }]);
@@ -510,17 +534,19 @@ test('a task that names the tool works in a tab of the tool; "Execute workflow" 
   }
 });
 
-test('a task that does not name the tool stays on the internet: the address goes to an ordinary tab', async () => {
+test('a task that does not name the tool stays on the internet: the address is not opened, and the task ends saying so', async () => {
   await start('What is on the start page of n8n on my PC?');
   try {
     assert.equal(events.find((e) => e.type === 'started').local, '');
     const before = toolViews().map((v) => v.webContents.loaded.length);
     steps.push({ name: 'open_url', arguments: { url: `${N8N}/` } });
-    await until(() => did('open') || did('problem') || did('refused') || has('ask'), 'the step');
+    await until(() => events.some((e) => e.type === 'error') || did('open') || has('ask'), 'the end of the task');
+    // no question in the chat (an answer there could not allow it): the task ends and names the address
+    assert.ok(!has('ask') && !did('open'));
+    assert.equal(events.find((e) => e.type === 'error').text, `The address ${N8N} of this PC is blocked and was not opened.`);
     assert.deepEqual(toolViews().map((v) => v.webContents.loaded.length), before, 'no tab of the tool was used');
-    // where it was loaded, the network layer refuses it (see the test of the ordinary storage above)
-    const others = allViews.filter((v) => v.partition !== local.partitionOf(N8N) && v.webContents.loaded.includes(`${N8N}/`));
-    assert.ok(others.every((v) => v.partition === 'persist:starkllm-web'));
+    // and no ordinary tab loaded it either (there the network layer would refuse it: see the test of the ordinary storage above)
+    assert.ok(!allViews.some((v) => v.partition !== local.partitionOf(N8N) && v.webContents.loaded.includes(`${N8N}/`)));
   } finally {
     await end();
   }

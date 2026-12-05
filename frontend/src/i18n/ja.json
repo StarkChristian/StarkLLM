@@ -2179,6 +2179,18 @@
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM はどのモードでも利用データ (テレメトリ) を送信しません。モードは再起動後も保たれ、このページだけでなくアプリとエンジンが守ります。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "機密: StarkLLM はクリップボードに何もコピーしません。必要な場合は、テキストを選択してご自身でコピーしてください。",
   "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。",
+
+  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "AI モデル {model} はツールを使用できないため、このタスクを実行できません。ツールを使用できる 14B 以上のローカルモデル（例: qwen3:14b）を選んでください。StarkLLM が自分でモデルをダウンロードすることはありません。",
+  "Already on this PC and suitable: {models}.": "この PC にすでにあり、適しているモデル: {models}。",
+  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI モデル {model} は小さいモデルです（{size}）。タスクは 14B 以上のモデル（例: qwen3:14b）で安定して動作します。小さいモデルは同じ手順を繰り返して終わらないことがあります。このモデルで続行しますか？",
+  "Cookie banners in web tasks": "ウェブタスクでの Cookie バナー",
+  "Only necessary": "必要なもののみ",
+  "This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.": "このバナーには必要な Cookie のみのボタンがありません。それを選ぶ場合は、StarkLLM のブラウザーウィンドウでご自身でバナーに回答してください。",
+  "The first time a web task meets a cookie banner, StarkLLM asks you once and remembers your answer for all websites. Here you can see and change it. If a banner has no button that fits your choice, StarkLLM hands it to you.": "ウェブタスクが初めて Cookie バナーに出会ったとき、StarkLLM は一度だけお尋ねし、その回答をすべてのウェブサイトについて記憶します。ここで確認と変更ができます。お客様の選択に合うボタンがないバナーは、StarkLLM がお客様にお任せします。",
+  "Not decided yet (StarkLLM asks at the next cookie banner)": "未決定（次の Cookie バナーで StarkLLM がお尋ねします）",
+  "The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?": "ウェブサイト {site} が Cookie バナーを表示しています。Cookie に同意しますか、それとも必要なもののみにしますか？",
+  "Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.": "お客様の選択は、今後すべてのウェブサイトについて記憶されます。「設定 › プライバシーとネットワーク」で変更できます。",
+  "The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.": "このウェブサイトの Cookie バナーには、お客様の Cookie の選択に合うボタンがありません。StarkLLM のブラウザーウィンドウでご自身でバナーに回答してから、「続行」を押してください。",
   "Local tools on this PC": "この PC 上のローカルツール",
   "StarkLLM's browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.": "StarkLLM のブラウザーは、この PC やホームネットワーク上のページを開きません。ここでは、ご自身がこの PC で動かしている個別のツール (たとえば n8n) を許可できます。正確なアドレスを入力してください: http または https、続けて 127.0.0.1、[::1] または localhost、そしてポート。",
   "A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.": "Web タスクがこのようなツールで作業するのは、タスクにこのアドレスが書かれている場合だけです。その場合はそこでのみ作業し、何かを実行、有効化、削除、送信する前に StarkLLM が確認します。予定されたタスクがローカルツールを使うことはありません。",
@@ -2191,9 +2203,6 @@
   "The list is full. Remove an entry first.": "リストがいっぱいです。先に項目を 1 つ削除してください。",
   "The local tool could not be added.": "ローカルツールを追加できませんでした。",
   "Local tool (StarkLLM browser window)": "ローカルツール (StarkLLM ブラウザーウィンドウ)",
-  "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "AI モデル {model} はツールを使用できないため、このタスクを実行できません。ツールを使用できる 14B 以上のローカルモデル（例: qwen3:14b）を選んでください。StarkLLM が自分でモデルをダウンロードすることはありません。",
-  "Already on this PC and suitable: {models}.": "この PC にすでにあり、適しているモデル: {models}。",
-  "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI モデル {model} は小さいモデルです（{size}）。タスクは 14B 以上のモデル（例: qwen3:14b）で安定して動作します。小さいモデルは同じ手順を繰り返して終わらないことがあります。このモデルで続行しますか？",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、ページが変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。停止したサイト: {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM はこのタスクを停止しました。AI モデルが同じ手順を 3 回選び、何も変わらなかったためです。手順: {step}。それまでに実行した手順の数: {steps}。",
   "Web tasks: good": "Web タスク: 良好",
@@ -2207,5 +2216,6 @@
   "{model} is already on this PC and suits web tasks better.": "{model} はこの PC にすでにあり、Web タスクにより適しています。",
   "Use {model}": "{model} を使う",
   "Continue yourself in the window": "ウィンドウで自分で続ける",
-  "Retry with {model}": "{model} でやり直す"
+  "Retry with {model}": "{model} でやり直す",
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "アドレス {address} はブロックされています。StarkLLM のブラウザーはこの PC のアドレスを開きません。チャットでの返答では許可できません。この PC 上のツールは「設定 › {page} › {section}」で許可できます。その後、アドレスを指定してタスクをもう一度開始してください。"
 }
