@@ -92,7 +92,8 @@
     <string name="dictation_empty">Rien n\'a été compris. Maintenez le bouton pendant que vous parlez.</string>
     <string name="action_backup_done">La sauvegarde sur le PC est faite et vérifiée.</string>
     <string name="action_backup_failed">La sauvegarde sur le PC n\'a pas fonctionné. Voyez Paramètres &gt; Sauvegarde sur le PC.</string>
-    <string name="action_offline_done">StarkLLM sur le PC est maintenant entièrement hors ligne. Le téléphone pourra le joindre quand vous le rétablirez sur le PC.</string>
+    <string name="action_offline_started">Le PC passe StarkLLM entièrement hors ligne. Veuillez le vérifier sur le PC.</string>
+    <string name="action_offline_failed">StarkLLM sur le PC n\'est pas passé hors ligne. Voyez Paramètres &gt; Confidentialité et réseau sur le PC.</string>
     <string name="state_overdue">En retard</string>
     <string name="state_today">Aujourd\'hui</string>
     <string name="state_soon">Cette semaine</string>
@@ -157,6 +158,12 @@
     <string name="theme_matrix">Code Matrix</string>
     <string name="theme_stars">Nuit étoilée</string>
     <string name="theme_system">Automatique</string>
+    <string name="calendar">Calendrier</string>
+    <string name="calendar_auto">Automatique, selon la langue</string>
+    <string name="calendar_gregory">Grégorien</string>
+    <string name="calendar_persian">Hégire solaire (Iran, Afghanistan)</string>
+    <string name="calendar_islamic">Islamique (hégirien)</string>
+    <string name="calendar_hint">Le calendrier des dates écrites par StarkLLM. Votre langue et vos documents ne changent pas.</string>
     <string name="appearance">Apparence</string>
     <string name="nav_guide">Aide et guide</string>
     <string name="lucy">Lucy, le robot de StarkLLM</string>

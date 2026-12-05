@@ -104,7 +104,7 @@ export function largerFittingCurrent(recommendation, current) {
 
 export function mainGraphics(hw) {
   const gpus = (hw && hw.gpus) || [];
-  const cards = gpus.filter((g) => g.kind !== 'integrated' && g.vram_total > 0);
+  const cards = gpus.filter((g) => g.kind !== 'integrated' && g.kind !== 'unified' && g.vram_total > 0);
   const pick = cards.length ? cards : gpus.filter((g) => g.vram_total > 0);
   return pick.reduce((best, g) => (!best || g.vram_total > best.vram_total ? g : best), null);
 }

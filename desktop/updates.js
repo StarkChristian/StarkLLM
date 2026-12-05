@@ -4,6 +4,7 @@
 // tray menu or in Settings > About; nothing is downloaded or installed without their click.
 // The portable exe (shipped until 2.0.12) cannot replace itself: it gets the download page, as before.
 // STARKLLM_UPDATE_CHECK=0 turns the automatic check off (for administrators and tests).
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawn: nodeSpawn } = require('child_process');
@@ -97,10 +98,24 @@ function startInstaller(file, args, spawn = nodeSpawn) {
 
 // onStatus({ phase, percent }) tells the page what happens while the download runs: 'downloading' with a percent,
 // then 'done'. Without it, Settings showed "Checking..." for the whole download (2.0.12 on Windows).
+/** The file is still one of these (electron-updater checked it after the download, this is right before the start). */
+async function sameFile(file, sums) {
+  try {
+    const hash = crypto.createHash('sha512');
+    for await (const part of fs.createReadStream(file)) hash.update(part);
+    return sums.includes(hash.digest('base64'));
+  } catch (e) {
+    return false;
+  }
+}
+
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
-  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared() }) {
+  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform }) {
+  // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
+  // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
+  const noUpdates = platform === 'darwin';
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
-  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR);
+  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
   if (selfUpdate) {
     autoUpdater.autoDownload = false;
     // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe
@@ -157,6 +172,12 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
         dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM is fully offline.'), detail: t('It does not look for updates. Turn off "Fully offline" in Settings > Privacy to check for a new version.') }).catch(() => {});
       }
       return { error: 'offline' };
+    }
+    if (noUpdates) {
+      const note = t('There are no StarkLLM updates for Mac yet.');
+      log('update check skipped: there is no Mac release');
+      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: note }).catch(() => {});
+      return { show: false, note };
     }
     let release;
     try {
@@ -219,6 +240,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       const info = await autoUpdater.checkForUpdates();
       if (!info || !info.updateInfo || !isNewer(info.updateInfo.version, current)) throw new Error('the release has no update files for this app');
       await autoUpdater.downloadUpdate();
+      sums = ((info.updateInfo.files || []).map((f) => f && f.sha512).concat(info.updateInfo.sha512)).filter(Boolean);
       announced.finish({ status: 200 });
     } catch (e) {
       if (announced) announced.fail(e);
@@ -256,10 +278,16 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     return { ...d, downloaded: true, blocked: true };
   }
 
+  let sums = []; // SHA-512 (base64) of the installer, from the release's signed-over update file
+
   // runAfter: start StarkLLM again when the installer is done ("Restart now"); not when the user quit the app.
   async function runInstaller(runAfter) {
     const file = autoUpdater.installerPath;
     if (!file) return { ok: false, error: new Error('the downloaded installer is missing') };
+    if (sums.length && !(await sameFile(file, sums))) {
+      log('the installer is not the file that was downloaded; not started');
+      return { ok: false, error: new Error('the installer was changed after the download') };
+    }
     const args = ['--updated', '/S', ...(runAfter ? ['--force-run'] : [])];
     log(`starting the installer: ${file} ${args.join(' ')}`);
     const r = await startInstaller(file, args, spawn);
@@ -290,7 +318,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
 
   // On every start: ask once whether checking is OK, then check if the user agreed.
   async function onStart() {
-    if (process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
+    if (noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
     let s = readSettings();
     if (typeof s.updateCheck !== 'boolean') {
       const { response } = await dialog.showMessageBox(parent(), {

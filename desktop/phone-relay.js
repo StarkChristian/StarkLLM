@@ -6,6 +6,7 @@
 const net = require('net');
 
 const PING_MS = 25000;
+const REFUSED_MS = 15 * 60 * 1000;   // a refused id is tried again after this (an older relay says the same for "too many today")
 
 /**
  * url: the relay ("wss://relay.example"); id, key: this PC's relay id and secret; localPort(): the phone link's port;
@@ -57,8 +58,14 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       control = null;
       clearInterval(pingTimer);
       if (stopped) return;
-      setState(ev && ev.code === 4403 ? 'refused' : 'retrying');
-      if (ev && ev.code === 4403) { log('phone relay: the relay refused this PC (another PC has its id)'); return; }
+      if (ev && ev.code === 4403) {
+        setState('refused');
+        log('phone relay: the relay refused this PC (another PC has its id); trying again in 15 minutes');
+        retryTimer = setTimer(connect, REFUSED_MS);
+        return;
+      }
+      if (ev && ev.code === 4430) log('phone relay: the relay takes no new PC right now; trying again');
+      setState('retrying');
       retryTimer = setTimer(connect, retry);
       retry = Math.min(retry * 2, 60000);
     };

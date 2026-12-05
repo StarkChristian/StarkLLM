@@ -1,6 +1,50 @@
 # StarkLLM for macOS: port plan
 
-Status: plan only (29 Nov 2026). No code is changed by this document. Basis: `origin/main` at 8d16e04 (version 2.7.0).
+Status (30 Nov 2026): **P0 and P1 are built and ran on a GitHub runner; nothing has run on a real Mac; P2 waits for the
+owner's Apple Developer account.** What is proven, with the runs, is in [macos-test-plan.md](macos-test-plan.md). The
+inventory in section 1 describes `origin/main` at 8d16e04 (version 2.7.0), before the port; its line numbers were checked
+against ec34ab5 (one had moved: `KnowledgeBase.jsx`, now from line 229).
+
+### What was built (PRs 256, 259, 260, 261, 263)
+
+- Engine package for Apple Silicon: `packaging/macos/` and `engine-package-mac.yml`. python-build-standalone 3.11.18 and
+  the wheels for macOS 15 or older (until 1 Dec 2026: 14). All packages have one; on a newer build machine pip could take
+  a wheel that needs more, so the build names the target itself.
+- Tesseract 5.5.5, Leptonica and libpng are one static program from pinned sources instead of relocated dylibs. It reads
+  PNG only: the engine hands it nothing else.
+- Python runs with `-s -P` and without the user's `PYTHON*` variables, not with `-I`: the helper process of
+  multiprocessing takes `-I` over, ignores the cache folder and wrote bytecode into the app.
+- Desktop: engine without Docker (no fallback), Ollama found and started, hardware with one memory pool, menu bar, Dock,
+  `open-file`, secrets sealed with `safeStorage` (key in the Keychain), Windows-only entries hidden, no updates until
+  there is a signed release (the app says so), Intel Macs are told that Apple silicon is needed.
+- `desktop-mac.yml`: test app, signed ad-hoc inside-out with the hardened runtime (`desktop/build/mac/adhoc-sign.js`;
+  electron-builder signs nothing in pull requests), first start with a scanned letter and one question. A CI artifact
+  for tests, never for users.
+
+### Corrections to this plan found while building
+
+- Electron's `activate` handler existed already. The open-files limit: Electron raises it itself (1048575 in the app);
+  the engine raises it on its own as well (256 to 10240 in the package test).
+- The reranker's zip brings `__MACOSX/._*` files. ditto drops such names on unpacking, which broke the app's signature;
+  the build refuses them now.
+- The hardened runtime refuses libraries without our Team ID. An ad-hoc signature has none, so the test app has
+  `disable-library-validation`; a release must not. How library validation behaves with a Developer ID, also for native
+  Node add-ons of connections, is open until P2. The entitlements of a release so far: `allow-jit` and `audio-input` for
+  the app and its helpers, `allow-jit` for node, none for python, tesseract and uv; they were enough in the test.
+- CTranslate2 now has an experimental Metal (MPS) backend and recommends it on Apple Silicon (seen in the engine log);
+  section 2.5 says it has none. Not tried.
+- Ollama's command line program for macOS is signed by Team ID 3MU9H2V9Y9 (seen in the test).
+- The minimum is macOS 15 (the owner's decision of 1 Dec 2026): GitHub has no macOS 14 image any more, so 14 could not be
+  tested.
+- The shares of the memory (2/3, above 36 GB 3/4) and the model tiers for Macs are not measured on any Mac.
+- On macOS terminal, web tasks and connections that start a program are to be off until they are proven there (PR 266).
+
+### What needs the owner
+
+1. Tests on the owner's Mac: Metal speed, microphone, Keychain prompts, menu bar, sleep and wake, calibration of the
+   model tiers.
+2. The Apple Developer account and the decisions in section 6 (P2 depends on them), minimum macOS: decided, 15 (1 Dec 2026).
+3. A native speaker's look at the new texts (AI drafts in nine languages).
 
 Owner decision (29 Nov 2026): a **full** macOS version of StarkLLM that runs entirely on the Mac with local models,
 in addition to Windows. Same app, same engine, same data rules (local only, offline switch, encryption at rest).
@@ -68,7 +112,7 @@ trusts Apple-issued "Developer ID Application" certificates, so Certum cannot si
 | Tesseract OCR | `native-engine-package.yml:24-27,137-189` (UB Mannheim Windows build, objdump-selected DLLs); `serve_native.py:19-28` (`tesseract\tesseract.exe`) | Windows binary | see 2.4: build Tesseract + Leptonica for arm64 in CI with relocatable dylibs (`@loader_path`), bundle `tessdata` (deu, eng, osd; others downloaded by `ocr_languages.py` as today) |
 | whisper / ffmpeg | `backend/app/services/recordings.py:38-52`, `voice_service.py:72-86` | none: `faster-whisper` (CTranslate2) + PyAV wheels exist for macOS arm64 and PyAV brings its own FFmpeg libraries | works on CPU (int8). CTranslate2 has no Metal backend; Metal needs a different engine (2.5) |
 | Read-aloud | `piper-tts==1.8.0` (`backend/requirements.txt`) | none known | verify the macOS arm64 wheel of piper-tts and its onnxruntime in the package build |
-| Other wheels | `chromadb`, `pymupdf`, `cryptography`, `argon2-cffi`, `flashrank`, `pandas` | none | all publish macOS arm64 wheels; the package build must fail on any sdist build (`--only-binary=:all:`) |
+| Other wheels | `chromadb`, `pypdfium2`, `cryptography`, `argon2-cffi`, `flashrank`, `pandas` | none | all publish macOS arm64 wheels; the package build must fail on any sdist build (`--only-binary=:all:`) |
 | NPU wheels | not on main; PR #195 / branch `feat30/npu` (Windows ML, `windowsml` wheel, `docs/npu.md`) | Windows ML / Qualcomm/Intel/AMD NPUs | not ported. Apple's Neural Engine is reachable only through Core ML; out of scope for P0-P4 (see open questions). The model picker must not offer the NPU panel on mac |
 
 ### 1.4 OS APIs
@@ -148,8 +192,8 @@ None builds or tests anything on macOS today.
 - Ollama's current macOS app requires **macOS 14 Sonoma** or newer (check the exact requirement on ollama.com at
   implementation time).
 - System audio capture for meetings needs macOS 14.2+.
-- **Proposal: macOS 14 (Sonoma) minimum**, `LSMinimumSystemVersion = 14.0`. Test on 14 and 15 (and the then current
-  macOS 26 on the owner's Mac).
+- **Minimum: macOS 15 (Sequoia)**, `LSMinimumSystemVersion = 15.0` (decided on 1 Dec 2026; the proposal was 14). Test on
+  15 and 26.
 
 ### 2.3 Ollama on Mac (Metal) and the model picker for unified memory
 
@@ -212,7 +256,7 @@ Sketch for `desktop/package.json` (`build`):
   "target": [{ "target": "dmg", "arch": ["arm64"] }, { "target": "zip", "arch": ["arm64"] }],
   "category": "public.app-category.productivity",
   "icon": "assets/icon.icns",
-  "minimumSystemVersion": "14.0",
+  "minimumSystemVersion": "15.0",
   "hardenedRuntime": true,
   "gatekeeperAssess": false,
   "entitlements": "build/entitlements.mac.plist",
@@ -336,6 +380,8 @@ Effort: S = up to 1 day, M = 2-5 days, L = 1-3 weeks (agent work plus owner test
 
 ### P0: run from source on a Mac (dev mode), effort M
 
+State: the code is merged; a run from source on a Mac was not made, the packed app was used instead (P1).
+
 - On the owner's Mac (via the "StarkLLM IOS" session): Homebrew `python@3.11`, `node`, `tesseract`, Ollama app;
   backend from source (`serve_native.py` with a venv), `npm start` in `desktop/` with `STARKLLM_ENGINE=native` and a
   dev engine folder.
@@ -347,6 +393,8 @@ Effort: S = up to 1 day, M = 2-5 days, L = 1-3 weeks (agent work plus owner test
 - Risks: wheels without arm64 builds (low, check early); Chroma file limit; tests that assume Windows paths.
 
 ### P1: unsigned local build for testing on the owner's Mac, effort M
+
+State: built and started on a runner (macOS 15.8.2, virtual M1 without Metal); not yet on the owner's Mac.
 
 - `engine-package-mac` build (python-build-standalone + wheels + Tesseract), `electron-builder --mac --arm64 --dir`
   and dmg **built on the owner's Mac itself** (or on the CI runner for compile checks only).
@@ -385,7 +433,7 @@ Effort: S = up to 1 day, M = 2-5 days, L = 1-3 weeks (agent work plus owner test
 - `install.sh` (website): downloads the notarized dmg over HTTPS, checks its SHA-256 against the release, verifies
   `codesign`/`spctl`/`stapler` **before** copying to `/Applications`, and aborts on any failure. It must never strip
   the quarantine flag or skip Gatekeeper; it is a convenience, not a bypass. Only after P2.
-- Website: Mac download button, system requirements (macOS 14+, Apple Silicon, 16 GB recommended), Play-link-style
+- Website: Mac download button, system requirements (macOS 15+, Apple Silicon, 16 GB recommended), Play-link-style
   wording rules apply.
 - Risks: update from an ad-hoc test build to a signed one is not possible (fresh install once).
 
@@ -421,7 +469,7 @@ Effort: S = up to 1 day, M = 2-5 days, L = 1-3 weeks (agent work plus owner test
 1. Will you enrol in the Apple Developer Program now (99 USD/year, in your name), so P2 is not blocked later?
 2. Signing in CI (certificate as a GitHub secret) or only on your own Mac (certificate stays in your Keychain, releases
    wait for you)?
-3. Minimum macOS 14 Sonoma and Apple Silicon only: agreed? Is an Intel build wanted at all?
+3. Minimum macOS 15 (decided on 1 Dec 2026) and Apple Silicon only. Is an Intel build wanted at all?
 4. Which Mac(s) do we test on (model, chip, RAM, macOS version)? Calibration of the model tiers depends on it.
 5. Ollama: should StarkLLM download and install Ollama itself on mac (with our signature/Team ID check), or ask the
    user to install it from ollama.com?

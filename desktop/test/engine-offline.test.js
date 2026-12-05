@@ -1,35 +1,27 @@
 // Windows test of 2.1.0 (N1): the switch of the desktop app sets the engine too, through /privacy/offline/desktop with
-// the desktop key, and the two stay equal ("offline" wins). node --test test/  (no Electron needed)
+// a request only the desktop app can make, and the two stay equal ("offline" wins). node --test test/  (no Electron needed)
 const test = require('node:test');
 const assert = require('node:assert');
-const crypto = require('crypto');
+const { fakeEngine } = require('../testdata/fake-engine');
 const { createGuard } = require('../netguard');
-const { desktopKey, setEngineOffline, switchOffline, OFFLINE_PATH } = require('../engine-offline');
+const { setEngineOffline, switchOffline, OFFLINE_PATH } = require('../engine-offline');
 
 const response = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
 
-test('the key is the one the engine expects (HMAC-SHA256 of "starkllm-desktop-session" with SECRET_KEY)', () => {
-  const secret = 'a'.repeat(64);
-  assert.strictEqual(desktopKey(secret), crypto.createHmac('sha256', secret).update('starkllm-desktop-session').digest('hex'));
-  assert.notStrictEqual(desktopKey(secret), desktopKey('b'.repeat(64)));
-});
-
-test('the engine is asked with PUT, the key in X-Desktop-Key and the wanted state', async () => {
-  const seen = [];
-  const fetchFn = async (url, opts) => { seen.push({ url, opts }); return response(200, { offline: true }); };
-  const r = await setEngineOffline({ fetchFn, apiUrl: 'http://127.0.0.1:8000', key: 'k', on: true });
+test('the engine is asked with PUT, as a request of the desktop app, with the wanted state', async () => {
+  const e = fakeEngine({ secret: 'k', answer: () => ({ status: 200, body: { offline: true } }) });
+  const r = await setEngineOffline({ fetchFn: e.fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'k', on: true });
   assert.deepStrictEqual(r, { ok: true, offline: true });
-  assert.strictEqual(seen[0].url, `http://127.0.0.1:8000${OFFLINE_PATH}`);
+  assert.strictEqual(e.urls[1], `http://127.0.0.1:8000${OFFLINE_PATH}`);
   assert.strictEqual(OFFLINE_PATH, '/api/v1/privacy/offline/desktop');
-  assert.strictEqual(seen[0].opts.method, 'PUT');
-  assert.strictEqual(seen[0].opts.headers['X-Desktop-Key'], 'k');
-  assert.deepStrictEqual(JSON.parse(seen[0].opts.body), { enabled: true });
+  assert.strictEqual(e.seen[0].method, 'PUT');
+  assert.deepStrictEqual(e.seen[0].value, { enabled: true });
 });
 
 test('a refusal and an engine that cannot be reached are told apart', async () => {
-  const refused = await setEngineOffline({ fetchFn: async () => response(403, { detail: 'Not allowed' }), apiUrl: '', key: 'x', on: false });
+  const refused = await setEngineOffline({ fetchFn: fakeEngine({ secret: 'x', answer: () => ({ status: 403, body: { detail: 'Not allowed' } }) }).fetchImpl, apiUrl: 'http://127.0.0.1:8000', secret: 'x', on: false });
   assert.deepStrictEqual(refused, { ok: false, reason: 'refused', status: 403, error: 'Not allowed' });
-  const down = await setEngineOffline({ fetchFn: async () => { throw new Error('ECONNREFUSED'); }, apiUrl: '', key: 'x', on: false });
+  const down = await setEngineOffline({ fetchFn: async () => { throw new Error('ECONNREFUSED'); }, apiUrl: 'http://127.0.0.1:8000', secret: 'x', on: false });
   assert.strictEqual(down.reason, 'unreachable');
   assert.match(down.error, /ECONNREFUSED/);
 });

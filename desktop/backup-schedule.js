@@ -22,11 +22,16 @@ const RETRY_AFTER_FAILURE_MS = 6 * HOUR;
 const DEFAULTS = { enabled: false, folder: '', keep: 4, intervalDays: 7 };
 
 class BackupError extends Error {
-  constructor(code, message) {
+  constructor(code, message, engineCode = null) {
     super(message);
     this.code = code;
+    this.engineCode = engineCode;      // what the engine itself answered
   }
 }
+
+// The engine looked at the saved copy and it is bad. Any other answer of the test (the engine was restarted, the token
+// is old, the disk of the test is full) says nothing about the copy.
+const BAD_COPY = ['damaged', 'mismatch', 'wrong_passphrase', 'not_a_backup'];
 
 const MESSAGES = {
   'no-folder': 'Choose a folder for the backups first.',
@@ -39,6 +44,7 @@ const MESSAGES = {
   busy: 'Documents are still being processed. The backup will be tried again later.',
   locked: 'StarkLLM is locked. Unlock it in Settings > Protection; the backup will be tried again later.',
   'copy-failed': 'The backup copy in the folder did not pass the restore test. The drive or folder may be faulty; older copies were kept.',
+  'copy-not-tested': 'The backup was saved, but StarkLLM could not test the saved copy yet. The copy is kept and tested later.',
   failed: 'The backup could not be made.'
 };
 
@@ -48,10 +54,11 @@ function stamp(date) {
 }
 
 class BackupScheduler {
-  // dir: where config and the wrapped passphrase live. keyStore: see data-key.js. getApi() -> { url, token } | null.
+  // dir: where config and the wrapped passphrase live. keyStore: see data-key.js. getApi() -> { url, token } | null (or a promise of it).
   constructor({ dir, keyStore, getApi, fetchImpl = fetch, now = () => Date.now(), notify = () => {}, log = () => {}, fsImpl = fs }) {
     Object.assign(this, { dir, keyStore, getApi, fetchImpl, now, notify, log, fs: fsImpl });
     this.running = false;
+    this.settingsChanged = 0;          // counts configure() and disable(), so a running backup notices
   }
 
   file(name) {
@@ -118,6 +125,7 @@ class BackupScheduler {
       this.fs.writeFileSync(this.file('backup-passphrase.wrapped'), this.keyStore.wrap(Buffer.from(String(passphrase), 'utf8')), { mode: 0o600 });
     }
     if (this.passphrase() == null) throw new BackupError('no-passphrase', MESSAGES['no-passphrase']);
+    this.settingsChanged += 1;
     c.enabled = true;
     c.lastError = null;
     c.nextTry = 0;
@@ -127,6 +135,7 @@ class BackupScheduler {
 
   disable({ forgetPassphrase = true } = {}) {
     const c = this.load();
+    this.settingsChanged += 1;
     c.enabled = false;
     this.save(c);
     if (forgetPassphrase) {
@@ -143,28 +152,36 @@ class BackupScheduler {
   async tick() {
     const c = this.load();
     if (!c.enabled || this.running || this.now() < this.nextDue(c)) return null;
-    return this.runNow();
+    return this.runNow({ scheduled: true });
   }
 
-  async runNow() {
+  // What a run found out. The settings are read again first: the user may have changed them, or switched the backup
+  // off, while it ran; only the fields of the run itself are written.
+  record(fields) {
+    this.save({ ...this.load(), ...fields });
+  }
+
+  // scheduled: a saved copy that could not be tested the last time is tested now; if it is good, that was the backup.
+  async runNow({ scheduled = false } = {}) {
     if (this.running) return { ok: false, code: 'running', message: 'A backup is already running.' };
     this.running = true;
     const c = this.load();
+    const settings = this.settingsChanged;
     const attempt = this.now();
     try {
-      const result = await this.backup(c);
-      Object.assign(c, { lastSuccess: attempt, lastAttempt: attempt, lastError: null, nextTry: 0, lastFile: result.file, lastReport: result.report });
-      this.save(c);
+      const tested = scheduled ? await this.testEarlierCopy(c) : null;
+      const result = tested || await this.backup(c);
+      this.record({ lastSuccess: attempt, lastAttempt: attempt, lastError: null, nextTry: 0, lastFile: result.file, lastReport: result.report });
       this.log(`backup: ${result.file} saved and tested`);
       return { ok: true, ...result };
     } catch (e) {
       const code = e.code || 'failed';
       const message = e instanceof BackupError ? e.message : `${MESSAGES.failed} (${e.message})`;
-      Object.assign(c, { lastAttempt: attempt, lastError: { code, message, at: attempt }, nextTry: attempt + (code === 'folder-missing' ? HOUR : RETRY_AFTER_FAILURE_MS) });
-      this.save(c);
+      if (settings !== this.settingsChanged) this.record({ lastAttempt: attempt });   // about settings that are no longer used
+      else this.record({ lastAttempt: attempt, lastError: { code, message, at: attempt }, nextTry: attempt + (['folder-missing', 'copy-not-tested'].includes(code) ? HOUR : RETRY_AFTER_FAILURE_MS) });
       this.log(`backup failed (${code}): ${message}`);
       // a missing drive is normal for a while; a real failure is shown to the user
-      if (!['busy', 'engine-not-ready', 'folder-missing'].includes(code)) this.notify('StarkLLM backup failed', message);
+      if (settings === this.settingsChanged && !['busy', 'engine-not-ready', 'folder-missing', 'copy-not-tested'].includes(code)) this.notify('StarkLLM backup failed', message);
       return { ok: false, code, message };
     } finally {
       this.running = false;
@@ -188,7 +205,7 @@ class BackupScheduler {
   }
 
   async engine(path_, options = {}) {
-    const api = this.getApi();
+    const api = await this.getApi();
     if (!api || !api.token) throw new BackupError('engine-not-ready', MESSAGES['engine-not-ready']);
     let res;
     try {
@@ -204,7 +221,7 @@ class BackupScheduler {
         // no body
       }
       const code = detail && detail.code;
-      throw new BackupError(MESSAGES[code] ? code : 'failed', (code && MESSAGES[code]) || (detail && detail.message) || `${MESSAGES.failed} (${res.status})`);
+      throw new BackupError(MESSAGES[code] ? code : 'failed', (code && MESSAGES[code]) || (detail && detail.message) || `${MESSAGES.failed} (${res.status})`, code || null);
     }
     return res;
   }
@@ -232,17 +249,59 @@ class BackupScheduler {
     }
 
     // a second restore test, of the copy that now lies in the user's folder
-    const form = new FormData();
-    form.append('file', await this.fs.openAsBlob(final), name);
-    form.append('passphrase', passphrase);
+    let report;
     try {
-      var report = await (await this.engine(`${base}/verify`, { method: 'POST', body: form })).json();
+      report = await this.verify(final, name, passphrase);
     } catch (e) {
-      await this.fs.promises.rm(final, { force: true }).catch(() => {});
-      throw new BackupError('copy-failed', MESSAGES['copy-failed']);
+      if (BAD_COPY.includes(e.engineCode)) {
+        await this.fs.promises.rm(final, { force: true }).catch(() => {});
+        throw new BackupError('copy-failed', MESSAGES['copy-failed']);
+      }
+      this.record({ untested: { folder: cfg.folder, file: name } });
+      throw new BackupError('copy-not-tested', MESSAGES['copy-not-tested']);
     }
-    await this.prune(cfg.folder, cfg.keep, name);
-    return { file: name, report: { documents: report.documents, rows: report.rows, protected: !!report.protected, size: report.size } };
+    await this.prune(cfg.folder, this.keepIn(cfg), name);
+    return { file: name, report };
+  }
+
+  // The number of copies to keep, as it is set now (the user may have raised it during the run).
+  keepIn(cfg) {
+    const now = this.load();
+    return now.folder === cfg.folder ? Math.max(now.keep, cfg.keep) : cfg.keep;
+  }
+
+  async verify(file, name, passphrase) {
+    const form = new FormData();
+    form.append('file', await this.fs.openAsBlob(file), name);
+    form.append('passphrase', passphrase);
+    const report = await (await this.engine('/api/v1/system/backup/verify', { method: 'POST', body: form })).json();
+    return { documents: report.documents, rows: report.rows, protected: !!report.protected, size: report.size };
+  }
+
+  // A copy that was kept untested (see backup()). Returns its result when it is good now, null when there is none or it
+  // is bad. Throws when it still cannot be tested. It is removed only when the engine finds it damaged; with a
+  // passphrase that was changed since then it cannot be tested any more and is left alone.
+  async testEarlierCopy(cfg) {
+    const { folder, file } = cfg.untested || {};
+    if (!file) return null;
+    const passphrase = this.passphrase();
+    const full = path.join(folder, file);
+    if (folder !== cfg.folder || passphrase == null || !BACKUP_NAME.test(file) || !this.fs.existsSync(full)) {
+      if (folder !== cfg.folder || this.fs.existsSync(folder)) this.record({ untested: null });
+      return null;
+    }
+    try {
+      const report = await this.verify(full, file, passphrase);
+      this.record({ untested: null });
+      await this.prune(folder, this.keepIn(cfg), file);
+      return { file, report };
+    } catch (e) {
+      if (!BAD_COPY.includes(e.engineCode)) throw new BackupError('copy-not-tested', MESSAGES['copy-not-tested']);
+      if (e.engineCode !== 'wrong_passphrase') await this.fs.promises.rm(full, { force: true }).catch(() => {});
+      this.record({ untested: null });
+      this.log(`backup: the copy ${file} was not good (${e.engineCode})`);
+      return null;
+    }
   }
 
   freeName(folder, date) {
