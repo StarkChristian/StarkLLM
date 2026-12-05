@@ -2227,5 +2227,12 @@
   "Use {model}": "Usar {model}",
   "Continue yourself in the window": "Continuar usted mismo en la ventana",
   "Retry with {model}": "Reintentar con {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: el navegador de StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: el navegador de StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección.",
+  "Text": "Texto",
+  "Tables ({count})": "Tablas ({count})",
+  "All tables as Excel (XLSX)": "Todas las tablas como Excel (XLSX)",
+  "Table {number} · page {page}": "Tabla {number} · página {page}",
+  "Download as CSV": "Descargar como CSV",
+  "Download as Excel (XLSX)": "Descargar como Excel (XLSX)",
+  "Showing the first {count} rows.": "Se muestran las primeras {count} filas."
 }

@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './DocumentViewerModal.module.css';
-import { FileText, Download, Search, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
+import { FileText, Download, Search, ChevronLeft, ChevronRight, ExternalLink, Table2 } from 'lucide-react';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { answerLineRange } from '../utils/sourceLine';
 import DialogBox from './DialogBox';
+import { downloadFile } from '../utils/download';
+import { columnName, citedTable, TABLE_PREVIEW_ROWS } from '../utils/docTables';
 
 // The cited passage in the page text, found even when line breaks differ (the index joins sentences with spaces).
 function passageRange(text, passage) {
@@ -34,7 +36,27 @@ export default function DocumentViewerModal({
   const [searchQuery, setSearchQuery] = useState('');
   const [imageUrl, setImageUrl] = useState(null);
   const markRef = useRef(null);
+  // the ruled tables of a PDF (backend services/document_tables.py): a preview with cell names, export as CSV/XLSX
+  const [tables, setTables] = useState([]);
+  const [showTables, setShowTables] = useState(false);
   useEscape(onClose, isOpen);
+
+  useEffect(() => {
+    setTables([]);
+    setShowTables(false);
+    if (!docData?.id || String(docData.file_type || '').toLowerCase().replace('.', '') !== 'pdf') return undefined;
+    let alive = true;
+    fetch(`/api/v1/documents/${workspaceId}/documents/${docData.id}/tables`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!alive || !d?.tables?.length) return;
+        setTables(d.tables);
+        // opened from an answer that cites a table cell: show the tables
+        if (citedTable(highlight)) setShowTables(true);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [docData, workspaceId, token, highlight]);
 
   // The original photo or recording, loaded with the login token (a plain <img src> would not send it)
   useEffect(() => {
@@ -152,6 +174,15 @@ export default function DocumentViewerModal({
   const shownName = docData?.filename || initialFilename || '';
   const sideSource = totalPages > 1 ? `${shownName} (${currentPage}/${totalPages})` : shownName;
 
+  const exportTable = (format, number) => {
+    const stem = String(docData?.filename || 'document').replace(/\.[^.]+$/, '') || 'document';
+    const query = number ? `format=${format}&table=${number}` : `format=${format}`;
+    const name = number ? `${stem}-table-${number}.${format}` : `${stem}-tables.${format}`;
+    downloadFile(`/api/v1/documents/${workspaceId}/documents/${docData.id}/tables/export?${query}`,
+      token ? { Authorization: `Bearer ${token}` } : {}, name);
+  };
+  const citedNumber = citedTable(highlight);
+
   const handleDownload = async () => {
     if (!docData?.id) return;
     const res = await fetch(`/api/v1/documents/${workspaceId}/documents/${docData.id}/file`, {
@@ -209,7 +240,19 @@ export default function DocumentViewerModal({
             />
           </div>
 
-          {totalPages > 1 && (
+          {tables.length > 0 && (
+            <button
+              type="button"
+              className={`${styles.tableToggle} ${showTables ? styles.tableToggleOn : ''}`}
+              aria-pressed={showTables}
+              onClick={() => setShowTables((v) => !v)}
+            >
+              <Table2 size={14} aria-hidden="true" />
+              {showTables ? t('Text') : t('Tables ({count})', { count: tables.length })}
+            </button>
+          )}
+
+          {totalPages > 1 && !showTables && (
             <div className={styles.pagination}>
               <button
                 className={styles.pageBtn}
@@ -241,6 +284,49 @@ export default function DocumentViewerModal({
           ) : error ? (
             <div role="alert" style={{ color: '#ef4444', textAlign: 'center', padding: '2rem' }}>
               {error}
+            </div>
+          ) : showTables ? (
+            <div className={styles.tables}>
+              {tables.length > 1 && (
+                <button type="button" className={styles.exportBtn} onClick={() => exportTable('xlsx')}>
+                  <Download size={14} aria-hidden="true" /> {t('All tables as Excel (XLSX)')}
+                </button>
+              )}
+              {tables.map((tb) => (
+                <section key={tb.number} className={`${styles.tableBlock} ${citedNumber === tb.number ? styles.tableCited : ''}`}>
+                  <div className={styles.tableHead}>
+                    <h4>{t('Table {number} · page {page}', { number: tb.number, page: tb.page })}</h4>
+                    <button type="button" className={styles.exportBtn} onClick={() => exportTable('csv', tb.number)}>
+                      <Download size={14} aria-hidden="true" /> {t('Download as CSV')}
+                    </button>
+                    <button type="button" className={styles.exportBtn} onClick={() => exportTable('xlsx', tb.number)}>
+                      <Download size={14} aria-hidden="true" /> {t('Download as Excel (XLSX)')}
+                    </button>
+                  </div>
+                  <div className={styles.tableScroll}>
+                    {/* cell names as in a spreadsheet (B3): the answers and the XLSX export use the same ones */}
+                    <table className={styles.table}>
+                      <thead>
+                        <tr>
+                          <th aria-hidden="true" />
+                          {Array.from({ length: tb.columns }, (_, c) => <th key={c} scope="col">{columnName(c)}</th>)}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tb.rows.slice(0, TABLE_PREVIEW_ROWS).map((row, r) => (
+                          <tr key={r}>
+                            <th scope="row">{r + 1}</th>
+                            {Array.from({ length: tb.columns }, (_, c) => <td key={c} dir="auto">{row[c] || ''}</td>)}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {tb.rows.length > TABLE_PREVIEW_ROWS && (
+                    <p className={styles.tableNote}>{t('Showing the first {count} rows.', { count: TABLE_PREVIEW_ROWS })}</p>
+                  )}
+                </section>
+              ))}
             </div>
           ) : (
             <div data-side-ask={sideSource}>
