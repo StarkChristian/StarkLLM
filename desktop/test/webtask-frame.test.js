@@ -75,7 +75,7 @@ function contents() {
     setWindowOpenHandler() {}, send: (ch, s) => wc.sent.push([ch, s]), sendInputEvent: (e) => wc.input.push(e.type), insertText: (s) => wc.input.push(`text ${s}`),
     setWebRTCIPHandlingPolicy() {}, setBackgroundThrottling() {}, stop() {},
     executeJavaScriptInIsolatedWorld: async (_world, [{ code: js }]) => {
-      if (/\.snapshot\(/.test(js)) return { url, title: 'Page', text: `text ${wc.input.length}`, elements: [{ i: 1, role: 'link', label: 'Open', nav: true }, { i: 2, role: 'textbox', label: 'Search', search: true }], scroll: 0 };
+      if (/\.snapshot\(/.test(js)) return { url, title: 'Page', text: `text ${wc.input.length}${found.text || ''}`, elements: [{ i: 1, role: 'link', label: 'Open', nav: true }, { i: 2, role: 'textbox', label: 'Search', search: true }], scroll: 0 };
       if (/\.rect\(/.test(js)) return { x: 5, y: 5, label: 'Open', kind: '', role: 'link', ...found.rect };
       if (/\.hit\(/.test(js)) { const h = { x: 5, y: 5, ok: true, label: 'Open', kind: '', ...found.hit }; return { ...h, now: { i: 1, role: 'link', label: h.label, nav: true } }; }
       if (/\.focusField\(/.test(js)) return { kind: '', role: 'textbox', label: 'Search', search: true, focused: true, ...found.field };
@@ -363,10 +363,12 @@ test('typing has its mark, choosing a ripple; both go to the field', () => run(a
 }));
 
 test('no invented place: out of sight, covered, in a hidden window', () => run(async () => {
-  found = { rect: { x: 5000, y: 10 }, hit: { x: 5000, y: 10, ok: false } };
+  // the page shows a banner after the first click: the same click on the very same page would be a repeat that the
+  // loop guard does not do again (webtask-small.js)
+  found = { rect: { x: 5000, y: 10 }, hit: { x: 5000, y: 10, ok: false }, text: ' and a banner' };
   await clicked();
   assert.deepEqual(told(shield()), []);
-  found = { rect: { x: 50, y: 10 }, hit: { x: 50, y: 10, ok: false } };
+  found = { rect: { x: 50, y: 10 }, hit: { x: 50, y: 10, ok: false }, text: ' and a banner' };
   events.length = 0;
   await clicked();
   assert.deepEqual(told(shield()).map((p) => p.type), ['move', 'hide'], 'covered: gone before the click inside the page');

@@ -2179,6 +2179,7 @@
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM 在任何模式下都不发送使用数据（遥测）。模式在重启后保持不变，并由应用及其引擎强制执行，而不仅仅是这个页面。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "机密：StarkLLM 不向剪贴板复制任何内容。如有需要，请选中文字后自行复制。",
   "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。",
+
   "The AI model {model} cannot use tools, so it cannot do this task. Please choose a local model that can use tools, with 14B or more, for example qwen3:14b. StarkLLM does not download a model by itself.": "AI 模型 {model} 不能使用工具，因此无法完成此任务。请选择能够使用工具、14B 或更大的本地模型，例如 qwen3:14b。StarkLLM 不会自行下载任何模型。",
   "Already on this PC and suitable: {models}.": "这台电脑上已有且合适的模型：{models}。",
   "The AI model {model} is small ({size}). Tasks work reliably with 14B or more, for example qwen3:14b; a smaller model may repeat the same steps without finishing. Continue with this model?": "AI 模型 {model} 较小（{size}）。任务在 14B 或更大的模型（例如 qwen3:14b）上才能可靠完成；较小的模型可能会重复相同的步骤而无法完成。要继续使用此模型吗？",
@@ -2202,5 +2203,7 @@
   "The list is full. Remove an entry first.": "列表已满。请先移除一项。",
   "The local tool could not be added.": "无法添加本地工具。",
   "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）",
+  "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，而页面没有变化。该步骤：{step}。此前已完成的步骤数：{steps}。停止于 {site}。",
+  "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。"
 }

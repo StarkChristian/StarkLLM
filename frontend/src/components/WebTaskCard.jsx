@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
-import { webTaskErrorText, isLocalBlocked } from '../utils/webTaskText';
+import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
 import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
@@ -10,36 +10,6 @@ import { ruleInWords } from '../utils/scheduleWords';
 // A web task in the chat (docs/web-tasks.md): StarkLLM works in its own browser window; here the user sees each
 // step, answers its questions, allows or refuses a risky click, and does a sign-in, a payment or a CAPTCHA in the
 // window before pressing "Continue".
-
-function stepText(s) {
-  const d = s.detail || '';
-  switch (s.action) {
-    case 'open': return t('Opened {page}', { page: d });
-    case 'search': return t('Searched for “{words}”', { words: d });
-    case 'click': return t('Clicked {element}', { element: d });
-    case 'type': return t('Typed {text}', { text: d });
-    case 'select': return t('Chose {option}', { option: d });
-    case 'scroll': return d === 'up' ? t('Scrolled up') : t('Scrolled down');
-    case 'back': return t('Went back');
-    case 'paste': return t('Put the ready workflow “{name}” on the canvas', { name: d });
-    case 'read': return t('Read the page {page}', { page: d });
-    case 'asked': return t('Asked you: {question}', { question: d });
-    case 'refused': return t('Not done: you did not allow it');
-    case 'changed': return t('Not done: {file} changed meanwhile', { file: d });
-    case 'secretanswer': return t('Not passed on: your answer looks like a card number, an account number or a code');
-    case 'user': return t('A step for you in the window');
-    case 'problem': return t('Did not work: {reason}', { reason: webTaskErrorText(d) });
-    case 'blocked': return t('Not opened: {site} (site rules)', { site: d });
-    case 'list': return t('Listed {folder}', { folder: d });
-    case 'readfile': return t('Read {file}', { file: d });
-    case 'edit': return t('Changed {file}', { file: d });
-    case 'create': return t('Created {file}', { file: d });
-    case 'command': return t('Ran {command}', { command: d });
-    case 'cmdblocked': return t('Not run, StarkLLM does not run such commands: {command}', { command: d });
-    case 'secret': return t('Not read or changed, it may hold secrets: {file}', { file: d });
-    default: return d;
-  }
-}
 
 // what a step of the terminal shows when it is opened: the output of a command or the change of a file
 function StepDetails({ s }) {
@@ -348,7 +318,7 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
         </details>
       )}
       {task.ask && <AskBox key={task.ask.qid} ask={task.ask} onReply={onReply} />}
-      {task.error && <p className={styles.error} role="alert">{webTaskErrorText(task.error)}</p>}
+      {task.error && <p className={styles.error} role="alert">{webTaskEndText(task)}</p>}
       {task.error && onOpenLocalTools && isLocalBlocked(task.error) && (
         // it only opens the page where the user can allow a tool; nothing is allowed from the chat
         <div className={styles.saveRow}>

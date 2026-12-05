@@ -81,7 +81,8 @@ test('the first banner a task meets: the user is asked once, before the model go
     // the model clicks the other button each time: the user's answer decides
     const other = pressed === 1 ? 2 : 1;
     const { clicks, asked, saved } = await run(BANNER, [['click', { element: other }], ['click', { element: other }]], { answer: choose(choice) });
-    assert.deepStrictEqual(clicks, [pressed, pressed], choice);
+    // the second identical click on the unchanged page is held back by the loop guard (webtask-small.js)
+    assert.deepStrictEqual(clicks, [pressed], choice);
     assert.deepStrictEqual(asked.map((q) => [q.type, q.text, q.extra.decline, q.extra.accept]), [['cookies', 'news.example', true, true]], choice);
     assert.deepStrictEqual(saved, [choice]);
   }
@@ -193,7 +194,7 @@ test('the model is told the choice, and the app passes it on and stores the answ
   const main = read('webtask.js');
   assert.match(main, /cookies: readSettings\(settingsFile\(\), fs\)\.cookies, saveCookies: \(choice\) => \{ writeCookies\(settingsFile\(\), fs, choice\); \}/);
   // a scheduled run gets the stored choice and no way to store one
-  assert.match(main, /lookOnly: true, cookies: readSettings\(settingsFile\(\), fs\)\.cookies,\r?\n/);
+  assert.match(main, /lookOnly: true,[^\n]*cookies: readSettings\(settingsFile\(\), fs\)\.cookies,\r?\n/);
   assert.strictEqual(main.split('saveCookies').length - 1, 1);
   assert.match(main, /ipcMain\.handle\('webtask:set-cookies'/);
   assert.match(read('preload.js'), /choice: answer && \(answer\.choice === 'accept' \|\| answer\.choice === 'necessary'\)/);

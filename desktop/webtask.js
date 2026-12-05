@@ -32,7 +32,7 @@ const { PAGE_SCRIPT } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
-const { modelFit, suitableInstalled, readToldSmall, rememberToldSmall } = require('./webtask-model');
+const { modelProfile, suitableInstalled, readToldSmall, rememberToldSmall, readModelSettings } = require('./webtask-model');
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
@@ -1457,7 +1457,9 @@ function stopCommands() {
 // run: the task the call is for: "Stop" and "Take over" end a call that runs (run.abortCall).
 function ollamaChat(model, run, { cloud = false } = {}) {
   const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) chooses the next step of a web task');
-  return async (messages, tools) => {
+  // call: what webtask-small.js chose for this step: { options: sampling, think, format: the JSON schema of the reply }.
+  // A model without tools gets none (Ollama answers 400 to tools it cannot use): its reply is held to the schema instead.
+  return async (messages, tools, call = {}) => {
     const abort = new AbortController();
     const stop = () => abort.abort();
     run.abortCall = stop;
@@ -1467,7 +1469,10 @@ function ollamaChat(model, run, { cloud = false } = {}) {
         method: 'POST',
         signal: abort.signal,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model, messages, tools, stream: false, think: false, options: { num_ctx: 16384, temperature: 0.1 } }),
+        body: JSON.stringify({
+          model, messages, ...(Array.isArray(tools) && tools.length ? { tools } : {}), ...(call.format ? { format: call.format } : {}),
+          stream: false, think: call.think === true, options: { num_ctx: 16384, temperature: 0.1, ...(call.options || {}) },
+        }),
       });
       if (!res.ok) {
         const detail = await res.text().catch(() => '');
@@ -1498,18 +1503,22 @@ async function modelNotAllowed(model, confirm) {
   return { error: '', cloud: true };
 }
 
-// Before a task starts: can the model do it (webtask-model.js)? -> '' or { error, ... } for the page.
-// 'model-no-tools': the task does not start; installed: fitting models that are already on this PC (nothing is downloaded).
+// Before a task starts: can the model do it, and how (webtask-model.js)? -> { error: '', profile } or { error, ... } for the page.
+// A model without tools does a task on websites with JSON actions (profile.json, webtask-small.js). Only a task in a
+// project folder needs real tool calls: 'model-no-tools', the task does not start; installed: fitting models that are
+// already on this PC (nothing is downloaded).
 // 'model-small': told once per model; the user goes on with smallOk. A scheduled run (nobody is there) is not held up by it.
 const toldSmallFile = () => path.join(app.getPath('userData'), 'webtask-small-models.json');
-async function modelCannot(model, { smallOk = false, scheduled = false } = {}) {
+const modelSettingsFile = () => path.join(app.getPath('userData'), 'webtask-model-settings.json');
+async function modelCheck(model, { smallOk = false, scheduled = false, folder = false } = {}) {
   const post = getShared().wrapFetch(fetch, 'web_task', 'Ollama on this PC says whether the model of a task can use tools and how large it is');
-  const fit = await modelFit({ model, post, baseUrl: OLLAMA_URL });
-  if (fit.verdict === 'no-tools') return { error: 'model-no-tools', model, installed: await suitableInstalled({ post, baseUrl: OLLAMA_URL, not: model }) };
-  if (fit.verdict !== 'small' || scheduled || readToldSmall(toldSmallFile(), fs).includes(model)) return '';
+  const fit = await modelProfile({ model, post, baseUrl: OLLAMA_URL, settings: readModelSettings(modelSettingsFile(), fs) });
+  const profile = { json: fit.json, small: fit.small };
+  if (fit.verdict === 'no-tools' && folder) return { error: 'model-no-tools', model, installed: await suitableInstalled({ post, baseUrl: OLLAMA_URL, not: model }) };
+  if (fit.verdict !== 'small' || scheduled || readToldSmall(toldSmallFile(), fs).includes(model)) return { error: '', profile };
   if (!smallOk) return { error: 'model-small', model, size: fit.size };
   rememberToldSmall(toldSmallFile(), fs, model);
-  return '';
+  return { error: '', profile };
 }
 
 // ── Scheduled web tasks (docs/roadmap-2026-12.md, R5; rules in schedule-core.js) ──
@@ -1552,8 +1561,8 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
   if (getShared().isOffline()) return { error: 'offline' };
   const where = await modelNotAllowed(s.model, null);
   if (where.error) return { error: where.error };
-  const cannot = await modelCannot(s.model, { scheduled: true });
-  if (cannot) return cannot;
+  const fit = await modelCheck(s.model, { scheduled: true });
+  if (fit.error) return fit;
   if (current || userStarting) return { error: 'busy' };
   const signal = { stopped: false, paused: false, untilResumed: async () => {}, resume: () => {} };
   const abort = new AbortController();
@@ -1568,7 +1577,7 @@ async function runScheduled(id, { log = () => {}, notify = true } = {}) {
       task: s.task, language: taskLanguage(s.task) || LANGUAGE_NAMES[s.language] || 'English', browser: electronBrowser(openBackgroundWindow, signal), llm: ollamaChat(s.model, current),
       ask: schedule.lookingOnlyAsk, emit: (e) => { if (e.type === 'answer' && e.url) url = e.url; }, signal,
       siteRule: (host) => ruleFor(rules, host), saveSiteRule: () => {},
-      maxSteps: 20, maxMinutes: 8, lookOnly: true, cookies: readSettings(settingsFile(), fs).cookies,
+      maxSteps: 20, maxMinutes: 8, lookOnly: true, model: fit.profile, cookies: readSettings(settingsFile(), fs).cookies,
     });
     result = { status: r.status, answer: r.answer || r.error || '', url };
   } catch (e) {
@@ -1680,10 +1689,13 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     }
     const where = await modelNotAllowed(model, confirm);
     if (where.error) return { error: where.error };
-    // a model of this PC that cannot use tools does not start; a small one is told once (a cloud model is not of this PC)
+    // a model of this PC without tools works with JSON actions on websites and does not start in a project folder; a
+    // small one is told once (a cloud model is not of this PC)
+    let profile = null;
     if (!where.cloud) {
-      const cannot = await modelCannot(model, { smallOk: opts.smallOk === true });
-      if (cannot) return cannot;
+      const fit = await modelCheck(model, { smallOk: opts.smallOk === true, folder: Boolean(opts.folder) });
+      if (fit.error) return fit;
+      profile = fit.profile;
     }
     if (current && !current.scheduled) return { error: 'busy' };
     if (current && current.scheduled) {
@@ -1753,7 +1765,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     runTask({ task, language, browser: electronBrowser(null, signal), llm: ollamaChat(model, current, { cloud: where.cloud }), ask, emit: send, signal, previous: prev && prev.task ? prev : null,
       siteRule: (host) => ruleFor(rules, host),
       saveSiteRule: (host, rule) => { writeRule(host, rule); rules[host] = rule; },
-      terminal, browserOn, offline, localTool: local,
+      terminal, browserOn, offline, localTool: local, model: profile,
       // the notes and ready workflows of a known tool (webtask-knowledge.js) only at the address the user allowed for this task
       localAllowed: local ? { origins: [local], model: where.cloud ? '' : model } : null,
       cookies: readSettings(settingsFile(), fs).cookies, saveCookies: (choice) => { writeCookies(settingsFile(), fs, choice); } })
@@ -1841,8 +1853,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     if (!s) return { error: 'invalid' };
     const where = await modelNotAllowed(s.model, null);
     if (where.error) return { error: where.error };
-    const cannot = await modelCannot(s.model, { scheduled: true });
-    if (cannot) return cannot;
+    const fit = await modelCheck(s.model, { scheduled: true });
+    if (fit.error) return fit;
     if (s.signedIn && !(confirm && confirm.useSignIns && await confirm.useSignIns({ task: s.task }))) return { error: 'cancelled' };
     writeSchedules([...readSchedules(), s].slice(0, schedule.MAX_SCHEDULES));
     scheduleChanged();

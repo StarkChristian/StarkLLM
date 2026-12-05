@@ -349,15 +349,46 @@ serve the folder (for example `python -m http.server 8080` inside it, or the web
 Before a task starts, the desktop app asks Ollama on this PC about the chosen model (`/api/show`: `capabilities` and
 `details.parameter_size`; `desktop/webtask-model.js`):
 
-- **No "tools" capability**: the task does not start. The user is told so plainly, with the kind of model that fits
-  (tools, 14B or more, for example qwen3:14b) and the fitting models that are already on this PC. StarkLLM downloads
-  nothing by itself.
+- **No "tools" capability**: a task on websites runs with JSON actions instead of tool calls (see "Small models"
+  below). Only a task in a project folder does not start, because its file tools need real tool calls: the user is
+  told so plainly, with the kind of model that fits (tools, 14B or more, for example qwen3:14b) and the fitting models
+  that are already on this PC. StarkLLM downloads nothing by itself.
 - **Tools, but under about 14B**: the user is told once per model that it may repeat steps without finishing, and
   decides whether to go on. A scheduled run is not held up by this.
 - An Ollama that names no capabilities and no size holds nothing against the model.
 
 A ready n8n workflow that is put on the canvas (`paste_workflow`) carries the model of the task where the template says
 `MODEL_NAME`, and its note on the canvas names that model.
+
+## Small models
+
+Models of about 9B and less, and models without the "tools" capability, get a narrower way to choose a step, and code
+that notices when they go in circles (`desktop/webtask-small.js`; the rules of the loop are the same code for every
+model). Measured before: dolphin3 (8B) has no tools, so Ollama answered 400; a 9B model repeated the step after a
+blocked page; 14B and more worked.
+
+- **JSON actions.** A model without tools gets no tools. It answers with one flat JSON object,
+  `{"action": ..., "ref": integer, "text": string, "reason": string}`, which Ollama holds it to (`format` with the
+  schema); the same schema stands in the system prompt. The actions are `open`, `search`, `click`, `type`,
+  `type_enter`, `select`, `scroll`, `back`, `read`, `ask`, `finish` (and `paste` in a known local tool). Each becomes
+  the tool call a larger model makes, so the user's yes, the hand-overs, the protected and personal fields and the
+  site rules are untouched. Text that is no such object is never taken for an answer: the model is asked again, three
+  times at most. A model with tools of about 9B and less also uses JSON actions when its family's tool-call template
+  is not trusted (today: qwen3.5), or when `webtask-model-settings.json` in the profile folder says
+  `{"jsonActions": "small"}` (every such model; `"off"`: none of them). A task in a project folder always uses tool
+  calls.
+- **The loop guard.** Each step has a fingerprint: action, element, address and a hash of the page as it is. The
+  second identical step is not done again; the model gets "this did not change the page; choose a different action".
+  The third ends the task, and the chat says which step it was, how many steps were done before and on which site it
+  stopped. A step the user refused, a question and the answer keep their own rules; after the user worked in the
+  window every step may be right again.
+- **What a step did.** After a step that is meant to change the page the model reads one line: `url_changed`,
+  `page_changed`, or `blocked` with the reason. A blocked page is final ("blocked by policy, do not retry; ask the user
+  or finish"): the step that led there is not done a second time, and the third try ends the task with the name of
+  the site.
+- **Sampling.** Ollama ignores the repeat, presence and frequency penalties, so none is sent. A small model gets a
+  temperature of 0.3 (at 0 it repeats the same wrong step for ever), raised by 0.15 after each repeat that was noticed,
+  up to 0.7; `num_ctx` and `num_predict` are always set; thinking is off for every step.
 
 ## Cookie banners
 
