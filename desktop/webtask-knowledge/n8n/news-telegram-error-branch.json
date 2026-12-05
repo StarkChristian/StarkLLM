@@ -1,0 +1,260 @@
+{
+  "name": "Daily news to Telegram, with an error branch",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Every day at 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Read the news feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 8
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "First 8 headlines",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "news",
+        "include": "specifiedFields",
+        "fieldsToInclude": "title, contentSnippet, link",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "One list of headlines",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/v1/chat/completions",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'MODEL_NAME', stream: false, messages: [ { role: 'system', content: 'You write a short morning news briefing. Use only the headlines you are given. Five bullet points at most, one sentence each, plain text, with the link after each point.' }, { role: 'user', content: ($json.news || []).map(n => '- ' + n.title + ': ' + (n.contentSnippet || '') + ' ' + n.link).join('\\n') } ] }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Summarise with local AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_CHAT_ID",
+        "text": "={{ $json.choices[0].message.content }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_CHAT_ID",
+        "text": "={{ 'The daily news could not be summarised today: ' + (($json.error && $json.error.message) || $json.message || 'unknown problem') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Tell me about the problem",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. When\nEvery day at 8:00.",
+        "height": 150,
+        "width": 200
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. News\nReads a public news feed and keeps the first 8 headlines.",
+        "height": 150,
+        "width": 400
+      },
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Summary\nThe AI model on this PC writes the briefing. Nothing goes to an online AI.\nIf it fails, it is tried once more; then the lower branch tells you.",
+        "height": 170,
+        "width": 220
+      },
+      "id": "a1000000-0000-4000-8000-000000000013",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Telegram\nChoose your own Telegram credential and chat ID in both Telegram steps.",
+        "height": 150,
+        "width": 220
+      },
+      "id": "a1000000-0000-4000-8000-000000000014",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -200
+      ]
+    }
+  ],
+  "connections": {
+    "Every day at 8:00": {
+      "main": [
+        [
+          {
+            "node": "Read the news feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the news feed": {
+      "main": [
+        [
+          {
+            "node": "First 8 headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First 8 headlines": {
+      "main": [
+        [
+          {
+            "node": "One list of headlines",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One list of headlines": {
+      "main": [
+        [
+          {
+            "node": "Summarise with local AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise with local AI": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell me about the problem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

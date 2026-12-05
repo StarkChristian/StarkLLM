@@ -12,9 +12,11 @@ import EmptyState from './EmptyState';
 import { DueReminders } from './Deadlines';
 import { LucyGuide, LucyHelper } from './Lucy';
 import { t, language } from '../i18n';
+import { isolate } from '../utils/bidi';
 import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
 import { indexUnreadable } from '../utils/indexState';
+import BrandLogo from './BrandLogo';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
@@ -183,7 +185,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
       {/* ── Hero: what this is for, and the two things people come here to do ── */}
       <div className={styles.hero}>
         <div className={styles.heroContent}>
-          <p className={styles.heroGreeting}>{greeting}{username && username !== 'local' ? `, ${username}` : ''}</p>
+          <p className={styles.heroGreeting}>{greeting}{username && username !== 'local' ? `, ${isolate(username)}` : ''}</p>
           <h1 className={styles.heroTitle}>{t('Your documents')}</h1>
           <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this PC.')}</p>
           <div className={styles.heroActions}>
@@ -210,7 +212,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
             />
           </div>
         </div>
-        <img src="/logo-f.svg" alt="" className={styles.heroLogo} />
+        <BrandLogo className={styles.heroLogo} />
       </div>
 
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}

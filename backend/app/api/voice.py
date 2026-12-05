@@ -1,9 +1,11 @@
 import os
+import shutil
 import tempfile
 import traceback
 import logging
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, BackgroundTasks
 from app.api.auth import get_current_user
+from app.services import vault
 from app.services.voice_service import voice_service, mark_ai_generated, AI_MARK, available_voices, voice_for_language
 from pydantic import BaseModel
 from typing import Optional
@@ -32,9 +34,10 @@ def voices():
 
 
 @router.post("/transcribe")
-async def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None)):
-    with tempfile.NamedTemporaryFile(delete=False, suffix=".webm") as temp_audio:
-        temp_audio.write(await file.read())
+def transcribe(file: UploadFile = File(...), language: Optional[str] = Form(None)):
+    # StarkLLM's own scratch folder (emptied at each start), not the folder all programs share
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".webm", dir=vault.temp_dir()) as temp_audio:
+        shutil.copyfileobj(file.file, temp_audio)
         temp_audio_path = temp_audio.name
         
     try:
@@ -47,8 +50,9 @@ async def transcribe(file: UploadFile = File(...), language: Optional[str] = For
         os.unlink(temp_audio_path)
 
 @router.post("/synthesize")
-async def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
-    temp_audio_path = tempfile.mktemp(suffix=".wav")
+def synthesize(req: SynthesizeRequest, background_tasks: BackgroundTasks):
+    fd, temp_audio_path = tempfile.mkstemp(suffix=".wav", dir=vault.temp_dir())
+    os.close(fd)
     try:
         voice_service.synthesize(req.text, temp_audio_path, req.voice or (voice_for_language(req.language) if req.language else None))
         mark_ai_generated(temp_audio_path)

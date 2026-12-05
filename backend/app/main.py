@@ -1,3 +1,4 @@
+from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
 import logging
 
 from fastapi import FastAPI, Request, HTTPException
@@ -30,9 +31,9 @@ try:
 except Exception as _e:
     logger.error("The search index was not cleaned: %s", _e)
 
-from app.db.session import engine, Base
+from app.db.session import engine
 from app.api import api_router
-from app.core import netguard
+from app.core import app_auth, netguard
 from app.core.protection import ProtectionLocked
 from sqlalchemy.exc import StatementError
 from app.services import vault
@@ -44,6 +45,19 @@ ensure_schema(engine)
 
 # Decrypted scratch copies of protected documents never survive a restart
 vault.wipe_temp()
+
+
+
+class _PathOnly(logging.Filter):
+    """The access log names the path of a request, never what was asked for (search texts, file names after the "?")."""
+
+    def filter(self, record):
+        if isinstance(record.args, tuple) and len(record.args) == 5 and "?" in str(record.args[2]):
+            record.args = (*record.args[:2], str(record.args[2]).split("?", 1)[0], *record.args[3:])
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_PathOnly())
 
 # Create upload directory if it doesn't exist
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -65,10 +79,45 @@ CORS_HEADERS = {
     "Access-Control-Max-Age": "600",
 }
 
+# The pages that describe the API (/docs, /redoc, /openapi.json) are off: the app's own origin has
+# no page but the app. Developers turn them on with STARKLLM_API_DOCS=1.
+_API_DOCS = os.getenv("STARKLLM_API_DOCS", "") == "1"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
+    docs_url="/docs" if _API_DOCS else None,
+    redoc_url="/redoc" if _API_DOCS else None,
+    openapi_url="/openapi.json" if _API_DOCS else None,
 )
+
+# The same policy as the <meta> tag of the built page (frontend/vite.config.js), sent as a header too: it holds from the
+# first byte and for every file of the UI; only a header can forbid framing. Keep both equal (tests/test_ui_headers.py).
+UI_CSP = "; ".join((
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+))
+# Everything else the engine answers (JSON, files) is data, never a page that runs something
+DATA_CSP = "default-src 'none'; frame-ancestors 'none'; sandbox"
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    if not _API_DOCS:
+        response.headers.setdefault("Content-Security-Policy", DATA_CSP)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
 
 
 # ---------------------------------------------------------------------------
@@ -100,11 +149,9 @@ async def cors_middleware(request: Request, call_next):
 
 
 # ---------------------------------------------------------------------------
-# Local only. The engine listens on 127.0.0.1, but a web page can still reach it through the browser with "DNS
-# rebinding": a domain that first points to the attacker and then to 127.0.0.1, so the browser sends the page's
-# requests to StarkLLM with the attacker's host name. Requests must name a local host, and requests that change
-# something must not come from a foreign web page (Origin). Programs on the PC (curl, MCP clients) send no Origin.
-# Registered last, so it runs first.
+# Local only. The engine listens on 127.0.0.1; it answers requests that name a local host, and changes something only for
+# requests of its own pages (Origin) or of programs on the PC (curl, MCP clients), which send no Origin. Registered last,
+# so it runs first.
 # ---------------------------------------------------------------------------
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "backend"}  # "backend": the web UI's proxy inside Docker
 
@@ -132,10 +179,25 @@ async def local_only(request: Request, call_next):
     if _host_name(request.headers.get("host", "")) not in allowed:
         return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
-    if origin and origin != "null" and request.method not in ("GET", "HEAD", "OPTIONS"):
+    if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
         if _host_name(origin) not in allowed:
             return JSONResponse({"detail": "Requests from other web sites are not allowed."}, status_code=403)
     return await call_next(request)
+
+
+@app.middleware("http")
+async def phone_requests(request: Request, call_next):
+    """Requests of a paired phone are marked: the desktop app says so when it passes one on, and a phone's own session
+    says so too. Their questions are answered only by models on this PC (netguard.check_model)."""
+    from app.api.auth import is_phone_session
+    netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
+                               or is_phone_session(request.headers.get("authorization", "")))
+    return await call_next(request)
+
+
+from app.core.body_limit import BodyLimit
+
+app.add_middleware(BodyLimit)                # last added: it runs first
 
 
 @app.exception_handler(ProtectionLocked)
@@ -195,9 +257,10 @@ def health_check():
 @app.get(settings.API_V1_STR + "/version")
 def version():
     """The web UI only reaches /api/ through its proxy; the About page reads the version here.
-    code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker)."""
+    code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker).
+    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so)."""
     from app.api.system import code_runner_enabled
-    return {"version": settings.VERSION, "code_runner": code_runner_enabled()}
+    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available()}
 
 # Every outgoing connection of the engine is recorded, and refused while the app is fully offline (roadmap phase 3)
 netguard.install()
@@ -234,6 +297,9 @@ def _settle_index_deletions():
 
 @app.on_event("startup")
 def on_startup():
+    if not app_auth.available():
+        logger.warning("SECRET_KEY is a published example. Set a key of your own (docker-compose.yml, .env): sessions and "
+                       "saved keys are only as private as it is.")
     try:  # decisions about deleted documents must not pass to new ones with the same id (N38)
         from app.db.models import forget_orphans
         from app.db.session import SessionLocal
@@ -388,6 +454,10 @@ def launcher_register_kb_folder(
             detail="Windows host paths cannot be registered directly. Use container path."
         )
 
+    from app.core.local_paths import may_look_at
+    if not may_look_at(folder_path, [settings.KB_DATA_DIR]):
+        raise HTTPException(status_code=403, detail="Only folders inside the knowledge base folder can be registered.")
+
     # 4. Resolve authenticated logged-in user from active_session.json
     session_paths = ["/app/data/active_session.json", "data/active_session.json"]
     logged_in_user_id = None
@@ -462,14 +532,21 @@ if _STATIC_DIR and os.path.isfile(os.path.join(_STATIC_DIR, "index.html")):
 
     _STATIC_ROOT = os.path.realpath(_STATIC_DIR)
     _NOT_UI = ("api/", "v1/", "launcher/", "health")
+    # the files of the built UI, listed once: no text of a request becomes a path (core/local_paths.py)
+    _UI_FILES = {}
+    for _dir, _, _names in os.walk(_STATIC_ROOT):
+        for _name in _names:
+            _full = os.path.join(_dir, _name)
+            if os.path.realpath(_full).startswith(_STATIC_ROOT + os.sep):
+                _UI_FILES[os.path.relpath(_full, _STATIC_ROOT).replace(os.sep, "/")] = _full
 
     @app.get("/{path:path}", include_in_schema=False)
     def web_ui(path: str):
         if path.startswith(_NOT_UI):
             raise HTTPException(status_code=404, detail="Not Found")
-        file = os.path.realpath(os.path.join(_STATIC_ROOT, path))
+        file = _UI_FILES.get(path)
         # a file of the built UI (never outside its folder), else the app itself for its own routes (/settings, ...)
-        if path and file.startswith(_STATIC_ROOT + os.sep) and os.path.isfile(file):
+        if file:
             cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
-            return _FileResponse(file, headers={"Cache-Control": cache})
-        return _FileResponse(os.path.join(_STATIC_ROOT, "index.html"), headers={"Cache-Control": "no-store"})
+            return _FileResponse(file, headers={"Cache-Control": cache, "Content-Security-Policy": UI_CSP})
+        return _FileResponse(os.path.join(_STATIC_ROOT, "index.html"), headers={"Cache-Control": "no-store", "Content-Security-Policy": UI_CSP})

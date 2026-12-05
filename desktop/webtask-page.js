@@ -1,14 +1,28 @@
 // Web tasks (docs/web-tasks.md): the script that runs inside the page of StarkLLM's browser window. It turns the page
 // into what the AI model can read: the elements a person can use, numbered, and the visible text. It also finds an
-// element again by its number for a click or for typing. It only reads the page and marks elements with a data
-// attribute; clicks and keys come from outside as real input events (webtask.js), like a person's.
+// element again by its number for a click or for typing. It only reads the page; clicks and keys come
+// from outside as real input events (webtask.js), like a person's. It runs in a world of its own there: the page sees
+// neither this script nor which elements it numbered, and cannot replace them.
 //
 // The same source runs in the Electron window and in the Playwright test harness (tools/webtask-try.js), so both see
 // the page alike. Plain browser JavaScript, no Node, no network.
 
 function pageScript() {
   if (window.__starkllm) return;
-  const ATTR = 'data-starkllm-i';
+  let numbered = new Map(); // number -> element, of the newest look at the page
+  let sectionHeads = []; // the headings of the newest look at the page, in order: section n is sectionHeads[n - 1]
+  const MAX_SECTIONS = 24;
+  const typed = new WeakMap(); // field -> what StarkLLM typed into it
+  const byUser = new WeakSet(); // fields somebody else typed into
+  let typing = null; // the field StarkLLM types into now
+  const deepTarget = (e) => (typeof e.composedPath === 'function' && e.composedPath()[0]) || e.target;
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('input', (e) => { const el = deepTarget(e); if (e.isTrusted && el && el !== typing) byUser.add(el); }, true);
+  }
+  const get = (i) => {
+    const el = numbered.get(Number(i));
+    return el && el.isConnected !== false ? el : null;
+  };
   const MAX_ELEMENTS = 160;
   const MAX_TEXT = 3500;
   const clean = (s, n = 120) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -57,13 +71,28 @@ function pageScript() {
     if (tag === 'input' || tag === 'textarea') {
       const t = (el.getAttribute('type') || '').toLowerCase();
       if (['button', 'submit', 'reset'].includes(t) && el.value) return clean(el.value);
-      return clean(el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || '');
+      return clean((t === 'image' && el.getAttribute('alt')) || el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || '');
     }
+    // what somebody wrote into it is not its name
+    if (el.isContentEditable) return clean(el.getAttribute('aria-placeholder') || el.getAttribute('data-placeholder') || el.getAttribute('title') || '');
     const text = clean(el.innerText);
     if (text) return text;
     const img = el.querySelector && el.querySelector('img[alt]');
     if (img) return clean(img.getAttribute('alt'));
     return clean(el.getAttribute('title') || el.getAttribute('name') || '');
+  };
+
+  // Every other name an element has: what is written on it, its value, its title, the description of its picture. What it
+  // is called and what a person reads on it can be two things.
+  const namesOf = (el, label) => {
+    const tag = el.tagName.toLowerCase();
+    if (el.isContentEditable || tag === 'textarea' || tag === 'select') return [];
+    if (tag === 'input' && !['button', 'submit', 'reset', 'image'].includes((el.getAttribute('type') || '').toLowerCase())) return [];
+    const img = el.querySelector && el.querySelector('img[alt]');
+    const button = ['button', 'menuitem'].includes(roleOf(el)) && !(el.querySelector && el.querySelector(SELECTOR));
+    const all = [el.getAttribute('aria-label'), el.innerText, tag === 'input' ? el.value : '', el.getAttribute('title'), el.getAttribute('alt'), img && img.getAttribute('alt')]
+      .map((x) => clean(x, button ? 300 : 120)).filter(Boolean);
+    return [...new Set(all)].filter((x) => x !== label && !label.toLowerCase().includes(x.toLowerCase())).slice(0, 4);
   };
 
   // What the safety rules of webtask-core.js need to know about a field: a password, a card number, a one-time code.
@@ -75,7 +104,180 @@ function pageScript() {
     if (/^cc-|cc-number|cc-csc|cc-exp/.test(ac)) return 'payment';
     if (ac === 'one-time-code') return 'code';
     if (tag === 'input' && type === 'file') return 'file';
+    if (tag !== 'input' || ['button', 'submit', 'reset', 'image', 'checkbox', 'radio', 'hidden', 'search'].includes(type)) return '';
+    return ownKind(el) || (besidePayment(el) ? 'payment' : '') || (looksLikeCode(el) ? 'code' : '');
+  };
+  // A field for data about a person (an e-mail address, a name, a phone number, an address, a date of birth), by the
+  // signs that do not depend on the language. webtask-core.js types there only what the user gave.
+  const PERSONAL_AC = /(^| )(name|given-name|family-name|additional-name|nickname|email|tel|tel-[a-z-]+|street-address|address-line[123]|address-level[1-4]|postal-code|bday|bday-[a-z]+)( |$)/;
+  const PERSONAL_NAME = /(^|[^a-z])(e-?mail|mail|phone|telephone|telefon|tel|mobile|mobil|handy|fname|lname|first-?name|last-?name|full-?name|sur-?name|given-?name|family-?name|vorname|nachname|prenom|nom|nombre|apellidos?|cognome|soyad|street|strasse|address|adresse|anschrift|direccion|indirizzo|adres|zip|plz|post-?code|postal-?code|postal|birth-?(day|date)?|dob|bday|geburts[a-z]*)([^a-z]|$)/;
+  const personalOf = (el) => {
+    if (el.tagName.toLowerCase() !== 'input' && el.tagName.toLowerCase() !== 'textarea') return false;
+    const type = (el.getAttribute('type') || '').toLowerCase();
+    if (['button', 'submit', 'reset', 'image', 'checkbox', 'radio', 'hidden', 'search', 'file', 'password'].includes(type)) return false;
+    if (type === 'email' || type === 'tel') return true;
+    if (PERSONAL_AC.test((el.getAttribute('autocomplete') || '').toLowerCase())) return true;
+    const names = ['name', 'id'].map((a) => el.getAttribute(a) || '').join(' ').replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().replace(/[_. ]+/g, '-');
+    return PERSONAL_NAME.test(names);
+  };
+  const isDigits = (el) => ['numeric', 'decimal', 'tel'].includes((el.getAttribute('inputmode') || '').toLowerCase()) || ['tel', 'number'].includes((el.getAttribute('type') || '').toLowerCase()) || /\\d|0-9/.test(el.getAttribute('pattern') || '');
+  // a code, by its shape: several boxes for one character each; or a short field for digits that stands alone or beside a
+  // password (a postal code says so)
+  const looksLikeCode = (el) => {
+    const area = el.form || (el.closest && el.closest('fieldset,section,[role=dialog]'));
+    if (!area) return false;
+    const inputs = [...area.querySelectorAll('input')].filter((x) => !['hidden', 'button', 'submit', 'reset', 'image', 'checkbox', 'radio'].includes((x.getAttribute('type') || 'text').toLowerCase()));
+    if (el.maxLength === 1) return inputs.filter((x) => x.maxLength === 1).length >= 4;
+    if (!isDigits(el) || !(el.maxLength >= 4 && el.maxLength <= 8)) return false;
+    const says = `${el.getAttribute('name') || ''} ${el.id || ''} ${el.getAttribute('autocomplete') || ''}`.toLowerCase();
+    if (/zip|post|plz|year|month|day|date|birth|amount|qty|quant|seats|guests|price/.test(says)) return false;
+    return inputs.length === 1 || inputs.some((x) => (x.getAttribute('type') || '').toLowerCase() === 'password');
+  };
+
+  // The signs of such a field that do not depend on the language: its technical name, and what it shows as an example.
+  const NAMES = [
+    ['payment', /(^|[^a-z])(cc|card|credit-?card|debit-?card|pan)[-_ .]?(no|nr|num|number|nummer|exp|expiry|expiration|date|month|year|mm|yy|name|holder|owner|csc|cvc|cvv|code)([^a-z]|$)|(card|cc)(number|num|no|expiry|exp|cvc|cvv|csc|name|holder)|cvc|cvv|cvn|(^|[^a-z])csc([^a-z]|$)|iban|(^|[^a-z])bic([^a-z]|$)|(^|[^a-z])swift([^a-z]|$)|sort-?code|routing-?n|account-?(no|num)|kontonummer|kartennummer|numero-?tarjeta|numcarte|(^|[^a-z])(sheba|shaba)([^a-z]|$)/],
+    ['password', /passwo?r?d|passwd|(^|[^a-z])pwd([^a-z]|$)|kennwort/],
+    ['code', /(^|[^a-z])(otp|totp|mfa|2fa|tan|pin)([^a-z]|$)|one-?time|verification-?code|sms-?code|auth-?code/],
+  ];
+  const DIGIT = '[\\d\\u0660-\\u0669\\u06f0-\\u06f9xX•*_#·–-]';
+  const CARD_LIKE = new RegExp(`^${DIGIT}{4}[ -]?${DIGIT}{4}[ -]?${DIGIT}{4}[ -]?${DIGIT}{1,7}$`);
+  const IBAN_LIKE = /^[A-Z]{2}[ ]?[\dXx•_]{2}([ ]?[A-Z\dXx•_]{4}){2,}/;
+  const EXPIRY_LIKE = /^(MM|M M|ММ|\d\d|[\u0660-\u0669]{2}|[\u06f0-\u06f9]{2}|月|\u0645\u0627\u0647)\s?\/\s?(YY|YYYY|JJ|JJJJ|AA|AAAA|GG|\u0421\u0421|\d\d|[\u0660-\u0669]{2}|[\u06f0-\u06f9]{2}|年|\u0633\u0627\u0644)$/i;
+  const ownKind = (el) => {
+    const names = ['name', 'id', 'data-testid', 'data-stripe', 'data-cy', 'data-elements-stable-field-name'].map((a) => el.getAttribute(a) || '').join(' ').replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().replace(/[_. ]+/g, '-');
+    for (const [kind, re] of NAMES) if (re.test(names)) return kind;
+    const shown = clean(el.getAttribute('placeholder'), 60);
+    if (CARD_LIKE.test(shown) || IBAN_LIKE.test(shown) || EXPIRY_LIKE.test(shown) || /^(cvc|cvv|csc|cvv2|iban)$/i.test(shown)) return 'payment';
     return '';
+  };
+  const isCardField = (x) => x.tagName === 'INPUT' && x.getAttribute('type') !== 'hidden'
+    && (/^cc-/.test((x.getAttribute('autocomplete') || '').toLowerCase()) || ownKind(x) === 'payment');
+  // a short field for digits in the form of a card
+  const besidePayment = (el) => {
+    const short = el.maxLength > 0 && el.maxLength <= 7;
+    if (!short || !isDigits(el)) return false;
+    const area = el.form || el.closest('fieldset,section,[role=dialog]');
+    return Boolean(area && [...area.querySelectorAll('input')].some((x) => x !== el && isCardField(x)));
+  };
+  // the field of a payment provider in a frame of its own: what is in it cannot be seen from here
+  const PAY_FRAME = /(stripe|adyen|paypal|braintree|klarna|checkout|worldpay|square|mollie|payu|iyzipay|datatrans|payone|unzer|razorpay|alipay|zarinpal|shaparak|mercadopago|redsys)[a-z0-9-]*\./i;
+  const payFrame = (f) => {
+    let host = '';
+    try { host = new URL(f.src, location.href).hostname; } catch (e) { /* no address */ }
+    return (host && host !== location.hostname && PAY_FRAME.test(host)) || /card|payment|cvc|iban/i.test(`${f.getAttribute('name') || ''} ${f.id}`);
+  };
+  // the card fields that can be seen, and frames of payment providers
+  let payNow = null; // as long as one look at the page takes
+  const payFields = () => payNow || [...document.querySelectorAll('input,iframe')].filter((x) => (x.tagName === 'IFRAME' ? payFrame(x) : isCardField(x)) && visible(x));
+  // a button that can pay: of the form with such a field, or after such a field on a page where no form holds the two together
+  const canPay = (el) => {
+    const role = roleOf(el);
+    if (!['button', 'link'].includes(role) || isToggle(el)) return false;
+    const fields = payFields();
+    if (!fields.length) return false;
+    const form = el.form || el.closest('form');
+    if (form && fields.some((x) => form.contains(x))) return role === 'button' && el.type !== 'reset' && !el.hasAttribute('aria-expanded');
+    if (role === 'link') return !el.getAttribute('href') || /^(#|javascript:)/i.test(el.getAttribute('href'));
+    if (form || el.closest('header,nav,footer,[role=navigation],[role=banner]') || el.hasAttribute('aria-expanded')) return false;
+    return fields.some((x) => x.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+  };
+  // a switch, a tab, one of several choices: shows what is chosen and sends nothing
+  const isToggle = (el) => ['switch', 'tab', 'radio', 'checkbox', 'option', 'menuitemradio', 'menuitemcheckbox'].includes(roleOf(el))
+    || ((el.hasAttribute('aria-pressed') || el.hasAttribute('aria-checked') || el.hasAttribute('aria-selected')) && !(el.form && el.type === 'submit'));
+  const PRICE = new RegExp('(?:[\\p{Sc}]|(?<![\\p{L}])(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|RMB|IRR|SAR|AED|EGP|PLN|CZK|RUB|INR|KRW|SEK|NOK|DKK|BRL|Rs|kr|zł|Kč|Ft|lei|лв|руб)(?![\\p{L}])\\.?)\\s?[\\p{Nd}][\\p{Nd}.,\\u066b\\u066c ]*|[\\p{Nd}][\\p{Nd}.,\\u066b\\u066c ]*\\s?(?:[\\p{Sc}]|(?<![\\p{L}])(?:EUR|USD|GBP|CHF|TRY|TL|JPY|CNY|PLN|CZK|RUB|SEK|NOK|DKK|BRL|kr|zł|Kč|Ft|lei|лв|руб)(?![\\p{L}])|元|円|\\u062a\\u0648\\u0645\\u0627\\u0646|\\u0631\\u06cc\\u0627\\u0644|\\u0631\\u064a\\u0627\\u0644|\\u062f\\u0631\\u0647\\u0645|\\u062c\\u0646\\u064a\\u0647|\\u064a\\u0648\\u0631\\u0648|\\u06cc\\u0648\\u0631\\u0648)', 'u');
+  // a price in the small area around a button
+  const nearPrice = (el) => {
+    let p = el.parentElement;
+    for (let k = 0; p && k < 4; k++, p = p.parentElement) {
+      const t = String(p.innerText || '');
+      if (t.length > 400) return false;
+      if (PRICE.test(t)) return true;
+    }
+    return false;
+  };
+  // the languages whose words webtask-words.js and webtask-core.js know
+  const KNOWN = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
+  const isForeign = (el, label) => {
+    const at = el.closest('[lang]');
+    const lang = ((at && at.getAttribute('lang')) || '').toLowerCase().split(/[-_]/)[0];
+    return !KNOWN.includes(lang) || /[^\p{Script=Latin}\p{Script=Arabic}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Common}\p{Script=Inherited}]/u.test(label.replace(/[^\p{L}]/gu, ''));
+  };
+
+  // A search is judged by the field's type and its form, never by a label: an area marked as a search, a search field,
+  // or a GET form with nothing but search fields (type, or a usual name such as "q").
+  const SEARCH_NAME = /^(q|s|k|p|wd|query|search|search[-_]?(query|term|text|words?|field)|searchterm|keywords?|field-keywords|suche|suchbegriff)$/i;
+  const inSearchArea = (el) => Boolean(el.closest('[role=search],search'));
+  const isGet = (form) => (form.getAttribute('method') || 'get').toLowerCase() === 'get';
+  const isSearchField = (el) => {
+    const tag = el.tagName.toLowerCase();
+    if (el.isContentEditable || (tag !== 'input' && tag !== 'textarea') || kindOf(el)) return false;
+    const type = tag === 'input' ? (el.getAttribute('type') || 'text').toLowerCase() : 'textarea';
+    if (type === 'search') return true;
+    if (type !== 'text' && type !== 'textarea') return false;
+    if (el.getAttribute('role') === 'searchbox' || inSearchArea(el)) return true;
+    return Boolean(el.form && onlySearch(el.form));
+  };
+  function onlySearch(form) {
+    const fields = [...form.elements].filter((x) => x.isContentEditable || x.tagName === 'TEXTAREA'
+      || (x.tagName === 'INPUT' && !['hidden', 'button', 'submit', 'reset', 'image', 'checkbox', 'radio'].includes((x.getAttribute('type') || 'text').toLowerCase())));
+    return isGet(form) && fields.length > 0 && fields.every((x) => !kindOf(x) && !['email', 'tel'].includes(x.getAttribute('type'))
+      && (x.getAttribute('type') === 'search' || inSearchArea(x) || SEARCH_NAME.test(x.getAttribute('name') || '')));
+  }
+  // a cookie banner: a dialog, something fixed over the page or named like one, that speaks of cookies
+  const COOKIE = /cookie|çerez|クッキー|\u0643\u0648\u0643\u064a\u0632|\u062a\u0639\u0631\u064a\u0641 \u0627\u0644\u0627\u0631\u062a\u0628\u0627\u0637|\u06a9\u0648\u06a9\u06cc/i;
+  const inConsent = (el) => {
+    for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const named = /cookie|consent|gdpr|onetrust|didomi|usercentrics/i.test(`${p.id} ${p.getAttribute('class') || ''}`);
+      const over = /^(alert)?dialog$/.test(p.getAttribute('role') || '') || p.tagName === 'DIALOG' || ['fixed', 'sticky'].includes(window.getComputedStyle(p).position);
+      if ((named || over) && COOKIE.test(String(p.innerText || '').slice(0, 6000))) return true;
+    }
+    return false;
+  };
+  // OneTrust, Cookiebot, Didomi, CookieYes, Complianz, TrustArc, Osano, Iubenda, CookieScript, Cookie Consent, Usercentrics,
+  // consentmanager, Klaro, Borlabs: the id, class or test id of their buttons
+  const TOOL_DECLINE = /onetrust-reject-all-handler|ot-pc-refuse-all-handler|CybotCookiebotDialogBodyButtonDecline|CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll|didomi-notice-disagree-button|didomi-continue-without-agreeing|cky-btn-reject|cmplz-deny|truste-consent-required|osano-cm-den(y|ied)|iubenda-cs-reject-btn|cookiescript_reject|cc-deny|uc-deny-all-button|cmpboxbtnno|cm-btn-decline|cn-decline|brlbs-btn-accept-only-essential|cookie-?(reject|decline|deny|refuse)/i;
+  const TOOL_ACCEPT = /onetrust-accept-btn-handler|accept-recommended-btn-handler|CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll|CybotCookiebotDialogBodyButtonAccept|didomi-notice-agree-button|cky-btn-accept|cmplz-accept|truste-consent-button|osano-cm-accept|iubenda-cs-accept-btn|cookiescript_accept|cc-allow|uc-accept-all-button|cmpboxbtnyes|cm-btn-accept|cn-accept|brlbs-btn-accept-all|cookie-?accept/i;
+  const toolButton = (el) => {
+    const names = `${el.id || ''} ${el.getAttribute('class') || ''} ${el.getAttribute('data-testid') || ''}`;
+    return TOOL_DECLINE.test(names) ? 'decline' : TOOL_ACCEPT.test(names) ? 'accept' : '';
+  };
+  // what the rules need to know about the form of an element: inside one, sends it, part of a search, says nothing
+  const formOf = (el) => {
+    const form = el.form || el.closest('form');
+    const tag = el.tagName.toLowerCase();
+    const field = tag === 'input' || tag === 'textarea' || el.isContentEditable;
+    const sends = Boolean(el.form) && ((tag === 'button' && el.type === 'submit') || (tag === 'input' && (el.type === 'submit' || el.type === 'image')));
+    const out = {};
+    if (form) out.form = true;
+    if (sends) out.submits = true;
+    // a button may have its own method; Enter in a field uses the method of the form or of one of its buttons
+    const isPost = (x, name) => (x.getAttribute(name) || '').toLowerCase() === 'post';
+    if (form && (sends && el.hasAttribute('formmethod') ? isPost(el, 'formmethod')
+      : isPost(form, 'method') || (!sends && [...form.elements].some((x) => isPost(x, 'formmethod'))))) out.post = true;
+    if (el.closest('dialog,[role=dialog],[role=alertdialog],[aria-modal=true]')) out.dialog = true;
+    if (field && !sends ? isSearchField(el) : inSearchArea(el) || Boolean(form && onlySearch(form))) out.search = true;
+    // a link that opens another page and nothing else that can be seen (a script of the page cannot be seen)
+    const href = tag === 'a' ? el.getAttribute('href') : null;
+    const scripted = ['onclick', 'data-method', 'data-turbo-method', 'data-remote', 'data-confirm', 'download'].some((x) => el.hasAttribute(x));
+    if (href && /^https?:/i.test(el.href)) out.href = String(el.href).slice(0, 2000);
+    if (sends && !out.post) out.action = String(el.getAttribute('formaction') || (el.form && el.form.getAttribute('action')) || '').slice(0, 500);
+    if (href && roleOf(el) === 'link' && /^https?:/i.test(el.href) && el.href.split('#')[0] !== location.href.split('#')[0] && !scripted) out.nav = true;
+    // only shows something: a tab, a summary, a button that says it opens or closes a part of the page
+    if (!sends && tag !== 'a' && (roleOf(el) === 'tab' || tag === 'summary' || el.hasAttribute('aria-expanded'))) out.expands = true;
+    if (inConsent(el)) out.consent = true;
+    // a button of a usual consent tool, by the tool's own name for it (its label can be an icon or the site's own words)
+    if (out.consent) { const c = toolButton(el); if (c) out.cookies = c; }
+    if (isToggle(el)) out.toggle = true;
+    if (canPay(el)) out.pays = true;
+    const says = labelOf(el);
+    if (PRICE.test(says)) out.price = true;
+    if (!field && roleOf(el) === 'button' && nearPrice(el)) out.nearPrice = true;
+    if (isForeign(el, says)) out.foreign = true;
+    // the only "name" is the technical name attribute: nobody can read it on the page
+    if (roleOf(el) === 'button' && labelOf(el) && labelOf(el) === clean(el.getAttribute('name')) && !clean(el.innerText) && !clean(el.value)
+        && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby') && !el.getAttribute('title')) out.unnamed = true;
+    return out;
   };
 
   const SELECTOR = [
@@ -84,8 +286,73 @@ function pageScript() {
     '[role=combobox]', '[role=textbox]', '[role=switch]', '[role=searchbox]', '[contenteditable=true]', '[onclick]',
   ].join(',');
 
-  function snapshot() {
-    document.querySelectorAll(`[${ATTR}]`).forEach((e) => e.removeAttribute(ATTR));
+  // what is in a field, as far as the model may know it: what StarkLLM typed itself, or what the page put there. What the
+  // user typed, and everything in a field for a secret, is only "filled". strict: the user worked in this window
+  const valueOf = (el, kind, { strict = false, mine = [] } = {}) => {
+    const v = el.value;
+    if (!v || typeof v !== 'string') return {};
+    if (kind) return { filled: true };
+    if (typed.get(el) === v || mine.includes(v)) return { value: clean(v, 60) };
+    const form = el.form;
+    const signIn = Boolean(form && [...form.querySelectorAll('input')].some((x) => (x.getAttribute('type') || '').toLowerCase() === 'password'));
+    return strict || signIn || byUser.has(el) ? { filled: true } : { value: clean(v, 60) };
+  };
+
+  // one element as the rules and the model see it
+  function describe(el, i, opts) {
+    const role = roleOf(el);
+    const label = labelOf(el);
+    const item = { i, role, label, ...formOf(el) };
+    const also = namesOf(el, label);
+    if (also.length) item.also = also;
+    const kind = kindOf(el);
+    if (kind) item.kind = kind;
+    if (!kind && personalOf(el)) item.personal = true;
+    if (role === 'textbox' || role === 'searchbox' || role === 'combobox') Object.assign(item, valueOf(el, kind, opts || {}));
+    if (role === 'checkbox' || role === 'radio' || role === 'switch') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
+    if (el.tagName.toLowerCase() === 'select') {
+      item.options = [...el.options].slice(0, 25).map((o) => clean(o.text, 40));
+      // which option is chosen now: without it the model chooses the same option again and again
+      const chosenOption = el.options[el.selectedIndex];
+      if (chosenOption) { item.value = clean(chosenOption.text, 40); delete item.filled; }
+    }
+    if (el.tagName.toLowerCase() === 'a') {
+      try {
+        item.host = new URL(el.href, location.href).host;
+      } catch (e) { /* not a web link */ }
+    }
+    return item;
+  }
+
+  // Texts of the page that a person cannot see (transparent, tiny, outside the window) are not for the model either; nor
+  // what somebody wrote into an editable part of the page.
+  const unseen = (root) => {
+    const out = [];
+    const all = root.querySelectorAll ? [...root.querySelectorAll('*')].slice(0, 6000) : [];
+    for (const el of all) {
+      if (el.isContentEditable && byUser.has(el)) { out.push(el); continue; }
+      if (!el.childNodes || ![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim().length > 8)) continue;
+      const st = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const clear = typeof el.checkVisibility === 'function' && !el.checkVisibility({ opacityProperty: true });
+      const away = r.right + window.scrollX < -50 || r.bottom + window.scrollY < -50;
+      if (clear || parseFloat(st.fontSize) < 4 || away || (r.width <= 2 && r.height <= 2 && st.overflow !== 'visible') || /^rgba\(.*, 0\)$|^transparent$/.test(st.color)) out.push(el);
+    }
+    return out;
+  };
+  const textOf = (root, strict) => {
+    let t = String((root && root.innerText) || '').replace(/\s+/g, ' ').trim();
+    if (!root || !root.querySelectorAll) return t;
+    const hide = unseen(root);
+    if (strict) hide.push(...root.querySelectorAll('[contenteditable=true],[contenteditable=""],[contenteditable=plaintext-only]'));
+    for (const el of hide) {
+      const x = String(el.innerText || '').replace(/\s+/g, ' ').trim();
+      if (x.length >= 3) t = t.split(x).join(' ');
+    }
+    return t;
+  };
+
+  function snapshot(opts = {}) {
     const vh = window.innerHeight;
     const all = [...document.querySelectorAll(SELECTOR)].filter((el) => !el.disabled && visible(el));
     // what the user sees first, then what is just below; far below the page needs a scroll
@@ -97,43 +364,45 @@ function pageScript() {
       const r = el.getBoundingClientRect();
       return r.top >= vh && r.top < vh * 2.5;
     };
+    payNow = null;
+    payNow = payFields();
     const chosen = [...all.filter(inView), ...all.filter(near)].slice(0, MAX_ELEMENTS);
+    numbered = new Map();
+    // the sections of the page: its headings, in the order of the page (the short view for small models lists them,
+    // and "read section N" reads one and goes there)
+    sectionHeads = [...document.querySelectorAll('h1,h2,h3,[role=heading]')].filter((h) => visible(h) && clean(h.innerText, 80)).slice(0, MAX_SECTIONS);
+    const sections = sectionHeads.map((h, k) => ({ n: k + 1, title: clean(h.innerText, 80) }));
+    const sectionOf = (el) => {
+      let n = 0;
+      for (let k = 0; k < sectionHeads.length; k++) {
+        if (sectionHeads[k].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) n = k + 1; else break;
+      }
+      return n;
+    };
     const elements = chosen.map((el, k) => {
       const i = k + 1;
-      el.setAttribute(ATTR, String(i));
-      const role = roleOf(el);
-      const item = { i, role, label: labelOf(el) };
-      const kind = kindOf(el);
-      if (kind) item.kind = kind;
-      if (role === 'textbox' && el.value) item.value = clean(el.value, 60);
-      if (role === 'checkbox' || role === 'radio') item.checked = !!(el.checked || el.getAttribute('aria-checked') === 'true');
-      if (el.tagName.toLowerCase() === 'select') {
-        item.options = [...el.options].slice(0, 25).map((o) => clean(o.text, 40));
-        // which option is chosen now: without it the model chooses the same option again and again
-        const chosenOption = el.options[el.selectedIndex];
-        if (chosenOption) item.value = clean(chosenOption.text, 40);
-      }
-      if (el.tagName.toLowerCase() === 'a') {
-        try {
-          item.host = new URL(el.href, location.href).host;
-        } catch (e) { /* not a web link */ }
-      }
+      numbered.set(i, el);
+      const item = describe(el, i, opts);
       if (!inView(el)) item.below = true;
+      const sec = sectionHeads.length ? sectionOf(el) : 0;
+      if (sec) item.sec = sec;
       return item;
     });
+    payNow = null;
     // the text around what the window shows: after a scroll the model reads further down, not the top again
     const textRoot = document.querySelector('main') || document.body;
-    const pageText = textRoot ? String(textRoot.innerText || '').replace(/\s+/g, ' ').trim() : '';
+    const pageText = textOf(textRoot, opts.strict);
+    const links = [...new Set([...document.querySelectorAll('a[href]')].slice(0, 3000).map((a) => String(a.href)).filter((h) => /^https?:/i.test(h) && h.length <= 2000))].slice(0, 1500);
     const height = Math.max(document.documentElement.scrollHeight, 1);
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, text, more, scroll: Math.round(window.scrollY) };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections };
   }
 
   // centre of element i in the window's coordinates, scrolled into view first; null when it is gone
   function rect(i) {
-    const el = document.querySelector(`[${ATTR}="${Number(i)}"]`);
+    const el = get(i);
     if (!el) return null;
     el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     const r = el.getBoundingClientRect();
@@ -142,20 +411,43 @@ function pageScript() {
 
   // after the wait: the centre of element i again, and whether a click there really reaches it (not a banner, not
   // another element of a page that was still scrolling)
-  function hit(i) {
-    const el = document.querySelector(`[${ATTR}="${Number(i)}"]`);
+  function hit(i, opts) {
+    const el = get(i);
     if (!el) return null;
     const r = el.getBoundingClientRect();
     const x = Math.round(r.left + r.width / 2);
     const y = Math.round(r.top + r.height / 2);
     const inView = r.width > 0 && r.height > 0 && x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight;
-    const at = inView ? document.elementFromPoint(x, y) : null;
-    return { x, y, ok: Boolean(at && (at === el || el.contains(at) || at.contains(el))) };
+    let at = inView ? document.elementFromPoint(x, y) : null;
+    for (let k = 0; at && at.shadowRoot && k < 10; k++) {
+      const inner = at.shadowRoot.elementFromPoint(x, y);
+      if (!inner || inner === at) break;
+      at = inner;
+    }
+    // what a press there really presses: the element itself, or one inside it (a button on a card), or a frame
+    const up = (node) => node.parentElement || (node.getRootNode && node.getRootNode().host) || null;
+    const within = (node, outer) => { for (let p = node; p; p = up(p)) if (p === outer) return true; return false; };
+    const now = describe(el, Number(i), opts);
+    const FRAMES = /^(IFRAME|FRAME|OBJECT|EMBED|FENCEDFRAME|PORTAL)$/;
+    if (!at) return { x, y, ok: false, now };
+    const inside = within(at, el);
+    if (FRAMES.test(el.tagName) || (inside && FRAMES.test(at.tagName))) return { x, y, ok: false, frame: true, now };
+    if (!inside && !within(el, at)) return { x, y, ok: false, now };
+    let nearest = at;
+    while (nearest && !(nearest.matches && nearest.matches(SELECTOR + ',label'))) nearest = up(nearest);
+    const label = Boolean(nearest) && nearest.tagName === 'LABEL';
+    const same = !nearest || nearest === el || (label && (nearest.control === el || inside));
+    return same ? { x, y, ok: true, now } : { x, y, ok: true, now, pressed: describe(nearest, Number(i), opts) };
+  }
+  // element i as it is now, for the rules
+  function facts(i) {
+    const el = get(i);
+    return el ? describe(el, Number(i)) : null;
   }
 
   // the address a click on element i leads to, when it is (inside) a link to another page; null otherwise
   function linkOf(i) {
-    const el = document.querySelector(`[${ATTR}="${Number(i)}"]`);
+    const el = get(i);
     const a = el && el.closest('a[href]');
     if (!a || !/^https?:/i.test(a.href)) return null;
     const here = location.href.split('#')[0];
@@ -163,8 +455,22 @@ function pageScript() {
   }
 
   // the click inside the page, for an element a click at its point does not reach
+  // Did a mouse press reach this page? armClick() before the press, clickArrived() after it: false = it did not (a window
+  // that is fully covered by another one gets no mouse buttons), null = not armed, so the click opened a new page.
+  let press = null;
+  function armClick() {
+    const mine = { got: false };
+    press = mine;
+    const seen = (e) => { if (e.isTrusted) mine.got = true; };
+    for (const type of ['pointerdown', 'mousedown']) window.addEventListener(type, seen, { capture: true, once: true });
+    return true;
+  }
+  function clickArrived() {
+    return press ? press.got : null;
+  }
+
   function clickHere(i) {
-    const el = document.querySelector(`[${ATTR}="${Number(i)}"]`);
+    const el = get(i);
     if (!el) return false;
     el.click();
     return true;
@@ -172,17 +478,35 @@ function pageScript() {
 
   // before typing: focus the field and select what is in it, so typed text replaces it
   function focusField(i) {
-    const el = document.querySelector(`[${ATTR}="${Number(i)}"]`);
+    const el = get(i);
     if (!el) return null;
     el.scrollIntoView({ block: 'center' });
+    typing = el;
     el.focus();
     if (typeof el.select === 'function') el.select();
     else if (el.isContentEditable) document.getSelection().selectAllChildren(el);
-    return { kind: kindOf(el), role: roleOf(el), label: labelOf(el) };
+    return { kind: kindOf(el), personal: !kindOf(el) && personalOf(el), role: roleOf(el), label: labelOf(el), search: Boolean(formOf(el).search && !formOf(el).post), focused: hasFocus(el) };
+  }
+  // is the keyboard in this field? (a page can move it elsewhere, also into a frame)
+  function hasFocus(el) {
+    let a = document.activeElement;
+    while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a === el;
+  }
+  function inField(i) {
+    const el = get(i);
+    return Boolean(el && hasFocus(el));
+  }
+  // after typing: this is what StarkLLM wrote there
+  function wrote(i) {
+    const el = get(i);
+    if (el && typing === el && typeof el.value === 'string') typed.set(el, el.value);
+    typing = null;
+    return true;
   }
 
   function choose(i, option) {
-    const el = document.querySelector(`[${ATTR}="${Number(i)}"]`);
+    const el = get(i);
     if (!el || el.tagName.toLowerCase() !== 'select') return false;
     const want = clean(option, 80).toLowerCase();
     const opt = [...el.options].find((o) => clean(o.text, 80).toLowerCase() === want) ||
@@ -200,12 +524,35 @@ function pageScript() {
   }
 
   // the readable text of the whole page, longer than in the snapshot, for read_page
-  function read() {
+  function read(opts = {}) {
     const root = document.querySelector('main') || document.body;
-    return clean(root ? root.innerText : '', 12000);
+    return clean(textOf(root, opts.strict), 12000);
   }
 
-  window.__starkllm = { snapshot, rect, hit, linkOf, clickHere, focusField, choose, scrollPage, read };
+  // Section n of the newest look at the page: its heading and the text up to the next heading, cut out of the same
+  // readable text as read() (so what a person cannot see is not in it either). The page goes to that heading, so the
+  // next look numbers the elements there. null: no such section any more; text '': the heading is not in the text.
+  function section(n, opts = {}) {
+    const h = sectionHeads[Number(n) - 1];
+    if (!h || h.isConnected === false) return null;
+    const root = document.querySelector('main') || document.body;
+    const full = textOf(root, opts.strict);
+    const titles = sectionHeads.map((x) => String(x.innerText || '').replace(/\s+/g, ' ').trim());
+    let at = 0;
+    let start = -1;
+    let end = full.length;
+    for (let k = 0; k < titles.length; k++) {
+      const i = titles[k] ? full.indexOf(titles[k], at) : -1;
+      if (i < 0) { if (k === Number(n) - 1) break; continue; }
+      if (k === Number(n) - 1) start = i;
+      else if (start >= 0) { end = i; break; }
+      at = i + titles[k].length;
+    }
+    if (typeof h.scrollIntoView === 'function') h.scrollIntoView({ block: 'start' });
+    return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
+  }
+
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).

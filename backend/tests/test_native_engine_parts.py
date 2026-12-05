@@ -27,14 +27,36 @@ def test_built_in_voices_do_not_depend_on_the_working_directory(tmp_path):
     r = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr[-2000:]
     voices = r.stdout.strip().splitlines()[-1]
-    assert "en_US-lessac-medium" in voices and "de_DE-thorsten-medium" in voices
+    assert "en_US-mike-medium" in voices and "de_DE-thorsten-medium" in voices
+    assert "en_US-lessac-medium" not in voices
     for path in V.VOICE_MODELS.values():
         assert os.path.isabs(path) and os.path.isfile(path), path
 
 
+def test_a_request_with_the_old_english_voice_is_spoken_by_the_new_one(monkeypatch, tmp_path, caplog):
+    asked = []
+    monkeypatch.setattr(V.subprocess, "run", lambda cmd, **kw: asked.append(cmd[cmd.index("--model") + 1]))
+    V.VoiceService().synthesize("Hello", str(tmp_path / "a.wav"), voice="en_US-lessac-medium")
+    assert asked == [V.VOICE_MODELS["en_US-mike-medium"]] and "unknown voice" not in caplog.text
+    # a voice of that name in the user's own folder is still the user's
+    for name in ("en_US-lessac-medium.onnx", "en_US-lessac-medium.onnx.json"):
+        (tmp_path / name).write_text("x")
+    monkeypatch.setattr(V, "VOICES_DIR", str(tmp_path))
+    V.VoiceService().synthesize("Hello", str(tmp_path / "a.wav"), voice="en_US-lessac-medium")
+    assert asked[1] == str(tmp_path / "en_US-lessac-medium.onnx")
+
+
+def test_every_built_in_voice_brings_its_model_card():
+    for path in V.VOICE_MODELS.values():
+        card = Path(path).with_suffix(".MODEL_CARD").read_text(encoding="utf-8")
+        assert "License: CC0" in card and "lessac" not in card.lower(), path
+    assert (BACKEND_DIR / "app" / "voices-CC0-1.0.txt").read_text(encoding="utf-8").startswith("Creative Commons Legal Code")
+
+
 def test_piper_runs_through_the_engine_python():
     # no `piper` program on PATH in the Windows package: the module of the same Python is used
-    assert V.piper_command() == [sys.executable, "-m", "piper"]
+    command = V.piper_command()
+    assert command[0] == sys.executable and command[-1] == "piper"
 
 
 def test_python_cache_goes_to_the_users_folder():
