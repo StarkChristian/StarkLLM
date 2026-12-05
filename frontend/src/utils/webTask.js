@@ -21,7 +21,8 @@ export function reduceWebTask(state, e) {
         title: e.title || state.title,
       };
     case 'ask':
-      return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}) } };
+      // native: after the yes here the desktop app asks once more in a dialog of its own (a command, a file that runs)
+      return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}), ...(e.native ? { native: true } : {}) } };
     case 'answer':
       return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
     case 'error':
@@ -46,6 +47,25 @@ export function reduceWebTask(state, e) {
 
 // After the user answered a question in the chat, the question is gone until the next one.
 export const answered = (state, qid) => (state.ask && state.ask.qid === qid ? { ...state, ask: null } : state);
+
+// The user said yes on the card to a question that the desktop app asks once more in a dialog of its own: until that
+// dialog is answered the card says where to answer, instead of vanishing (2.8.0-p1: "Apply this change" looked lost).
+export const replying = (state, qid, answer) => (state.ask && state.ask.qid === qid && state.ask.native && answer && answer.ok
+  ? { ...state, ask: { ...state.ask, waiting: true } }
+  : answered(state, qid));
+
+// The desktop app's answer to the reply. 'asking': its dialog for this question is already open, so the card keeps waiting.
+// 'busy' (another dialog was open, nobody was asked, or the reply failed): the question is shown again to answer.
+// Anything else: the question is gone (answered, or its task ended meanwhile).
+export function replied(state, qid, r, open) {
+  if (r && r.error === 'asking') return state;
+  if (r && r.error === 'busy' && open && open.qid === qid) {
+    if (state.ask && state.ask.qid !== qid) return state;
+    if (state.status !== 'running' && state.status !== 'starting') return answered(state, qid);
+    return { ...state, ask: { ...open, waiting: false } };
+  }
+  return answered(state, qid);
+}
 
 // A follow-up ("and the 14th?"): the last finished web task of this chat, if the newest answer is one.
 export function previousWebTask(messages) {

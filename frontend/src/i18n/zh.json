@@ -2205,5 +2205,10 @@
   "Local tool (StarkLLM browser window)": "本地工具（StarkLLM 浏览器窗口）",
   "StarkLLM stopped this task: the AI model chose the same step three times and the page did not change. The step: {step}. Steps done before: {steps}. It stopped on {site}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，而页面没有变化。该步骤：{step}。此前已完成的步骤数：{steps}。停止于 {site}。",
   "StarkLLM stopped this task: the AI model chose the same step three times and nothing changed. The step: {step}. Steps done before: {steps}.": "StarkLLM 已停止此任务：AI 模型连续三次选择了同一步骤，但没有任何变化。该步骤：{step}。此前已完成的步骤数：{steps}。",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。"
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "地址 {address} 已被阻止：StarkLLM 的浏览器不会打开这台电脑上的地址，在对话中回答也无法允许它。您可以在“设置 › {page} › {section}”中允许这台电脑上的工具，然后重新开始任务并写明该地址。",
+  "The terminal task was stopped.": "终端任务已停止。",
+  "Confirm the command in the StarkLLM window that just opened.": "请在刚刚打开的 StarkLLM 窗口中确认该命令。",
+  "Confirm the change of {file} in the StarkLLM window that just opened.": "请在刚刚打开的 StarkLLM 窗口中确认对 {file} 的更改。",
+  "If you do not see that window, it may be behind another window: click StarkLLM in the taskbar. The task goes on after your answer there.": "如果看不到该窗口，它可能在其他窗口后面：请点击任务栏中的 StarkLLM。在那里回答后任务会继续。",
+  "After your yes here StarkLLM asks once more in a window of its own.": "在这里确认后，StarkLLM 会在单独的窗口中再询问一次。"
 }
