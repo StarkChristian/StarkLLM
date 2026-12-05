@@ -2178,5 +2178,16 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "复制按钮（StarkLLM 写入剪贴板）",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM 在任何模式下都不发送使用数据（遥测）。模式在重启后保持不变，并由应用及其引擎强制执行，而不仅仅是这个页面。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "机密：StarkLLM 不向剪贴板复制任何内容。如有需要，请选中文字后自行复制。",
-  "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。"
+  "Confidential: web tasks and tasks in a project folder are off.": "机密：网页任务和项目文件夹中的任务已关闭。",
+  "Ask about this": "就此提问",
+  "Side question": "附带提问",
+  "Side questions": "附带提问",
+  "Selected text": "选中的文字",
+  "The side question could not be answered.": "无法回答这个附带提问。",
+  "Delete this side question": "删除这个附带提问",
+  "Select text in an answer or in a document. A small button then lets you ask about it.": "在回答或文档中选中文字，随后会出现一个小按钮，可就这段文字提问。",
+  "Ask a short question about the selected text…": "就选中的文字提一个简短的问题…",
+  "Ask a short question on the side…": "提一个简短的附带问题…",
+  "Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.": "在这台电脑上根据选中的文字和屏幕上的对话作答。不会再次搜索您的文档，对话照常进行。",
+  "Side questions are kept with this chat. With your next message, StarkLLM learns of them.": "附带提问会与此对话一起保存。您发送下一条消息时，StarkLLM 会得知这些提问。"
 }

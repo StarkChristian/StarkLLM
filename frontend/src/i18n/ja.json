@@ -2178,5 +2178,16 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "コピーボタン (StarkLLM がクリップボードに書き込みます)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM はどのモードでも利用データ (テレメトリ) を送信しません。モードは再起動後も保たれ、このページだけでなくアプリとエンジンが守ります。",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "機密: StarkLLM はクリップボードに何もコピーしません。必要な場合は、テキストを選択してご自身でコピーしてください。",
-  "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。"
+  "Confidential: web tasks and tasks in a project folder are off.": "機密: Web タスクとプロジェクトフォルダーでのタスクはオフです。",
+  "Ask about this": "これについて質問",
+  "Side question": "サイド質問",
+  "Side questions": "サイド質問",
+  "Selected text": "選択したテキスト",
+  "The side question could not be answered.": "サイド質問に回答できませんでした。",
+  "Delete this side question": "このサイド質問を削除",
+  "Select text in an answer or in a document. A small button then lets you ask about it.": "回答またはドキュメント内のテキストを選択してください。小さなボタンから、その部分について質問できます。",
+  "Ask a short question about the selected text…": "選択したテキストについて短い質問を入力…",
+  "Ask a short question on the side…": "短いサイド質問を入力…",
+  "Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.": "この PC 上で、選択したテキストと画面上のチャットをもとに回答します。ドキュメントは再検索されず、チャットはそのまま続きます。",
+  "Side questions are kept with this chat. With your next message, StarkLLM learns of them.": "サイド質問はこのチャットと一緒に保存されます。次のメッセージを送ると、StarkLLM に伝わります。"
 }

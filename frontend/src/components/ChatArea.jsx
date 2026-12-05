@@ -4,7 +4,7 @@ import styles from './ChatArea.module.css';
 import { 
   User, Bot, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle, Sparkles, Code, BookOpen, Upload, CalendarClock,
-  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit
+  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion
 } from 'lucide-react';
 import RememberThis from './RememberThis';
 import MarkdownIt from 'markdown-it';
@@ -30,6 +30,7 @@ import { cjkEmphasis } from '../utils/markdownCjk';
 import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import { openSideQuestions } from '../utils/sideQuestion';
 import BrandLogo from './BrandLogo';
 
 // the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
@@ -338,11 +339,11 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir="auto" className="bidi-text" data-side-ask={msg.role === 'assistant' ? '' : undefined} dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir="auto" className="bidi-text" data-side-ask={msg.role === 'assistant' ? '' : undefined} dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
@@ -942,6 +943,15 @@ export default function ChatArea({
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
             <div className={styles.exportFloating}>
+              {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
+              <button
+                className={styles.exportBtn}
+                onClick={openSideQuestions}
+                title={t('Side questions')}
+                aria-label={t('Side questions')}
+              >
+                <MessageCircleQuestion size={18} />
+              </button>
               {onSummarize && messages.length >= 3 && (
                 <button
                   className={styles.exportBtn}

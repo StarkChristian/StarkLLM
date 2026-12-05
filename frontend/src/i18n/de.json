@@ -2178,5 +2178,16 @@
   "Copy buttons (StarkLLM writes to the clipboard)": "Kopieren-Schaltflächen (StarkLLM schreibt in die Zwischenablage)",
   "StarkLLM sends no usage data (telemetry) in any mode. The mode is kept after a restart and is enforced by the app and its engine, not only by this page.": "StarkLLM sendet in keinem Modus Nutzungsdaten (Telemetrie). Der Modus bleibt nach einem Neustart erhalten und wird von der App und ihrer Engine durchgesetzt, nicht nur von dieser Seite.",
   "Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.": "Vertraulich: StarkLLM kopiert nichts in die Zwischenablage. Markieren Sie den Text und kopieren Sie ihn selbst, wenn Sie ihn brauchen.",
-  "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus."
+  "Confidential: web tasks and tasks in a project folder are off.": "Vertraulich: Web-Aufgaben und Aufgaben in einem Projektordner sind aus.",
+  "Ask about this": "Dazu fragen",
+  "Side question": "Nebenfrage",
+  "Side questions": "Nebenfragen",
+  "Selected text": "Markierter Text",
+  "The side question could not be answered.": "Die Nebenfrage konnte nicht beantwortet werden.",
+  "Delete this side question": "Diese Nebenfrage löschen",
+  "Select text in an answer or in a document. A small button then lets you ask about it.": "Markieren Sie Text in einer Antwort oder in einem Dokument. Über eine kleine Schaltfläche können Sie dann dazu fragen.",
+  "Ask a short question about the selected text…": "Kurze Frage zum markierten Text…",
+  "Ask a short question on the side…": "Kurze Frage nebenbei…",
+  "Answered on this PC from the selected text and the chat on screen. Your documents are not searched again, and the chat goes on.": "Beantwortet auf diesem PC aus dem markierten Text und dem sichtbaren Chat. Ihre Dokumente werden nicht erneut durchsucht, und der Chat läuft weiter.",
+  "Side questions are kept with this chat. With your next message, StarkLLM learns of them.": "Nebenfragen bleiben bei diesem Chat. Mit Ihrer nächsten Nachricht erfährt StarkLLM davon."
 }
