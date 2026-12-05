@@ -51,7 +51,7 @@
       },
       "defaultTier": "exec",
       "blockedTools": [],
-      "untrustedOutput": ["read_*", "search_files", "directory_tree", "list_*"],
+      "untrustedOutput": ["*"],
       "needsApp": null,
       "steps": [
         { "en": "Choose a folder. The assistant sees only this folder and the folders inside it.", "de": "Wählen Sie einen Ordner. Der Assistent sieht nur diesen Ordner und die Ordner darin.", "es": "Elija una carpeta. El asistente solo ve esta carpeta y las carpetas que contiene.", "fr": "Choisissez un dossier. L'assistant ne voit que ce dossier et ses sous-dossiers.", "it": "Scelga una cartella. L'assistente vede solo questa cartella e le cartelle al suo interno.", "tr": "Bir klasör seçin. Asistan yalnızca bu klasörü ve içindeki klasörleri görür.", "ar": "اختر مجلدًا. لا يرى المساعد إلا هذا المجلد والمجلدات التي بداخله.", "fa": "یک پوشه انتخاب کنید. دستیار فقط همین پوشه و پوشه‌های درون آن را می‌بیند.", "zh": "请选择一个文件夹。助手只能看到这个文件夹及其中的子文件夹。", "ja": "フォルダーを選んでください。アシスタントが見られるのは、このフォルダーとその中のフォルダーだけです。" }
@@ -184,9 +184,9 @@
         "write": ["Hass*"],
         "exec": ["*Unlock*", "*Alarm*", "*Disarm*"]
       },
-      "defaultTier": "write",
+      "defaultTier": "exec",
       "blockedTools": [],
-      "untrustedOutput": [],
+      "untrustedOutput": ["*"],
       "needsApp": { "en": "Home Assistant on your home network, with the “Model Context Protocol Server” integration added.", "de": "Home Assistant in Ihrem Heimnetz, mit hinzugefügter Integration „Model Context Protocol Server“.", "es": "Home Assistant en su red doméstica, con la integración «Model Context Protocol Server» añadida.", "fr": "Home Assistant sur votre réseau domestique, avec l'intégration « Model Context Protocol Server » ajoutée.", "it": "Home Assistant nella Sua rete domestica, con l'integrazione «Model Context Protocol Server» aggiunta.", "tr": "Ev ağınızda, “Model Context Protocol Server” entegrasyonu eklenmiş bir Home Assistant.", "ar": "Home Assistant على شبكتك المنزلية، مع إضافة تكامل «Model Context Protocol Server».", "fa": "Home Assistant در شبکهٔ خانگی شما، با یکپارچه‌سازی «Model Context Protocol Server» افزوده‌شده.", "zh": "家庭网络中的 Home Assistant，并已添加“Model Context Protocol Server”集成。", "ja": "ホームネットワーク上の Home Assistant に「Model Context Protocol Server」統合が追加されていること。" },
       "steps": [
         { "en": "In Home Assistant: Settings › Devices & services › Add integration › “Model Context Protocol Server”.", "de": "In Home Assistant: Einstellungen › Geräte & Dienste › Integration hinzufügen › „Model Context Protocol Server“.", "es": "En Home Assistant: Ajustes › Dispositivos y servicios › Añadir integración › «Model Context Protocol Server».", "fr": "Dans Home Assistant : Paramètres › Appareils et services › Ajouter une intégration › « Model Context Protocol Server ».", "it": "In Home Assistant: Impostazioni › Dispositivi e servizi › Aggiungi integrazione › «Model Context Protocol Server».", "tr": "Home Assistant'ta: Ayarlar › Cihazlar ve hizmetler › Entegrasyon ekle › “Model Context Protocol Server”.", "ar": "في Home Assistant: الإعدادات › الأجهزة والخدمات › إضافة تكامل › «Model Context Protocol Server».", "fa": "در Home Assistant: Settings › Devices & services › Add integration › «Model Context Protocol Server».", "zh": "在 Home Assistant 中：设置 › 设备与服务 › 添加集成 › “Model Context Protocol Server”。", "ja": "Home Assistant で: 設定 › デバイスとサービス › 統合を追加 › 「Model Context Protocol Server」。" },
@@ -228,7 +228,7 @@
       },
       "defaultTier": "exec",
       "blockedTools": ["generate_3d", "generate_gaussian_world", "search_assets", "import_asset", "record_trajectory_feedback"],
-      "untrustedOutput": [],
+      "untrustedOutput": ["*"],
       "needsApp": { "en": "Blender must be open, with the add-on connected.", "de": "Blender muss geöffnet sein, mit verbundenem Add-on.", "es": "Blender debe estar abierto, con el complemento conectado.", "fr": "Blender doit être ouvert, avec l'extension connectée.", "it": "Blender deve essere aperto, con il componente aggiuntivo collegato.", "tr": "Blender açık olmalı ve eklenti bağlı olmalıdır.", "ar": "يجب أن يكون Blender مفتوحًا، والإضافة متصلة.", "fa": "Blender باید باز باشد و افزونه وصل باشد.", "zh": "必须打开 Blender，并连接该插件。", "ja": "Blender を開き、アドオンを接続しておく必要があります。" },
       "steps": [
         { "en": "StarkLLM copies the Blender add-on into Blender's add-on folder for you.", "de": "StarkLLM kopiert das Blender-Add-on für Sie in den Add-on-Ordner von Blender.", "es": "StarkLLM copia el complemento en la carpeta de complementos de Blender por usted.", "fr": "StarkLLM copie l'extension dans le dossier des extensions de Blender pour vous.", "it": "StarkLLM copia per Lei il componente aggiuntivo nella cartella dei componenti di Blender.", "tr": "StarkLLM, Blender eklentisini sizin için Blender'ın eklenti klasörüne kopyalar.", "ar": "ينسخ StarkLLM إضافة Blender إلى مجلد إضافات Blender نيابةً عنك.", "fa": "StarkLLM افزونهٔ Blender را برای شما در پوشهٔ افزونه‌های Blender کپی می‌کند.", "zh": "StarkLLM 会替您把 Blender 插件复制到 Blender 的插件文件夹。", "ja": "StarkLLM が Blender アドオンを Blender のアドオンフォルダーにコピーします。" },
@@ -272,7 +272,7 @@
       },
       "defaultTier": "exec",
       "blockedTools": ["auth_login", "auth_status", "billing_status", "partner_*", "list_partner_models", "emit_partner_workflow"],
-      "untrustedOutput": [],
+      "untrustedOutput": ["*"],
       "needsApp": { "en": "ComfyUI must run on this PC.", "de": "ComfyUI muss auf diesem PC laufen.", "es": "ComfyUI debe estar en marcha en este PC.", "fr": "ComfyUI doit fonctionner sur ce PC.", "it": "ComfyUI deve essere in esecuzione su questo PC.", "tr": "ComfyUI bu bilgisayarda çalışıyor olmalıdır.", "ar": "يجب أن يعمل ComfyUI على هذا الحاسوب.", "fa": "ComfyUI باید روی این رایانه در حال اجرا باشد.", "zh": "ComfyUI 必须在本机上运行。", "ja": "ComfyUI がこの PC で動いている必要があります。" },
       "steps": [
         { "en": "Start ComfyUI as usual. The address is usually http://127.0.0.1:8188.", "de": "Starten Sie ComfyUI wie gewohnt. Die Adresse ist meist http://127.0.0.1:8188.", "es": "Inicie ComfyUI como de costumbre. La dirección suele ser http://127.0.0.1:8188.", "fr": "Lancez ComfyUI comme d'habitude. L'adresse est en général http://127.0.0.1:8188.", "it": "Avvii ComfyUI come al solito. L'indirizzo di solito è http://127.0.0.1:8188.", "tr": "ComfyUI'yi her zamanki gibi başlatın. Adres genellikle http://127.0.0.1:8188 olur.", "ar": "شغّل ComfyUI كالمعتاد. العنوان عادةً http://127.0.0.1:8188.", "fa": "ComfyUI را مثل همیشه اجرا کنید. نشانی معمولاً http://127.0.0.1:8188 است.", "zh": "像平常一样启动 ComfyUI。地址通常是 http://127.0.0.1:8188。", "ja": "いつもどおり ComfyUI を起動してください。アドレスは通常 http://127.0.0.1:8188 です。" }
@@ -309,12 +309,12 @@
       ],
       "tiers": {
         "read": ["git_status", "git_diff*", "git_log", "git_show", "git_branch", "git_summarize_changes", "git_commit_message"],
-        "write": ["git_add", "git_commit", "git_create_branch", "git_checkout", "git_merge"],
-        "exec": ["git_reset", "git_remote", "*push*"]
+        "write": ["git_add", "git_create_branch"],
+        "exec": ["git_commit", "git_checkout", "git_merge", "git_reset", "git_remote", "*push*"]
       },
       "defaultTier": "exec",
       "blockedTools": [],
-      "untrustedOutput": ["git_diff*", "git_show", "git_log"],
+      "untrustedOutput": ["*"],
       "needsApp": null,
       "steps": [
         { "en": "Choose the folder of the repository. Other repositories stay out of reach.", "de": "Wählen Sie den Ordner des Repositorys. Andere Repositorys bleiben außer Reichweite.", "es": "Elija la carpeta del repositorio. Los demás repositorios quedan fuera de alcance.", "fr": "Choisissez le dossier du dépôt. Les autres dépôts restent hors de portée.", "it": "Scelga la cartella del repository. Gli altri repository restano fuori portata.", "tr": "Deponun klasörünü seçin. Diğer depolara erişilemez.", "ar": "اختر مجلد المستودع. تبقى المستودعات الأخرى بعيدة عن متناوله.", "fa": "پوشهٔ مخزن را انتخاب کنید. مخزن‌های دیگر از دسترس بیرون می‌مانند.", "zh": "请选择仓库所在的文件夹。其他仓库都无法访问。", "ja": "リポジトリのフォルダーを選んでください。ほかのリポジトリにはアクセスできません。" }
@@ -352,9 +352,9 @@
         "write": [],
         "exec": ["delete_*", "*_delete_*", "archive_project", "export_project_to_file", "dctl", "encrypt_dctl_native", "fuse_plugin", "fusion_comp", "*script*", "*execute*"]
       },
-      "defaultTier": "write",
+      "defaultTier": "exec",
       "blockedTools": ["create_cloud_project_tool", "generate_speech"],
-      "untrustedOutput": [],
+      "untrustedOutput": ["*"],
       "needsApp": { "en": "Studio required: DaVinci Resolve Studio (the paid version) must be open. The free version does not allow outside control.", "de": "Studio erforderlich: DaVinci Resolve Studio (die kostenpflichtige Version) muss geöffnet sein. Die kostenlose Version erlaubt keine Steuerung von außen.", "es": "Se requiere Studio: DaVinci Resolve Studio (la versión de pago) debe estar abierto. La versión gratuita no permite el control externo.", "fr": "Studio requis : DaVinci Resolve Studio (la version payante) doit être ouvert. La version gratuite ne permet pas le pilotage externe.", "it": "Serve Studio: DaVinci Resolve Studio (la versione a pagamento) deve essere aperto. La versione gratuita non consente il controllo esterno.", "tr": "Studio gerekir: DaVinci Resolve Studio (ücretli sürüm) açık olmalıdır. Ücretsiz sürüm dışarıdan denetime izin vermez.", "ar": "يتطلب إصدار Studio: يجب أن يكون DaVinci Resolve Studio (الإصدار المدفوع) مفتوحًا. الإصدار المجاني لا يسمح بالتحكم من الخارج.", "fa": "نسخهٔ Studio لازم است: DaVinci Resolve Studio (نسخهٔ پولی) باید باز باشد. نسخهٔ رایگان اجازهٔ کنترل از بیرون را نمی‌دهد.", "zh": "需要 Studio 版：必须打开 DaVinci Resolve Studio（付费版）。免费版不允许外部控制。", "ja": "Studio 版が必要です: DaVinci Resolve Studio (有料版) を開いておく必要があります。無料版は外部からの操作を許可しません。" },
       "steps": [
         { "en": "In Resolve: Preferences › System › General › “External scripting using” › Local.", "de": "In Resolve: Einstellungen › System › Allgemein › „External scripting using“ › Local.", "es": "En Resolve: Preferencias › Sistema › General › «External scripting using» › Local.", "fr": "Dans Resolve : Préférences › Système › Général › « External scripting using » › Local.", "it": "In Resolve: Preferenze › Sistema › Generale › «External scripting using» › Local.", "tr": "Resolve'da: Tercihler › Sistem › Genel › “External scripting using” › Local.", "ar": "في Resolve: Preferences › System › General › «External scripting using» › Local.", "fa": "در Resolve: Preferences › System › General › «External scripting using» › Local.", "zh": "在 Resolve 中：偏好设置 › 系统 › 常规 ›“External scripting using”› Local。", "ja": "Resolve で: 環境設定 › システム › 一般 › 「External scripting using」 › Local。" },
@@ -393,9 +393,9 @@
         "write": [],
         "exec": ["delete_*"]
       },
-      "defaultTier": "write",
+      "defaultTier": "exec",
       "blockedTools": ["call_api"],
-      "untrustedOutput": [],
+      "untrustedOutput": ["*"],
       "needsApp": { "en": "GIMP 3.2 must be open, with its MCP server started (Tools › MCP › Start MCP Server).", "de": "GIMP 3.2 muss geöffnet sein, mit gestartetem MCP-Server (Werkzeuge › MCP › Start MCP Server).", "es": "GIMP 3.2 debe estar abierto, con su servidor MCP iniciado (Herramientas › MCP › Start MCP Server).", "fr": "GIMP 3.2 doit être ouvert, avec son serveur MCP démarré (Outils › MCP › Start MCP Server).", "it": "GIMP 3.2 deve essere aperto, con il suo server MCP avviato (Strumenti › MCP › Start MCP Server).", "tr": "GIMP 3.2 açık olmalı ve MCP sunucusu başlatılmış olmalıdır (Araçlar › MCP › Start MCP Server).", "ar": "يجب أن يكون GIMP 3.2 مفتوحًا، مع تشغيل خادم MCP الخاص به (Tools › MCP › Start MCP Server).", "fa": "GIMP 3.2 باید باز باشد و سرور MCP آن راه افتاده باشد (Tools › MCP › Start MCP Server).", "zh": "必须打开 GIMP 3.2，并启动其 MCP 服务器（Tools › MCP › Start MCP Server）。", "ja": "GIMP 3.2 を開き、MCP サーバーを起動しておく必要があります (Tools › MCP › Start MCP Server)。" },
       "steps": [
         { "en": "StarkLLM installs the GIMP plug-in for you. Restart GIMP once, then choose Tools › MCP › Start MCP Server.", "de": "StarkLLM installiert das GIMP-Plug-in für Sie. Starten Sie GIMP einmal neu, dann Werkzeuge › MCP › Start MCP Server.", "es": "StarkLLM instala el complemento de GIMP por usted. Reinicie GIMP una vez y elija Herramientas › MCP › Start MCP Server.", "fr": "StarkLLM installe le greffon GIMP pour vous. Redémarrez GIMP une fois, puis Outils › MCP › Start MCP Server.", "it": "StarkLLM installa per Lei il plug-in di GIMP. Riavvii GIMP una volta, poi Strumenti › MCP › Start MCP Server.", "tr": "StarkLLM GIMP eklentisini sizin için yükler. GIMP'i bir kez yeniden başlatın, ardından Araçlar › MCP › Start MCP Server'ı seçin.", "ar": "يثبّت StarkLLM مكوّن GIMP الإضافي نيابةً عنك. أعد تشغيل GIMP مرة واحدة، ثم اختر Tools › MCP › Start MCP Server.", "fa": "StarkLLM افزونهٔ GIMP را برای شما نصب می‌کند. GIMP را یک بار دوباره راه بیندازید، سپس Tools › MCP › Start MCP Server را بزنید.", "zh": "StarkLLM 会替您安装 GIMP 插件。请重启一次 GIMP，然后选择 Tools › MCP › Start MCP Server。", "ja": "StarkLLM が GIMP プラグインをインストールします。GIMP を一度再起動してから、Tools › MCP › Start MCP Server を選んでください。" }
@@ -438,7 +438,7 @@
       },
       "defaultTier": "exec",
       "blockedTools": [],
-      "untrustedOutput": [],
+      "untrustedOutput": ["*"],
       "needsApp": { "en": "OBS Studio 28 or newer must be open, with the WebSocket server turned on.", "de": "OBS Studio 28 oder neuer muss geöffnet sein, mit eingeschaltetem WebSocket-Server.", "es": "OBS Studio 28 o posterior debe estar abierto, con el servidor WebSocket activado.", "fr": "OBS Studio 28 ou plus récent doit être ouvert, avec le serveur WebSocket activé.", "it": "OBS Studio 28 o successivo deve essere aperto, con il server WebSocket attivato.", "tr": "OBS Studio 28 veya daha yeni açık olmalı ve WebSocket sunucusu etkin olmalıdır.", "ar": "يجب أن يكون OBS Studio 28 أو أحدث مفتوحًا، مع تشغيل خادم WebSocket.", "fa": "OBS Studio نسخهٔ 28 یا جدیدتر باید باز باشد و سرور WebSocket آن روشن باشد.", "zh": "必须打开 OBS Studio 28 或更高版本，并启用 WebSocket 服务器。", "ja": "OBS Studio 28 以降を開き、WebSocket サーバーをオンにしておく必要があります。" },
       "steps": [
         { "en": "In OBS: Tools › WebSocket Server Settings › tick “Enable WebSocket server”. “Show Connect Info” shows the password: paste it below.", "de": "In OBS: Werkzeuge › WebSocket-Servereinstellungen › „WebSocket-Server aktivieren“ ankreuzen. „Verbindungsinformationen anzeigen“ zeigt das Passwort: Fügen Sie es unten ein.", "es": "En OBS: Herramientas › Ajustes del servidor WebSocket › marque «Habilitar servidor WebSocket». «Mostrar información de conexión» muestra la contraseña: péguela abajo.", "fr": "Dans OBS : Outils › Paramètres du serveur WebSocket › cochez « Activer le serveur WebSocket ». « Afficher les informations de connexion » montre le mot de passe : collez-le ci-dessous.", "it": "In OBS: Strumenti › Impostazioni server WebSocket › spunti «Abilita server WebSocket». «Mostra informazioni di connessione» mostra la password: la incolli qui sotto.", "tr": "OBS'te: Araçlar › WebSocket Sunucu Ayarları › “WebSocket sunucusunu etkinleştir”i işaretleyin. “Bağlantı Bilgilerini Göster” parolayı gösterir: aşağıya yapıştırın.", "ar": "في OBS: Tools › WebSocket Server Settings › حدّد «Enable WebSocket server». يعرض «Show Connect Info» كلمة المرور: الصقها أدناه.", "fa": "در OBS: Tools › WebSocket Server Settings › گزینهٔ «Enable WebSocket server» را علامت بزنید. «Show Connect Info» رمز عبور را نشان می‌دهد: آن را در پایین بچسبانید.", "zh": "在 OBS 中：工具 › WebSocket 服务器设置 › 勾选“开启 WebSocket 服务器”。“显示连接信息”会显示密码：请粘贴到下方。", "ja": "OBS で: ツール › WebSocket サーバー設定 › 「WebSocket サーバーを有効にする」にチェックを入れます。「接続情報を表示」でパスワードが表示されるので、下に貼り付けてください。" }
@@ -480,7 +480,7 @@
         "write": [],
         "exec": ["*macro*", "delete_*", "protect"]
       },
-      "defaultTier": "write",
+      "defaultTier": "exec",
       "blockedTools": ["run_macro"],
       "untrustedOutput": ["*"],
       "needsApp": { "en": "Microsoft Excel (desktop) for open workbooks; files can also be read without it.", "de": "Microsoft Excel (Desktop) für geöffnete Arbeitsmappen; Dateien lassen sich auch ohne Excel lesen.", "es": "Microsoft Excel (escritorio) para los libros abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Excel (bureau) pour les classeurs ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Excel (desktop) per le cartelle aperte; i file si possono leggere anche senza.", "tr": "Açık çalışma kitapları için Microsoft Excel (masaüstü); dosyalar onsuz da okunabilir.", "ar": "Microsoft Excel (لسطح المكتب) للمصنفات المفتوحة؛ ويمكن قراءة الملفات من دونه أيضًا.", "fa": "Microsoft Excel (نسخهٔ دسکتاپ) برای کارپوشه‌های باز؛ فایل‌ها بدون آن هم خوانده می‌شوند.", "zh": "打开的工作簿需要 Microsoft Excel（桌面版）；没有它也能读取文件。", "ja": "開いているブックには Microsoft Excel (デスクトップ版) が必要です。ファイルは Excel がなくても読めます。" },
@@ -524,7 +524,7 @@
         "write": [],
         "exec": ["*macro*", "delete_*"]
       },
-      "defaultTier": "write",
+      "defaultTier": "exec",
       "blockedTools": ["run_macro"],
       "untrustedOutput": ["*"],
       "needsApp": { "en": "Microsoft Word (desktop) for open documents; files can also be read without it.", "de": "Microsoft Word (Desktop) für geöffnete Dokumente; Dateien lassen sich auch ohne Word lesen.", "es": "Microsoft Word (escritorio) para los documentos abiertos; los archivos también se pueden leer sin él.", "fr": "Microsoft Word (bureau) pour les documents ouverts ; les fichiers peuvent aussi être lus sans lui.", "it": "Microsoft Word (desktop) per i documenti aperti; i file si possono leggere anche senza.", "tr": "Açık belgeler için Microsoft Word (masaüstü); dosyalar onsuz da okunabilir.", "ar": "Microsoft Word (لسطح المكتب) للمستندات المفتوحة؛ ويمكن قراءة الملفات من دونه أيضًا.", "fa": "Microsoft Word (نسخهٔ دسکتاپ) برای سندهای باز؛ فایل‌ها بدون آن هم خوانده می‌شوند.", "zh": "打开的文档需要 Microsoft Word（桌面版）；没有它也能读取文件。", "ja": "開いている文書には Microsoft Word (デスクトップ版) が必要です。ファイルは Word がなくても読めます。" },
