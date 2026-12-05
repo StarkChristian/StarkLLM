@@ -85,8 +85,10 @@ private struct QuestionView: View {
     @Environment(\.layoutDirection) private var appDirection
 
     var body: some View {
-        Text(verbatim: line.text)
-            .environment(\.layoutDirection, MarkdownView.direction(of: line.text, app: appDirection))
+        // its own direction, as a block of an answer: a Persian question that starts with "StarkLLM" stays right to left
+        let dir = AnswerDirection.block(line.text, answer: appDirection == .rightToLeft ? .rtl : .ltr).direction
+        Text(verbatim: AnswerLayout.isolated(line.text, block: dir))
+            .environment(\.layoutDirection, dir.layout)
             .foregroundStyle(.white)
             .textSelection(.enabled)
             .padding(.horizontal, 14)
