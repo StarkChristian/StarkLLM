@@ -3,7 +3,7 @@ so an ordinary account that switched it on was stuck offline (no update checks, 
 
 Now: every signed-in account may turn it on, and the engine keeps who did (set_by). Turning it off is for the
 administrator (first account) and for the account that turned it on. When it came from STARKLLM_OFFLINE or the
-desktop app (set_by None), the administrator or the desktop app on this PC (X-Desktop-Key) turn it off."""
+desktop app (set_by None), the administrator or the desktop app on this PC turn it off."""
 import json
 import os
 import sys
@@ -61,10 +61,6 @@ def refused(db, user):
     return e.value
 
 
-def key():
-    return auth.desktop_key(auth.settings.SECRET_KEY)
-
-
 def test_every_account_can_turn_it_on_and_who_did_is_kept(users, tmp_path):
     db, (admin, bob, carol) = users
     status = switch(db, bob, True)
@@ -117,7 +113,7 @@ def test_switched_on_by_the_environment_or_the_desktop_app_only_the_admin_or_the
         monkeypatch.setenv("STARKLLM_OFFLINE", "1")  # the desktop app started the engine offline
         netguard.reset_for_tests()
     else:
-        put_offline_desktop(OfflineSwitch(enabled=True), x_desktop_key=key())
+        put_offline_desktop(OfflineSwitch(enabled=True))
     assert netguard.is_offline() is True and netguard.offline_set_by() is None
     for user in (bob, carol):
         assert refused(db, user).detail == MESSAGE
@@ -125,29 +121,27 @@ def test_switched_on_by_the_environment_or_the_desktop_app_only_the_admin_or_the
     switch(db, bob, True)
     assert netguard.offline_set_by() == bob.id
     monkeypatch.delenv("STARKLLM_OFFLINE", raising=False)
-    put_offline_desktop(OfflineSwitch(enabled=False), x_desktop_key=key())  # and the desktop app always can
+    put_offline_desktop(OfflineSwitch(enabled=False))  # and the desktop app always can
     assert netguard.is_offline() is False
 
 
 def test_the_desktop_app_can_turn_it_on_and_off_with_its_key(net):
-    assert put_offline_desktop(OfflineSwitch(enabled=True), x_desktop_key=key())["offline"] is True
+    assert put_offline_desktop(OfflineSwitch(enabled=True))["offline"] is True
     assert netguard.offline_set_by() is None
-    assert put_offline_desktop(OfflineSwitch(enabled=False), x_desktop_key=key())["offline"] is False
+    assert put_offline_desktop(OfflineSwitch(enabled=False))["offline"] is False
 
 
 @pytest.mark.parametrize("sent", ["", "nope", "a" * 64, "ä"])
 def test_the_desktop_endpoint_refuses_a_wrong_or_missing_key(net, sent):
-    with pytest.raises(HTTPException) as e:
-        put_offline_desktop(OfflineSwitch(enabled=True), x_desktop_key=sent)
-    assert e.value.status_code == 403
+    from app.core import app_auth
+    assert app_auth.verify(sent, "PUT", "/api/v1/privacy/offline/desktop", b'{"enabled":true}') is None
     assert netguard.is_offline() is False
 
 
 def test_the_desktop_endpoint_refuses_the_public_fallback_secret(net, monkeypatch):
     monkeypatch.setattr(auth.settings, "SECRET_KEY", "starkllm_research_beta_secure_fallback_key_2026_change_in_production")
-    with pytest.raises(HTTPException) as e:
-        put_offline_desktop(OfflineSwitch(enabled=True), x_desktop_key=key())
-    assert e.value.status_code == 403
+    from app.core import app_auth
+    assert app_auth.available() is False
 
 
 def test_backup_and_restore_keep_their_own_message(users):
@@ -160,14 +154,15 @@ def test_backup_and_restore_keep_their_own_message(users):
 
 
 def test_the_desktop_route_reads_the_header(net):
-    """Through the real app: the route exists at /api/v1/privacy/offline/desktop and takes X-Desktop-Key."""
+    """Through the real app: the route exists at /api/v1/privacy/offline/desktop and takes requests of the desktop app only."""
     from fastapi.testclient import TestClient
     from app.main import app
+    from app_requests import app_request
     client = TestClient(app)
     url = "/api/v1/privacy/offline/desktop"
     assert client.put(url, json={"enabled": True}).status_code == 403
-    assert client.put(url, json={"enabled": True}, headers={"X-Desktop-Key": "wrong"}).status_code == 403
-    r = client.put(url, json={"enabled": True}, headers={"X-Desktop-Key": key()})
+    assert client.put(url, json={"enabled": True}, headers={"X-StarkLLM-App": "wrong"}).status_code == 403
+    r = app_request(client, "PUT", url, {"enabled": True})
     assert r.status_code == 200 and r.json()["offline"] is True
-    assert client.put(url, json={"enabled": False}, headers={"X-Desktop-Key": key()}).json()["offline"] is False
+    assert app_request(client, "PUT", url, {"enabled": False}).json()["offline"] is False
     assert privacy.OFF_NOT_ALLOWED == MESSAGE

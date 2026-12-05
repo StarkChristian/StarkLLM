@@ -99,9 +99,10 @@ export default function OtherAppsPanel({ token }) {
             <div>
               <strong>{t('Allow other apps')}</strong>
               <span className={styles.muted}>{state.enabled ? t('On: programs with a key can connect.') : t('Off: no program can connect, even with a key.')}</span>
+              {state.can_switch === false && <span className={styles.muted}>{t('Only the administrator of this StarkLLM can turn this on or off.')}</span>}
             </div>
             <button type="button" role="switch" aria-checked={Boolean(state.enabled)} aria-label={t('Allow other apps')}
-              className={`${styles.switch} ${state.enabled ? styles.switchOn : ''}`} onClick={toggle}>
+              disabled={state.can_switch === false} className={`${styles.switch} ${state.enabled ? styles.switchOn : ''}`} onClick={toggle}>
               <span />
             </button>
           </div>

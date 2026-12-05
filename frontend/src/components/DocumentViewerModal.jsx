@@ -148,6 +148,10 @@ export default function DocumentViewerModal({
     );
   };
 
+  // a side question about a selected passage says where it is from (components/SideQuestion.jsx)
+  const shownName = docData?.filename || initialFilename || '';
+  const sideSource = totalPages > 1 ? `${shownName} (${currentPage}/${totalPages})` : shownName;
+
   const handleDownload = async () => {
     if (!docData?.id) return;
     const res = await fetch(`/api/v1/documents/${workspaceId}/documents/${docData.id}/file`, {
@@ -239,7 +243,7 @@ export default function DocumentViewerModal({
               {error}
             </div>
           ) : (
-            <div>
+            <div data-side-ask={sideSource}>
               {imageUrl && docData?.is_recording && currentPage === 1 && (
                 // a recording: play it while reading what was said (the times in the text are positions in it)
                 <audio className={styles.audio} controls preload="metadata" src={imageUrl} />

@@ -42,7 +42,7 @@ To run StarkLLM smoothly, you need:
   - **Ollama** for the AI models: StarkLLM offers "Install Ollama for me" and installs the official, signed version itself (or get it from [ollama.com](https://ollama.com))
   - Nothing else. Since v2.2 the engine is part of the installer; **Docker Desktop is no longer needed**. People who already run Docker Desktop can still choose it in the tray menu ("Use Docker Desktop for the engine (advanced)").
 - **Hardware**:
-  - **Minimum**: 8 GB RAM (for 3B models such as `qwen2.5:3b`)
+  - **Minimum**: 8 GB RAM (for small models such as `qwen3:4b`)
   - **Recommended**: 16 GB+ System RAM, NVIDIA GPU with 8GB+ VRAM (for 7B models such as `qwen2.5:7b`)
   - **Storage**: Fast SSD with at least 15 GB free space for the app, the engine and the model weights.
 
@@ -61,7 +61,7 @@ ollama pull nomic-embed-text
 
 *Hardware tiers & alternatives:*
 - **Standard (16GB RAM / 8GB+ VRAM):** `ollama pull qwen2.5:7b` + `ollama pull nomic-embed-text`
-- **Lightweight (8GB RAM laptops):** `ollama pull qwen2.5:3b` + `ollama pull nomic-embed-text`
+- **Lightweight (8GB RAM laptops):** `ollama pull qwen3:4b` + `ollama pull nomic-embed-text`
 - **Power Workstations (32GB+ RAM / 16GB+ VRAM):** `ollama pull qwen2.5:14b`
 - **Multimodal / Vision:** `ollama pull llava`
 
@@ -85,7 +85,7 @@ rights. Options (`-Version`, `-NoRun` to only download and verify), the safer tw
 version: [docs/install-terminal.md](docs/install-terminal.md).
 
 ### Option B: Developer / Source Launch
-1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker).
+1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker). Set a `SECRET_KEY` of your own in `.env`; the first account is created with a command ([docs/docker.md](docs/docker.md)).
 2. In the repository folder, execute:
    ```cmd
    start.exe
