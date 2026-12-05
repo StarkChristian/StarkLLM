@@ -92,7 +92,8 @@
     <string name="dictation_empty">何も聞き取れませんでした。話している間、ボタンを押したままにしてください。</string>
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>
     <string name="action_backup_failed">PC のバックアップがうまくいきませんでした。PC の「設定 &gt; バックアップ」を確認してください。</string>
-    <string name="action_offline_done">PC の StarkLLM は完全オフラインになりました。PC で元に戻すと、スマートフォンから再び接続できます。</string>
+    <string name="action_offline_started">PC が StarkLLM を完全オフラインに切り替えています。PC で確認してください。</string>
+    <string name="action_offline_failed">PC の StarkLLM をオフラインに切り替えられませんでした。PC の「設定 &gt; プライバシーとネットワーク」を確認してください。</string>
     <string name="state_overdue">期限切れ</string>
     <string name="state_today">今日</string>
     <string name="state_soon">今週</string>
@@ -157,6 +158,12 @@
     <string name="theme_matrix">マトリックスコード</string>
     <string name="theme_stars">星降る夜</string>
     <string name="theme_system">自動</string>
+    <string name="calendar">暦</string>
+    <string name="calendar_auto">自動（言語に合わせる）</string>
+    <string name="calendar_gregory">西暦（グレゴリオ暦）</string>
+    <string name="calendar_persian">イラン暦（イラン、アフガニスタン）</string>
+    <string name="calendar_islamic">イスラム暦（ヒジュラ暦）</string>
+    <string name="calendar_hint">StarkLLM が表示する日付の暦です。言語と文書は変わりません。</string>
     <string name="appearance">外観</string>
     <string name="nav_guide">ヘルプとガイド</string>
     <string name="lucy">Lucy、StarkLLM のロボット</string>

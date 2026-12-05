@@ -33,7 +33,16 @@ export function applyLanguage(doc, code) {
   doc.documentElement.dir = directionOf(code);
 }
 
-/** [{ code, name (English), nativeName, dir }]: English first, then by English name. */
+// The order of every list a user picks a language from (owner's decision of 2 Dec 2026): by the total number of
+// speakers, first and second language together, largest first. Millions of speakers from Ethnologue 2026, "What are the
+// top 200 most spoken languages?" (ethnologue.com/insights/ethnologue200), as tabled in Wikipedia, "List of languages by
+// total number of speakers" (read 2 Dec 2026). Chinese is Mandarin Chinese, German is Standard German, Persian is
+// Iranian Persian. Arabic is Modern Standard Arabic, the Arabic the interface is written in: that list has no entry
+// for the macrolanguage and counts each spoken variety on its own (Egyptian Arabic: 118).
+// The same order by hand: desktop/i18n.js, mobile/android/.../res/xml/locales_config.xml, website src/i18n/ui.ts.
+export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, es: 561, ar: 335, fr: 334, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
+
+/** [{ code, name (English), nativeName, dir }]: by total speakers, largest first; a language without a figure after them, by English name. */
 export function languageList(codes) {
   const all = [...new Set([SOURCE_LANGUAGE, ...codes])].map((code) => ({
     code,
@@ -41,7 +50,8 @@ export function languageList(codes) {
     nativeName: displayName(code, code),
     dir: directionOf(code),
   }));
-  return [all[0], ...all.slice(1).sort((a, b) => a.name.localeCompare(b.name, 'en'))];
+  const speakers = (l) => TOTAL_SPEAKERS_MILLIONS[base(l.code)] || 0;
+  return all.sort((a, b) => speakers(b) - speakers(a) || a.name.localeCompare(b.name, 'en'));
 }
 
 /** The language to show: the user's saved choice, else the first language of the system we have a file for, else English. */

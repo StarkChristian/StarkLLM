@@ -7,7 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
+// by total number of speakers, largest first: the order and its source are in frontend/src/i18n/locales.js
+const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
 // languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
 const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';

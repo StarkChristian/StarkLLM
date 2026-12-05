@@ -113,13 +113,13 @@ def test_a_photo_shows_its_ocr_text_and_is_marked_as_image(tmp_path, user_ws):
 
 
 def test_a_scanned_pdf_page_shows_what_ocr_read(tmp_path, user_ws):
-    import fitz
+    from tools.pdf_writer import Pdf
 
     (user_id, ws_id), headers = user_ws
     pdf = tmp_path / "scan.pdf"
-    d = fitz.open()
-    d.new_page().insert_text((72, 72), "Seite eins mit Text")
-    d.new_page()  # a scan: no text layer
+    d = Pdf()
+    d.page().text(72, 72, "Seite eins mit Text")
+    d.page()  # a scan: no text layer
     d.save(pdf)
     doc_id = _add_doc(ws_id, pdf, "pdf", "scan.pdf")
     _index(user_id, ws_id, pdf, [("Beitragsrechnung 642,80 EUR", {"page": 1, "chunk": 1})])

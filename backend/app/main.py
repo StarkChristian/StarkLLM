@@ -1,6 +1,11 @@
+from app.core import onnx_quiet  # noqa: F401  (before anything that may load onnxruntime)
+import logging
+
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse, Response
 from app.core.config import settings
+logger = logging.getLogger(__name__)
+
 # A restore that could not be put in place while the engine ran (locked files) is finished now, before anything
 # opens the database or the vector store.
 try:
@@ -9,47 +14,50 @@ try:
     if _restored and _restored.get("data_key"):
         from app.core.protection import protection as _protection
         _protection.set_key(__import__("base64").b64decode(_restored["data_key"]))
-except Exception as _e:  # never stop the engine from starting
-    import logging as _logging
-    _logging.getLogger(__name__).error("Pending restore could not be applied: %s", _e)
+except Exception as _e:
+    logger.error("Pending restore could not be applied: %s", _e)
+    # never stop the engine from starting, with one exception: part of the data is not in its place and could not be
+    # moved (files in use). Started now, the app would show an empty database and the user would begin again in it.
+    if getattr(_e, "code", "") == "restore_incomplete":
+        raise
 
-from app.db.session import engine, Base
+# What deleted documents left in the files of the search index is removed here, while nothing has opened it yet
+# (importing app.api opens it).
+try:
+    from app.core import chroma_clean as _chroma_clean
+    from app.core.protection import protection as _protection_state
+    _chroma_clean.clean_at_start(settings.CHROMA_PERSIST_DIRECTORY, restore_pending=_backup_service.pending_restore(),
+                                 protection_state=_protection_state.state())
+except Exception as _e:
+    logger.error("The search index was not cleaned: %s", _e)
+
+from app.db.session import engine
 from app.api import api_router
-from app.core import netguard
+from app.core import app_auth, netguard
 from app.core.protection import ProtectionLocked
 from sqlalchemy.exc import StatementError
 from app.services import vault
 import os
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
-
-# Add columns to existing tables if they don't exist
-from sqlalchemy import text
-_migrations = [
-    "ALTER TABLE chats ADD COLUMN folder_id INTEGER REFERENCES chat_folders(id) ON DELETE SET NULL",
-    "ALTER TABLE workspaces ADD COLUMN system_prompt TEXT",
-    "ALTER TABLE messages ADD COLUMN feedback TEXT",
-    "ALTER TABLE documents ADD COLUMN summary_status TEXT",
-    # shared household workspaces (services/household.py)
-    "ALTER TABLE workspaces ADD COLUMN shared INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE workspaces ADD COLUMN key_version INTEGER",
-    "ALTER TABLE chats ADD COLUMN user_id INTEGER",
-    "ALTER TABLE chat_folders ADD COLUMN user_id INTEGER",
-    "ALTER TABLE documents ADD COLUMN added_by INTEGER",
-    "ALTER TABLE document_reviews ADD COLUMN actor_id INTEGER",
-    "ALTER TABLE date_choices ADD COLUMN actor_id INTEGER",
-    "ALTER TABLE deadline_done ADD COLUMN actor_id INTEGER",
-]
-for _sql in _migrations:
-    try:
-        with engine.begin() as conn:
-            conn.execute(text(_sql))
-    except Exception:
-        pass  # Column already exists or table doesn't exist
+# Create database tables, and add columns to existing tables if they don't exist
+from app.db.schema import ensure_schema
+ensure_schema(engine)
 
 # Decrypted scratch copies of protected documents never survive a restart
 vault.wipe_temp()
+
+
+
+class _PathOnly(logging.Filter):
+    """The access log names the path of a request, never what was asked for (search texts, file names after the "?")."""
+
+    def filter(self, record):
+        if isinstance(record.args, tuple) and len(record.args) == 5 and "?" in str(record.args[2]):
+            record.args = (*record.args[:2], str(record.args[2]).split("?", 1)[0], *record.args[3:])
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_PathOnly())
 
 # Create upload directory if it doesn't exist
 os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
@@ -71,10 +79,45 @@ CORS_HEADERS = {
     "Access-Control-Max-Age": "600",
 }
 
+# The pages that describe the API (/docs, /redoc, /openapi.json) are off: the app's own origin has
+# no page but the app. Developers turn them on with STARKLLM_API_DOCS=1.
+_API_DOCS = os.getenv("STARKLLM_API_DOCS", "") == "1"
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
+    docs_url="/docs" if _API_DOCS else None,
+    redoc_url="/redoc" if _API_DOCS else None,
+    openapi_url="/openapi.json" if _API_DOCS else None,
 )
+
+# The same policy as the <meta> tag of the built page (frontend/vite.config.js), sent as a header too: it holds from the
+# first byte and for every file of the UI; only a header can forbid framing. Keep both equal (tests/test_ui_headers.py).
+UI_CSP = "; ".join((
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+))
+# Everything else the engine answers (JSON, files) is data, never a page that runs something
+DATA_CSP = "default-src 'none'; frame-ancestors 'none'; sandbox"
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    if not _API_DOCS:
+        response.headers.setdefault("Content-Security-Policy", DATA_CSP)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
 
 
 # ---------------------------------------------------------------------------
@@ -107,11 +150,9 @@ async def cors_middleware(request: Request, call_next):
 
 
 # ---------------------------------------------------------------------------
-# Local only. The engine listens on 127.0.0.1, but a web page can still reach it through the browser with "DNS
-# rebinding": a domain that first points to the attacker and then to 127.0.0.1, so the browser sends the page's
-# requests to StarkLLM with the attacker's host name. Requests must name a local host, and requests that change
-# something must not come from a foreign web page (Origin). Programs on the PC (curl, MCP clients) send no Origin.
-# Registered last, so it runs first.
+# Local only. The engine listens on 127.0.0.1; it answers requests that name a local host, and changes something only for
+# requests of its own pages (Origin) or of programs on the PC (curl, MCP clients), which send no Origin. Registered last,
+# so it runs first.
 # ---------------------------------------------------------------------------
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "backend"}  # "backend": the web UI's proxy inside Docker
 
@@ -139,10 +180,25 @@ async def local_only(request: Request, call_next):
     if _host_name(request.headers.get("host", "")) not in allowed:
         return JSONResponse({"detail": "StarkLLM answers only on this PC (localhost)."}, status_code=403)
     origin = request.headers.get("origin")
-    if origin and origin != "null" and request.method not in ("GET", "HEAD", "OPTIONS"):
+    if origin and request.method not in ("GET", "HEAD", "OPTIONS"):
         if _host_name(origin) not in allowed:
             return JSONResponse({"detail": "Requests from other web sites are not allowed."}, status_code=403)
     return await call_next(request)
+
+
+@app.middleware("http")
+async def phone_requests(request: Request, call_next):
+    """Requests of a paired phone are marked: the desktop app says so when it passes one on, and a phone's own session
+    says so too. Their questions are answered only by models on this PC (netguard.check_model)."""
+    from app.api.auth import is_phone_session
+    netguard.set_phone_request(request.headers.get("x-starkllm-phone") == "1"
+                               or is_phone_session(request.headers.get("authorization", "")))
+    return await call_next(request)
+
+
+from app.core.body_limit import BodyLimit
+
+app.add_middleware(BodyLimit)                # last added: it runs first
 
 
 @app.exception_handler(ProtectionLocked)
@@ -202,9 +258,10 @@ def health_check():
 @app.get(settings.API_V1_STR + "/version")
 def version():
     """The web UI only reaches /api/ through its proxy; the About page reads the version here.
-    code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker)."""
+    code_runner: whether the chat's "Run" button for Python is available (off in the engine without Docker).
+    own_key: false while the engine runs with a SECRET_KEY that is published as an example (the UI says so)."""
     from app.api.system import code_runner_enabled
-    return {"version": settings.VERSION, "code_runner": code_runner_enabled()}
+    return {"version": settings.VERSION, "code_runner": code_runner_enabled(), "own_key": app_auth.available()}
 
 # Every outgoing connection of the engine is recorded, and refused while the app is fully offline (roadmap phase 3)
 netguard.install()
@@ -222,8 +279,28 @@ app.include_router(mcp_server_router, tags=["MCP server"])
 
 from app.services.kb_service import kb_service
 
+def _settle_index_deletions():
+    import time
+    from app.core import index_deletions
+    from app.core.protection import protection
+    if not os.path.exists(os.path.join(settings.CHROMA_PERSIST_DIRECTORY, index_deletions.FILE)):
+        return
+    while protection.locked:
+        time.sleep(10)                                  # the encrypted index can be changed once the app has unlocked it
+    from app.db.session import SessionLocal
+    from app.services.rag_service import rag_service
+    try:
+        with SessionLocal() as db:
+            index_deletions.settle(settings.CHROMA_PERSIST_DIRECTORY, rag_service.vector_client(), db)
+    except Exception as e:
+        logger.error("What is left in the search index could not be deleted: %s", e)
+
+
 @app.on_event("startup")
 def on_startup():
+    if not app_auth.available():
+        logger.warning("SECRET_KEY is a published example. Set a key of your own (docker-compose.yml, .env): sessions and "
+                       "saved keys are only as private as it is.")
     try:  # decisions about deleted documents must not pass to new ones with the same id (N38)
         from app.db.models import forget_orphans
         from app.db.session import SessionLocal
@@ -236,6 +313,20 @@ def on_startup():
             _db.close()
     except Exception as e:
         logger.warning(f"Could not clean up decisions of deleted documents: {e}")
+    try:  # a document without the day it was added gets one, once (what "bis zum 15.12." is counted from)
+        from app.db.models import fill_missing_days
+        from app.db.session import SessionLocal
+        _db = SessionLocal()
+        try:
+            fill_missing_days(_db)
+        finally:
+            _db.close()
+    except Exception as e:
+        import logging as _days_logging
+        _days_logging.getLogger(__name__).warning("Could not fill the day of documents without one: %s", e)
+    # the search index of a protection change that was cut off is put back in its place before anything uses it
+    from app.services import protection_migration
+    protection_migration.finish_interrupted_swaps()
     from app.core.protection import protection
     if protection.enabled:
         # index files created by an earlier run can still hold uncleared memory (app.core.chroma_store)
@@ -245,6 +336,9 @@ def on_startup():
     # watched folders for letters: the first look imports what arrived while StarkLLM was closed (2.7, option 8)
     from app.services.watch_service import watcher as _folder_watcher
     _folder_watcher.start()
+    # what could not be deleted from the search index when it was deleted in the app
+    import threading as _threads
+    _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
     # documents whose indexing was cut off by closing the app are indexed again (N40)
     import threading as _threading
     from app.api.documents import resume_interrupted_indexing
@@ -354,6 +448,10 @@ def launcher_register_kb_folder(
             detail="Windows host paths cannot be registered directly. Use container path."
         )
 
+    from app.core.local_paths import may_look_at
+    if not may_look_at(folder_path, [settings.KB_DATA_DIR]):
+        raise HTTPException(status_code=403, detail="Only folders inside the knowledge base folder can be registered.")
+
     # 4. Resolve authenticated logged-in user from active_session.json
     session_paths = ["/app/data/active_session.json", "data/active_session.json"]
     logged_in_user_id = None
@@ -428,14 +526,21 @@ if _STATIC_DIR and os.path.isfile(os.path.join(_STATIC_DIR, "index.html")):
 
     _STATIC_ROOT = os.path.realpath(_STATIC_DIR)
     _NOT_UI = ("api/", "v1/", "launcher/", "health")
+    # the files of the built UI, listed once: no text of a request becomes a path (core/local_paths.py)
+    _UI_FILES = {}
+    for _dir, _, _names in os.walk(_STATIC_ROOT):
+        for _name in _names:
+            _full = os.path.join(_dir, _name)
+            if os.path.realpath(_full).startswith(_STATIC_ROOT + os.sep):
+                _UI_FILES[os.path.relpath(_full, _STATIC_ROOT).replace(os.sep, "/")] = _full
 
     @app.get("/{path:path}", include_in_schema=False)
     def web_ui(path: str):
         if path.startswith(_NOT_UI):
             raise HTTPException(status_code=404, detail="Not Found")
-        file = os.path.realpath(os.path.join(_STATIC_ROOT, path))
+        file = _UI_FILES.get(path)
         # a file of the built UI (never outside its folder), else the app itself for its own routes (/settings, ...)
-        if path and file.startswith(_STATIC_ROOT + os.sep) and os.path.isfile(file):
+        if file:
             cache = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
-            return _FileResponse(file, headers={"Cache-Control": cache})
-        return _FileResponse(os.path.join(_STATIC_ROOT, "index.html"), headers={"Cache-Control": "no-store"})
+            return _FileResponse(file, headers={"Cache-Control": cache, "Content-Security-Policy": UI_CSP})
+        return _FileResponse(os.path.join(_STATIC_ROOT, "index.html"), headers={"Cache-Control": "no-store", "Content-Security-Policy": UI_CSP})

@@ -240,7 +240,7 @@ export default function MarketPricesWidget({ token }) {
         <p style={{ margin: '0.8rem 0', fontSize: '0.85rem', opacity: 0.8, lineHeight: 1.5 }}>
           {t('Off by default: StarkLLM keeps your data on this PC. Turning this on contacts CoinGecko and Yahoo Finance from now on to fetch prices (they can see that your IP address uses StarkLLM).')}
         </p>
-        <button className={styles.chip} onClick={() => setLiveConsent(true)}>{t('Turn on live prices')}</button>
+        <button className={styles.turnOn} onClick={() => setLiveConsent(true)}>{t('Turn on live prices')}</button>
       </div>
     );
   }

@@ -266,11 +266,14 @@ def _owned_shared(db, workspace_id: int, user_id: int) -> models.Workspace:
     return ws
 
 
+def _account_named(db, name):
+    from app.api.auth import _find_user   # app.api.auth is loaded later than the services
+    return _find_user(db, name) if name else None
+
+
 def invite(db, workspace_id: int, owner_id: int, username: str) -> models.WorkspaceMember:
-    from sqlalchemy import func
     ws = _owned_shared(db, workspace_id, owner_id)
-    wanted = (username or "").strip().lower()
-    user = db.query(models.User).filter(func.lower(models.User.username) == wanted).first() if wanted else None
+    user = _account_named(db, (username or "").strip())
     if user is None:
         raise HouseholdError("no_account", "There is no account with this name on this PC.", 404)
     if user.id == owner_id:
@@ -331,6 +334,7 @@ def _forget_member_data(db, ws: models.Workspace, user_id: int):
                                                              models.Chat.user_id == user_id)]
     if chat_ids:
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
+        db.query(models.SideQuestion).filter(models.SideQuestion.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id,
                                        models.ChatFolder.user_id == user_id).delete(synchronize_session=False)

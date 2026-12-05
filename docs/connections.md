@@ -96,18 +96,27 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
   `readOnly`, only read tools can.
 * **Risk tiers.** *Read* tools may be "allowed for this session" (until StarkLLM closes or "Stop all connections"):
   then they run without asking. *Write* tools ask every time. *Exec / send / delete* tools ask every time, show the full
-  arguments in red and **never** offer "allow for the session". Tools of `.mcpb` bundles and of servers added by hand
-  are tiered by their name (`guessTier`: delete/send/run/... = exec; get/list/read/... = read; else write); the server's
-  own hints are not trusted for this.
+  arguments in red and **never** offer "allow for the session". Tools of `.mcpb` bundles and of servers added by hand have
+  no rules of the catalog: each of them counts as exec, whatever its name or the server's own hints say. Such a
+  call is always asked in a dialog of Windows.
 * **Pins.** Name, description and input schema of each tool are hashed at the first start. If a later start finds a
-  changed or new tool (an update, or a server that swaps its description to inject instructions), that tool is switched
-  off and marked "changed"; it can only be turned on again after "I have reviewed the changes".
+  changed or new tool, that tool is switched
+  off and marked "changed"; it can only be turned on again after "I have reviewed the changes" and
+  the yes in a dialog that shows each changed tool's description and inputs, now and before.
 * **No 0.0.0.0.** A configuration with `0.0.0.0` or `::` in an argument, a variable or an address is refused (catalog,
   form, Local Tools, bundles), and HTTP connections must be on this PC. The only exception is Home Assistant on the
   home network, which shows "home network" and has its own row in privacy-network.md.
 * **Chain rule.** When a tool marked `untrustedOutput` (or any tool of a bundle or a hand-added server) returned a
   result in a chat, an exec/send/delete tool in that chat needs a second tick ("I have checked the arguments") and shows
   where the content came from. The model never runs such a tool by itself after reading a note, a file or a web page.
+  The second tick is remembered for the chat: "Stop all connections" and a restart do not end it.
+* **Asked by Windows' own dialog** (`native-confirm.js`), not by the page: adding a tool server by hand (the whole command),
+  installing a bundle (command and SHA-256; a file that changed since its preview is not installed), installing an
+  advanced entry or one that may change things, using changed tools again, and every
+  call of an exec/send/delete tool (the full arguments, and the second tick when it is needed). Turning a tool on or off
+  (`mcp:set-tool`) is a click on the page: it runs nothing.
+* **Folders** of a connection or a bundle are the ones chosen in the folder dialog of this run (or a bundle's own default,
+  which its question shows); a typed path is refused.
 * **Secrets** only in Windows Credential Manager; servers get the user's environment without secrets
   (`serverEnv`), plus their own.
 * **Audit log** `connections-audit.jsonl` in the profile: time, connection, tool, tier, arguments (cut at 4000
@@ -120,7 +129,7 @@ On top of the yes in the chat (the tool card), the desktop app enforces (`tool-p
 ## .mcpb bundles
 
 Opening a `.mcpb` file with StarkLLM (file association), choosing it in Settings › Connections or dropping it there
-shows the manifest first: name, author, version, licence, how it runs, the tools with their guessed tier, the number of
+shows the manifest first: name, author, version, licence, how it runs, the tools, the number of
 files and the unpacked size. Nothing is unpacked before "Install bundle". The ZIP is read by StarkLLM's own reader
 (`mcpb.js`): no ZIP64, no encryption, nothing outside the bundle's folder (`../`, drive letters), at most 256 MB packed
 and 1 GB unpacked. `user_config` becomes the form (sensitive values go to Credential Manager); `node` runs with the

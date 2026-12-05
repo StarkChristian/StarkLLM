@@ -68,13 +68,27 @@ const ALLOWED = [
 // Actions on this PC itself (not the engine), for phones at the level "manage": POST /phone/v1/actions/<name>
 const PHONE_ACTIONS = ['backup-now', 'go-offline'];
 const CHAT = /^\/api\/v1\/chat\/?$/;
-// fields of a chat request the phone may not set: they would send the question to an online provider or the web
-const CHAT_FIELDS_DROPPED = ['provider', 'api_key', 'base_url', 'use_web_search'];
+// the fields of a chat request a phone may set (the apps send these); every other one is dropped, also one the engine learns later
+const CHAT_FIELDS = new Set(['workspace_id', 'chat_id', 'message', 'stream', 'language', 'model', 'use_knowledge_base', 'today']);
 const MODELS = /^\/api\/v1\/chat\/models$/;
 const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
 const VOICE = /^\/api\/v1\/voice\/transcribe$/;
-const FORWARDED_HEADERS = ['content-type', 'content-length', 'accept', 'accept-language', 'authorization', 'x-starkllm-calendar'];
+// the session is the one of this PC for that phone, never one the phone sends; the length is the one of what was read
+const FORWARDED_HEADERS = ['content-type', 'accept', 'accept-language', 'x-starkllm-calendar'];
+const WITH_BODY = new Set(['POST', 'PUT', 'PATCH']);
+const ENGINE_SILENT_MS = Number(process.env.STARKLLM_PHONE_SILENT_MS) || 6 * 60 * 1000;
+
+// An answer the engine breaks off ends the phone's answer too (else the phone waits for its own limit): before the first
+// byte as an error, after it by closing the connection, so that it is not taken for a whole answer.
+function endWith(up, res) {
+  const broken = () => {
+    if (up.complete || res.writableEnded) return;
+    if (res.headersSent) res.destroy();
+    else send(res, 502, { error: 'engine-not-reached' });
+  };
+  for (const e of ['error', 'aborted', 'close']) up.on(e, broken);
+}
 const HOP_HEADERS = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'proxy-authenticate', 'proxy-authorization', 'te', 'trailer', 'set-cookie']);
 
 // The level an engine call needs, or null when no phone may make it
@@ -172,7 +186,7 @@ function send(res, status, body) {
  * pcStatus(): what the desktop app knows about this PC for the phone (backup, protection); no secrets.
  * actions: { name: async () => result } for PHONE_ACTIONS, run for phones at the level "manage".
  */
-function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
+function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
   pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
@@ -485,13 +499,22 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
 
   async function forward(req, res, url, address, device) {
     const api = apiFor(device);
-    if (!api.url) return send(res, 503, { error: 'engine-not-ready' });
+    // a phone's session goes to our own engine only (engine-trust.js)
+    if (!api.url || !(await engineReady())) return send(res, 503, { error: 'engine-not-ready' });
     const limit = bodyLimit(url.pathname);
     if (Number(req.headers['content-length']) > limit) return send(res, 413, { error: 'too-large' });
+    // what the phone sends is read whole and sent on with its length: how it was framed by the phone never reaches the engine
+    const hasBody = req.headers['transfer-encoding'] !== undefined || Number(req.headers['content-length'] || 0) !== 0;
+    if (hasBody && !WITH_BODY.has(req.method)) {
+      send(res, 400, { error: 'bad-request' });
+      return req.destroy();
+    }
     const target = new URL(api.url);
-    const headers = {};
+    // the engine answers a phone's question only with a model on this PC (backend/app/core/netguard.py, check_model): the
+    // name alone does not say where a model runs, and a question without a model uses the account's default
+    const headers = { 'x-starkllm-phone': '1' };
     for (const h of FORWARDED_HEADERS) if (req.headers[h] !== undefined) headers[h] = req.headers[h];
-    const injected = !headers.authorization && api.token;
+    const injected = Boolean(api.token);
     if (injected) headers.authorization = `Bearer ${api.token}`;
     let body = null;
     let model = null;
@@ -499,7 +522,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       try {
         const data = JSON.parse((await readBody(req, SMALL_BODY)).toString('utf8'));
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
-        for (const f of CHAT_FIELDS_DROPPED) delete data[f];
+        for (const f of Object.keys(data)) if (!CHAT_FIELDS.has(f)) delete data[f];
         model = data.model;
         body = Buffer.from(JSON.stringify(data));
       } catch (e) {
@@ -507,11 +530,18 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       }
       if (isCloudModel(model)) return send(res, 403, { error: 'cloud-model-not-on-phone' });
       headers['content-type'] = 'application/json';
-      headers['content-length'] = String(body.length);
+    } else if (WITH_BODY.has(req.method)) {
+      try {
+        body = await readBody(req, limit);
+      } catch (e) {
+        return send(res, e.status || 400, { error: e.status === 413 ? 'too-large' : 'bad-request' });
+      }
     }
+    if (body) headers['content-length'] = String(body.length);
     const upstream = http.request({
       hostname: target.hostname, port: target.port || 80, method: req.method, path: url.pathname + url.search,
-      headers: { ...headers, host: target.host }
+      agent: false, // one connection for one request
+      headers: { ...headers, host: target.host, connection: 'close' }
     }, (up) => {
       if (up.statusCode === 401 && injected) {
         if (api.mine) dropSession(api.device);   // a new password: the phone asks to pair again
@@ -523,32 +553,17 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
       const out = {};
       for (const [k, v] of Object.entries(up.headers)) if (!HOP_HEADERS.has(k)) out[k] = v;
       res.writeHead(up.statusCode, out);
+      endWith(up, res);
       up.pipe(res);
     });
-    let tooLarge = false;
     upstream.on('error', (e) => {
-      if (tooLarge) return;
       log(`phone link: engine not reached (${e.code || e.message})`);
       send(res, 502, { error: 'engine-not-reached' });
     });
+    // an engine that sends nothing at all any more: longer than a phone waits by itself
+    upstream.setTimeout(ENGINE_SILENT_MS, () => upstream.destroy(new Error('the engine sends nothing')));
     res.on('close', () => upstream.destroy());
-    if (body) {
-      upstream.end(body);
-      return undefined;
-    }
-    // a body without a length (chunked) is counted too
-    let size = 0;
-    req.on('data', (c) => {
-      size += c.length;
-      if (size > limit && !tooLarge) {
-        tooLarge = true;
-        req.unpipe(upstream);
-        upstream.destroy();
-        send(res, 413, { error: 'too-large' });
-        req.destroy();
-      }
-    });
-    req.pipe(upstream);
+    upstream.end(body || undefined);
     return undefined;
   }
 
@@ -571,7 +586,7 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
         send(res, 502, { error: 'engine-not-reached' });
       }
     });
-    up.on('error', () => send(res, 502, { error: 'engine-not-reached' }));
+    endWith(up, res);
   }
 
   async function handle(req, res) {
@@ -888,4 +903,4 @@ function createPhoneLink({ dir, guard, getApi, refreshToken = async () => {}, se
 }
 
 module.exports = { createPhoneLink, isAllowed, neededLevel, homeAddresses, pairingUri, isCloudModel, bodyLimit, ALLOWED, LEVELS,
-  DEFAULT_LEVEL, PHONE_ACTIONS, CHAT_FIELDS_DROPPED, DEVICE_HEADER, FIRST_PORT };
+  DEFAULT_LEVEL, PHONE_ACTIONS, CHAT_FIELDS, DEVICE_HEADER, FIRST_PORT };

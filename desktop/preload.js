@@ -36,10 +36,10 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     enabledTools: () => ipcRenderer.invoke('mcp:enabled-tools'),
     // approval: { confirmed, checked, chatId } from the tool card (tool-policy.js decides what is enough)
     call: (name, args, approval) => ipcRenderer.invoke('mcp:call', String(name || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : {}, {
-      confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''),
+      confirmed: Boolean(approval && approval.confirmed), checked: Boolean(approval && approval.checked), chatId: String((approval && approval.chatId) || ''), content: Boolean(approval && approval.content),
     }),
-    check: (name, chatId, args) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : null),
-    allowSession: (name) => ipcRenderer.invoke('mcp:allow-session', String(name || '')),
+    check: (name, chatId, args, content) => ipcRenderer.invoke('mcp:check', String(name || ''), String(chatId || ''), args && typeof args === 'object' ? JSON.parse(JSON.stringify(args)) : null, content === true),
+    allowSession: (name, chatId) => ipcRenderer.invoke('mcp:allow-session', String(name || ''), String(chatId || '')),
     acceptChanges: (id) => ipcRenderer.invoke('mcp:accept-changes', String(id || '')),
     stopAll: () => ipcRenderer.invoke('mcp:stop-all'),
     audit: (limit) => ipcRenderer.invoke('mcp:audit', Number(limit) || 200),
@@ -70,6 +70,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   openKnowledgeFolder: () => ipcRenderer.invoke('kb:open-folder'),
   // Settings > Letters from a folder: the folder dialog; the page gets the chosen path ({ folder } or { canceled })
   chooseFolder: () => ipcRenderer.invoke('watch:choose-folder'),
+  // the chosen folder is added by the desktop app, with the session of the window
+  addWatchFolder: (session, folder) => ipcRenderer.invoke('watch:add', String(session || ''), folder && typeof folder === 'object' ? JSON.parse(JSON.stringify(folder)) : {}),
+  watchChosenOnly: () => ipcRenderer.invoke('watch:chosen-only'),
+  // the login page: a new account
+  registerAccount: (username, password) => ipcRenderer.invoke('auth:register', String(username || ''), String(password || '')),
   // "Record a meeting": the sound of this PC (an online call) can be recorded too, on Windows (loopback)
   meeting: {
     systemAudio: process.platform === 'win32',
@@ -84,6 +89,13 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   // Settings > Privacy: the fully offline switch of the app and the list of its outgoing connections
   getPrivacy: () => ipcRenderer.invoke('privacy:get'),
   setOffline: (on) => ipcRenderer.invoke('privacy:set-offline', Boolean(on)),
+  // the privacy switch of the top bar: 'connected', 'offline' (the fully offline switch) or 'confidential'
+  setPrivacyLevel: (level) => ipcRenderer.invoke('privacy:set-level', String(level)),
+  onPrivacyLevel: (cb) => {
+    const handler = (_event, level) => cb(level);
+    ipcRenderer.on('privacy:level', handler);
+    return () => ipcRenderer.removeListener('privacy:level', handler);
+  },
   getNetworkLog: (limit) => ipcRenderer.invoke('privacy:log', limit),
   clearNetworkLog: () => ipcRenderer.invoke('privacy:clear-log'),
   localToken,
@@ -131,20 +143,39 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   // Web tasks (docs/web-tasks.md): StarkLLM does a task on websites in its own browser window. Each step, each
   // question for the user and the answer come as events; the page answers questions with reply().
   webTask: {
+    // off on macOS (platform-features.js, which the sandboxed preload cannot load; webtask.js refuses anyway)
+    available: process.platform !== 'darwin',
     start: (opts) => ipcRenderer.invoke('webtask:start', {
       task: String((opts && opts.task) || ''), model: String((opts && opts.model) || ''), language: String((opts && opts.language) || ''),
       previous: opts && opts.previous ? { task: String(opts.previous.task || ''), answer: String(opts.previous.answer || '') } : null,
       folder: opts && opts.folder ? String(opts.folder) : '',
+      // a task with a project folder uses the browser only when the user switched the web task on too
+      browser: Boolean(opts && opts.browser),
+      // the user was told that the model is small and goes on with it
+      smallOk: Boolean(opts && opts.smallOk),
     }),
+    // how the installed models suit web tasks ({ fits: { name: 'good' | 'limited' | 'unsuitable' | '' } }), and for one
+    // model a stronger one that is already on this PC ({ fit, stronger }); nothing is downloaded
+    modelFits: (models) => ipcRenderer.invoke('webtask:model-fits', (Array.isArray(models) ? models : []).slice(0, 40).map((m) => String(m || '').slice(0, 200))),
+    modelAdvice: (model) => ipcRenderer.invoke('webtask:model-advice', String(model || '').slice(0, 200)),
     // the terminal: the project folder (chosen in the folder dialog), and undoing the file changes of the last task
     chooseFolder: () => ipcRenderer.invoke('webtask:choose-folder'),
     undo: (taskId) => ipcRenderer.invoke('webtask:undo', String(taskId || '')),
     reply: (qid, answer) => ipcRenderer.invoke('webtask:reply', String(qid || ''), {
       ok: Boolean(answer && answer.ok), text: String((answer && answer.text) || ''), remember: Boolean(answer && answer.remember),
+      choice: answer && (answer.choice === 'accept' || answer.choice === 'necessary') ? answer.choice : '',
     }),
+    // the user's choice for cookie banners (Settings): { cookies: 'accept' | 'necessary' | '' (not decided yet) }
+    settings: () => ipcRenderer.invoke('webtask:settings'),
+    setCookies: (value) => ipcRenderer.invoke('webtask:set-cookies', ['accept', 'necessary', ''].includes(value) ? value : 'invalid'),
     // the user's site rules (Settings): { rules: { host: 'allow' | 'block' } }; rule null removes one
     sites: () => ipcRenderer.invoke('webtask:sites'),
     setSiteRule: (host, rule) => ipcRenderer.invoke('webtask:site-rule', String(host || ''), rule === 'allow' || rule === 'block' ? rule : null),
+    // local tools the user allowed (Settings): { origins: [{ origin, added, used }] }. Adding one asks in a dialog of the
+    // app itself; the text is only what the user typed
+    localTools: () => ipcRenderer.invoke('webtask:local-origins'),
+    addLocalTool: (text) => ipcRenderer.invoke('webtask:local-origin-add', String(text || '').slice(0, 200)),
+    removeLocalTool: (origin) => ipcRenderer.invoke('webtask:local-origin-remove', String(origin || '').slice(0, 200)),
     stop: () => ipcRenderer.invoke('webtask:stop'),
     // the user takes over the window and hands it back
     pause: () => ipcRenderer.invoke('webtask:pause'),
@@ -159,8 +190,9 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       add: (opts) => ipcRenderer.invoke('webtask:schedule-add', {
         task: String((opts && opts.task) || ''), model: String((opts && opts.model) || ''), language: String((opts && opts.language) || ''),
         rule: opts && opts.rule ? { every: String(opts.rule.every || ''), time: String(opts.rule.time || ''), weekday: Number(opts.rule.weekday) } : null,
-        workspaceId: Number(opts && opts.workspaceId) || null,
+        workspaceId: Number(opts && opts.workspaceId) || null, signedIn: Boolean(opts && opts.signedIn),
       }),
+      setSignedIn: (id, on) => ipcRenderer.invoke('webtask:schedule-signed-in', String(id || ''), Boolean(on)),
       setEnabled: (id, enabled) => ipcRenderer.invoke('webtask:schedule-enabled', String(id || ''), Boolean(enabled)),
       remove: (id) => ipcRenderer.invoke('webtask:schedule-remove', String(id || '')),
       runNow: (id) => ipcRenderer.invoke('webtask:schedule-run', String(id || '')),
