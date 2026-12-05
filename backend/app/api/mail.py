@@ -2,21 +2,21 @@
 
 There is no password in any request or answer of this router except the internal one the desktop app uses: the page
 hands the password to the desktop app (Windows key store), and the desktop app gives it to the engine's memory
-through /internal/passwords, which only it can call (the token is derived from the engine's secret)."""
+through /internal/passwords, which only it can call (core/app_auth.py), encrypted for that one request."""
 import hashlib
-import hmac
 import json
 import re
+import secrets
 from datetime import date, datetime
 from typing import Dict, List, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
 from app.core import netguard
-from app.core.config import settings
+from app.core.app_auth import AppCall, SealedBody, require_app
 from app.db import models
 from app.db.session import get_db
 from app.services import mail_import
@@ -24,15 +24,6 @@ from app.services import mail_import
 router = APIRouter()
 
 _HOST = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?$|^\[?[0-9A-Fa-f:.]+\]?$")
-
-
-def internal_token() -> str:
-    return hmac.new(settings.SECRET_KEY.encode(), b"starkllm-mail-secrets", hashlib.sha256).hexdigest()
-
-
-def _internal(token: Optional[str]) -> None:
-    if not token or not hmac.compare_digest(token, internal_token()):
-        raise HTTPException(status_code=403, detail="Only the StarkLLM desktop app may do this.")
 
 
 class AccountIn(BaseModel):
@@ -57,10 +48,16 @@ class OlderIn(BaseModel):
 
 class PasswordsIn(BaseModel):
     passwords: Dict[str, str]
+    fresh: List[int] = Field(default_factory=list)   # accounts whose password the person typed in just now
 
 
 class ForgetIn(BaseModel):
     ids: Optional[List[int]] = None
+
+
+def _server(acc: models.MailAccount) -> str:
+    """Which server a saved password is for: it is never sent to another one."""
+    return hashlib.sha256(json.dumps([acc.host, acc.port, acc.security]).encode()).hexdigest()[:32]
 
 
 def _check_input(db: Session, user: models.User, req: AccountIn) -> None:
@@ -115,14 +112,16 @@ def _own(db: Session, user: models.User, account_id: int) -> models.MailAccount:
 
 @router.get("/accounts")
 def list_accounts(db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
-    accounts = db.query(models.MailAccount).filter(models.MailAccount.user_id == user.id).order_by(models.MailAccount.id).all()
+    accounts = db.query(models.MailAccount).filter(models.MailAccount.user_id == user.id).order_by(models.MailAccount.created_at, models.MailAccount.id).all()
     return {"accounts": [_out(a) for a in accounts], "offline": netguard.is_offline()}
 
 
 @router.post("/accounts")
 def add_account(req: AccountIn, db: Session = Depends(get_db), user: models.User = Depends(get_current_user)):
     _check_input(db, user, req)
-    acc = models.MailAccount(user_id=user.id, created_at=datetime.utcnow(), state="{}")
+    # the desktop app keeps the passwords by this number: a deleted account's number is never given to a new one
+    acc = models.MailAccount(id=secrets.randbelow(2**31 - 1_000_001) + 1_000_000, user_id=user.id,
+                             created_at=datetime.utcnow(), state="{}")
     _apply(acc, req)
     db.add(acc)
     db.commit()
@@ -136,9 +135,14 @@ def update_account(account_id: int, req: AccountIn, db: Session = Depends(get_db
     acc = _own(db, user, account_id)
     _check_input(db, user, req)
     server_changed = (acc.host, acc.port, acc.username) != (req.host.strip().lower(), req.port, req.username.strip())
+    before = _server(acc)
+    if acc.secret_for is None:
+        acc.secret_for = before   # an account of 2.7.0 or older: its password belongs to the server it had
     _apply(acc, req)
     if server_changed:
         acc.state = "{}"   # another mailbox: its numbers mean something else
+    if _server(acc) != before:
+        mail_import.forget_password(acc.id)   # the saved password was for the other server; it is asked for again
     db.commit()
     return _out(acc)
 
@@ -203,28 +207,38 @@ def history(account_id: Optional[int] = None, limit: int = 100, db: Session = De
 
 # --- the desktop app only ---------------------------------------------------------------------------------------
 @router.post("/internal/passwords")
-def internal_passwords(req: PasswordsIn, db: Session = Depends(get_db), x_starkllm_internal: Optional[str] = Header(None)):
+def internal_passwords(sealed: SealedBody, db: Session = Depends(get_db), call: AppCall = Depends(require_app)):
     """The desktop app hands over the passwords from the Windows key store. Kept in memory only. Answers which account
     ids the engine does not know (deleted ones), so the desktop app can forget their passwords too."""
-    _internal(x_starkllm_internal)
-    known, unknown = [], []
+    try:
+        req = PasswordsIn(**json.loads(call.open(sealed)))
+    except (ValueError, TypeError):
+        raise HTTPException(status_code=400, detail="The content is not valid.")
+    known, unknown, other_server = [], [], []
     for key, password in req.passwords.items():
         try:
             account_id = int(key)
         except ValueError:
             continue
-        if db.query(models.MailAccount.id).filter(models.MailAccount.id == account_id).first() is None:
+        acc = db.query(models.MailAccount).filter(models.MailAccount.id == account_id).first()
+        if acc is None:
             unknown.append(account_id)
+            continue
+        server = _server(acc)
+        if account_id in req.fresh or acc.secret_for is None:
+            acc.secret_for = server
+        elif acc.secret_for != server:
+            other_server.append(account_id)   # saved before the server was changed
             continue
         mail_import.set_password(account_id, password)
         known.append(account_id)
-    return {"known": known, "unknown": unknown}
+    db.commit()
+    return {"known": known, "unknown": unknown, **({"other_server": other_server} if other_server else {})}
 
 
 @router.post("/internal/forget")
-def internal_forget(req: ForgetIn, x_starkllm_internal: Optional[str] = Header(None)):
+def internal_forget(req: ForgetIn, _app=Depends(require_app)):
     """The desktop app quits or an account was removed: the engine forgets the password(s)."""
-    _internal(x_starkllm_internal)
     if req.ids is None:
         mail_import.forget_password(None)
     else:

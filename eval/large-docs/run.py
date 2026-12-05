@@ -69,8 +69,12 @@ def sign_in(a, args):
         return args.token
     if args.desktop_key_file:
         secret = pathlib.Path(args.desktop_key_file).read_text(encoding="utf-8").strip()
-        key = hmac.new(secret.encode(), b"starkllm-desktop-session", hashlib.sha256).hexdigest()
-        r = a.req("POST", "/auth/desktop-session", headers={"X-Desktop-Key": key})
+        # a request of the desktop app (backend/app/core/app_auth.py): the engine's nonce, then one HMAC for this request
+        challenge = os.urandom(32).hex()
+        nonce = a.req("POST", "/engine/proof", json={"challenge": challenge}).json()["nonce"]
+        text = "\n".join(("starkllm-app-request-v1", "POST", "/api/v1/auth/desktop-session", challenge, nonce, hashlib.sha256(b"").hexdigest()))
+        tag = hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()
+        r = a.req("POST", "/auth/desktop-session", headers={"X-StarkLLM-App": f"{challenge}.{nonce}.{tag}"})
     else:
         r = a.req("POST", "/auth/login", data={"username": args.user, "password": os.environ.get("STARK_PASSWORD", "")})
     r.raise_for_status()

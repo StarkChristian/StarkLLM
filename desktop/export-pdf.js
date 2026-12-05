@@ -2,9 +2,11 @@
 // prints it with Electron's own PDF printer and asks where to save it. No new library and no network: the page is
 // loaded in a hidden window without scripts, and its session refuses every request that is not the page itself.
 const { app, BrowserWindow, dialog, session } = require('electron');
+const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { pathToFileURL } = require('url');
 const { t } = require('./i18n');
 const { setPdfInfo } = require('./pdf-info');
 
@@ -38,6 +40,9 @@ function aiPdfInfo(version) {
   return { Producer: generator, Creator: generator, Keywords: 'AI-generated', Subject: 'AI-generated content, created with StarkLLM' };
 }
 
+const pages = new Set(); // the addresses of the pages that are printed now
+const allowedUrl = (url) => /^(data|about|blob):/i.test(url) || pages.has(String(url).split('#')[0]);
+
 const PARTITION = 'starkllm-export'; // in memory only: nothing is kept
 let ready = false;
 
@@ -45,8 +50,8 @@ function exportSession() {
   const ses = session.fromPartition(PARTITION);
   if (!ready) {
     ready = true;
-    // the page is a local file; pictures or fonts from the internet are not loaded
-    ses.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !/^(file|data|about|blob):/i.test(details.url) }));
+    // the page is one local file; other files, pictures or fonts from the internet or the network are not loaded
+    ses.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !allowedUrl(details.url) }));
     ses.setPermissionRequestHandler((_wc, _p, callback) => callback(false));
   }
   return ses;
@@ -59,9 +64,11 @@ function safeName(name) {
 }
 
 async function htmlToPdf(html) {
-  const tmp = path.join(os.tmpdir(), `starkllm-export-${process.pid}-${Date.now()}.html`);
+  const tmp = path.join(os.tmpdir(), `starkllm-export-${crypto.randomUUID()}.html`);
   const page = withPageFooter(html);
-  fs.writeFileSync(tmp, page.html, 'utf8');
+  fs.writeFileSync(tmp, page.html, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+  const address = pathToFileURL(tmp).href;
+  pages.add(address);
   const win = new BrowserWindow({
     show: false,
     webPreferences: { session: exportSession(), javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false },
@@ -75,6 +82,7 @@ async function htmlToPdf(html) {
     return setPdfInfo(pdf, aiPdfInfo(app.getVersion()));
   } finally {
     win.destroy();
+    pages.delete(address);
     fs.rm(tmp, { force: true }, () => {});
   }
 }
@@ -125,4 +133,4 @@ function register(ipcMain, { fromApp }) {
   });
 }
 
-module.exports = { register, safeName, htmlToPdf, withPageFooter, aiNoteOf, aiPdfInfo, AI_NOTE };
+module.exports = { allowedUrl, pages, register, safeName, htmlToPdf, withPageFooter, aiNoteOf, aiPdfInfo, AI_NOTE };
