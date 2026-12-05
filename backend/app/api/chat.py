@@ -20,8 +20,9 @@ from app.services.payments_overview import (
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
-from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
+from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
+from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
@@ -2092,11 +2093,20 @@ WEB SEARCH
                          + (f"; when the message is too short to tell (one word, a number), answer in {_ui_lang}" if _ui_lang else
                             "; when the message is too short to tell, answer in the language of the documents")
                          + ". Names, amounts, dates and reference numbers from a document stay exactly as written in it.\n")
-        if _lang == "Japanese":
+        # a language the user names comes before both (S06b: "one sentence in Persian and one in Arabic" in an English chat)
+        _wished = [] if tool_result_turn else [x for x in asked_languages(req.message)]
+        if _wished == [_lang]:
+            _wished = []
+        _named = " and ".join(_wished)
+        if _wished:
+            language_rule = (f"\nLANGUAGE: The user asks for {_named}. Write what the user asks for in {_named}, as they ask; this "
+                             f"comes before any other rule about the language. Write only that, without a comment. Names, "
+                             f"amounts, dates and reference numbers from a document stay exactly as written in it.\n")
+        if "Japanese" in (_wished or [_lang]):
             # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
             language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
         # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get(_lang or _ui_lang or "")
+        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get((_wished[0] if len(_wished) == 1 else "") if _wished else (_lang or _ui_lang or ""))
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
@@ -2168,7 +2178,13 @@ LANGUAGE & WRITING QUALITY
             messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
                              else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
         reminder = []
-        if _lang:
+        # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
+        _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
+        if _wished:
+            reminder.append(f"Write what the user asks for in {_named}. Write only the answer itself.")
+            if len(_wished) == 1 and NATIVE_REMINDERS.get(_wished[0]):
+                reminder.append(NATIVE_REMINDERS[_wished[0]])
+        elif _lang:
             reminder.append(f"Write your answer in {_lang}.")
             _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
                        "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
@@ -2176,6 +2192,7 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        _reminders = " ".join(reminder)
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -2236,7 +2253,7 @@ LANGUAGE & WRITING QUALITY
                                                  hold=answer_guard.HOLD_WITH_CONNECTIONS if ext_tools else 0)
 
         def _answer_stream():
-            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _lang, _passages), _tool_guard(),
+            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
                                              _answer_code, _top_source)
 
         # written by rule in front of the answer, in the interface language; with the first words of the answer, so an
@@ -2356,8 +2373,8 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang,
-                                          _passages)
+                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _shown_lang,
+                                          _passages, _reminders)
                 guard = _tool_guard()
                 if guard:
                     content = (guard.feed(content) + guard.finish()).strip()
