@@ -318,7 +318,7 @@ def global_search(
                 found_doc_ids.add(f"ws_{d.id}")
 
     logger.info(
-        f"Global search '{q}': {len(ws_results)} workspaces, "
+        f"Global search ({len(q)} characters): {len(ws_results)} workspaces, "
         f"{len(chat_results)} chats, {len(doc_results)} documents"
     )
 

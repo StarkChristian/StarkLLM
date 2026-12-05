@@ -2,7 +2,8 @@
 // data file, backend/app/core/model_tiers.json, which the engine uses for the Model Hub and the desktop app uses at the
 // first start; it ships with the engine files (package.json, extraResources "app/**/*"). Same rule as
 // backend/app/services/model_fit.py choose_tier: the highest tier the PC reaches, by the video memory of a graphics
-// card of its own, else by the memory (integrated graphics share the memory and count as the processor tier).
+// card of its own, else by the memory (integrated graphics share the memory and count as the processor tier). Macs with Apple
+// Silicon have their own tiers by memory (kind "unified").
 const fs = require('fs');
 const path = require('path');
 
@@ -21,7 +22,7 @@ function loadTiers(file) {
 }
 
 function graphicsCard(hw) {
-  const cards = (hw.gpus || []).filter((g) => g.kind !== 'integrated' && g.vram_total > 0);
+  const cards = (hw.gpus || []).filter((g) => g.kind !== 'integrated' && g.kind !== 'unified' && g.vram_total > 0);
   return cards.length ? cards.reduce((a, b) => (b.vram_total > a.vram_total ? b : a)) : null;
 }
 
@@ -30,7 +31,9 @@ function chooseTier(hw, tiers) {
   const card = graphicsCard(hw || {});
   const vramGb = card ? card.vram_total / GIB : 0;
   const ramGb = ((hw && hw.ram_total) || 0) / GIB;
-  let reached = tiers.filter((t) => (t.kind === 'gpu' && card && vramGb >= (t.gpu_gb || 0)) || (t.kind === 'cpu' && ramGb >= (t.ram_gb || 0)));
+  const unified = ((hw && hw.gpus) || []).some((g) => g.kind === 'unified' && g.vram_total > 0);
+  let reached = unified ? tiers.filter((t) => t.kind === 'unified' && ramGb >= (t.ram_gb || 0)) : [];
+  if (!reached.length) reached = tiers.filter((t) => (t.kind === 'gpu' && card && vramGb >= (t.gpu_gb || 0)) || (t.kind === 'cpu' && ramGb >= (t.ram_gb || 0)));
   if (!reached.length) reached = tiers.filter((t) => t.kind === 'cpu');
   if (!reached.length) reached = tiers.slice(0, 1);
   const rank = (t) => [t.kind === 'gpu' ? 1 : 0, t.gpu_gb || 0, t.ram_gb || 0];

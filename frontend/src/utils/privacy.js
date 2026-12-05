@@ -2,6 +2,8 @@
 // the app itself (desktop/netguard.js). One rule keeps them equal: "offline" wins. Whichever side is offline, the other
 // is switched offline too; turning it off turns both off.
 
+import { isLevel, rank, morePrivate } from './privacyLevel.js';
+
 const OFFLINE_EVENT = 'starkllm:offline';
 
 const desktop = () => (typeof window !== 'undefined' ? window.starkllmDesktop : undefined);
@@ -112,7 +114,8 @@ export async function readNetworkLog(token, limit = 3000) {
 }
 
 export async function clearNetworkLog(token) {
-  await fetch('/api/v1/privacy/network-log', { method: 'DELETE', headers: auth(token) });
+  const res = await fetch('/api/v1/privacy/network-log', { method: 'DELETE', headers: auth(token) });
+  if (res.status === 403) throw new Error((await res.json().catch(() => ({}))).detail || 'not allowed');
   const d = desktop();
   if (d && d.clearNetworkLog) await d.clearNetworkLog();
 }
@@ -137,4 +140,94 @@ export function download(name, text, type) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ---- The privacy switch: the same switch with three levels (utils/privacyLevel.js) --------------------------------
+// connected, offline (the fully offline switch above) and confidential. The more private side of app and engine wins.
+
+const LEVEL_EVENT = 'starkllm:privacy-level';
+const levelOf = (s) => (s ? (isLevel(s.level) ? s.level : (s.offline ? 'offline' : 'connected')) : null);
+
+function announceLevel(level) {
+  window.dispatchEvent(new CustomEvent(LEVEL_EVENT, { detail: level }));
+  announce(level !== 'connected'); // the listeners of the fully offline switch
+}
+
+async function engineSetLevel(token, level) {
+  const res = await fetch('/api/v1/privacy/level', { method: 'PUT', headers: auth(token), body: JSON.stringify({ level }) });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new OfflineSwitchError(res.status === 403 ? 'not_allowed' : 'failed', body.detail || `HTTP ${res.status}`);
+  }
+  return levelOf(await res.json()) || level;
+}
+
+// Reads both sides and makes them equal; returns { level, desktop (level or null), engine (level or null) }.
+export async function readLevel(token) {
+  let engine = null;
+  let app = null;
+  const d = desktop();
+  try { engine = levelOf(await engineStatus(token)); } catch (_) { /* engine not reachable */ }
+  try { if (d && d.getPrivacy) { const p = await d.getPrivacy(); app = p && !p.error ? levelOf(p) : null; } } catch (_) { /* browser */ }
+  if (engine && app && engine !== app) {
+    const wanted = morePrivate(engine, app);
+    try {
+      if (d.setPrivacyLevel) {
+        // the desktop app sets itself and the engine (as the owner of this PC)
+        const r = await d.setPrivacyLevel(wanted);
+        if (r && !r.error) { app = levelOf(r) || app; if (r.engineLevel) engine = r.engineLevel; }
+      } else {
+        // an older desktop app knows only on and off; the engine keeps the level
+        if (app === 'connected') { await d.setOffline(true); app = 'offline'; }
+        if (rank(engine) < rank(wanted)) engine = await engineSetLevel(token, wanted);
+      }
+    } catch (_) { /* keep */ }
+  }
+  return { level: morePrivate(engine || 'connected', app || 'connected'), desktop: app, engine };
+}
+
+// Reads the real level and tells every listener (after a change that did not work).
+export async function refreshLevel(token) {
+  const s = await readLevel(token);
+  announceLevel(s.level);
+  return s.level;
+}
+
+// Returns the new level; throws an OfflineSwitchError when it could not be changed. Whether the user must be asked
+// first (a less private level) is the caller's part (components/PrivacySwitch.jsx): this function only sets.
+export async function setLevel(token, level) {
+  if (!isLevel(level)) throw new OfflineSwitchError('failed', `unknown level: ${level}`);
+  const d = desktop();
+  if (d && d.setPrivacyLevel) {
+    const r = await d.setPrivacyLevel(level);
+    if (!r || r.error) throw new OfflineSwitchError('failed', (r && r.error) || 'no answer from the desktop app');
+    const now = levelOf(r) || level;
+    announceLevel(now);
+    if (r.engineError) throw new OfflineSwitchError(r.engineError === 'unreachable' ? 'engine_unreachable' : 'failed', r.engineDetail || r.engineError);
+    return now;
+  }
+  if (d && d.setOffline) {
+    // an older desktop app: it goes on or off, and the engine keeps the level
+    if (level !== 'connected') await d.setOffline(true);
+    let now;
+    try {
+      now = await engineSetLevel(token, level);
+    } catch (e) {
+      if (e.code !== 'not_allowed') throw e;
+      await d.setOffline(true); // the engine stays where it is, so the app stays offline too
+      throw e;
+    }
+    if (now === 'connected') await d.setOffline(false);
+    announceLevel(now);
+    return now;
+  }
+  const now = await engineSetLevel(token, level);
+  announceLevel(now);
+  return now;
+}
+
+export function onLevelChange(cb) {
+  const handler = (e) => cb(e.detail);
+  window.addEventListener(LEVEL_EVENT, handler);
+  return () => window.removeEventListener(LEVEL_EVENT, handler);
 }

@@ -85,8 +85,10 @@ private struct QuestionView: View {
     @Environment(\.layoutDirection) private var appDirection
 
     var body: some View {
-        Text(verbatim: line.text)
-            .environment(\.layoutDirection, MarkdownView.direction(of: line.text, app: appDirection))
+        // its own direction, as a block of an answer: a Persian question that starts with "StarkLLM" stays right to left
+        let dir = AnswerDirection.block(line.text, answer: appDirection == .rightToLeft ? .rtl : .ltr).direction
+        Text(verbatim: AnswerLayout.isolated(line.text, block: dir))
+            .environment(\.layoutDirection, dir.layout)
             .foregroundStyle(.white)
             .textSelection(.enabled)
             .padding(.horizontal, 14)
@@ -204,6 +206,9 @@ struct InputBar: View {
     let stop: () -> Void
     @State private var dictation = DictationModel()
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -232,6 +237,8 @@ struct InputBar: View {
             AttachMenu(pc: pc, workspace: workspace)
             TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
                 .lineLimit(1...6)
+                // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
+                .id(size)
                 .padding(.vertical, 11)
             if answering {
                 round("stop.fill", label: "stop", action: stop)
@@ -248,13 +255,15 @@ struct InputBar: View {
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: image).font(.system(size: 17, weight: .bold)).foregroundStyle(.white).frame(width: 34, height: 34)
+            Image(systemName: image).font(.system(size: 17 * scale.value, weight: .bold)).foregroundStyle(.white)
+                .frame(width: 34 * scale.value, height: 34 * scale.value)
                 .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
-                .frame(width: 44, height: 44)
+                .frame(width: 44 * scale.value, height: 44 * scale.value)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
+        .accessibilityShowsLargeContentViewer { Image(systemName: image); Text(label) }
     }
 }
 

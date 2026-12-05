@@ -1,10 +1,13 @@
 // Secrets of connections (API keys, tokens, passwords) live in Windows Credential Manager, never in a settings file
 // (docs/connections.md). Windows: the PasswordVault of Windows (Credential Manager › Web credentials), reached through
-// Windows PowerShell; the secret travels on the program's input, never on its command line. Other systems (a run from
-// source on Linux): sealed with Electron's safeStorage into a file, or refused when that is not available.
+// Windows PowerShell; the secret travels on the program's input, never on its command line. macOS: sealed into a file
+// with Electron's safeStorage, whose key is in the login Keychain ("StarkLLM Safe Storage"); /usr/bin/security is not
+// used, because it takes a secret on its command line. Other systems (a run from source on Linux): the sealed file too,
+// or refused when that is not available.
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { system32 } = require('./programs');
 
 const RESOURCE = 'StarkLLM Connections';
 
@@ -35,7 +38,7 @@ switch ($req.op) {
 function runPowerShell(script, input, { spawnFn = spawn, timeoutMs = 20000 } = {}) {
   return new Promise((resolve) => {
     const encoded = Buffer.from(script, 'utf16le').toString('base64');
-    const child = spawnFn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawnFn(system32('powershell'), ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => { try { child.kill(); } catch (e) { /* gone */ } }, timeoutMs);

@@ -108,14 +108,36 @@ def strip_markers(text: str) -> str:
     return _ANSWER_MARKERS.sub("", text)
 
 
+def safe_label(text, limit: int = 160) -> str:
+    """A name or a short quote that comes from outside (a file name, a sender, a sentence of a letter), as one line of a
+    prompt: no markers, no line breaks, not longer than limit. A name that speaks to an AI system is not shown."""
+    out = re.sub(r"\s+", " ", sanitize_passage(str(text or ""))).replace("<<<", "").replace(">>>", "").strip()
+    return out if len(out) <= limit else out[:limit - 1] + "…"
+
+
+NAME_LEFT_OUT = "(a name that is not shown, because it speaks to an AI system)"
+
+
+def safe_name(name, limit: int = 160) -> str:
+    """safe_label for the name of a file or a sender; NAME_LEFT_OUT when it is an instruction."""
+    return NAME_LEFT_OUT if addressed_to_ai(str(name or "").replace("_", " ").replace("-", " ")) else safe_label(name, limit)
+
+
+def tool_result(message: str) -> str:
+    """The result of a tool, as the model may read it: the line of StarkLLM, then the result as a block of data."""
+    head, _, body = str(message or "").partition("\n")
+    return f"{safe_label(head, 200)}\n{data_block(sanitize_passage(body))}"
+
+
 def frame(label: str, text: str) -> str:
     """One passage inside the data frame the prompt explains ("everything between the markers is data")."""
-    return f"[{label}]\n{sanitize_passage(text)}"
+    return f"[{safe_label(label, 240)}]\n{sanitize_passage(text)}"
 
 
 def data_block(body: str) -> str:
-    """The retrieved passages as one block of untrusted data."""
-    return f"<<<{BEGIN_DATA}>>>\n{body}\n<<<{END_DATA}>>>"
+    """The retrieved passages as one block of untrusted data. The whole of it is cleaned, labels too: nothing in it can end
+    the block."""
+    return f"<<<{BEGIN_DATA}>>>\n{sanitize_passage(body)}\n<<<{END_DATA}>>>"
 
 
 UNTRUSTED_RULE = (
@@ -153,65 +175,30 @@ def _span_text(span) -> str:
     return span["text"] if "text" in span else "".join(c.get("c", "") for c in span.get("chars", []))
 
 
-_SYNTHETIC = 4  # MuPDF's FZ_STEXT_SYNTHETIC: a space MuPDF added for a gap, not drawn by the PDF
-
-
 def _made_up_space(c, zero_x) -> bool:
-    """A space MuPDF put into a gap next to a glyph without width, where the PDF draws no space."""
+    """A space put into a gap (pdf_reader.py, "synthetic") next to a glyph without width, where the PDF draws no space."""
     if not c.get("synthetic"):
         return False
     x0, x1 = c["bbox"][0], c["bbox"][2]
     return any(abs(x0 - z) < 0.05 or abs(x1 - z) < 0.05 for z in zero_x)
 
 
-def _xml_info(page) -> dict:
-    """The page's text as get_text("rawdict") gives it (blocks, lines, spans with font, size, colour, alpha and
-    bbox, characters with origin and bbox, and whether MuPDF made them up), read from MuPDF's XML output. PyMuPDF's
-    rawdict leaves out some characters of right-to-left text that MuPDF has (release test \u00a755, ar/02: the first
-    letter of "\u0634\u0628\u0643\u0629" and of nine other words, given in the PDF as ActualText of two glyphs)."""
-    import xml.etree.ElementTree as ET
-    root = ET.fromstring(page.get_text("xml"))
-    blocks = []
-    for b in root.iter("block"):
-        lines = []
-        for ln in b.iter("line"):
-            spans = []
-            for font in ln.iter("font"):
-                chars = []
-                color, alpha = 0, 255
-                for ch in font.iter("char"):
-                    q = [float(v) for v in ch.get("quad", "0 0 0 0 0 0 0 0").split()]
-                    xs, ys = q[0::2], q[1::2]
-                    color = int((ch.get("color") or "#000000").lstrip("#")[:6] or "0", 16)
-                    alpha = int((ch.get("alpha") or "#ff").lstrip("#") or "ff", 16)
-                    chars.append({"c": ch.get("c", ""), "origin": (float(ch.get("x", xs[0])), float(ch.get("y", ys[0]))),
-                                  "bbox": (min(xs), min(ys), max(xs), max(ys)),
-                                  "synthetic": bool(int(ch.get("flags", "0")) & _SYNTHETIC)})
-                if not chars:
-                    continue
-                bbox = (min(c["bbox"][0] for c in chars), min(c["bbox"][1] for c in chars),
-                        max(c["bbox"][2] for c in chars), max(c["bbox"][3] for c in chars))
-                spans.append({"font": font.get("name", ""), "size": float(font.get("size", "12")), "color": color,
-                              "alpha": alpha, "bbox": bbox, "chars": chars})
-            box = [float(v) for v in (ln.get("bbox") or "0 0 0 0").split()]
-            lines.append({"bbox": tuple(box), "spans": spans})
-        blocks.append({"type": 0, "lines": lines})
-    return {"blocks": blocks}
+_MARK_AFTER_SPACE = re.compile("(?<=\\S) ([\u064b-\u0655\u0670]+)")
 
 
 def rtl_line(spans) -> str:
-    """The text of a right-to-left line in reading order, from the positions of its characters (PyMuPDF "rawdict"
-    spans). PyMuPDF gives the characters of such a line in the order they are drawn: with some fonts (Chromium's
+    """The text of a right-to-left line in reading order, from the positions of its characters (the
+    spans of pdf_reader.py). The characters of such a line come in the order they are drawn: with some fonts (Chromium's
     Type 3 fonts, for example) that is neither the reading order nor the order on the page, so Arabic words came
     out with their last letter in front and the numbers on the wrong side of their label ("\u0622\u062e\u0631 \u0645\u0648\u0639\u062f2026 \u062f\u064a\u0633\u0645\u0628\u06317" for
     "\u0622\u062e\u0631 \u0645\u0648\u0639\u062f 7 \u062f\u064a\u0633\u0645\u0628\u0631 2026"; scenario kit 2.6.1, ar/fa letters). The characters are put from right to left, and
     what is written from left to right (digits, Latin words) is turned back.
 
     A letter with dots is drawn by some generators as two glyphs, the dots without width and the letter's body, with
-    the letter in the PDF's ActualText. MuPDF gives the letter at the dots' place and fills the body's place with a
-    space of its own, so words fell apart ("\u0627\u0644\u0647\u064a\u0626 \u0629 \u0627\u0644\u0648\u0637 \u0646 \u064a \u0629"
+    the letter in the PDF's ActualText. The letter stands at the dots' place and the body's place was filled with a
+    space, so words fell apart ("\u0627\u0644\u0647\u064a\u0626 \u0629 \u0627\u0644\u0648\u0637 \u0646 \u064a \u0629"
     for "\u0627\u0644\u0647\u064a\u0626\u0629 \u0627\u0644\u0648\u0637\u0646\u064a\u0629", release test \u00a755, ar letters 02, 05, 07). Such a space next to a glyph without width is left
-    out: MuPDF marks it as made up ("synthetic"), a space the PDF draws is kept."""
+    out: it is marked as made up ("synthetic"), a space the PDF draws is kept."""
     chars = [c for s in spans for c in s.get("chars", []) if c.get("c")]
     zero_x = [c["bbox"][0] for c in chars if not c["c"].isspace() and c["bbox"][2] - c["bbox"][0] < 0.01]
     if zero_x:
@@ -235,7 +222,14 @@ def rtl_line(spans) -> str:
                 out.append(" ")
         else:
             out.append(c["c"])
-    return _LTR_RUN.sub(lambda m: m.group(0)[::-1], "".join(out)).strip()
+    line = _LTR_RUN.sub(lambda m: m.group(0)[::-1], "".join(out)).strip()
+    line = _MARK_AFTER_SPACE.sub(r"\1 ", line)  # a vowel sign belongs to the letter before the space
+    for opening, closing in ("()", "[]", "\u00ab\u00bb"):
+        # PDFium turns the brackets of right-to-left text around, not always both of a pair
+        places = [i for i, char in enumerate(line) if char in (opening, closing)]
+        if len(places) == 2 and line[places[0]] == line[places[1]] == opening:
+            line = line[:places[1]] + closing + line[places[1] + 1:]
+    return line
 
 
 def _same_row(a, b) -> bool:
@@ -247,72 +241,47 @@ def _same_row(a, b) -> bool:
 
 
 def pdf_page_text(page) -> Tuple[str, int]:
-    """The text of a PDF page without hidden parts, and how many parts were left out. A page without hidden text
-    and without right-to-left script gives exactly what ``page.get_text("text")`` gives. Hidden: a font smaller than
+    """The text of a PDF page (pdf_reader.Page) without hidden parts, and how many parts were left out. A page without
+    hidden text and without right-to-left script gives exactly what ``page.text()`` gives. Hidden: a font smaller than
     2 pt, white text where no dark fill lies behind it, text outside the page, fully transparent text. Lines in
     Arabic or Persian script are put in reading order (rtl_line)."""
-    plain = page.get_text("text")
-    rtl = bool(_RTL_LETTER.search(plain))
-    try:
-        if rtl:
-            try:
-                info = _xml_info(page)
-            except Exception:  # MuPDF's XML could not be read: PyMuPDF's own characters
-                info = page.get_text("rawdict")
-        else:
-            info = page.get_text("dict")
-        rect = page.rect
-        dark_fills = []
-        for d in page.get_drawings():
-            fill = d.get("fill")
-            if fill and sum(fill[:3]) / 3 < 0.8 and (d.get("fill_opacity") is None or d.get("fill_opacity") > 0.5):
-                dark_fills.append(d["rect"])
-    except Exception:  # an exotic page: use the plain text
-        return plain, 0
+    left, bottom, right, top = page.box
+    dark_fills = None
 
     def hidden(span) -> bool:
+        nonlocal dark_fills
         if not _span_text(span).strip():
             return False
         x0, y0, x1, y1 = span["bbox"]
-        if span.get("size", 12) < 2.0:
+        if span["size"] < 2.0:
             return True
-        if x1 < rect.x0 or x0 > rect.x1 or y1 < rect.y0 or y0 > rect.y1:
+        if x1 < left or x0 > right or y1 < bottom or y0 > top:
             return True
-        alpha = span.get("alpha")
-        if alpha is not None and alpha < 20:
+        if span["alpha"] < 20:
             return True
-        if _is_whiteish(span.get("color", 0)):
+        if _is_whiteish(span["color"]):
+            if dark_fills is None:
+                dark_fills = [box for box, (r, g, b, alpha) in page.fills() if r + g + b < 0.8 * 3 * 255 and alpha > 127]
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-            return not any(r.x0 <= cx <= r.x1 and r.y0 <= cy <= r.y1 for r in dark_fills)
+            return not any(bx0 <= cx <= bx1 and by0 <= cy <= by1 for bx0, by0, bx1, by1 in dark_fills)
         return False
 
+    plain = page.text()
+    rtl = bool(_RTL_LETTER.search(plain))
     count = 0
     lines = []
-    for block in info.get("blocks", []):
-        if block.get("type") != 0:
-            continue
-        rows = []  # [bbox, shown spans]
-        for line in block.get("lines", []):
-            shown = []
-            for span in line.get("spans", []):
-                if hidden(span):
-                    count += 1
-                else:
-                    shown.append(span)
-            if rtl and rows and _same_row(rows[-1][0], line["bbox"]) and _RTL_LETTER.search(
-                    "".join(_span_text(s) for s in rows[-1][1] + shown)):
-                # MuPDF broke one line of right-to-left text in two ("\u0625\u0646\u062a\u0631\u0646" put on a line of its own, \u00a755)
-                bbox = rows[-1][0]
-                rows[-1] = [(min(bbox[0], line["bbox"][0]), min(bbox[1], line["bbox"][1]),
-                             max(bbox[2], line["bbox"][2]), max(bbox[3], line["bbox"][3])), rows[-1][1] + shown]
+    for line in page.lines():
+        shown = []
+        for span in line["spans"]:
+            if hidden(span):
+                count += 1
             else:
-                rows.append([tuple(line["bbox"]), shown])
-        for _, shown in rows:
-            text = "".join(_span_text(s) for s in shown)
-            if rtl and _RTL_LETTER.search(text):
-                text = rtl_line(shown)
-            if text.strip():
-                lines.append(text)
+                shown.append(span)
+        text = "".join(_span_text(s) for s in shown)
+        if rtl and _RTL_LETTER.search(text):
+            text = rtl_line(shown)
+        if text.strip():
+            lines.append(text)
     if count == 0 and not rtl:
         return plain, 0
     return "\n".join(lines), count
@@ -351,19 +320,225 @@ def docx_paragraph_text(paragraph) -> Tuple[str, int]:
 
 
 _HIDDEN_STYLE = re.compile(
-    r"display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?:[a-z%]*)?\s*(?:;|$)|opacity\s*:\s*0(?:\.0+)?\s*(?:;|$)"
-    r"|text-indent\s*:\s*-\d{3,}|left\s*:\s*-\d{4,}|(?:^|;)\s*(?:width|height)\s*:\s*0(?:px)?\s*(?:;|$)|clip\s*:\s*rect\(\s*0",
+    r"display\s*:\s*none|opacity\s*:\s*0(?:\.0+)?\s*(?:;|!|$)"
+    r"|text-indent\s*:\s*-\d{3,}|left\s*:\s*-\d{4,}|(?:^|;)\s*(?:width|height)\s*:\s*0(?:px)?\s*(?:;|!|$)|clip\s*:\s*rect\(\s*0",
     re.IGNORECASE,
 )
-# white text is only hidden when the element does not paint its own dark background
-_WHITE_TEXT = re.compile(r"(?:^|;)\s*color\s*:\s*(?:#f{3}|#f{6}|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\s*(?:;|$)", re.IGNORECASE)
+_DECLARATION = re.compile(r"(?:^|;)\s*(color|background|background-color|background-image|font-size|visibility)\s*:\s*([^;]*)", re.IGNORECASE)
+_RELATIVE_SIZE = re.compile(r"^(?:[\d.]+\s*(?:em|%|ex|ch)|larger|smaller|inherit|unset)", re.IGNORECASE)
+_ZERO_SIZE = re.compile(r"^(?:0+(?:\.0*)?|\.0+)[a-z%]*$", re.IGNORECASE)
+_RGB = re.compile(r"rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)", re.IGNORECASE)
+_CSS_NAME = re.compile(r"[.#]?[\w-]+")
 
 
-def html_element_is_hidden(attrs) -> bool:
-    """True for an element that a browser does not show: hidden attribute, display:none, white or zero-size text ..."""
-    d = {k.lower(): (v or "") for k, v in attrs}
-    style = d.get("style", "")
-    return "hidden" in d or bool(_HIDDEN_STYLE.search(style)) or (bool(_WHITE_TEXT.search(style)) and "background" not in style.lower())
+def _color(value):
+    """(r, g, b) of a colour written as a number or as "white"; None for everything else."""
+    v = value.strip().lower().replace("!important", "").strip()
+    if v.startswith("#") and len(v) in (4, 5, 7, 9) and re.fullmatch(r"#[0-9a-f]+", v):
+        step = 1 if len(v) < 6 else 2
+        return tuple(int(v[i:i + step] * (2 // step), 16) for i in range(1, 1 + 3 * step, step))
+    m = _RGB.match(v)
+    if m:
+        return tuple(int(x) for x in m.groups())
+    return (255, 255, 255) if v == "white" else None
+
+
+class HtmlVisibility:
+    """Which text of a page a browser shows. start() and end() follow the open elements like a browser does (HTML leaves
+    out </p>, </li>, </td> ...: an element that is not closed must not swallow the rest of the page); invisible says
+    whether text at this place is hidden: display:none, zero size, moved off the page, white on a white page. Size, colour
+    and visibility are inherited and can be set anew inside (newsletters set font-size:0 on their tables). White text stays
+    when its background is another colour or is not known. hidden: how many hidden places had text."""
+
+    VOID = frozenset("br hr img input meta link area base col embed source track wbr".split())
+    _BLOCK = frozenset("address article aside blockquote center details dialog dir div dl fieldset figcaption figure footer form "
+                       "h1 h2 h3 h4 h5 h6 header hgroup hr main menu nav ol p pre search section summary table ul".split())
+    _SCOPE = frozenset("table td th caption html template object marquee applet".split())
+    _INLINE = frozenset("a b big code em font i nobr s small strike strong tt u".split())
+    _TABLE = frozenset("table thead tbody tfoot tr td th caption colgroup".split())
+    _DEEP = 600          # so far up is looked for the element that is closed
+
+    def __init__(self):
+        self.stack = []  # [tag, how it is shown]
+        self.hidden = 0
+        self.open = {}
+        self._css, self._css_size, self._rules, self._outside = [], 0, {}, False
+        # off, zero size, invisible, white text, background ("" the page's own, "light", "other"), hidden, place of the text
+        self._page = (False, False, False, False, "", False, None)
+
+    # -- the open elements
+    def _pop(self, n):
+        for tag, _ in self.stack[n:]:
+            self.open[tag] -= 1
+        del self.stack[n:]
+
+    def _close(self, tags, until=frozenset()):
+        """Closes the nearest of these elements (and what is open in it), not across `until`."""
+        if not any(self.open.get(t) for t in tags):
+            return
+        for n in range(len(self.stack) - 1, max(-1, len(self.stack) - self._DEEP), -1):
+            tag = self.stack[n][0]
+            if tag in tags:
+                self._pop(n)
+                return
+            if tag in until:
+                return
+
+    def start(self, tag, attrs):
+        if tag == "link" and "stylesheet" in (dict(attrs).get("rel") or "").lower():
+            self._outside = True
+        if tag in self._BLOCK:
+            self._close(("p",), self._SCOPE | {"button"})
+        if tag == "li":
+            self._close(("li",), self._SCOPE | {"ul", "ol", "menu", "dir"})
+        elif tag in ("dt", "dd"):
+            self._close(("dt", "dd"), self._SCOPE | {"dl"})
+        elif tag in ("option", "optgroup"):
+            self._close(("option",), {"select", "optgroup"})
+        elif tag in ("td", "th"):
+            self._close(("td", "th", "caption"), {"table", "tr", "template"})
+        elif tag == "tr":
+            self._close(("tr", "caption"), {"table", "template"})
+        elif tag in ("thead", "tbody", "tfoot"):
+            self._close(("thead", "tbody", "tfoot", "caption"), {"table", "template"})
+            self._close(("tr",), {"table", "template"})
+        elif tag in ("rt", "rp"):
+            self._close(("rt", "rp"), {"ruby"})
+        if tag in self.VOID:
+            return
+        self.stack.append((tag, self._shown(tag, dict((k.lower(), v or "") for k, v in attrs))))
+        self.open[tag] = self.open.get(tag, 0) + 1
+
+    def end(self, tag):
+        if tag == "style" and self._css:
+            self._read_rules()
+        if tag in self.VOID or not self.open.get(tag):
+            return
+        if tag in ("body", "html"):
+            return
+        until = {"table"} if tag in self._TABLE and tag != "table" else (frozenset() if tag == "table" else self._SCOPE)
+        for n in range(len(self.stack) - 1, max(-1, len(self.stack) - self._DEEP), -1):
+            have = self.stack[n][0]
+            if have == tag:
+                if tag in self._INLINE and n + 1 < len(self.stack):     # <b><div></b>: only the <b> ends
+                    self.open[tag] -= 1
+                    rest = [t for t, _ in self.stack[n + 1:]]
+                    if not any(t in self._BLOCK for t in rest):
+                        self._pop_to(n, rest)
+                        return
+                    self._again(n)
+                    return
+                self._pop(n)
+                return
+            if have in until:
+                return
+            if tag not in self._INLINE and tag not in self._BLOCK and tag not in self._TABLE and tag != "li" and have in self._BLOCK:
+                return       # </span> does not close a <div> in between
+
+    def _pop_to(self, n, rest):
+        for t in rest:
+            self.open[t] -= 1
+        del self.stack[n:]
+
+    def _again(self, n):
+        """The element at n has ended, what is open in it stays open: shown as before without it."""
+        outer = self.stack[n - 1][1] if n else self._page
+        was = self.stack[n][1]
+        rest = self.stack[n + 1:]
+        del self.stack[n:]
+        for tag, shown in rest:
+            mine = list(shown)
+            for k in range(5):      # what it only had from the ended element
+                if shown[k] == was[k]:
+                    mine[k] = outer[k]
+            mine[5] = bool(mine[0] or mine[1] or mine[2] or (mine[3] and mine[4] in ("", "light")))
+            mine[6] = (mine[6] or [False]) if mine[5] else None
+            self.stack.append((tag, tuple(mine)))
+
+    # -- how an element is shown
+    def style_text(self, data):
+        """The content of a <style> element (it is read when the element ends)."""
+        self._css_size += len(data)
+        if self._css_size < 2_000_000:
+            self._css.append(data)
+
+    def _read_rules(self):
+        css = "".join(self._css)
+        self._css = []
+        self._outside = self._outside or "@import" in css.lower() or self._css_size >= 2_000_000
+        for rule in css.split("}"):
+            before, _, body = rule.rpartition("{")
+            look = self._look(body)[3] if before else ""
+            if look:
+                for selector in before.rpartition("{")[2].split(","):
+                    names = _CSS_NAME.findall(selector.split(":", 1)[0])
+                    if names:
+                        self._rules[names[-1].lower()] = look
+
+    def _background_of_rules(self, tag, attrs):
+        names = [tag] + ["." + c for c in attrs.get("class", "").split()] + (["#" + attrs["id"]] if attrs.get("id") else [])
+        for name in names:
+            if name.lower() in self._rules:
+                return self._rules[name.lower()]
+        return "other" if self._outside and len(names) > 1 else ""   # a style sheet that is not in the page decides
+
+    @staticmethod
+    def _look(style):
+        """(zero size or None, invisible or None, white text or None, background or "") of a style."""
+        size = unseen = white = None
+        background = ""
+        for key, value in _DECLARATION.findall(style):
+            key, value = key.lower(), value.strip().lower().replace("!important", "").strip()
+            if key == "font-size":
+                if _ZERO_SIZE.match(value):
+                    size = True
+                elif not _RELATIVE_SIZE.match(value):
+                    size = False
+            elif key == "visibility":
+                unseen = {"hidden": True, "collapse": True, "visible": False}.get(value, unseen)
+            elif key == "color":
+                if value not in ("inherit", "unset", "currentcolor"):
+                    c = _color(value)
+                    white = bool(c and min(c) >= 0xfa)
+            elif value and value not in ("none", "transparent", "inherit", "initial", "unset"):
+                c = _color(value)
+                background = "light" if c and min(c) >= 0xf0 else "other"
+        return size, unseen, white, background
+
+    def _shown(self, tag, attrs):
+        off, zero, unseen, white, background, was_hidden, place = self.stack[-1][1] if self.stack else self._page
+        style = attrs.get("style", "")
+        off = off or "hidden" in attrs or bool(style and _HIDDEN_STYLE.search(style))
+        size, see, color, paint = self._look(style) if style else (None, None, None, "")
+        if color is None and tag == "font" and attrs.get("color"):
+            c = _color(attrs["color"])
+            color = bool(c and min(c) >= 0xfa)
+        if not paint and attrs.get("bgcolor"):
+            paint = self._look("background:" + attrs["bgcolor"])[3]
+        if not paint and attrs.get("background"):
+            paint = "other"
+        if not paint and (self._rules or self._outside):
+            paint = self._background_of_rules(tag, attrs)
+        zero = zero if size is None else size
+        unseen = unseen if see is None else see
+        white = white if color is None else color
+        background = paint or background
+        hidden = bool(off or zero or unseen or (white and background in ("", "light")))
+        return (off, zero, unseen, white, background, hidden, (place if was_hidden else [False]) if hidden else None)
+
+    @property
+    def invisible(self):
+        return bool(self.stack) and self.stack[-1][1][5]
+
+    def left_out(self, data):
+        """True when this text is not shown; each hidden place with text is counted once."""
+        if not self.invisible:
+            return False
+        place = self.stack[-1][1][6]
+        if data.strip() and not place[0]:
+            place[0] = True
+            self.hidden += 1
+        return True
 
 
 # ------------------------------------------------------------------------------------------------ what the rules find
