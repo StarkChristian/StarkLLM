@@ -160,3 +160,11 @@ def test_the_about_page_can_read_the_version_through_the_api_prefix():
     r = TestClient(app).get("/api/v1/version")
     assert r.status_code == 200 and r.json()["version"] == settings.VERSION
     assert isinstance(r.json()["code_runner"], bool)   # the web UI hides "Run" without Docker
+
+
+def test_out_of_memory_hint_names_a_model_of_the_list():
+    tiers = json.loads((Path(L.__file__).parents[1] / "core" / "model_tiers.json").read_text(encoding="utf-8"))["tiers"]
+    assert L.SMALL_MODEL in {t["text"] for t in tiers}
+    assert f"ollama pull {L.SMALL_MODEL}" in str(L.explain_ollama_error("qwen3:14b", "out of memory"))
+    own = str(L.explain_ollama_error(L.SMALL_MODEL, "out of memory"))
+    assert "ollama pull" not in own and own.endswith("choose a smaller model, then try again.")

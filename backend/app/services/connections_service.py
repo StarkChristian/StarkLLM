@@ -10,7 +10,7 @@ import os
 import secrets
 import threading
 import time
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from app.core.config import settings
 
@@ -49,17 +49,17 @@ def public(entry: Dict) -> Dict:
     return {k: entry.get(k) for k in ("id", "name", "prefix", "created", "last_used")}
 
 
-def state() -> Dict:
+def state(user_id: int) -> Dict:
+    """The switch (one for this PC) and the keys of this account; other accounts' keys are not shown."""
     data = _load()
-    return {"enabled": bool(data["enabled"]), "keys": [public(k) for k in data["keys"]]}
+    return {"enabled": bool(data["enabled"]), "keys": [public(k) for k in data["keys"] if k.get("user_id") == user_id]}
 
 
-def set_enabled(enabled: bool) -> Dict:
+def set_enabled(enabled: bool) -> None:
     with _lock:
         data = _load()
         data["enabled"] = bool(enabled)
         _save(data)
-    return state()
 
 
 def create_key(name: str, user_id: int) -> Dict:
@@ -74,13 +74,26 @@ def create_key(name: str, user_id: int) -> Dict:
     return {**public(entry), "key": key}
 
 
-def delete_key(key_id: str) -> bool:
+def delete_key(key_id: str, user_id: int) -> bool:
+    """Only a key of this account."""
     with _lock:
         data = _load()
         before = len(data["keys"])
-        data["keys"] = [k for k in data["keys"] if k.get("id") != key_id]
+        data["keys"] = [k for k in data["keys"] if k.get("id") != key_id or k.get("user_id") != user_id]
         _save(data)
         return len(data["keys"]) < before
+
+
+def delete_keys_of(user_id: int) -> int:
+    """Ends every key of an account (its password was changed). Returns how many there were."""
+    with _lock:
+        data = _load()
+        kept = [k for k in data["keys"] if k.get("user_id") != user_id]
+        gone = len(data["keys"]) - len(kept)
+        if gone:
+            data["keys"] = kept
+            _save(data)
+        return gone
 
 
 def check(authorization: Optional[str]) -> Dict:
@@ -95,7 +108,7 @@ def check(authorization: Optional[str]) -> Dict:
         raise PermissionError("Missing API key. Create one in StarkLLM: Settings > Other apps.")
     digest = _hash(token)
     for entry in data["keys"]:
-        if secrets.compare_digest(entry.get("hash", ""), digest):
+        if secrets.compare_digest(entry.get("hash", ""), digest) and entry.get("user_id"):
             now = int(time.time())
             if not entry.get("last_used") or now - entry["last_used"] > 60:
                 with _lock:
@@ -106,7 +119,3 @@ def check(authorization: Optional[str]) -> Dict:
                     _save(fresh)
             return entry
     raise PermissionError("Unknown API key.")
-
-
-def list_keys() -> List[Dict]:
-    return [public(k) for k in _load()["keys"]]

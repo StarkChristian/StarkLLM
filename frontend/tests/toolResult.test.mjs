@@ -42,7 +42,7 @@ test('the card sends the result after the confirmed run itself and keeps it visi
   assert.match(card, /onClick=\{\(\) => handleConfirmRun\(false\)\}/);
   assert.match(card, /confirmed: auto !== true/);
   // the arguments the desktop app filled in are what the card shows (and runs)
-  assert.match(card, /b\.check\(toolName, chatId, \(parsedCall && parsedCall\.arguments\) \|\| \{\}\)/);
+  assert.match(card, /b\.check\(toolName, chatId, \(parsedCall && parsedCall\.arguments\) \|\| \{\}, content\)/);
   assert.match(card, /setEditedArgs\(filled\.text\)/);
 });
 
