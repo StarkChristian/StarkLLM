@@ -10,6 +10,8 @@
 function pageScript() {
   if (window.__starkllm) return;
   let numbered = new Map(); // number -> element, of the newest look at the page
+  let sectionHeads = []; // the headings of the newest look at the page, in order: section n is sectionHeads[n - 1]
+  const MAX_SECTIONS = 24;
   const typed = new WeakMap(); // field -> what StarkLLM typed into it
   const byUser = new WeakSet(); // fields somebody else typed into
   let typing = null; // the field StarkLLM types into now
@@ -356,11 +358,24 @@ function pageScript() {
     payNow = payFields();
     const chosen = [...all.filter(inView), ...all.filter(near)].slice(0, MAX_ELEMENTS);
     numbered = new Map();
+    // the sections of the page: its headings, in the order of the page (the short view for small models lists them,
+    // and "read section N" reads one and goes there)
+    sectionHeads = [...document.querySelectorAll('h1,h2,h3,[role=heading]')].filter((h) => visible(h) && clean(h.innerText, 80)).slice(0, MAX_SECTIONS);
+    const sections = sectionHeads.map((h, k) => ({ n: k + 1, title: clean(h.innerText, 80) }));
+    const sectionOf = (el) => {
+      let n = 0;
+      for (let k = 0; k < sectionHeads.length; k++) {
+        if (sectionHeads[k].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) n = k + 1; else break;
+      }
+      return n;
+    };
     const elements = chosen.map((el, k) => {
       const i = k + 1;
       numbered.set(i, el);
       const item = describe(el, i, opts);
       if (!inView(el)) item.below = true;
+      const sec = sectionHeads.length ? sectionOf(el) : 0;
+      if (sec) item.sec = sec;
       return item;
     });
     payNow = null;
@@ -372,7 +387,7 @@ function pageScript() {
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY) };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections };
   }
 
   // centre of element i in the window's coordinates, scrolled into view first; null when it is gone
@@ -504,7 +519,30 @@ function pageScript() {
     return clean(textOf(root, opts.strict), 12000);
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read };
+  // Section n of the newest look at the page: its heading and the text up to the next heading, cut out of the same
+  // readable text as read() (so what a person cannot see is not in it either). The page goes to that heading, so the
+  // next look numbers the elements there. null: no such section any more; text '': the heading is not in the text.
+  function section(n, opts = {}) {
+    const h = sectionHeads[Number(n) - 1];
+    if (!h || h.isConnected === false) return null;
+    const root = document.querySelector('main') || document.body;
+    const full = textOf(root, opts.strict);
+    const titles = sectionHeads.map((x) => String(x.innerText || '').replace(/\s+/g, ' ').trim());
+    let at = 0;
+    let start = -1;
+    let end = full.length;
+    for (let k = 0; k < titles.length; k++) {
+      const i = titles[k] ? full.indexOf(titles[k], at) : -1;
+      if (i < 0) { if (k === Number(n) - 1) break; continue; }
+      if (k === Number(n) - 1) start = i;
+      else if (start >= 0) { end = i; break; }
+      at = i + titles[k].length;
+    }
+    if (typeof h.scrollIntoView === 'function') h.scrollIntoView({ block: 'start' });
+    return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
+  }
+
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).

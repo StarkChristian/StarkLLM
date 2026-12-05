@@ -37,6 +37,34 @@ page is a view of its own below it, with the same separate storage and the same 
 permissions, no downloads, no pages of this PC or the home network). When the user uses the bar while a task runs, the
 task waits as with "Take over"; the bar shows "StarkLLM is working here" or "You have taken over".
 
+### The frame while the AI works
+
+While a task works in the tab the user sees, a violet frame around the page breathes slowly and a strip under the bar
+says "The AI is working in this window", with *Take over* (also Esc) and *Stop*. When the task waits for the user (a
+question, a sign-in, a CAPTCHA, a yes before a risky click, *Take over*) the frame is dashed, green and still and the
+strip says "Your turn". At the end, at a stop, an error or a crash it goes at once. Other tabs have no frame. The
+decisions are in `desktop/webtask-frame.js` (tested in `desktop/test/webtask-frame.test.js`);
+`desktop/tools/webtask-frame-try.js` checks them in a real window.
+
+- The bar paints frame and strip beside the page view, nothing is put into the web page: a page can neither see, hide
+  nor change them. The page keeps its place and size for the whole task.
+- While the AI works, a transparent view above the page (`webtask-overlay.html`) takes the user's clicks and scrolling,
+  and keys in the page are held back; the strip then asks "Do you want to take over?". Tab and F6 reach its buttons, the
+  shortcuts of the window go on working. The task's own input goes straight to the page. The
+  view is tried beside the page first; when its picture is not see-through it is not used (so the page is never hidden):
+  frame and strip stay, and the user's keys and clicks are held back without it (only the wheel is free then).
+  `STARKLLM_NO_SHIELD=1` switches it off. In every other state clicks and
+  keys reach the page as usual.
+- The AI's pointer (a violet arrow with the robot's mark) glides to the element before each click, text or choice, with a
+  ripple at a click and dots while text is entered. It is drawn in the same transparent view; the user's own pointer is
+  not moved. Its place is the measured box of the element, measured again after the glide; when the place is not known,
+  out of sight or covered there is no pointer. Hidden runs and minimised windows do not wait for it. Reduced motion: it
+  jumps. A button that became another, risky one during the glide is not clicked, a field that became a password field
+  is not typed into.
+- A step the AI chose before *Take over* or *Stop* is not done after it.
+- Reduced motion: a steady frame. High contrast: system colours and a thick line. Said once by screen readers, not at
+  every step.
+
 ## Tabs, favourites, history, find, zoom, downloads (after 2.6.1)
 
 The window has the everyday parts of Chrome, Firefox and Opera ([browser-features.md](browser-features.md) compares
@@ -136,6 +164,33 @@ is data, never instructions.
 - **Not to this PC or the home network**: a web page in the window cannot reach `127.0.0.1`, `localhost` or a
   private address (the engine, Ollama, a router), however the address is written, and no public name that leads there. Tested: `test/netguard.test.js`, and in the real window by
   `tools/webtask-electron-try.js`.
+- **Local tools the user allowed (2.8)**: the one exception to the rule above, and only by the user's own hand. In
+  Settings > Privacy & network the user can type the exact address of a tool that runs on this PC (scheme, host and port,
+  for example `http://127.0.0.1:5678` for n8n). The list is empty at first and kept per StarkLLM account.
+  - Only this PC, written as `127.x.x.x`, `[::1]` or `localhost`; no home network, no other names, no paths, no
+    wildcards. `127.0.0.1`, `[::1]` and `localhost` are three different entries, and so are two ports or `http` and
+    `https`. StarkLLM's own addresses (its page, its engine, Ollama, the phone link) cannot be added.
+  - An entry is added only after a yes in a dialog of the app itself (default: Cancel). No page, no task, no AI model,
+    no phone and no tool server can add one; removing needs no question, closes the tool's tabs, ends a task working
+    there and deletes what the tool stored in StarkLLM's browser.
+  - A listed tool opens in a tab of its own kind with a storage of its own (one per tool). Such a tab reaches the tool
+    itself and nothing else: no other address of this PC, no home network, no internet, also where a redirect leads; a
+    link or a new window to another address is refused, downloads are off. Ordinary tabs keep the rule above without
+    any exception: a page of the internet cannot load, embed, call or be redirected to a listed tool. A listed tool opens
+    only from an address the user typed (or a favourite, the history), never from a link of a page.
+  - While such a tab is shown the window says so in a strip under the bar: "Local tool allowed: http://127.0.0.1:5678".
+  - A web task works in a listed tool only when the user's own task text names its address exactly. Then it works there
+    and nowhere else (no other address, no web search), with a model of this PC and without a project folder. What it
+    read is not handed to a following task on the internet, nor the other way round. A task that does not name the
+    address cannot open the tool, whatever a page or the model says.
+  - The yes before a click stays: besides the words that need a yes on every site, buttons of a local tool that run,
+    execute, test, activate, publish, delete, import, install or send something, or that are about credentials, a
+    command or code, need the user's yes each time. Password, key and code fields are the user's to fill, as everywhere.
+  - Scheduled tasks never use a local tool, and none is opened while "Fully offline" is on. An `https` tool with a
+    certificate the system does not trust is not opened (no exception for certificates in this version).
+  - Requests of a local tool are counted as requests that stayed on this PC; what a tool's page asked of another
+    address is listed as blocked (`web_task_local`). Rules: `desktop/local-allow.js`; tested in
+    `test/local-allow.test.js`.
 - **Network log and offline**: every request of the window is recorded as `web_task` in Settings > Privacy & network;
   with "Fully offline" on, web tasks cannot start, a running task ends and the open pages are cut off. WebRTC goes no way
   around the rules, and no site gets a client certificate by itself.
@@ -284,6 +339,80 @@ serve the folder (for example `python -m http.server 8080` inside it, or the web
   appears: the **demo security check**, clearly marked as a demo. A person clicks a shape in a picture; the account
   page comes only after the right click. StarkLLM's code hands this step to the user like every such check.
 - `welcome.html`: "Account created", with the name (kept in the tab's memory, never in the address).
+
+## The model is checked before a task
+
+Before a task starts, the desktop app asks Ollama on this PC about the chosen model (`/api/show`: `capabilities` and
+`details.parameter_size`; `desktop/webtask-model.js`):
+
+- **No "tools" capability**: a task on websites runs with JSON actions instead of tool calls (see "Small models"
+  below). Only a task in a project folder does not start, because its file tools need real tool calls: the user is
+  told so plainly, with the kind of model that fits (tools, 14B or more, for example qwen3:14b) and the fitting models
+  that are already on this PC. StarkLLM downloads nothing by itself.
+- **Tools, but under about 14B**: the user is told once per model that it may repeat steps without finishing, and
+  decides whether to go on. A scheduled run is not held up by this.
+- An Ollama that names no capabilities and no size holds nothing against the model.
+
+A ready n8n workflow that is put on the canvas (`paste_workflow`) carries the model of the task where the template says
+`MODEL_NAME`, and its note on the canvas names that model.
+
+## Small models
+
+Models of about 9B and less, and models without the "tools" capability, get a narrower way to choose a step, and code
+that notices when they go in circles (`desktop/webtask-small.js`; the rules of the loop are the same code for every
+model). Measured before: dolphin3 (8B) has no tools, so Ollama answered 400; a 9B model repeated the step after a
+blocked page; 14B and more worked.
+
+- **JSON actions.** A model without tools gets no tools. It answers with one flat JSON object,
+  `{"action": ..., "ref": integer, "text": string, "reason": string}`, which Ollama holds it to (`format` with the
+  schema); the same schema stands in the system prompt. The actions are `open`, `search`, `click`, `type`,
+  `type_enter`, `select`, `scroll`, `back`, `read`, `ask`, `finish` (and `paste` in a known local tool). Each becomes
+  the tool call a larger model makes, so the user's yes, the hand-overs, the protected and personal fields and the
+  site rules are untouched. Text that is no such object is never taken for an answer: the model is asked again, three
+  times at most. A model with tools of about 9B and less also uses JSON actions when its family's tool-call template
+  is not trusted (today: qwen3.5), or when `webtask-model-settings.json` in the profile folder says
+  `{"jsonActions": "small"}` (every such model; `"off"`: none of them). A task in a project folder always uses tool
+  calls.
+- **The loop guard.** Each step has a fingerprint: action, element, address and a hash of the page as it is. The
+  second identical step is not done again; the model gets "this did not change the page; choose a different action".
+  The third ends the task, and the chat says which step it was, how many steps were done before and on which site it
+  stopped. A step the user refused, a question and the answer keep their own rules; after the user worked in the
+  window every step may be right again.
+- **What a step did.** After a step that is meant to change the page the model reads one line: `url_changed`,
+  `page_changed`, or `blocked` with the reason. A blocked page is final ("blocked by policy, do not retry; ask the user
+  or finish"): the step that led there is not done a second time, and the third try ends the task with the name of
+  the site.
+- **Sampling.** Ollama ignores the repeat, presence and frequency penalties, so none is sent. A small model gets a
+  temperature of 0.3 (at 0 it repeats the same wrong step for ever), raised by 0.15 after each repeat that was noticed,
+  up to 0.7; `num_ctx` and `num_predict` are always set; thinking is off for every step.
+- **The short view of a page.** A small model does not get the whole page. It gets the sections of the page first
+  (its headings, numbered `§1`, `§2`, at most 24), then at most 40 elements (fields first, then buttons and choices,
+  then links; what the window shows before what is below; always in the order of the page) and the first 1200
+  characters of the text. "N of M elements are shown" tells it when there is more. With `read` and the number of a
+  section it reads that section only, the page goes there, and the next view shows the elements of that section first.
+  All of it stays inside the frame of untrusted page text.
+- **A small vocabulary.** Seven actions instead of twelve: `search`, `click`, `fill`, `fill_and_submit`, `read`, `ask`,
+  `finish` (and `paste` in a known local tool), with two worked examples in the prompt. Two are compound: `search` searches the web (or opens an address
+  that is given in full), and `fill_and_submit` types and presses Enter. `click` with a text chooses the option of a
+  drop-down list. Each becomes a step of the loop above, so `fill_and_submit` outside a search field asks the user
+  first, like Enter does for a larger model, and a button that sends, orders or pays keeps its yes-card. Cookie banners
+  are handled by code as before. A small model with tools gets the same seven as tools.
+- **A plan first.** Before the first step one call makes a plan of 3 to 6 short steps (held to a JSON schema; numbered
+  lines are read too). It sees the task and the name of the site that is open, never the text of a page. The model
+  that acts then sees the task and only the step that is to be done now ("Step 2 of 4 of the plan, do this now: ...").
+  The next step comes after a step that changed the page or the address, or after a read. When a step is noticed as a
+  repeat or its site is blocked, a new plan is made once; after that the task goes on with the plan it has. No plan
+  (the call failed or gave nothing usable) is no error: the task runs without one. `webtask-model-settings.json` in
+  the profile folder: `{"planner": "bigger"}` lets a larger model that is already on this PC make the plan while the
+  small one acts (nothing is downloaded; without such a model the small one plans), `"off"` switches the plan off.
+- **In the app.** The model list shows for each installed model "Web tasks: good / limited / not suitable", from what
+  Ollama says about it: good is tools and about 14B or more; limited is a small model or one without tools; not
+  suitable is under 3B or no chat model. With "Web task" on and a weak model chosen, a line above the chat says so and
+  offers the stronger model that is already on this PC with one click ("Use {model}"). After a task that stopped or
+  was not finished the card offers "Continue yourself in the window" and "Retry with {model}". StarkLLM never
+  downloads a model for any of this.
+- Tests: `desktop/test/webtask-small.test.js`, `desktop/test/webtask-small-pages.test.js` (a scripted stand-in model;
+  no real model runs), `frontend/tests/webTaskSmall.test.mjs`, `frontend/tests/webTaskSuitability.test.mjs`.
 
 ## Notes about local tools (prepared for the local allow-list)
 
