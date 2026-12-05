@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -68,8 +69,10 @@ fun inline(text: String, codeBackground: Color): AnnotatedString = buildAnnotate
 fun MarkdownText(text: String, modifier: Modifier = Modifier) {
     val codeBg = MaterialTheme.colorScheme.surfaceVariant
     val body = MaterialTheme.typography.bodyLarge
+    // parsed again only when the text changes, not on every recomposition of the screen around it
+    val blocks = remember(text) { parseMarkdown(text) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (block in parseMarkdown(text)) {
+        for (block in blocks) {
             when (block) {
                 is Block.Heading -> Text(
                     inline(block.text, codeBg),
