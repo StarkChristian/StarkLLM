@@ -11,8 +11,9 @@ const COMMON = new Set([
   'ihnen', 'ihrer', 'ihren', 'about', 'there', 'their', 'which', 'would', 'should', 'these', 'those', 'where',
 ]);
 
-// Persian (۰-۹) and Arabic (٠-٩) digits and their own separators (٫ decimal, ٬ thousands) as ASCII, one character for
-// one, so every position in the text stays the same. Only for comparing: the page is shown as it is written.
+// Persian digits (U+06F0-U+06F9) and Arabic digits (U+0660-U+0669) and their own separators (U+066B decimal, U+066C
+// thousands) as ASCII, one character for one, so every position in the text stays the same. Only for comparing: the
+// page is shown as it is written.
 export function asciiDigits(text) {
   return String(text ?? '').replace(/[\u0660-\u0669\u066B\u066C\u06F0-\u06F9]/g, (c) => {
     const n = c.charCodeAt(0);
