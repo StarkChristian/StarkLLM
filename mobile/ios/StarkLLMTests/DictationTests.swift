@@ -52,6 +52,16 @@ struct DictationTests {
         #expect(dictation.denied && dictation.state == .idle && recorder.starts == 0)
     }
 
+    @Test func aMicrophoneThatIsBusyIsSaid() {
+        let recorder = FakeRecorder(), service = FakeChat()
+        recorder.busy = true
+        let pc = model(service), dictation = DictationModel(recorder: recorder)
+        dictation.press(pc: pc)
+        #expect(dictation.state == .idle && pc.info == String(localized: "dictation_unavailable"))
+        dictation.release(pc: pc) { _ in Issue.record("no text expected") }
+        #expect(service.transcribed.isEmpty && pc.info == String(localized: "dictation_unavailable"))
+    }
+
     @Test func theFirstHoldOnlyAsks() async {
         let recorder = FakeRecorder()
         recorder.allowed = nil
@@ -68,7 +78,7 @@ struct DictationTests {
         dictation.press()
         dictation.release(pc: pc) { _ in Issue.record("no text expected") }
         await until { dictation.state == .idle }
-        #expect(pc.info == String(localized: "dictation_empty"))
+        #expect(pc.info == String(localized: "dictation_empty_ios"))
         service.askFails = .unreachable
         dictation.press()
         dictation.release(pc: pc) { _ in Issue.record("no text expected") }
@@ -87,7 +97,7 @@ struct DictationTests {
         dictation.press()
         dictation.release(pc: pc) { _ in }
         await until { dictation.state == .idle }
-        #expect(pc.info == String(localized: "dictation_empty"))
+        #expect(pc.info == String(localized: "dictation_empty_ios"))
     }
 
     /// "Written down as ..." only when the PC was unsure or the language is none of the user's
@@ -175,6 +185,7 @@ final class FakeRecorder: Recorder {
     var answer = true
     var audio: Data? = Data([1, 2, 3])
     var starts = 0
+    var busy = false
     var asked = 0
     var running = false
 
@@ -184,8 +195,8 @@ final class FakeRecorder: Recorder {
     }
     func start() -> Bool {
         starts += 1
-        running = true
-        return true
+        running = !busy
+        return !busy
     }
     func stop() -> Data? {
         running = false

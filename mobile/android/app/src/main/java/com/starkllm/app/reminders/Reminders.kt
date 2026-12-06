@@ -64,6 +64,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val link = LinkStore(applicationContext).current() ?: return Result.success()
         val deadlines = runCatching { StarkApi(link).deadlines() }.getOrNull() ?: return Result.success()   // not at home
         val open = openDeadlines(deadlines.deadlines)
+        // another PC is used now, or this one was unpaired while it was asked
+        if (LinkStore(applicationContext).current()?.id != link.id) return Result.success()
         prefs.cachedDeadlines = open
         DeadlinesWidget.update(applicationContext)
         if (!prefs.reminders) return Result.success()

@@ -40,7 +40,7 @@ The table lists what Android does today ([android-companion.md](android-companio
 | Ask about documents: workspaces, chats, streamed answers, Markdown, source chips, the unverified-quotation warning, Copy, model and knowledge-base choice. | Same. | SwiftUI, `AttributedString` / own Markdown blocks | later |
 | An answer goes on when the app is left (short foreground service). | **Differs.** iOS gives an app about 30 s after it is left (`beginBackgroundTask`). If the answer is not finished by then, the phone shows the answer that the PC saved (`chat/save-partial`, `chat/session/{id}`) when the app comes back. No answer is lost on the PC. | `UIApplication.beginBackgroundTask` | later |
 | Add a camera photo, photos or files (PDF, EPUB, Word, PowerPoint, text, images) into a workspace. Photos are deleted on the phone after sending. | Same. The photo library uses `PHPickerViewController`, which needs no library permission. Camera photos are never written to the library. | `UIImagePickerController`/AVFoundation camera, PHPicker, `fileImporter` | later |
-| "Share" from other apps. | A Share Extension. It needs an App Group, and Keychain access for the token stays in the app (see §3.2). | Share Extension | later |
+| "Share" from other apps. | A Share Extension: one file or photo to the chosen workspace. It needs the App Group and the shared Keychain group (see §3.2). | Share Extension | built, not tested on a device |
 | Dictation: hold the microphone; the PC's speech model makes the text. | Same. Recorded as AAC in `.m4a` (`audio/mp4`). The PC accepts `.m4a` for recordings; this must still be checked with `voice/transcribe` (open question 3). | `AVAudioRecorder` | later |
 | Deadlines: overdue, today, this week, later, done. Colours come from the PC's state, and the phone never counts days. "Add to calendar" opens a filled-in event. | Same. `EKEventEditViewController` runs outside the app on iOS 17 and later, so **no calendar permission** is needed (as on Android). | EventKitUI | later |
 | Reminders (off by default) that check the PC every few hours at home. | **Differs.** iOS has no reliable periodic background work. `BGAppRefreshTask` runs when iOS decides, so it is best effort and that is said in Settings. Reminders are local notifications; there is no push and no cloud. | BackgroundTasks, UserNotifications | later |
@@ -220,7 +220,7 @@ Test vector (from `DirectTest.kt`, the same as `desktop/test/phone-direct.test.j
 
 | What | Android | iPhone |
 |---|---|---|
-| Paired PCs: name, addresses, port, fingerprint, device id, relay | SharedPreferences | A JSON file in Application Support with `NSFileProtectionComplete`, excluded from backup. |
+| Paired PCs: name, addresses, port, fingerprint, device id, relay | SharedPreferences | A JSON file in the App Group (§3.2) with `NSFileProtectionComplete`, excluded from backup. |
 | Device token per PC | AES-GCM with an Android Keystore key | Keychain, `kSecClassGenericPassword`, `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`. It is not in backups and not in iCloud Keychain. |
 | Waiting questions | AES-GCM with a Keystore key | AES-GCM (CryptoKit) with a 256-bit key in the Keychain (`…ThisDeviceOnly`). The sealed file is in Application Support, excluded from backup. |
 | Last data for the widget | SharedPreferences | App Group container, with only what the widget shows. |
@@ -263,8 +263,16 @@ relay:   WebSocket to wss://relay (system TLS)     → bytes in binary frames �
 - Background work runs on a locked phone (reminders, the 30 s after leaving the app). It needs
   `…AfterFirstUnlockThisDeviceOnly` for the token. That is decided per feature when reminders are built, and the
   default is the stricter class.
-- The Share Extension needs the token: Keychain access group shared with the extension. This is decided when the
-  extension is built.
+- The Share Extension needs the token (owner's decision of 2026-11-29, confirmed 2026-11-30): the tokens are in the
+  Keychain group `$(AppIdentifierPrefix)com.starkllm.app.shared`, which only the app and the extension can read, with the
+  same class as before (`…WhenUnlockedThisDeviceOnly`: no backup, no iCloud Keychain, nothing on a locked device). The
+  key of the waiting questions stays in the app's own group. The list of PCs is in the App Group
+  `group.com.starkllm.app` (complete file protection, not in backups), and so is whether the app lock is on.
+- Items of an earlier version are moved at the start: copied, read back, and only then removed at the old place; an
+  interrupted move is repeated. An earlier version that is installed again does not see the moved items and asks to pair
+  again; after the next update its newer pairings win and the others are kept.
+- The extension only uploads, over the same pinned link, after the user saw the PC and chose the workspace. With the app
+  lock on it asks for the person first. Without a token it sends nothing. It writes neither the list nor a token.
 
 ### 3.3 Background limits
 
