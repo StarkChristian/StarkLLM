@@ -1009,7 +1009,10 @@ class WebTaskRecord(BaseModel):
 
 class TruncateRequest(BaseModel):
     chat_id: int
-    keep_count: int = Field(..., ge=0)
+    # the first message that goes (the page knows its id), or how many stay: the page shows lines that are no messages
+    # of the chat (a greeting, an upload), so its count was wrong (S03: the question was stored twice)
+    from_message_id: Optional[int] = None
+    keep_count: Optional[int] = Field(None, ge=0)
 
 
 class RenameChatRequest(BaseModel):
@@ -3018,18 +3021,24 @@ def truncate_chat(
     messages = (
         db.query(models.Message)
         .filter(models.Message.chat_id == req.chat_id)
-        .order_by(models.Message.created_at.asc())
+        .order_by(models.Message.created_at.asc(), models.Message.id.asc())
         .all()
     )
 
-    if req.keep_count < len(messages):
-        msgs_to_delete = messages[req.keep_count:]
+    if req.from_message_id is not None:
+        keep = next((i for i, m in enumerate(messages) if m.id == req.from_message_id), len(messages))
+    elif req.keep_count is not None:
+        keep = req.keep_count
+    else:
+        raise HTTPException(status_code=422, detail="from_message_id or keep_count is needed")
+    if keep < len(messages):
+        msgs_to_delete = messages[keep:]
         answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
         for msg in msgs_to_delete:
             db.delete(msg)
         db.commit()
 
-    return {"status": "success", "kept": req.keep_count, "deleted": max(0, len(messages) - req.keep_count)}
+    return {"status": "success", "kept": keep, "deleted": max(0, len(messages) - keep)}
 
 # Memory CRUD routes moved to memory_router.py
 
