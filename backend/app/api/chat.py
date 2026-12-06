@@ -35,6 +35,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
 from app.services import household
+from app.services import side_question
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -2164,6 +2165,19 @@ LANGUAGE & WRITING QUALITY
                                                           ws_file_list, kb_file_list, web_section, web_context, memory_context,
                                                           dates_section, overview_section, missing_section, safety_section])
         messages = [{"role": "system", "content": system_prompt}]
+        # side questions asked beside this chat since the turns above (services/side_question.py): the model is told
+        if history and not req.compare:
+            try:
+                _asked = (db.query(models.SideQuestion)
+                          .filter(models.SideQuestion.chat_id == chat_obj.id,
+                                  models.SideQuestion.created_at >= history[0].created_at)
+                          .order_by(models.SideQuestion.created_at.desc(), models.SideQuestion.id.desc())
+                          .limit(side_question.NOTE_ROWS).all())
+                _side_note = side_question.note_for_chat([(r.selection, r.question, r.answer) for r in reversed(_asked)])
+                if _side_note:
+                    messages.append({"role": "system", "content": _side_note})
+            except Exception as e:
+                logger.warning(f"side questions not added to the prompt: {e}")
         for msg in history:
             messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
                              else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
@@ -2783,6 +2797,7 @@ def delete_chat(
         raise HTTPException(status_code=404, detail="Chat not found")
 
     db.query(models.Message).filter(models.Message.chat_id == chat_id).delete()
+    db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).delete()
     db.delete(chat_obj)
     db.commit()
     return {"status": "deleted"}

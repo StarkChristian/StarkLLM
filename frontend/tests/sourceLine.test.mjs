@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answerLineRange } from '../src/utils/sourceLine.js';
+import { answerLineRange, passageRange, asciiDigits } from '../src/utils/sourceLine.js';
 
 // the page text of the tour letter Stadtwerke-Rechnung.pdf as the engine reads it (one text line per line)
 const LETTER = [
@@ -51,4 +51,47 @@ test('no line is chosen when nothing of the answer is on the page (the viewer th
   assert.equal(answerLineRange('', ANSWER), null);
   // one or two digits alone ("19 %", "5") do not point at a line
   assert.equal(answerLineRange('Am Wasserturm 5\nMwSt 19 %', 'Seite 5, 19 %'), null);
+});
+
+// Persian and Arabic letters write their numbers with their own digits; the answer may use either kind
+const PERSIAN = [
+  'شرکت آب و فاضلاب نمونه', 'تهران، خیابان نمونه، پلاک ۱۲', 'شماره اشتراک', '۴۴۷۱۲۰۹۳',
+  'مبلغ قابل پرداخت: ۱٬۲۵۰٬۰۰۰ ریال', 'مهلت پرداخت: ۱۴۰۵/۰۹/۲۳', 'با احترام',
+].join('\n');
+
+test('Persian and Arabic digits become ASCII one for one, so positions stay the same', () => {
+  assert.equal(asciiDigits('۱۴۰۵/۰۹/۲۳'), '1405/09/23');
+  assert.equal(asciiDigits('١٢٨٫٤٠'), '128.40');
+  assert.equal(asciiDigits('۱٬۲۵۰٬۰۰۰'), '1,250,000');
+  assert.equal(asciiDigits(PERSIAN).length, PERSIAN.length);
+  assert.equal(asciiDigits('128,40 €'), '128,40 €');
+});
+
+test('an amount in rial written with Persian digits is found from an answer with ASCII digits', () => {
+  const r = answerLineRange(PERSIAN, 'You have to pay 1,250,000 rials.');
+  assert.equal(marked(PERSIAN, r), 'مبلغ قابل پرداخت: ۱٬۲۵۰٬۰۰۰ ریال');
+});
+
+test('a Solar Hijri date is found, whichever digits the answer uses', () => {
+  assert.equal(marked(PERSIAN, answerLineRange(PERSIAN, 'The deadline is 1405/09/23.')), 'مهلت پرداخت: ۱۴۰۵/۰۹/۲۳');
+  assert.equal(marked(PERSIAN, answerLineRange(PERSIAN, 'مهلت تا ۱۴۰۵/۰۹/۲۳ است.')), 'مهلت پرداخت: ۱۴۰۵/۰۹/۲۳');
+  // the page in ASCII digits, the answer in Persian digits
+  const page = 'Stadtwerke\nFällig am 15.12.2026\nGrüße';
+  assert.equal(marked(page, answerLineRange(page, 'سررسید ۱۵.۱۲.۲۰۲۶ است.')), 'Fällig am 15.12.2026');
+});
+
+test('Arabic digits with the Arabic decimal sign find their line', () => {
+  const text = 'شركة الكهرباء\nشارع المثال ٥\nالمبلغ المستحق ١٢٨٫٤٠ دينار\nمع التحية';
+  assert.equal(marked(text, answerLineRange(text, 'The amount due is 128.40 dinars.')), 'المبلغ المستحق ١٢٨٫٤٠ دينار');
+  assert.equal(marked(text, answerLineRange(text, 'المبلغ ١٢٨٫٤٠')), 'المبلغ المستحق ١٢٨٫٤٠ دينار');
+});
+
+test('the cited passage is found when the page and the passage use different digits', () => {
+  assert.deepEqual(marked(PERSIAN, passageRange(PERSIAN, 'مهلت پرداخت: 1405/09/23')), 'مهلت پرداخت: ۱۴۰۵/۰۹/۲۳');
+  const page = 'Finanzamt\nSteuernummer: 38/123/45678\nDatum';
+  assert.equal(marked(page, passageRange(page, 'Steuernummer:  ۳۸/۱۲۳/۴۵۶۷۸')), 'Steuernummer: 38/123/45678');
+  // as before: line breaks may differ, a short single word is not enough, a missing passage gives null
+  assert.equal(marked(LETTER, passageRange(LETTER, 'bis zum 15.12.2026 unter Angabe der Rechnungsnummer.')), 'bis zum 15.12.2026 unter Angabe\nder Rechnungsnummer.');
+  assert.equal(passageRange(LETTER, 'IBAN'), null);
+  assert.equal(passageRange(LETTER, 'Dieser Satz steht nicht im Brief'), null);
 });

@@ -75,7 +75,7 @@ const LOGIN = /^\/api\/v1\/auth\/login$/;
 const UPLOAD = /^\/api\/v1\/documents\/\d+\/upload$/;
 const VOICE = /^\/api\/v1\/voice\/transcribe$/;
 // the session is the one of this PC for that phone, never one the phone sends; the length is the one of what was read
-const FORWARDED_HEADERS = ['content-type', 'accept', 'accept-language'];
+const FORWARDED_HEADERS = ['content-type', 'accept', 'accept-language', 'x-starkllm-calendar'];
 const WITH_BODY = new Set(['POST', 'PUT', 'PATCH']);
 const ENGINE_SILENT_MS = Number(process.env.STARKLLM_PHONE_SILENT_MS) || 6 * 60 * 1000;
 

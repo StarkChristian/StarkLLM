@@ -10,6 +10,8 @@
 function pageScript() {
   if (window.__starkllm) return;
   let numbered = new Map(); // number -> element, of the newest look at the page
+  let sectionHeads = []; // the headings of the newest look at the page, in order: section n is sectionHeads[n - 1]
+  const MAX_SECTIONS = 24;
   const typed = new WeakMap(); // field -> what StarkLLM typed into it
   const byUser = new WeakSet(); // fields somebody else typed into
   let typing = null; // the field StarkLLM types into now
@@ -232,6 +234,14 @@ function pageScript() {
     }
     return false;
   };
+  // OneTrust, Cookiebot, Didomi, CookieYes, Complianz, TrustArc, Osano, Iubenda, CookieScript, Cookie Consent, Usercentrics,
+  // consentmanager, Klaro, Borlabs: the id, class or test id of their buttons
+  const TOOL_DECLINE = /onetrust-reject-all-handler|ot-pc-refuse-all-handler|CybotCookiebotDialogBodyButtonDecline|CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll|didomi-notice-disagree-button|didomi-continue-without-agreeing|cky-btn-reject|cmplz-deny|truste-consent-required|osano-cm-den(y|ied)|iubenda-cs-reject-btn|cookiescript_reject|cc-deny|uc-deny-all-button|cmpboxbtnno|cm-btn-decline|cn-decline|brlbs-btn-accept-only-essential|cookie-?(reject|decline|deny|refuse)/i;
+  const TOOL_ACCEPT = /onetrust-accept-btn-handler|accept-recommended-btn-handler|CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll|CybotCookiebotDialogBodyButtonAccept|didomi-notice-agree-button|cky-btn-accept|cmplz-accept|truste-consent-button|osano-cm-accept|iubenda-cs-accept-btn|cookiescript_accept|cc-allow|uc-accept-all-button|cmpboxbtnyes|cm-btn-accept|cn-accept|brlbs-btn-accept-all|cookie-?accept/i;
+  const toolButton = (el) => {
+    const names = `${el.id || ''} ${el.getAttribute('class') || ''} ${el.getAttribute('data-testid') || ''}`;
+    return TOOL_DECLINE.test(names) ? 'decline' : TOOL_ACCEPT.test(names) ? 'accept' : '';
+  };
   // what the rules need to know about the form of an element: inside one, sends it, part of a search, says nothing
   const formOf = (el) => {
     const form = el.form || el.closest('form');
@@ -256,6 +266,8 @@ function pageScript() {
     // only shows something: a tab, a summary, a button that says it opens or closes a part of the page
     if (!sends && tag !== 'a' && (roleOf(el) === 'tab' || tag === 'summary' || el.hasAttribute('aria-expanded'))) out.expands = true;
     if (inConsent(el)) out.consent = true;
+    // a button of a usual consent tool, by the tool's own name for it (its label can be an icon or the site's own words)
+    if (out.consent) { const c = toolButton(el); if (c) out.cookies = c; }
     if (isToggle(el)) out.toggle = true;
     if (canPay(el)) out.pays = true;
     const says = labelOf(el);
@@ -356,11 +368,24 @@ function pageScript() {
     payNow = payFields();
     const chosen = [...all.filter(inView), ...all.filter(near)].slice(0, MAX_ELEMENTS);
     numbered = new Map();
+    // the sections of the page: its headings, in the order of the page (the short view for small models lists them,
+    // and "read section N" reads one and goes there)
+    sectionHeads = [...document.querySelectorAll('h1,h2,h3,[role=heading]')].filter((h) => visible(h) && clean(h.innerText, 80)).slice(0, MAX_SECTIONS);
+    const sections = sectionHeads.map((h, k) => ({ n: k + 1, title: clean(h.innerText, 80) }));
+    const sectionOf = (el) => {
+      let n = 0;
+      for (let k = 0; k < sectionHeads.length; k++) {
+        if (sectionHeads[k].compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) n = k + 1; else break;
+      }
+      return n;
+    };
     const elements = chosen.map((el, k) => {
       const i = k + 1;
       numbered.set(i, el);
       const item = describe(el, i, opts);
       if (!inView(el)) item.below = true;
+      const sec = sectionHeads.length ? sectionOf(el) : 0;
+      if (sec) item.sec = sec;
       return item;
     });
     payNow = null;
@@ -372,7 +397,7 @@ function pageScript() {
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY) };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections };
   }
 
   // centre of element i in the window's coordinates, scrolled into view first; null when it is gone
@@ -504,7 +529,30 @@ function pageScript() {
     return clean(textOf(root, opts.strict), 12000);
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read };
+  // Section n of the newest look at the page: its heading and the text up to the next heading, cut out of the same
+  // readable text as read() (so what a person cannot see is not in it either). The page goes to that heading, so the
+  // next look numbers the elements there. null: no such section any more; text '': the heading is not in the text.
+  function section(n, opts = {}) {
+    const h = sectionHeads[Number(n) - 1];
+    if (!h || h.isConnected === false) return null;
+    const root = document.querySelector('main') || document.body;
+    const full = textOf(root, opts.strict);
+    const titles = sectionHeads.map((x) => String(x.innerText || '').replace(/\s+/g, ' ').trim());
+    let at = 0;
+    let start = -1;
+    let end = full.length;
+    for (let k = 0; k < titles.length; k++) {
+      const i = titles[k] ? full.indexOf(titles[k], at) : -1;
+      if (i < 0) { if (k === Number(n) - 1) break; continue; }
+      if (k === Number(n) - 1) start = i;
+      else if (start >= 0) { end = i; break; }
+      at = i + titles[k].length;
+    }
+    if (typeof h.scrollIntoView === 'function') h.scrollIntoView({ block: 'start' });
+    return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
+  }
+
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
