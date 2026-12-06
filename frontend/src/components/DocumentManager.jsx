@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
+import { inputDirection } from '../utils/bidi';
 
 /* --- Formatting Helpers --- */
 
@@ -738,10 +739,11 @@ export default function DocumentManager({
                   type="text"
                   placeholder={t('Search documents by name...')}
                   value={searchQuery}
+                  dir={inputDirection(searchQuery)}
                   onChange={e => setSearchQuery(e.target.value)}
                   style={{
                     width: '100%',
-                    paddingBlock: '6px', paddingInlineStart: '30px', paddingInlineEnd: '10px',
+                    paddingBlock: '6px', paddingInline: '30px', // both sides: the search icon and the clear button, also when a typed text has the other direction (dir)
                     background: 'var(--bg-primary)',
                     border: '1px solid var(--border-color)',
                     borderRadius: '6px',

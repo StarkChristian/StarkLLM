@@ -14,7 +14,7 @@ import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../uti
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
-import { pageDirection, textDirection } from '../utils/bidi';
+import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
 import BrandLogo from './BrandLogo';
 
 const NAV_ITEMS = [
@@ -522,6 +522,7 @@ export default function Sidebar({
               className={styles.searchInput}
               placeholder={t('Search chats & messages…')}
               value={chatSearchQuery}
+              dir={inputDirection(chatSearchQuery)}
               onChange={e => setChatSearchQuery(e.target.value)}
               aria-label={t('Search chats')}
             />
