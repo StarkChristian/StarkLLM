@@ -117,12 +117,8 @@ jobs:
       - name: Signed in as the local user, and the local model answers through the engine
         shell: pwsh
         run: |
-          # the same key the desktop app sends (desktop/main.js, backend/app/api/auth.py)
-          $secret = (Get-Content "$env:APPDATA\StarkLLM\secret.key" -Raw).Trim()
-          $hmac = New-Object System.Security.Cryptography.HMACSHA256
-          $hmac.Key = [Text.Encoding]::UTF8.GetBytes($secret)
-          $key = -join ($hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes('starkllm-desktop-session')) | ForEach-Object { $_.ToString('x2') })
-          $s = Invoke-RestMethod -Method Post http://127.0.0.1:5173/api/v1/auth/desktop-session -Headers @{ 'X-Desktop-Key' = $key }
+          # the same request the desktop app makes (desktop/engine-trust.js, backend/app/core/app_auth.py)
+          $s = node desktop/tools/app-request.js --secret-file "$env:APPDATA\StarkLLM\secret.key" --path /api/v1/auth/desktop-session | ConvertFrom-Json
           if (-not $s.access_token) { throw 'no local session' }
           'signed in as the local user'
           $body = @{ model = 'qwen2.5:0.5b'; messages = @(@{ role = 'user'; content = 'Reply with the single word: ready' }) } | ConvertTo-Json -Depth 4
@@ -139,22 +135,24 @@ jobs:
       - name: Fully offline switch, protection at rest, encrypted search index and an encrypted backup without Docker
         shell: pwsh
         run: |
-          # the same keys the desktop app derives from the engine's secret (engine-offline.js, data-key.js)
+          # the same requests the desktop app makes (desktop/engine-trust.js)
           $api = 'http://127.0.0.1:5173'
-          $secret = (Get-Content "$env:APPDATA\StarkLLM\secret.key" -Raw).Trim()
-          function Hmac($text) { $h = New-Object System.Security.Cryptography.HMACSHA256; $h.Key = [Text.Encoding]::UTF8.GetBytes($secret); -join ($h.ComputeHash([Text.Encoding]::UTF8.GetBytes($text)) | ForEach-Object { $_.ToString('x2') }) }
-          $desktopKey = Hmac 'starkllm-desktop-session'
-          $internal = Hmac 'starkllm-protection-unlock'
-          $s = Invoke-RestMethod -Method Post "$api/api/v1/auth/desktop-session" -Headers @{ 'X-Desktop-Key' = $desktopKey }
+          function AppRequest($method, $path, $kind, $content) {
+            $a = @('desktop/tools/app-request.js', '--secret-file', "$env:APPDATA\StarkLLM\secret.key", '--api', $api, '--method', $method, '--path', $path)
+            $out = if ($kind) { $content | node @a "--$kind" '-' } else { node @a }
+            if ($LASTEXITCODE -ne 0) { throw "$method $path failed: $out" }
+            $out | ConvertFrom-Json
+          }
+          $s = AppRequest POST /api/v1/auth/desktop-session
           $auth = @{ Authorization = "Bearer $($s.access_token)" }
 
           # "fully offline" of the desktop app reaches the engine without Docker (/privacy/offline/desktop) and back
-          $o = Invoke-RestMethod -Method Put "$api/api/v1/privacy/offline/desktop" -Headers @{ 'X-Desktop-Key' = $desktopKey } -ContentType 'application/json' -Body '{"enabled":true}'
+          $o = AppRequest PUT /api/v1/privacy/offline/desktop body '{"enabled":true}'
           if (-not $o.offline) { throw "the engine did not go offline: $($o | ConvertTo-Json -Compress)" }
           if (-not (Invoke-RestMethod "$api/api/v1/privacy/status" -Headers $auth).offline) { throw 'the engine does not report offline' }
-          $o = Invoke-RestMethod -Method Put "$api/api/v1/privacy/offline/desktop" -Headers @{ 'X-Desktop-Key' = $desktopKey } -ContentType 'application/json' -Body '{"enabled":false}'
+          $o = AppRequest PUT /api/v1/privacy/offline/desktop body '{"enabled":false}'
           if ($o.offline) { throw 'the engine stayed offline' }
-          'fully offline switch: on and off through the desktop key'
+          'fully offline switch: on and off through the desktop app''s request'
 
           # a note in a workspace, so there is something to protect
           $ws = Invoke-RestMethod -Method Post "$api/api/v1/workspaces/" -Headers $auth -ContentType 'application/json' -Body '{"name":"Native e2e"}'
@@ -163,7 +161,7 @@ jobs:
 
           # protection at rest: the desktop app hands the key over in memory, then the data is migrated
           $key = [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 } | ForEach-Object { [byte]$_ }))
-          $u = Invoke-RestMethod -Method Post "$api/api/v1/system/protection/unlock" -Headers @{ 'X-StarkLLM-Internal' = $internal } -ContentType 'application/json' -Body (@{ key = $key } | ConvertTo-Json)
+          $u = AppRequest POST /api/v1/system/protection/unlock sealed (@{ key = $key } | ConvertTo-Json -Compress)
           if (-not $u.key_available) { throw 'the engine did not take the key' }
           function WaitIdle { for ($i = 0; $i -lt 90; $i++) { $st = Invoke-RestMethod "$api/api/v1/system/protection/status" -Headers $auth; if (-not $st.running) { return $st }; Start-Sleep 2 }; throw 'the migration did not finish' }
           # the note is indexed in the background (embedding by the local model): the plan waits until that is done
@@ -195,7 +193,7 @@ jobs:
           if (-not $b.id) { throw 'no encrypted backup' }
 
           # the desktop app locks the engine when it quits: protected data is unreadable without the key
-          $l = Invoke-RestMethod -Method Post "$api/api/v1/system/protection/lock" -Headers @{ 'X-StarkLLM-Internal' = $internal }
+          $l = AppRequest POST /api/v1/system/protection/lock
           if ($l.key_available) { throw 'the engine kept the key after lock' }
           'locked again'
 

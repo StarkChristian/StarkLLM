@@ -1,27 +1,32 @@
 """Settings of the OCR: which languages photos and scans are read in, and language packs on request.
 
 Everyone may look; changing the languages or downloading a pack is for the instance administrator (the OCR is shared
-by all accounts of this installation, like the backup)."""
+by all accounts of this installation)."""
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.api.auth import get_current_user
-from app.api.system import require_admin
+from app.api.system import admin_only, is_admin
+from app.core import netguard
 from app.db import models
+from app.db.session import get_db
 from app.services import ocr_languages
 from app.services.ocr_service import ocr_service
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
+ADMIN_ONLY = "Only the administrator of this StarkLLM can add languages."
+require_admin = admin_only(ADMIN_ONLY)
+
 
 class LanguagesRequest(BaseModel):
     languages: list[str]
 
 
-def _overview() -> dict:
+def _overview(can_manage: bool = True) -> dict:
     status = ocr_service.status()
     installed = set(status.get("installed", [])) if status["available"] else set()
     downloaded = set(ocr_languages.downloaded())
@@ -32,6 +37,9 @@ def _overview() -> dict:
         "wanted": ocr_service.wanted,              # what the user chose (a missing one is listed in "missing")
         "missing": status.get("missing", []),
         "max_languages": ocr_languages.MAX_LANGUAGES,
+        # the page shows the others whom to ask instead of buttons that answer 403
+        "can_manage": can_manage,
+        "offline": netguard.is_offline(),
         "catalog": [{"code": code, "name": name, "installed": code in installed,
                      "bundled": code in ocr_languages.BUNDLED, "downloaded": code in downloaded}
                     for code, name in ocr_languages.CATALOG.items()],
@@ -39,8 +47,8 @@ def _overview() -> dict:
 
 
 @router.get("/languages")
-def get_languages(current_user: models.User = Depends(get_current_user)):
-    return _overview()
+def get_languages(current_user: models.User = Depends(get_current_user), db=Depends(get_db)):
+    return _overview(can_manage=is_admin(current_user, db))
 
 
 @router.put("/languages")
@@ -64,6 +72,8 @@ def install_language(code: str, current_user: models.User = Depends(require_admi
         raise HTTPException(status_code=404, detail="This language is not offered.")
     if not ocr_service.available:
         raise HTTPException(status_code=409, detail="Text recognition (Tesseract) is not available on this installation.")
+    if netguard.is_offline():
+        raise HTTPException(status_code=409, detail="Fully offline mode is on: turn it off in Settings > Privacy & network to download the language.")
     try:
         ocr_languages.install(code)
     except Exception as e:

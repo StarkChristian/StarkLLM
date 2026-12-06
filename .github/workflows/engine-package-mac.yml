@@ -1,0 +1,77 @@
+name: Engine package for macOS (no Docker)
+
+# Builds the StarkLLM engine for Apple Silicon (packaging/macos/build-engine.sh) and shows that it runs on its own
+# (packaging/macos/smoke-engine.sh). For tests only: ad-hoc signatures, a CI artifact, never attached to a release.
+# See docs/macos-port-plan.md.
+
+on:
+  pull_request:
+    paths:
+      - 'backend/requirements.txt'
+      - 'backend/serve_native.py'
+      - 'packaging/macos/**'
+      - '.github/workflows/engine-package-mac.yml'
+  workflow_dispatch:
+  workflow_call:   # desktop-mac.yml builds the package first
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Web UI
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - uses: actions/cache@v4
+        with:
+          path: build-tesseract
+          key: mac-tesseract-${{ hashFiles('packaging/macos/build-tesseract.sh') }}
+
+      - name: Tesseract (from source, pinned)
+        run: |
+          sw_vers; sysctl -n machdep.cpu.brand_string; sysctl -n hw.memsize
+          [ -x build-tesseract/tesseract ] || packaging/macos/build-tesseract.sh "$PWD/build-tesseract"
+          build-tesseract/tesseract --version
+
+      - name: Engine package
+        run: packaging/macos/build-engine.sh "$RUNNER_TEMP/engine" "$PWD/build-tesseract"
+
+      - name: Archive
+        run: |
+          version=$(sed -nE 's/.*"version": "([^"]+)".*/\1/p' "$RUNNER_TEMP/engine/engine.json")
+          name="StarkLLM-engine-v$version-mac-arm64.tar.gz"
+          COPYFILE_DISABLE=1 tar --no-xattrs -czf "$name" -C "$RUNNER_TEMP/engine" .
+          shasum -a 256 "$name" | tee "$name.sha256"
+          echo "ARCHIVE=$PWD/$name" >>"$GITHUB_ENV"
+          {
+            echo "### $name"
+            echo
+            echo "archive: $(($(stat -f %z "$name") / 1000000)) MB, unpacked: $(du -sm "$RUNNER_TEMP/engine" | cut -f1) MB in $(find "$RUNNER_TEMP/engine" -type f | wc -l | tr -d ' ') files"
+            echo
+            python3 packaging/macos/check_macho.py "$RUNNER_TEMP/engine" | tail -1
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The package runs on its own
+        run: packaging/macos/smoke-engine.sh "$ARCHIVE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starkllm-engine-mac-arm64
+          path: |
+            StarkLLM-engine-*-mac-arm64.tar.gz
+            StarkLLM-engine-*-mac-arm64.tar.gz.sha256
+          retention-days: 7

@@ -26,6 +26,7 @@ export default function WatchedFolders({ token }) {
     'This folder was not found on this PC.': t('This folder was not found on this PC.'),
     "This is StarkLLM's own data folder. Please choose another folder.": t("This is StarkLLM's own data folder. Please choose another folder."),
     'This folder is watched already.': t('This folder is watched already.'),
+    'This can only be done in the StarkLLM window on this PC.': t('This can only be done in the StarkLLM window on this PC.'),
   }[detail] || detail);
 
   const errorText = (error) => {
@@ -90,11 +91,30 @@ export default function WatchedFolders({ token }) {
     } catch (_) { /* the path can be typed instead */ }
   };
 
+  // without Docker the desktop app adds the folder: it passes on only a folder that was chosen in its folder dialog.
+  // With Docker the path is one inside the container and is typed.
+  const [byDesktop, setByDesktop] = useState(Boolean(desktop?.addWatchFolder));
+  useEffect(() => {
+    if (desktop?.watchChosenOnly) desktop.watchChosenOnly().then((only) => setByDesktop(Boolean(only))).catch(() => {});
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const add = async () => {
-    const body = await send('add', '/api/v1/watch-folders/', {
-      method: 'POST',
-      body: JSON.stringify({ folder_path: path, workspace_id: Number(workspaceId), import_existing: importExisting, move_imported: moveImported }),
-    });
+    const wanted = { folder_path: path, workspace_id: Number(workspaceId), import_existing: importExisting, move_imported: moveImported };
+    let body;
+    if (byDesktop) {
+      setBusy('add');
+      try {
+        const r = await desktop.addWatchFolder(token, wanted);
+        if (!r?.ok) throw new Error(addError(r?.detail) || String(r?.status || ''));
+        body = r.folder;
+        await load();
+      } catch (err) {
+        toast.error(err.message);
+      } finally {
+        setBusy(null);
+      }
+    } else {
+      body = await send('add', '/api/v1/watch-folders/', { method: 'POST', body: JSON.stringify(wanted) });
+    }
     if (!body) return;
     setPath('');
     toast.success(t('StarkLLM now watches {folder}.', { folder: body.folder_name }));
@@ -126,7 +146,7 @@ export default function WatchedFolders({ token }) {
           <label className={styles.label} htmlFor="watch-path">{t('Folder')}</label>
           <div className={own.pathRow}>
             <input id="watch-path" className={styles.input} value={path} onChange={(e) => setPath(e.target.value)}
-              placeholder={t('Full path of the folder')} spellCheck={false} />
+              placeholder={t('Full path of the folder')} spellCheck={false} readOnly={byDesktop} onClick={byDesktop ? choose : undefined} />
             {desktop?.chooseFolder && (
               <button className="btn-secondary" onClick={choose} disabled={busy !== null}>
                 <FolderOpen size={16} /> {t('Choose folder…')}

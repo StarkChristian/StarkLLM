@@ -18,7 +18,7 @@ struct DemoChatService: ChatService {
         > Please transfer the amount by 15 December.
         """
 
-    func hello() async throws -> Hello { Hello(pcName: "Demo-PC", version: "2.7.0", signedIn: true, via: "home") }
+    func hello() async throws -> Hello { Hello(pcName: "Demo-PC", version: "2.7.0", signedIn: true, level: level, via: "home") }
     func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
     func models() async throws -> [String] { ["llama3.2:3b", "qwen3:8b"] }
     func chats(workspaceID: Int) async throws -> [ChatSummary] {
@@ -30,6 +30,22 @@ struct DemoChatService: ChatService {
             SessionMessage(role: "assistant", content: answer, sources: AnswerSources(
                 documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
         ])
+    }
+    /// `-StarkDemoLevel manage`
+    private var level: String { UserDefaults.standard.string(forKey: "StarkDemoLevel") ?? "work" }
+
+    func pcStatus() async throws -> PCStatus {
+        let now = Date().timeIntervalSince1970 * 1000
+        return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
+        {"version":"2.7.0","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
+        """#.utf8))
+    }
+    func engineStatus() async throws -> EngineStatus {
+        try JSONDecoder().decode(EngineStatus.self, from: Data(#"{"text_model":{"name":"qwen3:8b","status":"online"}}"#.utf8))
+    }
+    func action(_ name: String) async throws -> Bool {
+        try await Task.sleep(for: .seconds(1))
+        return true
     }
     func deadlines() async throws -> Deadlines {
         try JSONDecoder().decode(Deadlines.self, from: Data(#"""

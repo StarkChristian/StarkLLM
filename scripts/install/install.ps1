@@ -51,6 +51,13 @@ function Install-StarkLLM {
     function Say([string]$text) { if (-not $Quiet) { Write-Host $text } }
     function Ok([string]$text) { if (-not $Quiet) { Write-Host "  [ok] $text" -ForegroundColor Green } }
     function Fail([string]$text) { throw [System.InvalidOperationException]::new($text) }
+    # the CN of a certificate name, whole and unquoted: 'CN="A, B", O=X' -> 'A, B'. Two CNs are not accepted.
+    function CommonName([string]$dn) {
+        $m = @([regex]::Matches($dn, '(?:^|,)\s*([A-Za-z][A-Za-z0-9.]*)=("(?:[^"]|"")*"|[^,]*)') | Where-Object { $_.Groups[1].Value -eq 'CN' })
+        if ($m.Count -ne 1) { return '' }
+        $v = $m[0].Groups[2].Value
+        if ($v.StartsWith('"')) { $v.Substring(1, $v.Length - 2).Replace('""', '"') } else { $v.Trim() }
+    }
     function GetText([string]$u) {
         $c = Invoke-RestMethod -Uri $u -UserAgent $ua -UseBasicParsing
         if ($c -is [byte[]]) { [Text.Encoding]::UTF8.GetString($c) } else { [string]$c }
@@ -176,14 +183,14 @@ function Install-StarkLLM {
     $issuer = if ($sig.SignerCertificate) { $sig.SignerCertificate.Issuer } else { '' }
     $badSig = $null
     if ($sig.Status -ne 'Valid') { $badSig = "$($sig.Status): $($sig.StatusMessage)" }
-    elseif ($subject -notmatch 'CN="?[^,"]*Christian Stark') { $badSig = (T 'unexpected signer ' 'unerwarteter Unterzeichner ') + $subject }
-    elseif ($issuer -notmatch 'Certum') { $badSig = (T 'unexpected certificate issuer ' 'unerwarteter Zertifikataussteller ') + $issuer }
+    elseif ((CommonName $subject) -cne 'Open Source Developer Christian Stark') { $badSig = (T 'unexpected signer ' 'unerwarteter Unterzeichner ') + $subject }
+    elseif ((CommonName $issuer) -cnotmatch '^Certum Code Signing \d{4} CA$') { $badSig = (T 'unexpected certificate issuer ' 'unerwarteter Zertifikataussteller ') + $issuer }
     if ($badSig) {
         Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue
         Fail ((T "The signature of $name is not the expected one, so it was deleted and NOT run: " "Die Signatur von $name ist nicht die erwartete; die Datei wurde gel\u00f6scht und NICHT ausgef\u00fchrt: ") + $badSig)
     }
-    $cn = if ($subject -match 'CN="?([^,"]+)') { $Matches[1] } else { $subject }
-    $ca = if ($issuer -match 'CN="?([^,"]+)') { $Matches[1] } else { $issuer }
+    $cn = CommonName $subject
+    $ca = CommonName $issuer
     $stamp = if ($sig.TimeStamperCertificate) { T ', time-stamped' ', mit Zeitstempel' } else { '' }
     Ok ((T 'Signature valid: ' 'Signatur g\u00fcltig: ') + "$cn ($ca$stamp)")
 

@@ -7,6 +7,7 @@ struct RootView: View {
     let reminders: Reminders
     @State private var pc: PCModel?
     @State private var tab = Tab.home
+    @State private var pairing = false
     @State private var queue: QuestionQueue
     @State private var lock: AppLock
     @State private var widget: WidgetFeed
@@ -27,7 +28,7 @@ struct RootView: View {
         TabView(selection: $tab) {
             Group {
                 if let pc {
-                    HomeView(pc: pc, onDeadlines: { tab = .deadlines }) { forget(pc) }.id(ObjectIdentifier(pc))
+                    HomeView(pc: pc, onDeadlines: { tab = .deadlines }).id(ObjectIdentifier(pc))
                 } else {
                     NavigationStack { PairIntroView(store: store, onPaired: connect) }
                 }
@@ -39,7 +40,14 @@ struct RootView: View {
             }
                 .tabItem { Label("nav_deadlines", systemImage: "calendar") }
                 .tag(Tab.deadlines)
-            NavigationStack { Placeholder(title: "nav_this_pc") }
+            NavigationStack {
+                if let pc {
+                    ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) })
+                        .id(ObjectIdentifier(pc))
+                } else {
+                    Placeholder(title: "nav_this_pc")
+                }
+            }
                 .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
                 .tag(Tab.pc)
             NavigationStack { SettingsView(lock: lock, reminders: reminders) }
@@ -66,6 +74,9 @@ struct RootView: View {
             if phase == .background { reminders.plan() }
             pc?.setActive(phase == .active)
         }
+        .sheet(isPresented: $pairing) {
+            PairingView(model: PairingModel(store: store, deviceName: UIDevice.current.name), onPaired: switched)
+        }
         // a tap on a reminder
         .onChange(of: ReminderTaps.shared.count) { if pc != nil { tab = .deadlines } }
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
@@ -74,6 +85,25 @@ struct RootView: View {
     }
 
     private enum Tab { case home, deadlines, pc, settings }
+
+    private func pcs(_ pc: PCModel) -> [PairedPC] {
+        let all = store.all
+        return all.isEmpty ? [pc.pc] : all      // the demo has no stored pairing
+    }
+
+    /// another of the paired PCs
+    private func select(_ other: PairedPC) {
+        do { try store.select(other.id) } catch { return }
+        switched()
+    }
+
+    /// what is shown of the PC before goes; its pairing, choices and waiting questions stay
+    private func switched() {
+        pc?.retire()
+        widget.clear()
+        reminders.forget()
+        connect()
+    }
 
     private func connect() {
         #if DEBUG
@@ -87,7 +117,8 @@ struct RootView: View {
         #endif
         guard let current = store.current else { pc = nil; return }
         pc = PCModel.live(current, store: store, queue: queue) {
-            guard let pc else { return }
+            // only the PC in use: a late answer of one that was used before does not unpair this one
+            guard let pc, pc.pc.id == current.id else { return }
             unpairedNotice = pc.notice
             forget(pc)
         }
