@@ -44,11 +44,14 @@ public struct SessionMessage: Decodable, Equatable, Sendable {
     public var role: String
     public var content: String
     public var sources: AnswerSources
+    /// complete, generating (being written now, not saved yet), stopped or error (docs/phone-answer-api.md); older PCs
+    /// send none
+    public var status: String
 
-    enum CodingKeys: String, CodingKey { case role, content, sources }
+    enum CodingKeys: String, CodingKey { case role, content, sources, status }
 
-    public init(role: String, content: String, sources: AnswerSources = .none) {
-        (self.role, self.content, self.sources) = (role, content, sources)
+    public init(role: String, content: String, sources: AnswerSources = .none, status: String = "complete") {
+        (self.role, self.content, self.sources, self.status) = (role, content, sources, status)
     }
 
     public init(from decoder: Decoder) throws {
@@ -56,6 +59,7 @@ public struct SessionMessage: Decodable, Equatable, Sendable {
         role = try c.decode(String.self, forKey: .role)
         content = try c.value(.content, "")
         sources = (try? c.decodeIfPresent(AnswerSources.self, forKey: .sources)) ?? .none
+        status = try c.value(.status, "complete")
     }
 }
 
@@ -64,11 +68,19 @@ public struct ChatSession: Decodable, Equatable, Sendable {
     public var chatID: Int
     public var title: String
     public var messages: [SessionMessage]
+    /// an answer of this chat is being written
+    public var generating: Bool
+    /// the chat's latest answer: generating, complete, stopped, error; nil: the PC knows of no recent one
+    public var answerStatus: String?
+    /// the PC finishes and saves an answer by itself when the connection breaks; older PCs save what there was
+    public var finishesAnswers: Bool
 
-    enum CodingKeys: String, CodingKey { case chatID = "chat_id", title, messages }
+    enum CodingKeys: String, CodingKey { case chatID = "chat_id", title, messages, generating, answerStatus = "answer_status" }
 
-    public init(chatID: Int, title: String = "", messages: [SessionMessage] = []) {
+    public init(chatID: Int, title: String = "", messages: [SessionMessage] = [], generating: Bool = false,
+                answerStatus: String? = nil, finishesAnswers: Bool = true) {
         (self.chatID, self.title, self.messages) = (chatID, title, messages)
+        (self.generating, self.answerStatus, self.finishesAnswers) = (generating, answerStatus, finishesAnswers)
     }
 
     public init(from decoder: Decoder) throws {
@@ -76,12 +88,16 @@ public struct ChatSession: Decodable, Equatable, Sendable {
         chatID = try c.decode(Int.self, forKey: .chatID)
         title = try c.value(.title, "")
         messages = try c.value(.messages, [])
+        generating = try c.value(.generating, false)
+        answerStatus = try c.decodeIfPresent(String.self, forKey: .answerStatus)
+        finishesAnswers = c.contains(.generating)
     }
 
     /// the questions and answers (not the system's and the tools' messages)
     public var lines: [ChatLine] {
         messages.filter { $0.role == "user" || $0.role == "assistant" }
-            .map { ChatLine(role: $0.role, text: $0.content, sources: $0.sources) }
+            .map { ChatLine(role: $0.role, text: $0.content, sources: $0.sources, streaming: $0.status == "generating",
+                            failed: $0.status == "error", stopped: $0.status == "stopped") }
     }
 }
 
@@ -92,9 +108,12 @@ public struct ChatLine: Equatable, Sendable {
     public var sources: AnswerSources
     public var streaming: Bool
     public var failed: Bool
+    public var stopped: Bool
 
-    public init(role: String, text: String, sources: AnswerSources = .none, streaming: Bool = false, failed: Bool = false) {
+    public init(role: String, text: String, sources: AnswerSources = .none, streaming: Bool = false, failed: Bool = false,
+                stopped: Bool = false) {
         (self.role, self.text, self.sources, self.streaming, self.failed) = (role, text, sources, streaming, failed)
+        self.stopped = stopped
     }
 
     public var isQuestion: Bool { role == "user" }
