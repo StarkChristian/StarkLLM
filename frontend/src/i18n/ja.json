@@ -726,6 +726,8 @@
   "Sources of this answer": "この回答の出典",
   "The AI answers in the language of your question, whatever the interface language.": "画面の言語に関係なく、AI は質問と同じ言語で答えます。",
   "The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.": "StarkLLM エンジンが混み合っているか再起動中です (HTTP {status})。少し待ってからもう一度お試しください。",
+  "Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.": "質問は送信されませんでした。StarkLLM エンジンが応答していません。質問はここに残っています。しばらくしてからもう一度お試しください。",
+  "StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.": "StarkLLM は回答できませんでした（HTTP {status}）。質問はここに残っています。しばらくしてからもう一度お試しください。",
   "The answer was written from these passages. Check them against the original before you rely on it.": "この回答は、これらの箇所をもとに作成されました。頼る前に元のドキュメントと照らし合わせてください。",
   "The document could not be loaded.": "ドキュメントを読み込めませんでした。",
   "The document {name} was not found in this workspace.": "ドキュメント {name} はこのワークスペースに見つかりません。",

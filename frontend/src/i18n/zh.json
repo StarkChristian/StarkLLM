@@ -726,6 +726,8 @@
   "Sources of this answer": "此回答的来源",
   "The AI answers in the language of your question, whatever the interface language.": "无论界面使用哪种语言，AI 都会用您提问的语言回答。",
   "The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.": "StarkLLM 引擎正忙或正在重启（HTTP {status}）。请稍后重试。",
+  "Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.": "您的问题未能发送：StarkLLM 引擎没有响应。问题已保留在此处，请稍后重试。",
+  "StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.": "StarkLLM 无法回答（HTTP {status}）。您的问题已保留在此处，请稍后重试。",
   "The answer was written from these passages. Check them against the original before you rely on it.": "此回答根据这些段落撰写。在依赖它之前，请对照原文进行核实。",
   "The document could not be loaded.": "无法加载该文档。",
   "The document {name} was not found in this workspace.": "在此工作区中未找到文档 {name}。",

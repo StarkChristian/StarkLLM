@@ -1,6 +1,7 @@
 import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
+import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
 import { createAnswers, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from './utils/chatTurn';
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
@@ -222,6 +223,7 @@ export default function App() {
     let old = null;
     try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
     if (old) endSession(old, window.starkllmDesktop?.phoneLink);
+    unsentRef.current.clear();
     setToken(null);
     setUsername('');
     localStorage.removeItem('token');
@@ -257,6 +259,10 @@ export default function App() {
     });
   }
   const answers = answersRef.current;
+  // questions that never reached the engine (C02), per chat
+  const unsentRef = useRef(null);
+  if (!unsentRef.current) unsentRef.current = createUnsent();
+  const unsentNote = () => t('Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.');
   // Stop; note: why, when it was not the user. left: the user goes to another chat (or signs out)
   const stopAnswer = ({ note = '', left = false } = {}) => {
     if (!answers.current()) return null;
@@ -412,7 +418,7 @@ export default function App() {
         await loadChat(chatId);
       } else {
         setActiveChatId(null);
-        setMessages([]);  // the start page with suggestions
+        setMessages(withUnsent([], unsentRef.current.get(null, workspaceId), unsentNote()));  // the start page with suggestions
       }
     } catch (err) {
       console.error('Error fetching chats:', err);
@@ -456,7 +462,7 @@ export default function App() {
       // the running web task of this chat (also one that waits for the user's answer) comes back with its card
       const live = liveWebTaskRef.current;
       const withLive = (msgs) => withLiveTask(msgs, live, data.chat_id);
-      setMessages(withLive(
+      setMessages(withUnsent(withLive(
         data.messages && data.messages.length > 0
           // An empty saved answer (older versions stored them) would otherwise show the "thinking" dots forever;
           // saved source chips come back in the same shape the live response headers produce.
@@ -477,7 +483,7 @@ export default function App() {
                 memorySources: memorySources(m.sources.memory),
               } : m))
           : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
-      ));
+      ), unsentRef.current.get(data.chat_id), unsentNote()));
     } catch (err) {
       console.error('Error loading chat:', err);
     }
@@ -1104,7 +1110,7 @@ export default function App() {
       return;
     }
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
-    setMessages(prev => [...prev.map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, timestamp: new Date() }]);
+    setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, timestamp: new Date() }]);
     const answer = answers.begin({ chatId: activeChatId });
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
     setIsGenerating(true);
@@ -1166,8 +1172,10 @@ export default function App() {
       if (response.status === 401) { handleLogout(); return; }
       if (!response.ok) {
         const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
-        throw new Error((refused && typeof refused.detail === 'string' && engineText(refused.detail)) || `API error: ${response.status}`);
+        const why = (refused && typeof refused.detail === 'string' && engineText(refused.detail)) || '';
+        throw Object.assign(new Error(why || `API error: ${response.status}`), { status: response.status, refused: why });
       }
+      unsentRef.current.drop(answer.chatId, activeWorkspace.id);
 
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
@@ -1282,7 +1290,17 @@ export default function App() {
       // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
       if (!answer.stopped) {
         console.error('Error sending message:', err);
-        setMessages(prev => patchTurn(prev, answer.turnId, { content: `Error: ${err.message}`, isError: true, failedText: text }));
+        const problem = sendProblem(err, answer.text);
+        if (problem === 'cut') {
+          // what there is of the answer stays, with the note that it is not whole
+          setMessages(prev => patchTurn(prev, answer.turnId, { status: 'incomplete' }));
+        } else {
+          if (problem === 'unreachable') unsentRef.current.keep(answer.chatId, activeWorkspace.id, text);
+          const note = problem === 'unreachable' ? unsentNote()
+            : problem === 'busy' ? t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: String(err.status) })
+              : err.refused || t('StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.', { status: String(err.status) });
+          setMessages(prev => patchTurn(prev, answer.turnId, { content: note, isError: true, failedText: text, unsent: problem === 'unreachable' }));
+        }
       }
     } finally {
       clearTimeout(timeoutId);
