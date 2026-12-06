@@ -30,6 +30,7 @@ import io
 import json
 import logging
 import os
+import re
 import shutil
 import sqlite3
 import struct
@@ -294,6 +295,27 @@ def _safe_member(name: str) -> bool:
         and not name.startswith("/") and "\\" not in name and ":" not in name
 
 
+KEY_MEMBER = "protection/data-key.b64"
+# The data key of an unpacked backup, by its folder: in memory only, never a file of its own on the disk.
+_unpacked_keys: dict = {}
+
+
+# The key of a restore that was put in place, until the desktop app has it (its answer can get lost on the way). In memory
+# only; after a power cut the same backup is restored again, which also works while the data is locked.
+waiting_key: Optional[str] = None
+
+
+def key_arrived(key_b64: Optional[str] = None) -> None:
+    """The desktop app has stored the key of the restore (or handed this very key to the engine)."""
+    global waiting_key
+    if key_b64 is None or key_b64 == waiting_key:
+        waiting_key = None
+
+
+def _forget_key(dest: str) -> None:
+    _unpacked_keys.pop(os.path.abspath(dest), None)
+
+
 def extract_backup(path: str, passphrase: str, dest: str) -> dict:
     """Authenticate the whole file and unpack it into `dest`. Returns the manifest. Nothing outside `dest` is written."""
     try:
@@ -312,6 +334,11 @@ def extract_backup(path: str, passphrase: str, dest: str) -> dict:
                 for member in tar:
                     if not _safe_member(member.name) or not member.isreg():
                         raise BackupError("damaged", "The backup contains an unexpected entry.")
+                    if member.name == KEY_MEMBER:
+                        if member.size > 4096:
+                            raise BackupError("damaged", "The backup contains an unexpected entry.")
+                        _unpacked_keys[os.path.abspath(dest)] = tar.extractfile(member).read()
+                        continue
                     target = os.path.join(dest, *member.name.split("/"))
                     os.makedirs(os.path.dirname(target), exist_ok=True)
                     with open(target, "wb") as out:
@@ -341,13 +368,19 @@ def extract_backup(path: str, passphrase: str, dest: str) -> dict:
 def _check_against_manifest(dest: str, manifest: dict) -> dict:
     """The comparison of the restore test. Returns counts; raises BackupError at the first difference."""
     seen = {rel for _full, rel in _walk(dest) if rel != "manifest.json"}
+    key_bytes = _unpacked_keys.get(os.path.abspath(dest))
+    if key_bytes is not None:
+        seen.add(KEY_MEMBER)
     expected = set(manifest["files"])
     if seen != expected:
         raise BackupError("mismatch", "The backup does not contain the files it lists: "
                           f"{len(expected - seen)} missing, {len(seen - expected)} unexpected.")
     for rel, info in manifest["files"].items():
         full = os.path.join(dest, *rel.split("/"))
-        if os.path.getsize(full) != info["size"] or _hash_file(full) != info["sha256"]:
+        if rel == KEY_MEMBER:
+            if len(key_bytes) != info["size"] or hashlib.sha256(key_bytes).hexdigest() != info["sha256"]:
+                raise BackupError("mismatch", f"A file in the backup does not match its checksum: {rel}")
+        elif os.path.getsize(full) != info["size"] or _hash_file(full) != info["sha256"]:
             raise BackupError("mismatch", f"A file in the backup does not match its checksum: {rel}")
     report = {"files": len(expected), "documents": 0, "rows": 0, "tables": 0, "collections": 0, "protected": False}
 
@@ -355,7 +388,7 @@ def _check_against_manifest(dest: str, manifest: dict) -> dict:
     prot = manifest.get("protection") or {}
     if prot.get("enabled"):
         try:
-            key = base64.b64decode(open(os.path.join(dest, "protection", "data-key.b64"), "rb").read())
+            key = base64.b64decode(key_bytes)
             if crypto.key_id(key) != prot.get("key_id"):
                 raise ValueError("key id")
         except Exception:
@@ -494,6 +527,7 @@ def restore_test(path: str, passphrase: str) -> dict:
                       size=os.path.getsize(path))
         return report
     finally:
+        _forget_key(scratch)
         shutil.rmtree(scratch, ignore_errors=True)
 
 
@@ -732,6 +766,47 @@ def _put_back(paths: Paths, journal: dict):
             os.rmdir(folder)
 
 
+def _inside_uploads(stored: str) -> Optional[str]:
+    """The same path when it is one of the folder of documents, else the one that a file of this name has there. Judged by
+    the text alone: a backup can come from somebody else, and what it names is opened and deleted later."""
+    flat = str(stored).replace("\\", "/")
+    parts = [p for p in flat.split("/")]
+    safe = not any(p in ("..", "") or "\x00" in p or ":" in p for p in parts[1:]) and "\x00" not in flat
+    here = {settings.UPLOAD_DIR.replace("\\", "/").rstrip("/"), os.path.abspath(settings.UPLOAD_DIR).replace("\\", "/").rstrip("/")}
+    if safe and any(flat.startswith(h + "/") for h in here):
+        return stored
+    tail = [p for p in parts if p not in ("", ".", "..")]
+    name = re.sub(r"[\x00:*?\"<>|]", "_", tail[-1]) if tail else "missing"
+    folder = ["meetings"] if len(tail) > 1 and tail[-2] == "meetings" else []
+    return os.path.join(os.path.abspath(settings.UPLOAD_DIR), *folder, name) if folder else os.path.join(settings.UPLOAD_DIR, name)
+
+
+def keep_files_inside(db_path: str) -> int:
+    """The files of documents and recordings of a backup's database lie in the folder of documents. Returns how many
+    entries named another place (a backup of another PC has its folders; one made by a stranger could name any file)."""
+    changed = 0
+    con = sqlite3.connect(db_path)
+    try:
+        for table, column in (("documents", "filepath"), ("meeting_recordings", "audio_path")):
+            try:
+                if column not in {r[1] for r in con.execute(f'PRAGMA table_info("{table}")')}:
+                    continue             # SQLite reads the name of a missing column as a text
+                rows = con.execute(f'SELECT rowid, "{column}" FROM "{table}" WHERE "{column}" IS NOT NULL').fetchall()
+            except sqlite3.DatabaseError:        # no such table, or no database: nothing in it can name a file
+                continue
+            for rowid, value in rows:
+                new = _inside_uploads(value)
+                if new != value:
+                    con.execute(f'UPDATE "{table}" SET "{column}" = ? WHERE rowid = ?', (new, rowid))
+                    changed += 1
+        con.commit()
+    finally:
+        con.close()
+    if changed:
+        logger.warning("Restore: %d entries named files outside the folder of documents", changed)
+    return changed
+
+
 def stage_restore(path: str, passphrase: str, paths: Paths = None) -> dict:
     """Test the backup, then unpack it next to the data, ready to be put in place. Refuses a backup that fails the test."""
     paths = paths or default_paths()
@@ -744,11 +819,22 @@ def stage_restore(path: str, passphrase: str, paths: Paths = None) -> dict:
     try:
         manifest = extract_backup(path, passphrase, paths.staging)   # authenticates the whole file first
         report = _check_against_manifest(paths.staging, manifest)    # the restore test, on the staged files
+        # a backup of an older version gets the columns of this one before it is put in place
+        from app.db.schema import SchemaFailed, ensure_schema_of_file
+        database = _staged_component_paths(paths.staging)["database"]
+        try:
+            if os.path.exists(database):
+                keep_files_inside(database)
+                ensure_schema_of_file(database)
+        except SchemaFailed as e:
+            logger.error("Restore: %s", e)
+            raise BackupError("migration", "The backup could not be brought to this version. Nothing was changed.")
         for part in ("uploads", "chroma"):
             os.makedirs(os.path.join(paths.staging, part), exist_ok=True)
         _sync_tree(paths.staging)                                    # on the disk before anything is moved away for it
         _write_durably(os.path.join(paths.staging, "READY"), manifest.get("created") or "")
     except Exception:
+        _forget_key(paths.staging)
         shutil.rmtree(paths.staging, ignore_errors=True)
         raise
     report.update(ok=True, staged=True, created=manifest.get("created"), app_version=manifest.get("app_version"))
@@ -758,7 +844,10 @@ def stage_restore(path: str, passphrase: str, paths: Paths = None) -> dict:
 def staged_data_key(paths: Paths = None) -> Optional[str]:
     """The data key (base64) of a staged restore, if the backup was protected: the desktop app stores it in the
     Windows key store so the restored data can be opened after the restart."""
-    key_file = os.path.join((paths or default_paths()).staging, "protection", "data-key.b64")
+    staging = (paths or default_paths()).staging
+    if os.path.abspath(staging) in _unpacked_keys:
+        return _unpacked_keys[os.path.abspath(staging)].decode("ascii")
+    key_file = os.path.join(staging, "protection", "data-key.b64")        # staged by 2.7.0 or older
     if os.path.exists(key_file):
         with open(key_file, "rb") as f:
             return f.read().decode("ascii")
@@ -828,11 +917,16 @@ def apply_pending_restore(paths: Paths = None) -> Optional[dict]:
         raise BackupError("locked_files", "The data files are in use. StarkLLM will put the backup in place the next "
                           "time it starts; close it completely and open it again.")
     result = {"applied": True, "undo": os.path.join(paths.undo, journal["undo"]), "data_key": None}
+    in_memory = _unpacked_keys.pop(os.path.abspath(paths.staging), None)
+    if in_memory is not None:
+        result["data_key"] = in_memory.decode("ascii")
     key_file = os.path.join(paths.protection_dir, "data-key.b64")
-    if os.path.exists(key_file):                                   # the data key comes from the backup, never stays on disk
+    if os.path.exists(key_file):                                   # staged by 2.7.0 or older: it does not stay on the disk
         with open(key_file, "rb") as f:
             result["data_key"] = f.read().decode("ascii")
         os.remove(key_file)
+    global waiting_key
+    waiting_key = result["data_key"] or waiting_key
     os.remove(os.path.join(paths.staging, "READY"))                # last: until here the next start comes back to this
     _sync_dir(paths.staging)
     shutil.rmtree(paths.staging, ignore_errors=True)
