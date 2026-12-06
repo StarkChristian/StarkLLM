@@ -1,7 +1,7 @@
 // Found on a real Windows PC (8 Nov 2026): better models were installed, but the app downloaded its own.
 const test = require('node:test');
 const assert = require('node:assert');
-const { chooseModels } = require('../models');
+const { chooseModels, TEXT_RANK, VISION_ONLY } = require('../models');
 
 const GB = 1024 ** 3;
 // What `ollama list` showed on that PC, before StarkLLM downloaded anything.
@@ -86,3 +86,18 @@ test('modified community models ("abliterated", "uncensored") are never chosen a
   assert.strictEqual(kept.text, abl.name);
   assert.strictEqual(kept.vision, abl.name);
 });
+
+// The engine uses the same rule when the chosen model is missing later (backend/app/services/model_choice.py).
+test('the engine ranks chat models with the same tables', () => {
+  const engine = require('../../backend/app/core/model_ranking.json');
+  assert.deepStrictEqual(engine.text_rank, TEXT_RANK.map(([re, score]) => [re.source, score]));
+  assert.strictEqual(engine.vision_only, VISION_ONLY.source);
+});
+
+for (const c of require('../../backend/tests/model_choice_cases.json').cases) {
+  test(`the best installed model, as in the engine: ${c.case}`, () => {
+    const installed = c.installed.map((m) => ({ ...m, size: m.size * GB }));
+    const chosen = chooseModels({ installed, hw: { ramBytes: c.ram * GB, vramBytes: c.vram * GB }, saved: { text: 'gone:7b' }, recommended: { text: 'download:1b' } });
+    assert.strictEqual(chosen.text, c.desktop || 'download:1b');
+  });
+}

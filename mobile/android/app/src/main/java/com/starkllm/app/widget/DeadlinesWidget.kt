@@ -1,5 +1,13 @@
 package com.starkllm.app.widget
 
+import android.util.TypedValue
+import android.text.TextUtils
+import android.text.TextPaint
+import android.text.StaticLayout
+import android.os.Bundle
+import android.graphics.Typeface
+import android.graphics.Paint
+import android.content.res.Configuration
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -21,6 +29,9 @@ import com.starkllm.app.ui.Dates
 class DeadlinesWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = render(context, manager, ids)
 
+    // made larger or smaller: more or fewer deadlines fit
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = render(context, manager, intArrayOf(id))
+
     companion object {
         private val ROWS = listOf(R.id.widget_row1, R.id.widget_row2, R.id.widget_row3)
 
@@ -40,6 +51,43 @@ class DeadlinesWidget : AppWidgetProvider() {
             return "$mark$date  $what"
         }
 
+        private const val LARGEST = 1.3f
+
+        /** the size in sp that comes out as at most [sp] at LARGEST */
+        internal fun textSp(context: Context, sp: Float): Float {
+            val scale = context.resources.configuration.fontScale
+            return if (scale > LARGEST) sp * LARGEST / scale else sp
+        }
+
+        /** width and height in dp of the widget as it is now; 180 x 110 (its smallest) when the launcher does not say */
+        private fun sizeOf(context: Context, o: Bundle?): Pair<Int, Int> {
+            val upright = context.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+            fun get(key: String, other: Int) = (o?.getInt(key) ?: 0).takeIf { it > 0 } ?: other
+            return if (upright) get(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180) to get(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110)
+            else get(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 180) to get(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
+        }
+
+        /** how many of the lines are seen whole (each on one or two lines of text); at least one */
+        internal fun rowsThatFit(context: Context, lines: List<String>, widthDp: Int, heightDp: Int): Int {
+            val m = context.resources.displayMetrics
+            fun dp(v: Float) = v * m.density
+            fun paint(sp: Float, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSp(context, sp), m)
+                if (bold) typeface = Typeface.DEFAULT_BOLD
+            }
+            fun height(text: String, p: TextPaint, most: Int) =
+                StaticLayout.Builder.obtain(text, 0, text.length, p, dp(widthDp - 28f).toInt().coerceAtLeast(1)).setMaxLines(most)
+                    .setEllipsize(TextUtils.TruncateAt.END).build().height
+            var left = dp(heightDp - 28f) - maxOf(dp(18f), height(context.getString(R.string.nav_deadlines), paint(14f, bold = true), 1).toFloat())
+            var n = 0
+            for (line in lines.take(ROWS.size)) {
+                left -= dp(8f) + height(line, paint(13f), 2)
+                if (left < 0) break
+                n++
+            }
+            return n.coerceAtLeast(1)
+        }
+
         internal fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
             val prefs = AppPrefs(context)
             val all = prefs.cachedDeadlines
@@ -57,8 +105,15 @@ class DeadlinesWidget : AppWidgetProvider() {
                 val views = RemoteViews(context.packageName, R.layout.widget_deadlines)
                 views.setOnClickPendingIntent(R.id.widget_root, open)
                 views.setViewVisibility(R.id.widget_empty, if (lines.isEmpty()) View.VISIBLE else View.GONE)
+                val size = sizeOf(context, manager.getAppWidgetOptions(id))
+                val shown = lines.take(rowsThatFit(context, lines, size.first, size.second))
+                // a widget does not grow with its text: the text stops growing at LARGEST
+                val unit = TypedValue.COMPLEX_UNIT_SP
+                views.setTextViewTextSize(R.id.widget_title, unit, textSp(context, 14f))
+                views.setTextViewTextSize(R.id.widget_empty, unit, textSp(context, 13f))
+                ROWS.forEach { views.setTextViewTextSize(it, unit, textSp(context, 13f)) }
                 ROWS.forEachIndexed { i, row ->
-                    val text = lines.getOrNull(i)
+                    val text = shown.getOrNull(i)
                     views.setViewVisibility(row, if (text == null) View.GONE else View.VISIBLE)
                     if (text != null) views.setTextViewText(row, text)
                 }

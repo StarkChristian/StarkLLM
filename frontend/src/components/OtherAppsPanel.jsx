@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { Plug, KeyRound, Trash2, Copy, Check, ShieldCheck, AlertTriangle } from 'lucide-react';
+import ConfirmDialog from './ConfirmDialog';
 import styles from './OtherAppsPanel.module.css';
 import { t, locale } from '../i18n';
 
@@ -34,6 +35,7 @@ export default function OtherAppsPanel({ token }) {
   const [name, setName] = useState('');
   const [newKey, setNewKey] = useState(null);
   const [error, setError] = useState('');
+  const [removing, setRemoving] = useState(null); // the key the user is asked about
   const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const origin = window.location.origin;
   const key = newKey ? newKey.key : 'YOUR-KEY';
@@ -61,6 +63,7 @@ export default function OtherAppsPanel({ token }) {
   };
 
   const remove = async (id) => {
+    setRemoving(null);
     await fetch(`/api/v1/connections/keys/${id}`, { method: 'DELETE', headers });
     if (newKey && newKey.id === id) setNewKey(null);
     load();
@@ -75,6 +78,15 @@ export default function OtherAppsPanel({ token }) {
 
   return (
     <div className={styles.panel}>
+      {removing && (
+        <ConfirmDialog
+          title={t('Delete the key “{name}”?', { name: removing.name })}
+          message={t('Programs that use this key can no longer connect. This cannot be undone; you can create a new key at any time.')}
+          confirmLabel={t('Delete key')}
+          onConfirm={() => remove(removing.id)}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
       <div className={styles.header}>
         <Plug size={18} />
         <h2>{t('Other apps')}</h2>
@@ -128,7 +140,7 @@ export default function OtherAppsPanel({ token }) {
                     <strong>{k.name}</strong> <code>{k.prefix}</code>
                     <span className={styles.muted}>{t('Last used: {when}', { when: when(k.last_used) })}</span>
                   </div>
-                  <button type="button" className={styles.iconBtn} onClick={() => remove(k.id)} title={t('Delete key')}>
+                  <button type="button" className={styles.iconBtn} onClick={() => setRemoving(k)} title={t('Delete key')}>
                     <Trash2 size={14} />
                   </button>
                 </li>

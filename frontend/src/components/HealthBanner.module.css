@@ -32,7 +32,7 @@
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .errorItem {
