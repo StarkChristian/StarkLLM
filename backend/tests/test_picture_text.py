@@ -303,12 +303,13 @@ def test_a_page_of_writing_is_transcribed_not_described(tmp_path, monkeypatch):
 
 
 def test_a_scanned_pdf_page_is_transcribed_in_both_indexes(tmp_path, monkeypatch, plain_chunks):
-    import fitz
+    from tools.pdf_writer import Pdf
     prompts = _asked(monkeypatch, "Name: Anna")
     svc = _service(monkeypatch, "Arabic", 5.0)
     monkeypatch.setattr("app.services.rag_service.ocr_service", svc)
-    doc = fitz.open()
-    doc.new_page()
+    doc = Pdf()
+    # something drawn and no text layer: a scan (an empty page is skipped)
+    doc.page().rect(50, 50, 300, 120, fill=(0, 0, 0))
     doc.save(tmp_path / "scan.pdf")
     chunks, metas, _ = rag_service._process_file_to_chunks(str(tmp_path / "scan.pdf"))
     assert chunks == ["Name: Anna"] and metas[0]["type"] == "vision_fallback" and metas[0]["picture_script"] == "Arabic"
