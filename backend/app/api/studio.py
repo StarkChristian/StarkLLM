@@ -14,6 +14,7 @@ from app.services.language_detect import language_of
 from app.services.locale_rules import language_name, LANGUAGE_NAMES
 from app.services import vault
 from app.services import household
+from app.services import untrusted
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -166,7 +167,7 @@ def _ground_rules(language: Optional[str]) -> str:
 
 
 @router.post("/{workspace_id}/synthesize")
-async def synthesize_studio(
+def synthesize_studio(
     workspace_id: int,
     req: SynthesizeStudioRequest,
     db: Session = Depends(get_db),
@@ -185,6 +186,7 @@ async def synthesize_studio(
         raise HTTPException(status_code=404, detail="Workspace not found")
 
     context_corpus = _extract_workspace_context(db, workspace_id, current_user.id)
+    data = untrusted.data_block(context_corpus)
     target_model = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
 
     request_note = _request_note(req.focus)
@@ -214,7 +216,7 @@ async def synthesize_studio(
             "}"
         )
         user_prompt = (
-            f"Here are the source documents:\n\n{context_corpus}\n\n"
+            f"Here are the source documents:\n\n{data}\n\n"
             f"{request_note}Generate the conversational 2-host audio overview script in pure JSON now:"
         )
 
@@ -230,7 +232,7 @@ async def synthesize_studio(
             "Ground every insight strictly in the source documents with specific references."
         )
         user_prompt = (
-            f"Source Documents:\n\n{context_corpus}\n\n"
+            f"Source Documents:\n\n{data}\n\n"
             f"{request_note}Generate the comprehensive Executive Briefing now:"
         )
 
@@ -251,7 +253,7 @@ async def synthesize_studio(
             "}"
         )
         user_prompt = (
-            f"Source Documents:\n\n{context_corpus}\n\n"
+            f"Source Documents:\n\n{data}\n\n"
             f"{request_note}Generate the Study Guide and Quiz JSON now:"
         )
 
@@ -263,13 +265,13 @@ async def synthesize_studio(
             "and Key Divergences / Synergies."
         )
         user_prompt = (
-            f"Source Documents:\n\n{context_corpus}\n\n"
+            f"Source Documents:\n\n{data}\n\n"
             f"{request_note}Generate the Comparative Analysis now:"
         )
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported studio synthesis type: {req.type}")
 
-    system_prompt = _localized(system_prompt, write_in) + _ground_rules(write_in)
+    system_prompt = _localized(system_prompt, write_in) + _ground_rules(write_in) + "\n" + untrusted.UNTRUSTED_RULE
     from app.services import solar_hijri
     if solar_hijri.annotated(context_corpus):
         system_prompt += "\n" + solar_hijri.RULE

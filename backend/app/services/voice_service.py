@@ -2,6 +2,7 @@ import os
 import re
 import logging
 from app.core import netguard
+from app.core import onnx_quiet
 import subprocess
 import sys
 from typing import Optional
@@ -58,8 +59,11 @@ def voice_for_language(language: Optional[str]) -> str:
 def piper_command() -> list:
     """Piper through the Python that runs the engine. The `piper` program of the Docker image is the same module, but
     the engine without Docker has no Scripts folder and its Python is not on PATH."""
-    return [sys.executable, "-m", "piper"]
+    return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper"]
 
+
+MAX_DICTATION_HOURS = 2
+MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (about three hours), and how long that may take
 
 class VoiceService:
     def __init__(self):
@@ -75,6 +79,7 @@ class VoiceService:
             try:
                 # imported here, not at the top: faster_whisper loads ctranslate2 and PyAV (native libraries). If one
                 # of them cannot load (Windows blocked it, a missing runtime), only voice input fails, not the engine.
+                onnx_quiet.quiet()
                 from faster_whisper import WhisperModel
                 try:
                     # the model is on this PC after its first download: then nothing is fetched at all
@@ -93,6 +98,8 @@ class VoiceService:
         """Speech to text. The language is found by the model itself (the "base" model knows about 100 languages);
         a code like "de" (a hint from the user) makes short recordings safer."""
         code = (language or "").lower().split("-")[0] or None
+        from app.services import recordings
+        recordings.check_length(audio_path, MAX_DICTATION_HOURS * 3600, f"The recording is longer than {MAX_DICTATION_HOURS} hours.")
         segments, info = self.model.transcribe(audio_path, beam_size=5, language=code)
         text = " ".join([segment.text for segment in segments])
         return text.strip()
@@ -123,7 +130,7 @@ class VoiceService:
             "--model", model_path,
             "--output_file", output_path,
         ]
-        subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+        subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
 
 
 # EU AI Act, Art. 50(2): synthetic audio is marked as AI-generated in a machine-readable way. A WAV file carries

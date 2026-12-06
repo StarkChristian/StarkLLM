@@ -142,7 +142,10 @@ inside the end-to-end TLS like any other request. The relay service on the home 
 
 ## Running the relay
 
-`relay/` is a small Node service (`npm install`, `node server.js`; `PORT`, `HOST`, `RELAY_DATA`). It must be reachable
+`relay/` is a small Node service (`npm install`, `node server.js`; `PORT`, `HOST`, `RELAY_DATA`,
+`RELAY_PROXIES`, `RELAY_CLIENT_HEADER`). Callers are counted per address: by default the address Cloudflare names
+(`cf-connecting-ip`), only from a proxy on the same PC. Behind another proxy, `RELAY_PROXIES` lists the addresses or networks (CIDR) it
+connects from and `RELAY_CLIENT_HEADER` names the header it sets (or `none`). It must be reachable
 as `wss://relay.starkllm.com` (the address the desktop app names in the pairing code; `STARKLLM_RELAY_URL` overrides it
 for tests). Two ways, both need the owner:
 

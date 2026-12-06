@@ -174,7 +174,8 @@ function pointOf(hit, factor) {
 
 // ── Downloads ── programs and scripts: a warning before the save dialog (like the browsers)
 const RISKY = new Set(['exe', 'msi', 'msix', 'msixbundle', 'appx', 'appxbundle', 'bat', 'cmd', 'com', 'scr', 'pif', 'cpl', 'ps1', 'psm1', 'vbs', 'vbe',
-  'js', 'jse', 'wsf', 'wsh', 'hta', 'jar', 'lnk', 'reg', 'dll', 'sys', 'iso', 'img', 'vhd', 'vhdx', 'application', 'appref-ms', 'url', 'scf', 'inf', 'msp', 'sh']);
+  'js', 'jse', 'wsf', 'wsh', 'hta', 'jar', 'lnk', 'reg', 'dll', 'sys', 'iso', 'img', 'vhd', 'vhdx', 'application', 'appref-ms', 'url', 'scf', 'inf', 'msp', 'sh', 'mcpb', 'dxt', 'msc', 'chm', 'xll', 'xlam', 'settingcontent-ms', 'library-ms', 'search-ms', 'searchconnector-ms', 'py', 'pyw', 'pyz', 'ps1xml',
+  'psd1', 'diagcab', 'diagcfg', 'docm', 'dotm', 'xlsm', 'xltm', 'pptm', 'ppam', 'one', 'theme', 'themepack', 'mst', 'gadget', 'website', 'rdp', 'vhdx', 'wim', 'command', 'dmg', 'pkg']);
 
 function isRiskyFile(name) {
   const m = /\.([a-z0-9-]+)$/i.exec(String(name || '').trim().replace(/[.\s]+$/, ''));
@@ -391,13 +392,22 @@ function createProfile({ dir, account, seal = null, unseal = null, fsx = fs, now
   };
 }
 
+// Which account the window belongs to after the app asked the engine who is signed in. The engine not answering (user
+// '') is not a sign-out: the same session keeps its account, so the window and a running task stay. Another session
+// whose account is not known gets none of the lists ('').
+function accountAfter({ account = '', session = '' }, { user = '', token = '' }) {
+  if (user) return { account: user, session: token };
+  return token && token === session ? { account, session } : { account: '', session: '' };
+}
+
 // The height of the bar above the page: tabs, address bar, the favourites bar when shown, the find row when open.
-const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40 };
-function topHeight({ favouritesBar = false, find = false } = {}) {
-  return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0);
+// local: the strip of a tab that shows a local tool the user allowed ("Local tool allowed: …")
+const HEIGHTS = { tabs: 36, toolbar: 44, favourites: 30, find: 40, local: 28 };
+function topHeight({ favouritesBar = false, find = false, local = false } = {}) {
+  return HEIGHTS.tabs + HEIGHTS.toolbar + (favouritesBar ? HEIGHTS.favourites : 0) + (find ? HEIGHTS.find : 0) + (local ? HEIGHTS.local : 0);
 }
 
 module.exports = {
   MAX_TABS, MAX_FAVOURITES, MAX_HISTORY, MAX_DOWNLOADS, ZOOM_STEPS, HEIGHTS,
-  isWeb, cleanUrl, createTabs, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight,
+  isWeb, cleanUrl, createTabs, linkTarget, shortcutOf, zoomStep, pointOf, isRiskyFile, safeFileName, downloadRule, createProfile, profileFile, normalize, topHeight, accountAfter,
 };
