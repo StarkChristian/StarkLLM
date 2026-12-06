@@ -12,3 +12,6 @@
   padding: 3px 9px; font-size: 0.8rem; cursor: pointer;
 }
 .open:hover { background: var(--bg-hover); }
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.open:disabled { opacity: 0.6; cursor: default; }
+.failure { color: var(--danger-text, var(--danger)); overflow-wrap: anywhere; }

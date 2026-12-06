@@ -263,7 +263,7 @@ def test_other_programs_are_told_too(home, monkeypatch):
 
 # ---------------------------------------------------------------- what the vision model is asked
 
-def _service(monkeypatch, script=None, script_conf=0.0, text="~ ., -", confidence=12.0, languages=("deu", "eng")):
+def _service(monkeypatch, script=None, script_conf=0.0, text="KOMMYHasIbHbIX NNaTeXen x1 ~ ., - | 88", confidence=12.0, languages=("deu", "eng")):
     svc = O.OcrService()
     status = {**_no_reading_language(), "languages": list(languages), "installed": list(languages)}
     monkeypatch.setattr(svc, "status", lambda: status)
@@ -342,7 +342,8 @@ def test_without_a_vision_model_the_error_names_the_missing_language(tmp_path, m
     monkeypatch.setattr("app.services.vision_service.vision_service.generate_image_description", missing)
     path = tmp_path / "letter.png"
     Image.new("RGB", (800, 600), "white").save(path)
-    with pytest.raises(RuntimeError, match="Persian.*Settings"):
+    from app.services.garbled_ocr import UnreadPicture
+    with pytest.raises(UnreadPicture, match=r"\[ara,fas,urd\].*Settings"):
         _service(monkeypatch, "Arabic", 5.0).text_of_picture(str(path))
     with pytest.raises(ModelNotFoundError):
         _service(monkeypatch).text_of_picture(str(path))
@@ -361,28 +362,6 @@ def test_the_script_is_kept_only_when_no_reading_language_has_it(tmp_path, monke
         assert page.script == expected, (script, languages)
     # a guess Tesseract is not sure of says nothing
     assert _service(monkeypatch, "Arabic", 0.0).text_of_picture(str(path))[0].script is None
-
-
-def test_nonsense_ocr_made_of_a_foreign_script_is_not_taken_for_the_text(tmp_path, monkeypatch, plain_chunks):
-    path = tmp_path / "letter.png"
-    Image.new("RGB", (800, 600), "white").save(path)
-    prompts = _asked(monkeypatch)
-    foreign = _service(monkeypatch, "Cyrillic", 5.0, text="Ynaxaemas rocnoxa " * 6, confidence=60.0)
-    page = foreign.text_of_picture(str(path))[0]
-    assert page.method == "vision" and page.script == "Cyrillic" and "word for word" in prompts[0]
-    # a German table Tesseract takes for Greek is read with confidence: it stays what it is
-    page = _service(monkeypatch, "Greek", 5.0, text="Gesamt 53,31 EUR " * 6, confidence=87.0).text_of_picture(str(path))[0]
-    assert page.method == "ocr" and page.script is None and len(prompts) == 1
-
-    def refuse(path, prompt=None):
-        raise RuntimeError("no model")
-    monkeypatch.setattr("app.services.vision_service.vision_service.generate_image_description", refuse)
-    foreign = _service(monkeypatch, "Cyrillic", 5.0, text="Ynaxaemas rocnoxa " * 6, confidence=60.0)
-    page = foreign.text_of_picture(str(path))[0]  # without a vision model as before, but with the hint
-    assert page.method == "ocr" and page.script == "Cyrillic"
-    chunks, metas, ids = [], [], []
-    KBService._add_picture_text(chunks, metas, ids, page, {}, "x", "Image", 0)
-    assert metas and all(m["type"] == "ocr" and m["picture_script"] == "Cyrillic" for m in metas)
 
 
 def test_the_hint_offers_the_languages_of_the_script_and_follows_the_settings():

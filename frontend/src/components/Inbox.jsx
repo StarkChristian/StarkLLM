@@ -228,7 +228,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
           <p className={styles.scamNote}>{t('No reply letter: this letter shows signs of a scam. Contact the sender only through an address or phone number you already know.')}</p>
         )}
 
-        <PictureNote doc={doc} onOpenSettings={onViewChange ? () => onViewChange('settings') : null} />
+        <PictureNote doc={doc} token={token} onOpenSettings={onViewChange ? () => onViewChange('settings') : null} />
 
         <dl className={styles.facts}>
           {f.type && (<><dt>{t('Kind')}</dt><dd>{factLink(doc, f.type, TYPE_LABEL[f.type.value] || f.type.value)}</dd></>)}

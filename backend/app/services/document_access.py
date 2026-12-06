@@ -116,10 +116,10 @@ def prepare(user_id: int, question: str) -> Dict:
     lang = language_of(question)
     today = date.today()
     from app.services import untrusted
-    context = untrusted.data_block("\n\n".join(f"[Document: {one_line(p['file'])}, {one_line(p['where'])}]\n"
-                                                + (f"{picture_text.MODEL_NOTE}\n" if p.get("read_by_model") else "")
-                                                + solar_hijri.annotate(p["text"], letter_date(p["text"])) for p in passages)
-                                    or "No passages found.")
+    context = untrusted.data_block("\n\n".join(
+        f"[Document: {one_line(p['file'])}, {one_line(p['where'])}]\n"
+        + (f"{picture_text.MODEL_NOTE}\n" if p.get("read_by_model") else "")
+        + solar_hijri.annotate(p["text"], letter_date(p["text"])) for p in passages) or "No passages found.")
     system = (
         "You are StarkLLM, a private assistant for the user's letters and documents, answering a request from another "
         f"program on the user's PC. Today is {today:%A, %d %B %Y} ({today.isoformat()}).\n"
