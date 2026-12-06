@@ -73,6 +73,11 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   // the chosen folder is added by the desktop app, with the session of the window
   addWatchFolder: (session, folder) => ipcRenderer.invoke('watch:add', String(session || ''), folder && typeof folder === 'object' ? JSON.parse(JSON.stringify(folder)) : {}),
   watchChosenOnly: () => ipcRenderer.invoke('watch:chosen-only'),
+  // Settings > Notes apps: the vault folder dialog, and adding the chosen vault with the session of the window
+  notes: {
+    chooseVault: () => ipcRenderer.invoke('notes:choose-vault'),
+    addVault: (session, folder) => ipcRenderer.invoke('notes:add-vault', String(session || ''), String(folder || '')),
+  },
   // the login page: a new account
   registerAccount: (username, password) => ipcRenderer.invoke('auth:register', String(username || ''), String(password || '')),
   // "Record a meeting": the sound of this PC (an online call) can be recorded too, on Windows (loopback)

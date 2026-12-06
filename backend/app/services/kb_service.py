@@ -63,6 +63,34 @@ SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".epub", ".pptx", ".png", ".jpg", ".jpe
 
 
 
+NOTE_EXTENSIONS = {".md"}
+
+
+def folder_extensions(db, folder_id) -> set:
+    """What a knowledge base folder takes: a notes app's vault (services/note_vaults.py) only its Markdown notes."""
+    from app.db.models import NoteVault
+    try:
+        if db.query(NoteVault.id).filter(NoteVault.kb_folder_id == folder_id).first() is not None:
+            return NOTE_EXTENSIONS
+    except Exception:
+        pass
+    return SUPPORTED_EXTENSIONS
+
+
+def note_metadata(db, folder_id, file_name: str, text: str) -> dict:
+    """The [[links]] and #tags of a note in a vault, for the passages of the note; {} for other files."""
+    from app.db.models import NoteVault
+    from app.services import note_vaults
+    try:
+        row = db.query(NoteVault).filter(NoteVault.kb_folder_id == folder_id).first()
+    except Exception:
+        return {}
+    if row is None or row.kind not in note_vaults.VAULT_KINDS:
+        return {}
+    parsed = note_vaults.VAULT_KINDS[row.kind].parse(text, file_name)
+    return {"note_kind": row.kind, **parsed.metadata()}
+
+
 def missing_folder_message(folder_id, folder_path) -> str:
     """What the knowledge base watcher logs when a watched folder cannot be found."""
     if os.path.exists("/.dockerenv"):
@@ -180,6 +208,7 @@ class KBService:
                 raise FileNotFoundError(f"Physical folder path '{folder_path_str}' does not exist on disk")
 
             new_documents = []
+            extensions = folder_extensions(db, folder_id)
 
             # Recursively walk the directory
             for root, dirs, files in os.walk(folder_path_str):
@@ -188,7 +217,7 @@ class KBService:
                 
                 for file in files:
                     ext = os.path.splitext(file)[1].lower()
-                    if ext in SUPPORTED_EXTENSIONS:
+                    if ext in extensions:
                         abs_filepath = os.path.abspath(os.path.join(root, file))
                         
                         # Check if this document already exists in the database under this folder
@@ -341,12 +370,13 @@ class KBService:
             # 2. Walk directory to find current files. A subfolder that cannot be read right now (a network drive, a
             # sync program, permissions) is not a deleted one: then nothing is removed in this run.
             unreadable = []
+            extensions = folder_extensions(db, folder_id)
             for root, dirs, files in os.walk(folder_path_str, onerror=unreadable.append):
                 dirs[:] = [d for d in dirs if not d.startswith('.')]
                 
                 for file in files:
                     ext = os.path.splitext(file)[1].lower()
-                    if ext in SUPPORTED_EXTENSIONS:
+                    if ext in extensions:
                         abs_filepath = os.path.abspath(os.path.join(root, file))
                         # taken off the list first: the folder lists the file, so it is there, also if its details
                         # cannot be read now
@@ -766,6 +796,7 @@ class KBService:
                     with open(file_path, "r", encoding="utf-8-sig", errors="ignore") as f:
                         text = f.read()
                 text_chunks = rag_service._semantic_chunk_text(text)
+                note_meta = note_metadata(db, doc.folder_id, doc.file_name, text) if file_type == "md" else {}
                 txt_chunk_count = 0
                 for c in text_chunks:
                     if c.strip():
@@ -779,7 +810,8 @@ class KBService:
                             "file_name": doc.file_name,
                             "file_path": file_path,
                             "chunk_index": txt_chunk_count,
-                            "locator": f"Chunk {txt_chunk_count}"
+                            "locator": f"Chunk {txt_chunk_count}",
+                            **note_meta,
                         })
                         ids.append(f"kb_doc_{document_id}_{file_prefix}_c{txt_chunk_count}")
 
