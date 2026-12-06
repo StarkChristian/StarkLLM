@@ -100,7 +100,7 @@ private struct QuestionView: View {
     }
 }
 
-private struct AnswerView: View {
+struct AnswerView: View {
     let line: ChatLine
     @State private var copied = false
 
@@ -161,7 +161,13 @@ private struct AnswerView: View {
         case .vision: String(localized: "src_vision")
         case nil: nil
         }
-        let detail = [place, how].compactMap { $0 }.joined(separator: ", ")
+        // the language's own list separator (the Arabic comma in Arabic and Persian)
+        let detail = switch (place, how) {
+        case let (place?, how?): L.format("src_detail", place, how)
+        case let (place?, nil): place
+        case let (nil, how?): how
+        case (nil, nil): ""
+        }
         return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
     }
 }
@@ -204,7 +210,8 @@ struct InputBar: View {
     let answering: Bool
     let send: () -> Void
     let stop: () -> Void
-    @State private var dictation = DictationModel()
+    /// given only to draw the bar with a dictation under way
+    @State var dictation = DictationModel()
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
     // not private: a private property would make the memberwise initializer private on older compilers
@@ -222,6 +229,7 @@ struct InputBar: View {
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
             }
+            if let offer = dictation.offer { languageOffer(offer) }
             field
         }
         .alert("permission_title", isPresented: $dictation.denied) {
@@ -247,10 +255,52 @@ struct InputBar: View {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {
-                round("arrow.up", label: "send", action: send)
+                round("arrow.up", label: "send", action: sendNow)
             }
         }
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+    }
+
+    /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
+    private func sendNow() {
+        let question = text
+        send()
+        if text != question { dictation.sent(question, pc: pc) }
+    }
+
+    /// "Written down as English." with "Change to German" and "Keep"
+    private func languageOffer(_ offer: Transcription) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            // side by side while they fit, else one under the other, each read in full
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { offerButtons(offer) }
+                VStack(alignment: .leading, spacing: 8) { offerButtons(offer) }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+            .disabled(dictation.changing)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    @ViewBuilder private func offerButtons(_ offer: Transcription) -> some View {
+        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+            Button {
+                dictation.change(to: code, pc: pc) { before, after in
+                    text = Transcription.replaced(in: text, before: before, after: after)
+                }
+            } label: {
+                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Button {
+            dictation.keep()
+        } label: {
+            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
