@@ -942,7 +942,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun changeAppLock(on: Boolean, confirm: (onOk: () -> Unit) -> Unit) = confirm { setAppLock(on) }
 
-    private fun setAppLock(on: Boolean) {
+    // internal: the tests switch it without the confirmation
+    internal fun setAppLock(on: Boolean) {
         prefs.appLock = on
         _state.update { it.copy(appLock = on) }
         DeadlinesWidget.update(getApplication())      // the widget shows only a count while the lock is on

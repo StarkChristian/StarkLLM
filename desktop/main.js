@@ -1,5 +1,5 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
-const { app, BrowserWindow, Tray, Menu, nativeImage, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
 const fs = require('fs');
 const path = require('path');
@@ -159,6 +159,11 @@ function initApp() {
     if (tray) tray.setToolTip(t('StarkLLM — Local AI Desktop'));
     refreshTrayMenu();
     refreshMacMenu();
+    try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
+  });
+  // ... and which calendar for dates (Settings > Language & Locale): the history of the browser window
+  ipcMain.on('desktop:set-calendar', (event, calendar) => {
+    if (!fromAppPage(event) || !i18n.setCalendar(calendar)) return;
     try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
   });
   // Settings > About in the web UI (only the app's own page may ask)
@@ -923,17 +928,27 @@ function retryConnection() {
   }
 }
 
+// The brand violet knot is too dark on a dark taskbar (2.8:1 on #1f1f1f); there the tray takes the light violet
+// variant (tray-dark.ico, #b78cff, made by scripts/small_icon.py), on a light taskbar the app icon.
+function winTrayIcon() {
+  return nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ? 'tray-dark.ico' : 'icon.ico';
+}
+
 function createTray() {
   try {
     // macOS: a template image (black with transparency), drawn in the colour of the menu bar
     const mac = process.platform === 'darwin';
-    const iconPath = path.join(__dirname, 'assets', mac ? 'trayTemplate.png' : 'icon.ico');
+    const iconPath = path.join(__dirname, 'assets', mac ? 'trayTemplate.png' : winTrayIcon());
     let trayIcon = nativeImage.createFromPath(iconPath);
     if (trayIcon.isEmpty()) {
       // tray.png is the hinted 16 px mark; Electron takes tray@2x.png (32 px) on 200 % displays
       trayIcon = nativeImage.createFromPath(path.join(__dirname, 'assets', 'tray.png'));
     }
     tray = new Tray(trayIcon);
+    // Windows: follow the taskbar when it switches between dark and light
+    if (process.platform === 'win32') nativeTheme.on('updated', () => {
+      if (tray && !tray.isDestroyed()) tray.setImage(nativeImage.createFromPath(path.join(__dirname, 'assets', winTrayIcon())));
+    });
 
     tray.setToolTip(t('StarkLLM — Local AI Desktop'));
     refreshTrayMenu();
