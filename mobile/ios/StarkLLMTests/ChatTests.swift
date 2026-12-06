@@ -194,10 +194,22 @@ final class FakeChat: ChatService, @unchecked Sendable {
             return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
         }
     }
-    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
         if let askFails { throw APIError(askFails) }
-        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(language ?? "") \(audio.count)") }
-        return transcript
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(audio.count)") }
+        return heard ?? Transcription(text: transcript)
+    }
+    /// what `transcribe` answers instead of `transcript`
+    var heard: Transcription?
+    var again: Result<Transcription, APIError> = .success(Transcription(text: "wie viel", language: "de", id: "r1"))
+    private var _dictationCalls: [String] = []
+    var dictationCalls: [String] { lock.withLock { _dictationCalls } }
+    func transcribeAgain(id: String, language: String) async throws -> Transcription {
+        lock.withLock { _dictationCalls.append("again \(id) \(language)") }
+        return try again.get()
+    }
+    func dictationDone(id: String, kept: Bool) async throws {
+        lock.withLock { _dictationCalls.append("done \(id) \(kept)") }
     }
     func pcStatus() async throws -> PCStatus {
         if let statusFails { throw APIError(statusFails) }
