@@ -76,7 +76,7 @@ struct DeadlinesWidgetView: View {
                         if item.urgent { Circle().fill(.red).frame(width: 6, height: 6).accessibilityHidden(true) }
                         Text(verbatim: Dates.show(item.date, calendar: .of(calendar))).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    Text(verbatim: item.what).font(.caption2).foregroundStyle(Brand.quiet).lineLimit(1)
+                    Text(verbatim: item.what).font(.caption2).foregroundStyle(Brand.quiet).lineLimit(2)
                 }
                 // not readable while the device is locked, when the user hides sensitive content there
                 .privacySensitive()

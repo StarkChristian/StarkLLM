@@ -229,6 +229,8 @@ class FakeChat: ChatService, @unchecked Sendable {
     var statusFails: Problem?
     var homeFails = false
     var messages: [SessionMessage]?
+    /// what an answer streams in
+    var pieces: [String]?
     var deadlineList = #"{"deadlines":[{"key":"a","date":"2026-12-15","state":"soon","days":3}]}"#
     /// the PC takes the request and says nothing
     var silent: Set<String> = []
@@ -348,11 +350,11 @@ class FakeChat: ChatService, @unchecked Sendable {
         if let askFails { throw APIError(askFails) }
         if mode == .hangBefore { try await Task.sleep(for: .milliseconds(150)) }
         onChat(42)
-        onText("52")
+        if let pieces { for p in pieces { onText(p) } } else { onText("52") }
         if mode == .hangBefore { try await Task.sleep(for: .seconds(60)) }
         if mode == .hang { try await Task.sleep(for: .seconds(60)) }
         if mode == .cutOff { throw APIError(.unreachable) }
-        onText("52 euros")
+        if pieces == nil { onText("52 euros") }
         return 42
     }
 }

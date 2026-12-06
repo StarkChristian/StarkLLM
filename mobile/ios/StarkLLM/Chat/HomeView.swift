@@ -92,7 +92,7 @@ struct HomeView: View {
                         ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
                     }
                 } label: {
-                    Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 32)
+                    Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 44)
                 }
                 .accessibilityLabel(Text("workspaces"))
                 .accessibilityValue(Text(verbatim: current.name))

@@ -26,6 +26,7 @@ struct PairingView: View {
                         .frame(maxWidth: .infinity, minHeight: space.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                .modifier(ButtonShape())
             }
                 // the result is not "scan"; and beside its button it must not be cut
                 .navigationTitle(Text(model.state == .idle ? "scan_button" : "pair_button"))
@@ -67,7 +68,7 @@ struct PairingView: View {
                     Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
                 }
                 PhotosPicker(selection: $picked, matching: .images) {
-                    Label("choose_qr_picture", systemImage: "photo")
+                    Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
                 }
                 .buttonStyle(.bordered)
             }
