@@ -9,6 +9,7 @@ import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentHealthModal from './DocumentHealthModal';
+import PictureNote from './PictureNote';
 import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
@@ -111,6 +112,7 @@ export default function DocumentManager({
   onDeleteDocument,
   onUpload,
   onDocumentsChanged,
+  onOpenSettings = null,
   token 
 }) {
   const toast = useToast();
@@ -120,6 +122,7 @@ export default function DocumentManager({
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [previewText, setPreviewText] = useState("");
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const [picture, setPicture] = useState(null); // { id, read_by_model, reading_hint } of the selected document
   
   // State for actions
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
@@ -328,7 +331,19 @@ export default function DocumentManager({
     }
   }, [documents]);
 
+  // pages an AI model read, and the language that is missing for a picture (engine: services/picture_text.py)
+  const fetchPicture = async (docId) => {
+    setPicture(null);
+    try {
+      const res = await fetch(`/api/v1/documents/${workspaceId}/documents/${docId}/facts`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) setPicture(await res.json());
+    } catch (_) { /* the preview says what is wrong */ }
+  };
+
   const fetchPreview = async (docId) => {
+    fetchPicture(docId);
     setLoadingPreview(true);
     setPreviewText("");
     try {
@@ -951,6 +966,10 @@ export default function DocumentManager({
                     </div>
                   </div>
                 </div>
+
+                {selectedDoc.status === 'indexed' && picture?.id === selectedDoc.id && (
+                  <PictureNote doc={picture} onOpenSettings={onOpenSettings} />
+                )}
 
                 {/* Text Preview Card */}
                 {selectedDoc.status === 'indexed' && (

@@ -93,13 +93,13 @@ export default function DocumentWarnings({ warnings }) {
       {serious.length > 0 && (
         <div className={styles.docWarning} role="alert">
           <ShieldAlert size={16} className={styles.docWarningIcon} />
-          <div>{serious.map((w, i) => <p key={i}>{message(w)}</p>)}</div>
+          <div>{serious.map((w, i) => <p key={i}>{message(w)}{w.read_by_model ? ` ${t('An AI model read this from a picture and may be wrong: check the letter itself.')}` : ''}</p>)}</div>
         </div>
       )}
       {cautions.length > 0 && (
         <div className={styles.docNotice} role="note">
           <ShieldAlert size={16} className={styles.docNoticeIcon} />
-          <div>{cautions.map((w, i) => <p key={i}>{cautionMessage(w)}</p>)}</div>
+          <div>{cautions.map((w, i) => <p key={i}>{cautionMessage(w)}{w.read_by_model ? ` ${t('An AI model read this from a picture and may be wrong: check the letter itself.')}` : ''}</p>)}</div>
         </div>
       )}
       {notes.length > 0 && (

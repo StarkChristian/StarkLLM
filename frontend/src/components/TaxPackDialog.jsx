@@ -9,6 +9,7 @@ import {
   MIN_PASSWORD, CATEGORY_IDS, defaultYear, yearChoices, effectiveRows, overridesFrom, passwordProblem, counts,
   nameFromDisposition, saveZip, bestYear, isSingular, billNote,
 } from '../utils/taxPack';
+import { NotInThisList } from './PictureNote';
 import styles from './TaxPackDialog.module.css';
 
 // Inbox > "Export for my tax advisor" (StarkLLM 2.8, option 11): one year's financial letters and receipts as a ZIP,
@@ -188,6 +189,8 @@ export default function TaxPackDialog({ token, onClose }) {
             <input type="checkbox" checked={suggest} onChange={(e) => setSuggest(e.target.checked)} />
             {' '}{t('Let the local AI model suggest a category for documents the rules could not sort (optional, slower)')}
           </label>
+
+          {!loading && <NotInThisList files={data?.read_by_model} />}
 
           {loading ? (
             <p className={styles.note}>{t('Reading your documents…')}</p>
