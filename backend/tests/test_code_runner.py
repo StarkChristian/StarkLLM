@@ -77,8 +77,8 @@ def test_a_file_that_grows_without_end_is_stopped():
     assert "written" not in r["stdout"]
 
 
-@pytest.mark.skipif(os.name != "posix", reason="memory limit uses resource.setrlimit")
-@pytest.mark.skipif(sys.platform == "darwin", reason="macOS does not enforce RLIMIT_AS: one reason why the runner is off there")
+@pytest.mark.skipif(os.name != "posix" or sys.platform == "darwin",
+                    reason="the memory limit uses RLIMIT_AS, which macOS does not enforce; the code runner is off there")
 def test_memory_hog_is_stopped():
     r = run("x = bytearray(2 * 1024 * 1024 * 1024)\nprint(len(x))")
     assert r["exit_code"] != 0 and "2147483648" not in r["stdout"]

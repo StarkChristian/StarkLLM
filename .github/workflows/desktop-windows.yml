@@ -12,6 +12,11 @@ on:
     paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
   workflow_dispatch:
 
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-and-smoke-test:
     runs-on: windows-latest
@@ -22,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
 
       - name: Install
         working-directory: desktop

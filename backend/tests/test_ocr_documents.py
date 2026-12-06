@@ -33,13 +33,25 @@ LETTER = [
 ]
 
 
+# A plain sans-serif font with German letters, the same kind on every system the tests run on. Pillow's built-in
+# default font is not used: its thin letters are read differently, so the tests failed on a Mac for no fault of the
+# OCR. STARKLLM_TEST_FONT names another font file.
+FONTS = (
+    os.environ.get("STARKLLM_TEST_FONT", ""),
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/System/Library/Fonts/Helvetica.ttc",
+    os.path.join(os.environ.get("WINDIR", "C:\\Windows"), "Fonts", "arial.ttf"),
+)
+
+
 def _font(size):
-    # Pillow's own fallback font is no letter font: its "ü" and "§" are read as "&" and "X" on Linux too
-    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
-                 "/System/Library/Fonts/Supplemental/Arial.ttf"):
-        if os.path.exists(path):
+    for path in FONTS:
+        if path and os.path.exists(path):
             return ImageFont.truetype(path, size)
-    return ImageFont.load_default(size=size)
+    pytest.skip("no test font found (DejaVu Sans, Liberation Sans or Arial); set STARKLLM_TEST_FONT to a .ttf file")
 
 
 def letter_image(width=1700, height=2200, size=34, background=255):

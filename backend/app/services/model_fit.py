@@ -180,6 +180,18 @@ def _clean(raw: dict) -> dict:
     }
 
 
+MEMINFO = "/proc/meminfo"
+
+
+def _mac_memory():
+    """Total memory of a Mac in bytes (sysctl hw.memsize), or 0. macOS has no /proc/meminfo."""
+    try:
+        out = subprocess.run(["/usr/sbin/sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=5)
+        return int(out.stdout.strip()) if out.returncode == 0 else 0
+    except Exception:
+        return 0
+
+
 def _memory():
     """(total, free) memory of the machine the engine runs on, or (0, None)."""
     if os.name == "nt":
@@ -207,13 +219,14 @@ def _memory():
             return 0, None
     try:
         info = {}
-        with open("/proc/meminfo", encoding="utf-8") as f:
+        with open(MEMINFO, encoding="utf-8") as f:
             for line in f:
                 key, _, rest = line.partition(":")
                 info[key] = int(rest.split()[0]) * 1024
         return info.get("MemTotal", 0), info.get("MemAvailable")
     except Exception:
-        return 0, None
+        # a Mac without the desktop app's hardware.json: the total is enough to say whether a model fits
+        return (_mac_memory(), None) if platform.system() == "Darwin" else (0, None)
 
 
 def parse_nvidia_smi(text: str) -> list:
