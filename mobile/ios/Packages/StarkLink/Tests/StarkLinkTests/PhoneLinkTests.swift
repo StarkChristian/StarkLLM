@@ -105,6 +105,18 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    @Test func moreHeadersAreAskedForEachRequest() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let values = Recorder()
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN",
+                                 moreHeaders: { values.values.last.map { [("X-StarkLLM-Calendar", $0)] } ?? [] })
+        _ = try await link.hello()
+        values.add("gregory")
+        _ = try await link.hello()
+        #expect(pc.requests.map { $0.headers.first(name: "X-StarkLLM-Calendar") } == [nil, "gregory"])
+    }
+
     @Test func theStatusAndAnAction() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
