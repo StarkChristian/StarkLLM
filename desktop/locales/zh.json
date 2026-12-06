@@ -32,6 +32,8 @@
   "You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.": "您当前的版本是 {current}。StarkLLM 现在可以下载并安装新版本；下载期间您可以继续工作。您的对话和文档会保留，并且会先备份数据库。",
   "Download and install": "下载并安装",
   "The update could not be downloaded.": "无法下载更新。",
+  "The database could not be backed up, so the update was not installed.": "无法备份数据库，因此未安装更新。",
+  "{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with \"Check for updates\".": "{error}\n\nStarkLLM 继续以 {current} 版本运行；您的聊天和文档没有变化。请确认磁盘有足够的可用空间，然后通过“检查更新”重试。",
   "{error}\n\nYou can install it from the download page instead.": "{error}\n\n您可以改为从下载页面安装。",
   "Close": "关闭",
   "StarkLLM {version} is ready to install.": "StarkLLM {version} 已准备好安装。",

@@ -32,6 +32,8 @@
   "You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.": "نسخهٔ شما {current} است. StarkLLM می‌تواند همین حالا آن را دانلود و نصب کند؛ در حین دانلود می‌توانید به کارتان ادامه دهید. گفتگوها و اسناد شما باقی می‌مانند و پیش از آن از پایگاه داده پشتیبان‌گیری می‌شود.",
   "Download and install": "دانلود و نصب",
   "The update could not be downloaded.": "به‌روزرسانی دانلود نشد.",
+  "The database could not be backed up, so the update was not installed.": "از پایگاه داده نسخهٔ پشتیبان گرفته نشد؛ به همین دلیل به‌روزرسانی نصب نشد.",
+  "{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with \"Check for updates\".": "{error}\n\nStarkLLM با نسخهٔ {current} به کار خود ادامه می‌دهد؛ گفتگوها و سندهای شما تغییری نکرده‌اند. مطمئن شوید فضای خالی کافی روی دیسک هست، سپس از «بررسی به‌روزرسانی‌ها» دوباره امتحان کنید.",
   "{error}\n\nYou can install it from the download page instead.": "{error}\n\nمی‌توانید به‌جای آن، از صفحهٔ دانلود نصبش کنید.",
   "Close": "بستن",
   "StarkLLM {version} is ready to install.": "StarkLLM {version} آمادهٔ نصب است.",

@@ -44,6 +44,7 @@ function clip(text) {
 }
 
 const MAX_WAITING = 4; // questions that wait for the one that is open
+const WATCH_MS = 250; // how often an open dialog checks that its question still matters
 
 class BusyError extends Error {
   constructor() {
@@ -63,13 +64,41 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
   function ask(question, wanted = () => true) {
     if (waiting > MAX_WAITING) return Promise.reject(new BusyError());
     waiting += 1;
-    const answer = last.then(() => (wanted() ? show(question) : false)).finally(() => { waiting -= 1; });
+    const answer = last.then(() => (wanted() ? show(question, wanted) : false)).finally(() => { waiting -= 1; });
     last = answer.catch(() => {});
     return answer;
   }
 
+  // The window comes to the front first: a dialog behind other windows looked like a click that did nothing (2.8.0-p1).
+  function front(win) {
+    if (!win || win.isDestroyed()) return;
+    try {
+      if (win.isMinimized()) win.restore();
+      if (!win.isVisible()) win.show();
+      win.focus();
+      if (win.flashFrame) win.flashFrame(true);
+    } catch (e) { /* the window is closing */ }
+  }
+
+  // One message box. It is closed (a no) when its question no longer matters, for example when its task was stopped:
+  // an open dialog nobody waits for would hold up every later question.
+  async function box(win, opts, wanted) {
+    const stop = new AbortController();
+    const watch = setInterval(() => { if (!wanted()) stop.abort(); }, WATCH_MS);
+    const closed = new Promise((resolve) => stop.signal.addEventListener('abort', () => resolve({ response: opts.cancelId, checkboxChecked: false })));
+    front(win);
+    try {
+      const withSignal = { ...opts, signal: stop.signal };
+      const shown = win && !win.isDestroyed() ? dialog.showMessageBox(win, withSignal) : dialog.showMessageBox(withSignal);
+      return await Promise.race([shown, closed]);
+    } finally {
+      clearInterval(watch);
+      try { if (win && !win.isDestroyed() && win.flashFrame) win.flashFrame(false); } catch (e) { /* closing */ }
+    }
+  }
+
   // { message, intro, body, button, warning, checkbox } -> true (yes) or false
-  async function show({ message, intro = '', body = '', button, warning = '', checkbox = '' }) {
+  async function show({ message, intro = '', body = '', button, warning = '', checkbox = '' }, wanted = () => true) {
     const full = plain(body);
     const { shown, rest } = clip(full);
     const more = rest > 0 && showText;
@@ -82,7 +111,8 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
         defaultId: 1, cancelId: 1, // Enter and Escape mean no
         ...(checkbox ? { checkboxLabel: checkbox, checkboxChecked: false } : {})
       };
-      const r = win && !win.isDestroyed() ? await dialog.showMessageBox(win, opts) : await dialog.showMessageBox(opts);
+      const r = await box(win, opts, wanted);
+      if (!wanted()) return false;
       if (r.response === 2 && more) {
         if (await showText(full, message) === true) continue;
         const failed = { type: 'error', title: 'StarkLLM', message, detail: t('The text could not be shown in full, so the answer is no.'), buttons: ['OK'], noLink: true };

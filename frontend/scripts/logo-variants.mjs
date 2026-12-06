@@ -14,7 +14,10 @@ import { fileURLToPath } from 'node:url';
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
-export const LIGHT_EDGE = '#ece2ff';   // on dark themes
+// On dark themes a saturated violet, not a near-white: a white line along every band edge and around the holes read as
+// a halo on the MSI (dark themes, 40 px sidebar and 104 px start screen). #9a3cff is still 3.3:1 or more on the dark
+// grounds, and looks like the rim of the band itself.
+export const LIGHT_EDGE = '#9a3cff';   // on dark themes
 export const DARK_EDGE = '#3d0c8c';    // on light themes (the dark violet of the band)
 
 // edge = how far the line reaches beyond the band, in units of the drawing (312.64 units = the width of the picture):
