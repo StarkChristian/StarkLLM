@@ -18,11 +18,11 @@ test('every text of the guide is translated into every language, with the same p
   }
 });
 
-test('Persian says «رایانه» for PC, never with a joining mark', () => {
+test('Persian says «\u0631\u0627\u06cc\u0627\u0646\u0647» for PC, never with a joining mark', () => {
   const fa = JSON.parse(readFileSync(new URL('../src/i18n/fa.json', import.meta.url), 'utf8'));
   const texts = keys.map((k) => fa[k]);
-  assert.ok(texts.some((x) => x.includes('رایانه')));
-  for (const x of texts) assert.ok(!x.includes('رایانهٔ') && !x.includes('رایانه‌ی'), x);
+  assert.ok(texts.some((x) => x.includes('\u0631\u0627\u06cc\u0627\u0646\u0647')));
+  for (const x of texts) assert.ok(!x.includes('\u0631\u0627\u06cc\u0627\u0646\u0647\u0654') && !x.includes('\u0631\u0627\u06cc\u0627\u0646\u0647\u200c\u06cc'), x);
 });
 
 test('the guide links only to the official n8n documentation and the address of n8n on this PC', () => {
