@@ -21,7 +21,7 @@ struct ChatTests {
         #expect(chat.send())
         #expect(chat.input.isEmpty && chat.isAnswering)
         #expect(chat.lines.map(\.text) == ["How much?", ""])
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(chat.chatID == 42 && chat.title == "Bill")
         #expect(chat.lines.last == ChatLine(role: "assistant", text: "52 euros", sources: FakeChat.sources))
         let sent = try #require(service.asked.first)
@@ -32,7 +32,7 @@ struct ChatTests {
         // the next question belongs to the same chat
         chat.input = "And by when?"
         chat.send()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(service.asked.last?.chatID == 42)
     }
 
@@ -127,7 +127,7 @@ struct ChatTests {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(chat.lines.isEmpty && chat.input == "How much?")
         #expect(pc.notice == String(localized: "error_unreachable_ios"))
     }
@@ -140,7 +140,7 @@ struct ChatTests {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         await until { chat.lines.last == ChatLine(role: "assistant", text: "52", failed: true) }
         #expect(pc.notice == String(localized: "error_unreachable_ios"))
         service.sessionFails = false

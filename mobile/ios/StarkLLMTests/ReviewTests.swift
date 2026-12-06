@@ -56,7 +56,7 @@ struct ReviewTests {
         chat.send()
         await until { !service.asked.isEmpty }
         one.retire()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(two.answering == nil && two.answered.isEmpty && two.recent.isEmpty)
     }
 
@@ -173,7 +173,7 @@ struct ReviewTests {
             await until { chat.lines.last?.text == text }
             chat.stop()
         }
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(chat.lines.last?.text == text)
         #expect(Array((chat.lines.last?.text ?? "").unicodeScalars) == Array(text.unicodeScalars))
     }
@@ -191,7 +191,7 @@ struct ReviewTests {
         try await Task.sleep(for: .milliseconds(100))
         #expect(chat.isAnswering && chat.lines.last?.text == "52" && queue.forPC("f").map(\.id) == ["w"])
         chat.stop()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
     }
 
     @Test func aCellIsReadWithItsColumn() {
