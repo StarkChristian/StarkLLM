@@ -17,6 +17,17 @@ struct DemoChatService: ChatService {
 
         > Please transfer the amount by 15 December.
         """
+    private var full: String { UserDefaults.standard.bool(forKey: "StarkDemoTable") ? answer + table : answer }
+
+    /// `-StarkDemoTable YES`: the answer ends with a table, one row in Persian (escaped: only the catalogs hold Arabic script)
+    let table = """
+
+        | Item | Amount | Due |
+        |:-----|-------:|:---:|
+        | Additional payment | 52.40 EUR | 15.12.2026 |
+        | New monthly amount | 81.00 EUR | from January |
+        | \u{067E}\u{0631}\u{062F}\u{0627}\u{062E}\u{062A} \u{0627}\u{0636}\u{0627}\u{0641}\u{0647} | 52.40 EUR | \u{0628}\u{0647} \u{0632}\u{0648}\u{062F}\u{06CC} |
+        """
 
     func hello() async throws -> Hello { Hello(pcName: "Demo-PC", version: "2.7.0", signedIn: true, level: level, via: "home") }
     func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
@@ -34,7 +45,7 @@ struct DemoChatService: ChatService {
         }
         return ChatSession(chatID: 42, title: "Electricity bill", messages: [
             SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
-            SessionMessage(role: "assistant", content: answer, sources: AnswerSources(
+            SessionMessage(role: "assistant", content: full, sources: AnswerSources(
                 documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
         ])
     }
@@ -102,11 +113,11 @@ struct DemoChatService: ChatService {
         // `-StarkDemoOffline YES`: the PC cannot be reached
         if UserDefaults.standard.bool(forKey: "StarkDemoOffline") { throw APIError(.unreachable) }
         onChat(42)
-        for n in stride(from: 0, through: answer.count, by: 8) {
-            onText(String(answer.prefix(n)))
+        for n in stride(from: 0, through: full.count, by: 8) {
+            onText(String(full.prefix(n)))
             try await Task.sleep(for: .milliseconds(80))
         }
-        onText(answer)
+        onText(full)
         return 42
     }
 }

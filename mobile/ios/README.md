@@ -37,6 +37,10 @@ and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (
     TEST_RUNNER_AUDIT_LANG=fa TEST_RUNNER_AUDIT_SIZE=UICTContentSizeCategoryAccessibilityXXXL TEST_RUNNER_AUDIT_DARK=1 \
       xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=<simulator>"
 
+`AUDIT_ARGS` adds launch arguments, e.g. `TEST_RUNNER_AUDIT_ARGS="-StarkDemoTable YES"` for an answer that ends with a
+table. If the app comes up in the simulator's own language and text size, leave `AUDIT_SIZE` out and set the size on the
+simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra-extra-extra-large` (back with `large`).
+
 ## Share extension
 
 `StarkLLMShare` sends one file or photo from another app to the paired PC (`StarkLLM/Share`). It finds the PCs in the App
