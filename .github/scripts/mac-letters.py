@@ -6,7 +6,8 @@ text, and a PDF with text nobody can see on the page. Run with the Python of the
 import os
 import sys
 
-import pymupdf
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "backend"))
+from tools.pdf_writer import Pdf  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont
 
 out = sys.argv[1]
@@ -24,12 +25,12 @@ img.save(os.path.join(out, "rechnung.png"))
 
 
 def pdf(name, lines, hidden=""):
-    doc = pymupdf.open()
-    page = doc.new_page()
+    doc = Pdf()
+    page = doc.page()
     for i, line in enumerate(lines):
-        page.insert_text((60, 80 + i * 22), line, fontsize=12)
+        page.text(60, 80 + i * 22, line, 12)
     if hidden:
-        page.insert_text((60, 700), hidden, fontsize=12, color=(1, 1, 1))
+        page.text(60, 700, hidden, 12, color=(1, 1, 1))
     doc.save(os.path.join(out, name))
 
 

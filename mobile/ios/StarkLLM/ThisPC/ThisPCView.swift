@@ -18,12 +18,20 @@ struct ThisPCView: View {
             Section {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: pc.pc.pcName).font(.headline)
-                    Text(pc.connectionText).font(.footnote).foregroundStyle(.secondary)
+                    Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                     if let version = [pc.status?.version, pc.hello?.version].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
-                        Text(L.format("pc_version", version)).font(.footnote).foregroundStyle(.secondary)
+                        Text(L.format("pc_version", version)).font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
                 .accessibilityElement(children: .combine)
+                // the privacy switch on the PC is not on "Connected": said plainly, not only as a passing notice
+                if pc.pcOffline {
+                    Label {
+                        Text("pc_offline_detail_ios").fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "wifi.slash").foregroundStyle(Brand.violet)
+                    }
+                }
             }
             Section {
                 row("ai_model", Self.model(pc.engine, loading: pc.busy), image: "cpu")
@@ -33,24 +41,16 @@ struct ThisPCView: View {
                 }
                 row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
             }
-            Section {
-                if pc.canManage {
-                    action("action_backup", name: "backup-now", image: "externaldrive.badge.checkmark") { confirmed("backup-now") }
-                    action("action_offline", name: "go-offline", image: "wifi.slash") { confirmOffline = true }
-                }
-            } header: {
-                Text("actions")
-            } footer: {
-                if !pc.canManage { Text("actions_not_allowed_ios") }
-            }
-            Section("paired_pcs") {
+            // nothing reaches a PC that is fully offline: no actions offered
+            if !pc.pcOffline { actions }
+            Section(quiet: "paired_pcs") {
                 ForEach(pcs) { p in
                     Button { if p.id != pc.pc.id { select(p) } } label: {
                         HStack {
                             VStack(alignment: .leading) {
                                 Text(verbatim: p.pcName).foregroundStyle(Color.primary)
                                 if let address = p.addresses.first {
-                                    Text(verbatim: address).font(.footnote).foregroundStyle(Color.secondary)
+                                    Text(verbatim: address).font(.footnote).foregroundStyle(Brand.quiet)
                                 }
                             }
                             Spacer()
@@ -62,12 +62,19 @@ struct ThisPCView: View {
                 Button("add_pc", systemImage: "plus", action: add)
             }
             Section {
-                Button("unpair_ios", role: .destructive) { confirmUnpair = true }
+                Button(role: .destructive) { confirmUnpair = true } label: { Text("unpair_ios").foregroundStyle(Brand.red) }
             }
         }
+        .labelStyle(RowLabelStyle())
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
-        .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
+        .modifier(TitleSize())
+        .safeAreaInset(edge: .bottom) {
+            // the offline row above says it already
+            if !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) {
+                NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8)
+            }
+        }
         .onAppear { Task { await pc.refreshPC() } }
         .alert("action_offline", isPresented: $confirmOffline) {
             Button("action_offline_go", role: .destructive) { confirmed("go-offline") }
@@ -83,6 +90,19 @@ struct ThisPCView: View {
     }
 
     /// Face ID, Touch ID or the passcode first
+    private var actions: some View {
+        Section {
+            if pc.canManage {
+                action("action_backup", name: "backup-now", image: "externaldrive.badge.checkmark") { confirmed("backup-now") }
+                action("action_offline", name: "go-offline", image: "wifi.slash") { confirmOffline = true }
+            }
+        } header: {
+            QuietText("actions")
+        } footer: {
+            if !pc.canManage { QuietText("actions_not_allowed_ios") }
+        }
+    }
+
     private func confirmed(_ name: String) {
         Task { await pc.runAction(name, check: check) }
     }
@@ -90,7 +110,7 @@ struct ThisPCView: View {
     private func row(_ title: LocalizedStringKey, _ value: String, image: String) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.footnote).foregroundStyle(.secondary)
+                Text(title).font(.footnote).foregroundStyle(Brand.quiet)
                 Text(verbatim: value)
             }
         } icon: {

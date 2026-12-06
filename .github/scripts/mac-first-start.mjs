@@ -8,6 +8,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+// the request of the desktop app, as the app itself makes it (desktop/engine-trust.js)
+const { appRequest } = createRequire(import.meta.url)('../../desktop/engine-trust.js');
 
 const [appPath, letter, expected, out = 'out'] = process.argv.slice(2);
 const userData = path.join(os.homedir(), 'Library', 'Application Support', 'StarkLLM');
@@ -86,7 +89,6 @@ try {
 
   // a scanned letter: OCR, search index, one question with the small model
   const secret = read(path.join(userData, 'secret.key')).trim();
-  const key = crypto.createHmac('sha256', secret).update('starkllm-desktop-session').digest('hex');
   const call = async (method, url, { headers = {}, json, form, seconds = 600 } = {}) => {
     const res = await fetch(api + url, { method, headers: { ...headers, ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: form || (json ? JSON.stringify(json) : undefined), signal: AbortSignal.timeout(seconds * 1000) });
     const body = await res.text();
@@ -95,7 +97,9 @@ try {
   };
   const version = await call('GET', '/api/v1/version');
   if (version.code_runner !== false) fail('the code runner must be off without Docker');
-  const { access_token: token } = await call('POST', '/api/v1/auth/desktop-session', { headers: { 'X-Desktop-Key': key } });
+  const first = await appRequest({ apiUrl: api, secret, path: '/api/v1/auth/desktop-session', timeoutMs: 60000 });
+  if (!first.ok) fail(`POST /api/v1/auth/desktop-session: HTTP ${first.status} ${(await first.text()).slice(0, 300)}`);
+  const { access_token: token } = await first.json();
   const session = { Authorization: `Bearer ${token}` };
   const ws = await call('POST', '/api/v1/workspaces/', { headers: session, json: { name: 'Mac first start' } });
   const form = new FormData();

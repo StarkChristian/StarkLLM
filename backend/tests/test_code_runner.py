@@ -11,6 +11,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.system import ExecuteCodeRequest, check_code, execute_code
 
 
+@pytest.fixture(autouse=True)
+def turned_on(monkeypatch):
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+
+
 def run(code, timeout=5, language="python"):
     return execute_code(ExecuteCodeRequest(code=code, language=language, timeout_seconds=timeout), current_user=None)
 
@@ -51,7 +56,29 @@ def test_endless_loop_is_stopped():
     assert r["exit_code"] != 0
 
 
+def test_off_on_macos_whatever_the_setting_says(monkeypatch):
+    from app.api.system import code_runner_enabled
+
+    for value in ("on", "1", ""):
+        monkeypatch.setenv("STARKLLM_CODE_RUNNER", value)
+        assert code_runner_enabled("darwin") is False
+        assert code_runner_enabled("linux") is (value != "")     # in Docker: only when it was turned on
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+    monkeypatch.setattr("app.api.system.RUNNER_PLATFORM", "darwin")
+    with pytest.raises(HTTPException) as e:
+        run("print(1)")
+    assert e.value.status_code == 403
+
+
 @pytest.mark.skipif(os.name != "posix", reason="memory limit uses resource.setrlimit")
+def test_a_file_that_grows_without_end_is_stopped():
+    # on macOS the refused memory limit used to take this limit and the CPU limit with it
+    r = run("f = open('big', 'wb')\nfor i in range(64):\n    f.write(b'x' * 1024 * 1024)\n    f.flush()\nprint('written')")
+    assert "written" not in r["stdout"]
+
+
+@pytest.mark.skipif(os.name != "posix" or sys.platform == "darwin",
+                    reason="the memory limit uses RLIMIT_AS, which macOS does not enforce; the code runner is off there")
 def test_memory_hog_is_stopped():
     r = run("x = bytearray(2 * 1024 * 1024 * 1024)\nprint(len(x))")
     assert r["exit_code"] != 0 and "2147483648" not in r["stdout"]

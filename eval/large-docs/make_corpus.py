@@ -7,22 +7,18 @@ Three books from Project Gutenberg, pinned by SHA-256, rendered as PDFs with pag
 Next to each PDF, <name>.pages.json holds the text of every page (run.py uses it to check cited pages).
 
     python make_corpus.py [--out corpus]
-
-Needs PyMuPDF (fitz): StarkLLM's own engine Python has it
-(%LOCALAPPDATA%\\Programs\\StarkLLM\\resources\\engine-native\\runtime\\python.exe).
 """
 import argparse
 import hashlib
 import json
 import pathlib
 import re
+import sys
 import textwrap
 import urllib.request
 
-try:
-    import pymupdf as fitz
-except ImportError:  # older PyMuPDF
-    import fitz
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "backend"))
+from tools.pdf_writer import Pdf  # noqa: E402
 
 # www.gutenberg.org itself was down for maintenance on 17 Nov 2026; the files are the same on every mirror
 MIRRORS = ["https://mirrors.xmission.com/gutenberg", "http://aleph.gutenberg.org", "https://gutenberg.pglaf.org"]
@@ -79,29 +75,29 @@ def layout(text):
 
 
 def render(book, lines, out_dir):
-    doc = fitz.open()
+    doc = Pdf()
     pages, page_lines = [], []
     chapter_re = re.compile(book["chapter"])
     toc = {}
     for i in range(0, len(lines), LINES):
         chunk = lines[i:i + LINES]
-        page = doc.new_page(width=595, height=842)
+        page = doc.page()
         y = TOP
         for line in chunk:
             safe = line.encode("cp1252", "replace").decode("cp1252")
             if safe:
-                page.insert_text((LEFT, y), safe, fontsize=SIZE, fontname="helv")
+                page.text(LEFT, y, safe, SIZE)
             if chapter_re.match(line):
                 key = line
                 if book["last_of_each"] or key not in toc:
-                    toc[key] = doc.page_count  # 1-based page number of the heading
+                    toc[key] = len(doc.pages)  # 1-based page number of the heading
             y += LEADING
-        page.insert_text((297 - 10, 842 - 40), str(doc.page_count), fontsize=10, fontname="helv")
+        page.text(297 - 10, 842 - 40, str(len(doc.pages)), 10)
         pages.append("\n".join(chunk))
-    doc.set_metadata({"title": book["title"], "author": book["author"]})
-    doc.set_toc([[1, title, pno] for title, pno in sorted(toc.items(), key=lambda kv: kv[1])])
+    doc.metadata = {"title": book["title"], "author": book["author"]}
+    doc.outline = [(1, title, pno) for title, pno in sorted(toc.items(), key=lambda kv: kv[1])]
     pdf = out_dir / f"{book['name']}.pdf"
-    doc.save(pdf, garbage=3, deflate=True)
+    doc.save(pdf)
     (out_dir / f"{book['name']}.pages.json").write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
     return pdf, len(pages), len(toc)
 

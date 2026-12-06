@@ -14,7 +14,10 @@ import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
+import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
+import { indexingError } from '../utils/indexingError';
+import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 
 /* --- Formatting Helpers --- */
@@ -179,7 +182,7 @@ export default function DocumentManager({
         setActiveConnector(null);
       } else {
         const err = await res.json();
-        toast.error(t('Import failed: {error}', { error: err.detail || t('Could not fetch URL') }));
+        toast.error(t('Import failed: {error}', { error: engineText(err.detail) || t('Could not fetch URL') }));
       }
     } catch (err) {
       console.error("Error ingesting URL:", err);
@@ -894,7 +897,13 @@ export default function DocumentManager({
                     color: '#ef4444',
                     marginBottom: 12,
                   }}>
-                    <strong>{t('Indexing error:')}</strong> {selectedDoc.error_message}
+                    <strong>{t('Indexing error:')}</strong> {indexingError(selectedDoc.error_message)}
+                  </div>
+                )}
+
+                {pagesLeftOut(selectedDoc) && (
+                  <div role="note" style={{ padding: '10px 14px', background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)', borderRadius: '8px', fontSize: '0.8rem', color: 'var(--text-primary)', marginBottom: 12 }}>
+                    {pagesLeftOut(selectedDoc)}
                   </div>
                 )}
 

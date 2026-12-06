@@ -38,10 +38,12 @@ cut, the scam warnings stay, the payments due last go first and the block says s
 named as one bill when their number says so, else as possibly the same.
 """
 import re
+from contextvars import ContextVar
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
 from app.services import bill_identity
+from app.services import untrusted
 from app.services.locale_rules import (
     CURRENCY as _CURRENCY, FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
     jalali_month_length, jalali_month_number, jalali_to_gregorian, normalize_digits,
@@ -119,6 +121,11 @@ def _code(lang: Optional[str]) -> str:
     return (lang or "").lower().replace("_", "-").split("-")[0]
 
 
+# The calendar the user chose for dates (header X-StarkLLM-Calendar, set per request in main.py): "auto" is the one of
+# the language. Only a Persian answer differs: with "gregory" it has no Solar Hijri dates.
+CALENDAR: ContextVar[str] = ContextVar("calendar", default="auto")
+
+
 def format_date(when: date, lang: Optional[str]) -> str:
     """A date the way the answer language writes it: 01.12.2026 (de, tr), 01/12/2026 (es, fr, it, pt, ar),
     2026年12月1日 (zh, ja), 10 \u0622\u0630\u0631 1405 (2026/12/01) (fa: the Solar Hijri date the Persian UI shows, owner's decision
@@ -133,7 +140,7 @@ def format_date(when: date, lang: Optional[str]) -> str:
         return f"{when.year}年{when.month}月{when.day}日"
     if code == "fa":
         gregorian = f"{when.year}/{when.month:02d}/{when.day:02d}"
-        if not JALALI_MONTH_NAMES:
+        if not JALALI_MONTH_NAMES or CALENDAR.get() == "gregory":  # the user's choice in Settings
             return gregorian
         jy, jm, jd = gregorian_to_jalali(when)
         return f"{jd} {JALALI_MONTH_NAMES[jm - 1]} {jy} ({gregorian})"
@@ -486,7 +493,7 @@ def _period_section(today: date, rows: List[Dict], period, lang: Optional[str], 
     for n, x in enumerate(due, 1):
         r, d = x["row"], x["date"]
         when = date.fromisoformat(d["date"])
-        lines.append(f"{n}. file={r['filename']} | sender={r.get('sender') or 'unknown'} | "
+        lines.append(f"{n}. file={untrusted.safe_name(r['filename'])} | sender={untrusted.safe_name(r.get('sender') or 'unknown', 100)} | "
                      f"amount={d.get('amount') or 'see the letter'} | pay_by={format_date(when, lang)} | "
                      f"{_status(d, when, today)}" + (f" | {notes[r['filename']]}" if notes.get(r["filename"]) else ""))
     if not due:
@@ -495,7 +502,7 @@ def _period_section(today: date, rows: List[Dict], period, lang: Optional[str], 
         lines.append("Dates in this period that are NOT payments (never give an amount with them, only amount_to_receive "
                      "as money the user gets; never call them a payment date):")
         for r, d in sorted(other, key=lambda x: x[1]["date"]):
-            lines.append(f"- file={r['filename']} | {_what(d, lang)}"
+            lines.append(f"- file={untrusted.safe_name(r['filename'])} | {_what(d, lang)}"
                          + (f" | amount_to_receive={d['amount']}" if is_incoming_date(d) and d.get("amount") else "")
                          + f" | date={format_date(date.fromisoformat(d['date']), lang)}")
     rule = (f"Your answer must name all {len(due)} payments of this numbered list, one by one, each with its own amount "
@@ -514,7 +521,7 @@ def _period_section(today: date, rows: List[Dict], period, lang: Optional[str], 
 def _replaced_section(replaced: List[Dict]) -> str:
     if not replaced:
         return ""
-    lines = [f"- file={r['filename']} | sender={r.get('sender') or 'unknown'}"
+    lines = [f"- file={untrusted.safe_name(r['filename'])} | sender={untrusted.safe_name(r.get('sender') or 'unknown', 100)}"
              + (f" | void_amount={r['void_amount']}" if r.get("void_amount") else "") for r in replaced]
     return ("REPLACED LETTERS (a later corrected letter of the same sender replaces each of them; it is in the list "
             "above with the valid amount):\n" + "\n".join(lines) + "\n"
@@ -561,7 +568,7 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
     recent = today - timedelta(days=14)
     entries = []  # (what is cut first has the highest rank, the line); scams are never cut
     for r in sorted(rows, key=lambda r: not r["scam"]):
-        head = (f"file={r['filename']} | sender={r.get('sender') or 'unknown'} | "
+        head = (f"file={untrusted.safe_name(r['filename'])} | sender={untrusted.safe_name(r.get('sender') or 'unknown', 100)} | "
                 f"type={(r.get('kind') or 'letter')}")
         if r.get("ai_note") and not r["scam"]:
             head += ' | note_to_ai=yes'
@@ -597,7 +604,7 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
             # what is due last is cut first, then bills overdue for long (the oldest first), then letters without a date
             rank = (1, (when - today).days) if when >= recent else (2, (today - when).days)
             entries.append((rank, f"- {head} | {_what(d, lang)}{amount} | date={format_date(when, lang)} | "
-                                  f"{_status(d, when, today)} | quote=\"{_quote(d)}\""))
+                                  f"{_status(d, when, today)} | quote=\"{untrusted.safe_label(_quote(d))}\""))
     lines = _fit(entries, max_lines, bool(period))
     fraud_rule = (f"call it \"{fraud}\" (or the same in your own words)" if fraud else
                   "call it a likely fraud in the language of the answer")

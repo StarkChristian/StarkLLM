@@ -58,6 +58,7 @@ echo "== backend code and web UI"
 mkdir -p "$PKG/backend"
 rsync -a --exclude __pycache__ "$REPO/backend/app" "$REPO/backend/alembic" "$REPO/backend/alembic.ini" "$REPO/backend/serve_native.py" "$PKG/backend/"
 cp -R "$REPO/frontend/dist" "$PKG/ui"
+cp "$REPO/LICENSE" "$REPO/NOTICE" "$REPO/THIRD-PARTY.md" "$PKG/"
 VERSION=$(sed -nE 's/.*VERSION: str = "([^"]+)".*/\1/p' "$REPO/backend/app/core/config.py")
 [ -n "$VERSION" ] || { echo "the version could not be read" >&2; exit 1; }
 COMMIT=${GITHUB_SHA:-$(git -C "$REPO" rev-parse HEAD)}

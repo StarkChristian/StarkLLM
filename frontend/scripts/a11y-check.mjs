@@ -109,14 +109,15 @@ const EXTRA = [
   ['dialog/studio', clickTitle('Open AI Studio - Podcast, Briefing, Study Guide')],
   ['dialog/new-workspace', async (page) => { await nav('Chat')(page); await page.waitForTimeout(500); await clickTitle('New Workspace')(page); }],
   ['dialog/sources', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.locator('button[class*="sourceGroup"]').first().click(); }],
+  ['dialog/side-questions', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await clickTitle('Side questions')(page); await page.getByRole('dialog', { name: 'Side question' }).waitFor(); }],
   ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add a file, an image or a prompt template' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),
 ];
 
 const results = [];
-// A11Y_CONTRAST_PENDING=light,doodle,flowers: the colour contrast of these themes is reported but does not fail the
-// check (their fix is on the branch fix261/theme; drop the variable once it is merged).
+// A11Y_CONTRAST_PENDING=<theme,...>: the colour contrast of these themes is reported but does not fail the check
+// (for a theme still being worked on locally; CI sets no exception).
 const PENDING = (process.env.A11Y_CONTRAST_PENDING || '').split(',').filter(Boolean);
 const pending = [];
 const errors = [];

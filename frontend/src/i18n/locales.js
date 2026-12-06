@@ -33,7 +33,16 @@ export function applyLanguage(doc, code) {
   doc.documentElement.dir = directionOf(code);
 }
 
-/** [{ code, name (English), nativeName, dir }]: English first, then by English name. */
+// The order of every list a user picks a language from (owner's decision of 2 Dec 2026): by the total number of
+// speakers, first and second language together, largest first. Millions of speakers from Ethnologue 2026, "What are the
+// top 200 most spoken languages?" (ethnologue.com/insights/ethnologue200), as tabled in Wikipedia, "List of languages by
+// total number of speakers" (read 2 Dec 2026). Chinese is Mandarin Chinese, German is Standard German, Persian is
+// Iranian Persian. Arabic is Modern Standard Arabic, the Arabic the interface is written in: that list has no entry
+// for the macrolanguage and counts each spoken variety on its own (Egyptian Arabic: 118).
+// The same order by hand: desktop/i18n.js, mobile/android/.../res/xml/locales_config.xml, website src/i18n/ui.ts.
+export const TOTAL_SPEAKERS_MILLIONS = { en: 1493, zh: 1183, es: 561, ar: 335, fr: 334, de: 133, ja: 126, tr: 94, fa: 82, it: 66 };
+
+/** [{ code, name (English), nativeName, dir }]: by total speakers, largest first; a language without a figure after them, by English name. */
 export function languageList(codes) {
   const all = [...new Set([SOURCE_LANGUAGE, ...codes])].map((code) => ({
     code,
@@ -41,9 +50,8 @@ export function languageList(codes) {
     nativeName: displayName(code, code),
     dir: directionOf(code),
   }));
-  // English first, the languages written from right to left (Arabic, Persian) last, each group by its English name
-  const last = (l) => (l.dir === 'rtl' ? 1 : 0);
-  return [all[0], ...all.slice(1).sort((a, b) => last(a) - last(b) || a.name.localeCompare(b.name, 'en'))];
+  const speakers = (l) => TOTAL_SPEAKERS_MILLIONS[base(l.code)] || 0;
+  return all.sort((a, b) => speakers(b) - speakers(a) || a.name.localeCompare(b.name, 'en'));
 }
 
 /** The language to show: the user's saved choice, else the first language of the system we have a file for, else English. */
@@ -61,10 +69,10 @@ export function pickLanguage(saved, systemLanguages, codes) {
  * English UI sees 12/15/2026, a Briton 15/12/2026, an Austrian on a German UI "15.12.2026" with Austrian numbers);
  * else the language itself, English as en-GB (day before month, 24-hour clock) because it is the least surprising.
  */
-export function localeFor(code, systemLanguages) {
+export function localeFor(code, systemLanguages, calendar) {
   const same = (systemLanguages || []).find((tag) => base(tag) === code && /[-_]/.test(tag));
   const tag = same ? same.replace('_', '-') : code === SOURCE_LANGUAGE ? 'en-GB' : code;
-  return withCalendar(tag);
+  return CALENDARS.includes(calendar) && calendar !== 'auto' ? calendarLocale(tag, calendar) : withCalendar(tag);
 }
 
 // The calendar of the dates the UI writes. Persian: the Solar Hijri calendar ("\u06f8 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"; the owner's decision of
@@ -73,6 +81,10 @@ export function localeFor(code, systemLanguages) {
 // letters and bills in Arab countries are (ar-SA would default to the Islamic calendar). A calendar the system locale
 // names ("ar-SA-u-ca-islamic") is kept. Chromium's ICU (Electron) has the Persian calendar; Node has it too, so the
 // tests run the same code.
+// The user can choose the calendar (Settings > Language & Locale; owner's wish of 30 Nov 2026: a Persian reader in Europe
+// lives with Gregorian dates). 'auto' is the calendar of the language, as described above. The digits and the language
+// stay as they are.
+export const CALENDARS = ['auto', 'gregory', 'persian', 'islamic-umalqura'];
 const CALENDAR = { fa: 'persian', ar: 'gregory' };
 function withCalendar(tag) {
   const calendar = CALENDAR[base(tag)];
@@ -82,9 +94,14 @@ function withCalendar(tag) {
 
 /** The same locale with the Gregorian calendar: 'fa-u-ca-persian' -> 'fa-u-ca-gregory', 'fa-IR' -> 'fa-IR-u-ca-gregory'. */
 export function gregorianLocale(locale) {
+  return calendarLocale(locale, 'gregory');
+}
+
+/** The same locale with another calendar ("islamic-umalqura" is one calendar name of two parts). */
+export function calendarLocale(locale, calendar) {
   const tag = String(locale || '');
-  if (/-u-(.+-)?ca-[a-z0-9]+/i.test(tag)) return tag.replace(/(-u-(?:.+-)?ca-)[a-z0-9]+/i, '$1gregory');
-  return tag.includes('-u-') ? `${tag}-ca-gregory` : `${tag}-u-ca-gregory`;
+  if (/-u-(.+-)?ca-[a-z0-9]+/i.test(tag)) return tag.replace(/(-u-(?:.+-)?ca-)[a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*/i, `$1${calendar}`);
+  return tag.includes('-u-') ? `${tag}-ca-${calendar}` : `${tag}-u-ca-${calendar}`;
 }
 
 /** true when the locale writes its dates in another calendar than the Gregorian one (Persian: Solar Hijri). */

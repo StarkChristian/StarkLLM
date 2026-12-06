@@ -17,6 +17,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 logger = logging.getLogger(__name__)
 
 MAX_BYTES = 20 * 1024 * 1024
+READ_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP", "GIF")
 MAX_PIXELS = 80_000_000  # larger images (or "decompression bombs") are refused before they are decoded
 MAX_SIDE = 1536
 FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF"}
@@ -39,7 +40,7 @@ def prepare_image(data: bytes) -> Tuple[str, Dict]:
     if len(data) > MAX_BYTES:
         raise ImageError("too-large", "The image is larger than 20 MB.")
     try:
-        with Image.open(io.BytesIO(data)) as probe:
+        with Image.open(io.BytesIO(data), formats=READ_FORMATS) as probe:
             fmt = (probe.format or "").upper()
             w, h = probe.size
     except (UnidentifiedImageError, OSError):
@@ -49,7 +50,7 @@ def prepare_image(data: bytes) -> Tuple[str, Dict]:
     if w * h > MAX_PIXELS:
         raise ImageError("too-large", "The image has too many pixels.")
     try:
-        with Image.open(io.BytesIO(data)) as img:
+        with Image.open(io.BytesIO(data), formats=READ_FORMATS) as img:
             img.seek(0)  # the first frame of an animation
             img = ImageOps.exif_transpose(img)  # a photo taken upright stays upright
             img.thumbnail((MAX_SIDE, MAX_SIDE))

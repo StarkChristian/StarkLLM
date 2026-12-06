@@ -43,25 +43,22 @@ def _ranges(pages: Iterable[int]) -> List[int]:
 
 def inspect_pdf(path: str, table_pages: int = TABLE_CHECK_PAGES) -> Dict:
     """Pages, encryption and tables of a PDF."""
-    try:
-        import pymupdf as fitz
-    except ImportError:  # pragma: no cover - older PyMuPDF
-        import fitz
+    from app.services import pdf_reader
     out = {"pages": None, "encrypted": False, "table_pages": [], "tables_checked": 0, "error": ""}
     try:
-        doc = fitz.open(path)
+        doc = pdf_reader.open(path)
     except Exception as e:
         out["error"] = str(e)[:200]
         return out
     try:
-        out["encrypted"] = bool(doc.needs_pass)
-        out["pages"] = len(doc)
-        if doc.needs_pass:
+        out["encrypted"] = doc.needs_pass
+        if doc.needs_pass:  # without the password not even the number of pages can be read
             return out
+        out["pages"] = len(doc)
         checked = min(len(doc), table_pages)
         for n in range(checked):
             try:
-                if doc[n].find_tables().tables:
+                if doc[n].has_table():
                     out["table_pages"].append(n + 1)
             except Exception:  # an odd page must not hide the rest of the view
                 continue
@@ -80,6 +77,8 @@ def inspect_docx(path: str) -> Dict:
         if head == OLE_MAGIC:
             out["encrypted"] = True
             return out
+        from app.services import book_formats
+        book_formats.check_office(path, "docx")     # before anything is unpacked
         with zipfile.ZipFile(path) as z:
             xml = z.read("word/document.xml").decode("utf-8", errors="replace")
     except Exception as e:
@@ -136,8 +135,11 @@ def health(*, status: str, error_message: Optional[str], file_type: str,
         warnings.append({"kind": "encrypted"})
     elif file_info.get("error") and status != "failed":
         warnings.append({"kind": "parse_error", "detail": file_info["error"]})
+    unreadable = sorted({int(p) for m in metas for p in str(m.get("unreadable_pages") or "").split(",") if p.isdigit()})
+    if unreadable:
+        warnings.append({"kind": "unreadable_pages", "pages": unreadable, "count": len(unreadable)})
     if ext == "pdf" and pages and texts:
-        empty = [p for p in range(1, pages + 1) if p not in pages_with_text]
+        empty = [p for p in range(1, pages + 1) if p not in pages_with_text and p not in unreadable]
         if empty:
             warnings.append({"kind": "empty_pages", "pages": empty, "count": len(empty)})
     if texts and (chars < LITTLE_TEXT_CHARS or (ext == "pdf" and pages and chars / pages < LITTLE_TEXT_PER_PAGE)):
