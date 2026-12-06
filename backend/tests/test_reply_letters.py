@@ -368,7 +368,7 @@ def test_another_users_letter_cannot_be_answered(tmp_path):
 def test_nothing_can_be_sent():
     paths = {p for p in app.openapi()["paths"] if "/letters" in p}
     # the letter status (owner 29 Nov) is stored on this PC only, like the profile
-    assert paths == {"/api/v1/letters/profile", "/api/v1/letters/draft", "/api/v1/letters/status",
+    assert paths == {"/api/v1/letters/profile", "/api/v1/letters/draft", "/api/v1/letters/status", "/api/v1/letters/brief",
                      "/api/v1/letters/status/{scope}/{document_id}"}
     for module in ("app/services/reply_letters.py", "app/api/letters.py"):
         source = (Path(__file__).parent.parent / module).read_text(encoding="utf-8")
