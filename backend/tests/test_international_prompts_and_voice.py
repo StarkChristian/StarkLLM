@@ -59,9 +59,9 @@ def test_more_voices_are_offered_for_their_language(tmp_path, monkeypatch):
 
 def test_the_voice_list_names_the_language_of_each_voice(tmp_path, monkeypatch):
     monkeypatch.setattr(V, "VOICES_DIR", str(tmp_path))
-    monkeypatch.setattr(V, "VOICE_MODELS", {"en_US-lessac-medium": str(tmp_path / "en.onnx"), "de_DE-thorsten-medium": str(tmp_path / "missing.onnx")})
+    monkeypatch.setattr(V, "VOICE_MODELS", {"en_US-mike-medium": str(tmp_path / "en.onnx"), "de_DE-thorsten-medium": str(tmp_path / "missing.onnx")})
     (tmp_path / "en.onnx").write_bytes(b"x")
-    assert V.available_voices() == [{"id": "en_US-lessac-medium", "language": "en"}]
+    assert V.available_voices() == [{"id": "en_US-mike-medium", "language": "en"}]
 
 
 def test_speech_recognition_takes_a_language_hint(monkeypatch):

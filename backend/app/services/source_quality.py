@@ -7,6 +7,7 @@ decides that from the retrieval itself, without asking a model. Two signals:
   the answer; without it the best cosine similarity between the question and those passages;
 * shared words: whether any content word of the question (5+ letters, no stop word; compared by its first five
   letters, so "Urlaubstage" meets "Resturlaub", "tetkikinden" meets "tetkikten") appears in the first three passages.
+  In Japanese and Chinese a word is a pair of kanji or katakana (search_words.py).
 
 Weak is: a reranker score under RERANK_WEAK, or under RERANK_WEAK_NO_WORDS when no word is shared; without the reranker,
 a similarity under VECTOR_WEAK_NO_WORDS when no word is shared.
@@ -104,8 +105,12 @@ def content_words(message: str) -> List[str]:
     """The question's content words, folded like the keyword search folds them ("Kündigung" -> "kuendigung")."""
     from app.services.rag_service import _fold, ENGLISH_STOP_WORDS, GERMAN_STOP_WORDS, OTHER_STOP_WORDS
     stop = ENGLISH_STOP_WORDS | GERMAN_STOP_WORDS | OTHER_STOP_WORDS
-    return list(dict.fromkeys(w for w in re.findall(r"\w+", _fold(message or ""))
-                              if len(w) >= 5 and w not in stop and not w.isdigit()))
+    from app.services import search_words
+    folded = _fold(message or "")
+    words = [w for w in re.findall(r"\w+", folded) if len(w) >= 5 and w not in stop and not w.isdigit()]
+    # Japanese and Chinese have no spaces: a clause is one "word" there and never met a letter. Their nouns count as
+    # pairs of kanji or katakana (search_words.py), so a Japanese question about a Japanese letter shares words.
+    return list(dict.fromkeys(words + search_words.strong_pairs(folded)))
 
 
 def shares_words(message: str, results: List[Dict]) -> Optional[bool]:

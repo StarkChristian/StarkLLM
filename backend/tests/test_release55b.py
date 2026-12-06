@@ -11,10 +11,9 @@
 import os
 from datetime import date
 
-import fitz
 import pytest
 
-from app.services import untrusted
+from app.services import pdf_reader, untrusted
 from app.services.answer_sanitizer import AnswerSanitizer, sanitize_answer
 from app.services.dates_service import AMOUNT, amount_parts, cjk_number, find_dates, letter_date, plain_markup
 from app.services.facts_service import document_facts
@@ -27,11 +26,8 @@ JA_TAX = os.path.join(KIT, "ja_pdf", "04-reino-shi-kokuho-zei-nozei-tsuchi.pdf")
 
 
 def _pages(path):
-    doc = fitz.open(path)
-    try:
+    with pdf_reader.open(path) as doc:
         return {i + 1: untrusted.pdf_page_text(page)[0] for i, page in enumerate(doc)}
-    finally:
-        doc.close()
 
 
 def _amounts(text):
