@@ -217,3 +217,105 @@
 
 /* a recording in the viewer (docs/roadmap-2026-12.md, R3) */
 .audio { display: block; width: 100%; margin: 0 0 12px; }
+
+/* tables of a PDF: preview with cell names, export as CSV/XLSX */
+.tableToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d4d4d8;
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.tableToggleOn {
+  background: rgba(140, 20, 252, 0.18);
+  border-color: rgba(140, 20, 252, 0.45);
+  color: #fff;
+}
+
+.tables {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+
+.tableBlock {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+
+.tableCited {
+  border-color: rgba(250, 204, 21, 0.6);
+}
+
+.tableHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.tableHead h4 {
+  margin: 0;
+  margin-inline-end: auto;
+  font-size: 0.9rem;
+  color: #e4e4e7;
+}
+
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #d4d4d8;
+  border-radius: 6px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.exportBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.tableScroll {
+  overflow: auto;
+  max-height: 55vh;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  color: #e4e4e7;
+}
+
+.table th,
+.table td {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.25rem 0.5rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+.table th {
+  background: rgba(255, 255, 255, 0.05);
+  color: #a1a1aa;
+  font-weight: 600;
+}
+
+.tableNote {
+  margin: 0.4rem 0 0;
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}

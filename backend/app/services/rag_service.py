@@ -337,7 +337,8 @@ class RAGService :
                 logger.info (f"RAG: Starting PDF processing for {file_path }")
                 doc =pdf_reader .open (read_path )
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
-                pdf_chunks_created =0 
+                pdf_chunks_created =0
+                table_count =0
 
                 for page_num in range (doc .whole_pages ()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
@@ -363,6 +364,11 @@ class RAGService :
                                 })
                                 ids.append(f"{prefix}_{basename}_p{page_num}_c{idx}")
                                 pdf_chunks_created += 1
+                        # ruled tables once more, every cell with its name (B3), so answers can cite cells
+                        added, tables = self._add_pdf_tables(page, page_num, file_path, prefix, basename,
+                                                             table_count, chunks, metadatas, ids)
+                        pdf_chunks_created += added
+                        table_count += tables
                     else:
                         # a scan: OCR, or the vision model when OCR finds no readable text
                         try:
@@ -661,6 +667,33 @@ class RAGService :
                 ids .append (f"{id_base }_ocr_{idx }")
                 added +=1
         return added
+
+    def _add_pdf_tables (self ,page ,page_num :int ,file_path :str ,prefix :str ,basename :str ,before :int ,
+                         chunks :List [str ],metadatas :List [Dict ],ids :List [str ])->Tuple [int ,int ]:
+        """The ruled tables of a PDF page as passages with cell names (document_tables.passages). A table that cannot
+        be read never stops the reading of the document. Returns the number of passages and of tables added."""
+        from app.services import document_tables ,pdf_tables
+        try :
+            found =pdf_tables .page_tables (page )[:max (0 ,pdf_tables .MAX_TABLES -before )]
+        except Exception as e :
+            logger .info (f"RAG: tables of page {page_num +1 } not read ({e })")
+            return 0 ,0
+        added =0
+        for k ,rows in enumerate (found ):
+            number =before +k +1
+            for idx ,text in enumerate (document_tables .passages ({"number":number ,"page":page_num +1 ,"rows":rows })):
+                chunks .append (text )
+                metadatas .append ({
+                    "source":file_path ,
+                    "page":page_num ,
+                    "type":"table",
+                    "table":number ,
+                    "locator":f"Page {page_num +1 }, table {number }",
+                    "chunk":10_000 +number *100 +idx ,
+                })
+                ids .append (f"{prefix }_{basename }_p{page_num }_t{number }_{idx }")
+                added +=1
+        return added ,len (found )
 
     def _embed_and_store (self ,collection ,chunks ,metadatas ,ids ,label :str ,rebuild :bool =False ):
         """Embed a list of chunks and put them in place of what the collection has of this document."""

@@ -376,6 +376,10 @@ class Page:
                    if not ch["c"].isspace() for x0, y0, x1, y1 in [ch["bbox"]]]
         return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in tables for x, y in middles)
 
+    def table_grids(self) -> List[Dict]:
+        """The ruled tables of the page: bbox, column lines (x, left to right), row lines (y, top to bottom)."""
+        return _grids([e for s in self.shapes() for e in s["edges"]])
+
 
 # ----------------------------------------------------------------------------------------------------- text lines
 
@@ -789,15 +793,34 @@ def _merge(segments: List[Tuple[float, float, float]]) -> List[Tuple[float, floa
     return out
 
 
-def _tables(edges) -> List[Tuple[float, float, float, float]]:
-    """The boxes of the grids that horizontal and vertical lines form: at least two cells in at least two columns."""
+def _axis_lines(edges):
+    """The horizontal lines (y, x0, x1) and the vertical lines (x, y0, y1) among the edges, merged."""
     across, upright = [], []
     for (x0, y0), (x1, y1) in edges:
         if abs(y1 - y0) < 1 and abs(x1 - x0) >= 1:
             across.append(((y0 + y1) / 2, min(x0, x1), max(x0, x1)))
         elif abs(x1 - x0) < 1 and abs(y1 - y0) >= 1:
             upright.append(((x0 + x1) / 2, min(y0, y1), max(y0, y1)))
-    across, upright = _merge(across), _merge(upright)
+    return _merge(across), _merge(upright)
+
+
+def _grids(edges) -> List[Dict]:
+    """The grids of _tables with their lines: bbox, the x of the column lines from left to right and the y of the row
+    lines from top to bottom (pdf_tables.py puts the text into the cells between them)."""
+    across, upright = _axis_lines(edges)
+    out = []
+    for x0, y0, x1, y1 in _tables(edges, (across, upright)):
+        cols = sorted({round(x, 1) for x, a, b in upright if x0 - _SNAP <= x <= x1 + _SNAP and b > y0 + _SNAP and a < y1 - _SNAP})
+        rows = sorted({round(y, 1) for y, a, b in across if y0 - _SNAP <= y <= y1 + _SNAP and b > x0 + _SNAP and a < x1 - _SNAP},
+                      reverse=True)
+        if len(cols) >= 2 and len(rows) >= 2:
+            out.append({"bbox": (x0, y0, x1, y1), "cols": cols, "rows": rows})
+    return out
+
+
+def _tables(edges, lines=None) -> List[Tuple[float, float, float, float]]:
+    """The boxes of the grids that horizontal and vertical lines form: at least two cells in at least two columns."""
+    across, upright = lines if lines is not None else _axis_lines(edges)
     if len(across) < 2 or len(upright) < 3 or len(across) * len(upright) > 250_000:
         return []
     corners: Dict[Tuple[int, int], bool] = {}

@@ -245,6 +245,31 @@ def pdf_page_text(page) -> Tuple[str, int]:
     hidden text and without right-to-left script gives exactly what ``page.text()`` gives. Hidden: a font smaller than
     2 pt, white text where no dark fill lies behind it, text outside the page, fully transparent text. Lines in
     Arabic or Persian script are put in reading order (rtl_line)."""
+    hidden = pdf_hidden_test(page)
+    plain = page.text()
+    rtl = bool(_RTL_LETTER.search(plain))
+    count = 0
+    lines = []
+    for line in page.lines():
+        shown = []
+        for span in line["spans"]:
+            if hidden(span):
+                count += 1
+            else:
+                shown.append(span)
+        text = "".join(_span_text(s) for s in shown)
+        if rtl and _RTL_LETTER.search(text):
+            text = rtl_line(shown)
+        if text.strip():
+            lines.append(text)
+    if count == 0 and not rtl:
+        return plain, 0
+    return "\n".join(lines), count
+
+
+def pdf_hidden_test(page):
+    """A test for the spans of a PDF page (pdf_reader.Page): whether one is hidden in the sense of pdf_page_text. Also
+    used for the cells of tables (pdf_tables.py), so hidden text is not read there either."""
     left, bottom, right, top = page.box
     dark_fills = None
 
@@ -266,25 +291,7 @@ def pdf_page_text(page) -> Tuple[str, int]:
             return not any(bx0 <= cx <= bx1 and by0 <= cy <= by1 for bx0, by0, bx1, by1 in dark_fills)
         return False
 
-    plain = page.text()
-    rtl = bool(_RTL_LETTER.search(plain))
-    count = 0
-    lines = []
-    for line in page.lines():
-        shown = []
-        for span in line["spans"]:
-            if hidden(span):
-                count += 1
-            else:
-                shown.append(span)
-        text = "".join(_span_text(s) for s in shown)
-        if rtl and _RTL_LETTER.search(text):
-            text = rtl_line(shown)
-        if text.strip():
-            lines.append(text)
-    if count == 0 and not rtl:
-        return plain, 0
-    return "\n".join(lines), count
+    return hidden
 
 
 def _w(tag: str) -> str:
