@@ -14,6 +14,7 @@ try {
 
 contextBridge.exposeInMainWorld('starkllmDesktop', {
   // the interface language the user chose: dialogs and the tray menu of the desktop app follow it
+  setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
   setLanguage: (code) => ipcRenderer.send('desktop:set-language', String(code || '')),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   // a chat or an answer as PDF: printed by the desktop app, saved where the user chooses (docs/roadmap-2026-12.md, R1)
