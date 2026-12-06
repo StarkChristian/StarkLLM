@@ -3,3 +3,8 @@
 export function indexUnreadable(index) {
   return index?.state === 'unreadable';
 }
+
+// The index was damaged and is in order again (backend: index_repair.state). null: nothing to say.
+export function indexRepaired(index) {
+  return index?.repaired || null;
+}

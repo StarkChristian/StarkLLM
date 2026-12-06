@@ -60,6 +60,19 @@ function AskBox({ ask, onReply }) {
   const [awake, setAwake] = useState(false);
   useEffect(() => { const timer = setTimeout(() => setAwake(true), 700); return () => clearTimeout(timer); }, []);
   const x = ask.extra || {};
+  // the yes was given here; the desktop app now asks once more in a window of its own, and the task waits for that answer
+  if (ask.waiting) {
+    return (
+      <div className={`${styles.ask} ${styles.askHandoff}`} role="status">
+        <Loader size={18} className={styles.spin} />
+        <div className={styles.askBody}>
+          <p>{ask.kind === 'command' ? t('Confirm the command in the StarkLLM window that just opened.') : t('Confirm the change of {file} in the StarkLLM window that just opened.', { file: ask.text })}</p>
+          <p className={styles.hint}>{t('If you do not see that window, it may be behind another window: click StarkLLM in the taskbar. The task goes on after your answer there.')}</p>
+        </div>
+      </div>
+    );
+  }
+  const again = ask.native ? <p className={styles.hint}>{t('After your yes here StarkLLM asks once more in a window of its own.')}</p> : null;
   if (ask.kind === 'command') {
     return (
       <div className={`${styles.ask} ${x.network || x.deletes ? styles.askRisky : styles.askHandoff}`} role="alert">
@@ -70,6 +83,7 @@ function AskBox({ ask, onReply }) {
           {x.network && <p className={styles.warn}>{t('This command uses the internet.')}</p>}
           {x.deletes && <p className={styles.warn}>{t('This command deletes or throws away something.')}</p>}
           {x.offline && <p className={styles.warn}>{t('StarkLLM is fully offline, but a program you allow can still use the internet by itself.')}</p>}
+          {again}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not run')}</button>
             {!x.deletes && (
@@ -88,6 +102,7 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>{x.created ? t('StarkLLM wants to create the file {file}:', { file: ask.text }) : t('StarkLLM wants to change the file {file}:', { file: ask.text })}</p>
           {x.diff && <Diff text={x.diff} />}
+          {again}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not change')}</button>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{t('Apply all changes in this task')}</button>
@@ -155,7 +170,7 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
           <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
-          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.')}</p>}
+          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the Lucy by StarkLLM window.')}</p>}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
             <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true, choice: 'necessary' })}>{t('Only necessary')}</button>
@@ -172,12 +187,12 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>
             {captcha
-              ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
+              ? t('The website wants to check that a person is there. Please answer the check yourself in the Lucy by StarkLLM window, then press Continue.')
               : ask.text === 'cookies'
-              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
+              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the Lucy by StarkLLM window, then press Continue.')
               : x.how === 'agree'
-              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })
-              : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
+              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the Lucy by StarkLLM window, then press Continue.', { label: shown(ask.text) })
+              : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the Lucy by StarkLLM window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Skip')}</button>
@@ -192,7 +207,7 @@ function AskBox({ ask, onReply }) {
       <Compass size={18} />
       <div className={styles.askBody}>
         <p dir="auto">{shown(ask.text)}</p>
-        <p className={styles.hint}>{t('Never enter passwords, codes or card numbers here. Enter those yourself in the StarkLLM browser window.')}</p>
+        <p className={styles.hint}>{t('Never enter passwords, codes or card numbers here. Enter those yourself in the Lucy by StarkLLM window.')}</p>
         <form onSubmit={(e) => { e.preventDefault(); onReply(ask.qid, { ok: Boolean(answer.trim()), text: answer.trim() }); }}>
           <input className={styles.askInput} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={t('Your answer')} aria-label={t('Your answer')} autoFocus />
           <div className={styles.askButtons}>
@@ -240,7 +255,7 @@ function RepeatForm({ onSchedule, task }) {
         </select>
       )}
       <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t('Time')} />
-      <label><input type="checkbox" checked={signedIn} onChange={(e) => setSignedIn(e.target.checked)} /> {t('May use your sign-ins of the StarkLLM browser')}</label>
+      <label><input type="checkbox" checked={signedIn} onChange={(e) => setSignedIn(e.target.checked)} /> {t('May use your sign-ins of Lucy by StarkLLM')}</label>
       <button type="button" className={styles.primary} onClick={save} disabled={state === 'saving' || !/^\d{2}:\d{2}$/.test(time)}>{t('Schedule')}</button>
       {state === 'failed' && <span className={styles.error}>{t('The task could not be scheduled.')}</span>}
     </span>
@@ -291,7 +306,7 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
     : running && task.folder
     ? <><Loader size={16} className={styles.spin} />{t('Task: StarkLLM is working in the folder {folder}', { folder: task.folder })}</>
     : running
-    ? <><Loader size={16} className={styles.spin} />{t('Web task: StarkLLM is working in its browser window')}</>
+    ? <><Loader size={16} className={styles.spin} />{t('Web task: StarkLLM is working in its browser, Lucy by StarkLLM')}</>
     : task.status === 'done'
       ? <><CheckCircle size={16} />{task.folder ? t('Task done') : t('Web task done')}</>
       : task.status === 'stopped'

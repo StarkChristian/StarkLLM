@@ -34,8 +34,11 @@ public struct PCStatus: Decodable, Equatable, Sendable {
     public var actions: [String]
     public var backup: Backup?
     public var protection: Protection?
+    /// the PC's privacy switch is not on "Connected" (fully offline or confidential); the PC then closes the phone link,
+    /// so this is seen at most just before it does
+    public var offline: Bool
 
-    enum CodingKeys: String, CodingKey { case version, level, actions, backup, protection }
+    enum CodingKeys: String, CodingKey { case version, level, actions, backup, protection, offline }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -44,6 +47,7 @@ public struct PCStatus: Decodable, Equatable, Sendable {
         actions = try c.value(.actions, [])
         backup = try c.decodeIfPresent(Backup.self, forKey: .backup)
         protection = try c.decodeIfPresent(Protection.self, forKey: .protection)
+        offline = try c.value(.offline, false)
     }
 }
 
