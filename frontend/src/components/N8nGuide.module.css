@@ -1,0 +1,10 @@
+/* Settings > n8n guide (N8nGuide.jsx) */
+.note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-hover); font-size: var(--text-sm); color: var(--text-primary); }
+.note svg { flex-shrink: 0; margin-top: 2px; color: var(--accent-primary, currentColor); }
+.steps { margin: 0 0 12px; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-sm); color: var(--text-primary); line-height: 1.55; }
+.code { margin: 6px 0; padding: 8px 10px; border-radius: var(--radius-md); background: var(--bg-input, var(--bg-hover)); border: 1px solid var(--border-subtle); font-size: 0.78rem; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; user-select: all; }
+.idea { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.idea h4 { margin: 0 0 8px; font-size: var(--text-base, 1rem); color: var(--text-primary); }
+.docs { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; }
+.doc { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-sm); color: var(--accent-primary, inherit); }
+.link { background: none; border: none; padding: 0; font: inherit; color: var(--accent-primary, inherit); text-decoration: underline; cursor: pointer; }

@@ -92,7 +92,7 @@ function showIfAsked(el) {
   if (el.scrollIntoView) el.scrollIntoView({ block: 'start' });
 }
 
-export default function PrivacyPanel({ token }) {
+export default function PrivacyPanel({ token, onOpenGuide }) {
   const level = usePrivacyLevel(token); // the privacy switch: connected, offline, confidential
   const offline = level !== 'connected';
   const [data, setData] = useState({ entries: [], localRequests: 0 });
@@ -287,6 +287,11 @@ export default function PrivacyPanel({ token }) {
                 <button type="submit" className={styles.btn} disabled={!localText.trim()}>{t('Add')}</button>
               </form>
               {localError && <p className={styles.error} role="alert">{localError}</p>}
+              {onOpenGuide && (
+                <p className={styles.summary}>
+                  <button type="button" className={styles.btn} onClick={onOpenGuide}>{t('How to set up n8n')}</button>
+                </p>
+              )}
               {localTools.length === 0 ? (
                 <p className={styles.muted}>{t('No local tool is allowed.')}</p>
               ) : (

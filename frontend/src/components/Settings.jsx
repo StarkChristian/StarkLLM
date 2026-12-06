@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail, Workflow } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
@@ -17,6 +17,7 @@ import { AVAILABLE_THEMES, applyTheme, themeText } from '../utils/themes';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
 import PrivacyPanel from './PrivacyPanel';
+import N8nGuide from './N8nGuide';
 import McpServers from './McpServers';
 import ModelFitBadge from './ModelFitBadge';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
@@ -49,6 +50,7 @@ const SECTIONS = [
   { id: 'mcp',      label: t('Local Tools'),   icon: Terminal },
   { id: 'dev-api',  label: t('Other apps'), icon: Server },
   { id: 'privacy',  label: t('Privacy & network'), icon: ShieldCheck },
+  { id: 'n8n',      label: t('n8n guide'), icon: Workflow },
   { id: 'phone',    label: t('Phone'),          icon: Smartphone },
   { id: 'ui',       label: t('Appearance'),    icon: Palette },
   { id: 'language', label: t('Language & Locale'), icon: Globe },
@@ -1116,7 +1118,9 @@ print(response.choices[0].message.content)`;
           {shown === 'dev-api' && <OtherAppsPanel token={token} />}
 
           {/* ───── Privacy: fully offline switch and the list of connections ───── */}
-          {shown === 'privacy' && <PrivacyPanel token={token} />}
+          {shown === 'privacy' && <PrivacyPanel token={token} onOpenGuide={() => setActiveSection('n8n')} />}
+          {/* ───── n8n guide (help page only) ───── */}
+          {shown === 'n8n' && <N8nGuide onOpenSection={setActiveSection} />}
 
           {shown === 'phone' && <PhoneSettings />}
 
