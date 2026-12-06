@@ -47,7 +47,8 @@ def test_scratch_files_are_in_starkllms_own_folder(tmp_path, monkeypatch):
     assert os.path.dirname(seen[0]) == vault.temp_dir() and not os.path.exists(seen[0])
     from app.api import voice
     src = inspect.getsource(voice)
-    assert "mktemp(" not in src and src.count("dir=vault.temp_dir()") == 2
+    made = src.count("tempfile.mkstemp(") + src.count("NamedTemporaryFile(")
+    assert "mktemp(" not in src and made >= 1 and src.count("dir=vault.temp_dir()") == made
 
 
 def test_the_imports_do_not_hold_the_event_loop():

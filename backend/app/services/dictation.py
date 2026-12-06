@@ -61,6 +61,8 @@ _ALIASES = {"iw": "he", "jv": "jw", "nb": "no", "in": "id", "cmn": "zh"}
 
 def known_languages() -> List[str]:
     try:
+        from app.core import onnx_quiet
+        onnx_quiet.quiet()
         from faster_whisper.tokenizer import _LANGUAGE_CODES
         return list(_LANGUAGE_CODES)
     except Exception:
@@ -164,6 +166,8 @@ def invented(text: str, no_speech_prob: float = 0.0, avg_logprob: float = 0.0, c
 
 def _speech(audio) -> List[Tuple[int, int]]:
     """Where somebody speaks: [(first sample, last sample)]."""
+    from app.core import onnx_quiet
+    onnx_quiet.quiet()
     from faster_whisper.vad import VadOptions, get_speech_timestamps
     parts = get_speech_timestamps(audio, VadOptions(min_silence_duration_ms=int(PASSAGE_PAUSE * 1000)))
     return [(int(p["start"]), int(p["end"])) for p in parts]
@@ -189,6 +193,8 @@ def _decode(data: bytes):
     if len(data) > MAX_BYTES:
         raise DictationError("too_large")
     try:
+        from app.core import onnx_quiet
+        onnx_quiet.quiet()
         from faster_whisper.audio import decode_audio
         audio = decode_audio(io.BytesIO(data), sampling_rate=RATE)
     except Exception as e:
@@ -284,6 +290,8 @@ def large_available() -> bool:
     if not name:
         return False
     try:
+        from app.core import onnx_quiet
+        onnx_quiet.quiet()
         from faster_whisper.utils import download_model
         download_model(name, local_files_only=True)
         return True
@@ -298,6 +306,8 @@ def large_model():
         if _large is None and large_available():
             try:
                 import os
+                from app.core import onnx_quiet
+                onnx_quiet.quiet()
                 from faster_whisper import WhisperModel
                 name, threads = large_name(), max(1, (os.cpu_count() or 2) // 2)  # half of the processor, as for recordings
                 _large = WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=threads, local_files_only=True)
