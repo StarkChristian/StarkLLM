@@ -38,6 +38,7 @@ from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
 from app.services import file_kind
 from app.services.vision_service import vision_service
+from app.services import readable_text
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
 from app.services import pdf_reader, untrusted
 
@@ -597,6 +598,7 @@ class KBService:
             file_type = real.lstrip(".")
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
+            unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
             metadatas = []
             ids = []
             file_prefix = hashlib.md5(doc.file_path.encode()).hexdigest()[:8]
@@ -623,6 +625,13 @@ class KBService:
                         page, text, hidden_parts = None, pdf_reader.left_out_note(page_num + 1), 0
                     if hidden_parts and text.strip():
                         text = text + "\n" + untrusted.hidden_marker(hidden_parts)
+                    # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
+                    if readable_text.unreadable(text):
+                        logger.warning(f"KB: the text of page {page_num + 1} cannot be read; trying OCR")
+                        unreadable_pages += 1
+                        text = ""
+                    else:
+                        text = readable_text.cleaned(text)
                     if text and text.strip():
                         page_chunks = rag_service._semantic_chunk_text(text)
                         for idx, chunk in enumerate(page_chunks):
@@ -648,7 +657,7 @@ class KBService:
                         except Exception as scan_err:
                             logger.error(f"KB: OCR/Vision failed on page {page_num}: {scan_err}")
                             scanned = None
-                        if scanned:
+                        if scanned and not readable_text.unreadable(scanned.text):
                             pdf_chunk_count = self._add_picture_text(
                                 chunks, metadatas, ids, scanned, base_meta,
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
@@ -819,6 +828,9 @@ class KBService:
             else:
                 raise ValueError(f"Unsupported file type for indexing: {file_type}")
 
+            if readable_text.unreadable("\n".join(chunks)) or (unreadable_pages and not chunks):
+                raise readable_text.UnreadableText()
+            chunks = [readable_text.cleaned(c) for c in chunks]
             if not chunks:
                 raise ValueError("No text content could be extracted from this document")
 

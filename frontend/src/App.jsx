@@ -46,6 +46,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
+import { pagesLeftOut } from './utils/pagesLeftOut';
 import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
@@ -543,7 +544,7 @@ export default function App() {
         const name = d.filename || '';
         return d.status === 'failed'
           ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
-          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
+          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });

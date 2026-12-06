@@ -1680,6 +1680,7 @@
   "The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password and upload it again.": "ファイルがパスワードで保護されているため、StarkLLM はテキストを読み取れません。パスワードなしのコピーを保存して、もう一度アップロードしてください。",
   "No text was found on {count} page(s): {pages}. If these pages are scans, check the reading languages in Settings > Reading photos and scans, then re-index the document.": "{count} ページでテキストが見つかりませんでした: {pages}。これらのページがスキャンの場合は、「設定 > 写真とスキャンの読み取り」で読み取り言語を確認してから、ドキュメントを再インデックスしてください。",
   "Very little text was found ({chars} characters). Answers from this document may be incomplete.": "見つかったテキストがごくわずかです ({chars} 文字)。このドキュメントからの回答は不完全な可能性があります。",
+  "Page(s) {pages} could not be read and were left out.": "{pages} ページは読み取れなかったため、除外しました。",
   "The Word file contains {count} tracked change(s) that were not accepted. The text StarkLLM read may differ from what you see. Accept or reject the changes in Word and upload the file again.": "Word ファイルに、承諾されていない変更履歴が {count} 件あります。StarkLLM が読み取ったテキストは、表示されている内容と異なる可能性があります。Word で変更を承諾または却下してから、もう一度アップロードしてください。",
   "Tables were found on page(s) {pages}. Their cells were read as plain text and the column layout is lost: check answers about values from these tables.": "{pages} ページに表が見つかりました。セルはプレーンテキストとして読み取られ、列のレイアウトは失われています。これらの表の値に関する回答は確認してください。",
   "{count} table(s) were read row by row as plain text and the column layout is lost: check answers about values from these tables.": "{count} 個の表を行ごとにプレーンテキストとして読み取ったため、列のレイアウトは失われています。これらの表の値に関する回答は確認してください。",

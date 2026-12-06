@@ -174,7 +174,7 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
                 logger.warning(f"Could not remove vectors of deleted document {doc_id}: {e}")
             return
 
-        _set_doc_status(doc_id, DocStatus.INDEXED)
+        _set_doc_status(doc_id, DocStatus.INDEXED, error_message=_pages_left_out(workspace_id, user_id, file_path))
         logger.info(f"Document {doc_id} indexed successfully.")
         if os.environ.get("STARKLLM_SUMMARIES", "on") != "off":
             from app.services import summaries
@@ -185,6 +185,18 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # The file stays on disk: the document entry still points to it, "Re-index" needs it after the cause is
         # fixed, and deleting the entry removes the file. (Deleting it here made every re-index of a failed
         # document answer "Original file is missing from disk".)
+
+
+def _pages_left_out(workspace_id: int, user_id: int, file_path: str) -> Optional[str]:
+    """A document is ready, but some of its pages gave no readable text (readable_text.py): which ones."""
+    try:
+        metas = rag_service.get_or_create_collection(workspace_id, user_id).get(
+            where={"source": file_path}, limit=1, include=["metadatas"]).get("metadatas") or []
+        pages = (metas[0] or {}).get("unreadable_pages") if metas else None
+    except Exception as e:
+        logger.warning(f"could not look for pages that were left out: {e}")
+        return None
+    return f"Pages could not be read and were left out: {pages.replace(',', ', ')}" if isinstance(pages, str) and pages else None
 
 
 def _disk_name(prefix: str, display: str) -> str:
