@@ -10,7 +10,8 @@ import {
   Sparkles, 
   Layers, 
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  WifiOff
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
@@ -25,7 +26,8 @@ import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import KnotSpinner from './KnotSpinner';
 
-export default function ModelHubModal({ isOpen, onClose, token, currentModel, onModelSelect }) {
+// offline: the privacy switch is not on Connected, so no model is downloaded (models on this PC still work)
+export default function ModelHubModal({ isOpen, onClose, token, offline = false, currentModel, onModelSelect }) {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('explore'); // 'installed' | 'explore'
   const [catalog, setCatalog] = useState([]);
@@ -117,7 +119,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
 
   const handlePullModel = async (modelName) => {
     const target = modelName.trim();
-    if (!target) return;
+    if (!target || offline) return;
 
     setPullingModel(target);
     setPullProgress({ status: t('Starting the download...'), completed: 0, total: 0, percent: 0, secondsLeft: null });
@@ -318,6 +320,13 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
             </div>
           )}
 
+          {activeTab === 'explore' && offline && (
+            <p id="models-offline" className={styles.offlineNote}>
+              <WifiOff size={14} aria-hidden="true" />
+              <span>{t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.')}</span>
+            </p>
+          )}
+
           {activeTab === 'explore' && (
             <>
               {canManage === false && (
@@ -333,12 +342,14 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                   value={customModelName}
                   onChange={(e) => setCustomModelName(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handlePullModel(customModelName)}
-                  disabled={!!pullingModel}
+                  disabled={!!pullingModel || offline}
+                  aria-describedby={offline ? 'models-offline' : undefined}
                 />
                 <button 
                   className={styles.pullBtn}
                   onClick={() => handlePullModel(customModelName)}
-                  disabled={!customModelName.trim() || !!pullingModel}
+                  disabled={!customModelName.trim() || !!pullingModel || offline}
+                  aria-describedby={offline ? 'models-offline' : undefined}
                 >
                   <Download size={15} />
                   <span>{t('Pull Model')}</span>
@@ -407,7 +418,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                         <button
                           className={styles.installBtn}
                           onClick={() => handlePullModel(model.name)}
-                          disabled={!!pullingModel}
+                          disabled={!!pullingModel || offline}
+                          aria-describedby={offline ? 'models-offline' : undefined}
                         >
                           <Download size={14} /> {t('Install Model')}
                         </button>
