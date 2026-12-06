@@ -4,7 +4,7 @@ import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
 import { engineText } from '../utils/engineTexts';
-import { readNetworkLog, clearNetworkLog, toCsv, download } from '../utils/privacy';
+import { readNetworkLog, clearNetworkLog, toCsv, download, lastStopped, onLevelChange } from '../utils/privacy';
 import { LEVELS, BLOCKS } from '../utils/privacyLevel';
 import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
 import { webTaskBridge } from '../utils/webTask';
@@ -71,6 +71,7 @@ function outcomeLabel(o, error) {
   if (o === 'blocked' && error === 'local address') return t('Blocked (this PC or home network)');
   if (o === 'blocked' && error && error !== 'offline mode') return t('Blocked');
   if (o === 'blocked') return t('Blocked (offline)');
+  if (o === 'cut') return t('Ended by the switch');
   if (o === 'error') return t('Failed');
   return t('Sent');
 }
@@ -98,6 +99,9 @@ export default function PrivacyPanel({ token }) {
   const [data, setData] = useState({ entries: [], localRequests: 0 });
   const [filter, setFilter] = useState('all');
   const [live, setLive] = useState(true);
+  // what closing the switch just ended (downloads, updates, requests that ran)
+  const [stopped, setStopped] = useState([]);
+  useEffect(() => onLevelChange(() => setStopped(lastStopped())), []);
 
   const load = useCallback(async () => setData(await readNetworkLog(token)), [token]);
 
@@ -201,6 +205,9 @@ export default function PrivacyPanel({ token }) {
         </div>
         <PrivacySwitch token={token} level={level} />
       </div>
+      <p className={styles.notice} role="status" hidden={!(offline && stopped.length)}>
+        {offline && stopped.length > 0 && t('Ended just now: {list}', { list: stopped.map(featureLabel).join(', ') })}
+      </p>
       {offline && (
         <p className={styles.notice}><WifiOff size={14} /> {t('The first start needs internet once, to download the engine and an AI model. Do this before you turn the switch on.')}</p>
       )}
