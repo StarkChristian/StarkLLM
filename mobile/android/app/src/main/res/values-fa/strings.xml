@@ -47,6 +47,8 @@
     <string name="send">ارسال</string>
     <string name="stop">توقف</string>
     <string name="thinking">در حال خواندن اسناد…</string>
+    <string name="answer_stopped">پاسخ متوقف شد.</string>
+    <string name="answer_incomplete">این پاسخ کامل نیست: هنگام نوشتن آن StarkLLM بسته شد یا اتصال پایان یافت.</string>
     <string name="answer_failed">پاسخ نیمه‌کاره قطع شد.</string>
     <string name="answer_sent_waiting">ارسال شد، در انتظار پاسخ…</string>
     <string name="unverified_quotes">StarkLLM این عبارت‌های نقل‌شده را در اسناد پیدا نکرد. پیش از اینکه به آن‌ها تکیه کنید، بررسی‌شان کنید:</string>
@@ -73,7 +75,7 @@
     <string name="loading">در حال بارگذاری…</string>
     <string name="no_deadlines">مهلت بازی وجود ندارد.</string>
     <string name="recent_documents">اسناد جدید</string>
-    <string name="inbox_new">%1$d جدید</string>
+    <string name="inbox_new">جدید: %1$d</string>
     <string name="attach">افزودن</string>
     <string name="recording">در حال ضبط… برای پایان رها کنید</string>
     <string name="hold_to_talk">برای صحبت نگه دارید</string>
@@ -124,7 +126,7 @@
     <string name="actions">کارها روی رایانه</string>
     <string name="action_backup">همین حالا پشتیبان‌گیری کن</string>
     <string name="action_offline">رفتن به حالت کاملاً آفلاین</string>
-    <string name="action_offline_confirm">StarkLLM روی رایانه همهٔ اتصال‌ها را قطع می‌کند، از جمله اتصال به همین گوشی. برای استفادهٔ دوباره از گوشی، آن را روی رایانه دوباره روشن کنید (تنظیمات &gt; حریم خصوصی و شبکه).</string>
+    <string name="action_offline_confirm">StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین گوشی را قطع می‌کند. برای استفادهٔ دوباره از گوشی، آن را روی رایانه دوباره روشن کنید (تنظیمات &gt; حریم خصوصی و شبکه).</string>
     <string name="action_offline_go">آفلاین شود</string>
     <string name="actions_not_allowed">برای شروع پشتیبان‌گیری یا آفلاین کردن StarkLLM از این گوشی، روی رایانه در تنظیمات &gt; گوشی، سطح «مدیریت» را برای آن مجاز کنید.</string>
     <string name="paired_pcs">رایانه‌های جفت‌شده</string>
@@ -136,7 +138,7 @@
     <string name="shortcuts">میان‌برها</string>
     <string name="shortcuts_hint">کاشی «از StarkLLM بپرس» را به تنظیمات سریع و ابزارک «مهلت‌های StarkLLM» را به صفحهٔ اصلی اضافه کنید. PDFها و عکس‌ها را از برنامه‌های دیگر با StarkLLM هم‌رسانی کنید.</string>
     <string name="about">درباره</string>
-    <string name="about_open_source">رایگان و متن‌باز. اسناد شما روی رایانه شما می‌مانند.</string>
+    <string name="about_open_source">رایگان و متن‌باز. StarkLLM روی رایانه شما اسنادتان را می‌خواند و پاسخ می‌دهد.</string>
     <string name="channel_deadlines">مهلت‌ها</string>
     <string name="widget_name">مهلت‌های StarkLLM</string>
     <string name="widget_description">مهلت‌های پیش رو از نامه‌های شما</string>
@@ -164,6 +166,13 @@
     <string name="calendar_persian">هجری شمسی (ایران، افغانستان)</string>
     <string name="calendar_islamic">هجری قمری</string>
     <string name="calendar_hint">تقویم تاریخ‌هایی که StarkLLM می‌نویسد. زبان و سندهای شما تغییر نمی‌کند.</string>
+    <string name="connection_busy">مشغول است یا پاسخ نمی‌دهد</string>
+    <string name="dictation_unavailable">اکنون نمی‌توان از میکروفون استفاده کرد، مثلاً به‌خاطر یک تماس.</string>
+    <string name="error_no_answer">رایانه مشغول است یا اکنون پاسخ نمی‌دهد. کمی بعد دوباره تلاش کنید.</string>
+    <string name="try_again">تلاش دوباره</string>
+    <string name="upload_no_space">فایل فرستاده نشد: فضای خالی کافی برای آماده‌کردن آن در این دستگاه نیست.</string>
+    <string name="queue_full">رایانه در دسترس نیست و %1$s پرسش از پیش در انتظار است. پرسش شما هنوز در کادر است؛ برای نگه‌داشتن آن، یکی از پرسش‌های در انتظار را لغو کنید.</string>
+    <string name="queue_not_kept">رایانه در دسترس نیست و این گوشی نتوانست پرسش شما را برای بعد نگه دارد، مثلاً چون فضای خالی ندارد. پرسش هنوز در کادر است.</string>
     <string name="appearance">ظاهر</string>
     <string name="nav_guide">راهنما</string>
     <string name="lucy">Lucy، ربات StarkLLM</string>

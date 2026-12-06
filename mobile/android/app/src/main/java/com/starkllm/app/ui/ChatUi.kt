@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -141,9 +142,10 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val focus = remember { FocusRequester() }
     LaunchedEffect(focusAsk) { if (focusAsk > 0) runCatching { focus.requestFocus() } }
     // text shared from another app: in the field, so the user can ask about it
+    // (or a question that could not be kept for later: back in the field, before what was typed meanwhile)
     LaunchedEffect(state.draft) {
         state.draft?.let {
-            input = it
+            input = withDraft(it, input)
             vm.draftTaken()
             runCatching { focus.requestFocus() }
         }
@@ -159,8 +161,10 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     val tabletop = LocalPosture.current.tabletop
     StarkScaffold(topBar = {
         Bar(state.link?.pcName ?: stringResource(R.string.app_name),
-            subtitle = state.hello?.let { stringResource(connectedText(it)) },
-            dot = state.hello != null, onMenu = openDrawer) {
+            subtitle = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) },
+            dot = state.hello != null && !state.silent, onMenu = openDrawer) {
+            // a phone held sideways: the row of the workspace would take the room of the content
+            if (compact && !tabletop) WorkspaceChip(state, vm, Modifier)
             IconButton(onClick = vm::refreshAll) { Icon(Icons.Filled.Refresh, stringResource(R.string.refresh)) }
         }
     }) { pad ->
@@ -204,7 +208,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                         Suggestions(state, vm)
                     }
                 }
-                WorkspaceChip(state, vm)
+                if (!compact || tabletop) WorkspaceChip(state, vm, Modifier.padding(start = 16.dp, top = 4.dp))
                 InputBar(
                     state = state, vm = vm, activity = activity,
                     value = input, onChange = { input = it },
@@ -217,6 +221,9 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
         )
     }
 }
+
+/** a text for the question field, before what is in it already */
+internal fun withDraft(draft: String, typed: String): String = if (typed.isBlank() || typed == draft) draft else "$draft\n$typed"
 
 @Composable
 private fun Suggestions(state: UiState, vm: AppViewModel) {
@@ -279,7 +286,14 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                     Surface(onClick = { vm.openAnswered(a) }, color = Color.Transparent, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             Text(a.question, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${stringResource(R.string.queue_answered)} · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
+                            val how = stringResource(when (a.status) {
+                                "stopped" -> R.string.answer_stopped
+                                "error" -> R.string.answer_failed
+                                "incomplete" -> R.string.answer_incomplete
+                                "generating" -> R.string.answer_sent_waiting
+                                else -> R.string.queue_answered
+                            })
+                            Text("$how · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -469,11 +483,11 @@ internal fun letterKindText(kind: String?): String? {
 }
 
 @Composable
-private fun WorkspaceChip(state: UiState, vm: AppViewModel) {
+private fun WorkspaceChip(state: UiState, vm: AppViewModel, modifier: Modifier) {
     val workspaces = state.workspaces.orEmpty()
     if (workspaces.isEmpty()) return
     var open by remember { mutableStateOf(false) }
-    Box(Modifier.padding(start = 16.dp, top = 4.dp)) {
+    Box(modifier) {
         Surface(onClick = { open = true }, shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(Modifier.padding(start = 10.dp, end = 6.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(StarkIcons.Folder, null, Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
@@ -576,6 +590,14 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
 internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, activity: FragmentActivity) {
     var input by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
+    // a question of this chat that could not be kept for later
+    LaunchedEffect(state.draft) {
+        val back = state.draft
+        if (back != null && state.draftFor == screen.nonce) {
+            input = withDraft(back, input)
+            vm.draftTaken()
+        }
+    }
     LaunchedEffect(state.lines.size, state.lines.lastOrNull()?.text?.length) {
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
@@ -670,7 +692,7 @@ private fun Question(line: ChatLine) {
             val theme = LocalStarkTheme.current
             Box(Modifier.clip(shape).background(textGradientOf(theme))) {
                 SelectionContainer {
-                    Text(line.text, style = MaterialTheme.typography.bodyLarge, color = onGradientOf(theme),
+                    Text(line.text, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), color = onGradientOf(theme),
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
                 }
             }
@@ -694,12 +716,19 @@ private fun Answer(line: ChatLine) {
             } else {
                 SelectionContainer { MarkdownText(line.text) }
             }
-            if (line.waiting) {
-                Text(stringResource(R.string.answer_sent_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp))
-            } else if (line.failed) {
-                Text(stringResource(R.string.answer_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp))
+            // an answer that is not whole does not look like a whole one
+            val note = when {
+                line.waiting -> R.string.answer_sent_waiting
+                line.failed || line.status == "error" -> R.string.answer_failed
+                line.streaming || line.status == null || line.status == "complete" -> null
+                line.status == "generating" -> R.string.answer_sent_waiting
+                line.status == "stopped" -> R.string.answer_stopped
+                line.status == "incomplete" -> R.string.answer_incomplete
+                else -> null        // a state of a later PC: nothing is claimed about it
+            }
+            if (note != null) {
+                Text(stringResource(note), color = if (note == R.string.answer_failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             }
             if (line.sources.documents.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -717,11 +746,11 @@ private fun Answer(line: ChatLine) {
             if (line.sources.unverifiedQuotes.isNotEmpty()) {
                 Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(AmberBackground).padding(10.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Filled.Warning, null, tint = Amber, modifier = Modifier.padding(top = 1.dp).size(14.dp))
-                        Text(stringResource(R.string.unverified_quotes), Modifier.padding(start = 6.dp), color = Amber, style = MaterialTheme.typography.bodySmall)
+                        Icon(Icons.Filled.Warning, null, tint = warningColor(), modifier = Modifier.padding(top = 1.dp).size(14.dp))
+                        Text(stringResource(R.string.unverified_quotes), Modifier.padding(start = 6.dp), color = warningColor(), style = MaterialTheme.typography.bodySmall)
                     }
                     line.sources.unverifiedQuotes.forEach { q ->
-                        Text("“$q”", color = Amber, fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+                        Text("“$q”", color = warningColor(), fontStyle = FontStyle.Italic, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
                     }
                 }
             }
@@ -799,7 +828,7 @@ internal fun InputBar(
                             maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (recording) MaterialTheme.colorScheme.error else Color.Unspecified)
                     },
                     textStyle = MaterialTheme.typography.bodyLarge,
-                    maxLines = 6,
+                    maxLines = if (isCompactHeight()) 2 else 6,
                     modifier = Modifier.weight(1f).let { m -> if (focus != null) m.focusRequester(focus) else m },
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
@@ -819,7 +848,10 @@ internal fun InputBar(
                                         micPermission.launch(Manifest.permission.RECORD_AUDIO)
                                         return@detectTapGestures
                                     }
-                                    if (!dictation.start()) return@detectTapGestures
+                                    if (!dictation.start()) {
+                                        vm.say(R.string.dictation_unavailable)
+                                        return@detectTapGestures
+                                    }
                                     recording = true
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                     val audio = try {
@@ -1021,15 +1053,16 @@ private val TIME = Regex("""^Time (\d{2}:\d{2}:\d{2})$""")
 @Composable
 internal fun readableSource(label: String): String {
     val m = SOURCE.matchEntire(label.trim()) ?: return label
+    val locale = LocalConfiguration.current.locales[0]
     var rest = m.groupValues[2].trim()
     val how = HOW.matchEntire(rest)?.let { h ->
         rest = h.groupValues[1]
         stringResource(if (h.groupValues[2] == "OCR") R.string.src_ocr else R.string.src_vision)
     }
-    val where = PAGE.matchEntire(rest)?.let { stringResource(R.string.src_page, it.groupValues[1]) }
+    val where = PAGE.matchEntire(rest)?.let { stringResource(R.string.src_page, Words.number(it.groupValues[1], locale)) }
         ?: (if (rest == "Image") stringResource(R.string.src_photo) else null)
-        ?: CHUNK.matchEntire(rest)?.let { stringResource(R.string.src_part, it.groupValues[1]) }
+        ?: CHUNK.matchEntire(rest)?.let { stringResource(R.string.src_part, Words.number(it.groupValues[1], locale)) }
         ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, it.groupValues[1]) }
         ?: rest
-    return "${m.groupValues[1]} · " + (if (how != null) "$where, $how" else where)
+    return "${m.groupValues[1]} · " + (if (how != null) where + Words.comma(locale) + how else where)
 }

@@ -41,8 +41,8 @@ function featureLabel(key) {
     case 'phone_relay': return t('Phones away from home (StarkLLM relay)');
     case 'phone_direct': return t('Phones away from home (direct)');
     case 'port_mapping': return t('Router port for phones (UPnP / NAT-PMP)');
-    case 'web_task': return t('Web task (StarkLLM browser window)');
-    case 'web_task_local': return t('Local tool (StarkLLM browser window)');
+    case 'web_task': return t('Web task (Lucy by StarkLLM)');
+    case 'web_task_local': return t('Local tool (Lucy by StarkLLM)');
     case 'mcp': return t('Tool server (MCP) you added');
     case 'connection_install': return t('Connection package download');
     case 'unattributed': return t('Not through the network layer');
@@ -55,7 +55,7 @@ function blockLabel(id) {
   switch (id) {
     case 'on_this_pc': return t('Chat, documents, search and the AI model on this PC');
     case 'web_search_import': return t('Web search and imports from the web (pages, YouTube, GitHub)');
-    case 'web_tasks': return t('Web tasks in the StarkLLM browser window');
+    case 'web_tasks': return t('Web tasks in Lucy by StarkLLM');
     case 'updates_downloads': return t('Updates and downloads (models, languages, engine)');
     case 'online_ai': return t('Online AI providers and cloud models');
     case 'mail_prices': return t('Letters from e-mail and live prices');
@@ -173,7 +173,7 @@ export default function PrivacyPanel({ token }) {
     if (r && r.origins) setLocalTools(r.origins);
   };
   const clearBrowser = async () => {
-    if (!window.confirm(t('Delete the cookies, sign-ins and stored pages of the StarkLLM browser window? Your own browser is not affected.'))) return;
+    if (!window.confirm(t('Delete the cookies, sign-ins and stored pages of Lucy by StarkLLM? Your own browser is not affected.'))) return;
     const r = await webTaskBridge().clearData();
     setBrowserCleared(Boolean(r && r.ok));
   };
@@ -236,7 +236,7 @@ export default function PrivacyPanel({ token }) {
           the list can be very long, and what the user sets must not sit below it */}
       {webTaskBridge() && (
         <>
-          <h3 className={styles.sub}>{t('StarkLLM browser window (web tasks)')}</h3>
+          <h3 className={styles.sub}>{t('Lucy by StarkLLM (browser for web tasks)')}</h3>
           <p className={styles.summary}>
             {t('Web tasks run in a separate browser window with its own storage, never in your own browser. Sites you visited there may have stored cookies or a sign-in.')}
           </p>
@@ -276,7 +276,7 @@ export default function PrivacyPanel({ token }) {
             <>
               <h3 className={styles.sub} ref={showIfAsked}>{t('Local tools on this PC')}</h3>
               <p className={styles.summary}>
-                {t('StarkLLM\'s browser does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
+                {t('Lucy by StarkLLM does not open pages of this PC or your home network. Here you can allow single tools that you run on this PC yourself (for example n8n). Type the exact address: http or https, then 127.0.0.1, [::1] or localhost, and the port.')}
               </p>
               <p className={styles.summary}>
                 {t('A web task works in such a tool only when your task names this address. It then works there and nowhere else, and StarkLLM asks before it runs, activates, deletes or sends something. Scheduled tasks never use local tools.')}
