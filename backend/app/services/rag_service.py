@@ -16,6 +16,7 @@ from app .core .chroma_store import open_chroma
 from app .core import chroma_clean
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
+from app .services import file_kind
 from app .services .llm_service import llm_service 
 from app .services import vault 
 from app .services .protected_collection import wrap as protect_collection 
@@ -307,11 +308,12 @@ class RAGService :
     )->Tuple [List [str ],List [Dict ],List [str ]]:
         """Chunks of a file. A protected (encrypted) upload is read from a temporary decrypted copy that is removed
         afterwards; chunk sources and ids still use the real path."""
-        with vault .plain_path (file_path )as readable :
-            return self ._process_file_to_chunks_impl (file_path ,readable )
+        ext =os .path .splitext (file_path )[1 ].lower ()
+        with vault .plain_path (file_path )as readable ,file_kind .readable_as (readable ,ext ,vault .temp_dir ())as (read_path ,real ):
+            return self ._process_file_to_chunks_impl (file_path ,read_path ,real )
 
     def _process_file_to_chunks_impl (
-    self ,file_path :str ,read_path :str 
+    self ,file_path :str ,read_path :str ,file_ext :Optional [str ]=None
     )->Tuple [List [str ],List [Dict ],List [str ]]:
         """
         Parse *file_path* and return (chunks, metadatas, ids).
@@ -323,7 +325,7 @@ class RAGService :
             .docx               — python-docx paragraph extraction
             .epub / .pptx       — e-books by chapter, slides with speaker notes (book_formats.py)
         """
-        file_ext =os .path .splitext (file_path )[1 ].lower ()
+        file_ext =file_ext or os .path .splitext (file_path )[1 ].lower ()# what the file is (file_kind.py)
         prefix =self ._file_id_prefix (file_path )
         basename =os .path .basename (file_path )
 
