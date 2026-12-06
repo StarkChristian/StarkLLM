@@ -170,7 +170,7 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>{t('The website {site} shows a cookie banner. Do you accept cookies, or only the necessary ones?', { site: shown(ask.text) })}</p>
           <p className={styles.hint}>{t('Your choice is remembered for all websites from now on. You can change it under Settings › Privacy & network.')}</p>
-          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the StarkLLM browser window.')}</p>}
+          {!x.decline && <p className={styles.hint}>{t('This banner has no button for only the necessary cookies. If you choose that, the banner is yours to answer in the Lucy by StarkLLM window.')}</p>}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, choice: 'accept' })}>{t('Accept')}</button>
             <button type="button" className={styles.primary} onClick={() => onReply(ask.qid, { ok: true, choice: 'necessary' })}>{t('Only necessary')}</button>
@@ -187,12 +187,12 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>
             {captcha
-              ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
+              ? t('The website wants to check that a person is there. Please answer the check yourself in the Lucy by StarkLLM window, then press Continue.')
               : ask.text === 'cookies'
-              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
+              ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the Lucy by StarkLLM window, then press Continue.')
               : x.how === 'agree'
-              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })
-              : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
+              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the Lucy by StarkLLM window, then press Continue.', { label: shown(ask.text) })
+              : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the Lucy by StarkLLM window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Skip')}</button>
@@ -207,7 +207,7 @@ function AskBox({ ask, onReply }) {
       <Compass size={18} />
       <div className={styles.askBody}>
         <p dir="auto">{shown(ask.text)}</p>
-        <p className={styles.hint}>{t('Never enter passwords, codes or card numbers here. Enter those yourself in the StarkLLM browser window.')}</p>
+        <p className={styles.hint}>{t('Never enter passwords, codes or card numbers here. Enter those yourself in the Lucy by StarkLLM window.')}</p>
         <form onSubmit={(e) => { e.preventDefault(); onReply(ask.qid, { ok: Boolean(answer.trim()), text: answer.trim() }); }}>
           <input className={styles.askInput} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={t('Your answer')} aria-label={t('Your answer')} autoFocus />
           <div className={styles.askButtons}>
@@ -255,7 +255,7 @@ function RepeatForm({ onSchedule, task }) {
         </select>
       )}
       <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label={t('Time')} />
-      <label><input type="checkbox" checked={signedIn} onChange={(e) => setSignedIn(e.target.checked)} /> {t('May use your sign-ins of the StarkLLM browser')}</label>
+      <label><input type="checkbox" checked={signedIn} onChange={(e) => setSignedIn(e.target.checked)} /> {t('May use your sign-ins of Lucy by StarkLLM')}</label>
       <button type="button" className={styles.primary} onClick={save} disabled={state === 'saving' || !/^\d{2}:\d{2}$/.test(time)}>{t('Schedule')}</button>
       {state === 'failed' && <span className={styles.error}>{t('The task could not be scheduled.')}</span>}
     </span>
@@ -306,7 +306,7 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
     : running && task.folder
     ? <><Loader size={16} className={styles.spin} />{t('Task: StarkLLM is working in the folder {folder}', { folder: task.folder })}</>
     : running
-    ? <><Loader size={16} className={styles.spin} />{t('Web task: StarkLLM is working in its browser window')}</>
+    ? <><Loader size={16} className={styles.spin} />{t('Web task: StarkLLM is working in its browser, Lucy by StarkLLM')}</>
     : task.status === 'done'
       ? <><CheckCircle size={16} />{task.folder ? t('Task done') : t('Web task done')}</>
       : task.status === 'stopped'

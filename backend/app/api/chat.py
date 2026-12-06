@@ -3,9 +3,10 @@ import re
 import json
 import asyncio
 import logging
+import time
 import urllib.parse
-from datetime import date
-from fastapi import APIRouter, Depends, HTTPException, Response, BackgroundTasks, UploadFile, File, Form
+from datetime import date, datetime
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select, exists
@@ -22,6 +23,7 @@ from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
+from app.services import answer_runs
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
@@ -940,6 +942,9 @@ class ChatRequest(BaseModel):
     # tools of MCP servers on this PC that the user turned on in the desktop app (docs/roadmap-2026-12.md, R6); the
     # desktop app runs them after the user's yes in the chat, the engine only names them in the prompt
     extra_tools: list[dict] = Field(default_factory=list, max_length=30)
+    # an id the page makes up for this question: POST /chat/stop with it stops its answer, also before the page knows
+    # the chat (services/answer_runs.py)
+    request_id: Optional[str] = Field(None, max_length=80)
 
     @field_validator("message")
     @classmethod
@@ -980,6 +985,11 @@ class PinChatRequest(BaseModel):
 class SavePartialRequest(BaseModel):
     chat_id: int
     content: str
+    question_id: Optional[int] = None  # X-Question-ID of the answer; without it, the newest question of the chat
+
+
+class StopRequest(BaseModel):
+    request_id: str = Field(..., min_length=1, max_length=80)
 
 
 
@@ -1082,6 +1092,7 @@ def _ollama_show(model: str) -> dict:
 
 @router.post("/image")
 async def image_question(
+    request: Request,
     workspace_id: int = Form(...),
     message: str = Form("", max_length=20000),
     chat_id: Optional[int] = Form(None),
@@ -1091,6 +1102,7 @@ async def image_question(
     # second question about an image was answered from a web page saved in the workspace)
     previous_question: str = Form("", max_length=4000),
     previous_answer: str = Form("", max_length=20000),
+    request_id: Optional[str] = Form(None, max_length=80),
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
@@ -1128,37 +1140,38 @@ async def image_question(
         db.commit()
         db.refresh(chat_obj)
     name = re.sub(r"[\[\]()<>*_`\r\n]", "", os.path.basename(image.filename or "image"))[:80] or "image"
-    db.add(models.Message(chat_id=chat_obj.id, role="user", content=f"{question}\n\n🖼 {name}"))
+    await run_in_threadpool(answer_runs.wait_for_stopped, chat_obj.id)
+    user_msg = models.Message(chat_id=chat_obj.id, role="user", content=f"{question}\n\n🖼 {name}")
+    db.add(user_msg)
     db.commit()
     the_chat = chat_obj.id
+    question_id, question_at = user_msg.id, user_msg.created_at
     # the app's language (as before); without one, the language of the question. The polite form goes with either.
     answer_language = language_name(language) or (language_of(message) if message.strip() else None) or "the language of the question"
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
     msgs = iq.messages_for(question, image_b64, answer_language, previous)
 
-    def answer():
-        parts = []
-        try:
-            for chunk in llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2}):
-                parts.append(chunk)
-                yield chunk
-        except LLMBackendError as e:
-            note = f"\n\n⚠️ {e}"
-            parts.append(note)
-            yield note
-        finally:
-            text = "".join(parts).strip()
-            if text:
-                from app.db.session import SessionLocal
-                s = SessionLocal()
-                try:
-                    s.add(models.Message(chat_id=the_chat, role="assistant", content=text))
-                    s.commit()
-                finally:
-                    s.close()
+    run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
+                                                     request_id=request_id))
 
-    return StreamingResponse(answer(), media_type="text/plain; charset=utf-8",
-                             headers={"X-Chat-ID": str(the_chat), "X-Image-Model": urllib.parse.quote(chosen)})
+    def answer(run):
+        try:
+            for chunk in run.read(lambda: llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
+                run.emit(chunk)
+        except LLMBackendError as e:
+            if not run.stopped:
+                run.emit(f"\n\n⚠️ {e}")
+        finally:
+            answer_runs.save(run, run.text.strip())
+
+    if run.stopped:
+        answer_runs.save(run, "")
+        run.finish()
+    else:
+        run.start(answer)
+    return StreamingResponse(run.relay(request), media_type="text/plain; charset=utf-8",
+                             headers={"X-Chat-ID": str(the_chat), "X-Question-ID": str(question_id),
+                                      "X-Image-Model": urllib.parse.quote(chosen)})
 
 
 class KeepAnswerRequest(BaseModel):
@@ -1272,15 +1285,36 @@ def save_partial_message(
     if not chat_obj:
         raise HTTPException(status_code=404, detail="Chat not found")
 
-    # Only save if there is actual content
-    content = req.content.strip() if req.content else ""
-    if not content:
-        content = "*[Generation stopped]*"
+    content = (req.content or "").strip() or answer_runs.STOPPED_MARK
+
+    asked = db.query(models.Message).filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
+    if req.question_id is not None:
+        question = asked.filter(models.Message.id == req.question_id).first()
+        if not question:
+            raise HTTPException(status_code=404, detail="Question not found")
+    else:
+        question = asked.order_by(models.Message.created_at.desc(), models.Message.id.desc()).first()
+    if question is not None:
+        # the answer still being written to this question ends now, and is saved by its own writer
+        for run in answer_runs.of_chat(chat_obj.id):
+            if run.question_id == question.id and not run.compare:
+                run.stop("user")
+                run.wait()
+        db.expire_all()
+        saved = answer_runs.answer_of(db, question)
+        if saved is not None:
+            # the same text with a note of the page behind it ("Response timed out")
+            if saved.content == answer_runs.STOPPED_MARK or content.startswith(saved.content):
+                saved.content = content
+                db.commit()
+            return {"status": "saved", "message_id": saved.id}
 
     ast_msg = models.Message(
         chat_id=chat_obj.id,
         role="assistant",
         content=content,
+        question_id=question.id if question is not None else None,
+        created_at=answer_runs.place_after(db, question) if question is not None else datetime.utcnow(),
     )
     db.add(ast_msg)
     db.commit()
@@ -1288,14 +1322,42 @@ def save_partial_message(
     return {"status": "saved", "message_id": ast_msg.id}
 
 
+@router.post("/stop")
+def stop_answer(
+    req: StopRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Stop: ends the model's request of one answer (named by the request_id of its question) and returns the answer
+    as it was saved under its question. One that has not arrived yet is stopped when it does; stopping an answer that
+    is complete already is no error."""
+    runs = answer_runs.stop_request(current_user.id, req.request_id)
+    deadline = time.monotonic() + answer_runs.STOP_WAIT_SECONDS
+    for run in runs:
+        run.wait(max(0.0, deadline - time.monotonic()))
+    run = runs[-1] if runs else None
+    saved = db.get(models.Message, run.message_id) if run is not None and run.message_id is not None else None
+    return {
+        "stopped": any(r.stopped for r in runs),
+        "ended": all(r.done for r in runs),
+        "chat_id": run.chat_id if run else None,
+        "question_id": run.question_id if run else None,
+        "message_id": saved.id if saved else None,
+        "content": saved.content if saved else None,
+    }
+
+
 @router.post("/")
 async def chat(
     req: ChatRequest,
+    request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
+    run = None  # the answer of this request, from the moment its question is saved
+    handed_over = False  # its worker ends it
     try:
         ws = (
             db.query(models.Workspace)
@@ -1336,6 +1398,10 @@ async def chat(
             db.commit()
             db.refresh(chat_obj)
 
+        # ---- A stopped answer of this chat is saved before the new question
+        if req.chat_id and not req.compare:
+            await asyncio.to_thread(answer_runs.wait_for_stopped, chat_obj.id)
+
         # ---- Persist user message (a comparison asks the question that is saved already)
         if not req.compare:
             user_msg = models.Message(
@@ -1343,6 +1409,16 @@ async def chat(
             )
             db.add(user_msg)
             db.commit()
+        else:
+            user_msg = (db.query(models.Message)
+                        .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
+                        .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+            if not user_msg:
+                raise HTTPException(status_code=409, detail="The question to compare is not the last one of the chat")
+        question_id, question_at = user_msg.id, user_msg.created_at
+        if req.stream:
+            run = answer_runs.register(answer_runs.AnswerRun(
+                chat_obj.id, current_user.id, question_id, question_at, request_id=req.request_id, compare=bool(req.compare)))
 
         # ---- The result of a tool the model asked for (ToolCallCard sends it as the next message, after the user's yes):
         # answered from that result, not searched in the documents (its words "file", ".pdf" made it a document question)
@@ -2161,8 +2237,9 @@ LANGUAGE & WRITING QUALITY
         # ---- Assemble message history (last 20 messages)
         history = (
             db.query(models.Message)
-            .filter(models.Message.chat_id == chat_obj.id)
-            .order_by(models.Message.created_at.desc())
+            # up to its own question: another window may have asked a newer one meanwhile
+            .filter(models.Message.chat_id == chat_obj.id, models.Message.created_at <= question_at)
+            .order_by(models.Message.created_at.desc(), models.Message.id.desc())
             .limit(20)
             .all()
         )
@@ -2296,14 +2373,29 @@ LANGUAGE & WRITING QUALITY
         _valid = {by for by, _ in replaced_named.values()}
 
         if req.stream:
-            def generate():
-                full_response = ""
+            def save_answer():
+                answer_runs.save(run, run.text, _sources_used(sources_json, run.text, [ws_context, kb_context], _valid)
+                                 if run.text.strip() else None)
+
+            def produce(run):
                 notice = _notice
                 # the model's reasoning and copies of the instructions never reach the user (2.7.0 rc1 §50), nor a raw
                 # passage or a tool result the model wrote itself (§54)
                 clean = _answer_stream()
+
+                def put(out):
+                    nonlocal notice
+                    if out:
+                        out, notice = notice + out, ""
+                        run.emit(out)
+
+                def put_rest():
+                    out = clean.sanitizer.finish()
+                    if clean.guard:
+                        out = clean.guard.feed(out) + clean.guard.finish()
+                    put(out)
                 try:
-                    for chunk in llm_service.generate_chat(
+                    for chunk in run.read(lambda: llm_service.generate_chat(
                         model_name,
                         messages,
                         stream=True,
@@ -2311,75 +2403,35 @@ LANGUAGE & WRITING QUALITY
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
                         base_url=req.base_url
-                    ):
-                        out = clean.feed(chunk)
-                        if out:
-                            out, notice = notice + out, ""
-                            full_response += out
-                            yield out
-                    out = clean.finish()
-                    if out:
-                        out, notice = notice + out, ""
-                        full_response += out
-                        yield out
+                    )):
+                        put(clean.feed(chunk))
+                    if run.stopped:
+                        put_rest()
+                    else:
+                        put(clean.finish())
                 except Exception as e:
-                    out = clean.sanitizer.finish()
-                    if clean.guard:
-                        out = clean.guard.feed(out) + clean.guard.finish()
-                    if out:
-                        out, notice = notice + out, ""
-                        full_response += out
-                        yield out
-                    yield f"\n\nError generating response: {str(e)}"
+                    put_rest()
+                    if not run.stopped:  # a stop closes the model's connection: that is no error
+                        run.emit(f"\n\nError generating response: {str(e)}", keep=False)
                 finally:
-                    if full_response:
-                        from app.db.session import SessionLocal
-                        local_db = SessionLocal()
-                        try:
-                            # Check if the frontend already saved a partial message
-                            existing = (
-                                local_db.query(models.Message)
-                                .filter(
-                                    models.Message.chat_id == chat_obj.id,
-                                    models.Message.role == "assistant",
-                                )
-                                .order_by(models.Message.created_at.desc())
-                                .first()
-                            )
-                            # Get the last user message to compare ordering
-                            last_user = (
-                                local_db.query(models.Message)
-                                .filter(
-                                    models.Message.chat_id == chat_obj.id,
-                                    models.Message.role == "user",
-                                )
-                                .order_by(models.Message.created_at.desc())
-                                .first()
-                            )
-                            # Only save if no assistant message exists after the last user message
-                            if req.compare:
-                                pass  # a second answer to compare is not saved ("Keep this answer" saves it)
-                            elif not existing or (last_user and existing.created_at < last_user.created_at):
-                                ast_msg = models.Message(
-                                    chat_id=chat_obj.id,
-                                    role="assistant",
-                                    content=full_response,
-                                    sources=_sources_used(sources_json, full_response, [ws_context, kb_context], _valid),
-                                )
-                                local_db.add(ast_msg)
-                                local_db.commit()
-                            else:
-                                logger.info("Skipping duplicate save — assistant message already exists (likely saved by /save-partial).")
-                        except Exception as save_err:
-                            logger.error(f"Failed to save assistant message: {save_err}")
-                        finally:
-                            local_db.close()
+                    save_answer()
+
+            # stopped, or left, while the documents were searched: the model is not asked
+            if not run.stopped and await answer_runs.client_left(request, within=0.02):
+                run.stop("disconnected")
+            if run.stopped:
+                save_answer()
+                run.finish()
+            else:
+                run.start(produce)
+            handed_over = True
 
             return StreamingResponse(
-                generate(),
+                run.relay(request),
                 media_type="text/plain",
                 headers={
                     "X-Chat-ID": str(chat_obj.id),
+                    "X-Question-ID": str(question_id),
                     "X-KB-Used": "true" if (req.use_knowledge_base and bool(kb_results)) else "false",
                     "X-KB-Sources": urllib.parse.quote("|".join(kb_sources)),
                     "X-WS-Sources": urllib.parse.quote("|".join(ws_sources)),
@@ -2429,13 +2481,15 @@ LANGUAGE & WRITING QUALITY
             saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(
-                    chat_id=chat_obj.id, role="assistant", content=content, sources=saved_sources
+                    chat_id=chat_obj.id, role="assistant", content=content, sources=saved_sources,
+                    question_id=question_id, created_at=answer_runs.place_after(db, user_msg)
                 )
                 db.add(ast_msg)
                 db.commit()
             # Set headers on the Response object for non-streaming paths
             kb_used_val = "true" if (req.use_knowledge_base and bool(kb_results)) else "false"
             response.headers["X-Chat-ID"] = str(chat_obj.id)
+            response.headers["X-Question-ID"] = str(question_id)
             response.headers["X-KB-Used"] = kb_used_val
             response.headers["X-KB-Sources"] = urllib.parse.quote("|".join(kb_sources))
             response.headers["X-WS-Sources"] = urllib.parse.quote("|".join(json.loads(saved_sources).get("ws") or []))
@@ -2456,6 +2510,9 @@ LANGUAGE & WRITING QUALITY
     except Exception as e:
         logger.error("Chat endpoint error", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if run is not None and not handed_over:
+            run.finish()  # no answer is being written: nobody waits for one
 
 
 class ChatSummarizeRequest(BaseModel):
@@ -2794,7 +2851,7 @@ def get_session(
         "chat_id": chat_obj.id,
         "title": chat_obj.title or "Untitled Chat",
         "messages": [{"role": m.role, "content": m.content, "timestamp": m.created_at.isoformat(), "id": m.id, "feedback": m.feedback,
-                      "sources": json.loads(m.sources) if m.sources else None} for m in messages],
+                      "sources": json.loads(m.sources) if m.sources else None, "question_id": m.question_id} for m in messages],
     }
 
 
@@ -2832,6 +2889,7 @@ def delete_chat(
     if not chat_obj:
         raise HTTPException(status_code=404, detail="Chat not found")
 
+    answer_runs.discard(chat_id)
     db.query(models.Message).filter(models.Message.chat_id == chat_id).delete()
     db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).delete()
     db.delete(chat_obj)
@@ -2920,6 +2978,7 @@ def truncate_chat(
 
     if req.keep_count < len(messages):
         msgs_to_delete = messages[req.keep_count:]
+        answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
         for msg in msgs_to_delete:
             db.delete(msg)
         db.commit()
