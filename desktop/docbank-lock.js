@@ -1,11 +1,12 @@
 // The lock of the document bank (backend/app/services/docbank_store.py): "confirm with this PC each time the bank is
 // opened". The confirmation is Windows' own (Windows Hello: fingerprint, face or the Windows PIN) or Touch ID on a
-// Mac; StarkLLM never sees a fingerprint or a PIN, only Windows' answer.
+// Mac; StarkLLM never sees a fingerprint or a PIN, only Windows' answer. When it is not clear whether the PC can confirm,
+// no ticket is made.
 //
 // After a yes the desktop app makes a ticket for the engine: a time, a random value and the method, signed with a key
 // derived from the secret only the app and the engine know. The engine opens the bank for a fresh ticket once. A PC
-// without such a confirmation gets a ticket that says so ("none"): then the protection of the app itself is the lock,
-// as the user is told in the settings.
+// without such a confirmation gets a ticket that says so ("none"); the engine opens a bank with the lock "confirm with
+// this PC" only for a "device" ticket, so there the user chooses the protection of the app as the lock instead.
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 
@@ -52,22 +53,29 @@ function powershell(script, extraEnv = {}, run = execFile, timeout = 120000) {
 function createDocbankLock({ platform = process.platform, runPs = powershell, touchId = null, secret }) {
   let known = null;      // whether this PC can confirm: asked once per start (a fingerprint reader does not come and go)
 
-  async function available() {
+  // true or false; null when the check itself gave no answer (not remembered: asked again the next time)
+  async function probe() {
     if (known !== null) return known;
     try {
       if (platform === 'win32') known = (await runPs(AVAILABLE_SCRIPT, {}, undefined, 20000)) === 'Available';
       else if (platform === 'darwin') known = Boolean(touchId && touchId.canPromptTouchID && touchId.canPromptTouchID());
       else known = false;
     } catch (e) {
-      return false;        // not remembered: asked again the next time
+      return null;
     }
     return known;
+  }
+
+  async function available() {
+    return (await probe()) === true;
   }
 
   // text: the sentence Windows shows in its own dialog ("StarkLLM: open the document bank"), in the UI language
   async function confirm(text) {
     const message = String(text || 'StarkLLM').replace(/[\r\n]+/g, ' ').slice(0, 200);
-    if (!(await available())) return { ok: true, method: 'none', ticket: makeTicket(secret(), 'none') };
+    const can = await probe();
+    if (can === null) return { ok: false, reason: 'failed' };        // no answer is no yes: the bank stays closed
+    if (!can) return { ok: true, method: 'none', ticket: makeTicket(secret(), 'none') };
     try {
       if (platform === 'win32') {
         const answer = await runPs(VERIFY_SCRIPT, { STARKLLM_CONFIRM_TEXT: message });

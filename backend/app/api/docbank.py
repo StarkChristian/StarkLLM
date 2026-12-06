@@ -127,7 +127,8 @@ def open_(req: OpenRequest, db: Session = Depends(get_db), user: models.User = D
     _ready()
     mode = store.get_settings(db, user.id)["lock_mode"]
     if mode == "device":
-        if store.ticket_method(req.ticket or "") is None:
+        # only a confirmation by this PC opens it; without one the user chooses the protection of the app as the lock
+        if store.ticket_method(req.ticket or "") != "device":
             raise HTTPException(status_code=403, detail={"code": "confirmation_needed",
                                                          "message": "Confirm with this PC to open the document bank."})
     return {"session": store.open_session(user.id), "idle_seconds": store.IDLE_SECONDS}

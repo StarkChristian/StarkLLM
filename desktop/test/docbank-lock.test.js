@@ -94,6 +94,24 @@ test('a PC without such a confirmation: the ticket says so, and Windows is not a
   assert.equal((await linux.confirm('x')).method, 'none');
 });
 
+test('no answer from the availability check: no ticket, and it is asked again', async () => {
+  let calls = 0;
+  const scripts = [];
+  const lock = createDocbankLock({ platform: 'win32', secret: () => 'secret', runPs: async (script) => {
+    scripts.push(script);
+    if (script === AVAILABLE_SCRIPT && ++calls === 1) throw new Error('timed out');
+    return script === AVAILABLE_SCRIPT ? 'Available' : 'Verified';
+  } });
+  assert.deepEqual(await lock.confirm('x'), { ok: false, reason: 'failed' });
+  assert.ok(!scripts.includes(VERIFY_SCRIPT));
+  const next = await lock.confirm('x');                                  // asked again, and Windows confirms
+  assert.equal(next.ok, true);
+  assert.equal(parse(next.ticket).method, 'device');
+  const mac = createDocbankLock({ platform: 'darwin', secret: () => 'secret',
+    touchId: { canPromptTouchID: () => { throw new Error('no answer'); } } });
+  assert.deepEqual(await mac.confirm('x'), { ok: false, reason: 'failed' });
+});
+
 test('a Mac asks with Touch ID', async () => {
   const prompts = [];
   let reject = false;

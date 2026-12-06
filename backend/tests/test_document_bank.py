@@ -437,8 +437,9 @@ def test_confirmation_by_this_pc(bank, monkeypatch):
     ticket = store.make_ticket(secret, "device")
     assert opened(ticket).status_code == 200
     assert opened(ticket).status_code == 403                                                   # a ticket opens once
-    # a PC without such a confirmation: the desktop app says so, and the protection of the app is the lock
-    assert opened(store.make_ticket(secret, "none")).status_code == 200
+    # a ticket that says "this PC has no confirmation" does not open a bank whose lock is the confirmation
+    r = opened(store.make_ticket(secret, "none"))
+    assert r.status_code == 403 and r.json()["detail"]["code"] == "confirmation_needed"
     # the token of the desktop side: the same value is asserted in desktop/test/docbank-lock.test.js
     assert store.ticket_key("s") == "c81cd955519e983972ab43ee255a6f4bfa272ea3946bfc957680a852caed0916"
     assert store.make_ticket("s", "device", now=1700000000, nonce="abc") == \
