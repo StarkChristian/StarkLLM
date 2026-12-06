@@ -1667,6 +1667,44 @@ class RAGService :
         for score ,idx in scored [:n_candidates ]
         ]
 
+    def text_matches (self ,collection ,query_text :str ,limit :int )->List [Dict [str ,Any ]]:
+        """The passages that hold the searched text as it stands (upper and lower case, accents and line breaks do not
+        count), else all of its words; one passage per file, the whole text before the single words. No model call."""
+        needle =" ".join (_fold (query_text or "").split ())
+        words =[w for w in re.findall (r'\w+',needle )]
+        if not needle or not words :
+            return []
+        whole ,single ,seen =[],[],{}
+        offset ,page_size =0 ,1000
+        cap =getattr (settings ,"RAG_KEYWORD_SCAN_LIMIT",20000 )
+        while offset <cap :
+            page =collection .get (include =["documents","metadatas"],limit =page_size ,offset =offset )
+            docs =page .get ("documents")or []
+            if not docs :
+                break
+            for doc ,meta in zip (docs ,page .get ("metadatas")or [{}]*len (docs )):
+                meta =meta or {}
+                source =meta .get ("source")or meta .get ("file_path")or ""
+                folded =" ".join (_fold (doc or "").split ())
+                is_whole =needle in folded
+                if not is_whole and not (len (words )>1 and all (w in folded for w in words )):
+                    continue
+                rank =0 if is_whole else 1
+                if seen .get (source ,9 )<=rank :
+                    continue
+                seen [source ]=rank
+                (whole if is_whole else single ).append ({"content":doc ,"metadata":meta ,"whole":is_whole })
+            if len (docs )<page_size :
+                break
+            offset +=len (docs )
+        found ,out =set (),[]
+        for r in whole +single :
+            source =r ["metadata"].get ("source")or r ["metadata"].get ("file_path")or ""
+            if source not in found :
+                found .add (source )
+                out .append (r )
+        return out [:limit ]
+
     def _hybrid_query (
     self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None ,
     named_sources :list =None ,question :str =None ,status :Optional [dict ]=None 
