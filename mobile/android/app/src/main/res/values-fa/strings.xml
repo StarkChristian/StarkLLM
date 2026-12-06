@@ -164,6 +164,13 @@
     <string name="calendar_persian">هجری شمسی (ایران، افغانستان)</string>
     <string name="calendar_islamic">هجری قمری</string>
     <string name="calendar_hint">تقویم تاریخ‌هایی که StarkLLM می‌نویسد. زبان و سندهای شما تغییر نمی‌کند.</string>
+    <string name="connection_busy">مشغول است یا پاسخ نمی‌دهد</string>
+    <string name="dictation_unavailable">اکنون نمی‌توان از میکروفون استفاده کرد، مثلاً به‌خاطر یک تماس.</string>
+    <string name="error_no_answer">رایانه مشغول است یا اکنون پاسخ نمی‌دهد. کمی بعد دوباره تلاش کنید.</string>
+    <string name="try_again">تلاش دوباره</string>
+    <string name="upload_no_space">فایل فرستاده نشد: فضای خالی کافی برای آماده‌کردن آن در این دستگاه نیست.</string>
+    <string name="queue_full">رایانه در دسترس نیست و %1$s پرسش از پیش در انتظار است. پرسش شما هنوز در کادر است؛ برای نگه‌داشتن آن، یکی از پرسش‌های در انتظار را لغو کنید.</string>
+    <string name="queue_not_kept">رایانه در دسترس نیست و این گوشی نتوانست پرسش شما را برای بعد نگه دارد، مثلاً چون فضای خالی ندارد. پرسش هنوز در کادر است.</string>
     <string name="appearance">ظاهر</string>
     <string name="nav_guide">راهنما</string>
     <string name="lucy">Lucy، ربات StarkLLM</string>

@@ -165,6 +165,13 @@
     <string name="calendar_persian">Solar Hijri (Iran, Afghanistan)</string>
     <string name="calendar_islamic">Islamic (Hijri)</string>
     <string name="calendar_hint">The calendar of the dates StarkLLM writes. Your language and your documents stay as they are.</string>
+    <string name="connection_busy">Busy or not answering</string>
+    <string name="dictation_unavailable">The microphone cannot be used right now, for example because of a call.</string>
+    <string name="error_no_answer">The PC is busy or not answering right now. Try again in a moment.</string>
+    <string name="try_again">Try again</string>
+    <string name="upload_no_space">The file was not sent: there is not enough free space on this device to prepare it.</string>
+    <string name="queue_full">The PC cannot be reached, and %1$s questions are waiting already. Your question is still in the field; cancel a waiting one to keep it.</string>
+    <string name="queue_not_kept">The PC cannot be reached, and this phone could not keep your question for later, for example because it has no free space. It is still in the field.</string>
     <string name="appearance">Appearance</string>
     <string name="nav_guide">Help &amp; guide</string>
     <string name="lucy">Lucy, the StarkLLM robot</string>
