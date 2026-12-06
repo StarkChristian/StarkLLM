@@ -10,6 +10,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 PULL_RETRY_SECONDS = 300
+PAGE_TOKENS = 3000  # a full page of text
 
 class VisionService:
     def __init__(self):
@@ -61,12 +62,14 @@ class VisionService:
             }
         ]
         
+        # reading a page: the same picture gives the same text, and a model that repeats itself comes to an end
+        more = {"options": {"temperature": 0, "num_predict": PAGE_TOKENS}} if prompt else {}
         try:
             try:
-                response = llm_service.generate_chat(self.vision_model, messages, stream=False)
+                response = llm_service.generate_chat(self.vision_model, messages, stream=False, **more)
             except ModelNotFoundError:
                 self._download_model()
-                response = llm_service.generate_chat(self.vision_model, messages, stream=False)
+                response = llm_service.generate_chat(self.vision_model, messages, stream=False, **more)
         except LLMBackendError as e:
             if e.kind == "empty_answer":
                 return ""  # nothing to describe (e.g. a blank page); callers skip empty descriptions

@@ -26,7 +26,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri
+from app.services import picture_text, solar_hijri
 from app.services import untrusted
 from app.services import source_quality
 from app.services.follow_up import is_follow_up, previous_turn, search_text
@@ -150,6 +150,9 @@ def _build_citation_label(r: dict) -> tuple[str, str]:
             if c_part.isdigit():
                 locator = f"Chunk {int(c_part) + 1}"
 
+    if picture_text.read_by_model(meta, r.get("id")) and not str(locator or "").endswith("(Vision)"):
+        locator = f"{locator} (Vision)" if locator else "Image (Vision)"  # indexed before the mark was part of it
+
     if locator:
         label = f"{filename} ({locator})"
     else:
@@ -216,6 +219,7 @@ def _citation_evidence(results, scope: str, doc_ids: dict) -> list:
                 "scope": scope,
                 "document_id": meta.get("document_id") if scope == "kb" else doc_ids.get(path),
                 "passages": [],
+                **({"read_by_model": True} if picture_text.read_by_model(meta, r.get("id")) else {}),
             }
         text = _strip_tool_fences(r.get("content") or "").strip()
         if text and len(entry["passages"]) < EVIDENCE_PER_SOURCE and text[:EVIDENCE_CHARS] not in entry["passages"]:
@@ -251,7 +255,9 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
     from app.services.dates_service import letter_date
     out = {}
     try:
-        results = list(ws_results or []) + list(kb_results or [])
+        # a date a vision model read from a picture is no date of the letter to count from
+        results = [r for r in list(ws_results or []) + list(kb_results or [])
+                   if not picture_text.read_by_model(r.get("metadata"), r.get("id"))]
         for source in {_source_of(r) for r in results if solar_hijri.has_open_year(r.get("content") or "")} - {""}:
             own = [r for r in results if _source_of(r) == source]
             found = next(filter(None, (letter_date(r.get("content") or "") for r in own)), None)
@@ -268,8 +274,12 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
 
 
 def _passage_text(r, written: dict) -> str:
-    """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py)."""
-    return solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
+    """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py). What a
+    vision model wrote about a picture says so first (services/picture_text.py)."""
+    text = solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
+    if picture_text.read_by_model(r.get("metadata"), r.get("id")):
+        return f"{picture_text.MODEL_NOTE}\n{text}"
+    return text
 
 
 NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
@@ -343,7 +353,7 @@ def _mark_replaced(results, workspace_id: int, user_id: int):
                       include=["documents", "metadatas"], limit=50)
         replacing = [{"id": cid, "content": text, "metadata": meta or {}}
                      for cid, text, meta in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or [])
-                     if correction(text)]
+                     if correction(text) and not picture_text.read_by_model(meta, cid)]  # no letter is void by a model's reading
         if not replacing:
             return results
         texts = _letter_texts(col, {_source_of(r) for r in results + replacing} - {""})
@@ -473,10 +483,11 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     except Exception as e:
         logger.warning(f"dates for the prompt skipped: {e}")
         return "", []
+    unread = _model_read_block(items)
     if index_state(items)["state"] != "ok":
         # never "nothing is due" when the letters could not be read
-        unread = index_state(items)["documents"]
-        return (f"\nTHE SEARCH INDEX COULD NOT BE READ: the dates and amounts of {unread} document(s) are not known now. "
+        damaged = index_state(items)["documents"]
+        return (f"\nTHE SEARCH INDEX COULD NOT BE READ: the dates and amounts of {damaged} document(s) are not known now. "
                 "If the user asks what is due or what to pay, say that StarkLLM cannot read its search index at the "
                 "moment, that the list would be incomplete, and that closing and opening StarkLLM may help. Never say "
                 "that nothing is due.\n"), []
@@ -490,12 +501,24 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
     period = asked_period(message, today) if payment_question and message else None
     if payment_question and rows and (period or not (named and len(named) < len(rows))):
-        return overview_block(today, rows, lang, message=message, replaced=replaced_rows(items)), rows
+        return overview_block(today, rows, lang, message=message, replaced=replaced_rows(items)) + unread, rows
     if not dates:
-        return "", []
+        return unread, []
     if named:
         dates = [d for d in dates if d["filename"] in named] or dates
-    return _dates_block(today, dates[:DATES_IN_PROMPT]), []
+    return _dates_block(today, dates[:DATES_IN_PROMPT]) + unread, []
+
+
+def _model_read_block(items) -> str:
+    """Letters only a vision model has read have no dates or amounts in the lists (picture_text.py): the model must not
+    take the list for complete."""
+    files = [i["filename"] for i in items if i.get("read_by_model") and i.get("model_letter") and not i.get("replaced")]
+    if not files:
+        return ""
+    return ("\nNOT IN THIS LIST: the dates and amounts of " + ", ".join(f"[{f}]" for f in files[:8])
+            + (f" and {len(files) - 8} more" if len(files) > 8 else "")
+            + ". These pictures of letters could only be read by an AI model, so nothing in them is certain. If the user asks "
+              "what is due or what to pay, say in one sentence that these letters have to be checked by the user.\n")
 
 
 def _letter_evidence(rows) -> list:
@@ -739,8 +762,14 @@ def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> l
     from app.api.dashboard import documents_with_pages, dates_of_letters, date_choices
     items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
     dates_of_letters(items, pages_of, date_choices(db, user_id), _date.today())
-    return [{"file": item["filename"], "text": "\n".join(text for _, text in sorted(pages.items()))}
-            for item, pages in zip(items, pages_of) if item.get("suspicious") and not item.get("replaced")]
+    out = []
+    for item, pages in zip(items, pages_of):
+        if item.get("suspicious") and not item.get("replaced"):
+            out.append({"file": item["filename"], "text": "\n".join(text for _, text in sorted(pages.items()))})
+            if "scam_signs" in item.get("model_warnings", []):
+                out.append({"file": item["filename"], "read_by_model": True,
+                            "text": "\n".join(text for _, text in sorted(pages.model.items()))})
+    return out
 
 
 # acronyms a question may contain that name no letter in particular
@@ -853,10 +882,15 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     (is_scam_question): their warning is kept unless the question names another letter and not them."""
     flagged = [p for p in (flagged or []) if p.get("file")]
     flagged_files = {p["file"] for p in flagged}
-    passages = [{"file": _citation_filename(r.get("metadata") or {}), "text": r.get("content") or ""}
-                for r in list(ws_results or []) + list(kb_results or [])]
+    passages, described = [], []
+    for r in list(ws_results or []) + list(kb_results or []):
+        meta = r.get("metadata") or {}
+        # what a vision model wrote about a picture is checked apart: its account numbers are compared with nothing
+        (described if picture_text.read_by_model(meta, r.get("id")) else passages).append(
+            {"file": _citation_filename(meta), "text": r.get("content") or ""})
     # a flagged letter is checked in full, not only in the passage the search may have brought of it
-    passages = [p for p in passages if p["file"] not in flagged_files] + [dict(p) for p in flagged]
+    passages = [p for p in passages if p["file"] not in flagged_files] + [dict(p) for p in flagged if not p.get("read_by_model")]
+    described += [dict(p) for p in flagged if p.get("read_by_model")]
     try:
         senders = {(p["text"].strip().splitlines() or [""])[0][:60] for p in passages if ibans(p["text"])}
         if senders:
@@ -867,11 +901,15 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
                     continue
                 got = col.get(where_document={"$contains": phrase}, include=["documents", "metadatas"], limit=30)
                 for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-                    if sender_key(text) == sender_key(first_line):
+                    if sender_key(text) == sender_key(first_line) and not picture_text.read_by_model(meta):
                         passages.append({"file": _citation_filename(meta or {}), "text": text})
     except Exception as e:  # a warning that cannot be computed must never block the answer
         logger.warning(f"document checks skipped: {e}")
     found = findings(passages)
+    known = {(f["kind"], f.get("file")) for f in found}
+    found += [{**f, "read_by_model": True} for f in findings(described)
+              if "file" in f and (f["kind"], f["file"]) not in known]
+    passages = passages + described
     # Only documents the question is about get a warning: retrieval always brings a few passages, and a red box for a
     # fake letter that merely came along with a question about the rent contract made every answer look alarming.
     # The best match counts as relevant; others when the question names their sender, subject or file.
