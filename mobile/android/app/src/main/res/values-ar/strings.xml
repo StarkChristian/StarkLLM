@@ -278,4 +278,25 @@
     <string name="tag_scam_hint">احتيال محتمل: لا تدفع قبل أن تتحقق مع المرسِل</string>
     <string name="tag_check">تحقّق قبل الدفع</string>
     <string name="tag_check_hint">يحتوي هذا الخطاب على ملاحظة مخفية لمساعدي الذكاء الاصطناعي. تجاهلها StarkLLM؛ راجع الخطاب قبل أن تدفع.</string>
+
+    <!-- Help with this phone (docs/phone-helper.md) -->
+    <string name="nav_helper">مساعدة في هذا الهاتف</string>
+    <string name="helper_intro">قل ما المشكلة في هذا الهاتف. يعرض StarkLLM الخطوات ويفتح الصفحة الصحيحة من إعدادات أندرويد. كل نقرة تقوم بها أنت.</string>
+    <string name="helper_device">هذا الهاتف: %1$s · أندرويد %2$s. لا يقرأ StarkLLM شيئًا آخر من الهاتف لهذا الغرض.</string>
+    <string name="helper_field">مثلًا: الكتابة صغيرة جدًا</string>
+    <string name="helper_find">ابحث عن المساعدة</string>
+    <string name="helper_speak">قل المشكلة بصوتك (انقر مرة أخرى للإنهاء)</string>
+    <string name="helper_by_pc">اختاره نموذج الذكاء الاصطناعي على حاسوبك. جملتك ذهبت إلى حاسوبك فقط.</string>
+    <string name="helper_by_words">وُجد بالكلمات المفتاحية على هذا الهاتف. لم يُرسَل شيء.</string>
+    <string name="helper_no_local_model">تستخدم هذه المساعدة نموذج ذكاء اصطناعي يعمل على حاسوبك فقط، وليس نموذجًا على الإنترنت أبدًا. لا يوجد على حاسوبك نموذج كهذا الآن، لذلك استُخدمت الكلمات المفتاحية على هذا الهاتف.</string>
+    <string name="helper_pc_not_reached">لم يُجب حاسوبك، لذلك استُخدمت الكلمات المفتاحية على هذا الهاتف.</string>
+    <string name="helper_step_open">انقر على الزر في الأسفل. يفتح الصفحة الصحيحة من إعدادات أندرويد.</string>
+    <string name="helper_step_back">عندما تنتهي، عد إلى StarkLLM.</string>
+    <string name="helper_open">افتح صفحة الإعدادات</string>
+    <string name="helper_no_page">لا توجد في هذا الهاتف صفحة يستطيع StarkLLM فتحها لهذا. اتبع الكلمات في الأعلى.</string>
+    <string name="helper_none">لا شيء في القائمة يناسب. جرّب كلمات أخرى، مثل «لا يوجد صوت» أو «Wi-Fi».</string>
+    <string name="helper_others">أو هل تقصد:</string>
+    <string name="helper_scam_title">توقف. هذا يبدو خدعة.</string>
+    <string name="helper_scam">لا أحد حقيقيًا يطلب منك هذا عبر الهاتف. لا بنك ولا جهة رسمية ولا مايكروسوفت ولا غوغل ولا دعم فني حقيقي يطلب منك تثبيت تطبيق أو السماح له بالدخول إلى هاتفك أو قراءة رمز أو شراء بطاقات هدايا. أغلق الخط. ثم اتصل بشخص تثق به على رقم تعرفه من قبل.</string>
+    <string name="helper_never">لا يفتح StarkLLM أبدًا صفحات تثبيت التطبيقات غير المعروفة أو خيارات المطوّرين أو مشرفي الجهاز أو أذونات تسهيل الاستخدام أو الظهور فوق التطبيقات أو الحسابات أو كلمات المرور أو الخدمات المصرفية.</string>
 </resources>

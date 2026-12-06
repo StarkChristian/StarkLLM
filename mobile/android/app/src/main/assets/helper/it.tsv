@@ -1,0 +1,42 @@
+text-size|Ingrandire o rimpicciolire la scrittura|Sposti il cursore «Dimensioni carattere» finché legge comodamente.|dimensione testo,dimensioni carattere,scritta piccola,scritte troppo piccole,testo troppo piccolo,carattere piccolo,testo più grande,non riesco a leggere,scritta,scritte
+brightness|Schermo più chiaro o più scuro|Sposti il cursore «Luminosità». La «Luminosità adattiva» la regola da sola.|luminosità,schermo troppo scuro,schermo troppo chiaro,più luminoso
+dark-mode|Aspetto scuro o chiaro|Attivi o disattivi il «Tema scuro».|modalità scura,tema scuro,modalità notte,sfondo nero
+screen-timeout|Lo schermo si spegne troppo presto|Tocchi «Spegnimento schermo» e scelga un tempo più lungo.|schermo si spegne,spegnimento schermo,si spegne troppo presto,schermo diventa nero
+auto-rotate|Lo schermo ruota (o non ruota) con il telefono|Attivi o disattivi «Rotazione automatica schermo».|rotazione,ruota,orizzontale,girare lo schermo
+night-light|Colori più caldi la sera|Attivi la «Luminosità notturna» (o «Protezione occhi») o imposti un orario.|luminosità notturna,luce notturna,luce blu,protezione occhi,schermo giallo
+wifi|Collegarsi al Wi-Fi|Attivi il Wi-Fi, tocchi la sua rete e scriva lei stesso la password.|wifi,wi-fi,rete senza fili,router,modem
+no-internet|Internet non funziona|Controlli che il Wi-Fi o i dati mobili siano attivi e la modalità aereo disattivata.|niente internet,internet non funziona,internet non va,nessuna connessione,senza internet,le pagine non si caricano
+mobile-data|Dati mobili: attivare o disattivare|Attivi o disattivi i «Dati mobili».|dati mobili,rete dati,internet mobile,4g,5g,lte
+roaming|Internet all'estero (roaming)|Attivi o disattivi il «Roaming». All'estero può costare.|roaming,estero,in viaggio
+airplane|Modalità aereo|Disattivi la «Modalità aereo» per riavere chiamate e internet.|modalità aereo,modalità volo
+bluetooth|Collegare cuffie, una cassa o l'auto (Bluetooth)|Attivi il Bluetooth e tocchi «Accoppia nuovo dispositivo».|bluetooth,cuffie,auricolari,cassa,auto,accoppiare
+hotspot|Condividere il mio internet con un altro dispositivo (hotspot)|Attivi l'«Hotspot Wi-Fi»; l'altro dispositivo si collega con il nome e la password indicati lì.|hotspot,tethering,condividere internet,condividere la connessione
+data-usage|Quanti dati mobili ho consumato|Guardi «Utilizzo dati delle app». Il «Risparmio dati» ne consuma meno.|utilizzo dati,consumo dati,traffico dati,risparmio dati,limite dati
+nfc|Contactless (NFC): attivare o disattivare|Attivi o disattivi «NFC».|nfc,contactless
+sim-network|Nessuna rete mobile / scheda SIM|Controlli che la SIM sia attiva; in «Operatori di rete» scelga «Seleziona automaticamente».|sim,nessun servizio,nessuna rete,non prende,nessun segnale,operatore,solo chiamate di emergenza
+cast|Mostrare il mio schermo sul televisore|Scelga il suo televisore dall'elenco. Entrambi devono essere sullo stesso Wi-Fi.|televisore,tv,trasmettere lo schermo,duplicare lo schermo,smart view,chromecast
+volume|Troppo basso o troppo alto|Sposti i cursori di contenuti multimediali, chiamate, suoneria e sveglie.|volume,troppo basso,troppo alto,nessun suono,non sento,più alto
+ringtone|Cambiare la suoneria|Tocchi «Suoneria telefono» e scelga un suono.|suoneria,melodia
+do-not-disturb|Il telefono non squilla (Non disturbare)|Disattivi «Non disturbare» o indichi chi può raggiungerla.|non disturbare,non squilla,non suona,silenzioso,modalità silenziosa
+vibration|Vibrazione: attivare o disattivare|Tocchi «Vibrazione» e cambi ciò che desidera.|vibrazione,vibrare,vibra
+notifications|Troppe notifiche o notifiche mancanti|Tocchi l'app e attivi o disattivi le sue notifiche.|notifiche,notifica,avvisi,i messaggi non arrivano
+storage|La memoria è piena|Veda che cosa occupa lo spazio; elimini foto, video o app che non le servono.|memoria,memoria piena,spazio esaurito,archiviazione,liberare spazio
+battery|La batteria si scarica in fretta|Veda quali app consumano più batteria.|batteria,si scarica,dura poco,consumo batteria
+battery-saver|Far durare di più la batteria (Risparmio energetico)|Attivi il «Risparmio energetico».|risparmio energetico,risparmio batteria,risparmiare batteria
+background-apps|Un'app smette di funzionare in background|Scelga «Tutte le app», tocchi l'app e scelga «Non ottimizzare».|background,secondo piano,l'app si chiude,ottimizzazione batteria
+apps|Vedere, arrestare o rimuovere un'app|Tocchi l'app; lì può arrestarla o disinstallarla.|app,applicazioni,disinstallare,eliminare app,rimuovere app,l'app si blocca,arresto forzato,svuotare la cache
+default-apps|Scegliere quale app apre link, chiamate o messaggi|Tocchi il tipo (browser, telefono, SMS) e scelga l'app.|app predefinita,browser predefinito,apri con
+app-permissions|Che cosa possono usare le app (fotocamera, microfono, posizione)|Tocchi un'autorizzazione per vedere e cambiare quali app la hanno.|autorizzazione,autorizzazioni,permessi,accesso alla fotocamera,accesso al microfono,privacy
+date-time|Ora o data sbagliata|Attivi «Imposta ora automaticamente».|ora,data,ora sbagliata,orologio sbagliato,fuso orario
+language|Cambiare la lingua del telefono|Tocchi «Aggiungi una lingua» e la trascini in cima.|lingua,cambiare lingua,lingua del telefono
+keyboard|Tastiera|Tocchi «Tastiera sullo schermo» per cambiare la tastiera o le sue lingue.|tastiera,scrivere,correzione automatica,tasti
+location|Posizione (GPS): attivare o disattivare|Attivi o disattivi «Usa posizione».|posizione,gps,localizzazione
+update|Aggiornare il telefono|Tocchi «Verifica aggiornamenti». Resti sul Wi-Fi e tenga il telefono in carica.|aggiornare,aggiornamento,aggiornamento software,nuova versione
+about-phone|Che telefono e che versione di Android ho|Questa pagina mostra il nome del modello e la versione di Android.|informazioni sul telefono,modello,versione di android,che telefono,imei
+captions|Sottotitoli per i video|Attivi «Mostra sottotitoli» e scelga la dimensione.|sottotitoli,sottotitolo
+hearing-aids|Collegare apparecchi acustici|Tocchi «Accoppia nuovo dispositivo» e scelga i suoi apparecchi acustici.|apparecchio acustico,apparecchi acustici
+screen-lock|Blocco schermo, PIN o sequenza|StarkLLM non apre pagine per PIN o password. Apra lei le Impostazioni e cerchi «Sicurezza» o «Schermata di blocco». Non dica il suo PIN a nessuno.|blocco schermo,schermata di blocco,sequenza,impronta,pin dimenticato,sbloccare
+restart|Il telefono è lento o bloccato: riavviare|Tenga premuto il tasto di accensione (su alcuni telefoni: accensione e volume giù insieme) e tocchi «Riavvia».|riavviare,riavvio,lento,bloccato,non risponde
+screenshot|Fare una foto dello schermo (screenshot)|Prema insieme, per un attimo, il tasto di accensione e il tasto volume giù.|screenshot,schermata,foto dello schermo
+flashlight|Torcia|Scorra dall'alto dello schermo verso il basso e tocchi «Torcia».|torcia
+talkback-off|Il telefono legge tutto ad alta voce (TalkBack)|Tenga premuti entrambi i tasti del volume per circa 3 secondi per disattivare TalkBack.|talkback,legge ad alta voce,legge tutto,parla da solo,cornice verde

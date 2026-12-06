@@ -476,6 +476,13 @@ class StarkApi(
 
     suspend fun action(name: String): ActionResult = post("/phone/v1/actions/$name", "{}", ActionResult.serializer())
 
+    /**
+     * "Help with this phone": the PC's local model picks an entry of the fixed list for the user's sentence. The
+     * answer is an id of that list, "none" or "scam" (docs/phone-helper.md); a cloud model is refused by the PC.
+     */
+    suspend fun helperPick(text: String, language: String, model: String?): String =
+        post("/phone/v1/helper/pick", json.encodeToString(HelperPickRequest.serializer(), HelperPickRequest(text, language, model)), HelperPick.serializer()).id
+
     /** A photo or document into a workspace; the PC reads it (OCR for photos) like any other upload. */
     suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody): UploadResult = withContext(Dispatchers.IO) {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("file", fileName, file).build()

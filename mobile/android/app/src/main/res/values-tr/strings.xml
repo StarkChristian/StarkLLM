@@ -270,4 +270,25 @@
     <string name="tag_scam_hint">Olası dolandırıcılık: göndericiyle doğrulamadan ödeme yapmayın</string>
     <string name="tag_check">Ödemeden önce kontrol edin</string>
     <string name="tag_check_hint">Bu mektup yapay zekâ asistanlarına yönelik gizli bir not içeriyor. StarkLLM bunu yok saydı; ödemeden önce mektubu kontrol edin.</string>
+
+    <!-- Help with this phone (docs/phone-helper.md) -->
+    <string name="nav_helper">Bu telefonla ilgili yardım</string>
+    <string name="helper_intro">Bu telefonda neyin yanlış olduğunu söyleyin. StarkLLM adımları gösterir ve Android ayarlarının doğru sayfasını açar. Her dokunuşu siz yaparsınız.</string>
+    <string name="helper_device">Bu telefon: %1$s · Android %2$s. StarkLLM bunun için telefondan başka bir şey okumaz.</string>
+    <string name="helper_field">Örneğin: yazı çok küçük</string>
+    <string name="helper_find">Yardım bul</string>
+    <string name="helper_speak">Sorunu söyleyin (bitirmek için yeniden dokunun)</string>
+    <string name="helper_by_pc">Bilgisayarınızdaki yapay zekâ modeli seçti. Cümleniz yalnızca kendi bilgisayarınıza gitti.</string>
+    <string name="helper_by_words">Bu telefondaki anahtar sözcüklerle bulundu. Hiçbir şey gönderilmedi.</string>
+    <string name="helper_no_local_model">Bu yardım yalnızca kendi bilgisayarınızda çalışan bir yapay zekâ modelini kullanır, internetteki bir modeli asla. Bilgisayarınızda şu anda böyle bir model yok, bu yüzden bu telefondaki anahtar sözcükler kullanıldı.</string>
+    <string name="helper_pc_not_reached">Bilgisayarınız yanıt vermedi, bu yüzden bu telefondaki anahtar sözcükler kullanıldı.</string>
+    <string name="helper_step_open">Aşağıdaki düğmeye dokunun. Android ayarlarının doğru sayfasını açar.</string>
+    <string name="helper_step_back">İşiniz bitince StarkLLM\'e geri dönün.</string>
+    <string name="helper_open">Ayarlar sayfasını aç</string>
+    <string name="helper_no_page">Bu telefonda StarkLLM\'in bunun için açabileceği bir sayfa yok. Lütfen yukarıdaki sözleri izleyin.</string>
+    <string name="helper_none">Listede uygun bir şey yok. Başka sözcükler deneyin, örneğin «ses yok» veya «Wi-Fi».</string>
+    <string name="helper_others">Yoksa şunu mu demek istediniz:</string>
+    <string name="helper_scam_title">Durun. Bu bir dolandırıcılığa benziyor.</string>
+    <string name="helper_scam">Gerçek hiç kimse telefonda sizden bunu istemez. Hiçbir banka, hiçbir resmî kurum, Microsoft, Google veya gerçek bir destek ekibi sizden uygulama yüklemenizi, telefonunuza girmelerine izin vermenizi, bir kodu okumanızı veya hediye kartı almanızı istemez. Telefonu kapatın. Sonra güvendiğiniz birini, zaten bildiğiniz bir numaradan arayın.</string>
+    <string name="helper_never">StarkLLM bilinmeyen uygulama yükleme, geliştirici seçenekleri, cihaz yöneticileri, erişilebilirlik veya üste çizme izinleri, hesaplar, şifreler veya bankacılık sayfalarını asla açmaz.</string>
 </resources>

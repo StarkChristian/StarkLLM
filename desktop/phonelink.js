@@ -11,6 +11,7 @@
 //    question stays on the PC: a chat request cannot pick an online provider, web search or one of Ollama's cloud
 //    models, and the list of models the phone sees has no cloud models. Phones at "manage" may also run a
 //    few actions of the desktop app (PHONE_ACTIONS: back up now, go fully offline).
+//  * "Help with this phone" (phone-helper.js): POST /phone/v1/helper/pick, a local model picks an entry of a fixed list.
 //  * Only devices of the home network (and this PC) may connect. Every phone connection is recorded by the network
 //    layer (netguard.js, feature "phone_link") and refused while the app is fully offline.
 //
@@ -189,7 +190,7 @@ function send(res, status, body) {
 function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, refreshToken = async () => {}, sessionFor = () => null, sessionExpired = () => {}, seal = null, unseal = null, relayUrl = '', createRelay = null, log = () => {}, version = '', pcName = os.hostname(),
   interfaces = () => os.networkInterfaces(), now = () => Date.now(), firstPort = FIRST_PORT, listenHost = '0.0.0.0',
   remoteAllowed = (address) => ['lan', 'this_pc'].includes(classify(plainAddress(address))), onChange = () => {},
-  pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0' }) {
+  pcStatus = () => ({}), actions = {}, createDirect = null, portMapper = null, directListenHost = '0.0.0.0', helper = null }) {
   const statePath = path.join(dir, 'phone-link.json');
   const keyPath = path.join(dir, 'phone-link-key.pem');
   const certPath = path.join(dir, 'phone-link-cert.pem');
@@ -672,6 +673,13 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
         log(`phone link: status (${e.message})`);
       }
       return send(res, 200, { pc_name: pcName, version, level, actions: atLeast(level, 'manage') ? PHONE_ACTIONS : [], ...pc });
+    }
+    // "Help with this phone" (phone-helper.js, docs/phone-helper.md): a local model of this PC picks an entry of a fixed
+    // list; every paired phone may ask
+    const help = url.pathname.match(/^\/phone\/v1\/helper\/([a-z]{1,20})$/);
+    if (help && req.method === 'POST') {
+      if (!helper) return send(res, 404, { error: 'not-available-on-phone' });
+      return helper.handle(req, res, help[1], { readBody, send, away });
     }
     const action = url.pathname.match(/^\/phone\/v1\/actions\/([a-z-]{1,40})$/);
     if (action && req.method === 'POST') {

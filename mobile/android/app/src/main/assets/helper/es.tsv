@@ -1,0 +1,42 @@
+text-size|Hacer la letra más grande o más pequeña|Mueva el control «Tamaño de fuente» hasta leer con comodidad.|tamaño de letra,tamaño de fuente,letra pequeña,letra muy pequeña,letras pequeñas,letra más grande,no puedo leer,letra
+brightness|Pantalla más clara o más oscura|Mueva el control «Brillo». El «Brillo adaptable» lo cambia solo.|brillo,pantalla oscura,pantalla muy clara,más brillo
+dark-mode|Aspecto oscuro o claro|Active o desactive el «Tema oscuro».|modo oscuro,tema oscuro,modo noche,fondo negro
+screen-timeout|La pantalla se apaga demasiado pronto|Toque «Tiempo de espera de la pantalla» y elija un tiempo más largo.|pantalla se apaga,se apaga la pantalla,tiempo de espera,se apaga muy rápido
+auto-rotate|La pantalla gira (o no gira) con el teléfono|Active o desactive «Girar pantalla automáticamente».|girar,rotación,gira la pantalla,horizontal
+night-light|Colores más cálidos por la noche|Active la «Luz nocturna» (o «Confort visual») o ponga un horario.|luz nocturna,luz azul,confort visual,pantalla amarilla
+wifi|Conectarse al wifi|Active el wifi, toque su red y escriba usted mismo la contraseña.|wifi,wi-fi,red inalámbrica,router
+no-internet|No hay internet|Compruebe que el wifi o los datos móviles estén activados y el modo avión desactivado.|no hay internet,sin internet,internet no funciona,no tengo internet,sin conexión,no cargan las páginas
+mobile-data|Datos móviles: activar o desactivar|Active o desactive «Datos móviles».|datos móviles,datos del móvil,internet móvil,4g,5g,lte
+roaming|Internet en el extranjero (itinerancia)|Active o desactive la «Itinerancia». En el extranjero puede costar dinero.|roaming,itinerancia,extranjero,de viaje
+airplane|Modo avión|Desactive el «Modo avión» para volver a tener llamadas e internet.|modo avión,modo vuelo
+bluetooth|Conectar auriculares, un altavoz o el coche (Bluetooth)|Active el Bluetooth y toque «Vincular nuevo dispositivo».|bluetooth,auriculares,altavoz,coche,vincular
+hotspot|Compartir mi internet con otro dispositivo (punto de acceso)|Active el «Punto de acceso wifi»; el otro dispositivo se conecta con el nombre y la contraseña que aparecen allí.|punto de acceso,hotspot,compartir internet,compartir conexión,anclaje
+data-usage|Cuántos datos móviles he gastado|Mire «Uso de datos de las aplicaciones». El «Ahorro de datos» gasta menos.|uso de datos,consumo de datos,datos gastados,ahorro de datos,límite de datos
+nfc|NFC (sin contacto): activar o desactivar|Active o desactive «NFC».|nfc,sin contacto
+sim-network|Sin red móvil / tarjeta SIM|Compruebe que la SIM esté activada; en «Operadores de red» elija «Seleccionar automáticamente».|sim,sin servicio,sin red,sin cobertura,sin señal,operador,solo llamadas de emergencia
+cast|Mostrar mi pantalla en el televisor|Elija su televisor en la lista. Los dos deben estar en el mismo wifi.|televisor,tele,tv,enviar pantalla,duplicar pantalla,smart view,chromecast
+volume|Suena muy bajo o muy alto|Mueva los controles de multimedia, llamadas, timbre y alarmas.|volumen,muy bajo,muy alto,no suena,sin sonido,no oigo,más alto
+ringtone|Cambiar el tono de llamada|Toque «Tono del teléfono» y elija un sonido.|tono de llamada,tono,melodía,timbre
+do-not-disturb|El teléfono no suena (No molestar)|Desactive «No molestar» o indique quién puede llamarle.|no molestar,no suena,no timbra,silencio,modo silencio
+vibration|Vibración: activar o desactivar|Toque «Vibración» y cambie lo que quiera.|vibración,vibrar,vibra
+notifications|Demasiadas notificaciones o faltan|Toque la aplicación y active o desactive sus notificaciones.|notificaciones,notificación,avisos,alertas,no llegan los mensajes
+storage|El almacenamiento está lleno|Vea qué ocupa el espacio; borre fotos, vídeos o aplicaciones que no necesite.|almacenamiento,memoria llena,sin espacio,almacenamiento lleno,liberar espacio
+battery|La batería se gasta rápido|Vea qué aplicaciones gastan más batería.|batería,se gasta rápido,dura poco,se descarga,consumo de batería
+battery-saver|Que la batería dure más (Ahorro de batería)|Active el «Ahorro de batería».|ahorro de batería,ahorro de energía,ahorrar batería
+background-apps|Una aplicación deja de funcionar en segundo plano|Elija «Todas las aplicaciones», toque la aplicación y elija «No optimizar».|segundo plano,la app se cierra,la aplicación se cierra,optimización de batería
+apps|Ver, detener o quitar una aplicación|Toque la aplicación; allí puede detenerla o desinstalarla.|aplicaciones,apps,desinstalar,borrar aplicación,quitar aplicación,se cierra sola,forzar detención,borrar caché
+default-apps|Elegir qué aplicación abre enlaces, llamadas o mensajes|Toque el tipo (navegador, teléfono, SMS) y elija la aplicación.|aplicación predeterminada,navegador predeterminado,abrir con,por defecto
+app-permissions|Qué pueden usar las aplicaciones (cámara, micrófono, ubicación)|Toque un permiso para ver y cambiar qué aplicaciones lo tienen.|permiso,permisos,acceso a la cámara,acceso al micrófono,privacidad
+date-time|Hora o fecha incorrecta|Active «Establecer hora automáticamente».|hora,fecha,hora incorrecta,reloj mal,zona horaria
+language|Cambiar el idioma del teléfono|Toque «Añadir un idioma» y arrástrelo arriba del todo.|idioma,cambiar idioma,idioma del teléfono
+keyboard|Teclado|Toque «Teclado en pantalla» para cambiar el teclado o sus idiomas.|teclado,escribir,autocorrector,teclas
+location|Ubicación (GPS): activar o desactivar|Active o desactive «Usar ubicación».|ubicación,gps,localización
+update|Actualizar el teléfono|Toque «Buscar actualización». Siga con wifi y deje el teléfono cargando.|actualizar,actualización,actualización de software,nueva versión
+about-phone|Qué teléfono y qué versión de Android tengo|Esta página muestra el nombre del modelo y la versión de Android.|acerca del teléfono,modelo,versión de android,qué teléfono,imei
+captions|Subtítulos para vídeos|Active «Mostrar subtítulos» y elija el tamaño.|subtítulos,subtítulo
+hearing-aids|Conectar audífonos|Toque «Vincular nuevo dispositivo» y elija sus audífonos.|audífono,audífonos,aparato auditivo
+screen-lock|Bloqueo de pantalla, PIN o patrón|StarkLLM no abre páginas de PIN ni de contraseñas. Abra usted los Ajustes y busque «Seguridad» o «Pantalla de bloqueo». No diga su PIN a nadie.|bloqueo de pantalla,pantalla de bloqueo,patrón,huella,olvidé el pin,desbloquear
+restart|El teléfono va lento o se ha colgado: reiniciar|Mantenga pulsado el botón de encendido (en algunos teléfonos: encendido y bajar volumen a la vez) y toque «Reiniciar».|reiniciar,reinicio,lento,colgado,bloqueado,no responde
+screenshot|Hacer una foto de la pantalla (captura)|Pulse a la vez, un momento, el botón de encendido y el de bajar volumen.|captura de pantalla,captura,pantallazo,foto de la pantalla
+flashlight|Linterna|Deslice hacia abajo desde arriba de la pantalla y toque «Linterna».|linterna
+talkback-off|El teléfono lo lee todo en voz alta (TalkBack)|Mantenga pulsados los dos botones de volumen unos 3 segundos para desactivar TalkBack.|talkback,lee en voz alta,lo lee todo,habla todo,marco verde

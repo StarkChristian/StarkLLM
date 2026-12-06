@@ -176,6 +176,13 @@ data class EngineStatus(
 @Serializable
 data class ActionResult(val ok: Boolean = false, val action: String = "")
 
+/** "Help with this phone": the user's sentence for the PC's local model, and the id it picked */
+@Serializable
+data class HelperPickRequest(val text: String, val lang: String, val model: String? = null)
+
+@Serializable
+data class HelperPick(val id: String = "none")
+
 @Serializable
 data class DoneRequest(val key: String, val done: Boolean)
 
