@@ -10,6 +10,7 @@ protocol ChatService: Sendable {
     func models() async throws -> [String]
     func chats(workspaceID: Int) async throws -> [ChatSummary]
     func session(chatID: Int) async throws -> ChatSession
+    func stopAnswer(chatID: Int) async throws
     func deleteChat(chatID: Int) async throws
     func deadlines() async throws -> Deadlines
     func setDeadlineDone(key: String, done: Bool) async throws
