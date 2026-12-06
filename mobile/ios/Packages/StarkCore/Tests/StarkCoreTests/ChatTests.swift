@@ -76,6 +76,22 @@ struct ChatTests {
         ])
     }
 
+    @Test func anAnswerThatIsStillBeingWritten() throws {
+        let json = #"""
+        {"chat_id":12,"title":"x","generating":true,"answer_status":"generating","messages":[
+          {"id":40,"role":"user","content":"?","timestamp":"t","feedback":null,"sources":null,"status":"complete"},
+          {"id":null,"role":"assistant","content":"So f","timestamp":null,"feedback":null,"sources":null,"status":"generating"}]}
+        """#
+        let chat = try JSONDecoder().decode(ChatSession.self, from: Data(json.utf8))
+        #expect(chat.generating && chat.answerStatus == "generating" && chat.finishesAnswers)
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "So f", streaming: true))
+        let ended = #"{"chat_id":1,"generating":false,"answer_status":null,"messages":[{"role":"assistant","content":"a","status":"stopped"},{"role":"assistant","content":"b","status":"error"}]}"#
+        let lines = try JSONDecoder().decode(ChatSession.self, from: Data(ended.utf8)).lines
+        #expect(lines[0].stopped && !lines[0].failed && lines[1].failed && !lines[1].stopped)
+        let older = try JSONDecoder().decode(ChatSession.self, from: Data(#"{"chat_id":1,"messages":[]}"#.utf8))
+        #expect(!older.finishesAnswers && !older.generating)
+    }
+
     @Test func thePlaceInASource() {
         #expect(SourceLabel("letter.pdf (Page 2 (OCR))") == label("letter.pdf", .page("2"), .ocr))
         #expect(SourceLabel("IMG_1.jpg (Image (Vision))") == label("IMG_1.jpg", .photo, .vision))
