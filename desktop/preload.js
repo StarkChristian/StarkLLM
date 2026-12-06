@@ -14,6 +14,7 @@ try {
 
 contextBridge.exposeInMainWorld('starkllmDesktop', {
   // the interface language the user chose: dialogs and the tray menu of the desktop app follow it
+  setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
   setLanguage: (code) => ipcRenderer.send('desktop:set-language', String(code || '')),
   // the due-date notice of the page (off unless the user turned it on in Settings): a notification of Windows/macOS
   notify: (title, body) => ipcRenderer.send('desktop:notify', String(title || '').slice(0, 120), String(body || '').slice(0, 240)),

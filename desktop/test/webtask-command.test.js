@@ -55,6 +55,7 @@ test('a yes of the page alone runs nothing', { skip: process.platform === 'win32
   webtask.register({ handle: (n, f) => { h[n] = f; } }, { fromApp: () => true, confirm });
   const ran = (f) => fs.existsSync(path.join(project, f));
 
+  let lastEvents = [];
   // runs the commands; onAsk answers each question of the task the way the page does
   async function run(commands, onAsk) {
     steps = [...commands];
@@ -70,6 +71,7 @@ test('a yes of the page alone runs nothing', { skip: process.platform === 'win32
     const s = await h['webtask:start']({ sender }, { task: 'run it', model: 'm', folder: project });
     assert.ok(s.ok, JSON.stringify(s));
     await ended;
+    lastEvents = events;
     return events;
   }
   const yes = (remember) => (e) => h['webtask:reply']({}, e.qid, { ok: true, remember });
@@ -103,6 +105,8 @@ test('a yes of the page alone runs nothing', { skip: process.platform === 'win32
   await run([write('a.txt', 'a'), write('run.sh', 'echo'), 'touch after.txt'], yes(true));
   assert.deepEqual([ran('a.txt'), ran('run.sh'), ran('after.txt')], [true, false, true]);
   assert.deepEqual(asked.map((x) => [x.type, x.file || x.command]), [['edit', 'run.sh'], ['command', 'touch after.txt']]);
+  // the card knows which questions open a dialog after its yes (the text file a.txt does not)
+  assert.deepEqual(lastEvents.filter((e) => e.type === 'ask').map((e) => [e.ask, e.text, Boolean(e.native)]), [['edit', 'a.txt', false], ['edit', 'run.sh', true], ['command', 'touch after.txt', true]]);
   assert.deepEqual(asked[1].changed, ['a.txt']);
   native = async () => true;
   await run([write('run.sh', 'echo')], yes(false));
@@ -139,7 +143,7 @@ test('a yes of the page alone runs nothing', { skip: process.platform === 'win32
   native = () => new Promise((r) => { answer = r; });
   await run(['touch six.txt'], async (e) => {
     const first = h['webtask:reply']({}, e.qid, { ok: true });
-    assert.deepEqual(await h['webtask:reply']({}, e.qid, { ok: true }), { error: 'busy' });
+    assert.deepEqual(await h['webtask:reply']({}, e.qid, { ok: true }), { error: 'asking' });
     await h['webtask:stop']({});
     answer(true);
     assert.deepEqual(await first, { error: 'unknown' });
