@@ -2,8 +2,8 @@
 
 The private key stays in Certum's cloud, so signing cannot run unattended in GitHub Actions. It runs on the owner's
 Windows PC, once per release, while SimplySign Desktop is logged in. Everything else (sign, pack, update info, checks)
-is one script: [`desktop/build/release-sign.js`](../desktop/build/release-sign.js). The SignPath route in
-[code-signing.md](code-signing.md) is the alternative; both use the same `resources/app-update.yml` rules.
+is one script: [`desktop/build/release-sign.js`](../desktop/build/release-sign.js). This is how the current releases are signed. The SignPath route in
+[code-signing.md](code-signing.md) is an alternative that is not in use; both use the same `resources/app-update.yml` rules.
 
 ## One-time setup
 

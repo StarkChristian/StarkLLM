@@ -100,7 +100,7 @@ test('no hard drop-shadow outline on the mark any more: neither in the interface
   assert.ok(!hard.test(markRule), 'start screen: no hard drop-shadow on the mark');
   // there the edge is a line behind the picture, along the middle line of the sweep
   assert.ok(splash.includes('<svg class="edge" viewBox="-156.32 -178.82 312.64 312.64" aria-hidden="true" focusable="false"><use href="#sw-path"/></svg><img src="assets/logo-f.svg"'));
-  assert.ok(/\.edge use \{ fill: none; stroke: #ece2ff; stroke-width: 40\.7; stroke-linejoin: round; \}/.test(splash));
+  assert.ok(/\.edge use \{ fill: none; stroke: #9a3cff; stroke-width: 40\.7; stroke-linejoin: round; \}/.test(splash));
   assert.ok(splash.includes('<path id="sw-path" d="M0 -48L'));
 });
 

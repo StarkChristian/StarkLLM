@@ -18,8 +18,10 @@
     "predist": "node build/check-texts.js && node build/fetch-runtimes.js"
   },
   "devDependencies": {
+    "builder-util-runtime": "9.7.1",
     "electron": "^45.3.3",
-    "electron-builder": "26.18.1"
+    "electron-builder": "26.18.1",
+    "js-yaml": "4.3.2"
   },
   "build": {
     "appId": "com.starkllm.desktop",
