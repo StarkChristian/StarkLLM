@@ -14,6 +14,7 @@ try {
 
 contextBridge.exposeInMainWorld('starkllmDesktop', {
   // the interface language the user chose: dialogs and the tray menu of the desktop app follow it
+  setCalendar: (calendar) => ipcRenderer.send('desktop:set-calendar', String(calendar || '')),
   setLanguage: (code) => ipcRenderer.send('desktop:set-language', String(code || '')),
   checkForUpdates: () => ipcRenderer.invoke('updates:check'),
   // a chat or an answer as PDF: printed by the desktop app, saved where the user chooses (docs/roadmap-2026-12.md, R1)
@@ -153,6 +154,10 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
       // the user was told that the model is small and goes on with it
       smallOk: Boolean(opts && opts.smallOk),
     }),
+    // how the installed models suit web tasks ({ fits: { name: 'good' | 'limited' | 'unsuitable' | '' } }), and for one
+    // model a stronger one that is already on this PC ({ fit, stronger }); nothing is downloaded
+    modelFits: (models) => ipcRenderer.invoke('webtask:model-fits', (Array.isArray(models) ? models : []).slice(0, 40).map((m) => String(m || '').slice(0, 200))),
+    modelAdvice: (model) => ipcRenderer.invoke('webtask:model-advice', String(model || '').slice(0, 200)),
     // the terminal: the project folder (chosen in the folder dialog), and undoing the file changes of the last task
     chooseFolder: () => ipcRenderer.invoke('webtask:choose-folder'),
     undo: (taskId) => ipcRenderer.invoke('webtask:undo', String(taskId || '')),

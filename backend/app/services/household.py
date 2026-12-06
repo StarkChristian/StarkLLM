@@ -334,6 +334,7 @@ def _forget_member_data(db, ws: models.Workspace, user_id: int):
                                                              models.Chat.user_id == user_id)]
     if chat_ids:
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
+        db.query(models.SideQuestion).filter(models.SideQuestion.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id,
                                        models.ChatFolder.user_id == user_id).delete(synchronize_session=False)

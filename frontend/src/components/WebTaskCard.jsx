@@ -3,6 +3,7 @@ import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, Shie
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
 import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
+import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
 import { UI_LOCALE, list } from '../utils/locale';
 import { weekdayName } from '../utils/schedule';
 import { ruleInWords } from '../utils/scheduleWords';
@@ -189,6 +190,8 @@ function AskBox({ ask, onReply }) {
               ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
               : ask.text === 'cookies'
               ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
+              : x.how === 'agree'
+              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })
               : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
@@ -265,13 +268,24 @@ export function smallModel(name) {
   return Boolean(m && parseFloat(m[1]) < 14);
 }
 
-export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onOpenLocalTools }) {
+export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onResume, onSavePage, onSaveTask, onUndo, onSchedule, onRetryWith, onOpenLocalTools }) {
   const running = task.status === 'starting' || task.status === 'running';
   const [saved, setSaved] = useState('');
   const [taskSaved, setTaskSaved] = useState('');
   const [undone, setUndone] = useState('');
   const [stepsOpen, setStepsOpen] = useState(false);
   const files = task.files || [];
+  // a web task that stopped or was not finished: the user can go on in the window, or try again with a stronger model
+  // that is already on this PC (the desktop app names it; nothing is downloaded)
+  const ended = (task.status === 'error' || task.status === 'stopped') && !task.folder;
+  const [advice, setAdvice] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (!ended || !onRetryWith || !task.model) return undefined;
+    modelAdviceOf(webTaskBridge(), task.model).then((a) => { if (live) setAdvice(a); });
+    return () => { live = false; };
+  }, [ended, task.model, Boolean(onRetryWith)]);
+  const retryModel = onRetryWith ? retryModelOf(task, advice) : '';
   const undo = async () => {
     setUndone('working');
     const ok = await onUndo(task.taskId);
@@ -376,7 +390,21 @@ export default function WebTaskCard({ task, onReply, onShowWindow, onPause, onRe
           <RepeatForm onSchedule={onSchedule} task={task.fullTask || task.task} />
         </div>
       )}
-      {task.status === 'error' && smallModel(task.model) && (
+      {ended && ((onShowWindow && webPage) || retryModel) && (
+        <div className={styles.saveRow}>
+          {onShowWindow && webPage && (
+            <button type="button" className={styles.secondary} onClick={onShowWindow}>
+              <Hand size={14} /> {t('Continue yourself in the window')}
+            </button>
+          )}
+          {retryModel && (
+            <button type="button" className={styles.secondary} onClick={() => onRetryWith(task, retryModel)}>
+              <Repeat size={14} /> {t('Retry with {model}', { model: retryModel })}
+            </button>
+          )}
+        </div>
+      )}
+      {task.status === 'error' && smallModel(task.model) && !retryModel && (
         // measured (docs/web-tasks.md): 7B models finish few web tasks, 14B and larger finish them
         <p className={styles.hint}>{t('Web tasks work much better with a larger local model (14B or more, for example qwen3:14b).')}</p>
       )}

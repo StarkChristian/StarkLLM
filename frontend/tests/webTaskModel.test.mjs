@@ -49,9 +49,9 @@ test('the texts are translated in all nine languages, with their placeholders an
 
 test('the chat page: no tools ends the start with the text; small asks once and starts again with the user\'s yes', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
-  assert.match(app, /r\.error === 'model-no-tools' \? modelNoToolsText\(currentModel, r\.installed\)/);
+  assert.match(app, /r\.error === 'model-no-tools' \? modelNoToolsText\(taskModel, r\.installed\)/);
   const part = app.slice(app.indexOf("r.error === 'model-small'"), app.indexOf("r.error === 'model-small'") + 400);
-  assert.match(part, /window\.confirm\(smallModelQuestion\(currentModel, r\.size\)\)/);
+  assert.match(part, /window\.confirm\(smallModelQuestion\(taskModel, r\.size\)\)/);
   assert.match(part, /bridge\.start\(\{ \.\.\.startWith, smallOk: true \}\)/);
   const scheduled = readFileSync(new URL('../src/components/ScheduledWebTasks.jsx', import.meta.url), 'utf8');
   assert.match(scheduled, /'model-no-tools'\) setRunError\(modelNoToolsText\(r\.model, r\.installed\)\)/);
