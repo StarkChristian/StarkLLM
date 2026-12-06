@@ -167,12 +167,12 @@ const statfs = () => ({ bavail: 100, bsize: 1e9 });
 
 test('an NVIDIA PC: nvidia-smi gives the card, the registry copy of it is not counted twice', async () => {
   const run = async (cmd, args) => {
-    if (cmd === 'nvidia-smi') return { code: 0, lines: ['NVIDIA GeForce RTX 4070, 12282, 11000'] };
+    if (cmd === 'C:\\Windows\\System32\\nvidia-smi.exe') return { code: 0, lines: ['NVIDIA GeForce RTX 4070, 12282, 11000'] };
     const v = args[args.length - 1];
     if (v === 'DriverDesc') return { code: 0, lines: ['HKEY_LOCAL_MACHINE\\X\\0000', '    DriverDesc    REG_SZ    NVIDIA GeForce RTX 4070', 'HKEY_LOCAL_MACHINE\\X\\0001', '    DriverDesc    REG_SZ    Intel(R) UHD Graphics 770'] };
     return { code: 1, lines: [] };
   };
-  const hw = await hardware.detectHardware({ run, platform: 'win32', osmod: fakeOs(32), statfs, env: {}, now: () => new Date('2026-11-28T10:00:00Z') });
+  const hw = await hardware.detectHardware({ run, platform: 'win32', osmod: fakeOs(32), statfs, env: { Path: '.;C:\\Windows\\System32' }, exists: (f) => f.endsWith('nvidia-smi.exe'), now: () => new Date('2026-11-28T10:00:00Z') });
   assert.deepStrictEqual(hw.gpus.map((g) => [g.name, g.kind]), [['NVIDIA GeForce RTX 4070', 'discrete'], ['Intel(R) UHD Graphics 770', 'integrated']]);
   assert.strictEqual(hw.gpus[0].vram_total, 12282 * 1024 * 1024);
   assert.strictEqual(hw.gpus[1].vram_total, 0); // Ollama does not use it
@@ -184,7 +184,7 @@ test('an NVIDIA PC: nvidia-smi gives the card, the registry copy of it is not co
 });
 
 test('integrated graphics Ollama uses count with their share of the memory', async () => {
-  const run = async (cmd, args) => (cmd === 'reg' && args[args.length - 1] === 'DriverDesc'
+  const run = async (cmd, args) => (cmd === 'C:\\Windows\\System32\\reg.exe' && args[args.length - 1] === 'DriverDesc'
     ? { code: 0, lines: ['HKEY_LOCAL_MACHINE\\X\\0000', '    DriverDesc    REG_SZ    AMD Radeon 780M Graphics'] }
     : { code: 1, lines: [] });
   const hw = await hardware.detectHardware({ run, platform: 'win32', osmod: fakeOs(24), statfs, env: {}, integrated: { name: 'AMD Radeon 780M Graphics', totalBytes: 19.9 * GIB } });

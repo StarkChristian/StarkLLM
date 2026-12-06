@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const src = read('../src/utils/indexingError.js').replace("import { t } from '../i18n';", "const t = (x, v) => 'T:' + x.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);");
+const src = read('../src/utils/indexingError.js').replace("import { t } from '../i18n';", "const t = (x, v) => 'T:' + x.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);")
+  .replace("import { engineText } from './engineTexts';", 'const engineText = (x) => x;');
 const { indexingError } = await import('data:text/javascript,' + encodeURIComponent(src));
 
 // what the engine writes (backend/app/services)

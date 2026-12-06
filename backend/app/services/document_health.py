@@ -43,25 +43,22 @@ def _ranges(pages: Iterable[int]) -> List[int]:
 
 def inspect_pdf(path: str, table_pages: int = TABLE_CHECK_PAGES) -> Dict:
     """Pages, encryption and tables of a PDF."""
-    try:
-        import pymupdf as fitz
-    except ImportError:  # pragma: no cover - older PyMuPDF
-        import fitz
+    from app.services import pdf_reader
     out = {"pages": None, "encrypted": False, "table_pages": [], "tables_checked": 0, "error": ""}
     try:
-        doc = fitz.open(path)
+        doc = pdf_reader.open(path)
     except Exception as e:
         out["error"] = str(e)[:200]
         return out
     try:
-        out["encrypted"] = bool(doc.needs_pass)
-        out["pages"] = len(doc)
-        if doc.needs_pass:
+        out["encrypted"] = doc.needs_pass
+        if doc.needs_pass:  # without the password not even the number of pages can be read
             return out
+        out["pages"] = len(doc)
         checked = min(len(doc), table_pages)
         for n in range(checked):
             try:
-                if doc[n].find_tables().tables:
+                if doc[n].has_table():
                     out["table_pages"].append(n + 1)
             except Exception:  # an odd page must not hide the rest of the view
                 continue
@@ -80,6 +77,8 @@ def inspect_docx(path: str) -> Dict:
         if head == OLE_MAGIC:
             out["encrypted"] = True
             return out
+        from app.services import book_formats
+        book_formats.check_office(path, "docx")     # before anything is unpacked
         with zipfile.ZipFile(path) as z:
             xml = z.read("word/document.xml").decode("utf-8", errors="replace")
     except Exception as e:

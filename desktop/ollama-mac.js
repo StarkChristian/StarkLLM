@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawn } = require('child_process');
+const { ollamaEnv, NAME } = require('./ollama-env');
 
 const p = path.posix;
 
@@ -18,11 +19,11 @@ function findOllama({ exists = fs.existsSync, home = os.homedir(), env = process
 }
 
 // Starts Ollama in the background (no window in front, no argument from outside); false when it is not installed.
-function startOllama({ found = findOllama(), spawnImpl = spawn, log = () => {} } = {}) {
+function startOllama({ found = findOllama(), spawnImpl = spawn, log = () => {}, offline = false, env = process.env } = {}) {
   if (!found) return false;
-  const [cmd, args] = found.kind === 'app' ? ['/usr/bin/open', ['-g', '-j', found.path]] : [found.path, ['serve']];
+  const [cmd, args] = found.kind === 'app' ? ['/usr/bin/open', ['-g', '-j', ...(offline ? ['--env', `${NAME}=1`] : []), found.path]] : [found.path, ['serve']];
   try {
-    const child = spawnImpl(cmd, args, { detached: true, stdio: 'ignore' });
+    const child = spawnImpl(cmd, args, { detached: true, stdio: 'ignore', env: ollamaEnv({ offline, env }) });
     child.on('error', (e) => log(`could not start Ollama (${cmd}): ${e.message}`));
     child.unref();
     log(`starting Ollama: ${found.path}`);

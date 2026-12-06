@@ -50,6 +50,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
   if (!bridge) return null;
 
   const after = (r) => {
+    if (r && (r.error === 'cancelled' || r.error === 'busy')) return; // the user said no in the desktop app's own question, or another one is open
     if (r && r.servers) setServers(r.servers);
     const offHere = r && (r.error === 'not-on-mac' || r.message === 'not-on-mac');
     if (r && r.error) setError(offHere ? t('Connections that start a program are not available on the Mac yet.') : r.error === 'tool-read-only' ? lockedText('read-only') : r.error === 'tool-blocked' ? lockedText('blocked') : r.error === 'tool-changed' ? lockedText('changed') : webTaskErrorText(r.message || r.error));
@@ -63,6 +64,7 @@ export default function McpServers({ kinds = ['manual'], allowAdd = true, refres
       if (k > 0) env[line.slice(0, k).trim()] = line.slice(k + 1).trim();
     }
     const r = await bridge.add({ ...form, env });
+    if (r && (r.error === 'cancelled' || r.error === 'busy')) return;
     if (r && r.error === 'invalid') { setError(t('Check the server: a name, and a program to start or an address on this PC (http://127.0.0.1:…).')); return; }
     after(r);
     if (r && r.ok) setForm(null);

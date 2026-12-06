@@ -25,15 +25,15 @@ from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
 from app .services import untrusted 
 from app .services import named_files 
+from app .services import search_words
 from app .services import reranker as ml_reranker 
-try :
-    import pymupdf as fitz 
-except ImportError :
-    import fitz # PyMuPDF
+from app .services import pdf_reader
 
 logger =logging .getLogger (__name__ )
 
 try :
+    from app.core import onnx_quiet
+    onnx_quiet.quiet()
     from flashrank import Ranker ,RerankRequest 
 except ImportError :
     Ranker ,RerankRequest =None ,None 
@@ -177,45 +177,52 @@ def _fold(text :str )->str :
 
 
 class HTMLTextExtractor (HTMLParser ):
+    """The text of a page. Elements that are in the page but not on the screen (display:none, white, zero size ...) are
+    left out; their number is in `hidden` so that the import can tell the user (untrusted.py)."""
+    IGNORED ={"script","style","head"}
+    IN_HEAD ={"html","head","title","base","link","meta","style","script","noscript","template"}
+
     def __init__ (self ):
         super ().__init__ ()
         self .reset ()
         self .fed =[]
-        self .ignore_tags ={"script","style","head"}
         self .current_ignore =set ()
-        self .hidden_depth =0
-        self .hidden =0
+        self .shown =untrusted .HtmlVisibility ()
 
-    # elements that are in the page but not on the screen (display:none, white, zero size ...) are left out; their number is
-    # in self.hidden so that the import can tell the user (untrusted.py)
-    VOID ={"br","hr","img","input","meta","link","area","base","col","embed","source","track","wbr"}
+    @property
+    def hidden (self ):
+        return self .shown .hidden
 
     def handle_starttag (self ,tag ,attrs ):
-        if tag in self .ignore_tags :
+        if tag not in self .IN_HEAD :
+            self .current_ignore .discard ("head")# </head> may be left out
+        if tag in self .IGNORED :
             self .current_ignore .add (tag )
-        if tag in self .VOID :
-            return
-        if self .hidden_depth :
-            self .hidden_depth +=1
-        elif untrusted .html_element_is_hidden (attrs ):
-            self .hidden_depth =1
-            self .hidden +=1
+        self .shown .start (tag ,attrs )
 
     def handle_endtag (self ,tag ):
-        if self .hidden_depth and tag not in self .VOID :
-            self .hidden_depth -=1
-        if tag in self .ignore_tags :
+        self .shown .end (tag )
+        if tag in self .IGNORED :
             self .current_ignore .discard (tag )
         if tag in {"p","br","div","h1","h2","h3","h4","h5","h6","li","tr","td"}:
             self .fed .append (" ")
 
     def handle_data (self ,d ):
-        if not self .current_ignore and not self .hidden_depth :
+        if "style"in self .current_ignore :
+            self .shown .style_text (d )
+        elif not self .current_ignore and not self .shown .left_out (d ):
             self .fed .append (d )
 
     def get_data (self ):
+        self .close ()# text after the last tag
         text ="".join (self .fed )
         return " ".join (text .split ())
+
+    def text_with_note (self ):
+        """The text, and the note about hidden parts. When everything was hidden, the note alone says why it is empty."""
+        text =self .get_data ()
+        note =untrusted .hidden_marker (self .hidden )if self .hidden else ""
+        return "\n\n".join (x for x in (text ,note )if x )
 
 
 # passages of a file named in the question that join the candidates when the searches did not bring them
@@ -330,14 +337,18 @@ class RAGService :
         # ---------------------------------------------------------------- PDF
             if file_ext ==".pdf":
                 logger.info (f"RAG: Starting PDF processing for {file_path }")
-                doc =fitz .open (read_path )
+                doc =pdf_reader .open (read_path )
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
                 pdf_chunks_created =0
 
-                for page_num in range (len (doc )):
-                    page =doc .load_page (page_num )
+                for page_num in range (doc .whole_pages ()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
-                    text ,hidden_parts =untrusted .pdf_page_text (page )
+                    try :
+                        page =doc [page_num ]
+                        text ,hidden_parts =untrusted .pdf_page_text (page )
+                    except pdf_reader .TooComplex as e :
+                        logger .warning (f"RAG: page {page_num +1 } left out ({e })")
+                        page ,text ,hidden_parts =None ,pdf_reader .left_out_note (page_num +1 ),0
                     if hidden_parts and text .strip ():
                         text =text +"\n"+untrusted .hidden_marker (hidden_parts )
                     # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
@@ -380,6 +391,7 @@ class RAGService :
                                 vision_locator=f"Page {page_num + 1} (Vision)",
                             )
 
+                doc.close()
                 logger.info(
                     f"RAG: PDF processing complete — {pdf_chunks_created} chunk(s) created"
                 )
@@ -439,7 +451,7 @@ class RAGService :
                     html_content = f.read()
                 extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
-                text = extractor.get_data()
+                text = extractor.text_with_note()   # the user is told about hidden parts, like for a PDF
                 file_chunks = self._semantic_chunk_text(text)
                 for idx, chunk in enumerate(file_chunks):
                     if chunk.strip():
@@ -457,6 +469,8 @@ class RAGService :
                 try:
                     import docx
 
+                    from app.services import book_formats
+                    book_formats.check_office(read_path, "docx")
                     doc = docx.Document(read_path)
                     sections = []
                     current_heading = "General"
@@ -479,6 +493,7 @@ class RAGService :
                     if current_texts:
                         sections.append((current_heading, "\n".join(current_texts)))
                     table_rows = []
+                    budget = book_formats.TextBudget()     # a merged cell is read again in each row it covers
                     for table in doc.tables:
                         for row in table.rows:
                             cells = []
@@ -487,6 +502,7 @@ class RAGService :
                                 hidden_parts += sum(n for _, n in cell_parts)
                                 t = "\n".join(x for x, _ in cell_parts).strip() if any(n for _, n in cell_parts) else c.text.strip()
                                 if t and (not cells or cells[-1] != t):
+                                    budget.add(len(t), 1)
                                     cells.append(t)
                             if cells:
                                 table_rows.append(" | ".join(cells) + ".")
@@ -602,15 +618,14 @@ class RAGService :
 
             # ---------------------------------------------------------------- XLSX
             elif file_ext == ".xlsx":
-                import openpyxl
-
-                wb = openpyxl.load_workbook(read_path, read_only=True, data_only=True)
+                from app.services import book_formats
+                wb = book_formats.open_workbook(read_path)
+                budget = book_formats.TextBudget()
                 try:
                     idx = 0
                     for sheet in wb.worksheets:
                         lines = []
-                        for row in sheet.iter_rows(values_only=True):
-                            cells = ["" if c is None else str(c) for c in row]
+                        for cells in book_formats.sheet_rows(sheet, budget):
                             if any(c.strip() for c in cells):
                                 lines.append(" | ".join(cells).rstrip(" |"))
                         if not lines:
@@ -809,16 +824,19 @@ class RAGService :
             # Public indexing methods
             # ------------------------------------------------------------------
 
-    def add_document (self ,workspace_id :int ,user_id :int ,file_path :str ,display_name :str =None ,rebuild :bool =False ):
+    def add_document (self ,workspace_id :int ,user_id :int ,file_path :str ,display_name :str =None ,rebuild :bool =False ,on_read =None ):
         """Index a file into a workspace-scoped ChromaDB collection.
 
         display_name is the name the user uploaded; the file on disk carries a hash prefix ("529bb309_notes.md"),
         and citations are built from file_name, so they showed that prefix.
         rebuild: the user asked for a new index; with another embedding model the whole workspace moves to it.
+        on_read: called when the file was read, before its passages are embedded.
         """
         collection =self .get_or_create_collection (workspace_id ,user_id )
         logger.info (f"RAG: Indexing '{file_path }' → collection '{collection .name }'")
         chunks ,metadatas ,ids =self ._process_file_to_chunks (file_path )
+        if on_read :
+            on_read ()
         if display_name :
             for m in metadatas :
                 m ["file_name"]=display_name
@@ -899,7 +917,9 @@ class RAGService :
         query_text =bridge or query_text 
         if ranked is not None :
             return ranked
-        if self .ranker :
+        # The bundled cross-encoder reads English. A question in Arabic script, kanji or kana that was not translated
+        # (its letters are in its own language) is noise for it: the order of the first stage stays.
+        if self .ranker and not search_words .question_terms (_fold (query_text )):
             passages =[]
             for i ,r in enumerate (candidates ):
                 meta =r .get ("metadata",{})
@@ -1044,6 +1064,49 @@ class RAGService :
         self ._profiles [key ]=profile
         return profile
 
+    _own_language :Dict [tuple ,bool ]={}
+
+    def _own_language_passage (self ,collection ,question :str )->bool :
+        """Does the collection hold a passage in the question's own script that shares enough of its words
+        (search_words.own_language_match)? Read page by page like the keyword search; cached until the collection
+        changes size (the chat asks twice per question). False when the collection cannot be read: then the bridge
+        works as before."""
+        folded =_fold (question or "")
+        if not search_words .question_terms (folded ):
+            return False
+        try :
+            key =(collection .name ,collection .count (),folded )
+        except Exception :
+            return False
+        if key in self ._own_language :
+            return self ._own_language [key ]
+
+        def passages ():
+            scan_cap =getattr (settings ,"RAG_KEYWORD_SCAN_LIMIT",20000 )
+            read =0
+            while read <scan_cap :
+                page =collection .get (include =["documents"],limit =min (1000 ,scan_cap -read ),offset =read ).get ("documents")or []
+                if not page :
+                    return
+                read +=len (page )
+                for text in page :
+                    if text and not text .isascii ():
+                        yield _fold (text )
+                if len (page )<1000 :
+                    return
+
+        try :
+            found =search_words .own_language_match (folded ,passages ())
+        except ProtectionLocked :
+            raise
+        except Exception as e :
+            logger.warning (f"RAG [query-bridge]: passages of '{collection .name }' not read ({e })")
+            return False
+        if len (self ._own_language )>256 :
+            self ._own_language .clear ()
+        self ._own_language [key ]=found
+        return found
+
     def bridge_query (self ,query_text :str ,workspace_id :int ,user_id :int ,use_kb :bool ,
                        model :Optional [str ])->Optional [str ]:
         """The question translated into the documents' language when its script differs from theirs, else None."""
@@ -1054,9 +1117,11 @@ class RAGService :
         if not query_bridge .local_model (model ):
             return None
         try :
-            profile =self ._documents_profile (self .get_or_create_collection (workspace_id ,user_id ))
+            collection =self .get_or_create_collection (workspace_id ,user_id )
+            profile =self ._documents_profile (collection )
             if (not profile )and use_kb :
-                profile =self ._documents_profile (self .get_or_create_kb_collection (user_id ))
+                collection =self .get_or_create_kb_collection (user_id )
+                profile =self ._documents_profile (collection )
         except ProtectionLocked :
             raise
         except Exception as e :
@@ -1064,6 +1129,13 @@ class RAGService :
             return None
         target =query_bridge .target_language (query_text ,profile )
         if not target :
+            return None
+        # A workspace with letters in several languages: most are English or German, so the profile says "Latin", and
+        # an Arabic or Japanese question was translated and searched in English only. Its own letter, in its own
+        # language, was never found (test on a Windows PC, 2.7.0: the right file for 0 of 604 Arabic and 3 of 626
+        # Japanese questions). When a passage in the question's script shares its words, it is searched as written.
+        if self ._own_language_passage (collection ,query_text ):
+            logger.info ("query bridge: the documents hold the question's own language; searched as written")
             return None
 
         def chat (m ,messages ,options ):
@@ -1166,7 +1238,7 @@ class RAGService :
                 ws_lists .append ((q_ws ,weight ))
             except Exception as e :
                 status ["search_failed"]=True
-                logger.error (f"RAG: Workspace query failed for '{q }': {e }")
+                logger.error (f"RAG: Workspace query failed: {type (e ).__name__ }")
 
                 # ---- KB collection search (if enabled)
             if use_kb :
@@ -1178,7 +1250,7 @@ class RAGService :
                     kb_lists .append ((q_kb ,weight ))
                 except Exception as e :
                     status ["search_failed"]=True
-                    logger.error (f"RAG: KB query failed for '{q }': {e }")
+                    logger.error (f"RAG: KB query failed: {type (e ).__name__ }")
 
         # 2. One candidate list per collection: a single query's list as it is, several fused (RRF, weighted)
         ws_candidates =self ._fuse_query_lists (ws_lists )
@@ -1443,7 +1515,7 @@ class RAGService :
                 if rq not in final_queries :
                     final_queries .append (rq )
 
-            logger.info (f"RAG [query-rewriting]: Expanded '{query }' → {final_queries }")
+            logger.info (f"RAG [query-rewriting]: {len (final_queries )} queries (the texts are not logged)")
             return final_queries 
         except Exception as e :
             logger.error (f"RAG [query-rewriting] Warning: Failed to rewrite query: {e }. Using original.")
@@ -1531,7 +1603,8 @@ class RAGService :
             return []
 
             # Tokenize query, filter stop words
-        raw_words =re .findall (r'\b\w+\b',_fold (query_text ))
+        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded
+        raw_words =search_words .tokens (_fold (query_text ))
         query_terms =[w for w in raw_words if len (w )>1 and w not in ENGLISH_STOP_WORDS and w not in GERMAN_STOP_WORDS and w not in OTHER_STOP_WORDS ]
         if not query_terms :
         # Safeguard fallback: if all query terms are stop words, retain them
@@ -1553,7 +1626,7 @@ class RAGService :
             # correct file's chunks without polluting stored chunk text.
         doc_words =[]
         for doc_idx ,doc in enumerate (docs ):
-            words =re .findall (r'\b\w+\b',_fold (doc ))
+            words =search_words .tokens (_fold (doc ))
             # Append filename-derived tokens from metadata
             meta =metas [doc_idx ]if doc_idx <len (metas )else {}
             for meta_key in ("file_name","source","file_path"):
@@ -1561,7 +1634,7 @@ class RAGService :
                 if raw_name :
                     filename =os .path .basename (raw_name )
                     basename ,ext =os .path .splitext (filename )
-                    name_tokens =re .findall (r'\b\w+\b',_fold (basename ))
+                    name_tokens =search_words .tokens (_fold (basename ))
                     if ext :
                         name_tokens .append (ext .replace (".","").lower ())
                     # Also index the raw filename and full lowercased name
@@ -1612,6 +1685,44 @@ class RAGService :
         for score ,idx in scored [:n_candidates ]
         ]
 
+    def text_matches (self ,collection ,query_text :str ,limit :int )->List [Dict [str ,Any ]]:
+        """The passages that hold the searched text as it stands (upper and lower case, accents and line breaks do not
+        count), else all of its words; one passage per file, the whole text before the single words. No model call."""
+        needle =" ".join (_fold (query_text or "").split ())
+        words =[w for w in re.findall (r'\w+',needle )]
+        if not needle or not words :
+            return []
+        whole ,single ,seen =[],[],{}
+        offset ,page_size =0 ,1000
+        cap =getattr (settings ,"RAG_KEYWORD_SCAN_LIMIT",20000 )
+        while offset <cap :
+            page =collection .get (include =["documents","metadatas"],limit =page_size ,offset =offset )
+            docs =page .get ("documents")or []
+            if not docs :
+                break
+            for doc ,meta in zip (docs ,page .get ("metadatas")or [{}]*len (docs )):
+                meta =meta or {}
+                source =meta .get ("source")or meta .get ("file_path")or ""
+                folded =" ".join (_fold (doc or "").split ())
+                is_whole =needle in folded
+                if not is_whole and not (len (words )>1 and all (w in folded for w in words )):
+                    continue
+                rank =0 if is_whole else 1
+                if seen .get (source ,9 )<=rank :
+                    continue
+                seen [source ]=rank
+                (whole if is_whole else single ).append ({"content":doc ,"metadata":meta ,"whole":is_whole })
+            if len (docs )<page_size :
+                break
+            offset +=len (docs )
+        found ,out =set (),[]
+        for r in whole +single :
+            source =r ["metadata"].get ("source")or r ["metadata"].get ("file_path")or ""
+            if source not in found :
+                found .add (source )
+                out .append (r )
+        return out [:limit ]
+
     def _hybrid_query (
     self ,collection ,query_text :str ,n_candidates :int ,filters :Dict [str ,Any ]=None, preferred_sources :list =None ,
     named_sources :list =None ,question :str =None ,status :Optional [dict ]=None 
@@ -1656,10 +1767,35 @@ class RAGService :
             if rank ==0 :
                 cand ["_vector_top"]=True # the reranker must not drop the nearest neighbour
 
+        # Two passages with the same score (one first by meaning and second by words, the other the opposite) came
+        # out in the order of the vector search. For a question in Arabic script, kanji or kana the words decide: the
+        # default embedding model tells letters of one such language apart poorly.
+        words_first =1e-6 if search_words .question_terms (_fold (query_text ))else 0.0
         for rank ,cand in enumerate (keyword_cands ):
             cid =cand .get ("id")or hashlib .md5 (cand ["content"].encode ()).hexdigest ()
-            rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+1.0 /(k +rank +1 )
+            rrf_scores [cid ]=rrf_scores .get (cid ,0.0 )+(1.0 +words_first )/(k +rank +1 )
             all_by_id .setdefault (cid ,cand )
+
+        # A question in Arabic script, kanji or kana that quotes a reference number ("ZK-4103"): the same letter can
+        # be there in several languages, each with the number. The words of the number are in all of them, and the
+        # short question shares hardly a word with its own letter, so the English or German one came first (test on
+        # a Windows PC, 2.7.2: the right file for 0 of 5 Arabic questions). A passage with the number in the
+        # question's script goes first; of those, the one in its language (Arabic and Persian share the script).
+        asked =question or query_text
+        folded_asked =_fold (asked or "")
+        codes =search_words .code_patterns (folded_asked )if search_words .question_terms (folded_asked )else []
+        if codes :
+            from app .services .language_detect import script_language
+            asked_language =script_language (asked )
+            for cid ,cand in all_by_id .items ():
+                text =cand .get ("content")or ""
+                if text .isascii ():
+                    continue
+                folded_text =_fold (text )
+                if search_words .holds_code (codes ,folded_text )and search_words .in_script_of (folded_asked ,folded_text ):
+                    rrf_scores [cid ]+=1.0
+                    if asked_language and script_language (text )==asked_language :
+                        rrf_scores [cid ]+=1.0
 
         def cand_name (cand ):
             meta =cand .get ("metadata")or {}

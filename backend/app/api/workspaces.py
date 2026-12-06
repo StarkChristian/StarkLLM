@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from app.core import text_cache
 from app.db.session import get_db
 from app.db import models
 from pydantic import BaseModel
@@ -40,7 +41,7 @@ def get_workspaces(
             "name": ws.name,
             # a member does not see the owner's knowledge-base choice or instructions text to edit; both stay the owner's
             "active_kb_dir_ids": ws.active_kb_dir_ids if ws.user_id == current_user.id else None,
-            "system_prompt": ws.system_prompt,
+            "system_prompt": ws.system_prompt if ws.user_id == current_user.id else None,
             "created_at": ws.created_at,
             "shared": bool(ws.shared),
             "role": "owner" if ws.user_id == current_user.id else "member",
@@ -74,6 +75,7 @@ def delete_workspace_completely(db: Session, ws: models.Workspace):
     db.query(models.ChatFolder).filter(models.ChatFolder.workspace_id == ws.id).delete(synchronize_session=False)
     db.delete(ws)
     db.commit()
+    text_cache.forget_all()                                        # nothing read from its letters stays in memory
     return later
 
 
@@ -123,6 +125,7 @@ def _purge_workspace_data(db: Session, ws: models.Workspace, user_id: int):
     chat_ids = [c.id for c in db.query(models.Chat.id).filter(models.Chat.workspace_id == ws.id).all()]
     if chat_ids:
         db.query(models.Message).filter(models.Message.chat_id.in_(chat_ids)).delete(synchronize_session=False)
+        db.query(models.SideQuestion).filter(models.SideQuestion.chat_id.in_(chat_ids)).delete(synchronize_session=False)
         db.query(models.Chat).filter(models.Chat.id.in_(chat_ids)).delete(synchronize_session=False)
     try:
         retry_locked(lambda: memory_service.clear_memories(ws.id))

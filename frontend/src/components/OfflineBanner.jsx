@@ -1,31 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { WifiOff } from 'lucide-react';
+import React from 'react';
+import { WifiOff, Lock } from 'lucide-react';
 import styles from './OfflineBanner.module.css';
 import { t } from '../i18n';
-import { readOffline, onOfflineChange } from '../utils/privacy';
 
-// The state of the fully offline switch, visible on every page. useOffline() is also used to switch off the features
-// that need the internet (web search).
-export function useOffline(token) {
-  const [offline, setOffline] = useState(false);
-  useEffect(() => {
-    if (!token) return undefined;
-    let alive = true;
-    const read = () => readOffline(token).then((s) => alive && setOffline(s.offline));
-    read();
-    const timer = setInterval(read, 20_000);
-    const off = onOfflineChange(setOffline);
-    return () => { alive = false; clearInterval(timer); off(); };
-  }, [token]);
-  return offline;
-}
-
-export default function OfflineBanner({ offline }) {
+// What the privacy switch of the top bar (PrivacySwitch.jsx) means while it is not "Connected", above the chat.
+export default function OfflineBanner({ offline, level }) {
   if (!offline) return null;
+  const confidential = level === 'confidential';
   return (
     <div className={styles.banner} role="status">
-      <WifiOff size={14} />
-      <span>{t('Fully offline: StarkLLM makes no connection to the internet. Only the AI engine on this PC is used.')}</span>
+      {confidential ? <Lock size={14} /> : <WifiOff size={14} />}
+      <span>
+        {confidential
+          ? t('Confidential: nothing leaves this PC. No internet, no phone link, no tool servers, no web tasks, and StarkLLM copies nothing to the clipboard.')
+          : t('Fully offline: StarkLLM makes no connection to the internet. Only the AI engine on this PC is used.')}
+      </span>
     </div>
   );
 }

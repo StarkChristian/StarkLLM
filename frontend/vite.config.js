@@ -5,8 +5,7 @@ import react from '@vitejs/plugin-react'
 // <meta> tag, so it holds however the page is served (nginx in Docker, the engine itself without Docker).
 // - scripts only from the app itself; no plugins; forms and <base> only to the app
 // - images and media only from the app, blob: and data: — an image from another server could carry data out
-// - connect-src allows https: because the cloud model (the user's choice, any base URL) and live market prices
-//   (opt-in) are called from the page; localhost for LM Studio or another local server
+// - connect-src: only the engine that serves the page; models and prices are asked by the engine, never by the page
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -14,7 +13,7 @@ const CSP = [
   "img-src 'self' data: blob:",
   "media-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https: http://localhost:* http://127.0.0.1:*",
+  "connect-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
