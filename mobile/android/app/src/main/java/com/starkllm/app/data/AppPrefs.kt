@@ -29,6 +29,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean("introSeen", false)
         set(v) { prefs.edit().putBoolean("introSeen", v).apply() }
 
+    /** "Look with me" (experimental): off until the user turns it on in the settings, and only in builds that have it */
+    var lookWithMe: Boolean
+        get() = prefs.getBoolean("lookWithMe", false)
+        set(v) { prefs.edit().putBoolean("lookWithMe", v).apply() }
+
     var reminders: Boolean
         get() = prefs.getBoolean("reminders", false)
         set(v) { prefs.edit().putBoolean("reminders", v).apply() }

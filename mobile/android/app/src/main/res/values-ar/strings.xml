@@ -299,4 +299,33 @@
     <string name="helper_scam_title">توقف. هذا يبدو خدعة.</string>
     <string name="helper_scam">لا أحد حقيقيًا يطلب منك هذا عبر الهاتف. لا بنك ولا جهة رسمية ولا مايكروسوفت ولا غوغل ولا دعم فني حقيقي يطلب منك تثبيت تطبيق أو السماح له بالدخول إلى هاتفك أو قراءة رمز أو شراء بطاقات هدايا. أغلق الخط. ثم اتصل بشخص تثق به على رقم تعرفه من قبل.</string>
     <string name="helper_never">لا يفتح StarkLLM أبدًا صفحات تثبيت التطبيقات غير المعروفة أو خيارات المطوّرين أو مشرفي الجهاز أو أذونات تسهيل الاستخدام أو الظهور فوق التطبيقات أو الحسابات أو كلمات المرور أو الخدمات المصرفية.</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">انظر معي (تجريبي)</string>
+    <string name="look_intro">يستطيع StarkLLM أن ينظر إلى صور منفردة لشاشتك ويخبرك بالخطوة التالية. يسألك أندرويد في كل مرة قبل البدء. لا تُلتقط صورة إلا عندما تنقر على «الخطوة التالية»، بعد خمس ثوانٍ. تذهب الصورة إلى حاسوبك فقط، وهو يحذفها بعد إجابته. كل نقرة تقوم بها أنت. ينتهي تلقائيًا بعد 3 دقائق أو عند قفل الشاشة.</string>
+    <string name="look_people">قد تظهر على شاشتك أسماء أو رسائل أشخاص آخرين. أغلق المحادثات والبريد أولًا.</string>
+    <string name="look_only_home">يعمل هذا في البيت فقط، على نفس شبكة حاسوبك، وفقط إذا كان مفعّلًا هناك.</string>
+    <string name="look_start">ابدأ «انظر معي»</string>
+    <string name="look_stop">أوقف النظر</string>
+    <string name="look_next">الخطوة التالية: صورة بعد 5 ثوانٍ</string>
+    <string name="look_next_short">الخطوة التالية</string>
+    <string name="look_countdown">اعرض الآن الشاشة التي تحتاج المساعدة فيها. الصورة بعد %1$s ثوانٍ.</string>
+    <string name="look_waiting">حاسوبك ينظر إلى الصورة…</string>
+    <string name="look_time_left">ينتهي تلقائيًا بعد %1$s:%2$s</string>
+    <string name="look_blank">كانت الصورة سوداء أو محمية، لذلك لم تُرسَل.</string>
+    <string name="look_no_picture">تعذّر التقاط الصورة. انقر على «الخطوة التالية» مرة أخرى.</string>
+    <string name="look_refuse_sensitive">لا يساعد StarkLLM في الشاشات التي فيها كلمات مرور أو رموز أو خدمات مصرفية أو دفع. لم يُحفظ شيء. قم بهذه الخطوة بنفسك أو مع شخص تثق به.</string>
+    <string name="look_refuse_unsure">حاسوبك غير متأكد من هذه الشاشة. يفضّل ألا يعرض شيئًا على أن يخمّن. حاول مرة أخرى من شاشة أخرى.</string>
+    <string name="look_no_model">لا يوجد على حاسوبك نموذج ذكاء اصطناعي خاص به يستطيع رؤية الصور. ثبّت واحدًا من قائمة النماذج على الحاسوب.</string>
+    <string name="look_failed">لم يُجب حاسوبك. لم يُحفظ شيء.</string>
+    <string name="look_ended_time">انتهى «انظر معي» بعد 3 دقائق.</string>
+    <string name="look_ended_lock">انتهى «انظر معي» لأن الشاشة قُفلت.</string>
+    <string name="look_ended_stop">تم إيقاف «انظر معي».</string>
+    <string name="look_ended_system">أنهى أندرويد «انظر معي».</string>
+    <string name="look_notification">لا تُلتقط صورة لشاشتك إلا عندما تنقر على «الخطوة التالية».</string>
+    <string name="look_notification_soon">الصورة بعد 5 ثوانٍ. أغلق هذه اللوحة واعرض الشاشة المقصودة.</string>
+    <string name="look_ready">الخطوة التالية جاهزة. افتح StarkLLM.</string>
+    <string name="look_marker">صورة شاشتك مع تحديد المكان الذي تنقر عليه</string>
+    <string name="look_setting_hint">يسمح لـ«مساعدة في هذا الهاتف» بالنظر إلى صور منفردة لشاشتك، في كل مرة بعد موافقتك في نافذة أندرويد نفسها. متوقف إلى أن تشغّله.</string>
+    <string name="channel_look">انظر معي</string>
 </resources>

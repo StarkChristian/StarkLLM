@@ -291,4 +291,33 @@
     <string name="helper_scam_title">Durun. Bu bir dolandırıcılığa benziyor.</string>
     <string name="helper_scam">Gerçek hiç kimse telefonda sizden bunu istemez. Hiçbir banka, hiçbir resmî kurum, Microsoft, Google veya gerçek bir destek ekibi sizden uygulama yüklemenizi, telefonunuza girmelerine izin vermenizi, bir kodu okumanızı veya hediye kartı almanızı istemez. Telefonu kapatın. Sonra güvendiğiniz birini, zaten bildiğiniz bir numaradan arayın.</string>
     <string name="helper_never">StarkLLM bilinmeyen uygulama yükleme, geliştirici seçenekleri, cihaz yöneticileri, erişilebilirlik veya üste çizme izinleri, hesaplar, şifreler veya bankacılık sayfalarını asla açmaz.</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">Benimle bak (deneysel)</string>
+    <string name="look_intro">StarkLLM ekranınızın tek tek resimlerine bakıp size sonraki adımı söyleyebilir. Android başlamadan önce her seferinde size sorar. Resim yalnızca «Sonraki adım»a dokunduğunuzda, beş saniye sonra çekilir. Yalnızca kendi bilgisayarınıza gider; bilgisayar yanıtından sonra onu siler. Her dokunuşu siz yaparsınız. 3 dakika sonra veya ekran kilitlenince kendiliğinden biter.</string>
+    <string name="look_people">Ekranınızda başka kişilerin adları veya mesajları olabilir. Önce sohbetleri ve e-postaları kapatın.</string>
+    <string name="look_only_home">Bu yalnızca evde, bilgisayarınızla aynı ağda ve orada açıksa çalışır.</string>
+    <string name="look_start">Benimle bak\'ı başlat</string>
+    <string name="look_stop">Bakmayı durdur</string>
+    <string name="look_next">Sonraki adım: 5 saniye sonra resim</string>
+    <string name="look_next_short">Sonraki adım</string>
+    <string name="look_countdown">Şimdi yardım istediğiniz ekranı gösterin. %1$s saniye sonra resim.</string>
+    <string name="look_waiting">Bilgisayarınız resme bakıyor…</string>
+    <string name="look_time_left">Kendiliğinden bitmesine %1$s:%2$s</string>
+    <string name="look_blank">Resim siyah veya korumalıydı, bu yüzden gönderilmedi.</string>
+    <string name="look_no_picture">Resim çekilemedi. «Sonraki adım»a yeniden dokunun.</string>
+    <string name="look_refuse_sensitive">StarkLLM şifre, kod, bankacılık veya ödeme içeren ekranlarda yardım etmez. Hiçbir şey saklanmadı. Bu adımı kendiniz veya güvendiğiniz biriyle yapın.</string>
+    <string name="look_refuse_unsure">Bilgisayarınız bu ekrandan emin değil. Tahmin yürütmektense hiçbir şey göstermiyor. Başka bir ekrandan yeniden deneyin.</string>
+    <string name="look_no_model">Bilgisayarınızda resimleri görebilen kendi yapay zekâ modeli yok. Bilgisayardaki model listesinden bir tane yükleyin.</string>
+    <string name="look_failed">Bilgisayarınız yanıt vermedi. Hiçbir şey saklanmadı.</string>
+    <string name="look_ended_time">Benimle bak 3 dakika sonra bitti.</string>
+    <string name="look_ended_lock">Benimle bak, ekran kilitlendiği için bitti.</string>
+    <string name="look_ended_stop">Benimle bak durduruldu.</string>
+    <string name="look_ended_system">Android, Benimle bak\'ı bitirdi.</string>
+    <string name="look_notification">Ekranınızın resmi yalnızca «Sonraki adım»a dokunduğunuzda çekilir.</string>
+    <string name="look_notification_soon">5 saniye sonra resim. Bu paneli kapatın ve ilgili ekranı gösterin.</string>
+    <string name="look_ready">Sonraki adım hazır. StarkLLM\'i açın.</string>
+    <string name="look_marker">Dokunulacak yerin işaretlendiği ekran resminiz</string>
+    <string name="look_setting_hint">«Bu telefonla ilgili yardım»ın, her seferinde Android\'in kendi penceresinde onay verdikten sonra, ekranınızın tek tek resimlerine bakmasını sağlar. Siz açana kadar kapalıdır.</string>
+    <string name="channel_look">Benimle bak</string>
 </resources>

@@ -48,6 +48,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.starkllm.app.AppViewModel
+import com.starkllm.app.BuildConfig
 import com.starkllm.app.HelperResult
 import com.starkllm.app.R
 import com.starkllm.app.UiState
@@ -60,7 +61,7 @@ import com.starkllm.app.data.HelperCatalog
  * page of the Android settings. The user does every tap; nothing is read from the phone but its name and Android version.
  */
 @Composable
-internal fun HelperScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit) {
+internal fun HelperScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Unit, look: Boolean = BuildConfig.LOOK_WITH_ME && state.lookWithMe) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val helper = remember { Helper.of(context) }
@@ -134,6 +135,11 @@ internal fun HelperScreen(state: UiState, vm: AppViewModel, openDrawer: () -> Un
                     r.note?.let { Note(stringResource(it)) }
                     TaskCards(helper, r, Helper.language(locale), vm)
                 }
+            }
+            // "Look with me" (experimental): only in builds that have it and after the user turned it on in the settings
+            if (look) {
+                val found = (state.helper.result as? HelperResult.Found)?.let { helper.texts.text(it.id, Helper.language(locale))?.title }
+                LookCard(state, vm, goal = text.ifBlank { found.orEmpty() })
             }
             Text(
                 stringResource(R.string.helper_device, "${Build.MANUFACTURER.orEmpty()} ${Build.MODEL.orEmpty()}".trim(), Words.number(Build.VERSION.RELEASE.orEmpty(), locale)),

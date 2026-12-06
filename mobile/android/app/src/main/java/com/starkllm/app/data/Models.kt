@@ -41,6 +41,8 @@ data class Hello(
     @SerialName("via_relay") val viaRelay: Boolean = false,
     /** the way this answer came: "home", "direct" or "relay" (2.7; older PCs send only via_relay) */
     val via: String = "",
+    /** the PC looks at single screen pictures for "Look with me" (experimental; only on the home network) */
+    val look: Boolean = false,
 )
 
 /** the way the last answer came, for the top bar ("Connected · away · direct") */
@@ -182,6 +184,14 @@ data class HelperPickRequest(val text: String, val lang: String, val model: Stri
 
 @Serializable
 data class HelperPick(val id: String = "none")
+
+/** "Look with me": one picture of the screen (JPEG, base64) with the user's goal, for the PC's local vision model */
+@Serializable
+data class LookRequest(val image: String, val goal: String, val lang: String, val model: String? = null)
+
+/** the PC's answer: kind "step" or "done" with one sentence and a box [x, y, width, height] in parts of the picture, or "refuse" */
+@Serializable
+data class LookWire(val kind: String = "", val text: String = "", val box: List<Double>? = null, val reason: String = "")
 
 @Serializable
 data class DoneRequest(val key: String, val done: Boolean)

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds with "Look with me" (-PSTARKLLM_LOOK_WITH_ME=1): everything of src/debug/AndroidManifest.xml (a build
+     type has one manifest) and the service of src/look/AndroidManifest.xml. A test compares the three files. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <application>
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="starkllm" android:host="pair" />
+            </intent-filter>
+        </activity>
+        <!-- the screens' tests (src/test) show one screen at a time in this empty activity; not reachable from outside -->
+        <activity android:name=".ScreensTestActivity" android:exported="false" android:theme="@style/Theme.StarkLLM" />
+        <service android:name=".look.LookService" android:exported="false" android:foregroundServiceType="mediaProjection" />
+    </application>
+</manifest>

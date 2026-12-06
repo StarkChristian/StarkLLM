@@ -292,4 +292,33 @@
     <string name="helper_scam_title">Stop. Cela ressemble à une arnaque.</string>
     <string name="helper_scam">Aucune personne honnête ne vous demande cela au téléphone. Aucune banque, aucune administration, ni Microsoft, ni Google, ni un vrai service d\'assistance ne vous demande d\'installer une application, de la laisser entrer dans votre téléphone, de lire un code ou d\'acheter des cartes cadeaux. Raccrochez. Appelez ensuite une personne de confiance, à un numéro que vous connaissez déjà.</string>
     <string name="helper_never">StarkLLM n\'ouvre jamais les pages d\'installation d\'applications inconnues, d\'options pour les développeurs, d\'administrateurs de l\'appareil, d\'autorisations d\'accessibilité ou de superposition, de comptes, de mots de passe ou de banque.</string>
+
+    <!-- Look with me (docs/phone-helper.md, stage 2; experimental, off by default) -->
+    <string name="look_title">Regarder avec moi (expérimental)</string>
+    <string name="look_intro">StarkLLM peut regarder des images isolées de votre écran et vous dire l\'étape suivante. Android vous demande à chaque fois avant de commencer. Une image n\'est prise que lorsque vous touchez « Étape suivante », cinq secondes après. Elle ne va qu\'à votre propre PC, qui la supprime après sa réponse. Vous faites chaque geste vous-même. Cela s\'arrête tout seul après 3 minutes ou quand l\'écran est verrouillé.</string>
+    <string name="look_people">Des noms ou des messages d\'autres personnes peuvent être à l\'écran. Fermez d\'abord vos discussions et vos e-mails.</string>
+    <string name="look_only_home">Cela ne fonctionne qu\'à la maison, sur le même réseau que votre PC, et seulement si c\'est activé sur le PC.</string>
+    <string name="look_start">Démarrer Regarder avec moi</string>
+    <string name="look_stop">Arrêter de regarder</string>
+    <string name="look_next">Étape suivante : image dans 5 secondes</string>
+    <string name="look_next_short">Étape suivante</string>
+    <string name="look_countdown">Affichez maintenant l\'écran pour lequel vous avez besoin d\'aide. Image dans %1$s secondes.</string>
+    <string name="look_waiting">Votre PC regarde l\'image…</string>
+    <string name="look_time_left">S\'arrête tout seul dans %1$s:%2$s</string>
+    <string name="look_blank">L\'image était noire ou protégée, elle n\'a donc pas été envoyée.</string>
+    <string name="look_no_picture">Aucune image n\'a pu être prise. Touchez de nouveau « Étape suivante ».</string>
+    <string name="look_refuse_sensitive">StarkLLM n\'aide pas sur les écrans avec mots de passe, codes, banque ou paiement. Rien n\'a été conservé. Faites cette étape vous-même ou avec une personne de confiance.</string>
+    <string name="look_refuse_unsure">Votre PC n\'est pas sûr pour cet écran. Il préfère ne rien montrer plutôt que deviner. Réessayez depuis un autre écran.</string>
+    <string name="look_no_model">Votre PC n\'a pas de modèle d\'IA à lui qui puisse voir les images. Installez-en un dans la liste des modèles du PC.</string>
+    <string name="look_failed">Votre PC n\'a pas répondu. Rien n\'a été conservé.</string>
+    <string name="look_ended_time">Regarder avec moi s\'est arrêté après 3 minutes.</string>
+    <string name="look_ended_lock">Regarder avec moi s\'est arrêté parce que l\'écran a été verrouillé.</string>
+    <string name="look_ended_stop">Regarder avec moi a été arrêté.</string>
+    <string name="look_ended_system">Android a arrêté Regarder avec moi.</string>
+    <string name="look_notification">Une image de votre écran n\'est prise que lorsque vous touchez « Étape suivante ».</string>
+    <string name="look_notification_soon">Image dans 5 secondes. Fermez ce volet et affichez l\'écran concerné.</string>
+    <string name="look_ready">L\'étape suivante est prête. Ouvrez StarkLLM.</string>
+    <string name="look_marker">Image de votre écran avec l\'endroit à toucher entouré</string>
+    <string name="look_setting_hint">Permet à « Aide pour ce téléphone » de regarder des images isolées de votre écran, à chaque fois après votre accord dans la fenêtre d\'Android. Désactivé tant que vous ne l\'activez pas.</string>
+    <string name="channel_look">Regarder avec moi</string>
 </resources>
