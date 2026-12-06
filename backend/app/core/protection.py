@@ -21,6 +21,7 @@ from typing import Optional
 from sqlalchemy import String
 from sqlalchemy.types import TypeDecorator
 
+from app.core import text_cache
 from app.core import crypto
 from app.core.config import settings
 
@@ -124,6 +125,7 @@ class ProtectionState:
             self._key = None
             self._label_cache.clear()          # decrypted short texts must not outlive the key
             crypto.forget_cached_keys()
+            text_cache.forget_all()            # nor what was read from decrypted letters
             for forget in list(_FORGET_HOOKS):  # keys unwrapped from the data key (shared workspaces) go too
                 try:
                     forget()

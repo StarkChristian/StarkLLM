@@ -19,21 +19,20 @@ struct DeadlinesTests {
     private let farvardin = "\u{0641}\u{0631}\u{0648}\u{0631}\u{062F}\u{06CC}\u{0646}"
 
     @Test func thePersianInterfaceShowsSolarHijri() {
-        #expect(Dates.show("2026-11-29", locale: fa) == persian(8, azar, 1405))
-        #expect(Dates.show("2026-03-20", locale: fa) == persian(29, esfand, 1404))
-        #expect(Dates.show("2026-03-21", locale: fa) == persian(1, farvardin, 1405))
-        #expect(Dates.show("2025-03-20", locale: fa) == persian(30, esfand, 1403))
-        #expect(Dates.deadline("2026-11-29", locale: fa) == persian(8, azar, 1405) + " \u{2066}(29.11.2026)\u{2069}")
+        #expect(Dates.show("2026-11-29", locale: fa, calendar: .auto) == persian(8, azar, 1405))
+        #expect(Dates.show("2026-03-20", locale: fa, calendar: .auto) == persian(29, esfand, 1404))
+        #expect(Dates.show("2026-03-21", locale: fa, calendar: .auto) == persian(1, farvardin, 1405))
+        #expect(Dates.show("2025-03-20", locale: fa, calendar: .auto) == persian(30, esfand, 1403))
+        #expect(Dates.deadline("2026-11-29", locale: fa, calendar: .auto) == persian(8, azar, 1405) + " \u{2066}(29.11.2026)\u{2069}")
     }
 
     @Test func everyOtherLanguageStaysGregorian() {
-        #expect(Dates.show("2026-11-29", locale: Locale(identifier: "de_DE")) == "29.11.2026")
+        #expect(Dates.show("2026-11-29", locale: Locale(identifier: "de_DE"), calendar: .auto) == "29.11.2026")
         for id in ["ar", "ar_SA", "de", "en", "es", "fr", "it", "tr", "zh-Hans", "ja"] {
             let locale = Locale(identifier: id)
-            #expect(!Dates.solarHijri(locale))
-            #expect(Dates.deadline("2026-11-29", locale: locale) == Dates.show("2026-11-29", locale: locale))
+            #expect(Dates.deadline("2026-11-29", locale: locale, calendar: .auto) == Dates.show("2026-11-29", locale: locale, calendar: .auto))
         }
-        #expect(Dates.show("bald", locale: fa) == "bald" && Dates.deadline("2026-13-01") == "2026-13-01")
+        #expect(Dates.show("bald", locale: fa, calendar: .auto) == "bald" && Dates.deadline("2026-13-01") == "2026-13-01")
     }
 
     @Test(arguments: LocalizationTests.languages)
