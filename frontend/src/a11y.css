@@ -95,6 +95,10 @@ aside :focus-visible,
   .app-topbar { min-height: 38px; }
   .app-nav-open { top: 38px; }
 }
+/* narrow and low: the privacy switch is at the end of the top bar (PrivacySwitch.module.css); the name gives way to it */
+@media (max-width: 620px) and (max-height: 420px) {
+  .app-topbar { padding-inline-end: 136px; }
+}
 
 /* ── Motion (WCAG 2.3.3): "Show animations" off in Windows, or reduce motion in the browser ──
    Spinners, pulsing dots, the moving star and doodle backgrounds and Lucy stand still; nothing is hidden. */
