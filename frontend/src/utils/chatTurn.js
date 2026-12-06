@@ -26,6 +26,35 @@ export function patchTurn(messages, turnId, patch) {
   return next;
 }
 
+// The question of a turn, with the id the engine stored it under (X-Question-ID).
+export const questionTurn = (turnId) => `q-${turnId}`;
+export function withQuestionId(messages, turnId, id) {
+  const k = messages.findIndex((m) => m.turnId === questionTurn(turnId));
+  if (k < 0 || !id || messages[k].id === id) return messages;
+  const next = [...messages];
+  next[k] = { ...next[k], id };
+  return next;
+}
+
+// Which messages the engine has: not the greeting, the lines of uploads, the notes of the page, a question that was
+// never sent. Regenerate and "Save & Submit" counted those too, deleted too little, and the question was stored twice,
+// the old answer stood in the prompt of the new one (S02, S03).
+const isStored = (messages, k) => {
+  const m = messages[k];
+  if (m.role === 'system' || m.greeting || m.interrupted) return false;
+  if (m.role === 'assistant') return !m.isError;
+  return !(messages[k + 1] && messages[k + 1].unsent);
+};
+// What to delete from this message on: { from_message_id?, keep_count }, or null when the engine has none of it.
+export function cutFrom(messages, index) {
+  let keep = 0;
+  for (let k = 0; k < index; k++) if (isStored(messages, k)) keep++;
+  const first = messages.slice(index).findIndex((m, k) => isStored(messages, index + k));
+  if (first < 0) return null;
+  const id = messages[index + first].id;
+  return id ? { from_message_id: id, keep_count: keep } : { keep_count: keep };
+}
+
 // What React knows a message by. A stored message's id and the place of a message that is not stored yet can be the
 // same number: then the chat kept showing a message that was gone (an old question above a new chat).
 export function messageKey(msg, index) {

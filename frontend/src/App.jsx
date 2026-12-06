@@ -2,7 +2,7 @@ import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
-import { createAnswers, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from './utils/chatTurn';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId } from './utils/chatTurn';
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -246,7 +246,7 @@ export default function App() {
     answersRef.current = createAnswers({
       stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
       onStopped: (answer, stored) => {
-        setMessages(prev => patchTurn(prev, answer.turnId, m => ({
+        setMessages(prev => patchTurn(withQuestionId(prev, answer.turnId, stored && stored.question_id), answer.turnId, m => ({
           status: 'stopped',
           content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
         })));
@@ -616,7 +616,7 @@ export default function App() {
           setActiveChatId(newChat.id);
           setImageFollowUp(null);
           setActiveView('chat');
-          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
+          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?'), greeting: true }]);
         },
       });
     } catch (err) {
@@ -966,7 +966,7 @@ export default function App() {
     const turnId = newTurnId();
     const question = String(text || '').trim();
     setMessages(prev => [...prev.map(m => (m.compare ? { ...m, compare: null } : m)),
-      { role: 'user', content: question || t('Describe this image.'), image: URL.createObjectURL(file), imageName: file.name || '', imageFile: file, timestamp: new Date() },
+      { role: 'user', content: question || t('Describe this image.'), turnId: questionTurn(turnId), image: URL.createObjectURL(file), imageName: file.name || '', imageFile: file, timestamp: new Date() },
       { role: 'assistant', content: '', timestamp: new Date(), turnId }]);
     const setAnswer = (content, extra = {}) => setMessages(prev => patchTurn(prev, turnId, { content, ...extra }));
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama') {
@@ -1000,6 +1000,7 @@ export default function App() {
       }
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
+      setMessages(prev => withQuestionId(prev, turnId, parseInt(res.headers.get('X-Question-ID'), 10)));
       const chatIdHeader = res.headers.get('X-Chat-ID');
       if (chatIdHeader && !answer.chatId) {
         answer.chatId = parseInt(chatIdHeader, 10);
@@ -1110,8 +1111,8 @@ export default function App() {
       return;
     }
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
-    setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, timestamp: new Date() }]);
     const answer = answers.begin({ chatId: activeChatId });
+    setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
     setIsGenerating(true);
 
@@ -1176,6 +1177,7 @@ export default function App() {
         throw Object.assign(new Error(why || `API error: ${response.status}`), { status: response.status, refused: why });
       }
       unsentRef.current.drop(answer.chatId, activeWorkspace.id);
+      setMessages(prev => withQuestionId(prev, answer.turnId, parseInt(response.headers.get('X-Question-ID'), 10)));
 
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
@@ -1367,20 +1369,30 @@ export default function App() {
     }
   };
 
-  const handleTruncateChat = async (keepCount) => {
-    if (!activeChatId) return false;
-    await answers.settled(); // a stopped answer counts as a message of the chat
+  // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const handleTruncateChat = async (message) => {
+    stopAnswer(); // an answer that is still written would come back
+    await answers.settled();
+    const list = messagesRef.current;
+    const index = list.findIndex((m) => m === message || (message.turnId ? m.turnId === message.turnId : Boolean(message.id) && m.id === message.id));
+    if (index < 0) return false;
+    const cut = cutFrom(list, index);
+    if (!cut) { setMessages(list.slice(0, index)); return true; }
+    if (!activeChatIdRef.current) return false;
     try {
       const res = await fetch(`/api/v1/chat/truncate`, {
         method: 'POST',
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
-          chat_id: activeChatId,
-          keep_count: keepCount,
+          chat_id: activeChatIdRef.current,
+          ...cut,
         })
       });
       if (res.status === 401) { handleLogout(); return false; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
+      setMessages(list.slice(0, index));
       return true;
     } catch (err) {
       console.error('Error truncating chat:', err);
@@ -1398,20 +1410,18 @@ export default function App() {
       return;
     }
     
-    const success = await handleTruncateChat(userMsgIndex);
+    const success = await handleTruncateChat(userMsg);
     if (!success) return;
-    
-    setMessages(prev => prev.slice(0, userMsgIndex));
+
     if (userMsg.imageFile) { await handleImageQuestion(userMsg.content, userMsg.imageFile); return; }
     await handleSendMessage(userMsg.content);
   };
 
   const handleEditMessage = async (index, newText) => {
-    const success = await handleTruncateChat(index);
-    if (!success) return;
-
     const edited = messages[index];
-    setMessages(prev => prev.slice(0, index));
+    if (!edited) return;
+    const success = await handleTruncateChat(edited);
+    if (!success) return;
     if (edited && edited.imageFile) { await handleImageQuestion(newText, edited.imageFile); return; }
     await handleSendMessage(newText);
   };
@@ -2001,7 +2011,7 @@ export default function App() {
           }}
           onClearChat={() => {
             setShowGlobalSearch(false);
-            setMessages([{ role: 'assistant', content: t('Chat reset. What would you like to explore next?') }]);
+            setMessages([{ role: 'assistant', content: t('Chat reset. What would you like to explore next?'), greeting: true }]);
           }}
         />
       )}
