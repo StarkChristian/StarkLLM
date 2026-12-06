@@ -1038,6 +1038,8 @@ def get_documents(
     ).order_by(models.Document.created_at.desc()).all()
 
     added = household.names(db, [d.added_by for d in docs]) if ws.shared else {}
+    from app.services import letter_status
+    marks = letter_status.of_workspace(db, ws, current_user.id, [d.id for d in docs])
     result = []
     for d in docs:
         exists = os.path.exists(d.filepath) if d.filepath else False
@@ -1063,6 +1065,8 @@ def get_documents(
             "error_message": d.error_message,
             "summary_status": d.summary_status,
             "added_by": added.get(d.added_by),   # shared workspace: who added it
+            "letter_status": (marks.get(d.id) or {}).get("status"),   # replied, waiting, paid (the user's mark)
+            "due_date": (marks.get(d.id) or {}).get("due_date"),
         })
 
     return result

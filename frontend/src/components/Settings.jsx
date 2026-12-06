@@ -29,6 +29,7 @@ import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
+import { briefEnabled, notificationsEnabled, setBriefEnabled, setNotificationsEnabled } from '../utils/morningBrief';
 
 const CALENDAR_NAMES = {
   auto: t('Automatic, by language'),
@@ -51,6 +52,7 @@ const SECTIONS = [
   { id: 'privacy',  label: t('Privacy & network'), icon: ShieldCheck },
   { id: 'phone',    label: t('Phone'),          icon: Smartphone },
   { id: 'ui',       label: t('Appearance'),    icon: Palette },
+  { id: 'brief',    label: t('Morning brief'), icon: Sun },
   { id: 'language', label: t('Language & Locale'), icon: Globe },
   { id: 'ocr',      label: t('Reading photos and scans'), icon: ScanText },
   { id: 'letters',  label: t('Your details for letters'), icon: Mail },
@@ -401,6 +403,8 @@ print(response.choices[0].message.content)`;
   // the phone link exists only in the desktop app
   const sections = SECTIONS.filter((s) => !(isLocal && s.id === 'account') && !(s.id === 'phone' && !hasPhoneLink()) && !(s.id === 'connections' && !hasConnections()));
   // another page can open a settings page once (the reply letter of the inbox opens "Your details for letters")
+  const [showBrief, setShowBrief] = useState(() => briefEnabled(localStorage));
+  const [dueNotices, setDueNotices] = useState(() => notificationsEnabled(localStorage));
   const [activeSection, setActiveSection] = useState(() => {
     try {
       const wanted = sessionStorage.getItem('starkllm_settings_section');
@@ -1121,6 +1125,35 @@ print(response.choices[0].message.content)`;
           {shown === 'phone' && <PhoneSettings />}
 
           {/* ───── UI ───── */}
+          {shown === 'brief' && (
+            <div className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <Sun size={18} />
+                <h2>{t('Morning brief')}</h2>
+              </div>
+              <p className={styles.panelDesc}>
+                {t('At the first start of the day: letters that are overdue or due soon, new documents and unfinished tasks. Made on this PC from the status you gave your letters.')}
+              </p>
+              <Toggle
+                checked={showBrief}
+                onChange={(on) => { setBriefEnabled(localStorage, on); setShowBrief(on); }}
+                label={t('Show the morning brief')}
+              />
+              <Toggle
+                checked={dueNotices}
+                onChange={async (on) => {
+                  if (on && !window.starkllmDesktop?.notify && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                    try { await Notification.requestPermission(); } catch (_) { /* the browser decides */ }
+                  }
+                  setNotificationsEnabled(localStorage, on);
+                  setDueNotices(on);
+                }}
+                label={t('Desktop notification for due dates')}
+                hint={t('Once a day when letters are overdue, due today or due tomorrow. The notification names no letter.')}
+              />
+            </div>
+          )}
+
           {shown === 'ui' && (
             <div className={styles.panel}>
               <div className={styles.panelHeader}>
