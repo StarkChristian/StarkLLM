@@ -101,45 +101,71 @@ export async function stopOnEngine(answer, { fetch: fetchImpl, headers, timeoutM
   return stored;
 }
 
-// The one answer being written, and the stopped one that is still being stored.
-//   stop(answer): stopOnEngine above, with the page's fetch; onStopped(answer, stored): show what is stored
-export function createAnswers({ stop, onStopped }) {
-  let current = null;
-  let pending = null;
+// The answers being written, each in its own chat: going to another chat leaves them running (S04: opening a new chat
+// killed the answer without a hint). A new question of a chat waits until a stopped answer of that chat is stored.
+//   stop(answer): stopOnEngine above, with the page's fetch; onStopped(answer, stored): show what is stored;
+//   onChange(): an answer began or ended
+// A place is what the page shows: { chatId, view }; view is a number that changes with every chat that is opened. An
+// answer in a chat that is not created yet belongs to the view it was asked in.
+export function createAnswers({ stop, onStopped, onChange = () => {} }) {
+  const running = new Map();   // turnId -> answer
+  const storing = new Map();   // answer -> promise: stopped, not stored yet
+  const at = (answer, place) => (answer.chatId != null ? String(answer.chatId) === String(place.chatId) : answer.view === place.view);
+  const settled = (place) => Promise.all([...storing].filter(([a]) => at(a, place)).map(([, done]) => done)).then(() => {});
   return {
-    current: () => current,
-    begin({ turnId = newTurnId(), chatId = null } = {}) {
-      const answer = { turnId, requestIds: [turnId], chatId, text: '', note: '', stopped: false, controller: new AbortController() };
-      current = answer;
+    begin({ turnId = newTurnId(), chatId = null, view = 0 } = {}) {
+      const answer = { turnId, requestIds: [turnId], chatId, view, text: '', note: '', fields: {}, stopped: false, controller: new AbortController() };
+      running.set(turnId, answer);
+      onChange();
       return answer;
     },
-    // true when this answer was still the current one (the caller may show that nothing is being written any more)
     end(answer) {
-      if (current !== answer) return false;
-      current = null;
+      if (running.get(answer.turnId) !== answer) return false;
+      running.delete(answer.turnId);
+      onChange();
       return true;
     },
-    // Stops the current answer; the promise ends when it is stored (it never fails). null: nothing to stop.
-    stop(note = '') {
-      const answer = current;
-      if (!answer) return null;
-      current = null;
+    // the answer that is being written where the page is, or null
+    here: (place) => [...running.values()].find((a) => at(a, place)) || null,
+    all: () => [...running.values()],
+    // Stops this answer; the promise ends when it is stored (it never fails). null: it is not running.
+    stop(answer, note = '') {
+      if (!answer || running.get(answer.turnId) !== answer) return null;
+      running.delete(answer.turnId);
       answer.stopped = true;
       answer.note = note;
-      const before = pending;
+      const before = settled(answer);
       const done = (async () => {
         let stored = null;
         try { stored = await stop(answer); } catch { stored = null; }
-        if (before) await before;
+        await before;
         onStopped(answer, stored);
         return stored;
       })();
-      pending = done;
-      done.then(() => { if (pending === done) pending = null; });
+      storing.set(answer, done);
+      done.then(() => storing.delete(answer));
       answer.controller.abort();
+      onChange();
       return done;
     },
-    // a new question waits for this: the stopped answers are stored
-    settled: () => pending || Promise.resolve(),
+    // a new question of this place waits for this: its stopped answers are stored
+    settled,
   };
+}
+
+// A chat that is read while its answer is being written: the part the engine has stored becomes the live answer again.
+export function withRunningAnswer(messages, answer) {
+  if (!answer) return messages;
+  const live = { ...answer.fields, role: 'assistant', content: answer.text, turnId: answer.turnId };
+  const q = messages.findIndex((m) => m.role === 'user' && answer.questionId && m.id === answer.questionId);
+  if (q < 0) return messages;
+  const next = [...messages];
+  next[q] = { ...next[q], turnId: questionTurn(answer.turnId) };
+  const part = next[q + 1];
+  if (part && part.role === 'assistant' && (part.question_id === answer.questionId || part.status === 'generating' || part.interrupted)) {
+    next[q + 1] = { ...live, id: part.interrupted ? undefined : part.id, timestamp: part.timestamp };
+  } else {
+    next.splice(q + 1, 0, live);
+  }
+  return next;
 }

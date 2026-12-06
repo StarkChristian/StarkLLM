@@ -2,7 +2,7 @@ import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
-import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId } from './utils/chatTurn';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -199,7 +199,11 @@ export default function App() {
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
 
   // Generation state (for stop button)
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [, setAnswersChanged] = useState(0);
+  // which chat is on the screen: changes with every chat that is opened (an answer goes on in its own)
+  const viewRef = useRef(0);
+  const activeWorkspaceRef = useRef(null);
+  activeWorkspaceRef.current = activeWorkspace;
   const docPollingRef = useRef(null); // interval ref for document status polling
 
   // ── Global Search state ──
@@ -224,6 +228,8 @@ export default function App() {
     try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
     if (old) endSession(old, window.starkllmDesktop?.phoneLink);
     unsentRef.current.clear();
+    answers.all().forEach((a) => answers.stop(a));
+    leaveChat();
     setToken(null);
     setUsername('');
     localStorage.removeItem('token');
@@ -251,25 +257,32 @@ export default function App() {
           content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
         })));
         // stopped before the page knew the new chat: the next question belongs into it
-        if (stored && stored.chat_id && !answer.chatId && !answer.left && !activeChatIdRef.current) {
-          activeChatIdRef.current = stored.chat_id;
-          setActiveChatId(stored.chat_id);
-        }
+        if (stored && stored.chat_id && !answer.chatId) showChatOf(answer, stored.chat_id);
       },
+      onChange: () => setAnswersChanged(n => n + 1),
     });
   }
   const answers = answersRef.current;
+  const place = () => ({ chatId: activeChatIdRef.current, view: viewRef.current });
+  const answerHere = answers.here({ chatId: activeChatId, view: viewRef.current });
+  const isGenerating = Boolean(answerHere);
+  // another chat is opened: what is being written goes on in its own
+  const leaveChat = () => { viewRef.current += 1; return viewRef.current; };
+  // the chat of an answer became known; it is the open chat only while the user is still there
+  function showChatOf(answer, chatId) {
+    answer.chatId = chatId;
+    if (answer.view === viewRef.current && !activeChatIdRef.current) {
+      activeChatIdRef.current = chatId;
+      setActiveChatId(chatId);
+    }
+    if (answer.workspaceId && activeWorkspaceRef.current && activeWorkspaceRef.current.id === answer.workspaceId) refreshChatList(answer.workspaceId).catch(() => {});
+  }
   // questions that never reached the engine (C02), per chat
   const unsentRef = useRef(null);
   if (!unsentRef.current) unsentRef.current = createUnsent();
   const unsentNote = () => t('Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.');
-  // Stop; note: why, when it was not the user. left: the user goes to another chat (or signs out)
-  const stopAnswer = ({ note = '', left = false } = {}) => {
-    if (!answers.current()) return null;
-    answers.current().left = left;
-    setIsGenerating(false);
-    return answers.stop(note);
-  };
+  // Stop of the answer on the screen
+  const stopAnswer = () => answers.stop(answers.here(place()));
 
   // ── Chat Summary hook ──
   const {
@@ -449,20 +462,28 @@ export default function App() {
   }, [chatSearchQuery, activeWorkspace]);
 
   const loadChat = async (chatId) => {
-    stopAnswer({ left: true });
+    const view = leaveChat();
+    const there = { chatId, view };
     try {
-      await answers.settled(); // what was stopped is stored, so the chat is read with it
-      const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const data = await res.json();
+      await answers.settled(there); // what was stopped is stored, so the chat is read with it
+      const read = async () => {
+        const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
+        if (res.status === 401) { handleLogout(); return null; }
+        return res.ok ? res.json() : null;
+      };
+      const before = answers.here(there);
+      let data = await read();
+      if (data && before && !answers.here(there)) data = await read(); // its answer ended while it was read
+      if (!data || view !== viewRef.current) return; // another chat was opened meanwhile
+      activeChatIdRef.current = data.chat_id;
       setActiveChatId(data.chat_id);
       // another chat: the next question is no longer about the image of the chat before
       setImageFollowUp(null);
       // the running web task of this chat (also one that waits for the user's answer) comes back with its card
       const live = liveWebTaskRef.current;
       const withLive = (msgs) => withLiveTask(msgs, live, data.chat_id);
-      setMessages(withUnsent(withLive(
+      const withRunning = (msgs) => withRunningAnswer(msgs, answers.here(there));
+      setMessages(withRunning(withUnsent(withLive(
         data.messages && data.messages.length > 0
           // An empty saved answer (older versions stored them) would otherwise show the "thinking" dots forever;
           // saved source chips come back in the same shape the live response headers produce.
@@ -483,7 +504,7 @@ export default function App() {
                 memorySources: memorySources(m.sources.memory),
               } : m))
           : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
-      ), unsentRef.current.get(data.chat_id), unsentNote()));
+      ), unsentRef.current.get(data.chat_id), unsentNote())));
     } catch (err) {
       console.error('Error loading chat:', err);
     }
@@ -608,11 +629,13 @@ export default function App() {
         workspace: activeWorkspace,
         fetch: (...a) => fetch(...a),
         headers: getHeaders(),
-        abort: () => { stopAnswer({ left: true }); },
+        abort: () => {}, // the answer of the chat before goes on there
         onUnauthorized: handleLogout,
         modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
         onCreated: (newChat) => {
+          leaveChat();
           setChats(prev => [newChat, ...prev]);
+          activeChatIdRef.current = newChat.id;
           setActiveChatId(newChat.id);
           setImageFollowUp(null);
           setActiveView('chat');
@@ -973,12 +996,12 @@ export default function App() {
       setAnswer(t('Questions about images use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
-    setIsGenerating(true);
-    const answer = answers.begin({ turnId, chatId: activeChatId });
+    const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
+    answer.workspaceId = activeWorkspace.id;
     try {
-      await answers.settled();
+      await answers.settled(answer);
       if (answer.stopped) return;
-      answer.chatId = answer.chatId || activeChatIdRef.current;
+      if (!answer.chatId && answer.view === viewRef.current) answer.chatId = activeChatIdRef.current;
       const form = new FormData();
       form.append('workspace_id', String(activeWorkspace.id));
       if (answer.chatId) form.append('chat_id', String(answer.chatId));
@@ -1000,13 +1023,10 @@ export default function App() {
       }
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
-      setMessages(prev => withQuestionId(prev, turnId, parseInt(res.headers.get('X-Question-ID'), 10)));
+      answer.questionId = parseInt(res.headers.get('X-Question-ID'), 10) || null;
+      setMessages(prev => withQuestionId(prev, turnId, answer.questionId));
       const chatIdHeader = res.headers.get('X-Chat-ID');
-      if (chatIdHeader && !answer.chatId) {
-        answer.chatId = parseInt(chatIdHeader, 10);
-        setActiveChatId(answer.chatId);
-        refreshChatList(activeWorkspace.id).catch(() => {});
-      }
+      if (chatIdHeader && !answer.chatId) showChatOf(answer, parseInt(chatIdHeader, 10));
       const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : answer.chatId;
       const used = decodeURIComponent(res.headers.get('X-Image-Model') || '');
       const reader = res.body.getReader();
@@ -1032,7 +1052,7 @@ export default function App() {
         setAnswer(t('The question about the image could not be answered.'));
       }
     } finally {
-      if (answers.end(answer)) setIsGenerating(false);
+      answers.end(answer);
     }
   };
 
@@ -1110,26 +1130,28 @@ export default function App() {
       await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
       return;
     }
+    if (answers.here(place())) return; // one answer at a time in a chat
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
-    const answer = answers.begin({ chatId: activeChatId });
+    const answer = answers.begin({ chatId: activeChatId, view: viewRef.current });
+    answer.workspaceId = activeWorkspace.id;
     setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
     setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
-    setIsGenerating(true);
 
-    // 180 seconds without a word
+    // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
     let timeoutId = null;
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        if (answers.current() === answer) stopAnswer({ note: '*[Response timed out]*' });
+        if (answers.all().length > 1) resetTimeout();
+        else answers.stop(answer, '*[Response timed out]*');
       }, 180000);
     };
 
     try {
         // a stopped answer is stored first; its chat may have become known only now
-        await answers.settled();
+        await answers.settled(answer);
         if (answer.stopped) return;
-        answer.chatId = answer.chatId || activeChatIdRef.current;
+        if (!answer.chatId && answer.view === viewRef.current) answer.chatId = activeChatIdRef.current;
         resetTimeout();
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
@@ -1177,22 +1199,17 @@ export default function App() {
         throw Object.assign(new Error(why || `API error: ${response.status}`), { status: response.status, refused: why });
       }
       unsentRef.current.drop(answer.chatId, activeWorkspace.id);
-      setMessages(prev => withQuestionId(prev, answer.turnId, parseInt(response.headers.get('X-Question-ID'), 10)));
+      answer.questionId = parseInt(response.headers.get('X-Question-ID'), 10) || null;
+      setMessages(prev => withQuestionId(prev, answer.turnId, answer.questionId));
 
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
-        const newChatId = parseInt(chatIdHeader, 10);
-        if (!answer.chatId) {
-          answer.chatId = newChatId;
-          setActiveChatId(newChatId);
-          // Refresh chat list to show the new titled chat without overriding active messages
-          refreshChatList(activeWorkspace.id).catch(() => {});
-        }
+        if (!answer.chatId) showChatOf(answer, parseInt(chatIdHeader, 10));
       }
 
       const chatRenamedHeader = response.headers.get('X-Chat-Renamed');
-      if (chatRenamedHeader === 'true') {
-        refreshChatList(activeWorkspace.id).catch(() => {});
+      if (chatRenamedHeader === 'true' && activeWorkspaceRef.current?.id === answer.workspaceId) {
+        refreshChatList(answer.workspaceId).catch(() => {});
       }
 
       const kbUsedHeader = response.headers.get('X-KB-Used') === 'true';
@@ -1231,8 +1248,7 @@ export default function App() {
         if (answer.stopped) return; // what is stored of it is shown by onStopped
         fullText += decoder.decode(value, { stream: true });
         answer.text = fullText;
-        setMessages(prev => patchTurn(prev, answer.turnId, {
-          content: fullText,
+        answer.fields = {
           kbUsed: kbUsedHeader,
           kbSources: kbSourcesHeader ? kbSourcesHeader.split('|').filter(Boolean) : [],
           wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
@@ -1241,7 +1257,8 @@ export default function App() {
           cloudHost: cloudHostHeader,
           memorySources: memoryUsed,
           warnings: docWarnings
-        }));
+        };
+        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText }));
       }
       if (answer.stopped) return;
 
@@ -1306,7 +1323,7 @@ export default function App() {
       }
     } finally {
       clearTimeout(timeoutId);
-      if (answers.end(answer)) setIsGenerating(false);
+      answers.end(answer);
     }
   };
 
@@ -1374,7 +1391,7 @@ export default function App() {
   messagesRef.current = messages;
   const handleTruncateChat = async (message) => {
     stopAnswer(); // an answer that is still written would come back
-    await answers.settled();
+    await answers.settled(place());
     const list = messagesRef.current;
     const index = list.findIndex((m) => m === message || (message.turnId ? m.turnId === message.turnId : Boolean(message.id) && m.id === message.id));
     if (index < 0) return false;
@@ -1619,7 +1636,9 @@ export default function App() {
       const newWs = await res.json();
       setWorkspaces(prev => [...prev, newWs]);
       setActiveWorkspace(newWs);
+      leaveChat();
       setChats([]);
+      activeChatIdRef.current = null;
       setActiveChatId(null);
       setMessages([]);  // the start page with suggestions
       setActiveView('chat');
@@ -1632,8 +1651,7 @@ export default function App() {
   };
 
   const handleSelectWorkspace = (ws) => {
-    // Stop any ongoing stream before switching workspaces
-    stopAnswer({ left: true });
+    leaveChat(); // an answer goes on in its own chat
     setActiveWorkspace(ws);
     setActiveView('chat');
     setChatSearchQuery('');
@@ -1791,6 +1809,7 @@ export default function App() {
         currentModel={currentModel}
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
+        writingChatIds={answers.all().map((a) => a.chatId).filter(Boolean)}
       />
 
       {/* Main content */}

@@ -11,6 +11,7 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 function chat() {
   const log = [];
+  let last = null;
   let messages = [];
   const stores = [];
   const answers = createAnswers({
@@ -19,13 +20,14 @@ function chat() {
   });
   const ask = async (name) => {
     messages = [...messages, { role: 'user', content: name }, { role: 'assistant', content: '', turnId: name }];
-    const a = answers.begin({ turnId: name });
-    await answers.settled();
+    const a = answers.begin({ turnId: name, chatId: 7 });
+    last = a;
+    await answers.settled(a);
     if (!a.stopped) log.push(`ask ${name}`);
     return a;
   };
   const piece = (a, text) => { a.text += text; messages = patchTurn(messages, a.turnId, { content: a.text }); };
-  return { answers, ask, piece, stores, log, shown: () => messages.filter((m) => m.role === 'assistant').map((m) => m.content) };
+  return { answers: { ...answers, stop: () => answers.stop(last), settled: () => answers.settled({ chatId: 7 }), current: () => answers.here({ chatId: 7 }) }, ask, piece, stores, log, shown: () => messages.filter((m) => m.role === 'assistant').map((m) => m.content) };
 }
 
 test('a new question waits until the stopped answer is stored', async () => {
@@ -167,10 +169,10 @@ test('the app writes answers by their turn, never into "the last message"', () =
   assert.equal(app.match(/msgs\[msgs\.length - 1\] = /g), null);
   assert.doesNotMatch(app, /abortControllerRef/);
   const send = app.slice(app.indexOf('const handleSendMessage ='), app.indexOf('const handleStopGeneration ='));
-  assert.match(send, /await answers\.settled\(\)/);
+  assert.match(send, /await answers\.settled\(answer\)/);
   assert.match(send, /request_id: answer\.turnId/);
-  assert.match(send, /if \(answers\.end\(answer\)\) setIsGenerating\(false\)/);
+  assert.match(send, /answers\.end\(answer\)/);
   const image = app.slice(app.indexOf('const handleImageQuestion ='), app.indexOf('const updateCompare ='));
   assert.match(image, /form\.append\('request_id', answer\.turnId\)/);
-  assert.match(app.slice(app.indexOf('const handleTruncateChat ='), app.indexOf('const handleRegenerateMessage =')), /await answers\.settled\(\)/);
+  assert.match(app.slice(app.indexOf('const handleTruncateChat ='), app.indexOf('const handleRegenerateMessage =')), /await answers\.settled\(place\(\)\)/);
 });
