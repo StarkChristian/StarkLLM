@@ -145,10 +145,14 @@ await scenario(out, async (start) => {
   const other = inBundle.filter((f) => !bundleBefore.has(f)).concat([...bundleBefore].filter((f) => !inBundle.includes(f)));
   say(`the app's bundle: ${inBundle.length} entries, ${other.length} added or removed, ${changed.length} changed since the start`);
   must(inBundle.length > 1000 && !other.length && !changed.length, `the bundle changed: ${other.concat(changed).slice(0, 5)}`);
-  const cutButKnown = (p) => {
+  const cutButKnown = (raw) => {
+    // "backend/alembic/../app/core/x.pyc": the folder as find lists it
+    const p = path.posix.normalize(raw);
     // cut exactly behind the bytecode folder it looks like a file of the bundle: the same rule, for bytecode only
     const bytecode = p.startsWith(`${appPath}/`) && /\.pyc(\.\d+)?$/.test(p);
-    if (!bytecode && fs.existsSync(`/${p.split('/')[1]}`)) return false;
+    // a path that is there as it is written is a real place, not a cut one ("/Library/Caches/StarkLLM/..." is cut from
+    // the user's Library: its first folder exists, the path does not)
+    if (!bytecode && fs.existsSync(p)) return false;
     const end = p.replace(/\.pyc\.\d+$/, '.pyc');
     return known.some((f) => f.endsWith(end)) && !inBundle.some((f) => f.endsWith(end));
   };
