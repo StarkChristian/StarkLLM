@@ -4,7 +4,7 @@ import styles from './Settings.module.css';
 import own from './MailImportSettings.module.css';
 import { useToast } from './Toast';
 import { t, locale } from '../i18n';
-import { emptyForm, formFromAccount, accountBody, formProblem, portFor } from '../utils/mailImport';
+import { emptyForm, formFromAccount, accountBody, formProblem, portFor, serverChanged } from '../utils/mailImport';
 import ConfirmDialog from './ConfirmDialog';
 
 // Settings > Letters from e-mail (docs/mail-import.md): attachments of new e-mails become documents of a workspace.
@@ -116,7 +116,8 @@ export default function MailImportSettings({ token }) {
   };
 
   const save = async () => {
-    const problem = formProblem(form, { needPassword: editing === null });
+    const before = editing === null ? null : (data?.accounts || []).find((a) => a.id === editing);
+    const problem = formProblem(form, { needPassword: editing === null || serverChanged(form, before) });
     if (problem) {
       setFormError(errorText(problem));
       return;
