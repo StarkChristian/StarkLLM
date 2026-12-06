@@ -5,7 +5,7 @@
 // The language is the user's choice in Settings, else the language of the system when there is a file for it, else
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
-import { SOURCE_LANGUAGE, languageList, pickLanguage, localeFor, applyLanguage, formatValues } from './locales.js';
+import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues } from './locales.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -17,6 +17,7 @@ for (const [path, dictionary] of Object.entries(FILES)) {
 export const LANGUAGES = languageList(Object.keys(DICTIONARIES));
 const CODES = LANGUAGES.map((l) => l.code);
 const STORAGE_KEY = 'starkllm_language';
+const CALENDAR_KEY = 'starkllm_calendar';
 
 function systemLanguages() {
   if (typeof navigator === 'undefined') return [];
@@ -37,7 +38,25 @@ export function language() {
 
 /** The locale for dates, times and numbers in the current UI language ("en-GB", "en-US", "de-AT", "fr", ...). */
 export function locale() {
-  return localeFor(current, systemLanguages());
+  return localeFor(current, systemLanguages(), calendar());
+}
+
+/** The calendar the user chose for dates: 'auto' (the one of the language), 'gregory', 'persian' or 'islamic-umalqura'. */
+export function calendar() {
+  let saved = null;
+  try { saved = localStorage.getItem(CALENDAR_KEY); } catch (_) { /* private mode */ }
+  return CALENDARS.includes(saved) ? saved : 'auto';
+}
+
+/** Today in a calendar, in the current language: the example on the choices of Settings. */
+export function calendarExample(choice, now = new Date()) {
+  return now.toLocaleDateString(localeFor(current, systemLanguages(), choice), { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function setCalendar(choice) {
+  if (!CALENDARS.includes(choice) || choice === calendar()) return;
+  try { localStorage.setItem(CALENDAR_KEY, choice); } catch (_) { return; /* private mode: it could not be kept */ }
+  window.location.reload();
 }
 
 export function setLanguage(code) {
@@ -68,6 +87,9 @@ export function translationsOf(text) {
 
 if (typeof document !== 'undefined') {
   // the desktop app (dialogs, tray menu) follows the interface language; the browser has no such bridge
-  try { window.starkllmDesktop?.setLanguage?.(current); } catch (_) { /* not in the desktop app */ }
+  try {
+    window.starkllmDesktop?.setCalendar?.(calendar());
+    window.starkllmDesktop?.setLanguage?.(current);
+  } catch (_) { /* not in the desktop app */ }
   applyLanguage(document, current); // lang and dir="rtl" for Arabic and Persian
 }
