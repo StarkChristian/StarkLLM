@@ -52,6 +52,22 @@ def test_everyone_else_is_refused_with_a_reason(db):
     assert e.value.status_code == 403 and "administrator" in e.value.detail
 
 
+def test_first_local_account_can_manage_models(db):
+    local, anna, ben = _user(db, "local"), _user(db, "anna"), _user(db, "ben")
+    assert models_router.can_manage_models(local, db)
+    assert models_router.can_manage_models(anna, db)          # the local one cannot be signed in to any more
+    assert not models_router.can_manage_models(ben, db)
+    assert models_router.models_admin(current_user=anna, db=db) is anna
+    with pytest.raises(HTTPException):
+        models_router.models_admin(current_user=ben, db=db)
+
+
+def test_a_local_account_made_later_gets_nothing(db):
+    anna, local = _user(db, "anna"), _user(db, "local")
+    assert models_router.can_manage_models(anna, db)
+    assert not models_router.can_manage_models(local, db)
+
+
 # ---------------------------------------------------------------- the routes
 
 @pytest.fixture()
