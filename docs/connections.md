@@ -159,7 +159,7 @@ For OBS no third-party server was taken for v1: none was reviewed in enough dept
 account, and the job is small. StarkLLM's connector has only the seven tools it needs (no generic "send any request"),
 listens on no port and talks only to `127.0.0.1`.
 
-## The iPhone app (plan, no code yet)
+## The iPhone app (plan; the app in `mobile/ios` does not have this yet)
 
 The future StarkLLM app for iPhone will not run MCP servers itself (iOS does not allow starting other programs, and
 the apps it would control - Blender, Resolve, OBS, Zotero - run on the PC). It uses the connections **through the PC**:
