@@ -61,6 +61,8 @@ def create(req: CreateRequest, current_user: models.User = Depends(require_admin
                                              migration.default_targets()))
     except backups.BackupError as e:
         _fail(e)
+    from app.services import audit_log
+    audit_log.record(current_user.id, "export", target="encrypted_backup")
     return {"id": token, "filename": "starkllm-" + datetime.now().strftime("%Y-%m-%d_%H-%M") + backups.EXTENSION,
             "report": report}
 

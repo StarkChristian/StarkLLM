@@ -14,6 +14,7 @@ from app.core import netguard
 from app.core.app_auth import require_app
 from app.db import models
 from app.db.session import get_db
+from app.services import audit_log
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -46,6 +47,7 @@ def put_offline(body: OfflineSwitch, current_user: models.User = Depends(get_cur
         if not (is_admin(current_user, db) or (set_by is not None and set_by == current_user.id)):
             raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
     netguard.set_offline(body.enabled, set_by=current_user.id)
+    audit_log.record(current_user.id, "settings_changed", target="privacy.offline")
     return netguard.status()
 
 
@@ -75,6 +77,7 @@ def put_level(body: LevelSwitch, current_user: models.User = Depends(get_current
         if not (is_admin(current_user, db) or (set_by is not None and set_by == current_user.id)):
             raise HTTPException(status_code=403, detail=OFF_NOT_ALLOWED)
     netguard.set_level(body.level, set_by=current_user.id)
+    audit_log.record(current_user.id, "settings_changed", target=f"privacy.level.{body.level}")
     return netguard.status()
 
 
@@ -96,6 +99,7 @@ def delete_network_log(current_user: models.User = Depends(get_current_user), db
     if not is_admin(current_user, db):
         raise HTTPException(status_code=403, detail="Only the administrator of this PC may clear the list of connections.")
     netguard.clear_log()
+    audit_log.record(current_user.id, "settings_changed", target="privacy.network_log_cleared")
     logger.warning("The list of connections was cleared (account %s)", current_user.id)
     return {"ok": True}
 
@@ -103,6 +107,7 @@ def delete_network_log(current_user: models.User = Depends(get_current_user), db
 @router.get("/network-log/export")
 def export_network_log(format: str = Query("csv", pattern="^(csv|json)$"), current_user: models.User = Depends(get_current_user)):
     rows = netguard.entries(5000)
+    audit_log.record(current_user.id, "export", target=f"network_log_{format}")
     if format == "json":
         import json
         return Response(json.dumps(rows, ensure_ascii=False, indent=1), media_type="application/json",

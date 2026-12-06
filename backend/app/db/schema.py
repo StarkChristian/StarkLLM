@@ -80,6 +80,8 @@ def ensure_schema(engine, tries: int = TRIES, pause: float = PAUSE_SECONDS) -> l
     if missing or error is not None:
         raise SchemaFailed(f"The database could not be brought up to date ({', '.join(missing) or error}): {error}")
     _unique_names(engine)
+    from app.services.audit_log import ensure_append_only
+    ensure_append_only(engine)
     if added:
         logger.info("Added to the database: %s", ", ".join(added))
     return added

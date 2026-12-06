@@ -499,6 +499,27 @@ def _remove_meeting_audio(connection_or_session, condition) -> None:
 
 
 # ---------------------------------------------------------------------------
+# The activity log (services/audit_log.py): what the user and the AI did, append-only, events only
+# ---------------------------------------------------------------------------
+
+class AuditEvent(Base):
+    __tablename__ = "audit_log"
+    id           = Column(Integer, primary_key=True, index=True)
+    user_id      = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at   = Column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+    actor        = Column(String, nullable=False)        # "user" or "ai"
+    event        = Column(String, nullable=False)        # document_added, web_task_run, tool_used, settings_changed, ...
+    target       = Column(String, nullable=True)         # a short code (file kind, tool, setting); never content
+    workspace_id = Column(Integer, nullable=True)
+
+
+class AuditSettings(Base):
+    __tablename__ = "audit_settings"
+    user_id        = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    retention_days = Column(Integer, nullable=False, default=90)   # 30, 90, 365, or 0: kept with the account
+
+
+# ---------------------------------------------------------------------------
 # Letters from e-mail (docs/mail-import.md): an IMAP account whose attachments become documents of a workspace.
 # The password is NOT here: it lives in the Windows key store of the desktop app and only in the engine's memory.
 # ---------------------------------------------------------------------------

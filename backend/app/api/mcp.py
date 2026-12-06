@@ -171,6 +171,9 @@ def execute_mcp_tool(
     workspace_id = pending.get("workspace_id")
 
     logger.info(f"Execution Gate: Authorized execution of '{tool_name}' for user {current_user.id} (call_id: {req.call_id})")
+    from app.services import audit_log
+    audit_log.record(current_user.id, "tool_used", actor="ai", target=tool_name,
+                     workspace_id=workspace_id if isinstance(workspace_id, int) else None)
 
     try:
         if tool_name == "list_workspace_files":
