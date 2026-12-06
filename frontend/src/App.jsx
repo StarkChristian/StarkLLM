@@ -257,6 +257,7 @@ export default function App() {
       stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
       onStopped: (answer, stored) => {
         setMessages(prev => patchTurn(prev, answer.turnId, m => ({
+          status: 'stopped',
           content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
         })));
         // stopped before the page knew the new chat: the next question belongs into it

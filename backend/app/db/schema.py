@@ -36,6 +36,8 @@ ADDED_COLUMNS = (
     ("mail_accounts", "secret_for", "TEXT"),
     # the question an answer belongs to (services/answer_runs.py)
     ("messages", "question_id", "INTEGER"),
+    # how an answer ended when not normally (services/answer_runs.py)
+    ("messages", "status", "TEXT"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)
