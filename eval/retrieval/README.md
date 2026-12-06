@@ -149,7 +149,7 @@ write "pound sterling" and "pound" in Arabic and Persian, "英镑", "ポンド")
 | ar-01 | wrong | partly | Workhub £195.00 by 7 Dec only; the other three December bills missing |
 | ar-02 | right | right | scam, do not pay |
 | ar-03 | wrong, in English, invented €150 | **right**, Arabic | £1,150 → £1,225 from February 2027, +£75 |
-| fa-01 | wrong | **right** | 31 December 2026 (adds a wrong "1 October 2027") |
+| fa-01 | wrong | partly | 31 December 2026 right; adds a wrong "1 October 2027" |
 | fa-02 | partly | **right** | £5,975.10 by 31 Jan 2027, £2,583.40 + £3,391.70, appeal by 20 Dec 2026 |
 | fa-03 | wrong | partly | £26.20 by 15 December 2026 right; the reason (roaming charge removed) garbled |
 | zh-01 | wrong | partly | Skyline £26.20 and Workhub £195.00; Brightwater and Smilewell missing |
@@ -159,7 +159,7 @@ write "pound sterling" and "pound" in Arabic and Persian, "英镑", "ポンド")
 | ja-02 | wrong | **right** | £384.00 → £446.40, +£62.40 (16.25 %) |
 | ja-03 | right | right | no car insurance in the documents |
 
-All 12 answers are in the language of the question (two were in English in §49). 9 right, 3 partly, against 3 right
+All 12 answers are in the language of the question (two were in English in §49). 8 right, 4 partly, against 3 right
 in §49. Two of the partial answers are the "what do I pay in December" lists: the payment overview is in the prompt (the
 translated question is recognised as a payment question), but the 7B model lists only some of its letters when it
 answers in Arabic or Chinese. That is the overview's wording and the model, not the search.
