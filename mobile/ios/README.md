@@ -32,9 +32,7 @@ On a real device the group needs the owner's development team; without it the wi
 ## Looking at the screens
 
 The scheme `StarkLLMAudit` (not in CI) starts the app with demo data, keeps a picture of every screen in the result bundle
-and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (it also lists iOS's own grey texts).
-A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
-is marked "(behind a bar)": the glass fades it there, its colours are not the cause:
+and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (it also lists iOS's own grey texts):
 
     TEST_RUNNER_AUDIT_LANG=fa TEST_RUNNER_AUDIT_SIZE=UICTContentSizeCategoryAccessibilityXXXL TEST_RUNNER_AUDIT_DARK=1 \
       xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=<simulator>"
@@ -42,6 +40,9 @@ is marked "(behind a bar)": the glass fades it there, its colours are not the ca
 `AUDIT_ARGS` adds launch arguments, e.g. `TEST_RUNNER_AUDIT_ARGS="-StarkDemoTable YES"` for an answer that ends with a
 table. If the app comes up in the simulator's own language and text size, leave `AUDIT_SIZE` out and set the size on the
 simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra-extra-extra-large` (back with `large`).
+
+A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
+is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
 
 ## Share extension
 
