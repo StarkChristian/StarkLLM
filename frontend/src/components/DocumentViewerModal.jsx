@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import { answerLineRange, passageRange } from '../utils/sourceLine';
 import DialogBox from './DialogBox';
+import { inputDirection } from '../utils/bidi';
 
 export default function DocumentViewerModal({
   isOpen,
@@ -195,6 +196,7 @@ export default function DocumentViewerModal({
               placeholder={t('Search in document...')}
               aria-label={t('Search in document...')}
               value={searchQuery}
+              dir={inputDirection(searchQuery)}
               onChange={e => setSearchQuery(e.target.value)}
             />
           </div>

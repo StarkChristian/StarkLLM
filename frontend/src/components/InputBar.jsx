@@ -8,7 +8,7 @@ import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { t, language } from '../i18n';
 import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge, webTasksOffHere, terminalChip } from '../utils/webTask';
-import { boxDirection, isolate, pageDirection, splitAround } from '../utils/bidi';
+import { boxDirection, isolate, pageDirection, splitAround, withLineMarks, withoutLineMarks, plainIndex, shownIndex } from '../utils/bidi';
 import { sendButtonAction } from '../utils/sendButton';
 
 // the entry of the second-model list that turns comparing off (no model has this name)
@@ -59,7 +59,47 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const estimatedTokens = Math.max(1, Math.round(text.length / 4));
   // the direction of what is typed: most of its words decide, not the first letter (utils/bidi.js, boxDirection);
   // empty or without letters: the direction of the UI, so the placeholder reads right-to-left in Arabic and Persian
-  const typed = boxDirection(text, pageDirection());
+  const uiDir = pageDirection();
+  const typed = boxDirection(text, uiDir);
+  // what the box shows: a line whose first word has the other direction (a Persian line that starts with "StarkLLM",
+  // an English line in Persian) gets an invisible mark in front, so each line reads in its own direction
+  // (utils/bidi.js, withLineMarks); text itself never holds the marks
+  const shown = withLineMarks(text, uiDir);
+  const caretRef = useRef(null);
+  const typeText = (e) => {
+    const el = e.target;
+    const raw = el.value;
+    let next = withoutLineMarks(raw);
+    let caret = plainIndex(raw, el.selectionStart);
+    if (next === text && raw !== shown) {
+      // only a mark went away: Backspace at the start of a line joins it to the line above, Delete takes the next letter
+      const input = e.nativeEvent && e.nativeEvent.inputType;
+      if (input === 'deleteContentBackward' && caret > 0) {
+        next = text.slice(0, caret - 1) + text.slice(caret);
+        caret -= 1;
+      } else if (input === 'deleteContentForward' && caret < text.length) {
+        next = text.slice(0, caret) + text.slice(caret + 1);
+      }
+    }
+    if (next === text) {
+      // nothing changed in the text: the box gets its marks back, the caret stays
+      el.value = shown;
+      const at = shownIndex(text, uiDir, caret);
+      el.setSelectionRange(at, at);
+      return;
+    }
+    caretRef.current = caret;
+    setText(next);
+  };
+  // the caret after a change: where it was in the text, past the marks of the box
+  useLayoutEffect(() => {
+    const caret = caretRef.current;
+    caretRef.current = null;
+    const el = textareaRef.current;
+    if (caret === null || !el || document.activeElement !== el) return;
+    const at = shownIndex(text, pageDirection(), caret);
+    if (el.selectionStart !== at || el.selectionEnd !== at) el.setSelectionRange(at, at);
+  }, [text]);
 
   const formatDuration = (sec) => {
     const m = Math.floor(sec / 60);
@@ -461,13 +501,13 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           </div>
         ) : (
           <textarea
-            // empty: the direction of the UI; with text: the direction of most typed words, each line its own when
-            // its first letter agrees (perLine)
+            // empty: the direction of the UI; with text: the direction of most typed words, and each line its own
+            // (perLine): the marks of the shown text make every line's first letter agree with its words
             dir={typed.dir || undefined}
             ref={textareaRef}
-            className={`${styles.textarea} ${typed.perLine ? styles.perLine : ''}`}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
+            className={`${styles.textarea} ${typed.dir ? styles.perLine : ''}`}
+            value={shown}
+            onChange={typeText}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
             placeholder={pendingImage ? t('Ask about the image…') : t('Message StarkLLM or drop a file here...')}

@@ -5,6 +5,7 @@ import { useToast } from './Toast';
 import { t } from '../i18n';
 import { useEscape } from '../utils/useEscape';
 import DialogBox from './DialogBox';
+import { inputDirection } from '../utils/bidi';
 
 export default function PromptTemplateModal({ isOpen, onClose, token, onInsertTemplate }) {
   useEscape(onClose, isOpen);
@@ -189,6 +190,7 @@ export default function PromptTemplateModal({ isOpen, onClose, token, onInsertTe
                   type="text" 
                   placeholder={t('Search templates...')} 
                   value={searchQuery}
+                  dir={inputDirection(searchQuery)}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
