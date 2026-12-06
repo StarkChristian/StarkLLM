@@ -11,6 +11,7 @@
 // No Electron here; the way to Ollama is passed in, so CI tests all of it (test/phone-helper.test.js).
 const http = require('http');
 const { isCloudModel } = require('./phonelink');
+const { onThisPc } = require('./local-address');
 const TASKS = require('./phone-helper-tasks.json');
 const WORDS = require('./phone-helper-words.json');
 
@@ -55,10 +56,25 @@ function hasWord(text, terms) {
 
 const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
+// The address of an Ollama on this PC (localhost, 127.x, [::1]); null for any other host: the helper uses the model on
+// this PC and no other.
+function ollamaHere(url) {
+  let u;
+  try {
+    u = new URL(onThisPc(String(url || ''), { ipv6: false }));
+  } catch (e) {
+    return null;
+  }
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  return u.protocol === 'http:' && (/^127\.\d+\.\d+\.\d+$/.test(host) || host === '::1') ? u.origin : null;
+}
+
 // Ollama on this PC: GET (no body) or POST, the JSON answer. An aborted signal ends the request.
 function localOllama(baseUrl) {
+  const base = ollamaHere(baseUrl);
   return (path, body = null, signal = null) => new Promise((resolve, reject) => {
-    const u = new URL(path, baseUrl);
+    if (!base) return reject(new Error('Ollama is not on this PC'));
+    const u = new URL(path, base);
     const data = body ? Buffer.from(JSON.stringify(body)) : null;
     const req = http.request({ hostname: u.hostname, port: u.port || 80, path: u.pathname, method: data ? 'POST' : 'GET',
       headers: data ? { 'content-type': 'application/json', 'content-length': data.length } : {}, timeout: MODEL_MS }, (res) => {
@@ -187,4 +203,4 @@ function createHelper({ ollama, defaultModel = () => null, log = () => {} }) {
   };
 }
 
-module.exports = { createHelper, localOllama, chooseTextModel, installedLocal, pickRequest, pickedId, hasWord, normalize, cleanText, sizeOf, TASKS, IDS, WORDS, NONE, SCAM, MAX_PROBLEM };
+module.exports = { createHelper, localOllama, ollamaHere, chooseTextModel, installedLocal, pickRequest, pickedId, hasWord, normalize, cleanText, sizeOf, TASKS, IDS, WORDS, NONE, SCAM, MAX_PROBLEM };

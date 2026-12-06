@@ -232,3 +232,17 @@ test('words: Latin terms need word boundaries, * leaves the end open, other scri
   assert.ok(hasWord('İBAN', ['iban']));
   assert.strictEqual(pickRequest('m', 'x').options.temperature, 0);
 });
+
+test('the helper uses the model on this PC only', async () => {
+  const { localOllama, ollamaHere } = helperModule;
+  assert.strictEqual(ollamaHere('http://localhost:11434'), 'http://127.0.0.1:11434');
+  assert.strictEqual(ollamaHere('http://127.0.0.1:11434/'), 'http://127.0.0.1:11434');
+  for (const url of ['http://192.168.1.20:11434', 'http://10.0.0.5:11434', 'https://ollama.example.com', 'http://ollama.example.com:11434',
+    'http://127.0.0.1.example.com:11434', 'not an address', '']) {
+    assert.strictEqual(ollamaHere(url), null, url);
+    await assert.rejects(localOllama(url)('/api/tags'), /not on this PC/, url);
+    await assert.rejects(localOllama(url)('/api/chat', { model: 'm' }), /not on this PC/, url);
+  }
+  // this PC: the request is made (nothing listens there, so it fails on the connection, not on the address)
+  await assert.rejects(localOllama('http://localhost:9')('/api/tags'), (e) => !/not on this PC/.test(e.message));
+});
