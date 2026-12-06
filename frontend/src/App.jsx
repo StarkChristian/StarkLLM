@@ -1,6 +1,7 @@
 import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
+import { createAnswers, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from './utils/chatTurn';
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -198,7 +199,6 @@ export default function App() {
 
   // Generation state (for stop button)
   const [isGenerating, setIsGenerating] = useState(false);
-  const abortControllerRef = useRef(null);
   const docPollingRef = useRef(null); // interval ref for document status polling
 
   // ── Global Search state ──
@@ -236,6 +236,34 @@ export default function App() {
     setHasFetchedWorkspaces(false);
     setWorkspacesError(null);
     setLoadingWorkspaces(false);
+  };
+
+  // ── The answer being written (utils/chatTurn.js) ──
+  const headersRef = useRef(getHeaders);
+  headersRef.current = getHeaders;
+  const answersRef = useRef(null);
+  if (!answersRef.current) {
+    answersRef.current = createAnswers({
+      stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
+      onStopped: (answer, stored) => {
+        setMessages(prev => patchTurn(prev, answer.turnId, m => ({
+          content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
+        })));
+        // stopped before the page knew the new chat: the next question belongs into it
+        if (stored && stored.chat_id && !answer.chatId && !answer.left && !activeChatIdRef.current) {
+          activeChatIdRef.current = stored.chat_id;
+          setActiveChatId(stored.chat_id);
+        }
+      },
+    });
+  }
+  const answers = answersRef.current;
+  // Stop; note: why, when it was not the user. left: the user goes to another chat (or signs out)
+  const stopAnswer = ({ note = '', left = false } = {}) => {
+    if (!answers.current()) return null;
+    answers.current().left = left;
+    setIsGenerating(false);
+    return answers.stop(note);
   };
 
   // ── Chat Summary hook ──
@@ -416,10 +444,9 @@ export default function App() {
   }, [chatSearchQuery, activeWorkspace]);
 
   const loadChat = async (chatId) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    stopAnswer({ left: true });
     try {
+      await answers.settled(); // what was stopped is stored, so the chat is read with it
       const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
       if (res.status === 401) { handleLogout(); return; }
       if (!res.ok) return;
@@ -457,7 +484,7 @@ export default function App() {
     }
   };
 
-  const refreshAnswerSources = async (chatId, answerText) => {
+  const refreshAnswerSources = async (chatId, answerText, turnId) => {
     if (!chatId) return;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -466,20 +493,13 @@ export default function App() {
         const data = await res.json();
         const saved = (data.messages || []).filter(m => m.role === 'assistant' && (m.content || '').trim() === answerText.trim()).pop();
         if (saved && saved.sources && saved.sources.used) {
-          setMessages(prev => {
-            const msgs = [...prev];
-            const last = msgs[msgs.length - 1];
-            if (!last || last.role !== 'assistant' || (last.content || '').trim() !== answerText.trim()) return prev;
-            msgs[msgs.length - 1] = {
-              ...last,
-              wsSources: saved.sources.ws || [],
-              kbSources: saved.sources.kb || [],
-              evidence: saved.sources.evidence || last.evidence || null,
-              sourcesUsed: true,
-              unverifiedQuotes: saved.sources.unverified_quotes || [],
-            };
-            return msgs;
-          });
+          setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : {
+            wsSources: saved.sources.ws || [],
+            kbSources: saved.sources.kb || [],
+            evidence: saved.sources.evidence || m.evidence || null,
+            sourcesUsed: true,
+            unverifiedQuotes: saved.sources.unverified_quotes || [],
+          })));
           return;
         }
       } catch {
@@ -583,7 +603,7 @@ export default function App() {
         workspace: activeWorkspace,
         fetch: (...a) => fetch(...a),
         headers: getHeaders(),
-        abort: () => { if (abortControllerRef.current) abortControllerRef.current.abort(); },
+        abort: () => { stopAnswer({ left: true }); },
         onUnauthorized: handleLogout,
         modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
         onCreated: (newChat) => {
@@ -948,26 +968,26 @@ export default function App() {
       return;
     }
     setImageFollowUp(null);
+    const turnId = newTurnId();
     const question = String(text || '').trim();
     setMessages(prev => [...prev.map(m => (m.compare ? { ...m, compare: null } : m)),
       { role: 'user', content: question || t('Describe this image.'), image: URL.createObjectURL(file), imageName: file.name || '', imageFile: file, timestamp: new Date() },
-      { role: 'assistant', content: '', timestamp: new Date() }]);
-    const setAnswer = (content, extra = {}) => setMessages(prev => {
-      const msgs = [...prev];
-      msgs[msgs.length - 1] = { ...msgs[msgs.length - 1], content, ...extra };
-      return msgs;
-    });
+      { role: 'assistant', content: '', timestamp: new Date(), turnId }]);
+    const setAnswer = (content, extra = {}) => setMessages(prev => patchTurn(prev, turnId, { content, ...extra }));
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama') {
       setAnswer(t('Questions about images use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
     setIsGenerating(true);
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+    const answer = answers.begin({ turnId, chatId: activeChatId });
     try {
+      await answers.settled();
+      if (answer.stopped) return;
+      answer.chatId = answer.chatId || activeChatIdRef.current;
       const form = new FormData();
       form.append('workspace_id', String(activeWorkspace.id));
-      if (activeChatId) form.append('chat_id', String(activeChatId));
+      if (answer.chatId) form.append('chat_id', String(answer.chatId));
+      form.append('request_id', answer.turnId);
       form.append('message', question || t('Describe this image.'));
       if (currentModel) form.append('model', currentModel);
       form.append('language', language());
@@ -976,7 +996,7 @@ export default function App() {
         form.append('previous_answer', String(followUp.answer).slice(0, 20000));
       }
       form.append('image', file, file.name || 'image.png');
-      const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: controller.signal });
+      const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: answer.controller.signal });
       if (res.status === 401) { handleLogout(); return; }
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
@@ -986,11 +1006,12 @@ export default function App() {
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
       const chatIdHeader = res.headers.get('X-Chat-ID');
-      if (chatIdHeader && !activeChatId) {
-        setActiveChatId(parseInt(chatIdHeader, 10));
+      if (chatIdHeader && !answer.chatId) {
+        answer.chatId = parseInt(chatIdHeader, 10);
+        setActiveChatId(answer.chatId);
         refreshChatList(activeWorkspace.id).catch(() => {});
       }
-      const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : activeChatId;
+      const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : answer.chatId;
       const used = decodeURIComponent(res.headers.get('X-Image-Model') || '');
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -999,35 +1020,36 @@ export default function App() {
         const { done, value } = await reader.read();
         if (done) break;
         full += decoder.decode(value, { stream: true });
+        if (answer.stopped) return;
+        answer.text = full;
         setAnswer(full);
       }
+      if (answer.stopped) return;
       setAnswer(full || t('The question about the image could not be answered.'), used ? { imageModel: used } : {});
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
         setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
       }
     } catch (err) {
-      if (err.name !== 'AbortError') {
+      if (!answer.stopped) {
         console.error('Image question error:', err);
         setAnswer(t('The question about the image could not be answered.'));
       }
     } finally {
-      setIsGenerating(false);
-      abortControllerRef.current = null;
+      if (answers.end(answer)) setIsGenerating(false);
     }
   };
 
   // ── Two models side by side (docs/roadmap-2026-12.md, R4) ──
-  const updateCompare = (fn) => setMessages(prev => {
-    const msgs = [...prev];
-    const k = msgs.length - 1;
-    if (k < 0 || msgs[k].role !== 'assistant') return prev;
-    msgs[k] = { ...msgs[k], compare: fn(msgs[k].compare || {}) };
-    return msgs;
-  });
+  const updateCompare = (turnId, fn) => setMessages(prev => patchTurn(prev, turnId, m => ({ compare: fn(m.compare || {}) })));
 
-  const runComparison = async (body, primaryModel, signal) => {
-    updateCompare(() => ({ model: body.model, primaryModel: primaryModel || '', content: '', status: 'running' }));
+  const runComparison = async (body, primaryModel, answer) => {
+    const signal = answer.controller.signal;
+    const compareId = newTurnId();
+    answer.requestIds.push(compareId);
+    body = { ...body, request_id: compareId };
+    const update = (fn) => updateCompare(answer.turnId, fn);
+    update(() => ({ model: body.model, primaryModel: primaryModel || '', content: '', status: 'running' }));
     const started = performance.now();
     try {
       const res = await fetch('/api/v1/chat/', { method: 'POST', headers: getHeaders({ 'Content-Type': 'application/json' }), signal, body: JSON.stringify(body) });
@@ -1039,13 +1061,13 @@ export default function App() {
         const { done, value } = await reader.read();
         if (done) break;
         full += decoder.decode(value, { stream: true });
-        updateCompare(c => ({ ...c, content: full }));
+        update(c => ({ ...c, content: full }));
       }
       const sec = Math.max(0.1, (performance.now() - started) / 1000);
       const tokens = Math.max(1, Math.round(full.trim().split(/\s+/).filter(Boolean).length * 1.3));
-      updateCompare(c => ({ ...c, content: full, status: full.trim() ? 'done' : 'error', timeSec: sec.toFixed(1), tokPerSec: (tokens / sec).toFixed(1) }));
+      update(c => ({ ...c, content: full, status: full.trim() ? 'done' : 'error', timeSec: sec.toFixed(1), tokPerSec: (tokens / sec).toFixed(1) }));
     } catch (err) {
-      updateCompare(c => ({ ...c, status: err.name === 'AbortError' ? 'stopped' : 'error' }));
+      update(c => ({ ...c, status: err.name === 'AbortError' ? 'stopped' : 'error' }));
     }
   };
 
@@ -1094,32 +1116,25 @@ export default function App() {
     }
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
     setMessages(prev => [...prev.map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, timestamp: new Date() }]);
-    setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date() }]);
+    const answer = answers.begin({ chatId: activeChatId });
+    setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
     setIsGenerating(true);
 
-    let currentChatId = activeChatId;
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    let isTimeout = false;
-    let timeoutId = setTimeout(() => {
-      isTimeout = true;
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    }, 180000); // 180 seconds inactivity timeout
-
+    // 180 seconds without a word
+    let timeoutId = null;
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        isTimeout = true;
-        if (abortControllerRef.current) {
-          abortControllerRef.current.abort();
-        }
+        if (answers.current() === answer) stopAnswer({ note: '*[Response timed out]*' });
       }, 180000);
     };
 
     try {
+        // a stopped answer is stored first; its chat may have become known only now
+        await answers.settled();
+        if (answer.stopped) return;
+        answer.chatId = answer.chatId || activeChatIdRef.current;
+        resetTimeout();
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
         const savedApiKey = localStorage.getItem('llm_api_key') || undefined;
@@ -1136,11 +1151,12 @@ export default function App() {
         const response = await fetch('/api/v1/chat/', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          signal: controller.signal,
+          signal: answer.controller.signal,
           body: JSON.stringify({
+            request_id: answer.turnId,
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
-            chat_id: activeChatId,
+            chat_id: answer.chatId,
             message: text,
             model: effectiveModel,
             provider: savedProvider,
@@ -1167,8 +1183,8 @@ export default function App() {
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
         const newChatId = parseInt(chatIdHeader, 10);
-        currentChatId = newChatId;
-        if (!activeChatId) {
+        if (!answer.chatId) {
+          answer.chatId = newChatId;
           setActiveChatId(newChatId);
           // Refresh chat list to show the new titled chat without overriding active messages
           refreshChatList(activeWorkspace.id).catch(() => {});
@@ -1213,38 +1229,30 @@ export default function App() {
         const { done, value } = await reader.read();
         if (done) break;
         resetTimeout(); // Reset the inactivity timeout upon receiving a chunk
+        if (answer.stopped) return; // what is stored of it is shown by onStopped
         fullText += decoder.decode(value, { stream: true });
-        setMessages(prev => {
-          const msgs = [...prev];
-          const prevMsg = msgs[msgs.length - 1];
-          msgs[msgs.length - 1] = {
-            ...prevMsg,
-            role: 'assistant',
-            content: fullText,
-            kbUsed: kbUsedHeader,
-            kbSources: kbSourcesHeader ? kbSourcesHeader.split('|').filter(Boolean) : [],
-            wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
-            sourcesMode: sourcesModeHeader,
-            webSources: webSourcesData,
-            cloudHost: cloudHostHeader,
-            memorySources: memoryUsed,
-            warnings: docWarnings
-          };
-          return msgs;
-        });
+        answer.text = fullText;
+        setMessages(prev => patchTurn(prev, answer.turnId, {
+          content: fullText,
+          kbUsed: kbUsedHeader,
+          kbSources: kbSourcesHeader ? kbSourcesHeader.split('|').filter(Boolean) : [],
+          wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
+          sourcesMode: sourcesModeHeader,
+          webSources: webSourcesData,
+          cloudHost: cloudHostHeader,
+          memorySources: memoryUsed,
+          warnings: docWarnings
+        }));
       }
+      if (answer.stopped) return;
 
       if (!fullText.trim()) {
-        setMessages(prev => {
-          const msgs = [...prev];
-          msgs[msgs.length - 1] = { ...msgs[msgs.length - 1], role: 'assistant', content: NO_ANSWER_TEXT, isError: true, failedText: text };
-          return msgs;
-        });
+        setMessages(prev => patchTurn(prev, answer.turnId, { content: NO_ANSWER_TEXT, isError: true, failedText: text }));
         return;
       }
 
       // The engine saves the answer with the sources it used (not every passage it searched): show those.
-      refreshAnswerSources(response.headers.get('X-Chat-ID') || currentChatId, fullText);
+      refreshAnswerSources(response.headers.get('X-Chat-ID') || answer.chatId, fullText, answer.turnId);
 
       const totalElapsedSec = Math.max(0.1, (performance.now() - streamStartTime) / 1000);
       const totalWords = fullText.trim().split(/\s+/).filter(Boolean).length;
@@ -1253,27 +1261,19 @@ export default function App() {
 
       // An error message streamed by the backend is not generated text: no speed badge for it.
       const primaryOk = !fullText.trimStart().startsWith('Error generating response');
-      if (primaryOk) setMessages(prev => {
-        const msgs = [...prev];
-        const prevMsg = msgs[msgs.length - 1];
-        if (prevMsg && prevMsg.role === 'assistant') {
-          msgs[msgs.length - 1] = {
-            ...prevMsg,
-            speedStats: {
-              tokPerSec,
-              tokens: totalTokens,
-              timeSec: totalElapsedSec.toFixed(1)
-            }
-          };
+      if (primaryOk) setMessages(prev => patchTurn(prev, answer.turnId, {
+        speedStats: {
+          tokPerSec,
+          tokens: totalTokens,
+          timeSec: totalElapsedSec.toFixed(1)
         }
-        return msgs;
-      });
+      }));
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes
         await runComparison({
           workspace_id: activeWorkspace.id,
-          chat_id: parseInt(response.headers.get('X-Chat-ID') || currentChatId, 10),
+          chat_id: parseInt(response.headers.get('X-Chat-ID') || answer.chatId, 10),
           message: text,
           model: compareModel,
           provider: 'ollama',
@@ -1286,80 +1286,24 @@ export default function App() {
           use_hybrid_search: localStorage.getItem('rag_hybrid_search') !== 'false',
           use_query_rewriting: localStorage.getItem('rag_query_rewriting') !== 'false',
           use_context_compression: localStorage.getItem('rag_context_compression') !== 'false',
-        }, effectiveModel, controller.signal);
+        }, effectiveModel, answer);
       }
 
     } catch (err) {
-      if (isTimeout) {
-        const partialContent = await new Promise(resolve => {
-          setMessages(prev => {
-            const msgs = [...prev];
-            const lastMsg = msgs[msgs.length - 1];
-            const saved = lastMsg.content || '';
-            lastMsg.content = saved ? saved + '\n\n*[Response timed out]*' : '*[Response timed out]*';
-            resolve(lastMsg.content);
-            return msgs;
-          });
-        });
-        // Save the timed-out partial message to DB
-        if (currentChatId) {
-          try {
-            await fetch('/api/v1/chat/save-partial', {
-              method: 'POST',
-              headers: getHeaders({ 'Content-Type': 'application/json' }),
-              body: JSON.stringify({ chat_id: currentChatId, content: partialContent })
-            });
-          } catch (saveErr) { console.error('Failed to save partial message:', saveErr); }
-        }
-      } else if (err.name === 'AbortError') {
-        // User stopped generation manually — save whatever we have
-        let partialContent = '';
-        setMessages(prev => {
-          const msgs = [...prev];
-          const lastMsg = msgs[msgs.length - 1];
-          if (lastMsg.content === '') {
-            lastMsg.content = '*[Generation stopped]*';
-          }
-          partialContent = lastMsg.content;
-          return msgs;
-        });
-        // Save the stopped/partial message to DB
-        if (currentChatId) {
-          try {
-            await fetch('/api/v1/chat/save-partial', {
-              method: 'POST',
-              headers: getHeaders({ 'Content-Type': 'application/json' }),
-              body: JSON.stringify({ chat_id: currentChatId, content: partialContent })
-            });
-          } catch (saveErr) { console.error('Failed to save partial message:', saveErr); }
-        }
-      } else {
+      // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
+      if (!answer.stopped) {
         console.error('Error sending message:', err);
-        setMessages(prev => {
-          const msgs = [...prev];
-          msgs[msgs.length - 1] = { 
-            ...msgs[msgs.length - 1], 
-            role: 'assistant', 
-            content: `Error: ${err.message}`,
-            isError: true,
-            failedText: text 
-          };
-          return msgs;
-        });
+        setMessages(prev => patchTurn(prev, answer.turnId, { content: `Error: ${err.message}`, isError: true, failedText: text }));
       }
     } finally {
       clearTimeout(timeoutId);
-      setIsGenerating(false);
-      abortControllerRef.current = null;
+      if (answers.end(answer)) setIsGenerating(false);
     }
   };
 
   const handleStopGeneration = () => {
     // a chat answer being written comes first: the task (maybe in another chat) has its own stop in its chat
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      return;
-    }
+    if (stopAnswer()) return;
     if (webTaskRunningRef.current) {
       const bridge = webTaskBridge();
       if (bridge) bridge.stop();
@@ -1418,6 +1362,7 @@ export default function App() {
 
   const handleTruncateChat = async (keepCount) => {
     if (!activeChatId) return false;
+    await answers.settled(); // a stopped answer counts as a message of the chat
     try {
       const res = await fetch(`/api/v1/chat/truncate`, {
         method: 'POST',
@@ -1507,7 +1452,9 @@ export default function App() {
     setImageFollowUp(null);
     const formData = new FormData();
     formData.append('file', file);
-    setMessages(prev => [...prev, { role: 'system', content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
+    const lineId = newTurnId(); // the line of this upload, also when a question was asked meanwhile
+    const setLine = (line) => setMessages(prev => patchTurn(prev, lineId, line));
+    setMessages(prev => [...prev, { role: 'system', turnId: lineId, content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
     if (isRecording(file.name)) {
       // the speech model writes the recording down on this PC: that takes a while
       setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this PC by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
@@ -1523,11 +1470,7 @@ export default function App() {
     } catch (networkErr) {
       // Network-level failure (CORS, DNS, offline, etc.)
       const errorMsg = t('No connection to the StarkLLM engine ({error}). Try again in a moment.', { error: networkErr.message });
-      setMessages(prev => {
-        const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
-        return msgs;
-      });
+      setLine({ content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) });
       throw new Error(errorMsg);
     }
 
@@ -1551,11 +1494,7 @@ export default function App() {
           errorMsg = t('Upload failed (HTTP {status})', { status: String(response.status) }) + (rawText ? ': ' + rawText.substring(0, 200) : '');
         }
       }
-      setMessages(prev => {
-        const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
-        return msgs;
-      });
+      setLine({ content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) });
       throw new Error(errorMsg);
     }
 
@@ -1563,11 +1502,7 @@ export default function App() {
 
     // the same file is already there (B4): say so, keep the one that is there
     if (newDoc.duplicate) {
-      setMessages(prev => {
-        const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) };
-        return msgs;
-      });
+      setLine({ content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) });
       return newDoc;
     }
 
@@ -1581,15 +1516,7 @@ export default function App() {
     // Start polling until indexing completes
     startDocPolling(activeWorkspace.id);
 
-    setMessages(prev => {
-      const msgs = [...prev];
-      msgs[msgs.length - 1] = {
-        role: 'system',
-        uploadId: newDoc.id,
-        content: t('Reading {name}… You can keep chatting meanwhile.', { name: isolate(file.name) })
-      };
-      return msgs;
-    });
+    setLine({ uploadId: newDoc.id, content: t('Reading {name}… You can keep chatting meanwhile.', { name: isolate(file.name) }) });
   };
 
   // Files dropped anywhere on the window go to the active workspace. Without this the drop did nothing
@@ -1689,9 +1616,7 @@ export default function App() {
 
   const handleSelectWorkspace = (ws) => {
     // Stop any ongoing stream before switching workspaces
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    stopAnswer({ left: true });
     setActiveWorkspace(ws);
     setActiveView('chat');
     setChatSearchQuery('');
