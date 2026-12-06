@@ -345,6 +345,8 @@ function createMainWindow() {
   });
   // a scheduled web task runs in a hidden window: it ends with the main window, so StarkLLM does not stay open unseen
   mainWindow.on('closed', () => webtask.shutdown());
+  // Windows is shutting down or the user signs out: no 'before-quit' then, the engine is asked to end here
+  mainWindow.on('session-end', () => stopNativeEngine());
 
   // Load splash screen first
   splashShownAt = Date.now();
