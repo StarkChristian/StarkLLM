@@ -2103,6 +2103,7 @@ export default function App() {
         workspaceId={activeWorkspace?.id}
         token={token}
         selectedModel={currentModel}
+        offline={offline}
       />
 
       {/* A side question about a selected text: beside the chat, never part of it (components/SideQuestion.jsx) */}
