@@ -1,5 +1,9 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -67,9 +71,19 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         scanning = granted
         denied = !granted
     }
+    fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    // allowed meanwhile in the settings; or taken away there while the scanner was open (it would only be black)
+    LifecycleResumeEffect(Unit) {
+        if (allowed()) denied = false
+        else if (scanning) {
+            scanning = false
+            denied = true
+        }
+        onPauseOrDispose { }
+    }
     val startScan: () -> Unit = {
         cameraFailed = false
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+        if (allowed()) {
             scanning = true
         } else {
             permission.launch(Manifest.permission.CAMERA)
@@ -77,7 +91,7 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
     }
     val scanned = state.scanned
     when {
-        scanning && scanned == null -> ScanView(
+        scanning && scanned == null && allowed() -> ScanView(
             onCode = { code ->
                 vm.scanned(code)
                 if (vm.state.value.scanned != null) {
@@ -88,7 +102,7 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
             onCameraError = { scanning = false; cameraFailed = true },
             notACode = state.notice?.notACode == true,
         )
-        scanned != null -> ConfirmPair(state, vm, scanned.pcName, scanned.addresses.joinToString(", "))
+        scanned != null -> ConfirmPair(state, vm, scanned.pcName, Words.addresses(scanned.addresses, LocalConfiguration.current.locales[0]))
         else -> StarkScaffold(
             topBar = { if (state.link != null) Bar(stringResource(R.string.add_pc), onBack = { vm.back() }) },
             bottomBar = {
@@ -106,7 +120,7 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
                         Text(stringResource(R.string.camera_unavailable), color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 8.dp))
                     }
-                    Button(onClick = startScan, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)) {
+                    Button(onClick = startScan, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp)) {
                         Icon(StarkIcons.QrScan, null, Modifier.size(20.dp))
                         Text(stringResource(R.string.scan_button), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.labelLarge)
                     }
@@ -145,9 +159,9 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
 private fun Step(n: Int, text: String) {
     Row(verticalAlignment = Alignment.Top) {
         Box(
-            Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
-        ) { Text("$n", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer) }
+        ) { Text(Words.number("$n", LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer) }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp, top = 2.dp))
     }
 }
@@ -156,7 +170,7 @@ private fun Step(n: Int, text: String) {
 private fun ScanView(onCode: (String) -> Unit, onCancel: () -> Unit, onCameraError: () -> Unit, notACode: Boolean) {
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         QrScanner(onCode = onCode, onError = onCameraError, modifier = Modifier.fillMaxSize())
-        Box(Modifier.align(Alignment.Center).size(240.dp).border(BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)), RoundedCornerShape(24.dp)))
+        Box(Modifier.align(Alignment.Center).size(if (isCompactHeight()) 160.dp else 240.dp).border(BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)), RoundedCornerShape(24.dp)))
         IconButton(
             onClick = onCancel,
             modifier = Modifier.statusBarsPadding().padding(8.dp),
@@ -187,7 +201,7 @@ private fun ConfirmPair(state: UiState, vm: AppViewModel, pcName: String, addres
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(stringResource(R.string.pairing_progress), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
-                    Button(onClick = vm::confirmPairing, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(14.dp)) {
+                    Button(onClick = vm::confirmPairing, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp), shape = RoundedCornerShape(14.dp)) {
                         Text(stringResource(R.string.pair_button), style = MaterialTheme.typography.labelLarge)
                     }
                     TextButton(onClick = vm::cancelPairing, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
@@ -195,7 +209,7 @@ private fun ConfirmPair(state: UiState, vm: AppViewModel, pcName: String, addres
             }
         },
     ) { pad ->
-        Column(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().padding(horizontal = 20.dp)) {
+        Column(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(28.dp))
             Mark(56.dp)
             Spacer(Modifier.height(18.dp))
@@ -212,17 +226,20 @@ fun LockScreen(activity: FragmentActivity, onUnlocked: () -> Unit) {
     val title = stringResource(R.string.lock_title)
     val unlock = { confirmPerson(activity, title, null, onUnlocked) }
     LaunchedEffect(Unit) { unlock() }
+    // scrolls when large text does not fit (or the phone is held sideways), else in the middle
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Mark(64.dp)
-        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground,
+        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 20.dp, bottom = 20.dp))
         Button(onClick = unlock, shape = RoundedCornerShape(14.dp)) {
             Icon(Icons.Filled.Lock, null, Modifier.size(18.dp))
             Text(stringResource(R.string.unlock), Modifier.padding(start = 8.dp))
         }
+    }
     }
 }
