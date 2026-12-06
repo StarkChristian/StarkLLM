@@ -92,6 +92,11 @@
     <string name="use_kb_hint">Auch die Ordner der Wissensdatenbank durchsuchen</string>
     <string name="uploaded">An „%1$s“ gesendet. Der PC liest es jetzt.</string>
     <string name="dictation_empty">Es wurde nichts verstanden. Halten Sie die Taste, während Sie sprechen.</string>
+    <string name="dictation_written_as">Aufgeschrieben als %1$s.</string>
+    <string name="dictation_change_to">Ändern zu: %1$s</string>
+    <string name="dictation_keep">Behalten</string>
+    <string name="dictation_unclear">Die Aufnahme war nicht zu verstehen. Bitte versuchen Sie es noch einmal.</string>
+    <string name="dictation_gone">Der PC hat die Aufnahme nicht mehr. Bitte diktieren Sie noch einmal.</string>
     <string name="action_backup_done">Die Sicherung auf dem PC ist fertig und geprüft.</string>
     <string name="action_backup_failed">Die Sicherung auf dem PC hat nicht geklappt. Siehe Einstellungen &gt; Sicherung auf dem PC.</string>
     <string name="action_offline_started">Der PC schaltet StarkLLM vollständig offline. Bitte prüfen Sie es auf dem PC.</string>

@@ -92,6 +92,11 @@
     <string name="use_kb_hint">ナレッジベースのフォルダーも検索する</string>
     <string name="uploaded">「%1$s」に送信しました。PC が今読み取っています。</string>
     <string name="dictation_empty">何も聞き取れませんでした。話している間、ボタンを押したままにしてください。</string>
+    <string name="dictation_written_as">%1$sとして書き起こしました。</string>
+    <string name="dictation_change_to">%1$sに変更</string>
+    <string name="dictation_keep">このまま</string>
+    <string name="dictation_unclear">録音を聞き取れませんでした。もう一度お試しください。</string>
+    <string name="dictation_gone">PC に録音が残っていません。もう一度音声入力してください。</string>
     <string name="action_backup_done">PC のバックアップが完了し、テストも済みました。</string>
     <string name="action_backup_failed">PC のバックアップがうまくいきませんでした。PC の「設定 &gt; バックアップ」を確認してください。</string>
     <string name="action_offline_started">PC が StarkLLM を完全オフラインに切り替えています。PC で確認してください。</string>
