@@ -10,7 +10,8 @@ import {
   Sparkles, 
   Layers, 
   AlertCircle,
-  CheckCircle2
+  CheckCircle2,
+  WifiOff
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
@@ -20,11 +21,13 @@ import { engineText } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
-import { createDownloadTracker, sortForThisPc, sizeText } from '../utils/modelFit';
+import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
+import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import KnotSpinner from './KnotSpinner';
 
-export default function ModelHubModal({ isOpen, onClose, token, currentModel, onModelSelect }) {
+// offline: the privacy switch is not on Connected, so no model is downloaded (models on this PC still work)
+export default function ModelHubModal({ isOpen, onClose, token, offline = false, currentModel, onModelSelect }) {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState('explore'); // 'installed' | 'explore'
   const [catalog, setCatalog] = useState([]);
@@ -37,6 +40,9 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
   // the model picker: this PC's hardware and the chat and image model recommended for it (engine: /models/hardware)
   const [hardware, setHardware] = useState(null);
   const [recommendation, setRecommendation] = useState(null);
+  // the models are shared by all accounts: only the administrator installs and deletes them (the engine refuses everyone
+  // else). null while unknown, so the buttons do not flash up for an account that may not use them.
+  const [canManage, setCanManage] = useState(null);
 
   // Pull progress state
   const [pullingModel, setPullingModel] = useState(null);
@@ -71,6 +77,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
         const hwData = await hwRes.json();
         setHardware(hwData.hardware || null);
         setRecommendation(hwData.recommendation || null);
+        setCanManage(hwData.can_manage === true);
       }
 
       if (instRes.ok) {
@@ -112,7 +119,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
 
   const handlePullModel = async (modelName) => {
     const target = modelName.trim();
-    if (!target) return;
+    if (!target || offline) return;
 
     setPullingModel(target);
     setPullProgress({ status: t('Starting the download...'), completed: 0, total: 0, percent: 0, secondsLeft: null });
@@ -131,44 +138,22 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
         throw new Error((refused && engineText(refused.detail)) || `Failed to initiate pull: ${response.statusText}`);
       }
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
+      // throws when Ollama reports an error, and when the download ends without Ollama's final "success"
+      await readPull(response.body.getReader(), (data) => {
+        // one figure for the whole model: Ollama reports each file of it (a few small ones and one large one)
+        tracker.feed(data);
+        const sum = tracker.state();
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
+        setPullProgress({
+          status: data.status || t('Downloading...'),
+          completed: sum.completed,
+          total: sum.total,
+          percent: sum.percent,
+          secondsLeft: sum.secondsLeft
+        });
+      });
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop(); // keep last incomplete line
-
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          try {
-            const data = JSON.parse(line);
-            if (data.error) {
-              throw new Error(data.error);
-            }
-
-            // one figure for the whole model: Ollama reports each file of it (a few small ones and one large one)
-            tracker.feed(data);
-            const sum = tracker.state();
-
-            setPullProgress({
-              status: data.status || t('Downloading...'),
-              completed: sum.completed,
-              total: sum.total,
-              percent: sum.percent,
-              secondsLeft: sum.secondsLeft
-            });
-          } catch (e) {
-            console.error('Error parsing pull line:', e);
-          }
-        }
-      }
-
-      toast.success(`Model ${target} installed successfully!`);
+      toast.success(t('Model {model} is installed.', { model: target }));
       if (onModelSelect) {
         onModelSelect(target);
       }
@@ -176,7 +161,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       await loadData();
     } catch (err) {
       console.error('Pull failed:', err);
-      toast.error(t('Download failed: {error}', { error: err.message }));
+      const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete') : err.message;
+      toast.error(t('Download failed: {error}', { error: reason }));
     } finally {
       setPullingModel(null);
     }
@@ -194,7 +180,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       });
 
       if (res.ok) {
-        toast.success(`Model ${modelName} deleted.`);
+        toast.success(t('Model {model} is deleted.', { model: modelName }));
         await loadData();
       } else {
         const err = await res.json();
@@ -240,7 +226,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
   const categories = ['All', 'General / Fast', 'Reasoning / Math', 'Coding', 'General / RAG', 'Vision', 'Compact', 'Embedding'];
   const categoryLabel = (c) => ({ All: t('All'), 'General / Fast': t('General / Fast'), 'Reasoning / Math': t('Reasoning / Math'), Coding: t('Coding'),
     'General / RAG': t('General / documents'), Vision: t('Images'), Compact: t('Compact'), Embedding: t('Embedding') }[c] || c);
-  const inUse = installedModels.find((m) => m.name === currentModel);
+  const inUse = installedModels.find((m) => sameModel(m.name, currentModel));
   const recommendedText = recommendationSentence(recommendation, hardware, inUse && { name: inUse.name, fit: inUse.fit });
   const pcText = hardwareSummary(hardware);
 
@@ -334,10 +320,21 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
             </div>
           )}
 
+          {activeTab === 'explore' && offline && (
+            <p id="models-offline" className={styles.offlineNote}>
+              <WifiOff size={14} aria-hidden="true" />
+              <span>{t('Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.')}</span>
+            </p>
+          )}
+
           {activeTab === 'explore' && (
             <>
+              {canManage === false && (
+                <p className={styles.pcHardware}>{t('Ask the administrator of this StarkLLM to install a model. You can choose among the installed ones.')}</p>
+              )}
+
               {/* Custom Model Pull Bar */}
-              <div className={styles.customPullBox}>
+              {canManage && <div className={styles.customPullBox}>
                 <input 
                   type="text"
                   placeholder={t('Enter any Ollama model tag (e.g. llama3.1:8b, mistral-nemo, codellama)...')}
@@ -345,17 +342,19 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                   value={customModelName}
                   onChange={(e) => setCustomModelName(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handlePullModel(customModelName)}
-                  disabled={!!pullingModel}
+                  disabled={!!pullingModel || offline}
+                  aria-describedby={offline ? 'models-offline' : undefined}
                 />
                 <button 
                   className={styles.pullBtn}
                   onClick={() => handlePullModel(customModelName)}
-                  disabled={!customModelName.trim() || !!pullingModel}
+                  disabled={!customModelName.trim() || !!pullingModel || offline}
+                  aria-describedby={offline ? 'models-offline' : undefined}
                 >
                   <Download size={15} />
                   <span>{t('Pull Model')}</span>
                 </button>
-              </div>
+              </div>}
 
               {/* Category Filter Pills */}
               <div className={styles.categoryBar}>
@@ -415,11 +414,12 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                         >
                           <CheckCircle2 size={14} /> {t('Select as Active')}
                         </button>
-                      ) : (
-                        <button 
+                      ) : canManage && (
+                        <button
                           className={styles.installBtn}
                           onClick={() => handlePullModel(model.name)}
-                          disabled={!!pullingModel}
+                          disabled={!!pullingModel || offline}
+                          aria-describedby={offline ? 'models-offline' : undefined}
                         >
                           <Download size={14} /> {t('Install Model')}
                         </button>
@@ -448,7 +448,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
               ) : (
                 <div className={styles.grid}>
                   {installedModels.map(m => {
-                    const isCurrent = currentModel && (currentModel === m.name || currentModel.startsWith(m.name.split(':')[0]));
+                    const isCurrent = sameModel(currentModel, m.name);
                     return (
                       <div key={m.name} className={styles.card}>
                         <div>
@@ -496,14 +496,16 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                           >
                             <Check size={14} /> {t('Use This Model')}
                           </button>
-                          <button 
-                            className={styles.deleteBtn}
-                            onClick={() => handleDeleteModel(m.name)}
-                            disabled={!!pullingModel}
-                            title={t('Delete model from disk')}
-                          >
-                            <Trash2 size={14} /> {t('Delete')}
-                          </button>
+                          {canManage && (
+                            <button
+                              className={styles.deleteBtn}
+                              onClick={() => handleDeleteModel(m.name)}
+                              disabled={!!pullingModel}
+                              title={t('Delete model from disk')}
+                            >
+                              <Trash2 size={14} /> {t('Delete')}
+                            </button>
+                          )}
                         </div>
                       </div>
                     );

@@ -458,13 +458,13 @@ function pullModel(name, onStatus) {
   } catch (e) {
     return Promise.reject(e);
   }
-  return pullModelNow(name, onStatus).then(
+  return pullModelNow(name, onStatus, announced.signal).then(
     (r) => { announced.finish({ status: 200 }); return r; },
     (e) => { announced.fail(e); throw e; }
   );
 }
 
-function pullModelNow(name, onStatus) {
+function pullModelNow(name, onStatus, signal) {
   const progress = createModelProgress();
   const speed = createSpeedMeter();
   const show = throttle((text, f) => onStatus(text, f), 250);
@@ -510,6 +510,8 @@ function pullModelNow(name, onStatus) {
       res.on('error', () => {});
     });
     req.on('error', reject);
+    // the switch closed: Ollama stops its download when nobody waits for it any more
+    if (signal) signal.addEventListener('abort', () => { reject(signal.reason); req.destroy(); }, { once: true });
     // No data for 2 minutes: treat the download as stalled (it is resumed on the next attempt).
     req.setTimeout(120000, () => req.destroy(new Error('no progress for 2 minutes')));
     req.end(JSON.stringify({ name, stream: true }));

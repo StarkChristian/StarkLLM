@@ -2,6 +2,10 @@
 // missing. Found on a real Windows PC (8 Nov 2026): qwen3:14b, a Qwen 3.5 model and qwen3-embedding were
 // installed, but the app downloaded qwen2.5:7b and llava (about 9 GB) because it only looked for exact names.
 
+// The chat model part of this rule is also in the engine (backend/app/services/model_choice.py), for a chosen model that
+// is missing later. Its tables are backend/app/core/model_ranking.json; test/models.test.js fails when they differ, and
+// both are tested with the same cases (backend/tests/model_choice_cases.json).
+
 const DEFAULTS = { text: 'qwen2.5:7b', embedding: 'nomic-embed-text', vision: 'llava' };
 
 // Higher is better. Matched against the model name and its Ollama family, first match wins.
@@ -47,9 +51,11 @@ const rank = (table, m) => {
 // automatically: the user can still pick one in the Model Hub, and a saved choice is kept. Found on the MSI test PC
 // (16 Nov 2026): a fresh profile chose huihui_ai/Qwen3.8-abliterated although the official qwen3.8:27b was installed.
 const isModified = (m) => /abliterat|uncensor|jailbreak|nsfw|unfiltered|unaligned/i.test(m.name);
+// Image models describe pictures and do not hold a conversation about documents: never the chat model.
+const VISION_ONLY = /llava|moondream|minicpm-v|vision|clip|ocr/i;
 const isCloud = (m) => /(^|[:-])cloud(\b|$)/i.test(m.name) || /-cloud$/i.test(m.name.split(':')[1] || '');
 const isEmbedding = (m) => (m.capabilities || []).includes('embedding') || /embed|bge-|nomic-bert|bert/i.test(`${m.name} ${m.family || ''}`);
-const canChat = (m) => !isEmbedding(m) && (!m.capabilities || m.capabilities.length === 0 || m.capabilities.includes('completion'));
+const canChat = (m) => !isEmbedding(m) && !VISION_ONLY.test(m.name) && (!m.capabilities || m.capabilities.length === 0 || m.capabilities.includes('completion'));
 const canSee = (m) => (m.capabilities || []).includes('vision') || /llava|-vl|vl:|vision|minicpm-v/i.test(m.name);
 
 const GB = 1024 ** 3;
@@ -152,4 +158,4 @@ function chooseModels({ installed = [], hw = {}, saved = null, existingIndex = f
   return { text, embedding, vision, pull, notes, recommendedText };
 }
 
-module.exports = { chooseModels, DEFAULTS };
+module.exports = { chooseModels, DEFAULTS, TEXT_RANK, VISION_ONLY };

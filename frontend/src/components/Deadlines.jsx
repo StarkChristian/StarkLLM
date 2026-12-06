@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, CalendarPlus, Bell, BellRing, Check, RotateCcw } from 'lucide-react';
 import EmptyState from './EmptyState';
 import IndexProblem from './IndexProblem';
+import { NotInThisList } from './PictureNote';
 import { indexUnreadable } from '../utils/indexState';
 import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { isolate } from '../utils/bidi';
@@ -116,6 +117,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
       <>
         {scopeNote && <p className={styles.note}>{scopeNote}</p>}
         <IndexProblem index={data.index} />
+        <NotInThisList files={data.index?.read_by_model} />
         {!indexUnreadable(data.index) && <EmptyState icon={CalendarClock} title={t('No deadlines')} hint={t('When a letter names a deadline, a payment date or an appointment, it shows up here.')} />}
       </>
     );
@@ -126,6 +128,7 @@ export default function Deadlines({ token, onOpen, workspaceId = null, workspace
     <div className={styles.wrap}>
       {scopeNote && <p className={styles.note}>{scopeNote}</p>}
       <IndexProblem index={data.index} />
+      <NotInThisList files={data.index?.read_by_model} />
       <div className={styles.toolbar}>
         <span className={styles.summary}>
           {counts.overdue > 0 && <span className={styles.stateOverdue}>{t('{count} overdue', { count: counts.overdue })}</span>}
