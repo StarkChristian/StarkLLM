@@ -413,13 +413,16 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_title), style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 val fallback = stringResource(R.string.document_fallback)
                 val name = remember(shared, fallback) { nameOf(context, shared.uri) ?: fallback }
                 Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 when {
                     state.link == null -> Text(stringResource(R.string.share_not_paired), style = MaterialTheme.typography.bodyMedium)
                     !state.canSend -> Text(problemText(Problem.NOT_ALLOWED), style = MaterialTheme.typography.bodyMedium)
+                    // the PC was not asked yet, or is not there
+                    state.workspaces == null -> Text(if (state.busy || state.notice == null) stringResource(R.string.loading) else problemText(state.notice.problem),
+                        style = MaterialTheme.typography.bodyMedium)
                     workspaces.isEmpty() -> Text(stringResource(R.string.no_workspaces), style = MaterialTheme.typography.bodyMedium)
                     else -> workspaces.forEach { ws ->
                         TextButton(onClick = {

@@ -132,7 +132,7 @@ test('the exported letter is the letter alone: no title, export line or labels i
   const { title, items, words } = letterExport(letter, 'Verweigerung der Zustimmung zur Mieterhöhung', 'Reply letter (draft)');
   const html = printableHtml(title, items, { ...words, sources: 'Sources', exported: 'Exported from StarkLLM', ai_note: 'Mit KI-Unterstützung erstellt (StarkLLM)' }, '29/11/2026', 'de', 'ltr', true);
   assert.ok(!html.includes('Exported from StarkLLM') && !html.includes('Reply letter (draft)') && !html.includes('<h1>'));
-  assert.match(html, /<p>Markus Sommerfeld<br>Lindenallee 7<\/p>\n<p>Kranich &amp; Söhne Hausverwaltung GmbH<\/p>/);
+  assert.match(html, /<p dir="ltr">Markus Sommerfeld<br>Lindenallee 7<\/p>\n<p dir="ltr">Kranich &amp; Söhne Hausverwaltung GmbH<\/p>/);
   assert.match(html, /<footer class="ai-note">Mit KI-Unterstützung erstellt \(StarkLLM\)<\/footer>/);
   assert.match(html, /<html lang="de"/);
   const modal = fs.readFileSync(path.join(src, 'components', 'ReplyLetterModal.jsx'), 'utf8');

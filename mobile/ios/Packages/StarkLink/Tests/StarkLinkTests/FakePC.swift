@@ -159,8 +159,28 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
         switch head.uri {
         case "/phone/v1/hello":
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
+        case "/api/v1/chat/sessions/78", "/api/v1/chat/sessions/79":
+            // an answer in eight pieces, 150 ms between them; 79 stops after the third
+            let body = Array(#"[{"id":42,"title":"Strom","created_at":"2026"}]"#.utf8), size = (body.count + 7) / 8
+            var h = HTTPResponseHead(version: .http1_1, status: .ok)
+            h.headers.add(name: "Content-Length", value: String(body.count))
+            context.write(wrapOutboundOut(.head(h)), promise: nil)
+            let bound = NIOLoopBound(context, eventLoop: context.eventLoop)
+            for n in 0..<(head.uri.hasSuffix("9") ? 3 : 8) {
+                context.eventLoop.scheduleTask(in: .milliseconds(150 * Int64(n))) { [self] in
+                    let c = bound.value
+                    c.writeAndFlush(wrapOutboundOut(.body(.byteBuffer(c.channel.allocator.buffer(bytes: body[min(n * size, body.count)..<min((n + 1) * size, body.count)])))), promise: nil)
+                    if n == 7 { c.writeAndFlush(wrapOutboundOut(.end(nil)), promise: nil) }
+                }
+            }
+        case "/api/v1/chat/sessions/77":
+            break       // a PC that takes the request and does not answer
         case "/phone/v1/forget-me":
             send(context, .forbidden, #"{"error":"not-paired"}"#)
+        case "/api/v1/dashboard/inbox/count":
+            send(context, .ok, #"{"new_count":3}"#)
+        case "/api/v1/dashboard/home":
+            send(context, .ok, #"{"today":"t","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"asked_amount":"148.90 GBP"}],"dates":[]}"#)
         case "/api/v1/chat/session/42/stop":
             send(context, .ok, #"{"stopped":true,"message_id":41,"generating":false,"answer_status":"stopped"}"#)
         case "/phone/v1/status":
