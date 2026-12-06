@@ -58,6 +58,7 @@ class Page:
     """What OCR gives for a page."""
     def __init__(self, text):
         self.text, self.method, self.confidence, self.page = text, "ocr", 90, 0
+        self.script = None  # PageText.script: no foreign script was seen
 
 
 @pytest.fixture()

@@ -3,6 +3,7 @@ import { X, Stethoscope, Loader, AlertTriangle, CheckCircle2 } from 'lucide-reac
 import styles from './DocumentHealthModal.module.css';
 import { useEscape } from '../utils/useEscape';
 import { pageList } from '../utils/documentHealth';
+import { readByModelText, readingHintText } from './PictureNote';
 import { joinList } from '../i18n/locales.js';
 import { t, locale } from '../i18n';
 import { indexingError } from '../utils/indexingError';
@@ -32,6 +33,10 @@ function warningText(w) {
         : t('{count} table(s) were read row by row as plain text and the column layout is lost: check answers about values from these tables.', { count: w.count });
     case 'hidden_text':
       return t('Hidden text (white, tiny or invisible) was found and left out.');
+    case 'read_by_model':
+      return readByModelText(w.pages);
+    case 'reading_language':
+      return readingHintText(w);
     case 'not_indexed':
       return t('This document is not indexed yet.');
     default:

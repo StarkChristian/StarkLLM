@@ -62,8 +62,11 @@ def _document_text(collection, doc) -> str:
     the PDF text or the file itself if it is plain text. Never the raw bytes of a binary file."""
     if collection is not None:
         try:
-            got = collection.get(where={"source": doc.filepath}, include=["documents"])
-            text = "\n".join(d for d in (got.get("documents") or []) if d)
+            from app.services import picture_text
+            got = collection.get(where={"source": doc.filepath}, include=["documents", "metadatas"])
+            metas = got.get("metadatas") or [{}] * len(got.get("documents") or [])
+            text = "\n".join((f"{picture_text.MODEL_NOTE}\n{d}" if picture_text.read_by_model(m) else d)
+                             for d, m in zip(got.get("documents") or [], metas) if d)
             if text.strip():
                 return text
         except Exception as e:
