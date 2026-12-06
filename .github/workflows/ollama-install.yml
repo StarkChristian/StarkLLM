@@ -8,6 +8,11 @@ on:
     paths: ['desktop/ollama-install.js', '.github/workflows/ollama-install.yml']
   workflow_dispatch:
 
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   install:
     runs-on: windows-latest

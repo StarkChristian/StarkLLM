@@ -204,6 +204,8 @@ data class SessionMessage(
     val role: String,
     val content: String = "",
     val sources: JsonElement? = null,
+    /** "generating", "stopped", "error", "incomplete"; a whole answer has none (or "complete"); older PCs send none */
+    val status: String? = null,
 )
 
 @Serializable
@@ -253,4 +255,6 @@ data class ChatLine(
     val failed: Boolean = false,
     /** the question went to the PC, but the connection broke before the answer was in: the answer is fetched later */
     val waiting: Boolean = false,
+    /** the PC's state of this answer: "generating", "stopped", "error", "incomplete"; null or "complete": whole */
+    val status: String? = null,
 )

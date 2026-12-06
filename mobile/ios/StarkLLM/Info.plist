@@ -22,6 +22,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>StarkKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.starkllm.app.shared</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
