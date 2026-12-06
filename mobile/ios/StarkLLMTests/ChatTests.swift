@@ -54,9 +54,11 @@ struct ChatTests {
         await until { first.chatID == 42 }
         // the chat whose answer comes in is shown as it stands when it is opened again
         #expect(pc.open(ChatSummary(id: 42, title: "Bill"), in: letters) === first)
+        service.sessions = [FakeChat.chat("52", "stopped")]
         first.stop()
-        await until { pc.answering == nil }
-        #expect(first.lines.last == ChatLine(role: "assistant", text: "52"))
+        await until { pc.answering == nil && first.lines.last?.stopped == true }
+        #expect(first.lines.last == ChatLine(role: "assistant", text: "52", stopped: true))
+        #expect(service.stops == [42])
         #expect(service.asked.count == 1)
     }
 
@@ -75,12 +77,15 @@ struct ChatTests {
     @Test func aCutOffAnswerIsReadFromThePcLater() async {
         let service = FakeChat()
         service.mode = .cutOff
+        service.sessionFails = true
         let pc = model(service)
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
         await until { !chat.isAnswering }
-        #expect(chat.lines.last == ChatLine(role: "assistant", text: "52", failed: true))
+        await until { chat.lines.last == ChatLine(role: "assistant", text: "52", failed: true) }
+        #expect(pc.notice == String(localized: "error_unreachable_ios"))
+        service.sessionFails = false
         await chat.recover()
         #expect(chat.lines.last?.text == "52 euros" && chat.lines.last?.failed == false && pc.notice == nil)
     }
@@ -134,8 +139,15 @@ struct ChatTests {
     }
 }
 
-final class FakeChat: ChatService, @unchecked Sendable {
-    enum Mode { case answer, hang, unreachable, cutOff, sentThenLost }
+class FakeChat: ChatService, @unchecked Sendable {
+    enum Mode { case answer, hang, hangBefore, unreachable, cutOff, sentThenLost }
+    /// a chat whose one answer stands like this
+    static func chat(_ text: String?, _ status: String, finishes: Bool = true) -> ChatSession {
+        ChatSession(chatID: 42, title: "Bill", messages: [SessionMessage(role: "user", content: "How much?")]
+            + (text.map { [SessionMessage(role: "assistant", content: $0, status: status)] } ?? []),
+            generating: status == "generating", answerStatus: status, finishesAnswers: finishes)
+    }
+
     static let sources = AnswerSources(documents: ["bill.pdf"], unverifiedQuotes: [])
 
     private let lock = NSLock()
@@ -143,6 +155,12 @@ final class FakeChat: ChatService, @unchecked Sendable {
     private var _done: [String] = []
     private var _uploaded: [String] = []
     private var _statusCalls = 0
+    private var _stops: [Int] = []
+    var stops: [Int] { lock.withLock { _stops } }
+    var stopFails = false
+    var sessionFails = false
+    /// what the PC says about the chat, one after the other; the last one stays
+    var sessions: [ChatSession] = []
     private var _transcribed: [String] = []
     var transcribed: [String] { lock.withLock { _transcribed } }
     var transcript = "how much"
@@ -171,8 +189,14 @@ final class FakeChat: ChatService, @unchecked Sendable {
     func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
     func models() async throws -> [String] { ["m1"] }
     func chats(workspaceID: Int) async throws -> [ChatSummary] { workspaceID == 1 ? [ChatSummary(id: 42, title: "Bill")] : [] }
+    func stopAnswer(chatID: Int) async throws {
+        lock.withLock { _stops.append(chatID) }
+        if stopFails { throw APIError(.server) }
+    }
     func session(chatID: Int) async throws -> ChatSession {
-        ChatSession(chatID: chatID, title: "Bill", messages: [
+        if sessionFails { throw APIError(.unreachable) }
+        if let next = lock.withLock({ sessions.count > 1 ? sessions.removeFirst() : sessions.first }) { return next }
+        return ChatSession(chatID: chatID, title: "Bill", messages: [
             SessionMessage(role: "user", content: "How much?"),
             SessionMessage(role: "assistant", content: "52 euros", sources: Self.sources),
         ])
@@ -194,10 +218,22 @@ final class FakeChat: ChatService, @unchecked Sendable {
             return UploadResult(id: documentID, status: statuses.isEmpty ? "indexed" : statuses.removeFirst())
         }
     }
-    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
         if let askFails { throw APIError(askFails) }
-        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(language ?? "") \(audio.count)") }
-        return transcript
+        lock.withLock { _transcribed.append("\(fileName) \(mimeType) \(uiLanguage ?? "") \(audio.count)") }
+        return heard ?? Transcription(text: transcript)
+    }
+    /// what `transcribe` answers instead of `transcript`
+    var heard: Transcription?
+    var again: Result<Transcription, APIError> = .success(Transcription(text: "wie viel", language: "de", id: "r1"))
+    private var _dictationCalls: [String] = []
+    var dictationCalls: [String] { lock.withLock { _dictationCalls } }
+    func transcribeAgain(id: String, language: String) async throws -> Transcription {
+        lock.withLock { _dictationCalls.append("again \(id) \(language)") }
+        return try again.get()
+    }
+    func dictationDone(id: String, kept: Bool) async throws {
+        lock.withLock { _dictationCalls.append("done \(id) \(kept)") }
     }
     func pcStatus() async throws -> PCStatus {
         if let statusFails { throw APIError(statusFails) }
@@ -221,8 +257,10 @@ final class FakeChat: ChatService, @unchecked Sendable {
         if mode == .unreachable { throw APIError(.unreachable) }
         if mode == .sentThenLost { throw APIError(.unreachable, sent: true) }
         if let askFails { throw APIError(askFails) }
+        if mode == .hangBefore { try await Task.sleep(for: .milliseconds(150)) }
         onChat(42)
         onText("52")
+        if mode == .hangBefore { try await Task.sleep(for: .seconds(60)) }
         if mode == .hang { try await Task.sleep(for: .seconds(60)) }
         if mode == .cutOff { throw APIError(.unreachable) }
         onText("52 euros")

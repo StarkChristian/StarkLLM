@@ -109,7 +109,7 @@ abstract class ScreenTest {
             val r = results.firstOrNull() ?: return@mapNotNull null
             // cut: more lines than allowed, ended with "…", or a line wider than the text's box. (didOverflowWidth does
             // not tell under Robolectric: its paragraphs report the whole width they were offered.)
-            val cut = r.multiParagraph.didExceedMaxLines || (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) > r.size.width + 1 }
+            val cut = r.multiParagraph.didExceedMaxLines || r.size.height + 1 < r.multiParagraph.height || (0 until r.lineCount).any { r.isLineEllipsized(it) || r.getLineRight(it) - r.getLineLeft(it) > r.size.width + 1 }
             if (!cut) return@mapNotNull null
             val tag = generateSequence(n) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(SemanticsProperties.TestTag) }
             "${tag ?: "-"}: ${r.layoutInput.text}"
