@@ -60,6 +60,19 @@ function AskBox({ ask, onReply }) {
   const [awake, setAwake] = useState(false);
   useEffect(() => { const timer = setTimeout(() => setAwake(true), 700); return () => clearTimeout(timer); }, []);
   const x = ask.extra || {};
+  // the yes was given here; the desktop app now asks once more in a window of its own, and the task waits for that answer
+  if (ask.waiting) {
+    return (
+      <div className={`${styles.ask} ${styles.askHandoff}`} role="status">
+        <Loader size={18} className={styles.spin} />
+        <div className={styles.askBody}>
+          <p>{ask.kind === 'command' ? t('Confirm the command in the StarkLLM window that just opened.') : t('Confirm the change of {file} in the StarkLLM window that just opened.', { file: ask.text })}</p>
+          <p className={styles.hint}>{t('If you do not see that window, it may be behind another window: click StarkLLM in the taskbar. The task goes on after your answer there.')}</p>
+        </div>
+      </div>
+    );
+  }
+  const again = ask.native ? <p className={styles.hint}>{t('After your yes here StarkLLM asks once more in a window of its own.')}</p> : null;
   if (ask.kind === 'command') {
     return (
       <div className={`${styles.ask} ${x.network || x.deletes ? styles.askRisky : styles.askHandoff}`} role="alert">
@@ -70,6 +83,7 @@ function AskBox({ ask, onReply }) {
           {x.network && <p className={styles.warn}>{t('This command uses the internet.')}</p>}
           {x.deletes && <p className={styles.warn}>{t('This command deletes or throws away something.')}</p>}
           {x.offline && <p className={styles.warn}>{t('StarkLLM is fully offline, but a program you allow can still use the internet by itself.')}</p>}
+          {again}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not run')}</button>
             {!x.deletes && (
@@ -88,6 +102,7 @@ function AskBox({ ask, onReply }) {
         <div className={styles.askBody}>
           <p>{x.created ? t('StarkLLM wants to create the file {file}:', { file: ask.text }) : t('StarkLLM wants to change the file {file}:', { file: ask.text })}</p>
           {x.diff && <Diff text={x.diff} />}
+          {again}
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not change')}</button>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{t('Apply all changes in this task')}</button>
@@ -175,6 +190,8 @@ function AskBox({ ask, onReply }) {
               ? t('The website wants to check that a person is there. Please answer the check yourself in the StarkLLM browser window, then press Continue.')
               : ask.text === 'cookies'
               ? t('The cookie banner of this website has no button that fits your choice for cookies. Please answer the banner yourself in the StarkLLM browser window, then press Continue.')
+              : x.how === 'agree'
+              ? t('This step is for you: “{label}”. Accepting terms or giving consent is your own decision, so StarkLLM does not tick this box. If you agree, tick it yourself in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })
               : t('This step is for you: “{label}”. StarkLLM never types passwords, payment details or codes. Please do it in the StarkLLM browser window, then press Continue.', { label: shown(ask.text) })}
           </p>
           <div className={styles.askButtons}>
