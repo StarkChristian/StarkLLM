@@ -5,6 +5,9 @@ struct SettingsView: View {
     let lock: AppLock
     @Bindable var reminders: Reminders
     @Environment(\.openURL) private var openURL
+    @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
+    /// the widget shows dates too
+    var onCalendar: () -> Void = {}
 
     var body: some View {
         let available = lock.available
@@ -24,6 +27,23 @@ struct SettingsView: View {
             } footer: {
                 Text("reminders_hint_ios")
             }
+            Section {
+                Picker(selection: $calendar) {
+                    ForEach(CalendarChoice.allCases) { choice in
+                        VStack(alignment: .leading) {
+                            Text(Self.name(of: choice))
+                            Text(verbatim: Dates.show(Date(), calendar: choice)).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        .tag(choice.rawValue)
+                    }
+                } label: {
+                    Label("calendar", systemImage: "calendar")
+                }
+                .pickerStyle(.navigationLink)
+                .onChange(of: calendar) { onCalendar() }
+            } footer: {
+                Text("calendar_hint")
+            }
             Section("about") {
                 HStack(spacing: 12) {
                     Brand.logo.resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
@@ -41,6 +61,15 @@ struct SettingsView: View {
             Button("cancel", role: .cancel) {}
         } message: {
             Text("permission_notifications_ios")
+        }
+    }
+
+    static func name(of choice: CalendarChoice) -> LocalizedStringKey {
+        switch choice {
+        case .auto: "calendar_auto"
+        case .gregory: "calendar_gregory"
+        case .persian: "calendar_persian"
+        case .islamic: "calendar_islamic"
         }
     }
 
