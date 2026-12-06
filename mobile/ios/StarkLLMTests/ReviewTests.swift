@@ -165,7 +165,7 @@ struct ReviewTests {
         service.messages = (0..<600).map { SessionMessage(role: $0 % 2 == 0 ? "user" : "assistant",
                                                           content: String(repeating: "The answer is **here**.\n\n- one\n- two\n", count: 5)) }
         let pc = model(service), chat = pc.open(ChatSummary(id: 42, title: "x"), in: letters)
-        await chat.load()
+        await chat.appear()
         let took = try await show(NavigationStack { ChatView(model: chat, pc: pc) })
         #expect(took < .seconds(2), "\(took)")
     }

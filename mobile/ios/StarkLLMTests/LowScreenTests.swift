@@ -18,7 +18,7 @@ struct LowScreenTests {
     @Test func theEndOfAChatIsShown() async throws {
         let pc = model()
         let chat = pc.open(ChatSummary(id: 42, title: "Electricity bill"), in: letters)
-        await chat.load()
+        await chat.appear()
         let size = CGSize(width: 568, height: 320)
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)

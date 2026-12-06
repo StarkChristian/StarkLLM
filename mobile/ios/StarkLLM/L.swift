@@ -35,9 +35,6 @@ enum L {
         Int(text).map { $0.formatted(.number.grouping(.never).locale(locale)) } ?? text
     }
 
-    /// between the parts of a list
-    static var comma: String { ["ar", "fa"].contains(language ?? "") ? "\u{060C} " : ["zh", "ja"].contains(language ?? "") ? "\u{3001}" : ", " }
-
     static func format(_ key: String.LocalizationValue, _ args: any CVarArg...) -> String {
         String(format: String(localized: key), locale: .current, arguments: args)
     }

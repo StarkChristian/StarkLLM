@@ -58,7 +58,7 @@ struct ChatView: View {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
                 WaitingInChat(pc: pc, chat: model)
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping, send: { model.send() }, stop: model.stop)
             }
             .bottomBar()
         }
@@ -66,12 +66,15 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AskOptions(pc: pc) }
         .toolbar(.hidden, for: .tabBar)
-        .task { await model.load() }
+        .task { await model.appear() }
         .onAppear { pc.shownChat = model }
-        .onDisappear { if pc.shownChat === model { pc.shownChat = nil } }
+        .onDisappear {
+            if pc.shownChat === model { pc.shownChat = nil }
+            model.leave()
+        }
         .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.recover() } }
+            if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
     }
 
@@ -128,7 +131,7 @@ private struct QuestionView: View {
     }
 }
 
-private struct AnswerView: View {
+struct AnswerView: View {
     let line: ChatLine
     @State private var copied = false
 
@@ -143,6 +146,14 @@ private struct AnswerView: View {
             } else {
                 MarkdownView(text: line.text)
             }
+            if line.streaming && !line.text.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -189,7 +200,13 @@ private struct AnswerView: View {
         case .vision: String(localized: "src_vision")
         case nil: nil
         }
-        let detail = [place, how].compactMap { $0 }.joined(separator: L.comma)
+        // the language's own list separator (the Arabic comma in Arabic and Persian)
+        let detail = switch (place, how) {
+        case let (place?, how?): L.format("src_detail", place, how)
+        case let (place?, nil): place
+        case let (nil, how?): how
+        case (nil, nil): ""
+        }
         let file = L.fileName(label.file)
         return detail.isEmpty ? file : L.line("\(file) · \(detail)")
     }
@@ -231,9 +248,11 @@ struct InputBar: View {
     let workspace: Workspace?
     @Binding var text: String
     let answering: Bool
+    var stopping = false
     let send: () -> Void
     let stop: () -> Void
-    @State private var dictation = DictationModel()
+    /// given only to draw the bar with a dictation under way
+    @State var dictation = DictationModel()
     @Environment(\.verticalSizeClass) private var height
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
@@ -252,6 +271,7 @@ struct InputBar: View {
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
             }
+            if let offer = dictation.offer { languageOffer(offer) }
             field
         }
         .alert("permission_title", isPresented: $dictation.denied) {
@@ -273,16 +293,58 @@ struct InputBar: View {
                 .id(size)
                 .padding(.vertical, 11)
             if answering {
-                round("stop.fill", label: "stop", action: stop)
+                round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
             } else if empty {
                 HoldToTalk(dictation: dictation, pc: pc) {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {
-                round("arrow.up", label: "send", action: send)
+                round("arrow.up", label: "send", action: sendNow)
             }
         }
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+    }
+
+    /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
+    private func sendNow() {
+        let question = text
+        send()
+        if text != question { dictation.sent(question, pc: pc) }
+    }
+
+    /// "Written down as English." with "Change to German" and "Keep"
+    private func languageOffer(_ offer: Transcription) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            // side by side while they fit, else one under the other, each read in full
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { offerButtons(offer) }
+                VStack(alignment: .leading, spacing: 8) { offerButtons(offer) }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+            .disabled(dictation.changing)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    @ViewBuilder private func offerButtons(_ offer: Transcription) -> some View {
+        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+            Button {
+                dictation.change(to: code, pc: pc) { before, after in
+                    text = Transcription.replaced(in: text, before: before, after: after)
+                }
+            } label: {
+                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Button {
+            dictation.keep()
+        } label: {
+            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {

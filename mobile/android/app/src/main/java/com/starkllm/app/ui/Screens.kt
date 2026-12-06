@@ -1,5 +1,9 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.platform.LocalView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -242,10 +246,10 @@ private fun DrawerItem(icon: ImageVector, label: String, selected: Boolean, onCl
 @Composable
 internal fun StatusLine(state: UiState) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        val ok = state.hello != null
+        val ok = state.hello != null && !state.silent
         Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(if (ok) Connected else MaterialTheme.colorScheme.outline))
         Text(
-            if (ok) stringResource(connectedText(state.hello)) else stringResource(R.string.not_connected),
+            stringResource(if (state.silent) R.string.connection_busy else if (ok) connectedText(state.hello) else R.string.not_connected),
             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -282,6 +286,9 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.AWAY_OFF -> R.string.error_away_off
         Problem.PAIR_AT_HOME -> R.string.error_pair_at_home
         Problem.SENT -> R.string.error_sent
+        Problem.NO_ANSWER -> R.string.error_no_answer
+        Problem.FILE_UNREADABLE -> R.string.share_refused
+        Problem.NO_SPACE -> R.string.upload_no_space
         Problem.SERVER, null -> R.string.error_server
     }
 )
@@ -289,7 +296,16 @@ internal fun problemText(problem: Problem?): String = stringResource(
 @Composable
 internal fun NoticeCard(state: UiState, vm: AppViewModel) {
     val notice = state.notice ?: return
-    val text = if (notice.notACode) stringResource(R.string.not_a_starkllm_code) else problemText(notice.problem)
+    val text = when {
+        notice.notACode -> stringResource(R.string.not_a_starkllm_code)
+        notice.text != null -> stringResource(notice.text, notice.arg)
+        else -> problemText(notice.problem)
+    }
+    // it appears without a touch: TalkBack says it (infos are toasts, which TalkBack reads on its own)
+    val view = LocalView.current
+    @Suppress("DEPRECATION")        // a live region is announced when its text changes, not when it appears
+    LaunchedEffect(notice) { view.announceForAccessibility(text) }
+    val compact = isCompactHeight()
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -298,7 +314,16 @@ internal fun NoticeCard(state: UiState, vm: AppViewModel) {
     ) {
         Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(text, Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            // in a low window (a phone held sideways) a long notice scrolls and leaves room for the screen
+            Column(Modifier.weight(1f).let { m -> if (compact) m.heightIn(max = 88.dp).verticalScroll(rememberScrollState()) else m }
+                .padding(horizontal = 10.dp, vertical = 8.dp)) {
+                Text(text, style = MaterialTheme.typography.bodyMedium)
+                notice.again?.let { again ->
+                    TextButton(onClick = { vm.dismissNotice(); again() }, contentPadding = PaddingValues(0.dp)) {
+                        Text(stringResource(R.string.try_again), color = MaterialTheme.colorScheme.onErrorContainer)
+                    }
+                }
+            }
             IconButton(onClick = vm::dismissNotice) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(18.dp)) }
         }
     }

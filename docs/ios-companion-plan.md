@@ -1,4 +1,7 @@
-# StarkLLM for iPhone: plan (no code yet)
+# StarkLLM for iPhone: plan
+
+**Status:** the app's code is in [`mobile/ios`](../mobile/ios). It is built and tested in the Simulator only
+([`ios.yml`](../.github/workflows/ios.yml)); no build is signed or given out, and it is not in the App Store.
 
 StarkLLM for iPhone is a companion of StarkLLM on the PC, like the Android app
 ([android-companion.md](android-companion.md)). The phone asks and the PC answers. Documents, the index and the AI model

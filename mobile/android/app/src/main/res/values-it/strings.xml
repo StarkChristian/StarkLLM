@@ -164,6 +164,13 @@
     <string name="calendar_persian">Egira solare (Iran, Afghanistan)</string>
     <string name="calendar_islamic">Islamico (Egira)</string>
     <string name="calendar_hint">Il calendario delle date scritte da StarkLLM. La lingua e i documenti restano come sono.</string>
+    <string name="connection_busy">Occupato o non risponde</string>
+    <string name="dictation_unavailable">Il microfono non può essere usato in questo momento, ad esempio a causa di una chiamata.</string>
+    <string name="error_no_answer">Il PC è occupato o al momento non risponde. Riprovate tra un attimo.</string>
+    <string name="try_again">Riprova</string>
+    <string name="upload_no_space">Il file non è stato inviato: su questo dispositivo non c\'è abbastanza spazio libero per prepararlo.</string>
+    <string name="queue_full">Il PC non è raggiungibile e ci sono già %1$s domande in attesa. La vostra domanda è ancora nel campo; annullatene una in attesa per conservarla.</string>
+    <string name="queue_not_kept">Il PC non è raggiungibile e questo telefono non ha potuto conservare la vostra domanda per dopo, ad esempio perché non c\'è spazio libero. È ancora nel campo.</string>
     <string name="appearance">Aspetto</string>
     <string name="nav_guide">Aiuto e guida</string>
     <string name="lucy">Lucy, il robot di StarkLLM</string>
