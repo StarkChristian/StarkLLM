@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import List, Optional, Sequence, Set
 
+from app.core.text_cache import TextCache
 from app.services.dates_service import AMOUNT, _first_date, date_order, letter_date, sender
 from app.services.document_checks import sender_key
 from app.services.locale_rules import DATA, REFERENCE_LABELS, RULES, rule
@@ -240,7 +241,15 @@ class Letter:
     amounts: Set[str] = field(default_factory=set)
 
 
+_LETTERS = TextCache()
+
+
 def letter(text: str) -> Letter:
+    """The letter in a text. The result is shared: not to be changed."""
+    return _LETTERS.get(text or "", lambda: _read_letter(text or ""))
+
+
+def _read_letter(text: str) -> Letter:
     text = _flat(text)
     return Letter(text=text, sender=sender(text), key=sender_key(text), written=written(text), refs=references(text),
                   customers=customer_numbers(text), correction=correction(text), own=own_numbers(text),

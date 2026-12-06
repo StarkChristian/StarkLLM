@@ -24,13 +24,20 @@ import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
 import { engineText } from '../utils/engineTexts';
-import { t, language, setLanguage } from '../i18n';
-import { languageName } from '../i18n/locales';
+import { t, language, setLanguage, calendar, setCalendar, calendarExample } from '../i18n';
+import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
 import { installedChoice } from '../utils/modelChoice';
 import { isolate } from '../utils/bidi';
+
+const CALENDAR_NAMES = {
+  auto: t('Automatic, by language'),
+  gregory: t('Gregorian'),
+  persian: t('Solar Hijri (Iran, Afghanistan)'),
+  'islamic-umalqura': t('Islamic (Hijri)'),
+};
 
 const SECTIONS = [
   { id: 'account',  label: t('Account'),       icon: User },
@@ -1268,6 +1275,28 @@ print(response.choices[0].message.content)`;
                       </div>
 
                     </div>
+                  );
+                })}
+              </div>
+
+              <h3 id="calendar-title" className={styles.calendarTitle}>{t('Calendar')}</h3>
+              <p className={styles.panelDesc}>
+                {t('The calendar of the dates StarkLLM writes. Your language and your documents stay as they are. The page reloads when you change it.')}
+              </p>
+              <div className={styles.languageGrid} role="group" aria-labelledby="calendar-title">
+                {CALENDARS.map((choice) => {
+                  const active = choice === calendar();
+                  return (
+                    <button
+                      key={choice}
+                      type="button"
+                      aria-pressed={active}
+                      className={`${styles.languageCard} ${styles.calendarCard} ${active ? styles.languageCardActive : ''}`}
+                      onClick={() => setCalendar(choice)}
+                    >
+                      <span className={styles.languageNative}>{CALENDAR_NAMES[choice]}</span>
+                      <span className={styles.languageEnglish}>{calendarExample(choice)}</span>
+                    </button>
                   );
                 })}
               </div>

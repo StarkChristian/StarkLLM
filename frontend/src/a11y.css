@@ -103,7 +103,7 @@ aside :focus-visible,
 [data-theme="stars"] { --grad-accent: linear-gradient(135deg, #818cf8 0%, #f59e0b 100%); }
 
 /* The StarkLLM mark has dark violet bands (1.2:1 on the violet glow of the dark themes). On dark themes it gets a thin
-   light edge, so that its outline is at least 3:1 in every theme; on light themes a dark one
+   violet edge (#9a3cff: a near-white one read as a halo), so that its outline is at least 3:1 in every theme; on light themes a dark one
    (its light bands are faint there). The edge is part of the drawing (public/logo-f-on-dark.svg and -on-light.svg,
    made by scripts/logo-variants.mjs), not a CSS filter: stacked drop-shadows without blur gave a staircase edge.
    BrandLogo puts both drawings on the page, the theme shows one of them. */
