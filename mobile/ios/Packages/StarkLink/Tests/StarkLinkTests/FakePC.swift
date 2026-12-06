@@ -24,6 +24,10 @@ final class FakePC: @unchecked Sendable {
     /// the requests that came to their end, and those whose connection is closed
     var completed: [String] { lock.withLock { _completed } }
     var closed: [String] { lock.withLock { _closed } }
+    /// the bodies of the voice requests, by path (small ones only)
+    private var _bodies: [String: String] = [:]
+    var bodies: [String: String] { lock.withLock { _bodies } }
+    func body(_ uri: String, _ text: String) { lock.withLock { _bodies[uri] = text } }
 
     init(directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
         let cert = try TestCertificate()
@@ -115,6 +119,7 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
     private let record: (HTTPRequestHead) -> Void
     private var head: HTTPRequestHead?
     private var received = 0
+    private var bytes: [UInt8] = []
     private var refused = false
     private let pc: () -> FakePC?
 
@@ -136,6 +141,7 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             record(h)
         case .body(let buffer):
             received += buffer.readableBytes
+            if head?.uri.hasPrefix("/api/v1/voice/") == true, bytes.count < 100_000 { bytes += buffer.readableBytesView }
             if head?.uri == "/api/v1/documents/9/upload", !refused, let head {
                 refused = true
                 send(context, .payloadTooLarge, #"{"error":"too-large"}"#)
@@ -143,6 +149,7 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             }
         case .end:
             if let head { pc()?.complete(head.uri) }
+            if let head, !bytes.isEmpty { pc()?.body(head.uri, String(decoding: bytes, as: UTF8.self)) }
             guard let head, !refused else { return }
             respond(context, head)
         }
@@ -154,6 +161,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"pc_name":"Demo-PC","version":"2.7.0","device_id":"d1","signed_in":true,"level":"work","via":"home"}"#)
         case "/phone/v1/forget-me":
             send(context, .forbidden, #"{"error":"not-paired"}"#)
+        case "/api/v1/chat/session/42/stop":
+            send(context, .ok, #"{"stopped":true,"message_id":41,"generating":false,"answer_status":"stopped"}"#)
         case "/phone/v1/status":
             send(context, .ok, #"{"version":"2.7.0","level":"manage","actions":["backup-now"]}"#)
         case "/api/v1/dashboard/system-status":
@@ -162,6 +171,12 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"ok":true,"action":"backup-now"}"#)
         case "/api/v1/voice/transcribe":
             send(context, .ok, #"{"text":" \#(received) "}"#)
+        case "/api/v1/voice/again" where String(decoding: bytes, as: UTF8.self).contains("old"):
+            send(context, .init(statusCode: 410), #"{"detail":"gone"}"#)
+        case "/api/v1/voice/again":
+            send(context, .ok, #"{"text":" wie viel ","language":"de","id":"r1","uncertain":false,"outside":false,"alternatives":[],"empty":false,"hold_seconds":120,"model":"small"}"#)
+        case "/api/v1/voice/done":
+            send(context, .ok, #"{"propose":null}"#)
         case "/api/v1/documents/1/upload":
             send(context, .ok, #"{"id":7,"filename":"\#(received)","status":"extracting"}"#)
         case "/api/v1/documents/1/documents/7/status":
