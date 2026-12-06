@@ -190,10 +190,18 @@ def asked_in_question(message: str) -> bool:
     return False
 
 
+# the signs of document_checks.scam_signs this warning is about: paying with vouchers, gift cards, crypto or a money
+# transfer service, and an authority that wants its money on a foreign account. A scam letter with other signs (an odd
+# payment link, an advance fee) keeps the red box of the app and the fact in the prompt, as before.
+PAYMENT_SIGNS = ("voucher_payment", "foreign_account_authority")
+
+
 def flagged_files(warnings: Iterable[dict]) -> List[str]:
-    """The documents of the answer that document_checks found to be a scam (warnings kept for this question)."""
+    """The documents of the answer that document_checks found to be a scam asking for such a payment (warnings kept for
+    this question)."""
     return list(dict.fromkeys(w["file"] for w in warnings or []
-                              if isinstance(w, dict) and w.get("kind") == "scam_signs" and w.get("file")))
+                              if isinstance(w, dict) and w.get("kind") == "scam_signs" and w.get("file")
+                              and any(sign in (w.get("signs") or ()) for sign in PAYMENT_SIGNS)))
 
 
 def _code(language: Optional[str]) -> str:

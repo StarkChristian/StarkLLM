@@ -119,6 +119,15 @@ def test_ordinary_bills_paid_by_bank_transfer_get_no_warning(path, question):
     assert not scam_alert.asked_in_question(question)
 
 
+def test_only_a_demand_for_vouchers_or_a_foreign_account_gets_the_warning_line():
+    found = [{"kind": "scam_signs", "file": "a.pdf", "signs": ["voucher_payment", "urgency"]},
+             {"kind": "scam_signs", "file": "b.pdf", "signs": ["foreign_account_authority"]},
+             # an odd link and a threat: the red box of the app, but no line about gift cards in front of the answer
+             {"kind": "scam_signs", "file": "c.pdf", "signs": ["payment_link", "arrest_threat"]},
+             {"kind": "ai_instructions", "file": "d.pdf"}, {"kind": "no_good_source", "signal": "topic"}]
+    assert scam_alert.flagged_files(found) == ["a.pdf", "b.pdf"]
+
+
 def test_the_warning_exists_in_the_ten_languages_and_is_taken_out_of_earlier_answers():
     assert set(scam_alert.TEXTS) == {"en", "de", "fr", "es", "it", "tr", "ar", "fa", "zh", "ja"}
     for code in scam_alert.TEXTS:
