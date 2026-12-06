@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
 PackageIdentifier: StarkChristian.StarkLLM
-PackageVersion: 2.6.1
+PackageVersion: 2.7.2
 PackageLocale: en-US
 Publisher: Christian Stark
 PublisherUrl: https://starkllm.com
@@ -30,7 +30,7 @@ Tags:
   - ollama
   - privacy
   - rag
-ReleaseNotesUrl: https://github.com/StarkChristian/StarkLLM/releases/tag/v2.6.1
+ReleaseNotesUrl: https://github.com/StarkChristian/StarkLLM/releases/tag/v2.7.2
 Documentations:
   - DocumentLabel: Manual
     DocumentUrl: https://starkllm.com/manual
