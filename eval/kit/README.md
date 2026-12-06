@@ -19,16 +19,20 @@ Questions and expected values: `questions/unanswerable.json`, `questions/complex
 ## Run
 
 ```
-python eval/kit/run.py --model qwen3:14b --desktop-key-file "%APPDATA%\StarkLLM\secret.key" ^
-    --kit C:\StarkLLM-test\scenario-kit-2.6.1 --cuad C:\StarkLLM-test\cuad\CUAD_v1.json
+"%LOCALAPPDATA%\Programs\StarkLLM\resources\engine-native\runtime\python.exe" eval\kit\run.py --model qwen3:14b ^
+    --kit C:\StarkLLM-test\kit-261 --cuad C:\StarkLLM-test\cuad\CUAD_v1.json
 ```
 
-- Sign-in as in `eval/large-docs`: `--desktop-key-file` (the desktop app's local user), `--token`, or `--user` with
-  `STARK_PASSWORD`. `--base` if the engine is not at `http://127.0.0.1:5173`.
+- **`--own-engine` (default):** the kit starts the installed engine package (`resources\engine-native`, or
+  `--engine-dir`) on a free port, with an empty temporary data folder and a secret of its own, signs in as its local
+  user (no password, no token), indexes the kit's documents there, and at the end stops the engine and removes the
+  folder (its log is kept as `engine.log` in the results). The user's own data folder and running StarkLLM are not
+  touched; the user's Ollama (`--ollama`, default `http://127.0.0.1:11434`) answers.
+- `--no-own-engine`: use a running engine at `--base` instead, signed in as in `eval/large-docs`
+  (`--desktop-key-file`, `--token`, or `--user` with `STARK_PASSWORD`); `--workspaces en=12,de=13,fa=14,ar=15,cuad=16`
+  reuses workspaces there that already hold the documents.
 - `--suites unanswerable,complex,cuad,webtasks` (default all), `--limit N` (first N questions of each document suite:
-  a smoke test), `--workspaces en=12,de=13,fa=14,ar=15,cuad=16` (reuse workspaces that already hold the documents; new
-  ones are made otherwise, named "Eval kit ..."), `--today 2026-11-28` (the letters' deadlines are Dec 2026 to Feb
-  2027), `--ui-language en`.
+  a smoke test), `--today 2026-11-28` (the letters' deadlines are Dec 2026 to Feb 2027), `--ui-language en`.
 - Web tasks: need `npm ci` in `desktop/` (Electron) and run in a window of their own, about 35 s per run:
   `--runs 5 --webtask-langs de,en,fa` is 150 runs per model. `--ollama` if Ollama is not at `127.0.0.1:11434`;
   `--webtask-tasks stop,addon` for a subset. The harness' own options (heat limits, pauses) are in

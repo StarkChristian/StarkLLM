@@ -1,14 +1,17 @@
 """Evaluation kit: one command against a running StarkLLM (and its Ollama) for one chat model, writing report.json
 and report.md. What it asks and how it scores: README.md in this folder.
 
-    python eval/kit/run.py --model qwen3:14b --desktop-key-file "%APPDATA%\\StarkLLM\\secret.key" \\
-        --kit C:\\StarkLLM-test\\scenario-kit-2.6.1 --cuad C:\\StarkLLM-test\\cuad\\CUAD_v1.json
+    python eval/kit/run.py --model qwen3:14b --kit C:\\StarkLLM-test\\kit-261 --cuad C:\\StarkLLM-test\\cuad\\CUAD_v1.json
 
   suites (--suites, default all): unanswerable (40 + 8 controls), complex (tables and scans), cuad (30 contracts x 5
   clause types), webtasks (the ten tasks of eval/plan-choice, --runs times each; needs desktop/node_modules)
   --limit N        only the first N questions of each document suite (a smoke test)
-  --workspaces en=12,de=13,cuad=14   reuse workspaces that already hold the documents
-  sign-in as in eval/large-docs/run.py: --desktop-key-file, --token, or --user with STARK_PASSWORD
+  --own-engine     (default) start the installed engine package (--engine-dir, default resources\\engine-native of
+                   the installed StarkLLM) on a free port with an empty temporary data folder, sign in as its local
+                   user (no password, no token), index the documents there, stop it and remove the folder at the end.
+                   The user's data folder and running engine are not touched; the user's Ollama (--ollama) is used.
+  --no-own-engine  use a running engine at --base, signed in as in eval/large-docs/run.py: --desktop-key-file,
+                   --token, or --user with STARK_PASSWORD; --workspaces en=12,de=13,cuad=14 reuses workspaces there
 
 Uses requests (StarkLLM's engine Python has it: resources\\engine-native\\runtime\\python.exe). Scoring is a first
 filter: the report lists every answer that did not score right, read them.
@@ -29,6 +32,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import cuad  # noqa: E402
+import own_engine  # noqa: E402
 import score  # noqa: E402
 
 # the client and sign-in of the large-document evaluation (one place for the app's API)
@@ -242,6 +246,10 @@ def markdown(rep):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, help="the chat model in Ollama, e.g. qwen3:14b")
+    ap.add_argument("--own-engine", action=argparse.BooleanOptionalAction, default=True,
+                    help="start an engine of its own with an empty temporary data folder (default); --no-own-engine uses --base")
+    ap.add_argument("--engine-dir", help="the engine package (default: resources\\engine-native of the installed StarkLLM)")
+    ap.add_argument("--engine-python", help=argparse.SUPPRESS)  # tests: another Python than the package's runtime
     ap.add_argument("--base", default="http://127.0.0.1:5173")
     ap.add_argument("--user")
     ap.add_argument("--token")
@@ -257,7 +265,7 @@ def main():
     ap.add_argument("--runs", type=int, default=5, help="web tasks: runs of each task and language")
     ap.add_argument("--webtask-langs", default="de,en,fa")
     ap.add_argument("--webtask-tasks", default="")
-    ap.add_argument("--ollama", default="http://127.0.0.1:11434", help="web tasks talk to Ollama directly")
+    ap.add_argument("--ollama", default="http://127.0.0.1:11434", help="the user's Ollama: used by the own engine and the web tasks")
     ap.add_argument("--electron")
     ap.add_argument("--out")
     args = ap.parse_args()
@@ -287,18 +295,29 @@ def main():
 
     wss = {k: int(v) for k, v in (x.split("=") for x in args.workspaces.split(",") if "=" in x)}
     if args.suites & {"unanswerable", "complex", "cuad"}:
-        if not (args.user or args.token or args.desktop_key_file):
-            sys.exit("give --desktop-key-file, --token or --user (with STARK_PASSWORD)")
-        api = large_docs.Api(args.base)
-        api = large_docs.Api(args.base, large_docs.sign_in(api, args))
-        rep["meta"]["version"] = api.req("GET", "/version").json().get("version")
-        if args.suites & {"unanswerable", "complex"}:
-            rep["suites"].update(suite_documents(api, args, log, wss))
-            write()
-        if "cuad" in args.suites:
-            rep["suites"]["cuad"] = suite_cuad(api, args, log, wss)
-            write()
-        rep["meta"]["workspaces"] = wss
+        engine = None
+        if args.own_engine:
+            engine = own_engine.OwnEngine(args.engine_dir or own_engine.default_package(), args.ollama, args.model,
+                                          python=args.engine_python, log=log).start()
+            args.base, args.desktop_key_file, args.token, args.user, wss = engine.base, str(engine.key_file), None, None, {}
+        elif not (args.user or args.token or args.desktop_key_file):
+            sys.exit("give --desktop-key-file, --token or --user (with STARK_PASSWORD), or leave out --no-own-engine")
+        try:
+            api = large_docs.Api(args.base)
+            api = large_docs.Api(args.base, large_docs.sign_in(api, args))
+            rep["meta"]["version"] = api.req("GET", "/version").json().get("version")
+            rep["meta"]["engine"] = "own (temporary data folder, removed at the end)" if engine else args.base
+            if args.suites & {"unanswerable", "complex"}:
+                rep["suites"].update(suite_documents(api, args, log, wss))
+                write()
+            if "cuad" in args.suites:
+                rep["suites"]["cuad"] = suite_cuad(api, args, log, wss)
+                write()
+            rep["meta"]["workspaces"] = "temporary" if engine else wss
+        finally:
+            if engine:
+                (out / "engine.log").write_text(engine.tail(400), encoding="utf-8")
+                engine.stop()
     if "webtasks" in args.suites:
         rep["suites"]["webtasks"] = suite_webtasks(args, log)
     rep["meta"]["finished"] = datetime.datetime.now().isoformat(timespec="seconds")
