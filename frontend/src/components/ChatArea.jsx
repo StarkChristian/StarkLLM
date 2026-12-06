@@ -13,6 +13,7 @@ import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
+import { messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
 import { citedSources, readableSource } from '../utils/sources';
@@ -1010,7 +1011,7 @@ export default function ChatArea({
           >
           {messages.map((msg, i) => (
             <ChatMessageRenderer
-              key={msg.id || i}
+              key={messageKey(msg, i)}
               msg={msg}
               i={i}
               isRTL={isRTL}

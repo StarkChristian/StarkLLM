@@ -432,8 +432,11 @@ def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb:
 def index_state(items) -> dict:
     """Whether the dates of these documents could be read: {"state": "ok" | "unreadable", "documents": how many not}.
     "unreadable": the vector store is damaged or cannot be opened. The lists then say so instead of "nothing due"."""
+    from app.core import index_repair
+    from app.core.config import settings
     missing = sum(1 for i in items if i.get("unreadable"))
-    return {"state": "unreadable" if missing else "ok", "documents": missing}
+    repaired = index_repair.state(settings.CHROMA_PERSIST_DIRECTORY)
+    return {"state": "unreadable" if missing else "ok", "documents": missing, **({"repaired": repaired} if repaired else {})}
 
 
 def _readable_or_503(index: dict):
