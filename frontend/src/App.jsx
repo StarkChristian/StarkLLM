@@ -43,7 +43,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
-import { t, language } from './i18n';
+import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
@@ -206,6 +206,8 @@ export default function App() {
 
   const getHeaders = (extraHeaders = {}) => ({
     'Authorization': `Bearer ${token}`,
+    // the dates of an answer follow the user's calendar (backend: payments_overview.format_date)
+    'X-StarkLLM-Calendar': calendar(),
     ...extraHeaders
   });
 

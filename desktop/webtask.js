@@ -36,7 +36,7 @@ const { modelProfile, suitableInstalled, readToldSmall, rememberToldSmall, readM
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
-const { t, language } = require('./i18n');
+const { t, language, dateLocale } = require('./i18n');
 
 const { onThisPc } = require('./local-address');
 const { system32, withoutFolderInPath } = require('./programs');
@@ -638,6 +638,7 @@ function barState() {
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
     lang: language(),
+    dateLocale: dateLocale(),
     words: words(),
   };
 }
