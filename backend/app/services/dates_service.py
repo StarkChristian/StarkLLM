@@ -1157,8 +1157,6 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 kind = "change"
             elif PAYMENT_WORDS.search(ctx):
                 kind = "payment"
-            elif _has_clock(sentence, m.end()) and when > reference and when.isoformat() > (written or ""):
-                kind = "appointment"  # a day with a time of day, after the letter was written: something takes place then
             else:
                 continue
             if kind == "appointment" and m.start() in off:
