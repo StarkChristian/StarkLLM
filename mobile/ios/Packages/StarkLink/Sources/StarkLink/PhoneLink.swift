@@ -266,6 +266,12 @@ public actor PhoneLink {
 
     public func session(chatID: Int) async throws -> ChatSession { try await get("/api/v1/chat/session/\(chatID)") }
 
+    /// Stops the answer that is being written in a chat; the PC saves what there is (closing the connection does not
+    /// stop it: docs/phone-answer-api.md). Safe to repeat.
+    public func stopAnswer(chatID: Int) async throws {
+        _ = try await checked(LinkRequest(.POST, "/api/v1/chat/session/\(chatID)/stop"))
+    }
+
     public func deleteChat(chatID: Int) async throws {
         _ = try await checked(LinkRequest(.DELETE, "/api/v1/chat/session/\(chatID)"))
     }

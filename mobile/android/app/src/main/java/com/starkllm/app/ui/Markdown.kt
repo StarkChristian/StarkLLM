@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,8 @@ fun inline(text: String, codeBackground: Color): AnnotatedString = buildAnnotate
 @Composable
 fun MarkdownText(text: String, modifier: Modifier = Modifier) {
     val codeBg = MaterialTheme.colorScheme.surfaceVariant
-    val body = MaterialTheme.typography.bodyLarge
+    // each part in the direction of its own language: a German answer in the Persian interface stays left to right
+    val body = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
     // parsed again only when the text changes, not on every recomposition of the screen around it
     val blocks = remember(text) { parseMarkdown(text) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,7 +78,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
             when (block) {
                 is Block.Heading -> Text(
                     inline(block.text, codeBg),
-                    style = if (block.level <= 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall,
+                    style = (if (block.level <= 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall).copy(textDirection = TextDirection.Content),
                     modifier = Modifier.padding(top = 4.dp),
                 )
                 is Block.Paragraph -> Text(inline(block.text, codeBg), style = body)
