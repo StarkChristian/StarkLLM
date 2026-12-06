@@ -411,7 +411,8 @@ engine's access checks (all account keys are wrapped with the one PC data key); 
 decisions of a shared workspace stay protected with the PC key. Details, costs and limits: household-design.md, section 4.
 
 A recovery envelope is never lost: when a newer key takes its place (a restored backup, or a new key after the user said
-that the recovery key is gone), it is kept as `data-key.recovery.old-<time>.json`. Such files are never overwritten and
-never removed, also not when protection is switched off. "Unlock with recovery key" looks into them too and says which data
+that the recovery key is gone), it is kept as `data-key.recovery.old-<time>.json`. Such files are never overwritten.
+Switching protection off for good (forget) removes them together with the key: the recovery ends with it. "Unlock with
+recovery key" looks into them too and says which data
 the key opens; it takes the place of the key in use only when the engine confirms that the data is locked with it, or when
 this PC has no key and nothing is locked (`desktop/key-recovery.js`).

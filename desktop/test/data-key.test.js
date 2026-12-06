@@ -269,10 +269,10 @@ test('a missing key file: a new key is refused, and after "I do not have the rec
   assert.throws(() => m.recover(recoveryKey), (e) => e.code === 'older-data');
   assert.ok(m.load().equals(now), 'the key in use stays');
   assert.strictEqual(m.find(made.recoveryKey).source, 'current');
-  // neither "forget" (protection off for good) nor anything else removes it
+  // "forget" (protection off for good) ends the recovery too: the kept envelope goes with the key
   m.forget();
-  assert.deepStrictEqual(fs.readdirSync(dir), [old]);
-  assert.ok(m.find(recoveryKey).key.equals(key));
+  assert.deepStrictEqual(fs.readdirSync(dir), []);
+  assert.throws(() => m.find(recoveryKey), (e) => e.code === 'wrong-recovery-key');
   assert.ok(m.create().recoveryKey);
 });
 
@@ -334,4 +334,19 @@ test('a restored backup keeps the recovery envelope it replaces', () => {
   m.install(crypto.randomBytes(32));
   assert.ok(m.find(recoveryKey).key.equals(old));
   assert.strictEqual(m.find(recoveryKey).source, 'older');
+});
+
+test('after forget no recovery file is left, also none of earlier keys', () => {
+  const { dir, m } = manager();
+  const texts = [];
+  for (let i = 0; i < 3; i++) {
+    texts.push(m.create({ keepOld: i > 0 }).recoveryKey);
+    fs.unlinkSync(path.join(dir, 'data-key.wrapped'));
+  }
+  m.install(crypto.randomBytes(32));                 // a restored backup keeps the envelope it replaces as well
+  assert.ok(m.kept('data-key.recovery').length >= 3);
+  m.forget();
+  assert.deepStrictEqual(fs.readdirSync(dir).filter((f) => f.startsWith('data-key.recovery')), []);
+  assert.deepStrictEqual(fs.readdirSync(dir), []);
+  for (const text of texts) assert.throws(() => m.find(text), (e) => e.code === 'wrong-recovery-key');
 });

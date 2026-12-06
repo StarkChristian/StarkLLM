@@ -8,8 +8,8 @@
 //   data-key.wrapped          key store (DPAPI) wrapped: the normal way to start without typing anything
 //   data-key.recovery.json    wrapped with the recovery key shown once: for a new PC or a new Windows account
 //   data-key.passphrase.json  optional: wrapped with a passphrase (scrypt); then data-key.wrapped is removed
-//   data-key.recovery.old-<time>.json  recovery envelopes that a newer key replaced: never overwritten, never removed, so a
-//                             recovery key that was written down always opens the data it was made for
+//   data-key.recovery.old-<time>.json  recovery envelopes that a newer key replaced: never overwritten, so a recovery key
+//                             that was written down opens the data it was made for; forget() removes them with the key
 // Everything uses AES-256-GCM and scrypt/HKDF from Node's own crypto module; nothing is home-made.
 const crypto = require('crypto');
 const fs = require('fs');
@@ -410,7 +410,9 @@ class DataKeyManager {
 
   // Protection is off for good and the user wants the key gone (the recovery key stops working as well).
   forget() {
-    for (const f of ['data-key.wrapped', 'data-key.recovery.json', 'data-key.passphrase.json', ...this.previousFiles(), ...this.lockedPrevious()]) this.remove(f);
+    // protection off for good: the key ends, and every recovery envelope of it and of earlier keys ends with it
+    for (const f of ['data-key.wrapped', 'data-key.recovery.json', 'data-key.passphrase.json', ...this.previousFiles(), ...this.lockedPrevious(),
+      ...this.kept('data-key.recovery')]) this.remove(f);
   }
 }
 
