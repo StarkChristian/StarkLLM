@@ -1870,6 +1870,8 @@
   "Save to memory": "ذخیره در حافظه",
   "Sidebar": "نوار کناری",
   "Main navigation": "ناوبری اصلی",
+  "Open menu": "باز کردن منو",
+  "Close menu": "بستن منو",
   "Workspace: {name}": "فضای کاری: {name}",
   "Letters from a folder": "نامه‌ها از یک پوشه",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "StarkLLM نامه‌های جدید را از پوشه‌هایی که اینجا انتخاب می‌کنید وارد می‌کند، مثلاً پوشه‌ای که اسکنر شما در آن ذخیره می‌کند. فایل‌های PDF، تصویرها و فایل‌های Word به صندوق ورودی فضای کاری انتخاب‌شده می‌روند و مانند یک بارگذاری خوانده می‌شوند. فایل‌های شما تغییر نمی‌کنند و حذف نمی‌شوند.",

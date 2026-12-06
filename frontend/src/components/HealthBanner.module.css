@@ -64,3 +64,9 @@
   background: rgba(255, 255, 255, 0.1);
   color: var(--text-primary);
 }
+
+/* a low window (400 % zoom): less space around the notice, so the message box stays in view */
+@media (max-height: 420px) {
+  .bannerContainer { margin: 6px 8px 0; padding: 8px 10px; }
+  .bannerContent { gap: 0.5rem; }
+}

@@ -47,6 +47,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
+import { Menu, X } from 'lucide-react';
 import { pagesLeftOut } from './utils/pagesLeftOut';
 import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
@@ -205,6 +206,10 @@ export default function App() {
   const [isGenerating, setIsGenerating] = useState(false);
   const abortControllerRef = useRef(null);
   const docPollingRef = useRef(null); // interval ref for document status polling
+
+  // a narrow window: the sidebar is open over the page; a chat or a dialog opened from it closes it
+  const [navOpen, setNavOpen] = useState(false);
+  const navButtonRef = useRef(null);
 
   // ── Global Search state ──
   const [showGlobalSearch, setShowGlobalSearch] = useState(false);
@@ -1718,6 +1723,8 @@ export default function App() {
     handleNewWorkspace(t('My documents'));
   }, [hasFetchedWorkspaces, token, workspaces.length]);
 
+  useEffect(() => { setNavOpen(false); }, [activeChatId, activeWorkspace?.id, showWsModal, showHousehold, showDocManager, showMemoryManager, showModelHub, showStudio, showGlobalSearch]);
+
   // ── Not logged in ──
   if (!token) {
     return <LoginSignup onLoginSuccess={(newToken) => setToken(newToken)} />;
@@ -1817,8 +1824,9 @@ export default function App() {
   }
 
   // ── Main app layout ──
+  const closeNav = () => { setNavOpen(false); navButtonRef.current?.focus(); };
   return (
-    <div style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div className="app-shell">
       {/* WCAG 2.4.1: the first Tab stop jumps past the sidebar to the page */}
       <a
         href="#main-content"
@@ -1827,6 +1835,17 @@ export default function App() {
       >
         {t('Skip to content')}
       </a>
+      {/* a narrow window (a phone, 400 % zoom): the sidebar opens over the page with this button (a11y.css) */}
+      <header className="app-topbar">
+        <button ref={navButtonRef} type="button" className="app-topbar-btn" onClick={() => setNavOpen(o => !o)}
+          aria-expanded={navOpen} aria-controls="app-nav" aria-label={navOpen ? t('Close menu') : t('Open menu')} title={navOpen ? t('Close menu') : t('Open menu')}>
+          {navOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        <span className="app-topbar-name" dir="auto">{activeWorkspace && activeView === 'chat' ? activeWorkspace.name : 'StarkLLM'}</span>
+      </header>
+      {navOpen && <div className="app-nav-backdrop" onClick={() => closeNav()} aria-hidden="true" />}
+      <div id="app-nav" className={`app-nav${navOpen ? ' app-nav-open' : ''}`}
+        onKeyDown={(e) => { if (e.key === 'Escape' && navOpen && !e.defaultPrevented) closeNav(); }}>
       <Sidebar
         workspaces={workspaces}
         activeWorkspace={activeWorkspace}
@@ -1835,14 +1854,14 @@ export default function App() {
         onOpenHousehold={() => setShowHousehold(true)}
         householdInvites={householdInvites}
         activeView={activeView}
-        onViewChange={setActiveView}
+        onViewChange={(view) => { setActiveView(view); setNavOpen(false); }}
         inboxCount={inboxCount}
         onLogout={handleLogout}
         username={username}
         token={token}
         chats={chats}
         activeChatId={activeChatId}
-        onSelectChat={handleSelectChat}
+        onSelectChat={(chat) => { setNavOpen(false); return handleSelectChat(chat); }}
         onNewChat={handleNewChat}
         onDeleteChat={handleDeleteChat}
         onRenameChat={handleRenameChat}
@@ -1863,6 +1882,7 @@ export default function App() {
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
       />
+      </div>
 
       {/* Main content */}
       <main id="main-content" tabIndex={-1} className="app-main">
@@ -1898,7 +1918,7 @@ export default function App() {
         )}
 
         {activeView === 'chat' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
+          <div className="app-chat">
             <OfflineBanner offline={offline} level={privacyLevel} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
