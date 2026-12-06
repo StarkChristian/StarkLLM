@@ -14,6 +14,7 @@ const mcpb = require('./mcpb');
 const mcp = require('./mcp');
 const { createSecretStore } = require('./secret-store');
 const { getShared } = require('./netguard');
+const { featureOn } = require('./platform-features');
 
 const STEP_MINUTES = 15;
 let catalog = null;
@@ -21,8 +22,10 @@ let paths = null;
 let secrets = null;
 let isOffline = () => false;
 let log = () => {};
+let confirm = null; // the native questions (native-confirm.js)
 let pendingBundle = ''; // a .mcpb file opened with StarkLLM (file association), until the Settings page takes it
 const previews = new Map(); // token -> { file, info, at }
+const chosenFolders = new Set(); // chosen in the folder dialog of this run: only these become folders of a connection
 
 const cat = () => {
   if (!catalog) catalog = core.loadCatalog();
@@ -32,6 +35,7 @@ const findEntry = (id) => cat().entries.find((e) => e.id === id);
 
 // one command of an installation; host: announced to netguard first (refused while fully offline)
 function runStep(step, { spawnFn = spawn, guard = getShared() } = {}) {
+  if (!featureOn('programConnections')) return Promise.reject(new Error('not-on-mac'));
   return new Promise((resolve, reject) => {
     let handle = null;
     try {
@@ -118,12 +122,20 @@ const newId = () => `c${Date.now().toString(36)}${crypto.randomBytes(2).toString
 async function installCatalog(id, values, { acknowledged = false, lang = 'en', onProgress = () => {} } = {}) {
   const entry = findEntry(String(id));
   if (!entry || entry.status !== 'ready' || !core.onPlatform(entry)) return { error: 'unknown' };
+  if (core.startsProgram(entry) && !featureOn('programConnections')) return { error: 'not-on-mac' };
   if (entry.advanced && acknowledged !== true) return { error: 'needs-acknowledgement' };
   if (mcp.readServers().length >= mcp.MAX_SERVERS) return { error: 'too-many' };
-  const form = core.applyForm(entry, values || {});
+  const form = core.applyForm(entry, values || {}, { chosen: (f) => chosenFolders.has(f) });
   if (!form.ok) return { error: 'invalid', errors: form.errors };
   if (isOffline()) return { error: 'offline' };
   if (!runtimeReady(entry)) return { error: 'runtime-missing' };
+  if (entry.advanced) {
+    const pkg = entry.package ? [entry.package.name, entry.package.version].filter(Boolean).join(' ') : '';
+    if (!confirm || !(await confirm.installAdvanced({ name: core.text(entry.name, lang, cat().texts), publisher: entry.publisher, pkg, args: form.args, env: form.env }))) return { error: 'cancelled' };
+  } else if (form.unlocked.length) {
+    const folders = (entry.fields || []).filter((f) => f.kind === 'folder' && form.values[f.id]).map((f) => form.values[f.id]);
+    if (!confirm || !(await confirm.installWritable({ name: core.text(entry.name, lang, cat().texts), folders, args: form.args, env: form.env }))) return { error: 'cancelled' };
+  }
   const steps = runtimes.installSteps(entry, paths);
   const captured = await runSteps(steps, { onProgress });
   const env = { ...form.env };
@@ -202,9 +214,10 @@ async function uninstall(serverId) {
 
 // ── .mcpb bundles ──
 function previewBundle(file) {
+  if (!featureOn('programConnections')) return { error: 'not-on-mac' };
   const f = String(file || '');
   if (!/\.(mcpb|dxt)$/i.test(f) || !fs.existsSync(f)) return { error: 'not-a-bundle' };
-  const info = mcpb.inspectBundle(f);
+  const info = mcpb.inspectBundle(f); // with the SHA-256 of what was read: exactly this is installed, or nothing
   const token = crypto.randomBytes(12).toString('hex');
   previews.set(token, { file: f, info, at: Date.now() });
   for (const [k, v] of previews) if (Date.now() - v.at > 30 * 60 * 1000) previews.delete(k);
@@ -221,9 +234,9 @@ function previewBundle(file) {
 }
 
 async function installBundle(token, values = {}, { onProgress = () => {} } = {}) {
+  if (!featureOn('programConnections')) return { error: 'not-on-mac' };
   const p = previews.get(String(token));
   if (!p) return { error: 'expired' };
-  previews.delete(String(token));
   if (mcp.readServers().length >= mcp.MAX_SERVERS) return { error: 'too-many' };
   const man = p.info.manifest;
   const secretValues = {};
@@ -234,25 +247,28 @@ async function installBundle(token, values = {}, { onProgress = () => {} } = {})
     if ((v === undefined || v === '') && f.required) { errors.push({ field: f.id, error: 'required' }); continue; }
     if (v === undefined) continue;
     if (/[\u0000-\u001f]/.test(String(v))) { errors.push({ field: f.id, error: 'invalid' }); continue; }
+    if (f.kind === 'folder' && v !== f.default && !chosenFolders.has(String(v))) { errors.push({ field: f.id, error: 'folder' }); continue; }
     if (f.kind === 'secret') secretValues[f.id] = String(v); else plain[f.id] = f.kind === 'checkbox' ? Boolean(v) : v;
   }
   if (errors.length) return { error: 'invalid', errors };
+  // the same bytes that were shown: a file that changed since is not installed
+  const bytes = mcpb.readBundle(p.file);
+  if (mcpb.sha256(bytes) !== p.info.sha256) { previews.delete(String(token)); return { error: 'expired' }; }
+  const serverId = newId();
+  const dir = path.join(paths.mcpb, `${man.name.replace(/[^\w.-]/g, '_').slice(0, 40)}-${serverId}`);
+  const node = fs.existsSync(paths.node) ? paths.node : process.execPath;
+  const srv = mcpb.bundleServer(man, { dir, values: plain, secretIds: Object.keys(secretValues), paths: { ...paths, node } });
+  const bind = core.checkBinding({ args: srv.args, env: srv.env });
+  if (bind) return { error: bind };
+  if (!confirm || !(await confirm.installBundle({ name: man.displayName, version: man.version, author: man.author, command: srv.command, args: srv.args, env: srv.env, sha256: p.info.sha256 }))) return { error: 'cancelled' };
+  previews.delete(String(token));
   if (man.serverType === 'python' || man.command === 'uv' || man.command === 'uvx') {
     if (isOffline()) return { error: 'offline' };
     if (!fs.existsSync(paths.uv)) return { error: 'runtime-missing' };
     await runSteps([{ command: paths.uv, args: ['python', 'install', '3.12'], env: runtimes.uvEnv(paths), host: runtimes.HOSTS.python, purpose: `Python for ${man.name}` }], { onProgress });
   }
-  const serverId = newId();
-  const dir = path.join(paths.mcpb, `${man.name.replace(/[^\w.-]/g, '_').slice(0, 40)}-${serverId}`);
-  mcpb.unpackBundle(p.file, dir);
-  const node = fs.existsSync(paths.node) ? paths.node : process.execPath;
-  const srv = mcpb.bundleServer(man, { dir, values: plain, secretIds: Object.keys(secretValues), paths: { ...paths, node } });
+  mcpb.unpackBundle(bytes, dir);
   if (node === process.execPath) srv.env.ELECTRON_RUN_AS_NODE = '1';
-  const bind = core.checkBinding({ args: srv.args, env: srv.env });
-  if (bind) {
-    fs.rmSync(dir, { recursive: true, force: true });
-    return { error: bind };
-  }
   const secretRefs = await saveSecrets(serverId, secretValues);
   const server = {
     id: serverId, name: man.displayName, transport: 'stdio', kind: 'bundle', version: man.version, command: srv.command, args: srv.args, env: srv.env, cwd: srv.cwd,
@@ -274,7 +290,8 @@ function openBundleFile(file, win) {
 }
 
 // resourcesPath: where runtime/ is (the installed app: process.resourcesPath; tools/connections-try.js passes its own)
-function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => {}, resourcesPath = process.resourcesPath }) {
+function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => {}, resourcesPath = process.resourcesPath, confirm: ask = null }) {
+  confirm = ask;
   isOffline = offline;
   log = logFn;
   paths = runtimes.runtimePaths({ resourcesPath, userData: app.getPath('userData') });
@@ -290,7 +307,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     try {
       return await fn(event, ...args);
     } catch (e) {
-      return { error: e && e.code === 'STARKLLM_OFFLINE' ? 'offline' : 'failed', message: String((e && e.message) || e).slice(0, 300) };
+      return { error: e && e.code === 'STARKLLM_OFFLINE' ? 'offline' : e && e.code === 'STARKLLM_BUSY' ? 'busy' : 'failed', message: String((e && e.message) || e).slice(0, 300) };
     }
   };
   const progressTo = (event, id) => (p) => { try { event.sender.send('connections:progress', { id, ...p }); } catch (e) { /* window closed */ } };
@@ -298,14 +315,16 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     const installed = mcp.readServers().filter((s) => s.kind === 'catalog');
     const entries = core.catalogView(cat(), core.LANGS.includes(lang) ? lang : 'en').map((e) => {
       const full = findEntry(e.id);
-      return { ...e, installed: installed.filter((s) => s.catalogId === e.id).map((s) => s.id), runtimeReady: full.status === 'ready' ? runtimeReady(full) : false };
+      return { ...e, installed: installed.filter((s) => s.catalogId === e.id).map((s) => s.id), runtimeReady: full.status === 'ready' ? runtimeReady(full) : false, offHere: core.startsProgram(full) && !featureOn('programConnections') };
     });
     return { entries, secretStore: secrets.kind, offline: isOffline() };
   }));
   ipcMain.handle('connections:pick-folder', allowed(async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'] });
-    return r.canceled || !r.filePaths[0] ? { canceled: true } : { path: r.filePaths[0] };
+    if (r.canceled || !r.filePaths[0]) return { canceled: true };
+    chosenFolders.add(r.filePaths[0]);
+    return { path: r.filePaths[0] };
   }));
   ipcMain.handle('connections:install', allowed(async (event, id, values, opts) => installCatalog(id, values, { ...(opts || {}), onProgress: progressTo(event, id) })));
   ipcMain.handle('connections:uninstall', allowed(async (_e, serverId) => uninstall(serverId)));

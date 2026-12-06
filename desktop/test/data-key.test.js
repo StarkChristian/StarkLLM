@@ -4,9 +4,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { fakeEngine } = require('../testdata/fake-engine');
 const {
   DataKeyManager, DataKeyError, createMemoryKeyStore, createSafeStorageKeyStore,
-  formatRecoveryKey, parseRecoveryKey, unlockToken, deliverKey
+  formatRecoveryKey, parseRecoveryKey, deliverKey
 } = require('../data-key');
 
 const FAST = { N: 2 ** 10, r: 8, p: 1 };           // scrypt settings that are cheap enough for tests
@@ -97,6 +98,79 @@ test('passphrase mode: the key store copy is removed and the passphrase is neede
   assert.strictEqual(m.status().passphrase, false);
 });
 
+test('the same key installed again makes no second copy of it', () => {
+  const { dir, m } = manager();
+  m.create();
+  const key = m.load();
+  m.install(Buffer.from(key));
+  assert.ok(!fs.existsSync(path.join(dir, 'data-key.previous')));
+  assert.ok(m.load().equals(key));
+});
+
+test('with a passphrase nothing that opens without it stays on the PC', () => {
+  const ks = createMemoryKeyStore();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-key-'));
+  const m = new DataKeyManager({ dir, keyStore: ks, scrypt: FAST });
+  const opened = () => fs.readdirSync(dir).filter((f) => { try { return ks.unwrap(fs.readFileSync(path.join(dir, f))).length === 32; } catch (e) { return false; } });
+  m.create();
+  const key = m.load();
+  // a copy of the current key, as versions up to 2.7.0 left it
+  fs.copyFileSync(path.join(dir, 'data-key.wrapped'), path.join(dir, 'data-key.previous'));
+  m.enablePassphrase('a long passphrase 12', key);
+  assert.deepEqual(opened(), []);
+  assert.ok(!fs.existsSync(path.join(dir, 'data-key.previous-passphrase.json')), 'it was the current key: no copy kept');
+  // a really older key is kept, locked with the passphrase
+  m.disablePassphrase('a long passphrase 12');
+  const newer = crypto.randomBytes(32);
+  m.install(newer);
+  assert.ok(fs.existsSync(path.join(dir, 'data-key.previous')));
+  m.enablePassphrase('another passphrase 34', newer);
+  assert.deepEqual(opened(), []);
+  const env = JSON.parse(fs.readFileSync(path.join(dir, 'data-key.previous-passphrase.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'data-key.passphrase.json'), JSON.stringify(env));
+  assert.ok(m.load('another passphrase 34').equals(key), 'the passphrase opens the older key');
+});
+
+test('a copy left by an older version is locked when the passphrase is entered', () => {
+  const ks = createMemoryKeyStore();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-key-'));
+  const m = new DataKeyManager({ dir, keyStore: ks, scrypt: FAST });
+  m.create();
+  const key = m.load();
+  m.enablePassphrase('a long passphrase 12', key);
+  const older = crypto.randomBytes(32);
+  fs.writeFileSync(path.join(dir, 'data-key.previous'), ks.wrap(older));
+  assert.throws(() => m.load('wrong passphrase'));
+  assert.ok(fs.existsSync(path.join(dir, 'data-key.previous')));
+  assert.ok(m.load('a long passphrase 12').equals(key));
+  assert.ok(!fs.existsSync(path.join(dir, 'data-key.previous')));
+  assert.ok(fs.existsSync(path.join(dir, 'data-key.previous-passphrase.json')));
+  m.forget();
+  assert.deepEqual(fs.readdirSync(dir), []);
+});
+
+test('no locked previous key is written over, and forget removes all of them', () => {
+  const ks = createMemoryKeyStore();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-key-'));
+  const m = new DataKeyManager({ dir, keyStore: ks, scrypt: FAST });
+  m.create();
+  m.enablePassphrase('a long passphrase 12', m.load());
+  const older = [1, 2, 3, 4].map(() => crypto.randomBytes(32));
+  for (const key of older) {
+    fs.writeFileSync(path.join(dir, 'data-key.previous'), ks.wrap(key));
+    m.load('a long passphrase 12');
+  }
+  const locked = fs.readdirSync(dir).filter((f) => f.startsWith('data-key.previous-passphrase'));
+  assert.deepEqual(locked.sort(), ['data-key.previous-passphrase-2.json', 'data-key.previous-passphrase-3.json', 'data-key.previous-passphrase-4.json', 'data-key.previous-passphrase.json']);
+  const current = fs.readFileSync(path.join(dir, 'data-key.passphrase.json'));
+  const opened = locked.map((f) => { fs.copyFileSync(path.join(dir, f), path.join(dir, 'data-key.passphrase.json')); return m.load('a long passphrase 12').toString('hex'); });
+  assert.deepEqual(opened.sort(), older.map((k) => k.toString('hex')).sort(), 'the passphrase opens each of them');
+  fs.writeFileSync(path.join(dir, 'data-key.passphrase.json'), current);
+  fs.writeFileSync(path.join(dir, 'data-key.previous-passphrase-x.json'), 'not ours');
+  m.forget();
+  assert.deepEqual(fs.readdirSync(dir), ['data-key.previous-passphrase-x.json']);
+});
+
 test('installing a key from a restored backup keeps the previous one', () => {
   const { dir, m } = manager();
   m.create();
@@ -142,23 +216,33 @@ test('safeStorage key store: refuses the Linux plain-text fallback and wraps thr
   assert.ok(ks.unwrap(ks.wrap(k)).equals(k));
 });
 
-test('the unlock token matches the engine (same HMAC as backend/app/api/protection.py)', () => {
-  assert.strictEqual(unlockToken('test-secret-for-unlock'), 'b69f9c3abf79e9a34f37e485a935c1483b0ce1a9090ee53ad5ac047ac2ad8efd');
+test('deliverKey sends the key encrypted to our engine and reports a refusal', async () => {
+  const key = crypto.randomBytes(32);
+  const eng = fakeEngine({ secret: 's' });
+  assert.deepStrictEqual(await deliverKey({ apiUrl: 'http://127.0.0.1:8000', secret: 's', key, fetchImpl: eng.fetchImpl }), { ok: true });
+  assert.strictEqual(eng.urls[1], 'http://127.0.0.1:8000/api/v1/system/protection/unlock');
+  assert.strictEqual(eng.seen[0].value.key, key.toString('base64'));
+  assert.ok(!eng.seen[0].body.includes(key.toString('base64')));
+  const no = fakeEngine({ secret: 's', answer: () => ({ status: 403, body: { detail: 'not the key' } }) });
+  assert.deepStrictEqual(await deliverKey({ apiUrl: 'http://127.0.0.1:8000', secret: 's', key, fetchImpl: no.fetchImpl }), { ok: false, status: 403, detail: 'not the key' });
 });
 
-test('deliverKey sends the key with the token and reports a refusal', async () => {
-  const seen = [];
-  const key = crypto.randomBytes(32);
-  const ok = await deliverKey({
-    apiUrl: 'http://127.0.0.1:8000', secret: 's', key,
-    fetchImpl: async (url, opts) => { seen.push({ url, opts }); return { ok: true }; }
-  });
-  assert.deepStrictEqual(ok, { ok: true });
-  assert.strictEqual(seen[0].url, 'http://127.0.0.1:8000/api/v1/system/protection/unlock');
-  assert.strictEqual(seen[0].opts.headers['X-StarkLLM-Internal'], unlockToken('s'));
-  assert.strictEqual(JSON.parse(seen[0].opts.body).key, key.toString('base64'));
-  const no = await deliverKey({ apiUrl: 'u', secret: 's', key, fetchImpl: async () => ({ ok: false, status: 403, json: async () => ({ detail: 'not the key' }) }) });
-  assert.deepStrictEqual(no, { ok: false, status: 403, detail: 'not the key' });
+test('several keys stored one after the other: each earlier one is still there, also with a passphrase, and forget removes all', () => {
+  const ks = createMemoryKeyStore();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-key-'));
+  const m = new DataKeyManager({ dir, keyStore: ks, scrypt: FAST });
+  m.create();
+  const all = [m.load().toString('hex')];
+  for (let i = 0; i < 3; i++) { const k = crypto.randomBytes(32); m.install(k); all.push(k.toString('hex')); }
+  const kept = () => fs.readdirSync(dir).filter((f) => f.startsWith('data-key.previous'));
+  assert.deepEqual(kept().map((f) => ks.unwrap(fs.readFileSync(path.join(dir, f))).toString('hex')).sort(), all.slice(0, 3).sort());
+  assert.equal(ks.unwrap(fs.readFileSync(path.join(dir, 'data-key.previous'))).toString('hex'), all[2], 'the newest one');
+  m.enablePassphrase('a long passphrase 12', m.load());
+  assert.ok(kept().length === 3 && kept().every((f) => f.endsWith('.json')), 'locked as well');
+  m.install(crypto.randomBytes(32)); // again in passphrase mode: the envelope is kept under a name of its own
+  assert.equal(kept().length, 4);
+  m.forget();
+  assert.deepEqual(fs.readdirSync(dir), []);
 });
 
 test('a missing key file: a new key is refused, and after "I do not have the recovery key" the old envelope is kept', () => {

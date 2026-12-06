@@ -30,7 +30,7 @@ When in doubt, take the higher class.
 ## Measuring answers (class A)
 
 ```
-python -m scenarios.make_documents /tmp/docs                     # in backend/, needs Pillow and PyMuPDF
+python -m scenarios.make_documents /tmp/docs                     # in backend/, needs Pillow
 python3 backend/scenarios/run.py --secret <SECRET_KEY> --docs /tmp/docs --api http://127.0.0.1:8000 --out after.json
 ```
 

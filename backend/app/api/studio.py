@@ -13,6 +13,7 @@ from app.services.llm_service import llm_service
 from app.services.locale_rules import language_name
 from app.services import vault
 from app.services import household
+from app.services import untrusted
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -71,9 +72,9 @@ def _document_text(collection, doc) -> str:
     ext = (doc.file_type or os.path.splitext(doc.filepath)[1]).lower().strip(".")
     if ext == "pdf":
         try:
-            import fitz
-            with vault.plain_path(doc.filepath) as readable, fitz.open(readable) as pdf:
-                return "\n".join(pdf[p].get_text("text") for p in range(min(len(pdf), 15)))
+            from app.services import pdf_reader
+            with vault.plain_path(doc.filepath) as readable, pdf_reader.open(readable) as pdf:
+                return "\n".join(pdf[p].text() for p in range(min(len(pdf), 15)))
         except Exception as e:
             logger.warning(f"Studio: PDF {doc.filename} not readable: {e}")
             return ""
@@ -107,17 +108,22 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
         logger.warning(f"Studio: workspace collection not available: {e}")
         collection = None
 
+    from app.services import solar_hijri
+    from app.services.dates_service import letter_date
     # Before, the first three or four documents filled the budget and the rest were left out.
     share = min(4000, max(600, max_chars // len(docs)))
     context_parts = []
     for doc in docs:
         try:
-            clean_text = " ".join(_document_text(collection, doc).split())
+            raw_text = _document_text(collection, doc)
+            # Solar Hijri dates are converted for the model; the letter's date is read while the lines stand
+            written = letter_date(raw_text) if solar_hijri.has_open_year(raw_text) else None
+            clean_text = solar_hijri.annotate(" ".join(raw_text.split())[:share], written)
         except Exception as e:
             logger.warning(f"Error extracting context for {doc.filename}: {e}")
             continue
         if clean_text:
-            context_parts.append(f"=== Document: {doc.filename} ===\n{clean_text[:share]}\n")
+            context_parts.append(f"=== Document: {doc.filename} ===\n{clean_text}\n")
 
     if not context_parts:
         raise HTTPException(
@@ -141,7 +147,7 @@ def _ground_rules(language: Optional[str]) -> str:
 
 
 @router.post("/{workspace_id}/synthesize")
-async def synthesize_studio(
+def synthesize_studio(
     workspace_id: int,
     req: SynthesizeStudioRequest,
     db: Session = Depends(get_db),
@@ -160,6 +166,7 @@ async def synthesize_studio(
         raise HTTPException(status_code=404, detail="Workspace not found")
 
     context_corpus = _extract_workspace_context(db, workspace_id, current_user.id)
+    data = untrusted.data_block(context_corpus)
     target_model = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
 
     focus_note = f"Specific Focus: {req.focus}\n" if req.focus else ""
@@ -189,7 +196,7 @@ async def synthesize_studio(
         )
         user_prompt = (
             f"{focus_note}"
-            f"Here are the source documents:\n\n{context_corpus}\n\n"
+            f"Here are the source documents:\n\n{data}\n\n"
             "Generate the conversational 2-host audio overview script in pure JSON now:"
         )
 
@@ -206,7 +213,7 @@ async def synthesize_studio(
         )
         user_prompt = (
             f"{focus_note}"
-            f"Source Documents:\n\n{context_corpus}\n\n"
+            f"Source Documents:\n\n{data}\n\n"
             "Generate the comprehensive Executive Briefing now:"
         )
 
@@ -228,7 +235,7 @@ async def synthesize_studio(
         )
         user_prompt = (
             f"{focus_note}"
-            f"Source Documents:\n\n{context_corpus}\n\n"
+            f"Source Documents:\n\n{data}\n\n"
             "Generate the Study Guide and Quiz JSON now:"
         )
 
@@ -241,13 +248,16 @@ async def synthesize_studio(
         )
         user_prompt = (
             f"{focus_note}"
-            f"Source Documents:\n\n{context_corpus}\n\n"
+            f"Source Documents:\n\n{data}\n\n"
             "Generate the Comparative Analysis now:"
         )
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported studio synthesis type: {req.type}")
 
-    system_prompt = _localized(system_prompt, req.language) + _ground_rules(req.language)
+    system_prompt = _localized(system_prompt, req.language) + _ground_rules(req.language) + "\n" + untrusted.UNTRUSTED_RULE
+    from app.services import solar_hijri
+    if solar_hijri.annotated(context_corpus):
+        system_prompt += "\n" + solar_hijri.RULE
 
     messages = [
         {"role": "system", "content": system_prompt},

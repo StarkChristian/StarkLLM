@@ -37,8 +37,8 @@ PY=$PKG/runtime/bin/python3
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 
 echo "== backend packages (wheels only: a package without an arm64 wheel stops the build)"
-# always the wheels for macOS 14, whatever Mac builds: on macOS 15 pip prefers wheels that need 15 (orjson has both)
-"$PY" -m pip install --quiet --disable-pip-version-check --no-compile --only-binary=:all:   --platform macosx_14_0_arm64 --python-version 3.11 --implementation cp --abi cp311 --abi abi3 --abi none   --target "$PKG/runtime/lib/python3.11/site-packages" -r "$REPO/backend/requirements.txt"
+# the wheels for the minimum, macOS 15 (or older), whatever Mac builds: on a newer one pip prefers wheels that need more
+"$PY" -m pip install --quiet --disable-pip-version-check --no-compile --only-binary=:all:   --platform macosx_15_0_arm64 --python-version 3.11 --implementation cp --abi cp311 --abi abi3 --abi none   --target "$PKG/runtime/lib/python3.11/site-packages" -r "$REPO/backend/requirements.txt"
 
 echo "== leave out what the engine never loads"
 "$PY" -I -B "$HERE/slim_runtime.py" "$PKG/runtime"
@@ -58,6 +58,7 @@ echo "== backend code and web UI"
 mkdir -p "$PKG/backend"
 rsync -a --exclude __pycache__ "$REPO/backend/app" "$REPO/backend/alembic" "$REPO/backend/alembic.ini" "$REPO/backend/serve_native.py" "$PKG/backend/"
 cp -R "$REPO/frontend/dist" "$PKG/ui"
+cp "$REPO/LICENSE" "$REPO/NOTICE" "$REPO/THIRD-PARTY.md" "$PKG/"
 VERSION=$(sed -nE 's/.*VERSION: str = "([^"]+)".*/\1/p' "$REPO/backend/app/core/config.py")
 [ -n "$VERSION" ] || { echo "the version could not be read" >&2; exit 1; }
 COMMIT=${GITHUB_SHA:-$(git -C "$REPO" rev-parse HEAD)}

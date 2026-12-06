@@ -35,6 +35,7 @@ const ENGINE_TEXT = {
   'Other programs running under your Windows account': t('Other programs running under your Windows account'),
   'The key is not available: unlock StarkLLM first.': t('The key is not available: unlock StarkLLM first.'),
   'Documents are still being processed. Try again when they are finished.': t('Documents are still being processed. Try again when they are finished.'),
+  'Only the administrator of this StarkLLM can change the protection of the data.': t('Only the administrator of this StarkLLM can change the protection of the data.'),
   'Not enough free disk space to convert the largest document.': t('Not enough free disk space to convert the largest document.'),
 };
 const engineText = (text) => ENGINE_TEXT[text] || text;
@@ -60,7 +61,7 @@ export default function ProtectionSettings({ token }) {
   const call = useCallback(async (path, options = {}) => {
     const res = await fetch(`/api/v1/system/protection${path}`, { headers, ...options });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : t('Something went wrong.'));
+    if (!res.ok) throw new Error(typeof body.detail === 'string' ? engineText(body.detail) : t('Something went wrong.'));
     return body;
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -119,11 +120,8 @@ export default function ProtectionSettings({ token }) {
           setNeedRecovery(true);
           throw new Error(t('The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.'));
         }
+        if (r.recoveryKey) { setNeedRecovery(false); setRecoveryKey(r.recoveryKey); setSaved(false); setStep('key'); }
         if (r.error) throw new Error(r.message);
-        setNeedRecovery(false);
-        setRecoveryKey(r.recoveryKey);
-        setSaved(false);
-        setStep('key');
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };

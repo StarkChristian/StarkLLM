@@ -78,9 +78,7 @@ def _call(name: str, args: Dict, user_id: int) -> Dict:
         text = out["answer"]
         if out["sources"]:
             text += "\n\nSources: " + ", ".join(out["sources"])
-        if out["warnings"]:
-            from app.services.document_checks import note
-            text = "WARNING: " + " ".join(note(w) for w in out["warnings"]) + "\n\n" + text
+        text = document_access.warning_line(out["warnings"]) + text
         return _text(text)
     if name == "upcoming_dates":
         return _text(document_access.dates(user_id, int(args.get("days") or 30)))
@@ -110,7 +108,7 @@ async def mcp_post(request: Request, authorization: Optional[str] = Header(defau
     method, msg_id, params = msg.get("method"), msg.get("id"), msg.get("params") or {}
     if msg_id is None:  # a notification ("notifications/initialized") needs no answer
         return Response(status_code=202)
-    user_id = key.get("user_id") or document_access.default_user_id()
+    user_id = key["user_id"]   # only the documents of the account the key belongs to
 
     if method == "initialize":
         asked = params.get("protocolVersion")
@@ -131,6 +129,8 @@ async def mcp_post(request: Request, authorization: Optional[str] = Header(defau
             import asyncio
             return JSONResponse(_result(msg_id, await asyncio.to_thread(_call, name, args, user_id)))
         except Exception as e:
+            # the reason stays in StarkLLM's own log: its text can name folders and files of this PC
             logger.error(f"MCP tool {name} failed: {e}", exc_info=True)
-            return JSONResponse(_result(msg_id, _text(f"StarkLLM could not run {name}: {e}", is_error=True)))
+            known = name if name in {t["name"] for t in TOOLS} else "this tool"
+            return JSONResponse(_result(msg_id, _text(f"StarkLLM could not run {known}. The reason is in StarkLLM's log.", is_error=True)))
     return JSONResponse(_error(msg_id, -32601, f"Method not found: {method}"))

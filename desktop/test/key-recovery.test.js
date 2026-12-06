@@ -39,7 +39,7 @@ test('the data is locked with the older key: the engine takes it, and the newer 
   assert.ok(s.keys.load().equals(s.a.key), 'it is the key of this PC again');
   assert.strictEqual(s.keys.find(s.a.text).source, 'current');
   assert.ok(s.keys.find(s.b.text).key.equals(s.b.key), 'the newer recovery key still opens the newer key');
-  assert.ok(s.keys.kept('data-key.wrapped').length === 1);
+  assert.ok(s.keys.previousFiles().length === 1, 'the newer key is kept as a previous key');
 });
 
 test('the data in use is locked with the newer key: the older one changes nothing and says so', async () => {

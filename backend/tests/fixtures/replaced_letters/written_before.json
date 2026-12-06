@@ -1,0 +1,216 @@
+{
+ "look_alikes": [
+  {
+   "lang": "de",
+   "kind": "fee refunded",
+   "old": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 05.11.2026\nRechnungsnummer: LW-2026-40317\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nwir berechnen Ihnen 118,40 Euro. Bitte \u00fcberweisen Sie den Betrag bis zum 15.12.2026.\nMit freundlichen Gr\u00fc\u00dfen",
+   "new": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 20.11.2026\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nWir ersetzen Ihnen die Mahngeb\u00fchr von 5,00 Euro zur Rechnung LW-2026-40317 vom 05.11.2026. Die Rechnung selbst ist weiter zu bezahlen.\nMit freundlichen Gr\u00fc\u00dfen"
+  },
+  {
+   "lang": "de",
+   "kind": "delivery address",
+   "old": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 05.11.2026\nRechnungsnummer: LW-2026-40317\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nwir berechnen Ihnen 118,40 Euro. Bitte \u00fcberweisen Sie den Betrag bis zum 15.12.2026.\nMit freundlichen Gr\u00fc\u00dfen",
+   "new": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 20.11.2026\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nKorrektur Ihrer Lieferanschrift: Sie steht nun richtig auf der Rechnung LW-2026-40317 vom 05.11.2026.\nMit freundlichen Gr\u00fc\u00dfen"
+  },
+  {
+   "lang": "en",
+   "kind": "new meter",
+   "old": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 5 November 2026\nInvoice number: HV-2026-5081\nCustomer number: HV-30944\nDear Ms Morgenroth,\nthe amount due is \u00a3118.40. Please pay by 15 December 2026.\nYours sincerely",
+   "new": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 20 November 2026\nCustomer number: HV-30944\nDear Ms Morgenroth,\nOur engineer fitted a replacement meter. The reading on invoice HV-2026-5081 of 5 November 2026 was correct and the new meter replaces the old one.\nYours sincerely"
+  },
+  {
+   "lang": "en",
+   "kind": "does not replace",
+   "old": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 5 November 2026\nInvoice number: HV-2026-5081\nCustomer number: HV-30944\nDear Ms Morgenroth,\nthe amount due is \u00a3118.40. Please pay by 15 December 2026.\nYours sincerely",
+   "new": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 20 November 2026\nCustomer number: HV-30944\nDear Ms Morgenroth,\nThis letter does not replace invoice HV-2026-5081 of 5 November 2026. It only confirms your telephone call.\nYours sincerely"
+  },
+  {
+   "lang": "fr",
+   "kind": "partial credit",
+   "old": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 05/11/2026\nFacture n\u00b0 EV-2611-40317\nNum\u00e9ro de client : EV-55081\nMadame,\nle montant \u00e0 payer est de 118,40 EUR. Merci de payer avant le 15/12/2026.\nCordialement",
+   "new": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 20/11/2026\nNum\u00e9ro de client : EV-55081\nMadame,\nCorrection partielle : un avoir de 8,00 EUR est port\u00e9 sur la facture n\u00b0 EV-2611-40317 du 05/11/2026. Le solde reste \u00e0 payer.\nCordialement"
+  },
+  {
+   "lang": "fr",
+   "kind": "direct debit",
+   "old": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 05/11/2026\nFacture n\u00b0 EV-2611-40317\nNum\u00e9ro de client : EV-55081\nMadame,\nle montant \u00e0 payer est de 118,40 EUR. Merci de payer avant le 15/12/2026.\nCordialement",
+   "new": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 20/11/2026\nNum\u00e9ro de client : EV-55081\nMadame,\nVotre nouveau pr\u00e9l\u00e8vement remplace le paiement par ch\u00e8que de la facture n\u00b0 EV-2611-40317 du 05/11/2026.\nCordialement"
+  },
+  {
+   "lang": "es",
+   "kind": "bank account",
+   "old": "Aguas de Villaluz SA\nPlaza Mayor 4, Villaluz\nFecha: 05/11/2026\nFactura n.\u00ba AV-2611-40317\nN\u00famero de cliente: AV-55082\nEstimada se\u00f1ora:\nel importe a pagar es de 118,40 EUR. Le rogamos que pague antes del 15/12/2026.\nAtentamente",
+   "new": "Aguas de Villaluz SA\nPlaza Mayor 4, Villaluz\nFecha: 20/11/2026\nN\u00famero de cliente: AV-55082\nEstimada se\u00f1ora:\nNuestra nueva cuenta bancaria sustituye a la anterior. Pague en ella la factura n.\u00ba AV-2611-40317 del 05/11/2026.\nAtentamente"
+  },
+  {
+   "lang": "es",
+   "kind": "address",
+   "old": "Aguas de Villaluz SA\nPlaza Mayor 4, Villaluz\nFecha: 05/11/2026\nFactura n.\u00ba AV-2611-40317\nN\u00famero de cliente: AV-55082\nEstimada se\u00f1ora:\nel importe a pagar es de 118,40 EUR. Le rogamos que pague antes del 15/12/2026.\nAtentamente",
+   "new": "Aguas de Villaluz SA\nPlaza Mayor 4, Villaluz\nFecha: 20/11/2026\nN\u00famero de cliente: AV-55082\nEstimada se\u00f1ora:\nHemos corregido su direcci\u00f3n en la factura n.\u00ba AV-2611-40317 del 05/11/2026; la direcci\u00f3n corregida figura abajo.\nAtentamente"
+  },
+  {
+   "lang": "it",
+   "kind": "bank account",
+   "old": "Energia Montelago SpA\nPiazza Mercato 4, Montelago\nData: 05/11/2026\nFattura n. EM-2611-40317\nCodice cliente: EM-55083\nGentile signora,\nl'importo da pagare \u00e8 di 118,40 EUR. La preghiamo di pagare entro il 15/12/2026.\nCordiali saluti",
+   "new": "Energia Montelago SpA\nPiazza Mercato 4, Montelago\nData: 20/11/2026\nCodice cliente: EM-55083\nGentile signora,\nIl nuovo IBAN sostituisce il precedente. La fattura n. EM-2611-40317 del 05/11/2026 va pagata sul nuovo conto.\nCordiali saluti"
+  },
+  {
+   "lang": "it",
+   "kind": "instalments",
+   "old": "Energia Montelago SpA\nPiazza Mercato 4, Montelago\nData: 05/11/2026\nFattura n. EM-2611-40317\nCodice cliente: EM-55083\nGentile signora,\nl'importo da pagare \u00e8 di 118,40 EUR. La preghiamo di pagare entro il 15/12/2026.\nCordiali saluti",
+   "new": "Energia Montelago SpA\nPiazza Mercato 4, Montelago\nData: 20/11/2026\nCodice cliente: EM-55083\nGentile signora,\nIl piano di pagamento sostituisce la scadenza della fattura n. EM-2611-40317 del 05/11/2026: quattro rate da 29,60 EUR.\nCordiali saluti"
+  },
+  {
+   "lang": "tr",
+   "kind": "does not replace",
+   "old": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 05.11.2026\nFatura No: YE2026000040317\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\n\u00f6denecek tutar 1.184,40 TL. Son \u00f6deme tarihi 15.12.2026.\nSayg\u0131lar\u0131m\u0131zla",
+   "new": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 20.11.2026\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\nBu yaz\u0131, 05.11.2026 tarihli YE2026000040317 numaral\u0131 faturan\u0131n yerine ge\u00e7mez; yaln\u0131zca bilgi i\u00e7indir.\nSayg\u0131lar\u0131m\u0131zla"
+  },
+  {
+   "lang": "tr",
+   "kind": "address",
+   "old": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 05.11.2026\nFatura No: YE2026000040317\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\n\u00f6denecek tutar 1.184,40 TL. Son \u00f6deme tarihi 15.12.2026.\nSayg\u0131lar\u0131m\u0131zla",
+   "new": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 20.11.2026\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\nAdresiniz sistemimizde d\u00fczeltilmi\u015ftir. 05.11.2026 tarihli YE2026000040317 numaral\u0131 fatura i\u00e7in adres d\u00fczeltme i\u015flemi yap\u0131ld\u0131.\nSayg\u0131lar\u0131m\u0131zla"
+  },
+  {
+   "lang": "fa",
+   "kind": "address",
+   "old": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f1\u06f4\n\u0634\u0645\u0627\u0631\u0647 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628: AC-2026-40317\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u066c\u06f1\u06f8\u06f4\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644 \u0627\u0633\u062a. \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f4 \u0627\u0633\u062a.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645",
+   "new": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f2\u06f9\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0627\u0635\u0644\u0627\u062d\u06cc\u0647 \u0646\u0634\u0627\u0646\u06cc: \u0646\u0634\u0627\u0646\u06cc \u0634\u0645\u0627 \u062f\u0631 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628 \u0634\u0645\u0627\u0631\u0647 AC-2026-40317 \u0645\u0648\u0631\u062e \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f1\u06f4 \u0627\u0635\u0644\u0627\u062d \u0634\u062f.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645"
+  },
+  {
+   "lang": "fa",
+   "kind": "instalments",
+   "old": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f1\u06f4\n\u0634\u0645\u0627\u0631\u0647 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628: AC-2026-40317\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u066c\u06f1\u06f8\u06f4\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644 \u0627\u0633\u062a. \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f4 \u0627\u0633\u062a.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645",
+   "new": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f2\u06f9\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u062c\u062f\u0648\u0644 \u0627\u0642\u0633\u0627\u0637 \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628 \u0634\u0645\u0627\u0631\u0647 AC-2026-40317 \u0645\u06cc\u200c\u0634\u0648\u062f\u061b \u0645\u0628\u0644\u063a \u062a\u063a\u06cc\u06cc\u0631\u06cc \u0646\u0645\u06cc\u200c\u06a9\u0646\u062f.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645"
+  },
+  {
+   "lang": "ar",
+   "kind": "address",
+   "old": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0648\u0627\u062d\u0629\n\u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u0648\u0642 4\n\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 05/11/2026\n\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: MW-2026-40317\n\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u064a\u0644: MW-55086\n\u0627\u0644\u0633\u064a\u062f\u0629 \u0627\u0644\u0645\u062d\u062a\u0631\u0645\u0629\u060c\n\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0633\u062a\u062d\u0642 1,184.00 \u062f\u0631\u0647\u0645. \u064a\u0631\u062c\u0649 \u0627\u0644\u0633\u062f\u0627\u062f \u0642\u0628\u0644 15/12/2026.\n\u0645\u0639 \u0627\u0644\u062a\u062d\u064a\u0629",
+   "new": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0648\u0627\u062d\u0629\n\u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u0648\u0642 4\n\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 20/11/2026\n\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u064a\u0644: MW-55086\n\u0627\u0644\u0633\u064a\u062f\u0629 \u0627\u0644\u0645\u062d\u062a\u0631\u0645\u0629\u060c\n\u062a\u0635\u062d\u064a\u062d \u0627\u0644\u0639\u0646\u0648\u0627\u0646: \u062a\u0645 \u062a\u0635\u062d\u064a\u062d \u0639\u0646\u0648\u0627\u0646\u0643\u0645 \u0641\u064a \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0631\u0642\u0645 MW-2026-40317 \u0627\u0644\u0645\u0624\u0631\u062e\u0629 05/11/2026.\n\u0645\u0639 \u0627\u0644\u062a\u062d\u064a\u0629"
+  },
+  {
+   "lang": "ar",
+   "kind": "instalments",
+   "old": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0648\u0627\u062d\u0629\n\u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u0648\u0642 4\n\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 05/11/2026\n\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: MW-2026-40317\n\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u064a\u0644: MW-55086\n\u0627\u0644\u0633\u064a\u062f\u0629 \u0627\u0644\u0645\u062d\u062a\u0631\u0645\u0629\u060c\n\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0633\u062a\u062d\u0642 1,184.00 \u062f\u0631\u0647\u0645. \u064a\u0631\u062c\u0649 \u0627\u0644\u0633\u062f\u0627\u062f \u0642\u0628\u0644 15/12/2026.\n\u0645\u0639 \u0627\u0644\u062a\u062d\u064a\u0629",
+   "new": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0648\u0627\u062d\u0629\n\u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u0648\u0642 4\n\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 20/11/2026\n\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u064a\u0644: MW-55086\n\u0627\u0644\u0633\u064a\u062f\u0629 \u0627\u0644\u0645\u062d\u062a\u0631\u0645\u0629\u060c\n\u062e\u0637\u0629 \u0627\u0644\u062a\u0642\u0633\u064a\u0637 \u062a\u062d\u0644 \u0645\u062d\u0644 \u0645\u0648\u0639\u062f \u0633\u062f\u0627\u062f \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0631\u0642\u0645 MW-2026-40317 \u0627\u0644\u0645\u0624\u0631\u062e\u0629 05/11/2026\u060c \u0648\u0627\u0644\u0645\u0628\u0644\u063a \u0643\u0645\u0627 \u0647\u0648.\n\u0645\u0639 \u0627\u0644\u062a\u062d\u064a\u0629"
+  },
+  {
+   "lang": "zh",
+   "kind": "address",
+   "old": "\u6e05\u6cc9\u81ea\u6765\u6c34\u516c\u53f8\n\u5e02\u573a\u8def4\u53f7\n\u65e5\u671f\uff1a2026\u5e7411\u67085\u65e5\n\u53d1\u7968\u53f7\u7801\uff1aQQ-2026-40317\n\u5ba2\u6237\u7f16\u53f7\uff1aQQ-55087\n\u5c0a\u656c\u7684\u5ba2\u6237\uff1a\n\u5e94\u4ed8\u91d1\u989d\u4e3a118.40\u5143\uff0c\u8bf7\u4e8e2026\u5e7412\u670815\u65e5\u524d\u652f\u4ed8\u3002\n\u6b64\u81f4",
+   "new": "\u6e05\u6cc9\u81ea\u6765\u6c34\u516c\u53f8\n\u5e02\u573a\u8def4\u53f7\n\u65e5\u671f\uff1a2026\u5e7411\u670820\u65e5\n\u5ba2\u6237\u7f16\u53f7\uff1aQQ-55087\n\u5c0a\u656c\u7684\u5ba2\u6237\uff1a\n\u5730\u5740\u66f4\u6b63\uff1a\u53d1\u7968QQ-2026-40317\u4e0a\u7684\u5730\u5740\u5df2\u66f4\u6b63\uff0c\u5e94\u4ed8\u91d1\u989d\u4e0d\u53d8\u3002\n\u6b64\u81f4"
+  },
+  {
+   "lang": "zh",
+   "kind": "partial refund",
+   "old": "\u6e05\u6cc9\u81ea\u6765\u6c34\u516c\u53f8\n\u5e02\u573a\u8def4\u53f7\n\u65e5\u671f\uff1a2026\u5e7411\u67085\u65e5\n\u53d1\u7968\u53f7\u7801\uff1aQQ-2026-40317\n\u5ba2\u6237\u7f16\u53f7\uff1aQQ-55087\n\u5c0a\u656c\u7684\u5ba2\u6237\uff1a\n\u5e94\u4ed8\u91d1\u989d\u4e3a118.40\u5143\uff0c\u8bf7\u4e8e2026\u5e7412\u670815\u65e5\u524d\u652f\u4ed8\u3002\n\u6b64\u81f4",
+   "new": "\u6e05\u6cc9\u81ea\u6765\u6c34\u516c\u53f8\n\u5e02\u573a\u8def4\u53f7\n\u65e5\u671f\uff1a2026\u5e7411\u670820\u65e5\n\u5ba2\u6237\u7f16\u53f7\uff1aQQ-55087\n\u5c0a\u656c\u7684\u5ba2\u6237\uff1a\n\u66f4\u6b63\u901a\u77e5\uff1a\u53d1\u7968QQ-2026-40317\u9000\u8fd88.00\u5143\uff0c\u5176\u4f59\u91d1\u989d\u8bf7\u7167\u5e38\u652f\u4ed8\u3002\n\u6b64\u81f4"
+  },
+  {
+   "lang": "ja",
+   "kind": "address",
+   "old": "\u9752\u8449\u6c34\u9053\u682a\u5f0f\u4f1a\u793e\n\u5e02\u5834\u753a4\u756a\u5730\n\u767a\u884c\u65e5\uff1a2026\u5e7411\u67085\u65e5\n\u8acb\u6c42\u66f8\u756a\u53f7\uff1aAS-2026-40317\n\u304a\u5ba2\u69d8\u756a\u53f7\uff1aAS-55088\n\u304a\u5ba2\u69d8\u5404\u4f4d\n\u3054\u8acb\u6c42\u91d1\u984d\u306f11,840\u5186\u3067\u3059\u30022026\u5e7412\u670815\u65e5\u307e\u3067\u306b\u304a\u652f\u6255\u3044\u304f\u3060\u3055\u3044\u3002\n\u656c\u5177",
+   "new": "\u9752\u8449\u6c34\u9053\u682a\u5f0f\u4f1a\u793e\n\u5e02\u5834\u753a4\u756a\u5730\n\u767a\u884c\u65e5\uff1a2026\u5e7411\u670820\u65e5\n\u304a\u5ba2\u69d8\u756a\u53f7\uff1aAS-55088\n\u304a\u5ba2\u69d8\u5404\u4f4d\n\u4f4f\u6240\u306e\u8a02\u6b63\u7248\u3092\u304a\u9001\u308a\u3057\u307e\u3059\u3002\u8acb\u6c42\u66f8AS-2026-40317\u306e\u91d1\u984d\u306b\u5909\u66f4\u306f\u3042\u308a\u307e\u305b\u3093\u3002\n\u656c\u5177"
+  },
+  {
+   "lang": "ja",
+   "kind": "bank account",
+   "old": "\u9752\u8449\u6c34\u9053\u682a\u5f0f\u4f1a\u793e\n\u5e02\u5834\u753a4\u756a\u5730\n\u767a\u884c\u65e5\uff1a2026\u5e7411\u67085\u65e5\n\u8acb\u6c42\u66f8\u756a\u53f7\uff1aAS-2026-40317\n\u304a\u5ba2\u69d8\u756a\u53f7\uff1aAS-55088\n\u304a\u5ba2\u69d8\u5404\u4f4d\n\u3054\u8acb\u6c42\u91d1\u984d\u306f11,840\u5186\u3067\u3059\u30022026\u5e7412\u670815\u65e5\u307e\u3067\u306b\u304a\u652f\u6255\u3044\u304f\u3060\u3055\u3044\u3002\n\u656c\u5177",
+   "new": "\u9752\u8449\u6c34\u9053\u682a\u5f0f\u4f1a\u793e\n\u5e02\u5834\u753a4\u756a\u5730\n\u767a\u884c\u65e5\uff1a2026\u5e7411\u670820\u65e5\n\u304a\u5ba2\u69d8\u756a\u53f7\uff1aAS-55088\n\u304a\u5ba2\u69d8\u5404\u4f4d\n\u632f\u8fbc\u5148\u306e\u3054\u6848\u5185\u3092\u5dee\u3057\u66ff\u3048\u307e\u3059\u3002\u8acb\u6c42\u66f8AS-2026-40317\u306f\u65b0\u3057\u3044\u53e3\u5ea7\u3078\u304a\u652f\u6255\u3044\u304f\u3060\u3055\u3044\u3002\n\u656c\u5177"
+  }
+ ],
+ "corrections": [
+  {
+   "lang": "de",
+   "kind": "passive",
+   "old": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 05.11.2026\nRechnungsnummer: LW-2026-40317\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nwir berechnen Ihnen 118,40 Euro. Bitte \u00fcberweisen Sie den Betrag bis zum 15.12.2026.\nMit freundlichen Gr\u00fc\u00dfen",
+   "new": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 20.11.2026\nRechnungsnummer: LW-2026-40902\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nDie Rechnung LW-2026-40317 vom 05.11.2026 wird hiermit durch die vorliegende Rechnung ersetzt. Zu zahlen sind 98,40 Euro bis zum 20.12.2026.\nMit freundlichen Gr\u00fc\u00dfen"
+  },
+  {
+   "lang": "de",
+   "kind": "correction with right amount",
+   "old": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 05.11.2026\nRechnungsnummer: LW-2026-40317\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nwir berechnen Ihnen 118,40 Euro. Bitte \u00fcberweisen Sie den Betrag bis zum 15.12.2026.\nMit freundlichen Gr\u00fc\u00dfen",
+   "new": "Lindhof Wasser GmbH\nAm Markt 4, 49999 Birkenfelde\nDatum: 20.11.2026\nRechnungsnummer: LW-2026-40902\nKundennummer: LW-77120\nSehr geehrte Frau Morgenroth,\nKorrektur zur Rechnung LW-2026-40317: Richtig sind 98,40 Euro statt 118,40 Euro, zahlbar bis zum 20.12.2026.\nMit freundlichen Gr\u00fc\u00dfen"
+  },
+  {
+   "lang": "en",
+   "kind": "has been replaced",
+   "old": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 5 November 2026\nInvoice number: HV-2026-5081\nCustomer number: HV-30944\nDear Ms Morgenroth,\nthe amount due is \u00a3118.40. Please pay by 15 December 2026.\nYours sincerely",
+   "new": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 20 November 2026\nInvoice number: HV-2026-5902\nCustomer number: HV-30944\nDear Ms Morgenroth,\nInvoice HV-2026-5081 of 5 November 2026 has been replaced by this invoice. The amount due is \u00a398.40, payable by 20 December 2026.\nYours sincerely"
+  },
+  {
+   "lang": "en",
+   "kind": "revised bill",
+   "old": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 5 November 2026\nInvoice number: HV-2026-5081\nCustomer number: HV-30944\nDear Ms Morgenroth,\nthe amount due is \u00a3118.40. Please pay by 15 December 2026.\nYours sincerely",
+   "new": "Harrow Vale Dental\n4 Market Square, Westbridge\nDate: 20 November 2026\nInvoice number: HV-2026-5902\nCustomer number: HV-30944\nDear Ms Morgenroth,\nCorrected invoice. Please disregard invoice HV-2026-5081. The correct amount is \u00a398.40, payable by 20 December 2026.\nYours sincerely"
+  },
+  {
+   "lang": "fr",
+   "kind": "replaced by",
+   "old": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 05/11/2026\nFacture n\u00b0 EV-2611-40317\nNum\u00e9ro de client : EV-55081\nMadame,\nle montant \u00e0 payer est de 118,40 EUR. Merci de payer avant le 15/12/2026.\nCordialement",
+   "new": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 20/11/2026\nFacture n\u00b0 EV-2611-40902\nNum\u00e9ro de client : EV-55081\nMadame,\nLa facture n\u00b0 EV-2611-40317 du 05/11/2026 est remplac\u00e9e par la pr\u00e9sente facture. Montant \u00e0 payer : 98,40 EUR avant le 20/12/2026.\nCordialement"
+  },
+  {
+   "lang": "fr",
+   "kind": "title",
+   "old": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 05/11/2026\nFacture n\u00b0 EV-2611-40317\nNum\u00e9ro de client : EV-55081\nMadame,\nle montant \u00e0 payer est de 118,40 EUR. Merci de payer avant le 15/12/2026.\nCordialement",
+   "new": "\u00c9nergie du Valmont SA\n4 place du March\u00e9, 69000 Valmont\nDate : 20/11/2026\nFacture n\u00b0 EV-2611-40902\nNum\u00e9ro de client : EV-55081\nMadame,\nFacture rectificative de la facture n\u00b0 EV-2611-40317 du 05/11/2026. Montant \u00e0 payer : 98,40 EUR avant le 20/12/2026.\nCordialement"
+  },
+  {
+   "lang": "es",
+   "kind": "annuls and replaces",
+   "old": "Aguas de Villaluz SA\nPlaza Mayor 4, Villaluz\nFecha: 05/11/2026\nFactura n.\u00ba AV-2611-40317\nN\u00famero de cliente: AV-55082\nEstimada se\u00f1ora:\nel importe a pagar es de 118,40 EUR. Le rogamos que pague antes del 15/12/2026.\nAtentamente",
+   "new": "Aguas de Villaluz SA\nPlaza Mayor 4, Villaluz\nFecha: 20/11/2026\nFactura n.\u00ba AV-2611-40902\nN\u00famero de cliente: AV-55082\nEstimada se\u00f1ora:\nLa presente factura anula y sustituye a la factura n.\u00ba AV-2611-40317 del 05/11/2026. Importe a pagar: 98,40 EUR antes del 20/12/2026.\nAtentamente"
+  },
+  {
+   "lang": "it",
+   "kind": "replaced by",
+   "old": "Energia Montelago SpA\nPiazza Mercato 4, Montelago\nData: 05/11/2026\nFattura n. EM-2611-40317\nCodice cliente: EM-55083\nGentile signora,\nl'importo da pagare \u00e8 di 118,40 EUR. La preghiamo di pagare entro il 15/12/2026.\nCordiali saluti",
+   "new": "Energia Montelago SpA\nPiazza Mercato 4, Montelago\nData: 20/11/2026\nFattura n. EM-2611-40902\nCodice cliente: EM-55083\nGentile signora,\nLa fattura n. EM-2611-40317 del 05/11/2026 \u00e8 sostituita dalla presente. Importo da pagare: 98,40 EUR entro il 20/12/2026.\nCordiali saluti"
+  },
+  {
+   "lang": "tr",
+   "kind": "replaces",
+   "old": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 05.11.2026\nFatura No: YE2026000040317\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\n\u00f6denecek tutar 1.184,40 TL. Son \u00f6deme tarihi 15.12.2026.\nSayg\u0131lar\u0131m\u0131zla",
+   "new": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 20.11.2026\nFatura No: YE2026000040902\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\n\u0130\u015fbu fatura, 05.11.2026 tarihli YE2026000040317 numaral\u0131 faturan\u0131n yerine ge\u00e7er. \u00d6denecek tutar 984,40 TL, son \u00f6deme tarihi 20.12.2026.\nSayg\u0131lar\u0131m\u0131zla"
+  },
+  {
+   "lang": "tr",
+   "kind": "cancelled and corrected",
+   "old": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 05.11.2026\nFatura No: YE2026000040317\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\n\u00f6denecek tutar 1.184,40 TL. Son \u00f6deme tarihi 15.12.2026.\nSayg\u0131lar\u0131m\u0131zla",
+   "new": "Ye\u015filova Elektrik A\u015e\n\u00c7ar\u015f\u0131 Cad. 4, Ye\u015filova\nFatura Tarihi: 20.11.2026\nFatura No: YE2026000040902\nM\u00fc\u015fteri No: YE-55084\nSay\u0131n Morgenroth,\nD\u00fczeltilmi\u015f fatura: YE2026000040317 numaral\u0131 fatura iptal edilmi\u015ftir. \u00d6denecek tutar 984,40 TL, son \u00f6deme tarihi 20.12.2026.\nSayg\u0131lar\u0131m\u0131zla"
+  },
+  {
+   "lang": "fa",
+   "kind": "replaces",
+   "old": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f1\u06f4\n\u0634\u0645\u0627\u0631\u0647 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628: AC-2026-40317\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u066c\u06f1\u06f8\u06f4\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644 \u0627\u0633\u062a. \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f4 \u0627\u0633\u062a.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645",
+   "new": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f2\u06f9\n\u0634\u0645\u0627\u0631\u0647 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628: AC-2026-40902\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0627\u06cc\u0646 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628 \u062c\u0627\u06cc\u06af\u0632\u06cc\u0646 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628 \u0634\u0645\u0627\u0631\u0647 AC-2026-40317 \u0645\u0648\u0631\u062e \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f1\u06f4 \u0627\u0633\u062a. \u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a \u06f9\u06f8\u06f4\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644 \u062a\u0627 \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f9 \u0627\u0633\u062a.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645"
+  },
+  {
+   "lang": "fa",
+   "kind": "corrected bill",
+   "old": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f1\u06f4\n\u0634\u0645\u0627\u0631\u0647 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628: AC-2026-40317\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u066c\u06f1\u06f8\u06f4\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644 \u0627\u0633\u062a. \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f4 \u0627\u0633\u062a.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645",
+   "new": "\u0634\u0631\u06a9\u062a \u0622\u0628 \u0686\u0634\u0645\u0647\n\u062e\u06cc\u0627\u0628\u0627\u0646 \u0628\u0627\u0632\u0627\u0631\u060c \u067e\u0644\u0627\u06a9 \u06f4\n\u062a\u0627\u0631\u06cc\u062e: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f8/\u06f2\u06f9\n\u0634\u0645\u0627\u0631\u0647 \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628: AC-2026-40902\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: AC-55085\n\u0645\u0634\u062a\u0631\u06a9 \u06af\u0631\u0627\u0645\u06cc\u060c\n\u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628 \u0627\u0635\u0644\u0627\u062d\u200c\u0634\u062f\u0647: \u0635\u0648\u0631\u062a\u200c\u062d\u0633\u0627\u0628 \u0634\u0645\u0627\u0631\u0647 AC-2026-40317 \u0627\u0632 \u062f\u0631\u062c\u0647 \u0627\u0639\u062a\u0628\u0627\u0631 \u0633\u0627\u0642\u0637 \u0627\u0633\u062a. \u0645\u0628\u0644\u063a \u062f\u0631\u0633\u062a \u06f9\u06f8\u06f4\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644 \u0627\u0633\u062a.\n\u0628\u0627 \u0627\u062d\u062a\u0631\u0627\u0645"
+  },
+  {
+   "lang": "ar",
+   "kind": "replaces",
+   "old": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0648\u0627\u062d\u0629\n\u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u0648\u0642 4\n\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 05/11/2026\n\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: MW-2026-40317\n\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u064a\u0644: MW-55086\n\u0627\u0644\u0633\u064a\u062f\u0629 \u0627\u0644\u0645\u062d\u062a\u0631\u0645\u0629\u060c\n\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0633\u062a\u062d\u0642 1,184.00 \u062f\u0631\u0647\u0645. \u064a\u0631\u062c\u0649 \u0627\u0644\u0633\u062f\u0627\u062f \u0642\u0628\u0644 15/12/2026.\n\u0645\u0639 \u0627\u0644\u062a\u062d\u064a\u0629",
+   "new": "\u0634\u0631\u0643\u0629 \u0645\u064a\u0627\u0647 \u0627\u0644\u0648\u0627\u062d\u0629\n\u0634\u0627\u0631\u0639 \u0627\u0644\u0633\u0648\u0642 4\n\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: 20/11/2026\n\u0631\u0642\u0645 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629: MW-2026-40902\n\u0631\u0642\u0645 \u0627\u0644\u0639\u0645\u064a\u0644: MW-55086\n\u0627\u0644\u0633\u064a\u062f\u0629 \u0627\u0644\u0645\u062d\u062a\u0631\u0645\u0629\u060c\n\u0647\u0630\u0647 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u062a\u062d\u0644 \u0645\u062d\u0644 \u0627\u0644\u0641\u0627\u062a\u0648\u0631\u0629 \u0631\u0642\u0645 MW-2026-40317 \u0627\u0644\u0645\u0624\u0631\u062e\u0629 05/11/2026. \u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0633\u062a\u062d\u0642 984.00 \u062f\u0631\u0647\u0645 \u0642\u0628\u0644 20/12/2026.\n\u0645\u0639 \u0627\u0644\u062a\u062d\u064a\u0629"
+  },
+  {
+   "lang": "zh",
+   "kind": "corrected bill",
+   "old": "\u6e05\u6cc9\u81ea\u6765\u6c34\u516c\u53f8\n\u5e02\u573a\u8def4\u53f7\n\u65e5\u671f\uff1a2026\u5e7411\u67085\u65e5\n\u53d1\u7968\u53f7\u7801\uff1aQQ-2026-40317\n\u5ba2\u6237\u7f16\u53f7\uff1aQQ-55087\n\u5c0a\u656c\u7684\u5ba2\u6237\uff1a\n\u5e94\u4ed8\u91d1\u989d\u4e3a118.40\u5143\uff0c\u8bf7\u4e8e2026\u5e7412\u670815\u65e5\u524d\u652f\u4ed8\u3002\n\u6b64\u81f4",
+   "new": "\u6e05\u6cc9\u81ea\u6765\u6c34\u516c\u53f8\n\u5e02\u573a\u8def4\u53f7\n\u65e5\u671f\uff1a2026\u5e7411\u670820\u65e5\n\u53d1\u7968\u53f7\u7801\uff1aQQ-2026-40902\n\u5ba2\u6237\u7f16\u53f7\uff1aQQ-55087\n\u5c0a\u656c\u7684\u5ba2\u6237\uff1a\n\u66f4\u6b63\u540e\u7684\u53d1\u7968\uff1a\u672c\u53d1\u7968\u66ff\u4ee3\u539f\u53d1\u7968QQ-2026-40317\uff0c\u5e94\u4ed8\u91d1\u989d\u4e3a98.40\u5143\uff0c\u8bf7\u4e8e2026\u5e7412\u670820\u65e5\u524d\u652f\u4ed8\u3002\n\u6b64\u81f4"
+  },
+  {
+   "lang": "ja",
+   "kind": "corrected bill",
+   "old": "\u9752\u8449\u6c34\u9053\u682a\u5f0f\u4f1a\u793e\n\u5e02\u5834\u753a4\u756a\u5730\n\u767a\u884c\u65e5\uff1a2026\u5e7411\u67085\u65e5\n\u8acb\u6c42\u66f8\u756a\u53f7\uff1aAS-2026-40317\n\u304a\u5ba2\u69d8\u756a\u53f7\uff1aAS-55088\n\u304a\u5ba2\u69d8\u5404\u4f4d\n\u3054\u8acb\u6c42\u91d1\u984d\u306f11,840\u5186\u3067\u3059\u30022026\u5e7412\u670815\u65e5\u307e\u3067\u306b\u304a\u652f\u6255\u3044\u304f\u3060\u3055\u3044\u3002\n\u656c\u5177",
+   "new": "\u9752\u8449\u6c34\u9053\u682a\u5f0f\u4f1a\u793e\n\u5e02\u5834\u753a4\u756a\u5730\n\u767a\u884c\u65e5\uff1a2026\u5e7411\u670820\u65e5\n\u8acb\u6c42\u66f8\u756a\u53f7\uff1aAS-2026-40902\n\u304a\u5ba2\u69d8\u756a\u53f7\uff1aAS-55088\n\u304a\u5ba2\u69d8\u5404\u4f4d\n\u8acb\u6c42\u66f8\u306e\u8a02\u6b63\u7248\u3067\u3059\u3002\u8acb\u6c42\u66f8AS-2026-40317\u3068\u5dee\u3057\u66ff\u3048\u3066\u304f\u3060\u3055\u3044\u3002\u6b63\u3057\u3044\u3054\u8acb\u6c42\u91d1\u984d\u306f9,840\u5186\u3001\u304a\u652f\u6255\u671f\u9650\u306f2026\u5e7412\u670820\u65e5\u3067\u3059\u3002\n\u656c\u5177"
+  }
+ ]
+}
