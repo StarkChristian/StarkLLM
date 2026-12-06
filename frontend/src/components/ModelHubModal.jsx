@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { useToast } from './Toast';
 import ModelFitBadge from './ModelFitBadge';
+import WebTaskFitBadge from './WebTaskFitBadge';
+import { webTaskBridge } from '../utils/webTask';
+import { engineText } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
@@ -26,6 +29,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
   const [activeTab, setActiveTab] = useState('explore'); // 'installed' | 'explore'
   const [catalog, setCatalog] = useState([]);
   const [installedModels, setInstalledModels] = useState([]);
+  // how each installed model suits web tasks (desktop app only): { name: 'good' | 'limited' | 'unsuitable' | '' }
+  const [webTaskFits, setWebTaskFits] = useState({});
   const [loading, setLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState('All');
   const [customModelName, setCustomModelName] = useState('');
@@ -84,6 +89,15 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
     }
   }, [isOpen]);
 
+  const installedNames = installedModels.map((m) => m.name).join('\n');
+  useEffect(() => {
+    const bridge = webTaskBridge();
+    if (!isOpen || !installedNames || !bridge || typeof bridge.modelFits !== 'function') return undefined;
+    let live = true;
+    Promise.resolve().then(() => bridge.modelFits(installedNames.split('\n'))).then((r) => { if (live) setWebTaskFits((r && r.fits) || {}); }).catch(() => {});
+    return () => { live = false; };
+  }, [isOpen, installedNames]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && !pullingModel) {
@@ -113,7 +127,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       });
 
       if (!response.ok) {
-        throw new Error(`Failed to initiate pull: ${response.statusText}`);
+        const refused = response.status === 403 ? await response.json().catch(() => null) : null;
+        throw new Error((refused && engineText(refused.detail)) || `Failed to initiate pull: ${response.statusText}`);
       }
 
       const reader = response.body.getReader();
@@ -183,7 +198,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
         await loadData();
       } else {
         const err = await res.json();
-        toast.error(t('Delete failed: {error}', { error: err.detail || t('Unknown error') }));
+        toast.error(t('Delete failed: {error}', { error: engineText(err.detail) || t('Unknown error') }));
       }
     } catch (err) {
       console.error('Delete failed:', err);
@@ -466,6 +481,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
                             )}
                           </div>
                           <ModelFitBadge fit={m.fit} />
+                          <WebTaskFitBadge fit={webTaskFits[m.name]} />
                           <div style={{ height: 12 }} />
                         </div>
 

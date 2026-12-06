@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
+from app.core.text_cache import TextCache
 from app.db.session import get_db
 from app.db import models
 from app.api.auth import get_current_user
@@ -329,7 +330,7 @@ def _still_owed(item: dict, d: dict, written) -> bool:
             and not is_debit(d.get("text")))
 
 
-_DATES_CACHE: dict = {}
+_DATES = TextCache()
 
 
 def _dates_cached(text: str, order_hint=None, written=None, reference=None):
@@ -338,16 +339,10 @@ def _dates_cached(text: str, order_hint=None, written=None, reference=None):
     letter was written (ISO, from its first page), so page 2 also leaves out what happened before the letter. reference:
     the day a date without a year is counted from (dates_service.letter_dates)."""
     from app.services.dates_service import find_dates
-    import hashlib
     from datetime import date
     # a date without a year ("bis zum 15.12.") is read relative to today only when nothing else is known
-    key = (str(reference or date.today()) + str(order_hint) + str(written)
-           + hashlib.sha1(text.encode("utf-8", "ignore")).hexdigest())
-    if key not in _DATES_CACHE:
-        if len(_DATES_CACHE) > 20000:
-            _DATES_CACHE.clear()
-        _DATES_CACHE[key] = find_dates(text, reference, order_hint, written)
-    return _DATES_CACHE[key]
+    return _DATES.get(text, lambda: find_dates(text, reference, order_hint, written),
+                      also=f"{reference or date.today()}|{order_hint}|{written}")
 
 
 def date_choices(db, user_id: int) -> dict:

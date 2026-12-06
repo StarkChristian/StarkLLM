@@ -16,8 +16,13 @@
 // Limits (review of 23 Nov 2026): everything is counted per PC; a phone of an unknown or offline PC is refused before
 // any state is made; registrations, unauthenticated connections and buffered bytes have caps; a PC record is dropped
 // when nothing uses it; errors in a handler never stop the relay.
+// Registrations are counted per address, so one caller cannot use up what everybody needs. A new id is kept for good
+// once its PC has come back later or stayed connected (confirmed); until then it is forgotten after a day. A PC whose
+// id was forgotten registers it again by itself: the id and the secret are the PC's own.
+// Close codes a PC sees: 4403 another PC has this id (or a wrong secret), 4430 try again later (a limit was reached).
 'use strict';
 const http = require('http');
+const net = require('net');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -35,9 +40,13 @@ const LIMITS = {
   maxFrame: 1024 * 1024,     // bytes per WebSocket message
   maxBuffered: 8 * 1024 * 1024, // bytes waiting for a slow receiver before the stream is closed
   bytesPerMinute: 200 * 1024 * 1024, // per PC, both directions together
-  registrationsPerMinute: 30,  // new PC ids, for all callers together
+  registrationsPerAddress: 5,  // new PC ids per minute from one address
+  registrationsPerMinute: 300, // new PC ids per minute, for all callers together
   maxPcs: 100000,            // registered PC ids
+  unconfirmedMs: 24 * 3600 * 1000, // a new id whose PC never came back is forgotten after this
+  confirmMs: 10 * 60 * 1000, // a PC that comes back or is still connected after this confirms its id
   authPending: 500,          // connections that have not shown their secret yet
+  authPendingPerAddress: 20, // ... from one address
 };
 
 function hash(s) {
@@ -50,7 +59,62 @@ function sameHash(a, b) {
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
-function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, now = () => Date.now(), heartbeatMs = 30000 } = {}) {
+// Who is calling. Behind a proxy the address is in a header the proxy sets. It is read only from a proxy that is named:
+//   RELAY_PROXIES        addresses the proxy connects from, comma separated (192.0.2.7, 172.18.0.0/16, fd00::/8); without
+//                        it: loopback (a tunnel on this PC)
+//   RELAY_CLIENT_HEADER  the header it sets; without it: cf-connecting-ip (Cloudflare tunnel). x-forwarded-for: its last
+//                        entry. "none": no proxy, always the address of the connection
+// A setting that cannot be read stops the relay with a message.
+const LOOPBACK = '127.0.0.1,::1';
+
+// "192.0.2.7:80", "[2001:db8::1]:443", "::ffff:192.0.2.7" -> the bare address, or ''
+function bareAddress(text) {
+  let a = String(text || '').trim().toLowerCase();
+  const m = /^\[([^\]]+)\](:\d{1,5})?$/.exec(a) || /^(\d+\.\d+\.\d+\.\d+)(:\d{1,5})?$/.exec(a);
+  if (m) a = m[1];
+  if (!net.isIP(a) || a.includes('%')) return '';
+  if (net.isIP(a) === 4) return a;
+  // one form for each IPv6 address; an IPv4 address inside one ("::ffff:192.0.2.7", "::ffff:c000:207") is that address
+  const six = new URL(`http://[${a}]/`).hostname.slice(1, -1);
+  const m4 = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(six);
+  if (!m4) return six;
+  const [hi, lo] = [parseInt(m4[1], 16), parseInt(m4[2], 16)];
+  return [hi >> 8, hi & 255, lo >> 8, lo & 255].join('.');
+}
+
+function proxySettings(env = process.env) {
+  const proxies = new net.BlockList();
+  const items = String(env.RELAY_PROXIES || LOOPBACK).split(',').map((x) => x.trim()).filter(Boolean);
+  if (!items.length) throw new Error(`RELAY_PROXIES: "${env.RELAY_PROXIES}" names no address`);
+  for (const item of items) {
+    const [head, bits, more] = item.split('/');
+    const a = bareAddress(head);
+    const family = net.isIP(a) === 6 ? 'ipv6' : 'ipv4';
+    const max = family === 'ipv6' ? 128 : 32;
+    if (!a || more !== undefined || (bits !== undefined && (!/^\d{1,3}$/.test(bits) || Number(bits) > max || Number(bits) === 0))) {
+      throw new Error(`RELAY_PROXIES: "${item}" is not an address (192.0.2.7) or a network (172.18.0.0/16)`);
+    }
+    if (bits === undefined) proxies.addAddress(a, family); else proxies.addSubnet(a, Number(bits), family);
+  }
+  const header = String(env.RELAY_CLIENT_HEADER || 'cf-connecting-ip').trim().toLowerCase();
+  if (!/^[a-z0-9-]{1,64}$/.test(header)) throw new Error(`RELAY_CLIENT_HEADER: "${header}" is not the name of a header`);
+  return { isProxy: (a) => net.isIP(a) !== 0 && proxies.check(a, net.isIP(a) === 6 ? 'ipv6' : 'ipv4'), header };
+}
+
+// IPv6: one home is a /64.
+function addressOf(req, settings = proxySettings()) {
+  const peer = String(req.socket.remoteAddress || '');
+  let a = bareAddress(peer) || peer.toLowerCase();
+  if (settings.header !== 'none' && settings.isProxy(a)) a = bareAddress(String(req.headers[settings.header] || '').split(',').pop()) || a;
+  if (!a.includes(':')) return a;
+  const [head, tail] = a.toLowerCase().split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const full = a.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
+}
+
+function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, now = () => Date.now(), heartbeatMs = 30000, sweepMs = 10 * 60 * 1000, proxy = proxySettings() } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
   const keysPath = path.join(dataDir, 'pcs.json');
   let keys = {};
@@ -66,8 +130,9 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
 
   const pcs = new Map();      // id -> { control, streams: Map(sid -> stream), waiting: Set(sid), opened: [times], bytes, minute }
   const waiting = new Map();  // sid -> { id, phone, timer }
-  let registrations = [];
+  let registrations = [];     // { t, address } of the last minute
   let authPending = 0;
+  const pendingOf = new Map(); // address -> connections that have not shown their secret yet
 
   function pcOf(id) {
     let p = pcs.get(id);
@@ -79,18 +144,50 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     if (p && !p.control && p.streams.size === 0 && p.waiting.size === 0) pcs.delete(id);
   }
 
-  // the PC's secret: the first one registers the id (within the caps), later ones must match
-  function pcAllowed(id, secret) {
-    if (!ID.test(id || '') || !SECRET.test(secret || '')) return false;
+  // the PC's secret: the first one registers the id (within the caps), later ones must match.
+  // Returns 0 (allowed) or the close code: 4403 not this PC's id, 4430 a limit was reached, try again later.
+  function refusal(id, secret, address, mayRegister) {
+    if (!ID.test(id || '') || !SECRET.test(secret || '')) return 4403;
     const h = hash(secret);
-    if (keys[id]) return sameHash(keys[id].key, h);
     const t = now();
-    registrations = registrations.filter((x) => t - x < 60000);
-    if (registrations.length >= LIMITS.registrationsPerMinute || Object.keys(keys).length >= LIMITS.maxPcs) return false;
-    registrations.push(t);
-    keys[id] = { key: h, since: new Date(t).toISOString() };
+    if (keys[id]) {
+      if (!sameHash(keys[id].key, h)) return 4403;
+      confirm(id, t);
+      return 0;
+    }
+    if (!mayRegister) return 4403;
+    registrations = registrations.filter((x) => t - x.t < 60000);
+    if (registrations.length >= LIMITS.registrationsPerMinute
+        || registrations.filter((x) => x.address === address).length >= LIMITS.registrationsPerAddress) return 4430;
+    if (Object.keys(keys).length >= LIMITS.maxPcs) {
+      forgetUnconfirmed();
+      if (Object.keys(keys).length >= LIMITS.maxPcs) return 4430;
+    }
+    registrations.push({ t, address });
+    keys[id] = { key: h, since: new Date(t).toISOString(), unconfirmed: true };
     saveKeys();
-    return true;
+    return 0;
+  }
+
+  // an id registered before 1.1.0 has no mark: it counts as confirmed
+  function confirm(id, t) {
+    const k = keys[id];
+    if (!k || !k.unconfirmed || t - Date.parse(k.since) < LIMITS.confirmMs) return;
+    delete k.unconfirmed;
+    saveKeys();
+  }
+
+  function forgetUnconfirmed() {
+    const t = now();
+    let gone = 0;
+    for (const [id, k] of Object.entries(keys)) {
+      if (!k.unconfirmed) continue;
+      const p = pcs.get(id);
+      if (p && p.control) { confirm(id, t); continue; }
+      if (t - Date.parse(k.since) > LIMITS.unconfirmedMs) { delete keys[id]; gone += 1; }
+    }
+    if (gone) { saveKeys(); log(`${gone} unconfirmed id(s) forgotten`); }
+    return gone;
   }
 
   function count(p, n) {
@@ -154,7 +251,11 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     }
   }, heartbeatMs);
   beat.unref();
-  server.on('close', () => clearInterval(beat));
+  const sweep = setInterval(() => {
+    try { forgetUnconfirmed(); } catch (e) { log(`sweep failed: ${e.message}`); }
+  }, sweepMs);
+  sweep.unref();
+  server.on('close', () => { clearInterval(beat); clearInterval(sweep); });
 
   function handleUpgrade(req, socket, head) {
     let url;
@@ -164,13 +265,23 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     if (!ID.test(id)) return reject('400 Bad Request');
 
     if (url.pathname === '/v1/pc' || url.pathname === '/v1/pc-stream') {
-      if (authPending >= LIMITS.authPending) return reject('503 Service Unavailable');
+      const address = addressOf(req, proxy);
+      const pending = pendingOf.get(address) || 0;
+      if (authPending >= LIMITS.authPending || pending >= LIMITS.authPendingPerAddress) return reject('503 Service Unavailable');
       authPending += 1;
+      pendingOf.set(address, pending + 1);
+      let counted = true;
+      const done = () => {
+        if (!counted) return;
+        counted = false;
+        authPending -= 1;
+        const n = (pendingOf.get(address) || 1) - 1;
+        if (n > 0) pendingOf.set(address, n); else pendingOf.delete(address);
+      };
+      socket.once('close', done);   // also when the upgrade itself fails
       // the PC shows its secret in its first message (WebSocket clients cannot always send headers)
       return wss.handleUpgrade(req, socket, head, (ws) => {
         wss.emit('connection', ws, req); // the heartbeat watches it (noServer mode does not emit this by itself)
-        let counted = true;
-        const done = () => { if (counted) { counted = false; authPending -= 1; } };
         const timer = setTimeout(() => { done(); ws.close(4401); }, 5000);
         ws.on('close', done);
         ws.once('message', (data, binary) => {
@@ -179,7 +290,9 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
           try {
             let m = null;
             try { m = binary ? null : JSON.parse(String(data)); } catch (e) { m = null; }
-            if (!m || m.type !== 'auth' || !pcAllowed(id, m.key)) return ws.close(4403);
+            if (!m || m.type !== 'auth') return ws.close(4403);
+            const code = refusal(id, m.key, address, url.pathname === '/v1/pc');
+            if (code) return ws.close(code);
             return pcConnected(ws, url, id);
           } catch (e) {
             log(`auth failed: ${e.message}`);
@@ -242,13 +355,19 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     }
   });
 
-  return { server, stats: () => ({ pcs: [...pcs.values()].filter((p) => p.control).length, records: pcs.size, waiting: waiting.size, streams: [...pcs.values()].reduce((n, p) => n + p.streams.size, 0) }) };
+  return { server, forgetUnconfirmed, stats: () => ({ ids: Object.keys(keys).length, pcs: [...pcs.values()].filter((p) => p.control).length, records: pcs.size, waiting: waiting.size, streams: [...pcs.values()].reduce((n, p) => n + p.streams.size, 0) }) };
 }
 
 if (require.main === module) {
   const port = Number(process.env.PORT || 8787);
   const host = process.env.HOST || '127.0.0.1';
-  const { server } = createRelay({ dataDir: process.env.RELAY_DATA || path.join(__dirname, 'data'), log: (m) => console.log(new Date().toISOString(), m) });
+  let server;
+  try {
+    ({ server } = createRelay({ dataDir: process.env.RELAY_DATA || path.join(__dirname, 'data'), log: (m) => console.log(new Date().toISOString(), m) }));
+  } catch (e) {
+    console.error(new Date().toISOString(), 'relay not started:', e.message);
+    process.exit(1);
+  }
   // a port that is taken ends the process (it must not stay alive without listening)
   server.on('error', (e) => { console.error(new Date().toISOString(), 'relay not started:', e.message); process.exit(1); });
   server.listen(port, host, () => console.log(`StarkLLM relay on ${host}:${port}`));
@@ -256,4 +375,4 @@ if (require.main === module) {
   process.on('uncaughtException', (e) => console.error(new Date().toISOString(), 'uncaught', e && e.message));
 }
 
-module.exports = { createRelay, LIMITS };
+module.exports = { createRelay, LIMITS, addressOf, proxySettings };

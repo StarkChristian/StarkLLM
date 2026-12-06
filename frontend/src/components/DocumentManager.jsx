@@ -16,6 +16,8 @@ import { useToast } from './Toast';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { t } from '../i18n';
+import { indexingError } from '../utils/indexingError';
+import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
 
 /* --- Formatting Helpers --- */
@@ -182,7 +184,7 @@ export default function DocumentManager({
         setActiveConnector(null);
       } else {
         const err = await res.json();
-        toast.error(t('Import failed: {error}', { error: err.detail || t('Could not fetch URL') }));
+        toast.error(t('Import failed: {error}', { error: engineText(err.detail) || t('Could not fetch URL') }));
       }
     } catch (err) {
       console.error("Error ingesting URL:", err);
@@ -909,7 +911,7 @@ export default function DocumentManager({
                     color: '#ef4444',
                     marginBottom: 12,
                   }}>
-                    <strong>{t('Indexing error:')}</strong> {selectedDoc.error_message}
+                    <strong>{t('Indexing error:')}</strong> {indexingError(selectedDoc.error_message)}
                   </div>
                 )}
 

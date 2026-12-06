@@ -2,6 +2,7 @@ import requests
 import json
 import logging
 import re
+import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
@@ -31,6 +32,20 @@ def cloud_host(provider: str, base_url: str = None):
     except ValueError:
         pass
     return host
+
+def on_this_pc(base_url: str) -> bool:
+    """The address is this PC itself: not another device of the local network, and not the internet. For what must never
+    leave the PC (the second reader); a chat may use an Ollama on another device the user configured."""
+    import ipaddress
+    from urllib.parse import urlparse
+    host = (urlparse(base_url or "").hostname or "").lower()
+    if host in ("localhost", "host.docker.internal", "ollama") or host.endswith(".localhost"):  # "ollama": a container beside it
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
 
 logger = logging.getLogger(__name__)
 
@@ -159,6 +174,14 @@ RECOMMENDED_MODELS = [
     }
 ]
 
+# the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
+SMALL_MODEL = "qwen3:4b"
+
+
+class CloudRefused(Exception):
+    """What must stay on this PC was about to be given to a model that does not run on it."""
+
+
 class ModelNotFoundError(Exception):
     """The requested model is not installed in Ollama."""
 
@@ -172,11 +195,11 @@ def describe_indexing_error(e: Exception) -> str:
     if isinstance(e, requests.exceptions.HTTPError) and getattr(e.response, "status_code", None) == 404:
         return "The embedding model is not installed in Ollama. Run 'ollama pull nomic-embed-text', then upload the file again."
     text = str(e)
-    # PyMuPDF on a file that is not what its name says (N39: a text file renamed to .pdf showed
+    # a file that is not what its name says (N39: a text file renamed to .pdf showed
     # "Failed to open file 'data/uploads\426583b5_fake-night.pdf' as type pdf.")
     opened = re.search(r"Failed to open file .* as type (\w+)", text)
-    if opened or type(e).__name__ in ("FileDataError", "EmptyFileError"):
-        kind = opened.group(1).lower() if opened else "pdf"
+    if opened:
+        kind = opened.group(1).lower()
         return (f"This file could not be opened as {kind.upper()}: it may be damaged, or another kind of file that was "
                 f"renamed to .{kind}.")
     # the engine's own upload paths mean nothing to the user ("data/uploads/426583b5_letter.pdf" → "letter.pdf")
@@ -315,8 +338,9 @@ def _ollama_error_text(response) -> str:
 def explain_ollama_error(model: str, detail: str, status: int | None = None) -> LLMBackendError:
     if _OUT_OF_MEMORY.search(detail or ""):
         return LLMBackendError(
-            f"Not enough free memory to run model '{model}'. Close other programs, or choose a smaller model "
-            f"(for example run 'ollama pull qwen2.5:3b' and select it in the chat), then try again.",
+            f"Not enough free memory to run model '{model}'. Close other programs, or choose a smaller model"
+            + (f" (for example run 'ollama pull {SMALL_MODEL}' and select it in the chat)" if model != SMALL_MODEL else "")
+            + ", then try again.",
             "out_of_memory", 503,
         )
     where = f" (HTTP {status})" if status else ""
@@ -324,6 +348,9 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
 
 
 def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLMBackendError | None:
+    if isinstance(e, netguard.CloudModelOnPhone):
+        return LLMBackendError(f"Model '{model}' runs online, not on your PC. Questions from the phone are answered only by "
+                               f"models on the PC. Choose another model.", "cloud_on_phone", 403)
     if isinstance(e, netguard.OfflineBlocked):
         return LLMBackendError(f"StarkLLM is fully offline, so model '{model}' (which runs online) cannot be used. Turn off the "
                                f"fully offline switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
@@ -355,6 +382,12 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     return LLMBackendError("The service could not answer" + (f" (HTTP {status})" if status else "") + ".", "server_error", 502)
 
 
+def registry_of(model_name: str) -> str:
+    """The host a model is downloaded from: a name can start with one ("hf.co/user/model"), else Ollama's own."""
+    first, slash, _rest = str(model_name or "").strip().removeprefix("https://").removeprefix("http://").partition("/")
+    return first.lower() if slash and ("." in first or ":" in first or first.lower() == "localhost") else "registry.ollama.ai"
+
+
 class LLMService:
     def __init__(self):
         self.base_url = settings.OLLAMA_BASE_URL
@@ -365,6 +398,8 @@ class LLMService:
             response = netguard.get(url, feature="ollama", timeout=10)
             response.raise_for_status()
             models = response.json().get("models", [])
+            if netguard.is_phone_request():   # a phone is offered only models that run on this PC
+                models = [m for m in models if not (netguard.is_cloud_model(m["name"]) or netguard._remote_of(m))]
             return [m["name"] for m in models]
         except Exception as e:
             logger.error(f"Error fetching Ollama models: {e}")
@@ -402,7 +437,7 @@ class LLMService:
         url = f"{self.base_url}/api/pull"
         payload = {"name": model_name, "stream": True}
         try:
-            with netguard.post(url, feature="model_download", via="registry.ollama.ai", json=payload, stream=True, timeout=1800) as response:
+            with netguard.post(url, feature="model_download", via=registry_of(model_name), json=payload, stream=True, timeout=1800) as response:
                 response.raise_for_status()
                 for line in response.iter_lines():
                     if line:
@@ -457,8 +492,8 @@ class LLMService:
         # Default: Local Ollama
         try:
             netguard.check_model(model)  # a ":cloud" model leaves this PC: it obeys the offline switch and is logged
-        except netguard.OfflineBlocked as e:
-            raise _transport_error(model, e)
+        except (netguard.OfflineBlocked, netguard.ModelHostUnknown) as e:
+            raise _transport_error(model, e) from e
         url = f"{self.base_url}/api/chat"
         payload = {
             "model": model,
@@ -501,6 +536,43 @@ class LLMService:
                 if friendly:
                     raise friendly from e
                 raise
+
+    def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
+        """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
+        model, or an Ollama address that is not this PC, is refused before anything is sent. The answer is
+        streamed so that it can be given up: when cancelled() says so (the user asks a question in the chat) the
+        connection is closed and Ollama stops. Raises Cancelled, TimeoutError, or the errors of generate_chat."""
+        from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
+        if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
+            raise CloudRefused(f"'{model}' does not run on this PC.")
+        size = max(context_window(messages, ANSWER_TOKENS), _context_used.get(model, 0))
+        _context_used[model] = size
+        payload = ollama_payload(model, messages, schema, size, stream=True)
+        until = time.monotonic() + timeout
+        out = []
+        try:
+            with netguard.post(f"{self.base_url}/api/chat", feature="ollama", json=payload, stream=True,
+                               timeout=(10, max(1, timeout))) as response:
+                if response.status_code == 404:
+                    raise ModelNotFoundError(f"Model '{model}' not found in Ollama.")
+                if response.status_code >= 400:
+                    raise explain_ollama_error(model, _ollama_error_text(response), response.status_code)
+                for line in response.iter_lines():
+                    if cancelled is not None and cancelled():
+                        raise Cancelled()
+                    if time.monotonic() > until:
+                        raise TimeoutError("the model took too long")
+                    if not line:
+                        continue
+                    data = json.loads(line)
+                    if data.get("error"):
+                        raise explain_ollama_error(model, str(data["error"])[:300])
+                    out.append((data.get("message") or {}).get("content") or "")
+                    if data.get("done"):
+                        break
+        except requests.exceptions.Timeout as e:
+            raise TimeoutError("the model took too long") from e
+        return "".join(out)
 
     def _stream_openai_compatible(
         self,
@@ -626,7 +698,14 @@ class LLMService:
                 raise friendly from e
             raise
 
+    @staticmethod
+    def _check_embedding_model(model: str) -> None:
+        # where it matters (netguard.model_host) the embedding model runs on this PC too
+        if netguard.is_phone_request() or netguard.is_offline():
+            netguard.check_model(model)
+
     def generate_embeddings(self, model: str, prompt: str, timeout=None) -> list[float]:
+        self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
         payload = {
             "model": model,
@@ -643,6 +722,7 @@ class LLMService:
     def generate_embeddings_batch(self, model: str, prompts: List[str]) -> List[List[float]]:
         """Embeddings of many passages, EMBED_BATCH per request (N27: a whole book went to Ollama in one request; in
         the MSI test of 17 Nov 2026 it answered 400 twice and every passage of the book was then embedded alone)."""
+        self._check_embedding_model(model)
         out: List[List[float]] = []
         for i in range(0, len(prompts), EMBED_BATCH):
             out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH]))

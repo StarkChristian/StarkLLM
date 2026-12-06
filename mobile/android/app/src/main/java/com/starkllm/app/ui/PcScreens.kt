@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.testTag
@@ -77,6 +78,9 @@ import com.starkllm.app.AppViewModel
 import com.starkllm.app.BuildConfig
 import com.starkllm.app.R
 import com.starkllm.app.UiState
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.RadioButton
+import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.Deadline
 
 // ---- deadlines
@@ -103,7 +107,7 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                 groups.forEach { (label, list) ->
                     item(key = "h$label") { SectionLabel(stringResource(label)) }
-                    items(list, key = { it.key }) { d -> DeadlineCard(d, state.canSend) { vm.setDone(d, !d.done) } }
+                    items(list, key = { it.key }) { d -> DeadlineCard(d, state.calendar, state.canSend) { vm.setDone(d, !d.done) } }
                 }
                 item { Text(stringResource(R.string.deadlines_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(20.dp)) }
@@ -114,9 +118,9 @@ internal fun DeadlinesScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DeadlineCard(d: Deadline, canChange: Boolean, onToggle: () -> Unit) {
+private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boolean, onToggle: () -> Unit) {
     val context = LocalContext.current
-    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale) { Dates.deadline(d.date, locale) } }
+    val date = LocalConfiguration.current.locales[0].let { locale -> remember(d.date, locale, calendar) { Dates.deadline(d.date, locale, calendar) } }
     val color = stateColor(d)
     Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
         Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.Top) {
@@ -194,10 +198,11 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
             }
             InfoRow(StarkIcons.Chip, stringResource(R.string.ai_model),
                 state.engine?.textModel?.let { m -> listOfNotNull(m.name, statusWord(m.status)).joinToString(" · ") } ?: stringResource(R.string.loading))
+            val locale = LocalConfiguration.current.locales[0]
             pc?.backup?.let { b ->
                 val text = if (!b.enabled) stringResource(R.string.backup_off) else listOfNotNull(
-                    b.lastSuccess?.let { stringResource(R.string.backup_last, relative(it)) },
-                    b.nextDue?.let { stringResource(R.string.backup_next, relative(it)) },
+                    b.lastSuccess?.let { stringResource(R.string.backup_last, relative(it, locale, state.calendar)) },
+                    b.nextDue?.let { stringResource(R.string.backup_next, relative(it, locale, state.calendar)) },
                     b.lastError?.let { stringResource(R.string.backup_error) },
                 ).joinToString(" · ").ifEmpty { stringResource(R.string.backup_on) }
                 InfoRow(StarkIcons.Backup, stringResource(R.string.backup), text)
@@ -213,7 +218,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     onClick = { confirmPerson(activity, confirmTitle, activity.getString(R.string.action_backup)) { vm.runAction("backup-now") } },
                     enabled = state.actionRunning == null,
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     if (state.actionRunning == "backup-now") CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                     else Icon(StarkIcons.Backup, null, Modifier.size(18.dp))
@@ -223,7 +228,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     onClick = { confirmOffline = true },
                     enabled = state.actionRunning == null,
                     shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Icon(StarkIcons.CloudOff, null, Modifier.size(18.dp))
                     Text(stringResource(R.string.action_offline), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
@@ -239,7 +244,7 @@ internal fun ThisPcScreen(state: UiState, vm: AppViewModel, activity: FragmentAc
                     if (l.id == link?.id) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            OutlinedButton(onClick = vm::addPc, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            OutlinedButton(onClick = vm::addPc, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Icon(Icons.Filled.Add, null, Modifier.size(18.dp))
                 Text(stringResource(R.string.add_pc), Modifier.padding(start = 8.dp))
             }
@@ -287,8 +292,11 @@ private fun statusWord(status: String) = when (status) {
     else -> stringResource(R.string.status_not_ready)
 }
 
-private fun relative(millis: Long): String =
-    DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+/** "3 days ago"; from a week on the system would write a date of its own, so the app's dates take over */
+private fun relative(millis: Long, locale: java.util.Locale, calendar: CalendarChoice): String =
+    if (kotlin.math.abs(System.currentTimeMillis() - millis) >= DateUtils.WEEK_IN_MILLIS)
+        Dates.show(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate(), locale, calendar)
+    else DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
         .replaceFirstChar { it.lowercase() }   // inside a sentence ("zuletzt vor 3 Tagen", not "Vor")
 
 @Composable
@@ -327,11 +335,12 @@ internal fun SettingsScreen(state: UiState, vm: AppViewModel, activity: Fragment
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(stringResource(R.string.appearance), start = 4.dp)
             ThemePicker(state.theme, vm::setTheme)
+            SectionLabel(stringResource(R.string.calendar), start = 4.dp)
+            CalendarPicker(state.calendar, vm::setCalendar)
             SectionLabel(stringResource(R.string.nav_settings), start = 4.dp)
             SettingSwitch(Icons.Filled.Lock, lockTitle, stringResource(if (canLock) R.string.app_lock_hint else R.string.app_lock_unavailable),
                 state.appLock, enabled = canLock) { on ->
-                // turning it on is confirmed once, so nobody is locked out by a sensor that does not work
-                if (on) confirmPerson(activity, lockTitle, null) { vm.setAppLock(true) } else vm.setAppLock(false)
+                vm.changeAppLock(on) { ok -> confirmPerson(activity, lockTitle, null, ok) }
             }
             SettingSwitch(Icons.Filled.Notifications, stringResource(R.string.reminders), stringResource(R.string.reminders_hint), state.reminders) { on ->
                 if (on && Build.VERSION.SDK_INT >= 33 &&
@@ -373,6 +382,38 @@ private fun SettingSwitch(icon: ImageVector, title: String, hint: String, checke
             Switch(checked = checked, onCheckedChange = null, enabled = enabled)
         }
     }
+}
+
+// ---- the calendar of the dates
+
+private val CALENDAR_NAMES = mapOf(
+    CalendarChoice.AUTO to R.string.calendar_auto, CalendarChoice.GREGORY to R.string.calendar_gregory,
+    CalendarChoice.PERSIAN to R.string.calendar_persian, CalendarChoice.ISLAMIC to R.string.calendar_islamic,
+)
+
+/** The four calendars as one group of choices, each with today as its example */
+@Composable
+private fun CalendarPicker(selected: CalendarChoice, onSelect: (CalendarChoice) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    val today = java.time.LocalDate.now()
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(vertical = 4.dp).selectableGroup()) {
+            CalendarChoice.entries.forEach { choice ->
+                Row(Modifier.fillMaxWidth().testTag("calendar-${choice.id}")
+                    .selectable(selected = choice == selected, role = Role.RadioButton, onClick = { onSelect(choice) })
+                    .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected = choice == selected, onClick = null)
+                    Column(Modifier.padding(start = 12.dp)) {
+                        Text(stringResource(CALENDAR_NAMES.getValue(choice)), style = MaterialTheme.typography.bodyLarge)
+                        Text(remember(today, locale, choice) { Dates.show(today, locale, choice) }, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+    Text(stringResource(R.string.calendar_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 4.dp))
 }
 
 // ---- the look (themes of the PC, ui/Themes.kt)

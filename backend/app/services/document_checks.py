@@ -7,6 +7,7 @@ user) a plain warning, instead of hoping the model notices on its own.
 import re
 from typing import Dict, Iterable, List, Optional
 
+from app.core.text_cache import TextCache
 from app.services import untrusted
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
@@ -429,6 +430,22 @@ def scam_signs(text: str) -> List[Dict]:
     return signs
 
 
+_TEXTS = TextCache()
+
+
+def _read_text(text: str) -> Dict:
+    """What the checks see in one text (it depends on the text alone)."""
+    scanned = untrusted.scan(text)
+    ai = bool(INSTRUCTIONS_TO_AI.search(text) or any(f["kind"] == "ai_instructions" for f in scanned))
+    signs = scam_signs(text)
+    key = sender_key(text)
+    return {"ai": ai,
+            "how": next((f["how"] for f in scanned if f["kind"] == "ai_instructions" and f["how"] != "plain"), "") if ai else "",
+            "hidden": any(f["kind"] == "hidden_text" for f in scanned),
+            "signs": tuple(x["sign"] for x in signs) if sum(x["weight"] for x in signs) >= SCAM_THRESHOLD else (),
+            "key": key, "change": bool(key and ACCOUNT_CHANGE.search(text)), "ibans": tuple(ibans(text)) if key else ()}
+
+
 def findings(passages: Iterable[Dict]) -> List[Dict]:
     """What the checks found in the passages {"file": name, "text": text}, as data the UI can show in its language:
       {"kind": "ai_instructions", "file"}                      text that instructs AI assistants (also hidden or encoded)
@@ -444,20 +461,18 @@ def findings(passages: Iterable[Dict]) -> List[Dict]:
     by_sender: Dict[str, Dict[str, set]] = {}
     announced = set()
     for file, text in texts.items():
-        scanned = untrusted.scan(text)
-        if INSTRUCTIONS_TO_AI.search(text) or any(f["kind"] == "ai_instructions" for f in scanned):
-            hidden_how = next((f["how"] for f in scanned if f["kind"] == "ai_instructions" and f["how"] != "plain"), "")
-            out.append({"kind": "ai_instructions", "file": file, **({"how": hidden_how} if hidden_how else {})})
-        if any(f["kind"] == "hidden_text" for f in scanned):
+        seen = _TEXTS.get(text, lambda: _read_text(text))
+        if seen["ai"]:
+            out.append({"kind": "ai_instructions", "file": file, **({"how": seen["how"]} if seen["how"] else {})})
+        if seen["hidden"]:
             out.append({"kind": "hidden_text", "file": file})
-        signs = scam_signs(text)
-        if sum(x["weight"] for x in signs) >= SCAM_THRESHOLD:
-            out.append({"kind": "scam_signs", "file": file, "signs": [x["sign"] for x in signs]})
-        key = sender_key(text)
+        if seen["signs"]:
+            out.append({"kind": "scam_signs", "file": file, "signs": list(seen["signs"])})
+        key = seen["key"]
         if key:
-            if ACCOUNT_CHANGE.search(text):
+            if seen["change"]:
                 announced.add(key)
-            for iban in ibans(text):
+            for iban in seen["ibans"]:
                 by_sender.setdefault(key, {}).setdefault(iban, set()).add(file)
     for key, accounts in by_sender.items():
         if len(accounts) > 1:

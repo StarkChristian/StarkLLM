@@ -17,6 +17,8 @@ TRANSLATIONS = re.compile(
     r"^(frontend/src/i18n/(ar|fa)\.json"
     r"|desktop/locales/(ar|fa)\.json"
     r"|desktop/unlock\.html"
+    r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
+    r"|desktop/tools/webtask-site/nordlicht/texts-fa\.js"  # the Persian texts of the test shop of the web-task kit
     r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
     r"|mobile/android/app/src/main/res/values-(ar|fa)/strings\.xml"
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
@@ -26,7 +28,8 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     r"|backend/tests/test_deadlines\.py"
-    r"|frontend/tests/locales\.test\.mjs)$"
+    r"|frontend/tests/locales\.test\.mjs"
+    r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )
 
 

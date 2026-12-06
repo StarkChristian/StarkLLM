@@ -33,11 +33,25 @@ LETTER = [
 ]
 
 
+# A plain sans-serif font with German letters, the same kind on every system the tests run on. Pillow's built-in
+# default font is not used: its thin letters are read differently, so the tests failed on a Mac for no fault of the
+# OCR. STARKLLM_TEST_FONT names another font file.
+FONTS = (
+    os.environ.get("STARKLLM_TEST_FONT", ""),
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/System/Library/Fonts/Helvetica.ttc",
+    os.path.join(os.environ.get("WINDIR", "C:\\Windows"), "Fonts", "arial.ttf"),
+)
+
+
 def _font(size):
-    for path in ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"):
-        if os.path.exists(path):
+    for path in FONTS:
+        if path and os.path.exists(path):
             return ImageFont.truetype(path, size)
-    return ImageFont.load_default(size=size)
+    pytest.skip("no test font found (DejaVu Sans, Liberation Sans or Arial); set STARKLLM_TEST_FONT to a .ttf file")
 
 
 def letter_image(width=1700, height=2200, size=34, background=255):
@@ -128,17 +142,17 @@ def test_a_tilted_photo_loses_no_words(tmp_path, no_vision):
 
 @needs_german_ocr
 def test_a_scanned_pdf_page_is_read_and_cited_by_page(tmp_path, no_vision, plain_chunks):
-    import fitz
+    from app.services import pdf_reader
+    from tools.pdf_writer import Pdf
 
     scan = tmp_path / "scan.png"
     letter_image().save(scan)
     pdf = tmp_path / "bescheid.pdf"
-    doc = fitz.open()
-    doc.new_page()  # page 1 has no text at all: it must not stop page 2
-    page = doc.new_page(width=595, height=842)
-    page.insert_image(page.rect, filename=str(scan))
+    doc = Pdf()
+    doc.page()  # page 1 has no text at all: it must not stop page 2
+    doc.page().image(scan)
     doc.save(pdf)
-    assert fitz.open(pdf)[1].get_text().strip() == ""  # no text layer: a real scan
+    assert pdf_reader.open(pdf)[1].text().strip() == ""  # no text layer: a real scan
 
     chunks, metas, ids = rag_service._process_file_to_chunks(str(pdf))
     assert "1.234,56" in " ".join(chunks)
