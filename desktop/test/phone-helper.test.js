@@ -443,3 +443,17 @@ test('look: stop in the middle. When the phone goes away the model call ends and
   assert.deepStrictEqual(started.messages[1].images, []);
   assert.ok(!s.logs.some((l) => l.includes('phone helper')), 'a stop by the user is not an error in the log');
 });
+
+test('the helper uses the model on this PC only', async () => {
+  const { localOllama, ollamaHere } = helperModule;
+  assert.strictEqual(ollamaHere('http://localhost:11434'), 'http://127.0.0.1:11434');
+  assert.strictEqual(ollamaHere('http://127.0.0.1:11434/'), 'http://127.0.0.1:11434');
+  for (const url of ['http://192.168.1.20:11434', 'http://10.0.0.5:11434', 'https://ollama.example.com', 'http://ollama.example.com:11434',
+    'http://127.0.0.1.example.com:11434', 'not an address', '']) {
+    assert.strictEqual(ollamaHere(url), null, url);
+    await assert.rejects(localOllama(url)('/api/tags'), /not on this PC/, url);
+    await assert.rejects(localOllama(url)('/api/chat', { model: 'm' }), /not on this PC/, url);
+  }
+  // this PC: the request is made (nothing listens there, so it fails on the connection, not on the address)
+  await assert.rejects(localOllama('http://localhost:9')('/api/tags'), (e) => !/not on this PC/.test(e.message));
+});

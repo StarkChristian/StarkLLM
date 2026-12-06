@@ -138,7 +138,7 @@
     <string name="shortcuts">میان‌برها</string>
     <string name="shortcuts_hint">کاشی «از StarkLLM بپرس» را به تنظیمات سریع و ابزارک «مهلت‌های StarkLLM» را به صفحهٔ اصلی اضافه کنید. PDFها و عکس‌ها را از برنامه‌های دیگر با StarkLLM هم‌رسانی کنید.</string>
     <string name="about">درباره</string>
-    <string name="about_open_source">رایگان و متن‌باز. StarkLLM روی رایانهٔ شما اسنادتان را می‌خواند و پاسخ می‌دهد.</string>
+    <string name="about_open_source">رایگان و متن‌باز. StarkLLM روی رایانه شما اسنادتان را می‌خواند و پاسخ می‌دهد.</string>
     <string name="channel_deadlines">مهلت‌ها</string>
     <string name="widget_name">مهلت‌های StarkLLM</string>
     <string name="widget_description">مهلت‌های پیش رو از نامه‌های شما</string>
@@ -278,10 +278,10 @@
     <string name="helper_field">مثلاً: نوشته‌ها خیلی ریز است</string>
     <string name="helper_find">پیدا کردن راهنما</string>
     <string name="helper_speak">مشکل را بگویید (برای پایان دوباره بزنید)</string>
-    <string name="helper_by_pc">مدل هوش مصنوعی روی رایانهٔ شما انتخاب کرد. جملهٔ شما فقط به رایانهٔ خودتان رفت.</string>
+    <string name="helper_by_pc">مدل هوش مصنوعی روی رایانه شما انتخاب کرد. جملهٔ شما فقط به رایانه خودتان رفت.</string>
     <string name="helper_by_words">با کلیدواژه‌ها روی همین گوشی پیدا شد. چیزی فرستاده نشد.</string>
-    <string name="helper_no_local_model">این راهنما فقط از مدل هوش مصنوعی‌ای استفاده می‌کند که روی رایانهٔ خودتان کار می‌کند، نه هرگز مدلی در اینترنت. رایانهٔ شما اکنون چنین مدلی آماده ندارد، برای همین کلیدواژه‌های همین گوشی به کار رفت.</string>
-    <string name="helper_pc_not_reached">رایانهٔ شما پاسخ نداد، برای همین کلیدواژه‌های همین گوشی به کار رفت.</string>
+    <string name="helper_no_local_model">این راهنما فقط از مدل هوش مصنوعی‌ای استفاده می‌کند که روی رایانه خودتان کار می‌کند، نه هرگز مدلی در اینترنت. رایانه شما اکنون چنین مدلی آماده ندارد، برای همین کلیدواژه‌های همین گوشی به کار رفت.</string>
+    <string name="helper_pc_not_reached">رایانه شما پاسخ نداد، برای همین کلیدواژه‌های همین گوشی به کار رفت.</string>
     <string name="helper_step_open">روی دکمهٔ پایین بزنید. صفحهٔ درستِ تنظیمات اندروید را باز می‌کند.</string>
     <string name="helper_step_back">وقتی کارتان تمام شد، به StarkLLM برگردید.</string>
     <string name="helper_open">باز کردن صفحهٔ تنظیمات</string>
