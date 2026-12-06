@@ -44,7 +44,8 @@ private data class SealedQueue(val c: String, val iv: String)
 /** The waiting questions, oldest first; at most [MAX]. Storage and encryption are given, so a test can run it on the JVM. */
 class QuestionQueue(
     private val read: () -> String?,
-    private val write: (String?) -> Unit,
+    /** false: it could not be written (no free space) */
+    private val write: (String?) -> Boolean,
     private val box: Box,
 ) {
     private val list = ListSerializer(QueuedQuestion.serializer())
@@ -65,15 +66,21 @@ class QuestionQueue(
     /** the questions of this PC that went out while the connection broke: their answers are fetched, never asked again */
     fun sentTo(pcId: String): List<QueuedQuestion> = forPc(pcId).filter { it.sent }
 
-    /** false: the queue is full */
-    fun add(q: QueuedQuestion): Boolean {
+    /** whether a question was kept, and why not */
+    enum class Added { KEPT, FULL, NOT_WRITTEN }
+
+    fun add(q: QueuedQuestion): Added {
         val now = all()
-        if (now.size >= MAX) return false
-        save(now + q)
-        return true
+        if (now.size >= MAX) return Added.FULL
+        val before = read()
+        val kept = runCatching { save(now + q) }.getOrDefault(false)
+        if (kept) return Added.KEPT
+        // Android's preferences hold a value they could not store until the app ends: it must not look kept
+        runCatching { write(before) }
+        return Added.NOT_WRITTEN
     }
 
-    fun remove(id: String) = save(all().filter { it.id != id })
+    fun remove(id: String): Boolean = save(all().filter { it.id != id })
 
     fun markFailed(id: String) = save(all().map { if (it.id == id) it.copy(failed = true) else it })
 
@@ -117,13 +124,10 @@ class QuestionQueue(
     /** the PC was unpaired: its questions are dropped */
     fun removePc(pcId: String) = save(all().filter { it.pcId != pcId })
 
-    private fun save(items: List<QueuedQuestion>) {
-        if (items.isEmpty()) {
-            write(null)
-            return
-        }
+    private fun save(items: List<QueuedQuestion>): Boolean {
+        if (items.isEmpty()) return write(null)
         val (c, iv) = box.seal(json.encodeToString(list, items))
-        write(json.encodeToString(SealedQueue.serializer(), SealedQueue(c, iv)))
+        return write(json.encodeToString(SealedQueue.serializer(), SealedQueue(c, iv)))
     }
 
     companion object {
