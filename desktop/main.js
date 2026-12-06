@@ -237,14 +237,14 @@ function initApp() {
   ipcMain.handle('privacy:set-offline', async (event, on) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     const r = await switchAppAndEngineOffline(Boolean(on), 'settings');
-    return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail };
+    return { ...privacyState(), engine: r.engine, engineError: r.engineError, engineDetail: r.engineDetail, stopped: r.stopped };
   });
   // the privacy switch of the top bar (privacy-level.js): the page asks before it loosens; the level is enforced here
   ipcMain.handle('privacy:set-level', async (event, level) => {
     if (!fromApp(event)) return { error: 'not allowed' };
     if (!isLevel(level)) return { error: 'unknown level' };
     const r = await switchAppAndEngineLevel(level, 'privacy switch');
-    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail };
+    return { ...privacyState(), engine: r.engine, engineLevel: r.engineLevel, engineError: r.engineError, engineDetail: r.engineDetail, stopped: r.stopped };
   });
   ipcMain.handle('privacy:log', (event, limit) => (fromApp(event) ? guard.list(Math.min(Number(limit) || 500, 5000)) : { error: 'not allowed' }));
   ipcMain.handle('privacy:clear-log', (event) => {

@@ -126,9 +126,9 @@ function parseSha256(text) {
   return m ? m[1].toLowerCase() : null;
 }
 
-function readText(url, deps, onHop) {
+function readText(url, deps, onHop, signal) {
   const tmp = path.join(deps.tmpdir(), `starkllm-${process.pid}-${Date.now()}.sha256`);
-  return deps.download(url, tmp, undefined, 5, onHop).then(() => {
+  return deps.download(url, tmp, undefined, 5, onHop, signal).then(() => {
     const text = fs.readFileSync(tmp, 'utf8');
     fs.rmSync(tmp, { force: true });
     return text;
@@ -188,7 +188,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     if (!expected) {
       const sum = guard.begin('engine_download', url + '.sha256', purpose);
       try {
-        expected = parseSha256(await readText(url + '.sha256', d, onHop));
+        expected = parseSha256(await readText(url + '.sha256', d, onHop, sum.signal));
         sum.finish({ status: 200 });
       } catch (e) {
         sum.fail(e);
@@ -201,7 +201,7 @@ async function ensurePackage(version, baseDir, { onStatus = () => {}, log = () =
     try {
       const got = await d.download(url, zip, (done, total) => {
         if (total) onStatus(t('Downloading the StarkLLM engine: {percent} % ({done} of {total})', { percent: Math.floor((done / total) * 100), done: formatBytes(done), total: formatBytes(total) }), done / total);
-      }, 5, onHop);
+      }, 5, onHop, dl.signal);
       dl.finish({ status: 200, bytesIn: (got && got.bytes) || null });
     } catch (e) {
       dl.fail(e);

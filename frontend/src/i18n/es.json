@@ -2285,6 +2285,8 @@
   "Use {model}": "Usar {model}",
   "Continue yourself in the window": "Continuar usted mismo en la ventana",
   "Retry with {model}": "Reintentar con {model}",
+  "Ended by the switch": "Finalizado por el interruptor",
+  "Ended just now: {list}": "Finalizado ahora: {list}",
   "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "La lectura de páginas web, vídeos y repositorios de internet está desactivada mientras StarkLLM esté totalmente sin conexión. Las notas y los archivos funcionan como siempre.",
   "Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.": "La descarga de modelos está desactivada mientras StarkLLM esté totalmente sin conexión. Puede usar los modelos que ya están en este PC.",
   "The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: Lucy by StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección.",
