@@ -61,7 +61,8 @@ jobs:
         working-directory: desktop
         run: |
           (cd ../engine-package && shasum -a 256 -c ./*.sha256)
-          mkdir -p build/engine-native
+          mkdir -p build/engine-native build/engine-package
+          f=$(ls ../engine-package/*.tar.gz); printf '{"name":"%s","sha256":"%s"}\n' "$(basename "$f")" "$(shasum -a 256 "$f" | cut -d' ' -f1)" > build/engine-package/engine-package.json
           tar -xzf ../engine-package/*.tar.gz -C build/engine-native
           npm run dist:mac-test
           codesign --verify --deep --strict dist/mac-arm64/StarkLLM.app
@@ -166,7 +167,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [daily]
+        name: [daily, safety, privacy]
     runs-on: macos-15
     timeout-minutes: 60
     steps:

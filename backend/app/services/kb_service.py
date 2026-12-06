@@ -6,6 +6,7 @@ and KnowledgeBaseDocument models. It also preserves backward-compatibility helpe
 older sync implementations.
 """
 
+import contextlib
 import os
 import json
 import logging
@@ -23,11 +24,6 @@ from sqlalchemy.orm import Session
 
 # Try to import document processing libraries
 try:
-    import fitz  # PyMuPDF
-except ImportError:
-    fitz = None
-
-try:
     import docx  # python-docx
 except ImportError:
     docx = None
@@ -38,12 +34,13 @@ from app.db.models import KnowledgeBaseFolder, KnowledgeBaseDocument, KBDocStatu
 from app.core import index_deletions
 from app.core.index_retry import IndexBusy, is_locked, retry_locked
 from app.core.protection import ProtectionLocked, protection
-from app.services.rag_service import rag_service
+from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
+from app.services import file_kind
 from app.services.vision_service import vision_service
 from app.services import readable_text
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
-from app.services import untrusted
+from app.services import pdf_reader, untrusted
 
 logger = logging.getLogger(__name__)
 
@@ -598,14 +595,19 @@ class KBService:
 
         file_path = doc.file_path
         file_type = doc.file_type.lower()
+        opened = contextlib.ExitStack()                     # a temporary copy for a file that is not what its name says
 
         try:
+            from app.services import vault
+            file_path, real = opened.enter_context(
+                file_kind.readable_as(doc.file_path, "." + file_type, vault.temp_dir()))
+            file_type = real.lstrip(".")
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
             unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
             metadatas = []
             ids = []
-            file_prefix = hashlib.md5(file_path.encode()).hexdigest()[:8]
+            file_prefix = hashlib.md5(doc.file_path.encode()).hexdigest()[:8]
             base_meta = {
                 "source": "knowledge_base",
                 "user_id": folder.user_id,
@@ -616,15 +618,17 @@ class KBService:
             }
 
             if file_type == "pdf":
-                if not fitz:
-                    raise ImportError("PyMuPDF (fitz) is not installed")
                 logger.info(f"KB: Extracting PDF page by page: {file_path}")
-                pdf_doc = fitz.open(file_path)
+                pdf_doc = pdf_reader.open(file_path)
                 pdf_chunk_count = 0
-                for page_num in range(len(pdf_doc)):
-                    page = pdf_doc.load_page(page_num)
+                for page_num in range(pdf_doc.whole_pages()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
-                    text, hidden_parts = untrusted.pdf_page_text(page)
+                    try:
+                        page = pdf_doc[page_num]
+                        text, hidden_parts = untrusted.pdf_page_text(page)
+                    except pdf_reader.TooComplex as e:
+                        logger.warning(f"KB: page {page_num + 1} left out ({e})")
+                        page, text, hidden_parts = None, pdf_reader.left_out_note(page_num + 1), 0
                     if hidden_parts and text.strip():
                         text = text + "\n" + untrusted.hidden_marker(hidden_parts)
                     # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
@@ -665,11 +669,14 @@ class KBService:
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
                                 pdf_chunk_count, page=page_num, vision_locator=f"Page {page_num + 1} (Vision)",
                             )
+                pdf_doc.close()
 
             elif file_type == "docx":
                 if not docx:
                     raise ImportError("python-docx is not installed")
                 logger.info(f"KB: Extracting DOCX sections: {file_path}")
+                from app.services import book_formats
+                book_formats.check_office(file_path, "docx")
                 docx_doc = docx.Document(file_path)
                 sections = []
                 current_heading = "General"
@@ -765,13 +772,13 @@ class KBService:
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
                 logger.info(f"KB: Extracting text/data file ({file_type}): {file_path}")
                 if file_type == "xlsx":
-                    import openpyxl
-                    wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+                    from app.services import book_formats
+                    wb = book_formats.open_workbook(file_path)
+                    budget = book_formats.TextBudget()
                     lines = []
                     for ws in wb.worksheets:
                         lines.append(f"Sheet: {ws.title}")
-                        for row in ws.iter_rows(values_only=True):
-                            cells = ["" if c is None else str(c) for c in row]
+                        for cells in book_formats.sheet_rows(ws, budget):
                             if any(cells):
                                 lines.append(" | ".join(cells))
                         lines.append("")
@@ -802,31 +809,10 @@ class KBService:
                 logger.info(f"KB: Extracting HTML: {file_path}")
                 with open(file_path, "r", encoding="utf-8-sig", errors="ignore") as f:
                     html_content = f.read()
-                from html.parser import HTMLParser as _HP
-
-                class _TextExtractor(_HP):
-                    def __init__(self):
-                        super().__init__()
-                        self._parts = []
-                        self._skip = set()
-
-                    def handle_starttag(self, tag, attrs):
-                        if tag in {"script", "style", "head"}:
-                            self._skip.add(tag)
-
-                    def handle_endtag(self, tag):
-                        self._skip.discard(tag)
-
-                    def handle_data(self, d):
-                        if not self._skip:
-                            self._parts.append(d)
-
-                    def text(self):
-                        return " ".join(" ".join(self._parts).split())
-
-                extractor = _TextExtractor()
+                # the same reader as for an upload: text the page hides is left out, and the user is told
+                extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
-                html_text = extractor.text()
+                html_text = extractor.text_with_note()
                 html_chunks = rag_service._semantic_chunk_text(html_text)
                 html_chunk_count = 0
                 for c in html_chunks:
@@ -856,6 +842,9 @@ class KBService:
 
             # 2. Vector Database Sync (ChromaDB)
             collection = rag_service.get_or_create_kb_collection(folder.user_id)
+
+            for m in metadatas:
+                m["file_path"] = doc.file_path              # not the copy it was read from
 
             # Generate embeddings
             embedding_model = self.get_embedding_model()
@@ -889,6 +878,8 @@ class KBService:
                 error_message=describe_indexing_error(e)
             )
             return False
+        finally:
+            opened.close()
 
 
     def index_pending_documents(self, db: Session, folder_id: int = None) -> list[int]:

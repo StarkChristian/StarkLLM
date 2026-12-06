@@ -35,7 +35,7 @@ unless you ask us not to.
 
 | Version | Security fixes |
 |---|---|
-| Latest release (currently 2.6.x) | yes |
+| Latest release (currently 2.7.x) | yes |
 | Older releases | no: please update |
 
 StarkLLM updates itself; please keep updates on. A security fix is always shipped as a new, signed release of the

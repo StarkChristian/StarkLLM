@@ -60,7 +60,7 @@ async function setup(t, opts = {}) {
   const engine = await fakeEngine(opts.engine);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'phonelink-'));
   const guard = createGuard({ dir: null });
-  const api = { url: engine.url, token: 'LOCAL-SESSION' };
+  const api = { url: opts.engineUrl || engine.url, token: 'LOCAL-SESSION' };
   const calls = { refresh: 0 };
   const make = () => createPhoneLink({
     dir, guard, getApi: () => api, refreshToken: async () => { calls.refresh += 1; }, version: '2.4.0', pcName: 'GEEKOM',
@@ -114,6 +114,19 @@ test('the phone link is off until the user turns it on', async (t) => {
   assert.strictEqual(s.enabled, false);
   assert.strictEqual(s.listening, false);
   assert.deepStrictEqual(link.startPairing(), { error: 'not-on' });
+});
+
+test('a phone\'s session goes to an engine that proved itself only', async (t) => {
+  let ours = true;
+  const s = await paired(t, { link: { engineReady: async () => ours } });
+  const ask = () => request(s.port, { path: '/api/v1/chat/models', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
+  assert.strictEqual((await ask()).status, 200);
+  const before = s.engine.seen.length;
+  ours = false;
+  const r = await ask();
+  assert.strictEqual(r.status, 503);
+  assert.strictEqual(r.json.error, 'engine-not-ready');
+  assert.strictEqual(s.engine.seen.length, before, 'nothing was sent');
 });
 
 // ---- pairing
@@ -193,13 +206,14 @@ test('a paired phone reaches the allowed engine calls with the local session; th
   const s = await paired(t);
   const hello = await request(s.port, { path: '/phone/v1/hello', headers: { [DEVICE_HEADER]: s.token }, pin: s.pin });
   assert.deepStrictEqual(hello.json, { pc_name: 'GEEKOM', version: '2.4.0', device_id: s.deviceId, signed_in: true, level: 'work', away: false, via_relay: false, via: 'home', direct: false });
-  const r = await request(s.port, { path: '/api/v1/workspaces/?x=1', headers: { [DEVICE_HEADER]: s.token, accept: 'application/json', cookie: 'a=b' } });
+  const r = await request(s.port, { path: '/api/v1/workspaces/?x=1', headers: { [DEVICE_HEADER]: s.token, accept: 'application/json', cookie: 'a=b', 'x-starkllm-calendar': 'gregory' } });
   assert.strictEqual(r.status, 200);
   const seen = s.engine.seen.at(-1);
   assert.strictEqual(seen.url, '/api/v1/workspaces/?x=1');
   assert.strictEqual(seen.headers.authorization, 'Bearer LOCAL-SESSION');
   assert.strictEqual(seen.headers[DEVICE_HEADER], undefined);
   assert.strictEqual(seen.headers.cookie, undefined);
+  assert.strictEqual(seen.headers['x-starkllm-calendar'], 'gregory'); // the calendar chosen on the phone reaches the engine
 });
 
 test('without a device token nothing is forwarded', async (t) => {
@@ -249,14 +263,131 @@ test('a chat request cannot choose an online provider, and the answer streams th
   assert.deepStrictEqual(sent, { workspace_id: 3, message: 'Who is Effi?', use_knowledge_base: true });
 });
 
-test('a phone signed in as another account keeps its own sign-in; a 401 renews the local session', async (t) => {
-  const s = await paired(t, { engine: (r, res) => { res.writeHead(r.headers.authorization === 'Bearer LOCAL-SESSION' ? 401 : 200); res.end('{}'); } });
-  await request(s.port, { path: '/api/v1/auth/me', headers: { [DEVICE_HEADER]: s.token, authorization: 'Bearer USER-B' } });
-  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, 'Bearer USER-B');
-  assert.strictEqual(s.calls.refresh, 0);
-  const r = await request(s.port, { path: '/api/v1/auth/me', headers: { [DEVICE_HEADER]: s.token } });
+test('a phone never chooses the session; a 401 renews the local one', async (t) => {
+  const s = await paired(t, { engine: (r, res) => { res.writeHead(401); res.end('{}'); } });
+  const r = await request(s.port, { path: '/api/v1/auth/me', headers: { [DEVICE_HEADER]: s.token, authorization: 'Bearer USER-B' } });
+  assert.strictEqual(s.engine.seen.at(-1).headers.authorization, 'Bearer LOCAL-SESSION');
   assert.strictEqual(r.status, 401);
   assert.strictEqual(s.calls.refresh, 1);
+});
+
+// what the phone writes on its connection, byte for byte, and what arrives at the engine's socket
+async function raw(s, text) {
+  const tls = require('node:tls').connect({ host: '127.0.0.1', port: s.port, rejectUnauthorized: false });
+  let got = '';
+  tls.on('data', (c) => { got += c; });
+  tls.on('error', () => {});
+  await new Promise((r) => tls.once('secureConnect', r));
+  tls.write(text);
+  await new Promise((r) => { const end = setTimeout(r, 700); tls.once('close', () => { clearTimeout(end); r(); }); });
+  tls.destroy();
+  return got;
+}
+
+test('one request of a phone is one request at the engine, with its length and nothing of the phone\'s framing', async (t) => {
+  const net = require('node:net');
+  const wire = [];
+  const engine = net.createServer((c) => { let x = ''; wire.push(() => x); c.on('data', (d) => { x += d; if (/\r\n\r\n/.test(x)) setTimeout(() => c.end('HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 2\r\n\r\n{}'), 100); }); c.on('error', () => {}); });
+  await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  t.after(() => engine.close());
+  const s = await paired(t, { engineUrl: `http://127.0.0.1:${engine.address().port}` });
+  const second = 'DELETE /api/v1/settings/all HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer OWN\r\n\r\n';
+  const chunk = `${second.length.toString(16)}\r\n${second}\r\n0\r\n\r\n`;
+  const head = (m, p, more) => `${m} ${p} HTTP/1.1\r\nHost: x\r\n${DEVICE_HEADER}: ${s.token}\r\n${more}\r\n`;
+  for (const text of [
+    head('GET', '/api/v1/auth/me', 'Transfer-Encoding: chunked\r\n') + chunk,
+    head('GET', '/api/v1/auth/me', `Content-Length: ${second.length}\r\n`) + second,
+    head('DELETE', '/api/v1/chat/session/1', 'Transfer-Encoding: chunked\r\n') + chunk,
+    head('DELETE', '/api/v1/chat/session/1', `Content-Length: ${second.length}\r\n`) + second,
+  ]) {
+    wire.length = 0;
+    const answer = await raw(s, text);
+    assert.ok(!wire.some((x) => x().includes('settings/all')), wire.map((x) => x()).join('|'));
+    assert.match(answer, /^HTTP\/1\.1 400/);
+    assert.equal(wire.length, 0, 'nothing is sent on');
+  }
+  for (const text of [head('PUT', '/api/v1/dashboard/deadlines/done', 'Content-Type: application/json\r\nTransfer-Encoding: chunked\r\n') + chunk,
+    head('PUT', '/api/v1/dashboard/deadlines/done', `Content-Type: application/json\r\nContent-Length: ${second.length}\r\n`) + second]) {
+    wire.length = 0;
+    await raw(s, text);
+    assert.equal(wire.length, 1);
+    const at = wire[0]();
+    const [top, ...rest] = at.split('\r\n\r\n');
+    assert.match(top, new RegExp(`content-length: ${second.length}(\\r\\n|$)`, 'i'));
+    assert.match(top, /connection: close/i);
+    assert.ok(!/transfer-encoding/i.test(top) && !/Bearer OWN/.test(top));
+    assert.equal(rest.join('\r\n\r\n'), second, 'the body, and nothing after it');
+  }
+  wire.length = 0;
+  assert.match(await raw(s, head('GET', '/api/v1/auth/me', '')), /^HTTP\/1\.1 200/);
+  assert.match(await raw(s, head('GET', '/api/v1/auth/me', 'Content-Length: 0\r\n')), /^HTTP\/1\.1 200/);
+});
+
+test('an answer that the engine breaks off ends at the phone as well', async (t) => {
+  const net = require('node:net');
+  let how = '';
+  const engine = net.createServer((c) => {
+    c.on('error', () => {});
+    c.once('data', () => {
+      const head = 'HTTP/1.1 200 OK\r\ncontent-type: application/json\r\n';
+      if (how === 'chunked') { c.write(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n'); setTimeout(() => c.destroy(), 100); }
+      if (how === 'half') { c.write(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n'); setTimeout(() => c.end(), 100); }
+      if (how === 'reset') { c.write(head + 'content-length: 50\r\n\r\n{"models"'); setTimeout(() => (c.resetAndDestroy ? c.resetAndDestroy() : c.destroy()), 100); }
+      if (how === 'nothing') setTimeout(() => c.destroy(), 100);
+      if (how === 'silent') c.write(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n');
+      if (how === 'whole') c.end(head + 'transfer-encoding: chunked\r\n\r\n5\r\nHello\r\n0\r\n\r\n');
+      if (how === 'length') c.end(head + 'content-length: 2\r\n\r\n{}');
+    });
+  });
+  await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  t.after(() => engine.close());
+  const s = await paired(t, { engineUrl: `http://127.0.0.1:${engine.address().port}` });
+  const ask = (p, method = 'GET', body = null) => new Promise((resolve) => {
+    const t0 = Date.now();
+    let text = '';
+    const done = (what) => resolve({ what, text, ms: Date.now() - t0 });
+    const req = https.request({ host: '127.0.0.1', port: s.port, method, path: p, headers: { [DEVICE_HEADER]: s.token, ...(body ? { 'content-type': 'application/json', 'content-length': Buffer.byteLength(body) } : {}) }, rejectUnauthorized: false, agent: false }, (res) => {
+      res.on('data', (c) => { text += c; });
+      res.on('end', () => done(res.complete ? `whole ${res.statusCode}` : 'broken'));
+      res.on('error', () => done('broken'));
+      res.on('aborted', () => done('broken'));
+    });
+    req.on('error', () => done('broken'));
+    req.setTimeout(6000, () => { req.destroy(); done('WAITED'); });
+    req.end(body || undefined);
+  });
+  const chat = () => ask('/api/v1/chat/', 'POST', JSON.stringify({ workspace_id: 1, message: 'x' }));
+  for (const [h, want, text] of [['chunked', 'broken', 'Hello'], ['half', 'broken', 'Hello'], ['nothing', 'whole 502', ''], ['whole', 'whole 200', 'Hello'], ['length', 'whole 200', '{}']]) {
+    how = h;
+    for (const call of [chat, () => ask('/api/v1/auth/me')]) {
+      const r = await call();
+      assert.equal(r.what, want, h);
+      if (text) assert.equal(r.text, text, h);
+      assert.ok(r.ms < 3000, `${h}: ${r.ms} ms`);
+    }
+  }
+  for (const h of ['reset', 'nothing']) { how = h; assert.equal((await ask('/api/v1/chat/models')).what, 'whole 502', h); }
+});
+
+test('an engine that sends nothing any more does not keep the phone waiting for good', async () => {
+  const { spawnSync } = require('node:child_process');
+  const script = `
+    const net = require('net'), https = require('https'), fs = require('fs'), os = require('os'), path = require('path');
+    const { createPhoneLink, DEVICE_HEADER } = require('./phonelink'); const { createGuard } = require('./netguard');
+    const engine = net.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.write('HTTP/1.1 200 OK\\r\\ntransfer-encoding: chunked\\r\\n\\r\\n5\\r\\nHello\\r\\n')); });
+    engine.listen(0, '127.0.0.1', async () => {
+      const link = createPhoneLink({ dir: fs.mkdtempSync(path.join(os.tmpdir(), 'pl-')), guard: createGuard({ dir: null }), getApi: () => ({ url: 'http://127.0.0.1:' + engine.address().port, token: 'x' }), refreshToken: async () => {}, version: '1', pcName: 'x', interfaces: () => ({ w: [{ family: 'IPv4', address: '192.168.0.4', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1' });
+      await link.setEnabled(true);
+      const q = new URL(link.startPairing().uri).searchParams, port = link.status().port;
+      const req = (p, method, headers, body, done) => { const r = https.request({ host: '127.0.0.1', port, method, path: p, headers, rejectUnauthorized: false, agent: false }, (res) => { let x = ''; res.on('data', (c) => { x += c; }); res.on('end', () => done(x)); res.on('error', () => done('BROKEN ' + x)); }); r.on('error', () => done('BROKEN')); r.end(body); };
+      req('/phone/v1/pair', 'POST', {}, JSON.stringify({ code: q.get('c'), name: 'x' }), (x) => {
+        const t0 = Date.now();
+        req('/api/v1/auth/me', 'GET', { [DEVICE_HEADER]: JSON.parse(x).token }, undefined, (y) => { console.log(y, Date.now() - t0); process.exit(0); });
+      });
+    });
+    setTimeout(() => { console.log('WAITED'); process.exit(0); }, 5000);`;
+  const r = spawnSync(process.execPath, ['-e', script], { cwd: path.join(__dirname, '..'), env: { ...process.env, STARKLLM_PHONE_SILENT_MS: '400' }, encoding: 'utf8', timeout: 20000 });
+  assert.match(r.stdout, /^BROKEN Hello \d{3,4}\n$/, r.stdout + r.stderr);
 });
 
 test('a removed phone is refused at once', async (t) => {
@@ -452,7 +583,7 @@ test('a phone question cannot use web search or a cloud model, and the phone see
     }
   });
   const h = { [DEVICE_HEADER]: s.token, 'content-type': 'application/json' };
-  await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: h, body: { workspace_id: 1, message: 'x', use_web_search: true, model: 'qwen2.5:7b' } });
+  await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: h, body: { workspace_id: 1, message: 'x', use_web_search: true, provider: 'openai', api_key: 'k', base_url: 'https://x.invalid', extra_tools: [{ name: 'x' }], a_field_of_tomorrow: 1, model: 'qwen2.5:7b' } });
   assert.deepStrictEqual(JSON.parse(s.engine.seen.at(-1).body), { workspace_id: 1, message: 'x', model: 'qwen2.5:7b' });
   const before = s.engine.seen.length;
   const cloud = await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: h, body: { workspace_id: 1, message: 'x', model: 'gpt-oss:120b-cloud' } });
@@ -462,6 +593,16 @@ test('a phone question cannot use web search or a cloud model, and the phone see
   const list = await request(s.port, { path: '/api/v1/chat/models', headers: { [DEVICE_HEADER]: s.token } });
   assert.strictEqual(list.status, 200);
   assert.deepStrictEqual(list.json, { models: ['qwen2.5:7b', 'nomic-embed-text'] });
+});
+
+test('the engine is told that a request comes from a phone; the phone cannot take that back', async (t) => {
+  const s = await paired(t);
+  for (const extra of [{}, { 'x-starkllm-phone': '0' }]) {
+    await request(s.port, { path: '/api/v1/workspaces/', headers: { [DEVICE_HEADER]: s.token, ...extra } });
+    assert.strictEqual(s.engine.seen.at(-1).headers['x-starkllm-phone'], '1');
+    await request(s.port, { method: 'POST', path: '/api/v1/chat/', headers: { [DEVICE_HEADER]: s.token, 'content-type': 'application/json', ...extra }, body: { workspace_id: 1, message: 'x' } });
+    assert.strictEqual(s.engine.seen.at(-1).headers['x-starkllm-phone'], '1');
+  }
 });
 
 test('requests through the phone link have size limits', async (t) => {
@@ -556,6 +697,35 @@ test('a phone belongs to the account signed in on the PC when it paired, and use
   sessions.delete('anna');
   const later = await request(port, { path: '/phone/v1/hello', headers, pin: q.get('f') });
   assert.strictEqual(later.json.signed_in, false);
+});
+
+test('an account with a half-space in its name: pairing, its session, a restart and signing out', async (t) => {
+  const name = '\u0639\u0644\u06cc\u200c\u0631\u0636\u0627';
+  const sessions = new Map([[name, 'ALI-SESSION'], ['\u0639\u0644\u06cc\u0631\u0636\u0627', 'OTHER-SESSION']]);
+  const s = await setup(t, { link: { sessionFor: (u) => sessions.get(u) || null } });
+  s.api.token = null;
+  await s.link.setEnabled(true);
+  const uri = s.link.startPairing({ user: name }).uri;
+  assert.ok(/^[\x21-\x7e]+$/.test(uri) && !uri.includes('200C') && !uri.includes('%E2%80%8C'), 'the name is not in the QR code');
+  const q = new URL(uri).searchParams;
+  const port = s.link.status().port;
+  const r = await request(port, { method: 'POST', path: '/phone/v1/pair', body: { code: q.get('c'), name: 'Phone A' }, pin: q.get('f') });
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual(s.link.status().devices[0].user, name);
+  const headers = { [DEVICE_HEADER]: r.json.token };
+  await request(port, { path: '/api/v1/workspaces/', headers, pin: q.get('f') });
+  const seen = s.engine.seen.at(-1).headers;
+  assert.strictEqual(seen.authorization, 'Bearer ALI-SESSION');
+  assert.ok(Object.values(seen).every((v) => /^[\x20-\x7e]*$/.test(String(v))), 'the name is in no header');
+  s.link.stop();
+  const again = s.make();
+  t.after(() => again.stop());
+  await again.setEnabled(true);
+  assert.strictEqual(again.status().devices[0].user, name, 'kept as it is in the file');
+  again.removeDevicesOf('\u0639\u0644\u06cc\u0631\u0636\u0627');
+  assert.strictEqual(again.status().devices.length, 1);
+  again.removeDevicesOf(name);
+  assert.strictEqual(again.status().devices.length, 0);
 });
 
 test('a phone paired without an account uses the local user, as before', async (t) => {

@@ -1,8 +1,8 @@
-# StarkLLM Desktop (v2.3.0)
+# StarkLLM Desktop (v2.7.2)
 
-**Version:** StarkLLM Desktop v2.3.0  
+**Version:** StarkLLM Desktop v2.7.2  
 **License:** Apache 2.0 (Open Source)  
-**Package:** `StarkLLM-v2.3.0-Setup.exe`, signed by "Open Source Developer Christian Stark" (SHA-256: published with the release)  
+**Package:** `StarkLLM-v2.7.2-Setup.exe`, signed by "Open Source Developer Christian Stark" (SHA-256: published with the release)  
 **Official Website:** [https://www.starkllm.com](https://www.starkllm.com)  
 **Documentation & Manual:** [https://www.starkllm.com/manual.html](https://www.starkllm.com/manual.html)
 
@@ -27,7 +27,7 @@ network lists every connection, and the "Fully offline" switch refuses all of th
 - 🔒 **Protection at rest (optional)** for documents, chats and the search index, and an **encrypted backup** you can keep anywhere.
 - 🛡️ **Safe local tools (MCP host)** that run only after your click; text inside documents is treated as data, never as instructions.
 - 🎨 **13 themes**, among them five with drawn patterns, and **Lucy**, a helper robot you can switch off.
-- 🌐 **Languages:** the app speaks English, German, Spanish, French, Italian and Turkish (a new language is one translation file, see [docs/adding-a-language.md](docs/adding-a-language.md)). Answers follow the language of your question.
+- 🌐 **Languages:** the app speaks ten languages: English, Chinese, Spanish, Arabic, French, German, Japanese, Turkish, Persian and Italian; Arabic and Persian are laid out from right to left (a new language is one translation file, see [docs/adding-a-language.md](docs/adding-a-language.md)). Answers follow the language of your question.
 - ⚡ Runs on NVIDIA graphics cards and on integrated AMD Radeon / Intel Arc graphics; no Docker needed.
 
 What changed in each version: [RELEASE_NOTES.md](RELEASE_NOTES.md).
@@ -42,7 +42,7 @@ To run StarkLLM smoothly, you need:
   - **Ollama** for the AI models: StarkLLM offers "Install Ollama for me" and installs the official, signed version itself (or get it from [ollama.com](https://ollama.com))
   - Nothing else. Since v2.2 the engine is part of the installer; **Docker Desktop is no longer needed**. People who already run Docker Desktop can still choose it in the tray menu ("Use Docker Desktop for the engine (advanced)").
 - **Hardware**:
-  - **Minimum**: 8 GB RAM (for 3B models such as `qwen2.5:3b`)
+  - **Minimum**: 8 GB RAM (for small models such as `qwen3:4b`)
   - **Recommended**: 16 GB+ System RAM, NVIDIA GPU with 8GB+ VRAM (for 7B models such as `qwen2.5:7b`)
   - **Storage**: Fast SSD with at least 15 GB free space for the app, the engine and the model weights.
 
@@ -61,7 +61,7 @@ ollama pull nomic-embed-text
 
 *Hardware tiers & alternatives:*
 - **Standard (16GB RAM / 8GB+ VRAM):** `ollama pull qwen2.5:7b` + `ollama pull nomic-embed-text`
-- **Lightweight (8GB RAM laptops):** `ollama pull qwen2.5:3b` + `ollama pull nomic-embed-text`
+- **Lightweight (8GB RAM laptops):** `ollama pull qwen3:4b` + `ollama pull nomic-embed-text`
 - **Power Workstations (32GB+ RAM / 16GB+ VRAM):** `ollama pull qwen2.5:14b`
 - **Multimodal / Vision:** `ollama pull llava`
 
@@ -73,7 +73,7 @@ ollama pull nomic-embed-text
 Nothing to install beforehand. If Ollama is missing, StarkLLM offers "Install Ollama for me" and installs the official, signed version itself. You do not need to open a terminal: StarkLLM starts its engine and Ollama and downloads the AI models itself.
 
 ### Option A: Windows Installer (Recommended)
-1. Download `StarkLLM-v2.3.0-Setup.exe` from [starkllm.com/download](https://www.starkllm.com/download) or the GitHub release. It is signed by "Open Source Developer Christian Stark".
+1. Download `StarkLLM-v2.7.2-Setup.exe` from [starkllm.com/download](https://www.starkllm.com/download) or the GitHub release. It is signed by "Open Source Developer Christian Stark".
 2. Run the setup wizard and start StarkLLM from the desktop shortcut.
 3. **The first start downloads the AI models** (about 5 GB, depending on your graphics card; the splash screen shows the progress). The engine itself comes with the installer. Later starts take seconds.
 4. If something is missing (Ollama, a busy port, ...), the window says what and how to fix it; the log is in `%APPDATA%\StarkLLM\engine.log`.
@@ -85,7 +85,7 @@ rights. Options (`-Version`, `-NoRun` to only download and verify), the safer tw
 version: [docs/install-terminal.md](docs/install-terminal.md).
 
 ### Option B: Developer / Source Launch
-1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker).
+1. Ensure Docker Desktop and Ollama are running (the source launch builds the engine with Docker; the installer is the way without Docker). Set a `SECRET_KEY` of your own in `.env`; the first account is created with a command ([docs/docker.md](docs/docker.md)).
 2. In the repository folder, execute:
    ```cmd
    start.exe
@@ -100,7 +100,7 @@ version: [docs/install-terminal.md](docs/install-terminal.md).
 To verify file integrity before running, compare the SHA-256 hash in PowerShell:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 StarkLLM-v2.3.0-Setup.exe
+Get-FileHash -Algorithm SHA256 StarkLLM-v2.7.2-Setup.exe
 # compare with the SHA-256 listed on the GitHub release page
 ```
 
@@ -114,9 +114,9 @@ Releases are signed with a Certum Open Source Code Signing certificate issued to
 - **Committers and reviewers:** [Christian Stark (StarkChristian)](https://github.com/StarkChristian). Changes from other contributors are reviewed by a committer before they are merged.
 - **Approvers:** [Christian Stark (StarkChristian)](https://github.com/StarkChristian). Every release is approved by hand before it is signed.
 - Everyone in these roles uses multi-factor authentication for GitHub and Certum SimplySign.
-- **Privacy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The optional online features and the one-time downloads on the first start are listed on the [privacy page](https://www.starkllm.com/tech-privacy). The program has no telemetry.
+- **Privacy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. The optional online features and the one-time downloads on the first start are listed on the [privacy page](https://www.starkllm.com/tech-privacy). The program has no telemetry. For people who run the engine with Docker: the Docker images before 2.7.1 contain a library that can report about itself to its maker; 2.7.1 corrects this, see the [notice for Docker users](docs/docker-notice-2.7.1.md).
 
-Details: [www.starkllm.com/code-signing](https://www.starkllm.com/code-signing) and [docs/code-signing.md](docs/code-signing.md).
+Details: [www.starkllm.com/code-signing](https://www.starkllm.com/code-signing), [docs/signing-on-owner-pc.md](docs/signing-on-owner-pc.md) (how a release is signed) and [docs/code-signing.md](docs/code-signing.md) (the SignPath pipeline, an alternative that is not in use).
 
 ---
 

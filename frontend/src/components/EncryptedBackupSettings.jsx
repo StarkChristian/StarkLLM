@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Archive, CheckCircle, AlertTriangle, Loader, Download, Upload, ShieldCheck } from 'lucide-react';
 import styles from './Settings.module.css';
+import { engineText } from '../utils/engineTexts';
+import { takeRestoredKey } from '../utils/restoredKey';
 import { t } from '../i18n';
 
 // Settings > Backup (B7). One encrypted file, tested right after it is made: the engine restores it into a temporary folder
@@ -24,6 +26,7 @@ const MESSAGES = {
   busy: t('Documents are still being processed. Make the backup when they are finished.'),
   locked: t('StarkLLM is locked. Unlock it in Settings > Protection first.'),
   locked_files: t('The data files are in use. Close StarkLLM completely and open it again to finish the restore.'),
+  migration: t('The backup could not be brought to this version. Nothing was changed.'),
   restore_pending: t('Close StarkLLM completely and open it again to finish the restore.'),
   unreadable: t('The backup file cannot be opened.'),
 };
@@ -33,7 +36,7 @@ async function request(token, path, options = {}) {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     const d = body.detail;
-    const message = d && d.code && MESSAGES[d.code] ? MESSAGES[d.code] : (typeof d === 'string' ? d : (d && d.message) || t('Something went wrong.'));
+    const message = d && d.code && MESSAGES[d.code] ? MESSAGES[d.code] : (engineText(typeof d === 'string' ? d : d && d.message) || t('Something went wrong.'));
     throw new Error(message);
   }
   return body;
@@ -64,11 +67,22 @@ export default function EncryptedBackupSettings({ token }) {
   const [undo, setUndo] = useState(false);
   const verifyFile = useRef(null);
   const restoreFile = useRef(null);
+  const restoring = useRef(false);                 // the answer of a restore made here is still to come: it brings the key
   const [verifyPass, setVerifyPass] = useState('');
   const [restorePass, setRestorePass] = useState('');
   const [sure, setSure] = useState(false);
 
-  useEffect(() => { request(token, '/status').then((s) => setUndo(s.undo_available)).catch(() => {}); }, [token, restoreInfo]);
+  const asked = useRef(false);
+  useEffect(() => {
+    request(token, '/status').then(async (s) => {
+      setUndo(s.undo_available);
+      if (!s.key_waiting || !bridge() || asked.current || restoring.current) return;
+      asked.current = true;
+      const r = await takeRestoredKey({ request: (path, options) => request(token, path, options), protection: bridge(), pending: Boolean(s.pending_restore) });
+      if (r.error) setError(r.error);
+      else setRestoreInfo({ restored: r.restored, recovery: r.recovery, report: null });
+    }).catch(() => {});
+  }, [token, restoreInfo]);
 
   const run = async (name, fn) => {
     setBusy(name); setError('');
@@ -118,12 +132,15 @@ export default function EncryptedBackupSettings({ token }) {
     if (!file) throw new Error(t('Choose a backup file first.'));
     if (!window.confirm(t('Restoring replaces ALL your current documents, chats and settings with the backup. Your current data is kept aside until you delete it. Continue?'))) return;
     const form = new FormData(); form.append('file', file); form.append('passphrase', restorePass);
-    const r = await request(token, '/restore', { method: 'POST', body: form });
+    restoring.current = true;
+    const r = await request(token, '/restore', { method: 'POST', body: form }).finally(() => { restoring.current = false; });
+    asked.current = true;                                       // the key of this restore is in the answer
     let recovery = null;
     if (r.data_key && bridge()) {                               // the backup was locked: its key becomes this PC's key
       const stored = await bridge().storeKey(r.data_key);
-      if (stored.error) throw new Error(stored.message);
+      if (stored.error) { asked.current = false; throw new Error(stored.message); }
       recovery = stored.recoveryKey;
+      await request(token, '/key-stored', { method: 'POST' }).catch(() => {}); // it is on this PC; a busy engine forgets it later
       if (r.restored) await bridge().unlock();
     }
     setRestoreInfo({ ...r, recovery });
@@ -172,7 +189,7 @@ export default function EncryptedBackupSettings({ token }) {
       </div>
 
       <div style={{ ...card, border: '1px solid rgba(239,68,68,0.25)', background: 'rgba(239,68,68,0.05)' }}>
-        <h4 style={{ margin: 0, color: '#ef4444' }}><Upload size={16} /> {t('Restore from a backup')}</h4>
+        <h4 style={{ margin: 0, color: 'var(--danger)' }}><Upload size={16} /> {t('Restore from a backup')}</h4>
         <div className={styles.hint}>{t('The file is tested first. A file that is damaged, changed, or opened with the wrong passphrase is refused and nothing changes.')}</div>
         <input type="file" ref={restoreFile} accept=".starkbackup" aria-label={t('Restore from a backup')} />
         <input type="password" placeholder={t('Passphrase')} aria-label={t('Passphrase')} value={restorePass} onChange={(e) => setRestorePass(e.target.value)} />
@@ -185,7 +202,7 @@ export default function EncryptedBackupSettings({ token }) {
         </button>
         {restoreInfo && (
           <>
-            <Report report={restoreInfo.report} />
+            {restoreInfo.report && <Report report={restoreInfo.report} />}
             <div style={note(restoreInfo.restored)}>
               {restoreInfo.restored ? <CheckCircle size={18} style={{ flexShrink: 0 }} /> : <AlertTriangle size={18} style={{ flexShrink: 0 }} />}
               <div>{restoreInfo.restored ? t('Restored. Reload this page to see your data.') : t('Close StarkLLM completely and open it again to finish the restore.')}</div>

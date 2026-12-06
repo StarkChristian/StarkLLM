@@ -2,19 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar } from '../src/i18n/locales.js';
+import { languageList, languageName, pickLanguage, localeFor, formatMoney, formatDay, directionOf, applyLanguage, SOURCE_LANGUAGE, gregorianDay, gregorianLocale, ownCalendar, CALENDARS, calendarLocale } from '../src/i18n/locales.js';
 
 const flat = (s) => s.replace(/[  ]/g, ' ');
 const I18N = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'i18n');
 const FILES = fs.readdirSync(I18N).filter((f) => /^[a-z]{2,3}(-[A-Za-z]+)?\.json$/.test(f)).map((f) => f.replace('.json', ''));
 
-test('English is first and the other languages are named by the browser, in English and in themselves', () => {
+test('English is first (most speakers) and the other languages are named by the browser, in English and in themselves', () => {
   const list = languageList(['de']);
   assert.deepEqual(list.map((l) => l.code), ['en', 'de']);
   assert.equal(list[0].name, 'English');
   assert.equal(list[1].name, 'German');
   assert.equal(list[1].nativeName, 'Deutsch');
   assert.equal(list[1].dir, 'ltr');
+});
+
+test('the languages are offered by their total number of speakers, largest first (owner, 2 Dec 2026)', () => {
+  const codes = (list) => languageList(list).map((l) => l.code);
+  assert.deepEqual(codes(FILES), ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it']);
+  assert.deepEqual(codes(['it', 'fa', 'de', 'zh']), ['en', 'zh', 'de', 'fa', 'it'], 'whatever the order of the files');
+  // a language without a figure yet comes after the others, by its English name
+  assert.deepEqual(codes(['sv', 'it', 'nl']), ['en', 'it', 'nl', 'sv']);
 });
 
 test('every file in src/i18n is a language the list can name, and English needs no file', () => {
@@ -206,9 +214,29 @@ test('no component formats a number or a date in the system locale instead of th
   assert.deepEqual(bare, []);
 });
 
-test('English comes first, Arabic and Persian last in every list of languages', () => {
+test('the user can choose the calendar: a Persian interface with Gregorian dates, and the other way round', () => {
+  assert.deepEqual(CALENDARS, ['auto', 'gregory', 'persian', 'islamic-umalqura']);
+  const day = (locale) => formatDay('2026-11-30', locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  assert.equal(localeFor('fa', [], 'auto'), localeFor('fa', []));
+  assert.equal(localeFor('fa', [], 'gregory'), 'fa-u-ca-gregory');
+  assert.match(day(localeFor('fa', [], 'gregory')), /\u06f2\u06f0\u06f2\u06f6/); // 2026 in Persian digits
+  assert.match(day(localeFor('fa', [], 'auto')), /\u06f1\u06f4\u06f0\u06f5/); // 1405
+  assert.equal(localeFor('de', ['de-AT'], 'persian'), 'de-AT-u-ca-persian');
+  assert.match(day(localeFor('de', [], 'persian')), /1405/);
+  assert.match(day(localeFor('ar', [], 'islamic-umalqura')), /144\d/);
+  assert.equal(localeFor('de', [], 'mayan'), 'de'); // unknown: the language's own
+});
+
+test('a calendar the system names is replaced by the choice, also one of two parts', () => {
+  assert.equal(calendarLocale('ar-SA-u-ca-islamic-umalqura', 'gregory'), 'ar-SA-u-ca-gregory');
+  assert.equal(calendarLocale('fa-IR-u-nu-latn', 'persian'), 'fa-IR-u-nu-latn-ca-persian');
+  assert.equal(gregorianDay('2026-12-14', localeFor('fa', [], 'gregory')), ''); // no second date beside a Gregorian one
+  assert.notEqual(gregorianDay('2026-12-14', localeFor('de', [], 'persian')), '');
+});
+
+test('English comes first, and Arabic and Persian stand where their number of speakers puts them', () => {
   const codes = languageList(['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']).map((l) => l.code);
   assert.equal(codes[0], 'en');
-  assert.deepEqual(codes.slice(-2), ['ar', 'fa']);
+  assert.deepEqual(codes, ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it']);
   assert.equal(codes.length, 10);
 });

@@ -8,12 +8,14 @@ struct AttachMenu: View {
     @Bindable var pc: PCModel
     let workspace: Workspace?
     @State private var attach = Attach()
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     var body: some View {
         Menu {
             Section {
                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Button("attach_camera", systemImage: "camera") { attach.openCamera() }
+                    Button("attach_camera", systemImage: "camera") { Attach.openCamera($attach) }
                 }
                 Button("attach_photos", systemImage: "photo") { attach.photos = true }
                 Button("attach_files", systemImage: "doc") { attach.files = true }
@@ -22,9 +24,11 @@ struct AttachMenu: View {
             }
             .disabled(!pc.canSend || workspace == nil || pc.upload?.isSending == true)
         } label: {
-            Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: "plus").font(.system(size: 17 * scale.value, weight: .semibold))
+                .frame(width: 44 * scale.value, height: 44 * scale.value).contentShape(.rect)
         }
         .accessibilityLabel(Text("attach"))
+        .accessibilityShowsLargeContentViewer { Image(systemName: "plus"); Text("attach") }
         .modifier(AttachSheets(pc: pc, workspace: workspace, attach: $attach))
     }
 }
@@ -35,12 +39,12 @@ struct PhotographLetter: View {
     @State private var attach = Attach()
 
     var body: some View {
-        Button { attach.openCamera() } label: {
+        Button { Attach.openCamera($attach) } label: {
             Label {
                 VStack(alignment: .leading) {
                     Text("home_photo").foregroundStyle(Color.primary)
                     if let ws = pc.workspace {
-                        Text(L.format("home_photo_hint", ws.name)).font(.footnote).foregroundStyle(Color.secondary)
+                        Text(L.format("home_photo_hint", ws.name)).font(.footnote).foregroundStyle(Brand.quiet)
                     }
                 }
             } icon: {
@@ -59,10 +63,16 @@ struct Attach {
     var photos = false
     var files = false
 
-    mutating func openCamera() {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .denied, .restricted: cameraDenied = true
-        default: camera = true
+    /// the first time iOS asks; after a "no" the camera would only be black
+    static func openCamera(_ attach: Binding<Attach>) {
+        switch CameraAccess.now {
+        case .none, .denied: attach.wrappedValue.cameraDenied = true
+        case .allowed: attach.wrappedValue.camera = true
+        case .ask:
+            Task {
+                let allowed = await AVCaptureDevice.requestAccess(for: .video)
+                if allowed { attach.wrappedValue.camera = true } else { attach.wrappedValue.cameraDenied = true }
+            }
         }
     }
 }
@@ -114,7 +124,7 @@ private struct AttachSheets: ViewModifier {
             switch result {
             case .success(let file): pc.send(file, to: workspace)
             case .failure(let error):
-                pc.upload = UploadModel(refused: (error as? UploadFile.Refused) ?? .unreadable, workspace: workspace)
+                pc.upload = UploadModel(refused: .of(error), workspace: workspace)
             }
         }
     }
@@ -155,7 +165,7 @@ struct UploadCard: View {
         if let upload = pc.upload {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if !upload.name.isEmpty { Text(verbatim: upload.name).font(.footnote.bold()).lineLimit(1) }
+                    if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).font(.footnote.bold()).lineLimit(1) }
                     Text(upload.text).font(.footnote).fixedSize(horizontal: false, vertical: true)
                     switch upload.phase {
                     case .sending(let part): ProgressView(value: part)
@@ -171,7 +181,7 @@ struct UploadCard: View {
                 } label: {
                     Image(systemName: "xmark").frame(width: 44, height: 44)
                 }
-                .tint(.secondary)
+                .tint(Brand.quiet)
                 .accessibilityLabel(Text(upload.isSending ? "cancel" : "close"))
             }
             .padding(.horizontal, 12)

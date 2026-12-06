@@ -73,7 +73,9 @@ Tests: `cd frontend && npm test` (choice of language, formats, speech language) 
 
 Everything a letter shows (type, sender, date, reference numbers, amounts, bank accounts, deadlines, warnings) is found
 by fixed rules in the document text and carries the page and line it was read from. No language model is involved,
-so adding a language cannot make the app invent a value.
+so adding a language cannot make the app invent a value. (The second reader, `services/second_reader.py`, asks the local
+model too and shows what it adds as "Please check"; the words it uses to leave out paid, cancelled or refunded amounts are
+in that file, and for Arabic, Persian, Chinese and Japanese under `second_reader` in `locale_data/<code>.json`.)
 
 All words are in `backend/app/services/locale_rules.py`, one fragment (a regular expression) per language code:
 

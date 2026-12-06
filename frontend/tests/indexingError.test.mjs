@@ -4,7 +4,8 @@ import fs from 'node:fs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const src = read('../src/utils/indexingError.js').replace("import { UI_LOCALE, list } from './locale';", "const UI_LOCALE = 'en', list = (x) => x.join(', ');")
-  .replace("import { ocrLanguageName } from './ocrLanguages';", "const ocrLanguageName = (c) => c;").replace("import { t } from '../i18n';", "const t = (x, v) => 'T:' + x.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);");
+  .replace("import { ocrLanguageName } from './ocrLanguages';", "const ocrLanguageName = (c) => c;").replace("import { t } from '../i18n';", "const t = (x, v) => 'T:' + x.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);")
+  .replace("import { engineText } from './engineTexts';", 'const engineText = (x) => x;');
 const { indexingError, missingLanguages } = await import('data:text/javascript,' + encodeURIComponent(src));
 
 // what the engine writes (backend/app/services)

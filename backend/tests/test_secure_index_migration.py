@@ -249,8 +249,8 @@ def test_upload_search_facts_and_memory_with_the_encrypted_index(env, monkeypatc
     monkeypatch.setattr(llm_service, "generate_embeddings_batch", lambda model, chunks: [[0.1, 0.2, 0.3] for _ in chunks])
     monkeypatch.setattr(llm_service, "generate_embeddings", lambda model, text: [0.1, 0.2, 0.3])
     threads = []
-    real_thread = docs_api.threading.Thread
-    monkeypatch.setattr(docs_api.threading, "Thread", lambda *a, **k: threads.append(real_thread(*a, **k)) or threads[-1])
+    start = docs_api.netguard.start_thread
+    monkeypatch.setattr(docs_api.netguard, "start_thread", lambda *a, **k: threads.append(start(*a, **k)) or threads[-1])
     name = f"sec_{uuid.uuid4().hex[:8]}"
     db = SessionLocal()
     try:

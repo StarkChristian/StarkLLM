@@ -11,11 +11,23 @@ const COMMON = new Set([
   'ihnen', 'ihrer', 'ihren', 'about', 'there', 'their', 'which', 'would', 'should', 'these', 'those', 'where',
 ]);
 
+// Persian digits (U+06F0-U+06F9) and Arabic digits (U+0660-U+0669) and their own separators (U+066B decimal, U+066C
+// thousands) as ASCII, one character for one, so every position in the text stays the same. Only for comparing: the
+// page is shown as it is written.
+export function asciiDigits(text) {
+  return String(text ?? '').replace(/[\u0660-\u0669\u066B\u066C\u06F0-\u06F9]/g, (c) => {
+    const n = c.charCodeAt(0);
+    if (n >= 0x06f0) return String(n - 0x06f0);
+    if (n <= 0x0669) return String(n - 0x0660);
+    return n === 0x066b ? '.' : ',';
+  });
+}
+
 // "128,40" and "128.40" are the same amount, "15.12.2026" the same date; one or two digits ("19 %", "5") say too
 // little to point at a line
 function numbers(text) {
   const out = new Set();
-  for (const m of String(text || '').matchAll(NUMBER)) {
+  for (const m of asciiDigits(text).matchAll(NUMBER)) {
     const digits = m[0].replace(/\D/g, '');
     if (digits.length >= 3 || (digits.length >= 2 && m[0] !== digits)) out.add(digits);
   }
@@ -62,6 +74,17 @@ function best(all, nums, wrds, from, to) {
     }
   });
   return pick;
+}
+
+/** [start, end] of the cited `passage` in the page `text`, found even when line breaks differ (the index joins
+ * sentences with spaces) or one side writes its numbers with Persian or Arabic digits; null when it is not there. */
+export function passageRange(text, passage) {
+  const words = asciiDigits(passage).trim().split(/\s+/).slice(0, 40).filter(Boolean);
+  // a fact from the inbox is one exact line ("Steuernummer: 38/123/45678"), so two words are enough when it is not short
+  if (!text || words.length === 0 || (words.length < 3 && words.join(' ').length < 8)) return null;
+  const re = new RegExp(words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'));
+  const m = re.exec(asciiDigits(text));
+  return m ? [m.index, m.index + m[0].length] : null;
 }
 
 /** [start, end] of the line(s) of `text` the `answer` most likely took its fact from, or null when no line shares a

@@ -79,22 +79,25 @@ struct LockScreen: View {
     var body: some View {
         ZStack {
             Color(.systemBackground).ignoresSafeArea()
-            VStack(spacing: 20) {
+            GeometryReader { space in ScrollView { VStack(spacing: 20) {
                 Brand.logo.resizable().scaledToFit().frame(width: 96, height: 96).accessibilityHidden(true)
                 if lock.locked {
                     Text("lock_title").font(.title2.bold()).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                     if !lock.available {
-                        Text("app_lock_unavailable_ios").foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        Text("app_lock_unavailable_ios").foregroundStyle(Brand.quiet).multilineTextAlignment(.center)
                     }
                     Button { Task { await lock.unlock() } } label: {
                         Label("unlock", systemImage: "lock.open").padding(.horizontal, 12)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.borderedProminent).tint(Brand.fill)
                     .controlSize(.large)
                     .disabled(lock.asking || !lock.available)
                 }
             }
             .padding(24)
+            .frame(maxWidth: .infinity, minHeight: space.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize) }
         }
     }
 }
