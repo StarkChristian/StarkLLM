@@ -994,6 +994,7 @@ async function switchAppAndEngineLevel(level, from) {
     apiUrl: apiUrl(), secret: engineSecret(), level: value
   });
   const r = await switchLevel({ guard, level, setEngine });
+  if (r.level === 'connected') mcp.startAgain(); // the tool servers that ran before the switch closed
   logLine(`privacy switch: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   webtask.setOffline(r.offline);
   applyOffline();
