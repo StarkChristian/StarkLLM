@@ -2295,6 +2295,7 @@
   "Use {model}": "使用 {model}",
   "Continue yourself in the window": "自己在窗口中继续",
   "Retry with {model}": "用 {model} 重试",
+  "There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.": "这台电脑上没有可以朗读此内容的语音。不使用依赖互联网的语音。",
   "Ended by the switch": "被开关终止",
   "Ended just now: {list}": "刚刚终止：{list}",
   "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "StarkLLM 完全离线时，不会从互联网读取网页、视频和代码仓库。笔记和文件照常使用。",

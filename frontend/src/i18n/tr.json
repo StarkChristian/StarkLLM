@@ -2295,6 +2295,7 @@
   "Use {model}": "{model} modelini kullan",
   "Continue yourself in the window": "Pencerede kendiniz devam edin",
   "Retry with {model}": "{model} ile yeniden dene",
+  "There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.": "Bu PC'de bunu okuyabilecek bir ses yok. İnternet üzerinden çalışan sesler kullanılmaz.",
   "Ended by the switch": "Anahtarla sonlandırıldı",
   "Ended just now: {list}": "Az önce sonlandırıldı: {list}",
   "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "StarkLLM tamamen çevrimdışıyken internetten web sayfası, video ve depo okuma kapalıdır. Notlar ve dosyalar her zamanki gibi çalışır.",

@@ -2295,6 +2295,7 @@
   "Use {model}": "{model} を使う",
   "Continue yourself in the window": "ウィンドウで自分で続ける",
   "Retry with {model}": "{model} でやり直す",
+  "There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.": "この PC には、これを読み上げられる音声がありません。インターネットを使う音声は使用しません。",
   "Ended by the switch": "スイッチにより終了",
   "Ended just now: {list}": "ただいま終了: {list}",
   "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "StarkLLM が完全オフラインの間、インターネット上の Web ページ、動画、リポジトリの読み込みはオフです。メモとファイルは通常どおり使えます。",

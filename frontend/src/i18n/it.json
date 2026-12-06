@@ -2295,6 +2295,7 @@
   "Use {model}": "Usa {model}",
   "Continue yourself in the window": "Continua tu nella finestra",
   "Retry with {model}": "Riprova con {model}",
+  "There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.": "Su questo PC non c’è una voce che possa leggere il testo. Le voci che funzionano tramite Internet non vengono usate.",
   "Ended by the switch": "Interrotto dall’interruttore",
   "Ended just now: {list}": "Interrotto adesso: {list}",
   "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "La lettura di pagine web, video e repository da Internet è disattivata finché StarkLLM è completamente offline. Note e file funzionano come sempre.",
