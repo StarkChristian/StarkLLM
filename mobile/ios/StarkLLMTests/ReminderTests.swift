@@ -40,6 +40,19 @@ struct ReminderTests {
         #expect(n.shown.count == 4)
     }
 
+    @Test func aDoneOrRemovedDeadlineTakesItsReminderAway() async throws {
+        let n = FakeNotifier(), pc = FakeDeadlines(try deadlines())
+        let r = reminders(n, pc)
+        await r.set(true)
+        #expect(n.removed.isEmpty)
+        var now = pc.value!.deadlines
+        now[now.firstIndex { $0.key == "soon" }!].done = true
+        r.settle(now)
+        #expect(n.removed == ["soon"])
+        r.settle(now.filter { $0.key != "over" })
+        #expect(n.removed == ["soon", "over", "soon"])
+    }
+
     @Test func withTheAppLockNoContents() async throws {
         let n = FakeNotifier(), pc = FakeDeadlines(try deadlines())
         let r = reminders(n, pc)
@@ -144,5 +157,7 @@ final class FakeNotifier: Notifier, @unchecked Sendable {
     }
     func allowed() async -> Bool { allow }
     func show(_ reminder: Reminder) async { lock.withLock { _shown.append(reminder) } }
+    var removed: [String] = []
+    func remove(_ ids: [String]) { removed += ids }
     func clear() { cleared += 1 }
 }

@@ -344,7 +344,7 @@ def test_ollama_down_while_a_file_changes_keeps_the_letter_and_its_deadline(kb, 
 
 
 def test_a_failure_that_is_not_ollama_is_not_tried_again(kb, monkeypatch):
-    (kb.root / "broken.pdf").write_bytes(b"not a pdf")
+    (kb.root / "broken.pdf").write_bytes(bytes(range(256)) * 4)
     kb.sync()
     assert kb.docs()["broken.pdf"].status == "failed"
     monkeypatch.setattr(kb_service, "_last_retry", 0.0)

@@ -84,6 +84,9 @@ class QuestionQueue(
 
     fun markFailed(id: String) = save(all().map { if (it.id == id) it.copy(failed = true) else it })
 
+    /** it went out, but the PC does not have it, or it is not known: the user may send it again by hand */
+    fun markInterrupted(id: String) = save(all().map { if (it.id == id) it.copy(sending = false, sent = false, failed = true, interrupted = true) else it })
+
     /**
      * On the app's start: a question still marked as being sent was being sent when the app ended. It may have reached
      * the PC, so it is never sent again on its own: it is failed, and the user may send it again by hand.

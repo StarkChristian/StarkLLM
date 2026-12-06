@@ -204,7 +204,28 @@ def describe_indexing_error(e: Exception) -> str:
                 f"renamed to .{kind}.")
     # the engine's own upload paths mean nothing to the user ("data/uploads/426583b5_letter.pdf" → "letter.pdf")
     text = re.sub(r"(?:[A-Za-z]:)?[^\s'\"]*?uploads[\\/]+[0-9a-f]{8}_", "", text)
+    if _LOCKED_FILE.search(text):
+        return LOCKED_FILE
+    if _DAMAGED_FILE.search(text) or type(e).__name__ in _DAMAGED_TYPES:
+        return DAMAGED_FILE
     return text[:500]
+
+
+# What the libraries say about a file that is cut off, damaged or not what its name says: python-docx ("Package not found
+# at ..."), openpyxl and the zip reader ("There is no item named ...", "Truncated File Read"), Pillow. It was shown as
+# it is (test of 1 December). The app has these texts in its languages (frontend utils/indexingError.js).
+DAMAGED_FILE = ("This file could not be opened: it is damaged or incomplete, or another kind of file that was renamed. "
+                "Please save or download it again.")
+LOCKED_FILE = ("The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password "
+               "and upload it again.")
+_DAMAGED_TYPES = {"PackageNotFoundError", "BadZipFile", "BadZipfile", "LargeZipFile", "UnidentifiedImageError",
+                  "InvalidFileException", "XMLSyntaxError", "ParseError"}
+_DAMAGED_FILE = re.compile(
+    r"Package not found at|There is no item named|Truncated File Read|File is not a zip file|Bad CRC-32|"
+    r"Bad magic number for|Compressed file ended before|while decompressing data|cannot identify image file|"
+    r"image file is truncated|broken data stream|there is no relationship of type|not a valid workbook|"
+    r"file is not a Word file|is not a zip file|not well-formed|The file is damaged or not a real", re.IGNORECASE)
+_LOCKED_FILE = re.compile(r"document closed or encrypted|password[- ]protected|is encrypted", re.IGNORECASE)
 
 
 def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":

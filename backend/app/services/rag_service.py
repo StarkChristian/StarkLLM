@@ -16,9 +16,11 @@ from app .core .chroma_store import open_chroma
 from app .core import chroma_clean
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
+from app .services import file_kind
 from app .services .llm_service import llm_service 
 from app .services import vault 
 from app .services .protected_collection import wrap as protect_collection 
+from app .services import readable_text
 from app .services .vision_service import vision_service 
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
@@ -320,11 +322,12 @@ class RAGService :
     )->Tuple [List [str ],List [Dict ],List [str ]]:
         """Chunks of a file. A protected (encrypted) upload is read from a temporary decrypted copy that is removed
         afterwards; chunk sources and ids still use the real path."""
-        with vault .plain_path (file_path )as readable :
-            return self ._process_file_to_chunks_impl (file_path ,readable )
+        ext =os .path .splitext (file_path )[1 ].lower ()
+        with vault .plain_path (file_path )as readable ,file_kind .readable_as (readable ,ext ,vault .temp_dir ())as (read_path ,real ):
+            return self ._process_file_to_chunks_impl (file_path ,read_path ,real )
 
     def _process_file_to_chunks_impl (
-    self ,file_path :str ,read_path :str 
+    self ,file_path :str ,read_path :str ,file_ext :Optional [str ]=None
     )->Tuple [List [str ],List [Dict ],List [str ]]:
         """
         Parse *file_path* and return (chunks, metadatas, ids).
@@ -336,13 +339,14 @@ class RAGService :
             .docx               — python-docx paragraph extraction
             .epub / .pptx       — e-books by chapter, slides with speaker notes (book_formats.py)
         """
-        file_ext =os .path .splitext (file_path )[1 ].lower ()
+        file_ext =file_ext or os .path .splitext (file_path )[1 ].lower ()# what the file is (file_kind.py)
         prefix =self ._file_id_prefix (file_path )
         basename =os .path .basename (file_path )
 
         chunks :List [str ]=[]
         metadatas :List [Dict ]=[]
         ids :List [str ]=[]
+        unreadable_pages :List [int ]=[]# of a PDF: signs instead of letters (readable_text.py)
 
         try :
         # ---------------------------------------------------------------- PDF
@@ -350,7 +354,7 @@ class RAGService :
                 logger.info (f"RAG: Starting PDF processing for {file_path }")
                 doc =pdf_reader .open (read_path )
                 logger.info (f"RAG: PDF opened — {len (doc )} page(s)")
-                pdf_chunks_created =0 
+                pdf_chunks_created =0
 
                 for page_num in range (doc .whole_pages ()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
@@ -362,6 +366,13 @@ class RAGService :
                         page ,text ,hidden_parts =None ,pdf_reader .left_out_note (page_num +1 ),0
                     if hidden_parts and text .strip ():
                         text =text +"\n"+untrusted .hidden_marker (hidden_parts )
+                    # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
+                    if readable_text .unreadable (text ):
+                        logger.warning (f"RAG: the text of page {page_num + 1} cannot be read; trying OCR")
+                        unreadable_pages .append (page_num +1 )
+                        text =""
+                    else :
+                        text =readable_text .cleaned (text )
 
                     if text and text.strip():
                         page_chunks = self._semantic_chunk_text(text)
@@ -387,7 +398,7 @@ class RAGService :
                                 f"RAG: OCR/Vision fallback failed for page {page_num}: {ocr_err}"
                             )
                             scanned = None
-                        if scanned:
+                        if scanned and not readable_text .unreadable (scanned .text ):
                             pdf_chunks_created += self._add_picture_text(
                                 chunks, metadatas, ids, scanned, file_path,
                                 f"{prefix}_{basename}_p{page_num}", f"Page {page_num + 1}",
@@ -399,6 +410,12 @@ class RAGService :
                 logger.info(
                     f"RAG: PDF processing complete — {pdf_chunks_created} chunk(s) created"
                 )
+                if unreadable_pages and not chunks :
+                    raise readable_text .UnreadableText ()
+                read_pages ={m .get ("page")for m in metadatas }
+                left_out =",".join (str (p )for p in unreadable_pages if p -1 not in read_pages )
+                for m in metadatas if left_out else []:
+                    m ["unreadable_pages"]=left_out
 
             # ---------------------------------------------------------------- Images
             elif file_ext in PICTURE_EXTENSIONS:
@@ -646,6 +663,9 @@ class RAGService :
             logger.error (f"RAG: Error processing document {file_path }: {e }")
             raise 
 
+        if chunks and readable_text .unreadable ("\n".join (chunks )):
+            raise readable_text .UnreadableText ()
+        chunks =[readable_text .cleaned (c )for c in chunks ]
         if not chunks :
             # never report "indexed" for a file that produced nothing searchable
             raise ValueError (f"No text content could be extracted from '{basename }'")
