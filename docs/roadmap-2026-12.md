@@ -100,3 +100,24 @@ naming the PR number.
 | R6 MCP client | built: PR #168 |
 
 Not measured yet on Windows for any of them: the installed app (needs a signed build). Each PR says what it verified.
+
+## Chosen on 3 December 2026
+
+The owner chose these on 3 December 2026. The rules above hold for all of them: everything on the PC, every text in
+all app languages, tests for every rule in code.
+
+| # | Feature | What the user gets | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| P1 | **Side question** | select a text in an answer or in a document and ask about it in a small panel; the main chat is not stopped and its answer goes on | medium | none |
+| P2 | **Learning mode from your own documents** | a check of what you already know, a plan in steps, teaching from the documents, practice and flashcards; all of it on your PC | large | none |
+| P3 | **Knowledge map and annotated figures** | the statements of the documents as a map, each with a link to the page of its source; answers show figures from PDFs with notes on them | large | none |
+| P4 | **Guiding a running web task** | a hint to a web task while it works, without stopping it; background jobs that continue after a restart; a meter for the context of the model | large | web tasks |
+| P5 | **Correct right-to-left and left-to-right display of mixed text in answers** | an Arabic or Persian answer with Latin words, numbers, file names, code, lists and tables, and an English answer that quotes Arabic or Persian, keep their order | small | none |
+
+| Step | State |
+| --- | --- |
+| P1 Side question | in work: PR #391 |
+| P2 Learning mode | planned |
+| P3 Knowledge map and annotated figures | planned |
+| P4 Guiding a running web task, background jobs, context meter | planned |
+| P5 Mixed text in answers | built for the desktop app and the browser version: PR #392 (to be checked on a Windows PC with `frontend/tests/fixtures/mixed-direction-check.html`); the Android and iOS chat views follow |

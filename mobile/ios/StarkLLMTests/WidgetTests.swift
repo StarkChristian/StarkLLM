@@ -31,7 +31,7 @@ struct WidgetTests {
         feed.update(try deadlines(), locked: false)
         #expect(reloads == 1, "nothing changed")
         feed.lock()
-        #expect(file.read() == WidgetData(count: 4, items: nil) && reloads == 2)
+        #expect(file.read()?.count == 4 && file.read()?.items == nil && reloads == 2)
         let raw = try String(contentsOf: try #require(file.url), encoding: .utf8)
         #expect(!raw.contains("EUR") && !raw.contains("2026") && !raw.contains("pdf"))
         feed.update(try deadlines(), locked: true)

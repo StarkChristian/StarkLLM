@@ -11,6 +11,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.system import ExecuteCodeRequest, check_code, execute_code
 
 
+@pytest.fixture(autouse=True)
+def turned_on(monkeypatch):
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+
+
 def run(code, timeout=5, language="python"):
     return execute_code(ExecuteCodeRequest(code=code, language=language, timeout_seconds=timeout), current_user=None)
 
@@ -51,7 +56,8 @@ def test_endless_loop_is_stopped():
     assert r["exit_code"] != 0
 
 
-@pytest.mark.skipif(os.name != "posix", reason="memory limit uses resource.setrlimit")
+@pytest.mark.skipif(os.name != "posix" or sys.platform == "darwin",
+                    reason="the memory limit uses RLIMIT_AS, which macOS does not enforce; the code runner is off there")
 def test_memory_hog_is_stopped():
     r = run("x = bytearray(2 * 1024 * 1024 * 1024)\nprint(len(x))")
     assert r["exit_code"] != 0 and "2147483648" not in r["stdout"]

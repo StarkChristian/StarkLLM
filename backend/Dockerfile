@@ -14,6 +14,9 @@ RUN apt-get update && apt-get install -y \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
+# onnxruntime reports nothing to its maker (app/core/onnx_quiet.py), also while the image is built
+ENV ORT_DISABLE_TELEMETRY=1
+
 # Install Python dependencies
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
@@ -22,7 +25,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 # start (no network connection the user did not ask for, and search works offline from the first minute)
 ENV STARKLLM_RERANKER_DIR=/opt/starkllm-models
 RUN python -c "from flashrank import Ranker; Ranker(model_name='ms-marco-TinyBERT-L-2-v2', cache_dir='/opt/starkllm-models')" \
-    && test -d /opt/starkllm-models/ms-marco-TinyBERT-L-2-v2
+    && test -d /opt/starkllm-models/ms-marco-TinyBERT-L-2-v2 \
+    && rm -rf /root/.cache/Microsoft /tmp/.ses
+
+# Nothing that a library writes for itself is shipped (an identifier, waiting events): every copy of the image would start
+# with the same one
+RUN ! find / -xdev \( -path /proc -o -path /sys \) -prune -o \( -iname deviceid -o -ipath '*/Microsoft/DeveloperTools/*' \) -print | grep .
 
 # Copy application code
 COPY ./app /app/app

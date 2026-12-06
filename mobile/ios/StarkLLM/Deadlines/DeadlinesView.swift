@@ -50,6 +50,8 @@ private struct DeadlineCard: View {
                 if !deadline.what.isEmpty { Text(verbatim: deadline.what) }
                 if !deadline.text.isEmpty {
                     Text(verbatim: deadline.text).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                        // the row would otherwise cut it to one line with the largest text
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
                     Label(file, systemImage: "doc.text").font(.caption).foregroundStyle(.secondary).lineLimit(1)
@@ -91,10 +93,12 @@ private struct DeadlineCard: View {
 /// The date and how urgent it is, in its colour
 struct DeadlineWhen: View {
     let deadline: Deadline
+    /// read here, so the date changes at once when the user chooses another calendar
+    @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
 
     var body: some View {
         let relative = deadline.relativeText
-        let date = Dates.deadline(deadline.date)
+        let date = Dates.deadline(deadline.date, calendar: .of(calendar))
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
             (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
