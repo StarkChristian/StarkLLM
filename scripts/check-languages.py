@@ -32,7 +32,8 @@ TRANSLATIONS = re.compile(
     r"|eval/plan-choice/lang/fa\.json"
     # the Persian and Arabic questions of the evaluation kit and the words its scoring reads in answers
     r"|eval/kit/(score\.py|questions/(unanswerable|complex)\.json)"
-    r"|frontend/tests/locales\.test\.mjs)$"
+    r"|frontend/tests/locales\.test\.mjs"
+    r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )
 
 
