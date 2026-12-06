@@ -15,6 +15,17 @@ const RELEASES_API = 'https://api.github.com/repos/StarkChristian/StarkLLM/relea
 const DOWNLOAD_PAGE = 'https://www.starkllm.com/download';
 const FEATURES_TEXT = require('./netguard').FEATURES;
 
+// electron-updater's own way to end a download (builder-util-runtime comes with electron-updater); without it the
+// download just goes on
+function newCancellation() {
+  try {
+    const { CancellationToken } = require('builder-util-runtime');
+    return new CancellationToken();
+  } catch (e) {
+    return undefined;
+  }
+}
+
 // "v2.0.3" or "2.0.3-beta" -> [2, 0, 3]; anything else -> null
 function parseVersion(v) {
   const m = String(v || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)/);
@@ -110,7 +121,7 @@ async function sameFile(file, sums) {
 }
 
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
-  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform }) {
+  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform, cancellation = newCancellation }) {
   // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
   // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
   const noUpdates = platform === 'darwin';
@@ -239,12 +250,19 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       announced = guard.begin('update_download', 'https://github.com/StarkChristian/StarkLLM/releases', FEATURES_TEXT.update_download);
       const info = await autoUpdater.checkForUpdates();
       if (!info || !info.updateInfo || !isNewer(info.updateInfo.version, current)) throw new Error('the release has no update files for this app');
-      await autoUpdater.downloadUpdate();
+      const token = cancellation();
+      if (announced.signal) {
+        if (announced.signal.aborted) throw announced.signal.reason;
+        if (token) announced.signal.addEventListener('abort', () => token.cancel(), { once: true }); // the switch closed
+      }
+      await autoUpdater.downloadUpdate(token);
       sums = ((info.updateInfo.files || []).map((f) => f && f.sha512).concat(info.updateInfo.sha512)).filter(Boolean);
       announced.finish({ status: 200 });
     } catch (e) {
       if (announced) announced.fail(e);
       log(`self-update failed: ${e.message}`);
+      // ended by the user's own switch: nothing to ask, and no page to open
+      if (announced && announced.signal && announced.signal.aborted) return { ...d, error: e.message };
       const { response: r } = await dialog.showMessageBox(parent(), {
         type: 'warning', title: t('StarkLLM update'), message: t('The update could not be downloaded.'),
         detail: t('{error}\n\nYou can install it from the download page instead.', { error: e.message }),
