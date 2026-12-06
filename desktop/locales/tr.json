@@ -32,6 +32,8 @@
   "You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.": "Sürüm {current} kullanıyorsunuz. StarkLLM yeni sürümü şimdi indirip kurabilir; indirme sürerken çalışmaya devam edebilirsiniz. Sohbetleriniz ve belgeleriniz korunur, veritabanı önce yedeklenir.",
   "Download and install": "İndir ve kur",
   "The update could not be downloaded.": "Güncelleme indirilemedi.",
+  "The database could not be backed up, so the update was not installed.": "Veritabanı yedeklenemedi, bu yüzden güncelleme yüklenmedi.",
+  "{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with \"Check for updates\".": "{error}\n\nStarkLLM sürüm {current} ile çalışmaya devam ediyor; sohbetleriniz ve belgeleriniz değişmedi. Diskte yeterli boş alan olduğundan emin olun, ardından \"Güncellemeleri denetle\" ile yeniden deneyin.",
   "{error}\n\nYou can install it from the download page instead.": "{error}\n\nBunun yerine indirme sayfasından kurabilirsiniz.",
   "Close": "Kapat",
   "StarkLLM {version} is ready to install.": "StarkLLM {version} kurulmaya hazır.",

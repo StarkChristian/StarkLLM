@@ -235,3 +235,33 @@ def test_the_unified_kind_survives_the_hardware_file():
     hw = model_fit._clean({"ram_total": 16 * GIB, "ram_free": None, "gpus": [{"name": "Apple M2", "vendor": "Apple", "kind": "unified", "vram_total": 10 * GIB}]})
     assert hw["gpus"][0]["kind"] == "unified" and hw["ram_free"] is None
     assert model_fit.graphics_card(hw) is None
+
+
+def test_a_mac_without_the_hardware_file_still_knows_its_memory(monkeypatch):
+    """macOS has no /proc/meminfo: the total comes from sysctl hw.memsize, so a model is not said to fit nothing."""
+    asked = []
+
+    def sysctl(cmd, **kwargs):
+        asked.append(cmd)
+        return type("Done", (), {"returncode": 0, "stdout": f"{24 * GIB}\n"})()
+
+    monkeypatch.setattr(model_fit, "MEMINFO", "/nonexistent/meminfo")
+    monkeypatch.setattr(model_fit.os, "name", "posix")
+    monkeypatch.setattr(model_fit.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(model_fit.subprocess, "run", sysctl)
+    assert model_fit._memory() == (24 * GIB, None)
+    assert asked == [["/usr/sbin/sysctl", "-n", "hw.memsize"]]
+
+    # sysctl missing or answering nonsense: 0 as before, no error
+    def broken(cmd, **kwargs):
+        raise FileNotFoundError(cmd[0])
+
+    monkeypatch.setattr(model_fit.subprocess, "run", broken)
+    assert model_fit._memory() == (0, None)
+    monkeypatch.setattr(model_fit.subprocess, "run", lambda cmd, **kw: type("Done", (), {"returncode": 0, "stdout": "?"})())
+    assert model_fit._memory() == (0, None)
+    # another system without /proc/meminfo does not ask sysctl
+    monkeypatch.setattr(model_fit.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(model_fit.subprocess, "run", sysctl)
+    asked.clear()
+    assert model_fit._memory() == (0, None) and asked == []

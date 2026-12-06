@@ -50,7 +50,9 @@ struct RootView: View {
             }
                 .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
                 .tag(Tab.pc)
-            NavigationStack { SettingsView(lock: lock, reminders: reminders) }
+            NavigationStack { SettingsView(lock: lock, reminders: reminders, onCalendar: {
+                if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
+            }) }
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
