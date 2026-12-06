@@ -6,6 +6,7 @@ a picture has no readable text (a photo of a scene, a diagram).
 """
 import logging
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -15,7 +16,7 @@ from typing import Iterator, List, Optional
 from PIL import Image, ImageOps, ImageSequence
 
 from app.core.config import settings
-from app.services import ocr_languages, vault
+from app.services import garbled_ocr, ocr_languages, picture_text, vault
 
 logger = logging.getLogger(__name__)
 
@@ -43,10 +44,25 @@ MIN_SKEW = 0.3
 # Tesseract's orientation guess is only used when it is at least this sure.
 MIN_ORIENTATION_CONFIDENCE = 2.0
 
-SCANNED_PAGE_PROMPT = (
-    "This is a scanned page. Transcribe all text on it exactly, keeping names, dates, amounts and reference "
-    "numbers. Then describe anything that is not text, such as stamps, signatures, tables or pictures."
+# The script of a page counts when Tesseract is at least this sure of it (garbled_ocr.py decides what follows from it),
+MIN_SCRIPT_CONFIDENCE = 1.0
+# or when it names the same one for at least so many parts of the page.
+SCRIPT_PARTS = 2
+
+# Asked of the vision model for a page OCR could not read. A description in English was taken for the letter's text
+# (dates and deadlines that are not in it), so the words themselves are asked for.
+TRANSCRIBE_PROMPT = (
+    "Copy the text on this page word for word, line by line, in the language and the script it is written in. "
+    "Do not translate it, do not summarize it, do not describe the page, do not explain and do not add anything. "
+    "Copy every name, date, amount and number exactly as it stands there, with the same digits. In a form, write the "
+    "filled-in value behind its label, also when it is handwritten. Where you cannot read something, write "
+    "[unreadable] instead of guessing. Answer with the text of the page only."
 )
+# the same for a picture that may be no page at all
+PICTURE_PROMPT = TRANSCRIBE_PROMPT + (
+    " Only if there is no writing in the picture at all, say in one or two sentences what it shows."
+)
+_UNREADABLE_RUN = re.compile(r"(?:\[unreadable\][\s.,;:]*){3,}", re.IGNORECASE)
 
 
 @dataclass
@@ -54,6 +70,8 @@ class OcrResult:
     text: str
     confidence: float  # mean word confidence, 0-100
     rotated: int = 0  # degrees the picture was turned before reading
+    script: Optional[str] = None  # what Tesseract takes the script for ("Arabic"), when it is sure enough
+    box: Optional[tuple] = None  # where the words stand (left, top, right, bottom)
 
     @property
     def readable(self) -> bool:
@@ -70,6 +88,7 @@ class PageText:
     method: str  # "ocr" or "vision"
     page: int = 0  # 0-based page within the file
     confidence: Optional[float] = None
+    script: Optional[str] = None  # the script of the picture when no language that is read here is written in it
 
 
 def _tesseract():
@@ -159,25 +178,33 @@ class OcrService:
             img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
         return ImageOps.autocontrast(img, cutoff=1)
 
-    def _orientation(self, img: Image.Image) -> int:
-        """Degrees to turn the picture clockwise so its text is upright (0 when unsure)."""
+    def _osd(self, img: Image.Image) -> dict:
+        """Tesseract's guess of orientation and script, {} when there is too little text to tell."""
         if not self.status().get("orientation"):
-            return 0
+            return {}
         try:
             tess = _tesseract()
-            osd = tess.image_to_osd(img, config=self._config("--psm 0 -c min_characters_to_try=10"),
-                                    output_type=tess.Output.DICT)
-        except Exception:  # too little text to tell
-            return 0
+            return tess.image_to_osd(img, config=self._config("--psm 0 -c min_characters_to_try=10"),
+                                     output_type=tess.Output.DICT)
+        except Exception:
+            return {}
+
+    @staticmethod
+    def _turn(osd: dict) -> int:
+        """Degrees to turn the picture clockwise so its text is upright (0 when unsure)."""
         if float(osd.get("orientation_conf", 0)) < MIN_ORIENTATION_CONFIDENCE:
             return 0
         return int(osd.get("rotate", 0)) % 360
+
+    @staticmethod
+    def _script(osd: dict) -> Optional[str]:
+        return osd.get("script") if float(osd.get("script_conf", 0) or 0) >= MIN_SCRIPT_CONFIDENCE else None
 
     def _read(self, img: Image.Image) -> OcrResult:
         tess = _tesseract()
         data = tess.image_to_data(img, lang=tesseract_lang(self.status()["languages"]), config=self._config("--psm 3"),
                                   output_type=tess.Output.DICT)
-        lines, confidences = {}, []
+        lines, confidences, boxes = {}, [], []
         for i, word in enumerate(data["text"]):
             word = (word or "").strip()
             if not word:
@@ -185,6 +212,8 @@ class OcrService:
             conf = float(data["conf"][i])
             if conf >= 0:
                 confidences.append(conf)
+                if "left" in data:
+                    boxes.append((data["left"][i], data["top"][i], data["left"][i] + data["width"][i], data["top"][i] + data["height"][i]))
             key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
             lines.setdefault(key, []).append(word)
         parts, last_par = [], None
@@ -194,14 +223,16 @@ class OcrService:
             parts.append(" ".join(words))
             last_par = (block, par)
         confidence = sum(confidences) / len(confidences) if confidences else 0.0
-        return OcrResult(text="\n".join(parts).strip(), confidence=round(confidence, 1))
+        box = tuple(pick(b[n] for b in boxes) for n, pick in enumerate((min, min, max, max))) if boxes else None
+        return OcrResult(text="\n".join(parts).strip(), confidence=round(confidence, 1), box=box)
 
     def read_image(self, img: Image.Image) -> OcrResult:
         """Read one picture. Raises if Tesseract is not available."""
         if not self.available:
             raise RuntimeError("OCR is not available: Tesseract is not installed")
         prepared = self.prepare(img)
-        turn = self._orientation(prepared)
+        osd = self._osd(prepared)
+        turn = self._turn(osd)
         if turn:
             prepared = prepared.rotate(-turn, expand=True)  # PIL turns counter-clockwise
         tilt = self.skew_angle(prepared)
@@ -209,7 +240,30 @@ class OcrService:
             prepared = prepared.rotate(tilt, expand=True, fillcolor=255, resample=Image.BICUBIC)
         result = self._read(prepared)
         result.rotated = turn
+        result.script = self._script(osd)
+        if result.script is None and result.box and result.confidence < garbled_ocr.MAX_CONFIDENCE:
+            result.script = self._script_again(prepared, result.box, osd)
         return result
+
+    def _script_again(self, img: Image.Image, box: tuple, first: dict) -> Optional[str]:
+        """A second look at the script where the words stand: a page that fills only a part of the photo has too few or
+        too small letters for osd. The part as a whole, and its upper and lower half."""
+        margin = 40
+        page = img.crop((max(0, box[0] - margin), max(0, box[1] - margin),
+                         min(img.width, box[2] + margin), min(img.height, box[3] + margin)))
+        if min(page.size) < 40:
+            return None
+        scale = min(2.0, MAX_LONG_SIDE / max(page.size))
+        if scale > 1.0:
+            page = page.resize((round(page.width * scale), round(page.height * scale)), Image.LANCZOS)
+        half = page.height // 2
+        looks = [first] + [self._osd(p) for p in (page, page.crop((0, 0, page.width, half)), page.crop((0, half, page.width, page.height)))]
+        sure = self._script(looks[1])
+        if sure:
+            return sure
+        names = [look["script"] for look in looks if look.get("script")]
+        best = max(sorted(set(names)), key=names.count) if names else None
+        return best if best and names.count(best) >= SCRIPT_PARTS else None
 
     @staticmethod
     def skew_angle(img: Image.Image) -> float:
@@ -253,44 +307,60 @@ class OcrService:
 
     # ---------------------------------------------------------------- used by the indexers
 
-    def text_of_picture(self, path: str, vision_prompt: Optional[str] = None) -> List[PageText]:
+    def text_of_picture(self, path: str) -> List[PageText]:
         """Text of every page of a photo or scanned picture: OCR, or the vision model when OCR finds nothing."""
         pages = []
         number = 0
         try:
             for number, frame in enumerate(self.frames(path)):
-                page = self._text_of_frame(frame, number, vision_prompt, f"{os.path.basename(path)} page {number + 1}")
+                page = self._text_of_frame(frame, number, f"{os.path.basename(path)} page {number + 1}")
                 if page:
                     pages.append(page)
         except PagesLeftOut as e:     # what was read stays, and the document says that something is missing
             pages.append(PageText(text=str(e), method="ocr", page=number + 1))
         return pages
 
-    def text_of_scanned_pdf_page(self, page, page_num: int, vision_prompt: str = SCANNED_PAGE_PROMPT) -> Optional[PageText]:
+    def text_of_scanned_pdf_page(self, page, page_num: int) -> Optional[PageText]:
         """Text of a PDF page that has no text layer (a scan)."""
         if page.blank():
             return None     # nothing is drawn on it: not worth a picture (a small file can have very many such pages)
         if not page.may_scan():
             return page.scan_note()
-        return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, vision_prompt, f"page {page_num + 1}")
+        return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, f"page {page_num + 1}")
 
-    def _text_of_frame(self, img: Image.Image, number: int, vision_prompt: Optional[str], label: str) -> Optional[PageText]:
+    def _text_of_frame(self, img: Image.Image, number: int, label: str) -> Optional[PageText]:
+        script = missing = None
+        garbled = False
         if self.available:
             try:
                 result = self.read_image(img)
-                if result.readable:
+                script = result.script
+                missing = garbled_ocr.foreign_script(result.text, result.confidence, script, self.status()["languages"])
+                garbled = result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
+                if result.readable and not garbled:
                     logger.info(f"OCR: read {len(result.text)} characters from {label} "
                                 f"(confidence {result.confidence:.0f}, turned {result.rotated} degrees)")
                     return PageText(text=result.text, method="ocr", page=number, confidence=result.confidence)
-                logger.info(f"OCR: no readable text on {label} (confidence {result.confidence:.0f}); asking the vision model")
+                logger.info(f"OCR: {'signs instead of text' if garbled else 'no readable text'} on {label} (confidence "
+                            f"{result.confidence:.0f}, script {script}); asking the vision model")
             except Exception as e:
                 logger.warning(f"OCR: reading {label} failed ({e}); asking the vision model")
-        description = self._describe(img, vision_prompt)
-        if description and description.strip():
-            return PageText(text=description.strip(), method="vision", page=number)
+        # a script Tesseract is sure of means writing: the page's words are wanted, never a description
+        try:
+            description = self._describe(img, TRANSCRIBE_PROMPT if script or garbled else PICTURE_PROMPT)
+        except Exception as e:
+            if missing or garbled:  # without a vision model the reading file is the only way to this letter
+                logger.warning(f"OCR: the vision model could not read {label} either ({e})")
+                raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ())) from e
+            raise
+        text = _UNREADABLE_RUN.sub("[unreadable] ", description or "").strip()
+        if text:
+            return PageText(text=text, method="vision", page=number, script=missing)
+        if missing or garbled:
+            raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
         return None
 
-    def _describe(self, img: Image.Image, prompt: Optional[str]) -> str:
+    def _describe(self, img: Image.Image, prompt: str) -> str:
         from app.services.vision_service import vision_service
 
         img = ImageOps.exif_transpose(img).convert("RGB")

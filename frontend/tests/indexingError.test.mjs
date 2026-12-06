@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
-const src = read('../src/utils/indexingError.js').replace("import { t } from '../i18n';", "const t = (x, v) => 'T:' + x.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);")
+const src = read('../src/utils/indexingError.js').replace("import { UI_LOCALE, list } from './locale';", "const UI_LOCALE = 'en', list = (x) => x.join(', ');")
+  .replace("import { ocrLanguageName } from './ocrLanguages';", "const ocrLanguageName = (c) => c;").replace("import { t } from '../i18n';", "const t = (x, v) => 'T:' + x.replace(/\\{(\\w+)\\}/g, (_, k) => v[k]);")
   .replace("import { engineText } from './engineTexts';", 'const engineText = (x) => x;');
-const { indexingError } = await import('data:text/javascript,' + encodeURIComponent(src));
+const { indexingError, missingLanguages } = await import('data:text/javascript,' + encodeURIComponent(src));
 
 // what the engine writes (backend/app/services)
 const ENGINE = [
@@ -18,7 +19,15 @@ const ENGINE = [
   'Ollama took too long to embed this document. Try again, or use a smaller file.',
   "The embedding model is not installed in Ollama. Run 'ollama pull nomic-embed-text', then upload the file again.",
   'Indexing was interrupted and the file is no longer on this PC. Delete this entry and upload the file again.',
+  'The writing on this picture is in a language StarkLLM does not read here yet [ara,fas,urd]. Add the right one in Settings > Reading photos and scans, then re-index the document.',
+  'The writing on this picture could not be read. Check the reading languages in Settings > Reading photos and scans, or add a clearer photo.',
 ];
+
+test('a picture in a language without its reading file offers the languages', () => {
+  assert.deepEqual(missingLanguages(ENGINE.at(-2)), { state: 'missing', languages: ['ara', 'fas', 'urd'] });
+  assert.match(indexingError(ENGINE.at(-2)), /ara, fas, urd/);
+  assert.equal(missingLanguages(ENGINE[0]), null);
+});
 
 test('the reasons of the engine are known in the language of the app', () => {
   for (const text of ENGINE) assert.match(indexingError(text), /^T:/, text);
@@ -32,10 +41,10 @@ test('an unknown reason is shown as it is, none stays empty', () => {
 });
 
 test('they are still what the engine writes', () => {
-  const py = ['llm_service', 'rag_service'].map((f) => read(`../../backend/app/services/${f}.py`)).join('') + read('../../backend/app/api/documents.py');
+  const py = ['llm_service', 'rag_service', 'garbled_ocr'].map((f) => read(`../../backend/app/services/${f}.py`)).join('') + read('../../backend/app/api/documents.py');
   const flat = py.replace(/"\s*\n\s*"/g, '');
   for (const start of ['This file could not be opened: it is damaged', 'The file is protected with a password', 'Ollama is not reachable', 'Ollama took too long',
-    'The embedding model is not installed', 'No text content could be extracted', 'Indexing was interrupted and the file is no longer'])
+    'The embedding model is not installed', 'No text content could be extracted', 'The writing on this picture is in a language StarkLLM does not read here yet', 'The writing on this picture could not be read', 'Indexing was interrupted and the file is no longer'])
     assert.ok(flat.includes(start), start);
 });
 

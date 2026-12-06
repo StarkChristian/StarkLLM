@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, startNative } = require('../native-engine');
+const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, startNative } = require('../native-engine');
 const { createGuard } = require('../netguard');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'native-engine-'));
@@ -336,6 +336,30 @@ test('an Intel Mac is told that it needs Apple silicon, before anything is downl
   const start = src.slice(src.indexOf('async function startNativeEngine('), src.indexOf('// Going back to the previous engine'));
   const at = start.indexOf('native.unsupportedMac()');
   assert.ok(at > 0 && at < start.indexOf('ensureOllama(') && at < start.indexOf('ensurePackage('), 'no model and no package is fetched first');
+});
+
+test('Windows: the engine is asked to end and waited for, and ended by force when it does not', () => {
+  const file = path.join(tmp(), 'engine-stop');
+  let n = 0;
+  assert.strictEqual(askToStop(42, file, { alive: () => { assert.ok(fs.existsSync(file)); return ++n < 4; }, pause: () => {} }), true);
+  assert.strictEqual(n, 4);
+  assert.ok(!fs.existsSync(file), 'the next engine is not asked to end');
+  let waited = 0;
+  assert.strictEqual(askToStop(42, file, { alive: () => true, pause: () => { waited++; } }), false);
+  assert.strictEqual(waited, 50, 'at most 5 seconds');
+  assert.strictEqual(askToStop(42, null, { alive: () => assert.fail('nothing to ask') }), false);
+  assert.strictEqual(askToStop(42, path.join(tmp(), 'no', 'folder', 'x'), { alive: () => assert.fail('not asked') }), false);
+});
+
+test('Windows: the engine is told which file asks it to end; the other systems have signals', () => {
+  const dir = tmp();
+  const seen = [];
+  const spawnImpl = (cmd, args, opts) => { seen.push(opts.env); return { on: () => {}, pid: 1, exitCode: 0 }; };
+  for (const platform of ['win32', 'darwin', 'linux']) startNative('/pkg', { port: 1, userDir: dir, env: { A: '1' }, logFile: path.join(dir, 'engine.log'), spawnImpl, platform });
+  assert.deepStrictEqual(seen, [{ A: '1', STARKLLM_STOP_FILE: path.join(dir, 'engine-stop') }, { A: '1' }, { A: '1' }]);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'native-engine.js'), 'utf8');
+  assert.ok(src.indexOf('askToStop(child.pid') < src.indexOf("execFileSync(system32('taskkill')"), 'asked before it is ended by force');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8'), /'session-end', \(\) => stopNativeEngine\(\)/);
 });
 
 test('onnxruntime reports nothing: the variable is set on every system, whatever the user environment says', () => {

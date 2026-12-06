@@ -66,6 +66,7 @@ export default function Sidebar({
   currentModel,
   onOpenModelHub,
   onOpenStudio,
+  writingChatIds = [],
 }) {
   // The single local user of the desktop app has no account: nothing to sign out of.
   const isLocal = username === 'local';
@@ -301,7 +302,9 @@ export default function Sidebar({
               onDoubleClick={(e) => startRename(e, chat)}
               aria-current={activeChatId === chat.id ? 'true' : undefined}
             >
-              <MessageCircle size={13} className={styles.chatIcon} />
+              {writingChatIds.includes(chat.id)
+                ? <span className={styles.chatWriting} role="img" aria-label={t('StarkLLM is writing the answer…')} title={t('StarkLLM is writing the answer…')} />
+                : <MessageCircle size={13} className={styles.chatIcon} />}
               <div className={styles.chatInfo}>
                 {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
                 <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>

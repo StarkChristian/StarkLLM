@@ -806,6 +806,7 @@ button { font-family: var(--font-main); }
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+.badge:disabled { opacity: 0.55; cursor: not-allowed !important; }
 .badge-accent {
   background: var(--bg-active);
   color: var(--accent-bright);
