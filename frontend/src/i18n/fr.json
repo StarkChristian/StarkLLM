@@ -748,6 +748,8 @@
   "Sources of this answer": "Sources de cette réponse",
   "The AI answers in the language of your question, whatever the interface language.": "L'IA répond dans la langue de votre question, quelle que soit la langue de l'interface.",
   "The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.": "Le moteur StarkLLM est occupé ou redémarre (HTTP {status}). Réessayez dans un instant.",
+  "Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.": "Votre question n'a pas été envoyée : le moteur StarkLLM ne répond pas. Elle est conservée ici ; réessayez dans un instant.",
+  "StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.": "StarkLLM n'a pas pu répondre (HTTP {status}). Votre question est conservée ici ; réessayez dans un instant.",
   "The answer was written from these passages. Check them against the original before you rely on it.": "La réponse a été rédigée à partir de ces passages. Vérifiez-les dans l'original avant de vous y fier.",
   "The document could not be loaded.": "Le document n'a pas pu être chargé.",
   "The document {name} was not found in this workspace.": "Le document {name} est introuvable dans cet espace de travail.",

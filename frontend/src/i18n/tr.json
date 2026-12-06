@@ -748,6 +748,8 @@
   "Sources of this answer": "Bu yanıtın kaynakları",
   "The AI answers in the language of your question, whatever the interface language.": "Yapay zeka, arayüz dili ne olursa olsun sorunuzun diliyle yanıt verir.",
   "The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.": "StarkLLM motoru meşgul veya yeniden başlıyor (HTTP {status}). Birazdan tekrar deneyin.",
+  "Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.": "Sorunuz gönderilmedi: StarkLLM motoru yanıt vermiyor. Sorunuz burada duruyor; birazdan yeniden deneyin.",
+  "StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.": "StarkLLM yanıt veremedi (HTTP {status}). Sorunuz burada duruyor; birazdan yeniden deneyin.",
   "The answer was written from these passages. Check them against the original before you rely on it.": "Yanıt bu pasajlardan yazıldı. Güvenmeden önce özgün belgeyle karşılaştırın.",
   "The document could not be loaded.": "Belge yüklenemedi.",
   "The document {name} was not found in this workspace.": "{name} belgesi bu çalışma alanında bulunamadı.",

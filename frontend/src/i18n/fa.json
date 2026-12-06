@@ -748,6 +748,8 @@
   "Sources of this answer": "منابع این پاسخ",
   "The AI answers in the language of your question, whatever the interface language.": "هوش مصنوعی به زبان پرسش شما پاسخ می‌دهد، هر زبانی که برای برنامه انتخاب کرده باشید.",
   "The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.": "موتور StarkLLM مشغول است یا در حال راه‌اندازی دوباره است (HTTP {status}). چند لحظهٔ دیگر دوباره امتحان کنید.",
+  "Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.": "پرسش شما فرستاده نشد: موتور StarkLLM پاسخ نمی‌دهد. پرسش همین‌جا نگه داشته شده است؛ کمی بعد دوباره امتحان کنید.",
+  "StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.": "StarkLLM نتوانست پاسخ دهد (HTTP {status}). پرسش شما همین‌جا نگه داشته شده است؛ کمی بعد دوباره امتحان کنید.",
   "The answer was written from these passages. Check them against the original before you rely on it.": "این پاسخ از روی این بخش‌های متن نوشته شده است. پیش از اینکه به آن تکیه کنید، آن‌ها را با سند اصلی مقایسه کنید.",
   "The document could not be loaded.": "سند بارگیری نشد.",
   "The document {name} was not found in this workspace.": "سند {name} در این فضای کاری پیدا نشد.",
