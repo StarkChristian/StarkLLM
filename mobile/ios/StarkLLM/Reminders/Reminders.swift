@@ -16,6 +16,7 @@ protocol Notifier: Sendable {
     func ask() async -> Bool
     func allowed() async -> Bool
     func show(_ reminder: Reminder) async
+    func remove(_ ids: [String])
     func clear()
 }
 
@@ -99,6 +100,7 @@ final class Reminders {
     func check() async {
         guard isOn, let deadlines = await read(), isOn else { return }
         onDeadlines?(deadlines.deadlines)
+        settle(deadlines.deadlines)
         guard await notifier.allowed() else { return }
         var reminded = (prefs.dictionary(forKey: Self.remindedKey) as? [String: String] ?? [:]).filter { $0.value == deadlines.today }
         for d in Self.due(deadlines, reminded: reminded) {
@@ -111,6 +113,13 @@ final class Reminders {
 
     /// the app lock was switched on: reminders that are there with their contents go
     func hideShown() { notifier.clear() }
+
+    /// a deadline was done, or is gone on the PC: its reminder does not stay among the notifications
+    func settle(_ now: [Deadline]) {
+        let open = Set(now.filter { !$0.done }.map(\.key))
+        let settled = (prefs.dictionary(forKey: Self.remindedKey) ?? [:]).keys.filter { !open.contains($0) }
+        if !settled.isEmpty { notifier.remove(settled.sorted()) }
+    }
 
     /// the PC was unpaired, or the reminders were switched off
     func forget() {
@@ -173,6 +182,10 @@ struct SystemNotifier: Notifier {
         content.body = reminder.body
         content.categoryIdentifier = Self.category
         try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "deadline:" + reminder.id, content: content, trigger: nil))
+    }
+
+    func remove(_ ids: [String]) {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids.map { "deadline:" + $0 })
     }
 
     func clear() {
