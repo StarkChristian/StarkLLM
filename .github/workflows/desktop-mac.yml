@@ -167,7 +167,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [daily]
+        name: [daily, safety]
     runs-on: macos-15
     timeout-minutes: 60
     steps:
