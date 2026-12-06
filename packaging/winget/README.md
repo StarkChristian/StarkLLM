@@ -13,7 +13,7 @@ One version is kept here: the newest stable release. **Nothing is submitted yet*
 ## New version
 
 ```sh
-packaging/winget/update.sh 2.6.1
+packaging/winget/update.sh 2.7.2
 python3 packaging/winget/validate.py --online
 ```
 
