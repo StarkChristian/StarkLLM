@@ -1,5 +1,6 @@
 import Foundation
 import NIOCore
+import NIOPosix
 import Testing
 @testable import StarkLink
 import StarkCore
@@ -107,6 +108,69 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    /// 77: no answer at all; 79: silent in the middle of it. Another address is not tried: it is the same PC.
+    @Test(arguments: [77, 79])
+    func aPcThatIsSilentIsBusyNotAway(workspace: Int) async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1", "localhost"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(400))
+        do {
+            _ = try await link.chats(workspaceID: workspace)
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .noAnswer && !error.keepsForLater)
+        }
+        #expect(pc.requests.count == 2, "a read is asked once more")
+        #expect(try await link.hello().pcName == "Demo-PC", "the link goes on")
+    }
+
+    /// the limit is the silence between two pieces, not the whole answer (a slow way, a large answer)
+    @Test func aSlowAnswerThatGoesOnIsNotCut() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(500))
+        let start = ContinuousClock.now
+        #expect(try await link.chats(workspaceID: 78).first?.title == "Strom")
+        #expect(ContinuousClock.now - start > .milliseconds(1000) && pc.requests.count == 1)
+    }
+
+    /// what makes the model work is not a read: it may be silent longer
+    @Test func aQuestionWaitsLonger() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(200))
+        var question = try LinkRequest.json(.POST, "/api/v1/chat/", ChatRequest(workspaceID: 1, message: "Hallo"))
+        question.headers.append(("X-Test-Hang", "1"))
+        let over = Recorder()
+        let task = Task { [question] in
+            defer { over.add("over") }
+            return try await link.send(question)
+        }
+        try await Task.sleep(for: .seconds(1))
+        #expect(over.values.isEmpty && pc.requests.count == 1)
+        task.cancel()
+        _ = try? await task.value
+    }
+
+    /// takes the connection and never speaks TLS: not the PC, as far as the app knows
+    @Test func aDeviceThatNeverSpeaksIsNotReached() async throws {
+        let quiet = try await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton).bind(host: "127.0.0.1", port: 0).get()
+        defer { quiet.close(promise: nil) }
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: quiet.localAddress!.port!, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(200))
+        do {
+            _ = try await link.hello()
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .unreachable)
+        }
+    }
+
     @Test func moreHeadersAreAskedForEachRequest() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
@@ -117,6 +181,14 @@ struct PhoneLinkTests {
         values.add("gregory")
         _ = try await link.hello()
         #expect(pc.requests.map { $0.headers.first(name: "X-StarkLLM-Calendar") } == [nil, "gregory"])
+    }
+
+    @Test func theNewDocumentsAndTheirCount() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.home().recent.map(\.warning) == [.scam])
+        #expect(try await link.inboxCount() == 3)
     }
 
     @Test func theStatusAndAnAction() async throws {
@@ -175,6 +247,26 @@ struct PhoneLinkTests {
         #expect(Int(length)! > 1_000_000)
         #expect(progress.values.count == 4 && progress.values.last == 1 && progress.values == progress.values.sorted())
         #expect(try await link.documentStatus(workspaceID: 1, documentID: 7).readable == true)
+    }
+
+    /// locked while it is sent: gone before the start, or (a folder cannot be read as a file) when its bytes are read
+    @Test(arguments: [true, false])
+    func aFileThatCannotBeReadIsSaidAndNotTriedAgain(gone: Bool) async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1", "localhost"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        if !gone { try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true) }
+        defer { try? FileManager.default.removeItem(at: file) }
+        do {
+            _ = try await link.upload(workspaceID: 1, file: file, fileName: "a.pdf", mimeType: "application/pdf") { _ in }
+            Issue.record("must not succeed")
+        } catch LinkError.fileUnreadable {
+        } catch {
+            Issue.record("\(error)")
+        }
+        #expect(try await link.hello().pcName == "Demo-PC", "the link goes on")
+        #expect(pc.requests.filter { $0.uri.contains("upload") }.isEmpty)
     }
 
     @Test func theFormIsTheSameAsFromMemory() throws {

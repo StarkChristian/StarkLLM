@@ -10,6 +10,13 @@ extension KeyedDecodingContainer {
     func value<T: Decodable>(_ key: Key, _ fallback: T) throws -> T {
         try decodeIfPresent(T.self, forKey: key) ?? fallback
     }
+
+    /// A warning of the PC: one that is there but neither true, false nor null (a newer PC) counts as set. Warn rather
+    /// than be silent.
+    func warningFlag(_ key: Key) -> Bool {
+        guard contains(key), (try? decodeNil(forKey: key)) != true else { return false }
+        return (try? decode(Bool.self, forKey: key)) ?? true
+    }
 }
 
 public struct PairRequest: Codable, Equatable, Sendable {
@@ -211,8 +218,8 @@ public struct RecentDocument: Decodable, Equatable, Identifiable, Sendable {
         letterKind = try c.decodeIfPresent(String.self, forKey: .letterKind)
         askedAmount = try c.decodeIfPresent(String.self, forKey: .askedAmount)
         letterAmount = try c.decodeIfPresent(String.self, forKey: .letterAmount)
-        suspicious = try c.value(.suspicious, false)
-        aiNote = try c.value(.aiNote, false)
+        suspicious = c.warningFlag(.suspicious)
+        aiNote = c.warningFlag(.aiNote)
     }
 }
 
@@ -225,8 +232,14 @@ public struct Home: Decodable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         today = try c.value(.today, "")
-        recent = try c.value(.recent, [])
+        // row by row: a document that cannot be read must not take away the others and their warnings
+        recent = try c.value(.recent, [Row]()).compactMap(\.document)
     }
+}
+
+private struct Row: Decodable {
+    let document: RecentDocument?
+    init(from decoder: Decoder) throws { document = try? RecentDocument(from: decoder) }
 }
 
 public struct InboxCount: Decodable, Sendable {
