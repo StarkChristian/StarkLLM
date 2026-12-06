@@ -66,6 +66,35 @@ _PASSAGE_LABEL = re.compile(r"^[\s>*_\-•]*\[(?:Personal KB Document|Document|S
 # (not the colon of a passage label "[Document: a.pdf]": the label and its text are one unit, §54)
 _UNIT_END = re.compile(r"\n|(?<!\[Document)[.!?:](?=\s)|[。！？]")
 
+# Names the prompt has (or had) for its parts. A model wrote them into the answer ("According to the Retrieved Workspace
+# Context, ...", test of 1 December): the user never sees them. With the words around them they are replaced by what
+# they mean, in the language of the answer.
+_PROMPT_NAME = (r"(?:Retrieved\s+(?:Workspace|Knowledge\s+Base|Document)\s+Context|Workspace\s+Context|"
+                r"Passages\s+from\s+the\s+user'?s\s+documents|STRICT\s+DOCUMENT\s+RAG\s+MODE|DOCUMENT-AWARE\s+MODE|"
+                r"RAG\s*(?:\u2014|-)\s*DOCUMENT\s+CONTEXT)")
+_HEADING_LINE = re.compile(r"^[\s\-\u2550=*#_>]*" + _PROMPT_NAME + r"[\s\-\u2550=*#_:]*$", re.IGNORECASE)
+_IN_TEXT = re.compile(r"(?P<article>\b(?:the|your|den|dem|der|die|das|le|la|les|el|los|il|lo)\s+)?[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*"
+                      + _PROMPT_NAME + r"[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*", re.IGNORECASE)
+_MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "sus documentos", "Italian": "i Suoi documenti",
+          "Turkish": "belgeleriniz", "Persian": "\u0633\u0646\u062f\u0647\u0627\u06cc \u0634\u0645\u0627",
+          "Arabic": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643", "Chinese": "\u60a8\u7684\u6587\u6863",
+          "Japanese": "\u304a\u6301\u3061\u306e\u6587\u66f8"}
+
+
+def without_prompt_names(text: str, language: Optional[str] = None) -> str:
+    """The text without the names of the prompt's parts; a line that is only such a heading goes."""
+    if "ontext" not in text and "assages" not in text and "MODE" not in text and "ONTEXT" not in text:
+        return text
+    if _HEADING_LINE.match(text.strip()):
+        return ""
+    meant = _MEANT.get(language or "", "your documents")
+
+    def say(m):
+        capital = text[:m.start()].strip() == "" and meant[:1].isascii()
+        return (meant[:1].upper() + meant[1:]) if capital else meant
+    return _IN_TEXT.sub(say, text)
+
+
 ECHO_MIN_WORDS = 8          # a sentence this long (in words) is checked against the instructions
 ECHO_MIN_CJK = 16           # ...or this long in Chinese, Japanese or Korean characters
 SHINGLE = 5                 # words per shingle
@@ -142,6 +171,7 @@ class AnswerSanitizer:
             # the whole answer looked like reasoning: better a cleaned answer than none
             rest = "".join(self.dropped)
             rest = strip_markers(rest.replace(_OPEN, "").replace(_CLOSE, ""))
+            rest = "\n".join(without_prompt_names(line, self.language) for line in rest.split("\n"))
             kept = [ln for ln in rest.split("\n") if ln.strip() and not self._echo(ln) and not _STRONG.match(ln)]
             out += "\n".join(kept).strip() or ""
             self.started = bool(out.strip())
@@ -225,6 +255,11 @@ class AnswerSanitizer:
         # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
         # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
         unit = strip_markers(unit)
+        # a name of the prompt's parts is said as what it means; a unit that names a heading of these instructions is
+        # left for _drop (the model thinks about its instructions, S06b)
+        if not self._names_instructions(unit):
+            named = without_prompt_names(unit, self.language)
+            unit = ("\n" if unit.endswith("\n") else "") if named == "" else named
         at_line_start = self.line_start
         if at_line_start:
             self.line_shown = self.line_cut = self.skip_line = False
@@ -376,7 +411,8 @@ def sanitize_answer(text: str, instructions: str = "", language: Optional[str] =
         return out.strip()
     if s.copied or (s.dropped and s._only_reasoning()):
         return ""
-    return strip_markers(text.replace(_OPEN, "").replace(_CLOSE, "")).strip()
+    text = strip_markers(text.replace(_OPEN, "").replace(_CLOSE, ""))
+    return "\n".join(without_prompt_names(line, language) for line in text.split("\n")).strip()
 
 
 def instructions_only(system_prompt: str, data_parts) -> str:
