@@ -59,13 +59,15 @@ def summary_path(filepath: str) -> str:
 
 # ----------------------------------------------------------------------------------------------- pausing for the chat
 _last_chat = 0.0
+_chats = 0     # questions so far: a clock of 15 ms (Windows) gives two of them the same time
 
 
 def note_chat(workspace_id=None):
     """Called by every chat question: the background work waits CHAT_QUIET_S, so the user's answer never queues
     behind a summary in Ollama (it answers one request at a time)."""
-    global _last_chat
+    global _last_chat, _chats
     _last_chat = time.time()
+    _chats += 1
     if workspace_id is not None:
         note_workspace(workspace_id)
 
@@ -84,6 +86,9 @@ def note_workspace(workspace_id):
 
 def _workspace_in_use():
     return _active_workspace if time.time() - _active_since < ACTIVE_FOR_S else None
+
+
+MODEL_CALL = threading.Lock()   # one background call at a time: the summaries and the second reader of letters
 
 
 def _wait_until_quiet(stop=None):
@@ -294,8 +299,9 @@ def _ask(instruction, text, max_words, stop=None):
     messages = [{"role": "system", "content": SYSTEM},
                 {"role": "user", "content": f"{instruction}\n\n{untrusted.data_block(text)}"}]
     started = time.time()
-    result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
-                                       options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
+    with MODEL_CALL:
+        result = llm_service.generate_chat(model=settings.DEFAULT_TEXT_MODEL, messages=messages, stream=False,
+                                           options={"temperature": 0.2, "num_predict": int(max_words * 2.5) + 64})
     _rest(time.time() - started, stop)
     answer = untrusted.strip_markers(((result or {}).get("message") or {}).get("content", "")).strip()
     if not answer:

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
+import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail, ScanSearch } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
+import SecondReaderSettings from './SecondReaderSettings';
 import LetterProfileSettings from './LetterProfileSettings';
 import MailImportSettings from './MailImportSettings';
 import { useLucyVisible } from './Lucy';
@@ -53,6 +54,7 @@ const SECTIONS = [
   { id: 'ui',       label: t('Appearance'),    icon: Palette },
   { id: 'language', label: t('Language & Locale'), icon: Globe },
   { id: 'ocr',      label: t('Reading photos and scans'), icon: ScanText },
+  { id: 'second-reader', label: t('Second reader for letters'), icon: ScanSearch },
   { id: 'letters',  label: t('Your details for letters'), icon: Mail },
   { id: 'mail',     label: t('Letters from e-mail'), icon: Mail },
   { id: 'shortcuts', label: t('Keyboard Shortcuts'), icon: Keyboard },
@@ -1303,6 +1305,7 @@ print(response.choices[0].message.content)`;
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}
           {/* ───── Your details for reply letters ───── */}
+          {shown === 'second-reader' && <SecondReaderSettings token={token} />}
           {shown === 'letters' && <LetterProfileSettings token={token} />}
           {shown === 'mail' && <MailImportSettings token={token} />}
 

@@ -2,7 +2,7 @@
 and dates (docs/document-inbox-design.md, B3).
 
 Found by fixed rules for English, German, French, Spanish, Italian and Turkish letters (locale_rules.py), never by the language model, so every value is text that stands
-on a page of the document; each fact carries that page and the line it was read from, and the UI links to it. The
+on a page of the document (what the local model adds as "please check" is kept apart: second_reader.py); each fact carries that page and the line it was read from, and the UI links to it. The
 facts feed the inbox (suggested title, case) and can be handed to the model, which then does not have to find them.
 """
 import hashlib

@@ -370,6 +370,20 @@ def date_choices(db, user_id: int) -> dict:
             for c in db.query(models.DateChoice).filter(household.decisions_visible(models.DateChoice, user_id)).all()}
 
 
+def second_readings(db, user_id: int) -> dict:
+    """What the second reader found, per (scope, document id) (services/second_reader_store.py). Never in the way of the
+    rules: without it the lists are as before."""
+    from app.core.protection import ProtectionLocked
+    from app.services import second_reader_store
+    try:
+        return second_reader_store.load(db, user_id)
+    except ProtectionLocked:
+        raise
+    except Exception as e:
+        logger.error("The second readings could not be loaded: %s", type(e).__name__)
+        return {}
+
+
 def documents_with_pages(db, user_id: int, workspace_id: int = None, include_kb: bool = True):
     """The user's indexed documents, newest first, each with its indexed text per page: (items, pages_of).
     workspace_id limits it to one workspace (and the knowledge base when include_kb).
@@ -500,16 +514,17 @@ def document_dates(db, user_id: int, workspace_id: int = None, include_kb: bool 
     items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
     today = date.today()
     dates = dates_of_letters(items, pages_of, date_choices(db, user_id), today, past_days,
-                             _decided(db, user_id) if with_overdue else None)
+                             _decided(db, user_id) if with_overdue else None, second_readings(db, user_id))
     return today, items, dates
 
 
 def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_days: int = HOME_PAST_DAYS,
-                     decided: dict = None) -> list:
+                     decided: dict = None, second: dict = None) -> list:
     """The dates of document_dates for these documents (items as documents_with_pages gives them, with their pages):
     marks each item (replaced, suspicious, is_letter, duplicate, sender, kind, amounts) and returns the dates, oldest
     first. No database: the tests run it over the letters of the scenario kit. decided (_decided): also list payments
-    due longer ago than past_days that nobody marked done, and mark those the user did."""
+    due longer ago than past_days that nobody marked done, and mark those the user did. second (second_readings): deadlines
+    of the second reader the user confirmed, and check=True on those the two readers disagree about."""
     from datetime import timedelta
     from app.services.document_checks import findings
     from app.services.facts_service import is_long_document, is_machine_document
@@ -576,6 +591,10 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
         from app.services.dates_service import choose_reading, letter_dates
         read = [(page, choose_reading({**f.__dict__}, choices.get((item["scope"], item["id"], f.literal))))
                 for page, f in letter_dates(pages, item.get("day"), _dates_cached)]
+        read += _second_dates(second, item, pages, facts, choices)
+        torn = _torn_days(second, item, pages, facts)
+        read = [(page, {**d, "check": True} if d["date"] in torn and not d.get("confirmed")
+                 and d["kind"] in ("deadline", "payment", "objection") else d) for page, d in read]
         marks = _marks(read)
         for page, d in read:
             latest = max([d["date"], *(d.get("readings") or {}).values()])  # an open date counts by its later reading
@@ -600,6 +619,31 @@ def dates_of_letters(items: list, pages_of: list, choices: dict, today, past_day
         d.pop("_reading")
     dates.sort(key=lambda d: (d["date"], d["filename"]))
     return dates
+
+
+def _second_dates(second, item: dict, pages: dict, facts: dict, choices: dict) -> list:
+    """The deadlines of the second reader the user confirmed, as (page, date) like those of the rules."""
+    from app.services import second_reader_store as store
+    from app.services.dates_service import choose_reading
+    entry = (second or {}).get((item["scope"], item["id"]))
+    if not entry or not entry["decisions"]:
+        return []
+    added = [d for d in store.apply(facts, pages, store.current(entry, pages)).get("dates", []) if d.get("confirmed")]
+    out = []
+    for d in added:
+        d = choose_reading({**d, "date": d["value"]}, choices.get((item["scope"], item["id"], d.get("literal"))))
+        d["date"] = d.pop("value")
+        out.append((d["page"], d))
+    return out
+
+
+def _torn_days(second, item: dict, pages: dict, facts: dict) -> set:
+    """The days on which the rules and the second reader disagree and the user has not decided."""
+    from app.services import second_reader_store as store
+    entry = (second or {}).get((item["scope"], item["id"]))
+    if not entry or not entry["rows"]:
+        return set()
+    return store.torn_days(store.apply(facts, pages, store.current(entry, pages)).get("second", {}).get("items", []))
 
 
 @router.get("/home")
@@ -643,9 +687,14 @@ def document_inbox(db, user_id: int) -> dict:
     today = date.today().isoformat()
     recent = (datetime.utcnow() - timedelta(days=INBOX_NEW_DAYS)).isoformat()
     choices = date_choices(db, user_id)
+    second = second_readings(db, user_id)
+    from app.services import second_reader_store
     docs = []
     for item, pages, is_replaced in zip(items, pages_of, replaced_documents(pages_of)):
         facts = document_facts_cached(pages, item["filename"], item.get("day"))
+        reading = second_reader_store.current(second.get((item["scope"], item["id"])), pages)
+        if reading["fields"] and not is_replaced:
+            facts = second_reader_store.apply(facts, pages, reading)
         if any(d.get("ambiguous") for d in facts.get("dates", [])):  # the user's choice is not part of the cached facts
             from app.services.dates_service import choose_reading
             facts = {**facts, "dates": [choose_reading(d, choices.get((item["scope"], item["id"], d.get("literal"))))
@@ -866,8 +915,8 @@ def dates_calendar(today, dates, stamp: str, lang: str = "en") -> str:
     for d in dates:
         if d.get("passed"):
             continue
-        if d.get("ambiguous"):
-            continue  # no calendar entry or reminder for a date the user has not read for us
+        if d.get("ambiguous") or d.get("check"):
+            continue  # no calendar entry or reminder for a date the user has not read for us, or has to check
         day = d["date"].replace("-", "")
         title = f"{_calendar_word(d, words)}: {d['filename']}" + (f" ({d['amount']})" if d.get("amount") else "")
         uid = hashlib.sha256(f"{d['filename']}|{d['date']}|{d['kind']}".encode()).hexdigest()[:24] + "@starkllm.local"
@@ -1018,6 +1067,12 @@ def _group_rows(db, model, visible, group: list):
         for g in group])).all()
 
 
+def _to_check(db, user_id: int, key: str) -> bool:
+    """The two readers of the letter disagree about this deadline and the user has not decided: no reminder from it."""
+    _, deadlines = _deadlines(db, user_id)
+    return any(d.get("check") for d in deadlines if key in d["keys"])
+
+
 @router.put("/deadlines/reminders")
 def set_deadline_reminders(
     body: RemindersIn,
@@ -1031,6 +1086,8 @@ def set_deadline_reminders(
     if offsets is None:
         raise HTTPException(status_code=422, detail=f"Reminders: up to {MAX_REMINDERS}, each 0 to {MAX_REMINDER_DAYS} days before")
     own, group = _group(db, current_user.id, body.key)
+    if offsets and _to_check(db, current_user.id, body.key):
+        raise HTTPException(status_code=409, detail={"code": "please_check"})
     kept = {}
     for row in _group_rows(db, models.DeadlineReminder, models.DeadlineReminder.user_id == current_user.id, group):
         if row.days_before in offsets and row.days_before not in kept:
@@ -1117,11 +1174,14 @@ def get_deadlines_calendar(
         if not chosen:
             _readable_or_503(index)
             raise HTTPException(status_code=404, detail="Deadline not found")
+        if all(d.get("check") for d in chosen):
+            raise HTTPException(status_code=409, detail={"code": "please_check"})
         name = "StarkLLM-deadline.ics" if len(chosen) == 1 else "StarkLLM-deadlines.ics"
     else:
         _readable_or_503(index)
         chosen = [d for d in deadlines if d["state"] != "overdue"]
         name = "StarkLLM-deadlines.ics"
+    chosen = [d for d in chosen if not d.get("check")]  # no calendar entry from a date the two readers disagree about
     chosen = [{**d, "kind": "incoming"} if d["incoming"] else d for d in chosen]  # its own word in the calendar
     body = deadlines_calendar(chosen, datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ"), lang)
     return Response(body, media_type="text/calendar; charset=utf-8",

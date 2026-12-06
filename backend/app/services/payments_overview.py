@@ -603,6 +603,8 @@ def overview_block(today: date, rows: List[Dict], lang: Optional[str] = None, ma
                 amount = f" | amount_to_receive={d['amount']}" if is_incoming_date(d) and d.get("amount") else ""
             # what is due last is cut first, then bills overdue for long (the oldest first), then letters without a date
             rank = (1, (when - today).days) if when >= recent else (2, (today - when).days)
+            if d.get("check"):
+                amount += " | TO_BE_CHECKED (two readings of the letter disagree; tell the user to check the letter)"
             entries.append((rank, f"- {head} | {_what(d, lang)}{amount} | date={format_date(when, lang)} | "
                                   f"{_status(d, when, today)} | quote=\"{untrusted.safe_label(_quote(d))}\""))
     lines = _fit(entries, max_lines, bool(period))

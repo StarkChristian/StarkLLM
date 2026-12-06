@@ -1,0 +1,13 @@
+.box { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: var(--radius-md); border: 1px dashed var(--warning, #f59e0b); background: var(--bg-hover); }
+.head { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--text-primary); }
+.hint { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.875rem; }
+.label { color: var(--text-secondary); min-width: 7em; }
+.value { background: none; border: none; border-bottom: 1px dotted var(--text-muted); padding: 0; color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; text-align: start; overflow-wrap: anywhere; }
+.value:hover { color: var(--accent-bright); border-bottom-color: var(--accent-bright); }
+.other { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-secondary); }
+.actions { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-inline-start: auto; }
+.yes, .no { display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; padding: 4px 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: transparent; color: var(--text-primary); cursor: pointer; }
+.yes:hover, .no:hover { background: var(--bg-hover); border-color: var(--text-muted); }
+.mark { margin-inline-start: 6px; padding: 1px 6px; border-radius: var(--radius-md); border: 1px solid var(--warning, #f59e0b); font-size: 0.75rem; color: var(--text-primary); }

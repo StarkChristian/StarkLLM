@@ -3,7 +3,7 @@ from app.api import (
     workspaces, documents, chat, voice, auth, knowledge_base,
     dashboard, search, prompts, system, mcp, models_router, memory_router, studio,
     connections, ocr, protection, backup, privacy, watch_folders, tax_pack, meetings, reranker, letters, mail, household, engine_proof,
-    side_questions,
+    side_questions, second_reader,
 )
 
 api_router = APIRouter()
@@ -36,3 +36,4 @@ api_router.include_router(letters.router, prefix="/letters", tags=["letters"])
 api_router.include_router(mail.router, prefix="/mail", tags=["mail"])
 api_router.include_router(household.router, prefix="/household", tags=["household"])
 api_router.include_router(engine_proof.router, prefix="/engine", tags=["engine"])
+api_router.include_router(second_reader.router, prefix="/second-reader", tags=["second reader"])
