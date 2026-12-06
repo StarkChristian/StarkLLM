@@ -37,6 +37,12 @@ struct ShareTests {
         #expect(!exists(file))
     }
 
+    @Test func voiceOverHearsHowItEnded() {
+        #expect(ShareView.announcement(.sent("Sent")) == "Sent" && ShareView.announcement(.failed("No")) == "No")
+        #expect(ShareView.announcement(.refused("No")) == "No" && ShareView.announcement(.failed("")) == nil)
+        #expect(ShareView.announcement(.sending(0)) == String(localized: "uploading") && ShareView.announcement(.sending(0.5)) == nil)
+    }
+
     @Test func withoutATokenItIsClosed() async throws {
         let model = ShareModel(pcName: "", service: nil, lockIsOn: false) { .failure(.unreadable) }
         await model.start()

@@ -69,6 +69,15 @@ struct RowLabelStyle: LabelStyle {
     }
 }
 
+/// A capsule around three lines of large text cuts into it
+struct ButtonShape: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var size
+
+    func body(content: Content) -> some View {
+        content.buttonBorderShape(size.isAccessibilitySize ? .roundedRectangle(radius: 14) : .automatic)
+    }
+}
+
 /// The round buttons beside the question grow with the text, up to 1.6 times, so the bar keeps room for the question.
 /// Held long, they show large in the middle of the screen (the large content viewer).
 struct BarScale: DynamicProperty {

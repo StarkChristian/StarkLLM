@@ -34,6 +34,7 @@ import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
+import { useInstalledModel } from './hooks/useInstalledModel';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
 import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
@@ -315,6 +316,14 @@ export default function App() {
       }
     } catch (_) {}
   };
+
+  useInstalledModel({
+    token, model: currentModel, hubOpen: showModelHub, getHeaders,
+    onReplace: (wanted, model) => {
+      setCurrentModel(model);
+      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
+    },
+  });
 
   const fetchHouseholdInvites = async () => {
     try {

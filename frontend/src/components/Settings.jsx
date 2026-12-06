@@ -29,6 +29,8 @@ import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
+import { installedChoice } from '../utils/modelChoice';
+import { isolate } from '../utils/bidi';
 
 const CALENDAR_NAMES = {
   auto: t('Automatic, by language'),
@@ -81,9 +83,6 @@ function Toggle({ checked, onChange, label, hint }) {
   );
 }
 
-// Image and search models cannot chat; never pick one of them by default.
-const NOT_CHAT = /llava|bakllava|moondream|minicpm-v|vision|embed|bge-|nomic|clip/i;
-const chatModelOf = (models) => models.find(m => !NOT_CHAT.test(m)) || models[0] || '';
 // Embedding models only turn text into numbers for the search; they cannot answer, so the chat model list leaves them out
 // (image models like llava stay: they can chat).
 const isEmbeddingModel = (m) => /embed/i.test(m);
@@ -211,6 +210,8 @@ print(response.choices[0].message.content)`;
   const [modelLoading, setModelLoading] = useState(false);
   const [modelFits, setModelFits] = useState({});
   const [pcInfo, setPcInfo] = useState(null);
+  const [bestChat, setBestChat] = useState(null); // the best installed chat model for this PC
+  const [missingModel, setMissingModel] = useState(''); // the chosen model, when it is not installed
 
   // Multi-Provider & Cloud API
   const [provider, setProvider] = useState(localStorage.getItem('llm_provider') || 'ollama');
@@ -226,7 +227,7 @@ print(response.choices[0].message.content)`;
           setAvailableModels(data.models);
           // The model the chat uses, not simply the first one: that was llava, an image model (2.0.11),
           // and Save would have switched the chat to it.
-          setModelName(prev => prev || (data.models.includes(currentModel) ? currentModel : chatModelOf(data.models)));
+          setModelName(prev => prev || currentModel);
         }
       })
       .catch(err => console.error('Failed to load models', err));
@@ -234,6 +235,7 @@ print(response.choices[0].message.content)`;
     fetch('/api/v1/chat/models/detailed', { headers: getHeaders() })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
+        setBestChat(data?.best_chat || null);
         if (data?.models) setModelFits(Object.fromEntries(data.models.filter(m => m?.name && m.fit).map(m => [m.name, m.fit])));
       })
       .catch(() => {});
@@ -242,6 +244,14 @@ print(response.choices[0].message.content)`;
       .then(data => { if (data) setPcInfo(data); })
       .catch(() => {});
   }, []);
+
+  // a saved model that is not installed (any more): the best installed one is shown, with a note
+  useEffect(() => {
+    if (provider !== 'ollama' || !modelName) return;
+    const choice = installedChoice(modelName, availableModels, availableModels.includes(currentModel) ? currentModel : bestChat);
+    if (choice.replaced) setMissingModel(modelName);
+    if (choice.model !== modelName) setModelName(choice.model);
+  }, [provider, modelName, availableModels, bestChat, currentModel]);
 
   const saveModelSettings = async () => {
     setModelLoading(true);
@@ -276,7 +286,7 @@ print(response.choices[0].message.content)`;
     setTopP(0.9);
     setMaxTokens('');
     if (availableModels.length > 0) {
-      setModelName(availableModels.includes(currentModel) ? currentModel : chatModelOf(availableModels));
+      setModelName(installedChoice(currentModel, availableModels, bestChat).model);
     }
   };
 
@@ -875,6 +885,9 @@ print(response.choices[0].message.content)`;
                     ))}
                   </select>
                   <p className={styles.hint}>{t('Choose the active local AI model to use for chat.')}</p>
+                  {missingModel && modelName === bestChat && (
+                    <p className={styles.hint} role="status">{t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(missingModel), model: isolate(modelName) })}</p>
+                  )}
                   {modelName && <ModelFitBadge fit={modelFits[modelName]} />}
                   {pcInfo?.recommendation?.text?.name && (
                     <p className={styles.hint}>

@@ -32,6 +32,17 @@ final class AuditTests: XCTestCase {
             app.swipeUp()
             check(name + "-end")
         }
+        let calCell = app.cells.containing(.image, identifier: "calendar").firstMatch
+        for _ in 0..<3 { app.swipeDown() }
+        for _ in 0..<8 where !calCell.exists || !calCell.isHittable { app.swipeUp(velocity: .slow) }
+        if calCell.exists { calCell.tap(); sleep(1); check("calendar"); app.navigationBars.buttons.element(boundBy: 0).tap(); sleep(1) }
+        app.tabBars.buttons.element(boundBy: 2).tap()
+        sleep(1)
+        let plus = app.cells.containing(.image, identifier: "plus").firstMatch
+        for _ in 0..<6 where !plus.exists || !plus.isHittable { app.swipeUp() }
+        check("this-pc-pcs")
+        if plus.exists { plus.tap(); sleep(2); check("pairing"); app.swipeDown(velocity: .fast); sleep(1)
+            if app.navigationBars.buttons.firstMatch.exists, app.tabBars.buttons.element(boundBy: 0).isHittable == false { app.navigationBars.buttons.firstMatch.tap() } }
         app.tabBars.buttons.element(boundBy: 0).tap()
         app.swipeDown()
         app.swipeDown()
@@ -140,6 +151,15 @@ final class AuditTests: XCTestCase {
         picture.name = name
         picture.lifetime = .keepAlways
         add(picture)
+        if ProcessInfo.processInfo.environment["AUDIT_TREE"] == "1", let snap = try? app.snapshot() {
+            func walk(_ e: XCUIElementSnapshot) {
+                if !e.label.isEmpty || [.button, .textField, .textView, .switch, .image].contains(e.elementType), e.frame.height > 0 {
+                    print("VO \(name) | \(e.elementType.rawValue) | \(e.label) | \(e.value ?? "") | \(Int(e.frame.minX)),\(Int(e.frame.minY)) \(Int(e.frame.width))x\(Int(e.frame.height))")
+                }
+                e.children.forEach(walk)
+            }
+            walk(snap)
+        }
         guard audit, ProcessInfo.processInfo.environment["AUDIT"] == "1" else { return }
         do {
             try app.performAccessibilityAudit { issue in

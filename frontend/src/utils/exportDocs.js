@@ -127,7 +127,7 @@ export const AI_NOTE = 'Created with AI assistance (StarkLLM)';
 // labels (they were in the UI language above a letter in another language; scenario round 50).
 export function printableHtml(title, items, words, dateText, lang = 'en', dir = 'ltr', letter = false) {
   const aiNote = (words && words.ai_note) || AI_NOTE;
-  const body = letter ? items.map((m) => `<div class="letter">${esc(m.content).split(/\n[ \t]*\n/).map((block) => `<p${dirOf(block)}>${block.replace(/\n/g, '<br>')}</p>`).join('\n')}</div>`).join('\n') : items.map((m) => `
+  const body = letter ? items.map((m) => `<div class="letter">${esc(m.content).split(/\n[ \t]*\n/).map((block) => `<p${dir === 'rtl' ? ' dir="rtl"' : dirOf(block)}>${block.split('\n').map((line) => (dir === 'rtl' && dirOf(line) === ' dir="ltr"' ? `<bdi dir="ltr">${line}</bdi>` : line)).join('<br>')}</p>`).join('\n')}</div>`).join('\n') : items.map((m) => `
 <section class="${m.role}">
   <div class="who">${esc(m.role === 'user' ? words.user : words.assistant)}${m.time ? ` <span class="time">${esc(m.time)}</span>` : ''}</div>
   <div class="text">${m.role === 'user' ? `<p${dirOf(m.content)}>${esc(m.content).replace(/\n/g, '<br>')}</p>` : markdownToHtml(m.content)}</div>
