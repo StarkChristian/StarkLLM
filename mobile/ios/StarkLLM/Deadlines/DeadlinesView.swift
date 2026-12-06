@@ -10,7 +10,7 @@ struct DeadlinesView: View {
         List {
             if let all = pc.deadlines {
                 let groups = groupedDeadlines(all)
-                if groups.isEmpty { Text("no_deadlines").foregroundStyle(.secondary) }
+                if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
                 ForEach(groups, id: \.state) { group in
                     Section {
                         ForEach(group.deadlines) { d in
@@ -19,16 +19,18 @@ struct DeadlinesView: View {
                             }
                         }
                     } header: {
-                        Text(LocalizedStringKey("state_" + group.state))
+                        QuietText(LocalizedStringKey("state_" + group.state))
                     }
                 }
             } else {
-                Text(pc.connectionText).foregroundStyle(.secondary)
+                Text(pc.connectionText).foregroundStyle(Brand.quiet)
             }
-            Section {} footer: { Text("deadlines_hint") }
+            Section {} footer: { QuietText("deadlines_hint") }
         }
+        .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadDeadlines() }
         .navigationTitle(Text("nav_deadlines"))
+        .modifier(TitleSize())
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
         .onAppear { Task { await pc.loadDeadlines() } }
         .sheet(item: $toCalendar) { d in
@@ -42,19 +44,20 @@ private struct DeadlineCard: View {
     let canChange: Bool
     let toCalendar: () -> Void
     let toggle: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 DeadlineWhen(deadline: deadline)
-                if !deadline.what.isEmpty { Text(verbatim: deadline.what) }
+                if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
-                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(.secondary).lineLimit(3)
+                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
                         // the row would otherwise cut it to one line with the largest text
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let file = deadline.filename {
-                    Label(file, systemImage: "doc.text").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -65,6 +68,7 @@ private struct DeadlineCard: View {
             }
             .font(.footnote)
             .buttonStyle(.bordered)
+            .modifier(ButtonShape())
         }
         .padding(.vertical, 4)
     }
@@ -84,9 +88,13 @@ private struct DeadlineCard: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: image).accessibilityHidden(true)
-                Text(title)
+                // violet on its own light violet is only 4 to 1
+                Text(title).foregroundStyle(Color.primary).multilineTextAlignment(.leading).frame(maxWidth: size.isAccessibilitySize ? .infinity : nil, alignment: .leading)
             }
+            .frame(minHeight: 30)       // with the button's own edge 44
         }
+        // VoiceOver: which of the many
+        .accessibilityLabel(Text(title) + Text(verbatim: ", " + deadline.eventTitle))
     }
 }
 
@@ -95,23 +103,36 @@ struct DeadlineWhen: View {
     let deadline: Deadline
     /// read here, so the date changes at once when the user chooses another calendar
     @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let relative = deadline.relativeText
         let date = Dates.deadline(deadline.date, calendar: .of(calendar))
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
-            (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
+            if size.isAccessibilitySize {
+                // a date without a space is not broken in two
+                VStack(alignment: .leading) {
+                    // the letter's own date gets a line of its own
+                    ForEach(Dates.lines(date), id: \.self) { line in
+                        Text(verbatim: line).bold().lineLimit(Dates.breaks(line) ? nil : 1).minimumScaleFactor(0.6)
+                    }
+                    if !relative.isEmpty { Text(verbatim: relative).bold().foregroundStyle(color) }
+                }
                 .fixedSize(horizontal: false, vertical: true)
+            } else {
+                (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
     /// overdue red, this week amber, later neutral
     private var color: Color {
         switch deadline.urgency {
-        case .overdue: .red
+        case .overdue: Brand.red
         case .thisWeek: Brand.amber
-        case .later, .done: .secondary
+        case .later, .done: Brand.quiet
         }
     }
 }

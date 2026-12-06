@@ -10,7 +10,8 @@ from app.db import models
 from app.core.config import settings
 from app.api.auth import get_current_user
 from app.services.llm_service import llm_service
-from app.services.locale_rules import language_name
+from app.services.language_detect import language_of
+from app.services.locale_rules import language_name, LANGUAGE_NAMES
 from app.services import vault
 from app.services import household
 from app.services import untrusted
@@ -137,6 +138,25 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
     return "\n\n".join(context_parts)
 
 
+_CODES = {name: code for code, name in reversed(list(LANGUAGE_NAMES.items()))}
+
+
+def _request_language(focus: Optional[str], language: Optional[str]) -> Optional[str]:
+    """The language the result is written in: that of the user's own request, else the interface's (S15: a Persian
+    request in an English interface was ignored: the prompt asked for English, and the request stood in front of 14,000
+    characters of documents)."""
+    return _CODES.get(language_of(focus or "") or "") or language
+
+
+def _request_note(focus: Optional[str]) -> str:
+    """The user's own request, behind the documents, where the model reads it last."""
+    focus = " ".join((focus or "").split())[:2000]
+    if not focus:
+        return ""
+    return (f"\n\nTHE READER'S OWN REQUEST (do this; it comes before the general outline, and what it asks about is the main "
+            f"subject; if the documents do not answer it, say so): {focus}\n")
+
+
 def _ground_rules(language: Optional[str]) -> str:
     """Appended to every studio prompt: the answer language, today's date, no invented facts."""
     from datetime import date
@@ -172,7 +192,8 @@ def synthesize_studio(
     data = untrusted.data_block(context_corpus)
     target_model = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
 
-    focus_note = f"Specific Focus: {req.focus}\n" if req.focus else ""
+    request_note = _request_note(req.focus)
+    write_in = _request_language(req.focus, req.language)
 
     if req.type == "podcast":
         system_prompt = (
@@ -198,9 +219,8 @@ def synthesize_studio(
             "}"
         )
         user_prompt = (
-            f"{focus_note}"
             f"Here are the source documents:\n\n{data}\n\n"
-            "Generate the conversational 2-host audio overview script in pure JSON now:"
+            f"{request_note}Generate the conversational 2-host audio overview script in pure JSON now:"
         )
 
     elif req.type == "briefing":
@@ -215,9 +235,8 @@ def synthesize_studio(
             "Ground every insight strictly in the source documents with specific references."
         )
         user_prompt = (
-            f"{focus_note}"
             f"Source Documents:\n\n{data}\n\n"
-            "Generate the comprehensive Executive Briefing now:"
+            f"{request_note}Generate the comprehensive Executive Briefing now:"
         )
 
     elif req.type == "study_guide":
@@ -237,9 +256,8 @@ def synthesize_studio(
             "}"
         )
         user_prompt = (
-            f"{focus_note}"
             f"Source Documents:\n\n{data}\n\n"
-            "Generate the Study Guide and Quiz JSON now:"
+            f"{request_note}Generate the Study Guide and Quiz JSON now:"
         )
 
     elif req.type == "comparison":
@@ -250,14 +268,13 @@ def synthesize_studio(
             "and Key Divergences / Synergies."
         )
         user_prompt = (
-            f"{focus_note}"
             f"Source Documents:\n\n{data}\n\n"
-            "Generate the Comparative Analysis now:"
+            f"{request_note}Generate the Comparative Analysis now:"
         )
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported studio synthesis type: {req.type}")
 
-    system_prompt = _localized(system_prompt, req.language) + _ground_rules(req.language) + "\n" + untrusted.UNTRUSTED_RULE
+    system_prompt = _localized(system_prompt, write_in) + _ground_rules(write_in) + "\n" + untrusted.UNTRUSTED_RULE
     from app.services import solar_hijri
     if solar_hijri.annotated(context_corpus):
         system_prompt += "\n" + solar_hijri.RULE

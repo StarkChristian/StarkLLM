@@ -48,6 +48,8 @@
     <string name="send">Send</string>
     <string name="stop">Stop</string>
     <string name="thinking">Reading the documents…</string>
+    <string name="answer_stopped">The answer was stopped.</string>
+    <string name="answer_incomplete">This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.</string>
     <string name="answer_failed">The answer was cut off.</string>
     <string name="answer_sent_waiting">Sent, waiting for the answer…</string>
     <string name="unverified_quotes">StarkLLM did not find these quoted words in the documents. Check them before you rely on them:</string>
@@ -125,7 +127,7 @@
     <string name="actions">Actions on the PC</string>
     <string name="action_backup">Back up now</string>
     <string name="action_offline">Switch fully offline</string>
-    <string name="action_offline_confirm">StarkLLM on the PC stops every connection, also to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
+    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
     <string name="action_offline_go">Switch offline</string>
     <string name="actions_not_allowed">To start a backup or switch StarkLLM offline from this phone, allow \"manage\" for it on the PC under Settings &gt; Phone.</string>
     <string name="paired_pcs">Paired PCs</string>

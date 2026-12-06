@@ -30,7 +30,7 @@ NODE_PATH=<folder with playwright and axe-core> node scripts/a11y-check.mjs
 #   THEMES=dark,light …              only these themes
 #   A11Y_OUT=/tmp/a11y.json …        every finding with its elements
 #   A11Y_VERBOSE=1 …                 print every element
-#   A11Y_CONTRAST_PENDING=light,doodle,flowers …   contrast of these themes reported, not failing (see below)
+#   A11Y_CONTRAST_PENDING=<themes> …   contrast of these themes reported, not failing (not used in CI)
 ```
 
 Playwright and axe-core are not in `package.json` (so `npm ci` and the app stay as small as before); CI installs
@@ -68,8 +68,8 @@ heading levels jumped from `h1` to `h3` on the dashboard and the knowledge base.
 
 The 260 light-theme elements are mostly the colours that `fix261/theme` (2.6.1 theme fix) changes; they were left
 alone here as agreed. With `fix261/theme` merged on top of this branch (trial merge, not committed; it merges without
-conflict) the light themes go from 260 to **51** elements. Until both are in, CI runs with
-`A11Y_CONTRAST_PENDING=light,doodle,flowers`; remove that line in `checks.yml` once the light themes pass.
+conflict) the light themes go from 260 to **51** elements; those were fixed in cleanup wave 1 (see "What is left"),
+and CI no longer sets `A11Y_CONTRAST_PENDING`.
 
 ## What was changed
 
@@ -117,12 +117,11 @@ transitions stop (stars, doodles, pulsing dots, spinners, Lucy) and the dashboar
 
 ## What is left
 
-- **Light themes' contrast**: merge `fix261/theme`. The 51 elements left after it are fixed dark-theme colours that
-  the light themes do not override: the search dialog (`GlobalSearch`, dark panel with light-theme text), the AI
-  Studio tabs and texts (`#a1a1aa`, white on grey), sky-blue `#38bdf8` notes and "payment" dates, red `#ef4444`
-  titles and the health banner, green `#22c55e` / `#4ade80` badges, the inline code colour on grey. Then run the check
-  without `A11Y_CONTRAST_PENDING`. The gradient buttons of the light themes (white on #6366f1…#8b5cf6, 4.2–4.5:1)
-  belong in the same go.
+- **Light themes' contrast**: done (cleanup wave 1). The last 51 elements in Daylight, Doodle and Flowers were
+  components drawn only for dark backgrounds (the search dialog, the AI Studio header and tabs, the first-start status
+  rows, the Local Tools server box) and the bright status colours used as text. The light themes now use darker shades
+  of the same hues for `--danger`, `--success` and `--info` (`src/a11y.css`), and those components have a light-theme
+  block in their CSS module. CI runs the check without any exception.
 - **Real screen readers**: NVDA and Narrator on Windows were not run here (no Windows desktop in this setup). To do
   on the GEEKOM: one question with streaming answer (one "writing" line, then the answer once), a web task card, the
   inbox, a dialog (Tab, Escape), the settings switches.
