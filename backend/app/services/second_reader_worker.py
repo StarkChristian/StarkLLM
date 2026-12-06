@@ -261,10 +261,10 @@ def _ask(model: str, spent: list):
 
     def ask(messages, schema, timeout):
         summaries._wait_until_quiet(_stop)
-        since = time.time()
+        seen = summaries._chats
 
         def cancelled():
-            return _stop.is_set() or summaries._last_chat > since
+            return _stop.is_set() or summaries._chats != seen
         with summaries.MODEL_CALL:
             if cancelled():
                 raise second_reader.Cancelled()

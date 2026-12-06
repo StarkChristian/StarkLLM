@@ -59,13 +59,15 @@ def summary_path(filepath: str) -> str:
 
 # ----------------------------------------------------------------------------------------------- pausing for the chat
 _last_chat = 0.0
+_chats = 0     # questions so far: a clock of 15 ms (Windows) gives two of them the same time
 
 
 def note_chat(workspace_id=None):
     """Called by every chat question: the background work waits CHAT_QUIET_S, so the user's answer never queues
     behind a summary in Ollama (it answers one request at a time)."""
-    global _last_chat
+    global _last_chat, _chats
     _last_chat = time.time()
+    _chats += 1
     if workspace_id is not None:
         note_workspace(workspace_id)
 
