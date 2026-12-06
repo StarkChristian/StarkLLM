@@ -51,7 +51,7 @@ struct DeadlinesWidgetView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             HStack(spacing: 5) {
                                 if item.urgent { Circle().fill(.red).frame(width: 6, height: 6).accessibilityHidden(true) }
-                                Text(verbatim: Dates.show(item.date)).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                                Text(verbatim: Dates.show(item.date, calendar: .of(data.calendar))).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
                             }
                             Text(verbatim: item.what).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                         }

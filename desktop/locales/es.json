@@ -32,6 +32,8 @@
   "You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.": "Tiene la versión {current}. StarkLLM puede descargarla e instalarla ahora; puede seguir trabajando mientras se descarga. Sus conversaciones y documentos se conservan, y antes se hace una copia de seguridad de la base de datos.",
   "Download and install": "Descargar e instalar",
   "The update could not be downloaded.": "No se pudo descargar la actualización.",
+  "The database could not be backed up, so the update was not installed.": "No se pudo hacer una copia de seguridad de la base de datos, por lo que la actualización no se instaló.",
+  "{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with \"Check for updates\".": "{error}\n\nStarkLLM sigue funcionando con la versión {current}; sus chats y documentos no han cambiado. Compruebe que haya suficiente espacio libre en el disco y vuelva a intentarlo con \"Buscar actualizaciones\".",
   "{error}\n\nYou can install it from the download page instead.": "{error}\n\nEn su lugar, puede instalarla desde la página de descarga.",
   "Close": "Cerrar",
   "StarkLLM {version} is ready to install.": "StarkLLM {version} está lista para instalarse.",
