@@ -14,7 +14,25 @@ struct QRScannerView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ controller: ScannerController, context: Context) {}
 
-    static var isAvailable: Bool { AVCaptureDevice.default(for: .video) != nil }
+}
+
+/// Whether the camera can be used
+enum CameraAccess: Equatable {
+    /// `none`: there is no camera (the Simulator); `ask`: iOS has not asked the user yet
+    case none, ask, allowed, denied
+
+    static var now: CameraAccess {
+        of(AVCaptureDevice.authorizationStatus(for: .video), hasCamera: AVCaptureDevice.default(for: .video) != nil)
+    }
+
+    static func of(_ status: AVAuthorizationStatus, hasCamera: Bool) -> CameraAccess {
+        switch status {
+        case .denied, .restricted: .denied
+        case _ where !hasCamera: .none
+        case .authorized: .allowed
+        default: .ask
+        }
+    }
 }
 
 final class ScannerController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {

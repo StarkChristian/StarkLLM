@@ -405,3 +405,8 @@
 /* the dictation button while recording: a red square and the word "Stop" */
 .recordingBtn { gap: 4px; padding: 6px 12px; border-radius: 999px; width: auto; }
 .recordingStopLabel { font-size: 0.85rem; font-weight: 600; color: #ef4444; }
+
+/* Light themes (Daylight, Doodle, Flowers): the faded AI note was 4.1:1 in Doodle (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-theme="light"]) .aiNote,
+:global([data-theme="doodle"]) .aiNote,
+:global([data-theme="flowers"]) .aiNote { opacity: 1; }

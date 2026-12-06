@@ -19,8 +19,9 @@ const dict = (code) => JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json
 const CODES = ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
 const LOST = 'the click did not reach the page and nothing was pressed; the browser window may be covered or minimised';
 const ENDED = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.';
+const ENDED_SHOWN = 'A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.';
 const CUT = 'This PDF file is incomplete or damaged: its end is missing. Please get the file again.';
-const NEW = [LOST, ENDED, CUT,
+const NEW = [LOST, ENDED_SHOWN, CUT,
   'Check this: the page shows {shown} as the billing period, and the answer names another one.',
   'Ticked by the page itself and still ticked: {items}.',
   'Sent in this task with your yes: {items}.',
@@ -58,9 +59,9 @@ test('a text of the page in such a line cannot become a link or formatting', () 
 
 test('the step line and the end message of a press that did not arrive are known texts', () => {
   const source = readFileSync(new URL('../src/utils/webTaskText.js', import.meta.url), 'utf8');
-  assert.ok(source.includes(`t('${LOST}')`) && source.includes(`t('${ENDED}')`));
+  assert.ok(source.includes(`t('${LOST}')`) && source.includes(`t('${ENDED_SHOWN}')`));
   assert.equal(webTaskErrorText(LOST), LOST);       // English stays English
-  assert.equal(webTaskErrorText(ENDED), ENDED);
+  assert.equal(webTaskErrorText(ENDED), ENDED_SHOWN);
   assert.equal(engineText(CUT), CUT);
   assert.ok(readFileSync(new URL('../src/utils/engineTexts.js', import.meta.url), 'utf8').includes(`t('${CUT}')`));
 });
@@ -73,7 +74,7 @@ for (const code of CODES) {
       assert.deepEqual((d[key].match(/\{\w+\}/g) || []).sort(), (key.match(/\{\w+\}/g) || []).sort(), `${code}: ${key}`);
     }
     // the sentences that were shown in English on the MSI (fa, ar, tr, ja, zh)
-    assert.ok(!/did not|covered|minimi[sz]ed/i.test(d[LOST] + d[ENDED]), code);
+    assert.ok(!/did not|covered|minimi[sz]ed/i.test(d[LOST] + d[ENDED_SHOWN]), code);
   });
 }
 

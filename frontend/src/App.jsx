@@ -2,6 +2,9 @@ import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
 import { createAnswers, newTurnId, patchTurn, stopOnEngine, STOPPED_MARK } from './utils/chatTurn';
+import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
+
+
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -32,6 +35,7 @@ import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
+import { useInstalledModel } from './hooks/useInstalledModel';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
 import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
@@ -44,11 +48,12 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
-import { t, language } from './i18n';
+import { pagesLeftOut } from './utils/pagesLeftOut';
+import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 import BrandLogo from './components/BrandLogo';
 
@@ -206,6 +211,8 @@ export default function App() {
 
   const getHeaders = (extraHeaders = {}) => ({
     'Authorization': `Bearer ${token}`,
+    // the dates of an answer follow the user's calendar (backend: payments_overview.format_date)
+    'X-StarkLLM-Calendar': calendar(),
     ...extraHeaders
   });
 
@@ -337,6 +344,14 @@ export default function App() {
       }
     } catch (_) {}
   };
+
+  useInstalledModel({
+    token, model: currentModel, hubOpen: showModelHub, getHeaders,
+    onReplace: (wanted, model) => {
+      setCurrentModel(model);
+      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
+    },
+  });
 
   const fetchHouseholdInvites = async () => {
     try {
@@ -558,7 +573,7 @@ export default function App() {
         const name = d.filename || '';
         return d.status === 'failed'
           ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
-          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
+          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });
@@ -690,7 +705,7 @@ export default function App() {
     }
   };
 
-  // ── Web task: StarkLLM does the task on websites in its own browser window (desktop app) ──
+  // ── Web task: StarkLLM does the task on websites in its own browser, Lucy by StarkLLM (desktop app) ──
   const updateWebTask = (fn) => {
     const live = liveWebTaskRef.current;
     if (live) {
@@ -725,10 +740,18 @@ export default function App() {
   const handleWebTaskReply = async (qid, answer) => {
     const bridge = webTaskBridge();
     const open = liveWebTaskRef.current?.card?.webTask?.ask || null;
-    updateWebTask(w => webTaskAnswered(w, qid));
-    const r = bridge ? await bridge.reply(qid, answer) : null;
-    // the desktop app has another question of its own open: nobody was asked, so the question is shown again
-    if (r && r.error === 'busy' && open && open.qid === qid) updateWebTask(w => (w.ask ? w : { ...w, ask: open }));
+    if (open && open.qid === qid && open.waiting) return; // its dialog is open: that answer counts
+    // a yes that the desktop app asks again in its own dialog: the card waits and says where to answer
+    updateWebTask(w => webTaskReplying(w, qid, answer));
+    let r = null;
+    try {
+      r = bridge ? await bridge.reply(qid, answer) : null;
+    } catch (e) {
+      console.error('Web task reply failed:', e);
+      r = { error: 'busy' }; // nobody was asked: the question is shown again
+    }
+    // 'busy': the desktop app had another question of its own open, so the question is shown again
+    updateWebTask(w => webTaskReplied(w, qid, r, open));
   };
 
   // "Save this page to the workspace": the text the StarkLLM window shows, kept as a document (no new download)
@@ -859,6 +882,8 @@ export default function App() {
     const terminalTask = !retry && isTerminalTask({ useTerminal, terminalFolder });
     setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
     webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
+    // a task in a project folder is not called a web task when it stops
+    const stoppedText = terminalTask ? t('The terminal task was stopped.') : t('The web task was stopped.');
     let state = initialWebTask();
     let off = () => {};
     let taskId = '';
@@ -891,13 +916,13 @@ export default function App() {
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {
-        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(t('The web task was stopped.')); return; }
+        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(stoppedText); return; }
         r = await bridge.start({ ...startWith, smallOk: true });
       }
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
         // the user said no to the folder in the desktop app's own question
-        if (r && r.error === 'cancelled') { fail(t('The web task was stopped.')); return; }
+        if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
@@ -917,7 +942,7 @@ export default function App() {
       // what the app itself found against the page stands under the answer, whatever the model wrote
       const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
       const content = state.status === 'done' ? state.answer + found + pageLink
-        : state.status === 'stopped' ? t('The web task was stopped.')
+        : state.status === 'stopped' ? stoppedText
           : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
@@ -1572,7 +1597,7 @@ export default function App() {
   const handleNewWorkspace = async (nameOverride) => {
     const wsName = typeof nameOverride === 'string' && nameOverride
       ? nameOverride
-      : newWsName.trim() || `Workspace ${workspaces.length + 1}`;
+      : newWsName.trim() || freeWorkspaceName(workspaces);
     setShowWsModal(false);
     setWsLoading(true);
     setWsError(null);
@@ -1907,6 +1932,7 @@ export default function App() {
       {/* Workspace name modal */}
       {showWsModal && (
         <WorkspaceNameModal
+          workspaces={workspaces}
           value={newWsName}
           onChange={setNewWsName}
           onConfirm={() => handleNewWorkspace(newWsName)}
@@ -2025,7 +2051,8 @@ export default function App() {
 }
 
 // ── Workspace Name Modal ──────────────────────────────────────────────
-function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) {
+function WorkspaceNameModal({ workspaces, value, onChange, onConfirm, onCancel, inputRef }) {
+  const same = workspaceNamed(value, workspaces);
   const handleKey = (e) => {
     if (e.key === 'Enter') onConfirm();
     if (e.key === 'Escape') onCancel();
@@ -2043,6 +2070,8 @@ function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) 
         borderRadius: 14,
         padding: '2rem',
         width: 380,
+        maxWidth: 'calc(100vw - 24px)',
+        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
@@ -2070,6 +2099,9 @@ function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) 
             outline: 'none',
           }}
         />
+        <p role="status" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.825rem', lineHeight: 1.5 }} hidden={!same}>
+          {same ? t('There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.', { name: isolate(same.name) }) : ''}
+        </p>
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
           <button
             onClick={onCancel}

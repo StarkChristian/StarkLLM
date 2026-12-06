@@ -83,5 +83,6 @@ _NOTICE = re.compile(r"\A(?:(?:" + "|".join(f"{_pattern(a)}(?:[ ]?{_pattern(b)})
 
 
 def strip(answer: str) -> str:
-    """An earlier answer as a model may read it again: without the notice in front of it."""
-    return _NOTICE.sub("", answer or "")
+    """An earlier answer as a model may read it again: without the notices in front of it."""
+    from app.services import model_choice  # its notice stands before this one
+    return _NOTICE.sub("", model_choice.strip(answer))

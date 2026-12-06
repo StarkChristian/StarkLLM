@@ -174,7 +174,7 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
                 logger.warning(f"Could not remove vectors of deleted document {doc_id}: {e}")
             return
 
-        _set_doc_status(doc_id, DocStatus.INDEXED)
+        _set_doc_status(doc_id, DocStatus.INDEXED, error_message=_pages_left_out(workspace_id, user_id, file_path))
         logger.info(f"Document {doc_id} indexed successfully.")
         if os.environ.get("STARKLLM_SUMMARIES", "on") != "off":
             from app.services import summaries
@@ -185,6 +185,18 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # The file stays on disk: the document entry still points to it, "Re-index" needs it after the cause is
         # fixed, and deleting the entry removes the file. (Deleting it here made every re-index of a failed
         # document answer "Original file is missing from disk".)
+
+
+def _pages_left_out(workspace_id: int, user_id: int, file_path: str) -> Optional[str]:
+    """A document is ready, but some of its pages gave no readable text (readable_text.py): which ones."""
+    try:
+        metas = rag_service.get_or_create_collection(workspace_id, user_id).get(
+            where={"source": file_path}, limit=1, include=["metadatas"]).get("metadatas") or []
+        pages = (metas[0] or {}).get("unreadable_pages") if metas else None
+    except Exception as e:
+        logger.warning(f"could not look for pages that were left out: {e}")
+        return None
+    return f"Pages could not be read and were left out: {pages.replace(',', ', ')}" if isinstance(pages, str) and pages else None
 
 
 def _disk_name(prefix: str, display: str) -> str:
@@ -224,9 +236,37 @@ def _sha256(path: str) -> str:
     return _HASHES[path][2]
 
 
+def _as_what_it_is(file_path: str, ext: str):
+    """(path, extension) of a saved copy: a file that is not what its name says gets the extension of what it is, so it
+    is read and shown as that (file_kind.py). One that is no document keeps its name and fails with the reason."""
+    from app.services import file_kind
+    ext = (ext or "").lower().lstrip(".")
+    try:
+        with vault.plain_path(file_path) as readable:
+            real = file_kind.extension_of(readable, "." + ext).lstrip(".")
+    except (file_kind.NotADocument, OSError):
+        return file_path, ext
+    if real == ext:
+        return file_path, ext
+    new_path = os.path.splitext(file_path)[0] + "." + real
+    if os.path.exists(new_path):
+        new_path = file_path + "." + real
+    os.rename(file_path, new_path)
+    logger.info(f"A file named .{ext} is a .{real} and is read as that")
+    return new_path, real
+
+
+def _misread(doc) -> bool:
+    """An older version read this document as something else than it is (a PDF named .txt): what is in the search is not
+    its content, so it does not stand for the file."""
+    from app.services import file_kind
+    with vault.plain_path(doc.filepath) as readable:
+        return file_kind.misnamed(readable)
+
+
 def _same_document(db, workspace_id: int, path: str, size: int):
-    """A document of the workspace with exactly the same bytes (not a failed one), or None. Only files of the same size
-    are hashed, so this stays quick with many documents."""
+    """A document of the workspace with exactly the same bytes (not a failed or misread one), or None. Only files of the
+    same size are hashed, so this stays quick with many documents."""
     candidates = (db.query(models.Document)
                   .filter(models.Document.workspace_id == workspace_id, models.Document.status != DocStatus.FAILED).all())
     digest = None
@@ -235,7 +275,7 @@ def _same_document(db, workspace_id: int, path: str, size: int):
             if not doc.filepath or doc.filepath == path or vault.size(doc.filepath) != size:
                 continue
             digest = digest or _sha256(path)
-            if _sha256(doc.filepath) == digest:
+            if _sha256(doc.filepath) == digest and not _misread(doc):
                 return doc
         except OSError:
             continue
@@ -255,6 +295,7 @@ def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, disp
     """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
     copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
     at once was stored several times."""
+    file_path, ext = _as_what_it_is(file_path, ext)
     with _adding_to(workspace_id):
         same = _same_document(db, workspace_id, file_path, size)
         if same is not None:
@@ -282,7 +323,7 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
         return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
-    _start_indexing(db, doc, workspace_id, user_id, file_path)
+    _start_indexing(db, doc, workspace_id, user_id, doc.filepath)
     return doc, False
 
 
@@ -324,7 +365,7 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
     doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
     if duplicate:
         return doc, True
-    _index_document_background(doc.id, workspace_id, user_id, file_path)
+    _index_document_background(doc.id, workspace_id, user_id, doc.filepath)
     return doc, False
 
 
