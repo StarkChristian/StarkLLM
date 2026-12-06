@@ -320,7 +320,7 @@ def build(chunks, toc=None, name="the document", progress=lambda done, total: No
     # the language of the document, named in every request: a small model wrote English summaries of a German novel
     # although the instructions say "in the language of the text" (eval/large-docs, qwen2.5:3b)
     try:
-        from app.api.chat import language_of
+        from app.services.language_detect import language_of
         lang = language_of(" ".join(c["text"] for c in chunks[:40])[:6000])
     except Exception:
         lang = None
