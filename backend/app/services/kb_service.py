@@ -6,6 +6,7 @@ and KnowledgeBaseDocument models. It also preserves backward-compatibility helpe
 older sync implementations.
 """
 
+import contextlib
 import os
 import json
 import logging
@@ -35,6 +36,7 @@ from app.core.index_retry import IndexBusy, is_locked, retry_locked
 from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
+from app.services import file_kind
 from app.services.vision_service import vision_service
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
 from app.services import pdf_reader, untrusted
@@ -586,13 +588,18 @@ class KBService:
 
         file_path = doc.file_path
         file_type = doc.file_type.lower()
+        opened = contextlib.ExitStack()                     # a temporary copy for a file that is not what its name says
 
         try:
+            from app.services import vault
+            file_path, real = opened.enter_context(
+                file_kind.readable_as(doc.file_path, "." + file_type, vault.temp_dir()))
+            file_type = real.lstrip(".")
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
             metadatas = []
             ids = []
-            file_prefix = hashlib.md5(file_path.encode()).hexdigest()[:8]
+            file_prefix = hashlib.md5(doc.file_path.encode()).hexdigest()[:8]
             base_meta = {
                 "source": "knowledge_base",
                 "user_id": folder.user_id,
@@ -818,6 +825,9 @@ class KBService:
             # 2. Vector Database Sync (ChromaDB)
             collection = rag_service.get_or_create_kb_collection(folder.user_id)
 
+            for m in metadatas:
+                m["file_path"] = doc.file_path              # not the copy it was read from
+
             # Generate embeddings
             embedding_model = self.get_embedding_model()
             logger.info(f"KB: Generating embeddings with model '{embedding_model}' for {len(chunks)} chunks")
@@ -850,6 +860,8 @@ class KBService:
                 error_message=describe_indexing_error(e)
             )
             return False
+        finally:
+            opened.close()
 
 
     def index_pending_documents(self, db: Session, folder_id: int = None) -> list[int]:

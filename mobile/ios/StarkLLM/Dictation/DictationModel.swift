@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StarkCore
+import UIKit
 
 /// Hold to talk: the recording goes to the PC's speech model when the button is let go, and its text into the field
 @MainActor @Observable
@@ -20,10 +21,11 @@ final class DictationModel {
     init(recorder: Recorder = MicrophoneRecorder()) { self.recorder = recorder }
 
     /// the button is held. The first time iOS asks for the microphone; the recording then starts with the next hold.
-    func press() {
+    func press(pc: PCModel? = nil) {
         guard state == .idle else { return }
         switch recorder.allowed {
-        case true?: if recorder.start() { state = .recording }
+        case true?:
+            if recorder.start() { state = .recording } else { pc?.info = String(localized: "dictation_unavailable") }
         case false?: denied = true
         case nil: Task { if await !recorder.askPermission() { denied = true } }
         }
@@ -34,7 +36,8 @@ final class DictationModel {
         guard state == .recording else { return }
         guard let audio = recorder.stop() else {
             state = .idle
-            pc.info = String(localized: "hold_to_talk")
+            // VoiceOver starts and ends it with two actions, nothing is held
+            pc.info = String(localized: UIAccessibility.isVoiceOverRunning ? "dictation_empty_ios" : "hold_to_talk")
             return
         }
         state = .transcribing
@@ -46,7 +49,7 @@ final class DictationModel {
                 let heard = try await pc.service.transcribe(audio: audio, fileName: MicrophoneRecorder.fileName,
                                                             mimeType: MicrophoneRecorder.mimeType, uiLanguage: PCModel.language)
                 if heard.text.isEmpty {
-                    pc.info = String(localized: heard.reason == "unclear" ? "dictation_unclear" : "dictation_empty")
+                    pc.info = String(localized: heard.reason == "unclear" ? "dictation_unclear" : "dictation_empty_ios")
                 } else {
                     // a recording before it that was not sent: the PC forgets it, and it does not count
                     if let old = last?.id, old != heard.id { done(old, kept: false, pc: pc) }
@@ -69,7 +72,7 @@ final class DictationModel {
             do {
                 let again = try await pc.service.transcribeAgain(id: id, language: language)
                 if again.text.isEmpty {
-                    pc.info = String(localized: again.reason == "unclear" ? "dictation_unclear" : "dictation_empty")
+                    pc.info = String(localized: again.reason == "unclear" ? "dictation_unclear" : "dictation_empty_ios")
                 } else {
                     replace(shown.text, again.text)
                     last = Transcription(text: again.text, language: again.language ?? language, id: id)

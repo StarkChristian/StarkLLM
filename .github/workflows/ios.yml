@@ -63,6 +63,11 @@ jobs:
             -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM-iPhone.xcresult
           xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPAD" \
             -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM-iPad.xcresult
+      # the app itself right to left: layouts that only go wrong there
+      - name: Low screen, right to left
+        run: |
+          xcodebuild test-without-building -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPHONE" \
+            -derivedDataPath build/DerivedData -only-testing:StarkLLMTests/LowScreenTests -testLanguage fa
       # the packages on macOS too: there the relay test runs against relay/server.js and desktop/phonelink.js with
       # Node (the Simulator cannot start programs)
       - uses: actions/setup-node@v4

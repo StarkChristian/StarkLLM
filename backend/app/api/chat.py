@@ -20,8 +20,9 @@ from app.services.payments_overview import (
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
-from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
+from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
+from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
@@ -35,6 +36,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
 from app.services import model_choice
+from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.services import side_question
 from app.api.auth import get_current_user
@@ -1373,8 +1375,12 @@ async def chat(
 
         # ---- Intent Classification (Routing)
         is_rag_intent = False
+        # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
+        no_documents = not tool_result_turn and asked_without_documents(req.message)
         if tool_result_turn:
             logger.info("Intent Classification: TOOL RESULT")
+        elif no_documents and not getattr(req, "use_web_search", False):
+            logger.info("Intent Classification: GENERAL (the user asks not to use the documents)")
         elif not getattr(req, "use_web_search", False):
             _msg_lower = req.message.lower()
             # Keyword heuristic — catches document/file-related queries instantly
@@ -1412,7 +1418,7 @@ async def chat(
         # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
         # sources and invented an amount)
         retrieval_query = req.message
-        if req.chat_id and not tool_result_turn and is_follow_up(req.message):
+        if req.chat_id and not tool_result_turn and not no_documents and is_follow_up(req.message):
             try:
                 retrieval_query, matched_filepaths = _follow_up_context(db, chat_obj.id, req.workspace_id, req.message)
                 if matched_filepaths:
@@ -1440,7 +1446,7 @@ async def chat(
                 .order_by(models.KnowledgeBaseDocument.indexed_at.desc())
                 .all()
             )
-        docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn
+        docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn and not no_documents
         missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                                  bool(req.use_knowledge_base)) if docs_available else [])
         # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
@@ -1486,6 +1492,8 @@ async def chat(
 
         async def fetch_rag():
             summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
+            if no_documents:
+                return [], [], "", ""
             if not (is_rag_intent or matched_filepaths or docs_available):
                 logger.info("Skipped RAG vector search: GENERAL intent and no indexed documents.")
                 return [], [], "", ""
@@ -1901,7 +1909,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
 STRICT DOCUMENT RAG MODE
 ═══════════════════════════════════════
 - The user is asking a question about their documents, files, or data.
-- You MUST answer STRICTLY based on the 'Retrieved Workspace Context' provided below{" and the web search results above" if web_answers else ""}.
+- You MUST answer STRICTLY based on the passages from the user's documents below{" and the web search results above" if web_answers else ""}.
 {strict_refusal}
 {tool_rule}- You MUST explicitly cite the source {"(file name or web site)" if web_answers else "filename"} for every claim you make (e.g., "According to [report.pdf]...").
 - Do NOT hallucinate facts, numbers, or details that are not explicitly written in the context.
@@ -1933,7 +1941,7 @@ Each chunk is prefixed with [Document: <filename>] so you know which file it cam
 
 --- Available files in this workspace ---
 {ws_file_list if ws_file_list else "  (none: there are no files in this workspace yet)"}{kb_file_list_section}
---- Retrieved Workspace Context ---
+--- Passages from the user's documents ---
 {ws_block or no_passages}
 {kb_section}
 """
@@ -1968,7 +1976,7 @@ DOCUMENT-AWARE MODE
 
 --- Available files in this workspace ---
 {ws_file_list if ws_file_list else "  (none: there are no files in this workspace yet)"}{kb_file_list_section}
---- Retrieved Workspace Context ---
+--- Passages from the user's documents ---
 {ws_block or no_passages}
 {kb_section}
 """
@@ -2099,11 +2107,20 @@ WEB SEARCH
                          + (f"; when the message is too short to tell (one word, a number), answer in {_ui_lang}" if _ui_lang else
                             "; when the message is too short to tell, answer in the language of the documents")
                          + ". Names, amounts, dates and reference numbers from a document stay exactly as written in it.\n")
-        if _lang == "Japanese":
+        # a language the user names comes before both (S06b: "one sentence in Persian and one in Arabic" in an English chat)
+        _wished = [] if tool_result_turn else [x for x in asked_languages(req.message)]
+        if _wished == [_lang]:
+            _wished = []
+        _named = " and ".join(_wished)
+        if _wished:
+            language_rule = (f"\nLANGUAGE: The user asks for {_named}. Write what the user asks for in {_named}, as they ask; this "
+                             f"comes before any other rule about the language. Write only that, without a comment. Names, "
+                             f"amounts, dates and reference numbers from a document stay exactly as written in it.\n")
+        if "Japanese" in (_wished or [_lang]):
             # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
             language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
         # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get(_lang or _ui_lang or "")
+        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get((_wished[0] if len(_wished) == 1 else "") if _wished else (_lang or _ui_lang or ""))
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
@@ -2188,7 +2205,13 @@ LANGUAGE & WRITING QUALITY
             messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
                              else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
         reminder = []
-        if _lang:
+        # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
+        _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
+        if _wished:
+            reminder.append(f"Write what the user asks for in {_named}. Write only the answer itself.")
+            if len(_wished) == 1 and NATIVE_REMINDERS.get(_wished[0]):
+                reminder.append(NATIVE_REMINDERS[_wished[0]])
+        elif _lang:
             reminder.append(f"Write your answer in {_lang}.")
             _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
                        "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
@@ -2196,6 +2219,7 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        _reminders = " ".join(reminder)
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -2255,7 +2279,7 @@ LANGUAGE & WRITING QUALITY
                                                  hold=answer_guard.HOLD_WITH_CONNECTIONS if ext_tools else 0)
 
         def _answer_stream():
-            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _lang, _passages), _tool_guard(),
+            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
                                              _answer_code, _top_source)
 
         # written by rule in front of the answer, in the interface language; with the first words of the answer, so an
@@ -2382,8 +2406,8 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang,
-                                          _passages)
+                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _shown_lang,
+                                          _passages, _reminders)
                 guard = _tool_guard()
                 if guard:
                     content = (guard.feed(content) + guard.finish()).strip()
