@@ -37,15 +37,15 @@ def files_of(folder):
 
 def test_links_and_tags_of_a_note():
     text = ("---\ntags: [project, home/kitchen]\naliases:\n  - The plan\n---\n# Heading\n"
-            "See [[Tax 2025|taxes]], ![[scan.png]] and [[Notes#Part]] again [[tax 2025]]. #urgent #2024 #سفر\n"
+            "See [[Tax 2025|taxes]], ![[scan.png]] and [[Notes#Part]] again [[tax 2025]]. #urgent #2024 #\u0633\u0641\u0631\n"
             "`#inline [[NotALink]]`\n```\n#fenced [[NoLink]]\n```\nhttp://x.example/#frag (#paren)\n")
     note = ObsidianVault.parse(text, "Plan.md")
     assert note.title == "Plan"
     assert note.links == ["Tax 2025", "scan.png", "Notes"]
-    assert note.tags == ["project", "home/kitchen", "urgent", "سفر", "paren"]
+    assert note.tags == ["project", "home/kitchen", "urgent", "\u0633\u0641\u0631", "paren"]
     assert note.aliases == ["The plan"]
     meta = note.metadata()
-    assert meta["note_tags"] == "#project #home/kitchen #urgent #سفر #paren"
+    assert meta["note_tags"] == "#project #home/kitchen #urgent #\u0633\u0641\u0631 #paren"
     assert meta["note_links"] == "Tax 2025, scan.png, Notes"
     assert all(isinstance(v, str) for v in meta.values())
 
