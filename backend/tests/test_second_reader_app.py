@@ -580,8 +580,8 @@ def test_only_the_owner_changes_the_setting(letter, monkeypatch):
     headers, _ = letter(BILL)                                  # never the first account of this database
     with SessionLocal() as db:
         first = db.query(models.User).order_by(models.User.id).first()
-        from app.api.auth import create_access_token
-        owner = {"Authorization": f"Bearer {create_access_token({'sub': first.username})}"}
+        from app.api.auth import session_token
+        owner = {"Authorization": f"Bearer {session_token(first)}"}
     stranger, _ = letter(BILL)
     assert client.put(f"{API}/second-reader", headers=stranger, json={"mode": "off"}).status_code == 403
     assert client.get(f"{API}/second-reader", headers=stranger).json()["can_manage"] is False
