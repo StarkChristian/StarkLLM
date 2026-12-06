@@ -29,7 +29,9 @@ OFFICIAL START ORDER:
     powershell -ExecutionPolicy Bypass -File unblock.ps1)
 
 6. Open StarkLLM:
-   Navigate to http://localhost:5173 in your browser.
+   Create the first account (it asks for a password):
+   docker compose exec backend python -m app.create_account NAME
+   Then navigate to http://localhost:5173 in your browser and log in.
 
 ==================================================
 ADVANCED / BACKUP WORKAROUND:

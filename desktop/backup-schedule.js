@@ -54,7 +54,7 @@ function stamp(date) {
 }
 
 class BackupScheduler {
-  // dir: where config and the wrapped passphrase live. keyStore: see data-key.js. getApi() -> { url, token } | null.
+  // dir: where config and the wrapped passphrase live. keyStore: see data-key.js. getApi() -> { url, token } | null (or a promise of it).
   constructor({ dir, keyStore, getApi, fetchImpl = fetch, now = () => Date.now(), notify = () => {}, log = () => {}, fsImpl = fs }) {
     Object.assign(this, { dir, keyStore, getApi, fetchImpl, now, notify, log, fs: fsImpl });
     this.running = false;
@@ -205,7 +205,7 @@ class BackupScheduler {
   }
 
   async engine(path_, options = {}) {
-    const api = this.getApi();
+    const api = await this.getApi();
     if (!api || !api.token) throw new BackupError('engine-not-ready', MESSAGES['engine-not-ready']);
     let res;
     try {

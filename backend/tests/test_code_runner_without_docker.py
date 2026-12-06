@@ -12,18 +12,18 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.system import CODE_RUNNER_OFF, ExecuteCodeRequest, code_runner_enabled, execute_code
 
 
-@pytest.mark.parametrize("value", ["off", "OFF", "0", "false", "no", " off "])
+@pytest.mark.parametrize("value", [None, "", "off", "OFF", "0", "false", "no", " off ", "maybe"])
 def test_off_values_switch_the_runner_off(monkeypatch, value):
-    monkeypatch.setenv("STARKLLM_CODE_RUNNER", value)
-    assert code_runner_enabled() is False
-
-
-@pytest.mark.parametrize("value", [None, "", "on", "1"])
-def test_the_docker_engine_keeps_the_runner(monkeypatch, value):
     if value is None:
         monkeypatch.delenv("STARKLLM_CODE_RUNNER", raising=False)
     else:
         monkeypatch.setenv("STARKLLM_CODE_RUNNER", value)
+    assert code_runner_enabled() is False
+
+
+@pytest.mark.parametrize("value", ["on", "1", " ON ", "true"])
+def test_the_docker_engine_can_turn_the_runner_on(monkeypatch, value):
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", value)
     assert code_runner_enabled() is True
 
 
@@ -43,4 +43,6 @@ def test_version_reports_the_runner(monkeypatch):
     monkeypatch.setenv("STARKLLM_CODE_RUNNER", "off")
     assert version()["code_runner"] is False
     monkeypatch.delenv("STARKLLM_CODE_RUNNER", raising=False)
+    assert version()["code_runner"] is False
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
     assert version()["code_runner"] is True

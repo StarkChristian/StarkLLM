@@ -70,7 +70,11 @@ def _ask_local_model(messages):
     from app.core.config import settings
     from app.services.llm_service import llm_service
     model = settings.DEFAULT_TEXT_MODEL
-    if netguard.is_cloud_model(model):
+    try:
+        elsewhere = netguard.model_host(model, ask_now=True)
+    except netguard.ModelHostUnknown as e:
+        raise RuntimeError(str(e)) from e
+    if elsewhere:
         raise RuntimeError("only a model on this PC may read the letters")
     result = llm_service.generate_chat(model, messages, options={"temperature": 0})
     return ((result or {}).get("message") or {}).get("content", "")

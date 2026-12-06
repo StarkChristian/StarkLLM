@@ -229,7 +229,10 @@ function createPortMapper({ guard, log = () => {}, interfaces = () => os.network
     return null;
   }
 
+  let turn = 0; // counts unmap()
+
   async function map(internalPort, wantedPort = internalPort) {
+    const mine = turn;
     if (guard.isOffline()) { state = 'offline'; return { error: 'offline' }; }
     state = 'mapping';
     let got = null;
@@ -248,6 +251,10 @@ function createPortMapper({ guard, log = () => {}, interfaces = () => os.network
     }
     if (!got) { state = 'unavailable'; return { error: 'unavailable' }; }
     if (got.error) { state = got.error; return { error: got.error }; }
+    if (mine !== turn) { // turned off while the router was asked: this port is closed again
+      await Promise.resolve(got.remove()).catch(() => {});
+      return { error: 'off' };
+    }
     current = got;
     state = 'mapped';
     log(`port mapping: the router forwards a port to the phone link (${got.protocol})`);
@@ -257,7 +264,8 @@ function createPortMapper({ guard, log = () => {}, interfaces = () => os.network
       const keep = current;
       if (!keep) return;
       current = null;
-      Promise.resolve(keep.remove()).catch(() => {}).then(() => map(internalPort, keep.externalPort)).catch(() => {});
+      const t0 = turn;
+      Promise.resolve(keep.remove()).catch(() => {}).then(() => (turn === t0 ? map(internalPort, keep.externalPort) : null)).catch(() => {});
     }, RENEW_MS);
     if (renewTimer && renewTimer.unref) renewTimer.unref();
     return { protocol: got.protocol, externalHost: got.externalHost, externalPort: got.externalPort };
@@ -265,6 +273,7 @@ function createPortMapper({ guard, log = () => {}, interfaces = () => os.network
 
   // removes the port again; also while fully offline (it closes something, it opens nothing)
   async function unmap() {
+    turn += 1;
     clearTimer(renewTimer);
     renewTimer = null;
     const m = current;

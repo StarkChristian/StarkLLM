@@ -76,7 +76,7 @@ test('the switch and the log are kept in the profile folder and survive a restar
   const g = createGuard({ dir });
   g.begin('update_check', 'https://api.github.com/x').finish({ status: 200 });
   g.setOffline(true);
-  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'privacy.json'), 'utf8')), { offline: true, asked: false });
+  assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dir, 'privacy.json'), 'utf8')), { offline: true, asked: false, level: 'offline' });
   const again = createGuard({ dir });
   assert.strictEqual(again.isOffline(), true);
   assert.strictEqual(again.list().length, 1);
@@ -274,4 +274,27 @@ test('local probes of the app stay on this PC', () => {
       assert.ok(/127\.0\.0\.1|localhost/.test(m[2]), `${f}: ${m[0]}`);
     }
   }
+});
+
+test('a state that cannot be read means offline; none at all is the first start; it is written in one step', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-state-'));
+  const file = path.join(dir, 'privacy.json');
+  assert.equal(createGuard({ dir }).isOffline(), false, 'first start');
+  for (const text of ['', '{', '{"offline":tr', '[]', 'null', '{}', '\0\0\0', '{"offline":"yes"}']) {
+    fs.writeFileSync(file, text);
+    const g = createGuard({ dir });
+    assert.deepEqual([g.isOffline(), g.hasAsked()], [true, true], JSON.stringify(text));
+    g.setOffline(false);
+    assert.equal(createGuard({ dir }).isOffline(), false, 'the user turned it off');
+  }
+  const g = createGuard({ dir });
+  g.setOffline(true);
+  assert.deepEqual(fs.readdirSync(dir).filter((f) => f.includes('privacy')), ['privacy.json']);
+  g.setOffline(false);
+  // the disk is full: on for this run, and on at the next start
+  const real = fs.writeFileSync;
+  fs.writeFileSync = (f, ...a) => { if (typeof f === 'number') throw Object.assign(new Error('ENOSPC'), { code: 'ENOSPC' }); return real(f, ...a); };
+  try { assert.equal(g.setOffline(true), true); } finally { fs.writeFileSync = real; }
+  assert.equal(createGuard({ dir }).isOffline(), true);
+  fs.rmSync(dir, { recursive: true, force: true });
 });
