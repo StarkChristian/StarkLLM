@@ -910,6 +910,11 @@
   "Protection is on": "La protección está activada",
   "Protection is off": "La protección está desactivada",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "La clave aún no se ha entregado a StarkLLM. Los documentos protegidos no se pueden abrir hasta que se entregue.",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "Falta la clave de este PC, pero su clave de recuperación se creó antes. Introduzca la clave de recuperación: una clave nueva no podría abrir los datos bloqueados con la anterior.",
+  "I do not have the recovery key": "No tengo la clave de recuperación",
+  "Make a new key without the recovery key? Data that was locked with the old key stays locked. StarkLLM keeps what is needed to open it later, if you find that recovery key.": "¿Crear una clave nueva sin la clave de recuperación? Los datos bloqueados con la clave anterior seguirán bloqueados. StarkLLM conserva lo necesario para abrirlos más adelante, si encuentra esa clave de recuperación.",
+  "This recovery key opened data that was locked before {date}. It is the key of this PC again.": "Esta clave de recuperación ha abierto datos bloqueados antes del {date}. Vuelve a ser la clave de este PC.",
+  "This recovery key belongs to data that was locked before {date}. It does not open what StarkLLM uses now; nothing was changed.": "Esta clave de recuperación pertenece a datos bloqueados antes del {date}. No abre lo que StarkLLM usa ahora; no se ha cambiado nada.",
   "New documents and messages are stored locked.": "Los documentos y mensajes nuevos se almacenan bloqueados.",
   "Your documents and chats are stored as ordinary files and text.": "Sus documentos y conversaciones se almacenan como archivos y texto normales.",
   "Unlock": "Desbloquear",
@@ -2247,5 +2252,8 @@
   "Use {model}": "Usar {model}",
   "Continue yourself in the window": "Continuar usted mismo en la ventana",
   "Retry with {model}": "Reintentar con {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: el navegador de StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: el navegador de StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección.",
+  "Model {model} is installed.": "El modelo {model} está instalado.",
+  "Model {model} is deleted.": "El modelo {model} se ha eliminado.",
+  "the connection ended before the model was complete": "la conexión terminó antes de que el modelo estuviera completo"
 }

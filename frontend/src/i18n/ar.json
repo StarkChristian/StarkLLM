@@ -939,6 +939,11 @@
   "Protection is on": "الحماية مفعّلة",
   "Protection is off": "الحماية متوقفة",
   "The key has not been handed to StarkLLM yet. Protected documents cannot be opened until it is.": "لم يُسلَّم المفتاح إلى StarkLLM بعد. لا يمكن فتح المستندات المحمية حتى يتم ذلك.",
+  "The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.": "مفتاح هذا الحاسوب مفقود، لكن مفتاح الاسترداد الخاص به أُنشئ سابقًا. أدخل مفتاح الاسترداد: لا يمكن لمفتاح جديد فتح البيانات المقفلة بالمفتاح القديم.",
+  "I do not have the recovery key": "ليس لديّ مفتاح الاسترداد",
+  "Make a new key without the recovery key? Data that was locked with the old key stays locked. StarkLLM keeps what is needed to open it later, if you find that recovery key.": "هل تريد إنشاء مفتاح جديد من دون مفتاح الاسترداد؟ ستبقى البيانات المقفلة بالمفتاح القديم مقفلة. يحتفظ StarkLLM بما يلزم لفتحها لاحقًا إذا وجدت مفتاح الاسترداد ذاك.",
+  "This recovery key opened data that was locked before {date}. It is the key of this PC again.": "فتح مفتاح الاسترداد هذا بيانات أُقفلت قبل {date}. وقد عاد مفتاحَ هذا الحاسوب.",
+  "This recovery key belongs to data that was locked before {date}. It does not open what StarkLLM uses now; nothing was changed.": "مفتاح الاسترداد هذا يخص بيانات أُقفلت قبل {date}. وهو لا يفتح ما يستخدمه StarkLLM الآن؛ ولم يتغيّر شيء.",
   "New documents and messages are stored locked.": "تُخزَّن المستندات والرسائل الجديدة مقفلة.",
   "Your documents and chats are stored as ordinary files and text.": "تُخزَّن مستنداتك ومحادثاتك كملفات ونصوص عادية.",
   "Unlock": "إلغاء القفل",
@@ -2247,5 +2252,8 @@
   "Use {model}": "استخدام {model}",
   "Continue yourself in the window": "المتابعة بنفسك في النافذة",
   "Retry with {model}": "إعادة المحاولة باستخدام {model}",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "العنوان {address} محظور: متصفح StarkLLM لا يفتح عناوين هذا الكمبيوتر، ولا يمكن السماح به بإجابة في المحادثة. يمكنك السماح بأداة على هذا الكمبيوتر من الإعدادات › {page} › «{section}»، ثم ابدأ المهمة من جديد واذكر العنوان."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "العنوان {address} محظور: متصفح StarkLLM لا يفتح عناوين هذا الكمبيوتر، ولا يمكن السماح به بإجابة في المحادثة. يمكنك السماح بأداة على هذا الكمبيوتر من الإعدادات › {page} › «{section}»، ثم ابدأ المهمة من جديد واذكر العنوان.",
+  "Model {model} is installed.": "تم تثبيت النموذج {model}.",
+  "Model {model} is deleted.": "تم حذف النموذج {model}.",
+  "the connection ended before the model was complete": "انقطع الاتصال قبل اكتمال النموذج"
 }
