@@ -32,7 +32,8 @@ TRANSLATIONS = re.compile(
     # rules look for in Persian documents (country packs), and the test that reads such documents
     r"|backend/app/services/docbank_packs/\w+\.json"
     r"|backend/tests/test_document_bank\.py"
-    r"|frontend/tests/locales\.test\.mjs)$"
+    r"|frontend/tests/locales\.test\.mjs"
+    r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )
 
 
