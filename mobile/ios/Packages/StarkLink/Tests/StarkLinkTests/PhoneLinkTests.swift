@@ -75,6 +75,8 @@ struct PhoneLinkTests {
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
         #expect(try await link.chats(workspaceID: 1).map(\.title) == ["Strom"])
         #expect(try await link.session(chatID: 42).lines == [ChatLine(role: "user", text: "Hallo")])
+        try await link.stopAnswer(chatID: 42)
+        #expect(pc.requests.last?.method == .POST && pc.requests.last?.uri == "/api/v1/chat/session/42/stop")
         try await link.deleteChat(chatID: 42)
         #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
     }
@@ -131,11 +133,32 @@ struct PhoneLinkTests {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
-        let text = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
-                                             language: "fa")
+        let heard = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
+                                              uiLanguage: "fa")
         let request = try #require(pc.requests.first)
         #expect(request.uri == "/api/v1/voice/transcribe" && request.headers.first(name: "Content-Type")?.hasPrefix("multipart/form-data") == true)
-        #expect(text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+        #expect(heard.text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+        // the PC chooses among the user's languages; the app's language is only a hint, and no language is forced
+        let form = try #require(pc.bodies["/api/v1/voice/transcribe"])
+        #expect(form.contains("name=\"languages\"\r\n\r\nauto\r\n") && form.contains("name=\"ui_language\"\r\n\r\nfa\r\n"))
+        #expect(!form.contains("name=\"language\""))
+        // a PC from before sends only the text
+        #expect(heard.id == nil && heard.language == nil && !heard.uncertain && !heard.outside && heard.alternatives.isEmpty && !heard.offersChange)
+    }
+
+    @Test func aRecordingIsWrittenDownAgainAndLetGo() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let again = try await link.transcribeAgain(id: "r1", language: "de")
+        #expect(again.text == "wie viel" && again.language == "de" && again.id == "r1")
+        #expect(pc.bodies["/api/v1/voice/again"] == #"{"id":"r1","language":"de"}"# || pc.bodies["/api/v1/voice/again"] == #"{"language":"de","id":"r1"}"#)
+        try await link.dictationDone(id: "r1", kept: true)
+        let done = try #require(pc.bodies["/api/v1/voice/done"])
+        #expect(done.contains(#""id":"r1""#) && done.contains(#""kept":true"#))
+        #expect(pc.requests.map(\.uri).suffix(2) == ["/api/v1/voice/again", "/api/v1/voice/done"])
+        // the PC no longer has it
+        await #expect { _ = try await link.transcribeAgain(id: "old", language: "de") } throws: { ($0 as? APIError)?.detail.hasPrefix("410") == true }
     }
 
     @Test func aFileIsSentInPiecesWithProgress() async throws {
