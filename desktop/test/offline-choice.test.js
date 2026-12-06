@@ -65,18 +65,12 @@ test('the question is in every language of the interface (all ten), else English
       const seen = [];
       await askOfflineChoice({ dialog: dialogAnswering(0, seen), guard: createGuard({ dir: null }) });
       const [q] = seen;
-      assert.strictEqual(q.detail.split('
-
-').length, 3, `${code}: what it does, the first start, where to change it`);
+      assert.strictEqual(q.detail.split('\n\n').length, 3, `${code}: what it does, the first start, where to change it`);
       if (code === 'en') continue;
       assert.notStrictEqual(q.message, en.message, `${code}: the question is missing`);
       assert.notStrictEqual(q.buttons[0], en.online, `${code}: "stay online" is missing`);
       assert.notStrictEqual(q.buttons[1], en.offline, `${code}: "go offline" is missing`);
-      q.detail.split('
-
-').forEach((part, i) => assert.notStrictEqual(part, en.detail.split('
-
-')[i], `${code}: part ${i + 1} of the explanation is missing`));
+      q.detail.split('\n\n').forEach((part, i) => assert.notStrictEqual(part, en.detail.split('\n\n')[i], `${code}: part ${i + 1} of the explanation is missing`));
     }
     i18n.setLanguage('de');
     assert.match(question().detail, /Datenschutz & Netzwerk/);
