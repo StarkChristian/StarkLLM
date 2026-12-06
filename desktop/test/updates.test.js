@@ -321,3 +321,23 @@ test('the page and the menus of a Mac follow the updater', () => {
   assert.match(main, /note: r && r\.note, upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
   assert.match(main, /process\.platform === 'darwin' \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
 });
+
+test('the installer is checked again right before it starts: a file changed after the download is not started', async () => {
+  const crypto = require('crypto');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-inst-'));
+  for (const changed of [false, true]) {
+    const au = fakeUpdater();
+    au.installerPath = path.join(dir, 'Setup.exe');
+    fs.writeFileSync(au.installerPath, 'the installer');
+    const sha512 = crypto.createHash('sha512').update('the installer').digest('base64');
+    au.checkForUpdates = async () => ({ updateInfo: { version: '2.1.0', files: [{ url: 'Setup.exe', sha512 }], sha512 } });
+    const sp = fakeSpawn();
+    const { u } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, spawn: sp.spawn });
+    await u.onStart(); // "When I quit"
+    if (changed) fs.writeFileSync(au.installerPath, 'another program');
+    u.installOnQuit();
+    await new Promise((r) => setTimeout(r, 100));
+    assert.strictEqual(sp.runs.length, changed ? 0 : 1);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+});

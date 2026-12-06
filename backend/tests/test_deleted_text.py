@@ -47,12 +47,18 @@ for folder in sys.argv[2:]:
             g = c.get(include=["documents", "metadatas", "embeddings"])
             rows = sorted(zip(g["ids"], g["documents"], (json.dumps(m, sort_keys=True) for m in g["metadatas"]), [[round(float(x), 4) for x in e] for e in g["embeddings"]]))
             n = c.count()
-            # the nearest one, and that the search finds passages that are there, with their text (the graph is approximate
-            # and built anew at every start: two untouched copies differ in a few of the farthest ones)
-            found = [c.query(query_embeddings=[[float(k), 2.0, 1.0] + [0.5] * 5], n_results=n) for k in (1, 6, 12)] if n else []
-            near = [round(q["distances"][0][0], 3) for q in found]
-            every = True if sys.argv[1] == "read" else all(set(q["ids"][0]) <= set(g["ids"]) and len(q["ids"][0]) >= 0.8 * n and all(q["documents"][0]) for q in found)
-            return [n, rows, near, every]
+            # The search finds passages that are there, each with its text and its own distance. Which ones is not compared:
+            # ChromaDB's graph is approximate and built anew at every start, and it can miss even the nearest passage.
+            vector = dict(zip(g["ids"], g["embeddings"]))
+            right = True
+            for k in (1, 6, 12) if n else ():
+                ask = [float(k), 2.0, 1.0] + [0.5] * 5
+                q = c.query(query_embeddings=[ask], n_results=n)
+                right = right and bool(q["ids"][0]) and all(q["documents"][0]) and all(
+                    i in vector and (c.metadata or {}).get("hnsw:space") == "cosine"
+                    or i in vector and abs(sum((float(x) - y) ** 2 for x, y in zip(vector[i], ask)) - d) < 0.01 * (1 + d)
+                    for i, d in zip(q["ids"][0], q["distances"][0]))
+            return [n, rows, right]
         state[c.name] = read()
         if sys.argv[1] == "write":   # the engine goes on working
             c.add(ids=["after-1", "after-2"], documents=["after", "after"], metadatas=[{"source": "n"}] * 2, embeddings=[[1.0] * 8] * 2)
@@ -108,9 +114,12 @@ def same_after_cleaning(folder, whole=True):
     result = clean_at_start(str(folder))
     assert result == ("done" if whole else "again"), result
     assert chroma_clean.needed(str(folder)) is (not whole)
-    a, b = dump(control, folder, write=True)
+    # Each in a process of its own: hnswlib writes uncleared memory into new index files, and a process that has read the
+    # untouched copy has the deleted text in its memory (on Windows it was found in the cleaned store's files for that).
+    a, = dump(control, write=True)
+    b, = dump(folder, write=True)
     assert a == b, [k for k in a if a[k] != b.get(k)]
-    assert all(v[3] for v in b.values())
+    assert all(v[2] and v[3][2] for v in b.values())
     con = sqlite3.connect(os.path.join(folder, "chroma.sqlite3"))
     assert con.execute("PRAGMA integrity_check").fetchone() == ("ok",)
     con.close()
@@ -245,6 +254,27 @@ for k in (3, 9, 62): client.delete_collection(f'user_{{k}}_workspace_{{k}}')
 """)
     state = same_after_cleaning(tmp_path / "c")
     assert len(state) == 60 and traces(tmp_path / "c", f"letter {DOC}") == []
+
+
+# large buffers are taken from freed memory, as Windows does, instead of fresh pages
+HEAP = {"MALLOC_MMAP_THRESHOLD_": "1073741824", "MALLOC_TRIM_THRESHOLD_": "1073741824", "MALLOC_ARENA_MAX": "1"}
+
+
+def test_the_engine_that_cleaned_does_not_write_it_back(tmp_path):
+    """The start sequence as it is: one process cleans, then opens the store and makes new index files, into which hnswlib
+    writes uncleared memory. What the clean-up has read must not be in it."""
+    for k in range(3):
+        folder = tmp_path / f"c{k}"
+        engine(folder, f"""
+for k in range(40):
+    a = space(f'user_{{k}}_workspace_{{k}}'); fill(a, f'keep{{k}}', 10); fill(a, f'{DOC}{{k}}', 25); a.delete(where={{'source': f'/up/{DOC}{{k}}.txt'}})
+""")
+        assert traces(folder, f"letter {DOC}")
+        code = (f"import sys; sys.path.insert(0, {BACKEND!r}); from app.core.chroma_clean import clean_at_start; "
+                "assert clean_at_start(sys.argv[2], say=lambda *a, **k: None) == 'done'") + DUMP
+        state = json.loads(run(code, "write", str(folder), env={**os.environ, **HEAP}).strip().splitlines()[-1])[0]
+        assert len(state) == 40 and all(v[0] == 10 for v in state.values())
+        assert traces(folder, f"letter {DOC}") == [] and not chroma_clean.needed(str(folder))
 
 
 def test_what_is_written_after_the_newest_document_was_deleted(tmp_path):

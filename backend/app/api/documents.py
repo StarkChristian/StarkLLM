@@ -30,9 +30,16 @@ logger = logging.getLogger(__name__)
 
 def _github_get(url: str, headers: dict, timeout: int):
     """One request to GitHub through the network layer (recorded; refused while the app is fully offline)."""
-    resp = netguard.get(url, feature="github_import", headers=headers, timeout=timeout)
-    resp.raise_for_status()
-    return resp
+    return netguard.fetch(url, feature="github_import", headers=headers, timeout=timeout)
+
+
+def _html_title(html: str) -> str:
+    """The text of the first <title> (looked for at the start of the page only)."""
+    head = html[:200_000]
+    low = head.lower()
+    start = low.find("<title>")
+    end = low.find("</title>", start) if start >= 0 else -1
+    return head[start + 7:end].strip() if end >= 0 else ""
 
 
 def _set_doc_status(doc_id: int, status: str, error_message: str = None):
@@ -43,6 +50,8 @@ def _set_doc_status(doc_id: int, status: str, error_message: str = None):
         if doc:
             doc.status = status
             doc.error_message = error_message
+            if status in (DocStatus.INDEXED, DocStatus.FAILED):
+                doc.index_attempts = 0   # read to its end: a later interruption is counted from the start
             db.commit()
     except Exception as e:
         logger.error(f"Failed to update doc {doc_id} status to {status}: {e}")
@@ -69,6 +78,7 @@ def _document_exists(doc_id: int) -> bool:
     finally:
         db.close()
 
+MAX_RESUMES = 3   # starts at which a cut-off document is read again before it is marked failed
 INTERRUPTED = (DocStatus.UPLOADING, DocStatus.EXTRACTING, DocStatus.CHUNKING, DocStatus.EMBEDDING)
 
 
@@ -85,10 +95,15 @@ def resume_interrupted_indexing():
         rows = (db.query(models.Document, models.Workspace)
                 .join(models.Workspace, models.Document.workspace_id == models.Workspace.id)
                 .filter(models.Document.status.in_(INTERRUPTED)).order_by(models.Document.id).all())
-        todo = [(d.id, w.id, w.user_id, d.filepath) for d, w in rows]
+        todo = [(d.id, w.id, w.user_id, d.filepath, d.index_attempts or 0) for d, w in rows]
     finally:
         db.close()
-    for doc_id, workspace_id, user_id, path in todo:
+    for doc_id, workspace_id, user_id, path, attempts in todo:
+        if attempts >= MAX_RESUMES:
+            # a limit on how often a file is read again (reading it may need more memory than there is)
+            _set_doc_status(doc_id, DocStatus.FAILED, error_message="Reading this file was interrupted several times. "
+                            "It may be too large for this PC. Press \"Re-index\" to try again.")
+            continue
         if not path or not os.path.exists(path):
             from app.services import meetings
             if meetings.resume(doc_id):
@@ -98,12 +113,47 @@ def resume_interrupted_indexing():
             continue
         logger.info(f"Document {doc_id}: indexing was interrupted when StarkLLM closed; indexing it again")
         # what it has in the index stays until the new passages are embedded (Ollama may not be running yet)
-        _index_document_background(doc_id, workspace_id, user_id, path)
+        _note_resume(doc_id, attempts + 1)
+        netguard.start_thread(_index_document_background, doc_id, workspace_id, user_id, path).join()   # a mark of its own for each
+
+
+def _note_resume(doc_id: int, attempts: int) -> None:
+    """Counted before the file is read, so every start of a reading counts."""
+    db = SessionLocal()
+    try:
+        db.query(models.Document).filter(models.Document.id == doc_id).update({"index_attempts": attempts})
+        db.commit()
+    finally:
+        db.close()
+
+
+def _by_phone(doc_id: int) -> Optional[bool]:
+    """Whether the document came from a paired phone (kept with it, for reading it again after a restart)."""
+    db = SessionLocal()
+    try:
+        row = db.query(models.Document.by_phone).filter(models.Document.id == doc_id).first()
+        return None if row is None else bool(row[0])
+    finally:
+        db.close()
+
+
+def _own_path(doc, user):
+    """Where a document lies on this PC (it names the Windows account): only for the one who added it."""
+    return doc.filepath if doc.added_by in (None, user.id) else None
+
+
+def _start_indexing(db, doc, workspace_id: int, user_id: int, file_path: str, rebuild: bool = False):
+    """Reads a document in the background. Where it came from is written down before the reading starts."""
+    if netguard.is_phone_request() and not doc.by_phone:
+        doc.by_phone = 1
+        db.commit()
+    return netguard.start_thread(_index_document_background, doc.id, workspace_id, user_id, file_path, *((True,) if rebuild else ()))
 
 
 def _index_document_background(doc_id: int, workspace_id: int, user_id: int, file_path: str, rebuild: bool = False):
     """Background thread: runs the full indexing pipeline with status updates. rebuild: the user pressed "Re-index"
     (see rag_service.replace_passages)."""
+    netguard.set_phone_request(bool(_by_phone(doc_id)) or netguard.is_phone_request())
     try:
         _set_doc_status(doc_id, DocStatus.EXTRACTING)
         # rag_service.add_document handles extraction, chunking, embedding internally.
@@ -113,7 +163,9 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
 
         # Run the synchronous rag_service call
         more = {"rebuild": True} if rebuild else {}
-        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id), **more)
+        # read to its end: from here on only the embedding is cut off when StarkLLM is closed, which may happen often
+        rag_service.add_document(workspace_id, user_id, file_path, display_name=_display_name(doc_id),
+                                 on_read=lambda: _note_resume(doc_id, 0), **more)
         if not _document_exists(doc_id):
             # deleted while it was being indexed (Delete is no longer disabled then): no vectors may stay behind
             try:
@@ -142,7 +194,8 @@ def _disk_name(prefix: str, display: str) -> str:
         import secrets
         ext = os.path.splitext(display)[1].lower()
         return f"{prefix}{secrets.token_hex(4)}{ext if re.fullmatch(r'[.][a-z0-9]{1,8}', ext) else ''}"
-    return f"{prefix}_{display}"
+    # a ":" on Windows would put the file into a hidden stream of another one; the name the user sees is kept elsewhere
+    return f"{prefix}_" + re.sub(r'[<>:"|?*\x00-\x1f]', "_", display)
 
 
 def _new_prefix() -> str:
@@ -258,12 +311,7 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
         return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, user_id, doc.filepath),
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, user_id, doc.filepath)
     return doc, False
 
 
@@ -382,7 +430,7 @@ def upload_document(
         return {
             "id": same.id,
             "filename": same.filename,
-            "filepath": same.filepath,
+            "filepath": _own_path(same, current_user),
             "file_type": same.file_type,
             "status": same.status,
             "error_message": same.error_message,
@@ -433,20 +481,18 @@ def ingest_url(
     from urllib.parse import urlparse
 
     try:
-        resp = netguard.get(
+        page = netguard.fetch(
             target_url, feature="web_import",
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Scraper/1.0"},
             timeout=20,
         )
-        resp.raise_for_status()
-        html_raw = resp.content.decode("utf-8", errors="replace")
+        html_raw = page.content.decode("utf-8", errors="replace")
     except Exception as e:
         logger.error(f"Failed to fetch URL {target_url}: {e}")
         raise HTTPException(status_code=400, detail=f"Could not fetch URL: {str(e)[:200]}")
 
     # Extract text and title
-    title_match = re.search(r"<title>(.*?)</title>", html_raw, re.IGNORECASE | re.DOTALL)
-    page_title = title_match.group(1).strip() if title_match else urlparse(target_url).netloc
+    page_title = _html_title(html_raw) or urlparse(target_url).netloc
     page_title = re.sub(r'[\\/*?:"<>|]', "", page_title)[:60]
 
     extractor = HTMLTextExtractor()
@@ -485,12 +531,7 @@ def ingest_url(
     db.refresh(doc)
     household.note_document_added(db, doc, current_user.id)   # "Added by Anna" in a shared workspace
 
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, current_user.id, file_path),
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
     return {
         "id": doc.id,
@@ -562,12 +603,7 @@ def ingest_page(
     db.refresh(doc)
     household.note_document_added(db, doc, current_user.id)   # "Added by Anna" in a shared workspace
 
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, current_user.id, file_path),
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
     return {
         "id": doc.id,
@@ -623,13 +659,11 @@ def ingest_youtube(
     channel_title = "YouTube"
     try:
         oembed_url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={video_id}&format=json"
-        resp = netguard.get(
+        data = netguard.fetch(
             oembed_url, feature="youtube_import",
             headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) StarkLLM-Scraper/1.0"},
             timeout=10,
-        )
-        resp.raise_for_status()
-        data = resp.json()
+        ).json()
         video_title = data.get("title", video_title)
         channel_title = data.get("author_name", channel_title)
     except Exception as e:
@@ -638,22 +672,25 @@ def ingest_youtube(
     # Fetch transcript using youtube_transcript_api
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
-        # the library brings its own HTTP client: the network layer records it and refuses it while offline
+        # the library brings its own HTTP client (without a time limit): the network layer records it, refuses it
+        # while offline, and gives up after a minute
         with netguard.external("youtube_import", "www.youtube.com", purpose="Transcript of the video the user entered"):
-            yt_api = YouTubeTranscriptApi()
-            transcript_list = yt_api.list(video_id)
-            transcript = None
-            try:
-                transcript = transcript_list.find_transcript(['en', 'de'])
-            except Exception:
-                for t in transcript_list:
-                    transcript = t
-                    break
+            def read_transcript():
+                yt_api = YouTubeTranscriptApi()
+                transcript_list = yt_api.list(video_id)
+                transcript = None
+                try:
+                    transcript = transcript_list.find_transcript(['en', 'de'])
+                except Exception:
+                    for t in transcript_list:
+                        transcript = t
+                        break
 
-            if not transcript:
-                raise HTTPException(status_code=400, detail="No transcript or subtitles available for this YouTube video.")
+                if not transcript:
+                    raise HTTPException(status_code=400, detail="No transcript or subtitles available for this YouTube video.")
+                return transcript, transcript.fetch()
 
-            fetched = transcript.fetch()
+            transcript, fetched = netguard.within(netguard.FETCH_SECONDS, read_transcript)
     except HTTPException:
         raise
     except Exception as e:
@@ -707,12 +744,7 @@ def ingest_youtube(
     db.refresh(doc)
     household.note_document_added(db, doc, current_user.id)   # "Added by Anna" in a shared workspace
 
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, current_user.id, file_path),
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
     return {
         "id": doc.id,
@@ -926,12 +958,7 @@ def ingest_github(
     db.refresh(doc)
     household.note_document_added(db, doc, current_user.id)   # "Added by Anna" in a shared workspace
 
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, current_user.id, file_path),
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
     return {
         "id": doc.id,
@@ -1003,12 +1030,7 @@ def ingest_note(
     db.refresh(doc)
     household.note_document_added(db, doc, current_user.id)   # "Added by Anna" in a shared workspace
 
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, current_user.id, file_path),
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, current_user.id, file_path)
 
     return {
         "id": doc.id,
@@ -1061,7 +1083,7 @@ def get_documents(
             "id": d.id,
             "filename": d.filename,
             "title": doc_title,
-            "filepath": d.filepath,
+            "filepath": _own_path(d, current_user),
             "file_type": d.file_type,
             "doc_type": "note" if is_note else "document",
             "created_at": d.created_at.isoformat() if d.created_at else None,
@@ -1136,7 +1158,7 @@ async def preview_document(
 
 
 @router.post("/{workspace_id}/documents/{document_id}/reindex")
-async def reindex_document(
+def reindex_document(
     workspace_id: int,
     document_id: int,
     db: Session = Depends(get_db),
@@ -1163,19 +1185,16 @@ async def reindex_document(
     # Set status to EXTRACTING to let client know re-index started
     doc.status = DocStatus.EXTRACTING
     doc.error_message = None
+    doc.index_attempts = 0
     doc.summary_status = None
+    if netguard.is_phone_request():
+        doc.by_phone = 1
     db.commit()
     from app.services import summaries
     summaries.remove(doc.filepath)  # written again after the new index
 
     # Re-index in background thread; the old passages are replaced when the new ones are embedded
-    thread = threading.Thread(
-        target=_index_document_background,
-        args=(doc.id, workspace_id, current_user.id, doc.filepath),
-        kwargs={"rebuild": True},
-        daemon=True,
-    )
-    thread.start()
+    _start_indexing(db, doc, workspace_id, current_user.id, doc.filepath, rebuild=True)
 
     return {"status": "reindexing", "document_id": document_id}
 
@@ -1238,7 +1257,7 @@ async def delete_document(
 
 
 @router.get("/{workspace_id}/documents/{document_id}/file")
-async def get_document_file(
+def get_document_file(
     workspace_id: int,
     document_id: int,
     db: Session = Depends(get_db),
@@ -1306,7 +1325,7 @@ def _indexed_pages(workspace_id: int, user_id: int, filepath: str) -> dict:
 
 
 @router.get("/{workspace_id}/documents/{document_id}/facts")
-async def get_document_facts(
+def get_document_facts(
     workspace_id: int,
     document_id: int,
     db: Session = Depends(get_db),
@@ -1370,7 +1389,7 @@ async def get_document_health(
 
 
 @router.get("/{workspace_id}/documents/{document_id}/content")
-async def get_document_content(
+def get_document_content(
     workspace_id: int,
     document_id: int,
     db: Session = Depends(get_db),
@@ -1401,17 +1420,17 @@ async def get_document_content(
 
     if ext == "pdf":
         try:
-            try:
-                import pymupdf as fitz
-            except ImportError:
-                import fitz
-            with vault.plain_path(doc.filepath) as readable:
-                doc_fitz = fitz.open(readable)
-                for p_no in range(len(doc_fitz)):
-                    txt = doc_fitz[p_no].get_text("text").strip()
+            from app.services import pdf_reader
+            with vault.plain_path(doc.filepath) as readable, pdf_reader.open(readable) as pdf:
+                if pdf.needs_pass:
+                    raise pdf_reader.PdfError("document closed or encrypted")
+                for p_no in range(pdf.readable_pages()):
+                    try:
+                        txt = pdf[p_no].text().strip()
+                    except pdf_reader.TooComplex:
+                        txt = pdf_reader.left_out_note(p_no + 1)
                     # a scanned page has no text layer; show what OCR read from it
                     pages.append({"page": p_no + 1, "text": txt or indexed.get(p_no + 1, "")})
-                doc_fitz.close()
         except Exception as e:
             logger.error(f"Error reading PDF content: {e}")
             pages = [{"page": n, "text": t} for n, t in sorted(indexed.items())]
@@ -1443,13 +1462,19 @@ def _recording_extensions():
 
 
 @router.get("/{workspace_id}/documents/lookup")
-async def lookup_document_by_name(
+def lookup_document_by_name(
     workspace_id: int,
     filename: str,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
     """Lookup document by filename to support inline citation jumping."""
+    ws = db.query(models.Workspace).filter(
+        models.Workspace.id == workspace_id,
+        household.ws_visible(current_user.id)
+    ).first()
+    if not ws:
+        raise HTTPException(status_code=404, detail="Workspace not found")
     clean_name = filename.strip()
     # Remove citation page patterns like '(Page 4)' or '[Page 4]'
     clean_name = re.sub(r'[\(\[]Page\s*\d+[\)\]]', '', clean_name).strip()
@@ -1470,9 +1495,9 @@ async def lookup_document_by_name(
 
         if not doc:
             # Try case-insensitive or partial match
-            doc = db.query(models.Document).filter(
+            doc = None if not clean_name else db.query(models.Document).filter(
                 models.Document.workspace_id == workspace_id,
-                models.Document.filename.ilike(f"%{clean_name}%")
+                models.Document.filename.icontains(clean_name, autoescape=True)
             ).first()
 
     if not doc:

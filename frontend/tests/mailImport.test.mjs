@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseList, accountBody, formProblem, portFor, emptyForm, formFromAccount } from '../src/utils/mailImport.js';
+import { parseList, accountBody, formProblem, portFor, emptyForm, formFromAccount, serverChanged } from '../src/utils/mailImport.js';
 
 test('lists: one entry per line (or comma), no empty ones, no repeats', () => {
   assert.deepEqual(parseList(' INBOX\n\nRechnungen, INBOX ;Post '), ['INBOX', 'Rechnungen', 'Post']);
@@ -55,4 +55,15 @@ test('an empty password has its own message, shown in the form; removing asks in
   assert.match(jsx, /formError && <p[^>]*role="alert"/);
   assert.doesNotMatch(jsx, /window\.confirm/);
   assert.match(jsx, /<ConfirmDialog/);
+});
+
+test("a changed server needs the password again (a saved one is never sent to another server)", () => {
+  const acc = { host: "imap.good.example", port: 993, security: "ssl", username: "a", workspace_id: 1 };
+  const form = formFromAccount({ ...acc, folders: ["INBOX"], senders: [], subjects: [], interval_minutes: 15 });
+  assert.equal(serverChanged(form, acc), false);
+  assert.equal(serverChanged({ ...form, host: " IMAP.good.example " }, acc), false);
+  for (const change of [{ host: "imap.evil.example" }, { port: "143" }, { security: "starttls" }]) assert.equal(serverChanged({ ...form, ...change }, acc), true);
+  assert.equal(serverChanged(form, null), false);
+  const src = readFileSync(new URL("../src/components/MailImportSettings.jsx", import.meta.url), "utf8");
+  assert.match(src, /needPassword: editing === null \|\| serverChanged\(form, before\)/);
 });

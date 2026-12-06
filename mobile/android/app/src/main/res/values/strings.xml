@@ -159,6 +159,12 @@
     <string name="theme_matrix">Matrix Code</string>
     <string name="theme_stars">Starry Night</string>
     <string name="theme_system">Automatic</string>
+    <string name="calendar">Calendar</string>
+    <string name="calendar_auto">Automatic, by language</string>
+    <string name="calendar_gregory">Gregorian</string>
+    <string name="calendar_persian">Solar Hijri (Iran, Afghanistan)</string>
+    <string name="calendar_islamic">Islamic (Hijri)</string>
+    <string name="calendar_hint">The calendar of the dates StarkLLM writes. Your language and your documents stay as they are.</string>
     <string name="appearance">Appearance</string>
     <string name="nav_guide">Help &amp; guide</string>
     <string name="lucy">Lucy, the StarkLLM robot</string>

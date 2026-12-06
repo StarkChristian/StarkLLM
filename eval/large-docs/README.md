@@ -18,7 +18,7 @@ python make_corpus.py
 python run.py --user <account>            # password in STARK_PASSWORD
 ```
 
-Both scripts run with StarkLLM's own engine Python, which has PyMuPDF and requests:
+Both scripts run with StarkLLM's own engine Python, which has requests:
 `%LOCALAPPDATA%\Programs\StarkLLM\resources\engine-native\runtime\python.exe`.
 
 The keyword scoring is only a first filter: read the answers. `corpus/` and `results/` are not committed.

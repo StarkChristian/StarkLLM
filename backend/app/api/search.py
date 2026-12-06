@@ -16,6 +16,40 @@ logger = logging.getLogger(__name__)
 MAX_RESULTS_PER_GROUP = 8
 
 
+def _in_turn(lists, limit: int):
+    """The best of every list, then the second of every list, and so on: no list takes all the places."""
+    out = []
+    for k in range(max((len(x) for x in lists), default=0)):
+        out += [x[k] for x in lists if k < len(x)]
+    return out[:limit]
+
+
+def _by_meaning(q: str, user_id: int, workspace_ids):
+    """The passages nearest in meaning: (knowledge base, workspaces in turn)."""
+    try:
+        kb = rag_service.query_kb(user_id=user_id, query_text=q, n_results=MAX_RESULTS_PER_GROUP)
+    except Exception as e:
+        logger.error(f"Global search KB RAG error: {e}")
+        kb = []
+    found = []
+    for ws_id in workspace_ids:
+        try:
+            found.append(rag_service.query(workspace_id=ws_id, user_id=user_id, query_text=q, n_results=MAX_RESULTS_PER_GROUP))
+        except Exception as e:
+            logger.error(f"Global search WS RAG error: {e}")
+    return kb, _in_turn(found, MAX_RESULTS_PER_GROUP)
+
+
+def _snippet(text: str, q: str) -> str:
+    """About 200 characters around the searched text."""
+    text = " ".join((text or "").split())
+    at = text.lower().find(q.lower())
+    if len(text) <= 200:
+        return text
+    start = max(0, at - 80) if at > 120 else 0
+    return ("..." if start else "") + text[start:start + 200] + ("..." if start + 200 < len(text) else "")
+
+
 @router.get("/global")
 def global_search(
     q: str = Query(..., min_length=1),
@@ -223,35 +257,28 @@ def global_search(
         found_doc_ids.add(f"kb_{d.id}")
 
     # ── 6. Documents (Content Match via RAG) ───────────────────────────────────
-    # A. Search Knowledge Base
+    # First the text as it stands, in every workspace (S05: a word of a .txt was not found. The results by meaning of
+    # each workspace were put one behind the other and cut after eight, so the first workspaces took all the places).
+    kb_results, per_workspace = [], []
     try:
-        kb_results = rag_service.query_kb(
-            user_id=current_user.id,
-            query_text=q,
-            n_results=MAX_RESULTS_PER_GROUP
-        )
+        kb_results = rag_service.text_matches(rag_service.get_or_create_kb_collection(current_user.id), q, MAX_RESULTS_PER_GROUP)
     except Exception as e:
-        logger.error(f"Global search KB RAG error: {e}")
-        kb_results = []
-
-    # B. Search Workspaces
-    ws_rag_results = []
+        logger.error(f"Global search KB text error: {e}")
     for ws_id in user_ws_ids:
         try:
-            res = rag_service.query(
-                workspace_id=ws_id,
-                user_id=current_user.id,
-                query_text=q,
-                n_results=MAX_RESULTS_PER_GROUP
-            )
-            ws_rag_results.extend(res)
+            per_workspace.append(rag_service.text_matches(
+                rag_service.get_or_create_collection(ws_id, current_user.id), q, MAX_RESULTS_PER_GROUP))
         except Exception as e:
-            logger.error(f"Global search WS RAG error: {e}")
-            
-    ws_rag_results = ws_rag_results[:MAX_RESULTS_PER_GROUP]
+            logger.error(f"Global search WS text error: {e}")
+    if kb_results or any(per_workspace) or doc_results:
+        # found as it stands: no search by meaning, which needs the model (about 1 s per workspace)
+        ws_rag_results = _in_turn(per_workspace, MAX_RESULTS_PER_GROUP)
+    else:
+        kb_results, ws_rag_results = _by_meaning(q, current_user.id, user_ws_ids)
 
-    rag_kb_paths = list(set([r["metadata"].get("file_path") or r["metadata"].get("source") for r in kb_results if r.get("metadata")]))
-    rag_ws_paths = list(set([r["metadata"].get("source") or r["metadata"].get("file_path") for r in ws_rag_results if r.get("metadata")]))
+    # in the order of the results (a set had thrown it away)
+    rag_kb_paths = list(dict.fromkeys(r["metadata"].get("file_path") or r["metadata"].get("source") for r in kb_results if r.get("metadata")))
+    rag_ws_paths = list(dict.fromkeys(r["metadata"].get("source") or r["metadata"].get("file_path") for r in ws_rag_results if r.get("metadata")))
     
     rag_kb_paths = [p for p in rag_kb_paths if p and p not in found_doc_paths]
     rag_ws_paths = [p for p in rag_ws_paths if p and p not in found_doc_paths]
@@ -270,10 +297,9 @@ def global_search(
         for r in kb_results:
             p = r["metadata"].get("file_path") or r["metadata"].get("source")
             if p and p not in path_to_snippet:
-                snippet = r.get("content", "")
-                path_to_snippet[p] = snippet[:200] + "..." if len(snippet) > 200 else snippet
+                path_to_snippet[p] = _snippet(r.get("content", ""), q)
 
-        for d in rag_kb_docs:
+        for d in sorted(rag_kb_docs, key=lambda x: rag_kb_paths.index(x.file_path)):
             if f"kb_{d.id}" not in found_doc_ids:
                 doc_results.append({
                     "id": d.id,
@@ -300,10 +326,9 @@ def global_search(
         for r in ws_rag_results:
             p = r["metadata"].get("source") or r["metadata"].get("file_path")
             if p and p not in path_to_snippet:
-                snippet = r.get("content", "")
-                path_to_snippet[p] = snippet[:200] + "..." if len(snippet) > 200 else snippet
+                path_to_snippet[p] = _snippet(r.get("content", ""), q)
                 
-        for d in rag_ws_docs:
+        for d in sorted(rag_ws_docs, key=lambda x: rag_ws_paths.index(x.filepath)):
             if f"ws_{d.id}" not in found_doc_ids:
                 doc_results.append({
                     "id": d.id,
@@ -318,7 +343,7 @@ def global_search(
                 found_doc_ids.add(f"ws_{d.id}")
 
     logger.info(
-        f"Global search '{q}': {len(ws_results)} workspaces, "
+        f"Global search ({len(q)} characters): {len(ws_results)} workspaces, "
         f"{len(chat_results)} chats, {len(doc_results)} documents"
     )
 
