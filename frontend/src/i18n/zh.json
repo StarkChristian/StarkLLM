@@ -1991,6 +1991,7 @@
   "{done} of {total}": "{done} / {total}",
   "{done} of {total}, about {time} left": "{done} / {total}，大约还剩 {time}",
   "This PC: {hardware}": "这台电脑：{hardware}",
+  "The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.": "未安装 AI 模型 {wanted}。将改用 {model}，它是最适合这台电脑的已安装模型。",
   "For questions about images: {model}": "用于图片问题：{model}",
   "Recommended for images on this PC": "推荐用于这台电脑上的图片",
   "Recommended for this PC": "推荐用于这台电脑",

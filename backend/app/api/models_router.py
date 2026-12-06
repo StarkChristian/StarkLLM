@@ -17,7 +17,7 @@ from app.api.system import is_admin
 from app.db import models as db_models
 from app.db.session import get_db
 from app.services.llm_service import llm_service, RECOMMENDED_MODELS
-from app.services import model_fit
+from app.services import model_choice, model_fit
 
 # Every route here lists, downloads or deletes models on the PC's Ollama, so a logged-in user is required.
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -68,7 +68,8 @@ def get_detailed_models():
     for m in models:
         if isinstance(m, dict):
             m["fit"] = model_fit.assess(m.get("size") or 0, hw, installed=True)
-    return {"models": models}
+    # best_chat: the model used when the chosen one is not installed (one rule for the web UI and the chat)
+    return {"models": models, "best_chat": model_choice.best_chat_model(models, hw)}
 
 
 @router.get("/models/catalog")

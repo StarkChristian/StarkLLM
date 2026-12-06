@@ -1991,6 +1991,7 @@
   "{done} of {total}": "{done} / {total}",
   "{done} of {total}, about {time} left": "{done} / {total}、残り約 {time}",
   "This PC: {hardware}": "この PC: {hardware}",
+  "The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.": "AI モデル {wanted} はインストールされていません。代わりに、この PC に最適なインストール済みモデル {model} を使います。",
   "For questions about images: {model}": "画像についての質問用: {model}",
   "Recommended for images on this PC": "この PC での画像用におすすめ",
   "Recommended for this PC": "この PC におすすめ",

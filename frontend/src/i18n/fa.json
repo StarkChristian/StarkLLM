@@ -1991,6 +1991,7 @@
   "{done} of {total}": "{done} از {total}",
   "{done} of {total}, about {time} left": "{done} از {total}، حدود {time} باقی مانده",
   "This PC: {hardware}": "این رایانه: {hardware}",
+  "The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.": "مدل هوش مصنوعی {wanted} نصب نیست. به‌جای آن {model} به کار می‌رود که بهترین مدل نصب‌شده برای این رایانه است.",
   "For questions about images: {model}": "برای پرسش دربارهٔ تصویرها: {model}",
   "Recommended for images on this PC": "پیشنهادی برای تصویرها روی این رایانه",
   "Recommended for this PC": "پیشنهادی برای این رایانه",

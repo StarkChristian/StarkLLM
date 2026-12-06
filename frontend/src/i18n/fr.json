@@ -1991,6 +1991,7 @@
   "{done} of {total}": "{done} sur {total}",
   "{done} of {total}, about {time} left": "{done} sur {total}, encore environ {time}",
   "This PC: {hardware}": "Ce PC : {hardware}",
+  "The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.": "Le modèle d’IA {wanted} n’est pas installé. {model} est utilisé à sa place : c’est le meilleur modèle installé pour ce PC.",
   "For questions about images: {model}": "Pour les questions sur des images : {model}",
   "Recommended for images on this PC": "Recommandé pour les images sur ce PC",
   "Recommended for this PC": "Recommandé pour ce PC",
