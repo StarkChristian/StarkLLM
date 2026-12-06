@@ -20,6 +20,8 @@ def add(monkeypatch, tmp_path):
     root = tmp_path / "StarkLLM knowledge"
     (root / "Bank").mkdir(parents=True)
     monkeypatch.setattr(kb.settings, "KB_DATA_DIR", str(root))
+    # folders that other tests registered for their accounts are not this test's concern
+    monkeypatch.setattr(kb, "_folders_of_others", lambda db, user_id: [])
     client = TestClient(app)
     headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
 

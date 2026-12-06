@@ -14,7 +14,7 @@ const { webTaskErrorText, isLocalBlocked } = await import('data:text/javascript;
 const dict = (code) => JSON.parse(read(`i18n/${code}.json`));
 const CODES = ['de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
 const ENDED = 'The address http://127.0.0.1:5678 of this PC is blocked and was not opened.';
-const KEY = 'The address {address} is blocked: StarkLLM\'s browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.';
+const KEY = 'The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.';
 
 test('the end of the task says where a tool is allowed and asks for no yes', () => {
   assert.ok(isLocalBlocked(ENDED));
@@ -52,8 +52,8 @@ test('the card only opens the settings page; the section stands above the connec
   const panel = read('components/PrivacyPanel.jsx');
   const at = (s) => { const i = panel.indexOf(s); assert.ok(i > 0, s); return i; };
   const log = at("<h3 className={styles.sub}>{t('Connections')}</h3>");
-  assert.ok(at("{t('StarkLLM browser window (web tasks)')}") < log);
+  assert.ok(at("{t('Lucy by StarkLLM (browser for web tasks)')}") < log);
   assert.ok(at("ref={showIfAsked}>{t('Local tools on this PC')}") < log);
   assert.ok(at('<ScheduledWebTasks />') < log);
-  assert.ok(at("{t('What each mode blocks')}") < at("{t('StarkLLM browser window (web tasks)')}"), 'the modes stay first');
+  assert.ok(at("{t('What each mode blocks')}") < at("{t('Lucy by StarkLLM (browser for web tasks)')}"), 'the modes stay first');
 });

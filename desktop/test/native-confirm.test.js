@@ -84,6 +84,42 @@ test('a second question waits for the first; too many are "busy", never a no', a
   assert.equal(await b, true);
 });
 
+// 2.8.0-p1 test laptop: "Apply this change" of a terminal task did nothing. The dialog of a question that no longer mattered
+// (its task was stopped) stayed open, and every later question waited behind it for ever.
+test('an open dialog that no longer matters is closed, and the next question is shown', async () => {
+  const { createConfirm: make } = require('../native-confirm');
+  const shown = [];
+  const open = [];
+  const c = make({ dialog: { showMessageBox: (o) => {
+    shown.push(o.message);
+    return new Promise((r) => {
+      open.push(r);
+      if (o.signal) o.signal.addEventListener('abort', () => r({ response: o.cancelId }));
+    });
+  } } });
+  let stillWanted = true;
+  const first = c.ask({ message: 'stale', body: 'b', button: 'Allow' }, () => stillWanted);
+  const second = c.ask({ message: 'apply', body: 'b', button: 'Allow' });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(shown, ['stale']);
+  stillWanted = false; // the task of the first question ended
+  assert.equal(await first, false, 'a closed dialog is a no');
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(shown, ['stale', 'apply'], 'the next question is shown');
+  open[1]({ response: 0 });
+  assert.equal(await second, true);
+});
+
+test('the window of the question comes to the front, so its dialog can be seen', async () => {
+  const { createConfirm: make } = require('../native-confirm');
+  const did = [];
+  const win = { isDestroyed: () => false, isMinimized: () => true, restore: () => did.push('restore'), isVisible: () => false, show: () => did.push('show'),
+    focus: () => did.push('focus'), flashFrame: (on) => did.push(`flash ${on}`) };
+  const c = make({ parent: () => win, dialog: { showMessageBox: async (w) => { did.push(w === win ? 'dialog' : 'no parent'); return { response: 0 }; } } });
+  assert.equal(await c.ask({ message: 'm', body: 'b', button: 'Allow' }), true);
+  assert.deepEqual(did, ['restore', 'show', 'focus', 'flash true', 'dialog', 'flash false']);
+});
+
 test('what is shown is what runs: hidden characters are visible, long texts can be shown in full', async () => {
   assert.equal(plain(`a${String.fromCharCode(0x202e)}b${String.fromCharCode(0x200b)}${String.fromCharCode(7)}`), 'a[U+202E]b[U+200B][U+0007]');
   assert.equal(commandLine('C:\\a b\\x.exe', ['--x', 'two words', 'a"b', '', 'line\nbreak']), '"C:\\a b\\x.exe" --x "two words" "a\\"b" "" "line\\nbreak"');

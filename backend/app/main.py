@@ -21,6 +21,15 @@ except Exception as _e:
     if getattr(_e, "code", "") == "restore_incomplete":
         raise
 
+# A search index that was being saved when the PC or the engine was stopped is found and built again before anything
+# opens it: opening it can end the engine (app/core/index_repair.py).
+try:
+    from app.core import index_repair as _index_repair
+    if not _backup_service.pending_restore():
+        _index_repair.repair_at_start(settings.CHROMA_PERSIST_DIRECTORY)
+except Exception as _e:
+    logger.error("The search index was not checked: %s", _e)
+
 # What deleted documents left in the files of the search index is removed here, while nothing has opened it yet
 # (importing app.api opens it).
 try:
@@ -126,6 +135,7 @@ async def security_headers(request: Request, call_next):
 # ---------------------------------------------------------------------------
 @app.middleware("http")
 async def cors_middleware(request: Request, call_next):
+    CALENDAR.set("gregory" if request.headers.get("x-starkllm-calendar") == "gregory" else "auto")
     origin = request.headers.get("origin", "")
 
     # Handle preflight (OPTIONS) immediately — don't even call the route
@@ -338,6 +348,16 @@ def on_startup():
     # what could not be deleted from the search index when it was deleted in the app
     import threading as _threads
     _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
+    try:  # after a repair in which text was missing: the documents are read again (as interrupted ones, below)
+        from app.core import index_repair
+        from app.db.session import SessionLocal
+        with SessionLocal() as _db:
+            index_repair.read_again(settings.CHROMA_PERSIST_DIRECTORY, _db)
+        if index_repair.state(settings.CHROMA_PERSIST_DIRECTORY):
+            _threads.Thread(target=index_repair.finish_in_background, args=(settings.CHROMA_PERSIST_DIRECTORY,),
+                            name="index-repair", daemon=True).start()
+    except Exception as e:
+        logger.error("What is left of the repair of the search index could not be started: %s", e)
     # documents whose indexing was cut off by closing the app are indexed again (N40)
     import threading as _threading
     from app.api.documents import resume_interrupted_indexing
@@ -386,6 +406,7 @@ from fastapi import Header
 from pydantic import BaseModel as _BM
 from app.db.session import SessionLocal as _SL
 from app.db.models import User as _User
+from app.services.payments_overview import CALENDAR
 
 
 class _LauncherFolderReq(_BM):
