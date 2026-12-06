@@ -24,15 +24,28 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 # Tesseract language codes that can be chosen (English names; the UI shows them next to the code).
+# The order is the order of the list in Settings (owner's decision of 2 Dec 2026): languages with a figure by their total
+# number of speakers (first and second language together), largest first; the others after them by their English name.
+# Millions of speakers from Ethnologue 2026, "What are the top 200 most spoken languages?"
+# (ethnologue.com/insights/ethnologue200), as tabled in Wikipedia, "List of languages by total number of speakers" (read
+# 2 Dec 2026), which lists the languages with 50 million speakers or more. Chinese is Mandarin Chinese, in both ways of
+# writing it; Arabic is Modern Standard Arabic, German is Standard German, Persian is Iranian Persian. Malay has no
+# figure there (a macrolanguage). The interface languages use the same source (frontend/src/i18n/locales.js).
+TOTAL_SPEAKERS_MILLIONS: Dict[str, int] = {
+    "eng": 1493, "chi_sim": 1183, "chi_tra": 1183, "hin": 611, "spa": 561, "ara": 335, "fra": 334, "ben": 274,
+    "por": 269, "ind": 255, "urd": 246, "rus": 210, "deu": 133, "jpn": 126, "vie": 97, "tur": 94, "fas": 82,
+    "kor": 82, "tha": 71, "ita": 66,
+}
 CATALOG: Dict[str, str] = {
-    "eng": "English", "deu": "German", "fra": "French", "spa": "Spanish", "ita": "Italian", "tur": "Turkish",
-    "por": "Portuguese", "nld": "Dutch", "pol": "Polish", "rus": "Russian", "ukr": "Ukrainian", "ces": "Czech",
-    "slk": "Slovak", "hun": "Hungarian", "ron": "Romanian", "bul": "Bulgarian", "ell": "Greek", "swe": "Swedish",
-    "dan": "Danish", "nor": "Norwegian", "fin": "Finnish", "hrv": "Croatian", "srp": "Serbian", "slv": "Slovenian",
-    "cat": "Catalan", "lit": "Lithuanian", "lav": "Latvian", "est": "Estonian", "sqi": "Albanian", "ara": "Arabic",
-    "fas": "Persian", "heb": "Hebrew", "hin": "Hindi", "ben": "Bengali", "urd": "Urdu", "ind": "Indonesian",
-    "msa": "Malay", "vie": "Vietnamese", "tha": "Thai", "jpn": "Japanese", "kor": "Korean", "chi_sim": "Chinese (simplified)",
-    "chi_tra": "Chinese (traditional)",
+    "eng": "English", "chi_sim": "Chinese (simplified)", "chi_tra": "Chinese (traditional)", "hin": "Hindi",
+    "spa": "Spanish", "ara": "Arabic", "fra": "French", "ben": "Bengali", "por": "Portuguese", "ind": "Indonesian",
+    "urd": "Urdu", "rus": "Russian", "deu": "German", "jpn": "Japanese", "vie": "Vietnamese", "tur": "Turkish",
+    "fas": "Persian", "kor": "Korean", "tha": "Thai", "ita": "Italian",
+    # no figure in that table: by English name
+    "sqi": "Albanian", "bul": "Bulgarian", "cat": "Catalan", "hrv": "Croatian", "ces": "Czech", "dan": "Danish",
+    "nld": "Dutch", "est": "Estonian", "fin": "Finnish", "ell": "Greek", "heb": "Hebrew", "hun": "Hungarian",
+    "lav": "Latvian", "lit": "Lithuanian", "msa": "Malay", "nor": "Norwegian", "pol": "Polish", "ron": "Romanian",
+    "srp": "Serbian", "slk": "Slovak", "slv": "Slovenian", "swe": "Swedish", "ukr": "Ukrainian",
 }
 BUNDLED = ("eng", "deu")  # delivered with the program; osd (page orientation) comes with them
 MAX_PACK_BYTES = 80 * 1024 * 1024

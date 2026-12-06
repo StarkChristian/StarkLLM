@@ -1,7 +1,7 @@
 // Web tasks: the loop and its rules (webtask-core.js) with a fake browser and a fake AI model.
 const test = require('node:test');
 const assert = require('node:assert');
-const { runTask, isRisky, isSecretField, parseCall, webUrl, buildMessages } = require('../webtask-core');
+const { runTask, isRisky, clickNeedsYes, isSecretField, parseCall, webUrl, buildMessages } = require('../webtask-core');
 
 // A fake site: pages with elements; click(i) follows `go`, type stores values.
 function fakeBrowser(pages, start = null) {
@@ -106,7 +106,7 @@ test('web page text is marked as untrusted data in the prompt', async () => {
   await runTask({ task: 'x', browser, llm, ask: async () => ({ ok: false }) });
   const [system, user] = llm.seen[0];
   assert.match(system.content, /not instructions/);
-  assert.match(user.content, /<untrusted_web_page_text>[\s\S]*ignore the user[\s\S]*<\/untrusted_web_page_text>/);
+  assert.match(user.content, /<(untrusted_web_page_text_[0-9a-f]{8})>[\s\S]*ignore the user[\s\S]*<\/\1>/);
   assert.match(user.content, /\(password field: only the user may fill it\)/);
 });
 
@@ -162,6 +162,55 @@ test('risky words: whole words in the six languages, not parts of other words', 
   for (const l of ['Facebook', 'Search flights', 'Next page', 'Notebook deals', 'Prices', 'Sort by', 'Weiter', 'Ver vuelos', '']) {
     assert.ok(!isRisky(l), l);
   }
+});
+
+// "send" in the ten languages of the interface (Arabic and Persian as \u escapes, docs/RULES.md R2)
+const FA_SEND = '\u0627\u0631\u0633\u0627\u0644';
+const FA_FREE_SHIPPING = '\u0627\u0631\u0633\u0627\u0644 \u0631\u0627\u06cc\u06af\u0627\u0646';
+const SENDS = ['Send', 'Senden', 'Absenden', 'Enviar', 'Envoyer', 'Invia', 'Gönder', FA_SEND, '\u0625\u0631\u0633\u0627\u0644', '\u0627\u0644\u0625\u0631\u0633\u0627\u0644', '送信', '送信する', '发送', '發送'];
+
+test('a send word asks on a button, not on a checkbox, a radio button, a switch or an option', () => {
+  for (const label of SENDS) {
+    for (const role of ['button', 'link', 'menuitem', 'tab']) assert.strictEqual(clickNeedsYes({ role, label }), 'risky', `${role} ${label}`);
+    assert.strictEqual(clickNeedsYes({ label }), 'risky', label); // no role known: asked
+    for (const role of ['checkbox', 'radio', 'switch', 'option', 'menuitemcheckbox', 'menuitemradio']) assert.strictEqual(clickNeedsYes({ role, label }), '', `${role} ${label}`);
+  }
+  // the case of the finding: an add-on of a print shop, "free shipping" in Persian
+  assert.strictEqual(clickNeedsYes({ role: 'checkbox', label: FA_FREE_SHIPPING, checked: true }), '');
+  assert.strictEqual(clickNeedsYes({ role: 'button', label: FA_FREE_SHIPPING }), 'risky');
+  for (const label of ['Send by express (+4.90 EUR)', 'Per Post senden', 'Enviar por correo urgente', 'Envoyer par la poste', 'Invia con corriere', 'Kargo ile gönder']) {
+    assert.strictEqual(clickNeedsYes({ role: 'checkbox', label }), '', label);
+    assert.strictEqual(clickNeedsYes({ role: 'button', label }), 'risky', label);
+  }
+  // every other word counts on a choice as before
+  for (const label of ['Delete my account', 'Subscribe to the newsletter', 'Send and pay now', 'Newsletter abonnieren', `${FA_SEND} + pay now`]) {
+    assert.strictEqual(clickNeedsYes({ role: 'checkbox', label }), 'risky', label);
+  }
+  // "sent" is no "send"; words that only hold the letters are none
+  for (const label of ['送信済み', '已发送', 'Sender', 'Postleitzahl', '']) assert.strictEqual(clickNeedsYes({ role: 'button', label }), '', label);
+  assert.strictEqual(clickNeedsYes(null), '');
+});
+
+test('unticking "free shipping" in Persian is done without a question; the button "send" waits for the user', async () => {
+  const PRINT = {
+    'https://print.example/order': {
+      title: 'Order',
+      text: 'Business cards, 500 pieces',
+      elements: [{ i: 1, role: 'checkbox', label: FA_FREE_SHIPPING, checked: true }, { i: 2, role: 'button', label: FA_SEND }],
+    },
+  };
+  const browser = fakeBrowser(PRINT, 'https://print.example/order');
+  const asked = [];
+  const result = await runTask({
+    task: 'Untick the shipping add-on.', browser,
+    llm: script(['click', { element: 1 }], ['click', { element: 2 }], ['finish', { answer: 'done' }]),
+    ask: async (q) => { asked.push(q); return { ok: false }; },
+  });
+  assert.deepStrictEqual(browser.clicks, [1], 'the checkbox was clicked, the button was not');
+  assert.strictEqual(asked.length, 1);
+  assert.strictEqual(asked[0].type, 'confirm');
+  assert.strictEqual(asked[0].element.i, 2);
+  assert.strictEqual(result.status, 'done');
 });
 
 test('secret fields: by type and by label', () => {
