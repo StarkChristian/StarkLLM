@@ -164,6 +164,13 @@
     <string name="calendar_persian">Sonnen-Hidschri (Iran, Afghanistan)</string>
     <string name="calendar_islamic">Islamisch (Hidschri)</string>
     <string name="calendar_hint">Der Kalender der Daten, die StarkLLM schreibt. Ihre Sprache und Ihre Dokumente bleiben, wie sie sind.</string>
+    <string name="connection_busy">Beschäftigt oder antwortet nicht</string>
+    <string name="dictation_unavailable">Das Mikrofon kann gerade nicht benutzt werden, zum Beispiel wegen eines Anrufs.</string>
+    <string name="error_no_answer">Der PC ist beschäftigt oder antwortet gerade nicht. Versuchen Sie es gleich noch einmal.</string>
+    <string name="try_again">Noch einmal versuchen</string>
+    <string name="upload_no_space">Die Datei wurde nicht gesendet: Auf diesem Gerät ist nicht genug Speicherplatz frei, um sie vorzubereiten.</string>
+    <string name="queue_full">Der PC ist nicht erreichbar, und es warten schon %1$s Fragen. Ihre Frage steht noch im Feld; brechen Sie eine wartende ab, um sie aufzuheben.</string>
+    <string name="queue_not_kept">Der PC ist nicht erreichbar, und dieses Telefon konnte Ihre Frage nicht für später aufheben, zum Beispiel weil kein Speicherplatz frei ist. Sie steht noch im Feld.</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="nav_guide">Hilfe &amp; Anleitung</string>
     <string name="lucy">Lucy, der StarkLLM-Roboter</string>

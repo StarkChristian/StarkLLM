@@ -2,6 +2,7 @@ import requests
 import json
 import logging
 import re
+import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
@@ -32,6 +33,20 @@ def cloud_host(provider: str, base_url: str = None):
     except ValueError:
         pass
     return host
+
+def on_this_pc(base_url: str) -> bool:
+    """The address is this PC itself: not another device of the local network, and not the internet. For what must never
+    leave the PC (the second reader); a chat may use an Ollama on another device the user configured."""
+    import ipaddress
+    from urllib.parse import urlparse
+    host = (urlparse(base_url or "").hostname or "").lower()
+    if host in ("localhost", "host.docker.internal", "ollama") or host.endswith(".localhost"):  # "ollama": a container beside it
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
 
 logger = logging.getLogger(__name__)
 
@@ -162,6 +177,10 @@ RECOMMENDED_MODELS = [
 
 # the model an "out of memory" message names: the smallest chat model of core/model_tiers.json (Apache-2.0)
 SMALL_MODEL = "qwen3:4b"
+
+
+class CloudRefused(Exception):
+    """What must stay on this PC was about to be given to a model that does not run on it."""
 
 
 class ModelNotFoundError(Exception):
@@ -521,6 +540,43 @@ class LLMService:
                 if friendly:
                     raise friendly from e
                 raise
+
+    def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
+        """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
+        model, or an Ollama address that is not this PC, is refused before anything is sent. The answer is
+        streamed so that it can be given up: when cancelled() says so (the user asks a question in the chat) the
+        connection is closed and Ollama stops. Raises Cancelled, TimeoutError, or the errors of generate_chat."""
+        from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
+        if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
+            raise CloudRefused(f"'{model}' does not run on this PC.")
+        size = max(context_window(messages, ANSWER_TOKENS), _context_used.get(model, 0))
+        _context_used[model] = size
+        payload = ollama_payload(model, messages, schema, size, stream=True)
+        until = time.monotonic() + timeout
+        out = []
+        try:
+            with netguard.post(f"{self.base_url}/api/chat", feature="ollama", json=payload, stream=True,
+                               timeout=(10, max(1, timeout))) as response:
+                if response.status_code == 404:
+                    raise ModelNotFoundError(f"Model '{model}' not found in Ollama.")
+                if response.status_code >= 400:
+                    raise explain_ollama_error(model, _ollama_error_text(response), response.status_code)
+                for line in response.iter_lines():
+                    if cancelled is not None and cancelled():
+                        raise Cancelled()
+                    if time.monotonic() > until:
+                        raise TimeoutError("the model took too long")
+                    if not line:
+                        continue
+                    data = json.loads(line)
+                    if data.get("error"):
+                        raise explain_ollama_error(model, str(data["error"])[:300])
+                    out.append((data.get("message") or {}).get("content") or "")
+                    if data.get("done"):
+                        break
+        except requests.exceptions.Timeout as e:
+            raise TimeoutError("the model took too long") from e
+        return "".join(out)
 
     def _stream_openai_compatible(
         self,

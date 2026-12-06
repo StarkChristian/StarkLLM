@@ -1,18 +1,21 @@
-# Code signing with the SignPath Foundation
+# Code signing
 
-Windows Smart App Control blocks new unsigned programs, and it blocked StarkLLM updates on a real PC
-(2.0.8, 2.0.14, 2.0.15). The SignPath Foundation signs open source projects for free. The certificate is
-issued to SignPath Foundation, so Windows shows "SignPath Foundation" as the publisher.
-
-> **Own certificate instead of SignPath:** with the Certum Open Source Code Signing certificate (SimplySign, key in
-> Certum's cloud) a release is signed on the owner's PC with `desktop/build/release-sign.js`, see
-> [signing-on-owner-pc.md](signing-on-owner-pc.md). The files that may stay unsigned, the `publisherName` step and
-> the dry run with a test certificate are the same for both routes.
-
+**How releases are signed today.** Every release since 2.1.2 is signed with the Certum Open Source Code Signing
+certificate issued to "Open Source Developer Christian Stark". The key is in Certum's cloud (SimplySign), so signing
+runs on the owner's PC with `desktop/build/release-sign.js`: [signing-on-owner-pc.md](signing-on-owner-pc.md). Windows
+shows "Open Source Developer Christian Stark" as the publisher, and the app accepts an update only with that name.
 The public policy is on [www.starkllm.com/code-signing](https://www.starkllm.com/code-signing) and in the
 [README](../README.md#code-signing-policy).
 
-## How a release is signed
+**The rest of this page describes the alternative: signing by the SignPath Foundation in GitHub Actions.** It is kept
+ready and its dry run is tested, but it is not the route of the current releases. With it the certificate would be
+issued to SignPath Foundation, and Windows would show "SignPath Foundation" as the publisher. The files that may stay
+unsigned, the `publisherName` step and the dry run with a test certificate are the same for both routes.
+
+Why sign at all: Windows Smart App Control blocks new unsigned programs, and it blocked StarkLLM updates on a real PC
+(2.0.8, 2.0.14, 2.0.15).
+
+## How a release is signed with SignPath (alternative, not in use)
 
 [`.github/workflows/desktop-release.yml`](../.github/workflows/desktop-release.yml), started by hand on `main`
 (Actions, "Desktop release (signed)", Run workflow):

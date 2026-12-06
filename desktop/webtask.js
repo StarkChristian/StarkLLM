@@ -36,7 +36,7 @@ const { modelProfile, suitableInstalled, readToldSmall, rememberToldSmall, readM
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
-const { t, language } = require('./i18n');
+const { t, language, dateLocale } = require('./i18n');
 const contextSize = require('./context-size');
 
 const { onThisPc } = require('./local-address');
@@ -639,6 +639,7 @@ function barState() {
     local: localOfTab(tabs.active) ? { origin: localOfTab(tabs.active), text: t('Local tool allowed: {origin}', { origin: localOfTab(tabs.active) }),
       hint: t('A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.') } : null,
     lang: language(),
+    dateLocale: dateLocale(),
     words: words(),
   };
 }
@@ -1769,7 +1770,8 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
       if (question.native || question.type === 'command') nativeQuestions.set(qid, { type: question.type, command: String(question.text), ...question.native, folder: opts.folder ? String(opts.folder) : '', asking: false });
       // a step for the user happens in the browser window: bring it to the front
       if (question.type === 'handoff' && win && !win.isDestroyed()) { showTaskTab(); win.show(); win.focus(); }
-      send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null });
+      // native: after the yes on the card the main process asks once more in a dialog of its own; the card says so and waits
+      send({ type: 'ask', qid, ask: question.type, text: question.text, url: question.url || '', kind: question.kind || '', extra: question.extra || null, ...(nativeQuestions.has(qid) ? { native: true } : {}) });
     });
     const language = taskLanguage(task) || LANGUAGE_NAMES[String(opts.language || '').slice(0, 2)] || 'English';
     // a follow-up: the task before it and its answer (from the chat, so plain text and short)
@@ -1837,7 +1839,7 @@ function register(ipcMain, { fromApp, log = () => {}, confirm = null, ports = ()
     // process, which shows exactly this
     const q = nativeQuestions.get(id);
     if (q && ok) {
-      if (q.asking) return { error: 'busy' };
+      if (q.asking) return { error: 'asking' }; // its dialog is open: that answer counts, the card keeps waiting
       q.asking = true;
       const wanted = () => pending.get(id) === resolve;
       const again = Boolean(answer.remember) && !q.deletes;
