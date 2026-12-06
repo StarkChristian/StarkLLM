@@ -1,0 +1,53 @@
+{
+  "pack": "common",
+  "country": null,
+  "version": 1,
+  "fields": {
+    "number": {"en": "Number", "de": "Nummer", "fa": "شماره", "ar": "الرقم", "es": "Número", "fr": "Numéro", "it": "Numero", "ja": "番号", "tr": "Numara", "zh": "号码"},
+    "holder": {"en": "Name on the document", "de": "Name auf dem Dokument", "fa": "نام روی سند", "ar": "الاسم في المستند", "es": "Nombre en el documento", "fr": "Nom sur le document", "it": "Nome sul documento", "ja": "書類上の氏名", "tr": "Belgedeki ad", "zh": "证件上的姓名"},
+    "issued": {"en": "Date of issue", "de": "Ausstellungsdatum", "fa": "تاریخ صدور", "ar": "تاريخ الإصدار", "es": "Fecha de expedición", "fr": "Date de délivrance", "it": "Data di rilascio", "ja": "発行日", "tr": "Veriliş tarihi", "zh": "签发日期"},
+    "expires": {"en": "Valid until", "de": "Gültig bis", "fa": "تاریخ پایان اعتبار", "ar": "صالح حتى", "es": "Válido hasta", "fr": "Valable jusqu’au", "it": "Valido fino al", "ja": "有効期限", "tr": "Geçerlilik sonu", "zh": "有效期至"},
+    "issuer": {"en": "Issued by", "de": "Ausgestellt von", "fa": "صادرکننده", "ar": "جهة الإصدار", "es": "Expedido por", "fr": "Délivré par", "it": "Rilasciato da", "ja": "発行元", "tr": "Veren kurum", "zh": "签发机关"},
+    "period": {"en": "Month or year", "de": "Monat oder Jahr", "fa": "ماه یا سال", "ar": "الشهر أو السنة", "es": "Mes o año", "fr": "Mois ou année", "it": "Mese o anno", "ja": "月または年", "tr": "Ay veya yıl", "zh": "月份或年份"},
+    "employer": {"en": "Employer", "de": "Arbeitgeber", "fa": "کارفرما", "ar": "صاحب العمل", "es": "Empleador", "fr": "Employeur", "it": "Datore di lavoro", "ja": "勤務先", "tr": "İşveren", "zh": "雇主"},
+    "insurer": {"en": "Insurer", "de": "Versicherung", "fa": "بیمه‌گر", "ar": "شركة التأمين", "es": "Aseguradora", "fr": "Assureur", "it": "Assicuratore", "ja": "保険会社", "tr": "Sigorta şirketi", "zh": "保险公司"},
+    "address": {"en": "Address", "de": "Anschrift", "fa": "نشانی", "ar": "العنوان", "es": "Dirección", "fr": "Adresse", "it": "Indirizzo", "ja": "住所", "tr": "Adres", "zh": "地址"},
+    "start": {"en": "Start date", "de": "Beginn", "fa": "تاریخ آغاز", "ar": "تاريخ البدء", "es": "Fecha de inicio", "fr": "Date de début", "it": "Data di inizio", "ja": "開始日", "tr": "Başlangıç tarihi", "zh": "开始日期"},
+    "partner": {"en": "Other party", "de": "Vertragspartner", "fa": "طرف قرارداد", "ar": "الطرف الآخر", "es": "Otra parte", "fr": "Autre partie", "it": "Controparte", "ja": "契約の相手方", "tr": "Karşı taraf", "zh": "合同对方"},
+    "institution": {"en": "School or institution", "de": "Schule oder Einrichtung", "fa": "آموزشگاه یا مؤسسه", "ar": "المدرسة أو المؤسسة", "es": "Centro o institución", "fr": "École ou établissement", "it": "Scuola o istituto", "ja": "学校・機関", "tr": "Okul veya kurum", "zh": "学校或机构"},
+    "note": {"en": "Note", "de": "Notiz", "fa": "یادداشت", "ar": "ملاحظة", "es": "Nota", "fr": "Note", "it": "Nota", "ja": "メモ", "tr": "Not", "zh": "备注"}
+  },
+  "kinds": [
+    {
+      "id": "common.contract", "sensitivity": "normal",
+      "names": {"en": "Contract", "de": "Vertrag", "fa": "قرارداد", "ar": "عقد", "es": "Contrato", "fr": "Contrat", "it": "Contratto", "ja": "契約書", "tr": "Sözleşme", "zh": "合同"},
+      "fields": [{"id": "partner", "type": "text"}, {"id": "number", "type": "text", "copy": true}, {"id": "start", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30]
+    },
+    {
+      "id": "common.education", "sensitivity": "normal",
+      "names": {"en": "Degree or school certificate", "de": "Abschluss oder Zeugnis", "fa": "مدرک تحصیلی", "ar": "شهادة دراسية", "es": "Título o certificado académico", "fr": "Diplôme ou bulletin", "it": "Titolo di studio", "ja": "卒業証書・成績証明書", "tr": "Diploma veya karne", "zh": "学历或成绩证明"},
+      "fields": [{"id": "institution", "type": "text"}, {"id": "issued", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": null
+    },
+    {
+      "id": "common.certificate", "sensitivity": "normal",
+      "names": {"en": "Certificate or confirmation", "de": "Bescheinigung", "fa": "گواهی", "ar": "شهادة أو إفادة", "es": "Certificado", "fr": "Attestation", "it": "Certificato o attestazione", "ja": "証明書", "tr": "Belge veya onay yazısı", "zh": "证明"},
+      "fields": [{"id": "issuer", "type": "text"}, {"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30]
+    },
+    {
+      "id": "common.insurance", "sensitivity": "normal",
+      "names": {"en": "Insurance policy", "de": "Versicherungsschein", "fa": "بیمه‌نامه", "ar": "وثيقة تأمين", "es": "Póliza de seguro", "fr": "Police d’assurance", "it": "Polizza assicurativa", "ja": "保険証券", "tr": "Sigorta poliçesi", "zh": "保险单"},
+      "fields": [{"id": "insurer", "type": "text"}, {"id": "number", "type": "text", "copy": true, "find": "(?:versicherungsschein|versicherungs-?nr|police|policy)[^0-9]{0,30}([A-Z0-9][A-Z0-9 ./-]{4,24}[0-9])"}, {"id": "start", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"top_any": ["versicherungsschein", "versicherungspolice", "insurance policy", "certificate of insurance", "بیمه نامه"]}], "not": ["beitragsrechnung", "zahlungserinnerung", "mahnung"]}
+    },
+    {
+      "id": "common.other", "sensitivity": "normal",
+      "names": {"en": "Other document", "de": "Anderes Dokument", "fa": "سند دیگر", "ar": "مستند آخر", "es": "Otro documento", "fr": "Autre document", "it": "Altro documento", "ja": "その他の書類", "tr": "Başka belge", "zh": "其他文件"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30]
+    }
+  ]
+}

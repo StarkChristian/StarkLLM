@@ -1,5 +1,5 @@
 process.env.NoDefaultCurrentDirectoryInExePath = '1'; // first: Windows must not look for programs in the current folder (programs.js)
-const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, nativeTheme, shell, ipcMain, dialog, net, session, safeStorage, Notification, desktopCapturer, systemPreferences } = require('electron');
 const { sameOrigin, isWebLink, navigation, permissionAllowed, displayCaptureAllowed } = require('./window-security');
 const fs = require('fs');
 const path = require('path');
@@ -11,6 +11,7 @@ const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
 const { createUnlockFlow } = require('./unlock-flow');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
+const { createDocbankLock } = require('./docbank-lock');
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
 const { createUpdater } = require('./updates');
@@ -269,6 +270,7 @@ function initApp() {
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); });
   registerProtectionHandlers();
   registerMailHandlers();
+  registerDocbankHandlers();
   registerUnlockHandlers();
   lockEngineOnQuit();
   registerBackupHandlers();
@@ -662,6 +664,21 @@ async function deliverMailPasswords(ids, { fresh = [] } = {}) {
   for (const id of r.unknown || []) secrets.remove(id);       // the account was removed in the engine
   if (!r.ok && Object.keys(passwords).length) logLine(`mail import: the engine refused the passwords (${r.status})`);
   return r;
+}
+
+// The document bank's lock "confirm with this PC" (docbank-lock.js): Windows asks for the fingerprint, face or PIN, and
+// the page gets a ticket for the engine, never anything else. Only the app's own page may ask, so a web page in the
+// browser window or a web task cannot make Windows ask, and cannot get a ticket.
+let docbankLock = null;
+function registerDocbankHandlers() {
+  const lock = () => docbankLock || (docbankLock = createDocbankLock({ secret: engineSecret, touchId: systemPreferences }));
+  ipcMain.handle('docbank:lock-info', async (event) => (fromAppPage(event) ? lock().info() : { error: 'not-allowed' }));
+  ipcMain.handle('docbank:confirm', async (event, text) => {
+    if (!fromAppPage(event)) return { error: 'not-allowed' };
+    const r = await lock().confirm(String(text || ''));
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.focus();     // Windows' dialog took the focus: give it back
+    return r.ok ? { ok: true, method: r.method, ticket: r.ticket } : { ok: false, reason: r.reason };
+  });
 }
 
 function registerMailHandlers() {

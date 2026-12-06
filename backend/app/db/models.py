@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, Boolean, UniqueConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Float, Boolean, UniqueConstraint, LargeBinary
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.db.session import Base
@@ -604,6 +604,41 @@ def forget_orphans(session) -> int:
             removed += result.rowcount or 0
     session.commit()
     return removed
+
+
+class DocbankDocument(Base):
+    """A document of the document bank (services/docbank_store.py). `sealed` is one encrypted value that holds the
+    kind, the title, the fields and the read text: the row itself says nothing but whose it is and when it came."""
+    __tablename__ = "docbank_documents"
+
+    id         = Column(Integer, primary_key=True, index=True)
+    user_id    = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    sealed     = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow)
+
+
+class DocbankFile(Base):
+    """An original file of a bank document, encrypted with the bank's own key (`data`); its name, type and size are
+    the sealed value."""
+    __tablename__ = "docbank_files"
+
+    id          = Column(Integer, primary_key=True, index=True)
+    document_id = Column(Integer, ForeignKey("docbank_documents.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id     = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    sealed      = Column(String, nullable=False)
+    data        = Column(LargeBinary, nullable=False)
+
+
+class DocbankSettings(Base):
+    """How one account uses its document bank: the lock it chose, the country packs, the kinds it does not want to be
+    asked about. No document data."""
+    __tablename__ = "docbank_settings"
+
+    user_id     = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    lock_mode   = Column(String, nullable=True)          # "app" or "device"; empty until the first choice
+    packs       = Column(String, nullable=True)          # JSON list of country packs; empty: all
+    muted_kinds = Column(String, nullable=True)          # JSON list of kinds "do not ask again"
 
 
 class EndedSession(Base):

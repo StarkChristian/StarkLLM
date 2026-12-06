@@ -1,0 +1,112 @@
+{
+  "pack": "de",
+  "country": "DE",
+  "version": 1,
+  "kinds": [
+    {
+      "id": "de.tax_id", "sensitivity": "high",
+      "names": {"en": "Tax identification number", "de": "Steuer-Identifikationsnummer", "fa": "شناسه مالیاتی", "ar": "رقم التعريف الضريبي", "es": "Número de identificación fiscal", "fr": "Numéro d’identification fiscale", "it": "Codice di identificazione fiscale", "ja": "納税者番号", "tr": "Vergi kimlik numarası", "zh": "税务识别号"},
+      "fields": [{"id": "number", "type": "number", "pattern": "^[0-9]{11}$", "required": true, "copy": true, "find": "identifikationsnummer[^0-9]{0,80}([0-9]{2} ?[0-9]{3} ?[0-9]{3} ?[0-9]{3})(?![0-9])"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"any": ["zuteilung der identifikationsnummer", "mitteilung ihrer steuerlichen identifikationsnummer", "ihre steuerliche identifikationsnummer lautet", "ihre persönliche steuerliche identifikationsnummer"]}, {"all": ["bundeszentralamt für steuern", "identifikationsnummer"], "top_any": ["identifikationsnummer"]}]}
+    },
+    {
+      "id": "de.payslip", "sensitivity": "normal",
+      "names": {"en": "Payslip", "de": "Gehaltsabrechnung", "fa": "فیش حقوق", "ar": "قسيمة الراتب", "es": "Nómina", "fr": "Bulletin de salaire", "it": "Busta paga", "ja": "給与明細", "tr": "Maaş bordrosu", "zh": "工资单"},
+      "fields": [{"id": "employer", "type": "text"}, {"id": "period", "type": "text", "find": "(?:abrechnungsmonat|abrechnungszeitraum|monat|für)[^0-9\n]{0,20}((?:0?[1-9]|1[0-2])[./][0-9]{4}|(?:januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember) [0-9]{4})"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["entgeltabrechnung", "gehaltsabrechnung", "lohnabrechnung", "verdienstabrechnung", "lohn- und gehaltsabrechnung", "bezügemitteilung", "abrechnung der brutto/netto-bezüge", "abrechnung der brutto-netto-bezüge"]}], "not": ["lohnsteuerbescheinigung"]}
+    },
+    {
+      "id": "de.wage_tax_statement", "sensitivity": "normal",
+      "names": {"en": "Annual wage tax statement", "de": "Lohnsteuerbescheinigung", "fa": "گواهی مالیات سالانه حقوق", "ar": "شهادة ضريبة الأجور السنوية", "es": "Certificado anual de retenciones", "fr": "Attestation annuelle d’impôt sur le salaire", "it": "Certificazione annuale delle ritenute", "ja": "年間給与所得税証明書", "tr": "Yıllık ücret vergisi belgesi", "zh": "年度工资税证明"},
+      "fields": [{"id": "employer", "type": "text"}, {"id": "period", "type": "text", "find": "lohnsteuerbescheinigung(?: für)?[^0-9\n]{0,20}((?:19|20)[0-9]{2})"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["lohnsteuerbescheinigung"]}]}
+    },
+    {
+      "id": "de.id_card", "sensitivity": "high",
+      "names": {"en": "Identity card", "de": "Personalausweis", "fa": "کارت شناسایی", "ar": "بطاقة الهوية", "es": "Documento de identidad", "fr": "Carte d’identité", "it": "Carta d’identità", "ja": "身分証明書", "tr": "Kimlik kartı", "zh": "身份证"},
+      "fields": [{"id": "number", "type": "text", "pattern": "^[A-Z0-9]{9}$", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date", "find": "(?:gültig bis|date of expiry)[^0-9]{0,40}([0-9]{1,2}[.][0-9]{1,2}[.][0-9]{4})"}, {"id": "issuer", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"all": ["personalausweis", "identity card"]}, {"all": ["personalausweis", "carte d'identité"]}, {"all": ["personalausweis", "bundesrepublik deutschland", "gültig bis"]}]}
+    },
+    {
+      "id": "de.passport", "sensitivity": "high",
+      "names": {"en": "Passport", "de": "Reisepass", "fa": "گذرنامه", "ar": "جواز السفر", "es": "Pasaporte", "fr": "Passeport", "it": "Passaporto", "ja": "パスポート", "tr": "Pasaport", "zh": "护照"},
+      "fields": [{"id": "number", "type": "text", "pattern": "^[A-Z0-9]{9}$", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date", "find": "(?:gültig bis|date of expiry)[^0-9]{0,40}([0-9]{1,2}[.][0-9]{1,2}[.][0-9]{4})"}, {"id": "issuer", "type": "text"}],
+      "expires": "expires", "remind_days": [180, 90, 30],
+      "detect": {"rules": [{"all": ["reisepass", "passport"]}, {"all": ["reisepass", "passeport"]}, {"all": ["p<d<<"]}]}
+    },
+    {
+      "id": "de.residence_permit", "sensitivity": "high",
+      "names": {"en": "Residence permit", "de": "Aufenthaltstitel", "fa": "اجازه اقامت", "ar": "تصريح الإقامة", "es": "Permiso de residencia", "fr": "Titre de séjour", "it": "Permesso di soggiorno", "ja": "滞在許可証", "tr": "Oturma izni", "zh": "居留许可"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date", "find": "(?:gültig bis|karte gültig bis|valid until)[^0-9]{0,40}([0-9]{1,2}[.][0-9]{1,2}[.][0-9]{4})"}, {"id": "issuer", "type": "text"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [120, 90, 30],
+      "detect": {"rules": [{"all": ["aufenthaltstitel", "residence permit"]}, {"top_any": ["aufenthaltstitel", "aufenthaltserlaubnis", "niederlassungserlaubnis", "fiktionsbescheinigung"], "all": ["gültig bis"]}]}
+    },
+    {
+      "id": "de.driving_licence", "sensitivity": "normal",
+      "names": {"en": "Driving licence", "de": "Führerschein", "fa": "گواهینامه رانندگی", "ar": "رخصة القيادة", "es": "Permiso de conducir", "fr": "Permis de conduire", "it": "Patente di guida", "ja": "運転免許証", "tr": "Sürücü belgesi", "zh": "驾驶执照"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "issuer", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"all": ["führerschein", "driving licence"]}, {"all": ["führerschein", "permis de conduire"]}]}
+    },
+    {
+      "id": "de.health_insurance", "sensitivity": "normal",
+      "names": {"en": "Health insurance card and number", "de": "Krankenversichertenkarte und -nummer", "fa": "کارت و شماره بیمه درمانی", "ar": "بطاقة ورقم التأمين الصحي", "es": "Tarjeta y número del seguro médico", "fr": "Carte et numéro d’assurance maladie", "it": "Tessera e numero dell’assicurazione sanitaria", "ja": "健康保険証と番号", "tr": "Sağlık sigortası kartı ve numarası", "zh": "医疗保险卡和号码"},
+      "fields": [{"id": "insurer", "type": "text"}, {"id": "number", "type": "text", "pattern": "^[A-Z][0-9]{9}$", "copy": true, "find": "versichertennummer[^A-Z0-9]{0,30}([A-Z][0-9]{9})(?![0-9])"}, {"id": "expires", "type": "date"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"all": ["gesundheitskarte", "versichertennummer"]}, {"all": ["europäische krankenversicherungskarte"]}, {"top_any": ["mitgliedsbescheinigung"], "any": ["krankenkasse", "krankenversicherung"]}]}
+    },
+    {
+      "id": "de.pension_number", "sensitivity": "high",
+      "names": {"en": "Pension insurance number", "de": "Rentenversicherungsnummer", "fa": "شماره بیمه بازنشستگی", "ar": "رقم تأمين التقاعد", "es": "Número del seguro de pensiones", "fr": "Numéro d’assurance retraite", "it": "Numero dell’assicurazione pensionistica", "ja": "年金保険番号", "tr": "Emeklilik sigortası numarası", "zh": "养老保险号码"},
+      "fields": [{"id": "number", "type": "text", "pattern": "^[0-9]{2} ?[0-9]{6} ?[A-Z] ?[0-9]{3}$", "required": true, "copy": true, "find": "(?:versicherungsnummer|rentenversicherungsnummer)[^0-9]{0,40}([0-9]{2} ?[0-9]{6} ?[A-Z] ?[0-9]{3})(?![0-9])"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["sozialversicherungsausweis", "versicherungsnummernachweis"]}, {"all": ["deutsche rentenversicherung", "ihre versicherungsnummer"], "top_any": ["versicherungsnummer"]}]}
+    },
+    {
+      "id": "de.registration", "sensitivity": "normal",
+      "names": {"en": "Certificate of registered address", "de": "Meldebescheinigung", "fa": "گواهی ثبت نشانی", "ar": "شهادة تسجيل العنوان", "es": "Certificado de empadronamiento", "fr": "Attestation de domicile", "it": "Certificato di residenza", "ja": "住民登録証明書", "tr": "İkamet kayıt belgesi", "zh": "住址登记证明"},
+      "fields": [{"id": "address", "type": "text"}, {"id": "issued", "type": "date"}, {"id": "issuer", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["meldebescheinigung", "meldebestätigung", "anmeldebestätigung", "bestätigung über die anmeldung", "amtliche meldebestätigung"]}]}
+    },
+    {
+      "id": "de.birth_certificate", "sensitivity": "high",
+      "names": {"en": "Birth certificate", "de": "Geburtsurkunde", "fa": "شناسنامه (گواهی تولد)", "ar": "شهادة الميلاد", "es": "Partida de nacimiento", "fr": "Acte de naissance", "it": "Certificato di nascita", "ja": "出生証明書", "tr": "Doğum belgesi", "zh": "出生证明"},
+      "fields": [{"id": "holder", "type": "text"}, {"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "issuer", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["geburtsurkunde", "auszug aus dem geburtseintrag", "abstammungsurkunde", "beglaubigter registerausdruck aus dem geburtenregister"]}]}
+    },
+    {
+      "id": "de.marriage_certificate", "sensitivity": "normal",
+      "names": {"en": "Marriage certificate", "de": "Eheurkunde", "fa": "سند ازدواج", "ar": "عقد الزواج", "es": "Certificado de matrimonio", "fr": "Acte de mariage", "it": "Certificato di matrimonio", "ja": "婚姻証明書", "tr": "Evlilik belgesi", "zh": "结婚证明"},
+      "fields": [{"id": "number", "type": "text", "copy": true}, {"id": "issued", "type": "date"}, {"id": "issuer", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["eheurkunde", "heiratsurkunde", "auszug aus dem heiratseintrag", "beglaubigter registerausdruck aus dem eheregister"]}]}
+    },
+    {
+      "id": "de.employment_contract", "sensitivity": "normal",
+      "names": {"en": "Employment contract", "de": "Arbeitsvertrag", "fa": "قرارداد کار", "ar": "عقد العمل", "es": "Contrato de trabajo", "fr": "Contrat de travail", "it": "Contratto di lavoro", "ja": "雇用契約書", "tr": "İş sözleşmesi", "zh": "劳动合同"},
+      "fields": [{"id": "employer", "type": "text"}, {"id": "start", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [90, 30],
+      "detect": {"rules": [{"top_any": ["arbeitsvertrag", "anstellungsvertrag", "ausbildungsvertrag"]}], "not": ["kündigung des arbeitsvertrag", "aufhebungsvertrag"]}
+    },
+    {
+      "id": "de.rental_contract", "sensitivity": "normal",
+      "names": {"en": "Rental contract", "de": "Mietvertrag", "fa": "قرارداد اجاره", "ar": "عقد الإيجار", "es": "Contrato de alquiler", "fr": "Contrat de location", "it": "Contratto di locazione", "ja": "賃貸借契約書", "tr": "Kira sözleşmesi", "zh": "租赁合同"},
+      "fields": [{"id": "partner", "type": "text"}, {"id": "address", "type": "text"}, {"id": "start", "type": "date"}, {"id": "expires", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": "expires", "remind_days": [120, 90, 30],
+      "detect": {"rules": [{"top_any": ["mietvertrag"]}], "not": ["kündigung des mietvertrag", "mieterhöhung", "nebenkostenabrechnung", "betriebskostenabrechnung"]}
+    },
+    {
+      "id": "de.education", "sensitivity": "normal",
+      "names": {"en": "School, degree and work certificates", "de": "Zeugnisse und Abschlüsse", "fa": "مدارک تحصیلی و کاری", "ar": "الشهادات الدراسية والمهنية", "es": "Títulos y certificados de estudios y trabajo", "fr": "Diplômes et certificats de travail", "it": "Titoli di studio e attestati di lavoro", "ja": "学業・職務の証明書", "tr": "Diploma ve çalışma belgeleri", "zh": "学历和工作证明"},
+      "fields": [{"id": "institution", "type": "text"}, {"id": "issued", "type": "date"}, {"id": "note", "type": "text"}],
+      "expires": null,
+      "detect": {"rules": [{"top_any": ["abiturzeugnis", "zeugnis der allgemeinen hochschulreife", "abschlusszeugnis", "arbeitszeugnis", "zwischenzeugnis", "bachelorurkunde", "masterurkunde", "diplomurkunde", "promotionsurkunde", "prüfungszeugnis", "gesellenbrief", "meisterbrief"]}]}
+    }
+  ]
+}
