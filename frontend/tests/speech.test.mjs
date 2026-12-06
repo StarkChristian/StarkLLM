@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { detectLanguage, speechLanguage, pickVoice } from '../src/utils/speech.js';
 
 const VOICES = [
-  { id: 'en_US-lessac-medium', language: 'en' },
+  { id: 'en_US-mike-medium', language: 'en' },
   { id: 'de_DE-thorsten-medium', language: 'de' },
   { id: 'fr_FR-siwis-medium', language: 'fr' },
 ];
@@ -28,7 +28,7 @@ test('a text that is not clearly in one language has none', () => {
 
 test('the voice is the installed one of the text language, else the default voice (null)', () => {
   assert.equal(pickVoice(VOICES, 'Bitte überweisen Sie den Betrag bis zum Fünfzehnten.'), 'de_DE-thorsten-medium');
-  assert.equal(pickVoice(VOICES, 'Please pay the amount by the fifteenth of December.'), 'en_US-lessac-medium');
+  assert.equal(pickVoice(VOICES, 'Please pay the amount by the fifteenth of December.'), 'en_US-mike-medium');
   assert.equal(pickVoice(VOICES, 'Veuillez régler le montant avant le quinze décembre, merci.'), 'fr_FR-siwis-medium');
   assert.equal(pickVoice(VOICES, 'Lütfen tutarı on beş aralığa kadar ödeyiniz ve bilgi veriniz.'), null); // no Turkish voice installed
   assert.equal(pickVoice(VOICES, '12345', 'de'), 'de_DE-thorsten-medium'); // unclear: the interface language

@@ -250,7 +250,7 @@ def test_a_letter_added_after_its_due_day_is_overdue_and_not_due_in_a_year():
 
 
 def test_the_cache_does_not_keep_yesterdays_reading():
-    facts_service._CACHE.clear()
+    facts_service._FACTS.clear()
     with on(date(2026, 12, 1)), mock.patch("datetime.date", ds.date):
         document_facts_cached({1: BILL}, "strom.pdf")
     assert document_facts_cached({1: BILL}, "strom.pdf", "2028-11-01")["dates"][0]["value"] == "2028-12-15"
@@ -335,7 +335,7 @@ def test_home_chat_and_inbox_read_the_same_letter_the_same_way(pages):
     assert {(d["date"], d["kind"], d["amount"]) for d in deadlines} == {x for x in mine if x[1] != "change"}
     # the next day, after a restart or not, nothing moved
     with on(date(2027, 2, 1)):
-        dashboard._DATES_CACHE.clear()
+        dashboard._DATES.clear()
         assert home_dates(pages, added, today) == home
 
 

@@ -192,3 +192,16 @@ def test_english_is_read_last_so_umlauts_survive():
     assert tesseract_lang(["eng"]) == "eng"
     assert tesseract_lang([]) == ""
 
+
+def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
+    """Owner's decision of 2 Dec 2026: languages with a figure by total speakers, largest first; the others by name."""
+    speakers = L.TOTAL_SPEAKERS_MILLIONS
+    codes = list(L.CATALOG)
+    known = [c for c in codes if c in speakers]
+    others = [c for c in codes if c not in speakers]
+    assert codes == known + others
+    assert set(speakers) <= set(codes)
+    assert [speakers[c] for c in known] == sorted((speakers[c] for c in known), reverse=True)
+    assert [L.CATALOG[c] for c in others] == sorted(L.CATALOG[c] for c in others)
+    assert codes[:6] == ["eng", "chi_sim", "chi_tra", "hin", "spa", "ara"]
+    assert len(codes) == 43

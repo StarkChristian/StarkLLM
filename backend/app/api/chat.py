@@ -20,8 +20,9 @@ from app.services.payments_overview import (
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
-from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
+from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
+from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
@@ -35,6 +36,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
 from app.services import household
+from app.services import side_question
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -150,6 +152,8 @@ def _build_citation_label(r: dict) -> tuple[str, str]:
         label = f"{filename} ({locator})"
     else:
         label = filename
+    # a heading, a sheet or a chapter comes from the document: one line of a label, nothing more
+    label = " ".join(untrusted.sanitize_passage(label).replace("<<<", "").replace(">>>", "").replace("`", "'").split())
     return label, label
 
 
@@ -512,19 +516,19 @@ def _dates_block(today: date, dates: list) -> str:
         if d.get("impossible") and d.get("ambiguous"):  # "31.6.2026": no such day
             lines.append(f"- IMPOSSIBLE date {d.get('literal')}: the letter names a day that does not exist ({d['readings']['dmy']} or "
                          f"{d['readings']['mdy']} may be meant); do not pick one, tell the user to check the letter "
-                         f"| {d['filename']}: \"{d['text'][:170]}\"")
+                         f"| {untrusted.safe_name(d['filename'])}: \"{untrusted.safe_label(d['text'][:170], 170)}\"")
             continue
         if d.get("ambiguous"):  # never one reading as fact: the model says that the letter does not settle it
             lines.append(f"- AMBIGUOUS date {d.get('literal')}: either {d['readings']['dmy']} (day first) or {d['readings']['mdy']} "
                          f"(month first), the user has not chosen; do not pick one, tell the user to check the letter "
-                         f"| {d['filename']}: \"{d['text'][:170]}\"")
+                         f"| {untrusted.safe_name(d['filename'])}: \"{untrusted.safe_label(d['text'][:170], 170)}\"")
             continue
         when = date.fromisoformat(d["date"])
         what = d["kind"] + (f" {d['time']}" if d.get("time") else "") + (f", {d['amount']}" if d.get("amount") else "")
         if d.get("notice"):  # "30 days before 31 March 2027": the date is the last day to give notice, not the end of the contract
             what = (f"LAST DAY TO GIVE NOTICE ({d['notice']['count']} {d['notice']['unit']} before the contract end "
                     f"{d['notice']['base']})")
-        lines.append(f"- {when.isoformat()} ({when:%a}, {relative_time(when, today)}) {what} | {d['filename']}: \"{d['text'][:170]}\"")
+        lines.append(f"- {when.isoformat()} ({when:%a}, {relative_time(when, today)}) {what} | {untrusted.safe_name(d['filename'])}: \"{untrusted.safe_label(d['text'][:170], 170)}\"")
     return (
         "\n═══════════════════════════════════════\n"
         "DATES IN THE USER'S LETTERS (found by StarkLLM's rules, word for word; letters replaced by a correction are left out)\n"
@@ -976,6 +980,27 @@ class SavePartialRequest(BaseModel):
     content: str
 
 
+
+def _chat_model(req, default_model: Optional[str]) -> str:
+    """The model that answers: the one asked for, else the account's default. A question from a paired phone never goes
+    to a model that runs elsewhere: refused when it was asked for, and the PC's own model instead of such a default."""
+    name = req.model or default_model or settings.DEFAULT_TEXT_MODEL
+    if netguard.is_phone_request() and (req.provider or "ollama") != "ollama":
+        raise HTTPException(status_code=403, detail="This model runs online, not on your PC. Questions from the phone are "
+                            "answered only by models on the PC. Choose another model.")
+    try:
+        elsewhere = netguard.is_phone_request() and (req.provider or "ollama") == "ollama" and netguard.model_host(name)
+    except netguard.ModelHostUnknown:
+        raise HTTPException(status_code=502, detail="Could not reach Ollama. Make sure Ollama is installed and running on "
+                            "this computer, then try again.")
+    if elsewhere:
+        if req.model:
+            raise HTTPException(status_code=403, detail="This model runs online, not on your PC. Questions from the phone are "
+                                "answered only by models on the PC. Choose another model.")
+        return settings.DEFAULT_TEXT_MODEL
+    return name
+
+
 @router.post("/web-task")
 def record_web_task(
     req: WebTaskRecord,
@@ -1339,7 +1364,7 @@ async def chat(
         ext_tools = _external_tools(req.extra_tools)
 
         # ---- Determine active model early for routing
-        model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
+        model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
 
         # ---- Intent Classification (Routing)
         is_rag_intent = False
@@ -1776,7 +1801,7 @@ async def chat(
             )
             ws_filenames = [d.filename for d in ws_doc_recent]
             ws_overflow = ws_doc_total - len(ws_filenames)
-            ws_file_list = "\n".join(f"  - {f}" for f in ws_filenames)
+            ws_file_list = "\n".join(f"  - {untrusted.safe_name(f)}" for f in ws_filenames)
             if ws_overflow > 0:
                 ws_file_list += f"\n  ... and {ws_overflow} more file(s)"
         except Exception as e:
@@ -1789,7 +1814,7 @@ async def chat(
             try:
                 kb_filenames = [d.file_name for d in kb_docs[:MAX_FILES_SHOWN]]
                 kb_overflow = len(kb_docs) - len(kb_filenames)
-                kb_file_list = "\n".join(f"  - {f}" for f in kb_filenames)
+                kb_file_list = "\n".join(f"  - {untrusted.safe_name(f)}" for f in kb_filenames)
                 if kb_overflow > 0:
                     kb_file_list += f"\n  ... and {kb_overflow} more KB file(s)"
             except Exception as e:
@@ -2069,11 +2094,20 @@ WEB SEARCH
                          + (f"; when the message is too short to tell (one word, a number), answer in {_ui_lang}" if _ui_lang else
                             "; when the message is too short to tell, answer in the language of the documents")
                          + ". Names, amounts, dates and reference numbers from a document stay exactly as written in it.\n")
-        if _lang == "Japanese":
+        # a language the user names comes before both (S06b: "one sentence in Persian and one in Arabic" in an English chat)
+        _wished = [] if tool_result_turn else [x for x in asked_languages(req.message)]
+        if _wished == [_lang]:
+            _wished = []
+        _named = " and ".join(_wished)
+        if _wished:
+            language_rule = (f"\nLANGUAGE: The user asks for {_named}. Write what the user asks for in {_named}, as they ask; this "
+                             f"comes before any other rule about the language. Write only that, without a comment. Names, "
+                             f"amounts, dates and reference numbers from a document stay exactly as written in it.\n")
+        if "Japanese" in (_wished or [_lang]):
             # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
             language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
         # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get(_lang or _ui_lang or "")
+        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get((_wished[0] if len(_wished) == 1 else "") if _wished else (_lang or _ui_lang or ""))
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
@@ -2141,10 +2175,30 @@ LANGUAGE & WRITING QUALITY
                                                           ws_file_list, kb_file_list, web_section, web_context, memory_context,
                                                           dates_section, overview_section, missing_section, safety_section])
         messages = [{"role": "system", "content": system_prompt}]
+        # side questions asked beside this chat since the turns above (services/side_question.py): the model is told
+        if history and not req.compare:
+            try:
+                _asked = (db.query(models.SideQuestion)
+                          .filter(models.SideQuestion.chat_id == chat_obj.id,
+                                  models.SideQuestion.created_at >= history[0].created_at)
+                          .order_by(models.SideQuestion.created_at.desc(), models.SideQuestion.id.desc())
+                          .limit(side_question.NOTE_ROWS).all())
+                _side_note = side_question.note_for_chat([(r.selection, r.question, r.answer) for r in reversed(_asked)])
+                if _side_note:
+                    messages.append({"role": "system", "content": _side_note})
+            except Exception as e:
+                logger.warning(f"side questions not added to the prompt: {e}")
         for msg in history:
-            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant" else msg.content})
+            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
+                             else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
         reminder = []
-        if _lang:
+        # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
+        _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
+        if _wished:
+            reminder.append(f"Write what the user asks for in {_named}. Write only the answer itself.")
+            if len(_wished) == 1 and NATIVE_REMINDERS.get(_wished[0]):
+                reminder.append(NATIVE_REMINDERS[_wished[0]])
+        elif _lang:
             reminder.append(f"Write your answer in {_lang}.")
             _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
                        "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
@@ -2152,6 +2206,7 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        _reminders = " ".join(reminder)
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -2195,7 +2250,6 @@ LANGUAGE & WRITING QUALITY
         if req.max_tokens is not None:
             options["num_predict"] = req.max_tokens
             
-        model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -2213,7 +2267,7 @@ LANGUAGE & WRITING QUALITY
                                                  hold=answer_guard.HOLD_WITH_CONNECTIONS if ext_tools else 0)
 
         def _answer_stream():
-            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _lang, _passages), _tool_guard(),
+            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
                                              _answer_code, _top_source)
 
         # written by rule in front of the answer, in the interface language; with the first words of the answer, so an
@@ -2333,8 +2387,8 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang,
-                                          _passages)
+                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _shown_lang,
+                                          _passages, _reminders)
                 guard = _tool_guard()
                 if guard:
                     content = (guard.feed(content) + guard.finish()).strip()
@@ -2760,6 +2814,7 @@ def delete_chat(
         raise HTTPException(status_code=404, detail="Chat not found")
 
     db.query(models.Message).filter(models.Message.chat_id == chat_id).delete()
+    db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).delete()
     db.delete(chat_obj)
     db.commit()
     return {"status": "deleted"}
