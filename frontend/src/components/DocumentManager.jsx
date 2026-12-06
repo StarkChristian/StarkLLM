@@ -18,6 +18,8 @@ import { t } from '../i18n';
 import { indexingError } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
+import { LetterStatusBadge, LetterStatusEditor, statusLabel } from './LetterStatus';
+import { STATUS_FILTERS, matchesStatus } from '../utils/letterStatus';
 
 /* --- Formatting Helpers --- */
 
@@ -161,6 +163,7 @@ export default function DocumentManager({
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
   const [filterType, setFilterType] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('any'); // letter status: replied, waiting, paid, none, due
 
   const handleIngestUrl = async (e) => {
     e.preventDefault();
@@ -388,6 +391,7 @@ export default function DocumentManager({
   };
 
   const filteredDocuments = documents.filter(doc => {
+    if (!matchesStatus(doc, statusFilter)) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const name = (doc.filename || '').toLowerCase();
@@ -765,12 +769,26 @@ export default function DocumentManager({
                   </button>
                 ))}
               </div>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
+                {t('Letter status')}
+                <select
+                  value={statusFilter}
+                  onChange={e => setStatusFilter(e.target.value)}
+                  style={{ fontSize: '0.72rem', padding: '2px 4px', borderRadius: '6px', border: '1px solid var(--border-color)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
+                >
+                  {STATUS_FILTERS.map(f => (
+                    <option key={f} value={f}>
+                      {f === 'any' ? t('All') : f === 'none' ? t('No status') : f === 'due' ? t('With a due date') : statusLabel(f)}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
 
             {filteredDocuments.length === 0 ? (
               <div className={styles.emptyList}>
                 <FileText size={32} className={styles.emptyListIcon} />
-                <p>{searchQuery || filterType !== 'all' ? t('No matching documents found.') : t('No documents uploaded yet.')}</p>
+                <p>{searchQuery || filterType !== 'all' || statusFilter !== 'any' ? t('No matching documents found.') : t('No documents uploaded yet.')}</p>
               </div>
             ) : (
               filteredDocuments.map(doc => {
@@ -793,6 +811,7 @@ export default function DocumentManager({
                         <span>{bytes(doc.file_size)}</span>
                         <span className={styles.metaDot}>•</span>
                         <span>{formatRelativeDate(doc.created_at)}</span>
+                        <LetterStatusBadge doc={doc} />
                         {isInProgress(doc) && (
                           <>
                             <span className={styles.metaDot}>•</span>
@@ -918,6 +937,18 @@ export default function DocumentManager({
                     {t('Indexing in progress:')} <strong>{STATUS_CONFIG[selectedDoc.status]?.label}</strong>…
                     {' '}{t('The preview and answers from this document are available once indexing is complete.')}
                   </div>
+                )}
+
+                {/* Letter status: replied, waiting, paid, and a due date (owner 29 Nov) */}
+                {!isInProgress(selectedDoc) && (
+                  <LetterStatusEditor
+                    doc={selectedDoc}
+                    token={token}
+                    onSaved={(mark) => {
+                      setSelectedDoc((d) => (d && d.id === mark.document_id ? { ...d, letter_status: mark.status, due_date: mark.due_date } : d));
+                      onDocumentsChanged?.();
+                    }}
+                  />
                 )}
 
                 {/* Metadata Grid */}
