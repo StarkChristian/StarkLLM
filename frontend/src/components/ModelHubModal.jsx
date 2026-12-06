@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sortForThisPc, sizeText } from '../utils/modelFit';
+import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import KnotSpinner from './KnotSpinner';
 
@@ -131,44 +132,22 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
         throw new Error((refused && engineText(refused.detail)) || `Failed to initiate pull: ${response.statusText}`);
       }
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
+      // throws when Ollama reports an error, and when the download ends without Ollama's final "success"
+      await readPull(response.body.getReader(), (data) => {
+        // one figure for the whole model: Ollama reports each file of it (a few small ones and one large one)
+        tracker.feed(data);
+        const sum = tracker.state();
 
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
+        setPullProgress({
+          status: data.status || t('Downloading...'),
+          completed: sum.completed,
+          total: sum.total,
+          percent: sum.percent,
+          secondsLeft: sum.secondsLeft
+        });
+      });
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop(); // keep last incomplete line
-
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          try {
-            const data = JSON.parse(line);
-            if (data.error) {
-              throw new Error(data.error);
-            }
-
-            // one figure for the whole model: Ollama reports each file of it (a few small ones and one large one)
-            tracker.feed(data);
-            const sum = tracker.state();
-
-            setPullProgress({
-              status: data.status || t('Downloading...'),
-              completed: sum.completed,
-              total: sum.total,
-              percent: sum.percent,
-              secondsLeft: sum.secondsLeft
-            });
-          } catch (e) {
-            console.error('Error parsing pull line:', e);
-          }
-        }
-      }
-
-      toast.success(`Model ${target} installed successfully!`);
+      toast.success(t('Model {model} is installed.', { model: target }));
       if (onModelSelect) {
         onModelSelect(target);
       }
@@ -176,7 +155,8 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       await loadData();
     } catch (err) {
       console.error('Pull failed:', err);
-      toast.error(t('Download failed: {error}', { error: err.message }));
+      const reason = err.code === PULL_UNFINISHED ? t('the connection ended before the model was complete') : err.message;
+      toast.error(t('Download failed: {error}', { error: reason }));
     } finally {
       setPullingModel(null);
     }
@@ -194,7 +174,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
       });
 
       if (res.ok) {
-        toast.success(`Model ${modelName} deleted.`);
+        toast.success(t('Model {model} is deleted.', { model: modelName }));
         await loadData();
       } else {
         const err = await res.json();
