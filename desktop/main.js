@@ -162,6 +162,11 @@ function initApp() {
     refreshMacMenu();
     try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
   });
+  // ... and which calendar for dates (Settings > Language & Locale): the history of the browser window
+  ipcMain.on('desktop:set-calendar', (event, calendar) => {
+    if (!fromAppPage(event) || !i18n.setCalendar(calendar)) return;
+    try { require('./webtask').refreshBar(); } catch (e) { /* no browser window */ }
+  });
   // Settings > About in the web UI (only the app's own page may ask)
   ipcMain.on('desktop:local-token', (event) => {
     event.returnValue = event.senderFrame && sameOrigin(event.senderFrame.url, APP_URL) ? localToken : null;
