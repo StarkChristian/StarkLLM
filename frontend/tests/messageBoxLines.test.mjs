@@ -14,18 +14,18 @@ import { LRM, RLM, lineMark, withLineMarks, withoutLineMarks, plainIndex, shownI
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (rel) => fs.readFileSync(path.join(SRC, rel), 'utf8');
 
-const QM = '؟';
+const QM = '\u061f';
 // Persian: "how do I install StarkLLM?"
-const FA = `StarkLLM را چطور نصب کنم${QM}`;
+const FA = `StarkLLM \u0631\u0627 \u0686\u0637\u0648\u0631 \u0646\u0635\u0628 \u06a9\u0646\u0645${QM}`;
 // Arabic: "how do I install it?"
-const AR = `StarkLLM كيف أثبته${QM}`;
+const AR = `StarkLLM \u0643\u064a\u0641 \u0623\u062b\u0628\u062a\u0647${QM}`;
 const EN = 'How do I install it on Windows?';
-const FA_PLAIN = `نامه را خلاصه کن.`;
+const FA_PLAIN = `\u0646\u0627\u0645\u0647 \u0631\u0627 \u062e\u0644\u0627\u0635\u0647 \u06a9\u0646.`;
 
 // the direction the browser gives a line under unicode-bidi: plaintext: its first strong character (a mark counts)
 const browserLine = (line) => {
   for (const ch of line) {
-    if (ch === RLM || /[֐-ࣿיִ-﷿ﹰ-ﻼ]/.test(ch)) return 'rtl';
+    if (ch === RLM || /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(ch)) return 'rtl';
     if (ch === LRM || /\p{L}/u.test(ch)) return 'ltr';
   }
   return '';
@@ -48,7 +48,7 @@ test('only a line whose first word has the other direction gets a mark', () => {
   assert.equal(lineMark(EN, 'rtl'), '');
   assert.equal(lineMark(FA_PLAIN, 'rtl'), '');
   assert.equal(lineMark('StarkLLM', 'rtl'), '');
-  assert.equal(lineMark(`چطور is the Persian word for how.`, 'rtl'), LRM);
+  assert.equal(lineMark(`\u0686\u0637\u0648\u0631 is the Persian word for how.`, 'rtl'), LRM);
   assert.equal(lineMark('', 'rtl'), '');
   assert.equal(withLineMarks(`${FA}\n${EN}`, 'rtl'), `${RLM}${FA}\n${EN}`);
   assert.equal(withLineMarks('', 'rtl'), '');
