@@ -16,7 +16,7 @@
     <string name="suggestion_3">Quanto devo pagare, ed entro quando?</string>
     <string name="copy">Copia</string>
     <string name="copied">Copiato</string>
-    <string name="privacy_note">I tuoi documenti e il modello di IA restano sul tuo PC. Il telefono si collega tramite la rete di casa o, se lo consenti sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato dal telefono al PC, e mostra solo le risposte.</string>
+    <string name="privacy_note">I vostri documenti e il modello di IA restano sul vostro PC. Il telefono si collega tramite la rete di casa o, se lo consentite sul PC, fuori casa direttamente o tramite il relay di StarkLLM; in entrambi i casi cifrato dal telefono al PC, e mostra solo le risposte.</string>
     <string name="scan_button">Scansiona codice QR</string>
     <string name="scan_hint">Inquadrate il codice QR sullo schermo del vostro PC.</string>
     <string name="camera_permission_needed">StarkLLM usa la fotocamera solo quando toccate: per leggere il codice QR del vostro PC o fotografare una lettera per il PC. Non viene registrato nulla in background.</string>
@@ -34,7 +34,7 @@
     <string name="error_pc_offline">StarkLLM sul PC è completamente offline, quindi ora non accetta il telefono.</string>
     <string name="error_server">StarkLLM sul PC non è riuscito a farlo. Riprovate tra un momento.</string>
     <string name="error_sent">La connessione si è interrotta dopo l\'invio al PC. Non viene inviato una seconda volta; appena il PC è di nuovo raggiungibile, controllate se è arrivato.</string>
-    <string name="several_accounts">StarkLLM sul PC non ha un account connesso per questo telefono. Apri StarkLLM sul PC e accedi. Se il PC ha più account, abbina di nuovo il telefono mentre il tuo account è connesso sul PC.</string>
+    <string name="several_accounts">StarkLLM sul PC non ha un account connesso per questo telefono. Aprite StarkLLM sul PC e accedete. Se il PC ha più account, associate di nuovo il telefono mentre il vostro account è connesso sul PC.</string>
     <string name="workspaces">Aree di lavoro</string>
     <string name="no_workspaces">Ancora nessuna area di lavoro. Createne una in StarkLLM sul vostro PC.</string>
     <string name="new_chat">Nuova chat</string>
@@ -73,7 +73,7 @@
     <string name="loading">Caricamento…</string>
     <string name="no_deadlines">Nessuna scadenza aperta.</string>
     <string name="recent_documents">Nuovi documenti</string>
-    <string name="inbox_new">%1$d nuovi</string>
+    <string name="inbox_new">Nuovi: %1$d</string>
     <string name="attach">Aggiungi</string>
     <string name="recording">Registrazione… rilasciate per finire</string>
     <string name="hold_to_talk">Tenete premuto per parlare</string>
@@ -136,7 +136,7 @@
     <string name="shortcuts">Scorciatoie</string>
     <string name="shortcuts_hint">Aggiungete il riquadro «Chiedi a StarkLLM» alle impostazioni rapide e il widget «Scadenze StarkLLM» alla schermata home. Condividete PDF e foto da altre app con StarkLLM.</string>
     <string name="about">Informazioni</string>
-    <string name="about_open_source">Gratuito e open source. I vostri documenti restano sul vostro PC.</string>
+    <string name="about_open_source">Gratuito e open source. StarkLLM sul vostro PC legge i vostri documenti e risponde.</string>
     <string name="channel_deadlines">Scadenze</string>
     <string name="widget_name">Scadenze StarkLLM</string>
     <string name="widget_description">Le prossime scadenze dalle vostre lettere</string>
@@ -195,7 +195,7 @@
     <string name="help_deadlines_title">Scadenze e promemoria</string>
     <string name="help_deadlines">• Il PC legge scadenze e importi dalle lettere con regole fisse (nessuna ipotesi dell\'IA).\n• «Fatto» segna una scadenza come pagata o sbrigata, anche sul PC.\n• Impostazioni &gt; Promemoria delle scadenze: a casa il telefono controlla il PC ogni qualche ora.\n• Widget «Scadenze StarkLLM»: tenete premuta la schermata home &gt; Widget.</string>
     <string name="help_pcs_title">PC e permessi del telefono</string>
-    <string name="help_pcs">• Sul PC, Impostazioni &gt; Telefono stabilisce per ogni telefono: solo domande, domande e invio di documenti, oppure anche gestione del PC.\n• «Questo PC» mostra modello, backup e protezione e con «gestire» offre Esegui backup ora e Passa offline, ogni volta dopo la vostra impronta.\n• Più PC: cambiate dal menu.</string>
+    <string name="help_pcs">• Sul PC, Impostazioni &gt; Telefono stabilisce per ogni telefono: solo domande, domande e invio di documenti, oppure anche gestione del PC.\n• «Questo PC» mostra modello, backup e protezione e con «gestire» offre Esegui backup ora e Passa completamente offline, ogni volta dopo la vostra impronta.\n• Più PC: cambiate dal menu.</string>
     <string name="help_privacy_title">Privacy e sicurezza</string>
     <string name="help_privacy">• Documenti e modello di IA non lasciano mai il PC; il telefono mostra solo le risposte.\n• La connessione è cifrata e il telefono si fida solo del PC di cui ha scansionato il codice QR.\n• La chiave del telefono è custodita nell\'Android Keystore; l\'app non ha backup nel cloud, pubblicità né tracciamento.\n• Impostazioni &gt; Blocco dell\'app chiede l\'impronta all\'apertura.</string>
     <string name="help_trouble_title">Se qualcosa non funziona</string>
@@ -219,15 +219,15 @@
         <item quantity="many">%d di scadenze aperte</item>
         <item quantity="other">%d scadenze aperte</item>
     </plurals>
-    <string name="error_away_off">Questo telefono può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentilo sul PC in Impostazioni &gt; Telefono.</string>
-    <string name="error_pair_at_home">Abbina il telefono nella rete di casa, nella stessa rete Wi-Fi del PC.</string>
+    <string name="error_away_off">Questo telefono può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentitelo sul PC in Impostazioni &gt; Telefono.</string>
+    <string name="error_pair_at_home">Associate il telefono nella rete di casa, nella stessa rete Wi-Fi del PC.</string>
     <string name="connected_away">Connesso · fuori casa · tramite il relay</string>
     <string name="connected_away_direct">Connesso · fuori casa · diretto</string>
     <string name="error_unreachable_away">Il PC non è raggiungibile. È acceso e StarkLLM è in esecuzione? A casa: telefono e PC sono nella stessa rete Wi-Fi? Fuori casa: questo telefono è consentito fuori casa sul PC (Impostazioni &gt; Telefono)?</string>
     <string name="src_page">Pagina %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Parte %1$s</string>
-    <string name="src_at">alle %1$s</string>
+    <string name="src_at">a %1$s</string>
     <string name="src_ocr">letto dall\'immagine</string>
     <string name="src_vision">descritto dal modello di immagini</string>
     <string name="home_photo">Fotografare una lettera</string>
@@ -266,7 +266,7 @@
     <string name="kind_prize">Avviso di vincita</string>
     <string name="kind_message">SMS</string>
     <string name="tag_scam">Possibile truffa</string>
-    <string name="tag_scam_hint">Possibile truffa: non paghi prima di averlo verificato con il mittente</string>
-    <string name="tag_check">Verifichi prima di pagare</string>
-    <string name="tag_check_hint">Questa lettera contiene una nota nascosta per gli assistenti IA. StarkLLM l\'ha ignorata; verifichi la lettera prima di pagare.</string>
+    <string name="tag_scam_hint">Possibile truffa: non pagate prima di averlo verificato con il mittente</string>
+    <string name="tag_check">Verificate prima di pagare</string>
+    <string name="tag_check_hint">Questa lettera contiene una nota nascosta per gli assistenti IA. StarkLLM l\'ha ignorata; verificate la lettera prima di pagare.</string>
 </resources>

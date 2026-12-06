@@ -286,7 +286,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.AWAY_OFF -> R.string.error_away_off
         Problem.PAIR_AT_HOME -> R.string.error_pair_at_home
         Problem.SENT -> R.string.error_sent
-        Problem.NO_ANSWER -> R.string.error_no_answer
+        Problem.NO_ANSWER, Problem.NOT_READY -> R.string.error_no_answer
         Problem.FILE_UNREADABLE -> R.string.share_refused
         Problem.NO_SPACE -> R.string.upload_no_space
         Problem.SERVER, null -> R.string.error_server
