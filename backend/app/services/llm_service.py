@@ -403,6 +403,13 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     return LLMBackendError("The service could not answer" + (f" (HTTP {status})" if status else "") + ".", "server_error", 502)
 
 
+def same_model(a: str, b: str) -> bool:
+    """Whether two Ollama names mean the same model: a name without a tag is ":latest". Different sizes of one family
+    (qwen3:4b, qwen3:14b) are different models."""
+    full = lambda name: name if ":" in name.split("/")[-1] else f"{name}:latest"
+    return bool(a) and bool(b) and full(a) == full(b)
+
+
 def registry_of(model_name: str) -> str:
     """The host a model is downloaded from: a name can start with one ("hf.co/user/model"), else Ollama's own."""
     first, slash, _rest = str(model_name or "").strip().removeprefix("https://").removeprefix("http://").partition("/")
@@ -443,10 +450,7 @@ class LLMService:
         installed = set(self.get_available_models())
         catalog = []
         for item in RECOMMENDED_MODELS:
-            is_installed = any(
-                item["name"] == m or item["name"].split(":")[0] == m.split(":")[0]
-                for m in installed
-            )
+            is_installed = any(same_model(item["name"], m) for m in installed)
             catalog.append({
                 **item,
                 "is_installed": is_installed

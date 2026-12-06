@@ -20,7 +20,7 @@ import { engineText } from '../utils/engineTexts';
 import { t } from '../i18n';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
-import { createDownloadTracker, sortForThisPc, sizeText } from '../utils/modelFit';
+import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
 import { readPull, PULL_UNFINISHED } from '../utils/modelPull';
 import { durationText, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import KnotSpinner from './KnotSpinner';
@@ -220,7 +220,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
   const categories = ['All', 'General / Fast', 'Reasoning / Math', 'Coding', 'General / RAG', 'Vision', 'Compact', 'Embedding'];
   const categoryLabel = (c) => ({ All: t('All'), 'General / Fast': t('General / Fast'), 'Reasoning / Math': t('Reasoning / Math'), Coding: t('Coding'),
     'General / RAG': t('General / documents'), Vision: t('Images'), Compact: t('Compact'), Embedding: t('Embedding') }[c] || c);
-  const inUse = installedModels.find((m) => m.name === currentModel);
+  const inUse = installedModels.find((m) => sameModel(m.name, currentModel));
   const recommendedText = recommendationSentence(recommendation, hardware, inUse && { name: inUse.name, fit: inUse.fit });
   const pcText = hardwareSummary(hardware);
 
@@ -428,7 +428,7 @@ export default function ModelHubModal({ isOpen, onClose, token, currentModel, on
               ) : (
                 <div className={styles.grid}>
                   {installedModels.map(m => {
-                    const isCurrent = currentModel && (currentModel === m.name || currentModel.startsWith(m.name.split(':')[0]));
+                    const isCurrent = sameModel(currentModel, m.name);
                     return (
                       <div key={m.name} className={styles.card}>
                         <div>
