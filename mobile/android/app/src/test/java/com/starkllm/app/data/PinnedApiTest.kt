@@ -50,6 +50,24 @@ class PinnedApiTest {
     }
 
     @Test
+    fun theCalendarGoesWithEachRequestUnlessItIsByLanguage() = runBlocking {
+        var choice = CalendarChoice.AUTO
+        val api = StarkApi(listOf("127.0.0.1"), server.port, pin, "TOKEN", calendar = { choice })
+        val sent = CalendarChoice.entries.map {
+            choice = it
+            reply("[]")
+            api.workspaces()
+            server.takeRequest().headers[CalendarChoice.HEADER]
+        }
+        assertEquals(listOf(null, "gregory", "persian", "islamic-umalqura"), sent)
+        // a question too
+        choice = CalendarChoice.GREGORY
+        reply("Yes", 200, "X-Chat-ID" to "42")
+        api.ask(ChatRequest(workspaceId = 3, message = "When?")) {}
+        assertEquals("gregory", server.takeRequest().headers[CalendarChoice.HEADER])
+    }
+
+    @Test
     fun anotherCertificateIsRefusedBeforeAnythingIsSent() = runBlocking {
         reply("[]")
         val other = Pinning.fingerprintOf(HeldCertificate.Builder().build().certificate)
@@ -175,5 +193,31 @@ class PinnedApiTest {
         val r = api(token = null).pair("code-from-the-qr-code", "Galaxy Z Flip5")
         assertEquals("T0K3N", r.token)
         assertEquals(null, server.takeRequest().headers[DEVICE_HEADER])
+    }
+
+    /**
+     * StarkLLM on the PC is ended right after the phone read something: the phone still holds that connection, and OkHttp
+     * takes one that was used in the last ten seconds without looking at it. A question written into it never arrives.
+     */
+    private fun http1(port: Int) = MockWebServer().apply {
+        // as the phone link: HTTP/1.1 (over HTTP/2 a closed connection is noticed at once)
+        protocols = listOf(okhttp3.Protocol.HTTP_1_1)
+        useHttps(HandshakeCertificates.Builder().heldCertificate(pcCertificate).build().sslSocketFactory())
+        start(InetAddress.getByName("127.0.0.1"), port)
+    }
+
+    @Test
+    fun aQuestionAfterThePcClosedIsNotTakenForSent() = runBlocking {
+        val pc = http1(0)
+        val api = StarkApi(listOf("127.0.0.1"), pc.port, pin, "TOKEN")
+        pc.enqueue(MockResponse.Builder().body("[]").build())
+        api.workspaces()
+        pc.close()
+        try {
+            api.ask(ChatRequest(workspaceId = 3, message = "When?")) {}
+            fail("nobody is there")
+        } catch (e: ApiException) {
+            assertEquals("it did not go out: it waits for the PC", Problem.UNREACHABLE, e.problem)
+        }
     }
 }

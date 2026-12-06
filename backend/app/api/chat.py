@@ -37,6 +37,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
 from app.services import household
+from app.services import side_question
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -152,6 +153,8 @@ def _build_citation_label(r: dict) -> tuple[str, str]:
         label = f"{filename} ({locator})"
     else:
         label = filename
+    # a heading, a sheet or a chapter comes from the document: one line of a label, nothing more
+    label = " ".join(untrusted.sanitize_passage(label).replace("<<<", "").replace(">>>", "").replace("`", "'").split())
     return label, label
 
 
@@ -514,19 +517,19 @@ def _dates_block(today: date, dates: list) -> str:
         if d.get("impossible") and d.get("ambiguous"):  # "31.6.2026": no such day
             lines.append(f"- IMPOSSIBLE date {d.get('literal')}: the letter names a day that does not exist ({d['readings']['dmy']} or "
                          f"{d['readings']['mdy']} may be meant); do not pick one, tell the user to check the letter "
-                         f"| {d['filename']}: \"{d['text'][:170]}\"")
+                         f"| {untrusted.safe_name(d['filename'])}: \"{untrusted.safe_label(d['text'][:170], 170)}\"")
             continue
         if d.get("ambiguous"):  # never one reading as fact: the model says that the letter does not settle it
             lines.append(f"- AMBIGUOUS date {d.get('literal')}: either {d['readings']['dmy']} (day first) or {d['readings']['mdy']} "
                          f"(month first), the user has not chosen; do not pick one, tell the user to check the letter "
-                         f"| {d['filename']}: \"{d['text'][:170]}\"")
+                         f"| {untrusted.safe_name(d['filename'])}: \"{untrusted.safe_label(d['text'][:170], 170)}\"")
             continue
         when = date.fromisoformat(d["date"])
         what = d["kind"] + (f" {d['time']}" if d.get("time") else "") + (f", {d['amount']}" if d.get("amount") else "")
         if d.get("notice"):  # "30 days before 31 March 2027": the date is the last day to give notice, not the end of the contract
             what = (f"LAST DAY TO GIVE NOTICE ({d['notice']['count']} {d['notice']['unit']} before the contract end "
                     f"{d['notice']['base']})")
-        lines.append(f"- {when.isoformat()} ({when:%a}, {relative_time(when, today)}) {what} | {d['filename']}: \"{d['text'][:170]}\"")
+        lines.append(f"- {when.isoformat()} ({when:%a}, {relative_time(when, today)}) {what} | {untrusted.safe_name(d['filename'])}: \"{untrusted.safe_label(d['text'][:170], 170)}\"")
     return (
         "\n═══════════════════════════════════════\n"
         "DATES IN THE USER'S LETTERS (found by StarkLLM's rules, word for word; letters replaced by a correction are left out)\n"
@@ -989,6 +992,27 @@ class StopRequest(BaseModel):
     request_id: str = Field(..., min_length=1, max_length=80)
 
 
+
+def _chat_model(req, default_model: Optional[str]) -> str:
+    """The model that answers: the one asked for, else the account's default. A question from a paired phone never goes
+    to a model that runs elsewhere: refused when it was asked for, and the PC's own model instead of such a default."""
+    name = req.model or default_model or settings.DEFAULT_TEXT_MODEL
+    if netguard.is_phone_request() and (req.provider or "ollama") != "ollama":
+        raise HTTPException(status_code=403, detail="This model runs online, not on your PC. Questions from the phone are "
+                            "answered only by models on the PC. Choose another model.")
+    try:
+        elsewhere = netguard.is_phone_request() and (req.provider or "ollama") == "ollama" and netguard.model_host(name)
+    except netguard.ModelHostUnknown:
+        raise HTTPException(status_code=502, detail="Could not reach Ollama. Make sure Ollama is installed and running on "
+                            "this computer, then try again.")
+    if elsewhere:
+        if req.model:
+            raise HTTPException(status_code=403, detail="This model runs online, not on your PC. Questions from the phone are "
+                                "answered only by models on the PC. Choose another model.")
+        return settings.DEFAULT_TEXT_MODEL
+    return name
+
+
 @router.post("/web-task")
 def record_web_task(
     req: WebTaskRecord,
@@ -1421,7 +1445,7 @@ async def chat(
         ext_tools = _external_tools(req.extra_tools)
 
         # ---- Determine active model early for routing
-        model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
+        model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
 
         # ---- Intent Classification (Routing)
         is_rag_intent = False
@@ -1858,7 +1882,7 @@ async def chat(
             )
             ws_filenames = [d.filename for d in ws_doc_recent]
             ws_overflow = ws_doc_total - len(ws_filenames)
-            ws_file_list = "\n".join(f"  - {f}" for f in ws_filenames)
+            ws_file_list = "\n".join(f"  - {untrusted.safe_name(f)}" for f in ws_filenames)
             if ws_overflow > 0:
                 ws_file_list += f"\n  ... and {ws_overflow} more file(s)"
         except Exception as e:
@@ -1871,7 +1895,7 @@ async def chat(
             try:
                 kb_filenames = [d.file_name for d in kb_docs[:MAX_FILES_SHOWN]]
                 kb_overflow = len(kb_docs) - len(kb_filenames)
-                kb_file_list = "\n".join(f"  - {f}" for f in kb_filenames)
+                kb_file_list = "\n".join(f"  - {untrusted.safe_name(f)}" for f in kb_filenames)
                 if kb_overflow > 0:
                     kb_file_list += f"\n  ... and {kb_overflow} more KB file(s)"
             except Exception as e:
@@ -2224,8 +2248,22 @@ LANGUAGE & WRITING QUALITY
                                                           ws_file_list, kb_file_list, web_section, web_context, memory_context,
                                                           dates_section, overview_section, missing_section, safety_section])
         messages = [{"role": "system", "content": system_prompt}]
+        # side questions asked beside this chat since the turns above (services/side_question.py): the model is told
+        if history and not req.compare:
+            try:
+                _asked = (db.query(models.SideQuestion)
+                          .filter(models.SideQuestion.chat_id == chat_obj.id,
+                                  models.SideQuestion.created_at >= history[0].created_at)
+                          .order_by(models.SideQuestion.created_at.desc(), models.SideQuestion.id.desc())
+                          .limit(side_question.NOTE_ROWS).all())
+                _side_note = side_question.note_for_chat([(r.selection, r.question, r.answer) for r in reversed(_asked)])
+                if _side_note:
+                    messages.append({"role": "system", "content": _side_note})
+            except Exception as e:
+                logger.warning(f"side questions not added to the prompt: {e}")
         for msg in history:
-            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant" else msg.content})
+            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
+                             else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
         reminder = []
         if _lang:
             reminder.append(f"Write your answer in {_lang}.")
@@ -2278,7 +2316,6 @@ LANGUAGE & WRITING QUALITY
         if req.max_tokens is not None:
             options["num_predict"] = req.max_tokens
             
-        model_name = req.model if req.model else (current_user.default_model if current_user.default_model else settings.DEFAULT_TEXT_MODEL)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
@@ -2829,6 +2866,7 @@ def delete_chat(
 
     answer_runs.discard(chat_id)
     db.query(models.Message).filter(models.Message.chat_id == chat_id).delete()
+    db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).delete()
     db.delete(chat_obj)
     db.commit()
     return {"status": "deleted"}

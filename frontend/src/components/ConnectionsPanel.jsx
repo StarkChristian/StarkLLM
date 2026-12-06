@@ -98,6 +98,7 @@ function InstallForm({ entry, onDone, onCancel }) {
     setBusy(false);
     setProgress(null);
     if (r && r.ok) { onDone(r); return; }
+    if (r && (r.error === 'cancelled' || r.error === 'busy')) return; // the user said no in the desktop app's own question
     if (r && r.errors) setErrors(Object.fromEntries(r.errors.map((e) => [e.field || '', e.error])));
     setError(errorText(r));
   };
@@ -161,6 +162,7 @@ function BundlePreview({ preview, onDone, onCancel }) {
     const r = await bridge.installBundle(preview.token, values);
     setBusy(false);
     if (r && r.ok) { onDone(r); return; }
+    if (r && (r.error === 'cancelled' || r.error === 'busy')) return;
     if (r && r.errors) setErrors(Object.fromEntries(r.errors.map((e) => [e.field || '', e.error])));
     setError(errorText(r));
   };
