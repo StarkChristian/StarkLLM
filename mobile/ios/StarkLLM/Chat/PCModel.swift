@@ -16,7 +16,9 @@ struct RecentChat: Identifiable, Equatable, Sendable {
 final class PCModel {
     let pc: PairedPC
     let service: ChatService
-    private(set) var hello: Hello?
+    private(set) var hello: Hello? { didSet { if hello != nil { pcOffline = false } } }
+    /// the PC said it is fully offline (its privacy switch is not on "Connected"): until it answers again
+    private(set) var pcOffline = false
     private(set) var workspaces: [Workspace]?
     private(set) var recent: [RecentChat] = []
     private(set) var chats: [Int: [ChatSummary]] = [:]
@@ -113,6 +115,7 @@ final class PCModel {
 
     /// the PC answers: how it is reached, for the line under its name
     var connectionText: String {
+        if pcOffline { return String(localized: "connection_pc_offline_ios") }
         if silent { return String(localized: "connection_busy") }
         guard let hello else { return String(localized: busy ? "loading" : "not_connected") }
         switch hello.route {
@@ -174,6 +177,7 @@ final class PCModel {
         silent = problem == .noAnswer
         tryAgain = silent ? again : nil
         if [.unreachable, .unreachableAway, .wrongPC, .pcOffline].contains(problem) { hello = nil }
+        if problem == .pcOffline { pcOffline = true }
         // only the paired PC's own "not-paired" removes the pairing; another device at its address does not, nor a late
         // answer to a PC model that is not in use any more (the same PC may be paired again meanwhile)
         if problem.removesPairing, !gone { onUnpaired() }
@@ -386,6 +390,7 @@ final class PCModel {
                 let s = try await service.pcStatus()
                 status = s
                 hello?.level = s.level
+                if s.offline { pcOffline = true }
             } catch let error as APIError where error.problem == .server {
                 // a PC with the first phone link has no status page: the screen shows what it knows
             }

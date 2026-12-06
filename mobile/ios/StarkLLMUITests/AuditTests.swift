@@ -63,8 +63,9 @@ final class AuditTests: XCTestCase {
         field.tap()
         field.typeText("How much do I have to pay?")
         check("home-typing", audit: false)
+        // the send button comes in with the first letter: at the largest text sizes that takes a moment
         let send = app.buttons["arrow.up"]
-        if send.exists { send.tap() }
+        if send.waitForExistence(timeout: 5) { send.tap() }
     }
 
     /// Pictures of Home and a chat after turning the simulator, there and back

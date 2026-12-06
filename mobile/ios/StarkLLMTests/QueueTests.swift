@@ -97,7 +97,7 @@ struct QueueTests {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(chat.lines.isEmpty && chat.input.isEmpty && chat.closes)
         #expect(pc.waiting.map(\.text) == ["How much?"] && pc.info == String(localized: "queue_saved_ios") && pc.notice == nil)
         service.mode = .answer
@@ -118,7 +118,7 @@ struct QueueTests {
             let chat = pc.newChat(in: letters)
             chat.input = "How much?"
             chat.send()
-            await until { !chat.isAnswering }
+            await until { !chat.isAnswering && !chat.settling }
             #expect(pc.notice == why && chat.input == "How much?" && chat.lines.isEmpty && pc.waiting.isEmpty && !chat.closes)
         }
         #expect(L.format("queue_full_ios", QuestionQueue.max).contains(QuestionQueue.max.formatted(.number.grouping(.never))))
@@ -140,7 +140,7 @@ struct QueueTests {
         let chat = pc.newChat(in: letters)
         chat.input = "How much?"
         chat.send()
-        await until { !chat.isAnswering }
+        await until { !chat.isAnswering && !chat.settling }
         #expect(pc.waiting.isEmpty && chat.lines.last?.failed == true && chat.lines.first?.text == "How much?")
     }
 
