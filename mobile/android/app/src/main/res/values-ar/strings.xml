@@ -47,6 +47,8 @@
     <string name="send">إرسال</string>
     <string name="stop">إيقاف</string>
     <string name="thinking">جارٍ قراءة المستندات…</string>
+    <string name="answer_stopped">تم إيقاف الإجابة.</string>
+    <string name="answer_incomplete">هذه الإجابة غير مكتملة: أُغلق StarkLLM أو انتهى الاتصال أثناء كتابتها.</string>
     <string name="answer_failed">انقطعت الإجابة.</string>
     <string name="answer_sent_waiting">تم الإرسال، بانتظار الإجابة…</string>
     <string name="unverified_quotes">لم يجد StarkLLM هذه الكلمات المقتبسة في المستندات. تحقّق منها قبل أن تعتمد عليها:</string>
@@ -124,7 +126,7 @@
     <string name="actions">إجراءات على الكمبيوتر</string>
     <string name="action_backup">نسخ احتياطي الآن</string>
     <string name="action_offline">التحويل إلى وضع دون اتصال بالكامل</string>
-    <string name="action_offline_confirm">يوقف StarkLLM على الكمبيوتر كل اتصال، بما في ذلك الاتصال بهذا الهاتف. لاستخدام الهاتف مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات &gt; الخصوصية والشبكة).</string>
+    <string name="action_offline_confirm">يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الهاتف. لاستخدام الهاتف مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات &gt; الخصوصية والشبكة).</string>
     <string name="action_offline_go">التحويل إلى دون اتصال</string>
     <string name="actions_not_allowed">لبدء نسخ احتياطي أو تحويل StarkLLM إلى وضع دون اتصال من هذا الهاتف، اسمح له بـ «الإدارة» على الكمبيوتر من الإعدادات &gt; الهاتف.</string>
     <string name="paired_pcs">أجهزة الكمبيوتر المقترنة</string>

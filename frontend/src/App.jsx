@@ -1,6 +1,9 @@
 import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import { withInterruptedNotes } from './utils/interrupted';
+import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
+
+
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -43,6 +46,7 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
+import { pagesLeftOut } from './utils/pagesLeftOut';
 import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
@@ -540,7 +544,7 @@ export default function App() {
         const name = d.filename || '';
         return d.status === 'failed'
           ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
-          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
+          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });
@@ -1657,7 +1661,7 @@ export default function App() {
   const handleNewWorkspace = async (nameOverride) => {
     const wsName = typeof nameOverride === 'string' && nameOverride
       ? nameOverride
-      : newWsName.trim() || `Workspace ${workspaces.length + 1}`;
+      : newWsName.trim() || freeWorkspaceName(workspaces);
     setShowWsModal(false);
     setWsLoading(true);
     setWsError(null);
@@ -1994,6 +1998,7 @@ export default function App() {
       {/* Workspace name modal */}
       {showWsModal && (
         <WorkspaceNameModal
+          workspaces={workspaces}
           value={newWsName}
           onChange={setNewWsName}
           onConfirm={() => handleNewWorkspace(newWsName)}
@@ -2112,7 +2117,8 @@ export default function App() {
 }
 
 // ── Workspace Name Modal ──────────────────────────────────────────────
-function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) {
+function WorkspaceNameModal({ workspaces, value, onChange, onConfirm, onCancel, inputRef }) {
+  const same = workspaceNamed(value, workspaces);
   const handleKey = (e) => {
     if (e.key === 'Enter') onConfirm();
     if (e.key === 'Escape') onCancel();
@@ -2130,6 +2136,8 @@ function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) 
         borderRadius: 14,
         padding: '2rem',
         width: 380,
+        maxWidth: 'calc(100vw - 24px)',
+        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
@@ -2157,6 +2165,9 @@ function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) 
             outline: 'none',
           }}
         />
+        <p role="status" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.825rem', lineHeight: 1.5 }} hidden={!same}>
+          {same ? t('There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.', { name: isolate(same.name) }) : ''}
+        </p>
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
           <button
             onClick={onCancel}
