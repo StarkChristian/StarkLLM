@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialWebTask, reduceWebTask, answered, previousWebTask } from '../src/utils/webTask.js';
+import { initialWebTask, reduceWebTask, answered, replying, replied, previousWebTask } from '../src/utils/webTask.js';
 
 const run = (events) => events.reduce(reduceWebTask, initialWebTask());
 
@@ -78,4 +78,26 @@ test('a web task answer loaded with its chat is continued by a follow-up', () =>
   ];
   assert.deepEqual(previousWebTask(loaded), { task: 'Who painted the Mona Lisa?', answer: 'Leonardo da Vinci.' });
   assert.equal(previousWebTask([{ role: 'user', content: 'x' }, { role: 'assistant', content: 'y', sources: { mode: 'none' } }]), null);
+});
+
+// 2.8.0-p1 test laptop: after "Apply this change" for total.ps1 the card vanished and nothing showed that the desktop app
+// waited for the yes in its own dialog.
+test('a yes that is asked again in a dialog of the desktop app: the card waits and says so', () => {
+  const s = run([{ type: 'started' }, { type: 'ask', qid: 'q1', ask: 'edit', text: 'total.ps1', native: true, extra: { diff: '+ b' } }]);
+  assert.equal(s.ask.native, true);
+  const waiting = replying(s, 'q1', { ok: true });
+  assert.equal(waiting.ask.waiting, true, 'not gone while the dialog is open');
+  assert.equal(replied(waiting, 'q1', { error: 'asking' }, s.ask).ask.waiting, true, 'a second click changes nothing');
+  assert.equal(replied(waiting, 'q1', { ok: true }, s.ask).ask, null, 'answered in the dialog');
+  const again = replied(waiting, 'q1', { error: 'busy' }, s.ask);
+  assert.equal(again.ask.qid, 'q1', 'nobody was asked: the question is back');
+  assert.equal(again.ask.waiting, false);
+  assert.equal(replied(waiting, 'q1', { error: 'unknown' }, s.ask).ask, null, 'its task ended meanwhile');
+  // a no, and a question without a dialog, go at once
+  assert.equal(replying(s, 'q1', { ok: false }).ask, null);
+  const plain = run([{ type: 'started' }, { type: 'ask', qid: 'q2', ask: 'edit', text: 'notes.txt' }]);
+  assert.equal(plain.ask.native, undefined);
+  assert.equal(replying(plain, 'q2', { ok: true }).ask, null);
+  // a task that ended does not get its question back
+  assert.equal(replied(reduceWebTask(waiting, { type: 'stopped' }), 'q1', { error: 'busy' }, s.ask).ask, null);
 });
