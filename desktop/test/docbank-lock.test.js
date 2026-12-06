@@ -73,7 +73,7 @@ test('the text Windows shows cannot change the script', async () => {
   // how PowerShell is started: no profile, no window, nothing but the fixed script
   let call = null;
   await powershell(AVAILABLE_SCRIPT, { A: 'b' }, (file, args, opts, cb) => { call = { file, args, opts }; cb(null, 'Available\r\n'); });
-  assert.equal(call.file, 'powershell.exe');
+  assert.match(call.file, /[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe$/i);
   assert.deepEqual(call.args, ['-NoProfile', '-NonInteractive', '-Command', AVAILABLE_SCRIPT]);
   assert.equal(call.opts.windowsHide, true);
   assert.equal(call.opts.env.A, 'b');

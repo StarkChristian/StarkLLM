@@ -9,6 +9,7 @@
 // this PC" only for a "device" ticket, so there the user chooses the protection of the app as the lock instead.
 const crypto = require('crypto');
 const { execFile } = require('child_process');
+const { system32 } = require('./programs');
 
 const TICKET_CONTEXT = 'starkllm-docbank-open';
 const METHODS = ['device', 'none'];
@@ -41,7 +42,7 @@ function powershell(script, extraEnv = {}, run = execFile, timeout = 120000) {
     const env = { ...process.env, ...extraEnv };
     // Without PSModulePath: one inherited from PowerShell 7 stops Windows PowerShell from loading its own modules.
     for (const k of Object.keys(env)) if (k.toLowerCase() === 'psmodulepath') delete env[k];
-    run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout, env }, (err, stdout) => {
+    run(system32('powershell'), ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout, env }, (err, stdout) => {
       if (err) reject(new Error(err.message));
       else resolve(String(stdout).trim());
     });
