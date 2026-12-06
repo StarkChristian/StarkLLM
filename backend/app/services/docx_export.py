@@ -329,13 +329,17 @@ def _paragraph_direction(p, rtl: bool):
         _run_rtl(r)
 
 
-def _set_directions(doc):
-    """Every paragraph and table in the direction of most of its words."""
+RTL_LANGUAGES = ("fa", "ar", "he", "ur")
+
+
+def _set_directions(doc, rtl_letter: bool = False):
+    """Every paragraph and table in the direction of most of its words; rtl_letter: a letter in a right-to-left language
+    stands at the right as a whole, also its lines in Latin letters (a street, a name)."""
     for style in ("Normal",):
         rpr = doc.styles[style].element.get_or_add_rPr()
         rpr.get_or_add_rFonts().set(qn("w:cs"), "Arial")  # Arabic letters; the Latin font of the document has none
     for p in doc.paragraphs:
-        _paragraph_direction(p, is_rtl(p.text))
+        _paragraph_direction(p, rtl_letter or is_rtl(p.text))
     for table in doc.tables:
         rtl = is_rtl(" ".join(c.text for row in table.rows for c in row.cells))
         if rtl:
@@ -394,7 +398,7 @@ def chat_to_docx(title: str, messages: List[Dict], labels: Optional[Dict[str, st
                     if k:
                         p.add_run().add_break()
                     p.add_run(line)
-        _set_directions(doc)
+        _set_directions(doc, (lang or "")[:2] in RTL_LANGUAGES)
         buf = io.BytesIO()
         doc.save(buf)
         return buf.getvalue()
