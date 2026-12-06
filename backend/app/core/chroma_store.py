@@ -82,6 +82,8 @@ def prepare() -> None:
 def open_chroma(path: str):
     """The ChromaDB store in `path` (a store already open in this process is reused, as ChromaDB does)."""
     prepare()
+    from app.core import onnx_quiet
+    onnx_quiet.quiet()
     return chromadb.PersistentClient(path=path, settings=chromadb.config.Settings(anonymized_telemetry=False))
 
 

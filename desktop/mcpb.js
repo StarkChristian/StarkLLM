@@ -3,6 +3,7 @@
 // deflated entries; no ZIP64, no encryption), checks the manifest and builds the server entry. No Electron here.
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const zlib = require('zlib');
 const { guessTier } = require('./connections-core');
 
@@ -125,11 +126,19 @@ function formFromManifest(man) {
   }));
 }
 
+const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+
+function readBundle(file) {
+  if (fs.statSync(file).size > MAX_BUNDLE) throw new Error('the bundle is larger than 256 MB');
+  const buf = fs.readFileSync(file);
+  if (buf.length > MAX_BUNDLE) throw new Error('the bundle is larger than 256 MB');
+  return buf;
+}
+
 // open a bundle: the manifest and the facts the user sees before saying yes
 function inspectBundle(file) {
-  const st = fs.statSync(file);
-  if (st.size > MAX_BUNDLE) throw new Error('the bundle is larger than 256 MB');
-  const zip = readZip(fs.readFileSync(file));
+  const bytes = readBundle(file);
+  const zip = readZip(bytes);
   const mf = zip.extract('manifest.json');
   if (!mf) throw new Error('the bundle has no manifest.json');
   const manifest = parseManifest(mf.toString('utf8'));
@@ -139,11 +148,12 @@ function inspectBundle(file) {
     unpacked += e.size;
   }
   if (unpacked > MAX_UNPACKED) throw new Error('the bundle unpacks to more than 1 GB');
-  return { manifest, fileCount: zip.entries.size, unpackedSize: unpacked, form: formFromManifest(manifest), tiers: manifest.tools.map((t) => ({ name: t.name, tier: guessTier(t.name) })) };
+  return { manifest, sha256: sha256(bytes), fileCount: zip.entries.size, unpackedSize: unpacked, form: formFromManifest(manifest), tiers: manifest.tools.map((t) => ({ name: t.name, tier: guessTier(t.name) })) };
 }
 
-function unpackBundle(file, dest) {
-  const zip = readZip(fs.readFileSync(file));
+// bytes: the bundle as it was shown (readBundle), or a file
+function unpackBundle(bytes, dest) {
+  const zip = readZip(Buffer.isBuffer(bytes) ? bytes : readBundle(bytes));
   fs.mkdirSync(dest, { recursive: true });
   const root = path.resolve(dest);
   for (const e of zip.entries.values()) {
@@ -209,4 +219,4 @@ function bundleServer(man, { dir, values = {}, secretIds = [], paths }) {
   return { command, args: [...pre, ...args], env, secretEnv, cwd: dir };
 }
 
-module.exports = { readZip, parseManifest, inspectBundle, unpackBundle, bundleServer, formFromManifest, substitute, safeRelative, MAX_BUNDLE };
+module.exports = { sha256, readBundle, readZip, parseManifest, inspectBundle, unpackBundle, bundleServer, formFromManifest, substitute, safeRelative, MAX_BUNDLE };

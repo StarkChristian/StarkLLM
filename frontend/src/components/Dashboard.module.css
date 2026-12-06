@@ -116,7 +116,6 @@
   width: 104px;
   height: auto;
   object-fit: contain;
-  opacity: 0.9;
   filter: drop-shadow(0 0 32px var(--accent-glow));
   flex-shrink: 0;
   margin-inline-start: 24px;

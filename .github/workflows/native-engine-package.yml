@@ -100,7 +100,7 @@ jobs:
           r = col.query(query_embeddings=[[0.1, 0.2, 0.3]], n_results=1)
           assert r['ids'][0] == ['1'], r
           from piper import PiperVoice
-          import fitz, faster_whisper, av, pandas, numpy
+          import pypdfium2, faster_whisper, av, pandas, numpy
           print('local database, piper, PDF, voice input and pandas load without the removed parts')
           "@
           & $py -c $code
@@ -127,6 +127,7 @@ jobs:
           npm run build
           Pop-Location
           Copy-Item -Recurse frontend/dist "$env:PKG\ui"
+          Copy-Item LICENSE, NOTICE, THIRD-PARTY.md $env:PKG
           $version = (Select-String -Path backend/app/core/config.py -Pattern 'VERSION: str = "([^"]+)"').Matches[0].Groups[1].Value
           @{ version = $version; commit = "$env:GITHUB_SHA"; python = '3.11.9' } | ConvertTo-Json | Set-Content "$env:PKG\engine.json"
           "VERSION=$version" | Out-File -Append $env:GITHUB_ENV

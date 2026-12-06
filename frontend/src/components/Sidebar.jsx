@@ -15,6 +15,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
 import { pageDirection, textDirection } from '../utils/bidi';
+import BrandLogo from './BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -385,7 +386,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <img src="/logo-f.svg" alt="" className={styles.brandLogo} />
+        <BrandLogo small className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 
@@ -725,7 +726,7 @@ export default function Sidebar({
           <div className={styles.avatar} aria-hidden="true">
             {isLocal ? <Monitor size={14} /> : (username ? username[0].toUpperCase() : '?')}
           </div>
-          <span className={styles.username}>{isLocal ? t('This PC') : (username || t('User'))}</span>
+          <span className={styles.username}>{isLocal ? t('This PC') : (username ? <bdi>{username}</bdi> : t('User'))}</span>
           <SidebarStatusDot token={token} />
         </div>
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>
