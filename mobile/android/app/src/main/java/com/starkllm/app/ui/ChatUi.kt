@@ -286,7 +286,14 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                     Surface(onClick = { vm.openAnswered(a) }, color = Color.Transparent, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             Text(a.question, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${stringResource(R.string.queue_answered)} · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
+                            val how = stringResource(when (a.status) {
+                                "stopped" -> R.string.answer_stopped
+                                "error" -> R.string.answer_failed
+                                "incomplete" -> R.string.answer_incomplete
+                                "generating" -> R.string.answer_sent_waiting
+                                else -> R.string.queue_answered
+                            })
+                            Text("$how · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -709,12 +716,19 @@ private fun Answer(line: ChatLine) {
             } else {
                 SelectionContainer { MarkdownText(line.text) }
             }
-            if (line.waiting) {
-                Text(stringResource(R.string.answer_sent_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp))
-            } else if (line.failed) {
-                Text(stringResource(R.string.answer_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp))
+            // an answer that is not whole does not look like a whole one
+            val note = when {
+                line.waiting -> R.string.answer_sent_waiting
+                line.failed || line.status == "error" -> R.string.answer_failed
+                line.streaming || line.status == null || line.status == "complete" -> null
+                line.status == "generating" -> R.string.answer_sent_waiting
+                line.status == "stopped" -> R.string.answer_stopped
+                line.status == "incomplete" -> R.string.answer_incomplete
+                else -> null        // a state of a later PC: nothing is claimed about it
+            }
+            if (note != null) {
+                Text(stringResource(note), color = if (note == R.string.answer_failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             }
             if (line.sources.documents.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

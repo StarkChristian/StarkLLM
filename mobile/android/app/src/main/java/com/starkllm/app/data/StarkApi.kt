@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -367,6 +366,7 @@ class StarkApi(
                 if (address == WAY_DIRECT && !silent) continue
                 // a read once more on the same address (a connection closed by the PC in between); never a question
                 if (method == "GET") {
+                    c.connectionPool.evictAll()        // there may be more connections the PC closed
                     val reachedAgain = Reached()
                     val again = c.newCall(build(address, method, path, body, reachedAgain))
                     register(again)
@@ -497,6 +497,7 @@ class StarkApi(
      * question went out throws SENT: the question is not sent again.
      */
     suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+        val scope = this
         val calls = Calls()
         // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
         // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
@@ -528,7 +529,9 @@ class StarkApi(
                         chatId
                     }
                 } catch (e: IOException) {
-                    currentCoroutineContext().ensureActive()     // stopped: a CancellationException, not an error
+                    // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
+                    // its children are, so also when the watcher closed the connection before this child was cancelled
+                    scope.ensureActive()
                     // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
                     // and saves the answer on its own, the app fetches it later; never asked a second time
                     throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())

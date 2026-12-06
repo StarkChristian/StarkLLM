@@ -432,3 +432,26 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+/* Light themes (Daylight, Doodle, Flowers): the header, tabs and empty page were drawn for a dark background (white and #a1a1aa text) (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-theme="light"]) .header,
+:global([data-theme="light"]) .tabBar,
+:global([data-theme="doodle"]) .header,
+:global([data-theme="doodle"]) .tabBar,
+:global([data-theme="flowers"]) .header,
+:global([data-theme="flowers"]) .tabBar { background: var(--bg-tertiary); }
+:global([data-theme="light"]) .title,
+:global([data-theme="doodle"]) .title,
+:global([data-theme="flowers"]) .title { color: var(--text-primary); }
+:global([data-theme="light"]) .tabBtn,
+:global([data-theme="light"]) .emptyState,
+:global([data-theme="doodle"]) .tabBtn,
+:global([data-theme="doodle"]) .emptyState,
+:global([data-theme="flowers"]) .tabBtn,
+:global([data-theme="flowers"]) .emptyState { color: var(--text-secondary); }
+:global([data-theme="light"]) .tabBtn:hover,
+:global([data-theme="doodle"]) .tabBtn:hover,
+:global([data-theme="flowers"]) .tabBtn:hover { color: var(--text-primary); background: var(--bg-hover); }
+:global([data-theme="light"]) .activeTab,
+:global([data-theme="doodle"]) .activeTab,
+:global([data-theme="flowers"]) .activeTab { color: var(--accent-bright); }
