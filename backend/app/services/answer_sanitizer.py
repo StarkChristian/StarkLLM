@@ -255,10 +255,11 @@ class AnswerSanitizer:
         # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
         # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
         unit = strip_markers(unit)
-        if without_prompt_names(unit, self.language) == "":
-            unit = "\n" if unit.endswith("\n") else ""
-        else:
-            unit = without_prompt_names(unit, self.language)
+        # a name of the prompt's parts is said as what it means; a unit that names a heading of these instructions is
+        # left for _drop (the model thinks about its instructions, S06b)
+        if not self._names_instructions(unit):
+            named = without_prompt_names(unit, self.language)
+            unit = ("\n" if unit.endswith("\n") else "") if named == "" else named
         at_line_start = self.line_start
         if at_line_start:
             self.line_shown = self.line_cut = self.skip_line = False
