@@ -163,11 +163,21 @@ final class AuditTests: XCTestCase {
         guard audit, ProcessInfo.processInfo.environment["AUDIT"] == "1" else { return }
         do {
             try app.performAccessibilityAudit { issue in
-                self.found.append("\(name) | \(issue.compactDescription) | \(issue.detailedDescription.replacingOccurrences(of: "\n", with: " ")) | \(issue.element?.elementType.rawValue ?? 0) '\(issue.element?.label ?? "")' \(issue.element.map { "\($0.frame)" } ?? "")")
+                // text that the audit scrolled partly behind the glass of a system bar (or off the screen) reads as faded
+                // there: that is where it is passing, not its colours. Listed apart, so the real contrast faults stand out.
+                let behind = issue.auditType == .contrast && issue.element.map { self.behindABar($0.frame) } == true
+                self.found.append("\(name) | \(issue.compactDescription)\(behind ? " (behind a bar)" : "") | \(issue.detailedDescription.replacingOccurrences(of: "\n", with: " ")) | \(issue.element?.elementType.rawValue ?? 0) '\(issue.element?.label ?? "")' \(issue.element.map { "\($0.frame)" } ?? "")")
                 return ProcessInfo.processInfo.environment["AUDIT_KEEP"] != "1"      // 1: Xcode keeps a picture of the element
             }
         } catch {
             found.append("\(name) | audit error \(error)")
         }
+    }
+
+    /// a frame that reaches under the navigation bar or the tab bar, or past the edge of the screen
+    private func behindABar(_ frame: CGRect) -> Bool {
+        let screen = app.windows.firstMatch.frame
+        if !screen.contains(frame) { return true }
+        return [app.navigationBars.firstMatch, app.tabBars.firstMatch].contains { $0.exists && $0.frame.intersects(frame) }
     }
 }
