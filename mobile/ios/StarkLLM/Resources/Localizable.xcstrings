@@ -3333,6 +3333,71 @@
         }
       }
     },
+    "connection_pc_offline_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دون اتصال بالكامل على الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem PC vollständig offline"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fully offline on the PC"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalmente sin conexión en el PC"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏روی رایانه کاملاً آفلاین"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entièrement hors ligne sur le PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completamente offline sul PC"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC は完全オフライン"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar tamamen çevrimdışı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑处于完全离线状态"
+          }
+        }
+      }
+    },
     "copied": {
       "extractionState": "manual",
       "localizations": {
@@ -9132,6 +9197,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在连接…"
+          }
+        }
+      }
+    },
+    "pc_offline_detail_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لا يتصل الكمبيوتر بالإنترنت ولا يقبل هذا الجهاز. تنتظر أسئلتك هنا حتى يُعاد إلى «متصل» على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC stellt keine Verbindung zum Internet her und nimmt dieses Gerät nicht an. Ihre Fragen warten hier, bis er auf dem PC wieder auf „Verbunden“ steht (Einstellungen > Datenschutz & Netzwerk)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC makes no connection to the internet and does not accept this device. Your questions wait here until it is switched back to Connected on the PC (Settings > Privacy & network)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El PC no se conecta a internet y no acepta este dispositivo. Sus preguntas esperan aquí hasta que vuelva a «Conectado» en el PC (Ajustes > Privacidad y red)."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه به اینترنت وصل نمی‌شود و این دستگاه را نمی‌پذیرد. پرسش‌های شما همین‌جا می‌مانند تا روی رایانه دوباره «متصل» شود (تنظیمات > حریم خصوصی و شبکه)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PC ne se connecte pas à internet et n'accepte pas cet appareil. Vos questions attendent ici jusqu'à ce qu'il repasse sur « Connecté » sur le PC (Paramètres > Confidentialité et réseau)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il PC non si collega a internet e non accetta questo dispositivo. Le vostre domande aspettano qui finché sul PC non torna su «Connesso» (Impostazioni > Privacy e rete)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC はインターネットに接続せず、このデバイスを受け付けません。PC で「接続」に戻すまで、質問はここで待ちます (設定 > プライバシーとネットワーク)。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar internete bağlanmıyor ve bu cihazı kabul etmiyor. Sorularınız, bilgisayarda yeniden \"Bağlı\" konumuna getirilene kadar burada bekler (Ayarlar > Gizlilik ve ağ)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私与网络）。"
           }
         }
       }

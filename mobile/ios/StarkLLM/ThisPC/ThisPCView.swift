@@ -24,6 +24,14 @@ struct ThisPCView: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+                // the privacy switch on the PC is not on "Connected": said plainly, not only as a passing notice
+                if pc.pcOffline {
+                    Label {
+                        Text("pc_offline_detail_ios").fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "wifi.slash").foregroundStyle(Brand.violet)
+                    }
+                }
             }
             Section {
                 row("ai_model", Self.model(pc.engine, loading: pc.busy), image: "cpu")
@@ -33,16 +41,8 @@ struct ThisPCView: View {
                 }
                 row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
             }
-            Section {
-                if pc.canManage {
-                    action("action_backup", name: "backup-now", image: "externaldrive.badge.checkmark") { confirmed("backup-now") }
-                    action("action_offline", name: "go-offline", image: "wifi.slash") { confirmOffline = true }
-                }
-            } header: {
-                QuietText("actions")
-            } footer: {
-                if !pc.canManage { QuietText("actions_not_allowed_ios") }
-            }
+            // nothing reaches a PC that is fully offline: no actions offered
+            if !pc.pcOffline { actions }
             Section(quiet: "paired_pcs") {
                 ForEach(pcs) { p in
                     Button { if p.id != pc.pc.id { select(p) } } label: {
@@ -69,7 +69,12 @@ struct ThisPCView: View {
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
         .modifier(TitleSize())
-        .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
+        .safeAreaInset(edge: .bottom) {
+            // the offline row above says it already
+            if !(pc.pcOffline && pc.notice == PairingModel.text(for: .pcOffline)) {
+                NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8)
+            }
+        }
         .onAppear { Task { await pc.refreshPC() } }
         .alert("action_offline", isPresented: $confirmOffline) {
             Button("action_offline_go", role: .destructive) { confirmed("go-offline") }
@@ -85,6 +90,19 @@ struct ThisPCView: View {
     }
 
     /// Face ID, Touch ID or the passcode first
+    private var actions: some View {
+        Section {
+            if pc.canManage {
+                action("action_backup", name: "backup-now", image: "externaldrive.badge.checkmark") { confirmed("backup-now") }
+                action("action_offline", name: "go-offline", image: "wifi.slash") { confirmOffline = true }
+            }
+        } header: {
+            QuietText("actions")
+        } footer: {
+            if !pc.canManage { QuietText("actions_not_allowed_ios") }
+        }
+    }
+
     private func confirmed(_ name: String) {
         Task { await pc.runAction(name, check: check) }
     }

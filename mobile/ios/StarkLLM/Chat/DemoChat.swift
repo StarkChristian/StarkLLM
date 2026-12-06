@@ -51,6 +51,8 @@ struct DemoChatService: ChatService {
     }
     func inboxCount() async throws -> Int { 3 }
     func pcStatus() async throws -> PCStatus {
+        // `-StarkDemoPCOffline YES`: the privacy switch on the PC is not on "Connected"
+        if UserDefaults.standard.bool(forKey: "StarkDemoPCOffline") { throw APIError(.pcOffline) }
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
         {"version":"2.7.0","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
