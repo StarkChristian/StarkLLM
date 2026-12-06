@@ -1070,6 +1070,18 @@ def export_docx(req: ExportDocxRequest, current_user: models.User = Depends(get_
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
+def _fit_to_window(messages: list, model_name: str, req, options: dict) -> list:
+    """The chat history made to fit the model's context window (services/context_budget.py): the system prompt is
+    never cut; old bulky messages are shortened first, then the oldest left out. On any error: unchanged."""
+    from app.services import context_budget
+    try:
+        window = options.get("num_ctx") or context_budget.window_for(model_name, req.provider or "ollama", req.base_url)
+        return context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"))
+    except Exception as e:
+        logger.warning(f"Chat context budget skipped: {e}")
+        return messages
+
+
 def _ollama_show(model: str) -> dict:
     """Ollama's information about an installed model (its capabilities: "vision", "tools", ...)."""
     r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json={"model": model}, timeout=15)
@@ -2135,12 +2147,12 @@ LANGUAGE & WRITING QUALITY
             f"File list: {ws_doc_total} total file(s)"
         )
 
-        # ---- Assemble message history (last 20 messages)
+        # ---- Assemble message history: the newest messages; context_budget makes them fit the model's window below
         history = (
             db.query(models.Message)
             .filter(models.Message.chat_id == chat_obj.id)
             .order_by(models.Message.created_at.desc())
-            .limit(20)
+            .limit(settings.CHAT_HISTORY_MAX_MESSAGES)
             .all()
         )
         history.reverse()
@@ -2156,7 +2168,7 @@ LANGUAGE & WRITING QUALITY
         # (2.8) only *suggestions* from the user's own messages: the user accepts or dismisses them in the memory panel
         if not req.compare and total_messages % 5 == 0 and total_messages > 0:
             background_tasks.add_task(memory_service.suggest_from_conversation,
-                                      [(msg.role, msg.content) for msg in history],
+                                      [(msg.role, msg.content) for msg in history[-20:]],
                                       household.memory_scope(ws, current_user.id), chat_obj.id)
 
         # what the answer must never repeat: the instructions, without the documents, web results, memory and dates
@@ -2233,6 +2245,7 @@ LANGUAGE & WRITING QUALITY
         if req.max_tokens is not None:
             options["num_predict"] = req.max_tokens
             
+        messages = _fit_to_window(messages, model_name, req, options)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
