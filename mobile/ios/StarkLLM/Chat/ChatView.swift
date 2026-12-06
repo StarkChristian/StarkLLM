@@ -100,7 +100,7 @@ private struct QuestionView: View {
     }
 }
 
-private struct AnswerView: View {
+struct AnswerView: View {
     let line: ChatLine
     @State private var copied = false
 
@@ -161,7 +161,13 @@ private struct AnswerView: View {
         case .vision: String(localized: "src_vision")
         case nil: nil
         }
-        let detail = [place, how].compactMap { $0 }.joined(separator: ", ")
+        // the language's own list separator (the Arabic comma in Arabic and Persian)
+        let detail = switch (place, how) {
+        case let (place?, how?): L.format("src_detail", place, how)
+        case let (place?, nil): place
+        case let (nil, how?): how
+        case (nil, nil): ""
+        }
         return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
     }
 }
