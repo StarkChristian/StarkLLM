@@ -2232,5 +2232,7 @@
   "Use {model}": "{model} modelini kullan",
   "Continue yourself in the window": "Pencerede kendiniz devam edin",
   "Retry with {model}": "{model} ile yeniden dene",
-  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "{address} adresi engellendi: StarkLLM'in tarayıcısı bu bilgisayarın adreslerini açmaz ve sohbette verilen bir yanıt buna izin veremez. Bu bilgisayardaki bir araca Ayarlar › {page} › “{section}” bölümünden izin verebilirsiniz. Ardından görevi yeniden başlatın ve adresi belirtin."
+  "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "{address} adresi engellendi: StarkLLM'in tarayıcısı bu bilgisayarın adreslerini açmaz ve sohbette verilen bir yanıt buna izin veremez. Bu bilgisayardaki bir araca Ayarlar › {page} › “{section}” bölümünden izin verebilirsiniz. Ardından görevi yeniden başlatın ve adresi belirtin.",
+  "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "StarkLLM tamamen çevrimdışıyken internetten web sayfası, video ve depo okuma kapalıdır. Notlar ve dosyalar her zamanki gibi çalışır.",
+  "Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.": "StarkLLM tamamen çevrimdışıyken model indirme kapalıdır. Bu PC'de zaten bulunan modeller kullanılabilir."
 }
