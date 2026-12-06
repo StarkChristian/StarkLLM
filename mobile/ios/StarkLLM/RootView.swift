@@ -25,53 +25,7 @@ struct RootView: View {
     }
 
     var body: some View {
-        TabView(selection: $tab) {
-            Group {
-                if let pc {
-                    HomeView(pc: pc, onDeadlines: { tab = .deadlines }).id(ObjectIdentifier(pc))
-                } else {
-                    NavigationStack { PairIntroView(store: store, onPaired: connect) }
-                }
-            }
-                .tabItem { Label("nav_home", systemImage: "house") }
-                .tag(Tab.home)
-            NavigationStack {
-                if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
-            }
-                .tabItem { Label("nav_deadlines", systemImage: "calendar") }
-                .tag(Tab.deadlines)
-            NavigationStack {
-                if let pc {
-                    ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) })
-                        .id(ObjectIdentifier(pc))
-                } else {
-                    Placeholder(title: "nav_this_pc")
-                }
-            }
-                .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
-                .tag(Tab.pc)
-            NavigationStack { SettingsView(lock: lock, reminders: reminders, onCalendar: {
-                if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
-            }) }
-                .tabItem { Label("nav_settings", systemImage: "gearshape") }
-                .tag(Tab.settings)
-        }
-        // the first frame, before the lock's own window is there
-        .overlay { if lock.locked { Color(.systemBackground).ignoresSafeArea() } }
-        .background(LockWindow(lock: lock))
-        .onAppear {
-            if pc == nil { connect() }
-            lock.onSwitch = { on in
-                if on {
-                    widget.lock()
-                    reminders.hideShown()
-                } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
-            }
-        }
-        // VoiceOver does not notice a card that appears
-        .onChange(of: pc?.notice) { _, text in Self.announce(text) }
-        .onChange(of: pc?.info) { _, text in Self.announce(text) }
-        .onChange(of: pc?.upload?.announcement) { _, text in Self.announce(text) }
+        shell
         // a tap on the widget
         .onOpenURL { if $0 == WidgetData.openDeadlines, pc != nil { tab = .deadlines } }
         .onChange(of: scenePhase) { _, phase in
@@ -89,6 +43,77 @@ struct RootView: View {
         .alert(unpairedNotice ?? "", isPresented: Binding(get: { unpairedNotice != nil }, set: { if !$0 { unpairedNotice = nil } })) {
             Button("close") {}
         }
+    }
+
+    // The body in parts: as one expression it took the compiler of the CI runner too long
+
+    /// the tabs with the lock and what VoiceOver is told
+    private var shell: some View {
+        tabs
+        // the first frame, before the lock's own window is there
+        .overlay { if lock.locked { Color(.systemBackground).ignoresSafeArea() } }
+        .background(LockWindow(lock: lock))
+        .onAppear {
+            if pc == nil { connect() }
+            lock.onSwitch = { on in
+                if on {
+                    widget.lock()
+                    reminders.hideShown()
+                } else if let deadlines = pc?.deadlines { widget.update(deadlines, locked: false) }
+            }
+        }
+        // VoiceOver does not notice a card that appears
+        .onChange(of: pc?.notice) { _, text in Self.announce(text) }
+        .onChange(of: pc?.info) { _, text in Self.announce(text) }
+        .onChange(of: pc?.upload?.announcement) { _, text in Self.announce(text) }
+    }
+
+    private var tabs: some View {
+        TabView(selection: $tab) {
+            homeTab
+                .tabItem { Label("nav_home", systemImage: "house") }
+                .tag(Tab.home)
+            deadlinesTab
+                .tabItem { Label("nav_deadlines", systemImage: "calendar") }
+                .tag(Tab.deadlines)
+            pcTab
+                .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
+                .tag(Tab.pc)
+            settingsTab
+                .tabItem { Label("nav_settings", systemImage: "gearshape") }
+                .tag(Tab.settings)
+        }
+    }
+
+    @ViewBuilder private var homeTab: some View {
+        if let pc {
+            HomeView(pc: pc, onDeadlines: { tab = .deadlines }).id(ObjectIdentifier(pc))
+        } else {
+            NavigationStack { PairIntroView(store: store, onPaired: connect) }
+        }
+    }
+
+    private var deadlinesTab: some View {
+        NavigationStack {
+            if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
+        }
+    }
+
+    private var pcTab: some View {
+        NavigationStack {
+            if let pc {
+                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) })
+                    .id(ObjectIdentifier(pc))
+            } else {
+                Placeholder(title: "nav_this_pc")
+            }
+        }
+    }
+
+    private var settingsTab: some View {
+        NavigationStack { SettingsView(lock: lock, reminders: reminders, onCalendar: {
+            if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
+        }) }
     }
 
     private static func announce(_ text: String?) {
