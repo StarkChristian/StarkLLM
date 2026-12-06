@@ -50,7 +50,8 @@ def test_written_months_and_english_letters():
 
 def test_dates_without_anything_to_do_are_left_out():
     assert find_dates("Sie wohnen seit dem 01.04.2019 in München. Datum: 02.11.2026") == []
-    assert find_dates("Fällig am 31.02.2026") == []  # no such day
+    # no such day: neither a date nor dropped without a trace, the user is asked (tests/test_wrong_dates.py)
+    assert [(f.ambiguous, f.impossible) for f in find_dates("Fällig am 31.02.2026")] == [(True, True)]
     assert find_dates("Telefon 089 12.34.5678") == []
 
 

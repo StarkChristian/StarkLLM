@@ -1,5 +1,6 @@
 package com.starkllm.app.ui
 
+import com.starkllm.app.data.Problem
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -43,6 +44,8 @@ object Photos {
 
     fun newFile(context: Context): File = File(dir(context).apply { mkdirs() }, name(context))
 
+    fun noRoom(context: Context): Boolean = context.cacheDir.usableSpace < 16L * 1024 * 1024
+
     /** At a fresh start of the app: photos left over (the app was ended while one was taken or sent) */
     fun clear(context: Context) {
         dir(context).listFiles()?.forEach { it.delete() }
@@ -75,14 +78,20 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             }
         }
     }
-    val start = rememberUpdatedState<() -> Unit> {
+    val start = rememberUpdatedState<() -> Unit> start@{
+        // without room for the picture the camera app would come back with nothing, and nothing would be said
+        if (Photos.noRoom(context)) {
+            vm.show(Problem.NO_SPACE)
+            return@start
+        }
         val file = Photos.newFile(context)
         path = file.absolutePath
         try {
             take.launch(FileProvider.getUriForFile(context, Photos.authority(context), file))
         } catch (e: Exception) {
-            file.delete()       // no camera app on the phone
+            file.delete()       // no camera app on the phone, or the device does not let it be used
             path = null
+            vm.say(R.string.camera_unavailable)
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->

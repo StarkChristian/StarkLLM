@@ -459,67 +459,67 @@
       }
     },
     "action_offline_confirm_ios": {
-      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏يوقف StarkLLM على الكمبيوتر كل اتصال، بما في ذلك الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+            "value": "‏يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC beendet jede Verbindung, auch zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz & Netzwerk)."
+            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz & Netzwerk)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC stops every connection, also to this device. To use the device again, switch it back on the PC (Settings > Privacy & network)."
+            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings > Privacy & network)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM en el PC corta toda conexión, también con este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y red)."
+            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y red)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه همهٔ اتصال‌ها را قطع می‌کند، از جمله اتصال به همین دستگاه. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و شبکه)."
+            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و شبکه)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC coupe toute connexion, y compris avec cet appareil. Pour réutiliser l’appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC interrompe ogni connessione, anche con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e rete)."
+            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e rete)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC の StarkLLM は、このデバイスへの接続も含め、すべての接続を停止します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーとネットワーク)。"
+            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーとネットワーク)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM bu cihaz dahil her bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve ağ)."
+            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve ağ)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑上的 StarkLLM 会停止所有连接，包括与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私与网络）。"
+            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私与网络）。"
           }
         }
       }
@@ -561,7 +561,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC n’est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "Le PC n'est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
@@ -1111,6 +1111,138 @@
         }
       }
     },
+    "answer_stopped": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تم الإيقاف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angehalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Detenida"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏متوقف شد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêtée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Interrotta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "停止しました"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durduruldu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已停止"
+          }
+        }
+      }
+    },
+    "answer_writing": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏ما زال الكمبيوتر يكتب هذه الإجابة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC schreibt diese Antwort noch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC is still writing this answer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El PC todavía está escribiendo esta respuesta."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه هنوز در حال نوشتن این پاسخ است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est encore en train d’écrire cette réponse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC sta ancora scrivendo questa risposta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PCはまだこの回答を作成しています。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu yanıtı hâlâ yazıyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑仍在撰写此回答。"
+          }
+        }
+      }
+    },
     "app_lock": {
       "extractionState": "manual",
       "localizations": {
@@ -1213,13 +1345,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Demander Face ID, Touch ID ou le code à l’ouverture de l’app. Le contenu est masqué dans le sélecteur d’apps."
+            "value": "Demander Face ID, Touch ID ou le code à l'ouverture de l'app. Le contenu est masqué dans le sélecteur d'apps."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Chiedere Face ID, Touch ID o il codice all’apertura dell’app. Il contenuto è nascosto nel selettore delle app."
+            "value": "Chiedere Face ID, Touch ID o il codice all'apertura dell'app. Il contenuto è nascosto nel selettore delle app."
           }
         },
         "ja": {
@@ -1279,7 +1411,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Définissez d’abord un code sur cet appareil."
+            "value": "Définissez d'abord un code sur cet appareil."
           }
         },
         "it": {
@@ -3918,67 +4050,395 @@
         }
       }
     },
-    "dictation_empty": {
+    "dictation_change_to": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث."
+            "value": "Change to %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es wurde nichts verstanden. Halten Sie die Taste, während Sie sprechen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing was understood. Hold the button while you speak."
+            "value": "Ändern zu: %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se entendió nada. Mantenga pulsado el botón mientras habla."
+            "value": "Cambiar a: %1$@"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏چیزی فهمیده نشد. هنگام صحبت دکمه را نگه دارید."
+            "value": "‏تغییر به: %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n'a été compris. Maintenez le bouton pendant que vous parlez."
+            "value": "Changer pour : %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato capito nulla. Tenete premuto il pulsante mentre parlate."
+            "value": "Cambia in: %1$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "何も聞き取れませんでした。話している間、ボタンを押したままにしてください。"
+            "value": "%1$@に変更"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun."
+            "value": "Şuna değiştir: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏غيّر إلى: %1$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有听清。请在说话时按住按钮。"
+            "value": "改为%1$@"
+          }
+        }
+      }
+    },
+    "dictation_empty_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يُفهم أي شيء. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde nichts verstanden. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was understood. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se entendió nada. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏چیزی فهمیده نشد. لطفاً دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien n'a été compris. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non è stato capito nulla. Riprovate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "何も聞き取れませんでした。もう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hiçbir şey anlaşılmadı. Lütfen yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "没有听清。请重试。"
+          }
+        }
+      }
+    },
+    "dictation_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC no longer has the recording. Please dictate again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC hat die Aufnahme nicht mehr. Bitte diktieren Sie noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El PC ya no tiene la grabación. Dicte de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صدای ضبط‌شده دیگر روی رایانه نیست. لطفاً دوباره دیکته کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PC n'a plus l'enregistrement. Veuillez dicter à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il PC non ha più la registrazione. Dettate di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC に録音が残っていません。もう一度音声入力してください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt artık bilgisayarda değil. Lütfen yeniden dikte edin."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم يعد التسجيل موجودًا على الكمبيوتر. يُرجى الإملاء من جديد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上已没有这段录音。请重新听写。"
+          }
+        }
+      }
+    },
+    "dictation_keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏بماند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このまま"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalsın"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إبقاء"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留"
+          }
+        }
+      }
+    },
+    "dictation_start_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏بدء الإملاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktieren beginnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start dictation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Empezar a dictar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏شروع دیکته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Commencer la dictée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Iniziare la dettatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声入力を開始"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dikteyi başlat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "开始听写"
+          }
+        }
+      }
+    },
+    "dictation_stop_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جارٍ التسجيل. إنهاء الإملاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme läuft. Diktieren beenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording. End dictation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grabando. Terminar el dictado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏در حال ضبط. پایان دیکته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrement en cours. Terminer la dictée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Registrazione in corso. Terminare la dettatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "録音中。音声入力を終了"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaydediliyor. Dikteyi bitir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在录音。结束听写"
           }
         }
       }
@@ -4045,6 +4505,136 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "现在无法使用麦克风，例如因为正在通话。"
+          }
+        }
+      }
+    },
+    "dictation_unclear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recording could not be understood. Please try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme war nicht zu verstehen. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo entender la grabación. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صدای ضبط‌شده قابل فهم نبود. لطفاً دوباره امتحان کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'enregistrement n'a pas pu être compris. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile capire la registrazione. Riprovate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "録音を聞き取れませんでした。もう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt anlaşılamadı. Lütfen yeniden deneyin."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تعذّر فهم التسجيل. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法听清录音。请再试一次。"
+          }
+        }
+      }
+    },
+    "dictation_written_as": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written down as %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgeschrieben als %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrito como %1$@."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏به این زبان نوشته شد: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcrit en tant que : %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascritto come %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@として書き起こしました。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu dilde yazıldı: %1$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏كُتب على أنه: %1$@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已按%1$@转写。"
           }
         }
       }
@@ -4151,7 +4741,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
+            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l'utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
           }
         },
         "it": {
@@ -4414,7 +5004,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Associez l’appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
+            "value": "Associez l'appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
           }
         },
         "it": {
@@ -4432,7 +5022,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin."
+            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi'da eşleyin."
           }
         },
         "zh-Hans": {
@@ -4480,7 +5070,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l’appareil pour le moment."
+            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l'appareil pour le moment."
           }
         },
         "it": {
@@ -4743,7 +5333,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l’appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
+            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l'appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
           }
         },
         "it": {
@@ -4761,7 +5351,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
+            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
@@ -4809,7 +5399,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l’appareil et le PC sont-ils sur le même Wi-Fi ?"
+            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et le PC sont-ils sur le même Wi-Fi ?"
           }
         },
         "it": {
@@ -8256,7 +8846,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scannez le code avec cet appareil. L’appareil et le PC doivent être sur le même Wi-Fi."
+            "value": "Scannez le code avec cet appareil. L'appareil et le PC doivent être sur le même Wi-Fi."
           }
         },
         "it": {
@@ -8648,7 +9238,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "La dictée a besoin du microphone. Vous pouvez l’autoriser dans les réglages."
+            "value": "La dictée a besoin du microphone. Vous pouvez l'autoriser dans les réglages."
           }
         },
         "it": {
@@ -8666,7 +9256,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dikte için mikrofon gerekir. Ayarlar’dan izin verebilirsiniz."
+            "value": "Dikte için mikrofon gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -8714,7 +9304,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Les rappels ont besoin de l’autorisation d’afficher des notifications. Vous pouvez l’accorder dans les réglages."
+            "value": "Les rappels ont besoin de l'autorisation d'afficher des notifications. Vous pouvez l'accorder dans les réglages."
           }
         },
         "it": {
@@ -8732,7 +9322,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar’dan izin verebilirsiniz."
+            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -10409,7 +10999,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l’appareil est verrouillé. Aucun service cloud."
+            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun service cloud."
           }
         },
         "it": {
@@ -10735,7 +11325,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC n’a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l’appareil pendant que votre compte est connecté sur le PC."
+            "value": "StarkLLM sur le PC n'a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l'appareil pendant que votre compte est connecté sur le PC."
           }
         },
         "it": {
@@ -10753,7 +11343,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM’de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
+            "value": "Bilgisayardaki StarkLLM'de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM'i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
           }
         },
         "zh-Hans": {
@@ -10891,6 +11481,72 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "位于 %1$@"
+          }
+        }
+      }
+    },
+    "src_detail": {
+      "comment": "A source's place and how it was read, as a list: \"Page 2, read from the image\". The list separator of the language.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%1$@، %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%1$@، %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，%2$@"
           }
         }
       }
@@ -12888,7 +13544,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC l’a lu. Vous pouvez maintenant poser des questions à ce sujet."
+            "value": "Le PC l'a lu. Vous pouvez maintenant poser des questions à ce sujet."
           }
         },
         "it": {
@@ -12954,7 +13610,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ce fichier dépasse 100 Mo ; le PC ne l’accepte pas."
+            "value": "Ce fichier dépasse 100 Mo ; le PC ne l'accepte pas."
           }
         },
         "it": {
@@ -12972,7 +13628,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu dosya 100 MB’tan büyük; bilgisayar kabul etmiyor."
+            "value": "Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor."
           }
         },
         "zh-Hans": {

@@ -61,6 +61,9 @@ final class PCModel {
     private let onUnpaired: () -> Void
     private let queue: QuestionQueue?
     private let retryEvery: Duration
+    /// how often an answer the PC goes on writing is read, and when that is given up (docs/phone-answer-api.md, 4)
+    let pollEvery: Duration
+    let pollLimit: Duration
     private var retry: Task<Void, Never>?
     private var active = true
     private var gone = false
@@ -69,10 +72,13 @@ final class PCModel {
     var networkWatch: NetworkWatch?
 
     init(pc: PairedPC, service: ChatService, prefs: UserDefaults = .standard, queue: QuestionQueue? = nil,
-         retryEvery: Duration = .seconds(30), onUnpaired: @escaping () -> Void = {}) {
+         retryEvery: Duration = .seconds(30), pollEvery: Duration = .seconds(2), pollLimit: Duration = .seconds(120),
+         onUnpaired: @escaping () -> Void = {}) {
         self.pc = pc
         self.queue = queue
         self.retryEvery = retryEvery
+        self.pollEvery = pollEvery
+        self.pollLimit = pollLimit
         self.service = service
         self.prefs = prefs
         self.onUnpaired = onUnpaired
@@ -134,7 +140,7 @@ final class PCModel {
         gone = true
         retry?.cancel()
         queue?.removePC(pc.id)
-        answering?.stop()
+        answering?.abandon()
         upload?.cancel()
         for name in ["workspace", "model", "kb"] { prefs.removeObject(forKey: key(name)) }
     }
@@ -306,6 +312,9 @@ final class PCModel {
             guard active, !gone, answering == nil, queueSending == nil else { break }
             // cancelled meanwhile (the list is the one from the start)
             guard queue.forPC(pc.id).contains(where: { $0.id == q.id }) else { continue }
+            // a new question in a chat would stop the answer the PC is still writing there
+            if let chat = q.chatID, let s = try? await service.session(chatID: chat), s.generating { break }
+            guard active, !gone, answering == nil, queueSending == nil else { break }
             // written down first: if the app ends while it is being sent, it is not sent a second time
             guard queue.setSending(q.id, true) else { break }
             queueSending = q.id
@@ -315,11 +324,11 @@ final class PCModel {
                 let request = ChatRequest(workspaceID: q.workspaceID, chatID: q.chatID, message: q.text, language: q.language,
                                           model: q.model, useKnowledgeBase: q.useKnowledgeBase)
                 let id = try await service.ask(request, onChat: { reached.set($0) }, onText: { _ in })
-                await arrived(q, chatID: id)
+                await arrived(q, chatID: id, complete: true)
             } catch {
                 let problem = error as? APIError
                 if let id = reached.value, id > 0 {
-                    await arrived(q, chatID: id)      // the PC has the question; its chat shows how far the answer came
+                    await arrived(q, chatID: id, complete: false)      // the PC has the question and goes on writing
                 } else if let problem, problem.staysWaiting {
                     _ = queue.setSending(q.id, false)
                     if problem.problem != .notReady { hello = nil }
@@ -338,13 +347,27 @@ final class PCModel {
         waitForPC()
     }
 
-    private func arrived(_ q: QueuedQuestion, chatID: Int) async {
+    private func arrived(_ q: QueuedQuestion, chatID: Int, complete: Bool) async {
         guard !gone else { return }
         queue?.remove(q.id)
         let ws = workspaces?.first { $0.id == q.workspaceID } ?? Workspace(id: q.workspaceID, name: q.workspaceName)
-        answered.append(Answered(id: q.id, workspace: ws, chatID: chatID, question: q.text))
+        answered.append(Answered(id: q.id, workspace: ws, chatID: chatID, question: q.text, writing: !complete))
+        if !complete { Task { await followUp(q.id, chatID: chatID) } }
         if let shownChat, shownChat.chatID == chatID { await shownChat.reload() }
         await loadRecent()
+    }
+
+    /// the PC goes on writing the answer to a waiting question: Home says so until it is done
+    private func followUp(_ id: String, chatID: Int) async {
+        var waited = Duration.zero
+        while waited < pollLimit, !gone, answered.contains(where: { $0.id == id }) {
+            if active, let s = try? await service.session(chatID: chatID), !s.generating {
+                if let i = answered.firstIndex(where: { $0.id == id }) { answered[i].writing = false }
+                return
+            }
+            try? await Task.sleep(for: pollEvery)
+            if active { waited += pollEvery }
+        }
     }
 
     /// the chat's id as soon as the PC answered

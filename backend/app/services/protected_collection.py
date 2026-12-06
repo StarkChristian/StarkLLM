@@ -8,7 +8,9 @@ like a normal collection and never sees the difference. What stays readable in t
   docs/encryption-design.md ("what is not protected");
 * the metadata (file name, page, chunk number, source path): filters and citations need it.
 """
-from app.core import chroma_store
+import numpy as np
+
+from app.core import chroma_clean, chroma_store
 from app.core.config import settings
 from app.core.protection import protection
 
@@ -56,10 +58,22 @@ class ProtectedCollection:
         return self._write("add", ids, embeddings, metadatas, documents, kwargs)
 
     def upsert(self, ids, embeddings=None, metadatas=None, documents=None, **kwargs):
+        if self._inner.get(ids=ids, include=[], limit=1).get("ids"):
+            self._note_deleted()                            # it replaces text
         return self._write("upsert", ids, embeddings, metadatas, documents, kwargs)
 
     def update(self, ids, embeddings=None, metadatas=None, documents=None, **kwargs):
+        self._note_deleted()                                # replaced text, or a replaced file name
         return self._write("update", ids, embeddings, metadatas, documents, kwargs)
+
+    def delete(self, *args, **kwargs):
+        self._note_deleted()
+        return self._inner.delete(*args, **kwargs)
+
+    @staticmethod
+    def _note_deleted():
+        """ChromaDB leaves deleted and replaced text in its files; the next start removes it (chroma_clean.py)."""
+        chroma_clean.note_deleted(settings.CHROMA_PERSIST_DIRECTORY)
 
     def get(self, *args, **kwargs):
         result = self._inner.get(*args, **kwargs)
@@ -68,10 +82,85 @@ class ProtectedCollection:
         return result
 
     def query(self, *args, **kwargs):
-        result = self._inner.query(*args, **kwargs)
+        result = search(self._inner, *args, **kwargs)
         if result and result.get("documents") is not None:
             result["documents"] = open_documents(result["documents"])
         return result
+
+
+# --- Finding every passage ------------------------------------------------------------------------------------------
+#
+# ChromaDB searches a graph (HNSW). A search only follows links, so a passage no link leads to is not found. An index
+# with fewer than 1000 passages is built anew at every start, by several threads, so it comes out differently each time;
+# passages that were replaced, or that repeat, lose links. Comparing with every vector is exact and, for an index this
+# small, quick: about 35 ms for 1000 passages of 768 numbers. Above it the graph is searched wider.
+EXACT_MOST = 1000
+WIDTH = 400                     # passages the graph search keeps in view (ChromaDB: 100)
+DEFAULT_INCLUDE = ("metadatas", "documents", "distances")
+
+
+def search(inner, query_embeddings=None, n_results=10, where=None, where_document=None, include=DEFAULT_INCLUDE, **other):
+    """inner.query() that does not leave out passages. What it returns has the same shape."""
+    def plain(**change):
+        return inner.query(**{**dict(query_embeddings=query_embeddings, n_results=n_results, where=where,
+                                     where_document=where_document, include=list(include)), **change, **other})
+
+    if other or query_embeddings is None or len(query_embeddings) == 0 or n_results < 1 or _space(inner) != "l2":
+        return plain()
+    queries = np.asarray(query_embeddings, dtype=np.float32)
+    if queries.ndim != 2:
+        return plain()
+    total = inner.count()
+    if not total:
+        return plain()
+    if total <= EXACT_MOST:
+        best = _nearest_exact(inner, queries, n_results, where, where_document)
+    else:
+        wide = plain(n_results=min(total, max(WIDTH, n_results)), include=["distances"])
+        best = [(ids[:n_results], distances[:n_results]) for ids, distances in zip(wide["ids"], wide["distances"])]
+    return plain() if best is None else _with_contents(inner, best, include)
+
+
+def _space(inner) -> str:
+    try:
+        return ((inner.configuration_json or {}).get("hnsw") or {}).get("space") or "l2"
+    except Exception:
+        return "l2"
+
+
+def _nearest_exact(inner, queries, n_results, where, where_document):
+    """Per question the ids and distances of the nearest passages; None: it cannot be told (ChromaDB's search decides)."""
+    got = inner.get(where=where, where_document=where_document, include=["embeddings"])
+    ids = got["ids"]
+    if not ids:
+        return [([], [])] * len(queries)
+    vectors = np.asarray(got["embeddings"], dtype=np.float32)
+    if vectors.shape != (len(ids), queries.shape[1]):
+        return None
+    best = []
+    for q in queries:
+        away = vectors - q
+        distances = np.einsum("ij,ij->i", away, away)
+        order = np.argsort(distances, kind="stable")[:n_results]
+        best.append(([ids[i] for i in order], [float(distances[i]) for i in order]))
+    return best
+
+
+def _with_contents(inner, best, include) -> dict:
+    """The result of ChromaDB's query() for these ids. A passage deleted in between is left out."""
+    parts = [p for p in ("metadatas", "documents", "embeddings") if p in include]
+    wanted = list(dict.fromkeys(i for ids, _ in best for i in ids))
+    row, got = {}, {}
+    if wanted:
+        got = inner.get(ids=wanted, include=parts)
+        row = {id_: n for n, id_ in enumerate(got["ids"])}
+    kept = [[(i, d) for i, d in zip(ids, distances) if i in row] for ids, distances in best]
+    result = {"ids": [[i for i, _ in hits] for hits in kept],
+              "distances": [[d for _, d in hits] for hits in kept] if "distances" in include else None,
+              "included": list(include), "uris": None, "data": None}
+    for part in ("metadatas", "documents", "embeddings"):
+        result[part] = [[got[part][row[i]] for i, _ in hits] for hits in kept] if part in parts else None
+    return result
 
 
 def wrap(collection):

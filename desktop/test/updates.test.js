@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { EventEmitter } = require('events');
-const { createUpdater, startInstaller, isNewer, parseVersion, decide, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS } = require('../updates');
+const { createUpdater, startInstaller, isNewer, parseVersion, decide, backupDatabase, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS } = require('../updates');
 
 test('version comparison', () => {
   assert.deepStrictEqual(parseVersion('v2.0.3'), [2, 0, 3]);
@@ -37,7 +37,7 @@ test('a release younger than the minimum age is held back, then offered', () => 
   assert.strictEqual(decide({ tag_name: 'v2.0.15' }, '2.0.14', {}, { now: 0, minAgeMs: AUTO_MIN_RELEASE_AGE_MS }).show, true, 'no publish date: offered');
 });
 
-function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false, version = '2.0.3', packaged = false, autoUpdater = null, onStatus, spawn } = {}) {
+function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false, version = '2.0.3', packaged = false, autoUpdater = null, onStatus, spawn, platform = 'win32' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-upd-'));
   const calls = { fetch: 0, dialogs: [], opened: [], quit: 0 };
   const deps = {
@@ -62,6 +62,7 @@ function harness({ answers = [], release = { tag_name: 'v2.1.0' }, fail = false,
     autoUpdater,
     onStatus,
     spawn,
+    platform, // Windows on every system the tests run on
     quit: () => { calls.quit++; }
   };
   return { u: createUpdater(deps), calls, dir };
@@ -290,4 +291,139 @@ test('a version newer than the latest release (a test build) is offered nothing,
   assert.ok(!decide({ tag_name: 'v2.7.0' }, '2.7.0', {}).ahead, 'the same version is not ahead');
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'updates.js'), 'utf8');
   assert.doesNotMatch(src, /allowDowngrade\s*=\s*true/, 'electron-updater must never install an older version');
+});
+
+// ── macOS: no signed Mac release yet ──
+test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check says that there are no Mac updates', async () => {
+  const au = fakeUpdater();
+  const sp = fakeSpawn();
+  const { u, calls, dir } = harness({ answers: [0, 0, 0, 0], packaged: true, autoUpdater: au, spawn: sp.spawn, platform: 'darwin' });
+  u.setEnabled(true); // even when the check on start is on
+  await u.onStart();
+  assert.strictEqual(calls.dialogs.length, 0, 'no question and no offer on start');
+  // Settings > About: the page shows the sentence itself
+  const page = await u.check({ manual: true, inPage: true });
+  assert.deepStrictEqual(page, { show: false, note: 'There are no StarkLLM updates for Mac yet.' });
+  assert.strictEqual(calls.dialogs.length, 0);
+  await u.check({ manual: true });
+  assert.deepStrictEqual(calls.dialogs, ['There are no StarkLLM updates for Mac yet.']);
+  u.installOnQuit();
+  await flush();
+  assert.strictEqual(calls.fetch, 0, 'GitHub is not contacted');
+  assert.deepStrictEqual(au.calls, [], 'electron-updater is not used');
+  assert.deepStrictEqual(sp.runs, [], 'no installer');
+  assert.deepStrictEqual(calls.opened, [], 'no download page');
+  assert.ok(!fs.existsSync(path.join(dir, 'backups')));
+});
+
+test('the page and the menus of a Mac follow the updater', () => {
+  const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
+  assert.match(main, /note: r && r\.note, upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
+  assert.match(main, /process\.platform === 'darwin' \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
+});
+
+test('the installer is checked again right before it starts: a file changed after the download is not started', async () => {
+  const crypto = require('crypto');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-inst-'));
+  for (const changed of [false, true]) {
+    const au = fakeUpdater();
+    au.installerPath = path.join(dir, 'Setup.exe');
+    fs.writeFileSync(au.installerPath, 'the installer');
+    const sha512 = crypto.createHash('sha512').update('the installer').digest('base64');
+    au.checkForUpdates = async () => ({ updateInfo: { version: '2.1.0', files: [{ url: 'Setup.exe', sha512 }], sha512 } });
+    const sp = fakeSpawn();
+    const { u } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, spawn: sp.spawn });
+    await u.onStart(); // "When I quit"
+    if (changed) fs.writeFileSync(au.installerPath, 'another program');
+    u.installOnQuit();
+    await new Promise((r) => setTimeout(r, 100));
+    assert.strictEqual(sp.runs.length, changed ? 0 : 1);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+// ── the database copy before an update ──
+function dataDir() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-bak-'));
+  fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'data', 'starkllm.db'), 'the database');
+  return dir;
+}
+const backupsOf = (dir) => fs.readdirSync(path.join(dir, 'backups')).sort();
+
+test('the newest five database copies are kept by time, and the copy just made is never removed (2.9.x -> 2.10.x)', () => {
+  const dir = dataDir();
+  // five updates within 2.9.x, then the first one to 2.10.0: by name "starkllm-2.10.0-..." sorts before every 2.9 copy
+  const made = [];
+  ['2.9.5', '2.9.6', '2.9.7', '2.9.8', '2.9.9', '2.10.0', '2.10.1'].forEach((version, i) => {
+    const r = backupDatabase(dir, version, () => {}, { now: new Date(Date.UTC(2027, 2, 1 + i, 10, 0, 0)) });
+    assert.strictEqual(r.ok, true);
+    assert.ok(fs.existsSync(r.file), `the copy made before the update from ${version} is there`);
+    assert.strictEqual(fs.readFileSync(r.file, 'utf8'), 'the database');
+    made.push(path.basename(r.file));
+  });
+  assert.deepStrictEqual(backupsOf(dir), made.slice(-5).sort(), 'the five newest by time stay, the two oldest are gone');
+  assert.ok(backupsOf(dir).includes('starkllm-2.10.1-2027-03-07T10-00-00-000Z.db'));
+  assert.ok(!backupsOf(dir).includes('starkllm-2.9.5-2027-03-01T10-00-00-000Z.db'));
+});
+
+test('a copy whose name carries no time is ordered by the time of the file, and other files are left alone', () => {
+  const dir = dataDir();
+  const backups = path.join(dir, 'backups');
+  fs.mkdirSync(backups);
+  fs.writeFileSync(path.join(backups, 'starkllm-manual.db'), 'old');
+  fs.utimesSync(path.join(backups, 'starkllm-manual.db'), new Date('2020-01-01T00:00:00Z'), new Date('2020-01-01T00:00:00Z'));
+  fs.writeFileSync(path.join(backups, 'notes.txt'), 'mine');
+  for (let i = 0; i < 5; i++) backupDatabase(dir, '2.9.9', () => {}, { now: new Date(Date.UTC(2027, 2, 1 + i)) });
+  const left = backupsOf(dir);
+  assert.ok(!left.includes('starkllm-manual.db'), 'the oldest copy by file time went');
+  assert.ok(left.includes('notes.txt'));
+  assert.strictEqual(left.filter((f) => f.endsWith('.db')).length, 5);
+});
+
+test('no database yet is not a failure; a copy that cannot be written is one', () => {
+  const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-bak-'));
+  assert.deepStrictEqual(backupDatabase(empty, '2.7.2'), { ok: true, file: null });
+  const dir = dataDir();
+  fs.writeFileSync(path.join(dir, 'backups'), 'a file where the folder should be');
+  const logged = [];
+  const r = backupDatabase(dir, '2.7.2', (m) => logged.push(m));
+  assert.strictEqual(r.ok, false);
+  assert.ok(r.error instanceof Error);
+  assert.match(logged.join('\n'), /backup before the update failed/);
+});
+
+test('the database copy fails: the update stops, the user is told, and no installer starts now or on quit', async () => {
+  const au = fakeUpdater();
+  const sp = fakeSpawn();
+  const { u, calls, dir } = harness({ answers: [0, 0, 0, 0], packaged: true, autoUpdater: au, spawn: sp.spawn });
+  fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'data', 'starkllm.db'), 'db');
+  fs.writeFileSync(path.join(dir, 'backups'), 'a file where the folder should be');
+  await u.onStart();
+  await flush();
+  assert.deepStrictEqual(au.calls, ['check', 'download']);
+  assert.match(calls.dialogs[2], /could not be backed up, so the update was not installed/);
+  assert.strictEqual(calls.dialogs.length, 3, 'no "ready to install" question after the failed copy');
+  u.installOnQuit();
+  await flush();
+  assert.strictEqual(sp.runs.length, 0, 'the installer is not started');
+  assert.strictEqual(calls.quit, 0, 'the app keeps running');
+  assert.strictEqual(fs.readFileSync(path.join(dir, 'data', 'starkllm.db'), 'utf8'), 'db');
+});
+
+test('a test build with the same number is offered the final version, never the other way round', () => {
+  assert.ok(isNewer('2.7.2', '2.7.2-rc.1'), 'final after its release candidate');
+  assert.ok(!isNewer('2.7.2-rc.1', '2.7.2'), 'no way back to the candidate');
+  assert.ok(isNewer('2.7.2-rc.2', '2.7.2-rc.1'));
+  assert.ok(isNewer('2.7.2-rc.10', '2.7.2-rc.9'), 'numbers, not letters');
+  assert.ok(isNewer('2.7.2-rc.1', '2.7.2-beta.3'));
+  assert.ok(!isNewer('2.7.2-rc.1', '2.7.2-rc.1'));
+  assert.ok(isNewer('2.7.3-rc.1', '2.7.2'), 'the three numbers decide first');
+  assert.ok(!isNewer('2.7.1', '2.7.2-rc.1'));
+  assert.strictEqual(decide({ tag_name: 'v2.7.2' }, '2.7.2-rc.1', {}).show, true);
+  const back = decide({ tag_name: 'v2.7.1' }, '2.7.2-rc.1', {});
+  assert.strictEqual(back.show, false);
+  assert.strictEqual(back.ahead, true);
+  assert.strictEqual(decide({ tag_name: 'v2.7.2' }, '2.7.2', {}).show, false);
 });

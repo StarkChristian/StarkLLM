@@ -4,6 +4,7 @@
 // tray menu or in Settings > About; nothing is downloaded or installed without their click.
 // The portable exe (shipped until 2.0.12) cannot replace itself: it gets the download page, as before.
 // STARKLLM_UPDATE_CHECK=0 turns the automatic check off (for administrators and tests).
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawn: nodeSpawn } = require('child_process');
@@ -20,12 +21,30 @@ function parseVersion(v) {
   return m ? m.slice(1, 4).map(Number) : null;
 }
 
+// "2.7.2-rc.1" -> ['rc', 1]; a final version ("2.7.2") -> []
+function preRelease(v) {
+  const m = String(v || '').trim().match(/^v?\d+\.\d+\.\d+-([0-9A-Za-z.-]+)/);
+  return m ? m[1].split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p)) : [];
+}
+
+// With the same three numbers a final version is newer than its test builds ("2.7.2" after "2.7.2-rc.1"), and
+// "rc.2" is newer than "rc.1" (the SemVer order), so a PC that runs a test build is offered the final version.
 function isNewer(latest, current) {
   const a = parseVersion(latest);
   const b = parseVersion(current);
   if (!a || !b) return false;
   for (let i = 0; i < 3; i++) {
     if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  const pa = preRelease(latest);
+  const pb = preRelease(current);
+  if (!pa.length || !pb.length) return !pa.length && pb.length > 0;
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (pa[i] === undefined) return false;
+    if (pb[i] === undefined) return true;
+    if (pa[i] === pb[i]) continue;
+    if (typeof pa[i] !== typeof pb[i]) return typeof pa[i] === 'string';
+    return pa[i] > pb[i];
   }
   return false;
 }
@@ -52,24 +71,53 @@ function decide(release, current, settings, { now = Date.now(), minAgeMs = 0 } =
   return { show: true, latest, url: release.html_url || DOWNLOAD_PAGE };
 }
 
-// Copies the database next to the app data before an update, keeping the newest five copies.
-function backupDatabase(userData, version, log = () => {}) {
+const BACKUP_NAME = /^starkllm-.*\.db$/;
+const BACKUP_STAMP = /-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$/;
+const KEEP_BACKUPS = 5;
+
+// When a backup was made: the time in its name ("starkllm-2.9.9-2027-03-01T10-00-00-000Z.db"), else the file's time.
+// The names themselves do not sort by time: "starkllm-2.10.0-..." comes before "starkllm-2.9.9-...".
+function backupTime(dir, name) {
+  const m = name.match(BACKUP_STAMP);
+  const stamped = m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`) : NaN;
+  if (Number.isFinite(stamped)) return stamped;
+  try {
+    return fs.statSync(path.join(dir, name)).mtimeMs;
+  } catch (e) {
+    return 0;
+  }
+}
+
+// Copies the database next to the app data before an update and keeps the newest five copies (by time; the copy just
+// made is never removed). { ok: true, file } after a copy, { ok: true, file: null } when there is no database yet
+// (nothing to lose), { ok: false, error } when the copy failed: the update must not go on then.
+function backupDatabase(userData, version, log = () => {}, { now = new Date() } = {}) {
   const db = path.join(userData, 'data', 'starkllm.db');
-  if (!fs.existsSync(db)) return null;
+  if (!fs.existsSync(db)) return { ok: true, file: null };
   const dir = path.join(userData, 'backups');
+  const name = `starkllm-${version}-${now.toISOString().replace(/[:.]/g, '-')}.db`;
+  const target = path.join(dir, name);
   try {
     fs.mkdirSync(dir, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const target = path.join(dir, `starkllm-${version}-${stamp}.db`);
     fs.copyFileSync(db, target);
-    const old = fs.readdirSync(dir).filter((f) => /^starkllm-.*\.db$/.test(f)).sort();
-    old.slice(0, Math.max(0, old.length - 5)).forEach((f) => fs.rmSync(path.join(dir, f), { force: true }));
-    log(`database backed up to ${target}`);
-    return target;
   } catch (e) {
     log(`database backup before the update failed: ${e.message}`);
-    return null;
+    try {
+      fs.rmSync(target, { force: true }); // no half copy that looks like a backup
+    } catch (_) { /* nothing was written */ }
+    return { ok: false, error: e };
   }
+  log(`database backed up to ${target}`);
+  try {
+    const older = fs.readdirSync(dir)
+      .filter((f) => BACKUP_NAME.test(f) && f !== name)
+      .map((f) => ({ f, at: backupTime(dir, f) }))
+      .sort((x, y) => y.at - x.at || (x.f < y.f ? 1 : -1));
+    older.slice(KEEP_BACKUPS - 1).forEach(({ f }) => fs.rmSync(path.join(dir, f), { force: true }));
+  } catch (e) {
+    log(`older database backups could not be removed: ${e.message}`);
+  }
+  return { ok: true, file: target };
 }
 
 // Starts the downloaded installer: { ok: true } once Windows started it, { ok: false, error } when Windows refused.
@@ -97,10 +145,24 @@ function startInstaller(file, args, spawn = nodeSpawn) {
 
 // onStatus({ phase, percent }) tells the page what happens while the download runs: 'downloading' with a percent,
 // then 'done'. Without it, Settings showed "Checking..." for the whole download (2.0.12 on Windows).
+/** The file is still one of these (electron-updater checked it after the download, this is right before the start). */
+async function sameFile(file, sums) {
+  try {
+    const hash = crypto.createHash('sha512');
+    for await (const part of fs.createReadStream(file)) hash.update(part);
+    return sums.includes(hash.digest('base64'));
+  } catch (e) {
+    return false;
+  }
+}
+
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
-  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared() }) {
+  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform }) {
+  // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
+  // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
+  const noUpdates = platform === 'darwin';
   // Only the installed app can replace itself; the portable exe and runs from source cannot.
-  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR);
+  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
   if (selfUpdate) {
     autoUpdater.autoDownload = false;
     // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe
@@ -157,6 +219,12 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
         dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM is fully offline.'), detail: t('It does not look for updates. Turn off "Fully offline" in Settings > Privacy to check for a new version.') }).catch(() => {});
       }
       return { error: 'offline' };
+    }
+    if (noUpdates) {
+      const note = t('There are no StarkLLM updates for Mac yet.');
+      log('update check skipped: there is no Mac release');
+      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: note }).catch(() => {});
+      return { show: false, note };
     }
     let release;
     try {
@@ -219,6 +287,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       const info = await autoUpdater.checkForUpdates();
       if (!info || !info.updateInfo || !isNewer(info.updateInfo.version, current)) throw new Error('the release has no update files for this app');
       await autoUpdater.downloadUpdate();
+      sums = ((info.updateInfo.files || []).map((f) => f && f.sha512).concat(info.updateInfo.sha512)).filter(Boolean);
       announced.finish({ status: 200 });
     } catch (e) {
       if (announced) announced.fail(e);
@@ -238,12 +307,21 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
       busy = false;
     }
     log(`update ${d.latest} downloaded`);
+    // the database is copied before anything is installed; without the copy the update stops here and the user is told
+    const backup = backupDatabase(app.getPath('userData'), current, log);
+    if (!backup.ok) {
+      await dialog.showMessageBox(parent(), {
+        type: 'warning', title: t('StarkLLM update'), message: t('The database could not be backed up, so the update was not installed.'),
+        detail: t('{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with "Check for updates".', { error: backup.error.message, current }),
+        buttons: [t('OK')], defaultId: 0, cancelId: 0
+      });
+      return { ...d, downloaded: true, backupFailed: true };
+    }
     const { response: restart } = await dialog.showMessageBox(parent(), {
       type: 'info', title: t('StarkLLM update'), message: t('StarkLLM {version} is ready to install.', { version: d.latest }),
       detail: t('Restart now to install it, or it is installed when you quit StarkLLM. The first start after the update prepares the new engine (a few minutes).'),
       buttons: [t('Restart now'), t('When I quit')], defaultId: 0, cancelId: 1
     });
-    backupDatabase(app.getPath('userData'), current, log);
     pending = { latest: d.latest, current };
     if (restart !== 0) return { ...d, downloaded: true };
     const started = await runInstaller(true);
@@ -256,10 +334,16 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     return { ...d, downloaded: true, blocked: true };
   }
 
+  let sums = []; // SHA-512 (base64) of the installer, from the release's signed-over update file
+
   // runAfter: start StarkLLM again when the installer is done ("Restart now"); not when the user quit the app.
   async function runInstaller(runAfter) {
     const file = autoUpdater.installerPath;
     if (!file) return { ok: false, error: new Error('the downloaded installer is missing') };
+    if (sums.length && !(await sameFile(file, sums))) {
+      log('the installer is not the file that was downloaded; not started');
+      return { ok: false, error: new Error('the installer was changed after the download') };
+    }
     const args = ['--updated', '/S', ...(runAfter ? ['--force-run'] : [])];
     log(`starting the installer: ${file} ${args.join(' ')}`);
     const r = await startInstaller(file, args, spawn);
@@ -290,7 +374,7 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
 
   // On every start: ask once whether checking is OK, then check if the user agreed.
   async function onStart() {
-    if (process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
+    if (noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
     let s = readSettings();
     if (typeof s.updateCheck !== 'boolean') {
       const { response } = await dialog.showMessageBox(parent(), {

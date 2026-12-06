@@ -37,7 +37,7 @@
 
 /* ── Side nav ── */
 .sideNav {
-  width: 200px;
+  width: 240px;   /* the longest single word of the ten languages fits beside its arrow */
   flex-shrink: 0;
   /* theme colours: the fixed dark glass stayed dark on the light themes */
   background: var(--glass-bg);
@@ -84,6 +84,7 @@
   background: var(--bg-active) !important;
   color: var(--accent-bright) !important;
 }
+.sideNavLabel { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .sideNavChevron { margin-inline-start: auto; opacity: 0.4; }
 
 /* ── Content panel ── */
@@ -445,6 +446,21 @@
   border-color: var(--accent);
   background: var(--bg-hover);
   transform: translateY(-2px);
+}
+
+.calendarTitle {
+  margin: 24px 0 4px;
+  font-size: var(--text-lg);
+}
+
+.calendarCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
 }
 
 .languageCardActive {

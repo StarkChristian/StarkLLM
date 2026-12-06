@@ -24,7 +24,7 @@ struct HomeView: View {
                             Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                     } icon: {
-                        Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Brand.quiet : Color.green)
+                        Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Brand.quiet : Brand.green)
                     }
                     .accessibilityElement(children: .combine)
                 }

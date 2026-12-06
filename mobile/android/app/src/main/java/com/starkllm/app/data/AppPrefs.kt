@@ -19,6 +19,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getString("theme", "system") ?: "system"
         set(v) { prefs.edit().putString("theme", v).apply() }
 
+    /** the calendar of the dates the app writes */
+    var calendar: CalendarChoice
+        get() = CalendarChoice.of(prefs.getString("calendar", null))
+        set(v) { prefs.edit().putString("calendar", v.id).apply() }
+
     /** the short introduction was shown (first start) */
     var introSeen: Boolean
         get() = prefs.getBoolean("introSeen", false)

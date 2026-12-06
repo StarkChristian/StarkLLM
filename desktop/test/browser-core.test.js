@@ -157,7 +157,8 @@ test('downloads: only the user\'s, never during a web task or offline; programs 
   assert.equal(b.downloadRule({ userTab: true, taskWorks: true, risky: true, allowedOnce: true }).action, 'refuse', 'a task never, also after a yes');
   assert.equal(b.downloadRule({ userTab: true }).action, 'save-dialog');
   for (const f of ['setup.exe', 'Tool.MSI', 'run.bat', 'x.ps1', 'a.js', 'l.lnk', 'disk.iso', 'evil.exe.', 'x.scr ']) assert.equal(b.isRiskyFile(f), true, f);
-  for (const f of ['letter.pdf', 'photo.jpg', 'data.csv', 'notes.txt', 'exe', 'archive.zip', '']) assert.equal(b.isRiskyFile(f), false, f);
+  for (const f of ['x.mcpb', 'x.dxt', 'x.msc', 'x.chm', 'x.xll', 'x.settingcontent-ms', 'x.library-ms', 'x.py', 'x.ps1xml', 'x.diagcab', 'x.docm', 'x.XLSM', 'x.rdp']) assert.equal(b.isRiskyFile(f), true, f);
+  for (const f of ['letter.docx', 'table.xlsx', 'letter.pdf', 'photo.jpg', 'data.csv', 'notes.txt', 'exe', 'archive.zip', '']) assert.equal(b.isRiskyFile(f), false, f);
   assert.equal(b.safeFileName('..\\..\\Windows\\system.ini'), 'system.ini');
   assert.equal(b.safeFileName('a/b/c:d?.pdf'), 'c_d_.pdf');
   assert.equal(b.safeFileName('CON.txt'), 'download');
@@ -334,4 +335,30 @@ test('the bar has no network and only its own calls; the window uses the rules a
     assert.ok(at > 0, ch);
     assert.match(src.slice(at, at + 200), /fromBar\(event\)/, ch);
   }
+});
+
+test('the engine not answering who is signed in is not a sign-out; another session is', () => {
+  let o = b.accountAfter({}, { user: 'anna', token: 't1' });
+  assert.deepEqual(o, { account: 'anna', session: 't1' });
+  o = b.accountAfter(o, { user: '', token: 't1' });
+  assert.equal(o.account, 'anna', 'the same session keeps its window');
+  assert.equal(b.accountAfter(o, { user: 'anna', token: 't2' }).account, 'anna', 'a renewed session');
+  assert.equal(b.accountAfter(o, { user: 'ben', token: 't3' }).account, 'ben');
+  assert.equal(b.accountAfter(o, { user: '', token: 't3' }).account, '', 'a session of an unknown account sees no lists');
+  assert.equal(b.accountAfter(o, { user: '', token: '' }).account, '');
+  assert.equal(b.accountAfter({}, { user: '', token: 't1' }).account, '');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
+  const at = src.indexOf("ipcMain.handle('phone:user-session'");
+  assert.match(src.slice(at, at + 700), /webtask\.setAccount\(browserOwner\.account\)/);
+  assert.match(src.slice(src.indexOf("ipcMain.handle('phone:signed-out'"), src.indexOf("ipcMain.handle('phone:pair'")), /webtask\.setAccount\(''\)/);
+});
+
+test('the file of an account has no part of its name, whatever the name contains', () => {
+  const core = require('../browser-core');
+  const path = require('path');
+  for (const n of ['\u0639\u0644\u06cc\u200c\u0631\u0636\u0627', '\u0639\u0644\u06cc\u0631\u0636\u0627', '../x', 'CON', 'a:b', 'x'.repeat(64)]) {
+    assert.match(path.basename(core.profileFile('/p', n)), /^[0-9a-f]{32}\.bin$/);
+  }
+  assert.notEqual(core.profileFile('/p', '\u0639\u0644\u06cc\u200c\u0631\u0636\u0627'), core.profileFile('/p', '\u0639\u0644\u06cc\u0631\u0636\u0627'));
+  assert.deepEqual(core.accountAfter({}, { user: '\u0639\u0644\u06cc\u200c\u0631\u0636\u0627', token: 't' }), { account: '\u0639\u0644\u06cc\u200c\u0631\u0636\u0627', session: 't' });
 });

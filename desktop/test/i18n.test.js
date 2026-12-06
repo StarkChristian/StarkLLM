@@ -9,7 +9,7 @@ const os = require('os');
 const i18n = require('../i18n');
 
 const ROOT = path.join(__dirname, '..');
-const SOURCES = ['main.js', 'updates.js', 'engine.js', 'diagnostics.js', 'ollama-install.js', 'native-engine.js', 'webtask.js', 'export-pdf.js'];
+const SOURCES = ['main.js', 'privacy-level.js', 'updates.js', 'engine.js', 'diagnostics.js', 'ollama-install.js', 'native-engine.js', 'webtask.js', 'mcp.js', 'export-pdf.js', 'mac-menu.js', 'native-confirm.js'];
 const LITERAL = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")`;
 // t('...') and status('...') (also the two branches of status(cond ? 'a' : 'b'))
 const CALLS = [new RegExp(String.raw`(?<![\w.])t\(\s*${LITERAL}`, 'g'), new RegExp(String.raw`(?<![\w.])status\(\s*(?:[\w.]+\s*\?\s*)?${LITERAL}(?:\s*:\s*${LITERAL})?`, 'g')];
@@ -114,3 +114,15 @@ test('the installer speaks the languages of the app', () => {
 });
 
 module.exports = { collectKeys };
+
+test('the calendar of dates is the language\'s own until the user chooses one', () => {
+  i18n.setLanguage('fa');
+  assert.equal(i18n.dateLocale(), 'fa-u-ca-persian');
+  assert.equal(i18n.setCalendar('gregory'), true);
+  assert.equal(i18n.dateLocale(), 'fa-u-ca-gregory');
+  assert.equal(i18n.setCalendar('gregory'), false); // nothing changed
+  assert.equal(i18n.setCalendar('mayan'), false);
+  i18n.setCalendar('auto');
+  i18n.setLanguage('en');
+  assert.equal(i18n.dateLocale(), 'en');
+});

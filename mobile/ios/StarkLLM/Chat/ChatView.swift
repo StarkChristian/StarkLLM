@@ -7,6 +7,7 @@ struct ChatView: View {
     @Bindable var pc: PCModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
     /// the end is shown as an answer grows, until the user scrolls up to read
     @State private var follows = true
 
@@ -36,18 +37,28 @@ struct ChatView: View {
                 follows = true
                 for wait in [0, 60, 200] {
                     guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
-                    scroll.scrollTo("end", anchor: .bottom)
+                    toEnd(scroll)
                 }
             }
             .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
-            .onChange(of: model.lines.last?.text) { if follows { scroll.scrollTo("end", anchor: .bottom) } }
+            .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
+            // the device was turned: a chat that showed its end shows it again, once the new width is laid out
+            .onChange(of: height) {
+                guard follows else { return }
+                Task {
+                    for wait in [60, 300] {
+                        try? await Task.sleep(for: .milliseconds(wait))
+                        toEnd(scroll)
+                    }
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
                 WaitingInChat(pc: pc, chat: model)
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping, send: { model.send() }, stop: model.stop)
             }
             .bottomBar()
         }
@@ -55,13 +66,22 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AskOptions(pc: pc) }
         .toolbar(.hidden, for: .tabBar)
-        .task { await model.load() }
+        .task { await model.appear() }
         .onAppear { pc.shownChat = model }
-        .onDisappear { if pc.shownChat === model { pc.shownChat = nil } }
+        .onDisappear {
+            if pc.shownChat === model { pc.shownChat = nil }
+            model.leave()
+        }
         .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.recover() } }
+            if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
+    }
+
+    /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
+    /// of everything else, and a chat with large text on a low screen stayed empty.
+    private func toEnd(_ scroll: ScrollViewProxy) {
+        if model.lines.isEmpty { scroll.scrollTo("end", anchor: .bottom) } else { scroll.scrollTo(model.lines.count - 1, anchor: .bottom) }
     }
 
     private var emptyChat: some View {
@@ -83,7 +103,7 @@ struct Suggestions: View {
         ForEach(["suggestion_1", "suggestion_2", "suggestion_3"], id: \.self) { key in
             let text = String(localized: String.LocalizationValue(key))
             Button { ask(text) } label: {
-                Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                Text(text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
             .modifier(ButtonShape())
@@ -97,20 +117,22 @@ private struct QuestionView: View {
     @Environment(\.layoutDirection) private var appDirection
 
     var body: some View {
-        Text(verbatim: line.text)
-            .environment(\.layoutDirection, MarkdownView.direction(of: line.text, app: appDirection))
+        // its own direction, as a block of an answer: a Persian question that starts with "StarkLLM" stays right to left
+        let dir = AnswerDirection.block(line.text, answer: appDirection == .rightToLeft ? .rtl : .ltr).direction
+        Text(verbatim: AnswerLayout.isolated(line.text, block: dir))
+            .environment(\.layoutDirection, dir.layout)
             .foregroundStyle(.white)
             .textSelection(.enabled)
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             // the light mode's violet in dark mode too: white text is readable on it
-            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.violet).environment(\.colorScheme, .light) }
+            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.fill) }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.leading, 40)
     }
 }
 
-private struct AnswerView: View {
+struct AnswerView: View {
     let line: ChatLine
     @State private var copied = false
 
@@ -125,6 +147,14 @@ private struct AnswerView: View {
             } else {
                 MarkdownView(text: line.text)
             }
+            if line.streaming && !line.text.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
             if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
@@ -173,8 +203,15 @@ private struct AnswerView: View {
         case .vision: String(localized: "src_vision")
         case nil: nil
         }
-        let detail = [place, how].compactMap { $0 }.joined(separator: L.comma)
-        return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
+        // the language's own list separator (the Arabic comma in Arabic and Persian)
+        let detail = switch (place, how) {
+        case let (place?, how?): L.format("src_detail", place, how)
+        case let (place?, nil): place
+        case let (nil, how?): how
+        case (nil, nil): ""
+        }
+        let file = L.fileName(label.file)
+        return detail.isEmpty ? file : L.line("\(file) · \(detail)")
     }
 }
 
@@ -215,11 +252,16 @@ struct InputBar: View {
     let workspace: Workspace?
     @Binding var text: String
     let answering: Bool
+    var stopping = false
     let send: () -> Void
     let stop: () -> Void
-    @State private var dictation = DictationModel()
+    /// given only to draw the bar with a dictation under way
+    @State var dictation = DictationModel()
     @Environment(\.verticalSizeClass) private var height
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -233,6 +275,7 @@ struct InputBar: View {
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
             }
+            if let offer = dictation.offer { languageOffer(offer) }
             field
         }
         .alert("permission_title", isPresented: $dictation.denied) {
@@ -251,30 +294,76 @@ struct InputBar: View {
                 .accessibilityLabel(Text("message_hint"))
                 // an iPhone in landscape has no room for more
                 .lineLimit(1...(height == .compact ? 2 : 6))
+                // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
+                .id(size)
                 .padding(.vertical, 11)
             if answering {
-                round("stop.fill", label: "stop", action: stop)
+                round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
             } else if empty {
                 HoldToTalk(dictation: dictation, pc: pc) {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {
-                round("arrow.up", label: "send", action: send)
+                round("arrow.up", label: "send", action: sendNow)
             }
         }
         .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
     }
 
+    /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
+    private func sendNow() {
+        let question = text
+        send()
+        if text != question { dictation.sent(question, pc: pc) }
+    }
+
+    /// "Written down as English." with "Change to German" and "Keep"
+    private func languageOffer(_ offer: Transcription) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            // side by side while they fit, else one under the other, each read in full
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { offerButtons(offer) }
+                VStack(alignment: .leading, spacing: 8) { offerButtons(offer) }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+            .disabled(dictation.changing)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    @ViewBuilder private func offerButtons(_ offer: Transcription) -> some View {
+        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+            Button {
+                dictation.change(to: code, pc: pc) { before, after in
+                    text = Transcription.replaced(in: text, before: before, after: after)
+                }
+            } label: {
+                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Button {
+            dictation.keep()
+        } label: {
+            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            FieldIcon(name: image, weight: .bold).foregroundStyle(.white).frame(width: 34, height: 34)
-                .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
-                .frame(width: 44, height: 44)
+            Image(systemName: image).font(.system(size: 17 * scale.value, weight: .bold)).foregroundStyle(.white)
+                .frame(width: 34 * scale.value, height: 34 * scale.value)
+                .background { Circle().fill(Brand.fill) }
+                .frame(width: 44 * scale.value, height: 44 * scale.value)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
         .accessibilityIdentifier(image)
+        .accessibilityShowsLargeContentViewer { Image(systemName: image); Text(label) }
     }
 }
 
@@ -314,14 +403,24 @@ struct NoticeCard: View {
 
     var body: some View {
         if let notice = pc.notice {
-            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12), again: pc.tryAgain) { pc.notice = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(notice, image: "exclamationmark.circle", again: pc.tryAgain) { pc.notice = nil } }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color.red.opacity(0.12), in: .rect(cornerRadius: 12))
         }
         if let info = pc.info {
-            card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(info, image: "clock") { pc.info = nil } }.scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
         }
     }
 
-    private func card(_ text: String, image: String, color: Color, again: (@MainActor () async -> Void)? = nil,
+    /// the most a notice takes of the screen; a longer one is scrolled. Two on a low screen share it.
+    private var most: CGFloat { height == .compact ? (pc.notice != nil && pc.info != nil ? 70 : 90) : 170 }
+
+    private func card(_ text: String, image: String, again: (@MainActor () async -> Void)? = nil,
                       close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
@@ -336,8 +435,21 @@ struct NoticeCard: View {
                 .tint(Brand.quiet)
         }
         .padding(10)
-        .background(color, in: .rect(cornerRadius: 12))
         // it must not push the screen away, nor its own close button off it
         .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
+    }
+}
+
+/// As high as its content, at most so high (a scroll view then scrolls)
+private struct AtMostHigh: SwiftUI.Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

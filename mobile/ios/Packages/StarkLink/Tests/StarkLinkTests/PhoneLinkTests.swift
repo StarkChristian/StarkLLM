@@ -76,6 +76,8 @@ struct PhoneLinkTests {
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
         #expect(try await link.chats(workspaceID: 1).map(\.title) == ["Strom"])
         #expect(try await link.session(chatID: 42).lines == [ChatLine(role: "user", text: "Hallo")])
+        try await link.stopAnswer(chatID: 42)
+        #expect(pc.requests.last?.method == .POST && pc.requests.last?.uri == "/api/v1/chat/session/42/stop")
         try await link.deleteChat(chatID: 42)
         #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
     }
@@ -203,11 +205,32 @@ struct PhoneLinkTests {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
-        let text = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
-                                             language: "fa")
+        let heard = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
+                                              uiLanguage: "fa")
         let request = try #require(pc.requests.first)
         #expect(request.uri == "/api/v1/voice/transcribe" && request.headers.first(name: "Content-Type")?.hasPrefix("multipart/form-data") == true)
-        #expect(text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+        #expect(heard.text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+        // the PC chooses among the user's languages; the app's language is only a hint, and no language is forced
+        let form = try #require(pc.bodies["/api/v1/voice/transcribe"])
+        #expect(form.contains("name=\"languages\"\r\n\r\nauto\r\n") && form.contains("name=\"ui_language\"\r\n\r\nfa\r\n"))
+        #expect(!form.contains("name=\"language\""))
+        // a PC from before sends only the text
+        #expect(heard.id == nil && heard.language == nil && !heard.uncertain && !heard.outside && heard.alternatives.isEmpty && !heard.offersChange)
+    }
+
+    @Test func aRecordingIsWrittenDownAgainAndLetGo() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let again = try await link.transcribeAgain(id: "r1", language: "de")
+        #expect(again.text == "wie viel" && again.language == "de" && again.id == "r1")
+        #expect(pc.bodies["/api/v1/voice/again"] == #"{"id":"r1","language":"de"}"# || pc.bodies["/api/v1/voice/again"] == #"{"language":"de","id":"r1"}"#)
+        try await link.dictationDone(id: "r1", kept: true)
+        let done = try #require(pc.bodies["/api/v1/voice/done"])
+        #expect(done.contains(#""id":"r1""#) && done.contains(#""kept":true"#))
+        #expect(pc.requests.map(\.uri).suffix(2) == ["/api/v1/voice/again", "/api/v1/voice/done"])
+        // the PC no longer has it
+        await #expect { _ = try await link.transcribeAgain(id: "old", language: "de") } throws: { ($0 as? APIError)?.detail.hasPrefix("410") == true }
     }
 
     @Test func aFileIsSentInPiecesWithProgress() async throws {
@@ -275,11 +298,22 @@ struct PhoneLinkTests {
         let file = try tempFile(60_000_000)
         defer { try? FileManager.default.removeItem(at: file) }
         let progress = Numbers()
-        let task = Task { try await link.upload(workspaceID: 1, file: file, fileName: "a.pdf", mimeType: "application/pdf") { progress.add($0) } }
-        for _ in 0..<500 where progress.values.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        let task = Task { try await link.upload(workspaceID: 8, file: file, fileName: "a.pdf", mimeType: "application/pdf") { progress.add($0) } }
+        // cancelled when the PC has seen the request and takes no more of it: not before, and never after the end
+        for _ in 0..<5000 where pc.requests.isEmpty || progress.values.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(pc.requests.count == 1)
         task.cancel()
+        // a cancel that does not work fails here instead of waiting for ever
+        let release = Task {
+            try await Task.sleep(for: .seconds(10))
+            try await pc.readOn()
+        }
+        defer { release.cancel() }
         await #expect(throws: CancellationError.self) { _ = try await task.value }
         #expect((progress.values.last ?? 1) < 1)
+        try? await pc.readOn()      // the connection may be gone already
+        for _ in 0..<5000 where pc.closed.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+        #expect(pc.closed == ["/api/v1/documents/8/upload"] && pc.completed.isEmpty, "the PC saw the break, and never the end")
         #expect(pc.requests.count == 1)
     }
 

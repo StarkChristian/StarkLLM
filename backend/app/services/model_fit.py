@@ -51,7 +51,7 @@ def ram_budget(ram_total: float) -> int:
 
 def graphics_card(hw: dict):
     """The graphics card of its own with the most video memory, or None."""
-    cards = [g for g in (hw or {}).get("gpus") or [] if g.get("kind") != "integrated" and (g.get("vram_total") or 0) > 0]
+    cards = [g for g in (hw or {}).get("gpus") or [] if g.get("kind") not in ("integrated", "unified") and (g.get("vram_total") or 0) > 0]
     return max(cards, key=lambda g: g["vram_total"]) if cards else None
 
 
@@ -61,13 +61,20 @@ def integrated_graphics(hw: dict):
     return max(igpus, key=lambda g: g["vram_total"]) if igpus else None
 
 
+def unified_graphics(hw: dict):
+    """The graphics of a Mac with Apple Silicon, or None. Its vram_total is the part of the memory Metal lets it use."""
+    return next((g for g in (hw or {}).get("gpus") or [] if g.get("kind") == "unified" and (g.get("vram_total") or 0) > 0), None)
+
+
 def assess(size_bytes: float, hw: dict, installed: bool = False) -> dict:
     """Whether a model of this size on disk fits the PC.
 
     Returns {fit: "good" | "tight" | "no", reason, need_bytes, size_bytes, vram_bytes, ram_bytes, disk_free}.
     reason: gpu (all on the graphics card), igpu (integrated graphics), cpu (small enough for the processor),
     split (partly on the graphics card, the rest on the processor), cpu_slow (on the processor, slower),
-    memory (more than the PC has), disk (not enough free disk space for the download).
+    unified (a Mac: fits in the memory shared by processor and graphics), unified_split (a Mac: more than the graphics
+    may use, the rest runs on the processor), memory (more than the PC has), disk (not enough free disk space for the
+    download). On a Mac processor and graphics use one memory: pool_bytes is what a model may use of it, vram_bytes is 0.
     """
     hw = hw or {}
     size = max(0, int(size_bytes or 0))
@@ -76,16 +83,24 @@ def assess(size_bytes: float, hw: dict, installed: bool = False) -> dict:
     budget = ram_budget(ram)
     card = graphics_card(hw)
     igpu = integrated_graphics(hw)
+    unified = unified_graphics(hw)
     vram = int(card["vram_total"]) if card else (int(igpu["vram_total"]) if igpu else 0)
     disk_free = hw.get("disk_free")
     out = {"need_bytes": need, "size_bytes": size, "vram_bytes": vram, "ram_bytes": ram,
            "disk_free": int(disk_free) if isinstance(disk_free, (int, float)) else None}
+    if unified and not card:
+        out["vram_bytes"] = 0
+        out["pool_bytes"] = min(int(unified["vram_total"]), budget)
 
     def result(fit, reason):
         return {"fit": fit, "reason": reason, **out}
 
     if not installed and out["disk_free"] is not None and size > out["disk_free"]:
         return result("no", "disk")
+    if "pool_bytes" in out:  # one memory: the graphics' limit and the memory are never added up
+        if need <= out["pool_bytes"]:
+            return result("good", "unified")
+        return result("tight", "unified_split") if need <= budget else result("no", "memory")
     if card and need <= vram * GPU_USABLE:
         return result("good", "gpu")
     if not card and igpu and need <= vram:
@@ -110,9 +125,12 @@ def choose_tier(hw: dict, tiers: list = None) -> dict:
     card = graphics_card(hw or {})
     vram_gb = (card["vram_total"] / GIB) if card else 0
     ram_gb = float((hw or {}).get("ram_total") or 0) / GIB
-    reached = [t for t in tiers
-               if (t.get("kind") == "gpu" and card and vram_gb >= t.get("gpu_gb", 0))
-               or (t.get("kind") == "cpu" and ram_gb >= t.get("ram_gb", 0))]
+    unified = unified_graphics(hw)
+    reached = [t for t in tiers if unified and t.get("kind") == "unified" and ram_gb >= t.get("ram_gb", 0)]
+    if not reached:
+        reached = [t for t in tiers
+                   if (t.get("kind") == "gpu" and card and vram_gb >= t.get("gpu_gb", 0))
+                   or (t.get("kind") == "cpu" and ram_gb >= t.get("ram_gb", 0))]
     if not reached:
         reached = [t for t in tiers if t.get("kind") == "cpu"] or tiers[:1]
     return max(reached, key=lambda t: (t.get("kind") == "gpu", t.get("gpu_gb", 0), t.get("ram_gb", 0)))
@@ -145,7 +163,7 @@ def _clean(raw: dict) -> dict:
         gpus.append({
             "name": str(g.get("name") or "")[:120],
             "vendor": str(g.get("vendor") or "")[:20],
-            "kind": "integrated" if g.get("kind") == "integrated" else "discrete",
+            "kind": g.get("kind") if g.get("kind") in ("integrated", "unified") else "discrete",
             "vram_total": num(g.get("vram_total")) or 0,
             "vram_free": num(g.get("vram_free")),
         })
@@ -159,6 +177,18 @@ def _clean(raw: dict) -> dict:
         "gpus": gpus,
         "disk_free": num(raw.get("disk_free")),
     }
+
+
+MEMINFO = "/proc/meminfo"
+
+
+def _mac_memory():
+    """Total memory of a Mac in bytes (sysctl hw.memsize), or 0. macOS has no /proc/meminfo."""
+    try:
+        out = subprocess.run(["/usr/sbin/sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=5)
+        return int(out.stdout.strip()) if out.returncode == 0 else 0
+    except Exception:
+        return 0
 
 
 def _memory():
@@ -182,13 +212,14 @@ def _memory():
         return 0, None
     try:
         info = {}
-        with open("/proc/meminfo", encoding="utf-8") as f:
+        with open(MEMINFO, encoding="utf-8") as f:
             for line in f:
                 key, _, rest = line.partition(":")
                 info[key] = int(rest.split()[0]) * 1024
         return info.get("MemTotal", 0), info.get("MemAvailable")
     except Exception:
-        return 0, None
+        # a Mac without the desktop app's hardware.json: the total is enough to say whether a model fits
+        return (_mac_memory(), None) if platform.system() == "Darwin" else (0, None)
 
 
 def parse_nvidia_smi(text: str) -> list:

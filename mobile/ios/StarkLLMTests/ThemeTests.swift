@@ -32,6 +32,7 @@ struct ThemeTests {
                 let l = c.map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
                 return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
             }
+            #expect(1.05 / (luminance(rgb(UIColor(Brand.fill))) + 0.05) >= 4.5, "white on violet \(style.rawValue)")
             for ground in [UIColor.systemBackground, .systemGroupedBackground, .secondarySystemBackground, .secondarySystemGroupedBackground,
                            .tertiarySystemBackground] {
                 let (a, b) = (luminance(rgb(UIColor(Brand.quiet))), luminance(rgb(ground)))

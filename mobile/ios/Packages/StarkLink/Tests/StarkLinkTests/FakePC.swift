@@ -14,10 +14,20 @@ final class FakePC: @unchecked Sendable {
     let channel: Channel
     private let lock = NSLock()
     private var _requests: [HTTPRequestHead] = []
+    private var _completed: [String] = []
+    private var _closed: [String] = []
+    private var held: Channel?
 
     var port: Int { channel.localAddress!.port! }
     var pin: String { Pin.fingerprint(ofCertificateDER: certificate.der) }
     var requests: [HTTPRequestHead] { lock.withLock { _requests } }
+    /// the requests that came to their end, and those whose connection is closed
+    var completed: [String] { lock.withLock { _completed } }
+    var closed: [String] { lock.withLock { _closed } }
+    /// the bodies of the voice requests, by path (small ones only)
+    private var _bodies: [String: String] = [:]
+    var bodies: [String: String] { lock.withLock { _bodies } }
+    func body(_ uri: String, _ text: String) { lock.withLock { _bodies[uri] = text } }
 
     init(directKey: (id: [UInt8], secret: [UInt8])? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton) async throws {
         let cert = try TestCertificate()
@@ -33,7 +43,7 @@ final class FakePC: @unchecked Sendable {
                 child.eventLoop.makeCompletedFuture {
                     let tlsAndHTTP: () throws -> [ChannelHandler] = {
                         [NIOSSLServerHandler(context: context), ByteToMessageHandler(HTTPRequestDecoder()),
-                         HTTPResponseEncoder(), Answer(record: { head in box.pc?.record(head) })]
+                         HTTPResponseEncoder(), Answer(record: { head in box.pc?.record(head) }, pc: { box.pc })]
                     }
                     if let directKey {
                         try child.pipeline.syncOperations.addHandler(PreambleCheck(key: directKey, next: tlsAndHTTP))
@@ -48,6 +58,20 @@ final class FakePC: @unchecked Sendable {
     }
 
     func record(_ head: HTTPRequestHead) { lock.withLock { _requests.append(head) } }
+
+    func complete(_ uri: String) { lock.withLock { _completed.append(uri) } }
+    func close(_ uri: String) { lock.withLock { _closed.append(uri) } }
+
+    /// An upload into workspace 8: the PC saw the head and reads no more until `readOn()`, so the rest cannot arrive
+    func hold(_ channel: Channel) {
+        lock.withLock { held = channel }
+        channel.setOption(.autoRead, value: false).whenFailure { _ in }
+    }
+
+    func readOn() async throws {
+        guard let held = lock.withLock({ held }) else { return }
+        try await held.setOption(.autoRead, value: true).get()
+    }
 
     func stop() async { try? await channel.close() }
 
@@ -95,23 +119,37 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
     private let record: (HTTPRequestHead) -> Void
     private var head: HTTPRequestHead?
     private var received = 0
+    private var bytes: [UInt8] = []
     private var refused = false
+    private let pc: () -> FakePC?
 
-    init(record: @escaping (HTTPRequestHead) -> Void) { self.record = record }
+    init(record: @escaping (HTTPRequestHead) -> Void, pc: @escaping () -> FakePC?) {
+        self.record = record
+        self.pc = pc
+    }
+
+    func channelInactive(context: ChannelHandlerContext) {
+        if let head { pc()?.close(head.uri) }
+        context.fireChannelInactive()
+    }
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
         switch unwrapInboundIn(data) {
         case .head(let h):
             head = h
+            if h.uri == "/api/v1/documents/8/upload" { pc()?.hold(context.channel) }
             record(h)
         case .body(let buffer):
             received += buffer.readableBytes
+            if head?.uri.hasPrefix("/api/v1/voice/") == true, bytes.count < 100_000 { bytes += buffer.readableBytesView }
             if head?.uri == "/api/v1/documents/9/upload", !refused, let head {
                 refused = true
                 send(context, .payloadTooLarge, #"{"error":"too-large"}"#)
                 _ = head
             }
         case .end:
+            if let head { pc()?.complete(head.uri) }
+            if let head, !bytes.isEmpty { pc()?.body(head.uri, String(decoding: bytes, as: UTF8.self)) }
             guard let head, !refused else { return }
             respond(context, head)
         }
@@ -143,6 +181,8 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"new_count":3}"#)
         case "/api/v1/dashboard/home":
             send(context, .ok, #"{"today":"t","recent":[{"id":7,"filename":"m.pdf","suspicious":true,"asked_amount":"148.90 GBP"}],"dates":[]}"#)
+        case "/api/v1/chat/session/42/stop":
+            send(context, .ok, #"{"stopped":true,"message_id":41,"generating":false,"answer_status":"stopped"}"#)
         case "/phone/v1/status":
             send(context, .ok, #"{"version":"2.7.0","level":"manage","actions":["backup-now"]}"#)
         case "/api/v1/dashboard/system-status":
@@ -151,6 +191,12 @@ final class Answer: ChannelInboundHandler, @unchecked Sendable {
             send(context, .ok, #"{"ok":true,"action":"backup-now"}"#)
         case "/api/v1/voice/transcribe":
             send(context, .ok, #"{"text":" \#(received) "}"#)
+        case "/api/v1/voice/again" where String(decoding: bytes, as: UTF8.self).contains("old"):
+            send(context, .init(statusCode: 410), #"{"detail":"gone"}"#)
+        case "/api/v1/voice/again":
+            send(context, .ok, #"{"text":" wie viel ","language":"de","id":"r1","uncertain":false,"outside":false,"alternatives":[],"empty":false,"hold_seconds":120,"model":"small"}"#)
+        case "/api/v1/voice/done":
+            send(context, .ok, #"{"propose":null}"#)
         case "/api/v1/documents/1/upload":
             send(context, .ok, #"{"id":7,"filename":"\#(received)","status":"extracting"}"#)
         case "/api/v1/documents/1/documents/7/status":

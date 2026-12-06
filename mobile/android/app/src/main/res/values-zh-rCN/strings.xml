@@ -47,6 +47,8 @@
     <string name="send">发送</string>
     <string name="stop">停止</string>
     <string name="thinking">正在阅读文档…</string>
+    <string name="answer_stopped">回答已停止。</string>
+    <string name="answer_incomplete">此回答不完整：在书写过程中 StarkLLM 被关闭或连接中断。</string>
     <string name="answer_failed">回答被中断了。</string>
     <string name="answer_sent_waiting">已发送，正在等待回答…</string>
     <string name="unverified_quotes">StarkLLM 在文档中没有找到这些引用的文字。在依赖它们之前请先核实：</string>
@@ -73,7 +75,7 @@
     <string name="loading">正在加载…</string>
     <string name="no_deadlines">没有待处理的截止日期。</string>
     <string name="recent_documents">新文档</string>
-    <string name="inbox_new">%1$d 个新</string>
+    <string name="inbox_new">新：%1$d</string>
     <string name="attach">添加</string>
     <string name="recording">正在录音… 松开即可结束</string>
     <string name="hold_to_talk">按住说话</string>
@@ -92,7 +94,8 @@
     <string name="dictation_empty">没有听清。请在说话时按住按钮。</string>
     <string name="action_backup_done">电脑上的备份已完成并通过测试。</string>
     <string name="action_backup_failed">电脑上的备份未成功。请查看电脑上的“设置 &gt; 备份”。</string>
-    <string name="action_offline_done">电脑上的 StarkLLM 现在处于完全离线状态。在电脑上重新开启后，手机即可再次连接。</string>
+    <string name="action_offline_started">电脑正在将 StarkLLM 切换为完全离线。请在电脑上确认。</string>
+    <string name="action_offline_failed">电脑上的 StarkLLM 未能切换为离线。请查看电脑上的“设置 &gt; 隐私与网络”。</string>
     <string name="state_overdue">已逾期</string>
     <string name="state_today">今天</string>
     <string name="state_soon">本周</string>
@@ -123,7 +126,7 @@
     <string name="actions">电脑上的操作</string>
     <string name="action_backup">立即备份</string>
     <string name="action_offline">切换为完全离线</string>
-    <string name="action_offline_confirm">电脑上的 StarkLLM 会停止所有连接，包括与这部手机的连接。要再次使用手机，请在电脑上重新开启（设置 &gt; 隐私与网络）。</string>
+    <string name="action_offline_confirm">之后电脑上的 StarkLLM 会拒绝新连接，并断开与这部手机的连接。要再次使用手机，请在电脑上重新开启（设置 &gt; 隐私与网络）。</string>
     <string name="action_offline_go">切换为离线</string>
     <string name="actions_not_allowed">要从这部手机开始备份或将 StarkLLM 切换为离线，请在电脑上的“设置 &gt; 手机”中为它允许“管理”。</string>
     <string name="paired_pcs">已配对的电脑</string>
@@ -135,7 +138,7 @@
     <string name="shortcuts">快捷方式</string>
     <string name="shortcuts_hint">将“询问 StarkLLM”磁贴添加到快捷设置，将“StarkLLM 截止日期”小组件添加到主屏幕。还可以从其他应用将 PDF 和照片分享到 StarkLLM。</string>
     <string name="about">关于</string>
-    <string name="about_open_source">免费且开源。您的文档保留在您的电脑上。</string>
+    <string name="about_open_source">免费且开源。电脑上的 StarkLLM 会读取您的文档并回答。</string>
     <string name="channel_deadlines">截止日期</string>
     <string name="widget_name">StarkLLM 截止日期</string>
     <string name="widget_description">您信件中即将到来的截止日期</string>
@@ -157,6 +160,19 @@
     <string name="theme_matrix">矩阵代码</string>
     <string name="theme_stars">星空</string>
     <string name="theme_system">自动</string>
+    <string name="calendar">日历</string>
+    <string name="calendar_auto">自动（按语言）</string>
+    <string name="calendar_gregory">公历</string>
+    <string name="calendar_persian">伊朗历（伊朗、阿富汗）</string>
+    <string name="calendar_islamic">伊斯兰历</string>
+    <string name="calendar_hint">StarkLLM 书写日期时使用的日历。您的语言和文档保持不变。</string>
+    <string name="connection_busy">正忙或没有响应</string>
+    <string name="dictation_unavailable">现在无法使用麦克风，例如因为正在通话。</string>
+    <string name="error_no_answer">电脑正忙或目前没有响应。请稍后再试。</string>
+    <string name="try_again">重试</string>
+    <string name="upload_no_space">文件未发送：此设备上没有足够的可用空间来准备该文件。</string>
+    <string name="queue_full">无法连接到电脑，并且已有 %1$s 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题即可保留它。</string>
+    <string name="queue_not_kept">无法连接到电脑，并且此手机无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。</string>
     <string name="appearance">外观</string>
     <string name="nav_guide">帮助与指南</string>
     <string name="lucy">Lucy，StarkLLM 机器人</string>

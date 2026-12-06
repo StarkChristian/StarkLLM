@@ -48,6 +48,8 @@
     <string name="send">Send</string>
     <string name="stop">Stop</string>
     <string name="thinking">Reading the documents…</string>
+    <string name="answer_stopped">The answer was stopped.</string>
+    <string name="answer_incomplete">This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.</string>
     <string name="answer_failed">The answer was cut off.</string>
     <string name="answer_sent_waiting">Sent, waiting for the answer…</string>
     <string name="unverified_quotes">StarkLLM did not find these quoted words in the documents. Check them before you rely on them:</string>
@@ -74,7 +76,7 @@
     <string name="loading">Loading…</string>
     <string name="no_deadlines">No open deadlines.</string>
     <string name="recent_documents">New documents</string>
-    <string name="inbox_new">%1$d new</string>
+    <string name="inbox_new">New: %1$d</string>
     <string name="attach">Add</string>
     <string name="recording">Recording… let go to finish</string>
     <string name="hold_to_talk">Hold to talk</string>
@@ -93,7 +95,8 @@
     <string name="dictation_empty">Nothing was understood. Hold the button while you speak.</string>
     <string name="action_backup_done">The backup on the PC is done and tested.</string>
     <string name="action_backup_failed">The backup on the PC did not work. Look at Settings &gt; Backup on the PC.</string>
-    <string name="action_offline_done">StarkLLM on the PC is now fully offline. The phone can reach it again when you switch it back on the PC.</string>
+    <string name="action_offline_started">The PC is switching StarkLLM fully offline. Please check it on the PC.</string>
+    <string name="action_offline_failed">StarkLLM on the PC was not switched offline. Look at Settings &gt; Privacy &amp; network on the PC.</string>
     <string name="state_overdue">Overdue</string>
     <string name="state_today">Today</string>
     <string name="state_soon">This week</string>
@@ -124,7 +127,7 @@
     <string name="actions">Actions on the PC</string>
     <string name="action_backup">Back up now</string>
     <string name="action_offline">Switch fully offline</string>
-    <string name="action_offline_confirm">StarkLLM on the PC stops every connection, also to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
+    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
     <string name="action_offline_go">Switch offline</string>
     <string name="actions_not_allowed">To start a backup or switch StarkLLM offline from this phone, allow \"manage\" for it on the PC under Settings &gt; Phone.</string>
     <string name="paired_pcs">Paired PCs</string>
@@ -136,7 +139,7 @@
     <string name="shortcuts">Shortcuts</string>
     <string name="shortcuts_hint">Add the tile \"Ask StarkLLM\" to Quick Settings, and the widget \"StarkLLM deadlines\" to the home screen. Share PDFs and photos from other apps to StarkLLM.</string>
     <string name="about">About</string>
-    <string name="about_open_source">Free and open source. Your documents stay on your PC.</string>
+    <string name="about_open_source">Free and open source. StarkLLM on your PC reads your documents and answers.</string>
     <string name="channel_deadlines">Deadlines</string>
     <string name="widget_name">StarkLLM deadlines</string>
     <string name="widget_description">The next deadlines from your letters</string>
@@ -158,6 +161,19 @@
     <string name="theme_matrix">Matrix Code</string>
     <string name="theme_stars">Starry Night</string>
     <string name="theme_system">Automatic</string>
+    <string name="calendar">Calendar</string>
+    <string name="calendar_auto">Automatic, by language</string>
+    <string name="calendar_gregory">Gregorian</string>
+    <string name="calendar_persian">Solar Hijri (Iran, Afghanistan)</string>
+    <string name="calendar_islamic">Islamic (Hijri)</string>
+    <string name="calendar_hint">The calendar of the dates StarkLLM writes. Your language and your documents stay as they are.</string>
+    <string name="connection_busy">Busy or not answering</string>
+    <string name="dictation_unavailable">The microphone cannot be used right now, for example because of a call.</string>
+    <string name="error_no_answer">The PC is busy or not answering right now. Try again in a moment.</string>
+    <string name="try_again">Try again</string>
+    <string name="upload_no_space">The file was not sent: there is not enough free space on this device to prepare it.</string>
+    <string name="queue_full">The PC cannot be reached, and %1$s questions are waiting already. Your question is still in the field; cancel a waiting one to keep it.</string>
+    <string name="queue_not_kept">The PC cannot be reached, and this phone could not keep your question for later, for example because it has no free space. It is still in the field.</string>
     <string name="appearance">Appearance</string>
     <string name="nav_guide">Help &amp; guide</string>
     <string name="lucy">Lucy, the StarkLLM robot</string>
@@ -252,7 +268,7 @@
     <string name="kind_prize">Prize notice</string>
     <string name="kind_message">Text message</string>
     <string name="tag_scam">Possible scam</string>
-    <string name="tag_scam_hint">Possible scam: do not pay before you checked it with the sender</string>
+    <string name="tag_scam_hint">Possible scam: do not pay before you have checked it with the sender</string>
     <string name="tag_check">Check before paying</string>
     <string name="tag_check_hint">This letter contains a hidden note to AI assistants. StarkLLM ignored it; check the letter before you pay.</string>
 </resources>

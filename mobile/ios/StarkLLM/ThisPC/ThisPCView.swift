@@ -62,12 +62,13 @@ struct ThisPCView: View {
                 Button("add_pc", systemImage: "plus", action: add)
             }
             Section {
-                Button("unpair_ios", role: .destructive) { confirmUnpair = true }
+                Button(role: .destructive) { confirmUnpair = true } label: { Text("unpair_ios").foregroundStyle(Brand.red) }
             }
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.refreshPC() }
         .navigationTitle(Text("nav_this_pc"))
+        .modifier(TitleSize())
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
         .onAppear { Task { await pc.refreshPC() } }
         .alert("action_offline", isPresented: $confirmOffline) {

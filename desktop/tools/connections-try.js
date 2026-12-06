@@ -3,7 +3,7 @@
 // yes, that a read tool can be allowed for the session, that the audit log is written, and that a .mcpb bundle installs.
 // Needs a runtime folder like the installer's: <root>/runtime/uv/uv and <root>/runtime/node/{bin/node, lib/node_modules/npm}.
 // From desktop/: RUNTIME_ROOT=/tmp/w27rt xvfb-run -a node_modules/electron/dist/electron --no-sandbox tools/connections-try.js
-const { app } = require('electron');
+const { app, dialog } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -35,8 +35,13 @@ app.whenReady().then(async () => {
   const h = {};
   const ipc = { handle: (n, f) => { h[n] = f; } };
   const ev = { sender: { send: (ch, p) => console.log('  progress', p.step, '/', p.total, p.label) } };
-  mcp.register(ipc, { fromApp: () => true, log: (l) => console.log('  log:', l), auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl') });
-  connections.register(ipc, { fromApp: () => true, log: (l) => console.log('  log:', l), resourcesPath: process.env.RUNTIME_ROOT || '/tmp/w27rt' });
+  mcp.register(ipc, { confirm: { addServer: async () => true, installBundle: async () => true, installAdvanced: async () => true, runTool: async () => true, installWritable: async () => true, allowReading: async () => true, acceptTools: async () => true }, fromApp: () => true, log: (l) => console.log('  log:', l), auditFile: path.join(app.getPath('userData'), 'connections-audit.jsonl') });
+  connections.register(ipc, { confirm: { addServer: async () => true, installBundle: async () => true, installAdvanced: async () => true, runTool: async () => true, installWritable: async () => true, allowReading: async () => true, acceptTools: async () => true }, fromApp: () => true, log: (l) => console.log('  log:', l), resourcesPath: process.env.RUNTIME_ROOT || '/tmp/w27rt' });
+  const pick = async (folder) => { // chosen in the folder dialog
+    const real = dialog.showOpenDialog;
+    dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+    try { await h['connections:pick-folder'](ev); } finally { dialog.showOpenDialog = real; }
+  };
   const only = (process.env.ONLY || 'files,git,bundle').split(',');
 
   const cat = await h['connections:catalog'](ev, 'de');
@@ -45,6 +50,7 @@ app.whenReady().then(async () => {
   if (only.includes('files')) {
     const folder = tmp('conn-files-');
     fs.writeFileSync(path.join(folder, 'hello.txt'), 'Hello from the Files connection');
+    await pick(folder);
     const r = await h['connections:install'](ev, 'files', { folder, allowWrite: false }, { lang: 'en' });
     ok(r.ok && !r.startError, `files installed and started ${r.error || ''} ${r.message || ''} ${r.startError || ''}`);
     const s = r.ok && r.servers.find((x) => x.catalogId === 'files');
@@ -73,6 +79,7 @@ app.whenReady().then(async () => {
     const repo = tmp('conn-git-');
     execFileSync('git', ['init', '-q', repo]);
     fs.writeFileSync(path.join(repo, 'a.txt'), 'x');
+    await pick(repo);
     const r = await h['connections:install'](ev, 'git', { repository: repo }, { lang: 'en' });
     ok(r.ok && !r.startError, `git installed and started ${r.error || ''} ${r.message || ''} ${r.startError || ''}`);
     const s = r.ok && r.servers.find((x) => x.catalogId === 'git');

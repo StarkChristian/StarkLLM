@@ -6,6 +6,8 @@ struct TableView: View {
     let header: [String]
     let columns: [ColumnSide]
     let rows: [[String]]
+    /// every cell's direction, the header's row first (StarkCore AnswerLayout); the table runs in its block's direction
+    var cells: [[LaidOutCell]] = []
     @ScaledMetric(relativeTo: .callout) private var widest = 200.0
 
     var body: some View {
@@ -13,7 +15,7 @@ struct TableView: View {
             Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
                 GridRow {
                     ForEach(header.indices, id: \.self) { c in
-                        cell(header[c]).fontWeight(.semibold).gridColumnAlignment(Self.alignment(columns[c]))
+                        cell(header[c], at: 0, c).fontWeight(.semibold).gridColumnAlignment(Self.alignment(columns[c]))
                             .accessibilityAddTraits(.isHeader)
                     }
                 }
@@ -21,7 +23,7 @@ struct TableView: View {
                     Divider().gridCellUnsizedAxes(.horizontal)
                     GridRow {
                         ForEach(header.indices, id: \.self) { c in
-                            cell(rows[r][c]).accessibilityLabel(Text(verbatim: Self.spoken(header[c], rows[r][c])))
+                            cell(rows[r][c], at: r + 1, c).accessibilityLabel(Text(verbatim: Self.spoken(header[c], rows[r][c])))
                                 // an empty cell is nothing to stop at
                                 .accessibilityHidden(rows[r][c].isEmpty)
                         }
@@ -34,8 +36,14 @@ struct TableView: View {
         }
     }
 
-    private func cell(_ text: String) -> some View {
-        AtMost(width: min(widest, 280)) { MarkdownView.inline(text) }.padding(.horizontal, 10).padding(.vertical, 7)
+    private func cell(_ text: String, at row: Int, _ column: Int) -> some View {
+        let laid = row < cells.count && column < cells[row].count ? cells[row][column] : nil
+        return AtMost(width: min(widest, 280)) {
+            MarkdownView.inline(text, direction: laid?.direction ?? .ltr, inner: laid?.inner)
+                // a cell reads in its own direction, as on the desktop
+                .environment(\.layoutDirection, (laid?.direction ?? .ltr).layout)
+        }
+        .padding(.horizontal, 10).padding(.vertical, 7)
     }
 
     /// VoiceOver: a cell with the name of its column

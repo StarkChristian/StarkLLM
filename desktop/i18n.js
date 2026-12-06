@@ -7,7 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'tr', 'ar', 'fa', 'zh', 'ja'];
+// by total number of speakers, largest first: the order and its source are in frontend/src/i18n/locales.js
+const LANGUAGES = ['en', 'zh', 'es', 'ar', 'fr', 'de', 'ja', 'tr', 'fa', 'it'];
 // languages written from right to left: their pages (start screen, unlock page, problems page, browser bar) get dir="rtl"
 const RIGHT_TO_LEFT = new Set(['ar', 'fa', 'he', 'ur']);
 let current = 'en';
@@ -38,6 +39,24 @@ function language() {
 /** 'rtl' for Arabic and Persian, else 'ltr': the dir of the desktop app's own pages. */
 function direction(code = current) {
   return RIGHT_TO_LEFT.has(code) ? 'rtl' : 'ltr';
+}
+
+// The calendar of dates (frontend/src/i18n/locales.js has the same rule): the user's choice, else the language's own
+const CALENDARS = ['auto', 'gregory', 'persian', 'islamic-umalqura'];
+let calendar = 'auto';
+
+/** true when the choice is a known one and changed something. */
+function setCalendar(choice) {
+  if (!CALENDARS.includes(choice) || choice === calendar) return false;
+  calendar = choice;
+  return true;
+}
+
+/** The locale for dates: "fa-u-ca-persian", "fa-u-ca-gregory", "de". */
+function dateLocale() {
+  const own = { fa: 'persian', ar: 'gregory' }[current];
+  const use = calendar === 'auto' ? own : calendar;
+  return use ? `${current}-u-ca-${use}` : current;
 }
 
 function setLanguage(code) {
@@ -79,4 +98,4 @@ function t(text, values) {
   return format((dict && dict[text]) || text, values);
 }
 
-module.exports = { t, format, init, save, language, direction, setLanguage, supported, LANGUAGES };
+module.exports = { t, format, init, save, language, direction, setLanguage, supported, LANGUAGES, setCalendar, dateLocale };

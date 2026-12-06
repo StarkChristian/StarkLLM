@@ -8,6 +8,8 @@ struct AttachMenu: View {
     @Bindable var pc: PCModel
     let workspace: Workspace?
     @State private var attach = Attach()
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
 
     var body: some View {
         Menu {
@@ -22,9 +24,11 @@ struct AttachMenu: View {
             }
             .disabled(!pc.canSend || workspace == nil || pc.upload?.isSending == true)
         } label: {
-            FieldIcon(name: "plus").frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: "plus").font(.system(size: 17 * scale.value, weight: .semibold))
+                .frame(width: 44 * scale.value, height: 44 * scale.value).contentShape(.rect)
         }
         .accessibilityLabel(Text("attach"))
+        .accessibilityShowsLargeContentViewer { Image(systemName: "plus"); Text("attach") }
         .modifier(AttachSheets(pc: pc, workspace: workspace, attach: $attach))
     }
 }
@@ -161,7 +165,7 @@ struct UploadCard: View {
         if let upload = pc.upload {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if !upload.name.isEmpty { Text(verbatim: upload.name).font(.footnote.bold()).lineLimit(1) }
+                    if !upload.name.isEmpty { Text(verbatim: L.fileName(upload.name)).font(.footnote.bold()).lineLimit(1) }
                     Text(upload.text).font(.footnote).fixedSize(horizontal: false, vertical: true)
                     switch upload.phase {
                     case .sending(let part): ProgressView(value: part)
