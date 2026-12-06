@@ -136,6 +136,7 @@ class Document(Base):
     index_attempts = Column(Integer, nullable=True)   # how often a cut-off reading was started again (documents.py)
     summary_status = Column(String, nullable=True)
     added_by = Column(Integer, nullable=True)   # the account that added it ("Added by Anna" in a shared workspace)
+    parent_id = Column(Integer, nullable=True)  # an attachment of a saved mail: the mail's document (services/mail_files.py)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     workspace = relationship("Workspace", back_populates="documents")

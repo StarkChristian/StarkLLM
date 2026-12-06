@@ -430,6 +430,23 @@ class RAGService :
                         })
                         ids.append(f"{prefix}_{basename}_c{idx}")
 
+            # ---------------------------------------------------------------- saved e-mail (.eml)
+            elif file_ext == ".eml":
+                # sender, recipients, date, subject and the text; attachments are documents of their own (mail_files.py)
+                from app.services import mail_files
+                with open(read_path, "rb") as f:
+                    text = mail_files.text(mail_files.read(f.read()))
+                for idx, chunk in enumerate(self._semantic_chunk_text(text)):
+                    if chunk.strip():
+                        chunks.append(chunk.strip())
+                        metadatas.append({
+                            "source": file_path,
+                            "type": "mail",
+                            "chunk": idx + 1,
+                            "locator": f"Chunk {idx + 1}"
+                        })
+                        ids.append(f"{prefix}_{basename}_c{idx}")
+
             # ---------------------------------------------------------------- HTML
             elif file_ext == ".html":
                 with open(read_path, "r", encoding="utf-8-sig", errors="ignore") as f:

@@ -34,6 +34,8 @@ ADDED_COLUMNS = (
     ("documents", "index_attempts", "INTEGER"),
     ("documents", "by_phone", "INTEGER"),
     ("mail_accounts", "secret_for", "TEXT"),
+    # 2.8: attachments of saved mails (services/mail_files.py)
+    ("documents", "parent_id", "INTEGER"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)
