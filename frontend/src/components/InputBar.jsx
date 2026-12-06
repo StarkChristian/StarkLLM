@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import styles from './InputBar.module.css';
-import { Mic, Send, Square, Loader, Database, Globe, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot } from 'lucide-react';
+import { Mic, Send, Square, Loader, Database, Globe, Settings, Cloud, Compass, TerminalSquare, ImagePlus, Columns2, X, Bot, Languages } from 'lucide-react';
 import PromptTemplateModal from './PromptTemplateModal';
 import AddMenu from './AddMenu';
 import { useToast } from './Toast';
@@ -9,6 +9,7 @@ import { t, language } from '../i18n';
 import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge, webTasksOffHere, terminalChip } from '../utils/webTask';
 import { boxDirection, isolate, pageDirection, splitAround } from '../utils/bidi';
+import { MAX_RECORDING_SECONDS, nextStep, recordingFile, microphoneProblem, outcome, languageLabel, addDictated, replaceDictated, keptIn, offersOtherLanguage } from '../utils/dictation';
 import { sendButtonAction } from '../utils/sendButton';
 
 // the entry of the second-model list that turns comparing off (no model has this name)
@@ -79,12 +80,14 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
   const handleSend = () => {
     if (isGenerating) return;
     if (pendingImage && onSendImage) {
+      dictationSent(text);
       onSendImage(text, pendingImage.file);
       setText('');
       clearImage();
       return;
     }
     if (text.trim()) {
+      dictationSent(text);
       onSendMessage(text);
       setText('');
     }
@@ -143,16 +146,172 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
     }
   };
 
+  // ---- dictation: the steps of the record button are in utils/dictation.js (nextStep); the engine chooses the
+  // language among the user's languages (Settings, Language) and keeps the recording in memory for two minutes
+  const stepRef = useRef('idle');
+  const streamRef = useRef(null);
+  const abortRef = useRef(null);
+  const discardedRef = useRef(false);
+  // the last dictated text: { id, text, language, alternatives, uncertain, outside }
+  const [dictation, setDictation] = useState(null);
+  // a language heard often that is not among the user's languages
+  const [proposal, setProposal] = useState(null);
+  const [rewriting, setRewriting] = useState(false);
+  // what the callbacks of a recording see when it ends, not what was there when it began
+  const dictationRef = useRef(null);
+  dictationRef.current = dictation;
+  const textRef = useRef('');
+  textRef.current = text;
+  const auth = token ? { Authorization: `Bearer ${token}` } : {};
+  const jsonHeaders = { ...auth, 'Content-Type': 'application/json' };
+
+  const problems = () => ({
+    no_speech: t('Nothing was heard. Speak a little closer to the microphone and try again.'),
+    unclear: t('The recording could not be understood. Please try again.'),
+    too_large: t('The recording is too long. Please dictate in shorter parts.'),
+    unreadable: t('The recording could not be read. Please try again.'),
+    no_model: t('The speech model is not on this PC yet. It is downloaded once, the first time you dictate while StarkLLM may go online.'),
+    gone: t('The recording is no longer in memory. Please dictate again.'),
+    failed: t('The text could not be written down. Please try again.'),
+  });
+  const microphoneProblems = () => ({
+    none: t('No microphone was found. Connect one and try again.'),
+    denied: t('StarkLLM may not use the microphone. Please allow it in the Windows settings (Privacy > Microphone).'),
+    busy: t('The microphone could not be started. Another program may be using it.'),
+    unsupported: t('Recording is not possible in this window.'),
+  });
+
+  const dictationEvent = (event) => {
+    const [step, action] = nextStep(stepRef.current, event);
+    if (step !== stepRef.current) {
+      stepRef.current = step;
+      setIsRecording(step === 'recording');
+      setIsTranscribing(step === 'writing');
+    }
+    return action;
+  };
+  const releaseMicrophone = () => {
+    if (recordingTimerRef.current) { clearInterval(recordingTimerRef.current); recordingTimerRef.current = null; }
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+  };
+  // the message box is not on the page while recording: afterwards the cursor is back in it, at the end
+  const focusMessage = () => setTimeout(() => {
+    textareaRef.current?.focus();
+    const el = textareaRef.current;
+    if (el) el.setSelectionRange(el.value.length, el.value.length);
+  }, 0);
+  // nothing of the recording is sent: the recorder stops, a running request ends, the microphone is released
+  const discardRecording = () => {
+    discardedRef.current = true;
+    abortRef.current?.abort();
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) { /* already stopped */ } }
+    releaseMicrophone();
+  };
+  // leaving the chat while recording: the microphone must not stay on
+  useEffect(() => () => { discardRecording(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cancelRecording = () => {
+    if (dictationEvent('cancel')) { discardRecording(); focusMessage(); }
+  };
+
+  const tellDone = (id, kept) => fetch('/api/v1/voice/done', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id, kept }) })
+    .then(r => (r.ok ? r.json() : null)).then(answer => { if (answer && answer.propose) setProposal(answer.propose); }).catch(() => {});
+  // the message goes out: the engine drops the recording, and the language counts as used when the text was kept
+  const dictationSent = (message) => {
+    const said = dictationRef.current;
+    if (!said) return;
+    tellDone(said.id, keptIn(message, said.text));
+    setDictation(null);
+  };
+  // after two minutes the engine no longer has the recording: the offer to write it again goes
+  useEffect(() => {
+    if (!dictation || !offersOtherLanguage(dictation)) return undefined;
+    const timer = setTimeout(() => setDictation(d => (d && d.id === dictation.id ? { ...d, uncertain: false, outside: false } : d)),
+      ((dictation.hold_seconds || 120) - 5) * 1000);
+    return () => clearTimeout(timer);
+  }, [dictation?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const writeDown = async (blob) => {
+    const file = recordingFile(blob.type);
+    const formData = new FormData();
+    formData.append('file', blob, file.name);
+    // the user's languages are stored in the engine; until a choice was made, the language of the app
+    formData.append('languages', 'auto');
+    formData.append('ui_language', language());
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const response = await fetch('/api/v1/voice/transcribe', { method: 'POST', headers: auth, body: formData, signal: controller.signal });
+      const body = await response.json().catch(() => null);
+      if (discardedRef.current) return;
+      const result = outcome(response.status, body);
+      if (result !== 'ok') {
+        if (result === 'no_speech' || result === 'unclear') toast.info(problems()[result]); else toast.error(problems()[result]);
+        return;
+      }
+      // dictated in several parts: the part before is settled now
+      const before = dictationRef.current;
+      if (before) tellDone(before.id, keptIn(textRef.current, before.text));
+      setText(prev => addDictated(prev, body.text));
+      setDictation(body.id ? { ...body, text: body.text.trim(), alternatives: body.alternatives || [] } : null);
+    } catch (error) {
+      if (!discardedRef.current) { console.error('Dictation', error); toast.error(problems().failed); }
+    } finally {
+      abortRef.current = null;
+      if (!discardedRef.current) { dictationEvent('done'); focusMessage(); }
+    }
+  };
+
+  // the same recording, written down in another of the user's languages
+  const writeAgain = async (code) => {
+    if (!dictation || rewriting) return;
+    setRewriting(true);
+    try {
+      const response = await fetch('/api/v1/voice/again', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ id: dictation.id, language: code }) });
+      const body = await response.json().catch(() => null);
+      const result = outcome(response.status, body);
+      if (result !== 'ok') {
+        toast.error(problems()[result]);
+        if (result === 'gone') setDictation(d => (d ? { ...d, uncertain: false, outside: false } : d));
+        return;
+      }
+      setText(prev => replaceDictated(prev, dictation.text, body.text));
+      setDictation({ ...dictation, text: body.text.trim(), language: code, uncertain: true,
+        alternatives: [dictation.language, ...dictation.alternatives.filter(c => c !== code && c !== dictation.language)] });
+    } catch (error) {
+      console.error('Dictation', error);
+      toast.error(problems().failed);
+    } finally {
+      setRewriting(false);
+      focusMessage();
+    }
+  };
+
+  const answerProposal = (accept) => {
+    const code = proposal;
+    setProposal(null);
+    fetch('/api/v1/voice/languages/proposal', { method: 'POST', headers: jsonHeaders, body: JSON.stringify({ language: code, accept, ui_language: language() }) })
+      .then(r => { if (!r.ok) throw new Error(String(r.status)); })
+      .catch(() => toast.error(t('Your languages could not be saved.')));
+  };
+
   const toggleRecording = async () => {
-    if (isRecording) {
-      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-      mediaRecorderRef.current?.stop();
-      setIsRecording(false);
+    const action = dictationEvent('click');
+    if (action === 'stop') {
+      if (recordingTimerRef.current) { clearInterval(recordingTimerRef.current); recordingTimerRef.current = null; }
+      mediaRecorderRef.current?.stop(); // onstop sends the recording
       return;
     }
+    if (action !== 'start') return; // a second click while the microphone opens or the text is written
 
+    discardedRef.current = false;
     try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new TypeError('no recorder');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (discardedRef.current) { stream.getTracks().forEach(track => track.stop()); return; } // left meanwhile
+      streamRef.current = stream;
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
@@ -160,44 +319,40 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) audioChunksRef.current.push(e.data);
       };
-
-      mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
-        stream.getTracks().forEach(track => track.stop());
-
-        const formData = new FormData();
-        formData.append('file', audioBlob, 'recording.webm');
-
-        setIsTranscribing(true);
-        try {
-          const response = await fetch('/api/v1/voice/transcribe', {
-            method: 'POST',
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-            body: formData,
-          });
-          if (!response.ok) throw new Error("Transcription failed");
-
-          const data = await response.json();
-          if (data.text) {
-            setText(prev => prev + (prev ? ' ' : '') + data.text);
-          }
-        } catch (error) {
-          console.error(error);
-          toast.error(t('Transcription failed: ') + error.message);
-        } finally {
-          setIsTranscribing(false);
-        }
+      mediaRecorder.onstop = () => {
+        // the type the recorder really made (WebM in the desktop app; Ogg or MP4 in other browsers)
+        const blob = new Blob(audioChunksRef.current, { type: mediaRecorder.mimeType || audioChunksRef.current[0]?.type || '' });
+        audioChunksRef.current = [];
+        releaseMicrophone();
+        if (discardedRef.current) return;
+        if (!blob.size) { dictationEvent('done'); toast.info(problems().no_speech); focusMessage(); return; }
+        writeDown(blob);
       };
+      const endEarly = () => {
+        if (dictationEvent('limit') === 'stop' && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      };
+      // the microphone was unplugged: what was said until then is written down
+      stream.getTracks().forEach(track => { track.onended = endEarly; });
+      mediaRecorder.onerror = endEarly;
 
       setRecordingDuration(0);
+      let seconds = 0;
       recordingTimerRef.current = setInterval(() => {
-        setRecordingDuration(prev => prev + 1);
+        seconds += 1;
+        setRecordingDuration(seconds);
+        if (seconds >= MAX_RECORDING_SECONDS && stepRef.current === 'recording') {
+          toast.info(t('The recording ended after {minutes} minutes. Dictate longer texts in parts.', { minutes: Math.round(MAX_RECORDING_SECONDS / 60) }));
+          endEarly();
+        }
       }, 1000);
       mediaRecorder.start();
-      setIsRecording(true);
+      dictationEvent('ready');
     } catch (error) {
-      console.error("Microphone access denied", error);
-      toast.error(t('Microphone access denied'));
+      releaseMicrophone();
+      dictationEvent('failed');
+      if (discardedRef.current) return;
+      console.error('Microphone', error);
+      toast.error(microphoneProblems()[microphoneProblem(error)]);
     }
   };
 
@@ -418,6 +573,29 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           )}
         </div>
       )}
+      {offersOtherLanguage(dictation) && (
+        <div className={styles.imageChip} role="status">
+          <Languages size={14} aria-hidden="true" />
+          <span>{t('Written down as {language}.', { language: languageLabel(dictation.language, language()) })}</span>
+          {dictation.alternatives.slice(0, 4).map(code => (
+            <button key={code} type="button" className={styles.dictationChoice} disabled={rewriting} onClick={() => writeAgain(code)}
+              title={t('Write the same recording down again in this language')}>
+              {rewriting ? <Loader size={12} className={styles.spinnerIcon} /> : null}
+              {t('Change to {language}', { language: languageLabel(code, language()) })}
+            </button>
+          ))}
+          <button type="button" onClick={() => setDictation(d => (d ? { ...d, uncertain: false, outside: false } : d))}
+            title={t('Keep this text')} aria-label={t('Keep this text')}><X size={14} /></button>
+        </div>
+      )}
+      {proposal && (
+        <div className={styles.imageChip} role="status">
+          <Languages size={14} aria-hidden="true" />
+          <span>{t('You often dictate in {language}. Add it to your languages?', { language: languageLabel(proposal, language()) })}</span>
+          <button type="button" className={styles.dictationChoice} onClick={() => answerProposal(true)}>{t('Add')}</button>
+          <button type="button" className={styles.dictationChoice} onClick={() => answerProposal(false)}>{t('No, thanks')}</button>
+        </div>
+      )}
       <div className={`${styles.inputWrapper} ${multiline ? styles.multiline : ''}`}>
         {/* one "+" for everything that adds to the question: files, an image, a prompt template (AddMenu.jsx) */}
         <AddMenu
@@ -477,12 +655,19 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         )}
 
         <div className={styles.actions}>
+          {(isRecording || isTranscribing) && (
+            <button type="button" className={styles.iconBtn} onClick={cancelRecording}
+              title={t('Cancel recording')} aria-label={t('Cancel recording')}>
+              <X size={20} />
+            </button>
+          )}
           {/* while recording, the button says "Stop" in words (2.5.0 acceptance test: a tester recorded 35 s before
               finding how to end it) */}
           <button
             type="button"
             className={`${styles.iconBtn} ${isRecording ? styles.recordingBtn : ''}`}
             onClick={toggleRecording}
+            disabled={isTranscribing}
             title={isRecording ? t('Stop recording') : t('Record voice message')}
             aria-label={isRecording ? t('Stop recording') : t('Record voice message')}
           >

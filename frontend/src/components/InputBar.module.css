@@ -405,3 +405,11 @@
 /* the dictation button while recording: a red square and the word "Stop" */
 .recordingBtn { gap: 4px; padding: 6px 12px; border-radius: 999px; width: auto; }
 .recordingStopLabel { font-size: 0.85rem; font-weight: 600; color: #ef4444; }
+
+/* dictation: "Change to Persian" under the message box (the engine was not sure between two of the user's languages) */
+.imageChip .dictationChoice {
+  border: 1px solid var(--border-color, rgba(127,127,127,0.4)); border-radius: 999px; padding: 4px 10px; font: inherit;
+  align-items: center; gap: 4px; white-space: nowrap;
+}
+.imageChip .dictationChoice:hover:not(:disabled) { background: var(--bg-hover, rgba(127,127,127,0.12)); }
+.imageChip .dictationChoice:disabled { opacity: 0.6; cursor: default; }
