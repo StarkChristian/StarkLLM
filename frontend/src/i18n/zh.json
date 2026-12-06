@@ -248,6 +248,7 @@
   "GitHub": "GitHub",
   "GitHub repository queued for indexing!": "GitHub 仓库已加入索引队列！",
   "Give your workspace a name to get started.": "为您的工作区起个名字即可开始。",
+  "There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.": "已有名为“{name}”的工作区。您仍可创建此工作区，但两者在列表中看起来相同。",
   "Global Knowledge Base": "全局知识库",
   "Global Search (Ctrl+K)": "全局搜索 (Ctrl+K)",
   "Go to Dashboard": "转到仪表板",

@@ -248,6 +248,7 @@
   "GitHub": "GitHub",
   "GitHub repository queued for indexing!": "GitHub リポジトリをインデックス作成の待ち行列に追加しました!",
   "Give your workspace a name to get started.": "ワークスペースに名前を付けて始めましょう。",
+  "There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.": "「{name}」という名前のワークスペースは既にあります。これも作成できますが、一覧では同じに見えます。",
   "Global Knowledge Base": "共通ナレッジベース",
   "Global Search (Ctrl+K)": "全体検索 (Ctrl+K)",
   "Go to Dashboard": "ダッシュボードへ移動",
