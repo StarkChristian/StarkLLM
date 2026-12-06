@@ -138,7 +138,7 @@
     <string name="shortcuts">میان‌برها</string>
     <string name="shortcuts_hint">کاشی «از StarkLLM بپرس» را به تنظیمات سریع و ابزارک «مهلت‌های StarkLLM» را به صفحهٔ اصلی اضافه کنید. PDFها و عکس‌ها را از برنامه‌های دیگر با StarkLLM هم‌رسانی کنید.</string>
     <string name="about">درباره</string>
-    <string name="about_open_source">رایگان و متن‌باز. StarkLLM روی رایانهٔ شما اسنادتان را می‌خواند و پاسخ می‌دهد.</string>
+    <string name="about_open_source">رایگان و متن‌باز. StarkLLM روی رایانه شما اسنادتان را می‌خواند و پاسخ می‌دهد.</string>
     <string name="channel_deadlines">مهلت‌ها</string>
     <string name="widget_name">مهلت‌های StarkLLM</string>
     <string name="widget_description">مهلت‌های پیش رو از نامه‌های شما</string>
