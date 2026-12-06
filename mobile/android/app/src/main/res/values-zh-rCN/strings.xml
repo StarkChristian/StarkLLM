@@ -73,7 +73,7 @@
     <string name="loading">正在加载…</string>
     <string name="no_deadlines">没有待处理的截止日期。</string>
     <string name="recent_documents">新文档</string>
-    <string name="inbox_new">%1$d 个新</string>
+    <string name="inbox_new">新：%1$d</string>
     <string name="attach">添加</string>
     <string name="recording">正在录音… 松开即可结束</string>
     <string name="hold_to_talk">按住说话</string>
@@ -136,7 +136,7 @@
     <string name="shortcuts">快捷方式</string>
     <string name="shortcuts_hint">将“询问 StarkLLM”磁贴添加到快捷设置，将“StarkLLM 截止日期”小组件添加到主屏幕。还可以从其他应用将 PDF 和照片分享到 StarkLLM。</string>
     <string name="about">关于</string>
-    <string name="about_open_source">免费且开源。您的文档保留在您的电脑上。</string>
+    <string name="about_open_source">免费且开源。电脑上的 StarkLLM 会读取您的文档并回答。</string>
     <string name="channel_deadlines">截止日期</string>
     <string name="widget_name">StarkLLM 截止日期</string>
     <string name="widget_description">您信件中即将到来的截止日期</string>
@@ -164,6 +164,13 @@
     <string name="calendar_persian">伊朗历（伊朗、阿富汗）</string>
     <string name="calendar_islamic">伊斯兰历</string>
     <string name="calendar_hint">StarkLLM 书写日期时使用的日历。您的语言和文档保持不变。</string>
+    <string name="connection_busy">正忙或没有响应</string>
+    <string name="dictation_unavailable">现在无法使用麦克风，例如因为正在通话。</string>
+    <string name="error_no_answer">电脑正忙或目前没有响应。请稍后再试。</string>
+    <string name="try_again">重试</string>
+    <string name="upload_no_space">文件未发送：此设备上没有足够的可用空间来准备该文件。</string>
+    <string name="queue_full">无法连接到电脑，并且已有 %1$s 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题即可保留它。</string>
+    <string name="queue_not_kept">无法连接到电脑，并且此手机无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。</string>
     <string name="appearance">外观</string>
     <string name="nav_guide">帮助与指南</string>
     <string name="lucy">Lucy，StarkLLM 机器人</string>

@@ -46,11 +46,11 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
-import { t, language } from './i18n';
+import { t, language, calendar } from './i18n';
 import { indexingError } from './utils/indexingError';
 import { engineText } from './utils/engineTexts';
 import { deleteProblem } from './utils/deleteAnswer';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 import BrandLogo from './components/BrandLogo';
 
@@ -209,6 +209,8 @@ export default function App() {
 
   const getHeaders = (extraHeaders = {}) => ({
     'Authorization': `Bearer ${token}`,
+    // the dates of an answer follow the user's calendar (backend: payments_overview.format_date)
+    'X-StarkLLM-Calendar': calendar(),
     ...extraHeaders
   });
 
@@ -708,10 +710,18 @@ export default function App() {
   const handleWebTaskReply = async (qid, answer) => {
     const bridge = webTaskBridge();
     const open = liveWebTaskRef.current?.card?.webTask?.ask || null;
-    updateWebTask(w => webTaskAnswered(w, qid));
-    const r = bridge ? await bridge.reply(qid, answer) : null;
-    // the desktop app has another question of its own open: nobody was asked, so the question is shown again
-    if (r && r.error === 'busy' && open && open.qid === qid) updateWebTask(w => (w.ask ? w : { ...w, ask: open }));
+    if (open && open.qid === qid && open.waiting) return; // its dialog is open: that answer counts
+    // a yes that the desktop app asks again in its own dialog: the card waits and says where to answer
+    updateWebTask(w => webTaskReplying(w, qid, answer));
+    let r = null;
+    try {
+      r = bridge ? await bridge.reply(qid, answer) : null;
+    } catch (e) {
+      console.error('Web task reply failed:', e);
+      r = { error: 'busy' }; // nobody was asked: the question is shown again
+    }
+    // 'busy': the desktop app had another question of its own open, so the question is shown again
+    updateWebTask(w => webTaskReplied(w, qid, r, open));
   };
 
   // "Save this page to the workspace": the text the StarkLLM window shows, kept as a document (no new download)
@@ -842,6 +852,8 @@ export default function App() {
     const terminalTask = !retry && isTerminalTask({ useTerminal, terminalFolder });
     setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
     webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
+    // a task in a project folder is not called a web task when it stops
+    const stoppedText = terminalTask ? t('The terminal task was stopped.') : t('The web task was stopped.');
     let state = initialWebTask();
     let off = () => {};
     let taskId = '';
@@ -874,13 +886,13 @@ export default function App() {
       let r = await bridge.start(startWith);
       // a small model that can use tools: told once, and the user decides whether to go on with it
       if (r && r.error === 'model-small') {
-        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(t('The web task was stopped.')); return; }
+        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(stoppedText); return; }
         r = await bridge.start({ ...startWith, smallOk: true });
       }
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
         // the user said no to the folder in the desktop app's own question
-        if (r && r.error === 'cancelled') { fail(t('The web task was stopped.')); return; }
+        if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
@@ -900,7 +912,7 @@ export default function App() {
       // what the app itself found against the page stands under the answer, whatever the model wrote
       const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
       const content = state.status === 'done' ? state.answer + found + pageLink
-        : state.status === 'stopped' ? t('The web task was stopped.')
+        : state.status === 'stopped' ? stoppedText
           : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
