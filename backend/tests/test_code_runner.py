@@ -11,6 +11,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.api.system import ExecuteCodeRequest, check_code, execute_code
 
 
+@pytest.fixture(autouse=True)
+def turned_on(monkeypatch):
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
+
+
 def run(code, timeout=5, language="python"):
     return execute_code(ExecuteCodeRequest(code=code, language=language, timeout_seconds=timeout), current_user=None)
 
