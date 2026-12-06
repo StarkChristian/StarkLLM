@@ -695,3 +695,13 @@ button.sourceGroup:focus-visible {
   background-color: rgba(140, 20, 252, 0.06);
   border-color: rgba(140, 20, 252, 0.25);
 }
+
+/* under an answer that is not whole: stopped, cut off, still being written */
+.answerEnd {
+  margin-top: 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: calc(1.5 * var(--lh-scale, 1));
+}

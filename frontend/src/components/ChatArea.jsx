@@ -13,7 +13,7 @@ import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
-import { messageKey } from '../utils/chatTurn';
+import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
 import { citedSources, readableSource } from '../utils/sources';
@@ -42,6 +42,15 @@ function SourceNames({ labels }) {
 
 // The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
 // documents of this workspace.
+// why an answer is not whole (utils/chatTurn.js, answerEnd)
+const ANSWER_ENDS = {
+  stopped: t('You stopped this answer.'),
+  'stopped-before': t('You stopped this answer before it began.'),
+  incomplete: t('This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
+  error: t('This answer is not complete: the AI model ended with an error.'),
+  generating: t('This answer is still being written.'),
+};
+
 const STARTER_PROMPTS = [
   {
     icon: Upload,
@@ -271,6 +280,7 @@ const ChatMessageRenderer = React.memo(({
   }, [msg.id, token, localFeedback, onFeedback]);
 
   const shown = citedSources(msg);
+  const ended = answerEnd(msg);
 
   // a tool result StarkLLM sent to the assistant: not a bubble of the user ("You wrote: …", §53), but a folded card
   if (toolResult) return <ToolResultNote tool={toolResult.tool} body={toolResult.body} />;
@@ -305,6 +315,8 @@ const ChatMessageRenderer = React.memo(({
             </div>
           ) : msg.webTask && msg.content === '' ? (
             <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />
+          ) : ended === 'stopped-before' ? (
+            <div className={styles.answerEnd}>{ANSWER_ENDS[ended]}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img" aria-label={t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
@@ -459,6 +471,8 @@ const ChatMessageRenderer = React.memo(({
             </span>
           </div>
         )}
+
+        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note">{ANSWER_ENDS[ended]}</div>}
 
         {msg.isError && (
           <div className={styles.chatErrorBox}>
