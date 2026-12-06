@@ -1870,6 +1870,8 @@
   "Save to memory": "Belleğe kaydet",
   "Sidebar": "Kenar çubuğu",
   "Main navigation": "Ana gezinme",
+  "Open menu": "Menüyü aç",
+  "Close menu": "Menüyü kapat",
   "Workspace: {name}": "Çalışma alanı: {name}",
   "Letters from a folder": "Bir klasörden mektuplar",
   "StarkLLM imports new letters from the folders you choose here, for example the folder your scanner saves to. PDFs, pictures and Word files go into the inbox of the workspace you choose and are read like an upload. Your files are not changed or deleted.": "StarkLLM, burada seçtiğiniz klasörlerdeki yeni mektupları içe aktarır; örneğin tarayıcınızın kaydettiği klasör. PDF'ler, resimler ve Word dosyaları seçtiğiniz çalışma alanının gelen kutusuna gelir ve bir yükleme gibi okunur. Dosyalarınız değiştirilmez ve silinmez.",
