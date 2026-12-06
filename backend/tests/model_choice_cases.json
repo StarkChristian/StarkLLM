@@ -1,0 +1,54 @@
+{
+  "_about": "Which installed chat model is chosen when none is saved or the saved one is missing: tested against desktop/models.js (desktop/test/models.test.js) and backend/app/services/model_choice.py (test_model_choice.py). Sizes and memory in GiB. engine: what the engine chooses where the desktop app would download a model instead (desktop: null).",
+  "cases": [
+    {"case": "the first of the list is not the best one", "ram": 32, "vram": 0, "desktop": "qwen3.5:9b", "engine": "qwen3.5:9b", "installed": [
+      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]},
+      {"name": "llama3.1:latest", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion", "tools"]},
+      {"name": "qwen3.5:9b", "size": 6.1, "family": "qwen35", "parameterSize": "9.7B", "capabilities": ["completion", "vision", "tools"]}]},
+    {"case": "without the best one the next of the list", "ram": 32, "vram": 0, "desktop": "llama3.1:latest", "engine": "llama3.1:latest", "installed": [
+      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]},
+      {"name": "llama3.1:latest", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion", "tools"]}]},
+    {"case": "a model too large for the memory comes after a smaller one", "ram": 16, "vram": 0, "desktop": "llama3.1:latest", "engine": "llama3.1:latest", "installed": [
+      {"name": "qwen3.5:27b", "size": 16.5, "family": "qwen35", "parameterSize": "27.3B", "capabilities": ["completion", "vision", "tools"]},
+      {"name": "llama3.3:70b", "size": 40, "family": "llama", "parameterSize": "70.6B", "capabilities": ["completion"]},
+      {"name": "llama3.1:latest", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion", "tools"]}]},
+    {"case": "the larger one when the graphics card has room", "ram": 64, "vram": 24, "desktop": "qwen3.5:27b", "engine": "qwen3.5:27b", "installed": [
+      {"name": "llama3.1:latest", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion", "tools"]},
+      {"name": "qwen3.5:9b", "size": 6.1, "family": "qwen35", "parameterSize": "9.7B", "capabilities": ["completion", "vision", "tools"]},
+      {"name": "qwen3.5:27b", "size": 16.5, "family": "qwen35", "parameterSize": "27.3B", "capabilities": ["completion", "vision", "tools"]}]},
+    {"case": "on the graphics card before a better one on the processor", "ram": 64, "vram": 8, "desktop": "llama3.1:latest", "engine": "llama3.1:latest", "installed": [
+      {"name": "qwen3.5:27b", "size": 16.5, "family": "qwen35", "parameterSize": "27.3B", "capabilities": ["completion", "vision", "tools"]},
+      {"name": "llama3.1:latest", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion", "tools"]}]},
+    {"case": "a tiny model only when nothing larger fits", "ram": 16, "vram": 0, "desktop": "qwen2.5:3b", "engine": "qwen2.5:3b", "installed": [
+      {"name": "qwen3:0.6b", "size": 0.5, "family": "qwen3", "parameterSize": "751.63M", "capabilities": ["completion"]},
+      {"name": "qwen2.5:3b", "size": 1.9, "family": "qwen2", "parameterSize": "3.1B", "capabilities": ["completion"]}]},
+    {"case": "only a tiny model", "ram": 16, "vram": 0, "desktop": null, "engine": "qwen3:0.6b", "installed": [
+      {"name": "qwen3:0.6b", "size": 0.5, "family": "qwen3", "parameterSize": "751.63M", "capabilities": ["completion"]}]},
+    {"case": "everything is too large: the smallest of them", "ram": 8, "vram": 0, "desktop": null, "engine": "qwen3.5:27b", "installed": [
+      {"name": "llama3.3:70b", "size": 40, "family": "llama", "parameterSize": "70.6B", "capabilities": ["completion"]},
+      {"name": "qwen3.5:27b", "size": 16.5, "family": "qwen35", "parameterSize": "27.3B", "capabilities": ["completion", "vision", "tools"]}]},
+    {"case": "search and image models do not chat", "ram": 32, "vram": 0, "desktop": "dolphin3:8b", "engine": "dolphin3:8b", "installed": [
+      {"name": "qwen3-embedding:0.6b", "size": 0.6, "family": "qwen3", "parameterSize": "595.78M", "capabilities": ["embedding"]},
+      {"name": "bge-m3:latest", "size": 1.1, "family": "bert", "parameterSize": "566.70M", "capabilities": []},
+      {"name": "llava:latest", "size": 4.4, "family": "llama", "parameterSize": "7B", "capabilities": ["completion", "vision"]},
+      {"name": "moondream:latest", "size": 1.6, "family": "phi2", "parameterSize": "1B", "capabilities": []},
+      {"name": "llama3.2-vision:11b", "size": 7.3, "family": "mllama", "parameterSize": "10.7B", "capabilities": ["completion", "vision"]},
+      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]}]},
+    {"case": "only search and image models", "ram": 32, "vram": 0, "desktop": null, "engine": null, "installed": [
+      {"name": "qwen3-embedding:0.6b", "size": 0.6, "family": "qwen3", "parameterSize": "595.78M", "capabilities": ["embedding"]},
+      {"name": "bge-m3:latest", "size": 1.1, "family": "bert", "parameterSize": "566.70M", "capabilities": []},
+      {"name": "llava:latest", "size": 4.4, "family": "llama", "parameterSize": "7B", "capabilities": ["completion", "vision"]},
+      {"name": "moondream:latest", "size": 1.6, "family": "phi2", "parameterSize": "1B", "capabilities": []},
+      {"name": "llama3.2-vision:11b", "size": 7.3, "family": "mllama", "parameterSize": "10.7B", "capabilities": ["completion", "vision"]}]},
+    {"case": "never a cloud model", "ram": 32, "vram": 0, "desktop": "dolphin3:8b", "engine": "dolphin3:8b", "installed": [
+      {"name": "gpt-oss:120b-cloud", "size": 4e-07, "family": "gptoss", "parameterSize": "116.8B", "capabilities": ["completion"]},
+      {"name": "qwen3.5:cloud", "size": 4e-07, "family": "qwen35", "parameterSize": "397B", "capabilities": ["completion"]},
+      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]}]},
+    {"case": "only cloud models", "ram": 32, "vram": 0, "desktop": null, "engine": null, "installed": [
+      {"name": "gpt-oss:120b-cloud", "size": 4e-07, "family": "gptoss", "parameterSize": "116.8B", "capabilities": ["completion"]},
+      {"name": "qwen3.5:cloud", "size": 4e-07, "family": "qwen35", "parameterSize": "397B", "capabilities": ["completion"]}]},
+    {"case": "never a copy without its safety training", "ram": 32, "vram": 0, "desktop": "dolphin3:8b", "engine": "dolphin3:8b", "installed": [
+      {"name": "huihui_ai/qwen3.5-abliterated:9b", "size": 6.1, "family": "qwen35", "parameterSize": "9.7B", "capabilities": ["completion"]},
+      {"name": "dolphin3:8b", "size": 4.6, "family": "llama", "parameterSize": "8.0B", "capabilities": ["completion"]}]}
+  ]
+}
