@@ -2027,6 +2027,7 @@ export default function App() {
           onUpload={handleFileUpload}
           onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
           token={token}
+          offline={offline}
         />
       )}
 
@@ -2106,6 +2107,7 @@ export default function App() {
         isOpen={showModelHub}
         onClose={() => setShowModelHub(false)}
         token={token}
+        offline={offline}
         currentModel={currentModel}
         onModelSelect={chooseModel}
       />

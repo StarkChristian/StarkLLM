@@ -2273,6 +2273,8 @@
   "Continue yourself in the window": "Continuer vous-même dans la fenêtre",
   "Retry with {model}": "Réessayer avec {model}",
   "The address {address} is blocked: StarkLLM's browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "L'adresse {address} est bloquée : le navigateur de StarkLLM n'ouvre pas les adresses de ce PC, et une réponse dans le chat ne peut pas l'autoriser. Vous pouvez autoriser un outil de ce PC dans Paramètres › {page} › « {section} ». Relancez ensuite la tâche en indiquant l'adresse.",
+  "Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.": "La lecture de pages web, de vidéos et de dépôts sur Internet est désactivée tant que StarkLLM est entièrement hors ligne. Les notes et les fichiers fonctionnent comme d’habitude.",
+  "Downloading models is off while StarkLLM is fully offline. Models that are already on this PC can be used.": "Le téléchargement de modèles est désactivé tant que StarkLLM est entièrement hors ligne. Les modèles déjà présents sur ce PC restent utilisables.",
   "Model {model} is installed.": "Le modèle {model} est installé.",
   "Model {model} is deleted.": "Le modèle {model} est supprimé.",
   "the connection ended before the model was complete": "la connexion s’est interrompue avant que le modèle soit complet"
