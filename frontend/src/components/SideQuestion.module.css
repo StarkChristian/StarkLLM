@@ -1,0 +1,223 @@
+/* The side question: a small button under a selection and a floating panel beside the chat. Above the document
+   viewer (z-index 10000), so a selection in a document can be asked about too. */
+.askBtn {
+  position: fixed;
+  z-index: 10020;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-bright, #b78cff);
+  background: var(--bg-card, #121622);
+  color: var(--text-primary, #fff);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-md, 0 6px 24px rgba(0, 0, 0, 0.6));
+}
+
+.askBtn:hover,
+.askBtn:focus-visible {
+  background: var(--accent, #8c14fc);
+  border-color: var(--accent, #8c14fc);
+  color: #fff;
+}
+
+.panel {
+  position: fixed;
+  z-index: 10010;
+  bottom: 96px;
+  inset-inline-end: 24px;
+  width: min(400px, calc(100vw - 32px));
+  max-height: min(70vh, 600px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
+  background: var(--bg-card, #121622);
+  color: var(--text-primary, #fff);
+  box-shadow: var(--shadow-lg, 0 12px 40px rgba(0, 0, 0, 0.8));
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.07));
+  color: var(--text-accent, #b78cff);
+}
+
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #fff);
+}
+
+.closeBtn,
+.deleteBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-secondary, #b2c0d4);
+  cursor: pointer;
+}
+
+.closeBtn:hover,
+.deleteBtn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary, #fff);
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint,
+.note {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: calc(1.45 * var(--lh-scale, 1));
+  color: var(--text-secondary, #b2c0d4);
+}
+
+.exchange {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.04));
+}
+
+.exchange:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.quote {
+  margin: 0;
+  padding: 4px 10px;
+  border-inline-start: 3px solid var(--accent-bright, #b78cff);
+  font-size: 0.82rem;
+  color: var(--text-secondary, #b2c0d4);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: start;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.question {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding-inline-end: 30px;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  font-size: 0.9rem;
+  line-height: calc(1.5 * var(--lh-scale, 1));
+  overflow-wrap: anywhere;
+}
+
+.answer :global(p) {
+  margin: 0 0 0.5em;
+}
+
+.answer :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.answer :global(ul),
+.answer :global(ol) {
+  margin: 0 0 0.5em;
+  padding-inline-start: 1.3em;
+}
+
+.waiting {
+  color: var(--text-secondary, #b2c0d4);
+}
+
+.failed {
+  font-size: 0.85rem;
+  color: var(--danger, #ef4444);
+}
+
+.deleteBtn {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+}
+
+.compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.07));
+}
+
+.inputRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  padding: 8px 10px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.07));
+  background: var(--bg-secondary, #0a0d14);
+  color: var(--text-primary, #fff);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--accent-bright, #b78cff);
+  outline-offset: 1px;
+}
+
+.sendBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent, #8c14fc);
+  color: #fff;
+  cursor: pointer;
+}
+
+.sendBtn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

@@ -4,13 +4,12 @@ The key itself never passes through here except at `unlock`, which only the desk
 engine's secret). Everything that changes data needs the instance administrator, like backup and restore."""
 import base64
 import binascii
-import hashlib
-import hmac
+import json
 import logging
 import threading
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -18,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.api.auth import get_current_user
 from app.api.system import admin_only
 from app.core import crypto
-from app.core.config import settings
+from app.core.app_auth import AppCall, SealedBody, require_app
 from app.core.protection import protection
 from app.db import models
 from app.db.session import get_db
@@ -31,15 +30,6 @@ router = APIRouter()
 logger = logging.getLogger(__name__)
 
 
-def internal_token() -> str:
-    """What the desktop app sends to unlock: derived from the engine's secret, which only the app and engine know."""
-    return hmac.new(settings.SECRET_KEY.encode(), b"starkllm-protection-unlock", hashlib.sha256).hexdigest()
-
-
-class UnlockRequest(BaseModel):
-    key: str            # base64 of the 32-byte data key
-
-
 class MigrateRequest(BaseModel):
     direction: Literal["enable", "disable"]
 
@@ -50,25 +40,25 @@ def status(current_user: models.User = Depends(get_current_user)):
 
 
 @router.post("/unlock")
-def unlock(req: UnlockRequest, x_starkllm_internal: Optional[str] = Header(None)):
-    if not x_starkllm_internal or not hmac.compare_digest(x_starkllm_internal, internal_token()):
-        raise HTTPException(status_code=403, detail="Only the StarkLLM desktop app may unlock the engine.")
+def unlock(req: SealedBody, call: AppCall = Depends(require_app)):
+    """{"key": base64 of the 32-byte data key}, encrypted by the desktop app for this request."""
+    content = call.open(req)
     try:
-        key = base64.b64decode(req.key, validate=True)
+        key = base64.b64decode(json.loads(content)["key"], validate=True)
         protection.set_key(key)
+        from app.services import backup_service
+        backup_service.key_arrived(base64.b64encode(key).decode())
     except crypto.WrongKey:
         raise HTTPException(status_code=403, detail="This is not the key your protected data was locked with.")
-    except (binascii.Error, ValueError):
+    except (binascii.Error, ValueError, KeyError, TypeError):
         raise HTTPException(status_code=400, detail="The key is not valid.")
     return protection.status()
 
 
 @router.post("/lock")
-def lock(x_starkllm_internal: Optional[str] = Header(None)):
+def lock(_app=Depends(require_app)):
     """Forget the key (the desktop app calls this when it quits and before it asks for the start-up passphrase), so a
     running engine does not stay open without it. Protected data is unreadable again until the next unlock."""
-    if not x_starkllm_internal or not hmac.compare_digest(x_starkllm_internal, internal_token()):
-        raise HTTPException(status_code=403, detail="Only the StarkLLM desktop app may lock the engine.")
     protection.clear_key()
     from app.services import secure_index
     secure_index.release()                          # the encrypted index keeps its rows decrypted in memory: drop them
