@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine } from 'lucide-react';
+import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
 import { replyActionFor, replyModalKey } from '../utils/replyLetter';
@@ -14,6 +14,7 @@ import { serverDate, localDay } from '../utils/time';
 import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
 import { accountLabel } from '../utils/accounts';
+import PictureNote from './PictureNote';
 import AmbiguousDate, { ChosenDate } from './AmbiguousDate';
 import { LucyHelper } from './Lucy';
 import styles from './Inbox.module.css';
@@ -219,12 +220,15 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         <div className={styles.badges}>
           {doc.suspicious && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('Possible scam: do not pay before you checked it with the sender')}</span>}
           {doc.ai_note && !doc.suspicious && <span className={styles.badgeCaution}><ShieldAlert size={13} /> {t('Check before paying: the letter contains a note to AI assistants or hidden text')}</span>}
+          {doc.read_by_model && <span className={styles.badgeCaution}><ScanText size={13} /> {t('Read by the AI model, please check')}</span>}
           {doc.replaced && <span className={styles.badgeMuted}>{t('Replaced by a newer letter')}</span>}
           {doc.duplicate_of && <span className={styles.badgeMuted}><Copy size={12} /> {t('Same letter as {file}', { file: isolate(doc.duplicate_of.filename) })}</span>}
         </div>
         {replyActionFor(doc) === 'scam' && (
           <p className={styles.scamNote}>{t('No reply letter: this letter shows signs of a scam. Contact the sender only through an address or phone number you already know.')}</p>
         )}
+
+        <PictureNote doc={doc} onOpenSettings={onViewChange ? () => onViewChange('settings') : null} />
 
         <dl className={styles.facts}>
           {f.type && (<><dt>{t('Kind')}</dt><dd>{factLink(doc, f.type, TYPE_LABEL[f.type.value] || f.type.value)}</dd></>)}

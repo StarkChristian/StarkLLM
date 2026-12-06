@@ -61,7 +61,10 @@ extension LinkRequest {
     /// the size of the whole body
     func contentLength() throws -> Int {
         var n = (body?.count ?? 0) + (tail?.count ?? 0)
-        if let file { n += try FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int ?? 0 }
+        if let file {
+            guard let size = try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int else { throw LinkError.fileUnreadable }
+            n += size
+        }
         return n
     }
 
@@ -100,6 +103,10 @@ public enum LinkError: Error, Sendable {
     case relayRefused(String)
     /// the PC said no to a direct connection (or the key expired)
     case directRefused(String)
+    /// the file to send cannot be read (any more), e.g. the device was locked: the PC is not to blame, nothing is tried again
+    case fileUnreadable
+    /// the PC said nothing for too long
+    case noAnswer
 }
 
 /// The end of the pipeline: hands the response head to `head` and its body to the stream.
@@ -108,15 +115,51 @@ final class ResponseHandler: ChannelInboundHandler, @unchecked Sendable {
 
     private let head: EventLoopPromise<HTTPResponseHead>
     private let continuation: AsyncThrowingStream<Data, Error>.Continuation
+    private let reads: Bool
+    private let readTimeout: TimeAmount
+    private let outcome: PinOutcome
     private var gotHead = false
     private var ended = false
+    private var last = NIODeadline.now()
+    private var timer: Scheduled<Void>?
 
-    init(head: EventLoopPromise<HTTPResponseHead>, continuation: AsyncThrowingStream<Data, Error>.Continuation) {
+    /// `readTimeout`: the longest silence of the PC while it answers a read (between any two pieces, not the whole
+    /// answer) and during the TLS handshake. Where the model works, the first word may take five minutes.
+    init(head: EventLoopPromise<HTTPResponseHead>, continuation: AsyncThrowingStream<Data, Error>.Continuation,
+         reads: Bool, readTimeout: TimeAmount, outcome: PinOutcome) {
         self.head = head
         self.continuation = continuation
+        self.reads = reads
+        self.readTimeout = readTimeout
+        self.outcome = outcome
+    }
+
+    func handlerAdded(context: ChannelHandlerContext) {
+        last = .now()
+        watch(context, for: readTimeout)
+    }
+
+    func handlerRemoved(context: ChannelHandlerContext) { timer?.cancel() }
+
+    /// something went out or came in (on the channel's event loop)
+    func touch() { last = .now() }
+
+    private func watch(_ context: ChannelHandlerContext, for time: TimeAmount) {
+        let bound = NIOLoopBound(context, eventLoop: context.eventLoop)
+        timer = context.eventLoop.scheduleTask(in: time) { [self] in
+            // an answer that streams in (the model) may pause as long as it likes
+            guard !ended, reads || !gotHead else { return }
+            let limit = reads || !outcome.wasVerified ? readTimeout : .minutes(5)
+            let quiet = NIODeadline.now() - last
+            guard quiet >= limit else { return watch(bound.value, for: limit - quiet) }
+            if outcome.wasVerified { outcome.silent() }
+            fail(LinkError.noAnswer)
+            bound.value.close(promise: nil)
+        }
     }
 
     func channelRead(context: ChannelHandlerContext, data: NIOAny) {
+        touch()
         switch unwrapInboundIn(data) {
         case .head(let h):
             gotHead = true

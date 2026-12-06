@@ -27,6 +27,7 @@ LANGUAGES = {
 }
 
 KEYS = [
+    "queue_failed", "queue_interrupted", "queue_send_again",
     "nav_home", "nav_deadlines", "nav_this_pc", "nav_settings",
     "pair_title", "pair_step1", "pair_step2",
     "cancel", "close", "connected", "scan_button", "scan_hint", "not_a_starkllm_code", "confirm_pair_title",
@@ -37,18 +38,23 @@ KEYS = [
     "greeting_evening", "home_subtitle", "recent", "workspaces", "no_workspaces", "chats", "no_chats", "new_chat",
     "delete_chat", "delete_chat_confirm", "delete", "empty_chat_hint", "message_hint", "send", "stop", "thinking",
     "answer_failed", "answer_running", "unverified_quotes", "copy", "copied", "suggestion_1", "suggestion_2",
-    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part", "src_at",
+    "suggestion_3", "model", "model_default", "use_kb", "use_kb_hint", "src_page", "src_photo", "src_part",
     "src_ocr", "src_vision", "no_deadlines", "state_overdue", "state_today", "state_soon", "state_upcoming", "state_done",
     "deadlines_hint", "deadline_overdue", "deadline_today", "reopen", "mark_done", "add_to_calendar",
     "attach", "attach_camera", "attach_photos", "attach_files", "attach_hint", "uploading", "uploaded", "photo_file_prefix",
     "home_photo", "home_photo_hint", "permission_title", "open_settings", "camera_permission_needed",
     "queue_title", "queue_waiting", "queue_sending", "queue_cancel", "queue_answered",
-    "queue_open", "hold_to_talk", "recording", "transcribing", "dictation_empty",
-    "lock_title", "unlock", "app_lock", "confirm_action", "about", "about_open_source",
+    "queue_open", "hold_to_talk", "recording", "transcribing",
+    "lock_title", "unlock", "app_lock", "confirm_action", "about",
     "widget_name", "widget_description",
     "ai_model", "status_ready", "status_not_ready", "backup", "backup_off", "backup_on", "backup_last", "backup_next",
     "backup_error", "protection", "protection_on", "protection_off", "level_ask", "level_work", "level_manage", "actions",
     "action_backup", "action_offline", "action_offline_go", "action_backup_done", "action_backup_failed", "paired_pcs",
+    "recent_documents", "tag_scam", "tag_scam_hint", "tag_check", "tag_check_hint",
+    "kind_debt_collection", "kind_reminder", "kind_fine", "kind_tax_notice", "kind_payslip", "kind_termination",
+    "kind_statement", "kind_invoice", "kind_job_offer", "kind_contract", "kind_invitation", "kind_medical",
+    "kind_price_change", "kind_rent_increase", "kind_payment_notice", "kind_notice", "kind_insurance", "kind_prize",
+    "kind_message",
     "reminders", "reminder_public_title", "reminder_public_text",
 ]
 
@@ -69,6 +75,7 @@ def ios_text(android: str) -> str:
         s = s[1:-1]
     s = s.replace("\\n", "\n").replace("\\'", "'").replace('\\"', '"').replace("\\@", "@").replace("\\?", "?")
     s = re.sub(r"%(\d+)\$s", r"%\1$@", s)
+    s = re.sub(r"%(\d+)\$d", r"%\1$lld", s)
     return s.replace("%s", "%@")
 
 
@@ -79,6 +86,8 @@ RLM = "\u200f"
 def rtl_start(text: str) -> str:
     """A right-to-left text that starts with a Latin word ("StarkLLM ...") would be laid out left to right, because
     iOS takes a paragraph's direction from its first letter. A right-to-left mark in front fixes the direction."""
+    # a name and its number stay together, left to right (iOS isolates the inserted number on its own)
+    text = re.sub(r"(StarkLLM %1\$@)", "\u2066\\1\u2069", text)
     return text if text.startswith(RLM) else RLM + text.replace("\n", "\n" + RLM)
 
 

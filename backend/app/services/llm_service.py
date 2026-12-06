@@ -2,6 +2,7 @@ import requests
 import json
 import logging
 import re
+import time
 from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
@@ -31,6 +32,20 @@ def cloud_host(provider: str, base_url: str = None):
     except ValueError:
         pass
     return host
+
+def on_this_pc(base_url: str) -> bool:
+    """The address is this PC itself: not another device of the local network, and not the internet. For what must never
+    leave the PC (the second reader); a chat may use an Ollama on another device the user configured."""
+    import ipaddress
+    from urllib.parse import urlparse
+    host = (urlparse(base_url or "").hostname or "").lower()
+    if host in ("localhost", "host.docker.internal", "ollama") or host.endswith(".localhost"):  # "ollama": a container beside it
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
 
 logger = logging.getLogger(__name__)
 
@@ -163,6 +178,10 @@ RECOMMENDED_MODELS = [
 SMALL_MODEL = "qwen3:4b"
 
 
+class CloudRefused(Exception):
+    """What must stay on this PC was about to be given to a model that does not run on it."""
+
+
 class ModelNotFoundError(Exception):
     """The requested model is not installed in Ollama."""
 
@@ -185,7 +204,28 @@ def describe_indexing_error(e: Exception) -> str:
                 f"renamed to .{kind}.")
     # the engine's own upload paths mean nothing to the user ("data/uploads/426583b5_letter.pdf" → "letter.pdf")
     text = re.sub(r"(?:[A-Za-z]:)?[^\s'\"]*?uploads[\\/]+[0-9a-f]{8}_", "", text)
+    if _LOCKED_FILE.search(text):
+        return LOCKED_FILE
+    if _DAMAGED_FILE.search(text) or type(e).__name__ in _DAMAGED_TYPES:
+        return DAMAGED_FILE
     return text[:500]
+
+
+# What the libraries say about a file that is cut off, damaged or not what its name says: python-docx ("Package not found
+# at ..."), openpyxl and the zip reader ("There is no item named ...", "Truncated File Read"), Pillow. It was shown as
+# it is (test of 1 December). The app has these texts in its languages (frontend utils/indexingError.js).
+DAMAGED_FILE = ("This file could not be opened: it is damaged or incomplete, or another kind of file that was renamed. "
+                "Please save or download it again.")
+LOCKED_FILE = ("The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password "
+               "and upload it again.")
+_DAMAGED_TYPES = {"PackageNotFoundError", "BadZipFile", "BadZipfile", "LargeZipFile", "UnidentifiedImageError",
+                  "InvalidFileException", "XMLSyntaxError", "ParseError"}
+_DAMAGED_FILE = re.compile(
+    r"Package not found at|There is no item named|Truncated File Read|File is not a zip file|Bad CRC-32|"
+    r"Bad magic number for|Compressed file ended before|while decompressing data|cannot identify image file|"
+    r"image file is truncated|broken data stream|there is no relationship of type|not a valid workbook|"
+    r"file is not a Word file|is not a zip file|not well-formed|The file is damaged or not a real", re.IGNORECASE)
+_LOCKED_FILE = re.compile(r"document closed or encrypted|password[- ]protected|is encrypted", re.IGNORECASE)
 
 
 def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
@@ -363,6 +403,13 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     return LLMBackendError("The service could not answer" + (f" (HTTP {status})" if status else "") + ".", "server_error", 502)
 
 
+def same_model(a: str, b: str) -> bool:
+    """Whether two Ollama names mean the same model: a name without a tag is ":latest". Different sizes of one family
+    (qwen3:4b, qwen3:14b) are different models."""
+    full = lambda name: name if ":" in name.split("/")[-1] else f"{name}:latest"
+    return bool(a) and bool(b) and full(a) == full(b)
+
+
 def registry_of(model_name: str) -> str:
     """The host a model is downloaded from: a name can start with one ("hf.co/user/model"), else Ollama's own."""
     first, slash, _rest = str(model_name or "").strip().removeprefix("https://").removeprefix("http://").partition("/")
@@ -403,10 +450,7 @@ class LLMService:
         installed = set(self.get_available_models())
         catalog = []
         for item in RECOMMENDED_MODELS:
-            is_installed = any(
-                item["name"] == m or item["name"].split(":")[0] == m.split(":")[0]
-                for m in installed
-            )
+            is_installed = any(same_model(item["name"], m) for m in installed)
             catalog.append({
                 **item,
                 "is_installed": is_installed
@@ -517,6 +561,43 @@ class LLMService:
                 if friendly:
                     raise friendly from e
                 raise
+
+    def generate_json(self, model: str, messages: list[dict], schema: dict, timeout: float = 90, cancelled=None) -> str:
+        """The model's answer in the form of a JSON schema, as text, from the Ollama on this PC and nowhere else: a cloud
+        model, or an Ollama address that is not this PC, is refused before anything is sent. The answer is
+        streamed so that it can be given up: when cancelled() says so (the user asks a question in the chat) the
+        connection is closed and Ollama stops. Raises Cancelled, TimeoutError, or the errors of generate_chat."""
+        from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
+        if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
+            raise CloudRefused(f"'{model}' does not run on this PC.")
+        size = max(context_window(messages, ANSWER_TOKENS), _context_used.get(model, 0))
+        _context_used[model] = size
+        payload = ollama_payload(model, messages, schema, size, stream=True)
+        until = time.monotonic() + timeout
+        out = []
+        try:
+            with netguard.post(f"{self.base_url}/api/chat", feature="ollama", json=payload, stream=True,
+                               timeout=(10, max(1, timeout))) as response:
+                if response.status_code == 404:
+                    raise ModelNotFoundError(f"Model '{model}' not found in Ollama.")
+                if response.status_code >= 400:
+                    raise explain_ollama_error(model, _ollama_error_text(response), response.status_code)
+                for line in response.iter_lines():
+                    if cancelled is not None and cancelled():
+                        raise Cancelled()
+                    if time.monotonic() > until:
+                        raise TimeoutError("the model took too long")
+                    if not line:
+                        continue
+                    data = json.loads(line)
+                    if data.get("error"):
+                        raise explain_ollama_error(model, str(data["error"])[:300])
+                    out.append((data.get("message") or {}).get("content") or "")
+                    if data.get("done"):
+                        break
+        except requests.exceptions.Timeout as e:
+            raise TimeoutError("the model took too long") from e
+        return "".join(out)
 
     def _stream_openai_compatible(
         self,

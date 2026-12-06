@@ -3,8 +3,10 @@ import { X, Stethoscope, Loader, AlertTriangle, CheckCircle2 } from 'lucide-reac
 import styles from './DocumentHealthModal.module.css';
 import { useEscape } from '../utils/useEscape';
 import { pageList } from '../utils/documentHealth';
+import { readByModelText, readingHintText } from './PictureNote';
 import { joinList } from '../i18n/locales.js';
 import { t, locale } from '../i18n';
+import { indexingError } from '../utils/indexingError';
 
 // "Document health" (2.7): what StarkLLM could read from one document and what may be missing, so a weak answer can be
 // traced to its cause (a scan without text, a password, unaccepted tracked changes, a table read as plain text).
@@ -13,12 +15,14 @@ function warningText(w) {
   switch (w.kind) {
     case 'parse_error':
       return w.detail
-        ? t('The file could not be read completely: {detail}', { detail: w.detail })
+        ? t('The file could not be read completely: {detail}', { detail: indexingError(w.detail) })
         : t('The file could not be read completely.');
     case 'encrypted':
       return t('The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password and upload it again.');
     case 'empty_pages':
       return t('No text was found on {count} page(s): {pages}. If these pages are scans, check the reading languages in Settings > Reading photos and scans, then re-index the document.', { count: w.count, pages: pageList(w.pages, 12, locale()) });
+    case 'unreadable_pages':
+      return t('Page(s) {pages} could not be read and were left out.', { pages: pageList(w.pages, 12, locale()) });
     case 'little_text':
       return t('Very little text was found ({chars} characters). Answers from this document may be incomplete.', { chars: Number(w.chars).toLocaleString(locale()) });
     case 'tracked_changes':
@@ -29,6 +33,10 @@ function warningText(w) {
         : t('{count} table(s) were read row by row as plain text and the column layout is lost: check answers about values from these tables.', { count: w.count });
     case 'hidden_text':
       return t('Hidden text (white, tiny or invisible) was found and left out.');
+    case 'read_by_model':
+      return readByModelText(w.pages);
+    case 'reading_language':
+      return readingHintText(w);
     case 'not_indexed':
       return t('This document is not indexed yet.');
     default:

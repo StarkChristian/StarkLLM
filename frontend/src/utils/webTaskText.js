@@ -8,7 +8,7 @@ const LOCAL_BLOCKED = /^The address (\S+) of this PC is blocked and was not open
 export const isLocalBlocked = (text) => LOCAL_BLOCKED.test(String(text || ''));
 
 const KNOWN = [
-  [LOCAL_BLOCKED, (m) => t('The address {address} is blocked: StarkLLM\'s browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: t('Privacy & network'), section: t('Local tools on this PC') })],
+  [LOCAL_BLOCKED, (m) => t('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: t('Privacy & network'), section: t('Local tools on this PC') })],
   [/^The task took longer than (\d+) minutes and was ended\.$/, (m) => t('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
   [/^The AI model did not choose a step three times in a row\.$/, () => t('The AI model did not choose a step three times in a row.')],
   [/^The AI model repeated the same step without getting further\./, () => t('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],
@@ -23,7 +23,7 @@ const KNOWN = [
   [/^the click did not reach the page and nothing was pressed; the browser window may be covered or minimised$/,
     () => t('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised')],
   [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. The StarkLLM browser window may be covered or minimised: show it and start the task again\.$/,
-    () => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.')],
+    () => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
   [/^the element is no longer on the page$/, () => t('the element is no longer on the page')],
   [/^the field is no longer on the page$/, () => t('the field is no longer on the page')],
   [/^the program could not start: (.*)$/, (m) => t('The program could not start: {detail}', { detail: m[1] })],
