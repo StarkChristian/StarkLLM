@@ -37,6 +37,7 @@ from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
+from app.services import scam_alert
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
@@ -681,6 +682,44 @@ def _terms_missing(message: str, workspace_id: int, user_id: int, use_kb: bool) 
         return []
 
 
+def _topic_lookup(workspace_id: int, user_id: int, use_kb: bool):
+    """present(word) for source_quality.absent_topic: is the word (its first letters, in each spelling of
+    source_quality.search_forms) in a file name or in the text of any document of the workspace, and of the knowledge
+    base when it is on? When the index cannot be read, every word counts as found (no notice)."""
+    from app.db.session import SessionLocal
+    seen = {}
+    state = {}
+
+    def setup():
+        db = SessionLocal()
+        try:
+            state["names"] = [source_quality._normal(n) for (n,) in db.query(models.Document.filename)
+                              .filter(models.Document.workspace_id == workspace_id).all()]
+        finally:
+            db.close()
+        cols = [rag_service.get_or_create_collection(workspace_id, user_id)]
+        if use_kb:
+            cols.append(rag_service.get_or_create_kb_collection(user_id))
+        state["cols"] = cols
+
+    def present(word: str) -> bool:
+        if word in seen:
+            return seen[word]
+        try:
+            if not state:
+                setup()
+            key, forms = source_quality.topic_key(word), source_quality.search_forms(word)
+            found = (not forms or any(key in n for n in state["names"])
+                     or any(col.get(where_document={"$contains": f}, limit=1, include=[]).get("ids")
+                            for f in forms for col in state["cols"]))
+        except Exception as e:
+            logger.warning(f"topic lookup skipped: {e}")
+            found = True
+        seen[word] = bool(found)
+        return seen[word]
+    return present
+
+
 # told to the model when no passage answers the question well (source_quality.py); the app shows its own notice
 NO_GOOD_SOURCE_NOTE = (
     "\nNO GOOD SOURCE (checked by StarkLLM): no passage of the user's documents answers this question well, so none is "
@@ -942,12 +981,18 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         # the only document found is the one the answer is built from
         return len(retrieved) == 1 or _vague(message) or _mentions(message, file, text)
 
+    # the question describes the demand itself ("The National Tax Office wants 1,486 pounds in gift cards", 2.8 un-en-10):
+    # a retrieved letter that demands payment by vouchers is the one it is about, also when the genuine letter of the
+    # same office came first and shares the question's words
+    demand_asked = any(f.get("kind") == "scam_signs" for f in found) and scam_alert.asked_in_question(message)
     out = []
     for f in found:
         files = [f["file"]] if "file" in f else [x for a in f.get("accounts", []) for x in a.get("files", [])]
         if "file" in f:
             # a scam or a manipulated letter: also when it is the best match for a vague question
-            keep = any(x in retrieved and relevant(x) for x in files)
+            keep = any(x in retrieved and relevant(x) for x in files) or (
+                demand_asked and f.get("kind") == "scam_signs" and "voucher_payment" in (f.get("signs") or ())
+                and any(x in retrieved for x in files))
         else:
             # two accounts of one sender: only when the question is about that sender (a genuine tax notice that is
             # merely the best match for a question about medicine gives no warning)
@@ -1824,11 +1869,15 @@ async def chat(
         # No passage answers the question well (best reranker score or similarity under the threshold of
         # services/source_quality.py): the answer must not guess from them. The passages are left out, so neither the
         # model nor the source chips use them, the model is told to say so, and the app shows a notice with what the
-        # user can do (2.7, option 5).
+        # user can do (2.7, option 5). 2.8: also when the subject of the question is in no document at all
+        # (source_quality.absent_topic); not with web search or the user's own tools on, which are asked for exactly
+        # such things ("Which files are in the folder?").
         no_source = source_quality.no_good_source(
             list(ws_results or []) + list(kb_results or []), req.message,
             strict_document_mode=bool(is_rag_intent and not getattr(req, "use_web_search", False)),
-            whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows))
+            whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows),
+            present=(None if getattr(req, "use_web_search", False) or ext_tools
+                     else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
         if no_source:
             # the passages of a file the question names stay: an English question shares no word with the German letter
             # it names, and yet it is about that letter. The other passages are left out all the same.
@@ -1896,6 +1945,11 @@ async def chat(
                     if (ws_results or kb_results or flagged) else [])
         if no_source:
             warnings = warnings + [no_source]
+        # 2.8: a payment demand of a scam (gift cards, vouchers, crypto, a private person's account; in the name of an
+        # authority or under threats), in a document of the answer or in the question itself: the answer starts with a
+        # warning written by rule (services/scam_alert.py), not left to the model
+        scam_files = scam_alert.flagged_files(warnings)
+        scam = bool(scam_files) or (not tool_result_turn and scam_alert.asked_in_question(req.message))
 
         # How sure it is that the question is about the documents (the same test that picks the prompt mode below):
         # "documents" (strict mode), "maybe" (passages offered, the model decides), "none". With "maybe" the app shows
@@ -2244,6 +2298,8 @@ WEB SEARCH
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
+        if scam:
+            safety_section += scam_alert.PROMPT_NOTE
         system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {custom_instructions_section}
 {workspace_persona_section}
@@ -2411,9 +2467,14 @@ LANGUAGE & WRITING QUALITY
             _line = model_choice.notice(wanted_model, model_name,
                                         (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
             # once in a chat, not in front of every answer
-            if not any((c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
+            if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
                     models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")):
                 _notice = _line + _notice
+        if scam:
+            # first of all, in the language of the answer: the one the user names, else the question's
+            _scam_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
+            _notice = scam_alert.line(_scam_code, scam_files) + _notice
+            logger.info(f"Scam alert in front of the answer ({'documents' if scam_files else 'question'})")
         _valid = {by for by, _ in replaced_named.values()}
 
         if req.stream:
