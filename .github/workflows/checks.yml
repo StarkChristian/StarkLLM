@@ -114,3 +114,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Only English and German in the repository
         run: python3 scripts/check-languages.py
+
+  architecture:
+    # no new giant files or functions, no new imports across layers (scripts/check-architecture.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: File and function size budgets, layer rules
+        run: python3 scripts/check-architecture.py
