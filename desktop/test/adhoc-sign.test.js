@@ -65,6 +65,6 @@ test('the test build is the release configuration without a certificate, and pub
   assert.equal(config.mac.identity, null);
   assert.equal(config.appId, pkg.build.appId);
   assert.deepEqual(config.extraResources, pkg.build.extraResources);
-  assert.ok(!('identity' in pkg.build.mac) && !('afterPack' in pkg.build), 'the release configuration is not signed ad-hoc');
+  assert.ok(!('identity' in pkg.build.mac) && pkg.build.afterPack === './build/check-package.js', 'the release configuration is not signed ad-hoc');
   assert.match(pkg.scripts['dist:mac-test'], /--config build\/mac\/test-config\.js .*--publish never/);
 });

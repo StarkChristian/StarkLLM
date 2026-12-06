@@ -6,6 +6,8 @@
 //  * looking only: every question of the task is answered "no" by itself, so a scheduled task never clicks "buy",
 //    "book", "send" or the like, never opens a bank, health or government site it was not allowed on before, and
 //    stops where a sign-in, a payment or a CAPTCHA would be needed. No terminal, no project folder;
+//  * nothing it reads is sent anywhere: addresses only from the task and from links it saw, searches only with the words
+//    of the task (webtask-rules.js), and it runs without the user's sign-ins unless the user ticked that for it;
 //  * it runs only while StarkLLM runs and is online, one task at a time, never while the user's own task runs;
 //  * a run that was missed (the PC was off) runs once at the next start, not once per missed day.
 
@@ -77,7 +79,8 @@ async function lookingOnlyAsk() {
 }
 
 // A new schedule from the chat page: the task text and the rule, checked
-function makeSchedule({ task, rule, model, language, workspaceId }, now = Date.now(), id = `s${now}`) {
+// signedIn: the user ticked that this schedule may use the sign-ins of StarkLLM's browser; otherwise it starts without any
+function makeSchedule({ task, rule, model, language, workspaceId, signedIn }, now = Date.now(), id = `s${now}`) {
   const text = String(task || '').trim().slice(0, 2000);
   const r = cleanRule(rule);
   if (!text || !r) return null;
@@ -88,6 +91,7 @@ function makeSchedule({ task, rule, model, language, workspaceId }, now = Date.n
     model: String(model || '').slice(0, 200),
     language: String(language || '').slice(0, 10),
     workspaceId: Number(workspaceId) || null,
+    signedIn: signedIn === true,
     created: now,
     enabled: true,
     lastRun: null,

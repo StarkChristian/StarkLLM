@@ -3,7 +3,7 @@
     python3 backend/scenarios/run.py --docs <folder from make_documents> --out results.json
         [--api http://127.0.0.1:18000] [--secret <engine SECRET_KEY>] [--model qwen2.5:3b] [--only id,id]
 
-Signs in like the desktop app (the key derived from the engine's SECRET_KEY), puts all documents into a new
+Signs in like the desktop app (it knows the engine's SECRET_KEY), puts all documents into a new
 workspace, waits until they are read, checks the dates the document home finds, then asks every question and checks
 the answer. Uses only the Python standard library, so it runs anywhere next to the engine.
 """
@@ -12,6 +12,7 @@ import hashlib
 import hmac
 import json
 import mimetypes
+import os
 import re
 import sys
 import time
@@ -55,8 +56,15 @@ LANG_WORDS = {
 class Api:
     def __init__(self, base, secret):
         self.base = base.rstrip("/")
-        key = hmac.new(secret.encode(), b"starkllm-desktop-session", hashlib.sha256).hexdigest()
-        self.token = self.call("POST", "/api/v1/auth/desktop-session", headers={"X-Desktop-Key": key})["access_token"]
+        path = "/api/v1/auth/desktop-session"
+        self.token = self.call("POST", path, headers=self.app_headers(secret, "POST", path))["access_token"]
+
+    def app_headers(self, secret, method, path):
+        """A request of the desktop app (backend/app/core/app_auth.py): the engine's nonce, then one HMAC for this request."""
+        challenge = os.urandom(32).hex()
+        nonce = self.call("POST", "/api/v1/engine/proof", {"challenge": challenge})["nonce"]
+        text = "\n".join(("starkllm-app-request-v1", method, path, challenge, nonce, hashlib.sha256(b"").hexdigest()))
+        return {"X-StarkLLM-App": f"{challenge}.{nonce}.{hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()}"}
 
     def call(self, method, path, body=None, headers=None, raw=None, content_type=None, timeout=900):
         h = dict(headers or {})

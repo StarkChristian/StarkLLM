@@ -3,6 +3,8 @@ package com.starkllm.app.ui
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.starkllm.app.data.AppPrefs
+import com.starkllm.app.data.CalendarChoice
 import com.starkllm.app.data.Deadline
 import com.starkllm.app.widget.DeadlinesWidget
 import org.junit.Assert.assertEquals
@@ -101,6 +103,66 @@ class DatesTest {
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt"))
         assertEquals("29.11.2026  Finanzamt", line)
         assertTrue(line.none { it in '\u0600'..'\u06FF' })
+    }
+
+    @Test
+    fun `the choice by language is what the app did before`() {
+        for (tag in listOf("fa", "ar", "de", "en")) {
+            val l = Locale.forLanguageTag(tag)
+            assertEquals(Dates.deadline("2026-11-29", l), Dates.deadline("2026-11-29", l, CalendarChoice.AUTO))
+        }
+    }
+
+    @Test
+    fun `Persian with the Gregorian calendar has Persian digits and no second date`() {
+        val shown = Dates.deadline("2026-11-29", fa, CalendarChoice.GREGORY)
+        assertTrue(shown, shown.startsWith(digits("29") + " ") && shown.endsWith(" " + digits("2026")))
+        assertFalse(shown, shown.contains('(') || shown.contains(AZAR))
+    }
+
+    @Test
+    fun `Solar Hijri in another language keeps its language and the letter's date`() {
+        val en = Dates.deadline("2026-11-29", Locale.UK, CalendarChoice.PERSIAN)
+        assertTrue(en, en.contains("Azar") && en.contains("1405") && en.endsWith(" \u2066(29.11.2026)\u2069"))
+        val de = Dates.deadline("2026-11-29", Locale.GERMANY, CalendarChoice.PERSIAN)
+        assertTrue(de, de.contains("1405") && de.endsWith("(29.11.2026)\u2069"))
+    }
+
+    @Test
+    fun `Islamic dates are those of Umm al-Qura`() {
+        // 16 June 2026 is 1 Muharram 1448
+        val en = Dates.deadline("2026-06-16", Locale.UK, CalendarChoice.ISLAMIC)
+        assertTrue(en, en.contains("Muharram") && en.contains("1448") && Regex("(^|[^0-9])1([^0-9]|$)").containsMatchIn(en))
+        assertTrue(en, en.endsWith("(16.06.2026)\u2069"))
+        val p = Dates.show("2026-06-16", fa, CalendarChoice.ISLAMIC)
+        assertTrue(p, p.startsWith(digits("1") + " ") && p.endsWith(" " + digits("1448")))
+    }
+
+    @Test
+    fun `Gregorian in the other languages is as before`() {
+        for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja")) {
+            val l = Locale.forLanguageTag(tag)
+            assertEquals(tag, Dates.show("2026-11-29", l), Dates.deadline("2026-11-29", l, CalendarChoice.GREGORY))
+        }
+    }
+
+    @Test
+    fun `an unknown saved choice is by language`() {
+        assertEquals(CalendarChoice.AUTO, CalendarChoice.of(null))
+        assertEquals(CalendarChoice.AUTO, CalendarChoice.of("hebrew"))
+        CalendarChoice.entries.forEach { assertEquals(it, CalendarChoice.of(it.id)) }
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the widget follows the choice`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val d = Deadline("k", "2026-11-29", sender = "Finanzamt")
+        AppPrefs(context).calendar = CalendarChoice.PERSIAN
+        val line = DeadlinesWidget.line(context, d)
+        assertTrue(line, line.contains("1405") && line.contains("(29.11.2026)"))
+        AppPrefs(context).calendar = CalendarChoice.AUTO
+        assertEquals("29.11.2026  Finanzamt", DeadlinesWidget.line(context, d))
     }
 
     private companion object {

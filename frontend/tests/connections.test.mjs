@@ -41,7 +41,7 @@ test('the page and the tool card use the desktop app\'s rules, not their own', (
   const settings = readFileSync(new URL('../src/components/Settings.jsx', import.meta.url), 'utf8');
   assert.match(panel, /bridge\.install\(entry\.id, values, \{ acknowledged: ack/);
   assert.match(panel, /mcp\.stopAll\(\)/);
-  assert.match(card, /bridge\.call\(toolName, argsObj, \{ confirmed: auto !== true, checked, chatId \}\)/);
+  assert.match(card, /bridge\.call\(toolName, argsObj, \{ confirmed: auto !== true, checked, chatId, content \}\)/);
   assert.match(card, /policy\.canAllowSession/); // only read tools get "allow for this session"
   assert.match(card, /disabled=\{Boolean\(jsonError\) \|\| blockedByCheck/);
   assert.match(settings, /s\.id === 'connections' && !hasConnections\(\)/);

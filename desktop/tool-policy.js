@@ -1,9 +1,12 @@
 // The rules for each call of a connection's tool (docs/connections.md, "Safety model"), on top of the yes in the chat:
-//  * read tools may be allowed for this session (until StarkLLM closes or "Stop all connections");
-//  * write tools ask every time; exec, send and delete tools ask every time, show the full arguments and can never be
+//  * read tools may be allowed for this session and this chat (until StarkLLM closes or "Stop all connections"); they ask
+//    again when content of another source (documents, mails, the web, another connection) is in the chat: what it says
+//    could be sent on in the arguments;
+//  * write tools ask every time, with a tick when content of another source is in the chat; exec, send and delete tools ask every time, show the full arguments and can never be
 //    allowed for the session;
 //  * after a tool returned content from an untrusted source (notes, mail, files, web pages) into a chat, an exec, send or
-//    delete tool in that chat needs a second, explicit tick: the content might carry hidden instructions;
+//    delete tool in that chat needs a second, explicit tick: the content might carry hidden instructions. The content
+//    stays in the chat, so this is remembered: "Stop all connections", the offline switch and a restart do not end it;
 //  * every call is written to an audit log (time, connection, tool, arguments, size of the result, outcome).
 // No Electron here: desktop/test/connections.test.js tests it.
 const fs = require('fs');
@@ -11,31 +14,49 @@ const path = require('path');
 
 const MAX_ARGS_CHARS = 4000;
 
-function createPolicy({ auditFile = null, now = () => new Date(), maxKeep = 5000, maxBytes = 4 * 1024 * 1024 } = {}) {
+const MAX_TAINTED = 5000;
+
+function createPolicy({ auditFile = null, taintFile = null, now = () => new Date(), maxKeep = 5000, maxBytes = 4 * 1024 * 1024 } = {}) {
   const session = new Set(); // "<server>/<tool>" allowed for this session (read tools only)
   const tainted = new Map(); // chat id -> { server, tool, time }
   let memory = [];
-  const key = (serverId, tool) => `${serverId}/${tool}`;
+  if (taintFile) {
+    try {
+      for (const [chat, t] of JSON.parse(fs.readFileSync(taintFile, 'utf8')).chats) tainted.set(String(chat), t);
+    } catch (e) { /* no file yet */ }
+  }
+  function saveTaint() {
+    if (!taintFile) return;
+    while (tainted.size > MAX_TAINTED) tainted.delete(tainted.keys().next().value);
+    try {
+      fs.mkdirSync(path.dirname(taintFile), { recursive: true });
+      // a chat that has no number yet does not outlive a restart
+      fs.writeFileSync(`${taintFile}.tmp`, JSON.stringify({ v: 1, chats: [...tainted].filter(([chat]) => chat !== 'default') }));
+      fs.renameSync(`${taintFile}.tmp`, taintFile);
+    } catch (e) { /* remembered until StarkLLM closes */ }
+  }
+  const key = (serverId, tool, chatId) => `${chatKey(chatId)}|${serverId}/${tool}`;
   const chatKey = (chatId) => String(chatId || 'default').slice(0, 80);
 
   function check({ serverId, tool, tier, chatId }) {
     const taint = tainted.get(chatKey(chatId)) || null;
-    const allowed = tier === 'read' && session.has(key(serverId, tool));
+    const others = Boolean(taint) && (taint.mixed === true || !taint.serverId || taint.serverId !== String(serverId || ''));
+    const allowed = tier === 'read' && session.has(key(serverId, tool, chatId)) && !others;
     return {
       tier,
       blocked: tier === 'blocked',
       sessionAllowed: allowed,
       ask: !allowed,
       canAllowSession: tier === 'read',
-      // exec / send / delete after untrusted content: the second tick
-      needsCheck: tier === 'exec' && Boolean(taint),
+      // a tool that changes, runs, sends or deletes after untrusted content: the second tick
+      needsCheck: (tier === 'exec' && Boolean(taint)) || (tier === 'write' && others),
       taintedBy: taint ? `${taint.server} / ${taint.tool}` : '',
     };
   }
 
-  function allowSession({ serverId, tool, tier }) {
+  function allowSession({ serverId, tool, tier, chatId }) {
     if (tier !== 'read') return false; // never for write, exec, send or delete
-    session.add(key(serverId, tool));
+    session.add(key(serverId, tool, chatId));
     return true;
   }
 
@@ -49,13 +70,20 @@ function createPolicy({ auditFile = null, now = () => new Date(), maxKeep = 5000
     return { ok: true, auto: false };
   }
 
-  function noteResult({ chatId, untrusted, server, tool }) {
-    if (untrusted) tainted.set(chatKey(chatId), { server: String(server || ''), tool: String(tool || ''), time: now().toISOString() });
+  function noteResult({ chatId, untrusted, server, serverId, tool }) {
+    if (!untrusted) return;
+    const chat = chatKey(chatId);
+    const before = tainted.get(chat);
+    const id = String(serverId || '');
+    const mixed = Boolean(before) && (before.mixed === true || String(before.serverId || '') !== id);
+    if (before && before.mixed === mixed && before.server === String(server || '') && before.tool === String(tool || '')) return;
+    tainted.delete(chat); // newest last
+    tainted.set(chat, { server: String(server || ''), ...(id ? { serverId: id } : {}), tool: String(tool || ''), time: now().toISOString(), ...(mixed ? { mixed } : {}) });
+    saveTaint();
   }
 
   function stopAll() {
     session.clear();
-    tainted.clear();
   }
 
   function readAll() {
