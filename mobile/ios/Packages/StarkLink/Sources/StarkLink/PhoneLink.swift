@@ -284,10 +284,31 @@ public actor PhoneLink {
     }
 
     /// Dictation: the recording is turned into text by the speech model on the PC, not by an online service
-    public func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+    /// The PC chooses among the user's languages (`languages=auto`); `uiLanguage` is the app's language, for a user
+    /// who named none (docs/dictation-languages.md).
+    public func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
         let data = try await checked(.multipart("/api/v1/voice/transcribe", file: audio, fileName: fileName, mimeType: mimeType,
-                                                fields: language.map { [("language", $0)] } ?? []))
-        return try JSONDecoder().decode(Transcription.self, from: data).text.trimmingCharacters(in: .whitespacesAndNewlines)
+                                                fields: [("languages", "auto")] + (uiLanguage.map { [("ui_language", $0)] } ?? [])))
+        return Self.trimmed(try JSONDecoder().decode(Transcription.self, from: data))
+    }
+
+    /// the same recording written down in another of the user's languages; 410 when the PC no longer has it
+    public func transcribeAgain(id: String, language: String) async throws -> Transcription {
+        Self.trimmed(try await post("/api/v1/voice/again", Again(id: id, language: language)))
+    }
+
+    /// the dictated text was sent (or thrown away): the PC forgets the recording; a kept text counts for the languages
+    public func dictationDone(id: String, kept: Bool) async throws {
+        _ = try await checked(.json(.POST, "/api/v1/voice/done", Done(id: id, kept: kept)))
+    }
+
+    private struct Again: Encodable { let id: String, language: String }
+    private struct Done: Encodable { let id: String, kept: Bool }
+
+    private static func trimmed(_ t: Transcription) -> Transcription {
+        var t = t
+        t.text = t.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t
     }
 
     public func pcStatus() async throws -> PCStatus { try await get("/phone/v1/status") }
