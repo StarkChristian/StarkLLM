@@ -17,6 +17,17 @@ struct DemoChatService: ChatService {
 
         > Please transfer the amount by 15 December.
         """
+    private var full: String { UserDefaults.standard.bool(forKey: "StarkDemoTable") ? answer + table : answer }
+
+    /// `-StarkDemoTable YES`: the answer ends with a table, one row in Persian (escaped: only the catalogs hold Arabic script)
+    let table = """
+
+        | Item | Amount | Due |
+        |:-----|-------:|:---:|
+        | Additional payment | 52.40 EUR | 15.12.2026 |
+        | New monthly amount | 81.00 EUR | from January |
+        | \u{067E}\u{0631}\u{062F}\u{0627}\u{062E}\u{062A} \u{0627}\u{0636}\u{0627}\u{0641}\u{0647} | 52.40 EUR | \u{0628}\u{0647} \u{0632}\u{0648}\u{062F}\u{06CC} |
+        """
 
     func hello() async throws -> Hello { Hello(pcName: "Demo-PC", version: "2.7.0", signedIn: true, level: level, via: "home") }
     func workspaces() async throws -> [Workspace] { [Workspace(id: 1, name: "Letters"), Workspace(id: 2, name: "Books")] }
@@ -34,14 +45,25 @@ struct DemoChatService: ChatService {
         }
         return ChatSession(chatID: 42, title: "Electricity bill", messages: [
             SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
-            SessionMessage(role: "assistant", content: answer, sources: AnswerSources(
+            SessionMessage(role: "assistant", content: full, sources: AnswerSources(
                 documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
         ])
     }
     /// `-StarkDemoLevel manage`
     private var level: String { UserDefaults.standard.string(forKey: "StarkDemoLevel") ?? "work" }
 
+    func home() async throws -> Home {
+        try JSONDecoder().decode(Home.self, from: Data(#"""
+        {"today":"2026-11-30","recent":[
+        {"id":1,"filename":"reminder.pdf","sender":"Global Debt Recovery Services","letter_kind":"reminder","asked_amount":"148.90 GBP","suspicious":true},
+        {"id":2,"filename":"eaux.png","sender":"Eaux de Paris","letter_kind":"invoice","letter_amount":"63,40 EUR","ai_note":true},
+        {"id":3,"filename":"rent.pdf","sender":"Housing Association","letter_kind":"rent_increase","letter_amount":"812,40 EUR"}]}
+        """#.utf8))
+    }
+    func inboxCount() async throws -> Int { 3 }
     func pcStatus() async throws -> PCStatus {
+        // `-StarkDemoPCOffline YES`: the privacy switch on the PC is not on "Connected"
+        if UserDefaults.standard.bool(forKey: "StarkDemoPCOffline") { throw APIError(.pcOffline) }
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
         {"version":"2.7.0","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
@@ -91,11 +113,11 @@ struct DemoChatService: ChatService {
         // `-StarkDemoOffline YES`: the PC cannot be reached
         if UserDefaults.standard.bool(forKey: "StarkDemoOffline") { throw APIError(.unreachable) }
         onChat(42)
-        for n in stride(from: 0, through: answer.count, by: 8) {
-            onText(String(answer.prefix(n)))
+        for n in stride(from: 0, through: full.count, by: 8) {
+            onText(String(full.prefix(n)))
             try await Task.sleep(for: .milliseconds(80))
         }
-        onText(answer)
+        onText(full)
         return 42
     }
 }

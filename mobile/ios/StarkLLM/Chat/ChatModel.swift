@@ -30,6 +30,8 @@ final class ChatModel {
     }
 
     var isAnswering: Bool { pc.answering === self }
+    /// the stream has ended and the saved answer (title, sources) is being read from the PC
+    private(set) var settling = false
 
     /// an answer of this chat comes in, over the connection or because the PC goes on writing it
     var isWriting: Bool { isAnswering || lines.last?.streaming == true }
@@ -47,7 +49,11 @@ final class ChatModel {
         loading = false
         switch result {
         case .success(true): poll()
-        case .failure(let error): pc.failed(error)
+        case .failure(let error):
+            pc.failed(error) { [weak self] in
+                self?.pc.notice = nil
+                await self?.appear()
+            }
         default: break
         }
     }
@@ -180,35 +186,47 @@ final class ChatModel {
         work?.cancel()
     }
 
-    private enum Event: Sendable { case chat(Int), text(String) }
+    /// what came in so far; only the newest is shown
+    private struct Progress: Sendable { var chat: Int?; var text: String? }
+
+    private final class ProgressBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var now = Progress()
+        func change(_ change: (inout Progress) -> Void) -> Progress { lock.withLock { change(&now); return now } }
+    }
+
+    /// a long answer is laid out again each time: not with every word
+    static let showEvery = Duration.milliseconds(80)
 
     private func answer(_ request: ChatRequest) async {
         // iOS gives the app about 30 s after it is left; a longer answer is read from the PC when it comes back
         let background = UIApplication.shared.beginBackgroundTask(withName: "answer")
         defer { if background != .invalid { UIApplication.shared.endBackgroundTask(background) } }
-        let (events, events_) = AsyncStream.makeStream(of: Event.self)
+        let (events, events_) = AsyncStream.makeStream(of: Progress.self, bufferingPolicy: .bufferingNewest(1))
+        let box = ProgressBox()
         let service = pc.service
         let work = Task {
             defer { events_.finish() }
-            return try await service.ask(request, onChat: { events_.yield(.chat($0)) }, onText: { events_.yield(.text($0)) })
+            return try await service.ask(request, onChat: { id in events_.yield(box.change { $0.chat = id }) },
+                                         onText: { text in events_.yield(box.change { $0.text = text }) })
         }
         self.work = work
         for await event in events {
-            switch event {
-            case .chat(let id): if chatID == nil, id > 0 { chatID = id }
-            case .text(let text): changeLast { $0.text = text }
-            }
+            if chatID == nil, let id = event.chat, id > 0 { chatID = id }
+            if let text = event.text { changeLast { $0.text = text } }
             // the PC has the question: a failure after this is a cut-off answer, not a question it never got
             if !reached {
                 reached = true
                 if stopping { Task { await stopOnPC() } }
             }
+            try? await Task.sleep(for: Self.showEvery)
         }
         let result = await work.result
         let stopped = stopping || work.isCancelled
         self.work = nil
+        settling = true
         pc.answering = nil
-        defer { stopping = false }
+        defer { stopping = false; settling = false }
         switch result {
         case .success:
             // the source line and the quotation check are saved with the answer once it is complete
@@ -226,6 +244,7 @@ final class ChatModel {
                 }
                 pc.failed(error)
                 if input.isEmpty { input = request.message }
+                if problem?.keepsForLater == true, let why = pc.whyNotKept { pc.notice = why }
             } else {
                 await finish(stopped: stopped, error: stopped ? nil : error)
             }

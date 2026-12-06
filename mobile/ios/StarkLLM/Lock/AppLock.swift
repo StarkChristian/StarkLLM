@@ -1,21 +1,5 @@
 import Foundation
-import LocalAuthentication
 import Observation
-
-/// Asks for Face ID, Touch ID or the device's passcode; the tests use a stand-in
-protocol PersonCheck: Sendable {
-    /// a passcode is set on this device
-    var available: Bool { get }
-    func confirm(_ reason: String) async -> Bool
-}
-
-struct DeviceOwnerCheck: PersonCheck {
-    var available: Bool { LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) }
-
-    func confirm(_ reason: String) async -> Bool {
-        (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
-    }
-}
 
 /// The app lock (the Android app's): on, the app asks at its start and after half a minute in the background, and its
 /// content is covered while it is not in front (the app switcher). iOS cannot forbid screenshots.
@@ -30,6 +14,8 @@ final class AppLock {
     var onSwitch: ((Bool) -> Void)?
 
     private let prefs: UserDefaults
+    /// the extensions read there whether the lock is on
+    private let shared: UserDefaults?
     private let check: PersonCheck
     private let now: () -> ContinuousClock.Instant
     private var leftAt: ContinuousClock.Instant?
@@ -43,15 +29,19 @@ final class AppLock {
     static var isSwitchedOn: Bool { UserDefaults.standard.bool(forKey: key) }
 
     /// `now` goes on while the device sleeps
-    init(prefs: UserDefaults = .standard, check: PersonCheck = DeviceOwnerCheck(),
+    init(prefs: UserDefaults = .standard, shared: UserDefaults? = nil, check: PersonCheck = DeviceOwnerCheck(),
          now: @escaping () -> ContinuousClock.Instant = { ContinuousClock.now }) {
         self.prefs = prefs
+        self.shared = shared
         self.check = check
         self.now = now
         let on = prefs.bool(forKey: Self.key)
         isOn = on
         locked = on
+        shared?.set(on, forKey: AppGroup.lockKey)
     }
+
+    static func live() -> AppLock { AppLock(shared: AppGroup.defaults) }
 
     /// the content must not be seen
     var hides: Bool { locked || covered }
@@ -62,6 +52,7 @@ final class AppLock {
     func set(_ on: Bool) async {
         guard on != isOn, await ask() else { return }
         prefs.set(on, forKey: Self.key)
+        shared?.set(on, forKey: AppGroup.lockKey)
         isOn = on
         if !on { covered = false }
         onSwitch?(on)
