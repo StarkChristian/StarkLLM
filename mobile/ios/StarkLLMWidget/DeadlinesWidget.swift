@@ -47,27 +47,41 @@ struct DeadlinesWidgetView: View {
             Label("nav_deadlines", systemImage: "calendar").font(.footnote.bold()).foregroundStyle(Brand.violet).lineLimit(1)
             if let data, data.count > 0 {
                 if let items = data.items {
-                    ForEach(items.prefix(family == .systemSmall ? 2 : WidgetData.shown)) { item in
-                        VStack(alignment: .leading, spacing: 0) {
-                            HStack(spacing: 5) {
-                                if item.urgent { Circle().fill(.red).frame(width: 6, height: 6).accessibilityHidden(true) }
-                                Text(verbatim: Dates.show(item.date)).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
-                            }
-                            Text(verbatim: item.what).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        // not readable while the device is locked, when the user hides sensitive content there
-                        .privacySensitive()
-                        .accessibilityElement(children: .combine)
+                    let most = family == .systemSmall ? 2 : WidgetData.shown
+                    // larger text: fewer deadlines, and none that is cut off
+                    ViewThatFits(in: .vertical) {
+                        list(items.prefix(most), calendar: data.calendar)
+                        list(items.prefix(most - 1), calendar: data.calendar)
+                        list(items.prefix(1), calendar: data.calendar)
                     }
                 } else {
                     Text(verbatim: String.localizedStringWithFormat(NSLocalizedString("widget_locked", comment: ""), data.count))
                         .font(.callout)
                 }
             } else {
-                Text(data == nil ? "pair_title" : "no_deadlines").font(.callout).foregroundStyle(.secondary)
+                Text(data == nil ? "pair_title" : "no_deadlines").font(.callout).foregroundStyle(Brand.quiet)
             }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // a widget does not grow with its text
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func list(_ items: ArraySlice<WidgetData.Item>, calendar: String?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(items) { item in
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 5) {
+                        if item.urgent { Circle().fill(.red).frame(width: 6, height: 6).accessibilityHidden(true) }
+                        Text(verbatim: Dates.show(item.date, calendar: .of(calendar))).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                    Text(verbatim: item.what).font(.caption2).foregroundStyle(Brand.quiet).lineLimit(1)
+                }
+                // not readable while the device is locked, when the user hides sensitive content there
+                .privacySensitive()
+                .accessibilityElement(children: .combine)
+            }
+        }
     }
 }

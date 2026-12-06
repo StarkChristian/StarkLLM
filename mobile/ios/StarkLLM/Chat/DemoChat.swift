@@ -25,7 +25,14 @@ struct DemoChatService: ChatService {
         workspaceID == 1 ? [ChatSummary(id: 42, title: "Electricity bill", createdAt: "2026-11-29")] : []
     }
     func session(chatID: Int) async throws -> ChatSession {
-        ChatSession(chatID: 42, title: "Electricity bill", messages: [
+        // `-StarkDemoWriting YES`: the answer is still being written
+        if UserDefaults.standard.bool(forKey: "StarkDemoWriting") {
+            return ChatSession(chatID: 42, title: "Electricity bill", messages: [
+                SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
+                SessionMessage(role: "assistant", content: String(answer.prefix(60)), status: "generating"),
+            ], generating: true, answerStatus: "generating")
+        }
+        return ChatSession(chatID: 42, title: "Electricity bill", messages: [
             SessionMessage(role: "user", content: "How much do I have to pay, and by when?"),
             SessionMessage(role: "assistant", content: answer, sources: AnswerSources(
                 documents: ["electricity.pdf (Page 2 (OCR))", "contract.pdf"], unverifiedQuotes: ["within 14 days"])),
@@ -34,6 +41,15 @@ struct DemoChatService: ChatService {
     /// `-StarkDemoLevel manage`
     private var level: String { UserDefaults.standard.string(forKey: "StarkDemoLevel") ?? "work" }
 
+    func home() async throws -> Home {
+        try JSONDecoder().decode(Home.self, from: Data(#"""
+        {"today":"2026-11-30","recent":[
+        {"id":1,"filename":"reminder.pdf","sender":"Global Debt Recovery Services","letter_kind":"reminder","asked_amount":"148.90 GBP","suspicious":true},
+        {"id":2,"filename":"eaux.png","sender":"Eaux de Paris","letter_kind":"invoice","letter_amount":"63,40 EUR","ai_note":true},
+        {"id":3,"filename":"rent.pdf","sender":"Housing Association","letter_kind":"rent_increase","letter_amount":"812,40 EUR"}]}
+        """#.utf8))
+    }
+    func inboxCount() async throws -> Int { 3 }
     func pcStatus() async throws -> PCStatus {
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
@@ -66,11 +82,18 @@ struct DemoChatService: ChatService {
         return UploadResult(id: 7, status: "extracting")
     }
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult { UploadResult(id: 7, status: "indexed") }
-    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
         try await Task.sleep(for: .seconds(2))
-        return "Which deadlines are coming up?"
+        // unsure of the language: the line "Written down as English." with "Change to German" shows in the demo
+        return Transcription(text: "Which deadlines are coming up?", language: "en", uncertain: true, alternatives: ["de"], id: "demo")
     }
+    func transcribeAgain(id: String, language: String) async throws -> Transcription {
+        try await Task.sleep(for: .seconds(1))
+        return Transcription(text: "Welche Fristen stehen an?", language: language, id: id)
+    }
+    func dictationDone(id: String, kept: Bool) async throws {}
     func setDeadlineDone(key: String, done: Bool) async throws {}
+    func stopAnswer(chatID: Int) async throws {}
     func deleteChat(chatID: Int) async throws {}
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int {
         try await Task.sleep(for: .seconds(2))
