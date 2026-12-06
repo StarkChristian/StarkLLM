@@ -29,3 +29,17 @@
   .option .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .option { position: relative; padding: 5px 9px; }
 }
+/* a low window (400 % zoom leaves 220 px): a slimmer bar, so the message box and Send stay in view */
+@media (max-height: 420px) {
+  .bar { padding-block: 2px; }
+  .group { padding: 1px; }
+  .option { padding: 3px 8px; }
+}
+/* narrow and low (400 % zoom): the switch sits at the end of the top bar with the menu button (a11y.css keeps room
+   for it there) instead of taking a line of its own */
+@media (max-width: 620px) and (max-height: 420px) {
+  .bar {
+    position: fixed; top: 0; inset-inline-end: 0; z-index: 911; height: 38px; padding: 0 8px;
+    border-bottom: 0; background: transparent;
+  }
+}

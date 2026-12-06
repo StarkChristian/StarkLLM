@@ -107,6 +107,22 @@ function stopAll() {
   for (const id of [...connections.keys()]) stop(id);
 }
 
+// Closing the privacy switch (Offline, Confidential) stops the tool servers; back on Connected, those that ran before
+// start again (startAgain), and only those. A server the user stopped meanwhile is not started again.
+let resume = new Set();
+function stopForLevel() {
+  for (const [id, c] of connections) if (c.conn) resume.add(id);
+  stopAll();
+  policy.stopAll();
+}
+function startAgain() {
+  if (isOffline()) return [];
+  const again = readServers().filter((s) => resume.has(s.id) && !(connections.get(s.id) || {}).conn);
+  resume = new Set();
+  for (const s of again) start(s).catch((e) => log(`MCP server ${s.name} did not start again: ${e.message}`));
+  return again.map((s) => s.id);
+}
+
 const fillSecrets = (s, values) => String(s).replace(/\$\{secret:([\w-]+)\}/g, (_, k) => (values[k] == null ? '' : values[k]));
 
 async function readSecrets(entry) {
@@ -152,6 +168,8 @@ async function start(entry) {
   }
   try {
     const r = await client.connect(conn);
+    // the switch closed while it started: it does not stay, and it starts again with the others
+    if (isOffline()) { resume.add(entry.id); throw new Error('StarkLLM is fully offline: tool servers are off.'); }
     let current = readServers().find((s) => s.id === entry.id) || entry;
     // pins: taken at the first start after installation; a later change of a tool turns it off until the user looks again
     if (!current.pins) {
@@ -257,7 +275,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     await start(entry);
     return { ok: true, servers: view() };
   }));
-  ipcMain.handle('mcp:stop', allowed(async (_e, id) => { stop(String(id)); return { ok: true, servers: view() }; }));
+  ipcMain.handle('mcp:stop', allowed(async (_e, id) => { resume.delete(String(id)); stop(String(id)); return { ok: true, servers: view() }; }));
   ipcMain.handle('mcp:set-tool', allowed(async (_e, id, tool, on) => {
     const entry = readServers().find((s) => s.id === String(id));
     if (!entry) return { error: 'unknown' };
@@ -365,12 +383,12 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     }
   }));
   // "Stop all connections": every server ends, allowances for this session are gone
-  ipcMain.handle('mcp:stop-all', allowed(async () => { stopAll(); policy.stopAll(); log('MCP: all connections stopped by the user'); return { ok: true, servers: view() }; }));
+  ipcMain.handle('mcp:stop-all', allowed(async () => { resume = new Set(); stopAll(); policy.stopAll(); log('MCP: all connections stopped by the user'); return { ok: true, servers: view() }; }));
   ipcMain.handle('mcp:audit', allowed(async (_e, limit) => ({ entries: policy.auditList(Math.min(Number(limit) || 200, 2000)) })));
 
   // the servers the user added start with StarkLLM (when it is online)
   setTimeout(() => {
-    if (isOffline()) return;
+    if (isOffline()) { for (const s of readServers()) resume.add(s.id); return; } // they start when it is Connected again
     for (const s of readServers()) start(s).catch((e) => log(`MCP server ${s.name} did not start: ${e.message}`));
   }, 5000);
 }
@@ -382,5 +400,5 @@ function configure({ secrets, launch }) {
 
 module.exports = {
   register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, view, toolTier, toolLocked,
-  stopEverything: () => { stopAll(); policy.stopAll(); }, MAX_SERVERS,
+  stopEverything: stopForLevel, startAgain, MAX_SERVERS,
 };

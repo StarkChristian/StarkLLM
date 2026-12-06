@@ -10,6 +10,7 @@ const nativeEngine = require('./native-engine');
 const integratedGpu = require('./igpu');
 const { DataKeyManager, DataKeyError, createSafeStorageKeyStore, deliverKey, lockEngine } = require('./data-key');
 const { createUnlockFlow } = require('./unlock-flow');
+const { recoverWith } = require('./key-recovery');
 const { MailSecrets, deliverPasswords, forgetPasswords } = require('./mail-secrets');
 const { pathToFileURL } = require('url');
 const { BackupScheduler } = require('./backup-schedule');
@@ -344,6 +345,8 @@ function createMainWindow() {
   });
   // a scheduled web task runs in a hidden window: it ends with the main window, so StarkLLM does not stay open unseen
   mainWindow.on('closed', () => webtask.shutdown());
+  // Windows is shutting down or the user signs out: no 'before-quit' then, the engine is asked to end here
+  mainWindow.on('session-end', () => stopNativeEngine());
 
   // Load splash screen first
   splashShownAt = Date.now();
@@ -358,7 +361,7 @@ function createMainWindow() {
     mainWindow.show();
     // once, at the first start: stay online (default) or go fully offline; the engine starts with the answer
     try {
-      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, locale: i18n.language(), log: logLine })) {
+      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) {
         applyOffline();
         refreshTrayMenu();
       }
@@ -593,17 +596,30 @@ function registerProtectionHandlers() {
     }
   };
   ipcMain.handle('protection:status', guard(() => keyManager().status()));
-  ipcMain.handle('protection:create-key', guard(async () => {
-    const { recoveryKey } = keyManager().create();
+  // keepOld: the user said that the recovery key of the earlier key is lost (its envelope is kept anyway)
+  ipcMain.handle('protection:create-key', guard(async (opts) => {
+    const { recoveryKey } = keyManager().create({ keepOld: Boolean(opts && opts.keepOld) });
     const unlocked = await unlockEngine();
     // the key is on this PC now, so its recovery key is shown also when the engine did not take it yet
     return unlocked.error ? { ...unlocked, recoveryKey } : { recoveryKey };
   }));
   ipcMain.handle('protection:unlock', guard((passphrase) => unlockEngine(passphrase)));
-  ipcMain.handle('protection:recover', guard(async (recoveryKey) => {
-    keyManager().recover(recoveryKey);
-    return unlockEngine();
-  }));
+  ipcMain.handle('protection:recover', guard(async (recoveryKey) => recoverWith({
+    keys: keyManager(), text: recoveryKey, unlockEngine,
+    deliver: async (key) => {
+      const r = await deliverKey({ apiUrl: apiUrl(), secret: engineSecret(), key });
+      if (r.ok) engineUnlocked = true;
+      return r;
+    },
+    engineStatus: async () => {
+      try {
+        const res = await engineFetch('Is protection on, for a recovery key')(`${apiUrl()}/api/v1/system/protection/status`, { headers: { authorization: `Bearer ${localToken}` }, signal: AbortSignal.timeout(8000) });
+        return res.ok ? await res.json() : null;
+      } catch (e) {
+        return null;
+      }
+    },
+  })));
   // After a restore of a protected backup: the backup's key becomes this PC's key (the engine already has it).
   ipcMain.handle('protection:store-key', guard((keyBase64) => {
     const key = Buffer.from(String(keyBase64 || ''), 'base64');
@@ -980,6 +996,7 @@ async function switchAppAndEngineLevel(level, from) {
     apiUrl: apiUrl(), secret: engineSecret(), level: value
   });
   const r = await switchLevel({ guard, level, setEngine });
+  if (r.level === 'connected') mcp.startAgain(); // the tool servers that ran before the switch closed
   logLine(`privacy switch: ${r.level} (${from}); engine: ${r.engineError ? `${r.engineError} ${r.engineDetail || ''}`.trim() : r.engineLevel}`);
   webtask.setOffline(r.offline);
   applyOffline();

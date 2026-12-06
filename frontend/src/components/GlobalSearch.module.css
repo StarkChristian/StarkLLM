@@ -440,3 +440,29 @@
   font-weight: 500;
   font-size: 0.75rem;
 }
+
+/* Light themes (Daylight, Doodle, Flowers): the panel was a fixed dark glass under dark-on-light text (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-theme="light"]) .modal,
+:global([data-theme="doodle"]) .modal,
+:global([data-theme="flowers"]) .modal { background: var(--bg-secondary); }
+:global([data-theme="light"]) .footer,
+:global([data-theme="doodle"]) .footer,
+:global([data-theme="flowers"]) .footer { background: var(--bg-tertiary); }
+:global([data-theme="light"]) .commandBadge,
+:global([data-theme="light"]) .chatBadge,
+:global([data-theme="doodle"]) .commandBadge,
+:global([data-theme="doodle"]) .chatBadge,
+:global([data-theme="flowers"]) .commandBadge,
+:global([data-theme="flowers"]) .chatBadge { color: var(--accent-bright); }
+:global([data-theme="light"]) .activeBadge,
+:global([data-theme="doodle"]) .activeBadge,
+:global([data-theme="flowers"]) .activeBadge { color: var(--success); }
+:global([data-theme="light"]) .workspaceBadge,
+:global([data-theme="doodle"]) .workspaceBadge,
+:global([data-theme="flowers"]) .workspaceBadge { color: var(--info); }
+:global([data-theme="light"]) .docBadge,
+:global([data-theme="doodle"]) .docBadge,
+:global([data-theme="flowers"]) .docBadge { color: #92400e; }
+:global([data-theme="light"]) .resultSelected .contentSnippet,
+:global([data-theme="doodle"]) .resultSelected .contentSnippet,
+:global([data-theme="flowers"]) .resultSelected .contentSnippet { color: var(--text-secondary); }
