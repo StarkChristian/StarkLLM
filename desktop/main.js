@@ -359,7 +359,7 @@ function createMainWindow() {
     mainWindow.show();
     // once, at the first start: stay online (default) or go fully offline; the engine starts with the answer
     try {
-      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, locale: i18n.language(), log: logLine })) {
+      if (await askOfflineChoice({ dialog, guard, parent: mainWindow, log: logLine })) {
         applyOffline();
         refreshTrayMenu();
       }
