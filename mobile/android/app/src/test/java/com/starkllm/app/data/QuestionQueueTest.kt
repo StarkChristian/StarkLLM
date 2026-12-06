@@ -26,7 +26,7 @@ class QuestionQueueTest {
 
     private var stored: String? = null
     private val box = FakeBox()
-    private val queue = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
+    private val queue = QuestionQueue(read = { stored }, write = { stored = it; true }, box = box)
 
     private fun q(id: String, pc: String = "pc1", chat: Int? = null) = QuestionQueue.run {
         QueuedQuestion(id, pc, workspaceId = 1, workspaceName = "Briefe", chatId = chat, text = "Frage $id")
@@ -86,7 +86,7 @@ class QuestionQueueTest {
         }
         assertTrue(queue.forPc("pc1").first { it.id == "a" }.sending)
         // the next start
-        val next = QuestionQueue(read = { stored }, write = { stored = it }, box = box)
+        val next = QuestionQueue(read = { stored }, write = { stored = it; true }, box = box)
         next.failInterrupted()
         val a = next.forPc("pc1").first { it.id == "a" }
         assertTrue(a.failed && a.interrupted && !a.sending)
@@ -142,8 +142,8 @@ class QuestionQueueTest {
 
     @Test
     fun atMostTwentyWait() {
-        repeat(QuestionQueue.MAX) { assertTrue(queue.add(q("$it"))) }
-        assertFalse(queue.add(q("one more")))
+        repeat(QuestionQueue.MAX) { assertEquals(QuestionQueue.Added.KEPT, queue.add(q("$it"))) }
+        assertEquals(QuestionQueue.Added.FULL, queue.add(q("one more")))
         assertEquals(QuestionQueue.MAX, queue.all().size)
     }
 
@@ -152,5 +152,25 @@ class QuestionQueueTest {
         queue.add(q("a"))
         box.destroy()
         assertEquals(emptyList<QueuedQuestion>(), queue.all())
+    }
+
+    @Test
+    fun aQuestionThatCannotBeWrittenIsNotKept() {
+        var full = false
+        // as Android's preferences: the value is in memory although it could not be stored
+        val q2 = QuestionQueue(read = { stored }, write = { stored = it; !full }, box = box)
+        assertEquals(QuestionQueue.Added.KEPT, q2.add(q("a")))
+        full = true
+        assertEquals(QuestionQueue.Added.NOT_WRITTEN, q2.add(q("b")))
+        assertEquals("it must not look kept", listOf("a"), q2.all().map { it.id })
+    }
+
+    @Test
+    fun aKeyThatFailsIsNotACrash() {
+        val broken = object : Box by box {
+            override fun seal(plain: String): Pair<String, String> = throw IllegalStateException("keystore")
+        }
+        assertEquals(QuestionQueue.Added.NOT_WRITTEN, QuestionQueue(read = { stored }, write = { stored = it; true }, box = broken).add(q("a")))
+        assertNull(stored)
     }
 }
