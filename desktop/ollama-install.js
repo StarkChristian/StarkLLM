@@ -8,6 +8,7 @@ const { t } = require('./i18n');
 const https = require('https');
 const { execFile } = require('child_process');
 const { getShared } = require('./netguard');
+const { system32 } = require('./programs');
 
 const INSTALLER_URL = 'https://ollama.com/download/OllamaSetup.exe';
 
@@ -62,7 +63,7 @@ function powershell(script, extraEnv = {}, run = execFile) {
     // Without PSModulePath: one inherited from PowerShell 7 stops Windows PowerShell from loading its own modules.
     const env = { ...process.env, ...extraEnv };
     for (const k of Object.keys(env)) if (k.toLowerCase() === 'psmodulepath') delete env[k];
-    run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 120000, env }, (err, stdout, stderr) => {
+    run(system32('powershell'), ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 120000, env }, (err, stdout, stderr) => {
       if (err) reject(new Error(`${err.message} ${String(stderr).trim()}`.trim()));
       else if (!String(stdout).trim() && String(stderr).trim()) reject(new Error(String(stderr).trim().slice(0, 500)));
       else resolve(String(stdout));
@@ -70,8 +71,21 @@ function powershell(script, extraEnv = {}, run = execFile) {
   });
 }
 
+// "CN=Ollama Inc., O=\"A, B\", C=CA" -> { CN: 'Ollama Inc.', O: 'A, B', C: 'CA' }; a name that appears twice keeps the first
+function parseSubject(subject) {
+  const out = Object.create(null);
+  for (const m of String(subject || '').matchAll(/(?:^|,)\s*([A-Za-z][A-Za-z0-9.]*)=("(?:[^"]|"")*"|[^,]*)/g)) {
+    const value = m[2].startsWith('"') ? m[2].slice(1, -1).replace(/""/g, '"') : m[2].trim();
+    if (!(m[1].toUpperCase() in out)) out[m[1].toUpperCase()] = value;
+  }
+  return out;
+}
+
+// the company exactly, not a name that contains it
+const SIGNER = 'Ollama Inc.';
 function trusted(sig) {
-  return sig.status === 'Valid' && /\bO=Ollama\b|CN=Ollama\b/i.test(sig.subject);
+  const s = parseSubject(sig.subject);
+  return sig.status === 'Valid' && s.CN === SIGNER && s.O === SIGNER;
 }
 
 function runInstaller(file) {
@@ -128,4 +142,4 @@ async function installOllama({ onStatus = () => {}, log = () => {}, deps = {} } 
   log('Ollama installed');
 }
 
-module.exports = { installOllama, trusted, download, signature, powershell, INSTALLER_URL, SIGNATURE_SCRIPT };
+module.exports = { installOllama, trusted, parseSubject, download, signature, powershell, INSTALLER_URL, SIGNATURE_SCRIPT };

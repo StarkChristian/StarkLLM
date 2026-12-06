@@ -499,14 +499,17 @@ def test_the_password_is_never_written_to_the_database_files_or_logs(env, caplog
     assert r.status_code == 422
     acc = env.add_account()
     env.mail_import.forget_password(acc)
-    # only the desktop app (with the token derived from the engine's secret) can hand it over
-    from app.api import mail as mail_api
+    # only the desktop app can hand it over (core/app_auth.py), encrypted
+    from unittest.mock import patch
+    from app.core.config import settings
+    from app_requests import app_request
+    own_key = lambda: patch.object(settings, "SECRET_KEY", "m" * 64)   # a real installation never has the public fallback
     body = {"passwords": {str(acc): PASSWORD, "999999": "x"}}
     assert env.client.post("/api/v1/mail/internal/passwords", json=body).status_code == 403
     assert env.client.post("/api/v1/mail/internal/passwords", json=body,
                            headers={"X-StarkLLM-Internal": "wrong"}).status_code == 403
-    r = env.client.post("/api/v1/mail/internal/passwords", json=body,
-                        headers={"X-StarkLLM-Internal": mail_api.internal_token()})
+    with own_key():
+        r = app_request(env.client, "POST", "/api/v1/mail/internal/passwords", sealed=body)
     assert r.json() == {"known": [acc], "unknown": [999999]}
 
     env.server.add("INBOX", make_mail(attachments=[("a.pdf", "application/pdf", pdf("a"))]), now())
@@ -530,8 +533,8 @@ def test_the_password_is_never_written_to_the_database_files_or_logs(env, caplog
     assert checked >= 2
     assert PASSWORD not in caplog.text
     # forgetting: on quit the desktop app asks the engine to forget every password
-    r = env.client.post("/api/v1/mail/internal/forget", json={"ids": None},
-                        headers={"X-StarkLLM-Internal": mail_api.internal_token()})
+    with own_key():
+        r = app_request(env.client, "POST", "/api/v1/mail/internal/forget", {"ids": None})
     assert r.status_code == 200 and not env.mail_import.has_password(acc)
     assert env.mail_import.run_check(acc)["error"] == "password_missing"
 

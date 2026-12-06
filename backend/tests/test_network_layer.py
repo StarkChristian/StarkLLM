@@ -428,12 +428,15 @@ def test_api_export_as_csv_and_json_without_formula_injection(two_users, monkeyp
     assert csv_text.splitlines()[0].startswith("time,source,feature,purpose,host") and "'=HYPERLINK" in csv_text
     rows = client.get("/api/v1/privacy/network-log/export?format=json", headers=h2).json()
     assert rows[0]["host"].startswith("=HYPERLINK")
+    assert client.delete("/api/v1/privacy/network-log", headers=h2).status_code == 403      # one list for the whole PC
+    monkeypatch.setattr("app.api.privacy.is_admin", lambda u, db: True)
     assert client.delete("/api/v1/privacy/network-log", headers=h2).json() == {"ok": True}
     assert client.get("/api/v1/privacy/network-log", headers=h2).json()["entries"] == []
 
 
 # ------------------------------------------------------------------------------------------------ the code runner
-def test_a_code_snippet_cannot_open_a_connection_even_through_an_allowed_library():
+def test_a_code_snippet_cannot_open_a_connection_even_through_an_allowed_library(monkeypatch):
+    monkeypatch.setenv("STARKLLM_CODE_RUNNER", "on")
     from app.api.system import ExecuteCodeRequest, execute_code
     code = "import pandas as pd\npd.read_csv('http://example.org/a.csv')\n"
     out = execute_code(ExecuteCodeRequest(code=code, timeout_seconds=10), current_user=None)
@@ -442,3 +445,29 @@ def test_a_code_snippet_cannot_open_a_connection_even_through_an_allowed_library
     assert ok["exit_code"] == 0 and ok["stdout"].strip() == "4"
     blocked = execute_code(ExecuteCodeRequest(code="import _socket"), current_user=None)
     assert blocked["exit_code"] == 126
+
+
+@pytest.mark.parametrize("text", ["", "{", "[]", "null", "{}", '{"offline": "yes"}', chr(0) * 20])
+def test_a_switch_that_cannot_be_read_means_offline(text, tmp_path, monkeypatch):
+    import json as _json
+    monkeypatch.setattr(netguard, "DATA_DIR", str(tmp_path))
+    monkeypatch.delenv("STARKLLM_OFFLINE", raising=False)
+    try:
+        netguard.reset_for_tests()
+        assert netguard.is_offline() is False, "no file: the first start"
+        (tmp_path / "privacy.json").write_text(text)
+        netguard.reset_for_tests()
+        assert netguard.is_offline() is True
+        netguard.set_offline(False)
+        netguard.reset_for_tests()
+        assert netguard.is_offline() is False
+        # a full disk: on now, and on at the next start
+        real = _json.dump
+        monkeypatch.setattr(netguard.json, "dump", lambda *a, **k: (_ for _ in ()).throw(OSError(28, "No space")))
+        netguard.set_offline(True)
+        monkeypatch.setattr(netguard.json, "dump", real)
+        netguard.reset_for_tests()
+        assert netguard.is_offline() is True
+    finally:
+        monkeypatch.undo()
+        netguard.reset_for_tests()

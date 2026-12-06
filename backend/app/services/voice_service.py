@@ -2,6 +2,7 @@ import os
 import re
 import logging
 from app.core import netguard
+from app.core import onnx_quiet
 import subprocess
 import sys
 from typing import Optional
@@ -16,10 +17,12 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 _APP_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICE_MODELS = {
-    "en_US-lessac-medium":   os.path.join(_APP_DIR, "en_US-lessac-medium.onnx"),
+    "en_US-mike-medium":     os.path.join(_APP_DIR, "en_US-mike-medium.onnx"),
     "de_DE-thorsten-medium": os.path.join(_APP_DIR, "de_DE-thorsten-medium.onnx"),
 }
-DEFAULT_VOICE = "en_US-lessac-medium"
+DEFAULT_VOICE = "en_US-mike-medium"
+# voices of older versions that a saved request may still name, and the built-in voice that speaks instead
+RENAMED_VOICES = {"en_US-lessac-medium": "en_US-mike-medium"}
 # More voices: put a Piper voice (<name>.onnx and <name>.onnx.json, named like "fr_FR-siwis-medium") into the folder
 # STARKLLM_VOICES_DIR; it is offered for texts in its language (docs/adding-a-language.md).
 VOICES_DIR = os.getenv("STARKLLM_VOICES_DIR", "")
@@ -56,8 +59,11 @@ def voice_for_language(language: Optional[str]) -> str:
 def piper_command() -> list:
     """Piper through the Python that runs the engine. The `piper` program of the Docker image is the same module, but
     the engine without Docker has no Scripts folder and its Python is not on PATH."""
-    return [sys.executable, "-m", "piper"]
+    return [sys.executable, "-c", onnx_quiet.RUN_QUIET, "piper"]
 
+
+MAX_DICTATION_HOURS = 2
+MAX_SPOKEN, SPEAK_SECONDS = 200_000, 1800     # characters read aloud at once (about three hours), and how long that may take
 
 class VoiceService:
     def __init__(self):
@@ -73,6 +79,7 @@ class VoiceService:
             try:
                 # imported here, not at the top: faster_whisper loads ctranslate2 and PyAV (native libraries). If one
                 # of them cannot load (Windows blocked it, a missing runtime), only voice input fails, not the engine.
+                onnx_quiet.quiet()
                 from faster_whisper import WhisperModel
                 try:
                     # the model is on this PC after its first download: then nothing is fetched at all
@@ -91,6 +98,8 @@ class VoiceService:
         """Speech to text. The language is found by the model itself (the "base" model knows about 100 languages);
         a code like "de" (a hint from the user) makes short recordings safer."""
         code = (language or "").lower().split("-")[0] or None
+        from app.services import recordings
+        recordings.check_length(audio_path, MAX_DICTATION_HOURS * 3600, f"The recording is longer than {MAX_DICTATION_HOURS} hours.")
         segments, info = self.model.transcribe(audio_path, beam_size=5, language=code)
         text = " ".join([segment.text for segment in segments])
         return text.strip()
@@ -106,19 +115,22 @@ class VoiceService:
         """
         # Resolve model path – fall back to default if voice is unknown
         models = voice_models()
-        model_path = models.get(voice or DEFAULT_VOICE)
+        voice = voice or DEFAULT_VOICE
+        if voice not in models:  # a voice of the user's own folder with that name stays
+            voice = RENAMED_VOICES.get(voice, voice)
+        model_path = models.get(voice)
         if model_path is None:
             logger.warning(f"Warning: unknown voice '{voice}', falling back to default.")
             model_path = models[DEFAULT_VOICE]
 
-        logger.info(f"TTS: voice={voice or DEFAULT_VOICE}, model={model_path}")
+        logger.info(f"TTS: voice={voice}, model={model_path}")
 
         # Pass text via stdin to avoid shell escaping issues (apostrophes, etc.)
         cmd = piper_command() + [
             "--model", model_path,
             "--output_file", output_path,
         ]
-        subprocess.run(cmd, input=text.encode("utf-8"), check=True)
+        subprocess.run(cmd, input=text[:MAX_SPOKEN].encode("utf-8"), check=True, timeout=SPEAK_SECONDS)
 
 
 # EU AI Act, Art. 50(2): synthetic audio is marked as AI-generated in a machine-readable way. A WAV file carries
@@ -148,26 +160,31 @@ voice_service = VoiceService()
 
 
 def _self_test() -> int:
-    """`python -m app.services.voice_service`: speaks a German sentence with Piper and reads it back with Whisper. CI
-    runs it from the engine package for Windows (no Docker), started in another folder than the code."""
+    """`python -m app.services.voice_service`: speaks a German and an English sentence with Piper and reads them back with
+    Whisper. CI runs it from the engine package for Windows (no Docker), started in another folder than the code."""
     import tempfile
 
-    sentence = "Guten Tag, hier spricht StarkLLM."
     voices = [v["id"] for v in available_voices()]
     print("voices:", ", ".join(voices))
-    if "de_DE-thorsten-medium" not in voices:
-        print("the German voice is missing")
+    missing = [v for v in VOICE_MODELS if v not in voices]
+    if missing:
+        print("missing:", ", ".join(missing))
         return 1
-    with tempfile.TemporaryDirectory() as tmp:
-        wav = os.path.join(tmp, "sample.wav")
-        voice_service.synthesize(sentence, wav, voice_for_language("de"))
-        mark_ai_generated(wav)
-        print("speech:", os.path.getsize(wav), "bytes")
-        heard = voice_service.transcribe(wav, "de")
-    print("heard:", heard)
-    # the small Whisper model mishears a word now and then ("Udentag hier spricht ..."): most words must come back
-    words = [w for w in ("guten", "tag", "hier", "spricht") if w in heard.lower()]
-    return 0 if len(words) >= 3 else 1
+    failed = 0
+    for language, sentence, expected in (
+        ("de", "Guten Tag, hier spricht StarkLLM.", ("guten", "tag", "hier", "spricht")),
+        ("en", "Good morning, the letter is on the table.", ("good", "morning", "letter", "table")),
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            wav = os.path.join(tmp, "sample.wav")
+            voice_service.synthesize(sentence, wav, voice_for_language(language))
+            mark_ai_generated(wav)
+            print("speech:", voice_for_language(language), os.path.getsize(wav), "bytes")
+            heard = voice_service.transcribe(wav, language)
+        print("heard:", heard)
+        # the small Whisper model mishears a word now and then ("Udentag hier spricht ..."): most words must come back
+        failed += sum(w in heard.lower() for w in expected) < 3
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

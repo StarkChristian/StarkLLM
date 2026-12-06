@@ -112,12 +112,12 @@ test('passphrase mode needs a passphrase at start and a weak one cannot be set',
   assert.throws(() => s.keys.enablePassphrase('x'.repeat(MIN_PASSPHRASE - 1), s.key), (e) => e.code === 'weak-passphrase');
 });
 
-test('lockEngine sends the token and never throws', async () => {
-  const seen = [];
-  const ok = await lockEngine({ apiUrl: 'http://127.0.0.1:8000', secret: 's', fetchImpl: async (u, o) => { seen.push([u, o.headers['X-StarkLLM-Internal']]); return { ok: true }; } });
+test('lockEngine is a request of the app and never throws', async () => {
+  const e = require('../testdata/fake-engine').fakeEngine({ secret: 's' });
+  const ok = await lockEngine({ apiUrl: 'http://127.0.0.1:8000', secret: 's', fetchImpl: e.fetchImpl });
   assert.deepStrictEqual(ok, { ok: true });
-  assert.strictEqual(seen[0][0], 'http://127.0.0.1:8000/api/v1/system/protection/lock');
-  assert.match(seen[0][1], /^[0-9a-f]{64}$/);
+  assert.strictEqual(e.urls[1], 'http://127.0.0.1:8000/api/v1/system/protection/lock');
+  assert.ok(!e.seen[0].refused);
   const down = await lockEngine({ apiUrl: 'u', secret: 's', fetchImpl: async () => { throw new Error('refused'); } });
   assert.strictEqual(down.ok, false);
 });
