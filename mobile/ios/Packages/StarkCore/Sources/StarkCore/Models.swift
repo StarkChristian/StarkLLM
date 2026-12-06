@@ -245,11 +245,65 @@ public struct ModelList: Decodable, Sendable {
     }
 }
 
-public struct Transcription: Decodable, Sendable {
+/// What the PC wrote down from a recording. A PC from before sends only `text`.
+public struct Transcription: Decodable, Equatable, Sendable {
     public var text: String
-    enum CodingKeys: String, CodingKey { case text }
+    /// the language it was written down in (a code such as "fa")
+    public var language: String?
+    /// the PC was not sure of the language
+    public var uncertain: Bool
+    /// the language is none of the user's languages
+    public var outside: Bool
+    /// other languages of the user it may be written down in
+    public var alternatives: [String]
+    /// the recording the PC keeps for a while (to write it down again); nil when it keeps none
+    public var id: String?
+    public var empty: Bool
+    /// why it is empty: "no_speech" or "unclear"
+    public var reason: String?
+
+    enum CodingKeys: String, CodingKey { case text, language, uncertain, outside, alternatives, id, empty, reason }
+
+    public init(text: String, language: String? = nil, uncertain: Bool = false, outside: Bool = false,
+                alternatives: [String] = [], id: String? = nil, empty: Bool = false, reason: String? = nil) {
+        (self.text, self.language, self.uncertain, self.outside, self.alternatives, self.id, self.empty, self.reason)
+            = (text, language, uncertain, outside, alternatives, id, empty, reason)
+    }
+
     public init(from decoder: Decoder) throws {
-        text = try decoder.container(keyedBy: CodingKeys.self).value(.text, "")
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        text = try c.value(.text, "")
+        language = try c.value(.language, String?.none)
+        uncertain = try c.value(.uncertain, false)
+        outside = try c.value(.outside, false)
+        alternatives = try c.value(.alternatives, [String]())
+        id = try c.value(.id, String?.none)
+        empty = try c.value(.empty, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        reason = try c.value(.reason, String?.none)
+    }
+
+    /// another language is offered: only when the PC was unsure or the language is not one of the user's
+    public var offersChange: Bool { id != nil && (uncertain || outside) && !alternatives.isEmpty }
+
+    /// Whether a dictated text is still (mostly) in the question that is sent: at least 60 % of its words. Small
+    /// corrections do not matter; a text that was deleted or rewritten does. (Android: `dictationKept`.)
+    public static func kept(question: String, dictated: String) -> Bool {
+        func words(_ s: String) -> [String] {
+            s.lowercased().components(separatedBy: CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters)).filter { !$0.isEmpty }
+        }
+        let said = words(dictated)
+        guard !said.isEmpty else { return false }
+        let sent = Set(words(question))
+        return said.count { sent.contains($0) } * 10 >= said.count * 6
+    }
+
+    /// The same recording written down again: the new text takes the place of the old one; typed text is never lost.
+    public static func replaced(in text: String, before: String, after: String) -> String {
+        let old = before.trimmingCharacters(in: .whitespacesAndNewlines), new = after.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !old.isEmpty, let range = text.range(of: old, options: .backwards) else {
+            return [text.trimmingCharacters(in: .whitespacesAndNewlines), new].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        return text.replacingCharacters(in: range, with: new)
     }
 }
 
