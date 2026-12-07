@@ -127,11 +127,11 @@ const THEME_TEXTS = () => ({
   nord: { name: t('Arctic Frost'), badge: t('Arctic Frost'), desc: t('Sub-zero arctic navy with crystalline cyan & blue frost.') },
   light: { name: t('Daylight Minimal'), badge: t('Default light'), desc: t('Clean daylight aesthetic with soft shadows and crisp contrast.') },
   doodle: { name: t('Doodle Chat'), badge: t('Pattern'), desc: t('Warm paper with little dolls, hearts, letters and stars drawn in the background.') },
-  'doodle-night': { name: t('Doodle Night'), badge: t('Pattern'), desc: t('The doodles on a calm dark chat background.') },
+  'doodle-night': { name: t('Doodle Night'), badge: t('Default'), desc: t('The doodles on a calm dark chat background.') },
   flowers: { name: t('Flower Meadow'), badge: t('Pattern'), desc: t('Small pink, lilac and peach flowers on soft blush.') },
   matrix: { name: t('Matrix Code'), badge: t('Pattern'), desc: t('Green code rain on black, in a monospace font.') },
   stars: { name: t('Starry Night'), badge: t('Pattern'), desc: t('A quiet night sky full of small stars, with warm gold accents.') },
-  midnight: { name: t('Midnight'), badge: t('Default'), desc: t('Calm dark slate with a violet accent and a soft blue glow behind the gold logo.') },
+  midnight: { name: t('Midnight'), badge: t('Dark theme'), desc: t('Calm dark slate with a violet accent and a soft blue glow behind the gold logo.') },
   oled: { name: t('True Black'), badge: t('Dark theme'), desc: t('Pure black with a sky-blue accent and a silver logo, for OLED screens.') },
   ember: { name: t('Ember'), badge: t('Dark theme'), desc: t('Warm charcoal with an orange accent and a violet logo.') },
   fjord: { name: t('Fjord'), badge: t('Dark theme'), desc: t('Deep blue-grey with a cyan accent and a gold logo.') },
@@ -156,7 +156,7 @@ export function applyTheme(themeId) {
   localStorage.setItem('ui_theme', themeId);
 }
 
-/** The saved theme; a removed theme moves to its replacement (Liquid Glass to Midnight), nothing saved gives Midnight. */
+/** The saved theme; a removed theme moves to its replacement (Liquid Glass to Midnight), nothing saved gives Doodle Night. */
 export function getCurrentTheme() {
   return savedTheme(localStorage);
 }

@@ -1,4 +1,5 @@
-// Removed themes move on (2.8: Liquid Glass to Midnight); the defaults; data-scheme for every theme.
+// Removed themes move on (2.8: Liquid Glass to Midnight, the theme nearest in look); the defaults (dark: Doodle Night);
+// data-scheme for every theme.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -15,19 +16,20 @@ test('Liquid Glass users move to Midnight, a dark theme, and the move is saved',
   for (const to of Object.values(THEME_MIGRATIONS)) assert.ok(THEME_IDS.includes(to));
 });
 
-test('every theme of the list stays as it is; nothing saved or an unknown id gives the default dark theme', () => {
+test('every theme of the list stays as it is; nothing saved or an unknown id gives the default dark theme, Doodle Night', () => {
   for (const id of THEME_IDS) {
     const s = store(id);
     assert.equal(savedTheme(s), id);
     assert.equal(s.m.get('ui_theme'), id);
   }
-  assert.equal(DEFAULT_DARK, 'midnight');
+  assert.equal(DEFAULT_DARK, 'doodle-night');
+  assert.equal(schemeOf(DEFAULT_DARK), 'dark');
   assert.equal(DEFAULT_LIGHT, 'light');
   const empty = store();
-  assert.equal(savedTheme(empty), 'midnight');
+  assert.equal(savedTheme(empty), 'doodle-night');
   assert.equal(empty.m.has('ui_theme'), false, 'nothing is written when nothing was chosen');
-  assert.equal(migrateTheme('daylight'), 'midnight', 'Daylight never shipped');
-  assert.equal(savedTheme({ getItem: () => { throw new Error('blocked'); }, setItem: () => {} }), 'midnight');
+  assert.equal(migrateTheme('daylight'), 'doodle-night', 'Daylight never shipped');
+  assert.equal(savedTheme({ getItem: () => { throw new Error('blocked'); }, setItem: () => {} }), 'doodle-night');
 });
 
 test('every place that sets data-theme also sets data-scheme, and reads the saved theme through savedTheme()', () => {
