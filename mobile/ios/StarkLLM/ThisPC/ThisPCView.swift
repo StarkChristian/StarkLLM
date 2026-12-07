@@ -34,7 +34,7 @@ struct ThisPCView: View {
                 }
             }
             Section {
-                row("ai_model", Self.model(pc.engine, loading: pc.busy), image: "cpu")
+                row("ai_model", Self.model(pc.engine, loading: pc.busy)) { Brand.lucyIcon() }
                 if let b = pc.status?.backup { row("backup", Self.backup(b), image: "externaldrive") }
                 if let p = pc.status?.protection {
                     row("protection", String(localized: p.enabled ? "protection_on" : "protection_off"), image: "lock.shield")
@@ -108,13 +108,17 @@ struct ThisPCView: View {
     }
 
     private func row(_ title: LocalizedStringKey, _ value: String, image: String) -> some View {
+        row(title, value) { Image(systemName: image) }
+    }
+
+    private func row(_ title: LocalizedStringKey, _ value: String, @ViewBuilder icon: () -> some View) -> some View {
         Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.footnote).foregroundStyle(Brand.quiet)
                 Text(verbatim: value)
             }
         } icon: {
-            Image(systemName: image)
+            icon()
         }
         .accessibilityElement(children: .combine)
     }

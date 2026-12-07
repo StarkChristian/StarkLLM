@@ -77,7 +77,7 @@ struct RootView: View {
                 .tabItem { Label("nav_deadlines", systemImage: "calendar") }
                 .tag(Tab.deadlines)
             pcTab
-                .tabItem { Label("nav_this_pc", systemImage: "desktopcomputer") }
+                .tabItem { Label { Text("nav_this_pc") } icon: { Brand.lucy } }
                 .tag(Tab.pc)
             settingsTab
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
