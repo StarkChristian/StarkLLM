@@ -13,7 +13,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const LIGHT_THEMES = ['light', 'doodle', 'flowers'];
-const ALL_THEMES = ['dark', 'pink', 'black', 'glass', 'emerald', 'amber', 'nord', 'light', 'doodle', 'doodle-night', 'flowers', 'matrix', 'stars'];
+// the themes of index.css (Liquid Glass was removed in 2.8; the themes of themes-extra.css: tests/themeRules.test.mjs)
+const ALL_THEMES = ['dark', 'pink', 'black', 'emerald', 'amber', 'nord', 'light', 'doodle', 'doodle-night', 'flowers', 'matrix', 'stars'];
 
 // relative luminance and contrast as in WCAG 2.1
 const lum = (hex) => {
@@ -114,5 +115,5 @@ test('the light themes show the dark-edged drawings through BrandMark (the dark 
   assert.ok(rule.includes('--brand-mark: url("/logo-f-on-light.svg")'), 'light themes: the dark-edged mark');
   assert.ok(rule.includes('--brand-mark-small: url("/logo-f-small-on-light.svg")'), 'light themes: the small dark-edged mark');
   for (const name of Object.keys(VARIANTS)) assert.ok(fs.existsSync(path.join(root, 'public', name)), name);
-  assert.equal(ALL_THEMES.length, 13);
+  assert.equal(ALL_THEMES.length, 12);
 });
