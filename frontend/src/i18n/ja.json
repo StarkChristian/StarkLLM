@@ -2336,5 +2336,20 @@
   "Web search is off in Offline mode. Switch to Connected to use it again.": "オフラインモードではウェブ検索はオフです。再び使うには「接続」に切り替えてください。",
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "機密モードではウェブ検索はオフです。再び使うには「接続」に切り替えてください。",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "オフラインモードではウェブタスクはオフです。再び使うには「接続」に切り替えてください。",
-  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "機密モードではウェブタスクはオフです。再び使うには「接続」に切り替えてください。"
+  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "機密モードではウェブタスクはオフです。再び使うには「接続」に切り替えてください。",
+  "General": "一般",
+  "Look, language and keyboard": "外観、言語、キーボード",
+  "AI and answers": "AI と回答",
+  "How the assistant answers and which model it uses": "アシスタントの答え方と使うモデル",
+  "Documents and letters": "文書と手紙",
+  "Search, scans, and letters that come in": "検索、スキャン、届いた手紙",
+  "Privacy and safety": "プライバシーと安全",
+  "What may leave this PC, the lock and backups": "この PC から出てよいもの、ロック、バックアップ",
+  "Apps and connections": "アプリと接続",
+  "Other programs, local tools and your phone": "ほかのプログラム、ローカルツール、スマートフォン",
+  "About": "情報",
+  "Version and licences": "バージョンとライセンス",
+  "Search settings": "設定を検索",
+  "No setting matches \"{query}\".": "「{query}」に一致する設定はありません。",
+  "All settings": "すべての設定"
 }

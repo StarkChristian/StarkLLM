@@ -2336,5 +2336,20 @@
   "Web search is off in Offline mode. Switch to Connected to use it again.": "在“离线”模式下，网页搜索已关闭。切换到“已联网”即可再次使用。",
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "在“机密”模式下，网页搜索已关闭。切换到“已联网”即可再次使用。",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "在“离线”模式下，网页任务已关闭。切换到“已联网”即可再次使用。",
-  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "在“机密”模式下，网页任务已关闭。切换到“已联网”即可再次使用。"
+  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "在“机密”模式下，网页任务已关闭。切换到“已联网”即可再次使用。",
+  "General": "通用",
+  "Look, language and keyboard": "外观、语言和键盘",
+  "AI and answers": "AI 与回答",
+  "How the assistant answers and which model it uses": "助手如何回答以及使用哪个模型",
+  "Documents and letters": "文档和信件",
+  "Search, scans, and letters that come in": "搜索、扫描件和收到的信件",
+  "Privacy and safety": "隐私与安全",
+  "What may leave this PC, the lock and backups": "哪些内容可以离开这台电脑、锁定和备份",
+  "Apps and connections": "应用与连接",
+  "Other programs, local tools and your phone": "其他程序、本地工具和您的手机",
+  "About": "关于",
+  "Version and licences": "版本和许可证",
+  "Search settings": "搜索设置",
+  "No setting matches \"{query}\".": "没有与“{query}”匹配的设置。",
+  "All settings": "所有设置"
 }

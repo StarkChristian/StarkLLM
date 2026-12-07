@@ -2336,5 +2336,20 @@
   "Web search is off in Offline mode. Switch to Connected to use it again.": "Die Websuche ist im Modus Offline aus. Wechseln Sie zu Verbunden, um sie wieder zu nutzen.",
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "Die Websuche ist im Modus Vertraulich aus. Wechseln Sie zu Verbunden, um sie wieder zu nutzen.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "Web-Aufgaben sind im Modus Offline aus. Wechseln Sie zu Verbunden, um sie wieder zu nutzen.",
-  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Web-Aufgaben sind im Modus Vertraulich aus. Wechseln Sie zu Verbunden, um sie wieder zu nutzen."
+  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Web-Aufgaben sind im Modus Vertraulich aus. Wechseln Sie zu Verbunden, um sie wieder zu nutzen.",
+  "General": "Allgemein",
+  "Look, language and keyboard": "Aussehen, Sprache und Tastatur",
+  "AI and answers": "KI und Antworten",
+  "How the assistant answers and which model it uses": "Wie der Assistent antwortet und welches Modell er nutzt",
+  "Documents and letters": "Dokumente und Briefe",
+  "Search, scans, and letters that come in": "Suche, Scans und eingehende Briefe",
+  "Privacy and safety": "Datenschutz und Sicherheit",
+  "What may leave this PC, the lock and backups": "Was diesen PC verlassen darf, Sperre und Sicherungen",
+  "Apps and connections": "Apps und Verbindungen",
+  "Other programs, local tools and your phone": "Andere Programme, lokale Werkzeuge und Ihr Telefon",
+  "About": "Über",
+  "Version and licences": "Version und Lizenzen",
+  "Search settings": "Einstellungen durchsuchen",
+  "No setting matches \"{query}\".": "Keine Einstellung passt zu „{query}“.",
+  "All settings": "Alle Einstellungen"
 }

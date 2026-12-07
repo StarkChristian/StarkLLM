@@ -2336,5 +2336,20 @@
   "Web search is off in Offline mode. Switch to Connected to use it again.": "Web araması Çevrimdışı modunda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "Web araması Gizli modda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "Web görevleri Çevrimdışı modunda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
-  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Web görevleri Gizli modda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin."
+  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Web görevleri Gizli modda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
+  "General": "Genel",
+  "Look, language and keyboard": "Görünüm, dil ve klavye",
+  "AI and answers": "Yapay zekâ ve yanıtlar",
+  "How the assistant answers and which model it uses": "Asistanın nasıl yanıt verdiği ve hangi modeli kullandığı",
+  "Documents and letters": "Belgeler ve mektuplar",
+  "Search, scans, and letters that come in": "Arama, taramalar ve gelen mektuplar",
+  "Privacy and safety": "Gizlilik ve güvenlik",
+  "What may leave this PC, the lock and backups": "Bu bilgisayardan neyin çıkabileceği, kilit ve yedekler",
+  "Apps and connections": "Uygulamalar ve bağlantılar",
+  "Other programs, local tools and your phone": "Diğer programlar, yerel araçlar ve telefonunuz",
+  "About": "Hakkında",
+  "Version and licences": "Sürüm ve lisanslar",
+  "Search settings": "Ayarlarda ara",
+  "No setting matches \"{query}\".": "“{query}” ile eşleşen ayar yok.",
+  "All settings": "Tüm ayarlar"
 }

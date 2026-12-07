@@ -2336,5 +2336,20 @@
   "Web search is off in Offline mode. Switch to Connected to use it again.": "La recherche web est désactivée en mode Hors ligne. Passez à Connecté pour la réutiliser.",
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "La recherche web est désactivée en mode Confidentiel. Passez à Connecté pour la réutiliser.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "Les tâches web sont désactivées en mode Hors ligne. Passez à Connecté pour les réutiliser.",
-  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Les tâches web sont désactivées en mode Confidentiel. Passez à Connecté pour les réutiliser."
+  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Les tâches web sont désactivées en mode Confidentiel. Passez à Connecté pour les réutiliser.",
+  "General": "Général",
+  "Look, language and keyboard": "Apparence, langue et clavier",
+  "AI and answers": "IA et réponses",
+  "How the assistant answers and which model it uses": "Comment l’assistant répond et quel modèle il utilise",
+  "Documents and letters": "Documents et lettres",
+  "Search, scans, and letters that come in": "Recherche, numérisations et lettres reçues",
+  "Privacy and safety": "Confidentialité et sécurité",
+  "What may leave this PC, the lock and backups": "Ce qui peut quitter ce PC, le verrou et les sauvegardes",
+  "Apps and connections": "Applications et connexions",
+  "Other programs, local tools and your phone": "Autres programmes, outils locaux et votre téléphone",
+  "About": "À propos",
+  "Version and licences": "Version et licences",
+  "Search settings": "Rechercher dans les paramètres",
+  "No setting matches \"{query}\".": "Aucun paramètre ne correspond à « {query} ».",
+  "All settings": "Tous les paramètres"
 }
