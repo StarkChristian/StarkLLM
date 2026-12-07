@@ -522,6 +522,7 @@ export default function App() {
                 webSources: m.sources.web || [],
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
+                answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
               } : m))
           : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
       ), unsentRef.current.get(data.chat_id), unsentNote())));
@@ -1059,6 +1060,7 @@ export default function App() {
       if (chatIdHeader && !answer.chatId) showChatOf(answer, parseInt(chatIdHeader, 10));
       const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : answer.chatId;
       const used = decodeURIComponent(res.headers.get('X-Image-Model') || '');
+      const answerLanguage = res.headers.get('X-Answer-Language') || null;
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let full = '';
@@ -1071,7 +1073,7 @@ export default function App() {
         setAnswer(full);
       }
       if (answer.stopped) return;
-      setAnswer(full || t('The question about the image could not be answered.'), used ? { imageModel: used } : {});
+      setAnswer(full || t('The question about the image could not be answered.'), { answerLanguage, ...(used ? { imageModel: used } : {}) });
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
         setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
@@ -1083,6 +1085,16 @@ export default function App() {
       }
     } finally {
       answers.end(answer);
+      // Stopped (or without an answer): the image stays with the next question of this chat, which goes to the vision
+      // model with it. 2.8, Topol: after Stop the image was gone, the next question ("Is this letter a scam?") was
+      // searched in the documents, where the image never is, and got "No passage in your documents answers this well".
+      if (answer.stopped) {
+        answers.settled(answer).then(() => {
+          if (answer.chatId && answer.view === viewRef.current) {
+            setImageFollowUp((f) => f || { file, name: file.name || '', chatId: answer.chatId, question: '', answer: '' });
+          }
+        });
+      }
     }
   };
 
@@ -1286,7 +1298,8 @@ export default function App() {
           webSources: webSourcesData,
           cloudHost: cloudHostHeader,
           memorySources: memoryUsed,
-          warnings: docWarnings
+          warnings: docWarnings,
+          answerLanguage: response.headers.get('X-Answer-Language') || null
         };
         setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText }));
       }

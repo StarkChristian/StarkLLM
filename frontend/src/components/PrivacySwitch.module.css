@@ -43,3 +43,6 @@
     border-bottom: 0; background: transparent;
   }
 }
+
+/* Arabic and Persian: the switch stands at the leading edge of the top bar, the right (Topol, 2.8) */
+:global([dir="rtl"]) .bar { justify-content: flex-start; }

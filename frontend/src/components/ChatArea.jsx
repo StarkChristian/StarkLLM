@@ -24,7 +24,8 @@ import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
 import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
 import { answerDirections } from '../utils/answerBidi';
-import { t, language, translationsOf } from '../i18n';
+import { t, tIn, answerLanguage, language, translationsOf } from '../i18n';
+import { directionOf } from '../i18n/locales.js';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
@@ -43,13 +44,14 @@ function SourceNames({ labels }) {
 // The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
 // documents of this workspace.
 // why an answer is not whole (utils/chatTurn.js, answerEnd)
-const ANSWER_ENDS = {
-  stopped: t('You stopped this answer.'),
-  'stopped-before': t('You stopped this answer before it began.'),
-  incomplete: t('This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
-  error: t('This answer is not complete: the AI model ended with an error.'),
-  generating: t('This answer is still being written.'),
-};
+// in the language of the answer (tIn), like the other notices inside it
+const answerEndText = (ended, lang) => ({
+  stopped: tIn(lang, 'You stopped this answer.'),
+  'stopped-before': tIn(lang, 'You stopped this answer before it began.'),
+  incomplete: tIn(lang, 'This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
+  error: tIn(lang, 'This answer is not complete: the AI model ended with an error.'),
+  generating: tIn(lang, 'This answer is still being written.'),
+})[ended];
 
 const STARTER_PROMPTS = [
   {
@@ -281,6 +283,11 @@ const ChatMessageRenderer = React.memo(({
 
   const shown = citedSources(msg);
   const ended = answerEnd(msg);
+  // The notices, warnings and tips of an answer follow the language of the answer (kept with it by the engine), not
+  // of the interface; the bubble has its direction set explicitly (the direction of its words, else of that language),
+  // never the browser's first-letter rule: a paragraph that began with a Latin file name became left to right.
+  const lang = answerLanguage(msg);
+  const bubbleDir = textDirection(msg.content, pageDirection()) || (msg.role === 'assistant' ? directionOf(lang) : pageDirection());
 
   // a tool result StarkLLM sent to the assistant: not a bubble of the user ("You wrote: …", §53), but a folded card
   if (toolResult) return <ToolResultNote tool={toolResult.tool} body={toolResult.body} />;
@@ -294,7 +301,8 @@ const ChatMessageRenderer = React.memo(({
       )}
       
       <div 
-        className={`${styles.content} ${msg.role !== 'system' && isRTL(msg.content) ? styles.rtl : ''}`} 
+        className={`${styles.content} ${msg.role !== 'system' && bubbleDir === 'rtl' ? styles.rtl : ''}`}
+        dir={msg.role !== 'system' ? bubbleDir : undefined}
         style={msg.role === 'system' ? { fontStyle: 'italic', color: 'var(--text-secondary)', background: 'transparent', border: 'none', margin: '0 auto' } : {}}
       >
         {msg.role !== 'system' && <span className="sr-only">{msg.role === 'user' ? t('You wrote:') : t('StarkLLM answered:')}</span>}
@@ -316,7 +324,7 @@ const ChatMessageRenderer = React.memo(({
           ) : msg.webTask && msg.content === '' ? (
             <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />
           ) : ended === 'stopped-before' ? (
-            <div className={styles.answerEnd}>{ANSWER_ENDS[ended]}</div>
+            <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img" aria-label={t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
@@ -327,10 +335,10 @@ const ChatMessageRenderer = React.memo(({
             <>
               {msg.webTask && <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />}
               {msg.role === 'assistant' && msg.warnings && msg.warnings.length > 0 && (
-                <DocumentWarnings warnings={msg.warnings} />
+                <DocumentWarnings warnings={msg.warnings} lang={lang} />
               )}
               {msg.image && <img src={msg.image} alt={msg.imageName || ''} className={styles.questionImage} />}
-              {msg.imageModel && <div className={styles.imageModel}>{t('Answered from the image by {model}', { model: msg.imageModel })}</div>}
+              {msg.imageModel && <div className={styles.imageModel}>{tIn(lang, 'Answered from the image by {model}', { model: isolate(msg.imageModel) })}</div>}
               {contentSegments ? (
                 contentSegments.map((seg, sIdx) => {
                   if (seg.type === 'tool_call') {
@@ -352,11 +360,11 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir="auto" data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir={bubbleDir} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dir="auto" data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir={bubbleDir} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
@@ -463,16 +471,16 @@ const ChatMessageRenderer = React.memo(({
         )}
 
         {msg.role === 'assistant' && msg.unverifiedQuotes?.length > 0 && (
-          <div className={styles.chatErrorBox} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+          <div className={styles.chatErrorBox} lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
             <AlertTriangle size={14} className={styles.chatErrorIcon} />
             <span style={{ flex: 1 }}>
-              {t('StarkLLM did not find these quoted words in the documents. Check them before you rely on them:')}
-              {msg.unverifiedQuotes.map((q, qi) => <span key={qi} style={{ display: 'block', fontStyle: 'italic', marginTop: 4 }}>“{q}”</span>)}
+              {tIn(lang, 'StarkLLM did not find these quoted words in the documents. Check them before you rely on them:')}
+              {msg.unverifiedQuotes.map((q, qi) => <bdi key={qi} dir="auto" style={{ display: 'block', fontStyle: 'italic', marginTop: 4 }}>“{q}”</bdi>)}
             </span>
           </div>
         )}
 
-        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note">{ANSWER_ENDS[ended]}</div>}
+        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
 
         {msg.isError && (
           <div className={styles.chatErrorBox}>

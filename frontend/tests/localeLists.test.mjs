@@ -55,7 +55,9 @@ test('page lists: locale digits and commas, years not grouped', () => {
 
 test('the scam warning and the source locator join with the locale comma, not ", "', () => {
   const warnings = read('components/DocumentWarnings.jsx');
-  assert.ok(warnings.includes('signs: list((w.signs || []).map(signText))'));
+  // the comma of the answer's language (2.8: the boxes follow the language of the answer, DocumentWarnings.jsx)
+  assert.ok(warnings.includes('signs: list((w.signs || []).map((sign) => signText(sign, tr)))'));
+  assert.ok(warnings.includes('const list = (items) => joinList(items, localeIn(lang));'));
   assert.ok(!/\.join\(', '\)/.test(warnings), 'DocumentWarnings.jsx still joins with ", "');
   const sources = read('utils/sources.js');
   assert.ok(sources.includes('list([where, how])'));

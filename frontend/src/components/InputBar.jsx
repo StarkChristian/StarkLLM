@@ -452,7 +452,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
       {!pendingImage && imageFollowUp && (
         <div className={styles.imageChip} role="status">
           <ImagePlus size={14} />
-          <span>{t('Your next question is also about the image {name}.', { name: imageFollowUp })}</span>
+          <span>{t('Your next question is also about the image {name}.', { name: isolate(imageFollowUp) })}</span>
           {onClearImageFollowUp && (
             <button type="button" onClick={onClearImageFollowUp} title={t('Ask without the image')} aria-label={t('Ask without the image')}><X size={14} /></button>
           )}

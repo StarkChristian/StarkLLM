@@ -26,6 +26,14 @@ export function directionOf(code) {
   return RIGHT_TO_LEFT.has(base(code)) ? 'rtl' : 'ltr';
 }
 
+/** The language of the notices, warnings and tips inside an answer: the language the engine kept with the answer
+ * (the question's, api/chat.py notice_language) when the app has it, else the interface language. Interface chrome
+ * (buttons, menus, the message box) always keeps the interface language. */
+export function noticeLanguage(answerLang, codes, uiLang) {
+  const code = base(answerLang);
+  return code && (codes || []).includes(code) ? code : uiLang;
+}
+
 /** Sets the language and the direction of the page (<html lang="fa" dir="rtl">); the whole layout follows dir. */
 export function applyLanguage(doc, code) {
   if (!doc?.documentElement) return;
