@@ -5,8 +5,9 @@
  * interface language.
  */
 import { t } from '../i18n';
+import { STUDY_THEMES, schemeOf } from './themesStudy.js';
 
-export const AVAILABLE_THEMES = [
+const CURRENT_THEMES = [
   {
     id: 'dark',
     bg: '#05070a',
@@ -118,6 +119,9 @@ export const AVAILABLE_THEMES = [
   }
 ];
 
+// colour study (branch study/themes-2026-12): the candidate themes after the current ones
+export const AVAILABLE_THEMES = [...CURRENT_THEMES, ...STUDY_THEMES.map((th) => ({ id: th.id, ...th.picker, pattern: th.pattern, study: true }))];
+
 const THEME_TEXTS = () => ({
   dark: { name: t('Midnight Indigo'), badge: t('Default'), desc: t('Classic deep slate with rich indigo and violet radiance.') },
   pink: { name: t('Cyberpunk Rose'), badge: t('Cyber Rose'), desc: t('Vibrant neon pink & rose with warm ambient cyber glow.') },
@@ -136,11 +140,14 @@ const THEME_TEXTS = () => ({
 
 /** Name, badge and description of a theme in the interface language (read while rendering). */
 export function themeText(themeId) {
+  const study = STUDY_THEMES.find((th) => th.id === themeId);
+  if (study) return { name: study.nameEn, badge: 'Study', desc: study.kind };
   return THEME_TEXTS()[themeId] || { name: themeId, badge: '', desc: '' };
 }
 
 export function applyTheme(themeId) {
   document.documentElement.setAttribute('data-theme', themeId);
+  document.documentElement.setAttribute('data-scheme', schemeOf(themeId));
   localStorage.setItem('ui_theme', themeId);
 }
 

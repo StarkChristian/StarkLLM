@@ -710,7 +710,7 @@ export default function Sidebar({
             className={styles.modelHubBtn}
             onClick={onOpenStudio}
             title={t('Open AI Studio - Podcast, Briefing, Study Guide')}
-            style={{ background: 'linear-gradient(135deg, rgba(140, 20, 252,0.12) 0%, rgba(192,132,252,0.12) 100%)', borderColor: 'rgba(140, 20, 252,0.3)' }}
+            style={{ background: 'var(--studio-bg, linear-gradient(135deg, rgba(140, 20, 252,0.12) 0%, rgba(192,132,252,0.12) 100%))', borderColor: 'var(--studio-border, rgba(140, 20, 252,0.3))' }}
           >
             <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon, #c084fc)' }} />
             <div className={styles.modelDetails}>

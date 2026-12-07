@@ -570,10 +570,10 @@
 /* Light themes (Daylight, Doodle, Flowers): the "Active" badge was light green on a light background (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
 :global([data-theme="light"]) .languageBadgeActive,
 :global([data-theme="doodle"]) .languageBadgeActive,
-:global([data-theme="flowers"]) .languageBadgeActive { color: var(--success); }
+:global([data-theme="flowers"]) .languageBadgeActive, :global([data-scheme="light"]) .languageBadgeActive { color: var(--success); }
 
 /* the built-in tool server in Local Tools: darkened in the dark themes, a plain light surface in the light ones */
 .serverBox { background: rgba(0, 0, 0, 0.3); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid #333; font-size: 0.88rem; }
 :global([data-theme="light"]) .serverBox,
 :global([data-theme="doodle"]) .serverBox,
-:global([data-theme="flowers"]) .serverBox { background: var(--bg-tertiary); border-color: var(--border-color); }
+:global([data-theme="flowers"]) .serverBox, :global([data-scheme="light"]) .serverBox { background: var(--bg-tertiary); border-color: var(--border-color); }
