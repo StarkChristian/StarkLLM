@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
@@ -30,6 +30,8 @@ import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
+import { GroupedNav, SettingsOverview, GroupNav, SettingsTabs } from './SettingsNav';
+import { settingsDesign, groupSections, groupOf } from '../utils/settingsGroups';
 import { installedChoice } from '../utils/modelChoice';
 import { isolate } from '../utils/bidi';
 
@@ -413,18 +415,35 @@ print(response.choices[0].message.content)`;
   // the phone link exists only in the desktop app
   const sections = SECTIONS.filter((s) => !(isLocal && s.id === 'account') && !(s.id === 'phone' && !hasPhoneLink()) && !(s.id === 'connections' && !hasConnections()));
   // another page can open a settings page once (the reply letter of the inbox opens "Your details for letters")
+  const openedFromElsewhere = useRef(Boolean(section));
   const [activeSection, setActiveSection] = useState(() => {
     try {
       const wanted = sessionStorage.getItem('starkllm_settings_section');
       sessionStorage.removeItem('starkllm_settings_section');
-      if (!section && wanted) return wanted;
+      if (!section && wanted) { openedFromElsewhere.current = true; return wanted; }
     } catch (_) { /* private mode */ }
-    return section || sections[0].id;
+    // the grouped designs open on the first page of the first group
+    return section || (settingsDesign() ? groupSections(sections)[0].sections[0].id : sections[0].id);
   });
   // a page opened directly from elsewhere (section) is shown and marked like a clicked one
   useEffect(() => { if (section) setActiveSection(section); }, [section]);
   // the page shown and the tab marked are one value (N49)
   const shown = shownSection(sections.map((s) => s.id), activeSection);
+
+  // design study of the list (temporary switch, utils/settingsGroups.js): A grouped list, B overview cards, C tabs
+  const design = settingsDesign();
+  const groups = groupSections(sections);
+  const shownGroup = groupOf(groups, shown);
+  const [overview, setOverview] = useState(() => design === 'B' && !openedFromElsewhere.current);
+  const [cameFrom, setCameFrom] = useState(null);
+  const focusRow = useRef(false);
+  useEffect(() => { if (section) setOverview(false); }, [section]);
+  useEffect(() => {
+    if (!overview && focusRow.current) { focusRow.current = false; document.getElementById(`sg-row-${shown}`)?.focus(); }
+  }, [overview, shown]);
+  const openSection = (id) => { if (overview) focusRow.current = true; setActiveSection(id); setOverview(false); };
+  const openGroup = (gid) => { const g = groups.find((x) => x.id === gid); if (g) openSection(g.sections[0].id); };
+  const backToOverview = () => { setCameFrom(shownGroup.id); setOverview(true); };
 
   const getHeaders = (extra = {}) => ({
     Authorization: `Bearer ${token}`,
@@ -503,9 +522,15 @@ print(response.choices[0].message.content)`;
         <p className={styles.pageSubtitle}>{t('Manage your account and application preferences.')}</p>
       </div>
 
-      <div className={styles.layout}>
-        {/* ── Sidebar nav ── */}
-        <nav className={styles.sideNav}>
+      {design === 'B' && overview && <SettingsOverview groups={groups} onOpenGroup={openGroup} onOpen={openSection} focusGroup={cameFrom} />}
+      {design === 'C' && <SettingsTabs groups={groups} activeGroup={shownGroup.id} onSelect={openGroup} />}
+      <div className={styles.layout} style={design === 'B' && overview ? { display: 'none' } : undefined}
+        {...(design === 'C' ? { role: 'tabpanel', id: 'sg-tabpanel', 'aria-labelledby': `sg-tab-${shownGroup.id}` } : {})}>
+        {design === 'A' && <GroupedNav groups={groups} shown={shown} onOpen={openSection} />}
+        {design === 'B' && <GroupNav group={shownGroup} shown={shown} onOpen={openSection} onBack={backToOverview} />}
+        {design === 'C' && <GroupNav group={shownGroup} shown={shown} onOpen={openSection} />}
+        {/* ── Sidebar nav (today) ── */}
+        {!design && <nav className={styles.sideNav}>
           {sections.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -518,7 +543,7 @@ print(response.choices[0].message.content)`;
               <ChevronRight size={13} className={styles.sideNavChevron} />
             </button>
           ))}
-        </nav>
+        </nav>}
 
         {/* ── Content panels ── */}
         <div className={styles.content}>
