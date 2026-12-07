@@ -11,7 +11,6 @@
  *     (on light themes a crimson #9f1239 and a dark amber #a15c00: lightness 0.45 against 0.54)
  *
  * mark: gold | violet (dark edge, light grounds) | violet-dark (light edge, dark grounds) | silver | white | ink | bronze
- * nameFa / noteFa: only for the Persian study report; the interface names come from themeText() in themes.js.
  */
 
 const LIGHT_EXTRAS = (accentRgb) => ({
@@ -44,8 +43,7 @@ const DARK_SHADOWS = {
 export const EXTRA_THEMES = [
   {
     id: 'midnight', scheme: 'dark', mark: 'gold', kind: 'dark · cool',
-    nameEn: 'Midnight', nameFa: 'نیمه‌شب',
-    noteFa: 'جانشین پیشنهادی «نیلی نیمه‌شب»: همان حس، با سطح‌های آرام‌تر و نشان طلایی روی هالهٔ آبی کم‌رنگ.',
+    nameEn: 'Midnight',
     picker: { bg: '#0b0e14', card: '#161b26', accent: '#7c4dff', gradient: 'linear-gradient(135deg, #7c4dff, #5b3fd9)' },
     vars: {
       'bg-primary': '#0b0e14', 'bg-secondary': '#10141c', 'bg-tertiary': '#151a24', 'bg-card': '#161b26',
@@ -65,8 +63,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'oled', scheme: 'dark', mark: 'silver', kind: 'dark · neutral',
-    nameEn: 'True Black', nameFa: 'سیاه مطلق',
-    noteFa: 'جانشین «مشکی مطلق»: سیاه خالص، نشان نقره‌ای، تأکید آبی آسمانی با نوشتهٔ تیره روی دکمه‌ها.',
+    nameEn: 'True Black',
     picker: { bg: '#000000', card: '#0f0f10', accent: '#38bdf8', gradient: 'linear-gradient(135deg, #38bdf8, #0ea5e9)' },
     vars: {
       'bg-primary': '#000000', 'bg-secondary': '#070707', 'bg-tertiary': '#0d0d0e', 'bg-card': '#0f0f10',
@@ -86,8 +83,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'ember', scheme: 'dark', mark: 'violet-dark', kind: 'dark · warm',
-    nameEn: 'Ember', nameFa: 'اخگر',
-    noteFa: 'جانشین «آتشفشان غروب»: زمینهٔ قهوه‌ای گرم و تأکید نارنجی؛ نشان بنفش (رنگ مکمل) به‌جای طلایی روی طلایی.',
+    nameEn: 'Ember',
     picker: { bg: '#110c09', card: '#211913', accent: '#f97316', gradient: 'linear-gradient(135deg, #fb923c, #ea580c)' },
     vars: {
       'bg-primary': '#110c09', 'bg-secondary': '#17110d', 'bg-tertiary': '#1d1611', 'bg-card': '#211913',
@@ -107,8 +103,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'fjord', scheme: 'dark', mark: 'gold', kind: 'dark · cool',
-    nameEn: 'Fjord', nameFa: 'آبدره',
-    noteFa: 'جانشین «یخبندان قطبی»: آبی‌خاکستری آرام، تأکید فیروزه‌ای، نشان طلایی گرم روی زمینهٔ سرد.',
+    nameEn: 'Fjord',
     picker: { bg: '#0c141c', card: '#182532', accent: '#22d3ee', gradient: 'linear-gradient(135deg, #22d3ee, #06b6d4)' },
     vars: {
       'bg-primary': '#0c141c', 'bg-secondary': '#101a24', 'bg-tertiary': '#15212d', 'bg-card': '#182532',
@@ -128,8 +123,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'forest', scheme: 'dark', mark: 'gold', kind: 'dark · green',
-    nameEn: 'Forest', nameFa: 'جنگل',
-    noteFa: 'جانشین «زمرد ماتریکس»: سبز تیرهٔ آرام به‌جای سبز نئونی؛ نوشتهٔ کم‌رنگ دیگر سبز نیست.',
+    nameEn: 'Forest',
     picker: { bg: '#0a110e', card: '#15211b', accent: '#34d399', gradient: 'linear-gradient(135deg, #34d399, #10b981)' },
     vars: {
       'bg-primary': '#0a110e', 'bg-secondary': '#0e1612', 'bg-tertiary': '#121c17', 'bg-card': '#15211b',
@@ -149,8 +143,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'paper', scheme: 'light', mark: 'ink', kind: 'light · warm',
-    nameEn: 'Paper', nameFa: 'کاغذ',
-    noteFa: 'تم آرام برای خواندن نامه‌ها: کاغذ کرم‌رنگ، نوشتهٔ قهوه‌ای تیره، نشان جوهری و یک تأکید آبی جوهری.',
+    nameEn: 'Paper',
     picker: { bg: '#f4efe6', card: '#fffdf9', accent: '#245f8c', gradient: 'linear-gradient(135deg, #fffdf9, #efe6d6)' },
     vars: {
       'bg-primary': '#f4efe6', 'bg-secondary': '#faf7f1', 'bg-tertiary': '#ebe4d8', 'bg-card': '#fffdf9',
@@ -170,8 +163,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'contrast-dark', scheme: 'dark', mark: 'white', kind: 'high contrast · dark',
-    nameEn: 'High Contrast Dark', nameFa: 'پرتضاد تیره',
-    noteFa: 'برای کم‌بینایی و نور زیاد: سیاه و سفید، مرزهای روشن، تأکید زرد با نوشتهٔ سیاه، حلقهٔ تمرکز ضخیم.',
+    nameEn: 'High Contrast Dark',
     picker: { bg: '#000000', card: '#0a0a0a', accent: '#ffd400', gradient: 'linear-gradient(135deg, #ffd400, #ffd400)' },
     vars: {
       'bg-primary': '#000000', 'bg-secondary': '#000000', 'bg-tertiary': '#0a0a0a', 'bg-card': '#0a0a0a',
@@ -192,8 +184,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'contrast-light', scheme: 'light', mark: 'ink', kind: 'high contrast · light',
-    nameEn: 'High Contrast Light', nameFa: 'پرتضاد روشن',
-    noteFa: 'نسخهٔ روشن پرتضاد: سفید و سیاه، تأکید آبی پررنگ، مرزهای تیره، بدون هاله و سایهٔ کم‌رنگ.',
+    nameEn: 'High Contrast Light',
     picker: { bg: '#ffffff', card: '#ffffff', accent: '#0033cc', gradient: 'linear-gradient(135deg, #ffffff, #e6ecff)' },
     vars: {
       'bg-primary': '#ffffff', 'bg-secondary': '#ffffff', 'bg-tertiary': '#f0f0f0', 'bg-card': '#ffffff',
@@ -214,8 +205,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'rose', scheme: 'dark', mark: 'silver', kind: 'dark · warm',
-    nameEn: 'Rose Dusk', nameFa: 'غروب گلگون',
-    noteFa: 'جانشین «رز سایبرپانک»: آلوی تیره به‌جای نئون، تأکید صورتی که با قرمز هشدار قاطی نمی‌شود، نشان نقره‌ای.',
+    nameEn: 'Rose Dusk',
     picker: { bg: '#120a10', card: '#22151f', accent: '#f472b6', gradient: 'linear-gradient(135deg, #f472b6, #ec4899)' },
     vars: {
       'bg-primary': '#120a10', 'bg-secondary': '#170d15', 'bg-tertiary': '#1d121a', 'bg-card': '#22151f',
@@ -235,8 +225,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'mist', scheme: 'light', mark: 'bronze', kind: 'light · cool',
-    nameEn: 'Mist', nameFa: 'مه',
-    noteFa: 'روشن و خنک: خاکستری‌آبی، تأکید سبزآبی، نشان مفرغی گرم که روی زمینهٔ سرد خوب دیده می‌شود.',
+    nameEn: 'Mist',
     picker: { bg: '#eef2f5', card: '#ffffff', accent: '#0f766e', gradient: 'linear-gradient(135deg, #ffffff, #dff0ee)' },
     vars: {
       'bg-primary': '#eef2f5', 'bg-secondary': '#f7f9fb', 'bg-tertiary': '#e3e9ee', 'bg-card': '#ffffff',
@@ -255,8 +244,7 @@ export const EXTRA_THEMES = [
   },
   {
     id: 'doodle-plus', scheme: 'light', mark: 'violet', kind: 'light · pattern', pattern: true, patternFrom: 'doodle',
-    nameEn: 'Doodle', nameFa: 'خط‌خطی',
-    noteFa: 'نسخهٔ صیقل‌خوردهٔ «گفتگوی خط‌خطی»: همان نقش‌ها، زمینهٔ کرم روشن‌تر، نشان بنفش و هالهٔ سبزآبی کم‌رنگ.',
+    nameEn: 'Doodle',
     picker: { bg: '#f1e9df', card: '#fffdf9', accent: '#0f766e', gradient: 'linear-gradient(135deg, #0d9488, #14b8a6)' },
     vars: {
       'bg-primary': '#f1e9df', 'bg-secondary': '#f8f3ec', 'bg-tertiary': '#e8dfd3', 'bg-card': '#fffdf9',
