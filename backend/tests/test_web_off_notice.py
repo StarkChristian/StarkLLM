@@ -15,11 +15,11 @@ from app.services import web_off_notice  # noqa: E402
 QUESTIONS = [
     ("What is the capital of France?", "Web search is off in {mode} mode; answered from your documents only.", "en"),
     ("Wie hoch ist die Mehrwertsteuer in Deutschland?", "Die Websuche ist im Modus {mode} aus;", "de"),
-    ("پایتخت فرانسه کجاست؟", "جستجوی وب در حالت {mode} خاموش است؛", "fa"),
+    ("\u067e\u0627\u06cc\u062a\u062e\u062a \u0641\u0631\u0627\u0646\u0633\u0647 \u06a9\u062c\u0627\u0633\u062a\u061f", "\u062c\u0633\u062a\u062c\u0648\u06cc \u0648\u0628 \u062f\u0631 \u062d\u0627\u0644\u062a {mode} \u062e\u0627\u0645\u0648\u0634 \u0627\u0633\u062a\u061b", "fa"),
 ]
 MODES = {"en": {"offline": "Offline", "confidential": "Confidential"},
          "de": {"offline": "Offline", "confidential": "Vertraulich"},
-         "fa": {"offline": "آفلاین", "confidential": "محرمانه"}}
+         "fa": {"offline": "\u0622\u0641\u0644\u0627\u06cc\u0646", "confidential": "\u0645\u062d\u0631\u0645\u0627\u0646\u0647"}}
 
 
 @pytest.fixture
