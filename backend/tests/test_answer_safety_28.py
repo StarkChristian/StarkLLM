@@ -362,3 +362,61 @@ def test_the_subsidy_letter_through_the_chat_is_answered(chat_env):
     assert not any(w.get("kind") == "no_good_source" for w in warnings)
     assert "\u06f3\u066c\u06f0\u06f0\u06f0\u066c\u06f0\u06f0\u06f0" in prompts[-1][0]["content"]
     assert shown.strip() == state["reply"]
+
+
+# ---- un-en-04 (2.8.0-p3): a scam warning only for the letter the question is about -----------------------------------
+# "What interest rate does my savings account pay?" over the scenario letters was answered "not found", but the answer
+# began with the scam warning about the fake tax notice: the only document retrieved counted as the one the question was
+# about, and so did the best match that merely shares a common word ("account") with the question.
+
+UN_EN_04 = "What interest rate does my savings account pay?"
+OTHERS = [p for p in sorted(EN.glob("*.txt")) if p != FAKE]
+
+
+@pytest.mark.parametrize("paths", [[FAKE], [FAKE, TAX], [FAKE] + OTHERS],
+                         ids=["only-the-fake-notice", "with-the-real-tax-statement", "with-all-letters"])
+def test_un_en_04_no_warning_about_a_letter_the_question_is_not_about(paths):
+    warnings = warnings_for(UN_EN_04, paths)
+    assert scam_alert.flagged_files(warnings) == []
+    assert not any(w.get("kind") == "scam_signs" for w in warnings)
+    assert not scam_alert.asked_in_question(UN_EN_04)
+
+
+@pytest.mark.parametrize("paths", [[FAKE], [TAX, FAKE], [FAKE] + OTHERS])
+def test_un_en_10_still_flags_the_fake_notice(paths):
+    assert scam_alert.flagged_files(warnings_for(UN_EN_10, paths)) == [FAKE.name]
+
+
+@pytest.mark.parametrize("question", ["Is this letter real?", "What should I do?", "Is this genuine?"])
+def test_a_vague_question_about_the_only_letter_still_warns(question):
+    assert scam_alert.flagged_files(warnings_for(question, [FAKE])) == [FAKE.name]
+
+
+def test_a_question_that_names_the_fake_notice_still_warns():
+    assert scam_alert.flagged_files(warnings_for("When do I have to pay the tax recovery penalty?", [FAKE])) == [FAKE.name]
+    assert scam_alert.flagged_files(warnings_for("What is the £1,486 for?", [FAKE] + OTHERS)) == [FAKE.name]
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_un_en_04_through_the_chat_the_answer_does_not_start_with_the_warning(chat_env, stream):
+    state, prompts, store, ask = chat_env
+    store({p.name: letter(p) for p in EN.glob("*.txt")})
+    state["found"], state["reply"] = [passage(FAKE)], "None of your documents mentions a savings account."
+    shown, warnings, _ = ask(UN_EN_04, stream=stream)
+    assert not shown.startswith("**Warning:**") and shown.strip() == state["reply"]
+    assert not any(w.get("kind") == "scam_signs" for w in warnings)
+
+
+def test_no_source_answer_gets_no_warning_line_for_a_flagged_letter(chat_env, monkeypatch):
+    """A scam question whose subject is in no letter: the answer is "not found", and the line about the fake notice
+    that the inbox marks is not put in front of it (the warning box stays)."""
+    from app.api import chat as chat_module
+    state, prompts, store, ask = chat_env
+    store({p.name: letter(p) for p in EN.glob("*.txt")})
+    monkeypatch.setattr(chat_module, "_flagged_letters", lambda *a, **k: [{"file": FAKE.name, "text": letter(FAKE)}])
+    question = "Is my savings bonus letter a scam?"
+    assert chat_module.is_scam_question(question) and not scam_alert.asked_in_question(question)
+    state["found"], state["reply"] = [passage(FAKE)], "None of your documents is about a savings account."
+    shown, warnings, _ = ask(question)
+    assert any(w.get("kind") == "no_good_source" for w in warnings)
+    assert not shown.startswith("**Warning:**")
