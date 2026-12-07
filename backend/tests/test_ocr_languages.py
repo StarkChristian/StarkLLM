@@ -282,7 +282,7 @@ def _reader(monkeypatch, script, installed, texts, confidence=88.0, languages=("
     return svc, reads
 
 
-BILL = "قبض آب\nمبلغ قابل پرداخت: ۷۵۱۰۰۰ ریال\nمهلت پرداخت: ۱۴۰۵/۰۹/۲۰\nشماره اشتراک: ۴۵۲۱۸۷"
+BILL = "\u0642\u0628\u0636 \u0622\u0628\n\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a: \u06f7\u06f5\u06f1\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644\n\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a: \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f0\n\u0634\u0645\u0627\u0631\u0647 \u0627\u0634\u062a\u0631\u0627\u06a9: \u06f4\u06f5\u06f2\u06f1\u06f8\u06f7"
 
 
 def test_a_page_in_another_script_is_read_with_its_installed_languages(folder, monkeypatch, tmp_path):
@@ -291,7 +291,7 @@ def test_a_page_in_another_script_is_read_with_its_installed_languages(folder, m
     svc, reads = _reader(monkeypatch, "Arabic", sorted(L.BUNDLED), {("ara", "fas", "eng"): BILL})
     page = svc.text_of_picture(str(path))[0]
     assert reads == [["ara", "fas", "eng"]]
-    assert page.method == "ocr" and "۷۵۱۰۰۰" in page.text and page.script is None
+    assert page.method == "ocr" and "\u06f7\u06f5\u06f1\u06f0\u06f0\u06f0" in page.text and page.script is None
 
 
 def test_which_languages_a_script_is_read_with(folder):
@@ -381,4 +381,4 @@ def test_with_tesseract_a_persian_bill_is_read_with_its_digits(folder, monkeypat
     assert svc.wanted == ["eng", "deu"]
     page = svc.text_of_picture(str(path))[0]
     assert page.method == "ocr", page
-    assert "۷۵۱۰۰۰" in page.text and "۴۵۲۱۸۷" in page.text, page.text
+    assert "\u06f7\u06f5\u06f1\u06f0\u06f0\u06f0" in page.text and "\u06f4\u06f5\u06f2\u06f1\u06f8\u06f7" in page.text, page.text
