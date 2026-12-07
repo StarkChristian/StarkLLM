@@ -14,26 +14,26 @@ struct LetterTests {
 
     @Test func senderKindAndAmountWhenThePcReadThem() throws {
         let d = try doc(#","sender":"Stadtwerke","letter_kind":"invoice","asked_amount":"10,00 EUR""#)
-        #expect(d.summary(kind: "Rechnung", deadlines: try deadlines()) == "Stadtwerke · Rechnung · 10,00 EUR")
+        #expect(Bidi.plain(d.summary(kind: "Rechnung", deadlines: try deadlines())) == "Stadtwerke · Rechnung · 10,00 EUR")
     }
 
     @Test func theAmountOfTheLettersDeadlineWhenTheLetterAsksForNone() throws {
         var d = try doc(#","sender":"Stadtwerke""#)
-        #expect(d.summary(kind: nil, deadlines: try deadlines()) == "Stadtwerke · 52,40 EUR")
+        #expect(Bidi.plain(d.summary(kind: nil, deadlines: try deadlines())) == "Stadtwerke · 52,40 EUR")
         d.workspaceID = 2
-        #expect(d.summary(kind: nil, deadlines: try deadlines()) == "Stadtwerke", "the same file name in another workspace")
+        #expect(Bidi.plain(d.summary(kind: nil, deadlines: try deadlines())) == "Stadtwerke", "the same file name in another workspace")
     }
 
     @Test func theLettersOwnAmountBeforeTheDeadlines() throws {
         var d = try doc(#","sender":"Stadtwerke","letter_amount":"84,20 EUR""#)
-        #expect(d.summary(kind: "Rechnung", deadlines: try deadlines()) == "Stadtwerke · Rechnung · 84,20 EUR")
+        #expect(Bidi.plain(d.summary(kind: "Rechnung", deadlines: try deadlines())) == "Stadtwerke · Rechnung · 84,20 EUR")
         d.askedAmount = "10,00 EUR"
-        #expect(d.summary(kind: nil, deadlines: []) == "Stadtwerke · 10,00 EUR")
+        #expect(Bidi.plain(d.summary(kind: nil, deadlines: [])) == "Stadtwerke · 10,00 EUR")
     }
 
     @Test func aScamShowsNoAmountAndGetsTheScamWarning() throws {
         var d = try doc(#","sender":"Global Debt Recovery Services","letter_kind":"reminder","asked_amount":"148.90 GBP","letter_amount":"148.90 GBP","suspicious":true"#)
-        #expect(d.summary(kind: "Mahnung", deadlines: try deadlines()) == "Global Debt Recovery Services · Mahnung")
+        #expect(Bidi.plain(d.summary(kind: "Mahnung", deadlines: try deadlines())) == "Global Debt Recovery Services · Mahnung")
         #expect(d.warning == .scam)
         d.aiNote = true
         #expect(d.warning == .scam, "a scam with a note to AI is a scam")
@@ -41,14 +41,14 @@ struct LetterTests {
 
     @Test func aNoteToAiKeepsTheBillAndGetsTheCalmWarning() throws {
         var d = try doc(#","sender":"Eaux","letter_kind":"invoice","letter_amount":"63,40 EUR","ai_note":true"#)
-        #expect(d.summary(kind: "Rechnung", deadlines: []) == "Eaux · Rechnung · 63,40 EUR" && d.warning == .check)
+        #expect(Bidi.plain(d.summary(kind: "Rechnung", deadlines: [])) == "Eaux · Rechnung · 63,40 EUR" && d.warning == .check)
         d.aiNote = false
         #expect(d.warning == nil)
     }
 
     @Test func theFileNameOnlyWithoutSenderAndKind() throws {
-        #expect(try doc("").summary(kind: nil, deadlines: []) == "Rechnung.pdf")
-        #expect(try doc(#","sender":" ""#).summary(kind: nil, deadlines: try deadlines()) == "Rechnung.pdf · 52,40 EUR")
+        #expect(Bidi.plain(try doc("").summary(kind: nil, deadlines: [])) == "Rechnung.pdf")
+        #expect(Bidi.plain(try doc(#","sender":" ""#).summary(kind: nil, deadlines: try deadlines())) == "Rechnung.pdf · 52,40 EUR")
     }
 
     @Test func aRowThatCannotBeReadIsSkippedAndTheOthersStay() throws {
@@ -68,7 +68,7 @@ struct LetterTests {
         for unset in ["false", "null"] {
             #expect(try doc(#","suspicious":\#(unset),"ai_note":\#(unset)"#).warning == nil)
         }
-        #expect(try doc(#","suspicious":"high","letter_amount":"9 EUR""#).summary(kind: nil, deadlines: []) == "Rechnung.pdf", "and no amount")
+        #expect(Bidi.plain(try doc(#","suspicious":"high","letter_amount":"9 EUR""#).summary(kind: nil, deadlines: [])) == "Rechnung.pdf", "and no amount")
     }
 
     @Test func aPcWithoutFlagsAndANewerPcWithOthers() throws {
