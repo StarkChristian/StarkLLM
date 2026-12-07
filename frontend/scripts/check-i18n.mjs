@@ -23,11 +23,13 @@ const walk = (d) => {
 };
 walk(SRC);
 
-const pattern = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
+// t('...'), and t() in the language of an answer: tIn(lang, '...') and tr('...') (i18n/index.js; ChatArea.jsx,
+// DocumentWarnings.jsx)
+const pattern = /\b(?:t\(|tr\(|tIn\(\s*[\w.]+\s*,)\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
 const used = new Map();
 for (const f of files) {
   const src = fs.readFileSync(f, 'utf8');
-  if (!/import \{[^}]*\bt\b[^}]*\} from '[./]+i18n'/.test(src)) continue;
+  if (!/import \{[^}]*\b(?:t|tIn)\b[^}]*\} from '[./]+i18n'/.test(src)) continue;
   for (const m of src.matchAll(pattern)) {
     const key = (m[1] ?? m[2]).replace(/\\'/g, "'").replace(/\\"/g, '"');
     if (!used.has(key)) used.set(key, path.relative(SRC, f));
