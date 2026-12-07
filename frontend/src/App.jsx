@@ -1955,6 +1955,7 @@ export default function App() {
               onToggleKb={() => setUseKb(!useKb)}
               useWebSearch={useWebSearch && !offline}
               offline={offline}
+              privacyLevel={privacyLevel}
               onToggleWebSearch={() => setUseWebSearch(!useWebSearch)}
               webTaskAvailable={Boolean(webTaskBridge())}
               useWebTask={useWebTask && !offline}
