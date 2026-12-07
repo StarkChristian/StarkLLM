@@ -194,6 +194,26 @@ SECRECY = re.compile(bounded(SCAM["secrecy"]), re.IGNORECASE)
 ACCOUNT_CHANGE = re.compile(SCAM["account_change"], re.IGNORECASE)
 
 
+def _near(a: str, b: str, gap: int) -> str:
+    """Two words in one sentence, in either order, at most gap letters apart."""
+    between = rf"[^.!?\n。！？]{{0,{gap}}}?"
+    return rf"{bounded(a)}{between}{bounded(b)}|{bounded(b)}{between}{bounded(a)}"
+
+
+# the common scams of e-mails and text messages (2.8.1). Genuine mail has each part too (a real security notice tells
+# of a new sign-in, a real shop asks to confirm an e-mail address), so only their combination warns.
+ACCOUNT_THREAT = re.compile(
+    _near(SCAM["account_word"], SCAM["account_lost"], 60) + "|" + bounded(SCAM["account_avoid"]) + "|"
+    + bounded(SCAM["account_noun"]) + r"[^.!?\n。！？]{0,40}?" + bounded(SCAM["account_aux"])
+    + r"\s(?:\w+\s){0,2}?" + bounded(SCAM["account_lost"]), re.IGNORECASE)
+LOGIN_REQUEST = re.compile(bounded(SCAM["login_ask"]) + "|" + bounded(SCAM["login_click"]), re.IGNORECASE)
+SIGNIN_ALARM = re.compile(bounded(SCAM["signin_alarm"]), re.IGNORECASE)
+PRIZE_WIN = re.compile(bounded(SCAM["prize_win"]), re.IGNORECASE)
+PRIZE_CLAIM = re.compile(bounded(SCAM["prize_claim"]), re.IGNORECASE)
+PARCEL_HELD = re.compile(_near(SCAM["parcel_word"], SCAM["parcel_held"], 80), re.IGNORECASE)
+PARCEL_FEE = re.compile(bounded(SCAM["parcel_fee"]), re.IGNORECASE)
+
+
 NEGATED = re.compile(SCAM["negated"], re.IGNORECASE)
 # Japanese writes the "never" behind what it denies: "ギフトカードでの支払いを求めることは絶対にありません" (a genuine
 # tax notice, ja/04 of the 2.6.1 kit)
@@ -396,6 +416,23 @@ def _link_asks_payment(text: str, link) -> bool:
     return bool(PAY_WORDS.search(text[start:end if end >= 0 else len(text)].replace(link.group(0), " ")))
 
 
+def _said(rx, text: str) -> bool:
+    """The text says it in a sentence that does not deny it ("we will never ask you to confirm your password")."""
+    for sentence in _sentences(text):
+        for m in rx.finditer(sentence):
+            if not _denied(sentence, m.start(), m.end()):
+                return True
+    return False
+
+
+def _parcel_fee(text: str) -> bool:
+    """A parcel held back, and a fee near it ("your package is on hold: pay the 1.99 EUR customs fee")."""
+    for m in PARCEL_HELD.finditer(text):
+        if PARCEL_FEE.search(text[max(0, m.start() - 300):m.end() + 300]):
+            return True
+    return False
+
+
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
     t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
@@ -427,6 +464,16 @@ def scam_signs(text: str) -> List[Dict]:
         add("urgency", WEAK)
     if SECRECY.search(t) and PAY_WORDS.search(t):
         add("secrecy", WEAK)
+    if _said(ACCOUNT_THREAT, t):
+        add("account_threat", MEDIUM)  # "your account will be suspended": with a login asked for, or a short deadline
+    if _said(LOGIN_REQUEST, t):
+        add("login_request", WEAK)  # genuine mail asks to confirm an e-mail address too
+    if _said(SIGNIN_ALARM, t):
+        add("signin_alarm", WEAK)  # genuine security notices tell of a new sign-in too
+    if _said(PRIZE_WIN, t):
+        add("prize_win", STRONG if PRIZE_CLAIM.search(t) else MEDIUM)  # a prize to collect by calling or clicking
+    if _parcel_fee(t):
+        add("parcel_fee", MEDIUM)
     return signs
 
 
@@ -490,6 +537,11 @@ SIGN_TEXT = {
     "arrest_threat": "a threat of arrest or police over money",
     "urgency": "extreme time pressure",
     "secrecy": "a request to keep it secret",
+    "account_threat": "a threat to block or close an account",
+    "login_request": "a request to log in or confirm account details",
+    "signin_alarm": "a warning about a strange sign-in",
+    "prize_win": "a prize or win to claim",
+    "parcel_fee": "a parcel held back until a fee is paid",
 }
 
 
