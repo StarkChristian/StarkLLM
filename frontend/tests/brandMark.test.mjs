@@ -67,18 +67,47 @@ const root = css.match(/^:root \{([\s\S]*?)^\}/m)[1];
 const blocks = { dark: root };
 for (const m of css.matchAll(/^\[data-theme="([a-z-]+)"\] \{([\s\S]*?)^\}/gm)) blocks[m[1]] = (blocks[m[1]] || '') + m[2];
 const value = (block, name) => (block.match(new RegExp(`--${name}:\\s*([^;]+);`)) || [])[1]?.trim();
-const grounds = (id) => {
-  const b = blocks[id];
-  const primary = value(b, 'bg-primary');
-  return [primary, ...['bg-secondary', 'bg-card'].map((name) => {
-    const c = value(b, name) ?? value(root, name);
-    const m = c.match(/rgba\(([^)]+)\)/);       // a see-through surface lies on the background
-    if (!m) return c;
-    const [r, g, bl, a] = m[1].split(',').map(Number);
-    const p = rgb(primary);
-    return hex([r, g, bl].map((x, i) => x * a + p[i] * (1 - a)));
-  })];
+const themeValue = (id, name) => value(blocks[id], name) ?? value(root, name);
+// a colour as [r, g, b, alpha]: #rrggbb, #rrggbbaa or rgba()
+const rgba = (c) => {
+  const h = c.match(/^#([0-9a-f]{6})([0-9a-f]{2})?$/i);
+  if (h) return [...rgb(`#${h[1]}`), h[2] ? parseInt(h[2], 16) / 255 : 1];
+  const [r, g, b, a = 1] = c.match(/rgba?\(([^)]+)\)/)[1].split(',').map(Number);
+  return [r, g, b, a];
 };
+const over = (top, ground) => {
+  const [t, a, gr] = [rgba(top), rgba(top)[3], rgb(ground)];
+  return hex(t.slice(0, 3).map((x, i) => x * a + gr[i] * (1 - a)));
+};
+// The dashboard hero (.hero in Dashboard.module.css) has only its radial --hero-glow as background image (it replaces
+// the --grad-card of the shorthand), so at the centre of the glow, where the mark sits, the full glow lies on the page.
+const heroGlow = (id) => {
+  const glow = themeValue(id, 'hero-glow');
+  const accent = rgba(themeValue(id, 'accent-glow'));
+  if (glow === 'var(--accent-glow)') return `rgba(${accent.join(', ')})`;
+  const m = glow.match(/^color-mix\(in srgb, var\(--accent-glow\) ([\d.]+)%, transparent\)$/);
+  assert.ok(m, `${id}: --hero-glow ${glow}`);
+  return `rgba(${[...accent.slice(0, 3), (accent[3] * m[1]) / 100].join(', ')})`;
+};
+// every ground the mark stands on: the page (chat empty state, App), the sidebar, the cards (sign-in), the hero glow
+// (dashboard); on a see-through card the sign-in page's glow (--grad-glow, each colour at full strength) shines through
+const groundsOf = (id) => {
+  const primary = themeValue(id, 'bg-primary');
+  const card = themeValue(id, 'bg-card');
+  const out = {
+    page: primary,
+    sidebar: over(themeValue(id, 'bg-secondary'), primary),
+    card: over(card, primary),
+    hero: over(heroGlow(id), primary),
+  };
+  if (rgba(card)[3] < 1) {
+    for (const [i, c] of [...themeValue(id, 'grad-glow').matchAll(/rgba\([^)]+\)/g)].entries()) out[`card on glow ${i + 1}`] = over(card, over(c[0], primary));
+  }
+  return out;
+};
+const grounds = (id) => Object.values(groundsOf(id));
+// the theme's own surfaces (what makes a theme dark, violet or light)
+const surfaces = (id) => { const { page, sidebar, card } = groundsOf(id); return [page, sidebar, card]; };
 // which mark the theme gets: the default of :root, or a rule that names the theme
 const markOf = (id) => {
   let file = value(root, 'brand-mark');
@@ -101,26 +130,35 @@ test('every theme of the app has a mark here, and its colours in index.css', () 
 test('every theme shows its mark: dark, violet, purple and lilac grounds the gold one', () => {
   for (const id of THEME_IDS) {
     assert.equal(markOf(id), EXPECTED[id], id);
-    if (grounds(id).some((g) => lum(g) < 0.5 || violetish(g))) assert.equal(EXPECTED[id], 'gold', `${id}: dark or violet ground`);
+    if (surfaces(id).some((g) => lum(g) < 0.5 || violetish(g))) assert.equal(EXPECTED[id], 'gold', `${id}: dark or violet ground`);
   }
 });
 
-test('the gold mark: every colour has at least 3:1 against the background, the sidebar and the cards', () => {
+test('the gold mark: every colour has at least 3:1 against the page, the sidebar, the cards and the hero glow', () => {
   const gold = colours('logo-gold.svg');
   assert.ok(gold.length > 50);
   for (const id of THEME_IDS.filter((x) => EXPECTED[x] === 'gold')) {
-    for (const g of grounds(id)) {
+    for (const [where, g] of Object.entries(groundsOf(id))) {
       const worst = minContrast(FILE.gold, g);
-      assert.ok(worst >= 3, `${id} ${g}: ${worst.toFixed(2)}`);
+      assert.ok(worst >= 3, `${id} ${where} ${g}: ${worst.toFixed(2)}`);
     }
   }
 });
 
-test('the violet mark only on light grounds, and its dark edge has at least 3:1 there', () => {
+test('the dashboard glow behind the mark is --hero-glow: weaker on the gold themes, the accent glow on the light ones', () => {
+  const dash = read('../src/components/Dashboard.module.css');
+  const hero = dash.slice(dash.indexOf('\n.hero {'), dash.indexOf('}', dash.indexOf('\n.hero {')));
+  assert.match(hero, /background-image: radial-gradient\(circle at 85% 50%, var\(--hero-glow\) 0%, transparent 60%\);/);
+  for (const id of THEME_IDS) assert.ok(rgba(heroGlow(id))[3] <= rgba(themeValue(id, 'accent-glow'))[3], id);
+  // the welcome screens have no glow of their own behind the mark: they lie on the page colour
+  assert.doesNotMatch(read('../src/components/ChatArea.module.css').match(/\.welcomeContainer \{[^}]*\}/)[0], /background/);
+});
+
+test('the violet mark only on light themes, and its dark edge has at least 3:1 on every ground there', () => {
   for (const id of THEME_IDS.filter((x) => EXPECTED[x] === 'violet')) {
-    for (const g of grounds(id)) {
-      assert.ok(lum(g) > 0.5 && !violetish(g), `${id} ${g}: not a light, non-violet ground`);
-      assert.ok(contrast(DARK_EDGE, g) >= 3, `${id} ${g}: edge ${contrast(DARK_EDGE, g).toFixed(2)}`);
+    for (const g of surfaces(id)) assert.ok(lum(g) > 0.5 && !violetish(g), `${id} ${g}: not a light, non-violet theme`);
+    for (const [where, g] of Object.entries(groundsOf(id))) {
+      assert.ok(contrast(DARK_EDGE, g) >= 3, `${id} ${where} ${g}: edge ${contrast(DARK_EDGE, g).toFixed(2)}`);
     }
   }
 });
@@ -140,8 +178,9 @@ test('every place that shows the mark goes through BrandMark', () => {
 if (process.env.BRAND_TABLE) {
   for (const id of THEME_IDS) {
     const files = FILE[EXPECTED[id]];
-    const g = grounds(id);
-    const edge = EXPECTED[id] === 'violet' ? ` edge ${Math.min(...g.map((x) => contrast(DARK_EDGE, x))).toFixed(2)}` : '';
-    console.log(`${id} | ${EXPECTED[id]} | ${g.join(' ')} | ${Math.min(...g.map((x) => minContrast(files, x))).toFixed(2)}${edge}`);
+    const g = groundsOf(id);
+    const all = Object.values(g);
+    const edge = EXPECTED[id] === 'violet' ? ` edge ${Math.min(...all.map((x) => contrast(DARK_EDGE, x))).toFixed(2)}` : '';
+    console.log(`${id} | ${EXPECTED[id]} | hero ${g.hero} ${minContrast(files, g.hero).toFixed(2)} | all ${Math.min(...all.map((x) => minContrast(files, x))).toFixed(2)}${edge}`);
   }
 }
