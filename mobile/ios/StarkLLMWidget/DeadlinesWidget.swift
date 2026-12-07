@@ -68,6 +68,13 @@ struct DeadlinesWidgetView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
+    /// its pieces are isolated (Deadline.shownTitle): in Arabic and Persian a right-to-left mark in front sets the line's
+    /// direction, as the app's `L.line` does
+    static func line(_ what: String) -> String {
+        let language = Bundle.main.preferredLocalizations.first.map { String($0.prefix { $0 != "-" }) } ?? ""
+        return ["ar", "fa"].contains(language) ? "\u{200F}" + what : what
+    }
+
     private func list(_ items: ArraySlice<WidgetData.Item>, calendar: String?) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(items) { item in
@@ -76,7 +83,7 @@ struct DeadlinesWidgetView: View {
                         if item.urgent { Circle().fill(.red).frame(width: 6, height: 6).accessibilityHidden(true) }
                         Text(verbatim: Dates.show(item.date, calendar: .of(calendar))).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    Text(verbatim: item.what).font(.caption2).foregroundStyle(Brand.quiet).lineLimit(2)
+                    Text(verbatim: Self.line(item.what)).font(.caption2).foregroundStyle(Brand.quiet).lineLimit(2)
                 }
                 // not readable while the device is locked, when the user hides sensitive content there
                 .privacySensitive()

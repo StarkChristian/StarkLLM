@@ -211,7 +211,7 @@ struct AnswerView: View {
         case (nil, nil): ""
         }
         let file = L.fileName(label.file)
-        return detail.isEmpty ? file : L.line("\(file) · \(detail)")
+        return detail.isEmpty ? file : L.line("\(Bidi.isolated(file)) · \(detail)")
     }
 }
 
@@ -222,7 +222,7 @@ private struct UnverifiedQuotes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label { Text("unverified_quotes") } icon: { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
-            ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
+            ForEach(quotes, id: \.self) { Text(verbatim: Bidi.quoted($0)).italic() }
         }
         .accessibilityElement(children: .combine)
         .font(.footnote)

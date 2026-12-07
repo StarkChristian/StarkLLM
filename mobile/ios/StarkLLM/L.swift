@@ -1,4 +1,5 @@
 import Foundation
+import StarkCore
 
 /// Texts with placeholders. The catalog's keys are the Android names and their values carry `%1$@` (Android's `%1$s`),
 /// so the text is looked up by its key first and then filled in.
@@ -35,7 +36,9 @@ enum L {
         Int(text).map { $0.formatted(.number.grouping(.never).locale(locale)) } ?? text
     }
 
+    /// The text of `key` filled in. Every text put in is isolated (`Bidi`): a Latin name, a file name or an amount keeps
+    /// its own order in an Arabic or Persian sentence, and the sentence around it keeps its order too.
     static func format(_ key: String.LocalizationValue, _ args: any CVarArg...) -> String {
-        String(format: String(localized: key), locale: .current, arguments: args)
+        String(format: String(localized: key), locale: .current, arguments: args.map { ($0 as? String).map(Bidi.isolated) ?? $0 })
     }
 }

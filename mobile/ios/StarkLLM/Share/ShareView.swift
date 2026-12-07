@@ -20,7 +20,7 @@ struct ShareView: View {
                 case .choosing:
                     Section {
                         Label(L.fileName(model.fileName), systemImage: "doc").lineLimit(2)
-                        Label(model.pcName, systemImage: "desktopcomputer")
+                        Label { Text(verbatim: model.pcName) } icon: { Brand.lucyIcon() }
                     }
                     Section(quiet: "workspaces") {
                         Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {

@@ -250,6 +250,4 @@
 .spinningBtn { opacity: 0.8; cursor: progress; }
 
 /* Light themes (Daylight, Doodle, Flowers): the status rows were darkened with black, which made them grey under the green "ready" badges (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
-:global([data-theme="light"]) .statusItem,
-:global([data-theme="doodle"]) .statusItem,
-:global([data-theme="flowers"]) .statusItem { background: var(--bg-tertiary); }
+:global([data-scheme="light"]) .statusItem { background: var(--bg-tertiary); }

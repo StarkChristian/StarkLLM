@@ -33,7 +33,7 @@ struct WidgetData: Codable, Equatable, Sendable {
         let open = StarkCore.openDeadlines(all)
         count = open.count
         items = locked ? nil : open.prefix(Self.shown).map {
-            Item(key: $0.key, date: $0.date, what: $0.eventTitle, urgent: $0.state == "overdue" || $0.state == "today")
+            Item(key: $0.key, date: $0.date, what: $0.shownTitle, urgent: $0.state == "overdue" || $0.state == "today")
         }
     }
 }
