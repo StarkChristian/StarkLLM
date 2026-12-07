@@ -39,6 +39,7 @@ from app.services.llm_service import llm_service, describe_indexing_error
 from app.services import file_kind
 from app.services.vision_service import vision_service
 from app.services import readable_text
+from app.services import garbled_ocr
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
 from app.services import pdf_reader, untrusted
 
@@ -605,6 +606,7 @@ class KBService:
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
             unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
+            unread_picture = None    # the reason of the first scanned page nobody could read (garbled_ocr.UnreadPicture)
             metadatas = []
             ids = []
             file_prefix = hashlib.md5(doc.file_path.encode()).hexdigest()[:8]
@@ -663,6 +665,9 @@ class KBService:
                         except Exception as scan_err:
                             logger.error(f"KB: OCR/Vision failed on page {page_num}: {scan_err}")
                             scanned = None
+                            if isinstance(scan_err, garbled_ocr.UnreadPicture):
+                                unreadable_pages += 1
+                                unread_picture = unread_picture or scan_err
                         if scanned and not readable_text.unreadable(scanned.text):
                             pdf_chunk_count = self._add_picture_text(
                                 chunks, metadatas, ids, scanned, base_meta,
@@ -834,6 +839,8 @@ class KBService:
             else:
                 raise ValueError(f"Unsupported file type for indexing: {file_type}")
 
+            if unread_picture and not chunks:
+                raise unread_picture  # with the language that would read it (shown with a download button)
             if readable_text.unreadable("\n".join(chunks)) or (unreadable_pages and not chunks):
                 raise readable_text.UnreadableText()
             chunks = [readable_text.cleaned(c) for c in chunks]

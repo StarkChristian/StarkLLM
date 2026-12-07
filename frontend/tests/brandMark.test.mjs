@@ -52,15 +52,16 @@ const violetish = (h) => {
   return hue >= 250 && hue <= 320 && s >= 0.15;
 };
 
-// Every theme of the app (utils/themes.js imports the interface texts, so its ids are read from the file)
+// Every theme of index.css (the themes of themes-extra.css, added in 2.8, are checked in tests/themeRules.test.mjs)
+// (utils/themes.js imports the interface texts, so its ids are read from the file)
 const THEME_IDS = [...read('../src/utils/themes.js').matchAll(/^\s+id: '([a-z-]+)',$/gm)].map((m) => m[1]);
 // The mark each theme must show. A new theme fails here until it is added with its mark.
 const EXPECTED = {
-  dark: 'gold', pink: 'gold', black: 'gold', glass: 'gold', emerald: 'gold', amber: 'gold', nord: 'gold',
+  dark: 'gold', pink: 'gold', black: 'gold', emerald: 'gold', amber: 'silver', nord: 'gold',
   'doodle-night': 'gold', matrix: 'gold', stars: 'gold',
   light: 'violet', doodle: 'violet', flowers: 'violet',
 };
-const FILE = { gold: ['logo-gold.svg'], violet: ['logo-f-on-light.svg', 'logo-f-small-on-light.svg'] };
+const FILE = { gold: ['logo-gold.svg'], silver: ['marks/mark-silver.svg'], violet: ['logo-f-on-light.svg', 'logo-f-small-on-light.svg'] };
 
 // the colours of each theme in index.css (the default theme "dark" is :root)
 const root = css.match(/^:root \{([\s\S]*?)^\}/m)[1];
@@ -85,6 +86,7 @@ const heroGlow = (id) => {
   const glow = themeValue(id, 'hero-glow');
   const accent = rgba(themeValue(id, 'accent-glow'));
   if (glow === 'var(--accent-glow)') return `rgba(${accent.join(', ')})`;
+  if (/^rgba\(/.test(glow)) return glow;   // a glow of its own (2.8: the light themes and Starry Night)
   const m = glow.match(/^color-mix\(in srgb, var\(--accent-glow\) ([\d.]+)%, transparent\)$/);
   assert.ok(m, `${id}: --hero-glow ${glow}`);
   return `rgba(${[...accent.slice(0, 3), (accent[3] * m[1]) / 100].join(', ')})`;
@@ -114,12 +116,12 @@ const markOf = (id) => {
   for (const m of css.matchAll(/^([^{}\n]*\[data-theme="[^{}\n]+)\{([^}]*)\}/gm)) {
     if (m[1].includes(`[data-theme="${id}"]`) && value(m[2], 'brand-mark')) file = value(m[2], 'brand-mark');
   }
-  return /logo-gold\.svg/.test(file) ? 'gold' : /logo-f-on-light\.svg/.test(file) ? 'violet' : file;
+  return /logo-gold\.svg/.test(file) ? 'gold' : /mark-silver\.svg/.test(file) ? 'silver' : /logo-f-on-light\.svg/.test(file) ? 'violet' : file;
 };
 const minContrast = (files, ground) => Math.min(...files.flatMap((f) => colours(f).map((c) => contrast(c, ground))));
 
 test('every theme of the app has a mark here, and its colours in index.css', () => {
-  assert.equal(THEME_IDS.length, 13);
+  assert.equal(THEME_IDS.length, 12);
   assert.deepEqual([...THEME_IDS].sort(), Object.keys(EXPECTED).sort(), 'a theme was added or removed: give it its mark in EXPECTED');
   for (const id of THEME_IDS) {
     assert.ok(blocks[id], `${id}: no colours in index.css`);
@@ -127,19 +129,19 @@ test('every theme of the app has a mark here, and its colours in index.css', () 
   }
 });
 
-test('every theme shows its mark: dark, violet, purple and lilac grounds the gold one', () => {
+test('every theme shows its mark: dark, violet, purple and lilac grounds the gold one (Sunset Volcano the silver one)', () => {
   for (const id of THEME_IDS) {
     assert.equal(markOf(id), EXPECTED[id], id);
-    if (surfaces(id).some((g) => lum(g) < 0.5 || violetish(g))) assert.equal(EXPECTED[id], 'gold', `${id}: dark or violet ground`);
+    if (surfaces(id).some((g) => lum(g) < 0.5 || violetish(g))) assert.ok(['gold', 'silver'].includes(EXPECTED[id]), `${id}: dark or violet ground`);
   }
 });
 
-test('the gold mark: every colour has at least 3:1 against the page, the sidebar, the cards and the hero glow', () => {
+test('the gold and silver marks: every colour has at least 3:1 against the page, the sidebar, the cards and the hero glow', () => {
   const gold = colours('logo-gold.svg');
   assert.ok(gold.length > 50);
-  for (const id of THEME_IDS.filter((x) => EXPECTED[x] === 'gold')) {
+  for (const id of THEME_IDS.filter((x) => ['gold', 'silver'].includes(EXPECTED[x]))) {
     for (const [where, g] of Object.entries(groundsOf(id))) {
-      const worst = minContrast(FILE.gold, g);
+      const worst = minContrast(FILE[EXPECTED[id]], g);
       assert.ok(worst >= 3, `${id} ${where} ${g}: ${worst.toFixed(2)}`);
     }
   }
