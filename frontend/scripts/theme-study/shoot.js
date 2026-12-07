@@ -66,6 +66,13 @@ async function nav(p, label) {
           await shot(p, `${out}/${th}-chat.png`);
         }
         if (scenes.includes('inbox')) { await nav(p, 'Inbox'); await shot(p, `${out}/${th}-inbox.png`); }
+        if (scenes.includes('deadl')) {
+          // Inbox > Deadlines: the overdue ones first, in red
+          await nav(p, 'Inbox');
+          await p.locator('main button, [role=tab]').filter({ hasText: /^\s*Deadlines\s*\d*\s*$/ }).first().click({ timeout: 8000 });
+          await p.waitForTimeout(1500);
+          await shot(p, `${out}/${th}-deadl.png`);
+        }
         if (scenes.includes('settings')) {
           await nav(p, 'Settings');
           await p.locator('button').filter({ hasText: /^\s*Appearance\s*$/ }).first().click({ timeout: 8000 });

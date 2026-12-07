@@ -119,8 +119,8 @@ function themePage(id, meta, study) {
   const a = A[id];
   const rows = METRICS.map(([k, l, need]) => `<tr><td>${l}</td><td>${n1(a.m[k])}</td><td>${n1(need)}</td><td>${ok(a.m[k] >= need)}</td></tr>`).join('');
   const crow = checks(a).map(([l, v, need, good]) => `<tr><td>${l}</td><td>${v}</td><td>${need}</td><td>${ok(good)}</td></tr>`).join('');
-  const shots = ['dash', 'chat', 'inbox', 'fa'].map((s) => [s, img(`${id}-${s}`)]).filter(([, d]) => d);
-  const cap = { dash: 'پیشخوان', chat: 'گفتگو با هشدار کلاهبرداری', inbox: 'صندوق ورودی با مهلت‌های گذشته', fa: 'پیشخوان فارسی، راست‌به‌چپ' };
+  const shots = ['dash', 'chat', 'deadl', 'fa'].map((s) => [s, img(`${id}-${s}`)]).filter(([, d]) => d);
+  const cap = { dash: 'پیشخوان', chat: 'گفتگو با هشدار کلاهبرداری', deadl: 'صندوق ورودی: مهلت‌ها، گذشته‌ها به سرخ', fa: 'پیشخوان فارسی، راست‌به‌چپ' };
   return `<section class="page theme">
     <header><div><h2>${meta.fa}</h2><div class="sub">${ltr(meta.en)} · ${meta.kind}${study ? ' · <span class="tag">پیشنهاد تازه</span>' : ' · <span class="tag cur">تم فعلی</span>'}</div></div>
     <div class="score ${fails(a) ? 'b' : 'g'}">${fails(a) ? `${fa(fails(a))} مورد کم` : 'همهٔ سنجه‌ها درست'}</div></header>
@@ -151,7 +151,7 @@ const RECO_WHY = {
 };
 
 const tableRows = all.map((id) => { const a = A[id]; const m = metaOf(id); const f = fails(a); const ch = checks(a);
-  return `<tr class="${CURRENT[id] ? 'cur' : 'new'}"><td><b>${m.fa}</b><br>${ltr(m.en)}</td><td>${m.kind}</td><td>${MARK_FA[a.mark]}</td>
+  return `<tr class="${CURRENT[id] ? 'cur' : 'new'}"><td><b>${m.fa}</b> <small>${ltr(m.en)}</small></td><td>${m.kind}</td><td>${MARK_FA[a.mark]}</td>
     <td>${n1(Math.min(a.m.text_card, a.m.text_page))}</td><td>${n1(Math.min(a.m.muted_card, a.m.muted_tertiary))}</td><td>${n1(a.m.button)}</td>
     <td>${n1(Math.min(a.m.mark_hero, a.m.mark_sidebar, a.m.mark_card))}</td><td>${ok(ch.slice(0, 3).every((c) => c[3]))}</td><td>${ok(ch[3][3])}</td><td>${ok(ch[4][3])}</td>
     <td>${f ? `<span class="bad">${fa(f)}</span>` : '<span class="ok">۰</span>'}</td><td>${RECO.includes(id) ? '<span class="ok">پیشنهاد</span>' : ''}</td></tr>`; }).join('');
@@ -188,7 +188,7 @@ table{border-collapse:collapse;width:100%}
 .m td:nth-child(2),.m td:nth-child(3){white-space:nowrap}
 .ok{color:#14632d;font-weight:700}.bad{color:#9f1239;font-weight:700}
 .pc{margin:1.2mm 0;font-size:8.6pt}.p{color:#14632d}.c{color:#9f1239}
-.cmp td,.cmp th{border:1px solid #e1e4ea;padding:.7mm 1.5mm;font-size:7.8pt;text-align:center}.cmp th{background:#f4f6fa}
+.cmp td,.cmp th{border:1px solid #e1e4ea;padding:.35mm 1.3mm;font-size:7.4pt;line-height:1.45;text-align:center;white-space:nowrap}.cmp small{color:#6b7280}.cmp th{background:#f4f6fa}
 .cmp td:first-child,.cmp td:nth-child(2){text-align:start}.cmp tr.new td{background:#fbfdff}.cmp tr.cur td{background:#fffdf8}
 .box{border:1px solid #dfe3ea;border-radius:2mm;padding:3mm 4mm;margin:2mm 0}
 .reco{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}.reco figure img{border-radius:1mm}
@@ -219,6 +219,7 @@ table{border-collapse:collapse;width:100%}
     <li>در ${fa(31)} پرونده از اجزای برنامه ${fa(136)} جا بنفش ثابت نوشته شده است، مثلاً کارت «استودیوی هوش مصنوعی» در نوار کناری. این‌ها در تم سبز، آبی و نارنجی هم بنفش می‌مانند.</li>
     <li>در «یخبندان قطبی»، «زمرد ماتریکس»، «آتشفشان غروب»، «رز سایبرپانک» و «کد ماتریکس» متن دوم و متن کم‌رنگ هم رنگی‌اند؛ پس همه‌چیز به رنگ تأکید درمی‌آید.</li>
     <li>«شیشهٔ مایع» و «دشت گل» در شیب دکمه سه رنگ دارند.</li>
+    <li>نشانهٔ سبز «متصل» بالای صفحه و برچسب‌های «مهلت» در همهٔ تم‌ها رنگ ثابت دارند و از تم پیروی نمی‌کنند.</li>
     <li>هالهٔ پشت نشان در بیشتر تم‌ها پررنگ است (تا ${fa(Math.round(Math.max(...cur.map((id) => A[id].hues.glow.alpha)) * 100))} درصد). پیشنهاد: حداکثر ۱۶ درصد.</li>
   </ul></div><div>
   <h3>۳. خوانایی (حد: ۴٫۵ برای متن، ۳ برای نشان و اجزا)</h3>
@@ -265,6 +266,9 @@ ${stu.map((id) => themePage(id, metaOf(id), true)).join('\n')}
 
 <section class="page"><h2>تم‌های فعلی برای مقایسه</h2><p>همان سنجه‌ها برای سیزده تم فعلی. تصویرها با همان داده‌های ساختگی گرفته شده‌اند.</p></section>
 ${cur.map((id) => themePage(id, metaOf(id), false)).join('\n')}
+
+${[stu.slice(0, 6), stu.slice(6)].map((ids, i) => `<section class="page"><h2>تنظیمات، بخش ظاهر${i ? ' (ادامه)' : ''}</h2><p>فهرست تم‌ها در تنظیمات، در هر تم تازه، با همان تم انتخاب‌شده.</p>
+<div class="reco">${ids.map((id) => `<div class="r"><b>${metaOf(id).fa}</b> ${ltr(metaOf(id).en)}<figure><img src="${img(`${id}-settings`)}"></figure></div>`).join('')}</div></section>`).join('')}
 
 <section class="page"><h2>جدول مقایسه</h2>
 <p>اعداد کمترین تضاد هستند. «رنگ‌ها جدا» یعنی نشان با هاله، رنگ تأکید و زمینه هم‌رنگ نیست. «کوررنگی» یعنی سرخ و کهربایی هشدار در شبیه‌سازی کوری رنگ سرخ و کوری رنگ سبز جدا می‌مانند.</p>
