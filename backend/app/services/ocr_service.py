@@ -3,6 +3,13 @@
 Everything runs on this computer with Tesseract. Photos of letters and scanned pages are read as text in English and
 German, and in the other languages the user chose in Settings (ocr_languages.py); the vision model is only asked when
 a picture has no readable text (a photo of a scene, a diagram).
+
+A page in another script (Arabic, Persian, Chinese, Japanese) is read with the installed languages of that script, also
+when they are not chosen: Tesseract names the script of the page (osd) before it is read. A Persian water bill on a PC
+with the default English and German went to the vision model, which described it in English instead of copying it, and
+its amount never reached the index (2.8.0, Windows). A Latin page whose words are plainly French, Spanish, Italian or
+Turkish is read once more with that language when its reading file is installed, so that its accents and letters
+(é, ñ, ı, ş) come out right.
 """
 import logging
 import os
@@ -11,7 +18,7 @@ import subprocess
 import tempfile
 import threading
 from dataclasses import dataclass
-from typing import Iterator, List, Optional
+from typing import Dict, Iterator, List, Optional
 
 from PIL import Image, ImageOps, ImageSequence
 
@@ -78,6 +85,7 @@ class OcrResult:
     rotated: int = 0  # degrees the picture was turned before reading
     script: Optional[str] = None  # what Tesseract takes the script for ("Arabic"), when it is sure enough
     box: Optional[tuple] = None  # where the words stand (left, top, right, bottom)
+    languages: Optional[List[str]] = None  # the languages it was read with (None: the chosen ones)
 
     @property
     def readable(self) -> bool:
@@ -116,6 +124,32 @@ def tesseract_lang(languages: List[str]) -> str:
     if len(langs) > 1 and "eng" in langs:
         langs = [l for l in langs if l != "eng"] + ["eng"]
     return "+".join(langs)
+
+
+# words that are frequent in letters of one Latin language and rare in English and German letters; a page is read again
+# in that language when they are plainly its words (latin_language)
+LATIN_WORDS: Dict[str, frozenset] = {
+    "fra": frozenset("le la les des du et est pour vous votre vos une dans sur avec nous qui que pas au aux ce cette "
+                     "sont par".split()),
+    "spa": frozenset("el los las del por para usted una con que su sus es al como este esta se le muy le "
+                     "señor señora".split()),
+    "ita": frozenset("il della delle dei degli per che con gli una sono alla nel nella questo questa le si non".split()),
+    "tur": frozenset("ve bir bu için ile olarak olan veya size sayın tarafından ödeme tutarı tarihi tarihinde "
+                     "adresi".split()),
+    "deu": frozenset("der die das und ist nicht sie wir ihr ihre den dem des mit von zu auf bitte".split()),
+    "eng": frozenset("the and of to is for you your with this that on are by be please".split()),
+}
+LATIN_MIN_WORDS = 4      # at least so many of the language's words,
+LATIN_LEAD = 2.0         # and so many times more than of any other language
+
+
+def latin_language(text: str) -> Optional[str]:
+    """The Latin language whose frequent words a text plainly has (a code of LATIN_WORDS), else None."""
+    words = re.findall(r"[^\W\d_]+", (text or "").lower())
+    hits = {code: sum(w in vocab for w in words) for code, vocab in LATIN_WORDS.items()}
+    ranked = sorted(hits.items(), key=lambda kv: kv[1], reverse=True)
+    (best, count), runner_up = ranked[0], ranked[1][1]
+    return best if count >= LATIN_MIN_WORDS and count >= LATIN_LEAD * runner_up else None
 
 
 class OcrService:
@@ -206,9 +240,32 @@ class OcrService:
     def _script(osd: dict) -> Optional[str]:
         return osd.get("script") if float(osd.get("script_conf", 0) or 0) >= MIN_SCRIPT_CONFIDENCE else None
 
-    def _read(self, img: Image.Image) -> OcrResult:
+    def script_languages(self, script: Optional[str]) -> List[str]:
+        """The languages to read a page in this script with when none of the chosen ones is written in it: the installed
+        ones that are (the user's chosen order first, then the catalog's), and English for Latin words among them; []
+        when the chosen languages cover the script, or nothing installed does."""
+        status = self.status()
+        if not picture_text.uncovered_script(script, status.get("languages")):
+            return []
+        installed = set(status.get("installed") or [])
+        own = [c for c in picture_text.SCRIPT_LANGUAGES[script] if c in installed]
+        if not own:
+            return []
+        own.sort(key=lambda c: self.wanted.index(c) if c in self.wanted else len(self.wanted))
+        return own + (["eng"] if "eng" in installed else [])
+
+    def _latin_again(self, text: str) -> List[str]:
+        """The languages to read a Latin page with once more: its own language first, when its words are plainly of an
+        installed language that is not chosen, and the chosen ones; [] otherwise."""
+        status = self.status()
+        code = latin_language(text)
+        if not code or code in (status.get("languages") or []) or code not in set(status.get("installed") or []):
+            return []
+        return [code] + [c for c in status.get("languages") or [] if c != code][:ocr_languages.MAX_LANGUAGES - 1]
+
+    def _read(self, img: Image.Image, languages: Optional[List[str]] = None) -> OcrResult:
         tess = _tesseract()
-        data = tess.image_to_data(img, lang=tesseract_lang(self.status()["languages"]), config=self._config("--psm 3"),
+        data = tess.image_to_data(img, lang=tesseract_lang(languages or self.status()["languages"]), config=self._config("--psm 3"),
                                   output_type=tess.Output.DICT)
         lines, confidences, boxes = {}, [], []
         for i, word in enumerate(data["text"]):
@@ -230,7 +287,8 @@ class OcrService:
             last_par = (block, par)
         confidence = sum(confidences) / len(confidences) if confidences else 0.0
         box = tuple(pick(b[n] for b in boxes) for n, pick in enumerate((min, min, max, max))) if boxes else None
-        return OcrResult(text="\n".join(parts).strip(), confidence=round(confidence, 1), box=box)
+        return OcrResult(text="\n".join(parts).strip(), confidence=round(confidence, 1), box=box,
+                         languages=list(languages) if languages else None)
 
     def read_image(self, img: Image.Image) -> OcrResult:
         """Read one picture. Raises if Tesseract is not available."""
@@ -244,11 +302,24 @@ class OcrService:
         tilt = self.skew_angle(prepared)
         if tilt:
             prepared = prepared.rotate(tilt, expand=True, fillcolor=255, resample=Image.BICUBIC)
-        result = self._read(prepared)
+        script = self._script(osd)
+        own = self.script_languages(script)
+        result = self._read(prepared, own) if own else self._read(prepared)
+        if script is None and result.box and result.confidence < garbled_ocr.MAX_CONFIDENCE:
+            script = self._script_again(prepared, result.box, osd)
+            own = self.script_languages(script)
+            if own:  # osd was unsure at first: the page in its own script once more
+                again = self._read(prepared, own)
+                if again.text.strip():
+                    result = again
+        elif script is None or script in picture_text.LATIN:
+            latin = self._latin_again(result.text) if result.readable else []
+            if latin:
+                again = self._read(prepared, latin)
+                if again.readable and again.confidence >= result.confidence - 2:
+                    result = again
         result.rotated = turn
-        result.script = self._script(osd)
-        if result.script is None and result.box and result.confidence < garbled_ocr.MAX_CONFIDENCE:
-            result.script = self._script_again(prepared, result.box, osd)
+        result.script = script
         return result
 
     def _script_again(self, img: Image.Image, box: tuple, first: dict) -> Optional[str]:
@@ -335,13 +406,14 @@ class OcrService:
         return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, f"page {page_num + 1}")
 
     def _text_of_frame(self, img: Image.Image, number: int, label: str) -> Optional[PageText]:
-        script = missing = None
+        script = missing = reading = None
         garbled = False
         if self.available:
             try:
                 result = self.read_image(img)
                 script = result.script
-                missing = garbled_ocr.foreign_script(result.text, result.confidence, script, self.status()["languages"])
+                reading = result.languages or self.status()["languages"]  # what the page was read with
+                missing = garbled_ocr.foreign_script(result.text, result.confidence, script, reading)
                 garbled = result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
                 if result.readable and not garbled:
                     logger.info(f"OCR: read {len(result.text)} characters from {label} "
@@ -369,8 +441,11 @@ class OcrService:
         if text:
             return PageText(text=text, method="vision", page=number, script=missing)
         if described and not missing and self.available:  # too little text for foreign_script: osd's script says it
+            # the languages the page was read with (script_languages may have chosen them), and those installed: a
+            # download is offered only when no reading file of the script is here
             status = self.status()
-            missing = picture_text.uncovered_script(script, set(status["languages"]) | set(status.get("installed") or []))
+            missing = picture_text.uncovered_script(
+                script, set(reading or status["languages"]) | set(status.get("installed") or []))
         if missing or garbled or described:
             raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
         return None
