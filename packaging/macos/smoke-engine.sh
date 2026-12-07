@@ -78,8 +78,8 @@ PY
 echo "== voice: Piper speaks German, Whisper reads it back"
 "${CLEAN[@]}" "${RUN[@]}" -m app.services.voice_service
 
-echo "== one more OCR language, the way Settings adds it"
-"${CLEAN[@]}" "${TESS[@]}" "${RUN[@]}" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('fra'); o.save(['eng', 'deu', 'fra']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'fra'}, st"
+echo "== one more OCR language, the way Settings adds it (Portuguese: the app's own languages are bundled)"
+"${CLEAN[@]}" "${TESS[@]}" "${RUN[@]}" -c "from app.services import ocr_languages as o; from app.services.ocr_service import OcrService; o.install('por'); o.save(['eng', 'deu', 'por']); st = OcrService().status(); print(st); assert set(st['languages']) >= {'eng', 'deu', 'por'}, st; assert set(st['installed']) >= {'fra', 'spa', 'ita', 'tur', 'ara', 'fas', 'chi_sim', 'jpn'}, st"
 [ -e "$ROOT/home/data/tessdata/deu.traineddata" ] || { echo "the bundled German data is not next to the downloaded pack" >&2; exit 1; }
 
 echo "== nothing was written into the package (it would break the signature of the app)"

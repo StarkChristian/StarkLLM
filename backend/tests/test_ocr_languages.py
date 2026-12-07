@@ -1,7 +1,9 @@
 """OCR languages chosen by the user, and language packs downloaded on request, without touching the bundled English
 and German data."""
 import os
+import re
 import shutil
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,7 +13,8 @@ from app.api.auth import get_current_user
 from app.main import app
 from app.db.session import get_db
 from app.services import ocr_languages as L
-from app.services.ocr_service import OcrService, ocr_service
+from app.services import ocr_service as O
+from app.services.ocr_service import OcrService, OcrResult, ocr_service
 
 from test_ocr_documents import LETTER, letter_image, _font
 
@@ -75,16 +78,16 @@ def test_a_downloaded_pack_does_not_break_the_bundled_languages(folder):
     base = L.bundled_dir(ocr_service_cmd())
     assert base and os.path.exists(os.path.join(base, "eng.traineddata"))
     before = os.path.getsize(os.path.join(base, "eng.traineddata"))
-    # stand in for a French pack with the English data (a real one is a download of a few MB)
+    # stand in for a Portuguese pack with the English data (a real one is a download of a few MB)
     with open(os.path.join(base, "eng.traineddata"), "rb") as f:
-        L.install("fra", lambda url: f.read())
-    ocr = OcrService("eng+deu+fra")
+        L.install("por", lambda url: f.read())
+    ocr = OcrService("eng+deu+por")
     status = ocr.status()
-    assert {"eng", "deu", "fra"} <= set(status["languages"]) and status["orientation"]
+    assert {"eng", "deu", "por"} <= set(status["languages"]) and status["orientation"]
     text = ocr.read_image(letter_image()).text
     assert "Einkommensteuer" in text and "1.234,56" in text  # German still read
     assert os.path.getsize(os.path.join(base, "eng.traineddata")) == before  # the bundled file is untouched
-    L.remove("fra")
+    L.remove("por")
     ocr.reset()
     assert OcrService("eng+deu").status()["languages"] == ["eng", "deu"]
 
@@ -129,19 +132,19 @@ def admin(accounts):
 def test_the_languages_can_be_listed_chosen_and_downloaded(admin, folder, monkeypatch):
     listing = client.get("/api/v1/ocr/languages").json()
     codes = {c["code"]: c for c in listing["catalog"]}
-    assert listing["wanted"] == ["eng", "deu"] and codes["fra"]["installed"] is False and codes["eng"]["bundled"] is True
+    assert listing["wanted"] == ["eng", "deu"] and codes["por"]["installed"] is False and codes["eng"]["bundled"] is True
     # a language that is not installed cannot be chosen before it is downloaded
-    r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "tur"]})
+    r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "pol"]})
     assert r.status_code == 409 and "Download" in r.json()["detail"]
     assert client.put("/api/v1/ocr/languages", json={"languages": []}).status_code == 400
     assert client.post("/api/v1/ocr/languages/../install").status_code in (404, 405)
     assert client.post("/api/v1/ocr/languages/klingon/install").status_code == 404
     if ocr_service.available:
         monkeypatch.setattr(L, "fetch", lambda url: _pack())
-        assert client.post("/api/v1/ocr/languages/tur/install").status_code == 200
-        r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "tur"]})
-        assert r.status_code == 200 and r.json()["wanted"] == ["eng", "tur"]
-        assert client.delete("/api/v1/ocr/languages/tur").json()["wanted"] == ["eng"]
+        assert client.post("/api/v1/ocr/languages/pol/install").status_code == 200
+        r = client.put("/api/v1/ocr/languages", json={"languages": ["eng", "pol"]})
+        assert r.status_code == 200 and r.json()["wanted"] == ["eng", "pol"]
+        assert client.delete("/api/v1/ocr/languages/pol").json()["wanted"] == ["eng"]
         assert client.delete("/api/v1/ocr/languages/eng").status_code == 400
 
 
@@ -176,10 +179,10 @@ def test_another_account_is_told_about_the_protection_not_about_backups(accounts
 
 
 def test_fully_offline_is_named_instead_of_a_bad_connection(admin, folder, monkeypatch):
-    monkeypatch.setattr("app.api.ocr.ocr_service", type("S", (), {"available": True})())
+    monkeypatch.setattr("app.api.ocr.ocr_service", type("S", (), {"available": True, "status": lambda self: {"installed": ["eng", "deu"]}})())
     monkeypatch.setattr("app.core.netguard.is_offline", lambda: True)
     monkeypatch.setattr(L, "fetch", lambda url: pytest.fail("asked although fully offline"))
-    r = client.post("/api/v1/ocr/languages/fas/install")
+    r = client.post("/api/v1/ocr/languages/por/install")
     assert r.status_code == 409 and r.json()["detail"].startswith("Fully offline")
 
 
@@ -205,3 +208,177 @@ def test_the_catalog_is_ordered_by_total_speakers_then_by_english_name():
     assert [L.CATALOG[c] for c in others] == sorted(L.CATALOG[c] for c in others)
     assert codes[:6] == ["eng", "chi_sim", "chi_tra", "hin", "spa", "ara"]
     assert len(codes) == 43
+
+
+# ---- the languages of the app come with it (2.8.0 on Windows: a Persian water bill went to the vision model, which
+# described it in English; its amount, 751,000, never reached the index)
+
+ROOT = Path(__file__).resolve().parents[2]
+UI_TO_OCR = {"en": "eng", "de": "deu", "fr": "fra", "es": "spa", "it": "ita", "tr": "tur", "ar": "ara", "fa": "fas",
+             "zh": "chi_sim", "ja": "jpn"}
+TESSDATA_COMMIT = "87416418657359cb625c412a48b6e1d6d41c29bd"
+
+
+def test_the_languages_of_the_interface_are_the_bundled_ones():
+    i18n = ROOT / "frontend" / "src" / "i18n"
+    if not i18n.is_dir():
+        pytest.skip("the web UI's sources are not next to the engine here")
+    assert {p.stem for p in i18n.glob("*.json")} | {"en"} == set(UI_TO_OCR)
+    assert set(L.BUNDLED) == set(UI_TO_OCR.values()) and all(L.valid_code(c) for c in L.BUNDLED)
+
+
+def test_the_packages_pin_every_bundled_reading_file_to_one_hash():
+    windows, mac = ROOT / ".github" / "workflows" / "native-engine-package.yml", ROOT / "packaging" / "macos" / "build-tesseract.sh"
+    if not (windows.exists() and mac.exists()):
+        pytest.skip("the packaging files are not next to the engine here")
+    windows, mac = windows.read_text(encoding="utf-8"), mac.read_text(encoding="utf-8")
+    assert TESSDATA_COMMIT in windows and TESSDATA_COMMIT in mac
+    for code in L.BUNDLED:
+        on_mac = re.search(rf'"{code} ([0-9a-f]{{64}})"', mac)
+        assert on_mac, code
+        if code != "eng":  # English comes with the Tesseract setup on Windows
+            on_windows = re.search(rf"TESSDATA_{code.upper()}_SHA256: ([0-9a-f]{{64}})", windows)
+            assert on_windows and on_windows.group(1) == on_mac.group(1), code
+            assert f"'{code}'" in windows.split("$bundled = ", 1)[1].splitlines()[0], code
+
+
+def _all_bundled():
+    return {"available": True, "version": "5", "languages": ["deu", "eng"], "missing": [],
+            "installed": sorted(L.BUNDLED), "orientation": True}
+
+
+def test_a_bundled_language_is_installed_and_never_downloaded(admin, folder, monkeypatch):
+    monkeypatch.setattr(ocr_service, "status", _all_bundled)
+    monkeypatch.setattr(L, "fetch", lambda url: pytest.fail("downloaded a language that came with StarkLLM"))
+    r = client.post("/api/v1/ocr/languages/fas/install")
+    assert r.status_code == 200
+    fas = next(c for c in r.json()["catalog"] if c["code"] == "fas")
+    assert fas["installed"] and fas["bundled"] and not fas["downloaded"] and L.downloaded() == []
+
+
+def _reader(monkeypatch, script, installed, texts, confidence=88.0, languages=("deu", "eng")):
+    """An OcrService whose osd names this script and whose reading gives texts[languages read with] ("" else)."""
+    svc = OcrService()
+    status = {**_all_bundled(), "languages": list(languages), "installed": list(installed)}
+    monkeypatch.setattr(svc, "status", lambda: status)
+    reads = []
+
+    def read(img, languages=None):
+        reads.append(languages)
+        text = texts.get(tuple(languages or ()), texts.get(None, ""))
+        return OcrResult(text=text, confidence=confidence, box=(10, 10, 500, 300), languages=languages)
+    monkeypatch.setattr(svc, "_read", read)
+
+    class FakeTess:
+        class Output:
+            DICT = "dict"
+
+        @staticmethod
+        def image_to_osd(img, config, output_type):
+            return {"rotate": 0, "orientation_conf": 9.0, "script": script, "script_conf": 5.0}
+    monkeypatch.setattr(O, "_tesseract", lambda: FakeTess)
+    monkeypatch.setattr("app.services.vision_service.vision_service.generate_image_description",
+                        lambda path, prompt=None: pytest.fail("asked the vision model for a page OCR can read"))
+    return svc, reads
+
+
+BILL = "قبض آب\nمبلغ قابل پرداخت: ۷۵۱۰۰۰ ریال\nمهلت پرداخت: ۱۴۰۵/۰۹/۲۰\nشماره اشتراک: ۴۵۲۱۸۷"
+
+
+def test_a_page_in_another_script_is_read_with_its_installed_languages(folder, monkeypatch, tmp_path):
+    path = tmp_path / "bill.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    svc, reads = _reader(monkeypatch, "Arabic", sorted(L.BUNDLED), {("ara", "fas", "eng"): BILL})
+    page = svc.text_of_picture(str(path))[0]
+    assert reads == [["ara", "fas", "eng"]]
+    assert page.method == "ocr" and "۷۵۱۰۰۰" in page.text and page.script is None
+
+
+def test_which_languages_a_script_is_read_with(folder):
+    svc = OcrService()
+    status = _all_bundled()
+    svc.status = lambda: status
+    assert svc.script_languages("Arabic") == ["ara", "fas", "eng"]
+    assert svc.script_languages("Han") == ["chi_sim", "jpn", "eng"]
+    assert svc.script_languages("Japanese") == ["jpn", "eng"]
+    assert svc.script_languages("Latin") == [] and svc.script_languages(None) == []
+    assert svc.script_languages("Cyrillic") == []          # nothing of it installed: the vision model and the hint
+    status["languages"] = ["fas", "eng"]
+    assert svc.script_languages("Arabic") == []            # the chosen languages read it already
+    status.update(languages=["deu", "eng"], installed=["deu", "eng"])
+    assert svc.script_languages("Arabic") == []            # no reading file (the Docker engine of 2.7, a pack not yet downloaded)
+
+
+def test_without_the_reading_file_the_page_still_goes_to_the_vision_model(folder, monkeypatch, tmp_path):
+    path = tmp_path / "bill.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    nonsense = "ers los W 58V sulk Gob Glad whoeew ox ol obs Vey! wu 69 Vee JE all yas 10000 dla) 5,501 Uda! aS pis"
+    svc, reads = _reader(monkeypatch, "Arabic", ["deu", "eng"], {None: nonsense}, confidence=49.0)
+    monkeypatch.setattr("app.services.vision_service.vision_service.generate_image_description",
+                        lambda path, prompt=None: BILL)
+    page = svc.text_of_picture(str(path))[0]
+    assert reads == [None] and page.method == "vision" and page.script == "Arabic"
+
+
+@pytest.mark.parametrize("text, code", [
+    ("Madame, nous vous informons que le montant de votre facture est de 84,20 EUR. Merci de le payer avant le 15 "
+     "décembre par virement sur le compte indiqué dans cette lettre.", "fra"),
+    ("Estimado señor, le informamos que el importe de su factura es de 84,20 EUR. Por favor, pague antes del 15 de "
+     "diciembre por transferencia a la cuenta indicada en esta carta.", "spa"),
+    ("Gentile cliente, la informiamo che l'importo della sua fattura è di 84,20 EUR. La preghiamo di pagare entro il 15 "
+     "dicembre con bonifico sul conto indicato nella presente lettera per il servizio.", "ita"),
+    ("Sayın müşterimiz, bu ay için fatura tutarı 84,20 EUR olarak belirlenmiştir. Ödeme son tarihi 15 Aralık olup "
+     "ödeme için banka hesabı bu mektupta yer almaktadır ve size bir hatırlatma gönderilecektir.", "tur"),
+    ("Sehr geehrte Frau Beispiel, bitte zahlen Sie den Betrag von 84,20 EUR bis zum 15.12.2026 auf das Konto, das "
+     "Sie in diesem Brief finden. Mit freundlichen Grüßen", "deu"),
+    ("Invoice 4711", None),
+])
+def test_the_language_of_a_latin_page_is_told_by_its_words(text, code):
+    assert O.latin_language(text) == code
+
+
+def test_a_french_page_is_read_again_in_french_when_the_file_is_here(folder, monkeypatch, tmp_path):
+    path = tmp_path / "lettre.png"
+    Image.new("RGB", (800, 600), "white").save(path)
+    first = ("Madame, nous vous informons que le montant de votre facture est de 84,20 EUR. Merci de le payer avant le "
+             "15 decembre par virement sur le compte indique dans cette lettre.")
+    again = first.replace("decembre", "décembre").replace("indique", "indiqué")
+    svc, reads = _reader(monkeypatch, "Latin", sorted(L.BUNDLED), {None: first, ("fra", "deu", "eng"): again})
+    page = svc.text_of_picture(str(path))[0]
+    assert reads == [None, ["fra", "deu", "eng"]] and "décembre" in page.text
+    # without the French file it stays as it was read
+    svc, reads = _reader(monkeypatch, "Latin", ["deu", "eng"], {None: first})
+    assert svc.text_of_picture(str(path))[0].text == first and reads == [None]
+
+
+PERSIAN_FONTS = [os.getenv("STARKLLM_TEST_FONT_FA"), "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+                 "C:\\Windows\\Fonts\\arial.ttf", "C:\\Windows\\Fonts\\tahoma.ttf",
+                 "/System/Library/Fonts/Supplemental/Arial.ttf"]
+
+
+@needs_tesseract
+def test_with_tesseract_a_persian_bill_is_read_with_its_digits(folder, monkeypatch, tmp_path):
+    """The water bill of the 2.8.0 test (data invented), rendered: read by Tesseract with the bundled Persian file, on a
+    PC whose chosen languages are the default English and German, and never by the vision model."""
+    from PIL import ImageFont, features
+    svc = OcrService()
+    if "fas" not in svc.status().get("installed", []):
+        pytest.skip("no Persian reading file (fas) here")
+    if not features.check("raqm"):
+        pytest.skip("Pillow cannot join Persian letters here (no libraqm)")
+    font_path = next((p for p in PERSIAN_FONTS if p and os.path.exists(p)), None)
+    if not font_path:
+        pytest.skip("no font with Persian letters; set STARKLLM_TEST_FONT_FA to a .ttf file")
+    font = ImageFont.truetype(font_path, 44)
+    img = Image.new("L", (1400, 500), 255)
+    draw = ImageDraw.Draw(img)
+    for i, line in enumerate(BILL.splitlines()):
+        draw.text((1340, 50 + i * 100), line, fill=0, font=font, anchor="ra", direction="rtl", language="fa")
+    path = tmp_path / "ctl-fa-01.png"
+    img.save(path)
+    monkeypatch.setattr("app.services.vision_service.vision_service.generate_image_description",
+                        lambda path, prompt=None: pytest.fail("asked the vision model for a Persian page"))
+    assert svc.wanted == ["eng", "deu"]
+    page = svc.text_of_picture(str(path))[0]
+    assert page.method == "ocr", page
+    assert "۷۵۱۰۰۰" in page.text and "۴۵۲۱۸۷" in page.text, page.text

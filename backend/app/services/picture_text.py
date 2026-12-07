@@ -11,8 +11,8 @@ in the index (metadata "type": one of VISION_TYPES):
 * the chat's model is told with every such passage that it is a description by an AI model;
 * a citation says "(Vision)", which the app shows as "described by the image model".
 
-Tesseract names the script of a picture without its reading file (osd). When that script is not among the languages
-that are read, it is kept with the passages ("picture_script"), and reading_hint() says which languages to add.
+Tesseract names the script of a picture without its reading file (osd). When no installed language is written in that
+script, it is kept with the passages ("picture_script"), and reading_hint() says which languages to add.
 """
 import re
 from typing import Dict, Iterable, List, Optional
@@ -117,8 +117,10 @@ def uncovered_script(script: Optional[str], reading: Iterable[str]) -> Optional[
 
 def reading_hint(metas: Iterable[Dict], status: Optional[Dict] = None) -> Optional[Dict]:
     """Which languages to add for a document whose picture is in a script that could not be read when it was added:
-    {"script", "languages", "state"}. state: "missing" (no reading file), "off" (a reading file is here but the
-    language is not chosen) or "read_again" (it is read now: the document has to be read again)."""
+    {"script", "languages", "state"}. state: "missing" (no reading file) or "read_again" (it is read now: the document
+    has to be read again). A page in a script is read with the installed languages of that script also when they are
+    not chosen (ocr_service.script_languages), so an installed reading file is enough; the state "off" (installed but
+    not chosen) is no longer given."""
     script = next((m.get("picture_script") for m in metas or [] if (m or {}).get("picture_script") in SCRIPT_LANGUAGES), None)
     if not script:
         return None
@@ -126,8 +128,8 @@ def reading_hint(metas: Iterable[Dict], status: Optional[Dict] = None) -> Option
         from app.services.ocr_service import ocr_service
         status = ocr_service.status()
     languages = [c for c in SCRIPT_LANGUAGES[script] if c in ocr_languages.CATALOG]
-    for state, have in (("read_again", status.get("languages")), ("off", status.get("installed"))):
-        ready = [c for c in languages if c in set(have or [])]
-        if ready:
-            return {"script": script, "languages": ready, "state": state}
+    have = set(status.get("languages") or []) | set(status.get("installed") or [])
+    ready = [c for c in languages if c in have]
+    if ready:
+        return {"script": script, "languages": ready, "state": "read_again"}
     return {"script": script, "languages": languages, "state": "missing"}

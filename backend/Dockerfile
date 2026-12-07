@@ -2,7 +2,8 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# Install system dependencies required for OCR and audio
+# Install system dependencies required for OCR and audio. OCR reads the ten languages of the app's interface, as the
+# Windows and macOS engine packages do (backend/app/services/ocr_languages.py BUNDLED)
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpoppler-cpp-dev \
@@ -11,6 +12,14 @@ RUN apt-get update && apt-get install -y \
     ffmpeg \
     tesseract-ocr \
     tesseract-ocr-deu \
+    tesseract-ocr-fra \
+    tesseract-ocr-spa \
+    tesseract-ocr-ita \
+    tesseract-ocr-tur \
+    tesseract-ocr-ara \
+    tesseract-ocr-fas \
+    tesseract-ocr-chi-sim \
+    tesseract-ocr-jpn \
     libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
