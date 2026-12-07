@@ -175,7 +175,8 @@ test('model comparison: the second button uses the accent ink of each theme, 4.5
     const a = m[2].match(/--accent:\s*(#[0-9a-f]{6})/i);
     if (a) accents[m[1]] = a[1];
   }
-  assert.ok(Object.keys(accents).length >= 13, Object.keys(accents).join(','));
+  // the themes of index.css (Liquid Glass removed in 2.8); the ones of themes-extra.css: tests/themeRules.test.mjs
+  assert.ok(Object.keys(accents).length >= 12, Object.keys(accents).join(','));
   const a11y = read('a11y.css');
   const dark = a11y.match(/((?:\[data-theme="[\w-]+"\],?\s*)+)\{ --on-accent: (#[0-9a-f]{6}); \}/i);
   const darkThemes = new Set([...dark[1].matchAll(/"([\w-]+)"/g)].map((m) => m[1]));
