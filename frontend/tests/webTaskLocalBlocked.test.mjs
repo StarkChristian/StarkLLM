@@ -52,8 +52,8 @@ test('the card only opens the settings page; the section stands above the connec
   const panel = read('components/PrivacyPanel.jsx');
   const at = (s) => { const i = panel.indexOf(s); assert.ok(i > 0, s); return i; };
   const log = at("<h3 className={styles.sub}>{t('Connections')}</h3>");
-  assert.ok(at("{t('Lucy by StarkLLM (browser for web tasks)')}") < log);
+  assert.ok(at("{isolateLatinNames(t('Lucy by StarkLLM (browser for web tasks)'))}") < log);
   assert.ok(at("ref={showIfAsked}>{t('Local tools on this PC')}") < log);
   assert.ok(at('<ScheduledWebTasks />') < log);
-  assert.ok(at("{t('What each mode blocks')}") < at("{t('Lucy by StarkLLM (browser for web tasks)')}"), 'the modes stay first');
+  assert.ok(at("{t('What each mode blocks')}") < at("{isolateLatinNames(t('Lucy by StarkLLM (browser for web tasks)'))}"), 'the modes stay first');
 });

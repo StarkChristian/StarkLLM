@@ -360,11 +360,11 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir={bubbleDir} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dir={bubbleDir} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (

@@ -25,6 +25,30 @@ export function isolate(value) {
   return `${FSI}${s}${PDI}`;
 }
 
+// Latin names inside a translated label of the Arabic or Persian UI ("<Persian> (Lucy by StarkLLM)", "(UPnP / NAT-PMP)"):
+// each run of Latin words is isolated, so the bracket around it stays with it (2.8, website review). Other UIs and
+// labels without right-to-left letters are returned as they are.
+const LATIN_NAME = /[A-Za-z][\w.+-]*(?:(?: \/ | |-)[A-Za-z0-9][\w.+-]*)*/g;
+
+/** "<Persian> (Lucy by StarkLLM)" -> "<Persian> (" + FSI + "Lucy by StarkLLM" + PDI + ")" in a right-to-left UI. */
+export function isolateLatinNames(text, uiDir = pageDirection()) {
+  const s = String(text ?? '');
+  if (uiDir !== 'rtl' || !RTL_RANGE.test(s)) return s;
+  return s.replace(LATIN_NAME, (m) => isolate(m));
+}
+
+// A web address with Arabic or Persian words in its path ("https://fa.wikipedia.org/wiki/<word>/<word>"): in a
+// left-to-right line the browser joins the words with the "/" between them into one right-to-left run and turns their
+// order around. Every part between the signs of the address is isolated on its own (2.8, website review).
+const URL_PARTS = /([/?#&=])/;
+
+/** The address with each part that holds right-to-left letters isolated; an address without them stays as it is. */
+export function isolateUrlParts(url) {
+  const s = String(url ?? '');
+  if (!RTL_RANGE.test(s)) return s;
+  return s.split(URL_PARTS).map((part) => (RTL_RANGE.test(part) ? isolate(part) : part)).join('');
+}
+
 /** The parts of a line, each isolated, joined: joinIsolated(['a.png', 'Elif'], ' · '). Empty parts are left out. */
 export function joinIsolated(parts, separator = ' · ') {
   return (parts || []).filter((p) => p !== null && p !== undefined && String(p) !== '').map(isolate).join(separator);

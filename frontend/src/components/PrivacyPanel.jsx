@@ -4,6 +4,7 @@ import styles from './PrivacyPanel.module.css';
 import { t, locale } from '../i18n';
 import { count } from '../utils/locale';
 import { engineText } from '../utils/engineTexts';
+import { isolateLatinNames } from '../utils/bidi';
 import { readNetworkLog, clearNetworkLog, toCsv, download, lastStopped, onLevelChange } from '../utils/privacy';
 import { LEVELS, BLOCKS } from '../utils/privacyLevel';
 import PrivacySwitch, { usePrivacyLevel, levelName, levelHelp } from './PrivacySwitch';
@@ -224,7 +225,7 @@ export default function PrivacyPanel({ token }) {
           <tbody>
             {BLOCKS.map((row) => (
               <tr key={row.id}>
-                <th scope="row">{blockLabel(row.id)}</th>
+                <th scope="row">{isolateLatinNames(blockLabel(row.id))}</th>
                 {LEVELS.map((l) => (
                   <td key={l} className={`${row[l] ? styles.modeYes : styles.modeNo} ${l === level ? styles.modeNow : ''}`}>
                     {row[l] ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />} {row[l] ? t('Allowed') : t('Switched off')}
@@ -243,7 +244,7 @@ export default function PrivacyPanel({ token }) {
           the list can be very long, and what the user sets must not sit below it */}
       {webTaskBridge() && (
         <>
-          <h3 className={styles.sub}>{t('Lucy by StarkLLM (browser for web tasks)')}</h3>
+          <h3 className={styles.sub}>{isolateLatinNames(t('Lucy by StarkLLM (browser for web tasks)'))}</h3>
           <p className={styles.summary}>
             {t('Web tasks run in a separate browser window with its own storage, never in your own browser. Sites you visited there may have stored cookies or a sign-in.')}
           </p>
@@ -348,7 +349,7 @@ export default function PrivacyPanel({ token }) {
                 <tr key={e.id} className={e.outcome === 'blocked' ? styles.rowBlocked : e.outcome === 'error' ? styles.rowError : ''}>
                   <td>{new Date(e.time).toLocaleString(locale())}</td>
                   <td><code>{e.host}</code>{e.via ? <span className={styles.muted}> ({t('via the local Ollama')})</span> : null}</td>
-                  <td title={e.purpose}>{featureLabel(e.feature)}</td>
+                  <td title={e.purpose}>{isolateLatinNames(featureLabel(e.feature))}</td>
                   <td>{e.source === 'app' ? t('App') : t('Engine')}</td>
                   <td>{bytes(e.bytes_out)}</td>
                   <td>{bytes(e.bytes_in)}</td>

@@ -195,8 +195,11 @@ export function formatSize(value, unit, locale, { decimals = 0, fixed = false } 
   } catch (_) {
     number = fixed ? n.toFixed(decimals) : String(Number(n.toFixed(decimals)));
   }
-  return `${number} ${unit}`;
+  // Arabic and Persian: number and unit are one left-to-right island (LEFT-TO-RIGHT ISOLATE ... POP DIRECTIONAL
+  // ISOLATE), so "8 GB" is not drawn as "GB 8" in a right-to-left sentence (2.8, website review)
+  return RTL_SIZE.has(base(locale)) ? `\u2066${number} ${unit}\u2069` : `${number} ${unit}`;
 }
+const RTL_SIZE = new Set(['ar', 'fa']);
 
 /** Bytes in binary steps (B, KB, MB, GB, TB), one decimal at most: "1.5 MB", "\u06f1\u066b\u06f5 MB" in Persian. */
 export function formatBytes(bytes, locale, { fixed = false } = {}) {
