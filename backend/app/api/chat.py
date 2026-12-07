@@ -909,8 +909,17 @@ def _numbers(text: str) -> set:
 
 
 def _mentions(message: str, file: str, text: str) -> bool:
-    """The question shares a particular word or a number (an amount, a case number) with anything in the document."""
-    return bool(_matched(message, file, text, generic=False, whole=True) or (_numbers(message) & _numbers(text)))
+    """The question shares a number (an amount, a case number) or a word of its subject with anything in the document.
+    A word every letter may use ("account", "payment") is not the subject: "What interest rate does my savings account
+    pay?" is not about the fake tax notice that says "your bank accounts will be frozen" (2.8.0-p3, un-en-04). A
+    question without subject words (CJK, only common words) keeps every shared word."""
+    if _numbers(message) & _numbers(text):
+        return True
+    shared = _matched(message, file, text, generic=False, whole=True)
+    topic = {source_quality.topic_key(w) for w in source_quality.topic_words(message)}
+    if not topic:
+        return bool(shared)
+    return any(source_quality.topic_key(w) in topic for w in shared)
 
 
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
@@ -978,8 +987,12 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         # augmente notre loyer ?" is not (scenario round §49: the red box sat above 10 unrelated answers).
         if any(_is_about(message, f, t, others) for f, t in others if f != file):
             return False
-        # the only document found is the one the answer is built from
-        return len(retrieved) == 1 or _vague(message) or _mentions(message, file, text)
+        # the only document found is the one the answer is built from, unless the question's subject is not in it at
+        # all: "What interest rate does my savings account pay?" in a workspace whose only match was the fake tax
+        # notice began with the scam warning (2.8.0-p3, un-en-04). absent_topic leaves a question in another
+        # language than the letter to the rule above.
+        only = len(retrieved) == 1 and not source_quality.absent_topic(message, [{"content": text}])
+        return only or _vague(message) or _mentions(message, file, text)
 
     # the question describes the demand itself ("The National Tax Office wants 1,486 pounds in gift cards", 2.8 un-en-10):
     # a retrieved letter that demands payment by vouchers is the one it is about, also when the genuine letter of the
@@ -1949,6 +1962,10 @@ async def chat(
         # authority or under threats), in a document of the answer or in the question itself: the answer starts with a
         # warning written by rule (services/scam_alert.py), not left to the model
         scam_files = scam_alert.flagged_files(warnings)
+        if no_source and not scam_alert.asked_in_question(req.message):
+            # no passage is left for the answer ("not in your documents"): a warning line about a letter in front of it
+            # would be about something the question did not ask (2.8.0-p3, un-en-04); the warning box stays
+            scam_files = []
         scam = bool(scam_files) or (not tool_result_turn and scam_alert.asked_in_question(req.message))
 
         # How sure it is that the question is about the documents (the same test that picks the prompt mode below):
