@@ -66,5 +66,6 @@ translated). Arabic and Persian script is allowed only in this catalog (`scripts
 ## Brand
 
 Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
-`Theme.swift`). The logo is `frontend/public/logo-f.svg`; the app icon is made from it with
-`scripts/make-icon.swift` (see the file).
+`Theme.swift`). The mark in the app is the desktop's: gold (`frontend/public/logo-gold.svg`) in dark mode, violet with a
+dark edge (`frontend/public/logo-f-on-light.svg`) in light mode (`Logo` in the asset catalog). The app icon is made
+from `frontend/public/logo-f.svg` with `scripts/make-icon.swift` (see the file).
