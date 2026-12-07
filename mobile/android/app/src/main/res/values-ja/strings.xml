@@ -268,4 +268,25 @@
     <string name="tag_scam_hint">詐欺の可能性: 差出人に確認するまで支払わないでください</string>
     <string name="tag_check">支払う前に確認</string>
     <string name="tag_check_hint">この手紙には、AI アシスタントあての隠れた注記が含まれています。StarkLLM はそれを無視しました。支払う前に手紙を確認してください。</string>
+
+    <!-- Help with this phone (docs/phone-helper.md) -->
+    <string name="nav_helper">このスマートフォンのヘルプ</string>
+    <string name="helper_intro">このスマートフォンで困っていることを教えてください。StarkLLM が手順を表示し、Android の設定の正しいページを開きます。タップはすべてご自身で行います。</string>
+    <string name="helper_device">このスマートフォン：%1$s · Android %2$s。このために StarkLLM がスマートフォンから読み取るのはこれだけです。</string>
+    <string name="helper_field">例：文字が小さすぎる</string>
+    <string name="helper_find">ヘルプを探す</string>
+    <string name="helper_speak">困りごとを話す（もう一度タップで終了）</string>
+    <string name="helper_by_pc">お使いの PC の AI モデルが選びました。入力した文はご自身の PC にだけ送られました。</string>
+    <string name="helper_by_words">このスマートフォン内のキーワードで見つけました。何も送信していません。</string>
+    <string name="helper_no_local_model">このヘルプは、ご自身の PC で動く AI モデルだけを使い、インターネット上のモデルは決して使いません。PC に使えるモデルがないため、このスマートフォンのキーワードを使いました。</string>
+    <string name="helper_pc_not_reached">PC から応答がなかったため、このスマートフォンのキーワードを使いました。</string>
+    <string name="helper_step_open">下のボタンをタップしてください。Android の設定の正しいページが開きます。</string>
+    <string name="helper_step_back">終わったら StarkLLM に戻ってください。</string>
+    <string name="helper_open">設定ページを開く</string>
+    <string name="helper_no_page">このスマートフォンには、StarkLLM が開けるページがありません。上の説明に沿って操作してください。</string>
+    <string name="helper_none">一覧に合うものがありません。「音が出ない」「Wi-Fi」など、別の言葉でお試しください。</string>
+    <string name="helper_others">もしかして：</string>
+    <string name="helper_scam_title">待ってください。詐欺の可能性があります。</string>
+    <string name="helper_scam">まともな相手が電話でこのようなことを頼むことはありません。銀行、役所、マイクロソフト、Google、本物のサポートが、アプリのインストール、スマートフォンへの接続の許可、コードの読み上げ、ギフトカードの購入を求めることはありません。電話を切ってください。そのあと、信頼できる人に、すでに知っている番号で電話してください。</string>
+    <string name="helper_never">StarkLLM は、不明なアプリのインストール、開発者向けオプション、デバイス管理アプリ、ユーザー補助や他のアプリの上に重ねて表示する権限、アカウント、パスワード、銀行のページを開くことは決してありません。</string>
 </resources>

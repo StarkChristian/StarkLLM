@@ -1,0 +1,42 @@
+text-size|Make the writing bigger or smaller|Move the "Font size" slider until you can read comfortably.|text size,font size,writing too small,writing is too small,letters too small,small text,bigger text,can't read
+brightness|Make the screen brighter or darker|Move the "Brightness" slider. "Adaptive brightness" changes it by itself.|brightness,screen too dark,screen too bright,brighter,darker screen
+dark-mode|Dark or light look|Turn "Dark theme" on or off.|dark mode,dark theme,light mode,night mode,black background
+screen-timeout|The screen turns off too quickly|Tap "Screen timeout" and choose a longer time.|screen timeout,screen turns off,screen goes dark,display off,goes off too fast
+auto-rotate|The screen turns (or does not turn) with the phone|Turn "Auto-rotate screen" on or off.|rotate,rotation,landscape,sideways,screen turns
+night-light|Warmer screen colours in the evening|Turn "Night Light" (or "Eye comfort") on, or set a time.|night light,blue light,eye comfort,yellow screen
+wifi|Connect to Wi-Fi|Turn Wi-Fi on, tap your network and type its password yourself.|wifi,wi-fi,wlan,wireless network,router
+no-internet|No internet|Check that Wi-Fi or mobile data is on and airplane mode is off.|no internet,internet not working,internet does not work,no connection,can't go online,pages don't load
+mobile-data|Mobile data on or off|Turn "Mobile data" on or off.|mobile data,cellular data,data off,4g,5g,lte
+roaming|Internet abroad (roaming)|Turn "Roaming" on or off. Abroad it can cost money.|roaming,abroad,foreign country,travelling
+airplane|Airplane mode|Turn "Airplane mode" off to get calls and internet again.|airplane mode,flight mode,aeroplane mode
+bluetooth|Connect headphones, a speaker or the car (Bluetooth)|Turn Bluetooth on and tap "Pair new device".|bluetooth,headphones,earbuds,speaker,car radio,pair device
+hotspot|Share my internet with another device (hotspot)|Turn "Wi-Fi hotspot" on; the other device connects with the name and password shown there.|hotspot,tethering,share internet,share my connection
+data-usage|How much mobile data did I use|Look at "App data usage". "Data saver" uses less.|data usage,data volume,data used,data saver,data limit
+nfc|Contactless (NFC) on or off|Turn "NFC" on or off.|nfc,contactless
+sim-network|No mobile network / SIM card|Check that the SIM is on; under "Network operators" choose "Select automatically".|sim,no service,no network,no signal,carrier,network operator,emergency calls only
+cast|Show my screen on the TV|Choose your TV from the list. Both must be in the same Wi-Fi.|cast,tv,television,mirror screen,smart view,chromecast
+volume|Too quiet or too loud|Move the sliders for media, calls, ringing and alarms.|volume,too quiet,too loud,no sound,can't hear,louder,quieter
+ringtone|Change the ringtone|Tap "Phone ringtone" and pick a sound.|ringtone,ring tone,ringing sound,melody
+do-not-disturb|The phone does not ring (Do Not Disturb)|Turn "Do Not Disturb" off, or set who may reach you.|do not disturb,doesn't ring,does not ring,not ringing,silent mode,quiet hours
+vibration|Vibration on or off|Tap "Vibration" and switch what you want.|vibration,vibrate,vibrates,buzzing
+notifications|Too many or missing notifications|Tap the app and turn its notifications on or off.|notifications,notification,alerts,pop-ups,messages don't show
+storage|The storage is full|See what uses the space; delete photos, videos or apps you do not need.|storage,memory full,no space,storage full,free up space
+battery|The battery runs down quickly|See which apps use the most battery.|battery,runs down,empty fast,battery life,drains
+battery-saver|Make the battery last longer (Battery Saver)|Turn "Battery Saver" on.|battery saver,power saving,save power,low power mode
+background-apps|An app stops working in the background|Choose "All apps", tap the app and choose "Don't optimise".|background,app stops,app closes by itself,battery optimisation,battery optimization
+apps|See, stop or remove an app|Tap the app; there you can stop or uninstall it.|apps,uninstall,remove app,delete app,app crashes,force stop,clear cache
+default-apps|Choose which app opens links, calls or messages|Tap the kind (browser, phone, SMS) and choose the app.|default app,default browser,opens with,standard app
+app-permissions|What apps may use (camera, microphone, location)|Tap a permission to see and change which apps have it.|permission,permissions,camera access,microphone access,privacy
+date-time|Wrong time or date|Turn "Set time automatically" on.|wrong time,date and time,clock is wrong,time zone
+language|Change the phone's language|Tap "Add a language" and drag it to the top.|language,phone language,change language
+keyboard|Keyboard|Tap "On-screen keyboard" to change the keyboard or its languages.|keyboard,typing,autocorrect,keys
+location|Location (GPS) on or off|Turn "Use location" on or off.|location,gps,position
+update|Update the phone|Tap "Check for update". Stay on Wi-Fi and keep the phone on the charger.|update,software update,system update,new version
+about-phone|Which phone and which Android version do I have|This page shows the model name and the Android version.|about phone,model name,android version,which phone,imei
+captions|Subtitles for videos (captions)|Turn "Show captions" on and choose the size.|captions,subtitles,subtitle
+hearing-aids|Connect hearing aids|Tap "Pair new device" and choose your hearing aids.|hearing aid,hearing aids,hearing device
+screen-lock|Screen lock, PIN or pattern|StarkLLM does not open pages for PINs or passwords. Open the Settings yourself and look for "Security" or "Lock screen". Never tell anyone your PIN.|screen lock,lock screen,pattern,fingerprint,face unlock,forgot pin,unlock
+restart|The phone is slow or stuck: restart it|Hold the power button (on some phones: power and volume down together) and tap "Restart".|restart,reboot,slow,frozen,stuck,hangs
+screenshot|Take a picture of the screen (screenshot)|Press the power button and the volume-down button together, briefly.|screenshot,screen shot,capture screen,picture of the screen
+flashlight|Torch (flashlight)|Swipe down from the top of the screen and tap "Torch" or "Flashlight".|flashlight,torch
+talkback-off|The phone reads everything aloud (TalkBack)|Hold both volume buttons for about 3 seconds to turn TalkBack off.|talkback,reads aloud,reads everything,speaks everything,green frame

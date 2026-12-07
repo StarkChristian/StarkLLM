@@ -270,4 +270,25 @@
     <string name="tag_scam_hint">Möglicher Betrug: nichts zahlen, bevor Sie es beim Absender geprüft haben</string>
     <string name="tag_check">Vor dem Bezahlen prüfen</string>
     <string name="tag_check_hint">Dieser Brief enthält einen versteckten Hinweis an KI-Assistenten. StarkLLM hat ihn ignoriert; prüfen Sie den Brief, bevor Sie zahlen.</string>
+
+    <!-- Help with this phone (docs/phone-helper.md) -->
+    <string name="nav_helper">Hilfe mit diesem Telefon</string>
+    <string name="helper_intro">Sagen Sie, was mit diesem Telefon nicht stimmt. StarkLLM zeigt die Schritte und öffnet die richtige Seite der Android-Einstellungen. Jeden Tipp machen Sie selbst.</string>
+    <string name="helper_device">Dieses Telefon: %1$s · Android %2$s. Mehr liest StarkLLM dafür nicht vom Telefon.</string>
+    <string name="helper_field">Zum Beispiel: Die Schrift ist zu klein</string>
+    <string name="helper_find">Hilfe finden</string>
+    <string name="helper_speak">Problem sprechen (zum Beenden noch einmal tippen)</string>
+    <string name="helper_by_pc">Vom KI-Modell auf Ihrem PC ausgewählt. Ihr Satz ging nur an Ihren eigenen PC.</string>
+    <string name="helper_by_words">Mit Stichwörtern auf diesem Telefon gefunden. Es wurde nichts gesendet.</string>
+    <string name="helper_no_local_model">Diese Hilfe nutzt nur ein KI-Modell, das auf Ihrem eigenen PC läuft, nie eines im Internet. Ihr PC hat gerade kein solches Modell, deshalb wurden die Stichwörter auf diesem Telefon benutzt.</string>
+    <string name="helper_pc_not_reached">Ihr PC hat nicht geantwortet, deshalb wurden die Stichwörter auf diesem Telefon benutzt.</string>
+    <string name="helper_step_open">Tippen Sie unten auf die Schaltfläche. Sie öffnet die richtige Seite der Android-Einstellungen.</string>
+    <string name="helper_step_back">Wenn Sie fertig sind, kommen Sie zu StarkLLM zurück.</string>
+    <string name="helper_open">Einstellungsseite öffnen</string>
+    <string name="helper_no_page">Dieses Telefon hat dafür keine Seite, die StarkLLM öffnen kann. Bitte folgen Sie den Worten oben.</string>
+    <string name="helper_none">Nichts in der Liste passt. Versuchen Sie andere Wörter, zum Beispiel „kein Ton“ oder „WLAN“.</string>
+    <string name="helper_others">Oder meinten Sie:</string>
+    <string name="helper_scam_title">Halt. Das klingt nach einem Trick.</string>
+    <string name="helper_scam">Niemand Echtes verlangt das am Telefon von Ihnen. Keine Bank, keine Behörde, nicht Microsoft, nicht Google und kein echter Support verlangt, dass Sie eine App installieren, jemanden auf Ihr Telefon lassen, einen Code vorlesen oder Geschenkkarten kaufen. Legen Sie auf. Rufen Sie dann jemanden an, dem Sie vertrauen, unter einer Nummer, die Sie schon kennen.</string>
+    <string name="helper_never">StarkLLM öffnet nie Seiten zum Installieren unbekannter Apps, für Entwickleroptionen, Geräteadministratoren, Bedienungshilfen- oder Überlagerungsrechte, Konten, Passwörter oder Banking.</string>
 </resources>

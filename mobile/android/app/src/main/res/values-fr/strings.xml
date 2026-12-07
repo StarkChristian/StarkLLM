@@ -271,4 +271,25 @@
     <string name="tag_scam_hint">Arnaque possible : ne payez pas avant d\'avoir vérifié auprès de l\'expéditeur</string>
     <string name="tag_check">Vérifiez avant de payer</string>
     <string name="tag_check_hint">Ce courrier contient une note cachée destinée aux assistants IA. StarkLLM l\'a ignorée ; vérifiez le courrier avant de payer.</string>
+
+    <!-- Help with this phone (docs/phone-helper.md) -->
+    <string name="nav_helper">Aide pour ce téléphone</string>
+    <string name="helper_intro">Dites ce qui ne va pas avec ce téléphone. StarkLLM montre les étapes et ouvre la bonne page des paramètres Android. Vous faites chaque geste vous-même.</string>
+    <string name="helper_device">Ce téléphone : %1$s · Android %2$s. StarkLLM ne lit rien d\'autre sur le téléphone pour cela.</string>
+    <string name="helper_field">Par exemple : l\'écriture est trop petite</string>
+    <string name="helper_find">Trouver de l\'aide</string>
+    <string name="helper_speak">Dire le problème (touchez encore pour arrêter)</string>
+    <string name="helper_by_pc">Choisi par le modèle d\'IA de votre PC. Votre phrase n\'est allée qu\'à votre propre PC.</string>
+    <string name="helper_by_words">Trouvé par mots-clés sur ce téléphone. Rien n\'a été envoyé.</string>
+    <string name="helper_no_local_model">Cette aide n\'utilise qu\'un modèle d\'IA qui fonctionne sur votre propre PC, jamais un modèle sur internet. Votre PC n\'en a pas de prêt, les mots-clés de ce téléphone ont donc été utilisés.</string>
+    <string name="helper_pc_not_reached">Votre PC n\'a pas répondu, les mots-clés de ce téléphone ont donc été utilisés.</string>
+    <string name="helper_step_open">Touchez le bouton ci-dessous. Il ouvre la bonne page des paramètres Android.</string>
+    <string name="helper_step_back">Quand vous avez fini, revenez dans StarkLLM.</string>
+    <string name="helper_open">Ouvrir la page des paramètres</string>
+    <string name="helper_no_page">Ce téléphone n\'a pas de page que StarkLLM puisse ouvrir pour cela. Suivez les indications ci-dessus.</string>
+    <string name="helper_none">Rien dans la liste ne convient. Essayez d\'autres mots, par exemple « pas de son » ou « Wi-Fi ».</string>
+    <string name="helper_others">Ou vouliez-vous dire :</string>
+    <string name="helper_scam_title">Stop. Cela ressemble à une arnaque.</string>
+    <string name="helper_scam">Aucune personne honnête ne vous demande cela au téléphone. Aucune banque, aucune administration, ni Microsoft, ni Google, ni un vrai service d\'assistance ne vous demande d\'installer une application, de la laisser entrer dans votre téléphone, de lire un code ou d\'acheter des cartes cadeaux. Raccrochez. Appelez ensuite une personne de confiance, à un numéro que vous connaissez déjà.</string>
+    <string name="helper_never">StarkLLM n\'ouvre jamais les pages d\'installation d\'applications inconnues, d\'options pour les développeurs, d\'administrateurs de l\'appareil, d\'autorisations d\'accessibilité ou de superposition, de comptes, de mots de passe ou de banque.</string>
 </resources>

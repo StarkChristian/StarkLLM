@@ -1,0 +1,42 @@
+text-size|Agrandir ou réduire l'écriture|Déplacez le curseur « Taille de la police » jusqu'à lire confortablement.|taille du texte,taille de police,écriture trop petite,texte trop petit,lettres trop petites,texte plus grand,n'arrive pas à lire,écriture
+brightness|Écran plus clair ou plus sombre|Déplacez le curseur « Luminosité ». La « Luminosité adaptative » la règle toute seule.|luminosité,écran trop sombre,écran trop clair,plus lumineux
+dark-mode|Aspect sombre ou clair|Activez ou désactivez le « Thème sombre ».|mode sombre,thème sombre,mode nuit,fond noir
+screen-timeout|L'écran s'éteint trop vite|Touchez « Délai de mise en veille de l'écran » et choisissez une durée plus longue.|écran s'éteint,mise en veille,s'éteint trop vite,écran devient noir
+auto-rotate|L'écran tourne (ou ne tourne pas) avec le téléphone|Activez ou désactivez « Rotation automatique de l'écran ».|rotation,tourne,paysage,pivoter
+night-light|Couleurs plus chaudes le soir|Activez l'« Éclairage nocturne » (ou « Confort des yeux ») ou réglez un horaire.|éclairage nocturne,lumière bleue,confort des yeux,écran jaune
+wifi|Se connecter au Wi-Fi|Activez le Wi-Fi, touchez votre réseau et saisissez vous-même son mot de passe.|wifi,wi-fi,réseau sans fil,box,routeur
+no-internet|Pas d'internet|Vérifiez que le Wi-Fi ou les données mobiles sont activés et le mode avion désactivé.|pas d'internet,pas internet,internet ne marche pas,internet ne fonctionne pas,pas de connexion,pages ne chargent pas
+mobile-data|Données mobiles : activer ou désactiver|Activez ou désactivez les « Données mobiles ».|données mobiles,données cellulaires,internet mobile,4g,5g,lte
+roaming|Internet à l'étranger (itinérance)|Activez ou désactivez l'« Itinérance ». À l'étranger, cela peut coûter de l'argent.|roaming,itinérance,étranger,en voyage
+airplane|Mode avion|Désactivez le « Mode avion » pour retrouver les appels et internet.|mode avion,mode hors ligne
+bluetooth|Connecter un casque, une enceinte ou la voiture (Bluetooth)|Activez le Bluetooth et touchez « Associer un nouvel appareil ».|bluetooth,casque,écouteurs,enceinte,voiture,associer
+hotspot|Partager mon internet avec un autre appareil (point d'accès)|Activez le « Point d'accès Wi-Fi » ; l'autre appareil se connecte avec le nom et le mot de passe affichés là.|point d'accès,hotspot,partage de connexion,partager internet
+data-usage|Combien de données mobiles ai-je utilisées|Regardez « Consommation des données des applis ». L'« Économiseur de données » en utilise moins.|consommation de données,utilisation des données,forfait données,économiseur de données
+nfc|Sans contact (NFC) : activer ou désactiver|Activez ou désactivez « NFC ».|nfc,sans contact
+sim-network|Pas de réseau mobile / carte SIM|Vérifiez que la SIM est activée ; dans « Opérateurs de réseau », choisissez « Sélection automatique ».|sim,pas de service,pas de réseau,pas de signal,opérateur,appels d'urgence uniquement
+cast|Afficher mon écran sur le téléviseur|Choisissez votre téléviseur dans la liste. Les deux doivent être sur le même Wi-Fi.|téléviseur,télé,tv,caster,diffuser l'écran,smart view,chromecast
+volume|Trop faible ou trop fort|Déplacez les curseurs des médias, des appels, de la sonnerie et des alarmes.|volume,trop faible,trop fort,pas de son,n'entends pas,plus fort
+ringtone|Changer la sonnerie|Touchez « Sonnerie du téléphone » et choisissez un son.|sonnerie,mélodie
+do-not-disturb|Le téléphone ne sonne pas (Ne pas déranger)|Désactivez « Ne pas déranger » ou indiquez qui peut vous joindre.|ne pas déranger,ne sonne pas,ne sonne plus,silencieux,mode silencieux
+vibration|Vibreur : activer ou désactiver|Touchez « Vibreur » et changez ce que vous voulez.|vibration,vibreur,vibre
+notifications|Trop de notifications ou notifications manquantes|Touchez l'application et activez ou désactivez ses notifications.|notifications,notification,alertes,messages n'arrivent pas
+storage|Le stockage est plein|Voyez ce qui prend la place ; supprimez les photos, vidéos ou applications inutiles.|stockage,mémoire pleine,plus de place,stockage plein,libérer de l'espace
+battery|La batterie se vide vite|Voyez quelles applications utilisent le plus de batterie.|batterie,se vide vite,se décharge,autonomie
+battery-saver|Faire durer la batterie (Économiseur de batterie)|Activez l'« Économiseur de batterie ».|économiseur de batterie,économie d'énergie,économiser la batterie
+background-apps|Une application s'arrête en arrière-plan|Choisissez « Toutes les applis », touchez l'application et choisissez « Ne pas optimiser ».|arrière-plan,l'application se ferme,appli s'arrête,optimisation de la batterie
+apps|Voir, arrêter ou supprimer une application|Touchez l'application ; vous pouvez l'arrêter ou la désinstaller.|applications,applis,désinstaller,supprimer une application,l'application plante,forcer l'arrêt,vider le cache
+default-apps|Choisir l'application qui ouvre les liens, appels ou messages|Touchez le type (navigateur, téléphone, SMS) et choisissez l'application.|application par défaut,navigateur par défaut,ouvrir avec
+app-permissions|Ce que les applications peuvent utiliser (appareil photo, micro, position)|Touchez une autorisation pour voir et changer les applications qui l'ont.|autorisation,autorisations,accès à l'appareil photo,accès au micro,confidentialité
+date-time|Heure ou date fausse|Activez « Définir l'heure automatiquement ».|heure,date,mauvaise heure,horloge fausse,fuseau horaire
+language|Changer la langue du téléphone|Touchez « Ajouter une langue » et faites-la glisser tout en haut.|langue,changer la langue,langue du téléphone
+keyboard|Clavier|Touchez « Clavier à l'écran » pour changer le clavier ou ses langues.|clavier,saisie,correction automatique,touches
+location|Position (GPS) : activer ou désactiver|Activez ou désactivez « Utiliser la position ».|position,localisation,gps
+update|Mettre à jour le téléphone|Touchez « Rechercher une mise à jour ». Restez en Wi-Fi et laissez le téléphone en charge.|mise à jour,mettre à jour,mise à jour logicielle,nouvelle version
+about-phone|Quel téléphone et quelle version d'Android ai-je|Cette page affiche le nom du modèle et la version d'Android.|à propos du téléphone,modèle,version d'android,quel téléphone,imei
+captions|Sous-titres pour les vidéos|Activez « Afficher les sous-titres » et choisissez la taille.|sous-titres,sous-titre
+hearing-aids|Connecter des appareils auditifs|Touchez « Associer un nouvel appareil » et choisissez vos appareils auditifs.|appareil auditif,appareils auditifs,prothèse auditive
+screen-lock|Verrouillage de l'écran, code PIN ou schéma|StarkLLM n'ouvre pas les pages de code PIN ou de mot de passe. Ouvrez vous-même les Paramètres et cherchez « Sécurité » ou « Écran de verrouillage ». Ne donnez votre code PIN à personne.|verrouillage de l'écran,écran de verrouillage,schéma,empreinte,code pin oublié,déverrouiller
+restart|Le téléphone est lent ou bloqué : redémarrer|Maintenez le bouton Marche/Arrêt (sur certains téléphones : Marche/Arrêt et Volume bas ensemble) et touchez « Redémarrer ».|redémarrer,redémarrage,lent,bloqué,figé,ne répond plus
+screenshot|Prendre une image de l'écran (capture d'écran)|Appuyez brièvement en même temps sur le bouton Marche/Arrêt et sur Volume bas.|capture d'écran,capture écran,photo de l'écran
+flashlight|Lampe de poche|Faites glisser du haut de l'écran vers le bas et touchez « Lampe de poche ».|lampe de poche,lampe torche,torche
+talkback-off|Le téléphone lit tout à voix haute (TalkBack)|Maintenez les deux boutons de volume environ 3 secondes pour désactiver TalkBack.|talkback,lit à voix haute,lit tout,parle tout seul,cadre vert
