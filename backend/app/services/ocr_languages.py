@@ -1,9 +1,12 @@
 """Which languages the OCR (Tesseract) reads, chosen by the user, and extra language packs.
 
-The program brings English and German. A user in another country can pick other languages in Settings and, when a
-pack is not installed, ask for it: only then it is downloaded (one file of a few MB, from the official Tesseract
-language data, nothing about the user or the documents is sent) into the data folder. The bundled English and German
-data are never changed: reading with a downloaded pack uses a folder that also holds links to the bundled files.
+The engine packages for Windows and macOS (and the Docker image) bring the reading files of the ten languages of the
+app's interface (BUNDLED): a letter in one of them is read without a download. Pages in the Arabic and the Chinese and
+Japanese scripts are read with their installed languages even when they are not chosen (ocr_service.script_languages).
+A user can pick other languages in Settings and, when a pack is not installed, ask for it: only then it is downloaded
+(one file of a few MB, from the official Tesseract language data, nothing about the user or the documents is sent)
+into the data folder. The bundled data are never changed: reading with a downloaded pack uses a folder that also holds
+links to the bundled files.
 
     languages the user wants -> data/ocr_settings.json    (else OCR_LANGUAGES of the environment, "eng+deu")
     downloaded packs         -> data/tessdata/<code>.traineddata and data/tessdata/installed.json
@@ -47,7 +50,10 @@ CATALOG: Dict[str, str] = {
     "lav": "Latvian", "lit": "Lithuanian", "msa": "Malay", "nor": "Norwegian", "pol": "Polish", "ron": "Romanian",
     "srp": "Serbian", "slk": "Slovak", "slv": "Slovenian", "swe": "Swedish", "ukr": "Ukrainian",
 }
-BUNDLED = ("eng", "deu")  # delivered with the program; osd (page orientation) comes with them
+# delivered with the program, the languages of the app's interface (frontend/src/i18n/locales.js); osd (page orientation)
+# comes with them. Where Tesseract's folder has a file, it counts as installed and is not offered for download
+# (native-engine-package.yml, packaging/macos/build-tesseract.sh, backend/Dockerfile).
+BUNDLED = ("eng", "deu", "fra", "spa", "ita", "tur", "ara", "fas", "chi_sim", "jpn")
 MAX_PACK_BYTES = 80 * 1024 * 1024
 MIN_PACK_BYTES = 50 * 1024
 MAX_LANGUAGES = 4  # more languages at once make reading slow and less sure
@@ -192,7 +198,7 @@ def install(code: str, fetcher: Optional[Callable[[str], bytes]] = None) -> str:
 
 
 def remove(code: str) -> None:
-    """Delete a downloaded pack (never the bundled English and German data)."""
+    """Delete a downloaded pack (never the bundled data)."""
     if code not in downloaded():
         raise ValueError("Only language packs that were downloaded can be removed.")
     path = os.path.join(data_dir(), code + ".traineddata")
@@ -201,4 +207,4 @@ def remove(code: str) -> None:
     _write_json(_manifest_file(), [c for c in downloaded() if c != code])
     left = [c for c in configured() if c != code]
     if left != configured():
-        save(left or list(BUNDLED))
+        save(left or ["eng", "deu"])

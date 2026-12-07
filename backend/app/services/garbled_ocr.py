@@ -47,13 +47,18 @@ class UnreadPicture(ValueError):
                              "Reading photos and scans, or add a clearer photo.")
 
 
+def _uncased(word: str) -> bool:
+    """A word of a script without capitals (Arabic, Persian, Chinese, Japanese): its shape says nothing of nonsense."""
+    return word.lower() == word.upper()
+
+
 def clean_share(text: str) -> float:
     """The share of the characters that stand in clean words (0-1)."""
     total = clean = 0
     for raw in (text or "").split():
         total += len(raw)
         word = raw.strip(_EDGE)
-        if _WORD.fullmatch(word) and (word.islower() or word.isupper() or word.istitle()):
+        if _WORD.fullmatch(word) and (_uncased(word) or word.islower() or word.isupper() or word.istitle()):
             clean += len(word)
     return clean / total if total else 0.0
 
@@ -63,8 +68,9 @@ def _long_words(text: str) -> List[str]:
 
 
 def mixed_share(text: str) -> float:
-    """The share of the longer words that have a capital in the middle (0-1)."""
-    words = _long_words(text)
+    """The share of the longer words that have a capital in the middle (0-1); words of a script without capitals do not
+    count (a Persian page read with the Persian reading file is made of them)."""
+    words = [w for w in _long_words(text) if not _uncased(w)]
     return sum(not (w.islower() or w.isupper() or w.istitle()) for w in words) / len(words) if words else 0.0
 
 
@@ -83,4 +89,5 @@ def hardly_a_word(text: str, confidence: float) -> bool:
     """No script is known, but there is hardly a word in the text, or words no one writes, and OCR was not sure of it."""
     if len((text or "").split()) >= ALONE_WORDS and confidence < ALONE_CONFIDENCE and clean_share(text) < ALONE_SHARE:
         return True
-    return confidence < MAX_CONFIDENCE and len(_long_words(text)) >= MIXED_WORDS and mixed_share(text) >= MIXED_SHARE
+    cased = [w for w in _long_words(text) if not _uncased(w)]
+    return confidence < MAX_CONFIDENCE and len(cased) >= MIXED_WORDS and mixed_share(text) >= MIXED_SHARE

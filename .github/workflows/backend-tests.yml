@@ -71,8 +71,10 @@ jobs:
             type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend-tests
 
-      - name: OCR reads German in the image
-        run: docker run --rm starkllm-backend:test tesseract --list-langs | grep -x deu
+      - name: OCR reads the app's languages in the image
+        run: |
+          langs=$(docker run --rm starkllm-backend:test tesseract --list-langs)
+          for l in eng deu fra spa ita tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
 
       - name: Tests
         if: matrix.network == 'online'

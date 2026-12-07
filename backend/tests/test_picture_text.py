@@ -104,7 +104,8 @@ def test_a_description_by_a_model_gives_no_dates_deadlines_or_card_facts(home):
     assert card["next"] is None and card["case"] is None
 
 
-def test_the_letter_still_waits_in_the_inbox_with_its_note_and_the_missing_language(home):
+def test_the_letter_still_waits_in_the_inbox_with_its_note_and_the_missing_language(home, monkeypatch):
+    monkeypatch.setattr(O.ocr_service, "status", _no_reading_language)  # a PC without a reading file for the script
     home.add("fa-letter.jpg", DESCRIPTION, type="image_description", locator="Image (Vision)", picture_script="Arabic")
     box = home.client.get(API + "inbox").json()
     card = box["documents"][0]
@@ -369,8 +370,9 @@ def test_the_hint_offers_the_languages_of_the_script_and_follows_the_settings():
     status = {"languages": ["deu", "eng"], "installed": ["deu", "eng"]}
     metas = [{"type": "ocr"}, {"picture_script": "Arabic"}]
     assert reading_hint(metas, status) == {"script": "Arabic", "languages": ["ara", "fas", "urd"], "state": "missing"}
+    # an installed reading file of the script is read with also when it is not chosen (ocr_service.script_languages)
     status["installed"].append("fas")
-    assert reading_hint(metas, status) == {"script": "Arabic", "languages": ["fas"], "state": "off"}
+    assert reading_hint(metas, status) == {"script": "Arabic", "languages": ["fas"], "state": "read_again"}
     status["languages"] = ["fas", "eng"]
     assert reading_hint(metas, status) == {"script": "Arabic", "languages": ["fas"], "state": "read_again"}
     assert reading_hint([{"picture_script": "Han"}], status)["languages"] == ["chi_sim", "chi_tra", "jpn"]
