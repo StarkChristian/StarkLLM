@@ -24,7 +24,9 @@ import threading
 import time
 from datetime import datetime
 
+from app.core import netguard
 from app.core.config import settings
+from app.services import picture_text
 
 logger = logging.getLogger(__name__)
 
@@ -194,7 +196,10 @@ def _chunks(rows):
             order = int(order)
         except (TypeError, ValueError):
             order = 0
-        out.append({"text": (text or "").strip(), "page": page, "order": order,
+        text = (text or "").strip()
+        if text and picture_text.read_by_model(meta):
+            text = f"{picture_text.MODEL_NOTE}\n{text}"
+        out.append({"text": text, "page": page, "order": order,
                     "section": str(meta.get("section") or "")})
     out.sort(key=lambda c: (c["page"] if c["page"] is not None else 0, c["order"]))
     return [c for c in out if c["text"]]
@@ -518,15 +523,9 @@ def _run():
 def _pdf_toc(path):
     from app.services import vault
     try:
-        try:
-            import pymupdf as fitz
-        except ImportError:
-            import fitz
-        with vault.plain_path(path) as readable:
-            doc = fitz.open(readable)
-            toc = [(t.strip(), page) for level, t, page in doc.get_toc(simple=True) if level == 1 and page >= 1 and t.strip()]
-            doc.close()
-        return toc
+        from app.services import pdf_reader
+        with vault.plain_path(path) as readable, pdf_reader.open(readable) as doc:
+            return [(t.strip(), page) for level, t, page in doc.outline() if level == 1 and page >= 1 and t.strip()]
     except Exception as e:
         logger.info(f"No table of contents for {os.path.basename(path)}: {e}")
         return None
@@ -545,6 +544,7 @@ def summarize_document(doc_id: int):
         if not doc or doc.status != "indexed" or not doc.filepath:
             return
         ws = db.query(models.Workspace).filter(models.Workspace.id == doc.workspace_id).first()
+        netguard.set_phone_request(bool(doc.by_phone))   # a document from a phone: only models on this PC (this thread's own context)
         user_id, workspace_id, filepath, name, file_type = ws.user_id, doc.workspace_id, doc.filepath, doc.filename, doc.file_type
     finally:
         db.close()

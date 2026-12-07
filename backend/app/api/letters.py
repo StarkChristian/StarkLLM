@@ -36,6 +36,8 @@ class DraftIn(BaseModel):
     document_id: int
     kind: str = Field(..., pattern="^(" + "|".join(reply_letters.KINDS) + ")$")
     ui_language: Optional[str] = Field(None, max_length=10)  # used when the letter's language is unclear
+    # the language the user chose for the reply; without it, the letter's
+    language: Optional[str] = Field(None, pattern="^(" + "|".join(reply_letters.LANGS) + ")$")
     use_model: bool = True
 
 
@@ -73,7 +75,7 @@ def _letter(db: Session, user_id: int, scope: str, document_id: int):
     items, pages_of = documents_with_pages(db, user_id)
     for item, pages in zip(items, pages_of):
         if item["scope"] == scope and item["id"] == document_id:
-            return item, pages, document_facts_cached(pages, item["filename"])
+            return item, pages, document_facts_cached(pages, item["filename"], item.get("day"))
     raise HTTPException(status_code=404, detail="Document not found")
 
 
@@ -93,7 +95,7 @@ def make_draft(body: DraftIn, db: Session = Depends(get_db), current_user: model
     model = (current_user.default_model or settings.DEFAULT_TEXT_MODEL) if body.use_model else None
     # a note to AI assistants or hidden text alone: careful mode (caution, no bank or mandate details, facts to check)
     result = reply_letters.draft(body.kind, facts, pages, profile_of(db, current_user.id), date.today().isoformat(),
-                                 ui_language=body.ui_language or "en", model=model,
+                                 ui_language=body.ui_language or "en", model=model, language=body.language,
                                  generate=llm_service.generate_chat if model else None, warnings=warnings)
     return {**result, "scope": item["scope"], "document_id": item["id"], "workspace_id": item.get("workspace_id"),
             "filename": item["filename"]}

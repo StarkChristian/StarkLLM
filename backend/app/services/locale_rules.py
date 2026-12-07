@@ -47,9 +47,41 @@ _DIGITS = str.maketrans({**{chr(0x06F0 + i): str(i) for i in range(10)}, **{chr(
                          "\u066c": ",", "\u066b": ".", "\u066a": "%", "：": ":", "／": "/"})
 
 
+# marks inside a number that are not on a Latin keyboard, one character for one:
+# "\uff11\uff12\uff0c\uff13\uff14\uff10" and "\uff11\uff0c\uff12\uff18\uff10\uff0e\uff15\uff10": full-width figures with full-width marks; between other figures the full-width
+# comma also parts two clauses ("\u51712\uff0c300\u5143"), so it counts only in "1\uff0c250\uff0c000" and "12\uff0c000"
+# "\u06f1\u06f2\u06f5\u060c\u06f0\u06f0\u06f0": the Arabic comma without a space; "\u06f1\u06f2\u06f5/\u06f0\u06f0\u06f0 \u062a\u0648\u0645\u0627\u0646" and "\u06f8\u06f4/\u06f2\u06f0 \u06cc\u0648\u0631\u0648": the Persian slash, only in front of a currency
+# A number a mark makes doubtful is not read (dates_service.NUMBER): no amount is better than a part of one.
+_MARKS = re.compile("[0-9\uff10-\uff19][\uff0c\uff0e\u060c/][0-9\uff10-\uff19]")
+_FULL_WIDTH_NUMBER = re.compile("(?<![0-9\uff10-\uff19])[\uff10-\uff19]{1,3}(?:\uff0c[\uff10-\uff19]{3})+(?:\uff0e[\uff10-\uff19]{1,2})?(?![0-9\uff10-\uff19])|"
+                                "(?<=[0-9\uff10-\uff19])\uff0e(?=[0-9\uff10-\uff19])")
+_MARK_GROUPS = re.compile("(?<![0-9])[0-9]{1,3}(?:\uff0c[0-9]{3}){2,}(?![0-9])|(?<![0-9])[0-9]{1,3}\uff0c000(?![0-9])|"
+                          "(?<![0-9])[0-9]{1,3}(?:\u060c[0-9]{3})+(?![0-9])")
+_PERSIAN_SLASH = re.compile("(?<![0-9/])[0-9]{1,3}(?:/[0-9]{3})+(?![0-9/])(?=[\\s\u200c]{0,2}(?:\u0631[\u06cc\u064a]\u0627\u0644|\u062a\u0648\u0645\u0627\u0646))")
+_PERSIAN_DECIMAL = re.compile("(?<![0-9/])[0-9]+/[0-9]{1,2}(?![0-9/])(?=[\\s\u200c]{0,2}(?:\u06cc\u0648\u0631\u0648|\u062f\u0644\u0627\u0631|\u067e\u0648\u0646\u062f|\u0645[\u06cc\u064a]\u0644[\u06cc\u064a]))")
+_ARABIC_RIAL = re.compile("(?<![\u0621-\u064a])\u0631\u064a\u0627\u0644(?![\u0621-\u064a])(?!\\s+(?:\u0633\u0639\u0648\u062f|\u0639\u0645\u0627\u0646|\u0642\u0637\u0631|\u064a\u0645\u0646))")
+_ONLY_PERSIAN = re.compile("[\u067e\u0686\u0698\u06af]")
+_ONLY_ARABIC = re.compile("[\u0629\u0649]|(?<![\u0621-\u064a])\u0627\u0644")
+
+
+def _written_in_persian(text: str) -> bool:
+    """Letters Arabic does not have outnumber what Persian does not have (a Saudi or Qatari rial is no Iranian one)."""
+    return len(_ONLY_PERSIAN.findall(text)) > max(1, len(_ONLY_ARABIC.findall(text)))
+
+
 def normalize_digits(text: Optional[str]) -> str:
     """The text with Latin digits ("\u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u0631\u06cc\u0627\u0644" -> "751,000 \u0631\u06cc\u0627\u0644", "１２月" -> "12月"), same length."""
-    return (text or "").translate(_DIGITS)
+    text = text or ""
+    if _MARKS.search(text):
+        text = _FULL_WIDTH_NUMBER.sub(lambda m: m.group(0).replace("\uff0c", ",").replace("\uff0e", "."), text)
+    text = text.translate(_DIGITS)
+    if _MARKS.search(text):
+        text = _MARK_GROUPS.sub(lambda m: re.sub("[\uff0c\u060c]", ",", m.group(0)), text)
+        text = _PERSIAN_SLASH.sub(lambda m: m.group(0).replace("/", ","), text)
+        text = _PERSIAN_DECIMAL.sub(lambda m: m.group(0).replace("/", "."), text)
+    if _ARABIC_RIAL.search(text) and _written_in_persian(text):
+        text = _ARABIC_RIAL.sub("\u0631\u06cc\u0627\u0644", text)  # "\u0631\u064a\u0627\u0644" with the Arabic yeh, as many PDFs write it
+    return text
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -234,9 +266,44 @@ MONTHS = _month_table()
 MONTH_PATTERN = _month_alternation(MONTH_NAMES.items())
 
 
+# The short names ("5 Dec 2026", "15. Dez. 2026", "le 5 déc. 2026"; also without accents). Kept apart from MONTHS: many
+# are words of some language ("set", "ara", "mar", "gen", "may"), so dates_service reads one only with a day beside it
+# and a year (or a word like "by") around it, and nothing else reads them. Arabic, Persian, Chinese and Japanese letters
+# have no short names.
+SHORT_MONTH_NAMES: Dict[str, Dict[str, int]] = {
+    "en": {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10,
+           "nov": 11, "dec": 12},
+    "de": {"jan": 1, "jän": 1, "feb": 2, "mär": 3, "mrz": 3, "apr": 4, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "sept": 9,
+           "okt": 10, "nov": 11, "dez": 12},
+    "fr": {"janv": 1, "jan": 1, "févr": 2, "fév": 2, "mar": 3, "avr": 4, "juil": 7, "sept": 9, "sep": 9, "oct": 10, "nov": 11,
+           "déc": 12},
+    "es": {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "sept": 9, "set": 9,
+           "oct": 10, "nov": 11, "dic": 12},
+    "it": {"gen": 1, "feb": 2, "mar": 3, "apr": 4, "mag": 5, "giu": 6, "lug": 7, "ago": 8, "set": 9, "sett": 9, "ott": 10,
+           "nov": 11, "dic": 12},
+    "tr": {"oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9, "eki": 10, "kas": 11,
+           "ara": 12},
+}
+SHORT_MONTHS = {spelling: number for names in SHORT_MONTH_NAMES.values() for name, number in names.items()
+                for spelling in (name, strip_accents(name))}
+# short names that are words of their own: never read in a date without a year
+_SHORT_WORDS = {"set", "ara", "ago", "gen", "eki", "kas", "tem", "nis", "mag", "oca", "may", "mar", "sett"}
+
+
+def _longest_first(names) -> str:
+    return "|".join(sorted(set(names), key=lambda n: (-len(n), n)))
+
+
+SHORT_MONTH_PATTERN = _longest_first(SHORT_MONTHS)
+SHORT_MONTH_PATTERN_EN = _longest_first(SHORT_MONTH_NAMES["en"])  # "Dec 5, 2026": the month first is English
+SHORT_MONTH_PATTERN_SAFE = _longest_first(n for n in SHORT_MONTHS if n not in _SHORT_WORDS)
+
+
 def month_number(name: str) -> Optional[int]:
     name = name.lower().rstrip(".")
-    return MONTHS.get(name) or MONTHS.get(strip_accents(name)) or MONTHS.get(_ar_key(name))
+    plain = strip_accents(name)
+    return (MONTHS.get(name) or MONTHS.get(plain) or MONTHS.get(_ar_key(name)) or SHORT_MONTHS.get(name)
+            or SHORT_MONTHS.get(plain))
 
 
 # The months of the Solar Hijri calendar (Persian letters: "\u06f2\u06f3 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"), apart from the Gregorian ones: a date with one of them
@@ -246,8 +313,22 @@ JALALI_MONTH_PATTERN = _month_alternation([(c, d["jalali_months"]) for c, d in D
 JALALI_MONTH_NAMES: List[str] = next((d["jalali_month_names"] for d in DATA.values() if d.get("jalali_month_names")), [])
 
 
+# "27 Aban 1405" in Latin letters; the words for month and year that may stand between the month's name and the year, and
+# the weekdays (0 is Monday)
+JALALI_MONTHS_LATIN = {name: number for d in DATA.values() for name, number in (d.get("jalali_months_latin") or {}).items()}
+JALALI_LATIN_PATTERN = "|".join(sorted(JALALI_MONTHS_LATIN, key=len, reverse=True)) or "(?!)"
+JALALI_MONTH_WORD = "|".join(loose(d["jalali_month_word"]) for d in DATA.values() if d.get("jalali_month_word")) or "(?!)"
+JALALI_YEAR_WORD = "|".join(loose(d["jalali_year_word"]) for d in DATA.values() if d.get("jalali_year_word")) or "(?!)"
+_JALALI_WEEKDAYS = {_ar_key(name): number for d in DATA.values() for name, number in (d.get("jalali_weekdays") or {}).items()}
+JALALI_WEEKDAY_PATTERN = _month_alternation([(c, d["jalali_weekdays"]) for c, d in DATA.items() if d.get("jalali_weekdays")]) or "(?!)"
+
+
 def jalali_month_number(name: str) -> Optional[int]:
-    return JALALI_MONTHS.get(_ar_key(name))
+    return JALALI_MONTHS.get(_ar_key(name)) or JALALI_MONTHS_LATIN.get(name.lower())
+
+
+def jalali_weekday(name: str) -> Optional[int]:
+    return _JALALI_WEEKDAYS.get(_ar_key(name))
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -348,7 +429,11 @@ CURRENCY_WORDS = {
     "NZD": r"NZD|NZ ?\$", "SEK": r"SEK", "NOK": r"NOK", "DKK": r"DKK", "PLN": r"PLN|zł", "CZK": r"CZK|Kč",
     "HUF": r"HUF", "INR": r"INR|₹|Rs\.?", "CNY": r"CNY|RMB", "BRL": r"BRL|R\$", "MXN": r"MXN",
     "AED": r"AED", "SAR": r"SAR", "IRR": r"IRR",
+    "KWD": r"KWD", "BHD": r"BHD", "OMR": r"OMR", "JOD": r"JOD", "TND": r"TND", "LYD": r"LYD",
 }
+# these count in thousandths: "KWD 12.500" is twelve and a half dinars (dates_service.parse_number). The Iraqi dinar has
+# thousandths on paper only (its prices are whole thousands), so it is not here.
+THREE_DECIMALS = ("KWD", "BHD", "OMR", "JOD", "TND", "LYD")
 for _code, _d in DATA.items():  # "\u062f\u0631\u0647\u0645" (AED), "\u0631\u06cc\u0627\u0644" (IRR), "元" (CNY), "円" (JPY): as written, never loose()
     for _iso, _words in (_d.get("currency") or {}).items():
         _words = "|".join(w.lstrip("~") for w in _words.split("|"))
@@ -400,18 +485,101 @@ RULES: Dict[str, Dict[str, str]] = {
         "en": r"by|until|no later than|before|due on|due",
         "fr": rf"avant le|avant|au plus tard le|au plus tard|jusqu{_A}au|jusqu{_A}à|d{_A}ici le|le plus tard le",
         "es": r"antes del|antes de|hasta el|hasta|a más tardar el|a más tardar|como máximo el|vence el|vencimiento",
-        "it": r"entro il|entro e non oltre il|entro|non oltre il|fino al|sino al|scadenza",
+        "it": r"entro il|entro e non oltre il|entro e non oltre|entro|non oltre il|fino al|sino al|scadenza|prima del|prima dell['’]",
         "tr": r"son [öo]deme tarihi|son tarih|en geç",
     },
     # after a date (Turkish writes the word behind it): "15.12.2026 tarihine kadar"
-    "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?(?:e|a) kadar|e kadar|a kadar|tarihine dek"},
+    "by_date_after": {"tr": rf"tarihine kadar|tarihinde|{_A}?y?(?:e|a) kadar|e kadar|a kadar|tarihine dek|gün(?:ü|üne) (?:mesai bitimine )?kadar"},
     "appointment": {
         "de": r"termin\w*|einladung|eingeladen|kommen sie|erscheinen|vorsprache|vorstellungsgespräch|sprechstunde",
-        "en": r"appointment|interview|meeting|please come|attend",
+        "en": r"appointment|interview|meeting|please come|attend|(?:is|are) booked|booked (?:in )?for|scheduled for",
         "fr": rf"rendez-vous|convocation|convoqué\w*|entretien|veuillez vous présenter|audience|consultation",
         "es": r"cita|citación|entrevista|reunión|comparecer|presentarse|consulta",
         "it": r"appuntamento|convocazione|colloquio|visita|presentarsi|udienza",
         "tr": r"randevu\w*|görüşme\w*|davet\w*|mülakat|duruşma\w*|muayene",
+    },
+    # an appointment is set for the reader: "wir haben Ihre Untersuchung für ... eingetragen", "the chimney sweep comes on ..."
+    # (with a day and a time, dates_service._set_for); set_your: the reader is named, comes_on: somebody comes
+    "set_for": {
+        "en": r"booked|reserved|scheduled|arranged|entered|appointed|planned|set (?:up )?for",
+        "de": r"eingetragen|vorgemerkt|gebucht|reserviert|vereinbart|festgelegt|eingeplant|vorgesehen|geplant|angesetzt",
+        "fr": r"réservé\w*|fixé\w*|prévu\w*|programmé\w*|inscrit\w*|planifié\w*",
+        "es": r"reservado|reservada|concertad[oa]|programad[oa]|fijad[oa]|asignad[oa]|previst[oa]",
+        "it": r"fissat[oa]|prenotat[oa]|programmat[oa]|previst[oa]|riservat[oa]|registrat[oa]",
+        "tr": r"kayded\w*|ayarla\w*|planlan\w*|ayr[ıi]l\w*|rezerve\w*|belirlen\w*",
+    },
+    "set_your": {
+        "en": r"you|your", "de": r"ihre\w?|ihr|sie|ihnen", "fr": r"vous|votre|vos", "es": r"su|sus|usted|le|les",
+        "it": r"suo|sua|suoi|lei|le|vi|vostr\w", "tr": r"\w+(?:n[ıiuü]z|n[ıiuü]z[ıiuü]n?)|siz\w*",
+    },
+    "comes_on": {
+        "en": r"comes?|will (?:come|visit|call|be with you)|visits you", "de": r"kommt|kommen|besucht|besuchen",
+        "fr": r"passe|passera|viendra|vient", "es": r"pasará|vendrá|viene|acudirá", "it": r"passerà|verrà|viene",
+        "tr": r"gel(?:ecek|ir|mesi)\w*|uğrayacak\w*",
+    },
+    # an appointment does not take place (dates_service._called_off_days; never "can be cancelled until ..."). off_first: the
+    # words stand in front of what is cancelled; off_around: around it; moved: another day is named, old_day and new_day are
+    # the words in front of the two (old_after, new_after: behind them); off_not and off_if: negated, conditional
+    "called_off": {
+        "en": r"(?:is|are|was|were|has been|have been|had to be) (?:\w+ )?(?:cancelled|canceled|called off)|will not take place|cannot take place",
+        "de": r"(?:ist|sind|wurde|wurden|wird|werden musste) (?:(?!am |auf )\S+ ){0,5}?abgesagt(?! werden)|fällt (?:(?!am |auf )\S+ ){0,4}?aus|"
+              r"entfällt|findet nicht statt|kann (?:\w+ ){0,2}nicht stattfinden|(?:muss|müssen|musste) (?:\w+ ){0,2}(?:entfallen|ausfallen)",
+        "fr": r"(?:n['’])?(?:est|sont|a été|ont été) (?:pas )?annulé\w*|n['’]aura pas lieu",
+        "es": r"(?:ha|han) sido (?:cancel|anul)ad\w+|queda\w* (?:cancel|anul)ad\w+|está (?:cancel|anul)ad\w+|no tendrá lugar",
+        "it": r"(?:è|sono|è stat[oa]|sono stat[ie]) annullat\w|non avrà luogo", "tr": r"iptal edil(?:miştir|mıştır|di|miş)",
+    },
+    "off_first": {
+        "en": r"(?:must|have to|had to|have) (?:unfortunately )?cancel(?:led)?|cancellation of", "fr": r"(?:devons|avons dû) annuler|annulation d[eu]",
+        "es": r"(?:debemos|tenemos que|hemos tenido que) cancelar|se cancela", "it": r"(?:dobbiamo|abbiamo dovuto) annullare|si annulla",
+        "de": r"absage (?:ihres|des) termins?",
+    },
+    "off_around": {"de": r"(?:müssen|mussten) (?:(?!bis ).){0,120}? absagen"},
+    "off_not": {
+        "en": r"not|never|no longer|neither|none", "de": r"nicht|nie|niemals|keineswegs|weder|keiner\w*", "fr": r"pas|n['’]|jamais|aucun\w*",
+        "es": r"no|nunca|jamás|ningun\w*", "it": r"non|mai|nessun\w*", "tr": r"değil|hiç",
+    },
+    "off_if": {
+        "en": r"if|unless|whether|in case|should", "de": r"wenn|falls|sofern|ob|sollte\w*", "fr": r"si|s['’]il", "es": r"si", "it": r"se|qualora",
+        "tr": r"eğer",
+    },
+    "moved": {
+        "en": r"moved|rescheduled|postponed|brought forward", "de": r"verschoben|verlegt|vorgezogen", "fr": r"reporté\w*|déplacé\w*|avancé\w*",
+        "es": r"aplazad\w+|trasladad\w+|pospuest\w+|adelantad\w+", "it": r"rinviat\w|spostat\w|anticipat\w", "tr": r"ertelen\w*|alınmıştır",
+    },
+    "old_day": {
+        "en": r"from|instead of|rather than|previously(?: on)?|formerly|originally(?: on| planned for)?|old date:?",
+        "de": r"vom|von|statt(?: am| des)?|anstelle (?:des|vom)|bisher(?: am)?|ursprünglich(?: am)?|früher",
+        "fr": r"du|au lieu du|initialement(?: le)?|précédemment(?: le)?", "es": r"del|en lugar del|en vez del|anteriormente(?: el)?",
+        "it": r"dal|del|invece del|anziché il|precedentemente(?: il)?", "tr": r"eski tarih|yerine",
+    },
+    "new_day": {
+        "en": r"to|new(?: date| appointment)?(?: is)?(?: on)?:?", "de": r"auf(?: den)?|neuer termin(?: ist)?(?: am)?:?|neu(?: am)?:?", "fr": r"au|nouveau(?: rendez-vous)?(?: est)?(?: le)?",
+        "es": r"al|nueva (?:cita|fecha)(?: es)?(?: el)?", "it": r"al|all['’]|a|nuov[oa] (?:appuntamento|data)(?: è)?(?: il| l['’])?", "tr": r"yeni (?:tarih|randevunuz)",
+    },
+    "old_after": {"tr": r"['’]?(?:d[ae]n|t[ae]n)"},
+    "new_after": {"tr": r"['’]?y?[ae](?!\w)|tarihine"},
+    # the words of a name that is an organisation's ("Fernley Residents Association", "Hausgemeinschaft Lindenallee")
+    "organisation": {
+        "en": r"association|society|club|council|school|college|university|practice|surgery|clinic|hospital|housing|trust|office|"
+              r"department|committee|library|church|foundation|agency|opticians?|dentists?|pharmacy|insurance|bank",
+        "de": r"\w*verein|\w*gemeinschaft|\w*gesellschaft|\w*genossenschaft|\w*verband|\w*amt|\w*praxis|\w*klinik|\w*schule|kita|"
+              r"kindergarten|\w*verwaltung|\w*werke|\w*stiftung|\w*gemeinde|\w*bibliothek|\w*versicherung|\w*bank|\w*zentrum|\w*beirat",
+        "fr": r"association|syndicat|copropriété|cabinet|clinique|école|mairie|société|comité|agence|assurances?|banque|optique",
+        "es": r"asociación|comunidad|clínica|colegio|escuela|ayuntamiento|sociedad|comité|agencia|óptica|seguros|banco",
+        "it": r"associazione|condominio|studio|clinica|scuola|comune|società|comitato|agenzia|ottica|assicurazioni|banca",
+        "tr": r"derne[kğ]\w*|yönetim\w*|klini[kğ]\w*|okulu|belediye\w*|müdürlü[kğ]\w*|sigorta|banka\w*|optik|apartman\w*",
+    },
+    # the salutation, or the start of a subject line, under the date of a letter
+    "salutation": {
+        "en": r"dear|hello|to whom it may concern|subject:|re:|notice:",
+        "de": r"sehr geehrte\w?|liebe[rs]?|guten tag|hallo|werte[rs]?|betreff:?|betr\.:?|aushang:?|mitteilung:?",
+        "fr": r"madame|monsieur|mesdames|messieurs|chers?|chères?|bonjour|objet ?:", "es": r"estimad\w+|querid\w+|apreciad\w+|señor\w*|asunto:",
+        "it": r"gentil[ei]|egregi\w?|spett\w*|car[oaie]|buongiorno|oggetto:", "tr": r"sayın|değerli|merhaba|konu:",
+    },
+    # in front of the name of the person a letter goes to
+    "addressee": {
+        "en": r"mr|mrs|ms|miss|dr", "de": r"frau|herrn?|familie|an", "fr": r"m\.|mme|mlle|madame|monsieur", "es": r"sra?\.?|señora?|don|doña",
+        "it": r"sig\.?(?:ra)?|signora?|gentile", "tr": r"sayın",
     },
     # the label of the date of a letter: "Datum: 03.11.2026" (never a deadline)
     "letter_date_label": {
@@ -443,12 +611,13 @@ RULES: Dict[str, Dict[str, str]] = {
     },
     # an amount that was replaced: "statt bisher 4,90 EUR"
     "old_amount": {
-        "de": r"bisher|vorher|statt|anstatt|alt|ehemals",
-        "en": r"previously|instead of|was|formerly|previous|old",
-        "fr": r"précédemment|auparavant|au lieu de|ancien|anciennement",
-        "es": r"antes|anteriormente|anterior|en lugar de|en vez de",
-        "it": r"prima|precedentemente|precedente|anziché|invece di",
-        "tr": r"eskiden|önceki|eski|yerine",
+        "de": r"bisher\w*|vorher|statt|anstatt|alt|ehemals|vorjahr\w*|letztes jahr",
+        "en": r"previously|instead of|was|formerly|(?:previous|prior|last|old)(?: (?:year|month|period|price|premium|rent|fee|rate|amount))?(?:['’]s)?"
+              r"(?: (?:premium|price|rent|fee|rate|amount|bill|charge))?",
+        "fr": rf"précédemment|auparavant|au lieu de|ancien|anciennement|l{_A}an dernier|l{_A}année dernière|année précédente|l{_A}an passé",
+        "es": r"antes|anteriormente|anterior|en lugar de|en vez de|(?:el )?año (?:pasado|anterior)",
+        "it": r"prima|precedentemente|precedente|anziché|invece di|anno (?:scorso|passato|precedente)",
+        "tr": r"eskiden|önceki(?: yıl| dönem)?|eski|yerine|geçen (?:yıl|sene)",
     },
     # the label of the sum to pay: "Total due £63.40", "Gesamtbetrag: 84,20 EUR", "Montant à payer : 112,30 EUR". A
     # subtotal is none ("Subtotal", "Zwischensumme", "sous-total", "subtotale", "ara toplam"): the label has to stand as
@@ -509,8 +678,8 @@ RULES: Dict[str, Dict[str, str]] = {
     # entro", "recurso hasta", "itiraz". Its date is a deadline to act, never the day an amount is due (§49: a tax of
     # £3,391.70 was paired with the appeal date). dates_service gives such a date the kind "objection" and no amount.
     "objection": {
-        "en": r"appeal\w*|objection|object to|dispute (?:this|the) (?:decision|notice|assessment|calculation)",
-        "de": r"einspruch\w*|widerspruch\w*|widersprechen|rechtsbehelf\w*|klage erheben",
+        "en": r"appeal\w*|objections?|object to|(?:dispute|contest|challenge) (?:this|the|your) (?:decision|notice|assessment|calculation|bill|invoice|charge|statement)",
+        "de": r"einspruch\w*|widerspruch\w*|widersprechen|rechtsbehelf\w*|klage erheben|einwänd\w*|einwend\w*|anfecht\w*",
         "fr": r"contest\w*|réclamation|recours|opposition",
         "es": r"recurso|recurrir|alegaciones|impugna\w*",
         "it": r"ricors\w*|impugna\w*|opposizione|autotutela",
@@ -525,6 +694,15 @@ RULES: Dict[str, Dict[str, str]] = {
         "es": r"no desea renovar|oponerse a la prórroga|preaviso|rescind\w*|dar de baja|darse de baja",
         "it": r"disdett\w*|non desidera rinnovare|recesso|recedere|preavviso",
         "tr": r"yenilemek istemiyorsan\w*|fesih\w*|iptal\w*",
+    },
+    # asking for an answer, a consent, a meter reading or a paper by a date: the amount in the sentence before is not due then
+    "asks_answer": {
+        "en": r"(?:written )?consent|meter readings?|let us know|tell us|inform us|reply|respond|return (?:the|this) (?:form|signed)|confirm",
+        "de": r"zustimmung|zustimmen|zählerst(?:and|ände)|mitteilen|teilen sie uns|rückmeldung|antworten|bestätigen|zurücksenden|ein(?:zu)?reichen",
+        "fr": r"accord écrit|consentement|relevé (?:de|du) compteur|index|informer|répondre|confirmer|retourner",
+        "es": r"consentimiento|conformidad|lectura del contador|inform\w*|comunic\w*|responder|confirmar|devolver",
+        "it": r"consenso|lettura del contatore|comunicar\w*|informar\w*|rispondere|confermare|restituire",
+        "tr": r"onay\w*|sayaç (?:değeri|okuma)\w*|bildir\w*|yanıt\w*|cevap\w*",
     },
     # the verbs of paying: a sentence with one asks for money, whatever else it says
     "pay_verb": {
@@ -556,6 +734,80 @@ RULES: Dict[str, Dict[str, str]] = {
         "es": r"rectificativa|rectificada|corregida|sustituye|reemplaza",
         "it": r"rettificativa|rettifica|corretta|sostituisce|annulla e sostituisce|sostituisce e annulla",
         "tr": r"düzeltme|düzeltilmiş|düzeltilen|yerine geçer\w*|yerine geçmektedir",
+    },
+    # A bill is replaced (services/corrections.py). Only the verb together with a bill counts: "ersetzt die Rechnung", not
+    # "ersetzt die Zahlungsfrist der Rechnung" or "ersetzen Ihnen die Gebühr zur Rechnung". The number follows ...
+    "replaces_bill": {
+        "de": r"ersetz(?:t|en) (?:(?:die|das|den|der|unsere[nrs]?|ihre[nrs]?|diese[nrs]?|bisherige[nrs]?|vorherige[nrs]?|"
+              r"frühere[nrs]?|alte[nrs]?|fehlerhafte[nrs]?|falsche[nrs]?|ursprüngliche[nrs]?|vorangegangene[nrs]?|"
+              r"vorläufige[nrs]?) ){0,3}\w*(?:rechnung|bescheid)",
+        "en": r"(?:replac(?:es|ing)|supersed(?:es|ing)) (?:(?:the|our|your|any|all|previous|earlier|original|incorrect|old|last|"
+              r"prior|former) ){0,3}(?:\w+ )?(?:bill|invoice|statement)|"
+              r"(?:please )?(?:disregard|do not pay) (?:(?:the|our|your|previous|earlier|original|incorrect|old|last) ){0,3}"
+              r"(?:bill|invoice|statement)",
+        "fr": r"annule et remplace (?:le )?n°|(?:annule(?: et remplace)?|remplace) (?:(?:la|le|les|notre|votre|précédente?|ancienne) ){0,3}(?:facture|relevé)",
+        "es": r"(?:(?:anula y )?(?:sustituye|reemplaza)) (?:a )?(?:(?:la|el|nuestra|su|anterior) ){0,3}(?:factura|recibo)",
+        "it": r"(?:(?:annulla e )?sostituisce(?: e annulla)?) (?:(?:la|il|nostra|vostra|precedente) ){0,3}(?:fattura|bolletta)",
+    },
+    # ... or stands in front of the verb: "Die Rechnung 4711 wird durch diese Rechnung ersetzt", "4711 numaralı faturanın
+    # yerine geçer". (?P<bill>...) is the place where it stands.
+    "bill_replaced": {
+        "de": r"\w*(?:rechnung|bescheid)\b(?P<bill>(?:[^.!?]|\.(?=\S)|(?<=nr)\.)"
+              r"{1,90}?)(?:wird|wurde|ist) (?:hiermit )?(?:storniert und (?:hiermit )?)?durch (?:(?:diese|dieses|die|das|beiliegende|vorliegende|"
+              r"neue|berichtigte|korrigierte|anliegende)[nrs]? ){0,3}\w*(?:rechnung|bescheid|korrektur|schreiben)(?: [\w./-]+){0,6} ersetzt",
+        "en": r"(?:bill|invoice|statement)\b(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)(?:is|was|has been) (?:hereby |now )?"
+              r"(?:cancelled and )?(?:replaced|superseded) by (?:this|the (?:enclosed|attached|new|following)|a new|our new)",
+        "fr": r"(?:facture|relevé)\b(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)(?:est|a été) (?:annulée? et )?remplacée? par "
+              r"(?:la|le|cette|ce|une)",
+        "es": r"(?:factura|recibo)\b(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)(?:queda|es|ha sido) (?:anulad[ao] y )?"
+              r"(?:sustituid[ao]|reemplazad[ao]) por (?:la|el|esta|este)|hemos anulado la factura (?P<bill2>[^.!?]{1,60}?)"
+              r" y emitido la presente en su lugar",
+        "it": r"(?:fattura|bolletta)\b(?P<bill>(?:[^.!?]|\.(?=\S)|(?<=\bn)\.){1,90}?)(?:è|viene|è stata) "
+              r"(?:annullata (?:[^.!?]{1,60} )?e )?sostituita (?:dalla|da)",
+        "tr": r"(?P<bill>(?:[^.!?]|\.(?=\S)){1,90}?)fatura\w* (?:yerine geç(?:er|mektedir|miştir)|iptal edil\w+ "
+              r"(?:\w+ )?yerine)",
+    },
+    # the letter calls itself a corrected bill
+    "corrected_bill": {
+        "de": r"(?:korrigierte|berichtigte) \w*(?:rechnung|bescheid)|rechnungskorrektur|korrekturrechnung|"
+              r"\w*rechnung \(?korrigiert|korrektur (?:der|zur|ihrer|unserer) \w*rechnung",
+        "en": r"(?:corrected|amended|revised) (?:bill|invoice|statement)|"
+              r"correction (?:of|to) (?:(?:the|your|our) )?(?:bill|invoice|statement)",
+        "fr": r"facture (?:rectificative|rectifiée|corrigée)|(?:correction|rectification) de (?:la|notre|votre) facture",
+        "es": r"factura (?:rectificativa|rectificada|corregida)",
+        "it": r"(?:bolletta|fattura) (?:rettificativa|rettificata|corretta)",
+        "tr": r"düzeltme faturas[ıi]|düzeltilmiş fatura",
+    },
+    # what a corrected bill says about the old one in a further sentence: "Please disregard invoice 4711"
+    "disregard_bill": {
+        "de": r"gegenstandslos|ungültig|storniert|nicht mehr gültig|betrachten|ignorieren",
+        "en": r"disregard|ignore|cancelled|void|no longer valid|do not pay",
+        "fr": r"annulée?|ne tenez pas compte|sans objet", "es": r"anulada|no tenga en cuenta|sin efecto",
+        "it": r"annullata|non tenga conto|non è più valida", "tr": r"iptal|geçersiz|dikkate almayın",
+    },
+    # a "not" in front of, or behind, the words above (languages of locale_data)
+    "not_before": {},
+    "not_behind": {},
+    # a bill the letter names only to say that nothing changes about it
+    "bill_not_meant": {
+        "de": r"nicht betroffen|nicht berührt|bleibt davon unberührt|bleibt wie angegeben", "en": r"not affected|unaffected",
+        "fr": r"pas concernée?|n'est pas affectée?", "es": r"no (?:se ve|está|queda) afectad[ao]", "it": r"non è interessata|resta invariata",
+        "tr": r"etkilenmez|etkilenmemiştir",
+    },
+    # the old bill stays due all the same: a part is credited, it is paid in instalments, or the letter says so
+    "bill_stays_due": {
+        "de": r"teilgutschrift|teilweise gutgeschrieben|teilkorrektur|ratenplan|ratenzahlung\w*|ratenvereinbarung|"
+              r"(?:rechnung|rechnungsbetrag|betrag|forderung)\b[^.]{0,60}?\b(?:bleibt|bleiben|ist weiter(?:hin)?|sind weiter(?:hin)?)\b"
+              r"[^.]{0,40}?(?:bestehen|gültig|fällig|unverändert|zu (?:be)?zahlen)|weiter(?:hin)? zu (?:be)?zahlen",
+        "en": r"partial(?:ly)? credit\w*|part credit|instal?lment plan|(?:paid|payment|pay) (?:in|by) instal?lments|payment plan|"
+              r"(?:invoice|bill|amount)\b[^.]{0,60}?\b(?:remains?|stays?|is still)\b[^.]{0,30}?(?:due|payable|valid|unchanged|unpaid|to be paid)",
+        "fr": r"avoir partiel|correction partielle|échéancier|paiement échelonné|"
+              r"(?:facture|montant|solde)\b[^.]{0,60}?\breste\b[^.]{0,30}?(?:due?|à payer|valable|inchangée?|exigible)",
+        "es": r"abono parcial|plan de pagos|pago a plazos|(?:factura|importe)\b[^.]{0,60}?\b(?:sigue|permanece)\b[^.]{0,30}?"
+              r"(?:pendiente|válid[ao]|sin cambios)",
+        "it": r"nota di credito parziale|rettifica parziale|rateizzazione|piano di pagamento|"
+              r"(?:fattura|bolletta|importo)\b[^.]{0,60}?\b(?:resta|rimane)\b[^.]{0,30}?(?:dovut[ao]|valid[ao]|invariat[ao])",
+        "tr": r"kısmi iade|taksitlendirme|taksit planı|(?:fatura|tutar)\w*[^.]{0,40}?(?:değişmedi|geçerliliğini korur|aynen geçerlidir)",
     },
     # the label of the customer or account number: the same on every letter of one sender to one customer
     "customer_number_label": {
@@ -820,6 +1072,10 @@ ADDRESS_LINE = "|".join(_frag(c, d["address_line"]) for c, d in DATA.items() if 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Signs of a scam (document_checks). Fragments are for all languages together.
+# "with" and "by" in front of what one pays with (SCAM["pay_with"])
+_PREP = (r"(?<!\w)(?:mit|mithilfe (?:von|der)|in form von|per|in|via|über|durch|mittels|with|by|by means of|in the form of|using|through|"
+         r"avec|par|en|au moyen d(?:e|['’])|à l['’]aide d(?:e|['’])|sous forme d(?:e|['’])|con|por|por medio de|en forma de|mediante|"
+         r"tramite|per mezzo di|sotto forma di|attraverso|a través de)(?:(?!\w)|(?<=['’]))")
 SCAM = {
     "authority": {
         # (country of the authority, words)
@@ -840,10 +1096,144 @@ SCAM = {
         "US": r"\birs\b|internal revenue service|social security administration|(?-i:(?<![.\w])SSA(?![.\w]))|\bdmv\b|\bfbi\b|\bmedicare\b|"
               r"u\.?s\.? marshals|\bfbi\b|department of justice|u\.?s\.? customs",
     },
-    "voucher": r"paysafecard\w*|gutschein\w*|guthabenkarte\w*|google[- ]play[- ]karte\w*|itunes|apple[- ]gift|steam[- ]karte\w*|"
-               r"amazon[- ]gutschein\w*|bitcoin\w*|krypto\w*|crypto\w*|western union|moneygram|gift ?cards?|"
-               r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buono regalo|carta regalo|ricarica postepay|"
-               r"hediye (?:kartı|çeki)|zelle|venmo|cash ?app|wire transfer",
+    "voucher": r"paysafe\w*|paysafe[- ]kart\w*|gutschein\w*|guthabenkarte\w*|google[- ]play[- ]karte\w*|itunes|apple[- ]gift|steam[- ]karte\w*|"
+               r"amazon[- ]gutschein\w*|bitcoins?|krypto(?:währung\w*|geld)?|crypto(?:currenc\w+|monnaies?|monedas?)?|criptomonedas?|"
+               r"criptovalut[ae]|kripto(?: para\w*)?|western union|moneygram|gift ?cards?|gift vouchers?|geschenkkarte\w*|"
+               r"google[- ]play[- ](?:gutschein|card)\w*|prepaid (?:gift )?(?:cards?|vouchers?)|"
+               r"(?:steam|apple|amazon|xbox|playstation)[- ](?:cards?|vouchers?|gift|geschenk|gutschein|kart)\w*|razer gold|"
+               r"(?:cart(?:es?|a)|tarjetas?) (?:de )?(?:steam|google play|itunes|apple|amazon|xbox)|"
+               r"cartes? cadeaux?|transcash|neosurf|tarjetas? (?:de )?regalo|buon[oi] regalo|cart[ae] regalo|ricarica postepay|"
+               r"hediye (?:kart|çek)\w*|zelle|venmo|cash ?app|wire transfer",
+    # What one pays WITH (document_checks._voucher_asked): a voucher somewhere in a letter that also names a payment is
+    # no demand ("Als Dank erhalten Sie einen Gutschein. Bitte zahlen Sie 84,20 EUR"). In pay_with, <V> is a voucher, gift
+    # card, crypto or wire service of "voucher", <P> a word of "paying", <G> a short gap in front of the voucher and <F> a
+    # longer one; neither gap may hold a word of "giving" (you get a voucher), <G> none of "with_not" (for, from, your own).
+    "paying": r"(?:bezahlt|gezahlt|überwiesen|beglichen|entrichtet) werden|être (?:payé|réglé|versé)\w*|ser pagad\w+|pagarse|"
+              r"van?(?:no)? pagat\w|essere pagat\w|zurückzahlen|nachzahlen|einzahlen|bezahle?|zahl (?:die|das|den|bitte)|überweise?|leisten|tilgen|ausgleichen|gleichen|begleiche|zahlst|bezahlst|"
+              r"be (?:settled|cleared|remitted)|(?:abonar|liquidar|saldar)se|essere (?:versat|saldat)\w|"
+              r"repay|remit|remitted|clear|pagando|salde|saldar|saldi|liquid(?:e|ar|i|are)|cancelar|effettu(?:i|are)|corrispondere|paga|"
+              r"pagas|pagarmi|pagarme|acquitter|acquittez|soldez|solder|paie|payes?|zahlen|zahlbar|zahle|zahlung\w*|bezahlen|bezahlung|überweisen|überweisung|überwiesen|begleichen|entrichten|"
+              r"pay|payable|paying|payments?|be paid|settle|transfer|"
+              r"payer|payez|payables?|paiements?|régler|réglez|règlement|verser|versez|"
+              r"pagar|pague\w*|pagader\w+|pagos?|abonar|abone|"
+              r"pagare|paghi|pagate|pagabil\w|pagament[oi]|versare|versi|saldare|"
+              r"öde(?:yin|yiniz|me\w*|nmeli\w*|necek\w*|(?!\w)|yebilirsiniz|yebilir misin|yerek|rseniz|r misin|sene)|kapat(?:ın|ınız|man\w*)",
+    "pay_with": r"(?:<P>)<F>PREP<G>(?:<V>)|PREP<G>(?:<V>)<F>(?:<P>)|(?:<P>)<G>\d[\d.,]*\s*(?:<V>)|"
+                r"(?:<V>)[’']?\w{0,5}\s+(?:ile(?! birlikte)|aracılığıyla|kullanarak|yoluyla|üzerinden|olarak)(?!\w)<F>(?:<P>)|"
+                r"(?:<P>)<F>(?:<V>)[’']?\w{0,5}\s+(?:ile(?! birlikte)|aracılığıyla|yoluyla|üzerinden|olarak)(?!\w)|"
+                r"(?:hediye (?:kartlarıyla|kartıyla|çekiyle)|kripto parayla|bitcoin[’']?le)(?!\w)<F>(?:<P>)".replace("PREP", _PREP),
+    "giving": r"erhalten|erhältlich|bekommen|gewinnen|verschenken|sparen|schenken|geschenkt|dank|"
+              r"get|receive|earn|win|include|free|thank|save|"
+              r"recevez|recevoir|obtenez|gagnez|offert\w*|offrons|remerci\w*|"
+              r"recib\w+|obten\w+|gane|gana|regalamos|agradec\w*|"
+              r"riceve\w*|ricevi|otten\w+|vinc\w+|omaggio|ringrazi\w*|"
+              r"kazan\w*|hediye ed\w*|teşekkür\w*|alacaksınız",
+    "with_not": r"für|aus|auf|höhe|ohne|statt|anstatt|for|from|on|of|without|instead|pour|sans|sur|para|sin|sobre|per i|senza|su|"
+                r"(?:und|and|et|y|e|ve) (?:ihr\w*|your|votre|su|sus|il suo|sie|you|vous|wir|we|nous)|wir|we|nous|lastschrift\w*|"
+                r"debit|prélèvement|domiciliación|addebito",
+    # the ways of paying a letter lists before the vouchers ("zahlen Sie auf einem der folgenden Wege: ...")
+    "pay_ways": r"(?:folgenden|diesen) weg\w*|following (?:ways|methods|options)|one of these ways|modalités suivantes|"
+                r"moyens suivants|(?:estas|siguientes) formas|formas siguientes|seguenti modi|seguenti modalità|yollardan biri\w*|"
+                r"yöntemlerden biri\w*",
+    # the codes of cards are to be sent, whoever to (with a purchase and a payment beside it)
+    "code_send": r"(?:code|pin)\w*.{0,40}?(?:senden|schicken|mitteilen|durchgeben)(?! wir| ihnen)|"
+                 r"(?<!we )(?<!will )send (?!you\b).{0,20}?codes?|(?:communiquez|envoyez|transmettez) .{0,20}?codes?|"
+                 r"env[ií](?:en?|ar|ando) .{0,15}?c[óo]digos?|invi(?:i|ando|are|ate) .{0,15}?codic[ei]|"
+                 r"kod\w*.{0,30}?(?:gönderin|gönderiniz|iletin|iletiniz)",
+    # The reader's own gift card in the sender's own shop, or this voucher of an offer, is no demand
+    # (document_checks._own_card). gift_own: "your gift card" (<V> is a word of "voucher"); gift_ours: "at our checkout", "in
+    # the basket"; gift_may: "you can"; gift_less: "with this voucher you pay less". Never with one of gift_debt in the sentence, with cards to buy, a threat or a demand for codes.
+    "gift_own": r"(?:ihr(?:e|em|en|er)?|deine\w?|your|votre|vos|su|sus|suo|sua|suoi|sue) <V>|"
+                r"hediye (?:kartınız|kartlarınız|çekiniz|çekleriniz)\w*",
+    "gift_ours": r"unsere\w? (?:geschenk|gutschein)\w*|our gift ?cards?|nos cartes|nuestras? tarjetas?|nostr[ae] cart[ae]|"
+                 r"unsere\w? (?:\w+ )?(?:shop\w*|onlineshop\w*|filialen?|kassen?|läden|laden|restaurant)|warenkorb|"
+                 r"our (?:own |online )?(?:shops?|stores?|checkout|website|restaurant)|basket|"
+                 r"(?:notre|nos) (?:boutiques?|magasins?|caisses?|site)|panier|nuestras? (?:tiendas?|cajas?|web)|cesta|carrito|"
+                 r"(?:nostr[oaie]) (?:negozi[o]?|cassa|casse|sito)|carrello|mağazamız\w*|mağazalarımız\w*|kasamız\w*|sepet\w*",
+    "gift_may": r"können|kannst|can|may|pouvez|pouvoir|puede|pueden|può|possono|\w+(?:ebilir|abilir)(?:siniz|sin)?",
+    # A request between persons ("Mama, mein Handy ist kaputt ... Kannst du Paysafecards holen und damit meine Rechnung
+    # bezahlen?"): gift_ask, gift_get (get cards), and gift_with (with them) or gift_bill (my bill, my rent).
+    "gift_ask": r"(?:kannst|könntest|würdest|magst) du|bitte (?:hol|kauf|besorg)\w*|(?:hol|kauf|besorg)e? mir|"
+                r"(?:can|could|would|will) you|i need you to|please (?:get|buy|pick up|grab)|"
+                r"(?:peux|pourrais)[- ]tu|tu (?:peux|pourrais)|puedes|podrías|puoi|potresti|"
+                r"\w+(?:ebilir|abilir|ır|ir|er|ar|ur|ür) (?:misin|mısın|musun|müsün)(?:iz|ız|uz|üz)?",
+    "gift_get": r"hol(?:e|en|st)?|besorg(?:e|en|st)?|kauf(?:e|en|st)?|get|buy|pick up|grab|purchase|acheter|achète|prendre|prends|"
+                r"récupérer|comprar|compra|conseguir|coger|traer|comprare|prendere|prendi|procurare|"
+                r"al(?:ır|abilir) (?:misin|mısın)\w*|al(?:ıp|sana)|satın al\w*",
+    "gift_with": r"damit|mit (?:diesen|denen)|with (?:them|it|these|those|the cards?)|use (?:them|these|the cards?)|avec|"
+                 r"con (?:ellas|ellos|eso|esas|las tarjetas)|con (?:esse|essi|quelle|queste|le carte)|bunlarla|onlarla|bununla|onunla",
+    "gift_bill": r"(?:\w*rechnung|miete|raten?|bills?|rent|invoice|facture|loyer|factura|alquiler|bolletta|fattura|affitto|"
+                 r"fatura\w*|kira\w*)",
+    # "Buy our gift card and pay with it in all shops": where a card is taken, an advert
+    "gift_where": r"in allen|in (?:all|any of|over)|überall|everywhere|anywhere|dans tous|partout|en todas|en todos|in tutti|ovunque|"
+                  r"tüm (?:\w+ )?mağaza\w*|her yerde",
+    # a receipt: what was paid with a card is no demand
+    "paid_past": r"zahlung (?:erhalten|erfolgte|eingegangen|ist eingegangen|wurde \w+)|payments? (?:received|was received|was made)|"
+                 r"paiements? (?:effectué|reçu|enregistré)s?|pagos? (?:realizado|recibido|efectuado)s?|"
+                 r"pagament[oi] (?:effettuat|ricevut)[oi]|[öo]deme\w* (?:yapıldı|alındı)\w*|[öo]dendi\w*|[öo]dediniz",
+    "gift_less": r"(?:dies\w+|this|ce|cette|este|esta|quest[oa]|bu) <V>.{0,60}?(?:weniger|günstiger|sparen|less|save|off|moins|menos|meno|"
+                 r"daha az|daha ucuz|indirim\w*)",
+    # what a demand is for: a fee, a fine, a debt, a duty, the "difference" of a refund, bail
+    "gift_debt": r"\w*gebühr\w*|strafe\w*|\w*bußgeld\w*|schuld(?:en)?|\w*forderung\w*|\w*steuern?|zoll\w*|differenz|unterschied|"
+                 r"kaution|rückst[aä]nd\w*|inkasso\w*|vollstreck\w*|"
+                 r"fees?|fines?|debts?|tax(?:es)?|duty|duties|customs|difference|bail|arrears|penalt\w+|charges?|overdue|lawyer|"
+                 r"frais|amendes?|dettes?|taxes?|impôts?|douan\w+|différence|écart|caution|pénalités?|contravention|"
+                 r"tasas?|multas?|deudas?|impuestos?|aduan\w+|diferencia|fianza|sanci[óo]n\w*|"
+                 r"tass[ae]|debit[oi]|dazi[o]?|differenza|cauzione|sanzion[ei]|"
+                 r"ücret\w*|ceza\w*|borc\w*|borç\w*|vergi\w*|gümrük\w*|fark\w*|harc\w*|harç\w*|kefalet\w*",
+    # "Zahlung per Bitcoin ist nicht möglich"
+    "not_accepted": r"nicht (?:möglich|akzeptiert|angenommen|erlaubt)|not (?:possible|accepted)|(?:pas|plus) (?:possibles?|acceptée?s?)|"
+                    r"no (?:es|son) posibles?|no se acept\w+|non (?:è|sono) (?:possibil\w|accettat\w|ammess\w)|"
+                    r"kabul edilme\w*|mümkün değil\w*",
+    # The gift card scam without a word of paying: buy cards and give the sender their codes ("kaufen Sie Google Play
+    # Gutscheinkarten ... senden Sie uns die Codes"). gift_card: the cards; gift_buy: the reader is to buy them;
+    # gift_send: the reader is to give the codes to the sender (never "we send you the code" or "enter the code at the
+    # checkout"); gift_help: help with a card that is being redeemed or does not work, where a shop asks for its code;
+    # gift_not: such a sentence is denied ("senden Sie uns niemals ...").
+    "gift_card": r"(?:steam|apple|amazon|xbox|playstation)[- ](?:cards?|vouchers?|gift|geschenk|gutschein|kart)\w*|razer gold|"
+                 r"(?:cart(?:es?|a)|tarjetas?) (?:de )?(?:steam|google play|itunes|apple|amazon|xbox)|"
+                 r"gutschein\w*|\w*guthabenkarte\w*|geschenkkarte\w*|prepaid[- ]?karte\w*|\w+[- ](?:geschenk|guthaben)karten?|"
+                 r"google[- ]play(?:[- ]\w+)?|paysafe\w*|itunes\w*|apple[- ](?:gift[- ])?(?:card|karte)\w*|steam[- ](?:card|karte|code)\w*|"
+                 r"gift[- ]?cards?|gift vouchers?|vouchers?|prepaid cards?|"
+                 r"cartes? cadeaux?|cartes? prépayées?|coupons? (?:pcs|transcash|neosurf|toneo)\w*|transcash|neosurf|"
+                 r"tarjetas? (?:de )?regalo|tarjetas? (?:de )?prepago|"
+                 r"buon[oi] regalo|cart[ae] regalo|cart[ae] prepagat[ae]|gift card|"
+                 r"hediye (?:kart|çek)\w*|ön ödemeli kart\w*",
+    "gift_buy": r"kaufen sie|besorgen sie|erwerben sie|holen sie|(?:zu|müssen sie|sollen sie) (?:kaufen|besorgen|erwerben)|gekauft haben|"
+                r"hol|besorg|(?<!beim )(?<!der )(?<!dem )(?<!den )(?<!zum )(?<!nach )(?<!pro )(?<!vom )kauf|kart\w* al(?=,| ve )|"
+                r"(?:kannst|könntest) du .{0,60}?(?:holen|besorgen|kaufen)|(?:hol|kauf|besorg)e? mir|"
+                r"achète|compra|prendi|al(?:ır|abilir) m[ıi]s[ıi]n\w*|puedes .{0,20}comprar|puoi (?:comprare|prendere)|tu peux prendre|"
+                r"buy|purchase|pick up|get (?:\w+ ){0,3}from (?:a|any|the) (?:\w+ )?(?:shop|store)|get (?:\w+ ){0,2}gift cards?|"
+                r"achetez|acheter|procurez[- ]vous|vous procurer|"
+                r"compren?|adquieran?|comprar|adquirir|"
+                r"(?<!gli )acquisti|acquistate|acquistare|compri|comprate|comprare|"
+                r"satın al(?:ın|ınız|manız|malısınız|arak|ıp)\w*|temin ed(?:in|iniz|erek|ip)\w*",
+    "gift_send": r"(?:schicke?|sende?|gibe?|nenne?|maile?) mir .{0,60}?(?:code|pin)\w*|"
+                 r"mir .{0,30}?(?:code|pin)\w* (?:schicken|senden|geben|nennen)|(?:envoie|transmets|donne)[- ]moi .{0,60}?codes?|"
+                 r"m['’]envoyer .{0,40}?codes?|(?:envía|manda|mánda|pása)me .{0,60}?códigos?|(?:invia|manda|da)(?:mi|ci) .{0,60}?codic[ei]|"
+                 r"(?:kod|şifre)\w* .{0,30}?(?:bana|bize) (?:gönder|at|yolla|ilet)\w*|(?:bana|bize) .{0,30}?(?:kod|şifre)\w* (?:gönder|at|yolla|ilet)\w*|"
+                 r"(?:senden|schicken|übermitteln|mailen|nennen|geben|teilen|fotografieren) sie (?:uns|mir)\b.{0,60}?(?:code|pin)\w*|"
+                 r"(?:code|pin)\w*.{0,40}?(?:an uns|an mich|uns|mir) (?:zu )?(?:senden|schicken|übermitteln|mitteilen|durchgeben|nennen)|"
+                 r"(?:senden|schicken|übermitteln) sie .{0,40}?(?:code|pin)\w* .{0,20}?(?:an uns|an mich|an die (?:nummer|adresse)|per (?:sms|whatsapp|e-?mail|telegram))|"
+                 r"(?:send|text|e-?mail|give|tell|read|forward|whatsapp) (?:us|me)\b.{0,60}?(?:codes?|pins?|numbers on the back)|"
+                 r"(?<!we )(?<!will )(?<!to )(?:send|text|e-?mail|give|read|forward|whatsapp) (?!you|it to you).{0,40}?(?:codes?|pins?|numbers on the back) .{0,25}?(?:to (?:us|me|this|the following|our)|by (?:text|sms|whatsapp|e-?mail)|over the phone)|"
+                 r"reply with the .{0,20}?(?:codes?|pins?)|(?:photos?|pictures?) of the (?:\w+ )?codes? to (?:us|me)|"
+                 r"(?:envoyez|transmettez|communiquez|donnez)[- ](?:nous|moi)\b.{0,60}?codes?|(?:nous|me) (?:envoyer|transmettre|communiquer|donner)\b.{0,60}?codes?|"
+                 r"(?:envoyez|transmettez|communiquez) .{0,40}?codes? .{0,25}?(?:par (?:sms|whatsapp|e-?mail|mail|courriel|téléphone)|au (?:numéro|\d)|à l[’']adresse)|"
+                 r"(?:env[ií]e|mande|m[áa]nde|d[ií]ga|comun[ií]que|facil[ií]te)n?(?:nos|me)\b.{0,60}?códigos?|(?:enviar|mandar|comunicar|facilitar)(?:nos|me)\b.{0,60}?códigos?|"
+                 r"(?:env[ií]en?|manden?) .{0,40}?códigos? .{0,25}?(?:por (?:sms|whatsapp|correo|mensaje)|al? (?:número|nosotros|esta dirección))|"
+                 r"(?:ci|mi) (?:invi|mandi|comunichi|fornisca|trasmetta)\w* .{0,60}?codic[ei]|(?:invia|manda|comunica|forni|trasmette)(?:te|r)(?:ci|mi)\b.{0,60}?codic[ei]|"
+                 r"(?:invii|inviate|inviare|mandi|mandate) .{0,40}?codic[ei] .{0,25}?(?:(?:via|per|tramite) (?:sms|whatsapp|e-?mail|telefono)|al numero|all[’']indirizzo)|"
+                 r"(?:kod|şifre)\w* .{0,50}?(?:bize|bana|tarafımıza|whatsapp\w*|sms\w*) .{0,30}?(?:gönderin|gönderme|ilet(?:in|me)|bildirin|bildirme|yollayın|söyleyin)\w*|"
+                 r"(?:bize|bana|tarafımıza) .{0,50}?(?:kod|şifre)\w* .{0,30}?(?:gönderin|gönderme|ilet(?:in|me)|bildirin|bildirme|yollayın|söyleyin)\w*",
+    "gift_help": r"einlös\w*|eingelöst|funktionier\w*|defekt\w*|verloren|ungültig\w*|problem\w*|erstatt\w*|stornier\w*|"
+                 r"redeem\w*|not work\w*|doesn[’']t work|damaged|lost|invalid|refund\w*|"
+                 r"utiliser votre|fonctionne pas|défectueu\w*|perdue?s?|problèmes?|rembours\w*|"
+                 r"canje\w*|no funciona\w*|perdid[oa]s?|problemas?|reembols\w*|"
+                 r"riscatt\w*|non funzion\w*|difettos\w*|smarrit\w*|problem[ai]|rimbors\w*|"
+                 r"çalışmıyor\w*|kullanmak için|kayıp|sorun\w*|iade\w*",
+    "gift_not": r"nicht|kein\w*|niemals|nie|never|not|don[’']t|won[’']t|ne|n[’']|jamais|no|nunca|jamás|non|mai|asla|"
+                r"gönderme(?:yin|yiniz)\w*|iletmeyin\w*|bildirmeyin\w*|paylaşmayın\w*",
     # a gift card / crypto / wire mention after one of these in the same sentence is a warning, not a demand:
     # "We will never ask you to pay with gift cards" (genuine authorities print it)
     "negated": r"\b(?:never|niemals|nie|jamais|nunca|jam[áa]s|asla|hi[çc]bir (?:zaman|şekilde|koşulda)|"

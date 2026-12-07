@@ -7,8 +7,9 @@ import { isolate } from '../utils/bidi';
 import { useEscape } from '../utils/useEscape';
 import {
   MIN_PASSWORD, CATEGORY_IDS, defaultYear, yearChoices, effectiveRows, overridesFrom, passwordProblem, counts,
-  nameFromDisposition, saveZip, bestYear, isSingular,
+  nameFromDisposition, saveZip, bestYear, isSingular, billNote,
 } from '../utils/taxPack';
+import { NotInThisList } from './PictureNote';
 import styles from './TaxPackDialog.module.css';
 
 // Inbox > "Export for my tax advisor" (StarkLLM 2.8, option 11): one year's financial letters and receipts as a ZIP,
@@ -109,6 +110,7 @@ export default function TaxPackDialog({ token, onClose }) {
   const categoryName = Object.fromEntries((data?.categories || []).map((c) => [c.id, c.name]));
   const categoryText = (c) => (sameLanguage && categoryName[c]) || CATEGORY_LABEL[c] || c;
   const kindText = (r) => (sameLanguage && r.kind_label) || kindLabel(r.kind);
+  const bill = (r) => billNote(r, rows);
   const problem = passwordProblem(password, repeated);
 
   const change = (key, patch) => setChanges((all) => ({ ...all, [key]: { ...(all[key] || {}), ...patch } }));
@@ -188,6 +190,8 @@ export default function TaxPackDialog({ token, onClose }) {
             {' '}{t('Let the local AI model suggest a category for documents the rules could not sort (optional, slower)')}
           </label>
 
+          {!loading && <NotInThisList files={data?.read_by_model} />}
+
           {loading ? (
             <p className={styles.note}>{t('Reading your documents…')}</p>
           ) : rows.length === 0 ? (
@@ -253,6 +257,9 @@ export default function TaxPackDialog({ token, onClose }) {
                           {r.included && r.excluded_reason === 'scam' && (
                             <span className={styles.badgeDanger}><ShieldAlert size={12} /> {t('Possible scam: check it before you add it')}</span>
                           )}
+                          {r.direction === 'refund' && <span className={styles.badgeMuted}>{t('Refund: summed apart')}</span>}
+                          {bill(r)?.same && <span className={styles.badgeMuted}>{t('Same bill as {file}: counted once', { file: isolate(bill(r).same) })}</span>}
+                          {bill(r)?.maybe && <span className={styles.badgeMuted}>{t('Possibly the same bill as {file}: check it', { file: isolate(bill(r).maybe) })}</span>}
                           {r.category_source === 'model' && (
                             <span className={styles.badgeAi}><Sparkles size={12} /> {t('Category suggested by the AI model')}</span>
                           )}

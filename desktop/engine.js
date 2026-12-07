@@ -18,14 +18,20 @@ const hardwareInfo = require('./hardware');
 const modelTiers = require('./model-tiers');
 const { createPullProgress, createModelProgress, createSpeedMeter, durationParts, throttle, formatBytes } = require('./progress');
 const native = require('./native-engine');
+const ollamaMac = require('./ollama-mac');
+const { onThisPc } = require('./local-address');
+const { system32, findProgram } = require('./programs');
+const { createEngineTrust } = require('./engine-trust');
+const { ollamaEnv } = require('./ollama-env');
 
-const OLLAMA_URL = process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434';
+const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false });
 const TEXT_MODEL = process.env.DEFAULT_TEXT_MODEL || 'qwen2.5:7b';
 const EMBEDDING_MODEL = process.env.DEFAULT_EMBEDDING_MODEL || 'nomic-embed-text';
 const PROJECT = 'starkllm';
 const CONTAINERS = ['starkllm-backend', 'starkllm-frontend'];
 
 const IS_WIN = process.platform === 'win32';
+const IS_MAC = process.platform === 'darwin';
 const PROGRAM_FILES = process.env.ProgramFiles || 'C:\\Program Files';
 const LOCAL_APP_DATA = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
 const DOCKER_FALLBACK = path.join(PROGRAM_FILES, 'Docker', 'Docker', 'resources', 'bin', 'docker.exe');
@@ -110,9 +116,16 @@ function run(cmd, args, { env, cwd, timeoutMs = 60000, onLine } = {}) {
   });
 }
 
-// Something answering on the UI port is not enough: Vite dev servers use 5173 too.
+// The engine's secret: this installation's own (secret.key), or SECRET_KEY of the environment when it is long enough to be
+// one (a short SECRET_KEY of another program is not used).
+const engineSecret = () => {
+  const own = String(process.env.SECRET_KEY || '').trim();
+  return own.length >= 32 ? own : secretKey(userPaths().secret);
+};
+
+// Something answers like StarkLLM. Before it is used it proves itself: see ours().
 async function isStarkLLM(appUrl) {
-  const r = await probe(appUrl);
+  const r = await probe(onThisPc(appUrl));
   return r.ok && r.body.includes('<title>StarkLLM</title>');
 }
 
@@ -125,6 +138,7 @@ let nativeApiUrl = null;
 function apiUrl() {
   return nativeApiUrl || API_URL;
 }
+const runsWithoutDocker = () => Boolean(nativeApiUrl);
 const BIG_FILE = 1024 * 1024; // large files (voice models) count by name and size only
 const FINGERPRINT_SKIP = new Set(['node_modules', '.git', 'dist', '__pycache__', '.pytest_cache', 'data', 'desktop', '.github', 'knowledge_base_data']);
 
@@ -165,6 +179,21 @@ function engineIsCurrent(health, fingerprint) {
   return Boolean(health && health.build) && health.build === fingerprint;
 }
 
+// The engine proves itself before anything is sent to it or shown from it (engine-trust.js).
+const trust = createEngineTrust({ secret: engineSecret, ownEngine: () => native.runningEngine() });
+
+// Both addresses of the engine are ours: the API's, and the window's when Docker serves it on a port of its own.
+async function ours(appUrl) {
+  return (await trust.ours(apiUrl())) && (new URL(onThisPc(appUrl)).origin === new URL(apiUrl()).origin || (await trust.ours(onThisPc(appUrl))));
+}
+
+const notOurs = (port) => t('Another program on this PC answers at port {port}, and it is not the engine of this StarkLLM. Nothing was sent to it. Close that program or restart the PC, then press Retry.', { port });
+
+// the containers of the names StarkLLM uses exist already, from another copy of StarkLLM with a key of its own
+const otherCopy = () => t('The StarkLLM containers of Docker on this PC belong to another copy of StarkLLM (for example from its source code), which has a key of its own. Stop and remove them with "{command}", then press Retry. The documents of that copy stay in its own folder.', { command: `docker rm -f ${CONTAINERS.join(' ')}` });
+
+const exampleKey = () => t('The StarkLLM engine in Docker runs with a published example key. Set a SECRET_KEY of its own in the file .env next to docker-compose.yml, start it again, then press Retry.');
+
 async function waitFor(check, timeoutMs, intervalMs = 2000) {
   const end = Date.now() + timeoutMs;
   while (Date.now() < end) {
@@ -174,10 +203,10 @@ async function waitFor(check, timeoutMs, intervalMs = 2000) {
   return false;
 }
 
-function launchDetached(file) {
+function launchDetached(file, env = process.env) {
   try {
     if (!fs.existsSync(file)) return false;
-    spawn(file, [], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+    spawn(file, [], { cwd: path.dirname(file), detached: true, stdio: 'ignore', windowsHide: false, env }).unref();
     return true;
   } catch (e) {
     log(`could not launch ${file}: ${e.message}`);
@@ -187,8 +216,8 @@ function launchDetached(file) {
 
 // Docker Desktop puts docker.exe on PATH, but a process started before the install does not see that PATH yet.
 async function findDocker() {
-  const r = await run('docker', ['--version'], { timeoutMs: 15000 });
-  if (r.code === 0) return 'docker';
+  const onPath = findProgram('docker');
+  if (onPath && (await run(onPath, ['--version'], { timeoutMs: 15000 })).code === 0) return onPath;
   if (IS_WIN && fs.existsSync(DOCKER_FALLBACK)) return DOCKER_FALLBACK;
   return null;
 }
@@ -227,7 +256,7 @@ async function buildWithoutBake(docker, dir, env, onStatus) {
 // Published engine images (built by .github/workflows/engine-images.yml for every release). Only the installed app
 // uses them: its engine files are those of the release. A run from source always builds.
 // STARKLLM_PREBUILT=0 always builds; =1 also pulls when running from source (tests). STARKLLM_REGISTRY is for tests.
-function engineImages(version, registry = process.env.STARKLLM_REGISTRY || 'ghcr.io/starkchristian') {
+function engineImages(version, registry = (!app.isPackaged && process.env.STARKLLM_REGISTRY) || 'ghcr.io/starkchristian') {
   return { backend: `${registry}/starkllm-backend:${version}`, frontend: `${registry}/starkllm-frontend:${version}` };
 }
 // Compressed layer sizes of a published image, keyed by the short layer id that `docker compose pull` prints,
@@ -274,7 +303,7 @@ async function ollamaModels() {
 
 function postJson(url, body, timeoutMs = 8000) {
   return new Promise((resolve) => {
-    const req = http.request(url.replace('//localhost:', '//127.0.0.1:'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: timeoutMs }, (res) => {
+    const req = http.request(onThisPc(url, { ipv6: false }), { method: 'POST', headers: { 'Content-Type': 'application/json' }, timeout: timeoutMs }, (res) => {
       let buf = '';
       res.on('data', (c) => { if (buf.length < 1e6) buf += c; });
       res.on('end', () => { try { resolve(JSON.parse(buf)); } catch (e) { resolve(null); } });
@@ -318,7 +347,7 @@ async function hardware(integrated = null) {
     log('could not save the hardware of this PC: ' + e.message);
   }
   const cards = hw.gpus.map((g) => `${g.name} (${g.kind}, ${g.vram_total ? size(g.vram_total) : 'shared memory'})`).join('; ');
-  log(`hardware: ${hw.cpu.name || 'processor'} (${hw.cpu.cores} threads), RAM ${size(hw.ram_total)} (${size(hw.ram_free)} free), graphics: ${cards || 'none found'}, free disk for models: ${hw.disk_free == null ? 'unknown' : size(hw.disk_free)}`);
+  log(`hardware: ${hw.cpu.name || 'processor'} (${hw.cpu.cores} threads), RAM ${size(hw.ram_total)} (${hw.ram_free == null ? 'unknown' : size(hw.ram_free)} free), graphics: ${cards || 'none found'}, free disk for models: ${hw.disk_free == null ? 'unknown' : size(hw.disk_free)}`);
   return hw;
 }
 
@@ -333,6 +362,7 @@ function duration(seconds) {
 // The one sentence that explains the model chosen at the first start, by hardware tier (model_tiers.json).
 function whyThisModel(tier, model, hw) {
   const card = modelTiers.graphicsCard(hw);
+  if (tier.kind === 'unified') return t('StarkLLM chose {model} because it fits in the memory this Mac shares between processor and graphics ({ram}).', { model, ram: `${Math.round(hw.ram_total / 1024 ** 3)} GB` });
   const vram = card ? `${Math.round(card.vram_total / 1024 ** 3)} GB` : ''; // video memory as the card is sold: 12 GB
   if (tier.kind === 'gpu' && tier.gpu_gb >= 20) return t('StarkLLM chose {model} because your graphics card with {vram} holds a larger model, which gives more careful answers.', { model, vram });
   if (tier.kind === 'gpu') return t('StarkLLM chose {model} because it fits completely in the {vram} of your graphics card and answers quickly.', { model, vram });
@@ -369,11 +399,11 @@ async function ollamaLoadedCount() {
 // Stops the per-user Ollama app and its server and starts the app again (it inherits StarkLLM's environment).
 // true when Ollama answers again and has written which graphics it uses.
 async function restartOllama() {
-  await run('taskkill', ['/IM', 'ollama app.exe', '/F'], { timeoutMs: 15000 });
-  await run('taskkill', ['/IM', 'ollama.exe', '/F'], { timeoutMs: 15000 });
+  await run(system32('taskkill'), ['/IM', 'ollama app.exe', '/F'], { timeoutMs: 15000 });
+  await run(system32('taskkill'), ['/IM', 'ollama.exe', '/F'], { timeoutMs: 15000 });
   await waitFor(async () => (await ollamaModels()) === null, 15000, 500);
   const before = ollamaServerLog().length;
-  if (!launchDetached(OLLAMA_APP)) return false;
+  if (!launchDetached(OLLAMA_APP, ollamaEnv({ offline: getShared().isOffline() }))) return false;
   if (!(await waitFor(async () => (await ollamaModels()) !== null, 45000))) return false;
   // the server answers before it has written the graphics it found; give the log a moment
   await waitFor(async () => {
@@ -428,13 +458,13 @@ function pullModel(name, onStatus) {
   } catch (e) {
     return Promise.reject(e);
   }
-  return pullModelNow(name, onStatus).then(
+  return pullModelNow(name, onStatus, announced.signal).then(
     (r) => { announced.finish({ status: 200 }); return r; },
     (e) => { announced.fail(e); throw e; }
   );
 }
 
-function pullModelNow(name, onStatus) {
+function pullModelNow(name, onStatus, signal) {
   const progress = createModelProgress();
   const speed = createSpeedMeter();
   const show = throttle((text, f) => onStatus(text, f), 250);
@@ -480,6 +510,8 @@ function pullModelNow(name, onStatus) {
       res.on('error', () => {});
     });
     req.on('error', reject);
+    // the switch closed: Ollama stops its download when nobody waits for it any more
+    if (signal) signal.addEventListener('abort', () => { reject(signal.reason); req.destroy(); }, { once: true });
     // No data for 2 minutes: treat the download as stalled (it is resumed on the next attempt).
     req.setTimeout(120000, () => req.destroy(new Error('no progress for 2 minutes')));
     req.end(JSON.stringify({ name, stream: true }));
@@ -510,7 +542,7 @@ async function pullWithRetry(name, onStatus, { pull = pullModel, wait = sleep, d
 async function ensureOllama(status, progress, warnings) {
   status('Checking Ollama (the local AI runtime)...');
   let models = await ollamaModels();
-  if (models === null && IS_WIN && launchDetached(OLLAMA_APP)) {
+  if (models === null && ((IS_WIN && launchDetached(OLLAMA_APP, ollamaEnv({ offline: getShared().isOffline() }))) || (IS_MAC && ollamaMac.startOllama({ log, offline: getShared().isOffline() })))) {
     status('Starting Ollama...');
     await waitFor(async () => (models = await ollamaModels()) !== null, 45000);
   }
@@ -588,6 +620,11 @@ async function ensureOllama(status, progress, warnings) {
 // program file once. On a busy PC that took more than 3 minutes (2.2.0 test), so it gets 10.
 const NATIVE_ANSWER_MS = Number(process.env.STARKLLM_ENGINE_ANSWER_MS) || 600000;
 async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, guard = getShared() }) {
+  // before Ollama and its models are looked for or downloaded
+  if (native.unsupportedMac()) {
+    log(`no engine for this Mac (${process.arch}): it is for Apple silicon`);
+    return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM for Mac needs a Mac with Apple silicon (M1 or newer).') };
+  }
   const port = Number(new URL(appUrl).port) || 5173;
   nativeApiUrl = `http://127.0.0.1:${port}`;
   log('no Docker: using the StarkLLM engine without Docker');
@@ -596,14 +633,19 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
 
   if (await isStarkLLM(appUrl)) {
     const running = await engineHealth();
-    if (engineIsCurrent(running, build)) {
+    const proven = await ours(appUrl);
+    if (proven && engineIsCurrent(running, build)) {
       status('StarkLLM is already running.');
       return { ok: true, ollama, warnings, native: true };
     }
+    if (!proven) log(`what answers at port ${port} did not prove that it is this StarkLLM's engine (an older version, or another program)`);
     // an existing install that used Docker: its containers still hold the port. They are stopped (not removed), so
     // "Use Docker Desktop for the engine" in the tray menu can start them again; the data folder is the same.
-    if (await stopDockerEngine(status)) await waitFor(async () => !(await isStarkLLM(appUrl)), 30000, 1000);
+    // an engine without Docker that an earlier run or version left behind is ended and replaced
+    if (await native.stopLeftEngine(port, [app.isPackaged ? path.join(process.resourcesPath, 'engine-native') : null, native.engineBase()], { log })) await waitFor(async () => !(await isStarkLLM(appUrl)), 15000, 500);
+    else if (await stopDockerEngine(status)) await waitFor(async () => !(await isStarkLLM(appUrl)), 30000, 1000);
     if (await isStarkLLM(appUrl)) {
+      if (!proven) return { ok: false, native: true, stage: 'engine', detail: notOurs(port) };
       return { ok: false, native: true, stage: 'engine', detail: t('Another StarkLLM engine already uses port {port}. Quit it (or the StarkLLM containers of Docker Desktop) and press Retry.', { port }) };
     }
   }
@@ -612,14 +654,19 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   try {
     // the download goes through the network layer (feature engine_download): recorded, and refused while offline
     // the installer carries the package (resources\engine-native); only builds without it download it
-    dir = await native.ensurePackage(app.getVersion(), path.join(LOCAL_APP_DATA, 'StarkLLM', 'engine'), {
+    dir = await native.ensurePackage(app.getVersion(), native.engineBase(), {
       onStatus: (text, fraction) => onStatus(text, fraction), log, deps: { guard },
-      bundled: app.isPackaged ? native.bundledPackage(process.resourcesPath) : null
+      bundled: app.isPackaged ? native.bundledPackage(process.resourcesPath) : null,
+      packaged: app.isPackaged,
+      expected: app.isPackaged ? native.expectedPackage(process.resourcesPath, native.packageName(app.getVersion())) : null
     });
   } catch (e) {
     log('engine package: ' + e.message);
     if (e && e.code === 'STARKLLM_OFFLINE') {
       return { ok: false, native: true, stage: 'engine', detail: t('StarkLLM is fully offline, and the engine files are not on this PC yet (they are downloaded once). Turn off "Fully offline" in Settings > Privacy, start StarkLLM once online, then turn it on again.') };
+    }
+    if (e && e.code === 'STARKLLM_ENGINE_MISSING') {
+      return { ok: false, native: true, stage: 'engine', detail: t('The engine files of this installation are missing or incomplete. Please install StarkLLM again over it. Your chats and documents stay as they are.') };
     }
     return { ok: false, native: true, stage: 'engine', detail: t('The StarkLLM engine could not be downloaded: {error}. Check the internet connection and press Retry.', { error: e.message }) };
   }
@@ -627,39 +674,54 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
   status('Starting the StarkLLM engine...');
   const env = native.nativeEnv(dir, {
     kbDir: paths.kb,
-    secret: process.env.SECRET_KEY || secretKey(paths.secret),
+    secret: engineSecret(),
     build,
     ollamaUrl: OLLAMA_URL,
     offline: guard.isOffline(),
     kbSync: cloudSync(paths.kb) || '',
-    pycache: path.join(LOCAL_APP_DATA, 'StarkLLM', 'engine', 'pycache')
+    pycache: path.join(native.engineBase(), 'pycache')
   });
   const logFile = path.join(app.getPath('userData'), 'engine-native.log');
   // the working directory is the folder that holds data\ (paths.data), the same folder the Docker engine mounts
   const child = native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile });
   let exited = null;
   child.on('exit', (code) => { exited = code; });
-  const answers = async () => exited === null && (await isStarkLLM(appUrl)) && engineIsCurrent(await engineHealth(), build);
+  // what answers as this very engine but certainly has another key is not it: told at once (a second look, so a program
+  // that is just ending does not count)
+  let otherKey = 0;
+  const answers = async () => {
+    if (exited !== null || !(await isStarkLLM(appUrl)) || !engineIsCurrent(await engineHealth(), build)) return false;
+    if (await ours(appUrl)) return true;
+    otherKey = (await trust.reason(apiUrl())) ? otherKey + 1 : 0;
+    return false;
+  };
   const slow = setTimeout(() => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...'), 30000);
   let timedOut = false;
-  if (!(await waitFor(async () => exited !== null || (await answers()), NATIVE_ANSWER_MS))) {
+  if (!(await waitFor(async () => exited !== null || (await answers()) || otherKey > 1, NATIVE_ANSWER_MS))) {
     timedOut = exited === null;
     native.stopNative();
   }
   clearTimeout(slow);
+  if (otherKey > 1) {
+    native.stopNative();
+    log(`what answers at port ${port} has another key`);
+    return { ok: false, native: true, stage: 'engine', detail: notOurs(port) };
+  }
   if (exited !== null || !(await answers())) {
     let lines = [];
     try { lines = native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { /* no log yet */ }
     const blocked = native.blockedFile(lines);
     let detail;
-    if (blocked) {
+    if (blocked && IS_MAC) {
+      detail = t('macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.', { file: blocked, log: logFile });
+    } else if (blocked) {
       detail = t('Windows blocked a program file of the StarkLLM engine ({file}). Smart App Control or another application control rule on this PC does not allow it. Please report this on the StarkLLM page on GitHub; a newer version of StarkLLM fixes it. The details are in {log}.', { file: blocked, log: logFile });
     } else if (timedOut) {
       detail = t('The StarkLLM engine did not answer within {minutes} minutes. Its log is in {log}.', { minutes: Math.round(NATIVE_ANSWER_MS / 60000), log: logFile });
     } else {
       detail = t('The StarkLLM engine did not start. Its log is in {log}.', { log: logFile });
     }
-    log(`the engine without Docker did not start: ${blocked ? `Windows blocked ${blocked}` : timedOut ? 'no answer in time' : `exit code ${exited}`}`);
+    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : timedOut ? 'no answer in time' : `exit code ${exited}`}`);
     return { ok: false, native: true, stage: 'engine', detail, log: lines.slice(-12) };
   }
   status('Ready.');
@@ -721,20 +783,46 @@ function localTimeZone() {
   }
 }
 
-async function rollbackEngine({ docker, compose, env, previous, answers, runCmd = run, wait = waitFor, cwd = engineDir() }) {
+// The running containers that were made from this compose file, and no others of the same project name. The label holds the
+// path as it was written then (several files: with commas). When it fits none, the two containers of the engine by their
+// fixed names.
+async function containersOf(docker, compose, { runCmd = run } = {}) {
+  const same = (x) => {
+    let f = path.resolve(String(x).trim());
+    try { f = fs.realpathSync.native(f); } catch (e) { /* not there (any more) */ }
+    return IS_WIN ? f.toLowerCase() : f;
+  };
+  const want = same(compose);
+  const r = await runCmd(docker, ['ps', '--filter', `label=com.docker.compose.project=${PROJECT}`, '--format', '{{.ID}}\t{{.Names}}\t{{.Label "com.docker.compose.project.config_files"}}'], { timeoutMs: 30000 });
+  const rows = r.code !== 0 ? [] : r.lines.map((l) => l.trim().split('\t')).filter(([id]) => /^[0-9a-f]{12,64}$/i.test(id || ''));
+  const made = rows.filter(([, , files]) => files && (same(files) === want || files.split(',').some((f) => f.trim() && same(f) === want)));
+  return (made.length ? made : rows.filter(([, name]) => CONTAINERS.includes(name))).map(([id]) => id);
+}
+
+async function rollbackEngine({ docker, compose, env, previous, answers, runCmd = run, wait = waitFor, cwd = engineDir(), timeoutMs = 180000 }) {
   const back = { ...env, STARKLLM_BACKEND_IMAGE: previous.backend, STARKLLM_FRONTEND_IMAGE: previous.frontend, STARKLLM_ENGINE_BUILD: previous.build };
   const up = await runCmd(docker, ['compose', '-p', PROJECT, '-f', compose, 'up', '-d', '--no-build'], { env: back, cwd, timeoutMs: 10 * 60 * 1000 });
   up.lines.slice(-20).forEach((l) => log('compose (previous engine): ' + l));
-  return up.code === 0 && (await wait(answers, 180000));
+  if (up.code === 0 && (await wait(answers, timeoutMs))) return true;
+  // an engine that does not prove itself is not left running
+  const ids = await containersOf(docker, compose, { runCmd });
+  previous.stopped = false;
+  if (ids.length) {
+    const stop = await runCmd(docker, ['stop', ...ids], { timeoutMs: 120000 });
+    stop.lines.slice(-5).forEach((l) => log('docker stop: ' + l));
+    previous.stopped = stop.code === 0;
+  } else log('no container of the previous engine was found: nothing was stopped');
+  return false;
 }
 
 // Existing installs that used Docker: stop StarkLLM's containers so the engine without Docker gets the port. Docker
 // Desktop is not started for this; if it is not running, nothing of StarkLLM runs in it either.
+// only the two containers of the engine (their names are fixed in docker-compose.yml), not others made from its images
+const engineContainers = (ps) => (ps.code !== 0 ? [] : ps.lines.map((l) => l.trim().split('\t')).filter(([id, name]) => /^[0-9a-f]{12,64}$/i.test(id || '') && CONTAINERS.includes(name)).map(([id]) => id));
 async function stopDockerEngine(status = () => {}) {
   const docker = await findDocker();
   if (!docker || !(await dockerRunning(docker))) return false;
-  const ps = await run(docker, ['ps', '-q', '--filter', `label=com.docker.compose.project=${PROJECT}`], { timeoutMs: 30000 });
-  const ids = ps.code === 0 ? ps.lines.map((l) => l.trim()).filter((l) => /^[0-9a-f]{12,64}$/i.test(l)) : [];
+  const ids = engineContainers(await run(docker, ['ps', '--filter', `label=com.docker.compose.project=${PROJECT}`, '--format', '{{.ID}}\t{{.Names}}'], { timeoutMs: 30000 }));
   if (!ids.length) return false;
   status('Stopping the StarkLLM engine in Docker Desktop (StarkLLM now runs without Docker)...');
   const r = await run(docker, ['stop', ...ids], { timeoutMs: 120000 });
@@ -758,7 +846,7 @@ async function startEngine(appUrl, onStatus) {
   const paths = userPaths();
   log(`--- start, app ${app.getVersion()}, engine ${engineDir()}`);
 
-  // the engine without Docker is the default on Windows (owner decision 2026-11-16); Docker is the advanced choice
+  // the engine without Docker is the default on Windows (owner decision 2026-11-16) and macOS; Docker is the advanced choice
   const choice = native.readEngineChoice(engineSettingsFile());
   if (native.engineMode({ choice }) === 'native') {
     log(`engine without Docker (${process.env.STARKLLM_ENGINE ? 'STARKLLM_ENGINE' : choice ? 'chosen in the tray menu' : 'default'})`);
@@ -811,18 +899,23 @@ async function startEngine(appUrl, onStatus) {
   let previous = null;
   if (await isStarkLLM(appUrl)) {
     const running = await engineHealth();
-    if (engineIsCurrent(running, fingerprint)) {
+    const proven = await ours(appUrl);
+    if (proven && engineIsCurrent(running, fingerprint)) {
       status('StarkLLM is already running.');
       return { ok: true, ollama, warnings };
     }
-    if (skipFailedUpdate(readRollback(), fingerprint, running && running.build)) {
+    if (proven && skipFailedUpdate(readRollback(), fingerprint, running && running.build)) {
       log(`the update to engine build ${fingerprint} failed less than a day ago; using the previous engine`);
       warnings.push({ title: t('Still using the previous engine'), detail: t('The engine of StarkLLM {version} did not start on this PC, so StarkLLM uses the previous engine. It tries the new engine again tomorrow. The details are in {log}.', { version: app.getVersion(), log: paths.log }) });
       return { ok: true, ollama, warnings };
     }
     log(`running engine ${(running && running.version) || 'unknown'} (build ${(running && running.build) || 'none'}), app ${app.getVersion()} (build ${fingerprint}): updating the engine`);
     updating = true;
+    // the images are kept in any case; StarkLLM goes back to them only when that engine proves itself after its start
+    // (an engine of 2.7.0 or older cannot: after that update there is no way back by itself)
     previous = await keepRollbackImages(docker, running && running.build);
+    if (previous) previous.proven = proven;
+    if (!proven) log('the running engine did not prove that it is this StarkLLM\'s engine (an older version, or another program): it is replaced');
     log(previous ? `kept the previous engine as ${previous.backend} and ${previous.frontend}` : 'could not keep the previous engine images');
   }
   const env = {
@@ -830,7 +923,7 @@ async function startEngine(appUrl, onStatus) {
     STARKLLM_DATA_DIR: paths.data,
     STARKLLM_KB_DIR: paths.kb,
     HOST_KB_PATH: paths.kb,
-    SECRET_KEY: process.env.SECRET_KEY || secretKey(paths.secret),
+    SECRET_KEY: engineSecret(),
     STARKLLM_ENGINE_BUILD: fingerprint,
     // without it the container runs on UTC, and around midnight "today" in answers and on the home page is a day off
     STARKLLM_TZ: process.env.STARKLLM_TZ || localTimeZone(),
@@ -913,12 +1006,22 @@ async function startEngine(appUrl, onStatus) {
   if (up.code !== 0 && up.lines.some((l) => WINDOWS_CONTAINERS.test(l))) {
     return { ok: false, stage: 'docker-windows-containers' };
   }
+  // what is said when going back did not work
+  const detailOfGoBack = (p) => {
+    return p.proven
+        ? (p.stopped ? t('The engine of StarkLLM {version} did not start, and the previous engine did not start either; it was stopped again. Your chats and documents are unchanged. Press Retry to try the new engine again. The details are in {log}.', { version: app.getVersion(), log: paths.log }) : t('The engine of StarkLLM {version} did not start, and the previous engine did not start either. Nothing was stopped: no container of it was found, or Docker refused. Your chats and documents are unchanged. Press Retry to try the new engine again. The details are in {log}.', { version: app.getVersion(), log: paths.log }))
+        : p.stopped ? t('The engine of StarkLLM {version} did not start, and the previous engine could not prove that it belongs to this StarkLLM, so it was stopped again. Your chats and documents are unchanged. Press Retry to try the new engine again. The details are in {log}.', { version: app.getVersion(), log: paths.log }) : t('The engine of StarkLLM {version} did not start, and the previous engine could not prove that it belongs to this StarkLLM. Nothing was stopped: no container of it was found, or Docker refused. Your chats and documents are unchanged. Press Retry to try the new engine again. The details are in {log}.', { version: app.getVersion(), log: paths.log });
+  };
+  let wentNowhere = null; // the previous engine was tried and stopped again
   const goBack = async (reason) => {
     if (!previous) return false;
     status('The new engine did not start; going back to the previous engine...');
-    const ok = await rollbackEngine({ docker, compose, env, previous, answers: () => isStarkLLM(appUrl) });
+    const ok = await rollbackEngine({ docker, compose, env, previous, answers: async () => (await isStarkLLM(appUrl)) && (await ours(appUrl)), ...(previous.proven ? {} : { timeoutMs: 60000 }) });
     log(ok ? `went back to the previous engine (${reason})` : 'the previous engine did not start either');
-    if (!ok) return false;
+    if (!ok) {
+      wentNowhere = { ok: false, stage: 'engine', detail: detailOfGoBack(previous) };
+      return false;
+    }
     try {
       fs.writeFileSync(rollbackFile(), JSON.stringify({ failedBuild: fingerprint, previousBuild: previous.build, at: Date.now(), reason }));
     } catch (e) {
@@ -930,6 +1033,7 @@ async function startEngine(appUrl, onStatus) {
   if (up.code !== 0 && !up.lines.some((l) => /address already in use|port is already allocated|ports are not available/i.test(l)) && (await goBack('it could not be started'))) {
     return { ok: true, ollama, warnings };
   }
+  if (wentNowhere) return { ...wentNowhere, log: up.lines.slice(-8) };
   if (up.code !== 0) {
     const portBusy = up.lines.some((l) => /address already in use|port is already allocated|ports are not available/i.test(l));
     const detail = portBusy
@@ -940,11 +1044,24 @@ async function startEngine(appUrl, onStatus) {
 
   status('Waiting for StarkLLM to answer...');
   // After an update the old containers can answer for a moment while compose replaces them.
-  const answers = async () => (await isStarkLLM(appUrl)) && (reusedOther || engineIsCurrent(await engineHealth(), fingerprint));
-  if (!(await waitFor(answers, ENGINE_ANSWER_MS))) {
+  // An engine that is the new one (or of another copy) and certainly has another key does not become ours: told at once.
+  let otherKey = '';
+  const answers = async () => {
+    if (!(await isStarkLLM(appUrl)) || !(reusedOther || engineIsCurrent(await engineHealth(), fingerprint))) return false;
+    if (await ours(appUrl)) return true;
+    otherKey = await trust.reason(apiUrl());
+    return false;
+  };
+  if (!(await waitFor(async () => (await answers()) || Boolean(otherKey), ENGINE_ANSWER_MS)) || otherKey) {
+    if (otherKey) {
+      log(`the engine that runs has another key (${otherKey})`);
+      return { ok: false, stage: 'engine', detail: otherKey === 'example-key' ? exampleKey() : otherCopy(), log: [] };
+    }
     const logs = await run(docker, ['compose', '-p', PROJECT, '-f', compose, 'logs', '--tail', '20'], { env, timeoutMs: 30000 });
     logs.lines.forEach((l) => log('engine: ' + l));
     if (await goBack(`it did not answer within ${Math.round(ENGINE_ANSWER_MS / 60000)} minutes`)) return { ok: true, ollama, warnings };
+    if (wentNowhere) return { ...wentNowhere, log: logs.lines.slice(-20) };
+    if ((await isStarkLLM(appUrl)) && !(await ours(appUrl))) return { ok: false, stage: 'engine', detail: reusedOther ? otherCopy() : notOurs(new URL(appUrl).port || 80), log: [] };
     return { ok: false, stage: 'engine', detail: t('The engine started but the web UI does not answer.'), log: logs.lines.slice(-20) };
   }
   if (updating) forgetFailedUpdate();
@@ -959,4 +1076,4 @@ function offlineUpArgs(project, composeFile) {
   return ['compose', '-p', project, '-f', composeFile, 'up', '-d', '--no-build', '--pull', 'never'];
 }
 
-module.exports = { apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };
+module.exports = { trust, ours, notOurs, otherCopy, exampleKey, containersOf, engineContainers, runsWithoutDocker, engineSecret, apiUrl, stopNativeEngine: native.stopNative, startNativeEngine, stopDockerEngine, engineSettingsFile, offlineUpArgs, forgetFailedUpdate, skipFailedUpdate, keepRollbackImages, rollbackEngine, imageLayerSizes, engineImages, secretKey, startEngine, userPaths, pullWithRetry, buildWithoutBake, run, engineIsCurrent, engineFingerprint, TEXT_MODEL, EMBEDDING_MODEL };

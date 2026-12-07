@@ -1,17 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine } from 'lucide-react';
+import { Inbox as InboxIcon, FileText, Image, Check, RotateCcw, Pencil, X, FolderOpen, CalendarClock, ShieldAlert, Copy, ChevronDown, ChevronRight, Briefcase, PenLine, ScanText } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import ReplyLetterModal from './ReplyLetterModal';
 import { replyActionFor, replyModalKey } from '../utils/replyLetter';
 import EmptyState from './EmptyState';
+import IndexProblem from './IndexProblem';
 import Deadlines from './Deadlines';
 import TaxPackDialog from './TaxPackDialog';
 import MeetingTasks from './MeetingTasks';
 import { UI_LOCALE, count, gregorian } from '../utils/locale';
 import { KIND_LABEL } from '../utils/letterKinds';
+import { serverDate, localDay } from '../utils/time';
 import { isolate } from '../utils/bidi';
 import { t } from '../i18n';
 import { accountLabel } from '../utils/accounts';
+import PictureNote from './PictureNote';
 import AmbiguousDate, { ChosenDate } from './AmbiguousDate';
 import { LucyHelper } from './Lucy';
 import styles from './Inbox.module.css';
@@ -186,7 +189,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             <span className={styles.docMeta}>
               <bdi>{doc.filename}</bdi>
               {doc.scope === 'kb' ? ` · ${t('Knowledge base')}` : doc.workspace ? <> · <bdi>{doc.workspace}</bdi></> : ''}
-              {doc.added ? ` · ${t('added {date}', { date: new Date(doc.added).toLocaleDateString(UI_LOCALE) })}` : ''}
+              {doc.added ? ` · ${t('added {date}', { date: serverDate(doc.added).toLocaleDateString(UI_LOCALE) })}` : ''}
               {doc.shared && doc.added_by ? ` · ${t('Added by {name}', { name: isolate(doc.added_by) })}` : ''}
               {doc.shared && doc.status_by && doc.status === 'done' ? ` · ${t('Marked done by {name}', { name: isolate(doc.status_by) })}` : ''}
             </span>
@@ -217,12 +220,15 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         <div className={styles.badges}>
           {doc.suspicious && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('Possible scam: do not pay before you checked it with the sender')}</span>}
           {doc.ai_note && !doc.suspicious && <span className={styles.badgeCaution}><ShieldAlert size={13} /> {t('Check before paying: the letter contains a note to AI assistants or hidden text')}</span>}
+          {doc.read_by_model && <span className={styles.badgeCaution}><ScanText size={13} /> {t('Read by the AI model, please check')}</span>}
           {doc.replaced && <span className={styles.badgeMuted}>{t('Replaced by a newer letter')}</span>}
           {doc.duplicate_of && <span className={styles.badgeMuted}><Copy size={12} /> {t('Same letter as {file}', { file: isolate(doc.duplicate_of.filename) })}</span>}
         </div>
         {replyActionFor(doc) === 'scam' && (
           <p className={styles.scamNote}>{t('No reply letter: this letter shows signs of a scam. Contact the sender only through an address or phone number you already know.')}</p>
         )}
+
+        <PictureNote doc={doc} token={token} onOpenSettings={onViewChange ? () => onViewChange('settings') : null} />
 
         <dl className={styles.facts}>
           {f.type && (<><dt>{t('Kind')}</dt><dd>{factLink(doc, f.type, TYPE_LABEL[f.type.value] || f.type.value)}</dd></>)}
@@ -243,7 +249,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                   <AmbiguousDate date={d} onChoose={(reading) => chooseDate(doc, d, reading)} onOpen={() => open(doc, d)} />
                 ) : factLink(doc, d, (
                   <>
-                    <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice || d.cancel ? t('Last day to give notice') : (DATE_LABEL[d.kind] || d.kind)}</span>
+                    <span className={styles[`kind_${d.kind}`] || styles.kind_payment}>{d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : (DATE_LABEL[d.kind] || d.kind)}</span>
                     <strong title={gregorian(d.value)}>{fmtDate(d.value)}</strong>
                     {gregorian(d.value) && <span className={styles.gregorian}>(<bdi>{gregorian(d.value)}</bdi>)</span>}
                     <span className={styles.dateWhen}>{whenText(d.value)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}{d.notice ? ` · ${t('counted back from the end of the contract on {date}', { date: fmtDate(d.notice.base) })}` : ''}</span>
@@ -274,6 +280,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
         </div>
       </header>
 
+      {tab !== 'deadlines' && <IndexProblem index={data?.index} />}
       <div className={styles.tabs} role="tablist" aria-label={t('Inbox')} onKeyDown={tabKeys}>
         <button role="tab" aria-selected={tab === 'new'} className={tab === 'new' ? styles.tabActive : styles.tab} onClick={() => setTab('new')}>
           {t('New')} {newDocs.length > 0 && <span className={styles.count}>{count(newDocs.length)}</span>}
@@ -307,7 +314,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
             {cases.map((c) => {
               const isOpen = openCase === c.key;
               // newest letter first (by the date on the letter, else when it was added)
-              const letterDate = (d) => d.facts?.date?.value || (d.added || '').slice(0, 10);
+              const letterDate = (d) => d.facts?.date?.value || localDay(d.added);
               const members = c.documents.map((d) => byKey[`${d.scope}-${d.id}`]).filter(Boolean)
                 .sort((a, b) => letterDate(b).localeCompare(letterDate(a)));
               return (
@@ -319,7 +326,7 @@ export default function Inbox({ token, onViewChange, onCountChange, workspace = 
                     {c.suspicious > 0 && <span className={styles.badgeDanger}><ShieldAlert size={13} /> {t('{count} suspicious', { count: c.suspicious })}</span>}
                     {c.next && (
                       <span className={styles.caseNext}>
-                        <CalendarClock size={14} /> {DATE_LABEL[c.next.kind]} <span title={gregorian(c.next.value)}>{fmtDate(c.next.value)}</span>{c.next.amount ? <> · <bdi>{c.next.amount}</bdi></> : ''}
+                        <CalendarClock size={14} /> {c.next.incoming ? t('You receive') : DATE_LABEL[c.next.kind]} <span title={gregorian(c.next.value)}>{fmtDate(c.next.value)}</span>{c.next.amount ? <> · <bdi>{c.next.amount}</bdi></> : ''}
                       </span>
                     )}
                   </button>

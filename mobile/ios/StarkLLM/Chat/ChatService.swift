@@ -10,13 +10,21 @@ protocol ChatService: Sendable {
     func models() async throws -> [String]
     func chats(workspaceID: Int) async throws -> [ChatSummary]
     func session(chatID: Int) async throws -> ChatSession
+    func stopAnswer(chatID: Int) async throws
     func deleteChat(chatID: Int) async throws
     func deadlines() async throws -> Deadlines
     func setDeadlineDone(key: String, done: Bool) async throws
     func upload(workspaceID: Int, file: URL, fileName: String, mimeType: String,
                 onProgress: @escaping @Sendable (Double) -> Void) async throws -> UploadResult
     func documentStatus(workspaceID: Int, documentID: Int) async throws -> UploadResult
-    func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String
+    func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription
+    func transcribeAgain(id: String, language: String) async throws -> Transcription
+    func dictationDone(id: String, kept: Bool) async throws
+    func home() async throws -> Home
+    func inboxCount() async throws -> Int
+    func pcStatus() async throws -> PCStatus
+    func engineStatus() async throws -> EngineStatus
+    func action(_ name: String) async throws -> Bool
     /// sends a question; `onText` gets the whole answer so far. Returns the chat's id. Cancelling the task stops it.
     func ask(_ request: ChatRequest, onChat: @Sendable (Int) -> Void, onText: @Sendable (String) -> Void) async throws -> Int
 }
@@ -25,11 +33,16 @@ extension PhoneLink: ChatService {}
 
 extension LinkStore {
     /// the connection to a paired PC; nil when its token is gone
-    func link(to pc: PairedPC, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
+    func link(to pc: PairedPC, readsOnly: Bool = false, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
         guard let token = token(for: pc) else { return nil }
         return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
                               relayURL: pc.relayURL, relayID: pc.relayID,
-                              onAddressWorked: { [self] in try? preferAddress($0, for: pc.id) }, onRouteChanged: onRoute)
+                              // the PC writes its dates in the user's calendar; "auto" is what it does anyway
+                              moreHeaders: {
+                                  let choice = CalendarChoice.current
+                                  return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
+                              },
+                              onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } }, onRouteChanged: onRoute)
     }
 }
 

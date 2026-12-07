@@ -7,10 +7,12 @@ import {
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
-import { speechLanguage } from '../utils/speech';
+import { speechLanguage, pageVoice, listVoices } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
 import { blockRemoteImages } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
+import { answerDirections } from '../utils/answerBidi';
+import { boundLinkify } from '../utils/boundLinkify';
 import DialogBox from './DialogBox';
 
 // Written out per tab so the German check sees every text (a template with the tab id was never translated).
@@ -21,9 +23,10 @@ const focusPlaceholder = (tab) => ({
   comparison: t('Optional: a question or angle for this comparison...'),
 })[tab] || t('Optional: a question or angle for this briefing...');
 
-const md = cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true })));
+const md = answerDirections(cjkEmphasis(blockRemoteImages(new MarkdownIt({ html: false, linkify: true, typographer: true }))));
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
+boundLinkify(md);
 
 
 // the generate button names the tab: "Generate podcast"
@@ -34,7 +37,8 @@ export default function StudioModal({
   onClose,
   workspaceId,
   token,
-  selectedModel = ""
+  selectedModel = "",
+  offline = false // the privacy switch is not on Connected: only the voices of this PC read aloud
 }) {
   const [activeTab, setActiveTab] = useState('podcast'); // 'podcast' | 'briefing' | 'study_guide' | 'comparison'
   useEscape(onClose, isOpen);
@@ -59,6 +63,9 @@ export default function StudioModal({
 
   const synthRef = useRef(window.speechSynthesis);
   const activeUtteranceRef = useRef(null);
+  // read at every turn: a podcast that is playing when the switch closes goes on only with a voice of this PC
+  const offlineRef = useRef(offline);
+  offlineRef.current = offline;
 
   // Stop speech synthesis on modal close or unmount
   useEffect(() => {
@@ -114,7 +121,7 @@ export default function StudioModal({
   };
 
   // Speak turn sequentially
-  const speakTurn = (index, dialogueList) => {
+  const speakTurn = (index, dialogueList, voices = []) => {
     if (!dialogueList || index >= dialogueList.length) {
       setIsPlaying(false);
       setCurrentTurnIndex(0);
@@ -128,6 +135,13 @@ export default function StudioModal({
     const utterance = new SpeechSynthesisUtterance(turn.text);
     utterance.rate = playbackSpeed;
     utterance.lang = speechLanguage(turn.text, language());  // the voice of the text's language, not of the system
+    const voice = pageVoice(voices, utterance.lang, offlineRef.current);
+    if (voice === null) {
+      setIsPlaying(false);
+      setError(t('There is no voice on this PC that can read this aloud. Voices that work over the internet are not used.'));
+      return;
+    }
+    if (voice) utterance.voice = voice;
 
     // Use distinct pitch for Alex vs Taylor
     if (turn.speaker === 'Taylor') {
@@ -139,7 +153,7 @@ export default function StudioModal({
     utterance.onend = () => {
       if (index + 1 < dialogueList.length) {
         setCurrentTurnIndex(index + 1);
-        speakTurn(index + 1, dialogueList);
+        speakTurn(index + 1, dialogueList, voices);
       } else {
         setIsPlaying(false);
         setCurrentTurnIndex(0);
@@ -154,6 +168,12 @@ export default function StudioModal({
     synthRef.current.speak(utterance);
   };
 
+  const playFrom = async (index, dialogue) => {
+    setIsPlaying(true);
+    setError(null);
+    speakTurn(index, dialogue, await listVoices(synthRef.current));
+  };
+
   const togglePlayPodcast = () => {
     const dialogue = results.podcast?.dialogue;
     if (!dialogue || dialogue.length === 0) return;
@@ -162,8 +182,7 @@ export default function StudioModal({
       if (synthRef.current) synthRef.current.cancel();
       setIsPlaying(false);
     } else {
-      setIsPlaying(true);
-      speakTurn(currentTurnIndex, dialogue);
+      playFrom(currentTurnIndex, dialogue);
     }
   };
 
@@ -310,8 +329,7 @@ export default function StudioModal({
                         className={`${styles.dialogueCard} ${currentTurnIndex === idx && isPlaying ? styles.activeDialogueCard : ''}`}
                         onClick={() => {
                           setCurrentTurnIndex(idx);
-                          speakTurn(idx, results.podcast.dialogue);
-                          setIsPlaying(true);
+                          playFrom(idx, results.podcast.dialogue);
                         }}
                       >
                         <span className={`${styles.speakerBadge} ${turn.speaker === 'Alex' ? styles.speakerAlex : styles.speakerTaylor}`}>
@@ -351,7 +369,8 @@ export default function StudioModal({
                     </button>
                   </div>
                   <div
-                    className={styles.markdownContent}
+                    dir="auto"
+                    className={`${styles.markdownContent} bidi-text`}
                     dangerouslySetInnerHTML={{ __html: md.render(results.briefing) }}
                   />
                 </div>
@@ -442,7 +461,8 @@ export default function StudioModal({
                     </button>
                   </div>
                   <div
-                    className={styles.markdownContent}
+                    dir="auto"
+                    className={`${styles.markdownContent} bidi-text`}
                     dangerouslySetInnerHTML={{ __html: md.render(results.comparison) }}
                   />
                 </div>

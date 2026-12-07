@@ -12,7 +12,11 @@ import ModelIntro from './ModelIntro';
 import EmptyState from './EmptyState';
 import { DueReminders } from './Deadlines';
 import { LucyGuide, LucyHelper } from './Lucy';
-import { t } from '../i18n';
+import { t, language } from '../i18n';
+import { isolate } from '../utils/bidi';
+import { serverDate } from '../utils/time';
+import IndexProblem from './IndexProblem';
+import { indexUnreadable } from '../utils/indexState';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
@@ -149,7 +153,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
   };
   // All upcoming dates as a calendar file (Outlook, Google, Apple, phone); made on this PC
   const downloadCalendar = async () => {
-    const res = await fetch('/api/v1/dashboard/dates.ics', { headers: getHeaders() });
+    const res = await fetch(`/api/v1/dashboard/dates.ics?lang=${language()}`, { headers: getHeaders() });
     if (!res.ok) return;
     const url = URL.createObjectURL(await res.blob());
     const a = document.createElement('a');
@@ -181,7 +185,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
       {/* ── Hero: what this is for, and the two things people come here to do ── */}
       <div className={styles.hero}>
         <div className={styles.heroContent}>
-          <p className={styles.heroGreeting}>{greeting}{username && username !== 'local' ? `, ${username}` : ''}</p>
+          <p className={styles.heroGreeting}>{greeting}{username && username !== 'local' ? `, ${isolate(username)}` : ''}</p>
           <h1 className={styles.heroTitle}>{t('Your documents')}</h1>
           <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this PC.')}</p>
           <div className={styles.heroActions}>
@@ -228,17 +232,18 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
         <section className={styles.card} aria-labelledby="home-dates">
           <div className={styles.cardHeader} id="home-dates">
             <CalendarClock size={16} />
-            {t('Upcoming dates')}
+            <span className={styles.cardTitle}>{t('Upcoming dates')}</span>
             {dates.length > 0 && (
               <button className={styles.cardAction} onClick={downloadCalendar} title={t('Save the dates as a calendar file for Outlook, Google or your phone')}>
                 <CalendarPlus size={14} /> {t('Add to calendar')}
               </button>
             )}
           </div>
+          <IndexProblem index={home?.index} />
           {!home ? (
             <p className={styles.homeNote}>{t('Looking through your documents…')}</p>
           ) : dates.length === 0 ? (
-            <p className={styles.homeNote}>{t('No deadlines or payment dates found in your documents. When a letter names one, it shows up here.')}</p>
+            !indexUnreadable(home.index) && <p className={styles.homeNote}>{t('No deadlines or payment dates found in your documents. When a letter names one, it shows up here.')}</p>
           ) : (
             <ul className={styles.homeList}>
               {dates.map((d, i) => (
@@ -251,7 +256,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                     <span className={styles.dateBody}>
                       <span className={styles.dateMeta}>
                         <span className={KIND_STYLE[d.kind] ? styles[KIND_STYLE[d.kind]] : styles.kindPayment}>
-                          {d.notice || d.cancel ? t('Last day to give notice') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
+                          {d.notice || d.cancel ? t('Last day to give notice') : d.incoming ? t('You receive') : d.kind === 'deadline' ? t('Deadline') : d.kind === 'appointment' ? t('Appointment') : d.kind === 'change' ? t('Change') : d.kind === 'objection' ? t('Objection deadline') : t('Payment')}
                         </span>
                         <span>{d.ambiguous ? t('Unclear date: {literal}', { literal: d.literal }) : whenText(d.date)}{d.time ? ` · ${t('at {time}', { time: d.time })}` : ''}</span>
                         {d.amount && <strong><bdi>{d.amount}</bdi></strong>}
@@ -294,9 +299,10 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                     {doc.replaced && <span className={styles.docReplaced}>{t('Replaced by a newer letter')}</span>}
                     {doc.suspicious && <span className={styles.docSuspicious}>{t('Possible scam')}</span>}
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
+                    {doc.read_by_model && <span className={styles.docCaution}>{t('Read by the AI model, please check')}</span>}
                     <span className={styles.docWhere}>
                       {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
-                      {doc.added ? ` · ${new Date(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
+                      {doc.added ? ` · ${serverDate(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}
                     </span>
                   </button>
                 </li>

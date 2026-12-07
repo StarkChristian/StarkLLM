@@ -32,6 +32,7 @@ function errorText(r) {
     'needs-acknowledgement': t('Please confirm first that you understand the risk.'),
     'too-many': t('There are too many connections. Please remove one first.'),
     expired: t('The preview of the bundle expired. Please open the file again.'),
+    'not-on-mac': t('Connections that start a program are not available on the Mac yet.'),
     'not-a-bundle': t('This is not a .mcpb file.'),
     'binds-all': t('Refused: this would listen on every network interface (0.0.0.0).'),
     invalid: t('Please check the marked fields.'),
@@ -97,6 +98,7 @@ function InstallForm({ entry, onDone, onCancel }) {
     setBusy(false);
     setProgress(null);
     if (r && r.ok) { onDone(r); return; }
+    if (r && (r.error === 'cancelled' || r.error === 'busy')) return; // the user said no in the desktop app's own question
     if (r && r.errors) setErrors(Object.fromEntries(r.errors.map((e) => [e.field || '', e.error])));
     setError(errorText(r));
   };
@@ -160,6 +162,7 @@ function BundlePreview({ preview, onDone, onCancel }) {
     const r = await bridge.installBundle(preview.token, values);
     setBusy(false);
     if (r && r.ok) { onDone(r); return; }
+    if (r && (r.error === 'cancelled' || r.error === 'busy')) return;
     if (r && r.errors) setErrors(Object.fromEntries(r.errors.map((e) => [e.field || '', e.error])));
     setError(errorText(r));
   };
@@ -314,6 +317,7 @@ export default function ConnectionsPanel() {
             {e.needsApp && <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{t('Needs: {app}', { app: e.needsApp })}</span>}
             <div style={{ marginTop: 'auto', paddingTop: 6, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
               {e.status !== 'ready' ? <span style={{ fontSize: '0.82rem' }}>{t('Coming later')}</span>
+                : e.offHere ? <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{errorText({ error: 'not-on-mac' })}</span>
                 : !e.runtimeReady ? <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{errorText({ error: 'runtime-missing' })}</span>
                   : open !== e.id && (
                     <button type="button" className={e.installed.length ? 'btn-secondary' : 'btn-primary'} disabled={meta.offline} onClick={() => { setOpen(e.id); setNotice(''); }}>

@@ -147,7 +147,7 @@ function dayOf(ts) {
   const diff = Math.round((start(today) - start(d)) / 86400000);
   if (diff === 0) return words.today;
   if (diff === 1) return words.yesterday;
-  return d.toLocaleDateString(state.lang || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString(state.dateLocale || state.lang || undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 let historyList = [];
@@ -211,12 +211,62 @@ function showPanel(s) {
   panel.classList.toggle('hide', !s.panel);
   if (!s.panel) return;
   const h = s.heights;
-  panel.style.top = `${h.tabs + h.toolbar + (s.favouritesBar ? h.favourites : 0) + (s.find ? h.find : 0)}px`;
+  panel.style.top = `${h.tabs + h.toolbar + (s.favouritesBar ? h.favourites : 0) + (s.find ? h.find : 0)}px`; // a panel is never shown over a local tool's strip: the strip is hidden with the page
   // a field the user types in keeps its text while the state changes
   if (panel.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && s.panel === panel.dataset.name && s.panel !== 'history') return;
   panel.dataset.name = s.panel;
   const parts = s.panel === 'favourites' ? favouritesPanel(s) : s.panel === 'history' ? historyPanel(s) : downloadsPanel(s);
   $('panelInner').replaceChildren(...parts.filter(Boolean));
+}
+
+// A tab of a local tool the user allowed: a strip that names its address, for as long as the tab is shown. The address
+// is set as text and kept in its own direction, so that it reads the same in every language.
+function showLocal(s) {
+  const on = Boolean(s.local && s.local.origin) && !s.panel;
+  const strip = $('localStrip');
+  strip.classList.toggle('hide', !on);
+  strip.style.height = `${s.heights.local}px`;
+  const text = on ? String(s.local.text || '') : '';
+  if (strip.dataset.text === text) return;
+  strip.dataset.text = text;
+  strip.title = on ? `${text}\n${s.local.hint || ''}` : '';
+  const at = on ? text.indexOf(s.local.origin) : -1;
+  const address = document.createElement('bdi');
+  address.dir = 'ltr';
+  address.textContent = on ? s.local.origin : '';
+  $('localText').replaceChildren(...(at < 0 ? [text] : [text.slice(0, at), address, text.slice(at + s.local.origin.length)]));
+}
+
+// The AI works in this window, or waits for the user: the strip and the frame. Said once per change, not at every step.
+let saidFrame = '';
+function showFrame(s) {
+  const f = s.frame || { mode: 'off' };
+  const on = f.mode !== 'off';
+  const user = f.mode === 'user';
+  const strip = $('aiStrip');
+  const had = strip.contains(document.activeElement);
+  strip.style.height = `${f.strip}px`;
+  for (const id of ['aiStrip', 'aiFrame']) { $(id).classList.toggle('hide', !on); $(id).classList.toggle('user', user); }
+  strip.classList.toggle('nudge', Boolean(f.nudge));
+  const title = user ? words.yourTurn : f.nudge ? words.aiNudge : words.aiWorking;
+  const hint = user ? (f.why === 'question' ? words.questionHint : words.pausedHint) : f.nudge ? words.aiNudgeHint : words.aiWorkingHint;
+  const set = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+  set('aiTitle', on ? title : '');
+  set('aiHint', on ? hint : '');
+  strip.title = on ? `${title}\n${hint}` : '';
+  set('aiTake', words.takeOver);
+  $('aiTake').title = `${words.takeOver} (Esc)`;
+  set('aiBack', words.handBack);
+  set('aiChat', words.toChat);
+  set('aiStop', words.stopTask);
+  $('aiTake').classList.toggle('hide', f.mode !== 'working');
+  $('aiBack').classList.toggle('hide', !(user && f.why === 'paused'));
+  $('aiChat').classList.toggle('hide', !(user && f.why === 'question'));
+  // a button that went away hands the focus to the one in its place
+  if (had && on && !strip.querySelector('button:not(.hide):focus')) strip.querySelector('button:not(.hide)').focus();
+  const say = on ? `${title}. ${hint}` : '';
+  if (say !== saidFrame) { saidFrame = say; $('aiLive').textContent = say; }
+  if (on) $('aiFrame').style.top = `${strip.offsetTop + strip.offsetHeight}px`;
 }
 
 let lastPanel = '';
@@ -253,11 +303,14 @@ function render() {
   $('menu').title = words.menu || '';
   $('dlBadge').classList.toggle('hide', !s.downloads.some((d) => d.state === 'progressing'));
   const task = $('task');
-  task.classList.toggle('on', Boolean(s.task));
+  // the strip says the same, with more room
+  task.classList.toggle('on', Boolean(s.task) && (!s.frame || s.frame.mode === 'off'));
   task.classList.toggle('paused', s.task === 'paused');
   $('taskText').textContent = s.task === 'paused' ? (words.paused || '') : s.task ? (words.working || '') : '';
   showFavouritesBar(s);
   showFind(s);
+  showLocal(s);
+  showFrame(s);
   if (s.panel === 'history' && lastPanel !== 'history') { askClear = false; loadHistory(); }
   if (s.panel !== 'favourites') editFav = '';
   lastPanel = s.panel;
@@ -278,6 +331,11 @@ $('favourites').onclick = () => bar.act('panel', { name: state && state.panel ==
 $('history').onclick = () => bar.act('panel', { name: state && state.panel === 'history' ? '' : 'history' });
 $('downloads').onclick = () => bar.act('panel', { name: state && state.panel === 'downloads' ? '' : 'downloads' });
 $('menu').onclick = () => bar.act('menu');
+$('aiTake').onclick = () => bar.act('task-take-over');
+$('aiBack').onclick = () => bar.act('task-hand-back');
+$('aiChat').onclick = () => bar.act('task-chat');
+$('aiStop').onclick = () => bar.act('task-stop');
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('still', document.hidden));
 $('address').addEventListener('focus', () => { editing = true; $('address').select(); });
 $('address').addEventListener('blur', () => { editing = false; });
 $('address').addEventListener('keydown', (e) => { if (e.key === 'Escape') { editing = false; $('address').blur(); bar.go('refresh'); } });
@@ -307,11 +365,14 @@ $('findPrev').onclick = () => bar.act('find', { text: $('findText').value, forwa
 $('findClose').onclick = () => bar.act('find-close');
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && state && state.panel && !editFav && !askClear) bar.act('panel', { name: '' });
+  // Esc takes over while the AI works, unless it closes a panel or leaves a field
+  else if (e.key === 'Escape' && state && state.frame && state.frame.mode === 'working' && e.target.tagName !== 'INPUT') bar.act('task-take-over');
 });
 
 bar.onState((s) => { state = s; render(); });
 bar.onFocus((what) => {
   if (what === 'address') { $('address').focus(); $('address').select(); }
+  if (what === 'strip') { const b = $('aiStrip').querySelector('button:not(.hide)'); if (b) b.focus(); }
   if (what === 'find') setTimeout(() => { $('findText').focus(); $('findText').select(); }, 30);
 });
 bar.go('refresh');

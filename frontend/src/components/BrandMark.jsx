@@ -8,8 +8,9 @@ import { nextShine, mayShine } from '../utils/brandMark.js';
  * prefers-reduced-motion; nothing moves between two runs.
  *
  * label: the name for screen readers; without it the mark is decoration.
+ * small: the 40 px mark of the sidebar (on the light themes the drawing with the stronger edge, --brand-mark-small).
  */
-export default function BrandMark({ className = '', label = '', style }) {
+export default function BrandMark({ className = '', label = '', small = false, style }) {
   const [shining, setShining] = useState(false);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function BrandMark({ className = '', label = '', style }) {
 
   return (
     <span
-      className={`${styles.mark} ${className}`}
+      className={`${styles.mark} ${small ? styles.small : ''} ${className}`}
       style={style}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >

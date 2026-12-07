@@ -114,8 +114,8 @@ The cost is the unprotected items listed above. They are listed because they are
   protection. A memory fake implements the same interface for tests. If no key store is available, protection cannot be
   turned on (a clear message, never a silent weaker mode).
 * **Delivery.** After the engine is up, the desktop app unwraps the key and sends it to the engine
-  (`POST /api/v1/system/protection/unlock`), authenticated by an HMAC of the engine's secret (the same idea as the
-  local session). The engine keeps it in memory only. The environment variable `STARKLLM_DATA_KEY` does the same for
+  (`POST /api/v1/system/protection/unlock`), encrypted for that one request, after the engine proved that it knows
+  the installation's secret (`desktop/engine-trust.js`, `backend/app/core/app_auth.py`). The engine keeps it in memory only. The environment variable `STARKLLM_DATA_KEY` does the same for
   a headless server. A restart needs no user action on the normal path.
 * **Subkeys** are derived with HKDF-SHA256 per purpose; each file has its own random salt (own file key); each stored
   value has a random 96-bit nonce; the column name is authenticated data, so a value cannot be moved to another column.
@@ -123,6 +123,8 @@ The cost is the unprotected items listed above. They are listed because they are
   and **refuses to write** (it never falls back to plain text). The engine verifies a delivered key against a public
   fingerprint (`key_id` in `data/protection/state.json`) and refuses a different one.
 * **Optional passphrase.** The data key is additionally wrapped with scrypt(passphrase), and the key store copy is removed.
+  A previous key that is kept for an undone restore is wrapped with the passphrase too (`data-key.previous-passphrase.json`, the next
+  one `-2.json`, and so on; none is written over).
   StarkLLM then asks for the passphrase at every start. (Implemented and tested in `data-key.js`; the start-up
   prompt in the app window is not built yet, see "Open points".)
 * **Start-up passphrase screen** (`desktop/unlock.html`, `unlock-flow.js`). With the passphrase on, the engine is locked again at every
@@ -174,7 +176,10 @@ All from reviewed libraries; nothing home-made.
 
 **Rollback.** Every reader accepts plain and protected values, so a migration can stop at any point (error, crash, power
 loss) and the app keeps working; running it again continues. A failed "turn on" is rolled back automatically (everything
-converted back, protection off). "Turn off" is the same engine in reverse. The safety copy of the database stays until the
+converted back, protection off). If that rollback finds the database damaged (a value that no longer decrypts), the safety
+copy is checked and put back by SQLite in one transaction; the damaged file is kept, encrypted, as `damaged-database.db.enc`.
+A vector collection is exchanged with a note in `state.json` first, so a cut between deleting the old one and renaming the copy
+loses nothing, also when the app was used in between. "Turn off" is the same engine in reverse. The safety copy of the database stays until the
 user presses "Delete the safety copy". Documents are not duplicated (that would double the disk use and leave plain copies).
 
 ## 6. Encrypted backup (B7)
@@ -196,7 +201,10 @@ user presses "Delete the safety copy". Documents are not duplicated (that would 
   (< 12 characters), documents still processing, engine locked, unsafe names inside the archive (path traversal, absolute paths).
 * **Restore** stages the tested files next to the data, then swaps them in; the previous data is moved to `data/restore-undo/`,
   not deleted, until the user deletes it. If a move fails (a locked file on Windows) everything is moved back and the restore stays
-  staged; the engine finishes it the next time it starts, before it opens any file.
+  staged; the engine finishes it the next time it starts, before it opens any file. The swap keeps a journal
+  (`restore-staging/journal.json`: what was planned, what is done) and moves every part with one rename, so after a power cut the
+  next start goes on where it stopped. If files are in use and neither way is possible, the engine does not start: an empty
+  app would be worse. The copy of the old data cannot be deleted before the restore is finished.
 * The old plain `.zip` backup is refused while protection is on (it would not contain the key).
 
 ### 6.1 Automatic weekly backup
@@ -401,3 +409,10 @@ When a member leaves or is removed, their wrapped copies are deleted, the worksp
 of the workspace is encrypted again in the background. Between accounts of one PC the separation is enforced by the
 engine's access checks (all account keys are wrapped with the one PC data key); the search-index text, names and
 decisions of a shared workspace stay protected with the PC key. Details, costs and limits: household-design.md, section 4.
+
+A recovery envelope is never lost: when a newer key takes its place (a restored backup, or a new key after the user said
+that the recovery key is gone), it is kept as `data-key.recovery.old-<time>.json`. Such files are never overwritten.
+Switching protection off for good (forget) removes them together with the key: the recovery ends with it. "Unlock with
+recovery key" looks into them too and says which data
+the key opens; it takes the place of the key in use only when the engine confirms that the data is locked with it, or when
+this PC has no key and nothing is locked (`desktop/key-recovery.js`).

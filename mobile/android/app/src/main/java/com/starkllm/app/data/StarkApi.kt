@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,6 +25,7 @@ import java.io.IOException
 import java.io.InputStreamReader
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.SocketTimeoutException
 import java.security.cert.CertificateException
 import javax.net.ssl.SSLException
 
@@ -41,6 +41,27 @@ enum class Problem(val removesPairing: Boolean = false) {
      * sent a second time (the PC may have it and finishes a question on its own); the app looks again later.
      */
     SENT,
+    /** the PC took a read and then said nothing for too long, twice: it is there, and busy. What is shown stays. */
+    NO_ANSWER,
+    /** the file could not be read on the phone, and: because the phone's storage is full */
+    FILE_UNREADABLE, NO_SPACE,
+    /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
+    NOT_READY;
+
+    /** a question for a PC like this is kept on the phone when it is asked */
+    val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
+
+    /**
+     * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
+     * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
+     */
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF
+}
+
+/** How often the PC was silent while it answered one read: it is asked twice */
+internal class Silence {
+    private var times = 0
+    fun again(): Boolean = ++times < 2
 }
 
 class ApiException(val problem: Problem, val detail: String = "") : IOException("$problem $detail")
@@ -104,8 +125,12 @@ class StarkApi(
     relayId: String? = null,
     /** called when the way to the PC changes: home network, directly (away from home) or through the relay */
     private val onRouteChanged: (Route) -> Unit = {},
+    /** the user's calendar, asked for each request: the PC writes the dates of its answers in it */
+    private val calendar: () -> CalendarChoice = { CalendarChoice.AUTO },
+    /** the longest silence of the PC while it answers a read and during the TLS handshake (tests make it short) */
+    private val silenceMs: Long = READ_SILENCE_MS,
 ) {
-    private val client = Pinning.client(fingerprint, base)
+    private val client = Pinning.client(fingerprint, base, silenceMs)
     // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
     private val relayClient: OkHttpClient? =
         if (Relay.validUrl(relayUrl) && relayId != null && Relay.ID.matches(relayId)) {
@@ -129,6 +154,12 @@ class StarkApi(
         else -> client
     }
 
+    /**
+     * For reads: a PC that took the request and is silent is given up after [silenceMs] between two pieces of its answer
+     * (not over the whole of it). Questions, uploads and dictation (POST) keep five minutes: there the model works.
+     */
+    private fun reading(c: OkHttpClient): OkHttpClient = c.newBuilder().readTimeout(silenceMs, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+
     @Volatile private var lastHomeTry = 0L
 
     /** true when the last answer came through the relay (the phone is away from home) */
@@ -141,8 +172,9 @@ class StarkApi(
     }
     @Volatile private var current: String? = null
 
-    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {}) :
-        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged)
+    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }) :
+        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar)
 
     private fun url(address: String, path: String) = "https://${when (address) {
         WAY_RELAY -> Relay.HOST
@@ -210,7 +242,7 @@ class StarkApi(
             val plan = DirectPlan(way, key, ::signal)
             val c = Direct.client(client, plan)
             val hello = runCatching {
-                c.newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
+                reading(c).newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
                     if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()) else null
                 }
             }.getOrNull()
@@ -258,19 +290,22 @@ class StarkApi(
         }
     }
 
-    private fun build(address: String, method: String, path: String, body: RequestBody?): Request =
+    private fun build(address: String, method: String, path: String, body: RequestBody?, reached: Reached? = null): Request =
         Request.Builder().url(url(address, path)).method(method, body).apply {
+            if (reached != null) tag(Reached::class.java, reached)
             if (token != null) header(DEVICE_HEADER, token)
             header("Accept", "application/json")
+            calendar().let { if (it != CalendarChoice.AUTO) header(CalendarChoice.HEADER, it.id) }
         }.build()
 
     /**
      * Runs the request on the first address that answers with the pinned certificate. Throws ApiException: WRONG_PC when
      * only devices with another certificate answered (none of the PC's addresses is the paired PC now), else UNREACHABLE.
      * A question or an upload goes to the next address only while nothing of it was sent ([mayResend]); a connection
-     * that breaks after that throws SENT at once, so that the PC never gets it twice.
+     * that breaks after that throws SENT at once, so that the PC never gets it twice. A PC that takes a read and is
+     * silent twice ([silence]) throws NO_ANSWER: another address would meet the same PC.
      */
-    private fun execute(method: String, path: String, body: RequestBody? = null, register: (Call) -> Unit = {}): Response {
+    private fun execute(method: String, path: String, body: RequestBody? = null, silence: Silence = Silence(), register: (Call) -> Unit = {}): Response {
         // the home addresses first, then the direct way, then the relay (when the PC named one); the way that worked last
         // goes first
         val away = current == WAY_RELAY || current == WAY_DIRECT
@@ -281,9 +316,14 @@ class StarkApi(
         var last: Exception? = null
         var otherDevice: SSLException? = null
         for (address in order) {
-            val c = clientFor(address) ?: continue      // the direct way ended in between
+            val c = (clientFor(address) ?: continue).let { if (method == "GET") reading(it) else it }      // null: the direct way ended in between
+            // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
+            // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
+            // written into it, count as sent, and never have arrived.
+            if (method !in RESENDABLE) c.connectionPool.evictAll()
             val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
-            val call = c.newCall(build(address, method, path, sending))
+            val reached = Reached()
+            val call = c.newCall(build(address, method, path, sending, reached))
             register(call)
             try {
                 val res = call.execute()
@@ -314,14 +354,21 @@ class StarkApi(
                 if (isPinMismatch(e)) otherDevice = e else last = e      // or closed during the handshake
             } catch (e: IOException) {
                 if (call.isCanceled()) throw e
+                localFile(e)?.let { throw ApiException(if (it.noSpace) Problem.NO_SPACE else Problem.FILE_UNREADABLE, it.cause?.message.orEmpty()) }
                 last = e
-                if (address == WAY_DIRECT) dropDirect()
+                // the PC took the read and is silent: asked once more on the same way (a connection that died quietly
+                // shows then: the new one is not made, and the next way follows)
+                val silent = method == "GET" && reached.pc && e is SocketTimeoutException
+                if (silent && !silence.again()) throw ApiException(Problem.NO_ANSWER, e.message.orEmpty())
+                if (address == WAY_DIRECT && !silent) dropDirect()
                 stopIfSent(method, sending, e)
                 // the direct way failed (another network, a router that dropped it): the relay at once, no second try
-                if (address == WAY_DIRECT) continue
+                if (address == WAY_DIRECT && !silent) continue
                 // a read once more on the same address (a connection closed by the PC in between); never a question
                 if (method == "GET") {
-                    val again = c.newCall(build(address, method, path, body))
+                    c.connectionPool.evictAll()        // there may be more connections the PC closed
+                    val reachedAgain = Reached()
+                    val again = c.newCall(build(address, method, path, body, reachedAgain))
                     register(again)
                     try {
                         val res = again.execute()
@@ -329,6 +376,8 @@ class StarkApi(
                         return res
                     } catch (e2: IOException) {
                         if (again.isCanceled()) throw e2
+                        if (reachedAgain.pc && e2 is SocketTimeoutException && !silence.again()) throw ApiException(Problem.NO_ANSWER, e2.message.orEmpty())
+                        if (address == WAY_DIRECT) dropDirect()
                         last = e2
                     }
                 }
@@ -337,6 +386,8 @@ class StarkApi(
         if (otherDevice != null) throw ApiException(Problem.WRONG_PC, otherDevice.message.orEmpty())
         throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, last?.message.orEmpty())
     }
+
+    private fun localFile(e: Throwable) = generateSequence(e) { it.cause }.take(8).filterIsInstance<LocalFileException>().firstOrNull()
 
     // the PC may have the request already: it is not sent again (to this address or another one)
     private fun stopIfSent(method: String, sending: SendingBody?, e: IOException) {
@@ -359,6 +410,7 @@ class StarkApi(
                 code == "too-many-devices" -> Problem.TOO_MANY_DEVICES
                 code == "not-allowed" -> Problem.NOT_ALLOWED
                 code == "away-off" -> Problem.AWAY_OFF
+                code == "engine-not-ready" || code == "try-later" -> Problem.NOT_READY
                 code == "pair-at-home" -> Problem.PAIR_AT_HOME
                 res.code == 401 -> Problem.NOT_SIGNED_IN
                 else -> Problem.SERVER
@@ -368,7 +420,20 @@ class StarkApi(
     }
 
     private suspend fun <T> get(path: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
-        check(execute("GET", path)).use { json.decodeFromString(serializer, it.body.string()) }
+        val silence = Silence()
+        fun read() = check(execute("GET", path, silence = silence)).use { it.body.string() }
+        val text = try {
+            read()
+        } catch (e: SocketTimeoutException) {
+            // silent in the middle of its answer: asked once more
+            if (!silence.again()) throw ApiException(Problem.NO_ANSWER, e.message.orEmpty())
+            try {
+                read()
+            } catch (e2: SocketTimeoutException) {
+                throw ApiException(Problem.NO_ANSWER, e2.message.orEmpty())
+            }
+        }
+        json.decodeFromString(serializer, text)
     }
 
     private suspend fun <T> post(path: String, body: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
@@ -432,6 +497,7 @@ class StarkApi(
      * question went out throws SENT: the question is not sent again.
      */
     suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+        val scope = this
         val calls = Calls()
         // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
         // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
@@ -447,7 +513,7 @@ class StarkApi(
             withContext(Dispatchers.IO) {
                 val body = json.encodeToString(ChatRequest.serializer(), request).toRequestBody(JSON_TYPE)
                 try {
-                    check(execute("POST", "/api/v1/chat/", body, calls::add)).use { res ->
+                    check(execute("POST", "/api/v1/chat/", body, register = calls::add)).use { res ->
                         val chatId = res.header("X-Chat-ID")?.toIntOrNull() ?: request.chatId ?: 0
                         onChat(chatId)
                         val text = StringBuilder()
@@ -463,7 +529,9 @@ class StarkApi(
                         chatId
                     }
                 } catch (e: IOException) {
-                    currentCoroutineContext().ensureActive()     // stopped: a CancellationException, not an error
+                    // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
+                    // its children are, so also when the watcher closed the connection before this child was cancelled
+                    scope.ensureActive()
                     // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
                     // and saves the answer on its own, the app fetches it later; never asked a second time
                     throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())

@@ -11,6 +11,32 @@ export const TESSERACT_LANGUAGES = {
   kor: 'ko', chi_sim: 'zh-Hans', chi_tra: 'zh-Hant',
 };
 
+/** The reading languages with one more; null when there is no room for it (the engine reads up to max at once). */
+export function languagesWith(wanted, code, max) {
+  const now = wanted || [];
+  if (now.includes(code)) return now;
+  return now.length < (max || 4) ? [...now, code] : null;
+}
+
+/** Why a click on this page did not work, as a word the page has a text for: 'admin' (another account than the
+ * administrator), 'offline', 'no_ocr', 'not_installed', 'download', 'unreachable' (no answer at all) or 'other'. */
+export function ocrFailure(status, detail, install) {
+  if (!status) return 'unreachable';
+  if (status === 403) return 'admin';
+  if (status === 409 && install) return /^fully offline/i.test(String(detail || '')) ? 'offline' : 'no_ocr';
+  if (status === 409) return 'not_installed';
+  if (status === 502 && install) return 'download';
+  return 'other';
+}
+
+/** What the engine says about a failure, for a download without its own sentence around it. */
+export function ocrFailureDetail(detail) {
+  if (Array.isArray(detail)) return detail.map((d) => d?.msg).filter(Boolean).join(' '); // a refused request body
+  if (typeof detail !== 'string') return '';
+  const m = detail.match(/could not be downloaded \((.*)\)\. Check/s);
+  return (m ? m[1] : detail).trim();
+}
+
 /** The name of a Tesseract language in the UI locale: ocrLanguageName('nld', 'fa') is "\u0647\u0644\u0646\u062F\u06CC"; else the engine's name. */
 export function ocrLanguageName(code, locale, fallback = code) {
   const tag = TESSERACT_LANGUAGES[code];

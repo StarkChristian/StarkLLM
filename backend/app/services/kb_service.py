@@ -6,6 +6,7 @@ and KnowledgeBaseDocument models. It also preserves backward-compatibility helpe
 older sync implementations.
 """
 
+import contextlib
 import os
 import json
 import logging
@@ -15,15 +16,13 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 from typing import AsyncGenerator, Optional
+
+import requests
 from sqlalchemy.orm import Session
 
 # Try to import document processing libraries
-try:
-    import fitz  # PyMuPDF
-except ImportError:
-    fitz = None
-
 try:
     import docx  # python-docx
 except ImportError:
@@ -32,13 +31,32 @@ except ImportError:
 from app.core.config import settings
 from app.db import models
 from app.db.models import KnowledgeBaseFolder, KnowledgeBaseDocument, KBDocStatus
-from app.services.rag_service import rag_service
+from app.core import index_deletions
+from app.core.index_retry import IndexBusy, is_locked, retry_locked
+from app.core.protection import ProtectionLocked, protection
+from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
+from app.services import file_kind
 from app.services.vision_service import vision_service
+from app.services import readable_text
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
-from app.services import untrusted
+from app.services import pdf_reader, untrusted
 
 logger = logging.getLogger(__name__)
+
+# A file that is not found is removed (with the user's decisions about it) only when a second look, at least this long
+# after the first, does not find it either.
+MISSING_SECONDS = 20
+# How often documents are tried again that failed because Ollama was not there.
+RETRY_SECONDS = 300
+
+
+def _failed_for_now() -> set:
+    """The error texts of failures that go away on their own: Ollama not running, too slow, embedding model missing."""
+    missing = requests.exceptions.HTTPError(response=SimpleNamespace(status_code=404))
+    return {describe_indexing_error(e) for e in
+            (requests.exceptions.ConnectionError(), requests.exceptions.Timeout(), missing)}
+
 
 # Supported file formats for the Knowledge Base indexer.
 # CSV and JSON are intentionally omitted until a meaningful chunking strategy
@@ -85,6 +103,8 @@ class KBService:
         self._folder_snapshots: dict[int, dict[str, float]] = {}
         self._missing_reported: set[int] = set()   # folders whose missing path was logged already (once, not every poll)
         self._last_change_detected: dict[int, float] = {}
+        self._missing_since: dict[int, float] = {}   # document id -> when a sync first did not find its file
+        self._last_retry: float = 0.0
         self._watcher_thread: Optional[threading.Thread] = None
         self._stop_event = threading.Event()
 
@@ -238,18 +258,28 @@ class KBService:
                 raise ValueError(f"KnowledgeBaseFolder with ID {folder_id} not found or unauthorized")
 
             logger.info(f"Deleting folder ID {folder_id} (path: '{folder.folder_path}')")
+            later = False
 
             # 1. Purge from ChromaDB
             docs = db.query(KnowledgeBaseDocument).filter(KnowledgeBaseDocument.folder_id == folder_id).all()
             if docs:
                 doc_ids = [doc.id for doc in docs]
+                # if the index is in use, the folder stays and the user can try again: without its records nothing would
+                # ever delete the text (an error was logged and forgotten here)
                 try:
-                    collection = rag_service.get_or_create_kb_collection(user_id)
-                    # Delete by finding all document IDs
-                    collection.delete(where={"document_id": {"$in": doc_ids}})
+                    retry_locked(lambda: rag_service.get_or_create_kb_collection(user_id)
+                                 .delete(where={"document_id": {"$in": doc_ids}}))
                     logger.info(f"Purged {len(doc_ids)} documents from ChromaDB for folder ID {folder_id}")
+                except ProtectionLocked:
+                    raise
                 except Exception as e:
-                    logger.warning(f"Failed to purge chunks for deleted folder {folder_id}: {e}")
+                    if is_locked(e):
+                        raise IndexBusy()
+                    # damaged: the folder can be removed all the same; what is left is noted first, on the disk
+                    logger.error(f"The text of folder {folder_id} could not be deleted, it is done at the next start: {e}")
+                    index_deletions.note(settings.CHROMA_PERSIST_DIRECTORY, rag_service.get_kb_collection_name(user_id),
+                                         "document_id", doc_ids)
+                    later = True
 
             # 2. Delete document records from DB (cascade typically handles this, but we do it explicitly to be safe if cascade isn't set up)
             from app.db.models import forget_documents
@@ -260,7 +290,7 @@ class KBService:
             db.delete(folder)
             db.commit()
             logger.info(f"Successfully deleted folder ID {folder_id}")
-            return True
+            return "later" if later else True               # "later": its text is deleted at the next start
 
         except Exception as e:
             db.rollback()
@@ -311,15 +341,22 @@ class KBService:
             new_documents = []
             updated_documents = []
             
-            # 2. Walk directory to find current files
-            for root, dirs, files in os.walk(folder_path_str):
+            # 2. Walk directory to find current files. A subfolder that cannot be read right now (a network drive, a
+            # sync program, permissions) is not a deleted one: then nothing is removed in this run.
+            unreadable = []
+            for root, dirs, files in os.walk(folder_path_str, onerror=unreadable.append):
                 dirs[:] = [d for d in dirs if not d.startswith('.')]
                 
                 for file in files:
                     ext = os.path.splitext(file)[1].lower()
                     if ext in SUPPORTED_EXTENSIONS:
                         abs_filepath = os.path.abspath(os.path.join(root, file))
-                        
+                        # taken off the list first: the folder lists the file, so it is there, also if its details
+                        # cannot be read now
+                        existing_doc = docs_by_path.pop(abs_filepath, None)
+                        if existing_doc:
+                            self._missing_since.pop(existing_doc.id, None)
+
                         try:
                             stats = os.stat(abs_filepath)
                             file_size = stats.st_size
@@ -329,9 +366,7 @@ class KBService:
                             continue
 
                         file_type = ext.lstrip('.')
-                        
-                        existing_doc = docs_by_path.pop(abs_filepath, None)
-                        
+
                         if not existing_doc:
                             # It's a new file
                             new_doc = KnowledgeBaseDocument(
@@ -357,30 +392,42 @@ class KBService:
                                 existing_doc.status = KBDocStatus.PENDING
                                 existing_doc.chunk_count = 0
                                 existing_doc.error_message = None
+                                # its old passages stay until the new ones are embedded (index_document)
                                 updated_documents.append(existing_doc)
-                                
-                                # Purge existing chunks
-                                try:
-                                    collection = rag_service.get_or_create_kb_collection(folder.user_id)
-                                    collection.delete(where={"document_id": existing_doc.id})
-                                except Exception as e:
-                                    logger.warning(f"Failed to purge chunks for modified doc {existing_doc.id}: {e}")
 
             # 3. Process deleted files (whatever is left in docs_by_path)
             deleted_count = 0
+            if unreadable and docs_by_path:
+                logger.warning(f"KB: part of folder {folder_id} cannot be read ({unreadable[0]}); "
+                               f"{len(docs_by_path)} document(s) not found are kept for now")
+                docs_by_path = {}
+            now, waiting = time.time(), False
             for abs_filepath, doc_to_delete in docs_by_path.items():
+                if now - self._missing_since.setdefault(doc_to_delete.id, now) < MISSING_SECONDS:
+                    waiting = True                          # decided at the second look
+                    continue
+                self._missing_since.pop(doc_to_delete.id, None)
                 logger.info(f"File deleted from disk: {abs_filepath}")
                 try:
                     collection = rag_service.get_or_create_kb_collection(folder.user_id)
-                    collection.delete(where={"document_id": doc_to_delete.id})
+                    retry_locked(lambda: collection.delete(where={"document_id": doc_to_delete.id}), pauses=(0.2, 0.5, 1.0))
                 except Exception as e:
-                    logger.warning(f"Failed to purge chunks for deleted doc {doc_to_delete.id}: {e}")
-                
+                    logger.warning(f"Could not purge the text of deleted document {doc_to_delete.id}, trying again later: {e}")
+                    self._missing_since[doc_to_delete.id] = now - MISSING_SECONDS
+                    waiting = waiting or is_locked(e)       # its record stays until its text is gone; in use: soon again
+                    continue
+
                 db.delete(doc_to_delete)
                 deleted_count += 1
                 
+            for doc in existing_docs:                       # Ollama was not there the last time: try again
+                if doc.status == KBDocStatus.FAILED and doc.error_message in _failed_for_now():
+                    doc.status = KBDocStatus.PENDING
+
             db.commit()
-            
+            if waiting:                                     # the watcher looks again
+                self._last_change_detected[folder_id] = now + MISSING_SECONDS
+
             added_count = len(new_documents)
             updated_count = len(updated_documents)
             
@@ -462,6 +509,7 @@ class KBService:
                 doc.error_message = error_message
             if status == KBDocStatus.INDEXED:
                 doc.indexed_at = datetime.utcnow()
+                doc.error_message = None
 
             db.commit()
             db.refresh(doc)
@@ -505,11 +553,17 @@ class KBService:
         base = dict(base_meta)
         if page is not None:
             base["page"] = page
+        if picture.script:
+            base["picture_script"] = picture.script
         if picture.method == "vision":
-            count += 1
-            chunks.append(picture.text)
-            metadatas.append({**base, "chunk_index": count, "locator": vision_locator or place})
-            ids.append(f"{id_base}_vis")
+            parts = rag_service.model_parts(picture.text)
+            for idx, part in enumerate(parts):
+                count += 1
+                chunks.append(part)
+                # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+                metadatas.append({**base, "chunk_index": count, "type": "image_description" if page is None else "vision_fallback",
+                                  "locator": vision_locator or place})
+                ids.append(f"{id_base}_vis" + (f"_{idx}" if len(parts) > 1 else ""))
             return count
         for idx, chunk in enumerate(rag_service._semantic_chunk_text(picture.text)):
             if chunk.strip():
@@ -520,10 +574,11 @@ class KBService:
                 ids.append(f"{id_base}_ocr_{idx}")
         return count
 
-    def index_document(self, db: Session, document_id: int) -> bool:
+    def index_document(self, db: Session, document_id: int, rebuild: bool = False) -> bool:
         """
         Extracts content from a file according to its type, chunks the content,
         generates embeddings, and stores the chunks in ChromaDB.
+        rebuild: the user asked for it; with another embedding model the whole knowledge base moves to it.
         """
         doc = db.query(KnowledgeBaseDocument).filter(KnowledgeBaseDocument.id == document_id).first()
         if not doc:
@@ -540,13 +595,19 @@ class KBService:
 
         file_path = doc.file_path
         file_type = doc.file_type.lower()
+        opened = contextlib.ExitStack()                     # a temporary copy for a file that is not what its name says
 
         try:
+            from app.services import vault
+            file_path, real = opened.enter_context(
+                file_kind.readable_as(doc.file_path, "." + file_type, vault.temp_dir()))
+            file_type = real.lstrip(".")
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
+            unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
             metadatas = []
             ids = []
-            file_prefix = hashlib.md5(file_path.encode()).hexdigest()[:8]
+            file_prefix = hashlib.md5(doc.file_path.encode()).hexdigest()[:8]
             base_meta = {
                 "source": "knowledge_base",
                 "user_id": folder.user_id,
@@ -557,17 +618,26 @@ class KBService:
             }
 
             if file_type == "pdf":
-                if not fitz:
-                    raise ImportError("PyMuPDF (fitz) is not installed")
                 logger.info(f"KB: Extracting PDF page by page: {file_path}")
-                pdf_doc = fitz.open(file_path)
+                pdf_doc = pdf_reader.open(file_path)
                 pdf_chunk_count = 0
-                for page_num in range(len(pdf_doc)):
-                    page = pdf_doc.load_page(page_num)
+                for page_num in range(pdf_doc.whole_pages()):
                     # hidden text (white, tiny, off the page) is left out; a marker tells the user (untrusted.py)
-                    text, hidden_parts = untrusted.pdf_page_text(page)
+                    try:
+                        page = pdf_doc[page_num]
+                        text, hidden_parts = untrusted.pdf_page_text(page)
+                    except pdf_reader.TooComplex as e:
+                        logger.warning(f"KB: page {page_num + 1} left out ({e})")
+                        page, text, hidden_parts = None, pdf_reader.left_out_note(page_num + 1), 0
                     if hidden_parts and text.strip():
                         text = text + "\n" + untrusted.hidden_marker(hidden_parts)
+                    # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
+                    if readable_text.unreadable(text):
+                        logger.warning(f"KB: the text of page {page_num + 1} cannot be read; trying OCR")
+                        unreadable_pages += 1
+                        text = ""
+                    else:
+                        text = readable_text.cleaned(text)
                     if text and text.strip():
                         page_chunks = rag_service._semantic_chunk_text(text)
                         for idx, chunk in enumerate(page_chunks):
@@ -593,17 +663,20 @@ class KBService:
                         except Exception as scan_err:
                             logger.error(f"KB: OCR/Vision failed on page {page_num}: {scan_err}")
                             scanned = None
-                        if scanned:
+                        if scanned and not readable_text.unreadable(scanned.text):
                             pdf_chunk_count = self._add_picture_text(
                                 chunks, metadatas, ids, scanned, base_meta,
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
                                 pdf_chunk_count, page=page_num, vision_locator=f"Page {page_num + 1} (Vision)",
                             )
+                pdf_doc.close()
 
             elif file_type == "docx":
                 if not docx:
                     raise ImportError("python-docx is not installed")
                 logger.info(f"KB: Extracting DOCX sections: {file_path}")
+                from app.services import book_formats
+                book_formats.check_office(file_path, "docx")
                 docx_doc = docx.Document(file_path)
                 sections = []
                 current_heading = "General"
@@ -693,19 +766,19 @@ class KBService:
                     count = self._add_picture_text(
                         chunks, metadatas, ids, picture, base_meta,
                         f"kb_doc_{document_id}_{file_prefix}" + (f"_p{picture.page}" if several else ""), place,
-                        count, page=picture.page if several else None, vision_locator=place,
+                        count, page=picture.page if several else None, vision_locator=f"{place} (Vision)",
                     )
 
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
                 logger.info(f"KB: Extracting text/data file ({file_type}): {file_path}")
                 if file_type == "xlsx":
-                    import openpyxl
-                    wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+                    from app.services import book_formats
+                    wb = book_formats.open_workbook(file_path)
+                    budget = book_formats.TextBudget()
                     lines = []
                     for ws in wb.worksheets:
                         lines.append(f"Sheet: {ws.title}")
-                        for row in ws.iter_rows(values_only=True):
-                            cells = ["" if c is None else str(c) for c in row]
+                        for cells in book_formats.sheet_rows(ws, budget):
                             if any(cells):
                                 lines.append(" | ".join(cells))
                         lines.append("")
@@ -736,31 +809,10 @@ class KBService:
                 logger.info(f"KB: Extracting HTML: {file_path}")
                 with open(file_path, "r", encoding="utf-8-sig", errors="ignore") as f:
                     html_content = f.read()
-                from html.parser import HTMLParser as _HP
-
-                class _TextExtractor(_HP):
-                    def __init__(self):
-                        super().__init__()
-                        self._parts = []
-                        self._skip = set()
-
-                    def handle_starttag(self, tag, attrs):
-                        if tag in {"script", "style", "head"}:
-                            self._skip.add(tag)
-
-                    def handle_endtag(self, tag):
-                        self._skip.discard(tag)
-
-                    def handle_data(self, d):
-                        if not self._skip:
-                            self._parts.append(d)
-
-                    def text(self):
-                        return " ".join(" ".join(self._parts).split())
-
-                extractor = _TextExtractor()
+                # the same reader as for an upload: text the page hides is left out, and the user is told
+                extractor = HTMLTextExtractor()
                 extractor.feed(html_content)
-                html_text = extractor.text()
+                html_text = extractor.text_with_note()
                 html_chunks = rag_service._semantic_chunk_text(html_text)
                 html_chunk_count = 0
                 for c in html_chunks:
@@ -782,31 +834,26 @@ class KBService:
             else:
                 raise ValueError(f"Unsupported file type for indexing: {file_type}")
 
+            if readable_text.unreadable("\n".join(chunks)) or (unreadable_pages and not chunks):
+                raise readable_text.UnreadableText()
+            chunks = [readable_text.cleaned(c) for c in chunks]
             if not chunks:
                 raise ValueError("No text content could be extracted from this document")
 
             # 2. Vector Database Sync (ChromaDB)
             collection = rag_service.get_or_create_kb_collection(folder.user_id)
 
-            # Delete any existing chunks for this specific document_id
-            try:
-                collection.delete(where={"document_id": document_id})
-                logger.info(f"KB: Purged existing vector chunks for document ID {document_id}")
-            except Exception as delete_err:
-                logger.warning(f"KB: Could not delete old chunks for document ID {document_id}: {delete_err}")
+            for m in metadatas:
+                m["file_path"] = doc.file_path              # not the copy it was read from
 
             # Generate embeddings
             embedding_model = self.get_embedding_model()
             logger.info(f"KB: Generating embeddings with model '{embedding_model}' for {len(chunks)} chunks")
             embeddings = llm_service.generate_embeddings_batch(embedding_model, chunks)
 
-            # Upsert vectors (safe for re-indexing — avoids duplicate ID errors)
-            collection.upsert(
-                documents=chunks,
-                embeddings=embeddings,
-                metadatas=metadatas,
-                ids=ids
-            )
+            # the old passages of this document are replaced now, when the new ones are there
+            rag_service.replace_passages(collection, {"document_id": document_id}, chunks, embeddings, metadatas, ids,
+                                         rebuild=rebuild)
 
             # Update status to indexed
             self.update_document_status(
@@ -818,6 +865,10 @@ class KBService:
             )
             return True
 
+        except ProtectionLocked:
+            logger.info(f"KB: document ID {document_id} waits until StarkLLM is unlocked")
+            self.update_document_status(db, document_id, KBDocStatus.PENDING)
+            return False
         except Exception as e:
             logger.error(f"KB: Error indexing document ID {document_id}: {e}", exc_info=True)
             self.update_document_status(
@@ -827,6 +878,8 @@ class KBService:
                 error_message=describe_indexing_error(e)
             )
             return False
+        finally:
+            opened.close()
 
 
     def index_pending_documents(self, db: Session, folder_id: int = None) -> list[int]:
@@ -851,10 +904,46 @@ class KBService:
                 success = self.index_document(db, doc.id)
                 if success:
                     successful_ids.append(doc.id)
+                elif doc.status == KBDocStatus.PENDING or doc.error_message in _failed_for_now():
+                    break  # Ollama is not there or StarkLLM is locked: the others wait, reading them all would be in vain
             return successful_ids
         except Exception as e:
             logger.error(f"KB: Error in index_pending_documents: {e}", exc_info=True)
             raise
+
+    def reset_interrupted(self):
+        """At the start: documents whose indexing was cut off when StarkLLM closed are indexed again (they stayed at
+        "indexing" for good). The watcher picks them up."""
+        from app.db.session import SessionLocal
+        try:
+            with SessionLocal() as db:
+                count = db.query(KnowledgeBaseDocument).filter(KnowledgeBaseDocument.status == KBDocStatus.INDEXING) \
+                    .update({"status": KBDocStatus.PENDING}, synchronize_session=False)
+                db.commit()
+            if count:
+                logger.info(f"KB: indexing of {count} document(s) was interrupted when StarkLLM closed; trying again")
+        except Exception as e:
+            logger.warning(f"KB: could not reset interrupted documents: {e}")
+
+    def _folders_to_retry(self, db: Session) -> list[int]:
+        """Folders with documents that wait (interrupted, or Ollama was not there), at most every RETRY_SECONDS and only
+        when the embedding model answers now: reading the files again would be in vain otherwise."""
+        if time.time() - self._last_retry < RETRY_SECONDS or protection.locked:
+            return []
+        self._last_retry = time.time()
+        for_now = _failed_for_now()
+        rows = db.query(KnowledgeBaseDocument).join(KnowledgeBaseFolder).filter(
+            KnowledgeBaseFolder.is_active == 1,
+            KnowledgeBaseDocument.status.in_((KBDocStatus.PENDING, KBDocStatus.FAILED))).all()
+        folders = {d.folder_id for d in rows if d.status == KBDocStatus.PENDING or d.error_message in for_now}
+        folders -= self._active_sync_folders
+        if not folders:
+            return []
+        try:
+            llm_service.generate_embeddings(self.get_embedding_model(), "ping", timeout=10)
+        except Exception:
+            return []
+        return sorted(folders)
 
     def _take_folder_snapshot(self, folder_path_str: str) -> dict[str, float]:
         return {p: st.st_mtime for p, st in folder_files(folder_path_str, SUPPORTED_EXTENSIONS).items()}
@@ -934,6 +1023,8 @@ class KBService:
                         folders = db.query(KnowledgeBaseFolder).filter(
                             KnowledgeBaseFolder.is_active == 1
                         ).all()
+                        for folder_id in self._folders_to_retry(db):
+                            self._last_change_detected.setdefault(folder_id, time.time())
                         for folder in folders:
                             if self._stop_event.is_set():
                                 break
@@ -989,6 +1080,7 @@ class KBService:
         if self._watcher_thread and self._watcher_thread.is_alive():
             return
         self._stop_event.clear()
+        self.reset_interrupted()
         self._watcher_thread = threading.Thread(
             target=self._watcher_loop,
             name="KB-Folder-Sync-Watcher",

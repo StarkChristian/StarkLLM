@@ -13,6 +13,8 @@ public actor PhoneLink {
     public let port: Int
     public let fingerprint: String
     private let token: String?
+    /// more headers of every request, asked each time (the user's calendar)
+    private let moreHeaders: @Sendable () -> [(String, String)]
     private var relayURL: URL?
     private var relayPlainForTesting = false
     private let group: EventLoopGroup
@@ -27,12 +29,14 @@ public actor PhoneLink {
 
     public init(addresses: [String], port: Int, fingerprint: String, token: String?, relayURL: String? = nil,
                 relayID: String? = nil, group: EventLoopGroup = MultiThreadedEventLoopGroup.singleton,
+                moreHeaders: @escaping @Sendable () -> [(String, String)] = { [] },
                 onAddressWorked: @escaping @Sendable (String) -> Void = { _ in },
                 onRouteChanged: @escaping @Sendable (Route) -> Void = { _ in }) throws {
         self.addresses = addresses
         self.port = port
         self.fingerprint = fingerprint
         self.token = token
+        self.moreHeaders = moreHeaders
         if let relayURL, let relayID, Relay.isValidURL(relayURL), Relay.isValidID(relayID) {
             self.relayURL = Relay.phoneURL(relayURL: relayURL, id: relayID)
         } else {
@@ -43,6 +47,11 @@ public actor PhoneLink {
         self.onAddressWorked = onAddressWorked
         self.onRouteChanged = onRouteChanged
     }
+
+    /// the longest silence of the PC while it answers a read (ResponseHandler); tests make it short
+    var readTimeout: TimeAmount = .seconds(30)
+
+    func setReadTimeout(_ time: TimeAmount) { readTimeout = time }
 
     /// the way the last answer came
     public var route: Route {
@@ -82,6 +91,7 @@ public actor PhoneLink {
                                homeAgain: homeAgain)
         var last: Error?
         var otherDevice = false
+        var silent = false
         for way in order {
             guard let transport = transport(for: way) else { continue }
             let tries = request.method == .GET ? 2 : 1    // a read once more on the same way; never a question
@@ -108,6 +118,14 @@ public actor PhoneLink {
                         // another device has this address now: nothing was sent to it; the PC may be at another one
                         otherDevice = true
                         break
+                    }
+                    if case LinkError.fileUnreadable = error { throw error }
+                    // the PC is there and took the request: another way would meet the same PC. A read is asked once more.
+                    if outcome.wasSilent {
+                        if request.method != .GET || silent { throw APIError(.noAnswer, sent: request.method != .GET) }
+                        silent = true
+                        last = error
+                        continue
                     }
                     last = error
                     if way == .direct { direct = nil }
@@ -153,34 +171,37 @@ public actor PhoneLink {
         let (body, continuation) = AsyncThrowingStream<Data, Error>.makeStream()
         let pin = fingerprint
         let tls = self.tls
+        let handler = ResponseHandler(head: headPromise, continuation: continuation, reads: request.method == .GET,
+                                      readTimeout: readTimeout, outcome: outcome)
         do {
             try await channel.eventLoop.submit {
                 let sync = channel.pipeline.syncOperations
                 try sync.addHandler(PinnedTLS.handler(context: tls, pin: pin, outcome: outcome))
                 try sync.addHTTPClientHandlers()
-                try sync.addHandler(ResponseHandler(head: headPromise, continuation: continuation))
+                try sync.addHandler(handler)
             }.get()
             var head = HTTPRequestHead(version: .http1_1, method: request.method, uri: request.path)
             head.headers.add(name: "Host", value: hostHeader(way))
             head.headers.add(name: "Accept", value: "application/json")
             if let token { head.headers.add(name: deviceHeader, value: token) }
+            for (name, value) in moreHeaders() { head.headers.add(name: name, value: value) }
             for (name, value) in request.headers { head.headers.add(name: name, value: value) }
             head.headers.add(name: "Content-Length", value: String(try request.contentLength()))
             let requestHead = head
             try await withTaskCancellationHandler {
-                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult)
+                try await write(request, head: requestHead, to: channel, answered: headPromise.futureResult) {
+                    channel.eventLoop.execute { handler.touch() }
+                }
             } onCancel: {
                 channel.close(promise: nil)
             }
             outcome.sent()
-            // a large model can take a while before the first word of an answer
-            let timer = channel.eventLoop.scheduleTask(in: .minutes(5)) { channel.close(promise: nil) }
+            channel.eventLoop.execute { handler.touch() }
             let responseHead = try await withTaskCancellationHandler {
                 try await headPromise.futureResult.get()
             } onCancel: {
                 channel.close(promise: nil)
             }
-            timer.cancel()
             return LinkResponse(status: Int(responseHead.status.code), headers: responseHead.headers, body: body, channel: channel)
         } catch {
             channel.close(promise: nil)
@@ -191,7 +212,7 @@ public actor PhoneLink {
     /// Writes the request; a file goes piece by piece, each when the connection took the one before (so the relay's
     /// limit on waiting bytes is kept and the progress is real).
     private func write(_ request: LinkRequest, head: HTTPRequestHead, to channel: Channel,
-                       answered: EventLoopFuture<HTTPResponseHead>) async throws {
+                       answered: EventLoopFuture<HTTPResponseHead>, went: () -> Void) async throws {
         func part(_ data: Data) -> HTTPClientRequestPart { .body(.byteBuffer(channel.allocator.buffer(bytes: data))) }
         channel.write(HTTPClientRequestPart.head(head), promise: nil)
         if let data = request.body, !data.isEmpty { channel.write(part(data), promise: nil) }
@@ -199,14 +220,18 @@ public actor PhoneLink {
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
             return
         }
-        let handle = try FileHandle(forReadingFrom: file)
+        guard let handle = try? FileHandle(forReadingFrom: file) else { throw LinkError.fileUnreadable }
         defer { try? handle.close() }
         let total = max(1, try request.contentLength() - (request.body?.count ?? 0) - (request.tail?.count ?? 0))
         var sent = 0
         do {
-            while let data = try handle.read(upToCount: LinkRequest.piece), !data.isEmpty {
+            while true {
+                let next: Data?
+                do { next = try handle.read(upToCount: LinkRequest.piece) } catch { throw LinkError.fileUnreadable }
+                guard let data = next, !data.isEmpty else { break }
                 try Task.checkCancellation()
                 try await channel.writeAndFlush(part(data)).get()
+                went()
                 sent += data.count
                 request.onProgress?(min(1, Double(sent) / Double(total)))
             }
@@ -214,6 +239,7 @@ public actor PhoneLink {
             try await channel.writeAndFlush(HTTPClientRequestPart.end(nil)).get()
         } catch {
             if Task.isCancelled { throw CancellationError() }
+            if case LinkError.fileUnreadable = error { throw error }
             // the PC may refuse before it read everything (too large, not allowed): its answer says why
             channel.eventLoop.scheduleTask(in: .seconds(2)) { channel.close(promise: nil) }
             guard (try? await answered.get()) != nil else { throw error }
@@ -232,8 +258,15 @@ public actor PhoneLink {
 
     /// the body of a success, else the problem the PC named
     public func checked(_ request: LinkRequest) async throws -> Data {
-        let response = try await send(request)
-        let body = try await response.collect()
+        var (response, body) = (try await send(request), Data())
+        do {
+            body = try await response.collect()
+        } catch LinkError.noAnswer {
+            // silent in the middle of the answer; a read is asked once more
+            guard request.method == .GET else { throw APIError(.noAnswer, sent: true) }
+            response = try await send(request)
+            do { body = try await response.collect() } catch LinkError.noAnswer { throw APIError(.noAnswer) }
+        }
         guard response.isSuccess else {
             throw APIError(Problem.of(status: response.status, body: body),
                            "\(response.status) \(String(decoding: body.prefix(200), as: UTF8.self))")
@@ -261,6 +294,12 @@ public actor PhoneLink {
 
     public func session(chatID: Int) async throws -> ChatSession { try await get("/api/v1/chat/session/\(chatID)") }
 
+    /// Stops the answer that is being written in a chat; the PC saves what there is (closing the connection does not
+    /// stop it: docs/phone-answer-api.md). Safe to repeat.
+    public func stopAnswer(chatID: Int) async throws {
+        _ = try await checked(LinkRequest(.POST, "/api/v1/chat/session/\(chatID)/stop"))
+    }
+
     public func deleteChat(chatID: Int) async throws {
         _ = try await checked(LinkRequest(.DELETE, "/api/v1/chat/session/\(chatID)"))
     }
@@ -279,10 +318,42 @@ public actor PhoneLink {
     }
 
     /// Dictation: the recording is turned into text by the speech model on the PC, not by an online service
-    public func transcribe(audio: Data, fileName: String, mimeType: String, language: String?) async throws -> String {
+    /// The PC chooses among the user's languages (`languages=auto`); `uiLanguage` is the app's language, for a user
+    /// who named none (docs/dictation-languages.md).
+    public func transcribe(audio: Data, fileName: String, mimeType: String, uiLanguage: String?) async throws -> Transcription {
         let data = try await checked(.multipart("/api/v1/voice/transcribe", file: audio, fileName: fileName, mimeType: mimeType,
-                                                fields: language.map { [("language", $0)] } ?? []))
-        return try JSONDecoder().decode(Transcription.self, from: data).text.trimmingCharacters(in: .whitespacesAndNewlines)
+                                                fields: [("languages", "auto")] + (uiLanguage.map { [("ui_language", $0)] } ?? [])))
+        return Self.trimmed(try JSONDecoder().decode(Transcription.self, from: data))
+    }
+
+    /// the same recording written down in another of the user's languages; 410 when the PC no longer has it
+    public func transcribeAgain(id: String, language: String) async throws -> Transcription {
+        Self.trimmed(try await post("/api/v1/voice/again", Again(id: id, language: language)))
+    }
+
+    /// the dictated text was sent (or thrown away): the PC forgets the recording; a kept text counts for the languages
+    public func dictationDone(id: String, kept: Bool) async throws {
+        _ = try await checked(.json(.POST, "/api/v1/voice/done", Done(id: id, kept: kept)))
+    }
+
+    private struct Again: Encodable { let id: String, language: String }
+    private struct Done: Encodable { let id: String, kept: Bool }
+
+    private static func trimmed(_ t: Transcription) -> Transcription {
+        var t = t
+        t.text = t.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t
+    }
+
+    public func pcStatus() async throws -> PCStatus { try await get("/phone/v1/status") }
+
+    public func engineStatus() async throws -> EngineStatus { try await get("/api/v1/dashboard/system-status") }
+
+    /// an action on the PC itself ("backup-now", "go-offline"): level "manage"
+    public func action(_ name: String) async throws -> Bool {
+        let data = try await checked(LinkRequest(.POST, "/phone/v1/actions/\(name)", headers: [("Content-Type", "application/json")],
+                                                 body: Data("{}".utf8)))
+        return try JSONDecoder().decode(ActionResult.self, from: data).ok
     }
 
     public func models() async throws -> [String] {
@@ -292,6 +363,8 @@ public actor PhoneLink {
     public func deadlines() async throws -> Deadlines { try await get("/api/v1/dashboard/deadlines") }
 
     public func home() async throws -> Home { try await get("/api/v1/dashboard/home") }
+
+    public func inboxCount() async throws -> Int { try await get("/api/v1/dashboard/inbox/count", as: InboxCount.self).newCount }
 
     public func setDeadlineDone(key: String, done: Bool) async throws {
         _ = try await checked(.json(.PUT, "/api/v1/dashboard/deadlines/done", DoneRequest(key: key, done: done)))

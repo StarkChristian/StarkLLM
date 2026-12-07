@@ -109,14 +109,15 @@ const EXTRA = [
   ['dialog/studio', clickTitle('Open AI Studio - Podcast, Briefing, Study Guide')],
   ['dialog/new-workspace', async (page) => { await nav('Chat')(page); await page.waitForTimeout(500); await clickTitle('New Workspace')(page); }],
   ['dialog/sources', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.locator('button[class*="sourceGroup"]').first().click(); }],
+  ['dialog/side-questions', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await clickTitle('Side questions')(page); await page.getByRole('dialog', { name: 'Side question' }).waitFor(); }],
   ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add a file, an image or a prompt template' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
   ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),
 ];
 
 const results = [];
-// A11Y_CONTRAST_PENDING=light,doodle,flowers: the colour contrast of these themes is reported but does not fail the
-// check (their fix is on the branch fix261/theme; drop the variable once it is merged).
+// A11Y_CONTRAST_PENDING=<theme,...>: the colour contrast of these themes is reported but does not fail the check
+// (for a theme still being worked on locally; CI sets no exception).
 const PENDING = (process.env.A11Y_CONTRAST_PENDING || '').split(',').filter(Boolean);
 const pending = [];
 const errors = [];
@@ -252,6 +253,27 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
         expect(m.main >= 320, `${label}, ${view}: the page keeps at least 320 px next to the sidebar (got ${Math.round(m.main)})`);
       } catch (e) { kbFailures.push(`${label}, ${view}: ${e.message.split('\n')[0]}`); }
     }
+    await z.ctx.close();
+  }
+  // 400 % zoom of a window of 1424x880 is 356x220 CSS pixels (WCAG 1.4.10); 375x812 is a phone: the message box and
+  // Send are inside the window, the sidebar opens and closes with its button
+  for (const [w, h, label] of [[356, 220, '400 % zoom'], [375, 812, 'a phone']]) {
+    const z = await openApp(browser, THEMES[0], label, { context: { viewport: { width: w, height: h } } });
+    try {
+      await z.page.getByRole('button', { name: 'Open menu' }).click();
+      await nav('Chat')(z.page); await z.page.waitForTimeout(800);
+      const m = await z.page.evaluate(() => {
+        const box = (s) => { const b = document.querySelector(s)?.getBoundingClientRect(); return b ? { in: b.left >= 0 && b.right <= innerWidth + 1 && b.top >= 0 && b.bottom <= innerHeight + 1, w: b.width } : { in: false, w: 0 }; };
+        return { field: box('textarea'), send: box('[aria-label="Send message"]'), sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, nav: getComputedStyle(document.getElementById('app-nav')).display };
+      });
+      expect(m.field.in && m.field.w >= 100, `${label}: the message field is inside the window (${JSON.stringify(m.field)})`);
+      expect(m.send.in, `${label}: Send is inside the window`);
+      expect(m.sw <= m.cw + 1, `${label}: no sideways scrolling (${m.sw} > ${m.cw})`);
+      expect(m.nav === 'none', `${label}: choosing a page closes the sidebar`);
+      await z.page.getByRole('button', { name: 'Open menu' }).click();
+      await z.page.keyboard.press('Tab'); await z.page.keyboard.press('Escape'); await z.page.waitForTimeout(300);
+      expect((await active(z.page)).text === 'Open menu', `${label}: Escape closes the sidebar and the focus goes back to its button`);
+    } catch (e) { kbFailures.push(`${label}: ${e.message.split('\n')[0]}`); }
     await z.ctx.close();
   }
 }

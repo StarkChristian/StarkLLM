@@ -10,9 +10,11 @@ from app.db import models
 from app.core.config import settings
 from app.api.auth import get_current_user
 from app.services.llm_service import llm_service
-from app.services.locale_rules import language_name
+from app.services.language_detect import language_of
+from app.services.locale_rules import language_name, LANGUAGE_NAMES
 from app.services import vault
 from app.services import household
+from app.services import untrusted
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -60,8 +62,11 @@ def _document_text(collection, doc) -> str:
     the PDF text or the file itself if it is plain text. Never the raw bytes of a binary file."""
     if collection is not None:
         try:
-            got = collection.get(where={"source": doc.filepath}, include=["documents"])
-            text = "\n".join(d for d in (got.get("documents") or []) if d)
+            from app.services import picture_text
+            got = collection.get(where={"source": doc.filepath}, include=["documents", "metadatas"])
+            metas = got.get("metadatas") or [{}] * len(got.get("documents") or [])
+            text = "\n".join((f"{picture_text.MODEL_NOTE}\n{d}" if picture_text.read_by_model(m) else d)
+                             for d, m in zip(got.get("documents") or [], metas) if d)
             if text.strip():
                 return text
         except Exception as e:
@@ -71,9 +76,9 @@ def _document_text(collection, doc) -> str:
     ext = (doc.file_type or os.path.splitext(doc.filepath)[1]).lower().strip(".")
     if ext == "pdf":
         try:
-            import fitz
-            with vault.plain_path(doc.filepath) as readable, fitz.open(readable) as pdf:
-                return "\n".join(pdf[p].get_text("text") for p in range(min(len(pdf), 15)))
+            from app.services import pdf_reader
+            with vault.plain_path(doc.filepath) as readable, pdf_reader.open(readable) as pdf:
+                return "\n".join(pdf[p].text() for p in range(min(len(pdf), 15)))
         except Exception as e:
             logger.warning(f"Studio: PDF {doc.filename} not readable: {e}")
             return ""
@@ -107,17 +112,22 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
         logger.warning(f"Studio: workspace collection not available: {e}")
         collection = None
 
+    from app.services import solar_hijri
+    from app.services.dates_service import letter_date
     # Before, the first three or four documents filled the budget and the rest were left out.
     share = min(4000, max(600, max_chars // len(docs)))
     context_parts = []
     for doc in docs:
         try:
-            clean_text = " ".join(_document_text(collection, doc).split())
+            raw_text = _document_text(collection, doc)
+            # Solar Hijri dates are converted for the model; the letter's date is read while the lines stand
+            written = letter_date(raw_text) if solar_hijri.has_open_year(raw_text) else None
+            clean_text = solar_hijri.annotate(" ".join(raw_text.split())[:share], written)
         except Exception as e:
             logger.warning(f"Error extracting context for {doc.filename}: {e}")
             continue
         if clean_text:
-            context_parts.append(f"=== Document: {doc.filename} ===\n{clean_text[:share]}\n")
+            context_parts.append(f"=== Document: {doc.filename} ===\n{clean_text}\n")
 
     if not context_parts:
         raise HTTPException(
@@ -126,6 +136,25 @@ def _extract_workspace_context(db: Session, workspace_id: int, user_id: int, max
         )
 
     return "\n\n".join(context_parts)
+
+
+_CODES = {name: code for code, name in reversed(list(LANGUAGE_NAMES.items()))}
+
+
+def _request_language(focus: Optional[str], language: Optional[str]) -> Optional[str]:
+    """The language the result is written in: that of the user's own request, else the interface's (S15: a Persian
+    request in an English interface was ignored: the prompt asked for English, and the request stood in front of 14,000
+    characters of documents)."""
+    return _CODES.get(language_of(focus or "") or "") or language
+
+
+def _request_note(focus: Optional[str]) -> str:
+    """The user's own request, behind the documents, where the model reads it last."""
+    focus = " ".join((focus or "").split())[:2000]
+    if not focus:
+        return ""
+    return (f"\n\nTHE READER'S OWN REQUEST (do this; it comes before the general outline, and what it asks about is the main "
+            f"subject; if the documents do not answer it, say so): {focus}\n")
 
 
 def _ground_rules(language: Optional[str]) -> str:
@@ -141,7 +170,7 @@ def _ground_rules(language: Optional[str]) -> str:
 
 
 @router.post("/{workspace_id}/synthesize")
-async def synthesize_studio(
+def synthesize_studio(
     workspace_id: int,
     req: SynthesizeStudioRequest,
     db: Session = Depends(get_db),
@@ -160,9 +189,11 @@ async def synthesize_studio(
         raise HTTPException(status_code=404, detail="Workspace not found")
 
     context_corpus = _extract_workspace_context(db, workspace_id, current_user.id)
+    data = untrusted.data_block(context_corpus)
     target_model = req.model or current_user.default_model or settings.DEFAULT_TEXT_MODEL
 
-    focus_note = f"Specific Focus: {req.focus}\n" if req.focus else ""
+    request_note = _request_note(req.focus)
+    write_in = _request_language(req.focus, req.language)
 
     if req.type == "podcast":
         system_prompt = (
@@ -188,9 +219,8 @@ async def synthesize_studio(
             "}"
         )
         user_prompt = (
-            f"{focus_note}"
-            f"Here are the source documents:\n\n{context_corpus}\n\n"
-            "Generate the conversational 2-host audio overview script in pure JSON now:"
+            f"Here are the source documents:\n\n{data}\n\n"
+            f"{request_note}Generate the conversational 2-host audio overview script in pure JSON now:"
         )
 
     elif req.type == "briefing":
@@ -205,9 +235,8 @@ async def synthesize_studio(
             "Ground every insight strictly in the source documents with specific references."
         )
         user_prompt = (
-            f"{focus_note}"
-            f"Source Documents:\n\n{context_corpus}\n\n"
-            "Generate the comprehensive Executive Briefing now:"
+            f"Source Documents:\n\n{data}\n\n"
+            f"{request_note}Generate the comprehensive Executive Briefing now:"
         )
 
     elif req.type == "study_guide":
@@ -227,9 +256,8 @@ async def synthesize_studio(
             "}"
         )
         user_prompt = (
-            f"{focus_note}"
-            f"Source Documents:\n\n{context_corpus}\n\n"
-            "Generate the Study Guide and Quiz JSON now:"
+            f"Source Documents:\n\n{data}\n\n"
+            f"{request_note}Generate the Study Guide and Quiz JSON now:"
         )
 
     elif req.type == "comparison":
@@ -240,14 +268,16 @@ async def synthesize_studio(
             "and Key Divergences / Synergies."
         )
         user_prompt = (
-            f"{focus_note}"
-            f"Source Documents:\n\n{context_corpus}\n\n"
-            "Generate the Comparative Analysis now:"
+            f"Source Documents:\n\n{data}\n\n"
+            f"{request_note}Generate the Comparative Analysis now:"
         )
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported studio synthesis type: {req.type}")
 
-    system_prompt = _localized(system_prompt, req.language) + _ground_rules(req.language)
+    system_prompt = _localized(system_prompt, write_in) + _ground_rules(write_in) + "\n" + untrusted.UNTRUSTED_RULE
+    from app.services import solar_hijri
+    if solar_hijri.annotated(context_corpus):
+        system_prompt += "\n" + solar_hijri.RULE
 
     messages = [
         {"role": "system", "content": system_prompt},

@@ -12,6 +12,7 @@ import { setHidden as setLucyHidden } from '../utils/lucy';
 import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
+import { keyName } from '../utils/shortcuts';
 import { AVAILABLE_THEMES, applyTheme, themeText } from '../utils/themes';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
@@ -22,11 +23,21 @@ import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/mode
 import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
-import { t, language, setLanguage } from '../i18n';
-import { languageName } from '../i18n/locales';
+import { engineText } from '../utils/engineTexts';
+import { t, language, setLanguage, calendar, setCalendar, calendarExample } from '../i18n';
+import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
+import { installedChoice } from '../utils/modelChoice';
+import { isolate } from '../utils/bidi';
+
+const CALENDAR_NAMES = {
+  auto: t('Automatic, by language'),
+  gregory: t('Gregorian'),
+  persian: t('Solar Hijri (Iran, Afghanistan)'),
+  'islamic-umalqura': t('Islamic (Hijri)'),
+};
 
 const SECTIONS = [
   { id: 'account',  label: t('Account'),       icon: User },
@@ -72,18 +83,16 @@ function Toggle({ checked, onChange, label, hint }) {
   );
 }
 
-// Image and search models cannot chat; never pick one of them by default.
-const NOT_CHAT = /llava|bakllava|moondream|minicpm-v|vision|embed|bge-|nomic|clip/i;
-const chatModelOf = (models) => models.find(m => !NOT_CHAT.test(m)) || models[0] || '';
 // Embedding models only turn text into numbers for the search; they cannot answer, so the chat model list leaves them out
 // (image models like llava stay: they can chat).
 const isEmbeddingModel = (m) => /embed/i.test(m);
 
 const FONT_SIZES = [['small', t('Small')], ['medium', t('Medium')], ['large', t('Large')]];
 
-export default function Settings({ token, username, activeWorkspace, currentModel, section }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
+  const [exampleKey, setExampleKey] = useState(false);
   // Only in the desktop app (preload.js): starts the same update check as the tray menu.
   const desktop = typeof window !== 'undefined' ? window.starkllmDesktop : undefined;
   const [updateState, setUpdateState] = useState('');
@@ -97,7 +106,8 @@ export default function Settings({ token, username, activeWorkspace, currentMode
     setUpdateState('Checking...');
     try {
       const r = await desktop.checkForUpdates();
-      setUpdateState(r && r.error ? t('Could not check: {error}', { error: r.error }) : (r && r.upToDate ? t('StarkLLM is up to date.') : ''));
+      // note: the desktop app's own sentence (a Mac has no updates yet)
+      setUpdateState(r && r.note ? r.note : r && r.error ? t('Could not check: {error}', { error: r.error }) : (r && r.upToDate ? t('StarkLLM is up to date.') : ''));
     } catch (e) {
       setUpdateState(t('Could not check: {error}', { error: e.message }));
     }
@@ -105,11 +115,13 @@ export default function Settings({ token, username, activeWorkspace, currentMode
   useEffect(() => {
     fetch('/api/v1/version')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => d && d.version && setAppVersion(d.version))
+      .then((d) => { if (d && d.version) { setAppVersion(d.version); setExampleKey(d.own_key === false); } })
       .catch(() => {});
   }, []);
   // Account
   const [newPassword, setNewPassword] = useState('');
+  const [currentPw, setCurrentPw] = useState('');
+  const [hasPassword, setHasPassword] = useState(true);   // the "local" account has none until one is chosen here
   const [confirmPw, setConfirmPw] = useState('');
   const [pwMsg, setPwMsg] = useState(null);
   const [pwLoading, setPwLoading] = useState(false);
@@ -155,6 +167,7 @@ print(response.choices[0].message.content)`;
       .then(res => res.json())
       .then(data => {
         setIsAdmin(data.is_admin !== false);
+        setHasPassword(data.has_password !== false);
         if (data.profile_context) setProfileContext(data.profile_context);
         if (data.custom_instructions) setCustomInstructions(data.custom_instructions);
         
@@ -197,6 +210,8 @@ print(response.choices[0].message.content)`;
   const [modelLoading, setModelLoading] = useState(false);
   const [modelFits, setModelFits] = useState({});
   const [pcInfo, setPcInfo] = useState(null);
+  const [bestChat, setBestChat] = useState(null); // the best installed chat model for this PC
+  const [missingModel, setMissingModel] = useState(''); // the chosen model, when it is not installed
 
   // Multi-Provider & Cloud API
   const [provider, setProvider] = useState(localStorage.getItem('llm_provider') || 'ollama');
@@ -212,7 +227,7 @@ print(response.choices[0].message.content)`;
           setAvailableModels(data.models);
           // The model the chat uses, not simply the first one: that was llava, an image model (2.0.11),
           // and Save would have switched the chat to it.
-          setModelName(prev => prev || (data.models.includes(currentModel) ? currentModel : chatModelOf(data.models)));
+          setModelName(prev => prev || currentModel);
         }
       })
       .catch(err => console.error('Failed to load models', err));
@@ -220,6 +235,7 @@ print(response.choices[0].message.content)`;
     fetch('/api/v1/chat/models/detailed', { headers: getHeaders() })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
+        setBestChat(data?.best_chat || null);
         if (data?.models) setModelFits(Object.fromEntries(data.models.filter(m => m?.name && m.fit).map(m => [m.name, m.fit])));
       })
       .catch(() => {});
@@ -228,6 +244,14 @@ print(response.choices[0].message.content)`;
       .then(data => { if (data) setPcInfo(data); })
       .catch(() => {});
   }, []);
+
+  // a saved model that is not installed (any more): the best installed one is shown, with a note
+  useEffect(() => {
+    if (provider !== 'ollama' || !modelName) return;
+    const choice = installedChoice(modelName, availableModels, availableModels.includes(currentModel) ? currentModel : bestChat);
+    if (choice.replaced) setMissingModel(modelName);
+    if (choice.model !== modelName) setModelName(choice.model);
+  }, [provider, modelName, availableModels, bestChat, currentModel]);
 
   const saveModelSettings = async () => {
     setModelLoading(true);
@@ -262,7 +286,7 @@ print(response.choices[0].message.content)`;
     setTopP(0.9);
     setMaxTokens('');
     if (availableModels.length > 0) {
-      setModelName(availableModels.includes(currentModel) ? currentModel : chatModelOf(availableModels));
+      setModelName(installedChoice(currentModel, availableModels, bestChat).model);
     }
   };
 
@@ -422,15 +446,21 @@ print(response.choices[0].message.content)`;
       const res = await fetch('/api/v1/auth/change-password', {
         method: 'POST',
         headers: getHeaders(),
-        body: JSON.stringify({ new_password: newPassword })
+        body: JSON.stringify({ new_password: newPassword, current_password: currentPw })
       });
       if (res.ok) {
+        // the sessions of before have ended (other windows sign in again); this window gets a new one
+        const data = await res.json().catch(() => ({}));
+        if (data.access_token && onSession) onSession(data.access_token);
+        setHasPassword(true);
+        setCurrentPw('');
         setPwMsg({ type: 'success', text: t('Password changed successfully!') });
         setNewPassword('');
         setConfirmPw('');
       } else {
         const err = await res.json().catch(() => ({}));
-        setPwMsg({ type: 'error', text: err.detail || t('Failed to change password.') });
+        setPwMsg({ type: 'error', text: err.detail === 'The current password is not correct.'
+          ? t('The current password is not correct.') : (engineText(err.detail) || t('Failed to change password.')) });
       }
     } catch {
       setPwMsg({ type: 'error', text: t('Network error. Please try again.') });
@@ -481,7 +511,7 @@ print(response.choices[0].message.content)`;
               onClick={() => setActiveSection(id)}
             >
               <Icon size={15} />
-              {label}
+              <span className={styles.sideNavLabel}>{label}</span>
               <ChevronRight size={13} className={styles.sideNavChevron} />
             </button>
           ))}
@@ -497,10 +527,15 @@ print(response.choices[0].message.content)`;
                 <User size={18} />
                 <h2>{t('Account Settings')}</h2>
               </div>
+              {exampleKey && (
+                <div className={`${styles.msg} ${styles.msgError}`} role="alert">
+                  {t('This StarkLLM runs with the published example key (SECRET_KEY). Set a key of your own before you keep personal documents in it.')}
+                </div>
+              )}
 
               <div className={styles.formGroup}>
                 <label className={styles.label}>{t('Username')}</label>
-                <div className={styles.staticField}>{username || '—'}</div>
+                <div className={styles.staticField}>{username ? <bdi>{username}</bdi> : '—'}</div>
                 <p className={styles.hint}>{t('Your username cannot be changed after registration.')}</p>
               </div>
 
@@ -511,6 +546,21 @@ print(response.choices[0].message.content)`;
                   <Shield size={15} />
                   {t('Change Password')}
                 </div>
+
+                {hasPassword && (
+                  <div className={styles.formGroup}>
+                    <label className={styles.label} htmlFor="set-field-0">{t('Current Password')}</label>
+                    <input id="set-field-0"
+                      type="password"
+                      className="input-field"
+                      placeholder={t('Enter your current password')}
+                      value={currentPw}
+                      onChange={e => setCurrentPw(e.target.value)}
+                      autoComplete="current-password"
+                      required
+                    />
+                  </div>
+                )}
 
                 <div className={styles.formGroup}>
                   <label className={styles.label} htmlFor="set-field-1">{t('New Password')}</label>
@@ -835,6 +885,9 @@ print(response.choices[0].message.content)`;
                     ))}
                   </select>
                   <p className={styles.hint}>{t('Choose the active local AI model to use for chat.')}</p>
+                  {missingModel && modelName === bestChat && (
+                    <p className={styles.hint} role="status">{t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(missingModel), model: isolate(modelName) })}</p>
+                  )}
                   {modelName && <ModelFitBadge fit={modelFits[modelName]} />}
                   {pcInfo?.recommendation?.text?.name && (
                     <p className={styles.hint}>
@@ -1054,7 +1107,7 @@ print(response.choices[0].message.content)`;
 
               <div className={styles.formGroup}>
                 <label className={styles.label}>{t('Configured Servers (Local Only)')}</label>
-                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #333', fontSize: '0.88rem' }}>
+                <div className={styles.serverBox}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong>{t('StarkLLM Builtin (In-Process)')}</strong>
                     <span className="badge badge-success" style={{ fontSize: '0.75rem' }}>{t('CONNECTED (READ-ONLY)')}</span>
@@ -1226,6 +1279,28 @@ print(response.choices[0].message.content)`;
                 })}
               </div>
 
+              <h3 id="calendar-title" className={styles.calendarTitle}>{t('Calendar')}</h3>
+              <p className={styles.panelDesc}>
+                {t('The calendar of the dates StarkLLM writes. Your language and your documents stay as they are. The page reloads when you change it.')}
+              </p>
+              <div className={styles.languageGrid} role="group" aria-labelledby="calendar-title">
+                {CALENDARS.map((choice) => {
+                  const active = choice === calendar();
+                  return (
+                    <button
+                      key={choice}
+                      type="button"
+                      aria-pressed={active}
+                      className={`${styles.languageCard} ${styles.calendarCard} ${active ? styles.languageCardActive : ''}`}
+                      onClick={() => setCalendar(choice)}
+                    >
+                      <span className={styles.languageNative}>{CALENDAR_NAMES[choice]}</span>
+                      <span className={styles.languageEnglish}>{calendarExample(choice)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className={styles.languageRoadmapNotice}>
                 <strong>{t('Answers')}</strong>
                 <span>
@@ -1259,7 +1334,7 @@ print(response.choices[0].message.content)`;
                 {
                   category: t('Navigation & Search'),
                   shortcuts: [
-                    { keys: ['Ctrl', 'K'], desc: t('Open Global Search / Command Palette') },
+                    { keys: [keyName('Ctrl'), 'K'], desc: t('Open Global Search / Command Palette') },
                     { keys: ['Esc'], desc: t('Close modal, dialog, or dropdown') },
                   ]
                 },
@@ -1268,7 +1343,7 @@ print(response.choices[0].message.content)`;
                   shortcuts: [
                     { keys: ['Enter'], desc: t('Send message') },
                     { keys: ['Shift', 'Enter'], desc: t('Insert new line in message') },
-                    { keys: ['Ctrl', 'Z'], desc: t('Undo text in input field') },
+                    { keys: [keyName('Ctrl'), 'Z'], desc: t('Undo text in input field') },
                   ]
                 },
                 {

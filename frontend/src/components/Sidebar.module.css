@@ -146,6 +146,8 @@
 
 .navIcon { flex-shrink: 0; }
 
+/* the count and the arrow of the open page stay together at the end */
+.navBadge + .navChevron { margin-inline-start: 0; }
 .navChevron {
   margin-inline-start: auto;
   opacity: 0.4;
@@ -345,6 +347,7 @@
 
 .searchInput {
   flex: 1;
+  text-overflow: ellipsis;
   background: transparent;
   border: none;
   outline: none;
@@ -457,6 +460,21 @@
 .chatIcon {
   flex-shrink: 0;
   opacity: 0.6;
+}
+
+/* an answer is being written in this chat (it goes on when another chat is opened) */
+.chatWriting {
+  width: 9px;
+  height: 9px;
+  margin: 2px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  animation: chatWriting 1.2s ease-in-out infinite;
+}
+@keyframes chatWriting {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .chatName {

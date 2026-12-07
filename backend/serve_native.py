@@ -1,15 +1,19 @@
 """Start the StarkLLM engine without Docker (roadmap phase 2).
 
-The desktop app runs it with the bundled Python of the Windows engine package:
+The desktop app runs it with the bundled Python of the engine package:
 
-    runtime\\python.exe backend\\serve_native.py --port 8000
+    runtime\\python.exe backend\\serve_native.py --port 8000               (Windows)
+    runtime/bin/python3 -s -P -X utf8 backend/serve_native.py --port 8000   (macOS)
 
 It does what the Docker container does at start (create the tables, run the migrations, start uvicorn). The working
-directory is the user's StarkLLM folder (%APPDATA%\\StarkLLM): the engine keeps its data in .\\data there, which is the
+directory is the user's StarkLLM folder (%APPDATA%\\StarkLLM; macOS: ~/Library/Application Support/StarkLLM): the engine keeps its data in .\\data there, which is the
 same folder the Docker engine uses as its volume, so chats and documents carry over between the two.
 """
-import argparse
 import os
+
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (app/core/onnx_quiet.py)
+
+import argparse
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +24,8 @@ def use_bundled_tesseract(package=PACKAGE, env=os.environ):
     """The package brings Tesseract (OCR) in tesseract\\; the OCR service finds it through these variables.
     A Tesseract set in STARKLLM_TESSERACT wins."""
     exe = os.path.join(package, "tesseract", "tesseract.exe")
+    if not os.path.isfile(exe):
+        exe = os.path.join(package, "tesseract", "tesseract")  # macOS
     if env.get("STARKLLM_TESSERACT") or not os.path.isfile(exe):
         return False
     env["STARKLLM_TESSERACT"] = exe
@@ -49,6 +55,68 @@ def use_pycache_folder(env=os.environ, sys_module=sys):
     return True
 
 
+def raise_open_files_limit(platform=sys.platform, resource=None, wanted=(10240, 8192, 4096)):
+    """macOS gives an app started from the Finder a soft limit of 256 open files; ChromaDB sizes its pool of search
+    indexes by that limit. Raises the soft limit and returns it; does nothing on other systems."""
+    if platform != "darwin":
+        return None
+    if resource is None:
+        import resource
+    soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+    unlimited = resource.RLIM_INFINITY
+    for n in wanted:  # macOS refuses more than kern.maxfilesperproc, even when the hard limit says unlimited
+        if soft == unlimited or soft >= n:
+            return soft
+        if hard != unlimited and n > hard:
+            continue
+        try:
+            resource.setrlimit(resource.RLIMIT_NOFILE, (n, hard))
+            return n
+        except (ValueError, OSError):
+            continue
+    return soft
+
+
+def watch_stop_file(server, path=None, pause=0.2, patience=4.0, leave=os._exit):
+    """The desktop app asks the engine to end by making this file (Windows has no signal for it). The engine ends between
+    two writes to the search index, not in the middle of saving it; the app waits for it and ends it by force otherwise."""
+    path = path or os.environ.get("STARKLLM_STOP_FILE")
+    if not path:
+        return None
+    import threading
+    import time
+    if os.path.exists(path):                                   # of an engine that was ended by force
+        try:
+            os.remove(path)
+        except OSError:
+            return None
+
+    def watch():
+        while not os.path.exists(path):
+            time.sleep(pause)
+        server.should_exit = True                              # no new requests
+        held = []
+        for lock in index_locks():
+            if lock.acquire(timeout=patience / 2):
+                held.append(lock)
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        leave(0)
+
+    thread = threading.Thread(target=watch, name="stop-file", daemon=True)
+    thread.start()
+    return thread
+
+
+def index_locks():
+    """Held by whoever writes to the search index. Empty before the engine has started."""
+    rag, store = sys.modules.get("app.services.rag_service"), sys.modules.get("app.core.chroma_store")
+    return [lock for lock in (getattr(getattr(rag, "rag_service", None), "_index_lock", None),
+                              getattr(store, "WRITE_LOCK", None)) if lock is not None]
+
+
 def prepare_database():
     from app.db.session import engine, Base
     import app.db.models  # noqa: F401  (registers the tables)
@@ -73,6 +141,10 @@ def main(argv=None):
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
     os.makedirs("data", exist_ok=True)
+    os.environ["STARKLLM_NATIVE_ENGINE"] = "1"   # no container around the engine (app/api/auth.py, native_engine)
+    limit = raise_open_files_limit()
+    if limit is not None:
+        print(f"open files limit: {limit}", flush=True)
     use_pycache_folder()
     use_bundled_tesseract()
     use_bundled_models()
@@ -80,7 +152,9 @@ def main(argv=None):
 
     import uvicorn
 
-    uvicorn.run("app.main:app", host=args.host, port=args.port, log_level="info")
+    server = uvicorn.Server(uvicorn.Config("app.main:app", host=args.host, port=args.port, log_level="info"))
+    watch_stop_file(server)
+    server.run()
 
 
 if __name__ == "__main__":

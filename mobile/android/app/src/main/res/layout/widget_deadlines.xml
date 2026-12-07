@@ -20,9 +20,12 @@
             android:src="@drawable/ic_widget_mark" />
 
         <TextView
+            android:id="@+id/widget_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:text="@string/nav_deadlines"
             android:textColor="#FFE7E5F0"
             android:textSize="14sp"

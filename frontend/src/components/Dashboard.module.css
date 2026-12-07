@@ -1,7 +1,8 @@
 .page {
   flex: 1;
   overflow-y: auto;
-  padding: 32px;
+  /* on very wide windows the cards stay readable instead of stretching across the whole screen */
+  padding: 32px max(32px, calc((100% - 1760px) / 2));
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -40,7 +41,7 @@
 /* ── Widgets Row ── */
 .widgetsRow {
   display: grid;
-  grid-template-columns: 1fr 2fr 1.2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.2fr);
   gap: 20px;
   margin-top: 4px;
   align-items: stretch;
@@ -50,6 +51,8 @@
   .widgetsRow {
     grid-template-columns: 1fr 1fr;
   }
+  /* the third card fills the second row instead of leaving a gap */
+  .widgetsRow > :last-child { grid-column: 1 / -1; }
 }
 
 @media (max-width: 768px) {
@@ -217,11 +220,12 @@
 /* ── Two-column ── */
 .twoCol {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, ...): a long file name or word makes its own card scroll or wrap, not the row wider than the page */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
 }
 @media (max-width: 760px) {
-  .twoCol { grid-template-columns: 1fr; }
+  .twoCol { grid-template-columns: minmax(0, 1fr); }
 }
 
 .card {
@@ -243,6 +247,7 @@
 
 .cardHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   font-size: var(--text-sm);
@@ -251,6 +256,9 @@
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-subtle);
 }
+
+.cardHeader svg, .cardAction svg { flex-shrink: 0; }
+.cardTitle { min-width: 0; }
 
 .cardAction {
   margin-inline-start: auto;
@@ -471,7 +479,8 @@
 
 .dateBox {
   flex: none;
-  width: 64px;
+  min-width: 64px;
+  max-width: 84px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -482,7 +491,7 @@
   font-variant-numeric: tabular-nums;
 }
 .dateDay { font-size: 1.35rem; font-weight: 700; line-height: calc(1.1 * var(--lh-scale, 1)); }
-.dateMonth { font-size: 0.7rem; color: var(--text-secondary); text-align: center; }
+.dateMonth { overflow-wrap: anywhere; font-size: 0.7rem; color: var(--text-secondary); text-align: center; }
 
 .dateBody {
   min-width: 0;
@@ -528,7 +537,8 @@
   overflow-wrap: anywhere;
 }
 
-.docRow { align-items: center; }
+/* the name keeps room for itself: in a narrow card the marks and the place go to a second line */
+.docRow { align-items: center; flex-wrap: wrap; row-gap: 4px; }
 .docIcon {
   flex: none;
   width: 30px;
@@ -540,7 +550,7 @@
   color: var(--accent-bright);
 }
 .docName {
-  flex: 1;
+  flex: 1 1 100px;
   min-width: 0;
   font-size: 0.88rem;
   font-weight: 500;
@@ -550,6 +560,8 @@
 }
 .docWhere {
   flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-size: 0.75rem;
   color: var(--text-muted);
 }

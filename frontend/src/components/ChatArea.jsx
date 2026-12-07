@@ -5,7 +5,7 @@ import styles from './ChatArea.module.css';
 import { 
   User, Bot, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle, Sparkles, Code, BookOpen, Upload, CalendarClock,
-  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit
+  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion
 } from 'lucide-react';
 import RememberThis from './RememberThis';
 import MarkdownIt from 'markdown-it';
@@ -14,6 +14,7 @@ import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
+import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
 import { citedSources, readableSource } from '../utils/sources';
@@ -21,14 +22,17 @@ import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
-import { isolate, isolateLtrRuns, pageDirection, paragraphDirections, splitAround, textDirection } from '../utils/bidi';
+import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
+import { answerDirections } from '../utils/answerBidi';
 import { t, language, translationsOf } from '../i18n';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
 import { cjkEmphasis } from '../utils/markdownCjk';
+import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
+import { openSideQuestions } from '../utils/sideQuestion';
 
 // the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
 // "tax-…-09.pdf" was shown as "tax--09")
@@ -38,6 +42,15 @@ function SourceNames({ labels }) {
 
 // The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
 // documents of this workspace.
+// why an answer is not whole (utils/chatTurn.js, answerEnd)
+const ANSWER_ENDS = {
+  stopped: t('You stopped this answer.'),
+  'stopped-before': t('You stopped this answer before it began.'),
+  incomplete: t('This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
+  error: t('This answer is not complete: the AI model ended with an error.'),
+  generating: t('This answer is still being written.'),
+};
+
 const STARTER_PROMPTS = [
   {
     icon: Upload,
@@ -103,13 +116,13 @@ const md = new MarkdownIt({
 });
 // Only real links: with fuzzy links on, a file name like 'card.md' became http://card.md (a Moldovan domain).
 md.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
+boundLinkify(md);
 blockRemoteImages(md);
 cjkEmphasis(md); // **bold** next to 「」、。 in Chinese and Japanese (§54)
-// a paragraph that starts with a word of the other direction ("StarkLLM" in front of a Persian question) takes the
-// direction of most of its words, like the message box (utils/bidi.js)
-paragraphDirections(md);
-// file names, web addresses, paths, Latin dates and versions in an Arabic or Persian answer stay in their order (§54)
-isolateLtrRuns(md);
+// every paragraph, heading, list item, table cell and block quote of an answer gets its own direction, lists and
+// tables theirs, and Latin terms, numbers with units, file names, addresses and quotations of the other direction
+// stay in their order (utils/answerBidi.js)
+answerDirections(md);
 
 
 // Which voice speaks a message: the installed voice for the language of the text (utils/speech.js), the default
@@ -191,6 +204,27 @@ function parseContentWithToolCalls(content) {
   return segments;
 }
 
+// written in the last minutes, not an old answer that was opened again
+function isFresh(msg) {
+  const at = msg.timestamp instanceof Date ? msg.timestamp : serverDate(msg.created_at || msg.timestamp);
+  const ms = at ? Number(at) : NaN;
+  return !Number.isFinite(ms) || Date.now() - ms < 5 * 60 * 1000;
+}
+
+// results of tools since the user's last own question
+function toolRunsOf(messages) {
+  let n = 0;
+  for (let k = messages.length - 1; k >= 0; k--) {
+    if (messages[k].role !== 'user') continue;
+    if (!toolResultOf(messages[k], messages[k - 1], TOOL_RESULT_HEADINGS)) break;
+    n++;
+  }
+  return n;
+}
+
+// documents, mails or web pages were read for an answer of this chat
+const hasContent = (messages) => messages.some((m) => m.role === 'assistant' && m.sources && (Array.isArray(m.sources) ? m.sources.length > 0 : Object.keys(m.sources).length > 0));
+
 const ChatMessageRenderer = React.memo(({
   msg,
   i,
@@ -220,10 +254,13 @@ const ChatMessageRenderer = React.memo(({
   onOpenMemory,
   chatId,
   isLatest,
-  toolResult
+  toolResult,
+  chatContent,
+  toolRuns
 }) => {
   const [exportOpen, setExportOpen] = useState(false);
-  const contentSegments = msg.role === 'assistant' ? parseContentWithToolCalls(msg.content) : null;
+  // the answer of a web task is text of the web and never a tool call
+  const contentSegments = msg.role === 'assistant' && !msg.webTask && !(msg.sources && msg.sources.web_task) ? parseContentWithToolCalls(msg.content) : null;
   const [localFeedback, setLocalFeedback] = useState(msg.feedback || null);
 
   const handleFeedback = useCallback(async (value) => {
@@ -243,6 +280,7 @@ const ChatMessageRenderer = React.memo(({
   }, [msg.id, token, localFeedback, onFeedback]);
 
   const shown = citedSources(msg);
+  const ended = answerEnd(msg);
 
   // a tool result StarkLLM sent to the assistant: not a bubble of the user ("You wrote: …", §53), but a folded card
   if (toolResult) return <ToolResultNote tool={toolResult.tool} body={toolResult.body} />;
@@ -277,6 +315,8 @@ const ChatMessageRenderer = React.memo(({
             </div>
           ) : msg.webTask && msg.content === '' ? (
             <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />
+          ) : ended === 'stopped-before' ? (
+            <div className={styles.answerEnd}>{ANSWER_ENDS[ended]}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img" aria-label={t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
@@ -305,15 +345,18 @@ const ChatMessageRenderer = React.memo(({
                         onSendToolResult={onSendToolResult}
                         chatId={chatId}
                         isLatest={isLatest}
+                        content={chatContent}
+                        fresh={isFresh(msg)}
+                        toolRuns={toolRuns}
                       />
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir="auto" data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dir="auto" className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir="auto" data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
@@ -428,6 +471,8 @@ const ChatMessageRenderer = React.memo(({
             </span>
           </div>
         )}
+
+        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note">{ANSWER_ENDS[ended]}</div>}
 
         {msg.isError && (
           <div className={styles.chatErrorBox}>
@@ -606,6 +651,9 @@ export default function ChatArea({
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
+  // for the cards of tools: what is in this chat, and how many ran by themselves since the last question
+  const chatContent = hasContent(messages);
+  const toolRuns = toolRunsOf(messages);
   const [editText, setEditText] = useState("");
   const [inspectingSource, setInspectingSource] = useState(null);
   const [viewing, setViewing] = useState(null);
@@ -734,6 +782,9 @@ export default function ChatArea({
       document.removeEventListener('click', handleCloseOutputClick);
     };
   }, [token]);
+
+  // an open edit box belongs to its chat: it stood open in the next chat at the same place (S02b)
+  useEffect(() => { setEditingIndex(null); setEditText(''); }, [chatId]);
 
   const handleStartEdit = (index, text) => {
     setEditingIndex(index);
@@ -910,6 +961,15 @@ export default function ChatArea({
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
             <div className={styles.exportFloating}>
+              {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
+              <button
+                className={styles.exportBtn}
+                onClick={openSideQuestions}
+                title={t('Side questions')}
+                aria-label={t('Side questions')}
+              >
+                <MessageCircleQuestion size={18} />
+              </button>
               {onSummarize && messages.length >= 3 && (
                 <button
                   className={styles.exportBtn}
@@ -968,7 +1028,7 @@ export default function ChatArea({
           >
           {messages.map((msg, i) => (
             <ChatMessageRenderer
-              key={msg.id || i}
+              key={messageKey(msg, i)}
               msg={msg}
               i={i}
               isRTL={isRTL}
@@ -997,6 +1057,8 @@ export default function ChatArea({
               onOpenMemory={onOpenMemory}
               chatId={chatId}
               isLatest={i === messages.length - 1}
+              chatContent={chatContent}
+              toolRuns={i === messages.length - 1 ? toolRuns : 0}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
             />
           ))}

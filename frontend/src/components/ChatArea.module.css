@@ -25,6 +25,12 @@
   gap: 24px;
 }
 
+/* between the phone layout and a window with free space beside the messages: the column of the export buttons stays
+   free, they covered the user's picture */
+@media (min-width: 769px) and (max-width: 1320px) {
+  .messages { padding-inline-end: 68px; }
+}
+
 .messageWrapper {
   display: flex;
   flex-wrap: wrap;
@@ -107,6 +113,8 @@
   padding: 16px 20px;
   border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) 4px;
   max-width: 85%;
+  min-width: 0;
+  overflow-wrap: break-word;   /* a file name of 170 characters without a space made the chat scroll sideways */
   line-height: calc(1.9 * var(--lh-scale, 1));
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
@@ -232,6 +240,7 @@
   padding: 4px 12px;
   border-radius: 9999px;
   max-width: 100%;
+  overflow-wrap: anywhere;
   box-shadow: var(--chip-shadow, 0 2px 8px rgba(0,0,0,0.2));
   transition: all 0.2s ease;
   font-family: inherit;
@@ -389,6 +398,18 @@ button.sourceGroup:focus-visible {
   line-height: calc(1.6 * var(--lh-scale, 1));
 }
 
+/* 400 % zoom: the start page keeps its words, the picture gives way */
+@media (max-width: 620px), (max-height: 420px) {
+  .welcomeContainer { padding: 12px; gap: 8px; }
+  .welcomeTitle { font-size: 1.8rem; }
+  .welcomeLogo { width: 64px; }
+}
+@media (max-height: 420px) {
+  .welcomeLogo { display: none; }
+  .welcomeTitle { font-size: 1.3rem; }
+  .messages { padding: 8px 10px 12px; gap: 12px; }
+}
+
 /* the AI notice of the start page (EU AI Act, Article 50(1)): calm, readable, not a warning */
 .welcomeAiNote {
   font-size: 0.85rem;
@@ -532,6 +553,7 @@ button.sourceGroup:focus-visible {
   inset-inline-end: 24px;
   z-index: 10;
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 6px;
 }
@@ -672,4 +694,14 @@ button.sourceGroup:focus-visible {
 .memorySource {
   background-color: rgba(140, 20, 252, 0.06);
   border-color: rgba(140, 20, 252, 0.25);
+}
+
+/* under an answer that is not whole: stopped, cut off, still being written */
+.answerEnd {
+  margin-top: 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }

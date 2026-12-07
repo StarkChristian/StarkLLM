@@ -70,7 +70,11 @@ def _ask_local_model(messages):
     from app.core.config import settings
     from app.services.llm_service import llm_service
     model = settings.DEFAULT_TEXT_MODEL
-    if netguard.is_cloud_model(model):
+    try:
+        elsewhere = netguard.model_host(model, ask_now=True)
+    except netguard.ModelHostUnknown as e:
+        raise RuntimeError(str(e)) from e
+    if elsewhere:
         raise RuntimeError("only a model on this PC may read the letters")
     result = llm_service.generate_chat(model, messages, options={"temperature": 0})
     return ((result or {}).get("message") or {}).get("content", "")
@@ -100,6 +104,9 @@ def preview(body: PreviewIn, db: Session = Depends(get_db), current_user: models
         "categories": [{"id": c, "name": tax_pack.CATEGORY_NAMES[lang][c]} for c in tax_pack.CATEGORIES],
         "rows": [{k: v for k, v in r.items() if k not in ("amount_text",)} for r in rows],
         "package": tax_pack.package_name(lang, body.year),
+        # letters only a vision model has read: without facts they are in no year and not in the package
+        "read_by_model": [i["filename"] for i in items if i.get("model_letter") and i["read_by_model"]["all"]
+                          and (i["workspace_id"] in body.workspaces or i["scope"] == "kb")],
     }
 
 

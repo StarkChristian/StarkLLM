@@ -9,6 +9,8 @@
   background: var(--brand-mark) center / contain no-repeat;
 }
 
+.small { --brand-mark: var(--brand-mark-small); }
+
 .light {
   position: absolute;
   inset: 0;

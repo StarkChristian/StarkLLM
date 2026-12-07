@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Lock, Unlock, ShieldCheck, ShieldAlert, Loader, CheckCircle, Copy } from 'lucide-react';
 import styles from './Settings.module.css';
 import { t } from '../i18n';
+import { needsRecoveryKey, showsUnlock } from '../utils/protectionKey';
+import { day } from '../utils/locale';
 
 // Settings > Protection (B6, docs/encryption-design.md). The key is made and kept by the desktop app (window.starkllmDesktop.protection);
 // this page only asks for it, shows the recovery key once, and starts the migration in the engine.
@@ -33,6 +35,7 @@ const ENGINE_TEXT = {
   'Other programs running under your Windows account': t('Other programs running under your Windows account'),
   'The key is not available: unlock StarkLLM first.': t('The key is not available: unlock StarkLLM first.'),
   'Documents are still being processed. Try again when they are finished.': t('Documents are still being processed. Try again when they are finished.'),
+  'Only the administrator of this StarkLLM can change the protection of the data.': t('Only the administrator of this StarkLLM can change the protection of the data.'),
   'Not enough free disk space to convert the largest document.': t('Not enough free disk space to convert the largest document.'),
 };
 const engineText = (text) => ENGINE_TEXT[text] || text;
@@ -48,6 +51,7 @@ export default function ProtectionSettings({ token }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [recoveryInput, setRecoveryInput] = useState('');
+  const [needRecovery, setNeedRecovery] = useState(false); // the key file is gone, its recovery envelope is there
   const [pass, setPass] = useState('');
   const [pass2, setPass2] = useState('');
   const [passCurrent, setPassCurrent] = useState('');
@@ -57,7 +61,7 @@ export default function ProtectionSettings({ token }) {
   const call = useCallback(async (path, options = {}) => {
     const res = await fetch(`/api/v1/system/protection${path}`, { headers, ...options });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : t('Something went wrong.'));
+    if (!res.ok) throw new Error(typeof body.detail === 'string' ? engineText(body.detail) : t('Something went wrong.'));
     return body;
   }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -97,7 +101,9 @@ export default function ProtectionSettings({ token }) {
     }, 1500);
   };
 
-  const begin = async () => {
+  const [recovered, setRecovered] = useState('');  // which data a recovery key opened
+
+  const begin = async ({ keepOld = false } = {}) => {
     setError('');
     if (!bridge()) { setError(t('Protection needs the StarkLLM desktop app, because only it can use the Windows key store.')); return; }
     if (!keyInfo || !keyInfo.keyStoreAvailable) { setError(t('This PC has no safe place for the key (the Windows key store is not available).')); return; }
@@ -109,11 +115,13 @@ export default function ProtectionSettings({ token }) {
         setStep('plan');
         setPlan(await call('/plan', { method: 'POST', body: JSON.stringify({ direction: 'enable' }) }));
       } else {
-        const r = await bridge().createKey();
+        const r = await bridge().createKey({ keepOld });
+        if (needsRecoveryKey(r)) {
+          setNeedRecovery(true);
+          throw new Error(t('The key of this PC is missing, but its recovery key was made earlier. Enter the recovery key: a new key could not open data that was locked with the old one.'));
+        }
+        if (r.recoveryKey) { setNeedRecovery(false); setRecoveryKey(r.recoveryKey); setSaved(false); setStep('key'); }
         if (r.error) throw new Error(r.message);
-        setRecoveryKey(r.recoveryKey);
-        setSaved(false);
-        setStep('key');
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
@@ -142,11 +150,14 @@ export default function ProtectionSettings({ token }) {
   };
 
   const unlock = async () => {
-    setBusy(true); setError('');
+    setBusy(true); setError(''); setRecovered('');
     try {
       const r = recoveryInput ? await bridge().recover(recoveryInput) : await bridge().unlock();
+      if (r.error === 'older-data') throw new Error(t('This recovery key belongs to data that was locked before {date}. It does not open what StarkLLM uses now; nothing was changed.', { date: day(r.keptAt.slice(0, 10)) }));
       if (r.error) throw new Error(r.message);
+      if (r.opens === 'older') setRecovered(t('This recovery key opened data that was locked before {date}. It is the key of this PC again.', { date: day(r.keptAt.slice(0, 10)) }));
       setRecoveryInput('');
+      setNeedRecovery(false);
       await refresh();
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
@@ -220,11 +231,12 @@ export default function ProtectionSettings({ token }) {
       )}
 
       {error && <div style={note(false)}>{error}</div>}
+      {recovered && <div style={note(true)}>{recovered}</div>}
 
-      {locked && (
+      {showsUnlock({ locked, needRecovery }) && (
         <div style={card}>
           <h4 style={{ margin: 0 }}>{t('Unlock')}</h4>
-          {keyInfo && keyInfo.passphrase ? (
+          {needRecovery && !locked ? null : keyInfo && keyInfo.passphrase ? (
             <>
               <input type="password" autoComplete="off" value={passCurrent} onChange={(e) => setPassCurrent(e.target.value)} placeholder={t('Passphrase')} />
               <button className="btn-primary" disabled={busy || !passCurrent} style={{ width: 'fit-content' }}
@@ -239,6 +251,12 @@ export default function ProtectionSettings({ token }) {
           <input className={styles.input || ''} style={{ fontFamily: 'monospace' }} value={recoveryInput} placeholder="XXXXX-XXXXX-XXXXX-…"
                  onChange={(e) => setRecoveryInput(e.target.value)} />
           <button className="btn-secondary" disabled={busy || !recoveryInput} onClick={unlock} style={{ width: 'fit-content' }}>{t('Unlock with recovery key')}</button>
+          {needRecovery && !locked && (
+            <button className="btn-secondary" disabled={busy} style={{ width: 'fit-content' }}
+                    onClick={() => { if (window.confirm(t('Make a new key without the recovery key? Data that was locked with the old key stays locked. StarkLLM keeps what is needed to open it later, if you find that recovery key.'))) begin({ keepOld: true }); }}>
+              {t('I do not have the recovery key')}
+            </button>
+          )}
         </div>
       )}
 
@@ -268,7 +286,7 @@ export default function ProtectionSettings({ token }) {
           <div className={styles.hint}>
             {t('You get a recovery key once. Write it down and keep it away from this PC: it is the only way back in if you reinstall Windows or move to a new PC. Turning on takes a few minutes for a big archive; keep StarkLLM open.')}
           </div>
-          <button className="btn-primary" disabled={busy} onClick={begin} style={{ width: 'fit-content' }}>
+          <button className="btn-primary" disabled={busy} onClick={() => begin()} style={{ width: 'fit-content' }}>
             {busy ? <Loader size={16} className="spinner" /> : <Lock size={16} />} {t('Turn on protection')}
           </button>
         </div>

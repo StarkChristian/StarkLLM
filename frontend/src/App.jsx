@@ -1,8 +1,16 @@
+import { endSession } from './utils/endSession';
 import React, { useState, useEffect, useRef } from 'react';
 import BrandMark from './components/BrandMark';
 import { withInterruptedNotes } from './utils/interrupted';
+import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/sendProblem';
+import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
+import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
+
+
+import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
+import SideQuestion from './components/SideQuestion';
 import InputBar from './components/InputBar';
 import LoginSignup from './components/LoginSignup';
 import KnowledgeBase from './components/KnowledgeBase';
@@ -19,16 +27,20 @@ import SummaryModal from './components/SummaryModal';
 import WorkspaceKBModal from './components/WorkspaceKBModal';
 import HouseholdModal from './components/HouseholdModal';
 import HealthBanner from './components/HealthBanner';
-import OfflineBanner, { useOffline } from './components/OfflineBanner';
+import OfflineBanner from './components/OfflineBanner';
+import { PrivacyBar, usePrivacyLevel } from './components/PrivacySwitch';
+import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
+import WebTaskModelHint from './components/WebTaskModelHint';
 import OnboardingWizard from './components/OnboardingWizard';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
 import { useChatFolders } from './hooks/useChatFolders';
+import { useInstalledModel } from './hooks/useInstalledModel';
 import { useChatSummary } from './hooks/useChatSummary';
 import { exportChat } from './utils/chatExport';
-import { webTaskErrorText } from './utils/webTaskText';
+import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { UI_LOCALE, list } from './utils/locale';
@@ -38,8 +50,13 @@ import { currentCloudHost } from './utils/cloud';
 import { isUploadable, isRecording } from './utils/uploadTypes';
 import { serverDate } from './utils/time';
 import { isolate } from './utils/bidi';
-import { t, language } from './i18n';
-import { initialWebTask, reduceWebTask, answered as webTaskAnswered, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
+import { Menu, X } from 'lucide-react';
+import { pagesLeftOut } from './utils/pagesLeftOut';
+import { t, language, calendar } from './i18n';
+import { indexingError } from './utils/indexingError';
+import { engineText } from './utils/engineTexts';
+import { deleteProblem } from './utils/deleteAnswer';
+import { initialWebTask, reduceWebTask, replying as webTaskReplying, replied as webTaskReplied, webTaskBridge, previousWebTask, WEB_TASK_TAG, selfContainedTask, withLiveTask, isUntitledChat, chatTitleOf, chatRoute, toggledWebTask, busyHere, WEB_TASK_STOP_GRACE_MS, isEventOf, isTerminalTask, createNewChat } from './utils/webTask';
 import KnotSpinner from './components/KnotSpinner';
 
 const NO_ANSWER_TEXT = '*[The model returned no answer. Try again, raise the token limit, or choose another model.]*';
@@ -155,7 +172,13 @@ export default function App() {
   const [strayWebTask, setStrayWebTask] = useState(false);
   const webTaskStopRef = useRef(null); // ends the chat's wait for the running task soon (after "Stop" or a closed window)
   const activeChatIdRef = useRef(null);
-  const offline = useOffline(token); // the fully offline switch (Settings > Privacy & network)
+  // the privacy switch of the top bar: connected, offline (the fully offline switch), confidential
+  const privacyLevel = usePrivacyLevel(token);
+  const offline = privacyLevel !== 'connected';
+  // confidential: the copy buttons copy nothing (the desktop app refuses the clipboard too) and say why
+  useEffect(() => (privacyLevel === 'confidential'
+    ? installClipboardGuard(navigator.clipboard, () => toast.warning(t('Confidential: StarkLLM copies nothing to the clipboard. Select the text and copy it yourself if you need it.')))
+    : undefined), [privacyLevel]);
   // "Fully offline" turns web tasks off; they stay off when it is turned off again (2.5.0 acceptance test: the
   // "Web task" switch was on again by itself after "Fully offline" was turned off)
   useEffect(() => { if (offline) setUseWebTask(false); }, [offline]);
@@ -182,21 +205,43 @@ export default function App() {
   const [currentModel, setCurrentModel] = useState(localStorage.getItem('default_model') || '');
 
   // Generation state (for stop button)
-  const [isGenerating, setIsGenerating] = useState(false);
-  const abortControllerRef = useRef(null);
+  const [, setAnswersChanged] = useState(0);
+  // which chat is on the screen: changes with every chat that is opened (an answer goes on in its own)
+  const viewRef = useRef(0);
+  const activeWorkspaceRef = useRef(null);
+  activeWorkspaceRef.current = activeWorkspace;
   const docPollingRef = useRef(null); // interval ref for document status polling
+
+  // a narrow window: the sidebar is open over the page; a chat or a dialog opened from it closes it
+  const [navOpen, setNavOpen] = useState(false);
+  const navButtonRef = useRef(null);
 
   // ── Global Search state ──
   const [showGlobalSearch, setShowGlobalSearch] = useState(false);
 
   const getHeaders = (extraHeaders = {}) => ({
     'Authorization': `Bearer ${token}`,
+    // the dates of an answer follow the user's calendar (backend: payments_overview.format_date)
+    'X-StarkLLM-Calendar': calendar(),
     ...extraHeaders
   });
 
+  // the open workspace and chat before this page was loaded (a new language reloads it)
+  const placeRef = useRef(lastPlace());
+  useEffect(() => {
+    if (activeWorkspace) savePlace({ workspaceId: activeWorkspace.id, chatId: activeChatId });
+  }, [activeWorkspace, activeChatId]);
+
   const handleLogout = () => {
+    savePlace(null);
+    placeRef.current = {};
     // the phones paired with this account are no longer paired (Settings > Phone, desktop app only)
-    try { const old = localStorage.getItem('token'); if (old) window.starkllmDesktop?.phoneLink?.signedOut?.(old); } catch (e) { /* not the desktop app */ }
+    let old = null;
+    try { old = localStorage.getItem('token'); } catch (e) { /* no storage */ }
+    if (old) endSession(old, window.starkllmDesktop?.phoneLink);
+    unsentRef.current.clear();
+    answers.all().forEach((a) => answers.stop(a));
+    leaveChat();
     setToken(null);
     setUsername('');
     localStorage.removeItem('token');
@@ -210,6 +255,46 @@ export default function App() {
     setWorkspacesError(null);
     setLoadingWorkspaces(false);
   };
+
+  // ── The answer being written (utils/chatTurn.js) ──
+  const headersRef = useRef(getHeaders);
+  headersRef.current = getHeaders;
+  const answersRef = useRef(null);
+  if (!answersRef.current) {
+    answersRef.current = createAnswers({
+      stop: (answer) => stopOnEngine(answer, { fetch: (...a) => fetch(...a), headers: headersRef.current() }),
+      onStopped: (answer, stored) => {
+        setMessages(prev => patchTurn(withQuestionId(prev, answer.turnId, stored && stored.question_id), answer.turnId, m => ({
+          status: 'stopped',
+          content: (stored && stored.content) || [answer.text, answer.note].filter(Boolean).join('\n\n') || (m.compare ? m.content : STOPPED_MARK),
+        })));
+        // stopped before the page knew the new chat: the next question belongs into it
+        if (stored && stored.chat_id && !answer.chatId) showChatOf(answer, stored.chat_id);
+      },
+      onChange: () => setAnswersChanged(n => n + 1),
+    });
+  }
+  const answers = answersRef.current;
+  const place = () => ({ chatId: activeChatIdRef.current, view: viewRef.current });
+  const answerHere = answers.here({ chatId: activeChatId, view: viewRef.current });
+  const isGenerating = Boolean(answerHere);
+  // another chat is opened: what is being written goes on in its own
+  const leaveChat = () => { viewRef.current += 1; return viewRef.current; };
+  // the chat of an answer became known; it is the open chat only while the user is still there
+  function showChatOf(answer, chatId) {
+    answer.chatId = chatId;
+    if (answer.view === viewRef.current && !activeChatIdRef.current) {
+      activeChatIdRef.current = chatId;
+      setActiveChatId(chatId);
+    }
+    if (answer.workspaceId && activeWorkspaceRef.current && activeWorkspaceRef.current.id === answer.workspaceId) refreshChatList(answer.workspaceId).catch(() => {});
+  }
+  // questions that never reached the engine (C02), per chat
+  const unsentRef = useRef(null);
+  if (!unsentRef.current) unsentRef.current = createUnsent();
+  const unsentNote = () => t('Your question was not sent: the StarkLLM engine does not answer. It is kept here; try again in a moment.');
+  // Stop of the answer on the screen
+  const stopAnswer = () => answers.stop(answers.here(place()));
 
   // ── Chat Summary hook ──
   const {
@@ -285,6 +370,14 @@ export default function App() {
     } catch (_) {}
   };
 
+  useInstalledModel({
+    token, model: currentModel, hubOpen: showModelHub, getHeaders,
+    onReplace: (wanted, model) => {
+      setCurrentModel(model);
+      toast.info(t('The AI model {wanted} is not installed. {model} is used instead, the best installed model for this PC.', { wanted: isolate(wanted), model: isolate(model) }), 12000);
+    },
+  });
+
   const fetchHouseholdInvites = async () => {
     try {
       const res = await fetch('/api/v1/household', { headers: getHeaders() });
@@ -315,11 +408,7 @@ export default function App() {
       }
       const data = await res.json();
       setWorkspaces(data || []);
-      if (data && data.length > 0) {
-        setActiveWorkspace(data[0]);
-      } else {
-        setActiveWorkspace(null);
-      }
+      setActiveWorkspace(prev => workspaceToOpen(data || [], prev, placeRef.current));
       setWorkspacesError(null);
       setLoadingWorkspaces(false);
       setHasFetchedWorkspaces(true);
@@ -356,11 +445,13 @@ export default function App() {
       const data = await res.json();
       setChats(data);
       if (data.length > 0) {
-        // Load the most recent chat
-        await loadChat(data[0].id);
+        // the chat that was open before a reload, else the most recent one
+        const chatId = chatToOpen(data, workspaceId, placeRef.current);
+        placeRef.current = {};
+        await loadChat(chatId);
       } else {
         setActiveChatId(null);
-        setMessages([]);  // the start page with suggestions
+        setMessages(withUnsent([], unsentRef.current.get(null, workspaceId), unsentNote()));  // the start page with suggestions
       }
     } catch (err) {
       console.error('Error fetching chats:', err);
@@ -391,21 +482,28 @@ export default function App() {
   }, [chatSearchQuery, activeWorkspace]);
 
   const loadChat = async (chatId) => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    const view = leaveChat();
+    const there = { chatId, view };
     try {
-      const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
-      if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
-      const data = await res.json();
+      await answers.settled(there); // what was stopped is stored, so the chat is read with it
+      const read = async () => {
+        const res = await fetch(`/api/v1/chat/session/${chatId}`, { headers: getHeaders() });
+        if (res.status === 401) { handleLogout(); return null; }
+        return res.ok ? res.json() : null;
+      };
+      const before = answers.here(there);
+      let data = await read();
+      if (data && before && !answers.here(there)) data = await read(); // its answer ended while it was read
+      if (!data || view !== viewRef.current) return; // another chat was opened meanwhile
+      activeChatIdRef.current = data.chat_id;
       setActiveChatId(data.chat_id);
       // another chat: the next question is no longer about the image of the chat before
       setImageFollowUp(null);
       // the running web task of this chat (also one that waits for the user's answer) comes back with its card
       const live = liveWebTaskRef.current;
       const withLive = (msgs) => withLiveTask(msgs, live, data.chat_id);
-      setMessages(withLive(
+      const withRunning = (msgs) => withRunningAnswer(msgs, answers.here(there));
+      setMessages(withRunning(withUnsent(withLive(
         data.messages && data.messages.length > 0
           // An empty saved answer (older versions stored them) would otherwise show the "thinking" dots forever;
           // saved source chips come back in the same shape the live response headers produce.
@@ -426,13 +524,13 @@ export default function App() {
                 memorySources: memorySources(m.sources.memory),
               } : m))
           : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
-      ));
+      ), unsentRef.current.get(data.chat_id), unsentNote())));
     } catch (err) {
       console.error('Error loading chat:', err);
     }
   };
 
-  const refreshAnswerSources = async (chatId, answerText) => {
+  const refreshAnswerSources = async (chatId, answerText, turnId) => {
     if (!chatId) return;
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -441,20 +539,13 @@ export default function App() {
         const data = await res.json();
         const saved = (data.messages || []).filter(m => m.role === 'assistant' && (m.content || '').trim() === answerText.trim()).pop();
         if (saved && saved.sources && saved.sources.used) {
-          setMessages(prev => {
-            const msgs = [...prev];
-            const last = msgs[msgs.length - 1];
-            if (!last || last.role !== 'assistant' || (last.content || '').trim() !== answerText.trim()) return prev;
-            msgs[msgs.length - 1] = {
-              ...last,
-              wsSources: saved.sources.ws || [],
-              kbSources: saved.sources.kb || [],
-              evidence: saved.sources.evidence || last.evidence || null,
-              sourcesUsed: true,
-              unverifiedQuotes: saved.sources.unverified_quotes || [],
-            };
-            return msgs;
-          });
+          setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : {
+            wsSources: saved.sources.ws || [],
+            kbSources: saved.sources.kb || [],
+            evidence: saved.sources.evidence || m.evidence || null,
+            sourcesUsed: true,
+            unverifiedQuotes: saved.sources.unverified_quotes || [],
+          })));
           return;
         }
       } catch {
@@ -514,8 +605,8 @@ export default function App() {
         changed = true;
         const name = d.filename || '';
         return d.status === 'failed'
-          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: d.error_message || t('unknown error') }) }
-          : { role: 'system', content: t('{name} is ready. Ask me about it.', { name: isolate(name) }) };
+          ? { role: 'system', content: t('{name} could not be read: {error}', { name: isolate(name), error: indexingError(d.error_message) || t('unknown error') }) }
+          : { role: 'system', content: [t('{name} is ready. Ask me about it.', { name: isolate(name) }), pagesLeftOut(d)].filter(Boolean).join(' ') };
       });
       return changed ? next : prev;
     });
@@ -558,15 +649,17 @@ export default function App() {
         workspace: activeWorkspace,
         fetch: (...a) => fetch(...a),
         headers: getHeaders(),
-        abort: () => { if (abortControllerRef.current) abortControllerRef.current.abort(); },
+        abort: () => {}, // the answer of the chat before goes on there
         onUnauthorized: handleLogout,
         modes: { useWebTask: setUseWebTask, useTerminal: setUseTerminal, compareModel: setCompareModel, comparePicking: setComparePicking },
         onCreated: (newChat) => {
+          leaveChat();
           setChats(prev => [newChat, ...prev]);
+          activeChatIdRef.current = newChat.id;
           setActiveChatId(newChat.id);
           setImageFollowUp(null);
           setActiveView('chat');
-          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?') }]);
+          setMessages([{ role: 'assistant', content: t('New chat started. What shall we work on?'), greeting: true }]);
         },
       });
     } catch (err) {
@@ -647,7 +740,7 @@ export default function App() {
     }
   };
 
-  // ── Web task: StarkLLM does the task on websites in its own browser window (desktop app) ──
+  // ── Web task: StarkLLM does the task on websites in its own browser, Lucy by StarkLLM (desktop app) ──
   const updateWebTask = (fn) => {
     const live = liveWebTaskRef.current;
     if (live) {
@@ -673,10 +766,27 @@ export default function App() {
     setMessages(prev => prev.map(m => (m.liveId === live.id ? { ...m, content } : m)));
   };
 
+  // the model of the chat from now on (the model list, and "Use {model}" for web tasks)
+  const chooseModel = (modelName) => {
+    setCurrentModel(modelName);
+    localStorage.setItem('default_model', modelName);
+  };
+
   const handleWebTaskReply = async (qid, answer) => {
     const bridge = webTaskBridge();
-    updateWebTask(w => webTaskAnswered(w, qid));
-    if (bridge) await bridge.reply(qid, answer);
+    const open = liveWebTaskRef.current?.card?.webTask?.ask || null;
+    if (open && open.qid === qid && open.waiting) return; // its dialog is open: that answer counts
+    // a yes that the desktop app asks again in its own dialog: the card waits and says where to answer
+    updateWebTask(w => webTaskReplying(w, qid, answer));
+    let r = null;
+    try {
+      r = bridge ? await bridge.reply(qid, answer) : null;
+    } catch (e) {
+      console.error('Web task reply failed:', e);
+      r = { error: 'busy' }; // nobody was asked: the question is shown again
+    }
+    // 'busy': the desktop app had another question of its own open, so the question is shown again
+    updateWebTask(w => webTaskReplied(w, qid, r, open));
   };
 
   // "Save this page to the workspace": the text the StarkLLM window shows, kept as a document (no new download)
@@ -742,8 +852,11 @@ export default function App() {
     return Boolean(r && r.ok);
   };
 
-  const handleWebTask = async (text) => {
+  // retry: the task of a card again with another model that is already on this PC ("Retry with {model}"); it is a web
+  // task again, whatever the switches above the message box say now
+  const handleWebTask = async (text, retry = null) => {
     const bridge = webTaskBridge();
+    const taskModel = (retry && retry.model) || currentModel;
     if (webTaskRunningRef.current) {
       // one task at a time; the running one (maybe in another chat) keeps its card
       setMessages(prev => [...prev.filter(m => !m.greeting), { role: 'user', content: text, timestamp: new Date() },
@@ -788,7 +901,7 @@ export default function App() {
       user: { role: 'user', content: text, timestamp: new Date() },
       card: null,
     };
-    live.card = { role: 'assistant', content: '', timestamp: new Date(), webTask: { ...initialWebTask(text), model: currentModel, fullTask }, liveId: live.id };
+    live.card = { role: 'assistant', content: '', timestamp: new Date(), webTask: { ...initialWebTask(text), model: taskModel, fullTask }, liveId: live.id };
     liveWebTaskRef.current = live;
     setMessages(prev => [...prev.filter(m => !m.greeting).map(m => (m.compare ? { ...m, compare: null } : m)), live.user, live.card]);
     const fail = (message) => {
@@ -796,14 +909,16 @@ export default function App() {
       setWebTaskContent(message);
       liveWebTaskRef.current = null;
     };
-    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !currentModel) {
+    if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama' || !taskModel) {
       fail(t('Web tasks use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
     // the terminal and web tasks share one runner in the desktop app: the bar and "already running" name the kind (§53)
-    const terminalTask = isTerminalTask({ useTerminal, terminalFolder });
+    const terminalTask = !retry && isTerminalTask({ useTerminal, terminalFolder });
     setWebTaskBusy({ chatId: taskChatId, terminal: terminalTask });
     webTaskRunningRef.current = terminalTask ? 'terminal' : 'web';
+    // a task in a project folder is not called a web task when it stops
+    const stoppedText = terminalTask ? t('The terminal task was stopped.') : t('The web task was stopped.');
     let state = initialWebTask();
     let off = () => {};
     let taskId = '';
@@ -832,13 +947,25 @@ export default function App() {
       });
     });
     try {
-      const r = await bridge.start({ task: text, model: currentModel, language: language(), previous, folder: useTerminal && terminalFolder ? terminalFolder.folder : '' });
+      const startWith = { task: text, model: taskModel, language: language(), previous, folder: !retry && useTerminal && terminalFolder ? terminalFolder.folder : '', browser: (Boolean(retry) || useWebTask) && !offline };
+      let r = await bridge.start(startWith);
+      // a small model that can use tools: told once, and the user decides whether to go on with it
+      if (r && r.error === 'model-small') {
+        if (!window.confirm(smallModelQuestion(taskModel, r.size))) { fail(stoppedText); return; }
+        r = await bridge.start({ ...startWith, smallOk: true });
+      }
       if (!r || r.error) {
         if (r && r.error === 'folder') setTerminalFolder(null);
+        // the user said no to the folder in the desktop app's own question
+        if (r && r.error === 'cancelled') { fail(stoppedText); return; }
         if (r && r.error === 'busy') setStrayWebTask(true);
         const why = r && r.error === 'folder' ? t('The project folder can no longer be used. Choose it again with Terminal.')
           : r && r.error === 'offline' ? t('StarkLLM is fully offline: web tasks are off.')
+          : r && r.error === 'confidential' ? t('Confidential: web tasks and tasks in a project folder are off.')
           : r && r.error === 'busy' ? t('A web task is already running. Wait for it or stop it.')
+          : r && r.error === 'cloud-model' ? t('This AI model does not run on this PC, so it is not used for this task. Choose a local model in the model list.')
+          : r && r.error === 'model-unknown' ? t('Ollama did not say whether this AI model runs on this PC. Please check that Ollama is running, then try again.')
+          : r && r.error === 'model-no-tools' ? modelNoToolsText(taskModel, r.installed)
             : t('The web task could not start.');
         fail(why);
         return;
@@ -847,9 +974,11 @@ export default function App() {
       setStrayWebTask(false); // the desktop app took this task: nothing else runs there
       await ended;
       const pageLink = /^https?:\/\/\S+$/.test(state.url || '') ? `\n\n[${String(state.title || state.url).replace(/[\[\]()<>*_`]/g, '').slice(0, 120) || state.url}](${state.url})` : '';
-      const content = state.status === 'done' ? state.answer + pageLink
-        : state.status === 'stopped' ? t('The web task was stopped.')
-          : t('The web task was not finished.') + (state.error ? ` ${webTaskErrorText(state.error)}` : '');
+      // what the app itself found against the page stands under the answer, whatever the model wrote
+      const found = webTaskFactLines(state.facts).map((line) => `\n\n${line}`).join('');
+      const content = state.status === 'done' ? state.answer + found + pageLink
+        : state.status === 'stopped' ? stoppedText
+          : t('The web task was not finished.') + (state.error ? ` ${webTaskEndText(state)}` : '');
       setWebTaskContent(content);
       if (state.status === 'done' && activeWorkspace) {
         // keep it in the chat history, with the page it came from
@@ -887,26 +1016,26 @@ export default function App() {
       return;
     }
     setImageFollowUp(null);
+    const turnId = newTurnId();
     const question = String(text || '').trim();
     setMessages(prev => [...prev.map(m => (m.compare ? { ...m, compare: null } : m)),
-      { role: 'user', content: question || t('Describe this image.'), image: URL.createObjectURL(file), imageName: file.name || '', imageFile: file, timestamp: new Date() },
-      { role: 'assistant', content: '', timestamp: new Date() }]);
-    const setAnswer = (content, extra = {}) => setMessages(prev => {
-      const msgs = [...prev];
-      msgs[msgs.length - 1] = { ...msgs[msgs.length - 1], content, ...extra };
-      return msgs;
-    });
+      { role: 'user', content: question || t('Describe this image.'), turnId: questionTurn(turnId), image: URL.createObjectURL(file), imageName: file.name || '', imageFile: file, timestamp: new Date() },
+      { role: 'assistant', content: '', timestamp: new Date(), turnId }]);
+    const setAnswer = (content, extra = {}) => setMessages(prev => patchTurn(prev, turnId, { content, ...extra }));
     if ((localStorage.getItem('llm_provider') || 'ollama') !== 'ollama') {
       setAnswer(t('Questions about images use a local AI model on this PC. Choose a local model (Ollama) in the model list.'));
       return;
     }
-    setIsGenerating(true);
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+    const answer = answers.begin({ turnId, chatId: activeChatId, view: viewRef.current });
+    answer.workspaceId = activeWorkspace.id;
     try {
+      await answers.settled(answer);
+      if (answer.stopped) return;
+      if (!answer.chatId && answer.view === viewRef.current) answer.chatId = activeChatIdRef.current;
       const form = new FormData();
       form.append('workspace_id', String(activeWorkspace.id));
-      if (activeChatId) form.append('chat_id', String(activeChatId));
+      if (answer.chatId) form.append('chat_id', String(answer.chatId));
+      form.append('request_id', answer.turnId);
       form.append('message', question || t('Describe this image.'));
       if (currentModel) form.append('model', currentModel);
       form.append('language', language());
@@ -915,7 +1044,7 @@ export default function App() {
         form.append('previous_answer', String(followUp.answer).slice(0, 20000));
       }
       form.append('image', file, file.name || 'image.png');
-      const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: controller.signal });
+      const res = await fetch('/api/v1/chat/image', { method: 'POST', headers: getHeaders(), body: form, signal: answer.controller.signal });
       if (res.status === 401) { handleLogout(); return; }
       if (res.status === 409) {
         const j = await res.json().catch(() => ({}));
@@ -924,12 +1053,11 @@ export default function App() {
       }
       if (res.status === 400) { setAnswer(t('This image cannot be used. Use a PNG, JPEG, WebP or GIF image of up to 20 MB.')); return; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
+      answer.questionId = parseInt(res.headers.get('X-Question-ID'), 10) || null;
+      setMessages(prev => withQuestionId(prev, turnId, answer.questionId));
       const chatIdHeader = res.headers.get('X-Chat-ID');
-      if (chatIdHeader && !activeChatId) {
-        setActiveChatId(parseInt(chatIdHeader, 10));
-        refreshChatList(activeWorkspace.id).catch(() => {});
-      }
-      const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : activeChatId;
+      if (chatIdHeader && !answer.chatId) showChatOf(answer, parseInt(chatIdHeader, 10));
+      const imageChatId = chatIdHeader ? parseInt(chatIdHeader, 10) : answer.chatId;
       const used = decodeURIComponent(res.headers.get('X-Image-Model') || '');
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -938,35 +1066,36 @@ export default function App() {
         const { done, value } = await reader.read();
         if (done) break;
         full += decoder.decode(value, { stream: true });
+        if (answer.stopped) return;
+        answer.text = full;
         setAnswer(full);
       }
+      if (answer.stopped) return;
       setAnswer(full || t('The question about the image could not be answered.'), used ? { imageModel: used } : {});
       // the next question in this chat is about the same image, until the user removes it or leaves the chat
       if (full.trim() && imageChatId) {
         setImageFollowUp({ file, name: file.name || '', chatId: imageChatId, question: question || t('Describe this image.'), answer: full });
       }
     } catch (err) {
-      if (err.name !== 'AbortError') {
+      if (!answer.stopped) {
         console.error('Image question error:', err);
         setAnswer(t('The question about the image could not be answered.'));
       }
     } finally {
-      setIsGenerating(false);
-      abortControllerRef.current = null;
+      answers.end(answer);
     }
   };
 
   // ── Two models side by side (docs/roadmap-2026-12.md, R4) ──
-  const updateCompare = (fn) => setMessages(prev => {
-    const msgs = [...prev];
-    const k = msgs.length - 1;
-    if (k < 0 || msgs[k].role !== 'assistant') return prev;
-    msgs[k] = { ...msgs[k], compare: fn(msgs[k].compare || {}) };
-    return msgs;
-  });
+  const updateCompare = (turnId, fn) => setMessages(prev => patchTurn(prev, turnId, m => ({ compare: fn(m.compare || {}) })));
 
-  const runComparison = async (body, primaryModel, signal) => {
-    updateCompare(() => ({ model: body.model, primaryModel: primaryModel || '', content: '', status: 'running' }));
+  const runComparison = async (body, primaryModel, answer) => {
+    const signal = answer.controller.signal;
+    const compareId = newTurnId();
+    answer.requestIds.push(compareId);
+    body = { ...body, request_id: compareId };
+    const update = (fn) => updateCompare(answer.turnId, fn);
+    update(() => ({ model: body.model, primaryModel: primaryModel || '', content: '', status: 'running' }));
     const started = performance.now();
     try {
       const res = await fetch('/api/v1/chat/', { method: 'POST', headers: getHeaders({ 'Content-Type': 'application/json' }), signal, body: JSON.stringify(body) });
@@ -978,13 +1107,13 @@ export default function App() {
         const { done, value } = await reader.read();
         if (done) break;
         full += decoder.decode(value, { stream: true });
-        updateCompare(c => ({ ...c, content: full }));
+        update(c => ({ ...c, content: full }));
       }
       const sec = Math.max(0.1, (performance.now() - started) / 1000);
       const tokens = Math.max(1, Math.round(full.trim().split(/\s+/).filter(Boolean).length * 1.3));
-      updateCompare(c => ({ ...c, content: full, status: full.trim() ? 'done' : 'error', timeSec: sec.toFixed(1), tokPerSec: (tokens / sec).toFixed(1) }));
+      update(c => ({ ...c, content: full, status: full.trim() ? 'done' : 'error', timeSec: sec.toFixed(1), tokPerSec: (tokens / sec).toFixed(1) }));
     } catch (err) {
-      updateCompare(c => ({ ...c, status: err.name === 'AbortError' ? 'stopped' : 'error' }));
+      update(c => ({ ...c, status: err.name === 'AbortError' ? 'stopped' : 'error' }));
     }
   };
 
@@ -1031,34 +1160,29 @@ export default function App() {
       await handleImageQuestion(text, f.file, { question: f.question, answer: f.answer });
       return;
     }
+    if (answers.here(place())) return; // one answer at a time in a chat
     // a comparison that was not decided closes with the next question ("Keep this answer" replaces the newest answer)
-    setMessages(prev => [...prev.map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, timestamp: new Date() }]);
-    setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date() }]);
-    setIsGenerating(true);
+    const answer = answers.begin({ chatId: activeChatId, view: viewRef.current });
+    answer.workspaceId = activeWorkspace.id;
+    setMessages(prev => [...withoutUnsent(prev, text).map(m => (m.compare ? { ...m, compare: null } : m)), { role: 'user', content: text, turnId: questionTurn(answer.turnId), timestamp: new Date() }]);
+    setMessages(prev => [...prev, { role: 'assistant', content: '', timestamp: new Date(), turnId: answer.turnId }]);
 
-    let currentChatId = activeChatId;
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    let isTimeout = false;
-    let timeoutId = setTimeout(() => {
-      isTimeout = true;
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    }, 180000); // 180 seconds inactivity timeout
-
+    // 180 seconds without a word (not while another chat's answer is written: the model works on one after the other)
+    let timeoutId = null;
     const resetTimeout = () => {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
-        isTimeout = true;
-        if (abortControllerRef.current) {
-          abortControllerRef.current.abort();
-        }
+        if (answers.all().length > 1) resetTimeout();
+        else answers.stop(answer, '*[Response timed out]*');
       }, 180000);
     };
 
     try {
+        // a stopped answer is stored first; its chat may have become known only now
+        await answers.settled(answer);
+        if (answer.stopped) return;
+        if (!answer.chatId && answer.view === viewRef.current) answer.chatId = activeChatIdRef.current;
+        resetTimeout();
         const savedProvider = localStorage.getItem('llm_provider') || 'ollama';
         const savedBaseUrl = localStorage.getItem('llm_base_url') || undefined;
         const savedApiKey = localStorage.getItem('llm_api_key') || undefined;
@@ -1075,11 +1199,12 @@ export default function App() {
         const response = await fetch('/api/v1/chat/', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          signal: controller.signal,
+          signal: answer.controller.signal,
           body: JSON.stringify({
+            request_id: answer.turnId,
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
-            chat_id: activeChatId,
+            chat_id: answer.chatId,
             message: text,
             model: effectiveModel,
             provider: savedProvider,
@@ -1098,22 +1223,23 @@ export default function App() {
         });
 
       if (response.status === 401) { handleLogout(); return; }
-      if (!response.ok) throw new Error(`API error: ${response.status}`);
+      if (!response.ok) {
+        const refused = response.status === 403 ? await response.json().catch(() => null) : null; // why it was refused
+        const why = (refused && typeof refused.detail === 'string' && engineText(refused.detail)) || '';
+        throw Object.assign(new Error(why || `API error: ${response.status}`), { status: response.status, refused: why });
+      }
+      unsentRef.current.drop(answer.chatId, activeWorkspace.id);
+      answer.questionId = parseInt(response.headers.get('X-Question-ID'), 10) || null;
+      setMessages(prev => withQuestionId(prev, answer.turnId, answer.questionId));
 
       const chatIdHeader = response.headers.get('X-Chat-ID');
       if (chatIdHeader) {
-        const newChatId = parseInt(chatIdHeader, 10);
-        currentChatId = newChatId;
-        if (!activeChatId) {
-          setActiveChatId(newChatId);
-          // Refresh chat list to show the new titled chat without overriding active messages
-          refreshChatList(activeWorkspace.id).catch(() => {});
-        }
+        if (!answer.chatId) showChatOf(answer, parseInt(chatIdHeader, 10));
       }
 
       const chatRenamedHeader = response.headers.get('X-Chat-Renamed');
-      if (chatRenamedHeader === 'true') {
-        refreshChatList(activeWorkspace.id).catch(() => {});
+      if (chatRenamedHeader === 'true' && activeWorkspaceRef.current?.id === answer.workspaceId) {
+        refreshChatList(answer.workspaceId).catch(() => {});
       }
 
       const kbUsedHeader = response.headers.get('X-KB-Used') === 'true';
@@ -1149,38 +1275,30 @@ export default function App() {
         const { done, value } = await reader.read();
         if (done) break;
         resetTimeout(); // Reset the inactivity timeout upon receiving a chunk
+        if (answer.stopped) return; // what is stored of it is shown by onStopped
         fullText += decoder.decode(value, { stream: true });
-        setMessages(prev => {
-          const msgs = [...prev];
-          const prevMsg = msgs[msgs.length - 1];
-          msgs[msgs.length - 1] = {
-            ...prevMsg,
-            role: 'assistant',
-            content: fullText,
-            kbUsed: kbUsedHeader,
-            kbSources: kbSourcesHeader ? kbSourcesHeader.split('|').filter(Boolean) : [],
-            wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
-            sourcesMode: sourcesModeHeader,
-            webSources: webSourcesData,
-            cloudHost: cloudHostHeader,
-            memorySources: memoryUsed,
-            warnings: docWarnings
-          };
-          return msgs;
-        });
+        answer.text = fullText;
+        answer.fields = {
+          kbUsed: kbUsedHeader,
+          kbSources: kbSourcesHeader ? kbSourcesHeader.split('|').filter(Boolean) : [],
+          wsSources: wsSourcesHeader ? wsSourcesHeader.split('|').filter(Boolean) : [],
+          sourcesMode: sourcesModeHeader,
+          webSources: webSourcesData,
+          cloudHost: cloudHostHeader,
+          memorySources: memoryUsed,
+          warnings: docWarnings
+        };
+        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText }));
       }
+      if (answer.stopped) return;
 
       if (!fullText.trim()) {
-        setMessages(prev => {
-          const msgs = [...prev];
-          msgs[msgs.length - 1] = { ...msgs[msgs.length - 1], role: 'assistant', content: NO_ANSWER_TEXT, isError: true, failedText: text };
-          return msgs;
-        });
+        setMessages(prev => patchTurn(prev, answer.turnId, { content: NO_ANSWER_TEXT, isError: true, failedText: text }));
         return;
       }
 
       // The engine saves the answer with the sources it used (not every passage it searched): show those.
-      refreshAnswerSources(response.headers.get('X-Chat-ID') || currentChatId, fullText);
+      refreshAnswerSources(response.headers.get('X-Chat-ID') || answer.chatId, fullText, answer.turnId);
 
       const totalElapsedSec = Math.max(0.1, (performance.now() - streamStartTime) / 1000);
       const totalWords = fullText.trim().split(/\s+/).filter(Boolean).length;
@@ -1189,27 +1307,19 @@ export default function App() {
 
       // An error message streamed by the backend is not generated text: no speed badge for it.
       const primaryOk = !fullText.trimStart().startsWith('Error generating response');
-      if (primaryOk) setMessages(prev => {
-        const msgs = [...prev];
-        const prevMsg = msgs[msgs.length - 1];
-        if (prevMsg && prevMsg.role === 'assistant') {
-          msgs[msgs.length - 1] = {
-            ...prevMsg,
-            speedStats: {
-              tokPerSec,
-              tokens: totalTokens,
-              timeSec: totalElapsedSec.toFixed(1)
-            }
-          };
+      if (primaryOk) setMessages(prev => patchTurn(prev, answer.turnId, {
+        speedStats: {
+          tokPerSec,
+          tokens: totalTokens,
+          timeSec: totalElapsedSec.toFixed(1)
         }
-        return msgs;
-      });
+      }));
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes
         await runComparison({
           workspace_id: activeWorkspace.id,
-          chat_id: parseInt(response.headers.get('X-Chat-ID') || currentChatId, 10),
+          chat_id: parseInt(response.headers.get('X-Chat-ID') || answer.chatId, 10),
           message: text,
           model: compareModel,
           provider: 'ollama',
@@ -1222,80 +1332,34 @@ export default function App() {
           use_hybrid_search: localStorage.getItem('rag_hybrid_search') !== 'false',
           use_query_rewriting: localStorage.getItem('rag_query_rewriting') !== 'false',
           use_context_compression: localStorage.getItem('rag_context_compression') !== 'false',
-        }, effectiveModel, controller.signal);
+        }, effectiveModel, answer);
       }
 
     } catch (err) {
-      if (isTimeout) {
-        const partialContent = await new Promise(resolve => {
-          setMessages(prev => {
-            const msgs = [...prev];
-            const lastMsg = msgs[msgs.length - 1];
-            const saved = lastMsg.content || '';
-            lastMsg.content = saved ? saved + '\n\n*[Response timed out]*' : '*[Response timed out]*';
-            resolve(lastMsg.content);
-            return msgs;
-          });
-        });
-        // Save the timed-out partial message to DB
-        if (currentChatId) {
-          try {
-            await fetch('/api/v1/chat/save-partial', {
-              method: 'POST',
-              headers: getHeaders({ 'Content-Type': 'application/json' }),
-              body: JSON.stringify({ chat_id: currentChatId, content: partialContent })
-            });
-          } catch (saveErr) { console.error('Failed to save partial message:', saveErr); }
-        }
-      } else if (err.name === 'AbortError') {
-        // User stopped generation manually — save whatever we have
-        let partialContent = '';
-        setMessages(prev => {
-          const msgs = [...prev];
-          const lastMsg = msgs[msgs.length - 1];
-          if (lastMsg.content === '') {
-            lastMsg.content = '*[Generation stopped]*';
-          }
-          partialContent = lastMsg.content;
-          return msgs;
-        });
-        // Save the stopped/partial message to DB
-        if (currentChatId) {
-          try {
-            await fetch('/api/v1/chat/save-partial', {
-              method: 'POST',
-              headers: getHeaders({ 'Content-Type': 'application/json' }),
-              body: JSON.stringify({ chat_id: currentChatId, content: partialContent })
-            });
-          } catch (saveErr) { console.error('Failed to save partial message:', saveErr); }
-        }
-      } else {
+      // a stopped answer (Stop, a timeout, another chat) is stored and shown by answers.stop()
+      if (!answer.stopped) {
         console.error('Error sending message:', err);
-        setMessages(prev => {
-          const msgs = [...prev];
-          msgs[msgs.length - 1] = { 
-            ...msgs[msgs.length - 1], 
-            role: 'assistant', 
-            content: `Error: ${err.message}`,
-            isError: true,
-            failedText: text 
-          };
-          return msgs;
-        });
+        const problem = sendProblem(err, answer.text);
+        if (problem === 'cut') {
+          // what there is of the answer stays, with the note that it is not whole
+          setMessages(prev => patchTurn(prev, answer.turnId, { status: 'incomplete' }));
+        } else {
+          if (problem === 'unreachable') unsentRef.current.keep(answer.chatId, activeWorkspace.id, text);
+          const note = problem === 'unreachable' ? unsentNote()
+            : problem === 'busy' ? t('The StarkLLM engine is busy or restarting (HTTP {status}). Try again in a moment.', { status: String(err.status) })
+              : err.refused || t('StarkLLM could not answer (HTTP {status}). Your question is kept here; try again in a moment.', { status: String(err.status) });
+          setMessages(prev => patchTurn(prev, answer.turnId, { content: note, isError: true, failedText: text, unsent: problem === 'unreachable' }));
+        }
       }
     } finally {
       clearTimeout(timeoutId);
-      setIsGenerating(false);
-      abortControllerRef.current = null;
+      answers.end(answer);
     }
   };
 
   const handleStopGeneration = () => {
     // a chat answer being written comes first: the task (maybe in another chat) has its own stop in its chat
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-      return;
-    }
+    if (stopAnswer()) return;
     if (webTaskRunningRef.current) {
       const bridge = webTaskBridge();
       if (bridge) bridge.stop();
@@ -1352,19 +1416,30 @@ export default function App() {
     }
   };
 
-  const handleTruncateChat = async (keepCount) => {
-    if (!activeChatId) return false;
+  // Deletes the message at this place and all after it, in the chat and on the screen; nothing of it is in the next prompt.
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const handleTruncateChat = async (message) => {
+    stopAnswer(); // an answer that is still written would come back
+    await answers.settled(place());
+    const list = messagesRef.current;
+    const index = list.findIndex((m) => m === message || (message.turnId ? m.turnId === message.turnId : Boolean(message.id) && m.id === message.id));
+    if (index < 0) return false;
+    const cut = cutFrom(list, index);
+    if (!cut) { setMessages(list.slice(0, index)); return true; }
+    if (!activeChatIdRef.current) return false;
     try {
       const res = await fetch(`/api/v1/chat/truncate`, {
         method: 'POST',
         headers: getHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
-          chat_id: activeChatId,
-          keep_count: keepCount,
+          chat_id: activeChatIdRef.current,
+          ...cut,
         })
       });
       if (res.status === 401) { handleLogout(); return false; }
       if (!res.ok) throw new Error(`API error: ${res.status}`);
+      setMessages(list.slice(0, index));
       return true;
     } catch (err) {
       console.error('Error truncating chat:', err);
@@ -1382,20 +1457,18 @@ export default function App() {
       return;
     }
     
-    const success = await handleTruncateChat(userMsgIndex);
+    const success = await handleTruncateChat(userMsg);
     if (!success) return;
-    
-    setMessages(prev => prev.slice(0, userMsgIndex));
+
     if (userMsg.imageFile) { await handleImageQuestion(userMsg.content, userMsg.imageFile); return; }
     await handleSendMessage(userMsg.content);
   };
 
   const handleEditMessage = async (index, newText) => {
-    const success = await handleTruncateChat(index);
-    if (!success) return;
-
     const edited = messages[index];
-    setMessages(prev => prev.slice(0, index));
+    if (!edited) return;
+    const success = await handleTruncateChat(edited);
+    if (!success) return;
     if (edited && edited.imageFile) { await handleImageQuestion(newText, edited.imageFile); return; }
     await handleSendMessage(newText);
   };
@@ -1443,7 +1516,9 @@ export default function App() {
     setImageFollowUp(null);
     const formData = new FormData();
     formData.append('file', file);
-    setMessages(prev => [...prev, { role: 'system', content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
+    const lineId = newTurnId(); // the line of this upload, also when a question was asked meanwhile
+    const setLine = (line) => setMessages(prev => patchTurn(prev, lineId, line));
+    setMessages(prev => [...prev, { role: 'system', turnId: lineId, content: t('Uploading {name}…', { name: isolate(file.name) }) }]);
     if (isRecording(file.name)) {
       // the speech model writes the recording down on this PC: that takes a while
       setMessages(prev => [...prev, { role: 'system', content: t('Recordings (meetings, voice memos) are written down with times on this PC by a large speech model. The first recording downloads it once (about 1.6 GB). Writing down takes about as long as the recording, or less.') }]);
@@ -1459,11 +1534,7 @@ export default function App() {
     } catch (networkErr) {
       // Network-level failure (CORS, DNS, offline, etc.)
       const errorMsg = t('No connection to the StarkLLM engine ({error}). Try again in a moment.', { error: networkErr.message });
-      setMessages(prev => {
-        const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
-        return msgs;
-      });
+      setLine({ content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) });
       throw new Error(errorMsg);
     }
 
@@ -1487,11 +1558,7 @@ export default function App() {
           errorMsg = t('Upload failed (HTTP {status})', { status: String(response.status) }) + (rawText ? ': ' + rawText.substring(0, 200) : '');
         }
       }
-      setMessages(prev => {
-        const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) };
-        return msgs;
-      });
+      setLine({ content: t('{name} could not be uploaded: {error}', { name: isolate(file.name), error: errorMsg }) });
       throw new Error(errorMsg);
     }
 
@@ -1499,11 +1566,7 @@ export default function App() {
 
     // the same file is already there (B4): say so, keep the one that is there
     if (newDoc.duplicate) {
-      setMessages(prev => {
-        const msgs = [...prev];
-        msgs[msgs.length - 1] = { role: 'system', content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) };
-        return msgs;
-      });
+      setLine({ content: t('{name} is already in your documents (as {existing}); it was not added again.', { name: isolate(file.name), existing: isolate(newDoc.filename) }) });
       return newDoc;
     }
 
@@ -1517,15 +1580,7 @@ export default function App() {
     // Start polling until indexing completes
     startDocPolling(activeWorkspace.id);
 
-    setMessages(prev => {
-      const msgs = [...prev];
-      msgs[msgs.length - 1] = {
-        role: 'system',
-        uploadId: newDoc.id,
-        content: t('Reading {name}… You can keep chatting meanwhile.', { name: isolate(file.name) })
-      };
-      return msgs;
-    });
+    setLine({ uploadId: newDoc.id, content: t('Reading {name}… You can keep chatting meanwhile.', { name: isolate(file.name) }) });
   };
 
   // Files dropped anywhere on the window go to the active workspace. Without this the drop did nothing
@@ -1572,7 +1627,11 @@ export default function App() {
         headers: getHeaders()
       });
       if (res.status === 401) { handleLogout(); return; }
-      if (!res.ok) return;
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        toast.error(deleteProblem(res.status, body.detail, t('Delete failed.')));
+        return;
+      }
       setWorkspaceDocs(prev => prev.filter(d => d.id !== documentId));
     } catch (err) {
       console.error('Error deleting document:', err);
@@ -1589,7 +1648,7 @@ export default function App() {
   const handleNewWorkspace = async (nameOverride) => {
     const wsName = typeof nameOverride === 'string' && nameOverride
       ? nameOverride
-      : newWsName.trim() || `Workspace ${workspaces.length + 1}`;
+      : newWsName.trim() || freeWorkspaceName(workspaces);
     setShowWsModal(false);
     setWsLoading(true);
     setWsError(null);
@@ -1607,7 +1666,9 @@ export default function App() {
       const newWs = await res.json();
       setWorkspaces(prev => [...prev, newWs]);
       setActiveWorkspace(newWs);
+      leaveChat();
       setChats([]);
+      activeChatIdRef.current = null;
       setActiveChatId(null);
       setMessages([]);  // the start page with suggestions
       setActiveView('chat');
@@ -1620,10 +1681,7 @@ export default function App() {
   };
 
   const handleSelectWorkspace = (ws) => {
-    // Stop any ongoing stream before switching workspaces
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
+    leaveChat(); // an answer goes on in its own chat
     setActiveWorkspace(ws);
     setActiveView('chat');
     setChatSearchQuery('');
@@ -1636,6 +1694,8 @@ export default function App() {
     autoWorkspaceRef.current = true;
     handleNewWorkspace(t('My documents'));
   }, [hasFetchedWorkspaces, token, workspaces.length]);
+
+  useEffect(() => { setNavOpen(false); }, [activeChatId, activeWorkspace?.id, showWsModal, showHousehold, showDocManager, showMemoryManager, showModelHub, showStudio, showGlobalSearch]);
 
   // ── Not logged in ──
   if (!token) {
@@ -1736,8 +1796,9 @@ export default function App() {
   }
 
   // ── Main app layout ──
+  const closeNav = () => { setNavOpen(false); navButtonRef.current?.focus(); };
   return (
-    <div style={{ display: 'flex', width: '100vw', height: '100vh', overflow: 'hidden' }}>
+    <div className="app-shell">
       {/* WCAG 2.4.1: the first Tab stop jumps past the sidebar to the page */}
       <a
         href="#main-content"
@@ -1746,6 +1807,17 @@ export default function App() {
       >
         {t('Skip to content')}
       </a>
+      {/* a narrow window (a phone, 400 % zoom): the sidebar opens over the page with this button (a11y.css) */}
+      <header className="app-topbar">
+        <button ref={navButtonRef} type="button" className="app-topbar-btn" onClick={() => setNavOpen(o => !o)}
+          aria-expanded={navOpen} aria-controls="app-nav" aria-label={navOpen ? t('Close menu') : t('Open menu')} title={navOpen ? t('Close menu') : t('Open menu')}>
+          {navOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+        <span className="app-topbar-name" dir="auto">{activeWorkspace && activeView === 'chat' ? activeWorkspace.name : 'StarkLLM'}</span>
+      </header>
+      {navOpen && <div className="app-nav-backdrop" onClick={() => closeNav()} aria-hidden="true" />}
+      <div id="app-nav" className={`app-nav${navOpen ? ' app-nav-open' : ''}`}
+        onKeyDown={(e) => { if (e.key === 'Escape' && navOpen && !e.defaultPrevented) closeNav(); }}>
       <Sidebar
         workspaces={workspaces}
         activeWorkspace={activeWorkspace}
@@ -1754,14 +1826,14 @@ export default function App() {
         onOpenHousehold={() => setShowHousehold(true)}
         householdInvites={householdInvites}
         activeView={activeView}
-        onViewChange={setActiveView}
+        onViewChange={(view) => { setActiveView(view); setNavOpen(false); }}
         inboxCount={inboxCount}
         onLogout={handleLogout}
         username={username}
         token={token}
         chats={chats}
         activeChatId={activeChatId}
-        onSelectChat={handleSelectChat}
+        onSelectChat={(chat) => { setNavOpen(false); return handleSelectChat(chat); }}
         onNewChat={handleNewChat}
         onDeleteChat={handleDeleteChat}
         onRenameChat={handleRenameChat}
@@ -1781,10 +1853,16 @@ export default function App() {
         currentModel={currentModel}
         onOpenModelHub={() => setShowModelHub(true)}
         onOpenStudio={() => setShowStudio(true)}
+        writingChatIds={answers.all().map((a) => a.chatId).filter(Boolean)}
       />
+      </div>
 
       {/* Main content */}
       <main id="main-content" tabIndex={-1} className="app-main">
+      {/* the top bar with the privacy switch, above every page */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+      <PrivacyBar token={token} level={privacyLevel} />
+      <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
           <Dashboard
@@ -1809,15 +1887,19 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} token={token} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
         )}
 
         {activeView === 'chat' && (
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-            <OfflineBanner offline={offline} />
+          <div className="app-chat">
+            <OfflineBanner offline={offline} level={privacyLevel} />
             {webTaskBridge() && (
               <WebTaskBanner task={webTaskBusy} stray={strayWebTask} activeChatId={activeChatId}
                 onOpen={(chatId) => loadChat(chatId)} onStop={handleStopWebTaskElsewhere} />
+            )}
+            {webTaskBridge() && (
+              <WebTaskModelHint model={currentModel} onUse={chooseModel}
+                active={useWebTask && !offline && !busy && (localStorage.getItem('llm_provider') || 'ollama') === 'ollama'} />
             )}
             <HealthBanner token={token} />
             <ChatArea 
@@ -1845,10 +1927,16 @@ export default function App() {
                 onSavePage: handleSaveWebTaskPage,
                 onSaveTask: handleSaveWebTaskTemplate,
                 onUndo: handleUndoTerminal,
-                onSchedule: async (task, rule) => {
+                onRetryWith: busy || offline ? null : (task, model) => { chooseModel(model); handleWebTask(task.fullTask || task.task, { model }); },
+                // Settings > Privacy & network, at "Local tools on this PC" (PrivacyPanel.jsx): it opens the page, no more
+                onOpenLocalTools: () => {
+                  try { sessionStorage.setItem('starkllm_privacy_focus', 'local-tools'); } catch { /* the page opens at its top */ }
+                  setSettingsSection('privacy'); setSettingsKey((k) => k + 1); setActiveView('settings');
+                },
+                onSchedule: async (task, rule, signedIn) => {
                   const b = webTaskBridge();
                   if (!b || !b.schedules) return false;
-                  const r = await b.schedules.add({ task, rule, model: currentModel, language: language(), workspaceId: activeWorkspace && activeWorkspace.id });
+                  const r = await b.schedules.add({ task, rule, signedIn, model: currentModel, language: language(), workspaceId: activeWorkspace && activeWorkspace.id });
                   return Boolean(r && r.ok);
                 },
               } : null}
@@ -1887,6 +1975,8 @@ export default function App() {
           </div>
         )}
       </ErrorBoundary>
+      </div>
+      </div>
       </main>
 
       <HouseholdModal
@@ -1910,6 +2000,7 @@ export default function App() {
       {/* Workspace name modal */}
       {showWsModal && (
         <WorkspaceNameModal
+          workspaces={workspaces}
           value={newWsName}
           onChange={setNewWsName}
           onConfirm={() => handleNewWorkspace(newWsName)}
@@ -1928,7 +2019,9 @@ export default function App() {
           onDeleteDocument={handleDeleteDocument}
           onUpload={handleFileUpload}
           onDocumentsChanged={() => { fetchWorkspaceDocs(activeWorkspace.id); startDocPolling(activeWorkspace.id); }}
+          onOpenSettings={() => { setShowDocManager(false); setActiveView('settings'); }}
           token={token}
+          offline={offline}
         />
       )}
 
@@ -1985,7 +2078,7 @@ export default function App() {
           }}
           onClearChat={() => {
             setShowGlobalSearch(false);
-            setMessages([{ role: 'assistant', content: t('Chat reset. What would you like to explore next?') }]);
+            setMessages([{ role: 'assistant', content: t('Chat reset. What would you like to explore next?'), greeting: true }]);
           }}
         />
       )}
@@ -2008,11 +2101,9 @@ export default function App() {
         isOpen={showModelHub}
         onClose={() => setShowModelHub(false)}
         token={token}
+        offline={offline}
         currentModel={currentModel}
-        onModelSelect={(modelName) => {
-          setCurrentModel(modelName);
-          localStorage.setItem('default_model', modelName);
-        }}
+        onModelSelect={chooseModel}
       />
 
       {/* AI Studio Modal - Offline Document Synthesis */}
@@ -2022,13 +2113,18 @@ export default function App() {
         workspaceId={activeWorkspace?.id}
         token={token}
         selectedModel={currentModel}
+        offline={offline}
       />
+
+      {/* A side question about a selected text: beside the chat, never part of it (components/SideQuestion.jsx) */}
+      <SideQuestion token={token} workspaceId={activeWorkspace?.id} chatId={activeChatId} chatVisible={activeView === 'chat'} messages={messages} model={currentModel} />
     </div>
   );
 }
 
 // ── Workspace Name Modal ──────────────────────────────────────────────
-function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) {
+function WorkspaceNameModal({ workspaces, value, onChange, onConfirm, onCancel, inputRef }) {
+  const same = workspaceNamed(value, workspaces);
   const handleKey = (e) => {
     if (e.key === 'Enter') onConfirm();
     if (e.key === 'Escape') onCancel();
@@ -2046,6 +2142,8 @@ function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) 
         borderRadius: 14,
         padding: '2rem',
         width: 380,
+        maxWidth: 'calc(100vw - 24px)',
+        boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
@@ -2073,6 +2171,9 @@ function WorkspaceNameModal({ value, onChange, onConfirm, onCancel, inputRef }) 
             outline: 'none',
           }}
         />
+        <p role="status" style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.825rem', lineHeight: 1.5 }} hidden={!same}>
+          {same ? t('There is already a workspace named “{name}”. You can create this one too, but both look the same in the list.', { name: isolate(same.name) }) : ''}
+        </p>
         <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
           <button
             onClick={onCancel}

@@ -106,6 +106,63 @@ export function boxDirection(text, uiDir = 'ltr') {
   return { dir, perLine };
 }
 
+// A textarea has one direction for all its lines, and unicode-bidi: plaintext looks only at each line's first letter.
+// So a Persian line that starts with "StarkLLM" and an English line below it could not both read right: one of them
+// was turned around ("?How do I install it on Windows" in the Persian UI, the question mark in the middle of an Arabic
+// line in the Arabic UI). The message box shows such a line with an invisible RIGHT-TO-LEFT MARK (or LEFT-TO-RIGHT
+// MARK) in front, the strong letter the browser looks for. The marks are only in the box, never in the text that is
+// kept and sent (withoutLineMarks), and the caret is kept in its place across them (shownIndex, plainIndex).
+
+export const LRM = '‎';
+export const RLM = '‏';
+const LINE_MARKS = /(^|\n)[‎‏]+/g;
+
+/** The mark a line needs in front: '' when its first letter already gives the direction of most of its words. */
+export function lineMark(line, uiDir = 'ltr') {
+  const first = firstStrong(line);
+  const dir = textDirection(line, uiDir);
+  if (!first || !dir || first === dir) return '';
+  return dir === 'rtl' ? RLM : LRM;
+}
+
+/** The text as the message box shows it: a line whose first letter has the other direction than its words gets a
+ *  mark in front, so every line reads right with unicode-bidi: plaintext. */
+export function withLineMarks(text, uiDir = 'ltr') {
+  return String(text ?? '').split('\n').map((line) => lineMark(line, uiDir) + line).join('\n');
+}
+
+/** What the box holds without the marks at the start of its lines: the text that is kept and sent. */
+export function withoutLineMarks(shown) {
+  return String(shown ?? '').replace(LINE_MARKS, '$1');
+}
+
+/** A caret position in the box (with marks) -> the same place in the text (without them). */
+export function plainIndex(shown, index) {
+  const s = String(shown ?? '');
+  return withoutLineMarks(s.slice(0, Math.max(0, Math.min(index, s.length)))).length;
+}
+
+/** A caret position in the text -> the place in the box, after the mark of its line (typing goes on inside the line). */
+export function shownIndex(text, uiDir, index) {
+  const s = String(text ?? '');
+  const at = Math.max(0, Math.min(index, s.length));
+  let marks = 0;
+  let start = 0;
+  for (const line of s.split('\n')) {
+    if (start > at) break;
+    marks += lineMark(line, uiDir).length;
+    start += line.length + 1;
+  }
+  return at + marks;
+}
+
+/** dir of a one-line search field: the direction of what is typed (textDirection), undefined while it is empty or has
+ *  no letters (then the page's, and its placeholder reads in the UI's direction). Without it an English search in the
+ *  Arabic or Persian UI was shown as "?How does StarkLLM work". */
+export function inputDirection(value) {
+  return textDirection(value, pageDirection()) || undefined;
+}
+
 /** The direction of the page: <html dir="rtl"> in Arabic and Persian (i18n/locales.js, applyLanguage). */
 export function pageDirection() {
   return typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
@@ -154,7 +211,7 @@ export function paragraphDirections(md, uiDir = pageDirection) {
 
 const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December'
   + '|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec';
-const EXTENSIONS = 'pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|txt|md|csv|tsv|json|xml|ya?ml|html?|epub|eml|msg|png|jpe?g|gif'
+export const EXTENSIONS = 'pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|txt|md|csv|tsv|json|xml|ya?ml|html?|epub|eml|msg|png|jpe?g|gif'
   + '|webp|bmp|tiff?|heic|svg|mp3|mp4|m4a|wav|ogg|webm|mov|zip|7z|rar|tar|gz|exe|msi|ps1|bat|cmd|sh|py|m?js|jsx|tsx?'
   + '|css|log|ini|cfg|conf|toml|sql|db|ics|vcf';
 const CURRENCIES = 'EUR|USD|GBP|CHF|TRY|JPY|CNY|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|INR|BRL|MXN|IRR|IRT|AED|SAR|EGP|QAR|KWD';
