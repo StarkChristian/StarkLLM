@@ -2332,5 +2332,20 @@
   "The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: Lucy by StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección.",
   "Model {model} is installed.": "El modelo {model} está instalado.",
   "Model {model} is deleted.": "El modelo {model} se ha eliminado.",
-  "the connection ended before the model was complete": "la conexión terminó antes de que el modelo estuviera completo"
+  "the connection ended before the model was complete": "la conexión terminó antes de que el modelo estuviera completo",
+  "General": "General",
+  "Look, language and keyboard": "Aspecto, idioma y teclado",
+  "AI and answers": "IA y respuestas",
+  "How the assistant answers and which model it uses": "Cómo responde el asistente y qué modelo usa",
+  "Documents and letters": "Documentos y cartas",
+  "Search, scans, and letters that come in": "Búsqueda, escaneos y cartas recibidas",
+  "Privacy and safety": "Privacidad y seguridad",
+  "What may leave this PC, the lock and backups": "Qué puede salir de este PC, el bloqueo y las copias de seguridad",
+  "Apps and connections": "Aplicaciones y conexiones",
+  "Other programs, local tools and your phone": "Otros programas, herramientas locales y su teléfono",
+  "About": "Acerca de",
+  "Version and licences": "Versión y licencias",
+  "Search settings": "Buscar en los ajustes",
+  "No setting matches \"{query}\".": "Ningún ajuste coincide con «{query}».",
+  "All settings": "Todos los ajustes"
 }
