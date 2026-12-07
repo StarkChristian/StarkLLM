@@ -103,10 +103,12 @@
   border: 1px solid var(--border-color);
 }
 
+/* Lucy's head (public/lucy-avatar.svg) on a neutral disc: her own blue, white and dark edge carry her in every theme */
 .assistantAvatar {
-  background-color: var(--accent-color);
-  border: none;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
 }
+.lucyAvatar { width: 30px; height: 30px; display: block; }
 
 .content {
   background: var(--bg-tertiary);
@@ -304,10 +306,11 @@ button.sourceGroup:focus-visible {
 
 
 /* ── RTL & BiDi Support ── */
+/* a right-to-left bubble (dir="rtl" on it, ChatArea.jsx): every line starts at the right. "end" put the lines of the
+   warning boxes and notes inside it at the left (2.8, Topol); plaintext let a first Latin file name turn a line */
 .rtl {
   direction: rtl;
-  text-align: end;
-  unicode-bidi: plaintext;
+  text-align: start;
 }
 
 /* Ensure code blocks and inline code remain LTR and left-aligned */
@@ -655,7 +658,12 @@ button.sourceGroup:focus-visible {
   font-size: 0.88rem;
   line-height: calc(1.45 * var(--lh-scale, 1));
 }
+/* the boxes have the direction of the answer's language (dir on the box): their lines start at its side */
+.docWarning, .docNotice, .answerEnd { text-align: start; }
 .docNotice p { margin: 0; }
+/* a numbered list in Persian counts in Persian digits, as every number the app writes in Persian (the digit
+   rule of i18n/locales.js); Arabic keeps the digits of its locale. lang is the answer's (ChatArea.jsx) or the page's. */
+.content ol:lang(fa) { list-style-type: persian; }
 .docNotice p + p { margin-top: 6px; }
 .docNoticeIcon { color: var(--warning, #eab308); flex-shrink: 0; margin-top: 2px; }
 .docNoticeList { margin: 4px 0 0; padding-inline-start: 18px; }

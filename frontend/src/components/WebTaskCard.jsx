@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Compass, Loader, CheckCircle, AlertTriangle, Square, ExternalLink, ShieldAlert, Hand, Pause, Play, FilePlus, Bookmark, TerminalSquare, Undo2, Repeat, Settings } from 'lucide-react';
 import styles from './WebTaskCard.module.css';
 import { t } from '../i18n';
+import { isolateUrlParts } from '../utils/bidi';
 import { webTaskStepText as stepText, webTaskEndText, isLocalBlocked } from '../utils/webTaskText';
 import { webTaskBridge, modelAdviceOf, retryModelOf } from '../utils/webTask';
 import { UI_LOCALE, list } from '../utils/locale';
@@ -134,7 +135,7 @@ function AskBox({ ask, onReply }) {
             </>
           )}
           {Array.isArray(x.also) && x.also.length > 0 && <p className={styles.warn}>{t('The page shows on it:')} {x.also.map((a, k) => <React.Fragment key={k}>{k > 0 && ' · '}<Page>{a}</Page></React.Fragment>)}</p>}
-          <p className={styles.askHost} dir="ltr">{shown(ask.url)}</p>
+          <p className={styles.askHost} dir="ltr">{isolateUrlParts(shown(ask.url))}</p>
           <div className={styles.askButtons}>
             <button type="button" className={styles.secondary} onClick={() => onReply(ask.qid, { ok: false })}>{t('Do not allow')}</button>
             {x.remember && <button type="button" className={styles.secondary} disabled={!awake} onClick={() => onReply(ask.qid, { ok: true, remember: true })}>{x.how === 'search' ? t('Allow searches in this task') : t('Allow for this site in this task')}</button>}
