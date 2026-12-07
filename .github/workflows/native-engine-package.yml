@@ -326,4 +326,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: pwsh
-        run: gh release upload "${{ github.event.release.tag_name }}" $env:ZIP "$env:ZIP.sha256" --clobber
+        # The desktop app pins the sha256 of the engine zip it was built with
+        # (engine-package.json). A zip built here is byte-different, so never
+        # replace one the release already carries; attach only if it is missing.
+        run: |
+          $tag = "${{ github.event.release.tag_name }}"
+          $names = gh release view $tag --json assets --jq .assets[].name
+          if ($names -contains (Split-Path $env:ZIP -Leaf)) {
+            "The release already has $(Split-Path $env:ZIP -Leaf); kept it (the app expects that exact file)." | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          } else {
+            gh release upload $tag $env:ZIP "$env:ZIP.sha256"
+          }
