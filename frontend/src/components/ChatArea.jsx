@@ -3,7 +3,7 @@ import BrandMark from './BrandMark';
 import WebTaskCard from './WebTaskCard';
 import styles from './ChatArea.module.css';
 import { 
-  User, Bot, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
+  User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle, Sparkles, Code, BookOpen, Upload, CalendarClock,
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion
 } from 'lucide-react';
@@ -295,9 +295,14 @@ const ChatMessageRenderer = React.memo(({
   return (
     <div className={`${styles.messageWrapper} ${msg.role === 'user' ? styles.user : ''} ${msg.role === 'system' ? styles.system : ''}`}>
       {msg.role !== 'system' && (
-        <div className={`${styles.avatar} ${msg.role === 'assistant' ? styles.assistantAvatar : ''}`} aria-hidden="true">
-          {msg.role === 'user' ? <User size={20} /> : <Bot size={20} color="white" />}
-        </div>
+        msg.role === 'user' ? (
+          <div className={styles.avatar} aria-hidden="true"><User size={20} /></div>
+        ) : (
+          // Lucy, the app's mascot, answers (owner, 2.8: not a generic robot icon); public/lucy-avatar.svg is her head
+          <div className={`${styles.avatar} ${styles.assistantAvatar}`}>
+            <img src="/lucy-avatar.svg" alt={t('Lucy, the StarkLLM robot')} width="30" height="30" className={styles.lucyAvatar} draggable="false" />
+          </div>
+        )
       )}
       
       <div 

@@ -103,10 +103,12 @@
   border: 1px solid var(--border-color);
 }
 
+/* Lucy's head (public/lucy-avatar.svg) on a neutral disc: her own blue, white and dark edge carry her in every theme */
 .assistantAvatar {
-  background-color: var(--accent-color);
-  border: none;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
 }
+.lucyAvatar { width: 30px; height: 30px; display: block; }
 
 .content {
   background: var(--bg-tertiary);
