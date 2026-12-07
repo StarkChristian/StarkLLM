@@ -53,6 +53,11 @@ function signText(sign, tr) {
     case 'arrest_threat': return tr('a threat of arrest or police over money');
     case 'urgency': return tr('extreme time pressure');
     case 'secrecy': return tr('a request to keep it secret');
+    case 'account_threat': return tr('a threat to block or close an account');
+    case 'login_request': return tr('a request to log in or confirm account details');
+    case 'signin_alarm': return tr('a warning about a strange sign-in');
+    case 'prize_win': return tr('a prize or win to claim');
+    case 'parcel_fee': return tr('a parcel held back until a fee is paid');
     default: return sign;
   }
 }
