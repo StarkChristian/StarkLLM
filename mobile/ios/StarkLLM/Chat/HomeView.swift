@@ -46,7 +46,7 @@ struct HomeView: View {
                             Button(action: onDeadlines) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     DeadlineWhen(deadline: d)
-                                    Text(verbatim: d.eventTitle).font(.footnote)
+                                    Text(verbatim: L.line(d.shownTitle)).font(.footnote)
                                 }
                                 .foregroundStyle(Color.primary)
                             }

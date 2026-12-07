@@ -27,7 +27,8 @@ extension RecentDocument {
                 && (workspaceID == nil || $0.workspaceID == nil || $0.workspaceID == workspaceID)
         }?.amount)
         let sender = clean(sender)
-        if sender == nil && kind == nil { return [clean(filename), amount].compactMap { $0 }.joined(separator: " · ") }
-        return [sender, kind, amount].compactMap { $0 }.joined(separator: " · ")
+        // each piece isolated (Bidi): an amount or a Latin name keeps its order in a right-to-left line
+        if sender == nil && kind == nil { return Bidi.joined([clean(filename), amount].compactMap { $0 }) }
+        return Bidi.joined([sender, kind, amount].compactMap { $0 })
     }
 }

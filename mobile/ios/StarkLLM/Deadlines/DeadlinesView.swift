@@ -50,7 +50,7 @@ private struct DeadlineCard: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 DeadlineWhen(deadline: deadline)
-                if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
+                if !deadline.what.isEmpty { Text(verbatim: L.line(deadline.what)).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
                     Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
                         // the row would otherwise cut it to one line with the largest text
