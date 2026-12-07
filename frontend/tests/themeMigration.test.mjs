@@ -1,4 +1,4 @@
-// Removed themes move on (2.8: Liquid Glass to Midnight, the theme nearest in look); the defaults (dark: Doodle Night);
+// Removed themes move on (2.8: Liquid Glass to Midnight, the theme nearest in look); the defaults (dark: Doodle Night, light: Paper);
 // data-scheme for every theme.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +24,8 @@ test('every theme of the list stays as it is; nothing saved or an unknown id giv
   }
   assert.equal(DEFAULT_DARK, 'doodle-night');
   assert.equal(schemeOf(DEFAULT_DARK), 'dark');
-  assert.equal(DEFAULT_LIGHT, 'light');
+  assert.equal(DEFAULT_LIGHT, 'paper');
+  assert.equal(schemeOf(DEFAULT_LIGHT), 'light');
   const empty = store();
   assert.equal(savedTheme(empty), 'doodle-night');
   assert.equal(empty.m.has('ui_theme'), false, 'nothing is written when nothing was chosen');

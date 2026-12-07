@@ -9,10 +9,10 @@ export const CURRENT_IDS = ['dark', 'pink', 'black', 'emerald', 'amber', 'nord',
 export const THEME_IDS = [...CURRENT_IDS, ...EXTRA_THEMES.map((th) => th.id)];
 export const LIGHT_IDS = ['light', 'doodle', 'flowers', ...EXTRA_THEMES.filter((th) => th.scheme === 'light').map((th) => th.id)];
 
-/** default dark theme (a new installation; owner's choice: Doodle Night) and default light theme (Midnight Indigo was
- * the default up to 2.7) */
+/** default dark theme and default light theme (owner's choice: Doodle Night and Paper; Midnight Indigo was the default
+ * up to 2.7) */
 export const DEFAULT_DARK = 'doodle-night';
-export const DEFAULT_LIGHT = 'light';
+export const DEFAULT_LIGHT = 'paper';
 
 /** removed themes and where their users go: Liquid Glass (removed in 2.8) to the nearest dark theme in look (Midnight:
  * dark slate with a violet accent), not to the default */
