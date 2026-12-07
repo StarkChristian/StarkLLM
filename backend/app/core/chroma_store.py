@@ -31,6 +31,7 @@ import struct
 import sys
 import threading
 import time
+import types
 import uuid
 import weakref
 from typing import Optional
@@ -327,7 +328,8 @@ RELEASE_DELAY = 5.0           # seconds after a collection was deleted (a series
 COMPACT_DELAY = 30.0          # seconds after passages were deleted and an index file may have grown too big
 RETRY_DELAY = 60.0            # the engine was busy all the time: once more after this
 START_DELAY = 120.0           # an index found too big at the start: rebuilt this long after the start
-GATE_WAIT = 30.0              # the longest a release waits for calls under way (it then tries again later)
+GATE_WAIT = 1.5               # the longest the gate stays closed waiting for calls under way (searches wait meanwhile)
+WRITE_WAIT = 30.0             # the longest a release waits for a write to end (the gate is still open then)
 _INDEX_FILES = frozenset(("header.bin", "data_level0.bin", "length.bin", "link_lists.bin", "index_metadata.pickle"))
 
 _maintained = set()           # real paths of the stores that are released while the engine runs (open_chroma)
@@ -429,7 +431,7 @@ def _gate_the_engine() -> None:
         path = _path_of(self)
         if path:
             with _engines_lock:
-                _engines[:] = [(p, ref) for p, ref in _engines if ref() is not None]
+                _engines[:] = [(p, ref) for p, ref in _engines if ref() is not None and ref() is not self]
                 _engines.append((path, weakref.ref(self)))
 
     def stop(self):
@@ -589,19 +591,20 @@ def _read_only(real: str):
 # Releasing the engine
 
 def _start_engine(api, proxy: _GatedBindings) -> None:
+    """Open a new engine for `api` behind its gate. ChromaDB's start() is run on a stand-in that has what it reads, so
+    api.bindings stays the gated proxy all the time (no call can reach an engine past the gate)."""
     for attempt in range(3):
         try:
-            _original_start(api)                      # sets api.bindings to a new engine
-            proxy.target = api.bindings
+            scratch = types.SimpleNamespace(_system=api._system, hnsw_cache_size=api.hnsw_cache_size)
+            _original_start(scratch)                  # sets scratch.bindings to a new engine
+            proxy.target = scratch.bindings
             return
         except Exception as e:
             logger.error("The search index could not be opened again (attempt %s): %s", attempt + 1, e)
             time.sleep(1)
-        finally:
-            api.bindings = proxy
 
 
-def release_now(path: str, wait: float = GATE_WAIT) -> Optional[dict]:
+def release_now(path: str, wait: float = GATE_WAIT, write_wait: float = WRITE_WAIT) -> Optional[dict]:
     """Drop the engine of the store in `path` with all it holds of deleted collections, remove their folders, open it
     again, and rebuild collections whose index holds mostly deleted passages. Returns what was done (None: the store is
     not open, or calls were under way all the time)."""
@@ -610,7 +613,7 @@ def release_now(path: str, wait: float = GATE_WAIT) -> Optional[dict]:
         apis = _open_engines(real)
         if not apis or not os.path.isfile(os.path.join(real, "chroma.sqlite3")):
             return None
-        if not WRITE_LOCK.acquire(timeout=wait):
+        if not WRITE_LOCK.acquire(timeout=write_wait):
             return None
         closed = []
         try:
@@ -623,10 +626,17 @@ def release_now(path: str, wait: float = GATE_WAIT) -> Optional[dict]:
             gc.collect()
             report = {"removed": 0, "freed": 0, "too_big": []}
             try:
-                con = _read_only(real)
+                # as at the start: the store's own lock, so another process that writes to it (a second engine on the
+                # same folder) is waited for or makes this step wait for the next release
+                con = sqlite3.connect(pathlib.Path(real, "chroma.sqlite3").absolute().as_uri() + "?mode=rw", uri=True,
+                                      timeout=2, isolation_level=None)
                 try:
-                    report["removed"], report["freed"] = remove_orphan_folders(real, con)
-                    report["too_big"] = _too_big(real, con)
+                    con.execute("BEGIN IMMEDIATE")
+                    try:
+                        report["removed"], report["freed"] = remove_orphan_folders(real, con)
+                        report["too_big"] = _too_big(real, con)
+                    finally:
+                        con.execute("ROLLBACK")       # nothing was written
                 finally:
                     con.close()
             except Exception as e:

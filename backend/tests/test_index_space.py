@@ -72,7 +72,8 @@ def store(tmp_path):
     chroma_store._maintained.discard(os.path.realpath(path))
 
 
-def test_deleted_workspaces_close_their_files_and_leave_no_folders(store):
+def test_deleted_workspaces_close_their_files_and_leave_no_folders(store, monkeypatch):
+    monkeypatch.setattr(chroma_store, "RELEASE_DELAY", 3600.0)    # released by the test, not by a timer
     client = chroma_store.open_chroma(store, maintained=True)
     live = client.create_collection("user_1_workspace_1")
     live.add(ids=["keep"], embeddings=_vectors(1, 1), documents=["stays"])
@@ -103,6 +104,40 @@ def test_deleted_workspaces_close_their_files_and_leave_no_folders(store):
     assert client.get_collection("user_1_workspace_1").count() == 2
     if linux:
         assert _open_files(store) <= before[0] + 4
+
+
+def test_after_a_release_nothing_holds_the_folders_of_deleted_collections(store, monkeypatch):
+    # Windows refuses to delete a file that is open (PermissionError): that is why ChromaDB's folders stayed there.
+    # Here the release leaves the folders to the test, which must then be able to delete them itself.
+    import shutil
+    monkeypatch.setattr(chroma_store, "RELEASE_DELAY", 3600.0)
+    client = chroma_store.open_chroma(store, maintained=True)
+    live = client.create_collection("user_1_workspace_1")
+    live.add(ids=["keep"], embeddings=_vectors(1, 1), documents=["stays"])
+    for i in range(10):
+        ws = client.create_collection(f"user_1_workspace_{i + 2}")
+        ws.add(ids=[f"c{j}" for j in range(20)], embeddings=_vectors(20, i), documents=["t"] * 20)
+        ws.query(query_embeddings=_vectors(1, 9), n_results=2)
+        client.delete_collection(f"user_1_workspace_{i + 2}")
+    orphans = sorted(_segment_folders(store) - _vector_segments(store))
+    assert len(orphans) == 10
+    held = None
+    try:
+        shutil.rmtree(os.path.join(store, orphans[0]))
+    except PermissionError as e:
+        held = e
+    print(f"\n{platform.system()}: while the engine runs, deleting a deleted collection's folder "
+          + (f"fails ({held})" if held else "works"))
+    if platform.system() == "Windows":
+        assert held is not None                        # the files are open: the reason for this change
+    monkeypatch.setattr(chroma_store, "remove_orphan_folders", lambda *a, **k: (0, 0))
+    assert chroma_store.release_now(store) is not None
+    for name in orphans:
+        folder = os.path.join(store, name)
+        if os.path.isdir(folder):
+            shutil.rmtree(folder)                      # no PermissionError: nothing holds them any more
+    assert not (_segment_folders(store) - _vector_segments(store))
+    assert live.get(include=["documents"])["documents"] == ["stays"]
 
 
 def test_a_deletion_releases_the_engine_by_itself(store, monkeypatch):
@@ -323,3 +358,65 @@ def test_the_start_sweep_lets_chromadb_trim_its_log(tmp_path):
         assert client.get_collection("user_1_workspace_2").count() == 1
     finally:
         _close(path)
+
+
+def test_a_long_call_does_not_hold_searches_up(store):
+    # the gate closes only for a moment: a call that runs long makes the release give up and come back later
+    client = chroma_store.open_chroma(store, maintained=True)
+    coll = client.create_collection("user_1_workspace_1")
+    coll.add(ids=["a"], embeddings=_vectors(1, 1), documents=["t"])
+    gate = client._server._stark_gate
+    started, finish = threading.Event(), threading.Event()
+
+    def long_call():
+        with gate.call():
+            started.set()
+            finish.wait(10)
+
+    t = threading.Thread(target=long_call)
+    t.start()
+    started.wait(5)
+    try:
+        begin = time.monotonic()
+        assert chroma_store.release_now(store) is None
+        assert time.monotonic() - begin < chroma_store.GATE_WAIT + 1
+        assert coll.count() == 1                       # searches go on at once
+    finally:
+        finish.set()
+        t.join()
+    assert chroma_store.release_now(store) is not None
+    with chroma_store._engines_lock:
+        assert sum(1 for _p, ref in chroma_store._engines if ref() is client._server) == 1
+
+
+def test_a_noted_deletion_waits_for_a_rebuild(service, store, monkeypatch):
+    # a deletion noted for later (index_deletions) that runs while a collection is copied must not land on the old
+    # collection: the copy would bring the deleted passages back
+    import chromadb.api.models.Collection as collection_module
+    from app.core import index_deletions
+    name = "user_1_workspace_1"
+    coll = service._open_or_create(name)
+    coll.add(ids=["keep"], embeddings=_vectors(1, 1), documents=["stays"], metadatas=[{"source": "a"}])
+    coll.add(ids=["drop1", "drop2"], embeddings=_vectors(2, 2), documents=["x", "y"], metadatas=[{"source": "x"}] * 2)
+    for r in range(40):                                # mostly deleted places: worth a rebuild
+        ids = [f"d{r}_{j}" for j in range(100)]
+        coll.add(ids=ids, embeddings=_vectors(100, r), documents=["t"] * 100, metadatas=[{"source": "b"}] * 100)
+        coll.delete(where={"source": "b"})
+    original_add = collection_module.Collection.add
+    raced = []
+
+    def add(self, *args, **kwargs):
+        if self.name.endswith("__newmodel") and not raced:
+            t = threading.Thread(target=index_deletions._delete, args=(
+                store, service.chroma_client, {"collection": name, "field": "source", "values": ["x"]}))
+            t.start()
+            t.join(1.0)
+            raced.append(t)
+        return original_add(self, *args, **kwargs)
+
+    monkeypatch.setattr(collection_module.Collection, "add", add)
+    assert service.compact_collection(name) is True
+    raced[0].join(10)
+    monkeypatch.setattr(collection_module.Collection, "add", original_add)
+    now = service.chroma_client.get_collection(name)
+    assert sorted(now.get(include=[])["ids"]) == ["keep"]

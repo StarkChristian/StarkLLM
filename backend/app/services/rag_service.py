@@ -866,11 +866,25 @@ class RAGService :
         deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
         off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
         searches go on. Returns whether it was rebuilt."""
-        if protection .vector_mode ()=="secure"or not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name ):
+        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name ):
             return False
-        migration =(protection .state ()or {}).get ("migration")or {}
-        if migration .get ("state")=="running"or migration .get ("vector_swaps"):
+        # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
+        from app .services import protection_migration
+        if not protection_migration ._RUN_LOCK .acquire (blocking =False ):
             return False
+        try :
+            migration =(protection .state ()or {}).get ("migration")or {}
+            if protection .vector_mode ()=="secure"or migration .get ("state")=="running"or migration .get ("vector_swaps"):
+                return False
+            done =self ._compact (name )
+        finally :
+            protection_migration ._RUN_LOCK .release ()
+        if done and protection .enabled :
+            # the new index files can hold uncleared memory with readable text (see chroma_store)
+            chroma_store .scrub_soon (settings .CHROMA_PERSIST_DIRECTORY )
+        return done
+
+    def _compact (self ,name :str )->bool :
         client =self .chroma_client
         with self ._index_lock ,chroma_store .WRITE_LOCK :
             try :
