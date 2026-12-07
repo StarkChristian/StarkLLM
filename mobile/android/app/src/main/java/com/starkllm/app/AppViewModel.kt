@@ -67,6 +67,8 @@ sealed interface Screen {
     data object ThisPc : Screen
     data object Settings : Screen
     data object Guide : Screen
+    data object Documents : Screen
+    data object Privacy : Screen
 }
 
 /**
@@ -406,8 +408,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(screen = screen, notice = null) }
         when (screen) {
             Screen.Deadlines -> loadDeadlines()
-            Screen.ThisPc -> refreshPc()
-            Screen.Workspaces, Screen.Home -> if (_state.value.workspaces == null) refreshAll()
+            Screen.ThisPc, Screen.Privacy -> refreshPc()
+            Screen.Workspaces, Screen.Home, Screen.Documents -> if (_state.value.workspaces == null) refreshAll()
             else -> Unit
         }
     }
@@ -930,7 +932,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             is Screen.Chats -> _state.update { it.copy(screen = Screen.Workspaces) }
-            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide -> _state.update { it.copy(screen = Screen.Home) }
+            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide, Screen.Documents, Screen.Privacy ->
+                _state.update { it.copy(screen = Screen.Home) }
             Screen.Pair -> when {
                 s.scanned != null -> cancelPairing()
                 s.link != null -> _state.update { it.copy(screen = Screen.Home) }

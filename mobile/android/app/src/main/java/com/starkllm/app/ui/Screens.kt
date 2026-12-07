@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -91,7 +92,7 @@ import com.starkllm.app.data.Route
 import com.starkllm.app.data.route
 import kotlinx.coroutines.launch
 
-internal val CardShape = RoundedCornerShape(14.dp)
+internal val CardShape = GlassShape
 
 @Composable
 fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSharedDone: () -> Unit, focusAsk: Int, onExit: () -> Unit) {
@@ -102,14 +103,15 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
         if (drawer.isOpen) scope.launch { drawer.close() } else if (!vm.back()) onExit()
     }
     val openDrawer: () -> Unit = { scope.launch { drawer.open() } }
-    val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide)
+    val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide,
+        Screen.Documents, Screen.Privacy)
     if (!state.introSeen && state.link == null) {
         IntroScreen(onDone = vm::introDone)
         return
     }
     val takePhoto = rememberPhotoCamera(vm)
     val posture = rememberPosture(activity)
-    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture) {
+    CompositionLocalProvider(LocalTakePhoto provides takePhoto, LocalPosture provides posture, LocalNavigate provides vm::go) {
         Box(Modifier.fillMaxSize()) {
             // the theme's background (and pattern) behind every screen, as on the PC
             ThemeBackground(LocalStarkTheme.current)
@@ -142,6 +144,8 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                         Screen.ThisPc -> ThisPcScreen(state, vm, activity, openDrawer)
                         Screen.Settings -> SettingsScreen(state, vm, activity, openDrawer)
                         Screen.Guide -> GuideScreen(openDrawer)
+                        Screen.Documents -> DocumentsScreen(state, vm, openDrawer)
+                        Screen.Privacy -> PrivacyScreen(state, vm, activity, openDrawer)
                     }
                 }
             }
@@ -165,13 +169,13 @@ private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
         LazyColumn {
             item {
                 Row(Modifier.padding(start = 20.dp, top = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Mark(32.dp)
-                    Text("StarkLLM", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 12.dp))
+                    GlowingMark(30.dp)
+                    Text("StarkLLM", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), modifier = Modifier.padding(start = 6.dp))
                 }
                 Surface(
                     onClick = { pcs = !pcs },
                     shape = CardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = glassFill(), border = glassBorder(),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 ) {
                     Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -203,9 +207,11 @@ private fun Drawer(state: UiState, vm: AppViewModel, close: () -> Unit) {
                 }
                 Spacer(Modifier.height(8.dp))
                 DrawerItem(Icons.Filled.Home, stringResource(R.string.nav_home), state.screen == Screen.Home) { close(); vm.go(Screen.Home) }
+                DrawerItem(StarkIcons.Document, stringResource(R.string.nav_documents), state.screen == Screen.Documents) { close(); vm.go(Screen.Documents) }
                 DrawerItem(StarkIcons.Folder, stringResource(R.string.workspaces), state.screen == Screen.Workspaces) { close(); vm.go(Screen.Workspaces) }
                 DrawerItem(Icons.Filled.DateRange, stringResource(R.string.nav_deadlines), state.screen == Screen.Deadlines) { close(); vm.go(Screen.Deadlines) }
                 DrawerItem(StarkIcons.Computer, stringResource(R.string.nav_this_pc), state.screen == Screen.ThisPc) { close(); vm.go(Screen.ThisPc) }
+                DrawerItem(StarkIcons.Shield, stringResource(R.string.nav_privacy), state.screen == Screen.Privacy) { close(); vm.go(Screen.Privacy) }
                 DrawerItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), state.screen == Screen.Settings) { close(); vm.go(Screen.Settings) }
                 DrawerItem(StarkIcons.Help, stringResource(R.string.nav_guide), state.screen == Screen.Guide) { close(); vm.go(Screen.Guide) }
                 if (state.recent.isNotEmpty()) {
@@ -307,9 +313,10 @@ internal fun NoticeCard(state: UiState, vm: AppViewModel) {
     LaunchedEffect(notice) { view.announceForAccessibility(text) }
     val compact = isCompactHeight()
     Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
+        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.92f),
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.35f)),
+        shape = GlassShape,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
         Row(Modifier.padding(start = 12.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -343,7 +350,7 @@ internal fun Bar(
     TopAppBar(
         title = {
             Column {
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (subtitle != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (dot) Box(Modifier.padding(end = 6.dp).size(7.dp).clip(CircleShape).background(Connected))
@@ -376,16 +383,18 @@ internal fun SectionLabel(text: String, start: Dp = 20.dp) {
 
 /** A row of a list: icon on a tinted tile, text, and an end slot */
 @Composable
-internal fun ListCard(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit, end: @Composable () -> Unit) {
+internal fun ListCard(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit,
+                      modifier: Modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), end: @Composable () -> Unit) {
     Surface(
         onClick = onClick,
         shape = CardShape,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        color = glassFill(), border = glassBorder(),
+        modifier = Modifier.fillMaxWidth().then(modifier),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+                Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer)
+                    .border(1.dp, BrandViolet.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
@@ -438,15 +447,19 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
     )
 }
 
-/** A screen on the theme's background (ThemeBackground under the whole app shows through) */
+/**
+ * A screen on the theme's background (ThemeBackground under the whole app shows through). [nav]: one of the four main
+ * places, which get the floating pill at the bottom (design B, ui/Glass.kt).
+ */
 @Composable
 internal fun StarkScaffold(
     topBar: @Composable () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
+    nav: NavTab? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) = Scaffold(
-    topBar = topBar, bottomBar = bottomBar, floatingActionButton = floatingActionButton,
+    topBar = topBar, bottomBar = { if (nav != null) FloatingNav(nav) else bottomBar() }, floatingActionButton = floatingActionButton,
     // transparent, so the theme's pattern shows; the text colour must then be given (it would be black)
     containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, content = content,
 )

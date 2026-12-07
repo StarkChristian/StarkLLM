@@ -22,4 +22,28 @@ object Words {
     /** a number of the app's own (a page, a step) in the digits of the language; anything else as it is */
     fun number(text: String, locale: Locale): String =
         text.toLongOrNull()?.let { NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }.format(it) } ?: text
+
+    /**
+     * A piece of text from a letter (a sender, an amount, a file name) kept as one unit inside a line of another
+     * direction: a first-strong isolate (U+2068 .. U+2069), so "Stadtwerke · 52,40 EUR" in a Persian line keeps its order
+     * and the full stop or the euro sign stays on its side.
+     */
+    fun isolate(text: String): String = if (text.isEmpty()) text else "$FSI$text$PDI"
+
+    /** Parts of one line joined with a middle dot; in Persian and Arabic each part is isolated */
+    fun parts(list: List<String>, locale: Locale): String =
+        list.filter { it.isNotEmpty() }.joinToString(" · ") { if (locale.language in RTL) isolate(it) else it }
+
+    fun rtl(locale: Locale): Boolean = locale.language in RTL
+
+    /** Latin digits (0-9) in the digits of the language: Persian ones in Persian (Android's Arabic uses Latin digits) */
+    fun digits(text: String, locale: Locale): String {
+        if (locale.language !in RTL) return text
+        val zero = android.icu.text.DecimalFormatSymbols.getInstance(locale).zeroDigit
+        if (zero == '0') return text
+        return buildString(text.length) { text.forEach { c -> append(if (c in '0'..'9') zero + (c - '0') else c) } }
+    }
+
+    const val FSI = "⁨"
+    const val PDI = "⁩"
 }

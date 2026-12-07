@@ -149,7 +149,6 @@
     <string name="theme_dark">Gece Yarısı Çivit</string>
     <string name="theme_pink">Siberpunk Gül</string>
     <string name="theme_black">OLED Zifiri Siyah</string>
-    <string name="theme_glass">Sıvı Cam</string>
     <string name="theme_emerald">Matrix Zümrüt</string>
     <string name="theme_amber">Gün Batımı Volkanı</string>
     <string name="theme_nord">Arktik Ayaz</string>
@@ -159,6 +158,17 @@
     <string name="theme_flowers">Çiçek Çayırı</string>
     <string name="theme_matrix">Matrix Kodu</string>
     <string name="theme_stars">Yıldızlı Gece</string>
+    <string name="theme_midnight">Gece Yarısı</string>
+    <string name="theme_oled">Tam Siyah</string>
+    <string name="theme_ember">Kor</string>
+    <string name="theme_fjord">Fiyort</string>
+    <string name="theme_forest">Orman</string>
+    <string name="theme_paper">Kâğıt</string>
+    <string name="theme_contrast_dark">Yüksek Karşıtlık Koyu</string>
+    <string name="theme_contrast_light">Yüksek Karşıtlık Açık</string>
+    <string name="theme_rose">Gül Alacakaranlığı</string>
+    <string name="theme_mist">Sis</string>
+    <string name="theme_doodle_plus">Karalama</string>
     <string name="theme_system">Otomatik</string>
     <string name="calendar">Takvim</string>
     <string name="calendar_auto">Otomatik, dile göre</string>
@@ -270,4 +280,18 @@
     <string name="tag_scam_hint">Olası dolandırıcılık: göndericiyle doğrulamadan ödeme yapmayın</string>
     <string name="tag_check">Ödemeden önce kontrol edin</string>
     <string name="tag_check_hint">Bu mektup yapay zekâ asistanlarına yönelik gizli bir not içeriyor. StarkLLM bunu yok saydı; ödemeden önce mektubu kontrol edin.</string>
+    <string name="nav_documents">Belgeler</string>
+    <string name="nav_privacy">Gizlilik</string>
+    <string name="privacy_open_hint">PC\'deki StarkLLM ne kadar gizli</string>
+    <string name="privacy_intro">PC\'nizdeki StarkLLM şu anda ne kadar gizli. Belgeleriniz ve yapay zekâ modeli PC\'den asla çıkmaz.</string>
+    <string name="mode_connected_hint">PC bu telefona evde ve izin verdiyseniz ev dışında yanıt verir.</string>
+    <string name="mode_offline">Tamamen çevrimdışı</string>
+    <string name="mode_offline_hint">PC\'deki StarkLLM bu telefonunki dahil her bağlantıyı reddeder.</string>
+    <string name="mode_confidential">Gizli</string>
+    <string name="mode_confidential_hint">En sıkı mod. Yalnızca PC\'de ayarlanır.</string>
+    <string name="privacy_switch_note">Telefon yalnızca daha gizli hâle getirebilir. Geri almak için PC\'de değiştirin.</string>
+    <string name="mode_now">şimdi</string>
+    <string name="documents_none">Yeni belge yok.</string>
+    <string name="language">Dil</string>
+    <string name="language_system">Telefonun dili</string>
 </resources>

@@ -149,7 +149,6 @@
     <string name="theme_dark">午夜靛蓝</string>
     <string name="theme_pink">赛博朋克玫瑰</string>
     <string name="theme_black">OLED 纯黑</string>
-    <string name="theme_glass">液态玻璃</string>
     <string name="theme_emerald">矩阵翡翠</string>
     <string name="theme_amber">日落火山</string>
     <string name="theme_nord">北极霜</string>
@@ -159,6 +158,17 @@
     <string name="theme_flowers">花之草地</string>
     <string name="theme_matrix">矩阵代码</string>
     <string name="theme_stars">星空</string>
+    <string name="theme_midnight">午夜</string>
+    <string name="theme_oled">纯黑</string>
+    <string name="theme_ember">余烬</string>
+    <string name="theme_fjord">峡湾</string>
+    <string name="theme_forest">森林</string>
+    <string name="theme_paper">纸张</string>
+    <string name="theme_contrast_dark">高对比度深色</string>
+    <string name="theme_contrast_light">高对比度浅色</string>
+    <string name="theme_rose">玫瑰暮色</string>
+    <string name="theme_mist">薄雾</string>
+    <string name="theme_doodle_plus">涂鸦</string>
     <string name="theme_system">自动</string>
     <string name="calendar">日历</string>
     <string name="calendar_auto">自动（按语言）</string>
@@ -268,4 +278,18 @@
     <string name="tag_scam_hint">可能是诈骗：向发件人核实之前请勿付款</string>
     <string name="tag_check">付款前请核实</string>
     <string name="tag_check_hint">这封信件包含一段写给 AI 助手的隐藏说明。StarkLLM 已忽略它；付款前请核对信件。</string>
+    <string name="nav_documents">文档</string>
+    <string name="nav_privacy">隐私</string>
+    <string name="privacy_open_hint">电脑上 StarkLLM 的隐私程度</string>
+    <string name="privacy_intro">你电脑上的 StarkLLM 现在的隐私程度。你的文档和 AI 模型从不离开电脑。</string>
+    <string name="mode_connected_hint">电脑在家中回应这部手机；如果你允许，在外也会回应。</string>
+    <string name="mode_offline">完全离线</string>
+    <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这部手机的连接。</string>
+    <string name="mode_confidential">机密</string>
+    <string name="mode_confidential_hint">最严格的模式，只能在电脑上设置。</string>
+    <string name="privacy_switch_note">手机只能让它更私密。要恢复，请在电脑上更改。</string>
+    <string name="mode_now">当前</string>
+    <string name="documents_none">没有新文档。</string>
+    <string name="language">语言</string>
+    <string name="language_system">手机语言</string>
 </resources>

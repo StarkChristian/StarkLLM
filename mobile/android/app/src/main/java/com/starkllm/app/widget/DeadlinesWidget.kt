@@ -46,7 +46,8 @@ class DeadlinesWidget : AppWidgetProvider() {
 
         fun line(context: Context, d: Deadline): String {
             val date = Dates.deadline(d.date, context.resources.configuration.locales[0], AppPrefs(context).calendar)
-            val what = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
+            // sender and amount as isolates: a German sender and "12,00 EUR" keep their order in a Persian line
+            val what = com.starkllm.app.ui.Words.parts(listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount), context.resources.configuration.locales[0])
             val mark = if (d.state == "overdue" || d.state == "today") "● " else ""
             return "$mark$date  $what"
         }

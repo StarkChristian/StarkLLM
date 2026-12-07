@@ -65,15 +65,16 @@ class DatesTest {
 
     @Test
     fun `a deadline keeps the letter's Gregorian date in Persian`() {
-        assertEquals(persian(8, AZAR, 1405) + " \u2066(29.11.2026)\u2069", Dates.deadline("2026-11-29", fa))
-        assertEquals(persian(1, FARVARDIN, 1405) + " \u2066(21.03.2026)\u2069", Dates.deadline("2026-03-21", fa))
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069", Dates.deadline("2026-11-29", fa))
+        assertEquals(persian(1, FARVARDIN, 1405) + " \u2066(" + digits("21.03.2026") + ")\u2069", Dates.deadline("2026-03-21", fa))
     }
 
     @Test
     fun `Arabic and the other languages stay Gregorian as before`() {
         for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja")) {
             val locale = Locale.forLanguageTag(tag)
-            val before = LocalDate.of(2026, 11, 29).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+            // Arabic in Arabic digits; the others as before
+            val before = Words.digits(LocalDate.of(2026, 11, 29).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), locale)
             assertEquals(tag, before, Dates.show("2026-11-29", locale))
             assertEquals(tag, before, Dates.deadline("2026-11-29", locale))
             assertFalse(tag, Dates.solarHijri(locale))
@@ -93,7 +94,7 @@ class DatesTest {
     fun `the widget line in Persian has both dates`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
-        assertEquals(persian(8, AZAR, 1405) + " \u2066(29.11.2026)\u2069  Finanzamt · 12,00 EUR", line)
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069  \u2068Finanzamt\u2069 · \u206812,00 EUR\u2069", line)
     }
 
     @Test

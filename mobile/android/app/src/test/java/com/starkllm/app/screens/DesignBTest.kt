@@ -1,0 +1,90 @@
+package com.starkllm.app.screens
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import com.starkllm.app.R
+import com.starkllm.app.Screen
+import com.starkllm.app.ui.ChatScreen
+import com.starkllm.app.ui.DeadlinesScreen
+import com.starkllm.app.ui.DocumentsScreen
+import com.starkllm.app.ui.HomeScreen
+import com.starkllm.app.ui.LocalNavigate
+import com.starkllm.app.ui.PairScreen
+import com.starkllm.app.ui.PrivacyScreen
+import com.starkllm.app.ui.SettingsScreen
+import com.starkllm.app.ui.ThisPcScreen
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Design B, "violet glass" (owner, 7 Dec): the screens in English, Persian and Arabic, in the PC's two default themes
+ * (Paper light, Doodle Night dark), with the floating pill as in the app. The screenshots are named
+ * b-<screen>-<language>-<theme>.png (build/outputs/screens).
+ */
+class DesignBTest : ScreenTest() {
+    private val languages = listOf("en", "fa", "ar")
+    private val themes = listOf("paper", "doodle-night")
+    private val chatState = Demo.state().copy(screen = Demo.chat, lines = Demo.chatLines + com.starkllm.app.data.ChatLine("assistant",
+        "Die Nachzahlung ist bis zum 01.12.2026 zu überweisen.", com.starkllm.app.data.AnswerSources(listOf("Steuerbescheid-2025.pdf (Page 2)"), emptyList())))
+
+    private fun device(language: String) = FLIP5.replaceFirst("de-", "$language-")
+
+    private fun each(name: String, device: (String) -> String = ::device, content: @androidx.compose.runtime.Composable (com.starkllm.app.ScreensTestActivity, com.starkllm.app.AppViewModel) -> Unit) {
+        for (language in languages) for (theme in themes) {
+            show(device = device(language), fontScale = 1.0f, theme = theme) { a, vm ->
+                CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { content(a, vm) }
+            }
+            screenshot("b-$name-$language-$theme")
+            close()
+        }
+    }
+
+    @Test fun home() = each("home") { a, vm -> HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
+    @Test fun chat() = each("chat") { a, vm -> ChatScreen(chatState, vm, Demo.chat, a) }
+    @Test fun documents() = each("documents") { _, vm -> DocumentsScreen(Demo.state().copy(screen = Screen.Documents), vm, openDrawer = {}) }
+    @Test fun deadlines() = each("deadlines") { _, vm -> DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines), vm, openDrawer = {}) }
+    @Test fun settings() = each("settings") { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
+    @Test fun privacy() = each("privacy") { a, vm -> PrivacyScreen(Demo.state(level = "manage").copy(screen = Screen.Privacy), vm, a, openDrawer = {}) }
+    @Test fun thisPc() = each("pc") { a, vm -> ThisPcScreen(Demo.state(level = "manage").copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
+    @Test fun pairing() = each("pair") { _, vm -> PairScreen(com.starkllm.app.UiState(screen = Screen.Pair), vm) }
+    @Test fun empty() = each("empty") { _, vm ->
+        DocumentsScreen(Demo.state().copy(screen = Screen.Documents, home = Demo.home.copy(recent = emptyList()), workspaces = emptyList()), vm, openDrawer = {})
+    }
+    @Test fun cover() = each("cover", device = { COVER.replaceFirst("de-", "$it-") }) { a, vm -> HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
+
+    @Test
+    fun lucyAnswersInsteadOfTheKnot() {
+        show(theme = "doodle-night") { a, vm -> ChatScreen(chatState, vm, Demo.chat, a) }
+        assertEquals(2, compose.onAllNodesWithTag("lucy-avatar", useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun thePillIsOnTheMainPlacesAndNamesTheSelectedOne() {
+        show(theme = "paper") { a, vm ->
+            CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
+        }
+        compose.onNodeWithTag("nav-pill", useUnmergedTree = true).assertExists()
+        assertTrue(nodesWithText(activity.getString(R.string.nav_home)).isNotEmpty())
+        assertEveryTapTargetIsLabelled()
+    }
+
+    @Test
+    fun noPillOnTheCoverScreen() {
+        show(device = COVER, theme = "paper") { a, vm ->
+            CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(Demo.state(), vm, a, openDrawer = {}, focusAsk = 0) }
+        }
+        compose.onNodeWithTag("nav-pill", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theLanguageCanBeChosenInTheApp() {
+        show { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
+        compose.onNodeWithTag("language-picker", useUnmergedTree = true).assertExists()
+        // the phone's language and the ten of the app
+        assertEquals(1, compose.onAllNodesWithTag("language-system", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithTag("language-fa", useUnmergedTree = true).fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithTag("language-zh-CN", useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+}

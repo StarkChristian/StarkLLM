@@ -4,35 +4,44 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class LettersTest {
+    private fun summary(doc: RecentDocument, kind: String?, deadlines: List<Deadline>) = documentSummary(doc, kind, deadlines)
+
+    @Test
+    fun inPersianEachPartIsIsolatedSoItKeepsItsOrder() {
+        val doc = RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = "Stadtwerke", askedAmount = "10,00 EUR")
+        assertEquals("⁨Stadtwerke⁩ · ⁨K⁩ · ⁨10,00 EUR⁩", documentSummary(doc, "K", emptyList(), java.util.Locale("fa")))
+        assertEquals("Stadtwerke · K · 10,00 EUR", documentSummary(doc, "K", emptyList(), java.util.Locale.GERMAN))
+    }
+
     private val deadline = Deadline("a", "2026-11-20", amount = "52,40 EUR", filename = "Rechnung.pdf", workspaceId = 1, state = "overdue")
 
     @Test
     fun senderKindAndAmountWhenThePcReadThem() {
         val doc = RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = "Stadtwerke", letterKind = "invoice", askedAmount = "10,00 EUR")
-        assertEquals("Stadtwerke · Rechnung · 10,00 EUR", documentSummary(doc, "Rechnung", listOf(deadline)))
+        assertEquals("Stadtwerke · Rechnung · 10,00 EUR", summary(doc, "Rechnung", listOf(deadline)))
     }
 
     @Test
     fun theAmountOfTheLettersDeadlineWhenTheLetterAsksForNone() {
         val doc = RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = "Stadtwerke")
-        assertEquals("Stadtwerke · 52,40 EUR", documentSummary(doc, null, listOf(deadline)))
+        assertEquals("Stadtwerke · 52,40 EUR", summary(doc, null, listOf(deadline)))
         // the same file name in another workspace is another letter
-        assertEquals("Stadtwerke", documentSummary(doc.copy(workspaceId = 2), null, listOf(deadline)))
+        assertEquals("Stadtwerke", summary(doc.copy(workspaceId = 2), null, listOf(deadline)))
     }
 
     @Test
     fun theLettersOwnAmountFromThePcBeforeTheDeadlines() {
         val doc = RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = "Stadtwerke", letterAmount = "84,20 EUR")
-        assertEquals("Stadtwerke · Rechnung · 84,20 EUR", documentSummary(doc, "Rechnung", listOf(deadline)))
+        assertEquals("Stadtwerke · Rechnung · 84,20 EUR", summary(doc, "Rechnung", listOf(deadline)))
         // a suspicious letter's asked amount comes first, as before
-        assertEquals("Stadtwerke · 10,00 EUR", documentSummary(doc.copy(askedAmount = "10,00 EUR"), null, emptyList()))
+        assertEquals("Stadtwerke · 10,00 EUR", summary(doc.copy(askedAmount = "10,00 EUR"), null, emptyList()))
     }
 
     @Test
     fun aScamShowsNoAmountAndGetsTheScamWarning() {
         val scam = RecentDocument(5, "Mahnung.pdf", workspaceId = 1, sender = "Global Debt Recovery Services", letterKind = "reminder",
             askedAmount = "148.90 GBP", suspicious = true)
-        assertEquals("Global Debt Recovery Services · Mahnung", documentSummary(scam, "Mahnung", listOf(deadline.copy(filename = "Mahnung.pdf"))))
+        assertEquals("Global Debt Recovery Services · Mahnung", summary(scam, "Mahnung", listOf(deadline.copy(filename = "Mahnung.pdf"))))
         assertEquals(LetterWarning.SCAM, letterWarning(scam))
         // a scam with a note to AI is a scam
         assertEquals(LetterWarning.SCAM, letterWarning(scam.copy(aiNote = true)))
@@ -41,7 +50,7 @@ class LettersTest {
     @Test
     fun aNoteToAiKeepsTheBillAndGetsTheCalmWarning() {
         val bill = RecentDocument(6, "Eaux.png", workspaceId = 1, sender = "Eaux", letterKind = "invoice", letterAmount = "63,40 EUR", aiNote = true)
-        assertEquals("Eaux · Rechnung · 63,40 EUR", documentSummary(bill, "Rechnung", emptyList()))
+        assertEquals("Eaux · Rechnung · 63,40 EUR", summary(bill, "Rechnung", emptyList()))
         assertEquals(LetterWarning.CHECK, letterWarning(bill))
         assertEquals(null, letterWarning(bill.copy(aiNote = false)))
     }
@@ -56,8 +65,8 @@ class LettersTest {
 
     @Test
     fun theFileNameOnlyWithoutSenderAndKind() {
-        assertEquals("IMG_1.jpg", documentSummary(RecentDocument(3, "IMG_1.jpg"), null, emptyList()))
-        assertEquals("Rechnung.pdf · 52,40 EUR", documentSummary(RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = " "), null, listOf(deadline)))
+        assertEquals("IMG_1.jpg", summary(RecentDocument(3, "IMG_1.jpg"), null, emptyList()))
+        assertEquals("Rechnung.pdf · 52,40 EUR", summary(RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = " "), null, listOf(deadline)))
     }
 
     @Test
