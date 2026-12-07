@@ -10,11 +10,12 @@ import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge, webTasksOffHere, terminalChip } from '../utils/webTask';
 import { boxDirection, isolate, pageDirection, splitAround, withLineMarks, withoutLineMarks, plainIndex, shownIndex } from '../utils/bidi';
 import { sendButtonAction } from '../utils/sendButton';
+import { webToggle } from '../utils/privacyToggles';
 
 // the entry of the second-model list that turns comparing off (no model has this name)
 const COMPARE_OFF = ' off';
 
-export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
+export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
   const [text, setText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
@@ -290,7 +291,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
           onClick={onToggleWebSearch}
           aria-pressed={Boolean(useWebSearch)}
           disabled={offline}
-          title={offline ? t('Web Search is off while StarkLLM is fully offline') : useWebSearch ? t('Web Search active — click to disable') : t('Enable Web Search')}
+          aria-description={webToggle(privacyLevel, 'search', t).reason || undefined}
+          title={offline ? webToggle(privacyLevel, 'search', t).reason : useWebSearch ? t('Web Search active — click to disable') : t('Enable Web Search')}
           type="button"
         >
           <Globe size={16} />
@@ -318,7 +320,8 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             onClick={onToggleWebTask}
             aria-pressed={Boolean(useWebTask)}
             disabled={offline}
-            title={offline ? t('Web tasks are off while StarkLLM is fully offline') : t('StarkLLM does the task on websites in its own browser, Lucy by StarkLLM')}
+            aria-description={webToggle(privacyLevel, 'task', t).reason || undefined}
+            title={offline ? webToggle(privacyLevel, 'task', t).reason : t('StarkLLM does the task on websites in its own browser, Lucy by StarkLLM')}
             type="button"
           >
             <Compass size={16} />
