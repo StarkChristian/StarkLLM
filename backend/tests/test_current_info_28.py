@@ -366,3 +366,44 @@ def test_a_mixed_question_at_confidential_gets_one_notice_not_two(env):
     assert seen["model"] == 1 and seen["searched"] == [] and seen["net"] == []
     assert r.text.startswith(notice("offline", "en", "confidential", part=True))
     assert web_off_notice.TEXTS["en"][1] not in r.text
+
+
+# results in another language than the question: kept unless clearly no source (most results for a Persian or Arabic
+# question about the dollar rate are in English)
+DOLLAR_FA = "\u0642\u06cc\u0645\u062a \u062f\u0644\u0627\u0631 \u0627\u0645\u0631\u0648\u0632 \u0686\u0646\u062f\u0647\u061f"
+DOLLAR_EN = [{"title": "US Dollar to Iranian Rial exchange rate today",
+              "body": "USD to IRR: the open market rate of the dollar in Tehran today, updated every hour.",
+              "href": "https://rates.example.com/usd-irr"}]
+
+
+def test_a_persian_question_keeps_related_english_results():
+    assert web_relevance.relevant(DOLLAR_FA, DOLLAR_EN) == DOLLAR_EN
+    ar = "\u0643\u0645 \u0633\u0639\u0631 \u0627\u0644\u062f\u0648\u0644\u0627\u0631 \u0627\u0644\u064a\u0648\u0645\u061f"
+    assert web_relevance.relevant(ar, DOLLAR_EN) == DOLLAR_EN
+
+
+def test_the_topol_junk_is_still_dropped_in_another_language():
+    assert web_relevance.relevant(DOLLAR_FA, JUNK) == []
+    assert web_relevance.relevant(YES[41][1], JUNK + DOLLAR_EN) == DOLLAR_EN
+
+
+def test_a_title_without_text_in_another_language_is_no_source():
+    assert web_relevance.relevant(DOLLAR_FA, [{"title": "Dollar", "body": "", "href": "https://example.com/"}]) == []
+
+
+def test_numbers_and_latin_names_count_as_shared_words():
+    words = web_relevance.terms("\u0646\u0631\u062e USD \u062f\u0631 \u0633\u0627\u0644 \u06f2\u06f0\u06f2\u06f6 \u0686\u06cc\u0633\u062a\u061f")
+    assert {"usd", "2026"} <= words
+    fa_result = {"title": "\u0646\u0631\u062e USD", "body": "\u0633\u0627\u0644 \u06f2\u06f0\u06f2\u06f6 \u062f\u0631 \u0628\u0627\u0632\u0627\u0631", "href": "https://example.ir/"}
+    assert web_relevance.shared(words, fa_result) >= 2
+    assert web_relevance.relevant("What was the DAX in 2026 for Siemens?",
+                                  [{"title": "Siemens 2026", "body": "Annual figures", "href": "https://example.de"}])
+
+
+def test_a_persian_dollar_question_with_english_results_is_answered_from_the_web(env):
+    ask, seen, _ = env
+    seen["web"] = DOLLAR_EN
+    r, _ = ask(DOLLAR_FA, use_web_search=True, language="fa")
+    assert seen["model"] == 1 and "CURRENT INFORMATION" in seen["prompt"]
+    web = json.loads(urllib.parse.unquote(r.headers["X-Web-Sources-Json"]))
+    assert [w["url"] for w in web] == ["https://rates.example.com/usd-irr"]

@@ -5,13 +5,22 @@ something else (huggingface.co, googlegroups, android.googlesource.com). They we
 chips under an answer that invented the news. A result now counts only when its title or text shares words with the
 question: one word for a short question (one or two words that carry meaning), two for a longer one; for Chinese and
 Japanese, one pair of characters. Small words ("the", "what", "today" stays) and the words of the instruction itself
-("search the web") do not count. Rules only, no model call.
+("search the web") do not count; numbers and Latin names ("USD", "2026", "Berlin") do. Rules only, no model call.
+
+The words are compared only when the result is in the language of the question. Most results for a Persian or Arabic
+question about the dollar rate are in English and share no word with it; such a result in another language is kept,
+unless it is clearly no source: no text besides its title, or a page of a code host or a discussion group (the Topol
+pages).
 
 Arabic script in escapes (docs/RULES.md, R2).
 """
 import re
 import unicodedata
 from typing import Dict, Iterable, List, Set
+from urllib.parse import urlparse
+
+from app.services.language_detect import language_of, main_script
+from app.services.locale_rules import normalize_digits
 
 _CJK = "\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
 _ARABIC = re.compile("[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufefc]")
@@ -70,9 +79,12 @@ def _arabic_stem(word: str) -> str:
 
 def terms(query: str) -> Set[str]:
     """The words of the question that carry meaning: Latin and other words of three letters or more (cut to a stem of
-    at least four), Persian and Arabic words of two or more, and pairs of Chinese or Japanese characters."""
-    out = set()
-    for word in re.findall(r"[^\W\d_]+", _normal(query)):
+    at least four; two letters in a question in another script, "EU"), Persian and Arabic words of two or more, pairs
+    of Chinese or Japanese characters, and numbers of two digits or more."""
+    text = _normal(normalize_digits(query))
+    other_script = bool(_ARABIC.search(text) or re.search(f"[{_CJK}]", text))
+    out = set(re.findall(r"(?<!\d)\d{2,}(?!\d)", text))
+    for word in re.findall(r"[^\W\d_]+", text):
         if re.search(f"[{_CJK}]", word):
             for run in re.findall(f"[{_CJK}]+", word):
                 out |= {run[i:i + 2] for i in range(len(run) - 1)} - _STOP_CJK
@@ -83,12 +95,14 @@ def terms(query: str) -> Set[str]:
             if _ARABIC.search(w):
                 if len(w) >= 2 and w not in _STOP_ARABIC:
                     out.add(_arabic_stem(w))
-            elif len(w) >= 3 and w not in _STOP_LATIN:
+            elif (len(w) >= 3 or (other_script and len(w) == 2)) and w not in _STOP_LATIN:
                 out.add(w if len(w) <= 4 else w[:max(4, len(w) - 2)])
     return out
 
 
 def _found(term: str, text: str) -> bool:
+    if term.isdigit():
+        return re.search(r"(?<!\d)" + term + r"(?!\d)", text) is not None
     if re.search(f"[{_CJK}]", term) or _ARABIC.search(term):
         return term in text
     return re.search(r"(?<![^\W\d_])" + re.escape(term), text) is not None
@@ -96,15 +110,47 @@ def _found(term: str, text: str) -> bool:
 
 def shared(query_terms: Iterable[str], result: Dict) -> int:
     """How many words of the question the result's title and text hold."""
-    text = _normal(f"{result.get('title', '')}\n{result.get('body', '')}\n{result.get('href', '')}")
+    text = _normal(normalize_digits(f"{result.get('title', '')}\n{result.get('body', '')}\n{result.get('href', '')}"))
     return sum(1 for t in query_terms if _found(t, text))
 
 
+# pages that are never a source for a question in another language: code hosts and discussion groups (Topol, 2.8)
+_NO_SOURCE_HOSTS = ("googlesource.com", "github.com", "gitlab.com", "bitbucket.org", "sourceforge.net", "huggingface.co",
+                    "groups.google.com", "googlegroups.com", "groups.io")
+
+
+def same_language(query: str, result: Dict) -> bool:
+    """The result is written in the language of the question: the same script, and for Latin text no other language
+    found (a result whose language is unclear counts as the same)."""
+    text = f"{result.get('title', '')} {result.get('body', '')}"
+    q_script, r_script = main_script(query), main_script(text)
+    if q_script and r_script and q_script != r_script:
+        return False
+    if q_script == "Latin" and r_script == "Latin":
+        q_lang, r_lang = language_of(query), language_of(text)
+        return not (q_lang and r_lang and q_lang != r_lang)
+    return True
+
+
+def clearly_no_source(result: Dict) -> bool:
+    """No text besides the title, or a page of a code host or a discussion group."""
+    host = (urlparse(str(result.get("href") or "")).hostname or "").lower()
+    if any(host == h or host.endswith("." + h) for h in _NO_SOURCE_HOSTS):
+        return True
+    return len(re.findall(r"[^\W\d_]+", str(result.get("body") or ""))) < 3
+
+
 def relevant(query: str, results: List[Dict]) -> List[Dict]:
-    """The results that have to do with the question (all of them for a question without words that carry meaning)."""
+    """The results that have to do with the question: in its language, those that share its words (all of them for a
+    question without words that carry meaning); in another language, all but those that are clearly no source."""
     words = terms(query)
-    if not words:
-        return list(results)
     cjk = any(re.search(f"[{_CJK}]", t) for t in words)
     need = 1 if cjk or len(words) <= 2 else 2
-    return [r for r in results if shared(words, r) >= need]
+    kept = []
+    for r in results:
+        if same_language(query, r):
+            if not words or shared(words, r) >= need:
+                kept.append(r)
+        elif not clearly_no_source(r):
+            kept.append(r)
+    return kept
