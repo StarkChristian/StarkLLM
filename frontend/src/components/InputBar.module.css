@@ -205,10 +205,19 @@
   flex-shrink: 0;
 }
 
-.kbToggle:hover {
+.kbToggle:hover:not(:disabled) {
   background-color: var(--bg-hover);
   color: var(--text-primary);
   border-color: var(--text-muted);
+}
+
+/* off by the privacy switch (Offline, Confidential): looks off, no hover, no click */
+.kbToggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-color);
 }
 
 .kbToggleOn {
@@ -217,7 +226,7 @@
   border-color: var(--accent-glow);
 }
 
-.kbToggleOn:hover {
+.kbToggleOn:hover:not(:disabled) {
   background-color: rgba(140, 20, 252, 0.22);
   color: var(--kb-on-hover-text, #fff);
   border-color: var(--accent-bright);

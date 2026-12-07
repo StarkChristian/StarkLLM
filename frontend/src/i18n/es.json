@@ -2308,5 +2308,9 @@
   "The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "La dirección {address} está bloqueada: Lucy by StarkLLM no abre direcciones de este PC, y una respuesta en el chat no puede permitirlo. Puede permitir una herramienta de este PC en Ajustes › {page} › «{section}». Después inicie la tarea de nuevo e indique la dirección.",
   "Model {model} is installed.": "El modelo {model} está instalado.",
   "Model {model} is deleted.": "El modelo {model} se ha eliminado.",
-  "the connection ended before the model was complete": "la conexión terminó antes de que el modelo estuviera completo"
+  "the connection ended before the model was complete": "la conexión terminó antes de que el modelo estuviera completo",
+  "Web search is off in Offline mode. Switch to Connected to use it again.": "La búsqueda web está desactivada en el modo Sin conexión. Cambie a Conectado para volver a usarla.",
+  "Web search is off in Confidential mode. Switch to Connected to use it again.": "La búsqueda web está desactivada en el modo Confidencial. Cambie a Conectado para volver a usarla.",
+  "Web tasks are off in Offline mode. Switch to Connected to use them again.": "Las tareas web están desactivadas en el modo Sin conexión. Cambie a Conectado para volver a usarlas.",
+  "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Las tareas web están desactivadas en el modo Confidencial. Cambie a Conectado para volver a usarlas."
 }
