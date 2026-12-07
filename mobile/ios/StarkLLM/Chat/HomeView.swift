@@ -30,7 +30,7 @@ struct HomeView: View {
                             Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                     } icon: {
-                        Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Brand.quiet : Brand.green)
+                        Brand.lucyIcon(reachable: pc.hello != nil)
                     }
                     .accessibilityElement(children: .combine)
                 }

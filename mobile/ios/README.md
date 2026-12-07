@@ -69,3 +69,7 @@ Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the 
 `Theme.swift`). The mark in the app is the desktop's: gold (`frontend/public/logo-gold.svg`) in dark mode, violet with a
 dark edge (`frontend/public/logo-f-on-light.svg`) in light mode (`Logo` in the asset catalog). The app icon is made
 from `frontend/public/logo-gold.svg` with `scripts/make-icon.swift` (see the file).
+
+Lucy, the robot of the desktop app and the Android app, stands for the PC and its assistant (the This PC tab, the PC
+on Home and in the share sheet, the AI model row). `Lucy` in the asset catalog is the still picture of
+`frontend/src/assets/lucy/lucy-markup.html`, made with `scripts/make-lucy.py`.

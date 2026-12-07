@@ -1839,7 +1839,7 @@ export default function App() {
         onOpenHousehold={() => setShowHousehold(true)}
         householdInvites={householdInvites}
         activeView={activeView}
-        onViewChange={(view) => { setActiveView(view); setNavOpen(false); }}
+        onViewChange={(view) => { if (view === 'settings') { setSettingsSection(null); setSettingsKey((k) => k + 1); } setActiveView(view); setNavOpen(false); }}
         inboxCount={inboxCount}
         onLogout={handleLogout}
         username={username}
@@ -1978,7 +1978,8 @@ export default function App() {
               onChooseTerminalFolder={handleChooseTerminalFolder}
               onClearTerminalFolder={() => setTerminalFolder(null)}
               cloudHost={currentCloudHost()}
-              onOpenSettings={() => setActiveView('settings')}
+              // the cloud badge: the model provider is chosen on Settings › Model settings
+              onOpenSettings={() => { setSettingsSection('model'); setSettingsKey((k) => k + 1); setActiveView('settings'); }}
               isGenerating={busy}
               onStopGeneration={handleStopGeneration}
               token={token}
@@ -2067,6 +2068,7 @@ export default function App() {
           }}
           onOpenSettings={() => {
             setShowGlobalSearch(false);
+            setSettingsSection(null); setSettingsKey((k) => k + 1); // the overview, also when Settings is open already
             setActiveView('settings');
           }}
           onOpenDocuments={() => {
@@ -2079,6 +2081,7 @@ export default function App() {
           }}
           onOpenPromptTemplates={() => {
             setShowGlobalSearch(false);
+            setSettingsSection('instructions'); setSettingsKey((k) => k + 1);
             setActiveView('settings');
           }}
           onOpenMemoryManager={() => {

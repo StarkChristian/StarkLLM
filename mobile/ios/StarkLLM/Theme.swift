@@ -6,6 +6,13 @@ enum Brand {
     static let violet = Color("BrandViolet")
     static let navy = Color("BrandNavy")
     static let logo = Image("Logo")
+    /// Lucy, the robot of StarkLLM (the desktop app's and the Android app's), for the PC and its assistant
+    static let lucy = Image("Lucy")
+    /// Lucy at the size of a symbol in a list row; faint while the PC is not reachable
+    static func lucyIcon(size: CGFloat = 26, reachable: Bool = true) -> some View {
+        lucy.resizable().scaledToFit().frame(width: size, height: size)
+            .saturation(reachable ? 1 : 0).opacity(reachable ? 1 : 0.55).accessibilityHidden(true)
+    }
     /// behind white text, in dark mode too (there white on the lighter violet is only 2.6 to 1)
     static let fill = Color(red: 0x8C / 255.0, green: 0x14 / 255.0, blue: 0xFC / 255.0)
     /// amber that is readable as text in light and in dark mode

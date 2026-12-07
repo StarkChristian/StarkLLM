@@ -2332,5 +2332,20 @@
   "The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.": "نشانی {address} مسدود است: Lucy by StarkLLM نشانی‌های این رایانه را باز نمی‌کند و پاسخ در گفتگو نمی‌تواند آن را مجاز کند. می‌توانید ابزاری روی این رایانه را در تنظیمات › {page} › «{section}» مجاز کنید. سپس کار را دوباره شروع کنید و نشانی را بنویسید.",
   "Model {model} is installed.": "مدل {model} نصب شد.",
   "Model {model} is deleted.": "مدل {model} حذف شد.",
-  "the connection ended before the model was complete": "اتصال پیش از کامل شدن مدل قطع شد"
+  "the connection ended before the model was complete": "اتصال پیش از کامل شدن مدل قطع شد",
+  "General": "عمومی",
+  "Look, language and keyboard": "ظاهر، زبان و صفحه‌کلید",
+  "AI and answers": "هوش مصنوعی و پاسخ‌ها",
+  "How the assistant answers and which model it uses": "دستیار چگونه پاسخ می‌دهد و از کدام مدل استفاده می‌کند",
+  "Documents and letters": "اسناد و نامه‌ها",
+  "Search, scans, and letters that come in": "جست‌وجو، اسکن‌ها و نامه‌های رسیده",
+  "Privacy and safety": "حریم خصوصی و امنیت",
+  "What may leave this PC, the lock and backups": "آنچه می‌تواند از این رایانه بیرون برود، قفل و پشتیبان‌ها",
+  "Apps and connections": "برنامه‌ها و اتصال‌ها",
+  "Other programs, local tools and your phone": "برنامه‌های دیگر، ابزارهای محلی و تلفن شما",
+  "About": "درباره",
+  "Version and licences": "نسخه و مجوزها",
+  "Search settings": "جست‌وجو در تنظیمات",
+  "No setting matches \"{query}\".": "هیچ تنظیمی با «{query}» جور نیست.",
+  "All settings": "همهٔ تنظیمات"
 }

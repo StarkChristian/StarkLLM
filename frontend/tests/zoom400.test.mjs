@@ -16,7 +16,7 @@ test('a narrow window opens the sidebar over the page instead of beside it', () 
 test('the button says what it does, and choosing something closes the sidebar', () => {
   const app = read('src/App.jsx');
   assert.match(app, /aria-expanded=\{navOpen\} aria-controls="app-nav"/);
-  assert.match(app, /onViewChange=\{\(view\) => \{ setActiveView\(view\); setNavOpen\(false\); \}\}/);
+  assert.match(app, /onViewChange=\{\(view\) => \{ (?:if \(view === 'settings'\) \{[^}]*\} )?setActiveView\(view\); setNavOpen\(false\); \}\}/);
   assert.match(app, /e\.key === 'Escape' && navOpen/);
 });
 
