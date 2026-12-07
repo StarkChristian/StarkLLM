@@ -38,6 +38,7 @@ from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
 from app.services import scam_alert
+from app.services import payment_check
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
@@ -988,7 +989,9 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         meta = r.get("metadata") or {}
         # what a vision model wrote about a picture is checked apart: its account numbers are compared with nothing
         (described if picture_text.read_by_model(meta, r.get("id")) else passages).append(
-            {"file": _citation_filename(meta), "text": r.get("content") or ""})
+            {"file": _citation_filename(meta), "text": r.get("content") or "",
+             # an account number the reader of a scan got wrong, recorded at import (rag_service._add_picture_text)
+             "unreadable": [x for x in str(meta.get("unreadable_accounts") or "").split(" | ") if x]})
     # a flagged letter is checked in full, not only in the passage the search may have brought of it
     passages = [p for p in passages if p["file"] not in flagged_files] + [dict(p) for p in flagged if not p.get("read_by_model")]
     described += [dict(p) for p in flagged if p.get("read_by_model")]
@@ -2017,6 +2020,10 @@ async def chat(
                                         req.message, bool(getattr(req, "use_web_search", False)),
                                         {r["filename"] for r in overview_rows or []}, flagged)
                     if (ws_results or kb_results or flagged) else [])
+        # 2.8.1: an account number the reader of a scan got wrong, in a document of this answer: said by the note after
+        # the answer (payment_check), in its language; the warning box has no text of its own for it
+        unreadable_account = any(w.get("kind") == "unreadable_account" for w in warnings)
+        warnings = [w for w in warnings if w.get("kind") != "unreadable_account"]
         if no_source:
             warnings = warnings + [no_source]
         # 2.8: a payment demand of a scam (gift cards, vouchers, crypto, a private person's account; in the name of an
@@ -2554,6 +2561,20 @@ LANGUAGE & WRITING QUALITY
             _notice = scam_alert.line(_scam_code, scam_files) + _notice
             logger.info(f"Scam alert in front of the answer ({'documents' if scam_files else 'question'})")
         _valid = {by for by, _ in replaced_named.values()}
+        # 2.8.1: an account number or an amount of the answer that the documents do not hold (an IBAN cut short or with
+        # a wrong digit, an amount read wrong from a scan): a note after the answer, written by rule
+        # (services/payment_check.py). Only for answers about documents; what the model read is the text compared with.
+        _pay_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
+        _pay_read = ("\n".join(m["content"] for m in messages if isinstance(m.get("content"), str))
+                     if _passages.strip() else None)
+
+        def _payment_note(answer):
+            if _pay_read is None:
+                return ""
+            note = payment_check.check(answer, _pay_read, _pay_code, unreadable=unreadable_account)
+            if note:
+                logger.info("Payment data note after the answer")
+            return note
 
         if req.stream:
             def save_answer():
@@ -2562,6 +2583,7 @@ LANGUAGE & WRITING QUALITY
 
             def produce(run):
                 notice = _notice
+                said = []  # the answer as the model wrote it, without the notices in front of it
                 # the model's reasoning and copies of the instructions never reach the user (2.7.0 rc1 §50), nor a raw
                 # passage or a tool result the model wrote itself (§54)
                 clean = _answer_stream()
@@ -2569,6 +2591,7 @@ LANGUAGE & WRITING QUALITY
                 def put(out):
                     nonlocal notice
                     if out:
+                        said.append(out)
                         out, notice = notice + out, ""
                         run.emit(out)
 
@@ -2592,6 +2615,10 @@ LANGUAGE & WRITING QUALITY
                         put_rest()
                     else:
                         put(clean.finish())
+                        if not run.stopped:
+                            note = _payment_note("".join(said))
+                            if note:
+                                run.emit(note)
                 except Exception as e:
                     put_rest()
                     if not run.stopped:  # a stop closes the model's connection: that is no error
@@ -2661,7 +2688,7 @@ LANGUAGE & WRITING QUALITY
                     raise HTTPException(status_code=e.http_status, detail=str(e))
                 raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
-            content = _notice + content
+            content = _notice + content + _payment_note(content)
             saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(

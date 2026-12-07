@@ -671,6 +671,16 @@ class RAGService :
             base ["page"]=page
         if picture .script :
             base ["picture_script"]=picture .script
+        # 2.8.1: an account number the reader got wrong (mod 97 or length): recorded with the passages, so the checks
+        # of an answer know it (document_checks.findings, "unreadable_account"). Never stops the import.
+        try :
+            from app .services .document_checks import unreadable_ibans
+            unreadable =unreadable_ibans (picture .text or "")
+        except Exception as e :
+            logger .warning (f"RAG: account numbers of a scan not checked: {e }")
+            unreadable =[]
+        if unreadable :
+            base ["unreadable_accounts"]=" | ".join (unreadable )
         if picture .method =="vision":
             # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
             parts =self .model_parts (picture .text )
