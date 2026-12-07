@@ -35,9 +35,9 @@ TEXTS = {
            "offiziellen Weg, mit einer Telefonnummer oder Website, die Sie selbst schon kennen, nicht mit einer aus der "
            "Forderung."),
     "fr": ("Attention :", "{files} ressemble à une arnaque.", "Cette demande ressemble à une arnaque.",
-           "Les vraies administrations et entreprises ne demandent jamais un paiement en cartes cadeaux, en coupons ou en "
+           "Les vraies administrations et entreprises ne demandent jamais un paiement en cartes cadeaux, en bons d'achat ou en "
            "cryptomonnaie, ni sur le compte d'un particulier. Ne payez pas et n'envoyez aucun code ; vérifiez par le canal "
-           "officiel, avec un numéro de téléphone ou un site que vous connaissez déjà, pas celui de la demande."),
+           "officiel, avec un numéro de téléphone ou un site que vous connaissez déjà, et non ceux indiqués dans la demande."),
     "es": ("Atención:", "{files} parece una estafa.", "Esta exigencia parece una estafa.",
            "Las autoridades y empresas reales nunca piden pagos con tarjetas regalo, cupones o criptomonedas, ni a la "
            "cuenta de un particular. No pague ni envíe ningún código; compruébelo por el canal oficial, con un teléfono o "
@@ -81,7 +81,7 @@ TEXTS = {
            "\u0633\u062a \u0622\u0645\u062f\u0647 \u0627\u0633\u062a."),
     "zh": ("警告：", "{files} 看起来是诈骗。", "这一要求看起来是诈骗。",
            "真正的政府机关和公司绝不会要求用礼品卡、代金券或加密货币付款，也不会要求转账到个人账户。请不要付款，"
-           "也不要发送任何卡密或代码；请通过官方渠道核实，使用您原本就知道的电话号码或网站，而不是要求中给出的联系方式。"),
+           "也不要发送任何代码；请通过官方渠道核实，使用您原本就知道的电话号码或网站，而不是要求中给出的联系方式。"),
     "ja": ("警告：", "{files} は詐欺の可能性が高いです。", "この要求は詐欺の可能性が高いです。",
            "本物の官公庁や企業が、ギフトカード、プリペイド券、暗号資産での支払いや個人の口座への振込を求めることは"
            "ありません。支払わず、コードも送らないでください。要求に書かれた連絡先ではなく、ご自身で以前から知っている"
