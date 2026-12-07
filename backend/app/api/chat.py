@@ -987,9 +987,12 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         # augmente notre loyer ?" is not (scenario round §49: the red box sat above 10 unrelated answers).
         if any(_is_about(message, f, t, others) for f, t in others if f != file):
             return False
-        # Being the only document found is not enough: "What interest rate does my savings account pay?" in a
-        # workspace whose only match was the fake tax notice began with the scam warning (2.8.0-p3, un-en-04).
-        return _vague(message) or _mentions(message, file, text)
+        # the only document found is the one the answer is built from, unless the question's subject is not in it at
+        # all: "What interest rate does my savings account pay?" in a workspace whose only match was the fake tax
+        # notice began with the scam warning (2.8.0-p3, un-en-04). absent_topic leaves a question in another
+        # language than the letter to the rule above.
+        only = len(retrieved) == 1 and not source_quality.absent_topic(message, [{"content": text}])
+        return only or _vague(message) or _mentions(message, file, text)
 
     # the question describes the demand itself ("The National Tax Office wants 1,486 pounds in gift cards", 2.8 un-en-10):
     # a retrieved letter that demands payment by vouchers is the one it is about, also when the genuine letter of the
