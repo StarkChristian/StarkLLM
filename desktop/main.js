@@ -941,8 +941,8 @@ function retryConnection() {
   }
 }
 
-// The brand violet knot is too dark on a dark taskbar (2.8:1 on #1f1f1f); there the tray takes the light violet
-// variant (tray-dark.ico, #b78cff, made by scripts/small_icon.py), on a light taskbar the app icon.
+// The tray takes tray-dark.ico on a dark taskbar and the app icon on a light one. Both are the gold mark now
+// (scripts/gold_icon.py); the two names stay so that each taskbar can get its own drawing again.
 function winTrayIcon() {
   return nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ? 'tray-dark.ico' : 'icon.ico';
 }
