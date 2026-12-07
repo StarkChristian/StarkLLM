@@ -36,7 +36,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
-from app.services import replaced_notice
+from app.services import replaced_notice, web_off_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
 from app.services import payment_check
@@ -1659,6 +1659,14 @@ async def chat(
                 "off" if _current_level == "connected" else "offline", _current_code, _current_level), _current_code,
                 chat_renamed, bool(req.compare))
 
+        # Offline or Confidential with web search on (an old client, a race with the switch): no web search is made and no
+        # connection is tried; the answer comes from the documents and says so (services/web_off_notice.py)
+        _web_off_level = ""
+        if getattr(req, "use_web_search", False) and netguard.is_offline():
+            _web_off_level = netguard.level()
+            req.use_web_search = False
+            logger.info(f"Web search asked for while the privacy level is {_web_off_level}: not made")
+
         # ---- Determine active model early for routing
         model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
         wanted_model = model_name
@@ -2630,6 +2638,9 @@ LANGUAGE & WRITING QUALITY
         # answer that fails is not saved as a notice alone
         _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
                                          (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+        # a question about current information has its own notice, which also names the privacy level
+        if _web_off_level and not _current_notice:
+            _notice = web_off_notice.notice(_web_off_level, answer_language_code(req.message, req.language)) + _notice
         _notice = _current_notice + _notice  # live information the answer does not have (services/current_info.py)
         if model_name != wanted_model:
             _line = model_choice.notice(wanted_model, model_name,

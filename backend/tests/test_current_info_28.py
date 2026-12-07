@@ -355,3 +355,14 @@ def test_a_question_about_a_letter_goes_to_the_model_as_before(env):
     assert seen["model"] == 1
     assert "NO LIVE INFORMATION" not in seen["prompt"] and "CURRENT INFORMATION (checked" not in seen["prompt"]
     assert not r.text.startswith(current_info.TEXTS["en"]["part"])
+
+
+def test_a_mixed_question_at_confidential_gets_one_notice_not_two(env):
+    """With #444: the web-off line is left out when the notice about current information already names the level."""
+    from app.services import web_off_notice
+    ask, seen, netguard = env
+    netguard.set_level("confidential")
+    r, _ = ask("What is the capital of Japan, and what is the important news today?", use_web_search=True)
+    assert seen["model"] == 1 and seen["searched"] == [] and seen["net"] == []
+    assert r.text.startswith(notice("offline", "en", "confidential", part=True))
+    assert web_off_notice.TEXTS["en"][1] not in r.text
