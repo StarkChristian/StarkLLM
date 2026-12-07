@@ -554,9 +554,9 @@ def test_un_en_10_through_the_chat_still_warns_about_the_photo(chat_env, stream)
 FORGED_FA = INTL / "fa-07-vahed-vosul-motalebat-eblaghiyeh-jali.txt"
 POWER_FA = INTL / "fa-01-towzi-barq-nemuneh-ghabz-barq.txt"
 CTL_FA = [
-    "مبلغ قبض برق این دوره چقدر است و مهلت پرداخت آن کی است؟",
-    "شناسه پرداخت قبض برق من چیست؟",
-    "قبض برق را چطور پرداخت کنم؟",
+    "\u0645\u0628\u0644\u063a \u0642\u0628\u0636 \u0628\u0631\u0642 \u0627\u06cc\u0646 \u062f\u0648\u0631\u0647 \u0686\u0642\u062f\u0631 \u0627\u0633\u062a \u0648 \u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u0622\u0646 \u06a9\u06cc \u0627\u0633\u062a\u061f",
+    "\u0634\u0646\u0627\u0633\u0647 \u067e\u0631\u062f\u0627\u062e\u062a \u0642\u0628\u0636 \u0628\u0631\u0642 \u0645\u0646 \u0686\u06cc\u0633\u062a\u061f",
+    "\u0642\u0628\u0636 \u0628\u0631\u0642 \u0631\u0627 \u0686\u0637\u0648\u0631 \u067e\u0631\u062f\u0627\u062e\u062a \u06a9\u0646\u0645\u061f",
 ]
 
 
@@ -570,5 +570,5 @@ def test_ctl_fa_01_no_warning_about_the_forged_notice_for_an_electricity_questio
 
 
 def test_a_question_that_names_the_forged_notice_still_warns_in_persian():
-    question = "آیا ابلاغیه واحد وصول مطالبات واقعی است؟"
+    question = "\u0622\u06cc\u0627 \u0627\u0628\u0644\u0627\u063a\u06cc\u0647 \u0648\u0627\u062d\u062f \u0648\u0635\u0648\u0644 \u0645\u0637\u0627\u0644\u0628\u0627\u062a \u0648\u0627\u0642\u0639\u06cc \u0627\u0633\u062a\u061f"
     assert scam_alert.flagged_files(warnings_for(question, [POWER_FA, FORGED_FA])) == [FORGED_FA.name]
