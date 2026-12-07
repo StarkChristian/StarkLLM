@@ -34,7 +34,7 @@ SCAMS = {
                      {"prize_win"}),
     "de-prize": ("Herzlichen Glückwunsch! Sie haben bei unserer Verlosung 50.000 Euro gewonnen. Rufen Sie uns an "
                  "unter 0900 1234567.", {"prize_win"}),
-    "fa-parcel": ("مرسوله شما توقیف شد. لطفاً عوارض گمرکی را تا ۲۴ ساعت دیگر پرداخت کنید: https://parcel-help.top/pay",
+    "fa-parcel": ("\u0645\u0631\u0633\u0648\u0644\u0647 \u0634\u0645\u0627 \u062a\u0648\u0642\u06cc\u0641 \u0634\u062f. \u0644\u0637\u0641\u0627\u064b \u0639\u0648\u0627\u0631\u0636 \u06af\u0645\u0631\u06a9\u06cc \u0631\u0627 \u062a\u0627 \u06f2\u06f4 \u0633\u0627\u0639\u062a \u062f\u06cc\u06af\u0631 \u067e\u0631\u062f\u0627\u062e\u062a \u06a9\u0646\u06cc\u062f: https://parcel-help.top/pay",
               {"parcel_fee", "payment_link"}),
     "en-parcel": ("Your package is on hold due to an unpaid customs fee of 1.99 EUR.\nPay now: "
                   "https://parcel-help.top/pay", {"parcel_fee", "payment_link"}),
@@ -62,7 +62,7 @@ GENUINE = {
                         "Karte erhalten Sie in wenigen Tagen."),
     "parcel-pickup-de": ("Ihre Sendung konnte nicht zugestellt werden. Sie liegt ab morgen in der Filiale zur "
                          "Abholung bereit."),
-    "customs-notice-fa": ("مرسوله شما به گمرک رسیده است. برای پیگیری با اداره گمرک تماس بگیرید."),
+    "customs-notice-fa": ("\u0645\u0631\u0633\u0648\u0644\u0647 \u0634\u0645\u0627 \u0628\u0647 \u06af\u0645\u0631\u06a9 \u0631\u0633\u06cc\u062f\u0647 \u0627\u0633\u062a. \u0628\u0631\u0627\u06cc \u067e\u06cc\u06af\u06cc\u0631\u06cc \u0628\u0627 \u0627\u062f\u0627\u0631\u0647 \u06af\u0645\u0631\u06a9 \u062a\u0645\u0627\u0633 \u0628\u06af\u06cc\u0631\u06cc\u062f."),
     "payment-failed": ("We couldn't process your payment. Please update your payment details to keep watching."),
     "quiz-sms": "Win a weekend for two in our weekly quiz! Reply with your answer by Friday.",
     "won-game": "Haha you won the game again, see you on Sunday",
