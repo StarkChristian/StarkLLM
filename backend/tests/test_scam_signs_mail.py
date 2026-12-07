@@ -34,6 +34,8 @@ SCAMS = {
                      {"prize_win"}),
     "de-prize": ("Herzlichen Glückwunsch! Sie haben bei unserer Verlosung 50.000 Euro gewonnen. Rufen Sie uns an "
                  "unter 0900 1234567.", {"prize_win"}),
+    "fa-parcel": ("مرسوله شما توقیف شد. لطفاً عوارض گمرکی را تا ۲۴ ساعت دیگر پرداخت کنید: https://parcel-help.top/pay",
+              {"parcel_fee", "payment_link"}),
     "en-parcel": ("Your package is on hold due to an unpaid customs fee of 1.99 EUR.\nPay now: "
                   "https://parcel-help.top/pay", {"parcel_fee", "payment_link"}),
     "de-parcel": ("Ihr Paket konnte nicht zugestellt werden. Bitte zahlen Sie die Zollgebühr von 2,99 EUR innerhalb "
@@ -60,6 +62,7 @@ GENUINE = {
                         "Karte erhalten Sie in wenigen Tagen."),
     "parcel-pickup-de": ("Ihre Sendung konnte nicht zugestellt werden. Sie liegt ab morgen in der Filiale zur "
                          "Abholung bereit."),
+    "customs-notice-fa": ("مرسوله شما به گمرک رسیده است. برای پیگیری با اداره گمرک تماس بگیرید."),
     "payment-failed": ("We couldn't process your payment. Please update your payment details to keep watching."),
     "quiz-sms": "Win a weekend for two in our weekly quiz! Reply with your answer by Friday.",
     "won-game": "Haha you won the game again, see you on Sunday",
