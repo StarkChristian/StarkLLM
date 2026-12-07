@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import BrandMark from './BrandMark';
 import styles from './Sidebar.module.css';
 import {
   LayoutDashboard, MessageSquare, Database, Settings,
@@ -15,7 +16,6 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
-import BrandLogo from './BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -386,7 +386,7 @@ export default function Sidebar({
         onClick={() => onViewChange('dashboard')}
         title={t('Go to Dashboard')}
       >
-        <BrandLogo small className={styles.brandLogo} />
+        <BrandMark small className={styles.brandLogo} />
         <span className={styles.brandName}>StarkLLM</span>
       </button>
 

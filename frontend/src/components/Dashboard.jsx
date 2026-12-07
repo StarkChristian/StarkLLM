@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import BrandMark from './BrandMark';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
@@ -16,7 +17,6 @@ import { isolate } from '../utils/bidi';
 import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
 import { indexUnreadable } from '../utils/indexState';
-import BrandLogo from './BrandLogo';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
@@ -212,7 +212,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
             />
           </div>
         </div>
-        <BrandLogo className={styles.heroLogo} />
+        <BrandMark className={styles.heroLogo} />
       </div>
 
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}

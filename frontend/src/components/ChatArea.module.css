@@ -378,7 +378,7 @@ button.sourceGroup:focus-visible {
   width: 112px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 32px var(--accent-glow));
+  filter: drop-shadow(0 0 32px var(--brand-glow));
 }
 
 .welcomeTitle {

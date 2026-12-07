@@ -7,6 +7,11 @@
 :root {
   /* --- Core Palette --- */
   --bg-primary:    #05070a;
+  --brand-mark:    url("/logo-gold.svg");  /* BrandMark.jsx; violet on the light themes below */
+  --brand-mark-small: url("/logo-gold.svg");
+  --brand-glow:    rgba(242, 184, 75, 0.26);
+  /* the glow behind the mark on the dashboard: weaker under the gold mark, so that it keeps 3:1 there too */
+  --hero-glow:     color-mix(in srgb, var(--accent-glow) 45%, transparent);
   --bg-secondary:  #0a0d14;
   --bg-tertiary:   #0f131c;
   --bg-card:       #121622;
@@ -93,6 +98,12 @@
    ========================================================= */
 
 /* ── 1. Light Theme ── */
+/* the violet mark with its dark edge (#400, scripts/logo-variants.mjs); every other theme has the gold one (tests/brandMark.test.mjs) */
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] {
+  --brand-mark: url("/logo-f-on-light.svg"); --brand-mark-small: url("/logo-f-small-on-light.svg"); --brand-glow: var(--accent-glow);
+  --hero-glow: var(--accent-glow);
+}
+
 [data-theme="light"] {
   --bg-primary:    #f0f2f8;
   --bg-secondary:  #ffffff;

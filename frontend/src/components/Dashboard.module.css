@@ -70,7 +70,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: 36px 40px;
-  background-image: radial-gradient(circle at 85% 50%, var(--accent-glow) 0%, transparent 60%);
+  background-image: radial-gradient(circle at 85% 50%, var(--hero-glow) 0%, transparent 60%);
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.05);
@@ -116,7 +116,7 @@
   width: 104px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 32px var(--accent-glow));
+  filter: drop-shadow(0 0 32px var(--brand-glow));
   flex-shrink: 0;
   margin-inline-start: 24px;
   transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
