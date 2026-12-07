@@ -7,7 +7,13 @@ struct HomeView: View {
     @Bindable var pc: PCModel
     var onDeadlines: () -> Void = {}
     @State private var path = NavigationPath()
-    @State private var input = ""
+    @State private var input = Self.startInput
+
+    #if DEBUG
+    private static var startInput: String { DemoChatService.input }
+    #else
+    private static let startInput = ""
+    #endif
     @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
