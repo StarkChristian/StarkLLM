@@ -37,6 +37,7 @@ from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice, web_off_notice
+from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
 from app.services import payment_check
@@ -485,6 +486,76 @@ def _rule_answer(request, response, run, db, chat_obj, user_msg, question_id: in
 def answer_language_code(message: str, ui_language: Optional[str] = None) -> Optional[str]:
     """The code of the answer language: the language of the message ("it"), else the interface language."""
     return _LANGUAGE_CODES.get(language_of(message) or "") or ((ui_language or "").lower().split("-")[0] or None)
+
+
+# the languages of the app's interface: the notices, warnings and tips of an answer exist in these
+APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
+
+
+def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None) -> str:
+    """The language of the notices, warnings and tips of an answer (2.8, owner on Topol: a Persian question in the
+    Arabic interface got Arabic boxes around a Persian answer): the language the user asks the answer in, else the
+    language of the question, when it is one of the app's languages; else the interface language; else English. The
+    interface itself (buttons, menus, the message box) keeps its own language."""
+    for code in (_LANGUAGE_CODES.get(wished or ""), _LANGUAGE_CODES.get(language_of(message or "") or ""),
+                 (ui_language or "").lower().split("-")[0]):
+        if code in APP_LANGUAGES:
+            return code
+    return "en"
+
+
+# An image question is kept as "<question>\n\n🖼 <file name>" (image_question): the image went to a vision model once
+# and is not among the documents.
+IMAGE_LINE = re.compile(r"\n\n\U0001F5BC️? ([^\n]+)$")
+
+
+def image_of_question(content: str) -> Optional[str]:
+    """The file name of the image an earlier question was asked with, or None."""
+    m = IMAGE_LINE.search(content or "")
+    return m.group(1).strip() if m else None
+
+
+def history_text(content: str) -> str:
+    """A question of the chat as a text model reads it again: an image question says that its image is not there.
+    Topol, 2.8.0 (dolphin3): "<question A>\\n\\n🖼 01-….png" stood in the prompt as it was, the model had no image and,
+    with no passage for the next question, ended its answer with question A and its file name."""
+    name = image_of_question(content)
+    if not name:
+        return content
+    return IMAGE_LINE.sub("", content) + f"\n\n(The user asked this about an image, {name}. You cannot see that image.)"
+
+
+def _with_language(sources_json: str, code: str) -> str:
+    """The sources of an answer with the language of its notices ("language"), kept with the answer."""
+    try:
+        data = json.loads(sources_json)
+        data["language"] = code
+        return json.dumps(data)
+    except Exception:  # the sources line must never cost the answer
+        return sources_json
+
+
+def _warning_files(w: dict) -> set:
+    """The documents a warning of document_checks names: its file, or the files of its bank accounts."""
+    files = {w["file"]} if w.get("file") else set()
+    for a in w.get("accounts") or []:
+        files |= set(a.get("files") or [])
+    return files
+
+
+def _named_warnings(warnings: list, message: str) -> list:
+    """The warnings about documents the question names (an answer that used no document)."""
+    names = set().union(*(_warning_files(w) for w in warnings)) if warnings else set()
+    named = named_files.named(message, names) if names else set()
+    return [w for w in warnings if _warning_files(w) & named]
+
+
+def _image_before(db, chat_id: int, question_id: int) -> Optional[str]:
+    """The image of the user's question just before this one, or None."""
+    before = (db.query(models.Message)
+              .filter(models.Message.chat_id == chat_id, models.Message.role == "user", models.Message.id < question_id)
+              .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+    return image_of_question(before.content) if before is not None else None
 
 
 def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
@@ -1343,8 +1414,11 @@ async def image_question(
     db.commit()
     the_chat = chat_obj.id
     question_id, question_at = user_msg.id, user_msg.created_at
-    # the app's language (as before); without one, the language of the question. The polite form goes with either.
-    answer_language = language_name(language) or (language_of(message) if message.strip() else None) or "the language of the question"
+    # the language of the question, as every other answer (2.8: a Persian question in the Arabic interface was answered
+    # in Arabic); without a clear one, the app's language. The polite form goes with either.
+    answer_code = notice_language(message, language)
+    answer_language = ((language_of(message) if message.strip() else None) or language_name(language)
+                       or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
     msgs = iq.messages_for(question, image_b64, answer_language, previous)
 
@@ -1360,7 +1434,7 @@ async def image_question(
                 run.failed = True
                 run.emit(f"\n\n⚠️ {e}")
         finally:
-            answer_runs.save(run, run.text.strip())
+            answer_runs.save(run, run.text.strip(), json.dumps({"language": answer_code}))
 
     if run.stopped:
         answer_runs.save(run, "")
@@ -1369,7 +1443,7 @@ async def image_question(
         run.start(answer)
     return StreamingResponse(run.relay(request), media_type="text/plain; charset=utf-8",
                              headers={"X-Chat-ID": str(the_chat), "X-Question-ID": str(question_id),
-                                      "X-Image-Model": urllib.parse.quote(chosen)})
+                                      "X-Image-Model": urllib.parse.quote(chosen), "X-Answer-Language": answer_code})
 
 
 class KeepAnswerRequest(BaseModel):
@@ -1647,7 +1721,9 @@ async def chat(
         # notice in the question's language and without the model. A question with another part as well is answered
         # by the model for that part, with the notice in front of it. Not with the user's own tools on: they may reach it.
         _current = None if (tool_result_turn or ext_tools) else current_info.detect(req.message)
-        _current_code = current_info.notice_language(req.message, req.language, _current) if _current else "en"
+        _current_code = (current_info.notice_language(req.message, req.language, _current,
+                                                      (asked_languages(req.message) or [None])[0])
+                         if _current else "en")
         _current_level = netguard.level() if _current else "connected"
         _current_web = bool(_current and getattr(req, "use_web_search", False) and _current_level == "connected")
         _current_mixed = bool(_current) and current_info.has_other_part(req.message)
@@ -2110,6 +2186,19 @@ async def chat(
         unreadable_account = any(w.get("kind") == "unreadable_account" for w in warnings)
         warnings = [w for w in warnings if w.get("kind") != "unreadable_account"]
         if no_source:
+            # The answer uses no document: a warning may only name a document the question itself names. Topol, 2.8.0:
+            # "Is this letter a scam?" after a question with an image found no passage, and the red box named the one
+            # letter of the workspace that the inbox marks (07-….pdf), as if the question had been about it.
+            warnings = _named_warnings(warnings, req.message)
+            # The question before was asked with an image (it went to a vision model once and is not among the
+            # documents): the notice says that the image was not read, instead of "no passage answers this"
+            # (services/image_notice.py). The model is told the same.
+            earlier_image = (_image_before(db, chat_obj.id, question_id)
+                             if req.chat_id and not req.compare and not tool_result_turn else None)
+            if earlier_image:
+                no_source = {**no_source, "image": earlier_image, "note": image_notice.text(
+                    notice_language(req.message, req.language, (asked_languages(req.message) or [None])[0]), earlier_image)}
+                missing_section += image_notice.PROMPT_NOTE.format(name=earlier_image)
             warnings = warnings + [no_source]
         # 2.8: a payment demand of a scam (gift cards, vouchers, crypto, a private person's account; in the name of an
         # authority or under threats), in a document of the answer or in the question itself: the answer starts with a
@@ -2555,7 +2644,7 @@ LANGUAGE & WRITING QUALITY
                 logger.warning(f"side questions not added to the prompt: {e}")
         for msg in history:
             messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
-                             else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
+                             else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else history_text(msg.content)})
         reminder = []
         # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
         _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
@@ -2634,17 +2723,22 @@ LANGUAGE & WRITING QUALITY
             return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
                                              _answer_code, _top_source)
 
-        # written by rule in front of the answer, in the interface language; with the first words of the answer, so an
-        # answer that fails is not saved as a notice alone
+        # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
+        # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
+        # so the app shows them in it also after the interface language changed.
+        _notice_code = notice_language(_tool_question or req.message, req.language,
+                                       _wished[0] if len(_wished) == 1 else None)
+        sources_json = _with_language(sources_json, _notice_code)
+        # written by rule in front of the answer; with the first words of the answer, so an answer that fails is not
+        # saved as a notice alone
         _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
-                                         (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+                                         _notice_code)
         # a question about current information has its own notice, which also names the privacy level
         if _web_off_level and not _current_notice:
-            _notice = web_off_notice.notice(_web_off_level, answer_language_code(req.message, req.language)) + _notice
+            _notice = web_off_notice.notice(_web_off_level, _notice_code) + _notice
         _notice = _current_notice + _notice  # live information the answer does not have (services/current_info.py)
         if model_name != wanted_model:
-            _line = model_choice.notice(wanted_model, model_name,
-                                        (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+            _line = model_choice.notice(wanted_model, model_name, _notice_code)
             # once in a chat, not in front of every answer
             if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
                     models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")):
@@ -2748,7 +2842,8 @@ LANGUAGE & WRITING QUALITY
                     "X-Doc-Warnings": urllib.parse.quote(json.dumps(warnings)),
                     "X-Sources-Mode": sources_mode,
                     "X-Memory-Sources": urllib.parse.quote(json.dumps(memory_sources)),
-                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources",
+                    "X-Answer-Language": _notice_code,
+                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language",
                 },
             )
         else:
@@ -2806,7 +2901,8 @@ LANGUAGE & WRITING QUALITY
             response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(warnings))
             response.headers["X-Sources-Mode"] = sources_mode
             response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(memory_sources))
-            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources"
+            response.headers["X-Answer-Language"] = _notice_code
+            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
             
             return {"response": content, "chat_id": chat_obj.id}
 

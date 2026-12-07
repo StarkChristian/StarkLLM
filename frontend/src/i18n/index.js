@@ -5,7 +5,7 @@
 // The language is the user's choice in Settings, else the language of the system when there is a file for it, else
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
-import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues } from './locales.js';
+import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues, noticeLanguage } from './locales.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -74,6 +74,30 @@ export function t(text, values) {
   let out = (dict && dict[text]) || text;
   if (values) {
     const shown = formatValues(values, valueLocale || (valueLocale = locale()));
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
+  }
+  return out;
+}
+
+/** The language of an answer's notices, warnings and tips (locales.js, noticeLanguage): the one the engine kept with the
+ * answer when the app has it, else the interface language. */
+export function answerLanguage(msg) {
+  return noticeLanguage(msg && msg.answerLanguage, CODES, current);
+}
+
+/** The locale of a language for dates, numbers and lists: the interface's own for the interface language. */
+export function localeIn(lang) {
+  return !lang || lang === current ? locale() : localeFor(lang, systemLanguages(), calendar());
+}
+
+/** t() in another of the app's languages: the notices inside an answer follow the language of the answer, not of the
+ * interface (2.8: a Persian question in the Arabic interface had Arabic boxes around its Persian answer). */
+export function tIn(lang, text, values) {
+  if (!lang || lang === current) return t(text, values);
+  const dict = DICTIONARIES[lang];
+  let out = (dict && dict[text]) || text;
+  if (values) {
+    const shown = formatValues(values, localeIn(lang));
     out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
   }
   return out;

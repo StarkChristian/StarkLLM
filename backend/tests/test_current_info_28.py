@@ -93,7 +93,7 @@ NO = [
 def test_a_question_about_current_information_is_found_in_its_language(code, text):
     found = detect(text)
     assert found, text
-    assert notice_language(text, "de", found) == code
+    assert notice_language(text, None, found) == code
 
 
 @pytest.mark.parametrize("text", NO)
@@ -147,6 +147,16 @@ def test_persian_notices_join_their_words_with_a_zero_width_non_joiner():
 def test_unknown_language_gets_english():
     assert notice("off", "pt") == current_info.TEXTS["en"]["off"]
     assert notice_language("Quais são as notícias de hoje?", "pt", None) == "en"
+
+
+def test_the_notice_language_is_the_one_rule_of_the_chat():
+    from app.api import chat
+    assert current_info.APP_LANGUAGES == chat.APP_LANGUAGES or set(current_info.APP_LANGUAGES) == set(chat.APP_LANGUAGES)
+    for _, text in YES:
+        assert notice_language(text, "it") == chat.notice_language(text, "it")
+    assert notice_language("Any breaking news?", "de", "en") == "de"  # the interface before the rule's language
+    assert notice_language("Any breaking news?", None, "en") == "en"
+    assert notice_language("What is the news today?", "de", "en", wished="French") == "fr"
 
 
 # ------------------------------------------------------------------------------------------------------------------

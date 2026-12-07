@@ -8,6 +8,8 @@
 //    tells the model about it.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import MarkdownIt from 'markdown-it';
+import { cjkEmphasis } from '../utils/markdownCjk';
+import { answerDirections } from '../utils/answerBidi';
 import { MessageCircleQuestion, Send, Square, Trash2, X } from 'lucide-react';
 import styles from './SideQuestion.module.css';
 import { t, language } from '../i18n';
@@ -15,7 +17,9 @@ import { focusableIn } from '../hooks/useDialog';
 import { OPEN_EVENT, buttonPlace, readStream, selectedIn, sideRequest } from '../utils/sideQuestion';
 
 // the answer as simple Markdown: no HTML, no links, no images (nothing in the panel opens or loads anything)
-const md = new MarkdownIt({ html: false, linkify: false, breaks: true });
+// **bold** next to Chinese or Japanese punctuation closes (markdownCjk.js), and every block has its direction, as in
+// the chat (2.8, website review: a Japanese side answer showed its stars)
+const md = answerDirections(cjkEmphasis(new MarkdownIt({ html: false, linkify: false, breaks: true })));
 md.disable(['link', 'image', 'autolink']);
 
 function Exchange({ item, onDelete }) {

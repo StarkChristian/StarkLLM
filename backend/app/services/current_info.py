@@ -27,7 +27,7 @@ from typing import Dict, List, Optional, Tuple
 from app.services import locale_rules
 from app.services.language_detect import language_of
 
-# the languages of the app's interface: the notices exist in these (as api/chat.py notice_language, PR #447)
+# the languages of the app's interface: the notices exist in these (api/chat.py APP_LANGUAGES)
 APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
 _CODES = {name: code for code, name in reversed(list(locale_rules.LANGUAGE_NAMES.items()))}
 
@@ -351,13 +351,13 @@ def has_other_part(message: str) -> bool:
     return False
 
 
-def notice_language(message: str, ui_language: Optional[str] = None, matched: Optional[str] = None) -> str:
-    """The language of the notice: the question's when it is one of the app's languages, else the language whose rule
-    found it, else the interface language, else English (the order of api/chat.py notice_language, PR #447)."""
-    for code in (_CODES.get(language_of(message or "") or ""), matched, (ui_language or "").lower().split("-")[0]):
-        if code in APP_LANGUAGES:
-            return code
-    return "en"
+def notice_language(message: str, ui_language: Optional[str] = None, matched: Optional[str] = None,
+                    wished: Optional[str] = None) -> str:
+    """The language of the notice, by the one rule of every notice of an answer (api/chat.py notice_language, #447):
+    the language the user asks the answer in, else the question's, else the interface language, else English. The
+    language whose rule found the question stands in for the interface language when the app sends none."""
+    from app.api.chat import notice_language as rule  # chat imports this module
+    return rule(message, ui_language or matched, wished)
 
 
 # the names of the privacy levels as the app shows them (frontend/src/i18n)
