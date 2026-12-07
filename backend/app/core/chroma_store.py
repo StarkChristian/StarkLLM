@@ -20,14 +20,19 @@ container a soft limit of 1024 files, which is 204 indexes, three per shard: the
 Windows. So the soft limit is raised to the same 8192 files where the system allows it."""
 import contextlib
 import ctypes
+import gc
+import json
 import logging
 import os
 import pathlib
 import platform
 import sqlite3
 import struct
+import sys
 import threading
+import time
 import uuid
+import weakref
 from typing import Optional
 
 import chromadb
@@ -77,13 +82,21 @@ def prepare() -> None:
         self.hnsw_cache_size = min(size, MOST_INDEXES)
 
     RustBindingsAPI.__init__ = __init__
+    _gate_the_engine()
 
 
-def open_chroma(path: str):
-    """The ChromaDB store in `path` (a store already open in this process is reused, as ChromaDB does)."""
+def open_chroma(path: str, maintained: Optional[bool] = None):
+    """The ChromaDB store in `path` (a store already open in this process is reused, as ChromaDB does).
+    maintained: what deleted collections and passages leave in it is freed while it runs (release_soon); by default
+    only for the app's own store (settings.CHROMA_PERSIST_DIRECTORY), never for copies (backups, repairs)."""
     prepare()
     from app.core import onnx_quiet
     onnx_quiet.quiet()
+    if maintained is None:
+        from app.core.config import settings
+        maintained = os.path.realpath(path) == os.path.realpath(settings.CHROMA_PERSIST_DIRECTORY)
+    if maintained:
+        _maintained.add(os.path.realpath(path))
     return chromadb.PersistentClient(path=path, settings=chromadb.config.Settings(anonymized_telemetry=False))
 
 
@@ -243,8 +256,9 @@ _Thread = threading.Thread          # the real class: tests may replace threadin
 
 
 class _DelayedScrub(_Thread):
-    def __init__(self, delay: float, action):
-        _Thread.__init__(self, name="chroma-scrub", daemon=True)
+    def __init__(self, delay: float, action, name: str = "chroma-scrub"):
+        _Thread.__init__(self, name=name, daemon=True)
+        self.due = time.monotonic() + delay
         self._delay = delay
         self._action = action
         self._cancelled = threading.Event()
@@ -284,3 +298,459 @@ def scrub_soon(chroma_dir: str, delay: float = SCRUB_DELAY) -> None:
         _scrub_timer = _DelayedScrub(delay, run)
         _scrub_timer.start()
 
+
+
+# --- What deleted collections and deleted passages leave behind ----------------------------------------------------------
+#
+# ChromaDB 1.5 never lets go of a deleted collection while it runs: the HNSW index stays in the engine's index pool
+# (four open files and its memory) and its folder stays on disk. The pool closes an index only when it pushes one out,
+# and ours is big enough that this does not happen (see the top), and ChromaDB has no call that drops a single index.
+# Measured on a Mac over an hour with 213 workspaces made and deleted: open index files 8 -> 860, 213 folders (69 MB),
+# engine memory 392 -> 737 MB.
+#
+# So a while after collections were deleted the engine is opened anew (release_now): every call into it passes a gate;
+# the gate is closed once no call is under way, and the engine is dropped with every index it holds, which closes their
+# files and frees their memory. While no engine has the store open, chroma.sqlite3 is read and the folders of deleted
+# collections are removed (remove_orphan_folders: only folders named like a segment that the store no longer has). Then
+# a new engine is opened on the same files and the gate opens again. Collection objects stay valid: they talk to the same
+# RustBindingsAPI, only its bindings are exchanged. Calls wait meanwhile (well under a second for a store of normal size);
+# afterwards each collection is read in again at its first use, as after a start.
+#
+# Deleted passages: hnswlib only marks them deleted, ChromaDB never gives their place to a new passage, and the index
+# files keep growing (data_level0.bin 0.3 -> 17.7 MB in an hour with one passage left). While the engine is closed the
+# index files are measured too: a collection with more deleted places than live passages, and an index file bigger than
+# COMPACT_FLOOR, is handed to the compactor (rag_service.compact_collection), which copies its passages into a fresh
+# collection that takes its place. That deletes the old collection, so the next release removes its folder.
+
+COMPACT_FLOOR = 2 << 20       # bytes of data_level0.bin below which an index is never rebuilt
+RELEASE_DELAY = 5.0           # seconds after a collection was deleted (a series of deletions makes one release)
+COMPACT_DELAY = 30.0          # seconds after passages were deleted and an index file may have grown too big
+RETRY_DELAY = 60.0            # the engine was busy all the time: once more after this
+START_DELAY = 120.0           # an index found too big at the start: rebuilt this long after the start
+GATE_WAIT = 30.0              # the longest a release waits for calls under way (it then tries again later)
+_INDEX_FILES = frozenset(("header.bin", "data_level0.bin", "length.bin", "link_lists.bin", "index_metadata.pickle"))
+
+_maintained = set()           # real paths of the stores that are released while the engine runs (open_chroma)
+_engines = []                 # (real path, weak reference to its RustBindingsAPI)
+_engines_lock = threading.Lock()
+_release_lock = threading.RLock()   # one release at a time; a store is not stopped (backup_service) during one
+_release_timers = {}
+_release_timers_lock = threading.Lock()
+_measured = {}                # segment folder -> size of its data_level0.bin when it was last found not worth rebuilding
+_replaced = {}                # id of a rebuilt collection -> the collection that took its place
+_compactor = None
+_original_start = None
+
+
+class _Gate:
+    """Calls into the engine pass while it is open; close() waits until none is under way and holds new ones."""
+
+    def __init__(self):
+        self._cond = threading.Condition(threading.Lock())
+        self._calls = 0
+        self._closed = False
+
+    @contextlib.contextmanager
+    def call(self):
+        with self._cond:
+            while self._closed:
+                self._cond.wait()
+            self._calls += 1
+        try:
+            yield
+        finally:
+            with self._cond:
+                self._calls -= 1
+                if not self._calls:
+                    self._cond.notify_all()
+
+    def close(self, wait: float) -> bool:
+        end = time.monotonic() + wait
+        with self._cond:
+            if self._closed:
+                return False
+            self._closed = True                       # new calls wait from now on
+            while self._calls:
+                left = end - time.monotonic()
+                if left <= 0:
+                    self._closed = False
+                    self._cond.notify_all()
+                    return False
+                self._cond.wait(left)
+            return True
+
+    def open(self) -> None:
+        with self._cond:
+            self._closed = False
+            self._cond.notify_all()
+
+
+class _GatedBindings:
+    """Stands in for ChromaDB's Rust bindings: every call passes the gate and goes to the engine open at that moment."""
+    __slots__ = ("target", "gate")
+
+    def __init__(self, target, gate: _Gate):
+        self.target = target
+        self.gate = gate
+
+    def __getattr__(self, name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def call(*args, **kwargs):
+            with self.gate.call():
+                target = self.target
+                if target is None:
+                    raise RuntimeError("The search index could not be opened again; restart StarkLLM.")
+                return getattr(target, name)(*args, **kwargs)
+        call.__name__ = name
+        return call
+
+
+def _path_of(api) -> Optional[str]:
+    try:
+        settings = api._system.settings
+        return os.path.realpath(settings.persist_directory) if settings.is_persistent and settings.persist_directory else None
+    except Exception:
+        return None
+
+
+def _gate_the_engine() -> None:
+    global _original_start
+    original_start, original_stop = RustBindingsAPI.start, RustBindingsAPI.stop
+    original_delete = RustBindingsAPI.delete_collection
+    _original_start = original_start
+
+    def start(self):
+        original_start(self)
+        gate = self.__dict__.get("_stark_gate") or _Gate()
+        self._stark_gate = gate
+        self.bindings = _GatedBindings(self.bindings, gate)
+        path = _path_of(self)
+        if path:
+            with _engines_lock:
+                _engines[:] = [(p, ref) for p, ref in _engines if ref() is not None]
+                _engines.append((path, weakref.ref(self)))
+
+    def stop(self):
+        with _release_lock:                          # not in the middle of a release
+            original_stop(self)
+
+    def delete_collection(self, *args, **kwargs):
+        result = original_delete(self, *args, **kwargs)
+        path = _path_of(self)
+        if path in _maintained:
+            release_soon(path, RELEASE_DELAY)
+        return result
+
+    RustBindingsAPI.start = start
+    RustBindingsAPI.stop = stop
+    RustBindingsAPI.delete_collection = delete_collection
+
+
+def _open_engines(real: str) -> list:
+    with _engines_lock:
+        apis = [ref() for path, ref in _engines if path == real]
+    return [api for api in apis if api is not None and isinstance(api.__dict__.get("bindings"), _GatedBindings)]
+
+
+def set_compactor(action) -> None:
+    """action(collection name) rebuilds a collection whose index holds mostly deleted passages (rag_service)."""
+    global _compactor
+    _compactor = action
+
+
+def replaced(old, new) -> None:
+    """`new` took the place of the collection `old` (a rebuild): objects that still hold `old` use `new` (current())."""
+    _replaced[str(old.id)] = new
+
+
+def current(collection):
+    """The collection now in the place of `collection` (itself unless it was rebuilt)."""
+    for _ in range(100):
+        new = _replaced.get(str(getattr(collection, "id", "")))
+        if new is None:
+            break
+        collection = new
+    return collection
+
+
+# Segment folders
+
+def _segment_folders(real: str):
+    """The folders in the store that are named like a segment (a UUID as ChromaDB writes it); no links."""
+    for entry in os.scandir(real):
+        try:
+            if str(uuid.UUID(entry.name)) != entry.name:
+                continue
+        except ValueError:
+            continue
+        if entry.is_dir(follow_symlinks=False):
+            yield entry
+
+
+def _live_segments(con) -> set:
+    tables = {name for (name,) in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if not {"collections", "segments"} <= tables:
+        raise sqlite3.DatabaseError("not a ChromaDB store of a known layout")
+    without = con.execute("SELECT COUNT(*) FROM collections c WHERE NOT EXISTS "
+                          "(SELECT 1 FROM segments s WHERE s.collection = c.id)").fetchone()[0]
+    if without:
+        raise sqlite3.DatabaseError(f"{without} collections without segments")
+    return {str(segment) for (segment,) in con.execute("SELECT id FROM segments")}
+
+
+def remove_orphan_folders(chroma_dir: str, con) -> tuple:
+    """Remove the index folders of deleted collections from the store in `chroma_dir`. `con` reads its chroma.sqlite3;
+    no engine may have the store open (at the start, or while released). Only a folder directly in `chroma_dir`, named
+    like a segment, whose segment the store does not have, that holds nothing but HNSW index files; their content is
+    overwritten with zeros first (it can hold text, see above). Returns (folders removed, bytes freed)."""
+    real = os.path.realpath(chroma_dir)
+    live = _live_segments(con)
+    removed = freed = 0
+    for entry in list(_segment_folders(real)):
+        if entry.name in live:
+            continue
+        try:
+            names = os.listdir(entry.path)
+            files = [os.path.join(entry.path, n) for n in names]
+            if any(n not in _INDEX_FILES or os.path.islink(f) or not os.path.isfile(f) for n, f in zip(names, files)):
+                logger.warning("Left the folder %s alone: it holds files that are not of a search index.", entry.path)
+                continue
+            size = sum(os.path.getsize(f) for f in files)
+            for f in files:
+                _zero_file(f)
+                os.remove(f)
+            os.rmdir(entry.path)
+        except OSError as e:
+            logger.warning("Could not remove the folder of a deleted index %s: %s", entry.path, e)
+            continue
+        _measured.pop(entry.name, None)
+        removed, freed = removed + 1, freed + size
+    return removed, freed
+
+
+def index_places(folder: str) -> Optional[int]:
+    """How many passages the index file in `folder` has room for, deleted ones included (None: not known)."""
+    try:
+        with open(os.path.join(folder, "header.bin"), "rb") as f:
+            raw = f.read(_HNSW_HEADER.size)
+        size = os.path.getsize(os.path.join(folder, "data_level0.bin"))
+    except OSError:
+        return None
+    if len(raw) != _HNSW_HEADER.size:
+        return None
+    fields = _HNSW_HEADER.unpack(raw)
+    per = fields[4]                                   # size_data_per_element
+    return size // per if fields[0] == 1 and per > 0 else None
+
+
+def _too_big(real: str, con) -> list:
+    """Collections whose index holds more deleted places than live passages, above COMPACT_FLOOR."""
+    try:
+        rows = con.execute(
+            "SELECT c.name, v.id, (SELECT COUNT(*) FROM embeddings e WHERE e.segment_id = m.id) FROM collections c "
+            "JOIN segments v ON v.collection = c.id AND v.scope = 'VECTOR' "
+            "JOIN segments m ON m.collection = c.id AND m.scope = 'METADATA'").fetchall()
+    except sqlite3.OperationalError:                  # another layout: nothing is rebuilt
+        return []
+    out = []
+    for name, segment, live in rows:
+        folder = os.path.join(real, str(segment))
+        places = index_places(folder)
+        if places is None:
+            continue
+        size = os.path.getsize(os.path.join(folder, "data_level0.bin"))
+        _measured[str(segment)] = size
+        if size >= COMPACT_FLOOR and places - live > live:
+            out.append(name)
+    return out
+
+
+def _something_to_rebuild(real: str) -> bool:
+    """Cheap, from the file sizes only: an index file above COMPACT_FLOOR that has grown since it was last measured."""
+    try:
+        for entry in _segment_folders(real):
+            try:
+                size = os.path.getsize(os.path.join(entry.path, "data_level0.bin"))
+            except OSError:
+                continue
+            if size >= COMPACT_FLOOR and _measured.get(entry.name) != size:
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def _read_only(real: str):
+    return sqlite3.connect(pathlib.Path(real, "chroma.sqlite3").absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
+
+
+# Releasing the engine
+
+def _start_engine(api, proxy: _GatedBindings) -> None:
+    for attempt in range(3):
+        try:
+            _original_start(api)                      # sets api.bindings to a new engine
+            proxy.target = api.bindings
+            return
+        except Exception as e:
+            logger.error("The search index could not be opened again (attempt %s): %s", attempt + 1, e)
+            time.sleep(1)
+        finally:
+            api.bindings = proxy
+
+
+def release_now(path: str, wait: float = GATE_WAIT) -> Optional[dict]:
+    """Drop the engine of the store in `path` with all it holds of deleted collections, remove their folders, open it
+    again, and rebuild collections whose index holds mostly deleted passages. Returns what was done (None: the store is
+    not open, or calls were under way all the time)."""
+    real = os.path.realpath(path)
+    with _release_lock:
+        apis = _open_engines(real)
+        if not apis or not os.path.isfile(os.path.join(real, "chroma.sqlite3")):
+            return None
+        if not WRITE_LOCK.acquire(timeout=wait):
+            return None
+        closed = []
+        try:
+            for api in apis:
+                if not api._stark_gate.close(wait):
+                    return None
+                closed.append(api)
+            for api in closed:
+                api.bindings.target = None            # the engine goes, and closes the files of every index it held
+            gc.collect()
+            report = {"removed": 0, "freed": 0, "too_big": []}
+            try:
+                con = _read_only(real)
+                try:
+                    report["removed"], report["freed"] = remove_orphan_folders(real, con)
+                    report["too_big"] = _too_big(real, con)
+                finally:
+                    con.close()
+            except Exception as e:
+                logger.warning("Search index: deleted index folders were not checked: %s", e)
+        finally:
+            try:
+                for api in closed:
+                    if api.bindings.target is None:
+                        _start_engine(api, api.bindings)
+            finally:
+                for api in closed:
+                    api._stark_gate.open()
+                WRITE_LOCK.release()
+    if report["removed"]:
+        logger.info("Search index: removed %s folders of deleted collections (%.1f MB).", report["removed"],
+                    report["freed"] / (1 << 20))
+    for name in report["too_big"]:
+        if _compactor is None:
+            break
+        try:
+            if _compactor(name):
+                logger.info("Search index: '%s' was rebuilt without its deleted passages.", name)
+        except Exception as e:
+            logger.warning("Search index: '%s' could not be rebuilt: %s", name, e)
+    return report
+
+
+def _run_release(path: str) -> None:
+    with _release_timers_lock:
+        if _release_timers.get(path) is threading.current_thread():
+            del _release_timers[path]
+    try:
+        if release_now(path) is None and _open_engines(path):
+            release_soon(path, RETRY_DELAY)
+    except Exception as e:                            # never let it break the engine's work
+        logger.warning("Search index: releasing deleted indexes failed: %s", e)
+
+
+def release_soon(path: str, delay: float = RELEASE_DELAY) -> None:
+    """release_now() in `delay` seconds; a release that is due earlier already covers it."""
+    real = os.path.realpath(path)
+    with _release_timers_lock:
+        timer = _release_timers.get(real)
+        if timer is not None and timer.is_alive() and timer.due <= time.monotonic() + delay:
+            return
+        if timer is not None:
+            timer.cancel()
+        timer = _DelayedScrub(delay, lambda: _run_release(real), name="chroma-release")
+        _release_timers[real] = timer
+        timer.start()
+
+
+def passages_deleted(path: str) -> None:
+    """Called after passages were deleted from a collection of the store in `path`: if an index file may have grown
+    too big, a release (which measures and rebuilds) follows in COMPACT_DELAY seconds."""
+    real = os.path.realpath(path)
+    if real in _maintained and _something_to_rebuild(real):
+        release_soon(real, COMPACT_DELAY)
+
+
+# At the start
+
+def _purge_the_log(con) -> bool:
+    """Let ChromaDB delete rows of its log (embeddings_queue) once they are saved in the index (automatically_purge).
+    It is on in stores made by ChromaDB 0.5.6 and later, off in older ones; `chroma utils vacuum` turns it on the same
+    way. Returns whether it was turned on now."""
+    try:
+        rows = con.execute("SELECT rowid, config_json_str FROM embeddings_queue_config").fetchall()
+    except sqlite3.OperationalError:
+        return False
+    changed = False
+    for rowid, text in rows:
+        try:
+            config = json.loads(text)
+        except (TypeError, ValueError):
+            continue
+        if isinstance(config, dict) and config.get("automatically_purge") is False:
+            config["automatically_purge"] = True
+            con.execute("UPDATE embeddings_queue_config SET config_json_str = ? WHERE rowid = ?", (json.dumps(config), rowid))
+            changed = True
+    return changed
+
+
+def sweep_at_start(chroma_dir: str, say=print) -> dict:
+    """The step of the start sequence, before anything opens the store (main.py): remove the folders of deleted
+    collections (an engine stopped before it released them, or a version before this one), let ChromaDB trim its log,
+    and note indexes that are mostly deleted passages for a rebuild soon after the start. Never raises."""
+    real = os.path.realpath(chroma_dir)
+    report = {"removed": 0, "freed": 0, "too_big": [], "purge": False}
+    if not os.path.isfile(os.path.join(real, "chroma.sqlite3")):
+        return report
+    try:
+        from app.core.chroma_clean import _open_in_this_process
+        if _open_in_this_process(real):
+            return report
+        con = sqlite3.connect(pathlib.Path(real, "chroma.sqlite3").absolute().as_uri() + "?mode=rw", uri=True, timeout=2,
+                              isolation_level=None)
+        try:
+            try:
+                con.execute("BEGIN EXCLUSIVE")         # another engine on the same folder: not now
+            except sqlite3.OperationalError as e:
+                say(f"Search index: folders of deleted collections stay for now, the store is in use ({e}).", flush=True)
+                return report
+            try:
+                report["removed"], report["freed"] = remove_orphan_folders(real, con)
+                report["purge"] = _purge_the_log(con)
+                report["too_big"] = _too_big(real, con)
+                con.execute("COMMIT")
+            except BaseException:
+                with contextlib.suppress(sqlite3.Error):
+                    con.execute("ROLLBACK")
+                raise
+        finally:
+            con.close()
+    except Exception as e:
+        logger.error("Search index: folders of deleted collections were not checked: %s", e)
+        return report
+    if report["removed"]:
+        say(f"Search index: removed {report['removed']} folders of deleted collections "
+            f"({report['freed'] / (1 << 20):.1f} MB).", flush=True)
+    if report["purge"]:
+        say("Search index: ChromaDB now deletes saved rows of its log (automatically_purge).", flush=True)
+    if report["too_big"]:
+        say(f"Search index: {len(report['too_big'])} indexes are mostly deleted passages; they are rebuilt soon.", flush=True)
+        _maintained.add(real)
+        release_soon(real, START_DELAY)
+    return report
