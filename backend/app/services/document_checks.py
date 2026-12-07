@@ -75,6 +75,47 @@ def ibans(text: str, checksum: bool = True) -> List[str]:
     return out
 
 
+# An IBAN as a scan, a picture or a model gives it: in groups or in one piece, perhaps over a line break, perhaps cut
+# short or with a letter for a digit ("37O4"). Permissive on purpose: an IBAN cut short is to be found, not passed over
+# (2.8.1, payment_check.py). Only upper-case letters, so words are no groups.
+IBAN_LIKE = re.compile(r"(?<![A-Za-z0-9])([A-Z]{2}\d{2}(?:[ \u00a0]{0,2}\n?[A-Z0-9]{1,4}){2,9})(?![A-Za-z0-9])")
+# a VAT or tax number looks like an IBAN cut short ("DE123456789", "FR12345678901"): after its label it is none
+_TAX_LABEL = re.compile(r"(?:USt|VAT|TVA|IVA|BTW|KDV|MwSt|UID|Steuer|tax|NIF|CIF|SIREN|SIRET)[\w.\- ]{0,20}[:#]?\s*$",
+                        re.IGNORECASE)
+
+
+def iban_candidates(text: str) -> List[str]:
+    """The IBAN-like strings of the text, without spaces: as many characters as an IBAN of their country has, fewer when
+    one is cut short, more when a group is too long. Not counted: a code of a country without IBAN ("FF2026000000931"
+    is an invoice number), one with fewer than 8 digits, a VAT number after its label, and a code written in one piece
+    that is shorter than 14 characters ("DE123456789")."""
+    text = text or ""
+    out = []
+    for m in IBAN_LIKE.finditer(text):
+        groups = m.group(1).split()
+        length = IBAN_LENGTH.get(groups[0][:2])
+        if not length or sum(c.isdigit() for c in m.group(1)) < 8:
+            continue
+        if _TAX_LABEL.search(text[max(0, m.start() - 30):m.start()]) or (len(groups) == 1 and len(groups[0]) < 14):
+            continue
+        iban = ""
+        for i, g in enumerate(groups):
+            # a group after the country's length (a date, a BIC on the next line) is not part of it, nor a word after an
+            # IBAN cut short ("BIC", "COBADEFFXXX"); a bank code of letters is the second group ("GB82 WEST")
+            if len(iban) >= length or (i and g.isalpha() and (i > 1 or len(g) != 4)):
+                break
+            iban += g
+        out.append(iban)
+    return out
+
+
+def unreadable_ibans(text: str) -> List[str]:
+    """The IBAN-like strings of a text read from a scan or a picture that are no IBAN: the length of the country or the
+    check digits do not fit. The reader (OCR, a vision model) misread or lost a part of them; two models given the
+    same text repeat the same wrong account number (2.8.1, Topol)."""
+    return list(dict.fromkeys(i for i in iban_candidates(normalize_digits(text)) if not iban_valid(i)))
+
+
 # Bank accounts in other formats than IBAN. They are only taken after their label, because a bare number is not
 # an account: US routing number (9 digits, with the ABA check digit) and account number, UK sort code (6 digits) and
 # account number (8), Australian BSB (6), BIC/SWIFT (8 or 11 characters).
@@ -452,12 +493,18 @@ def findings(passages: Iterable[Dict]) -> List[Dict]:
       {"kind": "hidden_text", "file"}                          hidden text was left out, or invisible characters were found
       {"kind": "scam_signs", "file", "signs": [...]}            several signs of a scam together
       {"kind": "accounts", "sender", "accounts": [...]}         one sender, two accounts, no change announced
-      {"kind": "account_change", "sender", "accounts": [...]}   one sender announces a new account: confirm first"""
+      {"kind": "account_change", "sender", "accounts": [...]}   one sender announces a new account: confirm first
+      {"kind": "unreadable_account", "file", "ibans": [...]}     the reader of a scan or picture got an account number
+                                                                wrong (recorded at import, a passage's "unreadable")"""
     out = []
     texts: Dict[str, str] = {}
+    unreadable: Dict[str, List[str]] = {}
     for p in passages:
         file = p.get("file") or "a document"
         texts[file] = (texts.get(file, "") + "\n" + (p.get("text") or "")).strip()
+        for iban in p.get("unreadable") or ():
+            if iban not in unreadable.setdefault(file, []):
+                unreadable[file].append(iban)
     by_sender: Dict[str, Dict[str, set]] = {}
     announced = set()
     for file, text in texts.items():
@@ -478,6 +525,8 @@ def findings(passages: Iterable[Dict]) -> List[Dict]:
         if len(accounts) > 1:
             out.append({"kind": "account_change" if key in announced else "accounts", "sender": key.title(),
                         "accounts": [{"iban": _spaced(iban), "files": sorted(files)} for iban, files in accounts.items()]})
+    out += [{"kind": "unreadable_account", "file": file, "ibans": [_spaced(i) for i in found]}
+            for file, found in unreadable.items()]
     return out
 
 
@@ -526,6 +575,10 @@ def note(finding: Dict) -> str:
                 f"likely a scam, that they should not pay, click links or send codes, and how to check it (contact the "
                 f"named organisation through a phone number or website they already know; a consumer advice centre). "
                 f"{MODEL_READ if finding.get('read_by_model') else ''}{GENUINE_TOO}")
+    if kind == "unreadable_account":
+        return (f"{finding['file']} was read from a scan or a picture, and an account number in it could not be read "
+                f"reliably ({', '.join(finding.get('ibans') or [])} is no valid IBAN). Do not give an account number of "
+                f"it as certain: tell the user to take it from the paper letter before paying.")
     listed = "; ".join(f"{a['iban']} in {', '.join(a['files'])}" for a in finding["accounts"])
     if kind == "account_change":
         return (f"{finding['sender']} announces a new bank account ({listed}). This is normal, but account changes are a "
