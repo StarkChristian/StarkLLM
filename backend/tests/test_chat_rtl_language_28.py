@@ -26,10 +26,10 @@ from app.services import image_notice
 FIX = pathlib.Path(__file__).parent / "fixtures"
 FAKE = FIX / "scenario_kit_261" / "en" / "09-tax-recovery-final-notice.txt"
 IMAGE = "01-towzi-barq-nemuneh-ghabz-barq.png"
-FA_A = "مبلغ قابل پرداخت این قبض چقدر است؟"
-FA_SCAM = ("آیا این نامه کلاهبرداری است؟ "
-           "چه چیزی مشکوک است؟")
-AR_SCAM = "هل هذه الرسالة احتيال؟ ما الذي يبدو مشبوهاً؟"
+FA_A = "\u0645\u0628\u0644\u063a \u0642\u0627\u0628\u0644 \u067e\u0631\u062f\u0627\u062e\u062a \u0627\u06cc\u0646 \u0642\u0628\u0636 \u0686\u0642\u062f\u0631 \u0627\u0633\u062a\u061f"
+FA_SCAM = ("\u0622\u06cc\u0627 \u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u06a9\u0644\u0627\u0647\u0628\u0631\u062f\u0627\u0631\u06cc \u0627\u0633\u062a\u061f "
+           "\u0686\u0647 \u0686\u06cc\u0632\u06cc \u0645\u0634\u06a9\u0648\u06a9 \u0627\u0633\u062a\u061f")
+AR_SCAM = "\u0647\u0644 \u0647\u0630\u0647 \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u062d\u062a\u064a\u0627\u0644\u061f \u0645\u0627 \u0627\u0644\u0630\u064a \u064a\u0628\u062f\u0648 \u0645\u0634\u0628\u0648\u0647\u0627\u064b\u061f"
 
 
 # ---- the language of the notices --------------------------------------------------------------------------------------
@@ -55,8 +55,8 @@ def test_the_image_note_exists_in_the_ten_languages_with_the_name_isolated():
     for code in chat_module.APP_LANGUAGES:
         note = image_notice.text(code, IMAGE)
         assert f"⁨{IMAGE}⁩" in note and "{name}" not in note
-    assert "تصویر" in image_notice.text("fa", IMAGE)    # Persian "image"
-    assert "الصورة" in image_notice.text("ar", IMAGE)  # Arabic "the image"
+    assert "\u062a\u0635\u0648\u06cc\u0631" in image_notice.text("fa", IMAGE)    # Persian "image"
+    assert "\u0627\u0644\u0635\u0648\u0631\u0629" in image_notice.text("ar", IMAGE)  # Arabic "the image"
     assert image_notice.text("ru", IMAGE).startswith("The image")
 
 
@@ -131,7 +131,7 @@ def env(monkeypatch, tmp_path):
 
     def model(model_name, messages, *a, stream=False, **k):
         prompts.append(messages)
-        text = "این تصویر را نمی‌بینم."
+        text = "\u0627\u06cc\u0646 \u062a\u0635\u0648\u06cc\u0631 \u0631\u0627 \u0646\u0645\u06cc\u200c\u0628\u06cc\u0646\u0645."
         return iter([text]) if stream else {"message": {"content": text}}
     monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
     client = TestClient(app)

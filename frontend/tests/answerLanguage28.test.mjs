@@ -98,7 +98,7 @@ test('the privacy switch stands at the leading edge in Arabic and Persian', () =
 
 test('times and dates of one locale have the same digits: Western for "ar", Arabic-Indic for ar-SA, Persian for fa', () => {
   const at = new Date(Date.UTC(2026, 11, 7, 8, 15));
-  const digits = (s) => (/[٠-٩]/.test(s) ? 'arab' : /[۰-۹]/.test(s) ? 'persian' : /\d/.test(s) ? 'latin' : 'none');
+  const digits = (s) => (/[\u0660-\u0669]/.test(s) ? 'arab' : /[\u06f0-\u06f9]/.test(s) ? 'persian' : /\d/.test(s) ? 'latin' : 'none');
   for (const [tag, kind] of [[localeFor('ar', []), 'latin'], [localeFor('ar', ['ar-SA']), 'arab'], [localeFor('fa', []), 'persian']]) {
     const time = at.toLocaleTimeString(tag, { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
     const day = at.toLocaleDateString(tag, { timeZone: 'UTC' });

@@ -661,7 +661,7 @@ button.sourceGroup:focus-visible {
 /* the boxes have the direction of the answer's language (dir on the box): their lines start at its side */
 .docWarning, .docNotice, .answerEnd { text-align: start; }
 .docNotice p { margin: 0; }
-/* a numbered list in Persian counts in Persian digits (۱. ۲. ۳.), as every number the app writes in Persian (the digit
+/* a numbered list in Persian counts in Persian digits, as every number the app writes in Persian (the digit
    rule of i18n/locales.js); Arabic keeps the digits of its locale. lang is the answer's (ChatArea.jsx) or the page's. */
 .content ol:lang(fa) { list-style-type: persian; }
 .docNotice p + p { margin-top: 6px; }
