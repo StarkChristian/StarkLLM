@@ -24,6 +24,7 @@ from app .services import readable_text
 from app .services .vision_service import vision_service 
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
+from app .services import garbled_ocr 
 from app .services import untrusted 
 from app .services import named_files 
 from app .services import exact_codes 
@@ -333,6 +334,7 @@ class RAGService :
         metadatas :List [Dict ]=[]
         ids :List [str ]=[]
         unreadable_pages :List [int ]=[]# of a PDF: signs instead of letters (readable_text.py)
+        unread_picture =None # the reason of the first scanned page nobody could read (garbled_ocr.UnreadPicture)
 
         try :
         # ---------------------------------------------------------------- PDF
@@ -382,6 +384,9 @@ class RAGService :
                                 f"RAG: OCR/Vision fallback failed for page {page_num}: {ocr_err}"
                             )
                             scanned = None
+                            if isinstance (ocr_err ,garbled_ocr .UnreadPicture ):
+                                unreadable_pages .append (page_num +1 )
+                                unread_picture =unread_picture or ocr_err
                         if scanned and not readable_text .unreadable (scanned .text ):
                             pdf_chunks_created += self._add_picture_text(
                                 chunks, metadatas, ids, scanned, file_path,
@@ -394,6 +399,8 @@ class RAGService :
                 logger.info(
                     f"RAG: PDF processing complete — {pdf_chunks_created} chunk(s) created"
                 )
+                if unread_picture and not chunks :
+                    raise unread_picture # with the language that would read it (shown with a download button)
                 if unreadable_pages and not chunks :
                     raise readable_text .UnreadableText ()
                 read_pages ={m .get ("page")for m in metadatas }
@@ -671,6 +678,16 @@ class RAGService :
             base ["page"]=page
         if picture .script :
             base ["picture_script"]=picture .script
+        # 2.8.1: an account number the reader got wrong (mod 97 or length): recorded with the passages, so the checks
+        # of an answer know it (document_checks.findings, "unreadable_account"). Never stops the import.
+        try :
+            from app .services .document_checks import unreadable_ibans
+            unreadable =unreadable_ibans (picture .text or "")
+        except Exception as e :
+            logger .warning (f"RAG: account numbers of a scan not checked: {e }")
+            unreadable =[]
+        if unreadable :
+            base ["unreadable_accounts"]=" | ".join (unreadable )
         if picture .method =="vision":
             # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
             parts =self .model_parts (picture .text )

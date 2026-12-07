@@ -32,7 +32,7 @@ struct ReminderTests {
         r.onDeadlines = { widget = $0.count }
         await r.set(true)
         #expect(n.shown.map(\.id) == ["over", "soon"] && pc.scheduled == 1 && widget == 4)
-        #expect(n.shown[1].title.contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
+        #expect(Bidi.plain(n.shown[1].title).contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
         await r.run()
         #expect(n.shown.count == 2 && pc.scheduled == 2)
         pc.value = try deadlines("2026-12-01")

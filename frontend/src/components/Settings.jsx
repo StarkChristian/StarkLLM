@@ -13,7 +13,8 @@ import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
 import { keyName } from '../utils/shortcuts';
-import { AVAILABLE_THEMES, applyTheme, themeText } from '../utils/themes';
+import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
+import { schemeOf } from '../utils/themeIds';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
 import PrivacyPanel from './PrivacyPanel';
@@ -360,7 +361,7 @@ print(response.choices[0].message.content)`;
 
   // UI
   const [fontSize, setFontSize] = useState(localStorage.getItem('ui_font_size') || 'medium');
-  const [theme, setTheme] = useState(() => localStorage.getItem('ui_theme') || 'dark');
+  const [theme, setTheme] = useState(() => getCurrentTheme());
   const [uiSaved, setUiSaved] = useState(false);
   const lucyOn = useLucyVisible();
 
@@ -399,6 +400,7 @@ print(response.choices[0].message.content)`;
   // Apply saved theme on mount
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-scheme', schemeOf(theme));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleThemeChange = (newTheme) => {
@@ -489,6 +491,7 @@ print(response.choices[0].message.content)`;
     document.documentElement.style.fontSize =
       fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-scheme', schemeOf(theme));
     setUiSaved(true);
     setTimeout(() => setUiSaved(false), 2000);
   };

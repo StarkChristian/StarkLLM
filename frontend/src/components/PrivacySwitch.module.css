@@ -7,10 +7,10 @@
   display: inline-flex; align-items: center; gap: 2px; padding: 3px; max-width: 100%;
   border: 2px solid var(--level-color, var(--border-color)); border-radius: 999px; background: var(--bg-tertiary);
 }
-/* fixed colours, the same in every theme: green = connected, amber = offline, violet = confidential */
-.connected { --level-color: #22c55e; --level-text: #06240f; }
-.offline { --level-color: #f59e0b; --level-text: #2b1a00; }
-.confidential { --level-color: #7a10e0; --level-text: #ffffff; }
+/* green = connected, amber = offline, violet = confidential; a theme may set --privacy-* (2.8), these are the defaults */
+.connected { --level-color: var(--privacy-connected, #22c55e); --level-text: var(--privacy-connected-text, #06240f); }
+.offline { --level-color: var(--privacy-offline, #f59e0b); --level-text: var(--privacy-offline-text, #2b1a00); }
+.confidential { --level-color: var(--privacy-confidential, #7a10e0); --level-text: var(--privacy-confidential-text, #ffffff); }
 .option {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: 999px;
   background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.85rem; font-weight: 600;

@@ -58,12 +58,18 @@ SCRIPT_PARTS = 2
 
 # Asked of the vision model for a page OCR could not read. A description in English was taken for the letter's text
 # (dates and deadlines that are not in it), so the words themselves are asked for.
+# A description ("The image provided is of a document ... the text is in Arabic ... not clearly legible") came back for a
+# Persian bill all the same (Windows, 2.8.0), so the prompt says what not to write, and picture_text.described_not_copied
+# keeps such an answer out of the index.
 TRANSCRIBE_PROMPT = (
-    "Copy the text on this page word for word, line by line, in the language and the script it is written in. "
-    "Do not translate it, do not summarize it, do not describe the page, do not explain and do not add anything. "
-    "Copy every name, date, amount and number exactly as it stands there, with the same digits. In a form, write the "
-    "filled-in value behind its label, also when it is handwritten. Where you cannot read something, write "
-    "[unreadable] instead of guessing. Answer with the text of the page only."
+    "You are a text recognition program. Copy the text on this page word for word, line by line, in the language and "
+    "the script it is written in (Persian in Persian letters, Arabic in Arabic letters, Chinese and Japanese in their "
+    "characters). Do not translate it, do not summarize it, do not describe the page, do not explain and do not add "
+    "anything: never write sentences about the picture such as \"The image shows\" or \"The text is in Arabic\". "
+    "Copy every name, date, amount and number exactly as it stands there, with the same digits (Persian, Arabic or "
+    "Latin) and the same separators. In a form, write the filled-in value behind its label, also when it is "
+    "handwritten. Where you cannot read a word or a number, write [unreadable] in its place instead of guessing, and "
+    "copy everything around it that you can read. Answer with the text of the page only."
 )
 # the same for a picture that may be no page at all
 PICTURE_PROMPT = TRANSCRIBE_PROMPT + (
@@ -400,14 +406,14 @@ class OcrService:
         return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, f"page {page_num + 1}")
 
     def _text_of_frame(self, img: Image.Image, number: int, label: str) -> Optional[PageText]:
-        script = missing = None
+        script = missing = reading = None
         garbled = False
         if self.available:
             try:
                 result = self.read_image(img)
                 script = result.script
-                missing = garbled_ocr.foreign_script(result.text, result.confidence, script,
-                                                     result.languages or self.status()["languages"])
+                reading = result.languages or self.status()["languages"]  # what the page was read with
+                missing = garbled_ocr.foreign_script(result.text, result.confidence, script, reading)
                 garbled = result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
                 if result.readable and not garbled:
                     logger.info(f"OCR: read {len(result.text)} characters from {label} "
@@ -426,9 +432,21 @@ class OcrService:
                 raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ())) from e
             raise
         text = _UNREADABLE_RUN.sub("[unreadable] ", description or "").strip()
+        # a description instead of the page's words is not its text: nothing of it goes into the index
+        described = picture_text.described_not_copied(text, script, transcribe=bool(script or garbled))
+        if described:
+            logger.warning(f"OCR: the vision model described {label} instead of copying its text; the page counts as "
+                           f"unread (script {script})")
+            text = ""
         if text:
             return PageText(text=text, method="vision", page=number, script=missing)
-        if missing or garbled:
+        if described and not missing and self.available:  # too little text for foreign_script: osd's script says it
+            # the languages the page was read with (script_languages may have chosen them), and those installed: a
+            # download is offered only when no reading file of the script is here
+            status = self.status()
+            missing = picture_text.uncovered_script(
+                script, set(reading or status["languages"]) | set(status.get("installed") or []))
+        if missing or garbled or described:
             raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
         return None
 

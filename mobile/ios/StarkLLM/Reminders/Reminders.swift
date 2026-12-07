@@ -136,7 +136,7 @@ final class Reminders {
     static func reminder(_ d: Deadline, locked: Bool) -> Reminder {
         if locked { return Reminder(id: d.key, title: String(localized: "reminder_public_title"), body: String(localized: "reminder_public_text")) }
         let when = d.relativeText
-        return Reminder(id: d.key, title: L.line("\(when.prefix(1).uppercased() + when.dropFirst()): \(d.eventTitle)"), body: d.text)
+        return Reminder(id: d.key, title: L.line("\(when.prefix(1).uppercased() + when.dropFirst()): \(d.shownTitle)"), body: d.text)
     }
 
     nonisolated static func submit() {

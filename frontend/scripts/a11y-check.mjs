@@ -21,7 +21,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const DIST = path.resolve(process.argv[2] || path.join(HERE, '..', 'dist'));
-const ALL_THEMES = ['dark', 'pink', 'black', 'glass', 'emerald', 'amber', 'nord', 'light', 'doodle', 'doodle-night', 'flowers', 'matrix', 'stars'];
+import { THEME_IDS as ALL_THEMES } from '../src/utils/themeIds.js';
 const THEMES = (process.env.THEMES || ALL_THEMES.join(',')).split(',').filter(Boolean);
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const MIME = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg' };

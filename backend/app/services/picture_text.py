@@ -11,6 +11,12 @@ in the index (metadata "type": one of VISION_TYPES):
 * the chat's model is told with every such passage that it is a description by an AI model;
 * a citation says "(Vision)", which the app shows as "described by the image model".
 
+What a vision model wrote is not indexed at all when it described the page instead of copying it
+(described_not_copied): on Windows 2.8.0 a Persian water bill came back as "The image provided is of a document ... the
+text is in Arabic ... not clearly legible" with runs of "[unreadable]"; that blurb was the document's only text, so the
+bill (751,000 rial) was not even found for a Persian question. Such a page counts as unread: the document says which
+reading language would help (garbled_ocr.UnreadPicture, shown with a download button), and no passage is written.
+
 Tesseract names the script of a picture without its reading file (osd). When no installed language is written in that
 script, it is kept with the passages ("picture_script"), and reading_hint() says which languages to add.
 """
@@ -38,6 +44,81 @@ SCRIPT_LANGUAGES: Dict[str, tuple] = {
     "Japanese": ("jpn",), "Hiragana": ("jpn",), "Katakana": ("jpn",),
     "Korean": ("kor",), "Hangul": ("kor",),
 }
+
+# the letters of the scripts the vision model is asked to copy: a copy of a Persian page is in Arabic letters
+SCRIPT_LETTERS: Dict[str, "re.Pattern"] = {
+    "Arabic": re.compile(r"[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]"),
+    "Cyrillic": re.compile(r"[\u0400-\u04ff]"),
+    "Greek": re.compile(r"[\u0370-\u03ff]"),
+    "Hebrew": re.compile(r"[\u0590-\u05ff]"),
+    "Devanagari": re.compile(r"[\u0900-\u097f]"),
+    "Bengali": re.compile(r"[\u0980-\u09ff]"),
+    "Thai": re.compile(r"[\u0e00-\u0e7f]"),
+    "Han": re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3040-\u30ff]"),
+    "Korean": re.compile(r"[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]"),
+}
+for _name, _same in (("HanS", "Han"), ("HanT", "Han"), ("Japanese", "Han"), ("Hiragana", "Han"), ("Katakana", "Han"),
+                     ("Hangul", "Korean")):
+    SCRIPT_LETTERS[_name] = SCRIPT_LETTERS[_same]
+
+# sentences about a picture, not on it (the models answer in English, now and then in German)
+_DESCRIBING = re.compile(
+    r"\b(?:the|this|that)\s+(?:provided\s+|given\s+|attached\s+|uploaded\s+)?(?:image|picture|photo(?:graph)?|"
+    r"screenshot)\s+(?:you\s+(?:provided|sent|shared)\s+|provided\s+|shown\s+)?(?:shows?|is|contains|"
+    r"appears|seems|depicts|features|displays|consists|presents|includes)\b"
+    r"|\b(?:the\s+)?(?:text|writing|script)\s+(?:is|appears\s+to\s+be|seems\s+to\s+be)\s+(?:written\s+)?in\s+"
+    r"(?:the\s+)?(?:Arabic|Persian|Farsi|Chinese|Japanese|Cyrillic|Hebrew|Greek|Korean|Hindi|Devanagari|Thai|Bengali|"
+    r"Urdu|Russian|a\s+(?:foreign|non-Latin)\s+(?:language|script))\b"
+    r"|\b(?:written|printed)\s+in\s+(?:the\s+)?(?:Arabic|Persian|Farsi|Chinese|Japanese|Cyrillic|Hebrew|Greek|Korean|"
+    r"Hindi|Devanagari|Thai|Bengali|Urdu)\b"
+    r"|\b(?:das|dieses)\s+(?:bild|foto)\s+(?:zeigt|ist|enthält)\b",
+    re.IGNORECASE)
+# that its writing could not be read
+_ILLEGIBLE = re.compile(
+    r"\bnot\s+(?:clearly\s+|fully\s+|easily\s+|very\s+)?(?:legible|readable|discernible)\b|\billegible\b"
+    r"|\b(?:I|we)\s+(?:cannot|can't|can\s+not|am\s+unable\s+to|am\s+not\s+able\s+to|could\s+not|couldn't)\s+"
+    r"(?:read|transcribe|make\s+out|decipher)\b|\bnicht\s+(?:klar\s+|gut\s+)?lesbar\b|\bunleserlich\b",
+    re.IGNORECASE)
+_UNREADABLE_MARK = re.compile(r"\[unreadable\]", re.IGNORECASE)
+_DIGIT = re.compile(r"\d")
+UNREADABLE_SHARE = 0.4     # of the words: when so many of them are "[unreadable]", nothing was copied
+SCRIPT_SHARE = 0.2         # a copy of a page in a script has more of its letters than this
+MIN_LETTERS = 20           # fewer letters say nothing about the script
+MIN_DIGITS = 3             # a copy of a bill, a letter or a form has at least so many figures
+
+
+def _script_share(text: str, script: Optional[str]) -> Optional[float]:
+    """The share of the letters that are of this script (None: the script is not known here, or too few letters)."""
+    pattern = SCRIPT_LETTERS.get(script or "")
+    letters = [c for c in text if c.isalpha()]
+    if pattern is None or len(letters) < MIN_LETTERS:
+        return None
+    return sum(1 for c in letters if pattern.match(c)) / len(letters)
+
+
+def described_not_copied(text: Optional[str], script: Optional[str] = None, transcribe: bool = True) -> bool:
+    """True when what a vision model answered is no copy of the page's writing: sentences about the picture ("The image
+    provided is of a document", "the text is in Arabic", "not clearly legible"), mostly "[unreadable]", or, for a page
+    in a script Tesseract named, hardly a letter of that script and no figures.
+
+    transcribe: the model was asked for the words of a page. Otherwise (a picture that may have no writing) it may say
+    what the picture shows, and only a description that says its writing cannot be read counts."""
+    text = (text or "").strip()
+    if not text:
+        return False
+    marks = len(_UNREADABLE_MARK.findall(text))
+    if marks and marks >= UNREADABLE_SHARE * len(text.split()):
+        return True
+    describing, illegible = bool(_DESCRIBING.search(text)), bool(_ILLEGIBLE.search(text))
+    if not transcribe:
+        return describing and illegible
+    share = _script_share(_UNREADABLE_MARK.sub(" ", text), script)
+    figures = len(_DIGIT.findall(text))
+    copied = share is not None and share >= 0.5 and figures >= MIN_DIGITS
+    if (describing or illegible) and not copied:
+        return True
+    return share is not None and share < SCRIPT_SHARE and figures < MIN_DIGITS
+
 
 # in front of such a passage in the chat's prompt
 MODEL_NOTE = ("(NOT THE LETTER'S OWN WORDS: an AI model wrote this passage after looking at a picture of the page. Names, "

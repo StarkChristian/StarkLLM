@@ -141,7 +141,7 @@ struct ThisPCView: View {
         case "unknown": nil
         default: String(localized: "status_not_ready")
         }
-        return L.line([m.name, state].compactMap { $0 }.joined(separator: " · "))
+        return L.line([m.name.map(Bidi.isolated), state].compactMap { $0 }.joined(separator: " · "))
     }
 
     static func backup(_ b: PCStatus.Backup, now: Date = Date()) -> String {

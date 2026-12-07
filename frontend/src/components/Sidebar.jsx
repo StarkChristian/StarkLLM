@@ -710,12 +710,12 @@ export default function Sidebar({
             className={styles.modelHubBtn}
             onClick={onOpenStudio}
             title={t('Open AI Studio - Podcast, Briefing, Study Guide')}
-            style={{ background: 'linear-gradient(135deg, rgba(140, 20, 252,0.12) 0%, rgba(192,132,252,0.12) 100%)', borderColor: 'rgba(140, 20, 252,0.3)' }}
+            style={{ background: 'var(--studio-bg)', borderColor: 'var(--studio-border)' }}
           >
-            <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon, #c084fc)' }} />
+            <Sparkles size={18} className={styles.modelIcon} style={{ color: 'var(--studio-icon)' }} />
             <div className={styles.modelDetails}>
               <span className={styles.modelLabel}>{t('AI Studio')}</span>
-              <span className={styles.modelValue} style={{ color: 'var(--studio-text, #a78bfa)', whiteSpace: 'normal' }}>{t('Podcast • Briefing • Quiz')}</span>
+              <span className={styles.modelValue} style={{ color: 'var(--studio-text)', whiteSpace: 'normal' }}>{t('Podcast • Briefing • Quiz')}</span>
             </div>
           </button>
         </div>
