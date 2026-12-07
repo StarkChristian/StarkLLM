@@ -37,6 +37,7 @@ from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
 from app.services import replaced_notice
+from app.services import current_info, web_relevance
 from app.services import scam_alert
 from app.services import payment_check
 from app.services import model_choice
@@ -446,6 +447,39 @@ NATIVE_REMINDERS = {
     "Persian": ("\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc "
                 "\u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."),
 }
+
+
+def _rule_answer(request, response, run, db, chat_obj, user_msg, question_id: int, text: str, code: str,
+                 chat_renamed: bool, compare: bool):
+    """An answer written by rule, without the model (services/current_info.py: a question about today's news without
+    web results). Saved and shown like any answer, with no sources."""
+    sources = json.dumps({"mode": "none", "kb_used": False, "kb": [], "ws": [], "evidence": [], "warnings": [], "web": [],
+                          "cloud": None, "memory": [], "language": code})
+    headers = {
+        "X-Chat-ID": str(chat_obj.id), "X-Question-ID": str(question_id), "X-KB-Used": "false", "X-KB-Sources": "",
+        "X-WS-Sources": "", "X-Web-Sources": "", "X-Web-Sources-Urls": "", "X-Web-Sources-Json": urllib.parse.quote("[]"),
+        "X-Cloud-Provider": "", "X-Chat-Renamed": "true" if chat_renamed else "false",
+        "X-Doc-Warnings": urllib.parse.quote("[]"), "X-Sources-Mode": "none", "X-Memory-Sources": urllib.parse.quote("[]"),
+        "X-Answer-Language": code,
+        "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,"
+                                         "X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,"
+                                         "X-Memory-Sources,X-Answer-Language",
+    }
+    if run is not None:
+        def produce(r):
+            try:
+                r.emit(text)
+            finally:
+                answer_runs.save(r, r.text, sources)
+        run.start(produce)
+        return StreamingResponse(run.relay(request), media_type="text/plain", headers=headers)
+    if not compare:
+        db.add(models.Message(chat_id=chat_obj.id, role="assistant", content=text, sources=sources,
+                              question_id=question_id, created_at=answer_runs.place_after(db, user_msg)))
+        db.commit()
+    for key, value in headers.items():
+        response.headers[key] = value
+    return {"response": text, "chat_id": chat_obj.id}
 
 
 def answer_language_code(message: str, ui_language: Optional[str] = None) -> Optional[str]:
@@ -1607,6 +1641,24 @@ async def chat(
         # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
         ext_tools = _external_tools(req.extra_tools)
 
+        # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
+        # this PC knows nothing of today (2.8, owner: qwen3 said "today's important news in the world is about me").
+        # With web search on and allowed by the privacy level it is answered from the web; otherwise by rule, with a
+        # notice in the question's language and without the model. A question with another part as well is answered
+        # by the model for that part, with the notice in front of it. Not with the user's own tools on: they may reach it.
+        _current = None if (tool_result_turn or ext_tools) else current_info.detect(req.message)
+        _current_code = current_info.notice_language(req.message, req.language, _current) if _current else "en"
+        _current_level = netguard.level() if _current else "connected"
+        _current_web = bool(_current and getattr(req, "use_web_search", False) and _current_level == "connected")
+        _current_mixed = bool(_current) and current_info.has_other_part(req.message)
+        if _current and not _current_web and not _current_mixed:
+            logger.info(f"Current information asked ({_current}) without web search: answered by rule, privacy level "
+                        f"{_current_level}")
+            handed_over = run is not None
+            return _rule_answer(request, response, run, db, chat_obj, user_msg, question_id, current_info.notice(
+                "off" if _current_level == "connected" else "offline", _current_code, _current_level), _current_code,
+                chat_renamed, bool(req.compare))
+
         # ---- Determine active model early for routing
         model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
         wanted_model = model_name
@@ -1901,6 +1953,14 @@ async def chat(
                     return results
 
                 web_res = await asyncio.to_thread(do_web_search)
+                if web_res:
+                    # results that share no words with the question are no source (Topol, 2.8: pages about something
+                    # else came as chips under an invented answer; services/web_relevance.py)
+                    kept = web_relevance.relevant(search_query(req.message), web_res)
+                    if len(kept) < len(web_res):
+                        logger.info(f"Web search: {len(web_res) - len(kept)} of {len(web_res)} result(s) left out, "
+                                    f"not about the question")
+                    web_res = kept
                 w_sources = []
                 w_urls = []
                 w_ctx = ""
@@ -1992,6 +2052,23 @@ async def chat(
 
         # Unpack Web
         web_sources, web_source_urls, web_context = web_data
+
+        # a question about current information (see above): the web results answer it, named by their sites; without
+        # usable results the app says so by rule, and the model answers only another part of the question, if there is one
+        _current_notice = ""
+        if _current:
+            if _current_web and web_context:
+                missing_section += current_info.WEB_NOTE
+            elif _current_web and not _current_mixed:
+                logger.info("Current information asked and the web search found nothing usable: answered by rule")
+                handed_over = run is not None
+                return _rule_answer(request, response, run, db, chat_obj, user_msg, question_id,
+                                    current_info.notice("empty", _current_code), _current_code, chat_renamed,
+                                    bool(req.compare))
+            else:
+                _kind = "empty" if _current_web else "off" if _current_level == "connected" else "offline"
+                _current_notice = current_info.notice(_kind, _current_code, _current_level, part=True) + "\n\n"
+                missing_section += current_info.NO_LIVE_NOTE
 
         ws_paths = {(r.get("metadata") or {}).get("source") for r in (ws_results or [])} - {None, ""}
         doc_ids = {}
@@ -2128,6 +2205,8 @@ A web search was made for this question and found nothing useful. If the answer 
 that neither the documents nor the web search had it. Do not say that you have no internet access.
 """
 
+        if _current_notice:
+            web_section, web_empty = "", False  # NO LIVE INFORMATION says what the model may write instead
         custom_instructions_section = ""
         if current_user.profile_context or current_user.custom_instructions:
             parts = []
@@ -2397,6 +2476,9 @@ CORE IDENTITY & BEHAVIOR
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 - Always detect the language of the user's message and respond in that SAME language.
 - Never mix languages unless the user explicitly writes in a mixed style.
+- You run on this PC and have no live information. Never claim to know today's news, current events, weather, prices,
+  exchange rates or scores, and never claim that you yourself are in the news. Only web search results given below can
+  tell what is current; without them, say that live information is not available.
 
 {memory_block}═══════════════════════════════════════
 LANGUAGE & WRITING QUALITY
@@ -2548,6 +2630,7 @@ LANGUAGE & WRITING QUALITY
         # answer that fails is not saved as a notice alone
         _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
                                          (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+        _notice = _current_notice + _notice  # live information the answer does not have (services/current_info.py)
         if model_name != wanted_model:
             _line = model_choice.notice(wanted_model, model_name,
                                         (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
