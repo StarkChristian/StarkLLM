@@ -732,7 +732,7 @@ private fun Answer(line: ChatLine) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
-                SelectionContainer { MarkdownText(line.text) }
+                SelectionContainer { MarkdownText(line.text, Modifier.fillMaxWidth()) }
             }
             // an answer that is not whole does not look like a whole one
             val note = when {

@@ -60,6 +60,32 @@ class DesignBTest : ScreenTest() {
         assertEquals(2, compose.onAllNodesWithTag("lucy-avatar", useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
+    /**
+     * A German answer in the Persian interface starts on the left, by its own direction, whether or not source chips
+     * are under it (the one with chips was on the right before).
+     */
+    @Test
+    fun aGermanAnswerIsLeftAlignedInPersianWithOrWithoutChips() {
+        show(device = device("fa"), fontScale = 1.0f, theme = "doodle-night") { a, vm -> ChatScreen(chatState, vm, Demo.chat, a) }
+        val paragraphs = compose.onAllNodesWithTag("answer-paragraph", useUnmergedTree = true).fetchSemanticsNodes()
+        assertEquals(2, paragraphs.size)
+        paragraphs.forEach { n ->
+            val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            val r = results.single()
+            val text = r.layoutInput.text.text
+            assertTrue("left to right: $text", !r.getParagraphDirection(0).equals(androidx.compose.ui.text.style.ResolvedTextDirection.Rtl))
+            assertTrue("starts on the left: $text (${r.getLineLeft(0)})", r.getLineLeft(0) < 2f)
+            // the box is the full width of the answer: a short line ends well before its right edge
+        }
+        val short = paragraphs.map { n ->
+            val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+            results.single()
+        }.first { it.lineCount == 1 }
+        assertTrue("a short answer does not fill the line", short.getLineRight(0) < short.size.width - 20f)
+    }
+
     @Test
     fun thePillIsOnTheMainPlacesAndNamesTheSelectedOne() {
         show(theme = "paper") { a, vm ->
