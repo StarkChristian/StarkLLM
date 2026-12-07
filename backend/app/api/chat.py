@@ -832,6 +832,17 @@ def _question_words(message: str):
     return list(dict.fromkeys(words)), list(dict.fromkeys(acronyms))
 
 
+_CJK_LETTERS = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
+
+
+def _common_word(word: str) -> bool:
+    """A word every letter may use (source_quality.GENERIC_TOPIC_WORDS: "account", "payment", "pay" in Persian): it
+    names no letter. "What interest rate does my savings account pay?" is not about the fake tax notice that says "your
+    bank accounts will be frozen" (2.8.0-p4 un-en-04), nor is a question about paying the electricity bill about the
+    forged collection notice (ctl-fa-01). Words in CJK scripts are not judged."""
+    return not _CJK_LETTERS.search(word) and not source_quality.topic_words(word)
+
+
 def _matched(message: str, file: str, text: str, generic: bool, whole: bool = False) -> set:
     """The words of the question found in the document's file name and its beginning (sender, subject), or in all of
     its text when whole. generic: only the words that name a kind of letter ("Mahnung"); else only the others."""
@@ -843,6 +854,8 @@ def _matched(message: str, file: str, text: str, generic: bool, whole: bool = Fa
         if (word in _NAMES_A_LETTER) != generic:
             continue
         if word in _GENERIC_NOUNS and word not in _NAMES_A_LETTER:
+            continue
+        if not generic and _common_word(word):
             continue
         # from the start of a word: "inkassobüro" ~ "Inkasso", "zollgebühr" ~ "Zollgebühr", but not "kündigung" in
         # "Pfändungsankündigung"
@@ -923,6 +936,44 @@ def _mentions(message: str, file: str, text: str) -> bool:
     return any(source_quality.topic_key(w) in topic for w in shared)
 
 
+def _starts_document(meta: dict) -> bool:
+    """Is this passage the beginning of its document (first page, first chunk)? A passage without the place it was
+    taken from (old index, a whole letter) counts as the beginning."""
+    meta = meta or {}
+    return meta.get("chunk") in (None, 1) and meta.get("page") in (None, 0)
+
+
+def _document_heads(results, workspace_id: int, user_id: int, kb_results=()) -> dict:
+    """{file: its beginning} for _is_about, which reads a document's sender and subject in its first lines. A passage
+    from the middle of a letter does not start with them: the second chunk of the OCR text of the fake tax notice (a
+    photo, 2.8.0-p4 un-en-04) begins with "...your bank accounts will be frozen", and "What interest rate does my
+    savings account pay?" counted as a question about it. The beginning is the retrieved passage that starts the
+    document, else the document's first passage in the search index, else nothing (the file name still counts)."""
+    heads, missing = {}, {}
+    kb_ids = {id(r) for r in (kb_results or [])}
+    for r in results:
+        meta = r.get("metadata") or {}
+        file = _citation_filename(meta)
+        if _starts_document(meta):
+            heads.setdefault(file, r.get("content") or "")
+        elif id(r) not in kb_ids and meta.get("source"):
+            missing.setdefault(file, meta["source"])
+    missing = {f: src for f, src in missing.items() if f not in heads}
+    if missing:
+        try:
+            col = rag_service.get_or_create_collection(workspace_id, user_id)
+            for file, source in missing.items():
+                got = col.get(where={"$and": [{"source": source}, {"chunk": 1}]}, include=["documents", "metadatas"],
+                              limit=20)
+                first = [(m or {}, t) for t, m in zip(got.get("documents") or [], got.get("metadatas") or [])
+                         if _starts_document(m or {})]
+                if first:
+                    heads[file] = first[0][1] or ""
+        except Exception as e:  # the file name alone is then the document's beginning
+            logger.warning(f"document beginnings skipped: {e}")
+    return heads
+
+
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
                        web_answered: bool = False, listed=(), flagged=()) -> list:
     """Rule-based warnings about the retrieved passages (see document_checks). When a passage asks for payment to an
@@ -973,22 +1024,32 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     top = ranked[:1]
     retrieved = set(ranked) | flagged_files  # documents found only to compare bank accounts are not sources of the answer
 
-    others = list(texts.items())
+    # what _is_about reads of each document: its beginning, not the middle passage the search happened to bring
+    all_results = list(ws_results or []) + list(kb_results or [])
+    searched = {_citation_filename(r.get("metadata") or {}) for r in all_results}
+    heads = {f: ("" if f in searched else t) for f, t in texts.items()}  # letters of the sender compared: as found
+    heads.update(_document_heads(all_results, workspace_id, user_id, kb_results))
+    for p in sorted(flagged, key=lambda p: not p.get("read_by_model")):
+        heads[p["file"]] = p["text"]  # a flagged letter is given whole (its own text over what a model wrote of it)
+    others = list(heads.items())
+
+    def about(file):
+        return _is_about(message, file, heads.get(file, ""), others)
 
     def relevant(file):
         text = texts.get(file, "")
-        if file in listed or _is_about(message, file, text, others):
+        if file in listed or about(file):
             return True
         if file in flagged_files:
             # "Which letters are scams?": the letters the inbox marks, unless the question names another letter
-            return not any(_is_about(message, f, t, others) for f, t in others if f not in flagged_files)
+            return not any(about(f) for f, _ in others if f not in flagged_files)
         # with web results, the best document match of a web question (VAT rate, weather) is no reason for a warning
         if file not in top or web_answered:
             return False
         # The best match counts for a question that names nothing in particular ("Was soll ich tun?", "Ist das
         # echt?") or shares a word or an amount with it. A fake letter that the search put first for "De combien
         # augmente notre loyer ?" is not (scenario round §49: the red box sat above 10 unrelated answers).
-        if any(_is_about(message, f, t, others) for f, t in others if f != file):
+        if any(about(f) for f, _ in others if f != file):
             return False
         # the only document found is the one the answer is built from, unless the question's subject is not in it at
         # all: "What interest rate does my savings account pay?" in a workspace whose only match was the fake tax
@@ -1012,7 +1073,7 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         else:
             # two accounts of one sender: only when the question is about that sender (a genuine tax notice that is
             # merely the best match for a question about medicine gives no warning)
-            keep = any(_is_about(message, x, texts.get(x, ""), others) for x in files)
+            keep = any(about(x) for x in files)
         if keep:
             out.append(f)
     return out
