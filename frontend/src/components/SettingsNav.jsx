@@ -25,7 +25,7 @@ function SettingsSearch({ value, onChange, onFirst, listId }) {
         className={styles.searchInput}
         placeholder={t('Search settings')}
         aria-label={t('Search settings')}
-        aria-controls={listId}
+        aria-controls={value.trim() ? listId : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
@@ -39,7 +39,7 @@ function SettingsSearch({ value, onChange, onFirst, listId }) {
 }
 
 function Results({ hits, query, onOpen, listId, showGroup = true }) {
-  if (!hits.length) return <p className={styles.noHit} role="status">{t('No setting matches "{query}".', { query })}</p>;
+  if (!hits.length) return <p id={listId} className={styles.noHit} role="status">{t('No setting matches "{query}".', { query })}</p>;
   return (
     <div id={listId} className={styles.list}>
       {hits.map(({ group, section }) => (
