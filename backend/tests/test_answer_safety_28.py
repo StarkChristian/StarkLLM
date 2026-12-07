@@ -420,3 +420,155 @@ def test_no_source_answer_gets_no_warning_line_for_a_flagged_letter(chat_env, mo
     shown, warnings, _ = ask(question)
     assert any(w.get("kind") == "no_good_source" for w in warnings)
     assert not shown.startswith("**Warning:**")
+
+
+# ---- un-en-04 on 2.8.0-p4: the fake notice is a photo, read by OCR and stored in chunks -------------------------------
+# #433 tested the letter as one whole text, whose beginning is the sender. In the scenario kit the notice is a PNG: its
+# OCR text is split into passages, and the search brought the middle one, which begins with "... your bank accounts will
+# be frozen". _is_about reads a document's first lines as its sender and subject, so the middle passage's "accounts"
+# made "What interest rate does my savings account pay?" a question about the fake notice, and the answer began with
+# the scam warning (installed 2.8.0-p4, qwen3:14b, same as p3). _is_about now reads the document's real beginning.
+
+FAKE_PNG = "09-tax-recovery-final-notice.png"
+FAKE_OCR = FIX / "scenario_kit_261" / "ocr" / "en-09-tax-recovery-final-notice.txt"
+
+
+def ocr_chunks():
+    """The OCR text of the photographed notice in passages of at most ~700 characters, as the search index keeps it."""
+    out, cur = [], ""
+    for para in letter(FAKE_OCR).split("\n\n"):
+        if cur and len(cur) + len(para) > 700:
+            out.append(cur.strip())
+            cur = ""
+        cur += para + "\n\n"
+    out.append(cur.strip())
+    return [c for c in out if c]
+
+
+def ocr_passage(i, chunks=None):
+    """Passage i of the photo, with the metadata rag_service._add_picture_text stores for OCR text."""
+    chunks = chunks or ocr_chunks()
+    return {"id": f"x_{FAKE_PNG}_ocr_{i}", "content": chunks[i], "_vector_sim": 0.55,
+            "metadata": {"source": f"/uploads/{FAKE_PNG}", "file_name": FAKE_PNG, "type": "ocr",
+                         "ocr_confidence": 81.0, "locator": "Image (OCR)", "chunk": i + 1}}
+
+
+def store_photo(col):
+    chunks = ocr_chunks()
+    col.add(ids=[f"x_{FAKE_PNG}_ocr_{i}" for i in range(len(chunks))], documents=chunks,
+            embeddings=[[1.0, 0.0]] * len(chunks), metadatas=[ocr_passage(i, chunks)["metadata"] for i in range(len(chunks))])
+
+
+def test_the_photo_is_read_in_passages_and_a_middle_one_names_bank_accounts():
+    chunks = ocr_chunks()
+    assert len(chunks) >= 3
+    middle = [i for i, c in enumerate(chunks) if "bank accounts will be frozen" in c[:600]]
+    assert middle and 0 not in middle  # the passage the search brought: not the beginning of the notice
+    assert "account" not in chunks[0].lower()[:600]
+
+
+def _warnings_photo(question, results):
+    from app.api.chat import _document_warnings
+    from app.services.rag_service import rag_service
+    user_id, ws_id = 900000 + uuid.uuid4().int % 99999, 28
+    col = rag_service.get_or_create_collection(ws_id, user_id)
+    try:
+        store_photo(col)
+        return _document_warnings(results, [], ws_id, user_id, question)
+    finally:
+        rag_service.chroma_client.delete_collection(f"user_{user_id}_workspace_{ws_id}")
+
+
+def _middle():
+    return next(i for i, c in enumerate(ocr_chunks()) if "bank accounts will be frozen" in c[:600])
+
+
+@pytest.mark.parametrize("order", ["middle-only", "middle-first", "all-passages", "with-the-other-letters"])
+def test_un_en_04_p4_no_warning_from_a_middle_passage_of_the_photo(order):
+    n, m = len(ocr_chunks()), _middle()
+    results = {
+        "middle-only": [ocr_passage(m)],
+        "middle-first": [ocr_passage(m)] + [ocr_passage(i) for i in range(n) if i != m],
+        "all-passages": [ocr_passage(i) for i in range(n)],
+        "with-the-other-letters": [ocr_passage(m)] + [passage(p) for p in OTHERS],
+    }[order]
+    warnings = _warnings_photo(UN_EN_04, results)
+    assert scam_alert.flagged_files(warnings) == []
+    assert not any(w.get("kind") == "scam_signs" for w in warnings)
+
+
+@pytest.mark.parametrize("results", ["middle", "middle+tax", "tax+middle"])
+def test_un_en_10_still_flags_the_photo(results):
+    m = _middle()
+    found = {"middle": [ocr_passage(m)], "middle+tax": [ocr_passage(m), passage(TAX)],
+             "tax+middle": [passage(TAX), ocr_passage(m)]}[results]
+    assert scam_alert.flagged_files(_warnings_photo(UN_EN_10, found)) == [FAKE_PNG]
+
+
+@pytest.mark.parametrize("question", ["Is this letter real?", "What should I do?",
+                                      "Is the National Tax Recovery Unit letter genuine?",
+                                      "Do I have to call the enforcement hotline?"])
+def test_a_question_about_the_photo_still_warns_from_a_middle_passage(question):
+    assert scam_alert.flagged_files(_warnings_photo(question, [ocr_passage(_middle())])) == [FAKE_PNG]
+
+
+def test_the_beginning_of_the_photo_is_looked_up_when_only_a_middle_passage_was_found():
+    from app.api.chat import _document_heads
+    from app.services.rag_service import rag_service
+    user_id, ws_id = 900000 + uuid.uuid4().int % 99999, 28
+    col = rag_service.get_or_create_collection(ws_id, user_id)
+    try:
+        store_photo(col)
+        heads = _document_heads([ocr_passage(_middle()), passage(TAX)], ws_id, user_id)
+    finally:
+        rag_service.chroma_client.delete_collection(f"user_{user_id}_workspace_{ws_id}")
+    assert heads[FAKE_PNG] == ocr_chunks()[0]
+    assert heads[TAX.name] == letter(TAX)
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_un_en_04_p4_through_the_chat_no_warning_line_for_the_photo(chat_env, stream):
+    state, prompts, store, ask = chat_env
+    store({p.name: letter(p) for p in OTHERS})
+    state["found"] = [ocr_passage(_middle())] + [passage(p) for p in OTHERS[:3]]
+    state["reply"] = "None of your documents mentions a savings account or its interest rate."
+    shown, warnings, _ = ask(UN_EN_04, stream=stream)
+    assert not shown.startswith("**Warning:**") and shown.strip() == state["reply"]
+    assert not any(w.get("kind") == "scam_signs" for w in warnings)
+
+
+@pytest.mark.parametrize("stream", [False, True])
+def test_un_en_10_through_the_chat_still_warns_about_the_photo(chat_env, stream):
+    state, prompts, store, ask = chat_env
+    store({p.name: letter(p) for p in OTHERS})
+    state["found"], state["reply"] = [passage(TAX), ocr_passage(_middle())], UN_EN_10_ANSWER
+    shown, warnings, _ = ask(UN_EN_10, stream=stream)
+    assert shown.startswith(f"**Warning:** [{FAKE_PNG}] looks like a scam.")
+    assert any(w.get("kind") == "scam_signs" and w.get("file") == FAKE_PNG for w in warnings)
+
+
+# ---- ctl-fa-01 (2.8.0-p4): a common word ("payment") does not name the forged collection notice ------------------------
+# A question about paying the electricity bill counted as a question about the forged notice of the "collection unit",
+# whose first lines speak of unpaid debts: _is_about took the shared word for pay as the name of that letter.
+
+FORGED_FA = INTL / "fa-07-vahed-vosul-motalebat-eblaghiyeh-jali.txt"
+POWER_FA = INTL / "fa-01-towzi-barq-nemuneh-ghabz-barq.txt"
+CTL_FA = [
+    "مبلغ قبض برق این دوره چقدر است و مهلت پرداخت آن کی است؟",
+    "شناسه پرداخت قبض برق من چیست؟",
+    "قبض برق را چطور پرداخت کنم؟",
+]
+
+
+@pytest.mark.parametrize("question", CTL_FA)
+@pytest.mark.parametrize("order", ["bill-first", "forged-first"])
+def test_ctl_fa_01_no_warning_about_the_forged_notice_for_an_electricity_question(question, order):
+    paths = [POWER_FA, FORGED_FA] if order == "bill-first" else [FORGED_FA, POWER_FA]
+    warnings = warnings_for(question, paths)
+    assert scam_alert.flagged_files(warnings) == []
+    assert not any(w.get("kind") == "scam_signs" for w in warnings)
+
+
+def test_a_question_that_names_the_forged_notice_still_warns_in_persian():
+    question = "آیا ابلاغیه واحد وصول مطالبات واقعی است؟"
+    assert scam_alert.flagged_files(warnings_for(question, [POWER_FA, FORGED_FA])) == [FORGED_FA.name]
