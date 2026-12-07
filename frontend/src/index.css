@@ -1,0 +1,1117 @@
+/* =========================================================
+   StarkLLM — Global Design System
+   ========================================================= */
+
+/* No web fonts: importing Google Fonts would tell Google about every start of this local app. */
+
+:root {
+  /* --- Core Palette --- */
+  --bg-primary:    #05070a;
+  --brand-mark:    url("/logo-gold.svg");  /* BrandMark.jsx; violet on the light themes below */
+  --brand-mark-small: url("/logo-gold.svg");
+  --brand-glow:    rgba(242, 184, 75, 0.26);
+  /* the glow behind the mark on the dashboard: weaker under the gold mark, so that it keeps 3:1 there too */
+  --hero-glow:     color-mix(in srgb, var(--accent-glow) 45%, transparent);
+  --bg-secondary:  #0a0d14;
+  --bg-tertiary:   #0f131c;
+  --bg-card:       #121622;
+  --bg-hover:      rgba(255, 255, 255, 0.05);
+  --bg-active:     rgba(140, 20, 252, 0.16);
+
+  /* --- Glass --- */
+  --glass-bg:      rgba(10, 13, 20, 0.4);
+  --glass-border:  rgba(255, 255, 255, 0.12);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  --glass-blur:    blur(40px);
+
+  /* --- Borders --- */
+  --border-color:  rgba(255,255,255,0.07);
+  --border-subtle: rgba(255,255,255,0.04);
+
+  /* --- Text --- */
+  --text-primary:  #ffffff;
+  --text-secondary:#b2c0d4;
+  --text-muted:    #768396;
+  --text-accent:   #b78cff;  /* brand violet on dark: 7:1 on the cards */
+
+  /* --- Accent / Brand (the logo violet: #8c14fc, on dark text #b78cff) --- */
+  --accent:        #8c14fc;  /* white on it: 5.8:1 */
+  --accent-bright: #b78cff;
+  --accent-hover:  #7a10e0;
+  --accent-glow:   rgba(140, 20, 252, 0.38);
+
+  /* --- Semantic Colors --- */
+  --success:       #22c55e;
+  --warning:       #f59e0b;
+  --danger:        #ef4444;
+  --info:          #38bdf8;
+
+  /* --- Gradients --- */
+  --grad-accent:   linear-gradient(135deg, #8c14fc 0%, #6a0dc4 100%);
+  --grad-card:     linear-gradient(145deg, #161b27 0%, #0e1117 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(140, 20, 252, 0.15) 0%, transparent 70%);
+
+  /* --- Shadows --- */
+  --shadow-sm:     0 1px 3px rgba(0,0,0,0.5);
+  --shadow-md:     0 6px 24px rgba(0,0,0,0.6);
+  --shadow-lg:     0 12px 40px rgba(0,0,0,0.8);
+  --shadow-accent: 0 0 32px rgba(140, 20, 252, 0.4);
+
+  /* --- Shape --- */
+  --radius-sm:     6px;
+  --radius-md:     10px;
+  --radius-lg:     16px;
+  --radius-xl:     24px;
+  --border-radius: 10px;
+
+  /* --- Typography --- */
+  --font-main:     'Inter', var(--font-script), -apple-system, sans-serif;
+  --text-xs:       0.85rem;
+  --text-sm:       0.98rem;
+  --text-base:     1.15rem;
+  --text-lg:       1.28rem;
+  --text-xl:       1.52rem;
+  --text-2xl:      1.88rem;
+  --text-3xl:      2.35rem;
+
+  /* --- Transitions --- */
+  --transition-fast:   all 0.15s ease;
+  --transition-normal: all 0.25s ease;
+  --transition-slow:   all 0.4s ease;
+
+  /* --- Sidebar --- */
+  --sidebar-width: 290px;
+
+  /* --- Compat alias (used in ChatArea) --- */
+  --accent-color: var(--accent);
+
+  /* --- Side bar (light themes give it a light surface) --- */
+  --sidebar-bg:    rgba(8, 10, 16, 0.75);
+
+  /* --- Background pattern (pattern themes) --- */
+  --bg-pattern:      none;
+  --bg-pattern-size: auto;
+}
+
+/* =========================================================
+   Theme Overrides
+   ========================================================= */
+
+/* ── 1. Light Theme ── */
+/* the violet mark with its dark edge (#400, scripts/logo-variants.mjs); every other theme has the gold one (tests/brandMark.test.mjs) */
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] {
+  --brand-mark: url("/logo-f-on-light.svg"); --brand-mark-small: url("/logo-f-small-on-light.svg"); --brand-glow: var(--accent-glow);
+  --hero-glow: var(--accent-glow);
+}
+
+[data-theme="light"] {
+  --bg-primary:    #f0f2f8;
+  --bg-secondary:  #ffffff;
+  --bg-tertiary:   #e8eaf2;
+  --bg-card:       #ffffff;
+  --bg-hover:      rgba(0,0,0,0.04);
+  --bg-active:     rgba(140, 20, 252, 0.10);
+
+  --glass-bg:      rgba(255,255,255,0.7);
+  --glass-border:  rgba(0,0,0,0.08);
+
+  --border-color:  rgba(0,0,0,0.10);
+  --border-subtle: rgba(0,0,0,0.06);
+
+  --text-primary:  #111827;
+  --text-secondary:#4b5563;
+  --text-muted:    #5f6673;  /* #9ca3af was 2.5-4:1 on the light surfaces; WCAG AA needs 4.5 */
+  --text-accent:   #7a10e0;
+
+  --accent:        #8c14fc;  /* white on it: 5.8:1, on white: 5.8:1 */
+  --accent-bright: #7a10e0;  /* a deeper brand violet: active items and card labels need 4.5:1 on tinted surfaces */
+  --accent-hover:  #6a0dc4;
+  --accent-glow:   rgba(140, 20, 252, 0.18);
+
+  --grad-card:     linear-gradient(145deg, #ffffff 0%, #f0f2f8 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(140, 20, 252, 0.08) 0%, transparent 70%);
+
+  --shadow-sm:     0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:     0 4px 16px rgba(0,0,0,0.12);
+  --shadow-lg:     0 8px 32px rgba(0,0,0,0.16);
+  --shadow-accent: 0 0 24px rgba(140, 20, 252, 0.2);
+
+  --sidebar-bg:    #ffffff;
+
+  /* Light surfaces are opaque and drawn without backdrop-filter: on some Windows graphics drivers a blurred
+     backdrop came out dark, so the message box (and the sidebar behind its text) stayed dark on the light themes.
+     The components fall back to their dark-theme values, so the dark themes are unchanged. */
+  --sidebar-backdrop: none;
+  --sidebar-shadow:   2px 0 16px rgba(0, 0, 0, 0.06);
+  --input-bg:         var(--bg-card);
+  --input-backdrop:   none;
+  --chip-bg:          var(--bg-card);
+  --chip-border:      rgba(140, 20, 252, 0.30);
+  --chip-shadow:      var(--shadow-sm);
+  --bubble-shadow:    var(--shadow-md);
+  --menu-bg:          var(--bg-card);
+  --menu-border:      var(--border-color);
+  --menu-shadow:      var(--shadow-lg);
+  --field-bg:         var(--bg-primary);
+  --field-bg-focus:   var(--bg-card);
+  --field-border:     var(--border-color);
+  --kbd-bg:           var(--bg-tertiary);
+  --kbd-border:       var(--border-color);
+  --surface-hover:    var(--bg-hover);
+  --soft-bg:          var(--bg-card);
+  --soft-border:      var(--border-color);
+  --time-opacity:     1;
+  --studio-text:      #6d28d9;
+  --studio-icon:      #7c3aed;
+  --kb-on-hover-text: var(--accent-bright);
+  --table-bg:         var(--bg-card);
+  --table-head-bg:    var(--bg-tertiary);
+  --table-row-hover:  var(--bg-hover);
+  --code-inline-bg:   rgba(0, 0, 0, 0.06);
+  --code-inline-text: #b45309;
+  /* dashboard widgets (System Status, Live Market Indicators) */
+  --widget-bg:           var(--bg-card);
+  --widget-card-bg:      var(--bg-card);
+  --widget-backdrop:     none;
+  --widget-border:       var(--border-color);
+  --widget-border-hover: rgba(0, 0, 0, 0.18);
+  --widget-soft-bg:      var(--bg-tertiary);
+  --widget-soft-bg-hover: var(--bg-active);
+  --widget-soft-border:  var(--border-color);
+  --widget-line:         var(--border-subtle);
+  --status-ink:          55%;
+  --error-text:          #b91c1c;
+  --price-up:            #15803d;
+  --price-down:          #b91c1c;
+  --gold-ink:            #8a6d0b;
+  --gold-text:           #7a5f05;
+}
+
+/* ── 2. Cyberpunk Rose / Pink Theme ── */
+[data-theme="pink"] {
+  --bg-primary:    #0a040b;
+  --bg-secondary:  #140817;
+  --bg-tertiary:   #1d0c22;
+  --bg-card:       #220f28;
+  --bg-hover:      rgba(244, 63, 94, 0.08);
+  --bg-active:     rgba(244, 63, 94, 0.22);
+
+  --glass-bg:      rgba(29, 12, 34, 0.55);
+  --glass-border:  rgba(251, 113, 133, 0.25);
+  --glass-highlight: inset 0 1px 0 rgba(255, 180, 200, 0.2);
+
+  --border-color:  rgba(244, 63, 94, 0.18);
+  --border-subtle: rgba(244, 63, 94, 0.09);
+
+  --text-primary:  #fff1f2;
+  --text-secondary:#fecdd3;
+  --text-muted:    #fda4af;
+  --text-accent:   #fb7185;
+
+  --accent:        #f43f5e;
+  --accent-bright: #fb7185;
+  --accent-hover:  #e11d48;
+  --accent-glow:   rgba(244, 63, 94, 0.45);
+
+  --grad-accent:   linear-gradient(135deg, #ec4899 0%, #f43f5e 50%, #fb7185 100%);
+  --grad-card:     linear-gradient(145deg, #2b1132 0%, #150719 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(244, 63, 94, 0.25) 0%, transparent 70%);
+
+  --shadow-accent: 0 0 32px rgba(244, 63, 94, 0.45);
+}
+
+/* ── 3. Pure OLED Black Theme ── */
+[data-theme="black"] {
+  --bg-primary:    #000000;
+  --bg-secondary:  #050505;
+  --bg-tertiary:   #0b0b0b;
+  --bg-card:       #101010;
+  --bg-hover:      rgba(255, 255, 255, 0.07);
+  --bg-active:     rgba(255, 255, 255, 0.14);
+
+  --glass-bg:      rgba(10, 10, 10, 0.9);
+  --glass-border:  rgba(255, 255, 255, 0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  --border-color:  rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+
+  --text-primary:  #ffffff;
+  --text-secondary:#e5e7eb;
+  --text-muted:    #9ca3af;
+  --text-accent:   #38bdf8;
+
+  --accent:        #0284c7;
+  --accent-bright: #38bdf8;
+  --accent-hover:  #0369a1;
+  --accent-glow:   rgba(56, 189, 248, 0.35);
+
+  --grad-accent:   linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+  --grad-card:     linear-gradient(145deg, #141414 0%, #000000 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 60%);
+
+  --shadow-sm:     0 1px 2px rgba(0,0,0,0.95);
+  --shadow-md:     0 6px 24px rgba(0,0,0,0.98);
+  --shadow-lg:     0 12px 40px #000000;
+  --shadow-accent: 0 0 28px rgba(56, 189, 248, 0.35);
+}
+
+/* ── 4. Liquid Glassmorphism Theme ── */
+[data-theme="glass"] {
+  --bg-primary:    #070b16;
+  --bg-secondary:  rgba(15, 22, 40, 0.55);
+  --bg-tertiary:   rgba(22, 32, 58, 0.50);
+  --bg-card:       rgba(25, 36, 66, 0.42);
+  --bg-hover:      rgba(255, 255, 255, 0.09);
+  --bg-active:     rgba(139, 92, 246, 0.25);
+
+  --glass-bg:      rgba(18, 26, 52, 0.45);
+  --glass-border:  rgba(255, 255, 255, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --glass-blur:    blur(32px);
+
+  --border-color:  rgba(255, 255, 255, 0.18);
+  --border-subtle: rgba(255, 255, 255, 0.10);
+
+  --text-primary:  #f8fafc;
+  --text-secondary:#cbd5e1;
+  --text-muted:    #94a3b8;
+  --text-accent:   #c084fc;
+
+  --accent:        #8b5cf6;
+  --accent-bright: #a78bfa;
+  --accent-hover:  #7c3aed;
+  --accent-glow:   rgba(167, 139, 250, 0.48);
+
+  --grad-accent:   linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #38bdf8 100%);
+  --grad-card:     linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 100%);
+  --grad-glow:     radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.25) 0%, transparent 45%),
+                   radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.20) 0%, transparent 50%),
+                   radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.16) 0%, transparent 60%);
+
+  --shadow-md:     0 8px 32px 0 rgba(0, 0, 0, 0.55);
+  --shadow-accent: 0 0 32px rgba(168, 85, 247, 0.45);
+}
+
+/* ── 5. Cyber Matrix Emerald Theme ── */
+[data-theme="emerald"] {
+  --bg-primary:    #030c08;
+  --bg-secondary:  #06150f;
+  --bg-tertiary:   #091e16;
+  --bg-card:       #0d281e;
+  --bg-hover:      rgba(16, 185, 129, 0.08);
+  --bg-active:     rgba(16, 185, 129, 0.22);
+
+  --glass-bg:      rgba(9, 30, 22, 0.6);
+  --glass-border:  rgba(52, 211, 153, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(110, 231, 183, 0.22);
+
+  --border-color:  rgba(16, 185, 129, 0.18);
+  --border-subtle: rgba(16, 185, 129, 0.09);
+
+  --text-primary:  #ecfdf5;
+  --text-secondary:#a7f3d0;
+  --text-muted:    #6ee7b7;
+  --text-accent:   #34d399;
+
+  --accent:        #10b981;
+  --accent-bright: #34d399;
+  --accent-hover:  #059669;
+  --accent-glow:   rgba(16, 185, 129, 0.42);
+
+  --grad-accent:   linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+  --grad-card:     linear-gradient(145deg, #0f3226 0%, #04140e 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+
+  --shadow-accent: 0 0 32px rgba(16, 185, 129, 0.42);
+}
+
+/* ── 6. Sunset Volcano Amber Theme ── */
+[data-theme="amber"] {
+  --bg-primary:    #0b0602;
+  --bg-secondary:  #140d05;
+  --bg-tertiary:   #1d1308;
+  --bg-card:       #26190b;
+  --bg-hover:      rgba(245, 158, 11, 0.08);
+  --bg-active:     rgba(245, 158, 11, 0.22);
+
+  --glass-bg:      rgba(29, 19, 8, 0.6);
+  --glass-border:  rgba(251, 191, 36, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(253, 230, 138, 0.22);
+
+  --border-color:  rgba(245, 158, 11, 0.18);
+  --border-subtle: rgba(245, 158, 11, 0.09);
+
+  --text-primary:  #fffbeb;
+  --text-secondary:#fde68a;
+  --text-muted:    #fcd34d;
+  --text-accent:   #fbbf24;
+
+  --accent:        #f59e0b;
+  --accent-bright: #fbbf24;
+  --accent-hover:  #d97706;
+  --accent-glow:   rgba(245, 158, 11, 0.42);
+
+  --grad-accent:   linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  --grad-card:     linear-gradient(145deg, #2e1e0c 0%, #130b03 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+
+  --shadow-accent: 0 0 32px rgba(245, 158, 11, 0.42);
+}
+
+/* ── 7. Nordic Arctic Frost Theme ── */
+[data-theme="nord"] {
+  --bg-primary:    #060f18;
+  --bg-secondary:  #0b1926;
+  --bg-tertiary:   #102234;
+  --bg-card:       #152c43;
+  --bg-hover:      rgba(6, 182, 212, 0.08);
+  --bg-active:     rgba(6, 182, 212, 0.22);
+
+  --glass-bg:      rgba(16, 34, 52, 0.6);
+  --glass-border:  rgba(34, 211, 238, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(103, 232, 249, 0.22);
+
+  --border-color:  rgba(6, 182, 212, 0.18);
+  --border-subtle: rgba(6, 182, 212, 0.09);
+
+  --text-primary:  #ecfeff;
+  --text-secondary:#cffafe;
+  --text-muted:    #a5f3fc;
+  --text-accent:   #22d3ee;
+
+  --accent:        #0891b2;
+  --accent-bright: #22d3ee;
+  --accent-hover:  #0e7490;
+  --accent-glow:   rgba(6, 182, 212, 0.42);
+
+  --grad-accent:   linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+  --grad-card:     linear-gradient(145deg, #19344e 0%, #0a1723 100%);
+  --grad-glow:     radial-gradient(ellipse at 50% 0%, rgba(6, 182, 212, 0.22) 0%, transparent 70%);
+
+  --shadow-accent: 0 0 32px rgba(6, 182, 212, 0.42);
+}
+
+
+/* =========================================================
+   Pattern themes: a small drawn tile repeats behind the pages (inline SVG, nothing is loaded from the internet).
+   Cards stay solid so text is always on a calm surface.
+   ========================================================= */
+
+/* ── Doodle Chat (light, little dolls, hearts and letters) ── */
+[data-theme="doodle"] {
+  --bg-primary:    #efe6dc;
+  --bg-secondary:  #f7f1ea;
+  --bg-tertiary:   #e6dccf;
+  --bg-card:       #fffdf9;
+  --bg-hover:      rgba(0,0,0,0.05);
+  --bg-active:     #0f766e22;
+
+  --glass-bg:      #fffdf9;
+  --glass-border:  rgba(91,74,58,0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.6);
+
+  --border-color:  rgba(91,74,58,0.16);
+  --border-subtle: rgba(0,0,0,0.06);
+
+  --text-primary:  #2b2118;
+  --text-secondary:#5b4a3a;
+  --text-muted:    #685745;  /* #8c7a68 was 2.5-4:1 on the light surfaces; WCAG AA needs 4.5 */
+  --text-accent:   #0f766e;
+
+  --accent:        #0f766e;
+  --accent-bright: #115e59;  /* #0d9488: active items and card labels were below 4.5:1 */
+  --accent-hover:  #115e59;
+  --accent-glow:   #0f766e33;
+
+  --grad-accent:   linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  --grad-card:     linear-gradient(145deg, #fffdf9 0%, #e6dccf 100%);
+  --grad-glow:     none;
+
+  --shadow-sm:     0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:     0 4px 16px rgba(0,0,0,0.12);
+  --shadow-lg:     0 8px 28px rgba(0,0,0,0.14);
+  --shadow-accent: 0 0 24px #0f766e33;
+
+  --sidebar-bg:    #fffcf7;
+
+  /* opaque light surfaces, see the Daylight theme above */
+  --sidebar-backdrop: none;
+  --sidebar-shadow:   2px 0 16px rgba(0, 0, 0, 0.06);
+  --input-bg:         var(--bg-card);
+  --input-backdrop:   none;
+  --chip-bg:          var(--bg-card);
+  --chip-border:      rgba(15, 118, 110, 0.32);
+  --chip-shadow:      var(--shadow-sm);
+  --bubble-shadow:    var(--shadow-md);
+  --menu-bg:          var(--bg-card);
+  --menu-border:      var(--border-color);
+  --menu-shadow:      var(--shadow-lg);
+  --field-bg:         var(--bg-primary);
+  --field-bg-focus:   var(--bg-card);
+  --field-border:     var(--border-color);
+  --kbd-bg:           var(--bg-tertiary);
+  --kbd-border:       var(--border-color);
+  --surface-hover:    var(--bg-hover);
+  --soft-bg:          var(--bg-card);
+  --soft-border:      var(--border-color);
+  --time-opacity:     1;
+  --studio-text:      #6d28d9;
+  --studio-icon:      #7c3aed;
+  --kb-on-hover-text: var(--accent-bright);
+  --table-bg:         var(--bg-card);
+  --table-head-bg:    var(--bg-tertiary);
+  --table-row-hover:  var(--bg-hover);
+  --code-inline-bg:   rgba(0, 0, 0, 0.06);
+  --code-inline-text: #9a3412;
+  /* dashboard widgets (System Status, Live Market Indicators) */
+  --widget-bg:           var(--bg-card);
+  --widget-card-bg:      var(--bg-card);
+  --widget-backdrop:     none;
+  --widget-border:       var(--border-color);
+  --widget-border-hover: rgba(0, 0, 0, 0.18);
+  --widget-soft-bg:      var(--bg-tertiary);
+  --widget-soft-bg-hover: var(--bg-active);
+  --widget-soft-border:  var(--border-color);
+  --widget-line:         var(--border-subtle);
+  --status-ink:          55%;
+  --error-text:          #b91c1c;
+  --price-up:            #15803d;
+  --price-down:          #b91c1c;
+  --gold-ink:            #8a6d0b;
+  --gold-text:           #7a5f05;
+
+  --bg-pattern:      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22 viewBox=%220 0 300 300%22%3E%3Cg transform=%22translate(78.7 162.0) rotate(-9) scale(1.11)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(184.2 31.8) rotate(-34) scale(1.19)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(84.5 77.7) rotate(35) scale(1.06)%22%3E%3Cpath d=%22M0,-8 L2.4,-2.5 8,-2.5 3.5,1.2 5.2,7 0,3.6 -5.2,7 -3.5,1.2 -8,-2.5 -2.4,-2.5Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(241.5 143.6) rotate(10) scale(0.95)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Crect x=%22-9%22 y=%22-6%22 width=%2218%22 height=%2212%22 rx=%222%22/%3E%3Cpath d=%22M-9,-5 L0,1 L9,-5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(186.7 250.1) rotate(2) scale(1.16)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%221.8%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(220.2 174.8) rotate(-14) scale(0.91)%22%3E%3Cpath d=%22M3,-8 A8,8 0 1,0 3,8 A6,6 0 1,1 3,-8Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(121.4 231.8) rotate(-4) scale(1.23)%22%3E%3Cpath d=%22M-9,4 a4,4 0 0,1 1,-8 a6,6 0 0,1 11,-1 a4.5,4.5 0 0,1 6,9Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(253.1 40.5) rotate(-25) scale(0.98)%22%3E%3Cpath d=%22M-9,-6 h18 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 h-10 l-5,4 v-4 h-3 a2,2 0 0 1 -2,-2 v-8 a2,2 0 0 1 2,-2Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(276.6 132.6) rotate(9) scale(1.01)%22%3E%3Cpath d=%22M-9,1 L9,-7 L3,8 L0,2 Z M0,2 L9,-7%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(152.0 119.0) rotate(-10) scale(1.10)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22%3E%3Ccircle cx=%220%22 cy=%22-4%22 r=%225%22/%3E%3Ccircle cx=%22-4.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Ccircle cx=%224.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Cellipse cx=%220%22 cy=%226%22 rx=%226%22 ry=%225%22/%3E%3Cpath d=%22M-1.5,-4.5h0M1.5,-4.5h0%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(246.9 283.5) rotate(12) scale(0.96)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(208.2 71.4) rotate(23) scale(1.10)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(91.5 31.3) rotate(25) scale(1.25)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(38.1 231.8) rotate(-6) scale(0.95)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(151.5 285.6) rotate(-13) scale(0.93)%22%3E%3Cpath d=%22M0,-8 L2.4,-2.5 8,-2.5 3.5,1.2 5.2,7 0,3.6 -5.2,7 -3.5,1.2 -8,-2.5 -2.4,-2.5Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(67.7 125.0) rotate(8) scale(0.95)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Crect x=%22-9%22 y=%22-6%22 width=%2218%22 height=%2212%22 rx=%222%22/%3E%3Cpath d=%22M-9,-5 L0,1 L9,-5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(99.4 274.8) rotate(28) scale(1.03)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%221.8%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(139.2 155.5) rotate(10) scale(1.11)%22%3E%3Cpath d=%22M3,-8 A8,8 0 1,0 3,8 A6,6 0 1,1 3,-8Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(166.1 182.7) rotate(31) scale(1.08)%22%3E%3Cpath d=%22M-9,4 a4,4 0 0,1 1,-8 a6,6 0 0,1 11,-1 a4.5,4.5 0 0,1 6,9Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(19.5 181.5) rotate(9) scale(0.92)%22%3E%3Cpath d=%22M-9,-6 h18 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 h-10 l-5,4 v-4 h-3 a2,2 0 0 1 -2,-2 v-8 a2,2 0 0 1 2,-2Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(184.6 140.8) rotate(13) scale(1.02)%22%3E%3Cpath d=%22M-9,1 L9,-7 L3,8 L0,2 Z M0,2 L9,-7%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(206.3 214.7) rotate(-33) scale(0.92)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.5%22%3E%3Ccircle cx=%220%22 cy=%22-4%22 r=%225%22/%3E%3Ccircle cx=%22-4.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Ccircle cx=%224.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Cellipse cx=%220%22 cy=%226%22 rx=%226%22 ry=%225%22/%3E%3Cpath d=%22M-1.5,-4.5h0M1.5,-4.5h0%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(113.0 99.0) rotate(-9) scale(1.11)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(224.1 21.3) rotate(5) scale(1.16)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(105.6 190.9) rotate(27) scale(1.06)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(158.1 65.9) rotate(21) scale(1.19)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(120,96,70,0.22)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E");
+  --bg-pattern-size: 300px 300px;
+}
+
+/* ── Doodle Night (dark chat doodles) ── */
+[data-theme="doodle-night"] {
+  --bg-primary:    #0b141a;
+  --bg-secondary:  #111b21;
+  --bg-tertiary:   #17232b;
+  --bg-card:       #1f2c33;
+  --bg-hover:      rgba(255,255,255,0.06);
+  --bg-active:     #14b8a633;
+
+  --glass-bg:      #1f2c33;
+  --glass-border:  rgba(134,150,160,0.18);
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
+
+  --border-color:  rgba(134,150,160,0.18);
+  --border-subtle: rgba(255,255,255,0.05);
+
+  --text-primary:  #e9edef;
+  --text-secondary:#aebac1;
+  --text-muted:    #8696a0;
+  --text-accent:   #2dd4bf;
+
+  --accent:        #14b8a6;
+  --accent-bright: #2dd4bf;
+  --accent-hover:  #0f766e;
+  --accent-glow:   #14b8a655;
+
+  --grad-accent:   linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
+  --grad-card:     linear-gradient(145deg, #1f2c33 0%, #111b21 100%);
+  --grad-glow:     none;
+
+  --shadow-accent: 0 0 28px #14b8a655;
+
+  --sidebar-bg:    rgba(17, 27, 33, 0.92);
+
+  --bg-pattern:      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22 viewBox=%220 0 300 300%22%3E%3Cg transform=%22translate(183.4 215.8) rotate(21) scale(1.23)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(215.3 264.9) rotate(-33) scale(1.06)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(270.6 190.5) rotate(28) scale(0.94)%22%3E%3Cpath d=%22M0,-8 L2.4,-2.5 8,-2.5 3.5,1.2 5.2,7 0,3.6 -5.2,7 -3.5,1.2 -8,-2.5 -2.4,-2.5Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(141.6 81.1) rotate(3) scale(1.10)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Crect x=%22-9%22 y=%22-6%22 width=%2218%22 height=%2212%22 rx=%222%22/%3E%3Cpath d=%22M-9,-5 L0,1 L9,-5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(17.6 73.0) rotate(-15) scale(1.22)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%221.8%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(222.3 57.4) rotate(21) scale(0.95)%22%3E%3Cpath d=%22M3,-8 A8,8 0 1,0 3,8 A6,6 0 1,1 3,-8Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(181.9 48.5) rotate(-35) scale(1.20)%22%3E%3Cpath d=%22M-9,4 a4,4 0 0,1 1,-8 a6,6 0 0,1 11,-1 a4.5,4.5 0 0,1 6,9Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(71.0 72.6) rotate(34) scale(1.21)%22%3E%3Cpath d=%22M-9,-6 h18 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 h-10 l-5,4 v-4 h-3 a2,2 0 0 1 -2,-2 v-8 a2,2 0 0 1 2,-2Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(92.7 275.5) rotate(3) scale(1.14)%22%3E%3Cpath d=%22M-9,1 L9,-7 L3,8 L0,2 Z M0,2 L9,-7%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(257.1 95.3) rotate(-10) scale(0.96)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22%3E%3Ccircle cx=%220%22 cy=%22-4%22 r=%225%22/%3E%3Ccircle cx=%22-4.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Ccircle cx=%224.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Cellipse cx=%220%22 cy=%226%22 rx=%226%22 ry=%225%22/%3E%3Cpath d=%22M-1.5,-4.5h0M1.5,-4.5h0%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(53.6 31.7) rotate(-14) scale(1.11)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(14.9 198.4) rotate(-11) scale(1.01)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(236.6 144.8) rotate(-13) scale(1.07)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(279.2 20.2) rotate(17) scale(1.20)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(113.6 171.4) rotate(-34) scale(0.92)%22%3E%3Cpath d=%22M0,-8 L2.4,-2.5 8,-2.5 3.5,1.2 5.2,7 0,3.6 -5.2,7 -3.5,1.2 -8,-2.5 -2.4,-2.5Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(67.5 219.6) rotate(30) scale(1.23)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Crect x=%22-9%22 y=%22-6%22 width=%2218%22 height=%2212%22 rx=%222%22/%3E%3Cpath d=%22M-9,-5 L0,1 L9,-5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(107.7 110.5) rotate(2) scale(1.17)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5%22 rx=%222.6%22 ry=%224.2%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%221.8%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(24.0 271.3) rotate(-29) scale(1.02)%22%3E%3Cpath d=%22M3,-8 A8,8 0 1,0 3,8 A6,6 0 1,1 3,-8Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(180.1 263.7) rotate(-11) scale(1.22)%22%3E%3Cpath d=%22M-9,4 a4,4 0 0,1 1,-8 a6,6 0 0,1 11,-1 a4.5,4.5 0 0,1 6,9Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(137.9 128.7) rotate(-31) scale(1.22)%22%3E%3Cpath d=%22M-9,-6 h18 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 h-10 l-5,4 v-4 h-3 a2,2 0 0 1 -2,-2 v-8 a2,2 0 0 1 2,-2Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(22.9 148.2) rotate(24) scale(0.95)%22%3E%3Cpath d=%22M-9,1 L9,-7 L3,8 L0,2 Z M0,2 L9,-7%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(285.8 245.8) rotate(33) scale(1.06)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.5%22%3E%3Ccircle cx=%220%22 cy=%22-4%22 r=%225%22/%3E%3Ccircle cx=%22-4.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Ccircle cx=%224.5%22 cy=%22-8.5%22 r=%222%22/%3E%3Cellipse cx=%220%22 cy=%226%22 rx=%226%22 ry=%225%22/%3E%3Cpath d=%22M-1.5,-4.5h0M1.5,-4.5h0%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(146.8 212.4) rotate(-1) scale(1.00)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(112.3 227.8) rotate(19) scale(1.14)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3Cg transform=%22translate(90.4 146.1) rotate(19) scale(1.14)%22%3E%3Cg fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%220%22 cy=%22-9%22 r=%225%22/%3E%3Ccircle cx=%22-6.5%22 cy=%22-11%22 r=%222%22/%3E%3Ccircle cx=%226.5%22 cy=%22-11%22 r=%222%22/%3E%3Cpath d=%22M-2,-9.5h0M2,-9.5h0M-1.6,-7 q1.6,1.4 3.2,0%22/%3E%3Cpath d=%22M0,-4 L-7,9 H7 Z%22/%3E%3Cpath d=%22M-3,-1 L-9,3M3,-1 L9,3M-3,9 v5M3,9 v5%22/%3E%3C/g%3E%3C/g%3E%3Cg transform=%22translate(190.7 171.9) rotate(-34) scale(1.09)%22%3E%3Cpath d=%22M0,6 C-9,-1 -6,-9 0,-4 C6,-9 9,-1 0,6Z%22 fill=%22none%22 stroke=%22rgba(170,190,200,0.10)%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E");
+  --bg-pattern-size: 300px 300px;
+}
+
+/* ── Flower Meadow (light, small flowers) ── */
+[data-theme="flowers"] {
+  --bg-primary:    #fdf2f6;
+  --bg-secondary:  #fff7fa;
+  --bg-tertiary:   #fbe4ec;
+  --bg-card:       #ffffff;
+  --bg-hover:      rgba(0,0,0,0.05);
+  --bg-active:     #db277722;
+
+  --glass-bg:      #ffffff;
+  --glass-border:  rgba(219,39,119,0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.6);
+
+  --border-color:  rgba(219,39,119,0.16);
+  --border-subtle: rgba(0,0,0,0.06);
+
+  --text-primary:  #3b1d2a;
+  --text-secondary:#6b3a50;
+  --text-muted:    #7f4862;  /* #a07188 was 2.5-4:1 on the light surfaces; WCAG AA needs 4.5 */
+  --text-accent:   #db2777;
+
+  --accent:        #db2777;
+  --accent-bright: #9d174d;  /* #ec4899: active items and card labels were below 4.5:1 */
+  --accent-hover:  #be185d;
+  --accent-glow:   #db277733;
+
+  --grad-accent:   linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
+  --grad-card:     linear-gradient(145deg, #ffffff 0%, #fbe4ec 100%);
+  --grad-glow:     none;
+
+  --shadow-sm:     0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:     0 4px 16px rgba(0,0,0,0.12);
+  --shadow-lg:     0 8px 28px rgba(0,0,0,0.14);
+  --shadow-accent: 0 0 24px #db277733;
+
+  --sidebar-bg:    #ffffff;
+
+  /* opaque light surfaces, see the Daylight theme above */
+  --sidebar-backdrop: none;
+  --sidebar-shadow:   2px 0 16px rgba(0, 0, 0, 0.06);
+  --input-bg:         var(--bg-card);
+  --input-backdrop:   none;
+  --chip-bg:          var(--bg-card);
+  --chip-border:      rgba(219, 39, 119, 0.30);
+  --chip-shadow:      var(--shadow-sm);
+  --bubble-shadow:    var(--shadow-md);
+  --menu-bg:          var(--bg-card);
+  --menu-border:      var(--border-color);
+  --menu-shadow:      var(--shadow-lg);
+  --field-bg:         var(--bg-primary);
+  --field-bg-focus:   var(--bg-card);
+  --field-border:     var(--border-color);
+  --kbd-bg:           var(--bg-tertiary);
+  --kbd-border:       var(--border-color);
+  --surface-hover:    var(--bg-hover);
+  --soft-bg:          var(--bg-card);
+  --soft-border:      var(--border-color);
+  --time-opacity:     1;
+  --studio-text:      #6d28d9;
+  --studio-icon:      #7c3aed;
+  --kb-on-hover-text: var(--accent-bright);
+  --table-bg:         var(--bg-card);
+  --table-head-bg:    var(--bg-tertiary);
+  --table-row-hover:  var(--bg-hover);
+  --code-inline-bg:   rgba(0, 0, 0, 0.06);
+  --code-inline-text: #9a3412;
+  /* dashboard widgets (System Status, Live Market Indicators) */
+  --widget-bg:           var(--bg-card);
+  --widget-card-bg:      var(--bg-card);
+  --widget-backdrop:     none;
+  --widget-border:       var(--border-color);
+  --widget-border-hover: rgba(0, 0, 0, 0.18);
+  --widget-soft-bg:      var(--bg-tertiary);
+  --widget-soft-bg-hover: var(--bg-active);
+  --widget-soft-border:  var(--border-color);
+  --widget-line:         var(--border-subtle);
+  --status-ink:          55%;
+  --error-text:          #b91c1c;
+  --price-up:            #15803d;
+  --price-down:          #b91c1c;
+  --gold-ink:            #8a6d0b;
+  --gold-text:           #7a5f05;
+
+  --bg-pattern:      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22 viewBox=%220 0 240 240%22%3E%3Cg transform=%22translate(81.2 43.2) rotate(39) scale(0.73)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(22.8 121.6) rotate(30) scale(0.74)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(131.2 23.0) rotate(16) scale(0.76)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(218.5 137.0) rotate(16) scale(0.72)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(129.0 135.6) rotate(13) scale(1.07)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(150.6 91.9) rotate(41) scale(1.02)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(181.0 112.4) rotate(18) scale(0.86)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(181.6 28.0) rotate(63) scale(0.94)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(73.3 225.6) rotate(12) scale(0.93)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(215.3 102.8) rotate(41) scale(1.04)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(79.0 163.0) rotate(57) scale(0.92)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(30.6 69.4) rotate(51) scale(0.73)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(228.5 190.8) rotate(64) scale(1.02)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(46.6 98.4) rotate(59) scale(1.10)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(220.7 43.2) rotate(47) scale(0.77)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(199.0 219.0) rotate(63) scale(0.91)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(97.6 96.7) rotate(4) scale(0.99)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fda4af%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(10.1 43.3) rotate(44) scale(1.13)%22 opacity=%220.75%22%3E%3Cpath d=%22M0,6 q6,4 10,12 q-8,-1 -10,-12Z%22 fill=%22%2386efac%22 opacity=%220.7%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23f9a8d4%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(149.6 220.2) rotate(9) scale(0.86)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(68.2 192.3) rotate(15) scale(0.93)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fbcfe8%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(30.0 196.0) rotate(12) scale(0.87)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23fdba74%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Cg transform=%22translate(127.2 181.4) rotate(44) scale(0.99)%22 opacity=%220.75%22%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(0)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(72)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(144)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(216)%22/%3E%3Cellipse cx=%220%22 cy=%22-5.5%22 rx=%223.2%22 ry=%225%22 fill=%22%23c4b5fd%22 transform=%22rotate(288)%22/%3E%3Ccircle r=%222.4%22 fill=%22%23fcd34d%22/%3E%3C/g%3E%3Ccircle cx=%22182%22 cy=%2247%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%2257%22 cy=%2296%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22193%22 cy=%2248%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22118%22 cy=%22175%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22238%22 cy=%22190%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22113%22 cy=%2246%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22145%22 cy=%2283%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22194%22 cy=%22174%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%2284%22 cy=%22234%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%2219%22 cy=%2225%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22113%22 cy=%2281%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22116%22 cy=%22236%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22146%22 cy=%220%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22218%22 cy=%2283%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22154%22 cy=%22200%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%2229%22 cy=%2293%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22171%22 cy=%2248%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22213%22 cy=%22104%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22153%22 cy=%2221%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22227%22 cy=%22173%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22111%22 cy=%22178%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%2220%22 cy=%2238%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22238%22 cy=%227%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22142%22 cy=%22112%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22157%22 cy=%22147%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3Ccircle cx=%22143%22 cy=%22114%22 r=%221.1%22 fill=%22%23f9a8d4%22 opacity=%220.5%22/%3E%3C/svg%3E");
+  --bg-pattern-size: 240px 240px;
+}
+
+/* ── Matrix Code (green code rain) ── */
+[data-theme="matrix"] {
+  --bg-primary:    #000a03;
+  --bg-secondary:  #010f06;
+  --bg-tertiary:   #03160a;
+  --bg-card:       rgba(2, 20, 9, 0.94);
+  --bg-hover:      rgba(255,255,255,0.06);
+  --bg-active:     #16a34a33;
+
+  --glass-bg:      rgba(2, 20, 9, 0.94);
+  --glass-border:  rgba(34,197,94,0.22);
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
+
+  --border-color:  rgba(34,197,94,0.22);
+  --border-subtle: rgba(255,255,255,0.05);
+
+  --text-primary:  #dcfce7;
+  --text-secondary:#86efac;
+  --text-muted:    #4ade80;
+  --text-accent:   #22c55e;
+
+  --accent:        #16a34a;
+  --accent-bright: #22c55e;
+  --accent-hover:  #15803d;
+  --accent-glow:   #16a34a55;
+
+  --grad-accent:   linear-gradient(135deg, #16a34a 0%, #4ade80 100%);
+  --grad-card:     linear-gradient(145deg, rgba(2, 20, 9, 0.94) 0%, #010f06 100%);
+  --grad-glow:     none;
+
+  --shadow-accent: 0 0 28px #16a34a55;
+  --font-main:     ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, var(--font-script), monospace;
+
+  --sidebar-bg:    rgba(0, 12, 4, 0.92);
+
+  --bg-pattern:      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22 viewBox=%220 0 240 240%22%3E%3Ctext x=%228%22 y=%224%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.20%22%3E%CE%9E%3C/text%3E%3Ctext x=%228%22 y=%2220%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.24%22%3E8%3C/text%3E%3Ctext x=%228%22 y=%2236%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.28%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%228%22 y=%2252%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.32%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%228%22 y=%2268%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.36%22%3E%EF%BD%B3%3C/text%3E%3Ctext x=%228%22 y=%2284%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.40%22%3E%CE%9E%3C/text%3E%3Ctext x=%228%22 y=%22100%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.43%22%3E%EF%BD%B5%3C/text%3E%3Ctext x=%228%22 y=%22116%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.47%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%228%22 y=%22132%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.51%22%3E%E3%82%BF%3C/text%3E%3Ctext x=%228%22 y=%22148%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.55%22%3E9%3C/text%3E%3Ctext x=%228%22 y=%22164%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.59%22%3E%EF%BD%B3%3C/text%3E%3Ctext x=%228%22 y=%22180%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E%EF%BD%B2%3C/text%3E%3Ctext x=%2223%22 y=%2239%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%2223%22 y=%2255%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.19%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%2223%22 y=%2271%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.26%22%3E%E3%83%A4%3C/text%3E%3Ctext x=%2223%22 y=%2287%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.33%22%3E%E3%82%B5%3C/text%3E%3Ctext x=%2223%22 y=%22103%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.40%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%2223%22 y=%22119%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.46%22%3E%EF%BD%B4%3C/text%3E%3Ctext x=%2223%22 y=%22135%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.53%22%3E9%3C/text%3E%3Ctext x=%2223%22 y=%22151%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E5%3C/text%3E%3Ctext x=%2238%22 y=%2241%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E0%3C/text%3E%3Ctext x=%2238%22 y=%2257%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.16%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%2238%22 y=%2273%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.19%22%3E3%3C/text%3E%3Ctext x=%2238%22 y=%2289%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.23%22%3E7%3C/text%3E%3Ctext x=%2238%22 y=%22105%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.27%22%3E2%3C/text%3E%3Ctext x=%2238%22 y=%22121%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.30%22%3E3%3C/text%3E%3Ctext x=%2238%22 y=%22137%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.34%22%3E%E3%82%BF%3C/text%3E%3Ctext x=%2238%22 y=%22153%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.38%22%3E2%3C/text%3E%3Ctext x=%2238%22 y=%22169%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.41%22%3E0%3C/text%3E%3Ctext x=%2238%22 y=%22185%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.45%22%3EZ%3C/text%3E%3Ctext x=%2238%22 y=%22201%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E%EF%BD%B3%3C/text%3E%3Ctext x=%2238%22 y=%22217%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.52%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%2238%22 y=%22233%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.56%22%3E1%3C/text%3E%3Ctext x=%2238%22 y=%22249%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.60%22%3E1%3C/text%3E%3Ctext x=%2238%22 y=%22265%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%2253%22 y=%22134%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E0%3C/text%3E%3Ctext x=%2253%22 y=%22150%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.16%22%3E8%3C/text%3E%3Ctext x=%2253%22 y=%22166%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.19%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%2253%22 y=%22182%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.23%22%3E%E3%83%A9%3C/text%3E%3Ctext x=%2253%22 y=%22198%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.27%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%2253%22 y=%22214%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.30%22%3E%EF%BD%B5%3C/text%3E%3Ctext x=%2253%22 y=%22230%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.34%22%3EZ%3C/text%3E%3Ctext x=%2253%22 y=%22246%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.38%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%2253%22 y=%22262%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.41%22%3E%EF%BD%B3%3C/text%3E%3Ctext x=%2253%22 y=%22278%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.45%22%3E%E3%83%8F%3C/text%3E%3Ctext x=%2253%22 y=%22294%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E3%3C/text%3E%3Ctext x=%2253%22 y=%22310%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.52%22%3E%E3%83%A4%3C/text%3E%3Ctext x=%2268%22 y=%226%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.15%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%2268%22 y=%2222%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.19%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%2268%22 y=%2238%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.22%22%3E3%3C/text%3E%3Ctext x=%2268%22 y=%2254%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.26%22%3E%E3%83%9E%3C/text%3E%3Ctext x=%2268%22 y=%2270%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.29%22%3E1%3C/text%3E%3Ctext x=%2268%22 y=%2286%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.33%22%3E%EF%BD%B4%3C/text%3E%3Ctext x=%2268%22 y=%22102%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.36%22%3EZ%3C/text%3E%3Ctext x=%2268%22 y=%22118%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.40%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%2268%22 y=%22134%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.43%22%3E5%3C/text%3E%3Ctext x=%2268%22 y=%22150%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.46%22%3E%E3%83%9E%3C/text%3E%3Ctext x=%2268%22 y=%22166%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.50%22%3E%E3%83%A9%3C/text%3E%3Ctext x=%2268%22 y=%22182%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.53%22%3E8%3C/text%3E%3Ctext x=%2268%22 y=%22198%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.57%22%3E%E3%83%8F%3C/text%3E%3Ctext x=%2268%22 y=%22214%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.60%22%3E%EF%BD%B3%3C/text%3E%3Ctext x=%2268%22 y=%22230%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E%E3%83%A4%3C/text%3E%3Ctext x=%2283%22 y=%223%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.56%22%3E8%3C/text%3E%3Ctext x=%2283%22 y=%2219%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.60%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%2283%22 y=%2235%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E0%3C/text%3E%3Ctext x=%22113%22 y=%2211%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E%CE%9E%3C/text%3E%3Ctext x=%22113%22 y=%2227%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E4%3C/text%3E%3Ctext x=%22143%22 y=%22152%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E%EF%BD%B2%3C/text%3E%3Ctext x=%22143%22 y=%22168%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.21%22%3E0%3C/text%3E%3Ctext x=%22143%22 y=%22184%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.30%22%3E5%3C/text%3E%3Ctext x=%22143%22 y=%22200%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.40%22%3E0%3C/text%3E%3Ctext x=%22143%22 y=%22216%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E1%3C/text%3E%3Ctext x=%22143%22 y=%22232%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%22158%22 y=%2215%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E8%3C/text%3E%3Ctext x=%22158%22 y=%2231%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.18%22%3E4%3C/text%3E%3Ctext x=%22158%22 y=%2247%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.24%22%3E%E3%83%9E%3C/text%3E%3Ctext x=%22158%22 y=%2263%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.30%22%3E%E3%83%A9%3C/text%3E%3Ctext x=%22158%22 y=%2279%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.36%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%22158%22 y=%2295%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.43%22%3E%E3%83%A4%3C/text%3E%3Ctext x=%22158%22 y=%22111%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E%E3%83%A9%3C/text%3E%3Ctext x=%22158%22 y=%22127%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.55%22%3E0%3C/text%3E%3Ctext x=%22158%22 y=%22143%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E1%3C/text%3E%3Ctext x=%22173%22 y=%2288%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E%E3%82%B5%3C/text%3E%3Ctext x=%22173%22 y=%22104%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.20%22%3E%E3%83%8F%3C/text%3E%3Ctext x=%22173%22 y=%22120%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.28%22%3E5%3C/text%3E%3Ctext x=%22173%22 y=%22136%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.36%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%22173%22 y=%22152%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.43%22%3E0%3C/text%3E%3Ctext x=%22173%22 y=%22168%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.51%22%3E1%3C/text%3E%3Ctext x=%22173%22 y=%22184%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%22188%22 y=%22103%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E4%3C/text%3E%3Ctext x=%22188%22 y=%22119%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.19%22%3E%EF%BD%B4%3C/text%3E%3Ctext x=%22188%22 y=%22135%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.26%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22188%22 y=%22151%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.33%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%22188%22 y=%22167%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.40%22%3E%EF%BD%B3%3C/text%3E%3Ctext x=%22188%22 y=%22183%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.46%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22188%22 y=%22199%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.53%22%3E7%3C/text%3E%3Ctext x=%22188%22 y=%22215%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E8%3C/text%3E%3Ctext x=%22203%22 y=%2210%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.46%22%3E0%3C/text%3E%3Ctext x=%22203%22 y=%2226%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.50%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%22203%22 y=%2242%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.53%22%3E0%3C/text%3E%3Ctext x=%22203%22 y=%2258%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.57%22%3E1%3C/text%3E%3Ctext x=%22203%22 y=%2274%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.60%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22203%22 y=%2290%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E0%3C/text%3E%3Ctext x=%22218%22 y=%2215%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.38%22%3E%E3%83%A4%3C/text%3E%3Ctext x=%22218%22 y=%2231%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.41%22%3E0%3C/text%3E%3Ctext x=%22218%22 y=%2247%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.45%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22218%22 y=%2263%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E%E3%82%BF%3C/text%3E%3Ctext x=%22218%22 y=%2279%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.52%22%3E0%3C/text%3E%3Ctext x=%22218%22 y=%2295%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.56%22%3E%CE%9E%3C/text%3E%3Ctext x=%22218%22 y=%22111%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.60%22%3E2%3C/text%3E%3Ctext x=%22218%22 y=%22127%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E3%3C/text%3E%3Ctext x=%22233%22 y=%2219%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.12%22%3E%E3%82%B5%3C/text%3E%3Ctext x=%22233%22 y=%2235%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.21%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22233%22 y=%2251%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.30%22%3E%EF%BD%B1%3C/text%3E%3Ctext x=%22233%22 y=%2267%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.40%22%3E%E3%83%9E%3C/text%3E%3Ctext x=%22233%22 y=%2283%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%2322c55e%22 opacity=%220.49%22%3E0%3C/text%3E%3Ctext x=%22233%22 y=%2299%22 font-family=%22monospace%22 font-size=%2213%22 fill=%22%23c8ffd8%22 opacity=%220.90%22%3E8%3C/text%3E%3C/svg%3E");
+  --bg-pattern-size: 240px 240px;
+}
+
+/* ── Starry Night (stars and a quiet sky) ── */
+[data-theme="stars"] {
+  --bg-primary:    #0a0f24;
+  --bg-secondary:  #0e1430;
+  --bg-tertiary:   #131a3b;
+  --bg-card:       #161e44;
+  --bg-hover:      rgba(255,255,255,0.06);
+  --bg-active:     #f59e0b33;
+
+  --glass-bg:      #161e44;
+  --glass-border:  rgba(199,210,254,0.16);
+  --glass-highlight: inset 0 1px 0 rgba(255,255,255,0.08);
+
+  --border-color:  rgba(199,210,254,0.16);
+  --border-subtle: rgba(255,255,255,0.05);
+
+  --text-primary:  #eef2ff;
+  --text-secondary:#c7d2fe;
+  --text-muted:    #8b93c7;
+  --text-accent:   #fbbf24;
+
+  --accent:        #f59e0b;
+  --accent-bright: #fbbf24;
+  --accent-hover:  #d97706;
+  --accent-glow:   #f59e0b55;
+
+  --grad-accent:   linear-gradient(135deg, #6366f1 0%, #f59e0b 100%);
+  --grad-card:     linear-gradient(145deg, #161e44 0%, #0e1430 100%);
+  --grad-glow:     none;
+
+  --shadow-accent: 0 0 28px #f59e0b55;
+
+  --sidebar-bg:    rgba(12, 17, 42, 0.88);
+
+  --bg-pattern:      url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22260%22 viewBox=%220 0 260 260%22%3E%3Ccircle cx=%2267.3%22 cy=%22178.2%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.67%22/%3E%3Ccircle cx=%22173.2%22 cy=%22226.0%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.33%22/%3E%3Ccircle cx=%22138.1%22 cy=%2255.6%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.27%22/%3E%3Ccircle cx=%2232.8%22 cy=%22177.9%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.90%22/%3E%3Ccircle cx=%22216.9%22 cy=%2222.1%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.79%22/%3E%3Ccircle cx=%22193.6%22 cy=%22246.8%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.48%22/%3E%3Ccircle cx=%2260.8%22 cy=%22233.5%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.69%22/%3E%3Ccircle cx=%22231.0%22 cy=%22166.0%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.47%22/%3E%3Ccircle cx=%22154.6%22 cy=%22164.8%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.70%22/%3E%3Ccircle cx=%22144.1%22 cy=%22194.6%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.54%22/%3E%3Ccircle cx=%22189.5%22 cy=%22139.4%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.38%22/%3E%3Ccircle cx=%22135.9%22 cy=%2265.9%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.42%22/%3E%3Ccircle cx=%2272.8%22 cy=%22231.2%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.61%22/%3E%3Ccircle cx=%22147.0%22 cy=%22230.5%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.34%22/%3E%3Ccircle cx=%22111.9%22 cy=%22163.6%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.50%22/%3E%3Ccircle cx=%22186.9%22 cy=%22242.6%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.40%22/%3E%3Ccircle cx=%22129.5%22 cy=%22181.5%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.67%22/%3E%3Ccircle cx=%2241.5%22 cy=%22107.5%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.83%22/%3E%3Ccircle cx=%22208.8%22 cy=%2252.8%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.59%22/%3E%3Ccircle cx=%22170.8%22 cy=%22234.4%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.72%22/%3E%3Ccircle cx=%2255.0%22 cy=%22160.5%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.48%22/%3E%3Ccircle cx=%22189.2%22 cy=%2288.7%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.38%22/%3E%3Ccircle cx=%22204.7%22 cy=%22144.4%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.36%22/%3E%3Ccircle cx=%22111.6%22 cy=%22154.7%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.88%22/%3E%3Ccircle cx=%22214.6%22 cy=%22167.7%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.33%22/%3E%3Ccircle cx=%2280.8%22 cy=%22106.1%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.62%22/%3E%3Ccircle cx=%22181.7%22 cy=%22244.0%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.80%22/%3E%3Ccircle cx=%229.3%22 cy=%2283.1%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.57%22/%3E%3Ccircle cx=%22252.1%22 cy=%22134.3%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.39%22/%3E%3Ccircle cx=%2253.9%22 cy=%22207.7%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.58%22/%3E%3Ccircle cx=%22236.7%22 cy=%22192.0%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.53%22/%3E%3Ccircle cx=%22214.3%22 cy=%2255.9%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.63%22/%3E%3Ccircle cx=%2292.4%22 cy=%2263.5%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.53%22/%3E%3Ccircle cx=%22166.6%22 cy=%22110.6%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.51%22/%3E%3Ccircle cx=%2222.6%22 cy=%22197.1%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.67%22/%3E%3Ccircle cx=%2279.7%22 cy=%22116.9%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.47%22/%3E%3Ccircle cx=%2275.3%22 cy=%22113.1%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.35%22/%3E%3Ccircle cx=%2213.7%22 cy=%2295.8%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.39%22/%3E%3Ccircle cx=%2278.9%22 cy=%22101.0%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.48%22/%3E%3Ccircle cx=%2225.9%22 cy=%22127.6%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.28%22/%3E%3Ccircle cx=%22139.1%22 cy=%2233.6%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.46%22/%3E%3Ccircle cx=%22232.2%22 cy=%22141.8%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.84%22/%3E%3Ccircle cx=%22232.6%22 cy=%22237.2%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.31%22/%3E%3Ccircle cx=%22242.3%22 cy=%2218.3%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.77%22/%3E%3Ccircle cx=%2255.6%22 cy=%22186.8%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.59%22/%3E%3Ccircle cx=%22239.3%22 cy=%22114.5%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.65%22/%3E%3Ccircle cx=%22218.3%22 cy=%22233.4%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.65%22/%3E%3Ccircle cx=%22245.1%22 cy=%22197.6%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.60%22/%3E%3Ccircle cx=%2277.9%22 cy=%22250.1%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.42%22/%3E%3Ccircle cx=%2296.9%22 cy=%22242.2%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.72%22/%3E%3Ccircle cx=%2227.9%22 cy=%22186.2%22 r=%220.6%22 fill=%22%23ffffff%22 opacity=%220.90%22/%3E%3Ccircle cx=%22210.4%22 cy=%22110.3%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.85%22/%3E%3Ccircle cx=%2210.6%22 cy=%2224.6%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.90%22/%3E%3Ccircle cx=%22122.5%22 cy=%2269.6%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.54%22/%3E%3Ccircle cx=%221.0%22 cy=%227.6%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.43%22/%3E%3Ccircle cx=%2258.9%22 cy=%22258.0%22 r=%221.0%22 fill=%22%23ffffff%22 opacity=%220.52%22/%3E%3Ccircle cx=%22258.2%22 cy=%22198.1%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.52%22/%3E%3Ccircle cx=%2240.3%22 cy=%22150.3%22 r=%221.3%22 fill=%22%23ffffff%22 opacity=%220.38%22/%3E%3Ccircle cx=%2297.6%22 cy=%22123.8%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.27%22/%3E%3Ccircle cx=%22235.5%22 cy=%22125.3%22 r=%220.8%22 fill=%22%23ffffff%22 opacity=%220.33%22/%3E%3Cpath transform=%22translate(21 49)%22 d=%22M0,-5 L1,-1 5,0 1,1 0,5 -1,1 -5,0 -1,-1Z%22 fill=%22%23fde68a%22 opacity=%220.8%22/%3E%3Cpath transform=%22translate(38 219)%22 d=%22M0,-5 L1,-1 5,0 1,1 0,5 -1,1 -5,0 -1,-1Z%22 fill=%22%23fde68a%22 opacity=%220.8%22/%3E%3Cpath transform=%22translate(146 179)%22 d=%22M0,-5 L1,-1 5,0 1,1 0,5 -1,1 -5,0 -1,-1Z%22 fill=%22%23fde68a%22 opacity=%220.8%22/%3E%3Cpath transform=%22translate(32 175)%22 d=%22M0,-5 L1,-1 5,0 1,1 0,5 -1,1 -5,0 -1,-1Z%22 fill=%22%23fde68a%22 opacity=%220.8%22/%3E%3C/svg%3E");
+  --bg-pattern-size: 260px 260px;
+}
+
+/* =========================================================
+   Reset & Base
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; }
+
+body {
+  background-color: var(--bg-primary);
+  background-image: var(--grad-glow);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+a { color: var(--accent-bright); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+button { font-family: var(--font-main); }
+
+/* =========================================================
+   Custom Scrollbar
+   ========================================================= */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(128,128,128,0.35); }
+
+/* =========================================================
+   Shared Utility Classes
+   ========================================================= */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--grad-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  box-shadow: var(--shadow-sm), 0 0 0 0 var(--accent-glow);
+  white-space: nowrap;
+}
+.btn-primary:hover {
+  box-shadow: var(--shadow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  filter: brightness(1.1);
+}
+
+.btn-secondary {
+  /* same shape as .btn-primary; without it the button looked like a plain system button */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  white-space: nowrap;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.btn-secondary:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-bright);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: rgba(239,68,68,0.15);
+  color: var(--danger);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+.btn-danger:hover {
+  background: rgba(239,68,68,0.25);
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+}
+
+.input-field {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-family: var(--font-main);
+  transition: var(--transition-fast);
+  outline: none;
+}
+.input-field::placeholder { color: var(--text-muted); }
+.input-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.badge:disabled { opacity: 0.55; cursor: not-allowed !important; }
+.badge-accent {
+  background: var(--bg-active);
+  color: var(--accent-bright);
+  border: 1px solid rgba(140, 20, 252, 0.25);
+}
+.badge-success {
+  background: rgba(34,197,94,0.1);
+  color: var(--success);
+  border: 1px solid rgba(34,197,94,0.2);
+}
+.badge-warning {
+  background: rgba(245,158,11,0.1);
+  color: var(--warning);
+  border: 1px solid rgba(245,158,11,0.2);
+}
+
+/* =========================================================
+   Rich Code Blocks & Markdown Tables (Syntax Highlighting)
+   ========================================================= */
+
+.code-block-wrapper {
+  margin: 14px 0;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0d1117;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.code-block-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: #161b22;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+}
+
+.code-block-lang {
+  color: #8b949e;
+  text-transform: lowercase;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.code-block-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #c9d1d9;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copy-code-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.copy-code-btn.copied {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.run-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.run-code-btn:hover {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.6);
+  transform: translateY(-1px);
+}
+
+.run-code-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Code Output Box */
+.code-output-box {
+  margin: 0;
+  white-space: normal; /* the code block keeps every space; without this the markup's line breaks show as empty lines */
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #090d13;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  animation: fadeInOutput 0.25s ease-out;
+}
+
+@keyframes fadeInOutput {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.code-output-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 0.74rem;
+  color: #8b949e;
+}
+
+.code-output-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.code-output-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.output-error .code-output-indicator {
+  background: #ef4444;
+}
+
+.code-output-close {
+  background: transparent;
+  border: none;
+  color: #8b949e;
+  cursor: pointer;
+  padding: 2px 5px;
+  font-size: 0.8rem;
+  border-radius: 3px;
+  transition: color 0.15s;
+}
+
+.code-output-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.code-output-body {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: #d1d5db;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow-y: auto;
+  line-height: calc(1.5 * var(--lh-scale, 1));
+}
+
+.output-error .code-output-body {
+  color: #fca5a5;
+}
+
+.code-block-wrapper pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: calc(1.55 * var(--lh-scale, 1));
+  background: transparent !important;
+}
+
+.code-block-wrapper code.hljs {
+  padding: 0;
+  background: transparent !important;
+  color: #e6edf3;
+}
+
+/* Inline code tags */
+:not(pre) > code {
+  background: var(--code-inline-bg, rgba(255, 255, 255, 0.08));
+  color: var(--code-inline-text, #f0883e);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.88em;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Markdown Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 0.92rem;
+  background: var(--table-bg, rgba(15, 20, 30, 0.6));
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+table th, table td {
+  padding: 10px 14px;
+  text-align: start;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+table th {
+  background: var(--table-head-bg, rgba(255, 255, 255, 0.05));
+  font-weight: 600;
+  color: var(--text-primary);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+}
+
+table tr:last-child td {
+  border-bottom: none;
+}
+
+table tr:hover td {
+  background: var(--table-row-hover, rgba(255, 255, 255, 0.03));
+}
+
+/* ── Scripts and right-to-left (ar, fa) ───────────────────────────────────────────────────────────────────────────
+   Fonts: the system fonts of Windows, nothing bundled. Segoe UI has Arabic and Persian; Chinese uses Microsoft YaHei,
+   Japanese Yu Gothic UI (Meiryo on older Windows). Inter stays first, so Latin words look the same in every language. */
+:root { --font-script: system-ui; }
+:root:lang(ar), :root:lang(fa) { --font-script: 'Segoe UI', 'Segoe UI Variable Text', Tahoma, 'Noto Sans Arabic', Vazirmatn, system-ui; }
+:root:lang(zh) { --font-script: 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', system-ui; }
+:root:lang(ja) { --font-script: 'Yu Gothic UI', 'Meiryo UI', Meiryo, 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', system-ui; }
+/* Arabic letters need a little more room above and below than Latin ones */
+:root:lang(ar), :root:lang(fa) { --lh-scale: 1.1; } /* 10% more line spacing for Persian and Arabic (owner, 29 Nov 2026) */
+:root:lang(ar) body, :root:lang(fa) body { line-height: calc(1.6 * var(--lh-scale, 1)); }
+
+/* answer-direction:start (scripts/make-direction-check.mjs copies the rules down to answer-direction:end into the page to check by eye) */
+/* Every block of an answer has its own direction: utils/answerBidi.js sets dir on each paragraph, heading, list item,
+   table cell and block quote, on lists and on tables. A block without dir (other texts with this class) takes the
+   direction of its own first letters. */
+.bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) { unicode-bidi: plaintext; text-align: start; }
+.bidi-text :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table)[dir] { unicode-bidi: isolate; }
+/* every cell of a table starts at the side of the table, also a cell that reads the other way (a column of the
+   Markdown table that is centred or right-aligned keeps that: it is set on the cell itself) */
+.bidi-text table[dir="rtl"] :is(td, th) { text-align: right; }
+.bidi-text table[dir="ltr"] :is(td, th) { text-align: left; }
+/* a list item that reads the other way than its list keeps its number or bullet inside its own line */
+.bidi-text li.other-direction { list-style-position: inside; }
+/* runs of the other direction inside a block: Latin terms, file names, addresses, quotations, links */
+.bidi-text :is(a, code, bdi)[dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
+.bidi-text :is(a, bdi)[dir="rtl"] { direction: rtl; unicode-bidi: isolate; }
+/* a short file name, term or address is not broken at its hyphens */
+.bidi-text .keep-together { white-space: nowrap; }
+/* code is left to right in every answer, whatever the direction of the answer or of the page; Arabic or Persian
+   text inside it is isolated (bdi dir="rtl", above), so the code keeps the order it was written in */
+.bidi-text :is(pre, code, kbd, samp, .code-block-wrapper) { direction: ltr; unicode-bidi: isolate; }
+.bidi-text pre { text-align: left; }
+/* answer-direction:end */
+
+/* Code, file paths, web addresses, e-mail addresses and numbers to type stay left to right in right-to-left text. */
+[dir="rtl"] :is(pre, code, kbd, samp) { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] pre { text-align: left; }
+[dir="rtl"] input:is([type="url"], [type="email"], [type="number"], [type="tel"]) { direction: ltr; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* §53: names, file names, IDs, paths, model names, e-mail addresses and amounts are islands with their own direction
+   (<bdi> in the components, utils/bidi.js); the text of a document is not the UI: each paragraph takes the direction
+   of its own first letters, so an English letter stays left to right in the Arabic UI. */
+bdi { unicode-bidi: isolate; }
+.doc-text { unicode-bidi: plaintext; text-align: start; }
+
+/* Icons that point (arrows, chevrons, send, sign out, undo) point the other way in right-to-left; logos, play and
+   pause, and pictures of things are not mirrored. scale (not transform) keeps any rotation an icon already has. */
+[dir="rtl"] :is(.lucide-chevron-right, .lucide-chevron-left, .lucide-chevrons-right, .lucide-chevrons-left,
+  .lucide-arrow-right, .lucide-arrow-left, .lucide-send, .lucide-send-horizontal, .lucide-log-out, .lucide-log-in,
+  .lucide-undo-2, .lucide-redo-2, .lucide-corner-down-left, .lucide-reply) { scale: -1 1; }
+/* Japanese: lines break between phrases, not inside a word (Chromium 119+, else as before); a phrase longer than its
+   box still breaks instead of running out of it. Chinese and Japanese: no line starts with a small kana, "。" or "、". */
+:root:lang(ja) :is(h1, h2, h3, h4, p, button, label, li, a, th, td, dt, dd, legend, summary) { word-break: auto-phrase; overflow-wrap: break-word; }
+:root:lang(ja), :root:lang(zh) { line-break: strict; }

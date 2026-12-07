@@ -1,0 +1,68 @@
+.panel { display: flex; flex-direction: column; gap: 14px; max-width: 980px; }
+.header { display: flex; align-items: center; gap: 10px; color: var(--text-primary); }
+.header h2 { font-size: var(--text-lg); margin: 0; }
+.desc { color: var(--text-secondary); line-height: calc(1.5 * var(--lh-scale, 1)); margin: 0; }
+.muted { display: block; color: var(--text-muted); font-size: 0.82rem; line-height: calc(1.45 * var(--lh-scale, 1)); }
+.switchRow {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px;
+  border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-card);
+}
+.switchRowOn { border-color: var(--accent); background: var(--bg-active); }
+.switch {
+  width: 44px; height: 24px; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-tertiary);
+  position: relative; cursor: pointer; flex-shrink: 0; transition: var(--transition-fast);
+}
+.switch span {
+  position: absolute; top: 2px; inset-inline-start: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-muted);
+  transition: var(--transition-fast);
+}
+.switchOn { background: var(--accent); border-color: var(--accent); }
+.switchOn span { inset-inline-start: 22px; background: #fff; }
+.notice { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+.error { color: var(--danger); margin: 0; }
+.sub { font-size: 0.95rem; margin: 8px 0 0; color: var(--text-primary); }
+.summary { margin: 0; color: var(--text-secondary); font-size: 0.88rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar select {
+  padding: 6px 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color);
+  background: var(--bg-tertiary); color: var(--text-primary);
+}
+.liveLabel { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 0.85rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-secondary); cursor: pointer;
+}
+.btn:hover { color: var(--text-primary); border-color: var(--accent-bright); }
+.empty { display: flex; gap: 8px; align-items: center; color: var(--text-secondary); margin: 0; }
+.tableWrap { overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.table th, .table td { text-align: start; padding: 7px 10px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+.table th { color: var(--text-muted); font-weight: 600; background: var(--bg-hover); }
+.table td:nth-child(3) { white-space: normal; }
+.rowBlocked td { color: var(--text-muted); }
+.rowError td { color: var(--danger); }
+.fine { display: flex; gap: 6px; align-items: flex-start; color: var(--text-muted); font-size: 0.8rem; line-height: calc(1.45 * var(--lh-scale, 1)); margin: 0; }
+
+.siteRules { list-style: none; padding: 0; margin: 6px 0 12px; }
+.siteRules li { display: flex; align-items: center; gap: 10px; padding: 3px 0; flex-wrap: wrap; }
+
+/* scheduled web tasks (docs/roadmap-2026-12.md, R5) */
+.schedules { list-style: none; padding: 0; margin: 6px 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.schedules li { border: 1px solid var(--border-color, rgba(127,127,127,0.3)); border-radius: 8px; padding: 8px 10px; }
+.schedules li.paused { opacity: 0.7; }
+.scheduleHead { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.changed { color: #b45309; font-weight: 600; }
+.answer { white-space: pre-wrap; margin: 6px 0; font-size: 0.9em; }
+/* the privacy switch and the table "What each mode blocks" */
+.switchRow { flex-wrap: wrap; }
+.modes th[scope="row"] { font-weight: 500; color: var(--text-primary); background: transparent; white-space: normal; }
+.modes td { white-space: nowrap; color: var(--text-primary); }
+.modes td svg { vertical-align: -2px; }
+.modeYes svg { color: var(--success); }
+.modeNo { color: var(--text-secondary); }
+.modeNo svg { color: var(--danger); }
+.modeNow { background: var(--bg-active); }
+
+.choices { border: 0; padding: 0; margin: 10px 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.choices legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
+.choices label { display: flex; align-items: center; gap: 8px; }

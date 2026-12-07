@@ -1,0 +1,148 @@
+/* =========================================================
+   Accessibility (WCAG 2.1 AA / EN 301 549), docs/accessibility.md
+   Loaded after index.css. Only focus rings, hidden helper text, motion and contrast; the design stays as it is.
+   ========================================================= */
+
+/* ── Focus ring (WCAG 2.4.7, 1.4.11) ──
+   Many fields and buttons set outline: none (some inline), so the ring is !important. It shows only for the
+   keyboard (:focus-visible), not on mouse clicks. Its colour has at least 3:1 against the background of every theme. */
+:root { --focus-ring: var(--accent-bright); }
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] { --focus-ring: var(--accent); }
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
+}
+/* inside lists that clip their content (sidebar, chat, menus) the ring is drawn inside the element */
+aside :focus-visible,
+[role="log"] :focus-visible,
+[role="menu"] :focus-visible,
+[role="dialog"] [role="listbox"] :focus-visible {
+  outline-offset: -2px !important;
+}
+/* the page and the chat log get the focus from the skip link or by Tab; they show it inside */
+.app-main:focus-visible, [role="log"]:focus-visible { outline-offset: -3px !important; }
+.app-main:focus:not(:focus-visible) { outline: none; }
+
+/* ── Text only for screen readers ── */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ── Skip link (WCAG 2.4.1): hidden until the first Tab ── */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  inset-inline-start: 8px;
+  z-index: 100000;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 2px solid var(--focus-ring);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+/* ── The page next to the sidebar: the <main> landmark ── */
+.app-main {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ── Narrow and low windows (WCAG 1.4.10): a window of 1440 px at 400 % is 360 px wide, a phone 375 px ──
+   The sidebar (290 px) left 66 px for the page and the message box was outside the window (MSI, 2.7.1-t1). Below
+   620 px it opens over the page with the button of the top bar. */
+.app-shell { display: flex; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
+.app-nav { display: flex; flex-shrink: 0; min-height: 0; }
+.app-chat { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; min-height: 0; }
+.app-topbar, .app-nav-backdrop { display: none; }
+
+@media (max-width: 620px) {
+  .app-shell { flex-direction: column; --sidebar-width: min(290px, calc(100vw - 44px)); }
+  .app-topbar {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0; min-height: 44px; padding-inline: 6px 12px;
+    background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); color: var(--text-primary);
+    position: relative; z-index: 910;
+  }
+  .app-topbar-btn {
+    display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0;
+    background: transparent; border: none; border-radius: 8px; color: inherit; cursor: pointer;
+  }
+  .app-topbar-btn:hover { background: var(--bg-hover); }
+  .app-topbar-name { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .app-nav { display: none; }
+  .app-nav-open { display: flex; position: fixed; top: 44px; bottom: 0; inset-inline-start: 0; z-index: 905; background: var(--bg-secondary); }
+  .app-nav-open > aside { height: 100%; }
+  .app-nav-backdrop { display: block; position: fixed; inset: 0; z-index: 900; background: rgba(0, 0, 0, 0.55); }
+  .app-main { min-height: 0; }
+}
+
+/* little height (400 % zoom leaves 220 px): the message box keeps its place, the rest scrolls */
+@media (max-height: 420px) {
+  .app-topbar { min-height: 38px; }
+  .app-nav-open { top: 38px; }
+}
+/* narrow and low: the privacy switch is at the end of the top bar (PrivacySwitch.module.css); the name gives way to it */
+@media (max-width: 620px) and (max-height: 420px) {
+  .app-topbar { padding-inline-end: 136px; }
+}
+
+/* ── Motion (WCAG 2.3.3): "Show animations" off in Windows, or reduce motion in the browser ──
+   Spinners, pulsing dots, the moving star and doodle backgrounds and Lucy stand still; nothing is hidden. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Windows high contrast (forced colours): the ring and the selected items use system colours ── */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight !important; }
+  [aria-current="page"], [aria-pressed="true"], [aria-selected="true"] { outline: 1px solid Highlight; }
+}
+
+/* ── Contrast (WCAG 1.4.3: 4.5:1 for text), measured with axe-core ──
+   Dark themes here; the light themes' surfaces in index.css, their status colours below, and the components that
+   were drawn for dark backgrounds only (search, AI Studio, first start) in their own CSS modules. */
+:root:not([data-theme]), [data-theme="dark"] { --text-muted: #8d98a8; }     /* #768396: 3.6-4.4:1 on cards and table heads */
+[data-theme="doodle-night"] { --text-muted: #9eabb3; }                     /* #8696a0: 3.4-4.4:1 */
+[data-theme="stars"]        { --text-muted: #989fcd; }                     /* #8b93c7: 4.1:1 on raised cards */
+[data-theme="glass"]        { --text-muted: #9aa8bc; }                     /* #94a3b8: 4.4:1 on raised cards */
+
+/* text on a solid accent background (buttons, counters): white where it has 4.5:1, else dark ink */
+:root { --on-accent: #ffffff; --danger-text: #f87171; }
+[data-theme="pink"], [data-theme="black"], [data-theme="glass"], [data-theme="emerald"], [data-theme="amber"],
+[data-theme="nord"], [data-theme="doodle-night"], [data-theme="matrix"], [data-theme="stars"] { --on-accent: #0b0d12; }
+/* red text (warnings like "possible scam"): #ef4444 is 4.2:1 on the tinted dark badges */
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] { --danger-text: #b91c1c; }
+/* status colours used as text (badges, "Payment", notes, error details): the bright dark-theme shades are 1.9-3.4:1 on
+   the light surfaces, these darker ones of the same hue 5-7:1 */
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] { --danger: #b91c1c; --success: #166534; --info: #075985; }
+
+/* the gradient buttons (.btn-primary): their text has 4.5:1 at both ends of the gradient. In the default, Glass and
+   Starry Night themes the gradient itself is a little darker or lighter for that (white on #8b5cf6 was 4.2:1). */
+.btn-primary { color: var(--on-accent); }
+:root:not([data-theme]), [data-theme="dark"] { --grad-accent: linear-gradient(135deg, #8c14fc 0%, #6a0dc4 100%); }
+[data-theme="glass"] { --grad-accent: linear-gradient(135deg, #a855f7 0%, #818cf8 50%, #38bdf8 100%); }
+[data-theme="stars"] { --grad-accent: linear-gradient(135deg, #818cf8 0%, #f59e0b 100%); }
+
+/* The StarkLLM mark: BrandMark.jsx shows it gold on the dark themes (the violet one was 1.1-1.5:1 there) and violet
+   with a dark edge on the light themes (--brand-mark in index.css; tests/brandMark.test.mjs checks every theme). */

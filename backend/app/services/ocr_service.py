@@ -1,0 +1,420 @@
+"""Local OCR for photos and scanned pages.
+
+Everything runs on this computer with Tesseract. Photos of letters and scanned pages are read as text in English and
+German, and in the other languages the user chose in Settings (ocr_languages.py); the vision model is only asked when
+a picture has no readable text (a photo of a scene, a diagram).
+"""
+import logging
+import os
+import re
+import subprocess
+import tempfile
+import threading
+from dataclasses import dataclass
+from typing import Iterator, List, Optional
+
+from PIL import Image, ImageOps, ImageSequence
+
+from app.core.config import settings
+from app.services import garbled_ocr, ocr_languages, picture_text, vault
+
+logger = logging.getLogger(__name__)
+
+PICTURE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff"}
+
+# A page counts as read when it has this much text at this mean word confidence (0-100).
+MIN_TEXT_CHARS = 50
+MIN_CONFIDENCE = 45.0
+# Tesseract reads best at about 300 DPI: an A4 page is then about 2500 x 3500 pixels.
+PDF_DPI = 300
+MIN_LONG_SIDE = 2000
+MAX_LONG_SIDE = 4200
+# limits for files that come from strangers: a page of a PDF is drawn at most this large (pixels on the long side), and a
+# picture file has at most this many pages and pixels per page (A3 at 600 dpi has 70 million)
+MAX_RENDER = 6000
+# the contents decide what a picture is, not its name: only these (others start further programs or old decoders)
+READ_FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP", "GIF")
+MAX_FRAMES = 500
+MAX_PIXELS = 178_956_970     # as Pillow's own limit
+FULL_PIXELS = 120_000_000     # a larger picture is read at half its size
+VISION_LONG_SIDE = 1600
+# Tilt of a hand-held photo that is straightened before reading (degrees).
+MAX_SKEW = 10
+MIN_SKEW = 0.3
+# Tesseract's orientation guess is only used when it is at least this sure.
+MIN_ORIENTATION_CONFIDENCE = 2.0
+
+# The script of a page counts when Tesseract is at least this sure of it (garbled_ocr.py decides what follows from it),
+MIN_SCRIPT_CONFIDENCE = 1.0
+# or when it names the same one for at least so many parts of the page.
+SCRIPT_PARTS = 2
+
+# Asked of the vision model for a page OCR could not read. A description in English was taken for the letter's text
+# (dates and deadlines that are not in it), so the words themselves are asked for.
+TRANSCRIBE_PROMPT = (
+    "Copy the text on this page word for word, line by line, in the language and the script it is written in. "
+    "Do not translate it, do not summarize it, do not describe the page, do not explain and do not add anything. "
+    "Copy every name, date, amount and number exactly as it stands there, with the same digits. In a form, write the "
+    "filled-in value behind its label, also when it is handwritten. Where you cannot read something, write "
+    "[unreadable] instead of guessing. Answer with the text of the page only."
+)
+# the same for a picture that may be no page at all
+PICTURE_PROMPT = TRANSCRIBE_PROMPT + (
+    " Only if there is no writing in the picture at all, say in one or two sentences what it shows."
+)
+_UNREADABLE_RUN = re.compile(r"(?:\[unreadable\][\s.,;:]*){3,}", re.IGNORECASE)
+
+
+@dataclass
+class OcrResult:
+    text: str
+    confidence: float  # mean word confidence, 0-100
+    rotated: int = 0  # degrees the picture was turned before reading
+    script: Optional[str] = None  # what Tesseract takes the script for ("Arabic"), when it is sure enough
+    box: Optional[tuple] = None  # where the words stand (left, top, right, bottom)
+
+    @property
+    def readable(self) -> bool:
+        return len(self.text.strip()) >= MIN_TEXT_CHARS and self.confidence >= MIN_CONFIDENCE
+
+
+class PagesLeftOut(ValueError):
+    """The pages read so far are not all pages of the file; the message becomes part of its text."""
+
+
+@dataclass
+class PageText:
+    text: str
+    method: str  # "ocr" or "vision"
+    page: int = 0  # 0-based page within the file
+    confidence: Optional[float] = None
+    script: Optional[str] = None  # the script of the picture when no language that is read here is written in it
+
+
+def _tesseract():
+    import pytesseract
+
+    # The engine without Docker brings its own Tesseract; the desktop app passes its path.
+    cmd = os.getenv("STARKLLM_TESSERACT")
+    if cmd:
+        pytesseract.pytesseract.tesseract_cmd = cmd
+    return pytesseract
+
+
+def tesseract_lang(languages: List[str]) -> str:
+    """The -l argument for Tesseract, with English last. Tesseract's first language is its main one, and the English
+    model has no umlauts or accents: with "eng+deu" a German letter's "über" came out as "Uber" (found by the OCR
+    self-test of the engine package, 2026-11-16, and reproduced with the Docker engine). With English last, German and
+    English samples both read exactly. The order the user chose is kept otherwise."""
+    langs = list(languages or [])
+    if len(langs) > 1 and "eng" in langs:
+        langs = [l for l in langs if l != "eng"] + ["eng"]
+    return "+".join(langs)
+
+
+class OcrService:
+    def __init__(self, languages: Optional[str] = None):
+        self._fixed = [l for l in (languages or "").split("+") if l]  # a fixed list (tests); else the user's choice
+        self._status = None
+        self._lock = threading.Lock()
+
+    @property
+    def wanted(self) -> List[str]:
+        return self._fixed or ocr_languages.configured()
+
+    def reset(self) -> None:
+        """Look again at the languages and the installed data (after the user changed them)."""
+        with self._lock:
+            self._status = None
+
+    def _config(self, base: str = "") -> str:
+        """Tesseract options; with downloaded language packs they name the folder that holds them and the bundled data."""
+        cmd = getattr(getattr(_tesseract(), "pytesseract", None), "tesseract_cmd", None) or "tesseract"
+        folder = ocr_languages.tessdata_arg(cmd)
+        return f'{base} --tessdata-dir "{folder}"'.strip() if folder else base
+
+    def status(self) -> dict:
+        """Whether OCR works here and which languages it reads. Checked once."""
+        with self._lock:
+            if self._status is None:
+                self._status = self._check()
+            return dict(self._status)
+
+    def _check(self) -> dict:
+        try:
+            tess = _tesseract()
+            version = str(tess.get_tesseract_version())
+            installed = set(tess.get_languages(config=self._config()))
+        except Exception as e:  # not installed, not runnable
+            logger.warning(f"OCR: Tesseract is not available ({e}); pictures are read by the vision model only")
+            return {"available": False, "version": None, "languages": [], "missing": list(self.wanted)}
+        languages = [l for l in self.wanted if l in installed]
+        missing = [l for l in self.wanted if l not in installed]
+        if missing:
+            logger.warning(f"OCR: language data missing for {', '.join(missing)}; reading with {languages or ['eng']}")
+        return {"available": True, "version": version, "languages": languages or ["eng"], "missing": missing,
+                "installed": sorted(installed - {"osd"}), "orientation": "osd" in installed}
+
+    @property
+    def available(self) -> bool:
+        return self.status()["available"]
+
+    def prepare(self, img: Image.Image) -> Image.Image:
+        """Upright, grey, sized for Tesseract and with stretched contrast."""
+        img = ImageOps.exif_transpose(img)
+        if img.mode in ("RGBA", "LA", "P"):
+            img = img.convert("RGBA")
+            background = Image.new("RGBA", img.size, (255, 255, 255, 255))
+            img = Image.alpha_composite(background, img)
+        img = img.convert("L")
+        long_side = max(img.size)
+        if long_side > MAX_LONG_SIDE:
+            scale = MAX_LONG_SIDE / long_side
+        elif long_side < MIN_LONG_SIDE:
+            scale = min(3.0, MIN_LONG_SIDE / long_side)
+        else:
+            scale = 1.0
+        if scale != 1.0:
+            img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+        return ImageOps.autocontrast(img, cutoff=1)
+
+    def _osd(self, img: Image.Image) -> dict:
+        """Tesseract's guess of orientation and script, {} when there is too little text to tell."""
+        if not self.status().get("orientation"):
+            return {}
+        try:
+            tess = _tesseract()
+            return tess.image_to_osd(img, config=self._config("--psm 0 -c min_characters_to_try=10"),
+                                     output_type=tess.Output.DICT)
+        except Exception:
+            return {}
+
+    @staticmethod
+    def _turn(osd: dict) -> int:
+        """Degrees to turn the picture clockwise so its text is upright (0 when unsure)."""
+        if float(osd.get("orientation_conf", 0)) < MIN_ORIENTATION_CONFIDENCE:
+            return 0
+        return int(osd.get("rotate", 0)) % 360
+
+    @staticmethod
+    def _script(osd: dict) -> Optional[str]:
+        return osd.get("script") if float(osd.get("script_conf", 0) or 0) >= MIN_SCRIPT_CONFIDENCE else None
+
+    def _read(self, img: Image.Image) -> OcrResult:
+        tess = _tesseract()
+        data = tess.image_to_data(img, lang=tesseract_lang(self.status()["languages"]), config=self._config("--psm 3"),
+                                  output_type=tess.Output.DICT)
+        lines, confidences, boxes = {}, [], []
+        for i, word in enumerate(data["text"]):
+            word = (word or "").strip()
+            if not word:
+                continue
+            conf = float(data["conf"][i])
+            if conf >= 0:
+                confidences.append(conf)
+                if "left" in data:
+                    boxes.append((data["left"][i], data["top"][i], data["left"][i] + data["width"][i], data["top"][i] + data["height"][i]))
+            key = (data["block_num"][i], data["par_num"][i], data["line_num"][i])
+            lines.setdefault(key, []).append(word)
+        parts, last_par = [], None
+        for (block, par, _line), words in lines.items():
+            if last_par is not None and (block, par) != last_par:
+                parts.append("")
+            parts.append(" ".join(words))
+            last_par = (block, par)
+        confidence = sum(confidences) / len(confidences) if confidences else 0.0
+        box = tuple(pick(b[n] for b in boxes) for n, pick in enumerate((min, min, max, max))) if boxes else None
+        return OcrResult(text="\n".join(parts).strip(), confidence=round(confidence, 1), box=box)
+
+    def read_image(self, img: Image.Image) -> OcrResult:
+        """Read one picture. Raises if Tesseract is not available."""
+        if not self.available:
+            raise RuntimeError("OCR is not available: Tesseract is not installed")
+        prepared = self.prepare(img)
+        osd = self._osd(prepared)
+        turn = self._turn(osd)
+        if turn:
+            prepared = prepared.rotate(-turn, expand=True)  # PIL turns counter-clockwise
+        tilt = self.skew_angle(prepared)
+        if tilt:
+            prepared = prepared.rotate(tilt, expand=True, fillcolor=255, resample=Image.BICUBIC)
+        result = self._read(prepared)
+        result.rotated = turn
+        result.script = self._script(osd)
+        if result.script is None and result.box and result.confidence < garbled_ocr.MAX_CONFIDENCE:
+            result.script = self._script_again(prepared, result.box, osd)
+        return result
+
+    def _script_again(self, img: Image.Image, box: tuple, first: dict) -> Optional[str]:
+        """A second look at the script where the words stand: a page that fills only a part of the photo has too few or
+        too small letters for osd. The part as a whole, and its upper and lower half."""
+        margin = 40
+        page = img.crop((max(0, box[0] - margin), max(0, box[1] - margin),
+                         min(img.width, box[2] + margin), min(img.height, box[3] + margin)))
+        if min(page.size) < 40:
+            return None
+        scale = min(2.0, MAX_LONG_SIDE / max(page.size))
+        if scale > 1.0:
+            page = page.resize((round(page.width * scale), round(page.height * scale)), Image.LANCZOS)
+        half = page.height // 2
+        looks = [first] + [self._osd(p) for p in (page, page.crop((0, 0, page.width, half)), page.crop((0, half, page.width, page.height)))]
+        sure = self._script(looks[1])
+        if sure:
+            return sure
+        names = [look["script"] for look in looks if look.get("script")]
+        best = max(sorted(set(names)), key=names.count) if names else None
+        return best if best and names.count(best) >= SCRIPT_PARTS else None
+
+    @staticmethod
+    def skew_angle(img: Image.Image) -> float:
+        """Small tilt of a hand-held photo, in degrees counter-clockwise to straighten it (0 when straight).
+
+        Text lines give sharp steps in the row sums of dark pixels when they run level; the angle with the sharpest
+        steps wins.
+        """
+        import numpy as np
+
+        small = img.convert("L").copy()
+        small.thumbnail((1000, 1000))
+        ink = np.asarray(small) < 128
+        if ink.mean() < 0.002:  # (nearly) blank
+            return 0.0
+        ink_img = Image.fromarray((ink * 255).astype("uint8"))
+
+        def sharpness(angle):
+            rows = np.asarray(ink_img.rotate(angle, resample=Image.NEAREST, expand=True)).sum(axis=1, dtype=np.float64)
+            return float(np.sum(np.diff(rows) ** 2))
+
+        coarse = max((a / 2 for a in range(-MAX_SKEW * 2, MAX_SKEW * 2 + 1)), key=sharpness)
+        best = max((coarse + a / 10 for a in range(-5, 6)), key=sharpness)
+        return round(best, 1) if abs(best) >= MIN_SKEW else 0.0
+
+    def frames(self, path: str) -> Iterator[Image.Image]:
+        """Every page of a picture file (a TIFF from a fax or scanner can have several), one after the other: only the
+        page that is being read is in memory."""
+        with Image.open(path, formats=READ_FORMATS) as img:
+            for number, frame in enumerate(ImageSequence.Iterator(img)):
+                if number >= MAX_FRAMES:
+                    raise PagesLeftOut(f"[Only the first {MAX_FRAMES} pages of this picture were read.]")
+                if frame.width * frame.height > MAX_PIXELS:
+                    if number:
+                        raise PagesLeftOut(f"[Only the first {number} pages of this picture were read, the next one is too large.]")
+                    raise ValueError("The picture is too large.")
+                if frame.width * frame.height > FULL_PIXELS:
+                    yield (frame if frame.mode in ("L", "RGB") else frame.convert("L" if frame.mode == "1" else "RGB")).reduce(2)
+                else:
+                    yield frame.copy()
+
+    # ---------------------------------------------------------------- used by the indexers
+
+    def text_of_picture(self, path: str) -> List[PageText]:
+        """Text of every page of a photo or scanned picture: OCR, or the vision model when OCR finds nothing."""
+        pages = []
+        number = 0
+        try:
+            for number, frame in enumerate(self.frames(path)):
+                page = self._text_of_frame(frame, number, f"{os.path.basename(path)} page {number + 1}")
+                if page:
+                    pages.append(page)
+        except PagesLeftOut as e:     # what was read stays, and the document says that something is missing
+            pages.append(PageText(text=str(e), method="ocr", page=number + 1))
+        return pages
+
+    def text_of_scanned_pdf_page(self, page, page_num: int) -> Optional[PageText]:
+        """Text of a PDF page that has no text layer (a scan)."""
+        if page.blank():
+            return None     # nothing is drawn on it: not worth a picture (a small file can have very many such pages)
+        if not page.may_scan():
+            return page.scan_note()
+        return self._text_of_frame(page.image(PDF_DPI, MAX_RENDER), page_num, f"page {page_num + 1}")
+
+    def _text_of_frame(self, img: Image.Image, number: int, label: str) -> Optional[PageText]:
+        script = missing = None
+        garbled = False
+        if self.available:
+            try:
+                result = self.read_image(img)
+                script = result.script
+                missing = garbled_ocr.foreign_script(result.text, result.confidence, script, self.status()["languages"])
+                garbled = result.readable and bool(missing or garbled_ocr.hardly_a_word(result.text, result.confidence))
+                if result.readable and not garbled:
+                    logger.info(f"OCR: read {len(result.text)} characters from {label} "
+                                f"(confidence {result.confidence:.0f}, turned {result.rotated} degrees)")
+                    return PageText(text=result.text, method="ocr", page=number, confidence=result.confidence)
+                logger.info(f"OCR: {'signs instead of text' if garbled else 'no readable text'} on {label} (confidence "
+                            f"{result.confidence:.0f}, script {script}); asking the vision model")
+            except Exception as e:
+                logger.warning(f"OCR: reading {label} failed ({e}); asking the vision model")
+        # a script Tesseract is sure of means writing: the page's words are wanted, never a description
+        try:
+            description = self._describe(img, TRANSCRIBE_PROMPT if script or garbled else PICTURE_PROMPT)
+        except Exception as e:
+            if missing or garbled:  # without a vision model the reading file is the only way to this letter
+                logger.warning(f"OCR: the vision model could not read {label} either ({e})")
+                raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ())) from e
+            raise
+        text = _UNREADABLE_RUN.sub("[unreadable] ", description or "").strip()
+        if text:
+            return PageText(text=text, method="vision", page=number, script=missing)
+        if missing or garbled:
+            raise garbled_ocr.UnreadPicture(picture_text.SCRIPT_LANGUAGES.get(missing, ()))
+        return None
+
+    def _describe(self, img: Image.Image, prompt: str) -> str:
+        from app.services.vision_service import vision_service
+
+        img = ImageOps.exif_transpose(img).convert("RGB")
+        if max(img.size) > VISION_LONG_SIDE:
+            img.thumbnail((VISION_LONG_SIDE, VISION_LONG_SIDE), Image.LANCZOS)
+        # StarkLLM's own scratch folder (emptied at each start), not the folder all programs share
+        fd, temp_path = tempfile.mkstemp(suffix=".png", dir=vault.temp_dir())
+        os.close(fd)
+        try:
+            img.save(temp_path, format="PNG")
+            return vision_service.generate_image_description(temp_path, prompt=prompt)
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
+
+
+SELF_TEST_LINES = ["Bescheid über Einkommensteuer 2025", "Nachzahlung: 1.234,56 EUR bis zum 15.12.2026", "Größe, Straße, Fälligkeit"]
+SELF_TEST_FONTS = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "C:\\Windows\\Fonts\\arial.ttf",
+    "C:\\Windows\\Fonts\\segoeui.ttf",
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+]
+
+
+def self_test() -> dict:
+    """Render a German sample, read it back and say whether every line came out exactly (for CI and diagnostics)."""
+    import time
+    from PIL import ImageDraw, ImageFont
+
+    status = ocr_service.status()
+    if not status["available"]:
+        return {"ok": False, "status": status, "missing_lines": SELF_TEST_LINES}
+    font_path = next((p for p in SELF_TEST_FONTS if os.path.exists(p)), None)
+    font = ImageFont.truetype(font_path, 40) if font_path else ImageFont.load_default(size=40)
+    img = Image.new("L", (1600, 400), 255)
+    draw = ImageDraw.Draw(img)
+    for i, line in enumerate(SELF_TEST_LINES):
+        draw.text((60, 60 + i * 100), line, fill=0, font=font)
+    started = time.monotonic()
+    result = ocr_service.read_image(img)
+    missing = [line for line in SELF_TEST_LINES if line not in result.text]
+    return {"ok": not missing, "status": status, "missing_lines": missing, "text": result.text,
+            "confidence": result.confidence, "seconds": round(time.monotonic() - started, 2)}
+
+
+ocr_service = OcrService()
+
+
+if __name__ == "__main__":  # python -m app.services.ocr_service
+    import json
+    import sys
+
+    report = self_test()
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    sys.exit(0 if report["ok"] else 1)

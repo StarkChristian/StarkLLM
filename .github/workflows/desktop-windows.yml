@@ -1,0 +1,148 @@
+name: Desktop app (Windows)
+
+# Builds the Windows installer, installs the installer silently and starts the app once.
+# GitHub's Windows runners have no Docker Desktop (Linux containers) and no Ollama, so the run must end on the
+# "what is missing" page instead of a blank window; the screenshot and engine.log are uploaded for review.
+
+on:
+  push:
+    branches: [main, 'ci/**']
+    paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
+  pull_request:
+    paths: ['desktop/**', 'backend/**', 'frontend/**', 'docker-compose.yml', '.github/workflows/desktop-windows.yml']
+  workflow_dispatch:
+
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-smoke-test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests (update check, download retry)
+        working-directory: desktop
+        run: npm test --if-present
+
+      - name: Build the installer
+        working-directory: desktop
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Installer installs the app with its engine files
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem desktop/dist/*-Setup.exe | Select-Object -First 1
+          # /currentuser: the runner is elevated, which can make the assisted installer pick "all users" (Program Files)
+          $started = Get-Date
+          $p = Start-Process $setup.FullName -ArgumentList '/S', '/currentuser' -Wait -PassThru
+          "installer exit code $($p.ExitCode) after $([math]::Round(((Get-Date) - $started).TotalSeconds)) s"
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\StarkLLM'
+          $files = 'StarkLLM.exe', 'resources\engine\docker-compose.yml', 'resources\engine\backend\Dockerfile', 'resources\engine\frontend\Dockerfile'
+          # Wait up to 6 minutes for the files (Defender scans the unsigned 200 MB installer and its files on the runner).
+          # Installs that wrote nothing (8-10 Nov 2026, about 1 in 5) were the installer crashing in NSIS's System.dll
+          # (exit code -1073741819) while reading the per-user Programs folder: fixed in electron-builder 26.12.
+          $deadline = (Get-Date).AddMinutes(6)
+          do {
+            $missing = @($files | Where-Object { -not (Test-Path (Join-Path $dir $_)) })
+            if ($missing.Count -eq 0) { break }
+            Start-Sleep 3
+          } while ((Get-Date) -lt $deadline)
+          if ($missing.Count -gt 0) {
+            "still running:"; Get-Process | Where-Object { $_.ProcessName -match 'Setup|StarkLLM|Un_A|nsis' } | Format-Table ProcessName, Id, StartTime -AutoSize | Out-String
+            "Programs:"; Get-ChildItem $env:LOCALAPPDATA\Programs -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+            Get-ChildItem -Path $env:LOCALAPPDATA\Programs, $env:ProgramFiles -Filter StarkLLM.exe -Recurse -Depth 2 -ErrorAction SilentlyContinue | ForEach-Object { "found: $($_.FullName)" }
+            "Defender detections:"; Get-MpThreatDetection -ErrorAction SilentlyContinue | Format-List InitialDetectionTime, ThreatID, Resources, ActionSuccess | Out-String
+            "Defender events:"; Get-WinEvent -LogName 'Microsoft-Windows-Windows Defender/Operational' -MaxEvents 15 -ErrorAction SilentlyContinue | Where-Object { $_.TimeCreated -gt $started } | Format-List TimeCreated, Id, Message | Out-String -Width 300
+            "Application errors:"; Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = $started } -MaxEvents 10 -ErrorAction SilentlyContinue | Format-List TimeCreated, ProviderName, Message | Out-String -Width 300
+            "Setup file still there: $(Test-Path $setup.FullName)"
+            "NSIS temp folders:"; Get-ChildItem $env:TEMP -Directory -Filter 'ns*.tmp' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Name
+            throw "missing after install: $($missing -join ', ')"
+          }
+          "installed to $dir"
+
+      - name: Start the installed app and take a screenshot
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\StarkLLM\StarkLLM.exe'
+          # the first-start update question would cover the page in the screenshot
+          $env:STARKLLM_UPDATE_CHECK = '0'
+          # nobody is there to answer the first-start question (stay online / fully offline)
+          $env:STARKLLM_ASK_OFFLINE = '0'
+          $p = Start-Process $exe -PassThru
+          $log = Join-Path $env:APPDATA 'StarkLLM\engine.log'
+          $deadline = (Get-Date).AddMinutes(12)
+          while ((Get-Date) -lt $deadline) {
+            Start-Sleep 10
+            if ($p.HasExited) { throw "the app exited with code $($p.ExitCode)" }
+            if ((Test-Path $log) -and (Select-String -Path $log -Pattern 'compose: |Ready\.|not reachable|Windows containers|Docker not found|engine is not running' -Quiet)) { Start-Sleep 30; break }
+          }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\smoke.png")
+          if (Test-Path $log) { Copy-Item $log engine.log; Get-Content $log } else { throw 'engine.log was not written' }
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+      - name: Update still installs when the old uninstaller fails
+        # Windows PowerShell: Add-Type can build the stand-in uninstaller .exe only there
+        shell: powershell
+        run: |
+          # Seen on a real PC with Smart App Control (9 Nov 2026): the old version's uninstaller ended with code 2 and the
+          # update stopped with "The old application files could not be uninstalled". Here a stand-in uninstaller always
+          # ends with code 2, the app is running, and the same installer is run the way the in-app update runs it.
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\StarkLLM'
+          $exe = Join-Path $dir 'StarkLLM.exe'
+          Add-Type -OutputType ConsoleApplication -OutputAssembly "$env:RUNNER_TEMP\fails.exe" -TypeDefinition 'public static class P { public static int Main() { return 2; } }'
+          Copy-Item "$env:RUNNER_TEMP\fails.exe" (Join-Path $dir 'Uninstall StarkLLM.exe') -Force
+          # mark the installed exe as old (before the app runs and locks it), to see that the update replaced it
+          (Get-Item $exe).LastWriteTimeUtc = (Get-Date).ToUniversalTime().AddDays(-1)
+          $before = (Get-Item $exe).LastWriteTimeUtc
+          $env:STARKLLM_UPDATE_CHECK = '0'
+          # nobody is there to answer the first-start question (stay online / fully offline)
+          $env:STARKLLM_ASK_OFFLINE = '0'
+          $app = Start-Process $exe -PassThru
+          Start-Sleep 15
+          $setup = Get-ChildItem desktop/dist/*-Setup.exe | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList '--updated', '/S', '/currentuser' -PassThru
+          if (-not $p.WaitForExit(8 * 60 * 1000)) {
+            Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("$PWD\update-stuck.png")
+            throw 'the installer did not finish within 8 minutes (an error message is probably open, see update-stuck.png)'
+          }
+          "installer exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { throw "the installer ended with code $($p.ExitCode)" }
+          $deadline = (Get-Date).AddMinutes(6)
+          while (((Get-Item $exe).LastWriteTimeUtc -eq $before) -and ((Get-Date) -lt $deadline)) { Start-Sleep 3 }
+          if ((Get-Item $exe).LastWriteTimeUtc -eq $before) { throw 'StarkLLM.exe was not replaced by the update' }
+          if (-not $app.HasExited) { throw 'the running app was not closed by the update' }
+          "updated over the failing uninstaller"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starkllm-windows
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.blockmap
+            desktop/dist/latest.yml
+            smoke.png
+            update-stuck.png
+            engine.log

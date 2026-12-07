@@ -1,0 +1,468 @@
+/* ====================================================
+   GlobalSearch — StarkLLM
+   ==================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 10vh;
+  animation: backdropFadeIn 0.15s ease;
+}
+
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal {
+  width: min(680px, 94vw);
+  max-height: 70vh;
+  background: rgba(10, 13, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow:
+    0 32px 96px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(140, 20, 252, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modalSlideIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ── Input Row ── */
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  flex-shrink: 0;
+}
+
+.searchIcon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.searchIconSpinner {
+  color: var(--accent-bright);
+  flex-shrink: 0;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.clearBtn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 3px 6px;
+  display: flex;
+  align-items: center;
+  transition: all 0.15s ease;
+}
+
+.clearBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+}
+
+.closeKbd {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.closeKbd kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-family: var(--font-main);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ── Body / Results ── */
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.results {
+  padding: 8px 0 6px;
+}
+
+/* ── Group ── */
+.group {
+  margin-bottom: 4px;
+}
+
+.groupLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px 4px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.groupCount {
+  margin-inline-start: auto;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 99px;
+  padding: 1px 7px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ── Result Item ── */
+.resultItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.1s ease;
+}
+
+.resultItem:hover,
+.resultSelected {
+  background: rgba(140, 20, 252, 0.12);
+}
+
+.resultSelected {
+  background: rgba(140, 20, 252, 0.15) !important;
+}
+
+.resultIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--accent-bright);
+  flex-shrink: 0;
+}
+
+.resultBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.resultTitle {
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contentSnippet {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: calc(1.4 * var(--lh-scale, 1));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.resultMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.matchBadge {
+  padding: 1px 6px;
+  background: rgba(140, 20, 252, 0.15);
+  color: var(--accent-bright);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.kbBadge {
+  padding: 1px 6px;
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--success);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.resultArrow {
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  flex-shrink: 0;
+}
+
+.resultItem:hover .resultArrow,
+.resultSelected .resultArrow {
+  opacity: 1;
+}
+
+/* ── Empty / Error States ── */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.emptyIcon {
+  color: var(--text-muted);
+  opacity: 0.4;
+  margin-bottom: 0.5rem;
+}
+
+.emptyTitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.emptyHint {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  max-width: 320px;
+  line-height: calc(1.5 * var(--lh-scale, 1));
+}
+
+.errorState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.kbdHints {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.kbdHints kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  font-family: var(--font-main);
+  font-size: 0.7rem;
+}
+
+.kbdHints span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Badges ── */
+.commandBadge {
+  padding: 1px 7px;
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.workspaceBadge {
+  padding: 1px 7px;
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.activeBadge {
+  padding: 1px 7px;
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.25);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chatBadge {
+  padding: 1px 7px;
+  background: rgba(139, 92, 246, 0.12);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.docBadge {
+  padding: 1px 7px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.shortcutKbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* ── Footer ── */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  flex-shrink: 0;
+}
+
+.footerHints {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.footerHints span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.footerHints kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  font-family: var(--font-main);
+  font-size: 0.68rem;
+}
+
+.footerCount {
+  color: var(--accent-bright);
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+/* Light themes (Daylight, Doodle, Flowers): the panel was a fixed dark glass under dark-on-light text (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-theme="light"]) .modal,
+:global([data-theme="doodle"]) .modal,
+:global([data-theme="flowers"]) .modal { background: var(--bg-secondary); }
+:global([data-theme="light"]) .footer,
+:global([data-theme="doodle"]) .footer,
+:global([data-theme="flowers"]) .footer { background: var(--bg-tertiary); }
+:global([data-theme="light"]) .commandBadge,
+:global([data-theme="light"]) .chatBadge,
+:global([data-theme="doodle"]) .commandBadge,
+:global([data-theme="doodle"]) .chatBadge,
+:global([data-theme="flowers"]) .commandBadge,
+:global([data-theme="flowers"]) .chatBadge { color: var(--accent-bright); }
+:global([data-theme="light"]) .activeBadge,
+:global([data-theme="doodle"]) .activeBadge,
+:global([data-theme="flowers"]) .activeBadge { color: var(--success); }
+:global([data-theme="light"]) .workspaceBadge,
+:global([data-theme="doodle"]) .workspaceBadge,
+:global([data-theme="flowers"]) .workspaceBadge { color: var(--info); }
+:global([data-theme="light"]) .docBadge,
+:global([data-theme="doodle"]) .docBadge,
+:global([data-theme="flowers"]) .docBadge { color: #92400e; }
+:global([data-theme="light"]) .resultSelected .contentSnippet,
+:global([data-theme="doodle"]) .resultSelected .contentSnippet,
+:global([data-theme="flowers"]) .resultSelected .contentSnippet { color: var(--text-secondary); }

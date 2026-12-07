@@ -1,0 +1,11 @@
+.banner {
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px; flex-shrink: 0; flex-wrap: wrap;
+  background: var(--bg-active); border-bottom: 1px solid var(--accent); color: var(--text-primary); font-size: 0.82rem;
+}
+.text { flex: 1; min-width: 12rem; }
+.button {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border-color, var(--accent)); background: transparent; color: var(--text-primary); font-size: 0.8rem;
+}
+.button:hover { background: var(--bg-hover, var(--bg-active)); }
+.stop { border-color: #ef4444; color: #ef4444; }

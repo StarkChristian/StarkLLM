@@ -1,0 +1,568 @@
+package com.starkllm.app.data
+
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import okhttp3.Call
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import okio.BufferedSink
+import java.io.IOException
+import java.io.InputStreamReader
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.SocketTimeoutException
+import java.security.cert.CertificateException
+import javax.net.ssl.SSLException
+
+/**
+ * Why a request failed, in words the screens can show (strings.xml). removesPairing: the phone forgets the PC. Only the
+ * paired PC itself can say that, over the pinned connection with the phone's token ("not-paired"); a device with
+ * another certificate (WRONG_PC) cannot, or anyone in the Wi-Fi could unpair the phone.
+ */
+enum class Problem(val removesPairing: Boolean = false) {
+    UNREACHABLE, WRONG_PC, CODE_CLOSED, WRONG_CODE, TOO_MANY_DEVICES, UNPAIRED(removesPairing = true), PC_OFFLINE, NOT_SIGNED_IN, NOT_ALLOWED, AWAY_OFF, PAIR_AT_HOME, UNREACHABLE_AWAY, SERVER,
+    /**
+     * The connection broke after the request had (at least partly) gone to the PC: a question, an upload. It is never
+     * sent a second time (the PC may have it and finishes a question on its own); the app looks again later.
+     */
+    SENT,
+    /** the PC took a read and then said nothing for too long, twice: it is there, and busy. What is shown stays. */
+    NO_ANSWER,
+    /** the file could not be read on the phone, and: because the phone's storage is full */
+    FILE_UNREADABLE, NO_SPACE,
+    /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
+    NOT_READY;
+
+    /** a question for a PC like this is kept on the phone when it is asked */
+    val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
+
+    /**
+     * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
+     * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
+     */
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF
+}
+
+/** How often the PC was silent while it answered one read: it is asked twice */
+internal class Silence {
+    private var times = 0
+    fun again(): Boolean = ++times < 2
+}
+
+class ApiException(val problem: Problem, val detail: String = "") : IOException("$problem $detail")
+
+private val JSON_TYPE = "application/json".toMediaType()
+const val DEVICE_HEADER = "X-StarkLLM-Device"
+private const val DIRECT_RETRY_MS = 2 * 60_000L     // a direct way that failed is tried again after this (or a network change)
+private const val KEY_RENEW_MS = 3 * 60_000L         // a new key is asked for when the one in use expires within this
+
+/** requests that do the same when they arrive twice: they may go to the next address even after they were sent */
+private val RESENDABLE = setOf("GET", "HEAD", "PUT", "DELETE")
+
+/**
+ * Whether a request that failed may go to the next address (or once more): always when nothing of its body was written
+ * yet (the failure was in the name lookup, the connection, the TLS handshake, the pinning, the direct way's 68 bytes or
+ * the relay channel, all before the first byte of the body); after that only a request that does the same twice.
+ */
+internal fun mayResend(method: String, bodyStarted: Boolean): Boolean = !bodyStarted || method in RESENDABLE
+
+/**
+ * The body of one try of a request, which notes when OkHttp begins to write it: from then on the PC may have the
+ * request. All ways (home, direct, relay) write the body only after their connection and the TLS handshake are done.
+ */
+internal class SendingBody(private val inner: RequestBody) : RequestBody() {
+    @Volatile var started = false
+        private set
+
+    override fun contentType() = inner.contentType()
+    override fun contentLength() = inner.contentLength()
+    // OkHttp must not write it a second time on its own either (retryOnConnectionFailure is off as well, Pinning.kt)
+    override fun isOneShot() = true
+
+    override fun writeTo(sink: BufferedSink) {
+        started = true
+        inner.writeTo(sink)
+    }
+}
+
+/** Reads the answer to a request the PC already has: a connection that breaks now is SENT, never a reason to send again */
+private inline fun <T> afterSent(block: () -> T): T = try {
+    block()
+} catch (e: ApiException) {
+    throw e
+} catch (e: IOException) {
+    throw ApiException(Problem.SENT, e.message.orEmpty())
+}
+
+/**
+ * StarkLLM on the paired PC, through its phone link (desktop/phonelink.js). Tries the PC's addresses in turn (the one
+ * that answered last first), always over the pinned TLS connection. Away from home: directly when the PC offers a way
+ * that works ([Direct]), else through the relay; a direct way that fails falls back to the relay at once.
+ */
+class StarkApi(
+    private val addresses: List<String>,
+    private val port: Int,
+    fingerprint: String,
+    private val token: String?,
+    base: OkHttpClient = OkHttpClient(),
+    private val onAddressWorked: (String) -> Unit = {},
+    relayUrl: String? = null,
+    relayId: String? = null,
+    /** called when the way to the PC changes: home network, directly (away from home) or through the relay */
+    private val onRouteChanged: (Route) -> Unit = {},
+    /** the user's calendar, asked for each request: the PC writes the dates of its answers in it */
+    private val calendar: () -> CalendarChoice = { CalendarChoice.AUTO },
+    /** the longest silence of the PC while it answers a read and during the TLS handshake (tests make it short) */
+    private val silenceMs: Long = READ_SILENCE_MS,
+) {
+    private val client = Pinning.client(fingerprint, base, silenceMs)
+    // away from home: the same pinned TLS, over a WebSocket to the StarkLLM relay (RelaySocket.kt)
+    private val relayClient: OkHttpClient? =
+        if (Relay.validUrl(relayUrl) && relayId != null && Relay.ID.matches(relayId)) {
+            client.newBuilder()
+                .dns(Relay.dns)
+                .proxy(java.net.Proxy.NO_PROXY)
+                .socketFactory(RelaySocketFactory(relayUrl!!, relayId, base.newBuilder().pingInterval(20, java.util.concurrent.TimeUnit.SECONDS).build()))
+                .connectTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+        } else null
+    // away from home, directly (Direct.kt): the same pinned TLS over a direct connection, when the PC offered one that worked
+    @Volatile private var direct: DirectPlan? = null
+    @Volatile private var directClient: OkHttpClient? = null
+    @Volatile private var directTriedAt = 0L
+    @Volatile private var directBusy = false
+    private val background = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "starkllm-direct").apply { isDaemon = true } }
+
+    private fun clientFor(address: String): OkHttpClient? = when (address) {
+        WAY_RELAY -> relayClient
+        WAY_DIRECT -> directClient
+        else -> client
+    }
+
+    /**
+     * For reads: a PC that took the request and is silent is given up after [silenceMs] between two pieces of its answer
+     * (not over the whole of it). Questions, uploads and dictation (POST) keep five minutes: there the model works.
+     */
+    private fun reading(c: OkHttpClient): OkHttpClient = c.newBuilder().readTimeout(silenceMs, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+
+    @Volatile private var lastHomeTry = 0L
+
+    /** true when the last answer came through the relay (the phone is away from home) */
+    val viaRelay: Boolean get() = current == WAY_RELAY
+    /** the way the last answer came */
+    val route: Route get() = when (current) {
+        WAY_RELAY -> Route.RELAY
+        WAY_DIRECT -> Route.DIRECT
+        else -> Route.HOME
+    }
+    @Volatile private var current: String? = null
+
+    constructor(link: Link, base: OkHttpClient = OkHttpClient(), onAddressWorked: (String) -> Unit = {}, onRouteChanged: (Route) -> Unit = {},
+        calendar: () -> CalendarChoice = { CalendarChoice.AUTO }) :
+        this(link.addresses, link.port, link.fingerprint, link.token, base, onAddressWorked, link.relayUrl, link.relayId, onRouteChanged, calendar)
+
+    private fun url(address: String, path: String) = "https://${when (address) {
+        WAY_RELAY -> Relay.HOST
+        WAY_DIRECT -> Direct.HOST
+        else -> address
+    }}:$port$path"
+
+    private fun arrived(address: String) {
+        if (current == address) return
+        val before = route
+        current = address
+        if (address != WAY_RELAY && address != WAY_DIRECT) onAddressWorked(address)
+        if (route != before) onRouteChanged(route)
+    }
+
+    /** The phone's network changed (Wi-Fi <-> mobile data): the direct way is found again, the home addresses come first. */
+    fun networkChanged() {
+        dropDirect()
+        directTriedAt = 0L
+        lastHomeTry = 0L
+        if (current == WAY_DIRECT) current = null
+        runCatching { client.connectionPool.evictAll() }
+    }
+
+    private fun dropDirect() {
+        direct = null
+        directClient = null
+        directTriedAt = System.currentTimeMillis()
+    }
+
+    // after an answer through the relay: ask the PC for a direct way, in the background (the answer is not delayed)
+    private fun maybeGoDirect() {
+        if (relayClient == null || directClient != null || directBusy || System.currentTimeMillis() - directTriedAt < DIRECT_RETRY_MS) return
+        directBusy = true
+        directTriedAt = System.currentTimeMillis()
+        background.execute {
+            try {
+                goDirect()
+            } catch (e: Exception) {
+                // the relay stays the way
+            } finally {
+                directBusy = false
+            }
+        }
+    }
+
+    private fun offer(viaWay: String): DirectOffer? {
+        val c = clientFor(viaWay) ?: return null
+        return c.newCall(build(viaWay, "POST", "/phone/v1/direct/offer", "{}".toRequestBody(JSON_TYPE))).execute().use { res ->
+            if (!res.isSuccessful) null else json.decodeFromString(DirectOffer.serializer(), res.body.string())
+        }
+    }
+
+    private fun keyOf(o: DirectOffer) = DirectKey(Direct.decode(o.keyId), Direct.decode(o.key), System.currentTimeMillis() + o.expiresIn * 1000L - 60_000L)
+
+    /** Asks the PC (through the relay) for its direct ways and tries them; the first that answers is used from now on. */
+    private fun goDirect(): Boolean {
+        val o = offer(WAY_RELAY) ?: return false
+        val key = keyOf(o)
+        val ways = buildList {
+            o.mapped?.let { m -> Direct.literal(m.host)?.takeIf { Direct.allowed(it) && m.port in 1..65535 }?.let { add(DirectWay.Mapped(InetSocketAddress(it, m.port))) } }
+            if (o.ipv6) Direct.localIpv6()?.let { add(DirectWay.Ipv6(it)) }
+        }
+        for (way in ways) {
+            val plan = DirectPlan(way, key, ::signal)
+            val c = Direct.client(client, plan)
+            val hello = runCatching {
+                reading(c).newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
+                    if (res.isSuccessful) json.decodeFromString(Hello.serializer(), res.body.string()) else null
+                }
+            }.getOrNull()
+            if (hello?.via == "direct") {
+                direct = plan
+                directClient = c
+                arrived(WAY_DIRECT)
+                return true
+            }
+        }
+        return false
+    }
+
+    // the key of the direct way is renewed before it expires, through the way in use
+    private fun maybeRenewKey() {
+        val plan = direct ?: return
+        if (directBusy || plan.key.expiresAt - System.currentTimeMillis() > KEY_RENEW_MS) return
+        directBusy = true
+        background.execute {
+            try {
+                offer(WAY_DIRECT)?.let { plan.key = keyOf(it) }
+            } catch (e: Exception) {
+                // the direct way ends when the key does; then the relay answers
+            } finally {
+                directBusy = false
+            }
+        }
+    }
+
+    // the IPv6 way: tells the PC (through the relay) this phone's address and port; the PC connects to them now
+    private fun signal(local: InetAddress, port: Int): InetSocketAddress {
+        val rc = relayClient ?: throw DirectRefusedException("no relay")
+        val body = json.encodeToString(PunchRequest.serializer(), PunchRequest(local.hostAddress.orEmpty().substringBefore('%'), port))
+        try {
+            rc.newCall(build(WAY_RELAY, "POST", "/phone/v1/direct/punch", body.toRequestBody(JSON_TYPE))).execute().use { res ->
+                if (!res.isSuccessful) throw DirectRefusedException("punch ${res.code}")
+                val a = json.decodeFromString(PunchAnswer.serializer(), res.body.string())
+                val host = Direct.literal(a.host)?.takeIf { Direct.isGlobalIpv6(it) && a.port in 1..65535 } ?: throw DirectRefusedException("bad address")
+                return InetSocketAddress(host, a.port)
+            }
+        } catch (e: DirectRefusedException) {
+            throw e
+        } catch (e: Exception) {
+            throw DirectRefusedException(e.message ?: "relay")
+        }
+    }
+
+    private fun build(address: String, method: String, path: String, body: RequestBody?, reached: Reached? = null): Request =
+        Request.Builder().url(url(address, path)).method(method, body).apply {
+            if (reached != null) tag(Reached::class.java, reached)
+            if (token != null) header(DEVICE_HEADER, token)
+            header("Accept", "application/json")
+            calendar().let { if (it != CalendarChoice.AUTO) header(CalendarChoice.HEADER, it.id) }
+        }.build()
+
+    /**
+     * Runs the request on the first address that answers with the pinned certificate. Throws ApiException: WRONG_PC when
+     * only devices with another certificate answered (none of the PC's addresses is the paired PC now), else UNREACHABLE.
+     * A question or an upload goes to the next address only while nothing of it was sent ([mayResend]); a connection
+     * that breaks after that throws SENT at once, so that the PC never gets it twice. A PC that takes a read and is
+     * silent twice ([silence]) throws NO_ANSWER: another address would meet the same PC.
+     */
+    private fun execute(method: String, path: String, body: RequestBody? = null, silence: Silence = Silence(), register: (Call) -> Unit = {}): Response {
+        // the home addresses first, then the direct way, then the relay (when the PC named one); the way that worked last
+        // goes first
+        val away = current == WAY_RELAY || current == WAY_DIRECT
+        // back home: after a minute away from home the home addresses are tried first again (review M5)
+        val homeAgain = away && System.currentTimeMillis() - lastHomeTry > 60_000
+        if (homeAgain || !away) lastHomeTry = System.currentTimeMillis()
+        val order = routeOrder(addresses, directClient != null, relayClient != null, current, homeAgain)
+        var last: Exception? = null
+        var otherDevice: SSLException? = null
+        for (address in order) {
+            val c = (clientFor(address) ?: continue).let { if (method == "GET") reading(it) else it }      // null: the direct way ended in between
+            // A question or an upload goes out on a new connection. OkHttp takes one that was used in the last ten seconds
+            // without looking at it: when the PC closed it meanwhile (StarkLLM was ended there), the question would be
+            // written into it, count as sent, and never have arrived.
+            if (method !in RESENDABLE) c.connectionPool.evictAll()
+            val sending = body?.let(::SendingBody)      // a new one for each try: whether this try began to send
+            val reached = Reached()
+            val call = c.newCall(build(address, method, path, sending, reached))
+            register(call)
+            try {
+                val res = call.execute()
+                val refusedAway = res.code == 403 && (address == WAY_RELAY || address == WAY_DIRECT) &&
+                    runCatching { res.peekBody(512).string() }.getOrDefault("").let { it.contains("away-off") || it.contains("direct-off") || it.contains("wrong-device") }
+                if (refusedAway && address == WAY_DIRECT) {
+                    // the PC turned the direct way off (or this phone's away use): the relay decides
+                    res.close()
+                    dropDirect()
+                    last = IOException("direct-off")
+                    continue
+                }
+                if (refusedAway && address != order.last()) {
+                    res.close()
+                    last = IOException("away-off")
+                    continue
+                }
+                arrived(address)
+                if (address == WAY_RELAY) maybeGoDirect()
+                if (address == WAY_DIRECT) maybeRenewKey()
+                return res
+            } catch (e: SSLException) {
+                if (call.isCanceled()) throw e
+                if (address == WAY_DIRECT) dropDirect()
+                stopIfSent(method, sending, e)
+                // the certificate is not the pinned one: another device has this address now (another network, a
+                // router that gave the address away); nothing was sent to it. The PC may still be at its other address.
+                if (isPinMismatch(e)) otherDevice = e else last = e      // or closed during the handshake
+            } catch (e: IOException) {
+                if (call.isCanceled()) throw e
+                localFile(e)?.let { throw ApiException(if (it.noSpace) Problem.NO_SPACE else Problem.FILE_UNREADABLE, it.cause?.message.orEmpty()) }
+                last = e
+                // the PC took the read and is silent: asked once more on the same way (a connection that died quietly
+                // shows then: the new one is not made, and the next way follows)
+                val silent = method == "GET" && reached.pc && e is SocketTimeoutException
+                if (silent && !silence.again()) throw ApiException(Problem.NO_ANSWER, e.message.orEmpty())
+                if (address == WAY_DIRECT && !silent) dropDirect()
+                stopIfSent(method, sending, e)
+                // the direct way failed (another network, a router that dropped it): the relay at once, no second try
+                if (address == WAY_DIRECT && !silent) continue
+                // a read once more on the same address (a connection closed by the PC in between); never a question
+                if (method == "GET") {
+                    c.connectionPool.evictAll()        // there may be more connections the PC closed
+                    val reachedAgain = Reached()
+                    val again = c.newCall(build(address, method, path, body, reachedAgain))
+                    register(again)
+                    try {
+                        val res = again.execute()
+                        current = address
+                        return res
+                    } catch (e2: IOException) {
+                        if (again.isCanceled()) throw e2
+                        if (reachedAgain.pc && e2 is SocketTimeoutException && !silence.again()) throw ApiException(Problem.NO_ANSWER, e2.message.orEmpty())
+                        if (address == WAY_DIRECT) dropDirect()
+                        last = e2
+                    }
+                }
+            }
+        }
+        if (otherDevice != null) throw ApiException(Problem.WRONG_PC, otherDevice.message.orEmpty())
+        throw ApiException(if (relayClient != null) Problem.UNREACHABLE_AWAY else Problem.UNREACHABLE, last?.message.orEmpty())
+    }
+
+    private fun localFile(e: Throwable) = generateSequence(e) { it.cause }.take(8).filterIsInstance<LocalFileException>().firstOrNull()
+
+    // the PC may have the request already: it is not sent again (to this address or another one)
+    private fun stopIfSent(method: String, sending: SendingBody?, e: IOException) {
+        if (!mayResend(method, sending?.started == true)) throw ApiException(Problem.SENT, e.message.orEmpty())
+    }
+
+    private fun isPinMismatch(e: SSLException) = generateSequence<Throwable>(e) { it.cause }.any { it is CertificateException }
+
+    private fun check(res: Response): Response {
+        if (res.isSuccessful) return res
+        val text = runCatching { res.body.string() }.getOrDefault("")
+        val code = runCatching { ((json.parseToJsonElement(text) as JsonObject)["error"] as JsonPrimitive).contentOrNull }.getOrNull()
+        res.close()
+        throw ApiException(
+            when {
+                code == "not-paired" -> Problem.UNPAIRED
+                code == "offline" -> Problem.PC_OFFLINE
+                code == "pairing-closed" -> Problem.CODE_CLOSED
+                code == "wrong-code" -> Problem.WRONG_CODE
+                code == "too-many-devices" -> Problem.TOO_MANY_DEVICES
+                code == "not-allowed" -> Problem.NOT_ALLOWED
+                code == "away-off" -> Problem.AWAY_OFF
+                code == "engine-not-ready" || code == "try-later" -> Problem.NOT_READY
+                code == "pair-at-home" -> Problem.PAIR_AT_HOME
+                res.code == 401 -> Problem.NOT_SIGNED_IN
+                else -> Problem.SERVER
+            },
+            "${res.code} ${code ?: text.take(200)}",
+        )
+    }
+
+    private suspend fun <T> get(path: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
+        val silence = Silence()
+        fun read() = check(execute("GET", path, silence = silence)).use { it.body.string() }
+        val text = try {
+            read()
+        } catch (e: SocketTimeoutException) {
+            // silent in the middle of its answer: asked once more
+            if (!silence.again()) throw ApiException(Problem.NO_ANSWER, e.message.orEmpty())
+            try {
+                read()
+            } catch (e2: SocketTimeoutException) {
+                throw ApiException(Problem.NO_ANSWER, e2.message.orEmpty())
+            }
+        }
+        json.decodeFromString(serializer, text)
+    }
+
+    private suspend fun <T> post(path: String, body: String, serializer: KSerializer<T>): T = withContext(Dispatchers.IO) {
+        check(execute("POST", path, body.toRequestBody(JSON_TYPE))).use { afterSent { json.decodeFromString(serializer, it.body.string()) } }
+    }
+
+    suspend fun pair(code: String, deviceName: String, earlier: Link? = null): PairResponse =
+        post("/phone/v1/pair", json.encodeToString(PairRequest.serializer(), PairRequest(code, deviceName, earlier?.deviceId, earlier?.token)), PairResponse.serializer())
+
+    suspend fun hello(): Hello = get("/phone/v1/hello", Hello.serializer())
+
+    suspend fun workspaces(): List<Workspace> = get("/api/v1/workspaces/", ListSerializer(Workspace.serializer()))
+
+    suspend fun chats(workspaceId: Int): List<ChatSummary> = get("/api/v1/chat/sessions/$workspaceId", ListSerializer(ChatSummary.serializer()))
+
+    suspend fun session(chatId: Int): Session = get("/api/v1/chat/session/$chatId", Session.serializer())
+
+    suspend fun newChat(workspaceId: Int): NewChat = post("/api/v1/chat/sessions/$workspaceId", "{}", NewChat.serializer())
+
+    suspend fun deleteChat(chatId: Int) = withContext(Dispatchers.IO) {
+        check(execute("DELETE", "/api/v1/chat/session/$chatId")).close()
+    }
+
+    suspend fun models(): List<String> = get("/api/v1/chat/models", ModelList.serializer()).models.filter(::isChatModel)
+
+    suspend fun deadlines(): Deadlines = get("/api/v1/dashboard/deadlines", Deadlines.serializer())
+
+    suspend fun setDeadlineDone(key: String, done: Boolean) = withContext(Dispatchers.IO) {
+        val body = json.encodeToString(DoneRequest.serializer(), DoneRequest(key, done)).toRequestBody(JSON_TYPE)
+        check(execute("PUT", "/api/v1/dashboard/deadlines/done", body)).close()
+    }
+
+    suspend fun home(): Home = get("/api/v1/dashboard/home", Home.serializer())
+
+    suspend fun inboxCount(): Int = get("/api/v1/dashboard/inbox/count", InboxCount.serializer()).newCount
+
+    suspend fun engineStatus(): EngineStatus = get("/api/v1/dashboard/system-status", EngineStatus.serializer())
+
+    suspend fun pcStatus(): PcStatus = get("/phone/v1/status", PcStatus.serializer())
+
+    suspend fun action(name: String): ActionResult = post("/phone/v1/actions/$name", "{}", ActionResult.serializer())
+
+    /** A photo or document into a workspace; the PC reads it (OCR for photos) like any other upload. */
+    suspend fun upload(workspaceId: Int, fileName: String, file: RequestBody): UploadResult = withContext(Dispatchers.IO) {
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM).addFormDataPart("file", fileName, file).build()
+        check(execute("POST", "/api/v1/documents/$workspaceId/upload", form)).use { afterSent { json.decodeFromString(UploadResult.serializer(), it.body.string()) } }
+    }
+
+    /** Dictation: the recording is turned into text by the speech model on the PC, not by an online service. */
+    suspend fun transcribe(audio: ByteArray, fileName: String, mime: String, language: String?): String = withContext(Dispatchers.IO) {
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("file", fileName, audio.toRequestBody(mime.toMediaType()))
+            .apply { if (language != null) addFormDataPart("language", language) }
+            .build()
+        check(execute("POST", "/api/v1/voice/transcribe", form)).use { afterSent { json.decodeFromString(Transcription.serializer(), it.body.string()).text.trim() } }
+    }
+
+    /**
+     * Sends a question and streams the answer: onText gets the whole answer so far after every piece. Returns the chat's
+     * id (new chats get one from the PC). Cancelling the coroutine stops the answer. A connection that breaks after the
+     * question went out throws SENT: the question is not sent again.
+     */
+    suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+        val scope = this
+        val calls = Calls()
+        // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
+        // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
+        // connection, which ends the read with an IOException.
+        val watcher = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+            try {
+                awaitCancellation()
+            } finally {
+                calls.cancel()
+            }
+        }
+        try {
+            withContext(Dispatchers.IO) {
+                val body = json.encodeToString(ChatRequest.serializer(), request).toRequestBody(JSON_TYPE)
+                try {
+                    check(execute("POST", "/api/v1/chat/", body, register = calls::add)).use { res ->
+                        val chatId = res.header("X-Chat-ID")?.toIntOrNull() ?: request.chatId ?: 0
+                        onChat(chatId)
+                        val text = StringBuilder()
+                        InputStreamReader(res.body.byteStream(), Charsets.UTF_8).use { reader ->
+                            val buf = CharArray(1024)
+                            while (true) {
+                                val n = reader.read(buf)
+                                if (n < 0) break
+                                text.appendRange(buf, 0, n)
+                                onText(text.toString())
+                            }
+                        }
+                        chatId
+                    }
+                } catch (e: IOException) {
+                    // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
+                    // its children are, so also when the watcher closed the connection before this child was cancelled
+                    scope.ensureActive()
+                    // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
+                    // and saves the answer on its own, the app fetches it later; never asked a second time
+                    throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())
+                }
+            }
+        } finally {
+            calls.done()            // a complete answer: nothing left to close (a finished call is not touched)
+            watcher.cancel()
+        }
+    }
+
+    /** The calls of one answer, so that "Stop" can close them from another thread */
+    internal class Calls {
+        private val calls = mutableListOf<Call>()
+        private var closed = false
+
+        @Synchronized
+        fun add(call: Call) {
+            if (closed) call.cancel() else calls += call
+        }
+
+        @Synchronized
+        fun cancel() {
+            calls.forEach { it.cancel() }
+            calls.clear()
+            closed = true
+        }
+
+        @Synchronized
+        fun done() {
+            calls.clear()
+        }
+    }
+}

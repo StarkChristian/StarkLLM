@@ -1,0 +1,69 @@
+import Foundation
+
+/// Why a request failed, in words the screens can show. `removesPairing`: the phone forgets the PC. Only the paired PC
+/// itself can say that, over the pinned connection with the phone's token ("not-paired"); a device with another
+/// certificate (`wrongPC`) cannot, or anyone in the Wi-Fi could unpair the phone. (Android: `Problem` in `StarkApi.kt`)
+public enum Problem: String, Error, Sendable {
+    case unreachable, wrongPC, codeClosed, wrongCode, tooManyDevices, unpaired, pcOffline, notSignedIn, notAllowed
+    case awayOff, pairAtHome, unreachableAway, server
+    /// the PC took the request and then said nothing for too long: it is there, and busy
+    case noAnswer
+    /// the PC is there and refused for now: its engine is still starting, or it had too many wrong tries
+    case notReady
+
+    public var removesPairing: Bool { self == .unpaired }
+
+    /// The problem of an answer that is not a success: the PC's `{"error": "<code>"}`, else the HTTP status.
+    public static func of(status: Int, body: Data) -> Problem {
+        let code = (try? JSONDecoder().decode(ErrorBody.self, from: body))?.error
+        switch code {
+        case "not-paired": return .unpaired
+        case "offline": return .pcOffline
+        case "pairing-closed": return .codeClosed
+        case "wrong-code": return .wrongCode
+        case "too-many-devices": return .tooManyDevices
+        case "not-allowed": return .notAllowed
+        case "away-off": return .awayOff
+        case "pair-at-home": return .pairAtHome
+        case "engine-not-ready", "try-later": return .notReady
+        default: return status == 401 ? .notSignedIn : .server
+        }
+    }
+
+    /// A 403 that says this way is not open for this phone (relay or direct way), so the next way is tried.
+    public static func refusesWay(status: Int, body: Data) -> Bool {
+        guard status == 403 else { return false }
+        let text = String(decoding: body.prefix(512), as: UTF8.self)
+        return text.contains("away-off") || text.contains("direct-off") || text.contains("wrong-device")
+    }
+
+    private struct ErrorBody: Decodable {
+        let error: String?
+    }
+}
+
+/// A failed request: the problem and what the PC or the connection said (never a token).
+public struct APIError: Error, Sendable, CustomStringConvertible {
+    public let problem: Problem
+    public let detail: String
+    /// the whole request went out before the connection broke: the PC may have it, so it must not be sent again
+    public let sent: Bool
+
+    public init(_ problem: Problem, _ detail: String = "", sent: Bool = false) {
+        self.problem = problem
+        self.detail = detail
+        self.sent = sent
+    }
+
+    /// the PC could not be reached at all (not: it refused, or another device answered at its address): a question may
+    /// wait and be sent later
+    public var keepsForLater: Bool { !sent && [.unreachable, .unreachableAway, .pcOffline].contains(problem) }
+
+    /// a waiting question goes on waiting: the PC does not have it, and this passes (its engine is starting, nobody is
+    /// signed in there, this device is in another Wi-Fi where something else has the PC's address)
+    public var staysWaiting: Bool {
+        keepsForLater || (!sent && [.notReady, .notSignedIn, .wrongPC, .awayOff].contains(problem))
+    }
+
+    public var description: String { "\(problem.rawValue) \(detail)" }
+}

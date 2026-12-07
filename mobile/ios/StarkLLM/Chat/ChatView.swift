@@ -1,0 +1,455 @@
+import StarkCore
+import SwiftUI
+
+/// One chat: the questions and answers, and the question field
+struct ChatView: View {
+    @Bindable var model: ChatModel
+    @Bindable var pc: PCModel
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
+    /// the end is shown as an answer grows, until the user scrolls up to read
+    @State private var follows = true
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            ScrollView {
+                // lazy: a chat of hundreds of messages is not laid out as a whole
+                LazyVStack(alignment: .leading, spacing: 18) {
+                    if model.lines.isEmpty {
+                        if model.loading { ProgressView().frame(maxWidth: .infinity) } else if model.chatID == nil { emptyChat }
+                    }
+                    ForEach(Array(model.lines.enumerated()), id: \.offset) { i, line in
+                        Group {
+                            if line.isQuestion { QuestionView(line: line) } else { AnswerView(line: line) }
+                        }
+                        .id(i)
+                    }
+                    Color.clear.frame(height: 1).id("end").onAppear { follows = true }
+                }
+                .padding(16)
+                .frame(maxWidth: Layout.readableWidth)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            // what is far away was not laid out yet, so the first jump can end too early
+            .task(id: model.lines.count) {
+                follows = true
+                for wait in [0, 60, 200] {
+                    guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+                    toEnd(scroll)
+                }
+            }
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
+            .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
+            // the device was turned: a chat that showed its end shows it again, once the new width is laid out
+            .onChange(of: height) {
+                guard follows else { return }
+                Task {
+                    for wait in [60, 300] {
+                        try? await Task.sleep(for: .milliseconds(wait))
+                        toEnd(scroll)
+                    }
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) {
+                NoticeCard(pc: pc)
+                UploadCard(pc: pc)
+                WaitingInChat(pc: pc, chat: model)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping, send: { model.send() }, stop: model.stop)
+            }
+            .bottomBar()
+        }
+        .navigationTitle(model.title.isEmpty ? String(localized: "new_chat") : model.title)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { AskOptions(pc: pc) }
+        .toolbar(.hidden, for: .tabBar)
+        .task { await model.appear() }
+        .onAppear { pc.shownChat = model }
+        .onDisappear {
+            if pc.shownChat === model { pc.shownChat = nil }
+            model.leave()
+        }
+        .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
+        }
+    }
+
+    /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
+    /// of everything else, and a chat with large text on a low screen stayed empty.
+    private func toEnd(_ scroll: ScrollViewProxy) {
+        if model.lines.isEmpty { scroll.scrollTo("end", anchor: .bottom) } else { scroll.scrollTo(model.lines.count - 1, anchor: .bottom) }
+    }
+
+    private var emptyChat: some View {
+        VStack(spacing: 10) {
+            Brand.logo.resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
+            Text("empty_chat_hint").foregroundStyle(Brand.quiet).multilineTextAlignment(.center).padding(.bottom, 8)
+            Suggestions { model.input = $0; model.send() }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
+    }
+}
+
+/// Three questions to start with
+struct Suggestions: View {
+    let ask: (String) -> Void
+
+    var body: some View {
+        ForEach(["suggestion_1", "suggestion_2", "suggestion_3"], id: \.self) { key in
+            let text = String(localized: String.LocalizationValue(key))
+            Button { ask(text) } label: {
+                Text(text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+            }
+            .buttonStyle(.bordered)
+            .modifier(ButtonShape())
+            .tint(.primary)
+        }
+    }
+}
+
+private struct QuestionView: View {
+    let line: ChatLine
+    @Environment(\.layoutDirection) private var appDirection
+
+    var body: some View {
+        // its own direction, as a block of an answer: a Persian question that starts with "StarkLLM" stays right to left
+        let dir = AnswerDirection.block(line.text, answer: appDirection == .rightToLeft ? .rtl : .ltr).direction
+        Text(verbatim: AnswerLayout.isolated(line.text, block: dir))
+            .environment(\.layoutDirection, dir.layout)
+            .foregroundStyle(.white)
+            .textSelection(.enabled)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            // the light mode's violet in dark mode too: white text is readable on it
+            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.fill) }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.leading, 40)
+    }
+}
+
+struct AnswerView: View {
+    let line: ChatLine
+    @State private var copied = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if line.text.isEmpty && line.streaming {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("thinking").foregroundStyle(Brand.quiet)
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                MarkdownView(text: line.text)
+            }
+            if line.streaming && !line.text.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
+            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
+            if !line.sources.documents.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(line.sources.documents, id: \.self) { name in
+                        Label(Self.readable(name), systemImage: "doc.text")
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(verbatim: Self.readable(name)))
+                            .font(.footnote)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
+                    }
+                }
+            }
+            if !line.sources.unverifiedQuotes.isEmpty { UnverifiedQuotes(quotes: line.sources.unverifiedQuotes) }
+            if !line.streaming && !line.text.isEmpty {
+                Button {
+                    UIPasteboard.general.string = line.text
+                    copied = true
+                } label: {
+                    Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").font(.footnote)
+                        .frame(minHeight: 44)
+                }
+                .tint(Brand.quiet)
+                .task(id: copied) {
+                    guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
+                    copied = false
+                }
+            }
+        }
+    }
+
+    /// "letter.pdf · Page 2, read from the image"
+    static func readable(_ name: String) -> String {
+        let label = SourceLabel(name)
+        let place: String? = switch label.place {
+        case .page(let n): L.format("src_page", L.number(n))
+        case .photo: String(localized: "src_photo")
+        case .part(let n): L.format("src_part", L.number(n))
+        case .time(let t): L.format("src_at_ios", t)
+        case .other(let text): text
+        case nil: nil
+        }
+        let how: String? = switch label.how {
+        case .ocr: String(localized: "src_ocr")
+        case .vision: String(localized: "src_vision")
+        case nil: nil
+        }
+        // the language's own list separator (the Arabic comma in Arabic and Persian)
+        let detail = switch (place, how) {
+        case let (place?, how?): L.format("src_detail", place, how)
+        case let (place?, nil): place
+        case let (nil, how?): how
+        case (nil, nil): ""
+        }
+        let file = L.fileName(label.file)
+        return detail.isEmpty ? file : L.line("\(file) · \(detail)")
+    }
+}
+
+/// Quoted words the PC did not find in the documents
+private struct UnverifiedQuotes: View {
+    let quotes: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label { Text("unverified_quotes") } icon: { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+            ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
+        }
+        .accessibilityElement(children: .combine)
+        .font(.footnote)
+        .foregroundStyle(Brand.amber)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.orange.opacity(0.14), in: .rect(cornerRadius: 10))
+    }
+}
+
+extension View {
+    /// the bar at the bottom: it takes the taps beside its buttons, else they would reach the list behind it
+    func bottomBar() -> some View {
+        padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: Layout.readableWidth)
+            .frame(maxWidth: .infinity)
+            .background {
+                Rectangle().fill(.bar).ignoresSafeArea(edges: [.bottom, .horizontal]).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+            }
+    }
+}
+
+/// The question field with Send, or Stop while the answer comes in
+struct InputBar: View {
+    let pc: PCModel
+    let workspace: Workspace?
+    @Binding var text: String
+    let answering: Bool
+    var stopping = false
+    let send: () -> Void
+    let stop: () -> Void
+    /// given only to draw the bar with a dictation under way
+    @State var dictation = DictationModel()
+    @Environment(\.verticalSizeClass) private var height
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
+    // not private: a private property would make the memberwise initializer private on older compilers
+    var scale = BarScale()
+
+    private var empty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if dictation.state == .transcribing {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("transcribing").font(.footnote).foregroundStyle(Brand.quiet)
+                }
+                .padding(.leading, 12)
+                .accessibilityElement(children: .combine)
+            }
+            if let offer = dictation.offer { languageOffer(offer) }
+            field
+        }
+        .alert("permission_title", isPresented: $dictation.denied) {
+            Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+            Button("cancel", role: .cancel) {}
+        } message: {
+            Text("permission_mic_ios")
+        }
+    }
+
+    private var field: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            AttachMenu(pc: pc, workspace: workspace)
+            TextField("message_hint", text: $text,
+                      prompt: Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet), axis: .vertical)
+                .accessibilityLabel(Text("message_hint"))
+                // an iPhone in landscape has no room for more
+                .lineLimit(1...(height == .compact ? 2 : 6))
+                // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
+                .id(size)
+                .padding(.vertical, 11)
+            if answering {
+                round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
+            } else if empty {
+                HoldToTalk(dictation: dictation, pc: pc) {
+                    dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
+                }
+            } else {
+                round("arrow.up", label: "send", action: sendNow)
+            }
+        }
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+    }
+
+    /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
+    private func sendNow() {
+        let question = text
+        send()
+        if text != question { dictation.sent(question, pc: pc) }
+    }
+
+    /// "Written down as English." with "Change to German" and "Keep"
+    private func languageOffer(_ offer: Transcription) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L.format("dictation_written_as", DictationModel.name(of: offer.language ?? "")))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            // side by side while they fit, else one under the other, each read in full
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { offerButtons(offer) }
+                VStack(alignment: .leading, spacing: 8) { offerButtons(offer) }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+            .disabled(dictation.changing)
+        }
+        .padding(.horizontal, 12)
+    }
+
+    @ViewBuilder private func offerButtons(_ offer: Transcription) -> some View {
+        ForEach(offer.alternatives.prefix(2), id: \.self) { code in
+            Button {
+                dictation.change(to: code, pc: pc) { before, after in
+                    text = Transcription.replaced(in: text, before: before, after: after)
+                }
+            } label: {
+                Text(L.format("dictation_change_to", DictationModel.name(of: code))).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        Button {
+            dictation.keep()
+        } label: {
+            Text("dictation_keep").fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func round(_ image: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: image).font(.system(size: 17 * scale.value, weight: .bold)).foregroundStyle(.white)
+                .frame(width: 34 * scale.value, height: 34 * scale.value)
+                .background { Circle().fill(Brand.fill) }
+                .frame(width: 44 * scale.value, height: 44 * scale.value)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+        .accessibilityIdentifier(image)
+        .accessibilityShowsLargeContentViewer { Image(systemName: image); Text(label) }
+    }
+}
+
+/// The model and the knowledge base for the next questions
+struct AskOptions: ToolbarContent {
+    @Bindable var pc: PCModel
+    /// in landscape on an iPhone the workspace is chosen here
+    var withWorkspace = false
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                if withWorkspace, let workspaces = pc.workspaces, let current = pc.workspace {
+                    Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
+                        ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    }
+                }
+                Picker("model", selection: $pc.model) {
+                    Text("model_default").tag(String?.none)
+                    ForEach(pc.models, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
+                }
+                Toggle(isOn: $pc.useKnowledgeBase) {
+                    Text("use_kb")
+                    Text("use_kb_hint")
+                }
+            } label: {
+                Image(systemName: "slider.horizontal.3").accessibilityLabel(Text("model"))
+            }
+        }
+    }
+}
+
+/// What went wrong, with a button to close it
+struct NoticeCard: View {
+    @Bindable var pc: PCModel
+    @Environment(\.verticalSizeClass) private var height
+
+    var body: some View {
+        if let notice = pc.notice {
+            AtMostHigh(height: most) {
+                ScrollView { card(notice, image: "exclamationmark.circle", again: pc.tryAgain) { pc.notice = nil } }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color.red.opacity(0.12), in: .rect(cornerRadius: 12))
+        }
+        if let info = pc.info {
+            AtMostHigh(height: most) {
+                ScrollView { card(info, image: "clock") { pc.info = nil } }.scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+        }
+    }
+
+    /// the most a notice takes of the screen; a longer one is scrolled. Two on a low screen share it.
+    private var most: CGFloat { height == .compact ? (pc.notice != nil && pc.info != nil ? 70 : 90) : 170 }
+
+    private func card(_ text: String, image: String, again: (@MainActor () async -> Void)? = nil,
+                      close: @escaping () -> Void) -> some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                if let again {
+                    Button { Task { await again() } } label: { Text("try_again").foregroundStyle(Color.primary) }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
+                }
+            }
+            Spacer(minLength: 0)
+            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44) }
+                .accessibilityLabel(Text("close"))
+                .tint(Brand.quiet)
+        }
+        .padding(10)
+        // it must not push the screen away, nor its own close button off it
+        .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
+    }
+}
+
+/// As high as its content, at most so high (a scroll view then scrolls)
+private struct AtMostHigh: SwiftUI.Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
+}

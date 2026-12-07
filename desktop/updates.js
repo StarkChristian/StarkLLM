@@ -1,0 +1,423 @@
+// Tells the user when a newer StarkLLM version is published and, in the installed app, downloads and installs it
+// without a new download from the website (electron-updater: only the changed parts of the installer are fetched).
+// Nothing is checked before the user agreed once (first start), or when they pick "Check for updates" in the
+// tray menu or in Settings > About; nothing is downloaded or installed without their click.
+// The portable exe (shipped until 2.0.12) cannot replace itself: it gets the download page, as before.
+// STARKLLM_UPDATE_CHECK=0 turns the automatic check off (for administrators and tests).
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { spawn: nodeSpawn } = require('child_process');
+const { t } = require('./i18n');
+const { getShared } = require('./netguard');
+
+const RELEASES_API = 'https://api.github.com/repos/StarkChristian/StarkLLM/releases/latest';
+const DOWNLOAD_PAGE = 'https://www.starkllm.com/download';
+const FEATURES_TEXT = require('./netguard').FEATURES;
+
+// electron-updater's own way to end a download (builder-util-runtime comes with electron-updater); without it the
+// download just goes on
+function newCancellation() {
+  try {
+    const { CancellationToken } = require('builder-util-runtime');
+    return new CancellationToken();
+  } catch (e) {
+    return undefined;
+  }
+}
+
+// "v2.0.3" or "2.0.3-beta" -> [2, 0, 3]; anything else -> null
+function parseVersion(v) {
+  const m = String(v || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)/);
+  return m ? m.slice(1, 4).map(Number) : null;
+}
+
+// "2.7.2-rc.1" -> ['rc', 1]; a final version ("2.7.2") -> []
+function preRelease(v) {
+  const m = String(v || '').trim().match(/^v?\d+\.\d+\.\d+-([0-9A-Za-z.-]+)/);
+  return m ? m[1].split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p)) : [];
+}
+
+// With the same three numbers a final version is newer than its test builds ("2.7.2" after "2.7.2-rc.1"), and
+// "rc.2" is newer than "rc.1" (the SemVer order), so a PC that runs a test build is offered the final version.
+function isNewer(latest, current) {
+  const a = parseVersion(latest);
+  const b = parseVersion(current);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  const pa = preRelease(latest);
+  const pb = preRelease(current);
+  if (!pa.length || !pb.length) return !pa.length && pb.length > 0;
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if (pa[i] === undefined) return false;
+    if (pb[i] === undefined) return true;
+    if (pa[i] === pb[i]) continue;
+    if (typeof pa[i] !== typeof pb[i]) return typeof pa[i] === 'string';
+    return pa[i] > pb[i];
+  }
+  return false;
+}
+
+// Windows Smart App Control holds back a new unsigned installer, and the program it installs, for a few hours
+// (seen with 2.0.14 and 2.0.15 on 11 Nov 2026: the update needed an admin prompt, then the new StarkLLM.exe was
+// blocked for hours). The automatic check therefore offers a release only once it is a day old; "Check for
+// updates" in the menu still offers it at once.
+const AUTO_MIN_RELEASE_AGE_MS = 24 * 60 * 60 * 1000;
+
+// What to do with a GitHub "latest release" answer. minAgeMs: offer a release only that long after it was published.
+function decide(release, current, settings, { now = Date.now(), minAgeMs = 0 } = {}) {
+  if (!release || release.draft || release.prerelease) return { show: false };
+  const latest = String(release.tag_name || '').replace(/^v/, '');
+  // this PC runs a version that is not released yet (a test build, 2.7.0 rc1 against 2.6.1): nothing to offer, and
+  // never the older release (no downgrade; electron-updater keeps allowDowngrade off)
+  if (isNewer(current, latest)) return { show: false, latest, ahead: true };
+  if (!isNewer(latest, current)) return { show: false, latest };
+  if (settings.skipVersion && settings.skipVersion === latest) return { show: false, latest, skipped: true };
+  const published = Date.parse(release.published_at || '');
+  if (minAgeMs > 0 && Number.isFinite(published) && now - published < minAgeMs) {
+    return { show: false, latest, tooNew: true, offerAfter: new Date(published + minAgeMs).toISOString() };
+  }
+  return { show: true, latest, url: release.html_url || DOWNLOAD_PAGE };
+}
+
+const BACKUP_NAME = /^starkllm-.*\.db$/;
+const BACKUP_STAMP = /-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z\.db$/;
+const KEEP_BACKUPS = 5;
+
+// When a backup was made: the time in its name ("starkllm-2.9.9-2027-03-01T10-00-00-000Z.db"), else the file's time.
+// The names themselves do not sort by time: "starkllm-2.10.0-..." comes before "starkllm-2.9.9-...".
+function backupTime(dir, name) {
+  const m = name.match(BACKUP_STAMP);
+  const stamped = m ? Date.parse(`${m[1]}T${m[2]}:${m[3]}:${m[4]}.${m[5]}Z`) : NaN;
+  if (Number.isFinite(stamped)) return stamped;
+  try {
+    return fs.statSync(path.join(dir, name)).mtimeMs;
+  } catch (e) {
+    return 0;
+  }
+}
+
+// Copies the database next to the app data before an update and keeps the newest five copies (by time; the copy just
+// made is never removed). { ok: true, file } after a copy, { ok: true, file: null } when there is no database yet
+// (nothing to lose), { ok: false, error } when the copy failed: the update must not go on then.
+function backupDatabase(userData, version, log = () => {}, { now = new Date() } = {}) {
+  const db = path.join(userData, 'data', 'starkllm.db');
+  if (!fs.existsSync(db)) return { ok: true, file: null };
+  const dir = path.join(userData, 'backups');
+  const name = `starkllm-${version}-${now.toISOString().replace(/[:.]/g, '-')}.db`;
+  const target = path.join(dir, name);
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(db, target);
+  } catch (e) {
+    log(`database backup before the update failed: ${e.message}`);
+    try {
+      fs.rmSync(target, { force: true }); // no half copy that looks like a backup
+    } catch (_) { /* nothing was written */ }
+    return { ok: false, error: e };
+  }
+  log(`database backed up to ${target}`);
+  try {
+    const older = fs.readdirSync(dir)
+      .filter((f) => BACKUP_NAME.test(f) && f !== name)
+      .map((f) => ({ f, at: backupTime(dir, f) }))
+      .sort((x, y) => y.at - x.at || (x.f < y.f ? 1 : -1));
+    older.slice(KEEP_BACKUPS - 1).forEach(({ f }) => fs.rmSync(path.join(dir, f), { force: true }));
+  } catch (e) {
+    log(`older database backups could not be removed: ${e.message}`);
+  }
+  return { ok: true, file: target };
+}
+
+// Starts the downloaded installer: { ok: true } once Windows started it, { ok: false, error } when Windows refused.
+// Found on a Windows 11 PC with Smart App Control (2.0.14, 11 Nov 2026): a new, unsigned installer is held back for a
+// few hours after a release; starting it hung about 10 s and failed with "spawn UNKNOWN". electron-updater then tried
+// again through elevate.exe, which showed an admin prompt for an unknown program and still installed nothing (the
+// block is not about admin rights). Three hours later the same file started at once. So: no second try with admin
+// rights, the app keeps running and says what happened.
+function startInstaller(file, args, spawn = nodeSpawn) {
+  return new Promise((resolve) => {
+    let p;
+    try {
+      p = spawn(file, args, { detached: true, stdio: 'ignore' });
+    } catch (error) {
+      resolve({ ok: false, error });
+      return;
+    }
+    p.once('error', (error) => resolve({ ok: false, error }));
+    p.once('spawn', () => {
+      p.unref();
+      resolve({ ok: true });
+    });
+  });
+}
+
+// onStatus({ phase, percent }) tells the page what happens while the download runs: 'downloading' with a percent,
+// then 'done'. Without it, Settings showed "Checking..." for the whole download (2.0.12 on Windows).
+/** The file is still one of these (electron-updater checked it after the download, this is right before the start). */
+async function sameFile(file, sums) {
+  try {
+    const hash = crypto.createHash('sha512');
+    for await (const part of fs.createReadStream(file)) hash.update(part);
+    return sums.includes(hash.digest('base64'));
+  } catch (e) {
+    return false;
+  }
+}
+
+function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
+  spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform, cancellation = newCancellation }) {
+  // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
+  // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
+  const noUpdates = platform === 'darwin';
+  // Only the installed app can replace itself; the portable exe and runs from source cannot.
+  const selfUpdate = Boolean(autoUpdater && app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && !noUpdates);
+  if (selfUpdate) {
+    autoUpdater.autoDownload = false;
+    // StarkLLM starts the installer itself (installNow, installOnQuit), so a refused start never ends in elevate.exe
+    autoUpdater.autoInstallOnAppQuit = false;
+    autoUpdater.logger = { info: (m) => log(`updater: ${m}`), warn: (m) => log(`updater: ${m}`), error: (m) => log(`updater error: ${m}`), debug: () => {} };
+  }
+  let busy = false;
+  let pending = null; // the downloaded update that is not installed yet: { latest, current }
+  const file = () => path.join(app.getPath('userData'), 'settings.json');
+
+  function readSettings() {
+    try {
+      return JSON.parse(fs.readFileSync(file(), 'utf8')) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeSettings(patch) {
+    const s = { ...readSettings(), ...patch };
+    try {
+      fs.mkdirSync(path.dirname(file()), { recursive: true });
+      fs.writeFileSync(file(), JSON.stringify(s, null, 2));
+    } catch (e) {
+      log(`could not save settings: ${e.message}`);
+    }
+    return s;
+  }
+
+  const parent = () => {
+    const w = getWindow();
+    return w && !w.isDestroyed() ? w : undefined;
+  };
+
+  async function fetchLatest() {
+    // announced to the network layer: recorded, and refused while the app is fully offline
+    const res = await guard.wrapFetch((u, o) => net.fetch(u, o), 'update_check', FEATURES_TEXT.update_check)(RELEASES_API, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': `StarkLLM-Desktop/${app.getVersion()}` },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+    return res.json();
+  }
+
+  // manual: the user asked (tray menu or Settings > About): a new version is offered at once, without the minimum age.
+  // inPage: asked in Settings > About, which shows "up to date" or why the check failed itself; only the tray menu
+  // gets those as a message box (2.5.0 acceptance test: a hidden "newest version" box stayed behind the window).
+  async function check({ manual = false, inPage = false } = {}) {
+    const tell = manual && !inPage;
+    if (guard.isOffline()) {
+      log('update check skipped: the app is fully offline');
+      if (tell) {
+        // not awaited: the check returns at once instead of waiting until the message box is closed
+        dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM is fully offline.'), detail: t('It does not look for updates. Turn off "Fully offline" in Settings > Privacy to check for a new version.') }).catch(() => {});
+      }
+      return { error: 'offline' };
+    }
+    if (noUpdates) {
+      const note = t('There are no StarkLLM updates for Mac yet.');
+      log('update check skipped: there is no Mac release');
+      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: note }).catch(() => {});
+      return { show: false, note };
+    }
+    let release;
+    try {
+      release = await fetchLatest();
+    } catch (e) {
+      log(`update check failed: ${e.message}`);
+      if (tell) {
+        dialog.showMessageBox(parent(), { type: 'warning', title: 'StarkLLM', message: t('Could not check for updates.'), detail: t('{error}\n\nYou can also look at {page}.', { error: e.message, page: DOWNLOAD_PAGE }) }).catch(() => {});
+      }
+      return { error: e.message };
+    }
+    const current = app.getVersion();
+    const d = decide(release, current, manual ? {} : readSettings(), { minAgeMs: manual ? 0 : AUTO_MIN_RELEASE_AGE_MS });
+    log(`update check: current ${current}, latest ${d.latest || '?'}${d.show ? ' (newer)' : ''}${d.ahead ? ' (this version is newer than the latest release: nothing to offer)' : ''}${d.tooNew ? ` (published less than a day ago, offered after ${d.offerAfter})` : ''}`);
+    if (!d.show) {
+      if (tell) dialog.showMessageBox(parent(), { type: 'info', title: 'StarkLLM', message: t('StarkLLM {version} is the newest version.', { version: current }) }).catch(() => {});
+      return d;
+    }
+    if (selfUpdate) return offerSelfUpdate(d, current);
+    const { response } = await dialog.showMessageBox(parent(), {
+      type: 'info',
+      title: t('StarkLLM update'),
+      message: t('StarkLLM {version} is available.', { version: d.latest }),
+      detail: t('You have version {current}. Download the new version and install it over this one; your chats and documents stay.', { current }),
+      buttons: [t('Open download page'), t('Later'), t('Skip this version')],
+      defaultId: 0,
+      cancelId: 1
+    });
+    if (response === 0) shell.openExternal(DOWNLOAD_PAGE);
+    if (response === 2) writeSettings({ skipVersion: d.latest });
+    return d;
+  }
+
+  // Installed app: download in the background (progress on the taskbar button), then restart to install.
+  async function offerSelfUpdate(d, current) {
+    if (busy) return { ...d, busy: true };
+    const { response } = await dialog.showMessageBox(parent(), {
+      type: 'info',
+      title: t('StarkLLM update'),
+      message: t('StarkLLM {version} is available.', { version: d.latest }),
+      detail: t('You have version {current}. StarkLLM can download and install it now; you can keep working while it downloads. Your chats and documents stay, and the database is backed up first.', { current }),
+      buttons: [t('Download and install'), t('Later'), t('Skip this version')],
+      defaultId: 0,
+      cancelId: 1
+    });
+    if (response === 2) writeSettings({ skipVersion: d.latest });
+    if (response !== 0) return d;
+    busy = true;
+    const onProgress = (p) => {
+      const w = parent();
+      if (w) w.setProgressBar(Math.max(0, Math.min(1, (p.percent || 0) / 100)));
+      onStatus({ phase: 'downloading', percent: Math.round(p.percent || 0) });
+    };
+    onStatus({ phase: 'downloading', percent: 0 });
+    autoUpdater.on('download-progress', onProgress);
+    let announced = null;
+    try {
+      // electron-updater makes its own requests: announce them (recorded; refused while fully offline)
+      announced = guard.begin('update_download', 'https://github.com/StarkChristian/StarkLLM/releases', FEATURES_TEXT.update_download);
+      const info = await autoUpdater.checkForUpdates();
+      if (!info || !info.updateInfo || !isNewer(info.updateInfo.version, current)) throw new Error('the release has no update files for this app');
+      const token = cancellation();
+      if (announced.signal) {
+        if (announced.signal.aborted) throw announced.signal.reason;
+        if (token) announced.signal.addEventListener('abort', () => token.cancel(), { once: true }); // the switch closed
+      }
+      await autoUpdater.downloadUpdate(token);
+      sums = ((info.updateInfo.files || []).map((f) => f && f.sha512).concat(info.updateInfo.sha512)).filter(Boolean);
+      announced.finish({ status: 200 });
+    } catch (e) {
+      if (announced) announced.fail(e);
+      log(`self-update failed: ${e.message}`);
+      // ended by the user's own switch: nothing to ask, and no page to open
+      if (announced && announced.signal && announced.signal.aborted) return { ...d, error: e.message };
+      const { response: r } = await dialog.showMessageBox(parent(), {
+        type: 'warning', title: t('StarkLLM update'), message: t('The update could not be downloaded.'),
+        detail: t('{error}\n\nYou can install it from the download page instead.', { error: e.message }),
+        buttons: [t('Open download page'), t('Close')], defaultId: 0, cancelId: 1
+      });
+      if (r === 0) shell.openExternal(DOWNLOAD_PAGE);
+      return { ...d, error: e.message };
+    } finally {
+      autoUpdater.removeListener('download-progress', onProgress);
+      const w = parent();
+      if (w) w.setProgressBar(-1);
+      onStatus({ phase: 'done' });
+      busy = false;
+    }
+    log(`update ${d.latest} downloaded`);
+    // the database is copied before anything is installed; without the copy the update stops here and the user is told
+    const backup = backupDatabase(app.getPath('userData'), current, log);
+    if (!backup.ok) {
+      await dialog.showMessageBox(parent(), {
+        type: 'warning', title: t('StarkLLM update'), message: t('The database could not be backed up, so the update was not installed.'),
+        detail: t('{error}\n\nStarkLLM keeps running with version {current}; your chats and documents are unchanged. Make sure there is enough free disk space, then try again with "Check for updates".', { error: backup.error.message, current }),
+        buttons: [t('OK')], defaultId: 0, cancelId: 0
+      });
+      return { ...d, downloaded: true, backupFailed: true };
+    }
+    const { response: restart } = await dialog.showMessageBox(parent(), {
+      type: 'info', title: t('StarkLLM update'), message: t('StarkLLM {version} is ready to install.', { version: d.latest }),
+      detail: t('Restart now to install it, or it is installed when you quit StarkLLM. The first start after the update prepares the new engine (a few minutes).'),
+      buttons: [t('Restart now'), t('When I quit')], defaultId: 0, cancelId: 1
+    });
+    pending = { latest: d.latest, current };
+    if (restart !== 0) return { ...d, downloaded: true };
+    const started = await runInstaller(true);
+    if (started.ok) {
+      pending = null;
+      quit();
+      return { ...d, downloaded: true, installing: true };
+    }
+    await showBlocked(d.latest, current);
+    return { ...d, downloaded: true, blocked: true };
+  }
+
+  let sums = []; // SHA-512 (base64) of the installer, from the release's signed-over update file
+
+  // runAfter: start StarkLLM again when the installer is done ("Restart now"); not when the user quit the app.
+  async function runInstaller(runAfter) {
+    const file = autoUpdater.installerPath;
+    if (!file) return { ok: false, error: new Error('the downloaded installer is missing') };
+    if (sums.length && !(await sameFile(file, sums))) {
+      log('the installer is not the file that was downloaded; not started');
+      return { ok: false, error: new Error('the installer was changed after the download') };
+    }
+    const args = ['--updated', '/S', ...(runAfter ? ['--force-run'] : [])];
+    log(`starting the installer: ${file} ${args.join(' ')}`);
+    const r = await startInstaller(file, args, spawn);
+    if (!r.ok) log(`Windows did not start the installer (${r.error.code || 'no code'}: ${r.error.message}); not retried with admin rights`);
+    return r;
+  }
+
+  async function showBlocked(latest, current) {
+    const { response } = await dialog.showMessageBox(parent(), {
+      type: 'warning',
+      title: t('StarkLLM update'),
+      message: t('Windows has not started the StarkLLM {version} installer yet.', { version: latest }),
+      detail: t('Windows checks a new program before it lets it run (Smart App Control, or your antivirus program). This can hold back a new version for a while after its release.\n\nStarkLLM keeps running with version {current}; nothing was changed. StarkLLM tries again when you quit it, or try it later with "Check for updates" (the update is already downloaded).', { current }),
+      buttons: [t('OK'), t('Open download page')],
+      defaultId: 0,
+      cancelId: 0
+    });
+    if (response === 1) shell.openExternal(DOWNLOAD_PAGE);
+  }
+
+  // "When I quit", and after a refused start: start the installer while the app closes. If Windows refuses again, the
+  // next start offers the update again (the file is already downloaded); there is no window left for a message.
+  function installOnQuit() {
+    if (!pending || !selfUpdate) return;
+    pending = null;
+    runInstaller(false).catch((e) => log(`installer on quit: ${e.message}`));
+  }
+
+  // On every start: ask once whether checking is OK, then check if the user agreed.
+  async function onStart() {
+    if (noUpdates || process.env.STARKLLM_UPDATE_CHECK === '0' || guard.isOffline()) return;
+    let s = readSettings();
+    if (typeof s.updateCheck !== 'boolean') {
+      const { response } = await dialog.showMessageBox(parent(), {
+        type: 'question',
+        title: 'StarkLLM',
+        message: t('Check for new StarkLLM versions when the app starts?'),
+        detail: t('StarkLLM then asks GitHub for the newest version number. No documents, chats or usage data are sent. You can change this in the tray menu.'),
+        buttons: [t('Check for updates'), t("Don't check")],
+        defaultId: 0,
+        cancelId: 1
+      });
+      s = writeSettings({ updateCheck: response === 0 });
+      log(`update check ${s.updateCheck ? 'allowed' : 'declined'} by the user`);
+      onChange();
+    }
+    if (s.updateCheck) await check();
+  }
+
+  return {
+    onStart,
+    check,
+    installOnQuit,
+    isEnabled: () => readSettings().updateCheck === true,
+    setEnabled: (on) => writeSettings({ updateCheck: !!on })
+  };
+}
+
+module.exports = { createUpdater, startInstaller, parseVersion, isNewer, decide, backupDatabase, RELEASES_API, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS };

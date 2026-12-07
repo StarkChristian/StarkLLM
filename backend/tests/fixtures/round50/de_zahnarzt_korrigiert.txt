@@ -1,0 +1,91 @@
+Zahnarztpraxis Dr. Ilka Morgenroth
+Zahnheilkunde · Prophylaxe · Kinderzahnheilkunde
+Marktplatz 9, 12345 Musterstadt
+Telefon 01234 6060-0
+praxis@dr-morgenroth.example
+Zahnarztpraxis Dr. Morgenroth · Marktplatz 9 · 12345 Musterstadt
+Herrn
+Markus Sommerfeld
+Lindenallee 7
+12345 Musterstadt
+Patient
+Markus Sommerfeld
+Geburtsdatum
+14.03.1985
+Rechnungsnummer
+ZM-2026-1187-K
+Behandlungszeitraum
+05.11.2026
+Datum
+25.11.2026
+Korrigierte Rechnung nach der GOZ
+Diese Rechnung ersetzt die Rechnung Nr. ZM-2026-1187 vom 12.11.2026
+Sehr geehrter Herr Sommerfeld,
+vielen Dank für Ihren Hinweis. In unserer Rechnung vom 12.11.2026 wurde die Füllung an Zahn 36 (GOZ
+2060) versehentlich zweimal berechnet. Wir haben die doppelte Position gestrichen. Die Rechnung Nr.
+ZM-2026-1187 über 286,83 € ist damit gegenstandslos; bitte zahlen Sie nur noch den folgenden Betrag.
+Datum
+GOZ
+Leistung
+Punkte
+Faktor
+Anz.
+Betrag
+05.11.2026
+0010
+Eingehende Untersuchung
+100
+2,3
+1
+12,94 €
+05.11.2026
+1040
+Professionelle Zahnreinigung, je Zahn
+28
+2,3
+28
+101,42 €
+05.11.2026
+2060
+Kompositfüllung, einflächig, Zahn 36
+533
+2,3
+1
+68,95 €
+05.11.2026
+2030
+Besondere Maßnahmen beim Präparieren
+65
+2,3
+1
+8,41 €
+05.11.2026
+0090
+Intraorale Infiltrationsanästhesie
+60
+2,3
+1
+7,76 €
+Material: Kompositmaterial, Einmalartikel
+(§ 4 Abs. 3 GOZ)
+18,40 €
+Rechnungsbetrag (korrigiert)
+217,88 €
+Zahlung
+Rechnungsbetrag
+217,88 €
+Zahlbar bis
+23.12.2026
+IBAN
+DE00 3702 0000 0001 1870 00
+Verwendungszweck
+ZM-2026-1187-K
+Wir bitten, das Versehen zu entschuldigen.
+Mit freundlichen Grüßen
+Dr. med. dent. Ilka Morgenroth
+Zahnarztpraxis Dr. med. dent. Ilka Morgenroth
+Marktplatz 9, 12345 Musterstadt
+Bankverbindung: Apotheker- und Ärztebank Muster
+IBAN DE00 3702 0000 0001 1870 00
+Zahnärztliche Leistungen sind nach § 4 Nr. 14
+UStG umsatzsteuerfrei.

@@ -1,0 +1,144 @@
+/* The document inbox. Colours come from the theme tokens only, so light and pattern themes work. */
+.page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--bg-primary);
+  background-image: var(--bg-pattern);
+  background-size: var(--bg-pattern-size);
+}
+.page > * { flex-shrink: 0; }
+
+.header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: var(--text-2xl); color: var(--text-primary); }
+.subtitle { margin: 6px 0 0; max-width: 70ch; color: var(--text-secondary); line-height: calc(1.5 * var(--lh-scale, 1)); }
+.headerActions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border-color); }
+.tab, .tabActive {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; background: transparent; border: none; border-bottom: 2px solid transparent;
+  color: var(--text-secondary); font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+}
+.tab:hover { color: var(--text-primary); }
+.tabActive { color: var(--accent-bright); border-bottom-color: var(--accent-bright); }
+.count, .countMuted { font-size: 0.75rem; padding: 0 7px; border-radius: 999px; }
+.count { background: var(--accent); color: var(--on-accent, #fff); }
+.countMuted { background: var(--bg-hover); color: var(--text-secondary); }
+
+.note, .hint { margin: 0; color: var(--text-secondary); }
+.hint { font-size: 0.8rem; color: var(--text-muted); }
+
+.list, .cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+
+.doc {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.docDone { opacity: 1; }  /* was 0.72: the text of done letters fell below 4.5:1; the icon and title show it now */
+.docDone .docIcon { opacity: 0.6; }
+.docDone .docTitle { color: var(--text-secondary); }
+.docHead { display: flex; align-items: flex-start; gap: 12px; }
+.docIcon {
+  flex: 0 0 34px; height: 34px; display: grid; place-items: center;
+  border-radius: var(--radius-md); background: var(--bg-active); color: var(--accent-bright);
+}
+.docTitleWrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.docTitle {
+  text-align: start; background: none; border: none; padding: 0; cursor: pointer;
+  color: var(--text-primary); font-size: var(--text-base); font-weight: 600; overflow-wrap: anywhere;
+}
+.docTitle:hover { color: var(--accent-bright); }
+.docMeta { font-size: 0.8rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.docActions { display: flex; align-items: center; gap: 6px; }
+
+.titleForm { display: flex; gap: 6px; align-items: center; }
+.titleInput {
+  flex: 1; min-width: 0; padding: 6px 10px; font-size: var(--text-sm);
+  background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--accent); border-radius: var(--radius-sm);
+}
+.iconBtn {
+  display: inline-grid; place-items: center; width: 30px; height: 30px;
+  background: transparent; border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+  color: var(--text-secondary); cursor: pointer;
+}
+.iconBtn:hover { color: var(--text-primary); background: var(--bg-hover); }
+.doneBtn, .undoBtn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; cursor: pointer;
+  border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600;
+}
+.doneBtn { background: var(--accent); color: var(--on-accent, #fff); border: 1px solid var(--accent); }
+.doneBtn:hover { background: var(--accent-hover); }
+.undoBtn { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); }
+.undoBtn:hover { color: var(--text-primary); background: var(--bg-hover); }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badges:empty { display: none; }
+.badgeDanger, .badgeCaution, .badgeMuted {
+  display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; padding: 2px 9px; border-radius: 999px;
+}
+.badgeDanger { background: rgba(239, 68, 68, 0.14); color: var(--danger-text, var(--danger)); font-weight: 600; }
+.badgeMuted { background: var(--bg-hover); color: var(--text-secondary); }
+/* a note to AI assistants or hidden text alone: check before paying, not a scam (2.6.1) */
+.badgeCaution { background: rgba(245, 158, 11, 0.16); color: var(--warning, #f59e0b); font-weight: 600; }
+
+.facts {
+  display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0;
+  font-size: 0.88rem;
+}
+.facts dt { color: var(--text-muted); }
+.facts dd { margin: 0; min-width: 0; color: var(--text-primary); }
+.factList { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.fact {
+  background: none; border: none; padding: 0; cursor: pointer; text-align: start;
+  color: inherit; font: inherit; border-bottom: 1px dotted var(--text-muted); overflow-wrap: anywhere;
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.fact:hover { color: var(--accent-bright); border-bottom-color: var(--accent-bright); }
+:global([dir="rtl"]) .mono { direction: ltr; unicode-bidi: isolate; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85em; }
+
+.dates { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; }
+.dateWhen { color: var(--text-secondary); }
+/* the Gregorian date of the letter next to a deadline in the Persian (Solar Hijri) calendar */
+.gregorian { color: var(--text-secondary); font-size: 0.85em; }
+.kind_deadline, .kind_payment, .kind_appointment, .kind_change, .kind_objection { padding: 1px 8px; border-radius: 999px; font-weight: 600; font-size: 0.78rem; }
+.kind_deadline, .kind_objection { background: rgba(239, 68, 68, 0.14); color: var(--danger); }
+.kind_payment { background: rgba(56, 189, 248, 0.14); color: var(--info); }
+.kind_appointment { background: var(--bg-active); color: var(--accent-bright); }
+.kind_change { background: var(--bg-hover); color: var(--text-secondary); }
+
+.case {
+  background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.caseHead {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%;
+  background: none; border: none; padding: 4px 0; cursor: pointer; text-align: start; color: var(--text-primary);
+}
+.caseName { font-weight: 600; font-size: var(--text-sm); }
+.caseCount { color: var(--text-muted); font-size: 0.82rem; }
+.caseNext { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; color: var(--text-secondary); }
+.caseRefs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.82rem; color: var(--text-muted); padding-inline-start: 26px; }
+
+@media (max-width: 700px) {
+  .page { padding: 18px; }
+  .docHead { flex-wrap: wrap; }
+  .caseNext { margin-inline-start: 0; }
+}
+
+/* reply letters (2.8, option 10): the action on a letter, and the note on a scam letter instead of it */
+.replyBtn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; cursor: pointer;
+  border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 600;
+  background: transparent; color: var(--accent-bright); border: 1px solid var(--border-color);
+}
+.replyBtn:hover { background: var(--bg-hover); border-color: var(--accent-bright); }
+.scamNote { margin: 0; font-size: 0.82rem; line-height: calc(1.45 * var(--lh-scale, 1)); color: var(--danger); }

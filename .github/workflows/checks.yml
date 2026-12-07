@@ -1,0 +1,113 @@
+name: Checks
+
+# The checks every change goes through (docs/CHANGES.md). Fast, no language model needed:
+#   frontend  every UI language is complete and consistent, the UI tests pass and the UI builds
+#   accessibility  WCAG 2.1 AA with axe-core, keyboard and zoom
+#   languages the repository holds only English and German text (docs/RULES.md, R2)
+# The backend tests run in backend-tests.yml (online and without any network), which starts for every change that
+# backend tests read (backend/, frontend/src, docs/, ...). frontend and accessibility are skipped when a pull request
+# changes nothing they read; on main and when started by hand they always run.
+# Changes to the answers of the model are measured separately with backend/scenarios (see docs/CHANGES.md).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    # which parts a pull request touches (from the GitHub API, no full clone); anything unclear means "run everything"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      frontend: ${{ steps.files.outputs.frontend }}
+      ui: ${{ steps.files.outputs.ui }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ] || ! gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files" --jq '.[].filename' > files.txt \
+             || [ ! -s files.txt ] || [ "$(wc -l < files.txt)" -ge 3000 ]; then
+            echo "frontend=true" >> "$GITHUB_OUTPUT"; echo "ui=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # the UI tests also read desktop/ and backend/app/ sources (webtask-core.js, deadlines, watch folders)
+          if grep -qE '^(frontend/|desktop/|backend/app/|\.github/workflows/checks\.yml$)' files.txt; then f=true; else f=false; fi
+          if grep -qE '^(frontend/|\.github/workflows/checks\.yml$)' files.txt; then u=true; else u=false; fi
+          echo "frontend=$f" >> "$GITHUB_OUTPUT"; echo "ui=$u" >> "$GITHUB_OUTPUT"
+          echo "frontend tests: $f, accessibility: $u"
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: UI translations complete (every language file), no hidden translator
+        run: node scripts/check-i18n.mjs
+      - name: Language helpers (choice of language, date and money formats, speech language)
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  accessibility:
+    # WCAG 2.1 AA / EN 301 549 (docs/accessibility.md): axe-core on every page, settings section and dialog in every
+    # theme, plus keyboard (skip link, dialogs keep and give back the focus), headings and 200 % zoom. The API is
+    # simulated, no engine or model is needed.
+    needs: changes
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Browser cache (Playwright's Chromium, keyed by the pinned Playwright version)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.64.1-${{ runner.os }}
+      - name: Playwright and axe-core (only for this check, not in package.json)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.64.1 axe-core@4.14.0
+          npx playwright install --with-deps chromium
+      - name: Accessibility check
+        run: npm run a11y
+
+  languages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Only English and German in the repository
+        run: python3 scripts/check-languages.py

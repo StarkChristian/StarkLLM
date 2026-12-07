@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">#FFFFFFFF</color>
+    <!-- the app navy behind the mark F (launcher icon and the Android 12+ start screen) -->
+    <color name="ic_launcher_background">#FF0A0D14</color>
+    <color name="splash_background">#FF0A0D14</color>
+</resources>

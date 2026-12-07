@@ -1,0 +1,133 @@
+import AVFoundation
+import PhotosUI
+import StarkCore
+import SwiftUI
+
+/// Scan the PC's QR code (or choose a picture of it), confirm the PC, pair.
+struct PairingView: View {
+    @State var model: PairingModel
+    @State private var picked: PhotosPickerItem?
+    @State private var camera = CameraAccess.now
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var size
+    var onPaired: () -> Void = {}
+    @ScaledMetric(relativeTo: .largeTitle) private var check: CGFloat = 48
+
+    var body: some View {
+        NavigationStack {
+            // scrolls when large text does not fit (or in landscape), else in the middle
+            GeometryReader { space in
+                ScrollView {
+                    content
+                        .padding(24)
+                        .frame(maxWidth: Layout.readableWidth)
+                        .frame(maxWidth: .infinity, minHeight: space.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .modifier(ButtonShape())
+            }
+                // the result is not "scan"; and beside its button it must not be cut
+                .navigationTitle(Text(model.state == .idle ? "scan_button" : "pair_button"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(model.isPaired ? "close" : "cancel") { dismiss() }.disabled(model.isPairing)
+                    }
+                }
+        }
+        .interactiveDismissDisabled(model.isPairing)
+        // however it was closed (swiped down, too): the app uses the PC that is paired now
+        .onDisappear { if model.isPaired { onPaired() } }
+        .task { await askForCamera() }
+        // allowed meanwhile in Settings
+        .onChange(of: scenePhase) { _, phase in if phase == .active { camera = .now } }
+        .onChange(of: picked) { _, item in
+            guard let item else { return }
+            picked = nil
+            Task { await read(item) }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch model.state {
+        case .idle:
+            VStack(spacing: 16) {
+                if camera == .allowed {
+                    QRScannerView { model.scanned($0) }
+                        .aspectRatio(1, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .accessibilityLabel(Text("scan_hint"))
+                }
+                if camera == .denied {
+                    Text("camera_permission_needed").font(.callout).foregroundStyle(Brand.quiet)
+                    Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
+                        .buttonStyle(.borderedProminent).tint(Brand.fill)
+                } else {
+                    Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
+                }
+                PhotosPicker(selection: $picked, matching: .images) {
+                    Label { Text("choose_qr_picture").foregroundStyle(Color.primary) } icon: { Image(systemName: "photo") }
+                }
+                .buttonStyle(.bordered)
+            }
+        case .confirm(let info):
+            VStack(alignment: .leading, spacing: 16) {
+                Text(L.format("confirm_pair_title", info.pcName)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                if size.isAccessibilitySize {
+                    // an address is not broken in two: each has a line of its own
+                    Text(L.withoutAddresses(String(localized: "confirm_pair_body")))
+                    ForEach(info.addresses, id: \.self) {
+                        Text(verbatim: $0).lineLimit(1).minimumScaleFactor(0.4).environment(\.layoutDirection, .leftToRight)
+                    }
+                } else {
+                    Text(L.format("confirm_pair_body", L.addresses(info.addresses)))
+                }
+                // beside each other when both fit on one line
+                ViewThatFits(in: .horizontal) {
+                    HStack { confirmButtons.lineLimit(1) }
+                    VStack(alignment: .leading) { confirmButtons }
+                }
+            }
+        case .pairing:
+            ProgressView { Text("pairing_progress") }
+        case .paired(let name, let version):
+            VStack(spacing: 12) {
+                Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(Brand.violet)
+                    .accessibilityHidden(true)
+                Text("connected").font(.title2.bold())
+                Text(name).font(.headline)
+                if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
+                Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(Brand.fill)
+            }
+        case .failed(let message):
+            VStack(spacing: 16) {
+                Text(message).multilineTextAlignment(.center)
+                Button("scan_button") { model.cancel() }.buttonStyle(.borderedProminent).tint(Brand.fill)
+            }
+        }
+    }
+
+    @ViewBuilder private var confirmButtons: some View {
+        Button("cancel", role: .cancel) { model.cancel() }.buttonStyle(.bordered)
+        Button("pair_button") { Task { await model.confirm() } }.buttonStyle(.borderedProminent).tint(Brand.fill)
+    }
+
+    /// iOS asks the first time; after a "no" the screen says where it can be allowed
+    private func askForCamera() async {
+        guard camera == .ask else { return }
+        _ = await AVCaptureDevice.requestAccess(for: .video)
+        camera = .now
+    }
+
+    private func read(_ item: PhotosPickerItem) async {
+        guard let data = try? await item.loadTransferable(type: Data.self), let image = QRCode.picture(data),
+              let texts = try? QRCode.texts(in: image) else {
+            model.scanned("")
+            return
+        }
+        // a screenshot may show other codes too
+        model.scanned(texts.first { PairingInfo.parse($0) != nil } ?? "")
+    }
+}

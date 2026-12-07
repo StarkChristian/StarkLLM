@@ -1,0 +1,117 @@
+name: Terminal installers
+
+# scripts/install/install.ps1 and install.sh (served as https://starkllm.com/install.ps1 and /install.sh, see
+# docs/install-terminal.md), on the systems they are for:
+#   tests    the static rules and the macOS flow against fake tools (scripts/install/test_install_scripts.py)
+#   windows  Windows PowerShell 5.1 and PowerShell 7: parse; download and verify the latest release (-NoRun); an
+#            unsigned old release (2.0.8) must be refused; Windows PowerShell 5.1 installs it the way users do
+#            ("irm | iex" form), then the installed app is checked and uninstalled
+#   macos    the real Mac tools (JavaScript for Automation, shasum): the fake-tool flow again, and the real script
+#            against the real release, which has no Mac file yet, so it must say "coming soon" (exit 3)
+
+on:
+  pull_request:
+    paths: ['scripts/install/**', '.github/workflows/install-scripts.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/install/test_install_scripts.py
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parses
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          $e = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\scripts\install\install.ps1", [ref]$null, [ref]$e)
+          if ($e.Count) { $e | ForEach-Object { $_.ToString() }; throw 'parse errors' }
+
+      - name: Wrong -Version is refused with a clear message
+        run: |
+          $out = & .\scripts\install\install.ps1 -Version 0.0.1 *>&1 | Out-String
+          $out
+          if ($LASTEXITCODE -ne 1 -or $out -notmatch 'v0\.0\.1 was not found') { throw "expected 'not found' and exit 1 (got $LASTEXITCODE)" }
+          $global:LASTEXITCODE = 0   # expected failure: the step itself passes
+
+      - name: Download and verify the latest release (-NoRun)
+        run: |
+          & .\scripts\install\install.ps1 -NoRun *>&1 | Tee-Object -Variable out
+          $out = $out | Out-String
+          if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw "exit $LASTEXITCODE" }
+          foreach ($want in '\[ok\] SHA-256 [0-9a-f]{64}', '\[ok\] SHA-512', 'Signature valid: Open Source Developer Christian Stark \(Certum') {
+            if ($out -notmatch $want) { throw "missing in output: $want" }
+          }
+          $file = ([regex]::Match($out, 'Verified installer: (\S+\.exe)')).Groups[1].Value
+          if (-not (Test-Path $file)) { throw "verified installer not kept: $file" }
+          if (Get-Process -Name StarkLLM -ErrorAction SilentlyContinue) { throw '-NoRun started something' }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\StarkLLM\StarkLLM.exe") { throw '-NoRun installed StarkLLM' }
+
+      - name: An unsigned release (v2.0.8) is refused and deleted
+        if: matrix.shell == 'pwsh'
+        run: |
+          $out = & .\scripts\install\install.ps1 -Version 2.0.8 *>&1 | Out-String
+          $out
+          if ($LASTEXITCODE -ne 1 -or $out -notmatch 'NOT run' -or $out -notmatch 'NotSigned') { throw "expected a refused signature (exit $LASTEXITCODE)" }
+          if (Test-Path "$env:TEMP\StarkLLM-install-2.0.8\StarkLLM-v2.0.8-Setup.exe") { throw 'the refused installer was not deleted' }
+          $global:LASTEXITCODE = 0
+
+      - name: Install the way users do (irm | iex form), check, uninstall
+        if: matrix.shell == 'powershell'
+        run: |
+          Get-Content -Raw .\scripts\install\install.ps1 | Invoke-Expression
+          'the PowerShell session is still alive after iex'
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\StarkLLM\StarkLLM.exe'
+          if (-not (Test-Path $exe)) { throw "not installed: $exe" }
+          $sig = Get-AuthenticodeSignature $exe
+          "installed: $exe $((Get-Item $exe).VersionInfo.ProductVersion) signature $($sig.Status) $($sig.SignerCertificate.Subject)"
+          if ($sig.Status -ne 'Valid') { throw 'installed StarkLLM.exe is not validly signed' }
+          $entry = Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like 'StarkLLM*' }
+          $entry | Format-List DisplayName, DisplayVersion, Publisher, InstallLocation | Out-String
+          $un = Get-ChildItem (Split-Path $exe) -Filter 'Uninstall*.exe' | Select-Object -First 1
+          Start-Process $un.FullName -ArgumentList '/S', '/currentuser' -Wait
+          $deadline = (Get-Date).AddMinutes(3)
+          while ((Test-Path $exe) -and (Get-Date) -lt $deadline) { Start-Sleep 3 }
+          if (Test-Path $exe) { throw 'uninstall did not remove StarkLLM.exe' }
+          'uninstalled'
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests with the real JavaScript-for-Automation JSON reader and shasum
+        run: python3 scripts/install/test_install_scripts.py
+      - name: The real script against the real release says "coming soon"
+        run: |
+          uname -m
+          set +e
+          cat scripts/install/install.sh | sh > out.txt 2>&1
+          code=$?
+          set -e
+          cat out.txt
+          test "$code" = 3
+          grep -q 'The Mac version of StarkLLM is coming soon' out.txt

@@ -1,0 +1,163 @@
+{
+  "name": "starkllm-desktop",
+  "productName": "StarkLLM",
+  "version": "2.7.2",
+  "description": "StarkLLM Standalone Native Desktop Application",
+  "main": "main.js",
+  "author": "Christian Stark",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win --x64",
+    "dist:test": "node build/check-texts.js --test-build && node build/fetch-runtimes.js && electron-builder --win --x64 --publish never",
+    "dist:mac-test": "node build/fetch-runtimes.js && electron-builder --config build/mac/test-config.js --mac dir --arm64 --publish never",
+    "pretest": "install-electron",
+    "test": "node --test",
+    "fetch-runtimes": "node build/fetch-runtimes.js",
+    "predist": "node build/check-texts.js && node build/fetch-runtimes.js"
+  },
+  "devDependencies": {
+    "builder-util-runtime": "9.7.1",
+    "electron": "^45.3.3",
+    "electron-builder": "26.18.1",
+    "js-yaml": "4.3.2"
+  },
+  "build": {
+    "appId": "com.starkllm.desktop",
+    "productName": "StarkLLM",
+    "copyright": "Copyright © 2026 Christian Stark",
+    "files": [
+      "**/*",
+      "!test{,/**}",
+      "!testdata{,/**}",
+      "!tools{,/**}"
+    ],
+    "afterPack": "./build/check-package.js",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico",
+      "signtoolOptions": {
+        "sign": "./build/sign.js",
+        "publisherName": [
+          "Open Source Developer Christian Stark"
+        ],
+        "signingHashAlgorithms": [
+          "sha256"
+        ]
+      },
+      "signExts": [
+        ".dll",
+        ".node"
+      ]
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": ["arm64"]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "assets/Logo.png",
+      "minimumSystemVersion": "15.0",
+      "artifactName": "StarkLLM-v${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "StarkLLM uses the microphone for voice input and meeting recordings. The sound stays on this Mac.",
+        "NSLocalNetworkUsageDescription": "StarkLLM can talk to your phone and to devices on your home network when you turn this on.",
+        "NSDocumentsFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose.",
+        "NSDesktopFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose.",
+        "NSDownloadsFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose."
+      }
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "StarkLLM",
+      "multiLanguageInstaller": true,
+      "installerLanguages": ["en_US", "de_DE", "es_ES", "fr_FR", "it_IT", "tr_TR", "ar_SA", "zh_CN", "ja_JP"],
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "artifactName": "StarkLLM-v${version}-Setup.${ext}"
+    },
+    "extraResources": [
+      {
+        "from": "../docker-compose.yml",
+        "to": "engine/docker-compose.yml"
+      },
+      {
+        "from": "../backend",
+        "to": "engine/backend",
+        "filter": [
+          "Dockerfile",
+          "requirements.txt",
+          "alembic.ini",
+          "app/**/*",
+          "alembic/**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc"
+        ]
+      },
+      {
+        "from": "../frontend",
+        "to": "engine/frontend",
+        "filter": [
+          "Dockerfile",
+          "nginx.conf",
+          "package.json",
+          "package-lock.json",
+          "index.html",
+          "vite.config.js",
+          "public/**/*",
+          "src/**/*"
+        ]
+      },
+      {
+        "from": "build/engine-native",
+        "to": "engine-native",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "build/engine-package",
+        "to": ".",
+        "filter": ["engine-package.json"]
+      },
+      {
+        "from": "build/runtime",
+        "to": "runtime",
+        "filter": ["**/*"]
+      }
+    ],
+    "asarUnpack": ["connectors/**"],
+    "fileAssociations": [
+      {
+        "ext": "mcpb",
+        "name": "MCP Bundle",
+        "description": "MCP Bundle (StarkLLM Connections)",
+        "role": "Viewer"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "StarkChristian",
+        "repo": "StarkLLM",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.8.10",
+    "qrcode-generator": "1.4.4"
+  }
+}

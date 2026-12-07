@@ -1,0 +1,377 @@
+/* ====================================================
+   SystemStatusWidget — StarkLLM
+   ==================================================== */
+
+.widget {
+  background: var(--grad-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.widget:hover {
+  border-color: var(--widget-border-hover, rgba(255, 255, 255, 0.12));
+}
+
+.expanded {
+  border-color: rgba(140, 20, 252, 0.2);
+  box-shadow: 0 0 0 1px rgba(140, 20, 252, 0.08);
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 14px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  gap: 10px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Accessibility: the title part of the header is its own button (keyboard), it looks as before ── */
+.headerToggle {
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.headerIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(140, 20, 252, 0.15);
+  color: var(--icon-color, var(--accent-bright));
+  flex-shrink: 0;
+}
+
+.headerTitle {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  min-width: 0;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── Pulse dot ── */
+.pulseOuter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.pulseOuter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: pulseRing 2s ease-out infinite;
+}
+
+.pulseInner {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pulseGreen .pulseInner { background: #22c55e; }
+.pulseGreen::before     { background: rgba(34, 197, 94, 0.35); }
+
+.pulseRed .pulseInner   { background: #ef4444; }
+.pulseRed::before       { background: rgba(239, 68, 68, 0.35); }
+
+.pulseAmber .pulseInner { background: #f59e0b; }
+.pulseAmber::before     { background: rgba(245, 158, 11, 0.35); }
+
+@keyframes pulseRing {
+  0%   { transform: scale(1);   opacity: 0.7; }
+  70%  { transform: scale(2.2); opacity: 0; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--badge-color, #768396) var(--status-ink, 100%), #000);
+  background: rgba(118, 131, 150, 0.1);
+  border: 1px solid rgba(118, 131, 150, 0.2);
+  white-space: nowrap;
+  /* Override bg/border using inline style when badge-color is set */
+}
+
+/* ── Refresh button ── */
+.refreshBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--widget-soft-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--widget-soft-border, rgba(255, 255, 255, 0.08));
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.refreshBtn:hover {
+  background: var(--widget-soft-bg-hover, rgba(255, 255, 255, 0.1));
+  color: var(--text-primary);
+}
+
+.refreshBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.spinning svg {
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Collapsed summary ── */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px 12px;
+  flex-wrap: wrap;
+}
+
+.summaryItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.summaryDot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.4;
+  flex-shrink: 0;
+}
+
+.summaryTime {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Detail rows ── */
+.detail {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--widget-line, rgba(255, 255, 255, 0.05));
+  animation: slideDown 0.15s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--widget-line, rgba(255, 255, 255, 0.04));
+  transition: background 0.1s ease;
+}
+
+.row:hover {
+  background: var(--surface-hover, rgba(255, 255, 255, 0.02));
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.rowIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  flex-shrink: 0;
+}
+
+.rowBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.rowLabel {
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.rowSublabel {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rowExtra {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Model pills ── */
+.modelList {
+  padding: 10px 24px 12px;
+  border-top: 1px solid var(--widget-line, rgba(255, 255, 255, 0.04));
+}
+
+.modelListLabel {
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.modelPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.modelPill {
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: var(--widget-soft-bg, rgba(255, 255, 255, 0.05));
+  border: 1px solid var(--widget-soft-border, rgba(255, 255, 255, 0.08));
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.modelPillActive {
+  background: rgba(140, 20, 252, 0.15);
+  border-color: rgba(140, 20, 252, 0.3);
+  color: var(--accent-bright);
+}
+
+/* ── Last checked ── */
+.lastChecked {
+  padding: 6px 24px 14px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Loading skeleton ── */
+.skeleton {
+  padding: 12px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeletonRow {
+  height: 14px;
+  width: 100%;
+  background: var(--widget-soft-bg, rgba(255, 255, 255, 0.05));
+  border-radius: 6px;
+  animation: shimmer 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes shimmer {
+  from { opacity: 0.4; }
+  to   { opacity: 0.8; }
+}
+
+/* ── Sidebar dot (small export) ── */
+.sidebarDot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color, #768396);
+  box-shadow: 0 0 5px var(--dot-color, transparent);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.sidebarDot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: var(--dot-color, transparent);
+  opacity: 0.3;
+  animation: pulseRing 2.5s ease-out infinite;
+}
+
+.rowWrapper { display: flex; flex-direction: column; gap: 2px; }
+.rowError { color: var(--error-text, #f87171); font-size: 0.8rem; }
+
+/* the row and header icons take their colour inline; the light themes darken it so they stand out on white */
+.rowIcon > svg,
+.headerIcon > svg { color: color-mix(in srgb, currentColor var(--status-ink, 100%), #000); }

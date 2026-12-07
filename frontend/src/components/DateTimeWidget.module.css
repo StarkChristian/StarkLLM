@@ -1,0 +1,64 @@
+/* the same card as the others of the start page */
+.widget {
+  background: var(--grad-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.icon { color: var(--accent-bright); }
+.title { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+}
+@container (min-width: 380px) {
+  .body { flex-direction: row; gap: 28px; text-align: start; }
+}
+
+.face { width: 148px; height: 148px; flex: none; }
+.dial { fill: none; stroke: var(--border-color); stroke-width: 3; }
+.seconds { fill: none; stroke: var(--accent-bright); stroke-width: 3; stroke-linecap: round; }
+.tick, .tickMain { stroke: var(--text-secondary); stroke-linecap: round; }
+.tick { stroke-width: 1.2; opacity: 0.6; }
+.tickMain { stroke-width: 2.2; }
+.hour, .minute { stroke: var(--text-primary); stroke-linecap: round; }
+.hour { stroke-width: 4.6; }
+.minute { stroke-width: 2.8; }
+.hub { fill: var(--accent-bright); }
+
+.text { min-width: 0; }
+.timeDisplay {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 2.9rem;
+  line-height: 1.05;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.colon { padding: 0 1px; opacity: 0.55; }
+.sec { margin-left: 7px; font-size: 1.1rem; font-weight: 500; letter-spacing: 0; color: var(--accent-bright); }
+.weekday { margin-top: 10px; font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+.dateDisplay { margin-top: 2px; font-size: var(--text-sm); color: var(--text-secondary); }

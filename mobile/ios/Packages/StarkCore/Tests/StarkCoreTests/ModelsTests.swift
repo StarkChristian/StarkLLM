@@ -1,0 +1,87 @@
+import Foundation
+import Testing
+@testable import StarkCore
+
+/// The Android app's ModelsTest.kt, plus the JSON of the phone link as the PC sends it
+struct ModelsTests {
+    @Test func cloudModelsAreRecognisedAsOnThePc() {
+        for m in ["gpt-oss:120b-cloud", "kimi-k2:1t-cloud", "qwen3-coder:480b-cloud", "deepseek-v3.1:671b-cloud", "glm-4.6:cloud",
+                  "GPT-OSS:20B-CLOUD", "library/model:cloud-preview", "minimax-m2:cloud"] {
+            #expect(isCloudModel(m), "\(m)")
+        }
+        for m in ["", "llama3.2:3b", "qwen3:8b", "gemma3:12b", "mistral-small3.2:24b", "cloudy-llama:7b", "my-cloud/llama3:8b"] {
+            #expect(!isCloudModel(m), "\(m)")
+        }
+    }
+
+    @Test func theListOffersOnlyLocalModelsThatCanAnswer() {
+        let fromPc = ["llama3.2:3b", "nomic-embed-text:latest", "gpt-oss:120b-cloud", "qwen3:8b", "glm-4.6:cloud", "mxbai-embed-large"]
+        #expect(fromPc.filter(isChatModel) == ["llama3.2:3b", "qwen3:8b"])
+    }
+
+    private func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
+        try JSONDecoder().decode(type, from: Data(json.utf8))
+    }
+
+    @Test func pairingAndHello() throws {
+        let pair = try decode(PairResponse.self, #"{"device_id":"d1","token":"t","pc_name":"GEEKOM","version":"2.7.0","extra":1}"#)
+        #expect(pair.deviceID == "d1" && pair.token == "t" && pair.pcName == "GEEKOM" && pair.level == "work")
+        let hello = try decode(Hello.self, #"{"pc_name":"GEEKOM","signed_in":true,"level":"manage","via":"relay"}"#)
+        #expect(hello.signedIn && hello.level == "manage" && hello.route == .relay)
+        // an older PC sends no level: "work"
+        #expect(try decode(Hello.self, "{}").level == "work")
+    }
+
+    @Test func requestsLeaveOutWhatIsNotSet() throws {
+        let enc = JSONEncoder()
+        enc.outputFormatting = .sortedKeys
+        let pair = String(decoding: try enc.encode(PairRequest(code: "C", name: "iPhone")), as: UTF8.self)
+        #expect(pair == #"{"code":"C","name":"iPhone"}"#)
+        let chat = String(decoding: try enc.encode(ChatRequest(workspaceID: 3, message: "Hallo")), as: UTF8.self)
+        #expect(chat == #"{"message":"Hallo","stream":true,"use_knowledge_base":false,"workspace_id":3}"#)
+    }
+
+    @Test func homeAndDeadlinesWithDefaults() throws {
+        let home = try decode(Home.self, #"{"today":"2026-11-29","recent":[{"id":7,"filename":"a.pdf","letter_kind":"invoice","suspicious":true}]}"#)
+        #expect(home.recent.first?.letterKind == "invoice")
+        #expect(home.recent.first?.suspicious == true && home.recent.first?.aiNote == false)
+        let d = try decode(Deadlines.self, #"{"deadlines":[{"key":"k","date":"2026-12-01","workspace_id":2}]}"#)
+        #expect(d.deadlines.first?.state == "upcoming" && d.deadlines.first?.kind == "deadline" && d.deadlines.first?.workspaceID == 2)
+    }
+
+    @Test func errorsAsTheAndroidAppReadsThem() {
+        func p(_ status: Int, _ body: String) -> Problem { Problem.of(status: status, body: Data(body.utf8)) }
+        #expect(p(403, #"{"error":"not-paired"}"#) == .unpaired)
+        #expect(p(403, #"{"error":"not-paired"}"#).removesPairing)
+        #expect(p(503, #"{"error":"offline"}"#) == .pcOffline)
+        #expect(p(410, #"{"error":"pairing-closed"}"#) == .codeClosed)
+        #expect(p(403, #"{"error":"wrong-code"}"#) == .wrongCode)
+        #expect(p(409, #"{"error":"too-many-devices"}"#) == .tooManyDevices)
+        #expect(p(403, #"{"error":"not-allowed"}"#) == .notAllowed)
+        #expect(p(403, #"{"error":"away-off"}"#) == .awayOff)
+        #expect(p(403, #"{"error":"pair-at-home"}"#) == .pairAtHome)
+        #expect(p(401, "Unauthorized") == .notSignedIn)
+        #expect(p(500, "boom") == .server)
+        #expect(p(503, #"{"error":"engine-not-ready"}"#) == .notReady && p(429, #"{"error":"try-later"}"#) == .notReady)
+        // the engine may have had the request when it broke
+        #expect(p(502, #"{"error":"engine-not-reached"}"#) == .server)
+        for waits in [Problem.unreachable, .unreachableAway, .pcOffline, .notReady, .notSignedIn, .wrongPC, .awayOff] {
+            #expect(APIError(waits).staysWaiting && !APIError(waits, sent: true).staysWaiting)
+        }
+        for ends in [Problem.notAllowed, .server, .noAnswer, .unpaired] { #expect(!APIError(ends).staysWaiting) }
+        #expect(!APIError(.notSignedIn).keepsForLater && !APIError(.wrongPC).keepsForLater)
+        #expect(!Problem.wrongPC.removesPairing)
+        #expect(Problem.refusesWay(status: 403, body: Data(#"{"error":"direct-off"}"#.utf8)))
+        #expect(!Problem.refusesWay(status: 403, body: Data(#"{"error":"not-allowed"}"#.utf8)))
+    }
+
+    @Test func pinIsSha256OfTheCertificateInBase64url() {
+        // SHA-256 of the bytes "abc" (FIPS 180-2 test vector), as base64url without padding
+        let der = Array("abc".utf8)
+        #expect(Pin.fingerprint(ofCertificateDER: der) == "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0")
+        #expect(Pin.matches(certificateDER: der, pin: "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"))
+        #expect(!Pin.matches(certificateDER: der, pin: "ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa1"))
+        #expect(Pin.isFingerprint("ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0"))
+        #expect(!Pin.isFingerprint("too-short"))
+    }
+}

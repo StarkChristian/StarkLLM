@@ -1,0 +1,75 @@
+name: android
+
+# StarkLLM for Android (mobile/android): unit tests, a debug APK and an unsigned release bundle (AAB) for every change
+# of the app.
+on:
+  pull_request:
+    paths:
+      - "mobile/android/**"
+      - ".github/workflows/android.yml"
+  push:
+    branches: [main]
+    paths:
+      - "mobile/android/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile/android
+    env:
+      # the debug build names its commit (the PR's head, not GitHub's merge commit): "0.4.0-debug+1207480"
+      STARKLLM_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # the tests of the app against desktop/phonelink.js (src/test/pc) need Node; without it they fail here
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: gradle/actions/setup-gradle@v4
+      # also the screens' tests (Robolectric, demo data): TalkBack labels, the largest text, flex mode, cover screen;
+      # their screenshots are in the reports artifact (outputs/screens)
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Debug APK, release build and release bundle (unsigned)
+        run: ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease lintDebug
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: starkllm-android-debug
+          path: mobile/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+      # the Play Store takes a bundle (AAB); this one is unsigned: Play App Signing and the owner's upload key sign it
+      - name: Upload the release bundle (unsigned)
+        uses: actions/upload-artifact@v4
+        with:
+          name: starkllm-android-release-aab
+          path: mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-reports
+          path: |
+            mobile/android/app/build/reports/
+            mobile/android/app/build/test-results/
+            mobile/android/app/build/outputs/screens/
+          retention-days: 7

@@ -1,0 +1,67 @@
+"""Public text of the project (code, comments, documentation, pull requests) is written in English, German, Spanish,
+French, Italian and Turkish (docs/RULES.md, R2). Arabic and Persian are interface languages (option 14): their
+translations may hold Arabic script, nothing else may. This fails when another tracked text file contains Arabic-script
+characters, so the rule is checked by CI instead of by memory.
+
+    python3 scripts/check-languages.py      (from the repository root; exit 1 and the places when something is found)
+"""
+import re
+import subprocess
+import sys
+
+ARABIC_SCRIPT = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]")  # not U+FEFF: the byte-order mark is no Arabic letter
+
+
+# The translations of the interface into Arabic and Persian, and the tests and per-language tables that check them.
+TRANSLATIONS = re.compile(
+    r"^(frontend/src/i18n/(ar|fa)\.json"
+    r"|desktop/locales/(ar|fa)\.json"
+    r"|desktop/unlock\.html"
+    r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
+    r"|desktop/tools/webtask-site/nordlicht/texts-fa\.js"  # the Persian texts of the test shop of the web-task kit
+    r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
+    r"|mobile/android/app/src/main/res/values-(ar|fa)/strings\.xml"
+    r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
+    r"|backend/app/services/deadlines_service\.py"
+    # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
+    # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)
+    r"|backend/app/services/locale_data/(ar|fa)\.json"
+    r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
+    r"|backend/tests/test_deadlines\.py"
+    r"|frontend/tests/locales\.test\.mjs"
+    r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
+)
+
+# The Persian word for "computer" is written in its plain form everywhere (owner's decision): never with the ezafe
+# mark (U+0654) or the written -ye suffix (ZWNJ + U+06CC, or U+06C0) after it. Only Persian files can hold it.
+COMPUTER_FA = "\u0631\u0627\u06cc\u0627\u0646"
+COMPUTER_FA_WRONG = re.compile(COMPUTER_FA + "(\u0647\u0654|\u0647\u200c\u06cc|\u06c0)")
+
+
+def main() -> int:
+    files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
+    found = []
+    for path in filter(None, files):
+        translation = bool(TRANSLATIONS.match(path))
+        try:
+            with open(path, "rb") as f:
+                data = f.read()
+        except OSError:
+            continue
+        if b"\0" in data[:8000]:
+            continue  # binary
+        text = data.decode("utf-8", errors="ignore")
+        for number, line in enumerate(text.splitlines(), 1):
+            if translation:
+                if COMPUTER_FA_WRONG.search(line):
+                    found.append(f"{path}:{number}: the Persian word for computer must be written in its plain form")
+            elif ARABIC_SCRIPT.search(line):
+                found.append(f"{path}:{number}: {line.strip()[:80]}")
+    for place in found:
+        print(place)
+    print(f"{len(found)} problem(s) found" if found else "no Persian or Arabic script found")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

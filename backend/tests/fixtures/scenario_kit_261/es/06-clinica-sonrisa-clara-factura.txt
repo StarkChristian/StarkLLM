@@ -1,0 +1,62 @@
+Clínica Dental Sonrisa Clara
+Odontología general y estética
+Sonrisa Clara Odontología, S.L.P.
+Calle de las Flores, 7 · 99004 Villaejemplo
+910 000 588
+administracion@sonrisaclara.example
+Clínica Dental Sonrisa Clara · Calle de las Flores, 7 · 99004 Villaejemplo
+Lucía Navarro Gil
+Calle del Olmo, 14, 3.º B
+99001 Villaejemplo
+Región de Ejemplo
+Paciente
+Lucía Navarro Gil
+N.º de historia
+SC-04127
+N.º de factura
+F-2026/1388
+Fecha de factura
+23/11/2026
+Fecha del tratamiento
+19/11/2026
+Factura
+Estimada paciente:
+le remitimos la factura de los tratamientos realizados el 19 de noviembre de 2026.
+Tratamiento
+Uds.
+Precio
+Importe
+Revisión y diagnóstico
+1
+0,00 €
+0,00 €
+Limpieza dental (tartrectomía)
+1
+45,00 €
+45,00 €
+Obturación de composite, pieza 26
+1
+60,00 €
+60,00 €
+Radiografía periapical
+2
+15,00 €
+30,00 €
+Total factura
+135,00 €
+Operación exenta de IVA según el artículo 20.Uno.3.º de la Ley 37/1992, del IVA.
+Pago
+Pagar antes del
+23 de diciembre de 2026
+Transferencia a
+Sonrisa Clara Odontología, S.L.P. · IBAN ES00 0000 0000 0058 8041 2700
+Concepto
+F-2026/1388
+También puede pagar con tarjeta en recepción. Si tiene un seguro de salud con reembolso, le
+entregamos el informe para su aseguradora.
+Un saludo cordial,
+Administración, Clínica Dental Sonrisa Clara
+Sonrisa Clara Odontología, S.L.P. · CIF B00588041
+Directora médica: Dra. Elena Prieto Vidal, col. nº
+00-0588
+Horario: lunes a viernes de 9:00 a 20:00

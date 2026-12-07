@@ -1,0 +1,138 @@
+import StarkCore
+import SwiftUI
+
+/// The deadlines the PC read from the letters: overdue, today, this week, later, done (the Android app's DeadlinesScreen)
+struct DeadlinesView: View {
+    @Bindable var pc: PCModel
+    @State private var toCalendar: Deadline?
+
+    var body: some View {
+        List {
+            if let all = pc.deadlines {
+                let groups = groupedDeadlines(all)
+                if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
+                ForEach(groups, id: \.state) { group in
+                    Section {
+                        ForEach(group.deadlines) { d in
+                            DeadlineCard(deadline: d, canChange: pc.canSend, toCalendar: { toCalendar = d }) {
+                                Task { await pc.setDone(d, !d.done) }
+                            }
+                        }
+                    } header: {
+                        QuietText(LocalizedStringKey("state_" + group.state))
+                    }
+                }
+            } else {
+                Text(pc.connectionText).foregroundStyle(Brand.quiet)
+            }
+            Section {} footer: { QuietText("deadlines_hint") }
+        }
+        .labelStyle(RowLabelStyle())
+        .refreshable { await pc.loadDeadlines() }
+        .navigationTitle(Text("nav_deadlines"))
+        .modifier(TitleSize())
+        .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12).padding(.bottom, 8) }
+        .onAppear { Task { await pc.loadDeadlines() } }
+        .sheet(item: $toCalendar) { d in
+            CalendarEditor(deadline: d) { toCalendar = nil }.ignoresSafeArea()
+        }
+    }
+}
+
+private struct DeadlineCard: View {
+    let deadline: Deadline
+    let canChange: Bool
+    let toCalendar: () -> Void
+    let toggle: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                DeadlineWhen(deadline: deadline)
+                if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
+                if !deadline.text.isEmpty {
+                    Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
+                        // the row would otherwise cut it to one line with the largest text
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let file = deadline.filename {
+                    Label(L.fileName(file), systemImage: "doc.text").labelStyle(.titleAndIcon).font(.caption).foregroundStyle(Brand.quiet).lineLimit(1)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            // beside each other when both fit on one line, else under each other (long words, large text)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { actions.lineLimit(1) }
+                VStack(alignment: .leading, spacing: 6) { actions }
+            }
+            .font(.footnote)
+            .buttonStyle(.bordered)
+            .modifier(ButtonShape())
+        }
+        .padding(.vertical, 4)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if !deadline.done, deadline.day != nil {
+            button("add_to_calendar", image: "calendar.badge.plus", action: toCalendar)
+        }
+        if canChange {
+            button(deadline.done ? "reopen" : "mark_done", image: deadline.done ? "arrow.uturn.backward" : "checkmark", action: toggle)
+        }
+    }
+
+    /// no Label: in a list its icon takes a column of its own
+    private func button(_ title: LocalizedStringKey, image: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: image).accessibilityHidden(true)
+                // violet on its own light violet is only 4 to 1
+                Text(title).foregroundStyle(Color.primary).multilineTextAlignment(.leading).frame(maxWidth: size.isAccessibilitySize ? .infinity : nil, alignment: .leading)
+            }
+            .frame(minHeight: 30)       // with the button's own edge 44
+        }
+        // VoiceOver: which of the many
+        .accessibilityLabel(Text(title) + Text(verbatim: ", " + deadline.eventTitle))
+    }
+}
+
+/// The date and how urgent it is, in its colour
+struct DeadlineWhen: View {
+    let deadline: Deadline
+    /// read here, so the date changes at once when the user chooses another calendar
+    @AppStorage(CalendarChoice.key) private var calendar = CalendarChoice.auto.rawValue
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        let relative = deadline.relativeText
+        let date = Dates.deadline(deadline.date, calendar: .of(calendar))
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(color).frame(width: 8, height: 8).accessibilityHidden(true)
+            if size.isAccessibilitySize {
+                // a date without a space is not broken in two
+                VStack(alignment: .leading) {
+                    // the letter's own date gets a line of its own
+                    ForEach(Dates.lines(date), id: \.self) { line in
+                        Text(verbatim: line).bold().lineLimit(Dates.breaks(line) ? nil : 1).minimumScaleFactor(0.6)
+                    }
+                    if !relative.isEmpty { Text(verbatim: relative).bold().foregroundStyle(color) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } else {
+                (Text(verbatim: date).bold() + Text(verbatim: relative.isEmpty ? "" : " · \(relative)").foregroundColor(color).bold())
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// overdue red, this week amber, later neutral
+    private var color: Color {
+        switch deadline.urgency {
+        case .overdue: Brand.red
+        case .thisWeek: Brand.amber
+        case .later, .done: Brand.quiet
+        }
+    }
+}

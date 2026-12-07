@@ -1,0 +1,66 @@
+// What a missing t() looks like on screen (§53), found in the source, for scripts/check-i18n.mjs and its test:
+//  * English text written straight into JSX ("Podcast • Briefing • Quiz"), into a text attribute (title="Pause") or
+//    into a label property of a list (badge: 'Storage' in the command palette);
+//  * a key of the network layers without a name in Settings › Privacy & network (the raw "connection_install");
+//  * a connection of the catalog (desktop/connections/catalog.json) without a text in one of the UI languages.
+// Pure functions of the source text: tests/i18nGaps.test.mjs feeds them examples.
+
+// Names and technical words that are the same in every language
+const ALLOWED = /^(StarkLLM|Ctrl K|JSON|CSV|ZIP|PDF|API|URL|OK|Ollama|MCP|GitHub|YouTube|https?:\/\/\S+|www\.\S+)$/;
+
+const technical = (s) => /[:@/\\]|^[^\s]*\.[^\s]+$|^[A-Z0-9_\-–…]+$|\{|\}/.test(s);
+const english = (s) => {
+  const v = s.trim();
+  if (!v || ALLOWED.test(v) || technical(v)) return false;
+  // two words, or one capitalised word ("Storage", "Pause"); "px" or "x" alone is not text
+  return /[A-Za-z]{3,}/.test(v) && (/[A-Za-z]{2,}[^A-Za-z]+[A-Za-z]{2,}/.test(v) || /^[A-Z][a-z]{2,}$/.test(v));
+};
+
+/** [{ line, text }] of English written straight into a component (a .jsx file). */
+export function hardCodedEnglish(source) {
+  const found = [];
+  source.split('\n').forEach((raw, i) => {
+    const line = raw.trim();
+    if (line.startsWith('//') || line.startsWith('*') || line.startsWith('/*')) return;
+    // JSX text between two tags: <span>Podcast • Briefing • Quiz</span>
+    for (const m of raw.matchAll(/>([^<>{}`]*)<\//g)) if (english(m[1]) && !/=>|\)\s*$/.test(m[1])) found.push({ line: i + 1, text: m[1].trim() });
+    // a text attribute: title="Pause", placeholder="Your name"
+    for (const m of raw.matchAll(/\b(?:title|placeholder|aria-label|alt|label)="([^"]*)"/g)) if (english(m[1])) found.push({ line: i + 1, text: m[1] });
+    // a template text in an attribute: title={`Speed: ${x} tok/s`}
+    for (const m of raw.matchAll(/\b(?:title|placeholder|aria-label|alt)=\{`([A-Z][a-z]+[ :][^`$]*)/g)) found.push({ line: i + 1, text: m[1].trim() });
+    // a choice of two texts in an attribute: title={isPlaying ? "Pause" : "Play"}
+    for (const m of raw.matchAll(/=\{[^{}]*\?\s*(["'])([^"']*)\1\s*:\s*(["'])([^"']*)\3\s*\}/g)) {
+      for (const v of [m[2], m[4]]) if (english(v)) found.push({ line: i + 1, text: v });
+    }
+    // a label of a list: badge: 'Storage', subtitle: 'Recent chats'
+    for (const m of raw.matchAll(/\b(?:badge|label|title|subtitle|hint|tag)\s*:\s*'([^'\\]*)'/g)) if (english(m[1])) found.push({ line: i + 1, text: m[1] });
+  });
+  return found;
+}
+
+/** The keys of the network layers (FEATURES of desktop/netguard.js, backend/app/core/netguard.py). */
+export function featureKeys(source) {
+  const block = (source.match(/FEATURES[^=]*=\s*\{([\s\S]*?)\n\}/) || [])[1] || '';
+  return [...block.matchAll(/^\s*['"]?([a-z][a-z0-9_]*)['"]?\s*:/gm)].map((m) => m[1]);
+}
+
+/** Keys that featureLabel() of the privacy page has no case for: they would be shown raw. */
+export function unnamedFeatures(panelSource, keys) {
+  return [...new Set(keys)].filter((k) => !panelSource.includes(`case '${k}':`));
+}
+
+/** Texts of the connections catalog that lack a language: ["entries/0/description: fa", ...]. */
+export function unlocalizedCatalog(catalog, languages) {
+  const out = [];
+  const walk = (v, where) => {
+    if (Array.isArray(v)) { v.forEach((x, i) => walk(x, `${where}/${i}`)); return; }
+    if (!v || typeof v !== 'object') return;
+    if (typeof v.en === 'string') {
+      for (const l of languages) if (typeof v[l] !== 'string' || !v[l].trim()) out.push(`${where}: ${l}`);
+      return;
+    }
+    for (const [k, x] of Object.entries(v)) walk(x, where ? `${where}/${k}` : k);
+  };
+  walk(catalog, '');
+  return out;
+}

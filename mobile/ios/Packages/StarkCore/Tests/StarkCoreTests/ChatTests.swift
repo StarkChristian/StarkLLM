@@ -1,0 +1,115 @@
+import Foundation
+import Testing
+@testable import StarkCore
+
+/// The Android app's MarkdownParseTest.kt and the source tests of PairingInfoTest.kt, plus the PC's chat JSON
+struct ChatTests {
+    @Test func anAnswerWithHeadingListAndCode() {
+        let answer = """
+            ## Jahresabrechnung
+            Die **Nachzahlung** beträgt 52,40 Euro.
+
+            - fällig am 15.12.2026
+            - neuer Abschlag: 81,00 Euro
+              - ab Januar
+            1. Zahlen
+            2) Prüfen
+            > Zitat aus dem Brief
+            ---
+            ```
+            812,40 - 760,00 = 52,40
+            ```
+            """
+        #expect(parseMarkdown(answer) == [
+            .heading(level: 2, text: "Jahresabrechnung"),
+            .paragraph("Die **Nachzahlung** beträgt 52,40 Euro."),
+            .item(marker: "•", text: "fällig am 15.12.2026", depth: 0),
+            .item(marker: "•", text: "neuer Abschlag: 81,00 Euro", depth: 0),
+            .item(marker: "•", text: "ab Januar", depth: 1),
+            .item(marker: "1.", text: "Zahlen", depth: 0),
+            .item(marker: "2.", text: "Prüfen", depth: 0),
+            .quote("Zitat aus dem Brief"),
+            .rule,
+            .code("812,40 - 760,00 = 52,40"),
+        ])
+    }
+
+    @Test func linesOfAParagraphAreJoinedAndAnUnfinishedCodeBlockIsKept() {
+        #expect(parseMarkdown("eins\nzwei") == [.paragraph("eins zwei")])
+        #expect(parseMarkdown("Rechnung:\n```\na = 1\n") == [.paragraph("Rechnung:"), .code("a = 1")])
+    }
+
+    @Test func stylesInsideALine() {
+        #expect(parseInline("Die **Nachzahlung** ist *neu*: `x_1`") == [
+            MarkdownSpan("Die "), MarkdownSpan("Nachzahlung", bold: true), MarkdownSpan(" ist "),
+            MarkdownSpan("neu", italic: true), MarkdownSpan(": "), MarkdownSpan("x_1", code: true),
+        ])
+        // unfinished marks while the answer streams in, and marks inside words, stay as they are
+        #expect(parseInline("Die **Nach") == [MarkdownSpan("Die **Nach")])
+        #expect(parseInline("a_b_c 2 * 3") == [MarkdownSpan("a_b_c 2 * 3")])
+        #expect(parseInline("[x](https://example.com)") == [MarkdownSpan("[x](https://example.com)")])
+    }
+
+    @Test func theSourceLineNamesTheDocuments() throws {
+        let json = #"{"ws":["Effi Briest.pdf (Chunk 3)","books/Moby Dick.epub"],"kb":["Effi Briest.pdf (Chunk 12)"],"used":true,"unverified_quotes":["Call me Ishmael, said he."]}"#
+        let s = try JSONDecoder().decode(AnswerSources.self, from: Data(json.utf8))
+        #expect(s.documents == ["Effi Briest.pdf", "Moby Dick.epub"])
+        #expect(s.unverifiedQuotes == ["Call me Ishmael, said he."])
+    }
+
+    @Test func aChatFromThePc() throws {
+        let json = #"""
+        {"chat_id":42,"title":"Strom","messages":[
+          {"id":1,"role":"system","content":"x"},
+          {"id":2,"role":"user","content":"Wann?","sources":null},
+          {"id":3,"role":"assistant","content":"Am 15.12.","sources":{"ws":["strom.pdf (Page 2)",7]}},
+          {"id":4,"role":"user","content":null},
+          {"id":5,"role":"assistant","content":"?","sources":["odd"]}]}
+        """#
+        let chat = try JSONDecoder().decode(ChatSession.self, from: Data(json.utf8))
+        #expect(chat.chatID == 42 && chat.title == "Strom")
+        #expect(chat.lines == [
+            ChatLine(role: "user", text: "Wann?"),
+            ChatLine(role: "assistant", text: "Am 15.12.", sources: AnswerSources(documents: ["strom.pdf (Page 2)"], unverifiedQuotes: [])),
+            ChatLine(role: "user", text: ""),
+            ChatLine(role: "assistant", text: "?"),
+        ])
+    }
+
+    @Test func anAnswerThatIsStillBeingWritten() throws {
+        let json = #"""
+        {"chat_id":12,"title":"x","generating":true,"answer_status":"generating","messages":[
+          {"id":40,"role":"user","content":"?","timestamp":"t","feedback":null,"sources":null,"status":"complete"},
+          {"id":null,"role":"assistant","content":"So f","timestamp":null,"feedback":null,"sources":null,"status":"generating"}]}
+        """#
+        let chat = try JSONDecoder().decode(ChatSession.self, from: Data(json.utf8))
+        #expect(chat.generating && chat.answerStatus == "generating" && chat.finishesAnswers)
+        #expect(chat.lines.last == ChatLine(role: "assistant", text: "So f", streaming: true))
+        let ended = #"{"chat_id":1,"generating":false,"answer_status":null,"messages":[{"role":"assistant","content":"a","status":"stopped"},{"role":"assistant","content":"b","status":"error"}]}"#
+        let lines = try JSONDecoder().decode(ChatSession.self, from: Data(ended.utf8)).lines
+        #expect(lines[0].stopped && !lines[0].failed && lines[1].failed && !lines[1].stopped)
+        let older = try JSONDecoder().decode(ChatSession.self, from: Data(#"{"chat_id":1,"messages":[]}"#.utf8))
+        #expect(!older.finishesAnswers && !older.generating)
+    }
+
+    @Test func thePlaceInASource() {
+        #expect(SourceLabel("letter.pdf (Page 2 (OCR))") == label("letter.pdf", .page("2"), .ocr))
+        #expect(SourceLabel("IMG_1.jpg (Image (Vision))") == label("IMG_1.jpg", .photo, .vision))
+        #expect(SourceLabel("notes.md (Chunk 3)") == label("notes.md", .part("3"), nil))
+        #expect(SourceLabel("talk.m4a (Time 00:01:05)") == label("talk.m4a", .time("00:01:05"), nil))
+        #expect(SourceLabel("a.pdf (Annex)") == label("a.pdf", .other("Annex"), nil))
+        #expect(SourceLabel("Moby Dick") == label("Moby Dick", nil, nil))
+    }
+
+    @Test func theDirectionOfAnAnswer() {
+        #expect(readsRightToLeft("## 1. \u{0633}\u{0644}\u{0627}\u{0645} StarkLLM"))
+        #expect(!readsRightToLeft("StarkLLM \u{0633}"))
+        #expect(!readsRightToLeft("12.10.2026"))
+    }
+
+    private func label(_ file: String, _ place: SourceLabel.Place?, _ how: SourceLabel.How?) -> SourceLabel {
+        var l = SourceLabel(file)
+        (l.place, l.how) = (place, how)
+        return l
+    }
+}

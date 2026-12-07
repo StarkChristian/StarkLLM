@@ -1,0 +1,269 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لا يستخدم StarkLLM الكاميرا إلا عندما تنقر: لقراءة رمز QR الخاص بالكمبيوتر أو لتصوير خطاب لإرساله إلى الكمبيوتر. لا يُسجَّل أي شيء في الخلفية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM nutzt die Kamera nur, wenn Sie tippen: um den QR-Code Ihres PCs zu lesen oder einen Brief für Ihren PC zu fotografieren. Im Hintergrund wird nichts aufgenommen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM uses the camera only when you tap: to read your PC's QR code or to photograph a letter for your PC. Nothing is recorded in the background."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM usa la cámara solo cuando usted toca: para leer el código QR de su PC o fotografiar una carta para su PC. No se graba nada en segundo plano."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏StarkLLM فقط وقتی از دوربین استفاده می‌کند که شما ضربه بزنید: برای خواندن کد QR رایانه‌تان یا عکس گرفتن از یک نامه برای رایانه‌تان. هیچ چیزی در پس‌زمینه ضبط نمی‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM n'utilise l'appareil photo que lorsque vous touchez : pour lire le code QR de votre PC ou photographier un courrier pour votre PC. Rien n'est enregistré en arrière-plan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM usa la fotocamera solo quando toccate: per leggere il codice QR del vostro PC o fotografare una lettera per il PC. Non viene registrato nulla in background."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM がカメラを使うのは、あなたがタップしたときだけです: PC の QR コードを読み取るときや、PC に送る手紙を撮影するときです。バックグラウンドで記録することはありません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM kamerayı yalnızca siz dokunduğunuzda kullanır: bilgisayarınızın QR kodunu okumak ya da bilgisayarınız için bir mektubu fotoğraflamak için. Arka planda hiçbir şey kaydedilmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM 只在您点按时使用摄像头：用于读取电脑的二维码，或为电脑拍摄信件。不会在后台录制任何内容。"
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏يستخدم StarkLLM بصمة الوجه Face ID لفتح قفل التطبيق عند تفعيل قفل التطبيق."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM nutzt Face ID zum Entsperren der App, wenn Sie die App-Sperre einschalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM uses Face ID to unlock the app when you turn on the app lock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa Face ID para desbloquear la app cuando usted activa el bloqueo de la app."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏وقتی قفل برنامه را روشن کنید، StarkLLM برای باز کردن قفل برنامه از Face ID استفاده می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM utilise Face ID pour déverrouiller l'app lorsque vous activez le verrouillage de l'app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa Face ID per sbloccare l'app quando attivate il blocco dell'app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "アプリロックをオンにすると、StarkLLM は Face ID でアプリのロックを解除します。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Uygulama kilidini açtığınızda StarkLLM, uygulamanın kilidini açmak için Face ID kullanır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "当您开启应用锁时，StarkLLM 使用面容 ID 解锁应用。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM يتصل بتطبيق StarkLLM على جهاز الكمبيوتر في شبكتك المنزلية، ولا يصل إلا إلى جهاز الكمبيوتر الذي قمت بإقرانه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM verbindet sich in Ihrem Heimnetz mit StarkLLM auf Ihrem PC. Es erreicht nur den PC, den Sie gekoppelt haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM connects to StarkLLM on your PC in your home network. It reaches only the PC you paired."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM se conecta con StarkLLM en su PC dentro de su red doméstica. Solo accede al PC que usted ha vinculado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM در شبکهٔ خانگی شما به StarkLLM روی رایانه‌تان وصل می‌شود و فقط به رایانه‌ای که جفت کرده‌اید دسترسی دارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM se connecte à StarkLLM sur votre PC dans votre réseau domestique. Il n'accède qu'au PC que vous avez associé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM si collega a StarkLLM sul vostro PC nella rete di casa. Raggiunge solo il PC che avete collegato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM はホームネットワーク内で PC 上の StarkLLM に接続します。接続するのはペアリングした PC だけです。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM, ev ağınızdaki bilgisayarınızda bulunan StarkLLM'e bağlanır. Yalnızca eşlediğiniz bilgisayara erişir."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM 会在您的家庭网络中连接到您电脑上的 StarkLLM，只会访问您已配对的电脑。"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يستخدم StarkLLM الميكروفون إلا أثناء تسجيلك باستخدام زر الميكروفون. يُرسَل التسجيل إلى الكمبيوتر الذي يكتب ما قلته."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM nutzt das Mikrofon nur, während Sie mit der Mikrofontaste aufnehmen. Die Aufnahme geht an Ihren PC, der aufschreibt, was Sie gesagt haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "StarkLLM uses the microphone only while you record with the microphone button. The recording goes to your PC, which writes down what you said."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa el micrófono solo mientras usted graba con el botón del micrófono. La grabación va a su PC, que escribe lo que usted ha dicho."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏StarkLLM فقط تا وقتی با دکمهٔ میکروفون ضبط می‌کنید از میکروفون استفاده می‌کند. صدای ضبط‌شده به رایانه‌تان می‌رود و رایانه گفته‌های شما را می‌نویسد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM n'utilise le microphone que pendant que vous enregistrez avec le bouton du microphone. L'enregistrement va à votre PC, qui écrit ce que vous avez dit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM usa il microfono solo mentre registrate con il pulsante del microfono. La registrazione va al vostro PC, che scrive ciò che avete detto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM がマイクを使うのは、マイクボタンで録音している間だけです。録音は PC に送られ、PC が話した内容を文字にします。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM mikrofonu yalnızca siz mikrofon düğmesiyle kayıt yaparken kullanır. Kayıt bilgisayarınıza gider ve bilgisayarınız söylediklerinizi yazar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM 只在您用麦克风按钮录音时使用麦克风。录音会发送到您的电脑，由电脑写下您说的话。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
