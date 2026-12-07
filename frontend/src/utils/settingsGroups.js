@@ -1,6 +1,5 @@
-// Design study (owner, 7 Dec): the settings list had about 19 pages, each with an icon. Three calmer ways to show them
-// are built behind a temporary switch so the owner can choose; nothing of this is the default yet.
-// localStorage starkllm_settings_design: 'A' grouped list, 'B' overview cards, 'C' tabs on top; anything else: today's list.
+// The settings pages in groups (owner, 7 Dec: the one list of about 19 pages with an icon each was too busy).
+// Settings opens on an overview of these groups as cards (SettingsNav.jsx); a card opens its group.
 //
 // The groups follow what a page is for, not where its code lives:
 //  general      how the app looks and is used: appearance, language, keyboard, the account
@@ -17,17 +16,6 @@ export const SETTINGS_GROUPS = [
   { id: 'connections', items: ['connections', 'phone', 'mcp', 'dev-api'] },
   { id: 'about', items: ['about'] },
 ];
-
-export const SETTINGS_DESIGNS = ['A', 'B', 'C'];
-const DESIGN_KEY = 'starkllm_settings_design';
-
-/** The design chosen with the temporary switch, or '' for today's list. */
-export function settingsDesign() {
-  try {
-    const v = localStorage.getItem(DESIGN_KEY);
-    return SETTINGS_DESIGNS.includes(v) ? v : '';
-  } catch (_) { return ''; }
-}
 
 /** The groups with the pages that are shown on this machine (a page left out of the list is left out of its group;
  *  a group left without pages is left out). sections: [{ id, label, icon }] */

@@ -1,6 +1,5 @@
-// Design study (owner, 7 Dec): three calmer ways to show the settings pages, behind a temporary switch
-// (utils/settingsGroups.js). A: one list in groups with a search. B: an overview of six cards, a card opens its group.
-// C: the groups as tabs on top, the pages of a tab as a short list.
+// Settings in groups (owner's choice, 7 Dec): an overview of the groups as cards with a search on top; a card opens
+// its group with a short list of its pages and a way back to the overview. Groups: utils/settingsGroups.js.
 import React, { useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal, BrainCircuit, FileText, ShieldCheck, Plug, Info, Search, ChevronRight, ArrowLeft } from 'lucide-react';
 import styles from './SettingsNav.module.css';
@@ -16,8 +15,6 @@ const GROUP_TEXT = {
   about: { label: t('About'), desc: t('Version and licences'), icon: Info },
 };
 export const groupLabel = (id) => GROUP_TEXT[id]?.label || id;
-
-const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
 
 function SettingsSearch({ value, onChange, onFirst, listId }) {
   return (
@@ -79,29 +76,7 @@ function firstHit(boxRef, hits, onOpen, how) {
   else boxRef.current?.querySelector('button[data-hit]')?.focus();
 }
 
-/* ── A: the same list on the side, in groups with small headings, no icon per row, a search above ── */
-export function GroupedNav({ groups, shown, onOpen }) {
-  const { query, setQuery, hits } = useSearch(groups);
-  const box = useRef(null);
-  return (
-    <nav className={styles.sideNav} aria-label={t('Settings')} ref={box} data-navlist>
-      <SettingsSearch value={query} onChange={setQuery} listId="settings-hits" onFirst={(how) => firstHit(box, hits, onOpen, how)} />
-      {hits ? <Results hits={hits} query={query.trim()} onOpen={(id) => { onOpen(id); setQuery(''); }} listId="settings-hits" /> : groups.map((g) => (
-        <div key={g.id} className={styles.group} role="group" aria-labelledby={`sg-${g.id}`}>
-          <h3 id={`sg-${g.id}`} className={styles.groupHeading}>{groupLabel(g.id)}</h3>
-          {g.sections.map(({ id, label }) => (
-            <button key={id} data-row className={`${styles.row} ${shown === id ? styles.rowActive : ''}`}
-              aria-current={shown === id ? 'page' : undefined} onClick={() => onOpen(id)} onKeyDown={moveInList}>
-              <span className={styles.rowLabel}>{label}</span>
-            </button>
-          ))}
-        </div>
-      ))}
-    </nav>
-  );
-}
-
-/* ── B: an overview of the groups as cards; a card opens its group ── */
+/* ── the overview: the groups as cards; a card opens its group ── */
 export function SettingsOverview({ groups, onOpenGroup, onOpen, focusGroup }) {
   const { query, setQuery, hits } = useSearch(groups);
   const box = useRef(null);
@@ -143,7 +118,7 @@ export function SettingsOverview({ groups, onOpenGroup, onOpen, focusGroup }) {
   );
 }
 
-/* ── B (inside a group) and C: the short list of one group's pages ── */
+/* ── inside a group: the short list of its pages ── */
 export function GroupNav({ group, shown, onOpen, onBack }) {
   const Icon = GROUP_TEXT[group.id]?.icon;
   return (
@@ -164,35 +139,5 @@ export function GroupNav({ group, shown, onOpen, onBack }) {
         </button>
       ))}
     </nav>
-  );
-}
-
-/* ── C: the groups as tabs across the top (arrow keys move between tabs, mirrored in right-to-left) ── */
-export function SettingsTabs({ groups, activeGroup, onSelect }) {
-  const refs = useRef({});
-  const keyDown = (e, i) => {
-    const fwd = isRtl() ? 'ArrowLeft' : 'ArrowRight';
-    const back = isRtl() ? 'ArrowRight' : 'ArrowLeft';
-    let j = null;
-    if (e.key === fwd) j = (i + 1) % groups.length;
-    else if (e.key === back) j = (i - 1 + groups.length) % groups.length;
-    else if (e.key === 'Home') j = 0;
-    else if (e.key === 'End') j = groups.length - 1;
-    if (j === null) return;
-    e.preventDefault();
-    onSelect(groups[j].id);
-    refs.current[groups[j].id]?.focus();
-  };
-  return (
-    <div className={styles.tabs} role="tablist" aria-label={t('Settings')}>
-      {groups.map((g, i) => (
-        <button key={g.id} ref={(el) => { refs.current[g.id] = el; }} id={`sg-tab-${g.id}`} role="tab"
-          aria-selected={activeGroup === g.id} aria-controls="sg-tabpanel" tabIndex={activeGroup === g.id ? 0 : -1}
-          className={`${styles.tab} ${activeGroup === g.id ? styles.tabActive : ''}`}
-          onClick={() => onSelect(g.id)} onKeyDown={(e) => keyDown(e, i)}>
-          {groupLabel(g.id)}
-        </button>
-      ))}
-    </div>
   );
 }
