@@ -127,7 +127,7 @@ test('the reader waits until the page is built, and then reads the whole list', 
   const probe = async () => { if (++looks === 3) page.build('list.html'); return page.quiet(); };
   const q = await untilQuiet(probe, { sleep: async (ms) => { clock += ms; }, now: () => clock });
   assert.strictEqual(q.quiet, true);
-  assert.strictEqual(q.looks, 4, 'built at the third look, the same at the fourth');
+  assert.strictEqual(q.looks, 5, 'built at the third look, the same at the fourth and fifth');
   assert.ok(clock <= 1000);
   const snap = page.snapshot();
   assert.match(snap.text, /daily news to Telegram/);
@@ -146,6 +146,33 @@ test('a page that stays empty is read as it is after the time limit, without wai
   assert.deepStrictEqual([none.quiet, none.looks, clock], [false, 1, 0]);
   const silent = await untilQuiet(async () => null, { sleep: async (ms) => { clock += ms; }, now: () => clock });
   assert.deepStrictEqual([silent.quiet, silent.looks, clock], [false, 1, 0]);
+});
+
+test('a workflow opened from the list: the moment with only its header is not taken for the built page', async () => {
+  // measured with n8n 3.5 (8 Dec 2026), every 100 ms after the click on the card; here every look is one of them
+  const steps = [[239, 37, 15], [239, 37, 15], [534, 149, 44], [580, 149, 49], [580, 149, 49], [580, 149, 49]];
+  let k = 0;
+  let clock = 0;
+  const probe = async () => { const [size, text, elements] = steps[Math.min(k++, steps.length - 1)]; return { size, text, elements, busy: false, ready: 'complete' }; };
+  const q = await untilQuiet(probe, { sleep: async (ms) => { clock += ms; }, now: () => clock });
+  assert.strictEqual(q.quiet, true);
+  assert.deepStrictEqual([q.text, q.elements], [149, 49], 'the canvas, not the header alone');
+});
+
+test('a workflow whose canvas is still loading: the spinner holds the reading back until the canvas is there', async () => {
+  const page = pageOf('canvas-loading.html', 'http://127.0.0.1:5678/workflow/AbC123');
+  const loading = page.quiet();
+  assert.strictEqual(loading.busy, true, 'the spinner on view says: still loading');
+  assert.ok(loading.text > 0 && loading.elements > 0, 'the tabs are there already: without the spinner this would look built');
+  // the spinner stays for six looks (1.5 s), then the canvas is there
+  let looks = 0;
+  let clock = 0;
+  const q = await untilQuiet(async () => { if (++looks === 7) page.build('canvas.html'); return page.quiet(); }, { sleep: async (ms) => { clock += ms; }, now: () => clock });
+  assert.strictEqual(q.quiet, true);
+  assert.ok(q.looks >= 9);
+  assert.deepStrictEqual(page.snapshot().diagram.arrows, ['Schedule Trigger -> RSS Read', 'RSS Read -> Telegram']);
+  // a spinner that is not on view is no reason to wait
+  assert.strictEqual(pageOf('canvas.html').quiet().busy, false);
 });
 
 test('a page that says it is busy is not read yet', async () => {

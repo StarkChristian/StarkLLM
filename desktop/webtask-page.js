@@ -496,7 +496,10 @@ function pageScript() {
   // its scripts after the load. webtask.js reads again until two looks in a row are the same (untilQuiet below).
   function quiet() {
     const root = document.body;
-    const busy = Boolean(document.querySelector('[aria-busy=true]') || [...document.querySelectorAll('[role=progressbar]')].some(visible));
+    // a spinner or loader on view (n8n shows its "node-view-loader" with an "n8n-spinner" until the canvas is there)
+    const LOADER = /(^|[\s_-])(spinner|loader|loading)([\s_-]|$)/i;
+    const spinning = [...(root ? root.getElementsByTagName('*') : [])].slice(0, 6000).some((el) => LOADER.test(el.getAttribute('class') || '') && visible(el));
+    const busy = spinning || Boolean(document.querySelector('[aria-busy=true]') || [...document.querySelectorAll('[role=progressbar]')].some(visible));
     return {
       size: root ? root.getElementsByTagName('*').length : 0,
       text: root ? String(root.innerText || '').replace(/\s+/g, ' ').trim().length : 0,
@@ -669,22 +672,26 @@ function pageScript() {
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
 const PAGE_SCRIPT = `(${pageScript.toString()})();`;
 
-// Wait until the page has been built: probe() is quiet() of the page script. Done when two looks in a row are the same,
+// Wait until the page has been built: probe() is quiet() of the page script. Done when three looks in a row are the same,
 // nothing says it is busy, and the page has something to read; at the latest after `max` ms (a page that stays empty
 // is read as it is). A page that cannot say (no answer, an error) is read at once: waiting would not help. Measured with n8n 3.5 (8 Dec 2026): at the end of the load its list and its canvas are an empty
-// frame, so the web task read "no text, no elements"; about a second later the whole page is there.
+// frame, so the web task read "no text, no elements"; about a second later the whole page is there. A workflow opened from
+// the list (a change of the app's own address, no load) shows only its header for a moment (37 characters, 15 elements,
+// the same in two looks 110 ms apart) before the canvas: so three looks, half a second of quiet, not two.
 async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => Date.now() } = {}) {
   const until = now() + max;
   let last = null;
   let looks = 0;
+  let still = 0; // looks in a row that saw the same page
   for (;;) {
     let q = null;
     try { q = await probe(); } catch (e) { q = null; }
     looks++;
     if (!q || typeof q !== 'object') return { quiet: false, looks };
     const filled = Boolean(q && (q.text > 0 || q.elements > 0));
-    const same = Boolean(q && last && q.size === last.size && q.text === last.text && q.elements === last.elements);
-    if (q && !q.busy && filled && same && q.ready !== 'loading') return { quiet: true, looks, ...q };
+    const same = Boolean(last && q.size === last.size && q.text === last.text && q.elements === last.elements);
+    still = same ? still + 1 : 0;
+    if (!q.busy && filled && still >= 2 && q.ready !== 'loading') return { quiet: true, looks, ...q };
     if (now() >= until) return { quiet: false, looks, ...(q || {}) };
     last = q;
     await sleep(every);

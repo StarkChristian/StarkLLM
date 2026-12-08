@@ -477,9 +477,11 @@ Two problems from the n8n tests on the test PC, checked again with a live n8n 3.
 - **Empty page reading.** The list and the canvas of n8n were read as "no text, no elements", so "explain the
   workflow" got nothing, with 14b and 27b models. The cause was the timing: at the end of the load n8n's page is an empty
   frame, and its script builds the page about a second later. There was no shadow DOM and no `<canvas>`. Now:
-  - before each look at the page `webtask.js` waits until the page is built (`untilQuiet` in `webtask-page.js`): two
-    looks in a row show the same page, nothing says it is busy, and there is something to read. It waits 6 s at most, and
-    not at all on a page that cannot say how far it is.
+  - before each look at the page `webtask.js` waits until the page is built (`untilQuiet` in `webtask-page.js`): three
+    looks in a row show the same page, no spinner or loader is on view and nothing says it is busy, and there is
+    something to read. It waits 6 s at most, and not at all on a page that cannot say how far it is. The list read fine
+    in the tests; the canvas did not: a workflow opened from the list is a change of n8n's own address, not a load, and
+    for half a second or more (longer on the first open) the page is only the editor tabs and n8n's spinner.
   - the canvas is read as a diagram: its boxes by their names and the arrows between them (`aria-roledescription` of
     Vue Flow and React Flow). The model gets "Diagram, arrows: Schedule Trigger -> RSS Read" inside the untrusted page
     text.
