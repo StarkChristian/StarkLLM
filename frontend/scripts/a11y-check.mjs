@@ -140,6 +140,7 @@ async function openApp(browser, theme, name, opts = {}) {
     localStorage.setItem('username', 'tester');
     if (onboarded) localStorage.setItem('starkllm_onboarding_done', 'true');
     localStorage.setItem('ui_theme', th);
+    localStorage.setItem('ui_theme_chosen', 'true'); // the theme under test is a deliberate choice, so the one-time move to Doodle Night leaves it alone
     localStorage.setItem('starkllm_language', 'en');
     localStorage.setItem('starkllm_market_prices_consent', 'yes');
     localStorage.setItem('default_model', 'qwen3:8b');
