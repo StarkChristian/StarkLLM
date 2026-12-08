@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -134,10 +135,13 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                     if (rel.isNotEmpty()) Text(" · $rel", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = color,
                         modifier = Modifier.align(Alignment.CenterVertically))
                 }
-                val what = Words.parts(listOfNotNull(d.sender ?: d.title, d.amount), LocalConfiguration.current.locales[0])
-                if (what.isNotEmpty()) Text(what, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 2.dp))
-                Text(d.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                // sender, amount and the quote come from the letter: each line in its own direction (a German letter left to
+                // right in the Arabic or Persian interface too), so the full stop stays at the end and the "·" between them
+                val what = Words.letterLine(listOfNotNull(d.sender ?: d.title, d.amount))
+                if (what.isNotEmpty()) Text(what, style = MaterialTheme.typography.bodyMedium.copy(textDirection = TextDirection.Content),
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp).testTag("deadline-what"))
+                Text(d.text, style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Content), color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("deadline-quote"))
                 d.filename?.let {
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(StarkIcons.Document, null, Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)

@@ -34,6 +34,14 @@ object Words {
      */
     fun isolate(text: String): String = if (text.isEmpty()) text else "$FSI$text$PDI"
 
+    /**
+     * A line made only of what a letter says (sender, amount): the parts joined with a middle dot and nothing isolated, to
+     * be shown in its own direction (TextDirection.Content). A German sender makes it a left-to-right line in any
+     * interface, an Arabic one a right-to-left line; either way the dot stays between the sender and the amount, also
+     * where the line wraps.
+     */
+    fun letterLine(list: List<String>): String = list.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(" \u00B7 ")
+
     /** Parts of one line joined with a middle dot; in Persian and Arabic each part is isolated */
     fun parts(list: List<String>, locale: Locale): String =
         list.filter { it.isNotEmpty() }.joinToString(" · ") { if (locale.language in RTL) isolate(it) else it }

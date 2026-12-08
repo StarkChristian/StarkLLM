@@ -72,6 +72,13 @@ class WordsTest {
     }
 
     @Test
+    fun aLetterLineHasTheDotBetweenAndNoIsolates() {
+        assertEquals("Stadtwerke \u00B7 486,00 EUR", Words.letterLine(listOf(" Stadtwerke ", "486,00 EUR")))
+        assertEquals("486,00 EUR", Words.letterLine(listOf("", "486,00 EUR")))
+        assertTrue(Words.letterLine(listOf("Stadtwerke", "1,00 EUR")).none { it in '\u2066'..'\u2069' })
+    }
+
+    @Test
     fun aFullQueueInArabicSaysTwentyInArabicDigits() {
         assertEquals("\u0662\u0660", notKept(QuestionQueue.Added.FULL, l("ar")).arg)
         assertEquals("20", notKept(QuestionQueue.Added.FULL, l("en")).arg)

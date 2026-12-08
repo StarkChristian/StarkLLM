@@ -137,6 +137,33 @@ class DesignBTest : ScreenTest() {
         assertTrue(new, nodesWithText(new).isNotEmpty())
     }
 
+    /**
+     * A German letter in the Arabic and Persian interface: its quote and its "sender · amount" line are left to right and
+     * start on the left, so the full stop is at the end and the "·" between sender and amount (owner review, 8 Dec)
+     */
+    @Test
+    fun letterTextKeepsItsOwnDirectionInRightToLeftCards() {
+        for (language in listOf("ar", "fa")) {
+            show(device = device(language), fontScale = 1.0f, theme = "doodle-night") { _, vm ->
+                DeadlinesScreen(Demo.state().copy(screen = Screen.Deadlines), vm, openDrawer = {})
+            }
+            for (tag in listOf("deadline-quote", "deadline-what")) {
+                val nodes = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+                assertTrue("$language $tag", nodes.isNotEmpty())
+                nodes.forEach { n ->
+                    val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                    n.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+                    val r = results.single()
+                    val text = r.layoutInput.text.text
+                    assertEquals("$language $tag: $text", androidx.compose.ui.text.style.ResolvedTextDirection.Ltr, r.getParagraphDirection(0))
+                    assertTrue("$language $tag starts on the left: $text", r.getLineLeft(0) < 2f)
+                    if (tag == "deadline-what" && text.contains("EUR")) assertTrue(text, Regex("^[^\u00B7]+ \u00B7 [^\u00B7]*EUR$").matches(text))
+                }
+            }
+            close()
+        }
+    }
+
     @Test
     fun theLanguageCanBeChosenInTheApp() {
         show { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
