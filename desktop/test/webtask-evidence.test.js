@@ -123,7 +123,7 @@ test('a task that only reads is not held to evidence', async () => {
 
 test('which tasks create or save something', () => {
   for (const t of [TASK, "Create workflow 'daily news to Telegram', do not activate", 'Lege einen neuen Workflow an', 'Speichere den Entwurf', 'Crea un flujo nuevo y guárdalo', 'Crée le workflow « news »',
-    'Salva il flusso', "'haber' adlı iş akışını oluştur", 'یک گردش کار بساز', 'أنشئ سير عمل', '创建一个工作流', 'ワークフローを作成して']) {
+    'Salva il flusso', "'haber' adlı iş akışını oluştur", '\u06cc\u06a9 \u06af\u0631\u062f\u0634 \u06a9\u0627\u0631 \u0628\u0633\u0627\u0632', '\u0623\u0646\u0634\u0626 \u0633\u064a\u0631 \u0639\u0645\u0644', '创建一个工作流', 'ワークフローを作成して']) {
     assert.ok(isWriteTask(t), t);
   }
   for (const t of ["Explain the workflow 'daily news to Telegram'", 'Erkläre mir, wie man einen Workflow erstellt', 'How do I create a workflow?', 'What does this workflow do?', 'Add the kettle to the basket', 'Find the opening hours']) {
@@ -136,7 +136,7 @@ test('what counts as a saved state: a short text of its own, compared whole', ()
   assert.strictEqual(savedSign({ shortTexts: ['All changes saved.'] }), 'All changes saved.');
   assert.strictEqual(savedSign({ shortTexts: ['Gespeichert'] }), 'Gespeichert');
   assert.strictEqual(savedSign({ elements: [{ label: '✓ Saved' }] }), '✓ Saved');
-  assert.strictEqual(savedSign({ shortTexts: ['ذخیره شد'] }), 'ذخیره شد');
+  assert.strictEqual(savedSign({ shortTexts: ['\u0630\u062e\u06cc\u0631\u0647 \u0634\u062f'] }), '\u0630\u062e\u06cc\u0631\u0647 \u0634\u062f');
   assert.strictEqual(savedSign({ shortTexts: ['保存しました'] }), '保存しました');
   // not: a word inside other words, or the opposite
   for (const x of ['Time saved', 'Unsaved changes', 'Not saved', 'Save', 'Nicht gespeichert']) assert.strictEqual(savedSign({ shortTexts: [x] }), '', x);

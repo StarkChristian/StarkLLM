@@ -19,8 +19,8 @@ const { fold } = require('./webtask-words');
 // have their own checks or none (a form that was sent shows no "saved").
 const WRITE_LATIN = /(?<![\p{L}\p{N}])(create[sd]?|creating|save[sd]?|saving|set ?up|make a new|new (workflow|item|entry|page|note|document|contact|project|task|record|file|folder)|erstell\p{L}*|anleg\p{L}*|leg\p{L}* .{1,60}? an|neu\p{L}* (workflow|eintrag|seite|notiz|kontakt|projekt|aufgabe|datei|ordner)|speicher\p{L}*|abspeicher\p{L}*|crea|crear|cree|creen|creado|guarda\p{L}*|guarde|cr[eé]e[rz]?|cr[eé]ation|enregistr\p{L}*|sauvegard\p{L}*|creare|crei|salva\p{L}*|salvare|olu[sş]tur\p{L}*|kaydet\p{L}*|kaydedin)(?![\p{L}\p{N}])/u;
 const WRITE_OTHER = [
-  'أنشئ', 'إنشاء', 'انشاء', 'احفظ', 'حفظ', // ar: create, save
-  'بساز', 'ایجاد', 'ذخیره', 'بسازید', // fa: make, create, save
+  '\u0623\u0646\u0634\u0626', '\u0625\u0646\u0634\u0627\u0621', '\u0627\u0646\u0634\u0627\u0621', '\u0627\u062d\u0641\u0638', '\u062d\u0641\u0638', // ar: create, save
+  '\u0628\u0633\u0627\u0632', '\u0627\u06cc\u062c\u0627\u062f', '\u0630\u062e\u06cc\u0631\u0647', '\u0628\u0633\u0627\u0632\u06cc\u062f', // fa: make, create, save
   '创建', '新建', '建立', '保存', '儲存', '作成', '新規',
 ].map(fold);
 
@@ -41,8 +41,8 @@ const SAVED = new Set([
   'enregistré', 'enregistrée', 'modifications enregistrées', 'enregistré avec succès', 'sauvegardé', 'créé avec succès',
   'salvato', 'salvata', 'modifiche salvate', 'salvato correttamente', 'creato correttamente',
   'kaydedildi', 'değişiklikler kaydedildi', 'başarıyla kaydedildi', 'oluşturuldu', 'başarıyla oluşturuldu',
-  'تم الحفظ', 'تم حفظ التغييرات', 'محفوظ', 'تم الإنشاء', // ar
-  'ذخیره شد', 'تغییرات ذخیره شد', 'ذخیره شده', 'ایجاد شد', // fa
+  '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638', '\u062a\u0645 \u062d\u0641\u0638 \u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a', '\u0645\u062d\u0641\u0648\u0638', '\u062a\u0645 \u0627\u0644\u0625\u0646\u0634\u0627\u0621', // ar
+  '\u0630\u062e\u06cc\u0631\u0647 \u0634\u062f', '\u062a\u063a\u06cc\u06cc\u0631\u0627\u062a \u0630\u062e\u06cc\u0631\u0647 \u0634\u062f', '\u0630\u062e\u06cc\u0631\u0647 \u0634\u062f\u0647', '\u0627\u06cc\u062c\u0627\u062f \u0634\u062f', // fa
   '已保存', '保存成功', '已儲存', '儲存成功', '创建成功', '已创建',
   '保存しました', '保存済み', '保存されました', '作成しました', '作成されました',
 ].map((w) => fold(w)));
