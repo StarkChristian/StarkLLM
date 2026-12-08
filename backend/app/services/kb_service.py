@@ -6,6 +6,7 @@ and KnowledgeBaseDocument models. It also preserves backward-compatibility helpe
 older sync implementations.
 """
 
+import contextlib
 import os
 import json
 import logging
@@ -35,7 +36,10 @@ from app.core.index_retry import IndexBusy, is_locked, retry_locked
 from app.core.protection import ProtectionLocked, protection
 from app.services.rag_service import HTMLTextExtractor, rag_service
 from app.services.llm_service import llm_service, describe_indexing_error
+from app.services import file_kind
 from app.services.vision_service import vision_service
+from app.services import readable_text
+from app.services import garbled_ocr
 from app.services.ocr_service import ocr_service, PICTURE_EXTENSIONS
 from app.services import pdf_reader, untrusted
 
@@ -550,11 +554,17 @@ class KBService:
         base = dict(base_meta)
         if page is not None:
             base["page"] = page
+        if picture.script:
+            base["picture_script"] = picture.script
         if picture.method == "vision":
-            count += 1
-            chunks.append(picture.text)
-            metadatas.append({**base, "chunk_index": count, "locator": vision_locator or place})
-            ids.append(f"{id_base}_vis")
+            parts = rag_service.model_parts(picture.text)
+            for idx, part in enumerate(parts):
+                count += 1
+                chunks.append(part)
+                # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+                metadatas.append({**base, "chunk_index": count, "type": "image_description" if page is None else "vision_fallback",
+                                  "locator": vision_locator or place})
+                ids.append(f"{id_base}_vis" + (f"_{idx}" if len(parts) > 1 else ""))
             return count
         for idx, chunk in enumerate(rag_service._semantic_chunk_text(picture.text)):
             if chunk.strip():
@@ -586,13 +596,20 @@ class KBService:
 
         file_path = doc.file_path
         file_type = doc.file_type.lower()
+        opened = contextlib.ExitStack()                     # a temporary copy for a file that is not what its name says
 
         try:
+            from app.services import vault
+            file_path, real = opened.enter_context(
+                file_kind.readable_as(doc.file_path, "." + file_type, vault.temp_dir()))
+            file_type = real.lstrip(".")
             # 1. Content Extraction & Chunking with Honest Locators
             chunks = []
+            unreadable_pages = 0                             # of a PDF: signs instead of letters (readable_text.py)
+            unread_picture = None    # the reason of the first scanned page nobody could read (garbled_ocr.UnreadPicture)
             metadatas = []
             ids = []
-            file_prefix = hashlib.md5(file_path.encode()).hexdigest()[:8]
+            file_prefix = hashlib.md5(doc.file_path.encode()).hexdigest()[:8]
             base_meta = {
                 "source": "knowledge_base",
                 "user_id": folder.user_id,
@@ -616,6 +633,13 @@ class KBService:
                         page, text, hidden_parts = None, pdf_reader.left_out_note(page_num + 1), 0
                     if hidden_parts and text.strip():
                         text = text + "\n" + untrusted.hidden_marker(hidden_parts)
+                    # signs instead of letters: the page is read like a scan; if that gives nothing it is left out
+                    if readable_text.unreadable(text):
+                        logger.warning(f"KB: the text of page {page_num + 1} cannot be read; trying OCR")
+                        unreadable_pages += 1
+                        text = ""
+                    else:
+                        text = readable_text.cleaned(text)
                     if text and text.strip():
                         page_chunks = rag_service._semantic_chunk_text(text)
                         for idx, chunk in enumerate(page_chunks):
@@ -641,7 +665,10 @@ class KBService:
                         except Exception as scan_err:
                             logger.error(f"KB: OCR/Vision failed on page {page_num}: {scan_err}")
                             scanned = None
-                        if scanned:
+                            if isinstance(scan_err, garbled_ocr.UnreadPicture):
+                                unreadable_pages += 1
+                                unread_picture = unread_picture or scan_err
+                        if scanned and not readable_text.unreadable(scanned.text):
                             pdf_chunk_count = self._add_picture_text(
                                 chunks, metadatas, ids, scanned, base_meta,
                                 f"kb_doc_{document_id}_{file_prefix}_p{page_num}", f"Page {page_num + 1}",
@@ -744,7 +771,7 @@ class KBService:
                     count = self._add_picture_text(
                         chunks, metadatas, ids, picture, base_meta,
                         f"kb_doc_{document_id}_{file_prefix}" + (f"_p{picture.page}" if several else ""), place,
-                        count, page=picture.page if several else None, vision_locator=place,
+                        count, page=picture.page if several else None, vision_locator=f"{place} (Vision)",
                     )
 
             elif file_type in ["txt", "md", "markdown", "csv", "json", "xml", "log", "xlsx"]:
@@ -812,11 +839,19 @@ class KBService:
             else:
                 raise ValueError(f"Unsupported file type for indexing: {file_type}")
 
+            if unread_picture and not chunks:
+                raise unread_picture  # with the language that would read it (shown with a download button)
+            if readable_text.unreadable("\n".join(chunks)) or (unreadable_pages and not chunks):
+                raise readable_text.UnreadableText()
+            chunks = [readable_text.cleaned(c) for c in chunks]
             if not chunks:
                 raise ValueError("No text content could be extracted from this document")
 
             # 2. Vector Database Sync (ChromaDB)
             collection = rag_service.get_or_create_kb_collection(folder.user_id)
+
+            for m in metadatas:
+                m["file_path"] = doc.file_path              # not the copy it was read from
 
             # Generate embeddings
             embedding_model = self.get_embedding_model()
@@ -850,6 +885,8 @@ class KBService:
                 error_message=describe_indexing_error(e)
             )
             return False
+        finally:
+            opened.close()
 
 
     def index_pending_documents(self, db: Session, folder_id: int = None) -> list[int]:

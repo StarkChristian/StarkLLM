@@ -286,7 +286,7 @@ internal fun problemText(problem: Problem?): String = stringResource(
         Problem.AWAY_OFF -> R.string.error_away_off
         Problem.PAIR_AT_HOME -> R.string.error_pair_at_home
         Problem.SENT -> R.string.error_sent
-        Problem.NO_ANSWER -> R.string.error_no_answer
+        Problem.NO_ANSWER, Problem.NOT_READY -> R.string.error_no_answer
         Problem.FILE_UNREADABLE -> R.string.share_refused
         Problem.NO_SPACE -> R.string.upload_no_space
         Problem.SERVER, null -> R.string.error_server
@@ -413,13 +413,16 @@ private fun SharedDialog(state: UiState, vm: AppViewModel, shared: Shared, onDon
         onDismissRequest = onDone,
         title = { Text(stringResource(R.string.share_title), style = MaterialTheme.typography.titleLarge) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 val fallback = stringResource(R.string.document_fallback)
                 val name = remember(shared, fallback) { nameOf(context, shared.uri) ?: fallback }
                 Text(name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 when {
                     state.link == null -> Text(stringResource(R.string.share_not_paired), style = MaterialTheme.typography.bodyMedium)
                     !state.canSend -> Text(problemText(Problem.NOT_ALLOWED), style = MaterialTheme.typography.bodyMedium)
+                    // the PC was not asked yet, or is not there
+                    state.workspaces == null -> Text(if (state.busy || state.notice == null) stringResource(R.string.loading) else problemText(state.notice.problem),
+                        style = MaterialTheme.typography.bodyMedium)
                     workspaces.isEmpty() -> Text(stringResource(R.string.no_workspaces), style = MaterialTheme.typography.bodyMedium)
                     else -> workspaces.forEach { ws ->
                         TextButton(onClick = {

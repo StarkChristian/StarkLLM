@@ -47,6 +47,8 @@
     <string name="send">Envoyer</string>
     <string name="stop">Arrêter</string>
     <string name="thinking">Lecture des documents…</string>
+    <string name="answer_stopped">La réponse a été arrêtée.</string>
+    <string name="answer_incomplete">Cette réponse n\'est pas complète : StarkLLM a été fermé, ou la connexion a pris fin, pendant sa rédaction.</string>
     <string name="answer_failed">La réponse a été interrompue.</string>
     <string name="answer_sent_waiting">Envoyé, en attente de la réponse…</string>
     <string name="unverified_quotes">StarkLLM n\'a pas trouvé ces mots cités dans les documents. Vérifiez-les avant de vous y fier :</string>
@@ -73,7 +75,7 @@
     <string name="loading">Chargement…</string>
     <string name="no_deadlines">Aucune échéance ouverte.</string>
     <string name="recent_documents">Nouveaux documents</string>
-    <string name="inbox_new">%1$d nouveaux</string>
+    <string name="inbox_new">Nouveaux : %1$d</string>
     <string name="attach">Ajouter</string>
     <string name="recording">Enregistrement… relâchez pour terminer</string>
     <string name="hold_to_talk">Maintenez pour parler</string>
@@ -124,7 +126,7 @@
     <string name="actions">Actions sur le PC</string>
     <string name="action_backup">Sauvegarder maintenant</string>
     <string name="action_offline">Passer entièrement hors ligne</string>
-    <string name="action_offline_confirm">StarkLLM sur le PC coupe toute connexion, y compris avec ce téléphone. Pour réutiliser le téléphone, rétablissez-le sur le PC (Paramètres &gt; Confidentialité et réseau).</string>
+    <string name="action_offline_confirm">StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec ce téléphone. Pour réutiliser le téléphone, rétablissez-le sur le PC (Paramètres &gt; Confidentialité et réseau).</string>
     <string name="action_offline_go">Passer hors ligne</string>
     <string name="actions_not_allowed">Pour lancer une sauvegarde ou passer StarkLLM hors ligne depuis ce téléphone, autorisez « gérer » sur le PC dans Paramètres &gt; Téléphone.</string>
     <string name="paired_pcs">PC associés</string>
@@ -132,11 +134,11 @@
     <string name="app_lock_hint">Demander l\'empreinte, le visage ou le code à l\'ouverture</string>
     <string name="app_lock_unavailable">Configurez d\'abord un verrouillage d\'écran sur le téléphone</string>
     <string name="reminders">Rappels d\'échéances</string>
-    <string name="reminders_hint">Quand le téléphone est à la maison, il consulte régulièrement le PC. Aucun service cloud.</string>
+    <string name="reminders_hint">Quand le téléphone est à la maison, il consulte le PC toutes les quelques heures. Aucun service cloud.</string>
     <string name="shortcuts">Raccourcis</string>
     <string name="shortcuts_hint">Ajoutez la tuile « Demander à StarkLLM » aux réglages rapides et le widget « Échéances StarkLLM » à l\'écran d\'accueil. Partagez des PDF et des photos d\'autres apps vers StarkLLM.</string>
     <string name="about">À propos</string>
-    <string name="about_open_source">Gratuit et open source. Vos documents restent sur votre PC.</string>
+    <string name="about_open_source">Gratuit et open source. StarkLLM sur votre PC lit vos documents et répond.</string>
     <string name="channel_deadlines">Échéances</string>
     <string name="widget_name">Échéances StarkLLM</string>
     <string name="widget_description">Les prochaines échéances de vos courriers</string>
@@ -193,9 +195,9 @@
     <string name="help_dictate_title">Dicter</string>
     <string name="help_dictate">• Maintenez le bouton micro pendant que vous parlez, puis relâchez.\n• L\'enregistrement va à votre PC ; son modèle vocal écrit le texte dans le champ. Aucun service en ligne.\n• La première fois, le PC télécharge son modèle vocal une seule fois.</string>
     <string name="help_deadlines_title">Échéances et rappels</string>
-    <string name="help_deadlines">• Le PC lit échéances et montants dans vos courriers selon des règles fixes (aucune devinette d\'IA).\n• « Fait » marque une échéance comme payée ou traitée, aussi sur le PC.\n• Paramètres &gt; Rappels d\'échéances : à la maison, le téléphone consulte régulièrement le PC.\n• Widget « Échéances StarkLLM » : appui long sur l\'écran d\'accueil &gt; Widgets.</string>
+    <string name="help_deadlines">• Le PC lit échéances et montants dans vos courriers selon des règles fixes (aucune devinette d\'IA).\n• « Fait » marque une échéance comme payée ou traitée, aussi sur le PC.\n• Paramètres &gt; Rappels d\'échéances : à la maison, le téléphone consulte le PC toutes les quelques heures.\n• Widget « Échéances StarkLLM » : appui long sur l\'écran d\'accueil &gt; Widgets.</string>
     <string name="help_pcs_title">PC et droits du téléphone</string>
-    <string name="help_pcs">• Sur le PC, Paramètres &gt; Téléphone fixe pour chaque téléphone : seulement demander, demander et envoyer, ou aussi gérer le PC.\n• « Ce PC » montre modèle, sauvegarde et protection, et avec « gérer » propose Sauvegarder maintenant et Passer hors ligne, chaque fois après votre empreinte.\n• Plusieurs PC : changez dans le menu.</string>
+    <string name="help_pcs">• Sur le PC, Paramètres &gt; Téléphone fixe pour chaque téléphone : seulement demander, demander et envoyer, ou aussi gérer le PC.\n• « Ce PC » montre modèle, sauvegarde et protection, et avec « gérer » propose Sauvegarder maintenant et Passer entièrement hors ligne, chaque fois après votre empreinte.\n• Plusieurs PC : changez dans le menu.</string>
     <string name="help_privacy_title">Confidentialité et sécurité</string>
     <string name="help_privacy">• Les documents et le modèle d\'IA ne quittent jamais votre PC ; le téléphone n\'affiche que les réponses.\n• La connexion est chiffrée et le téléphone ne fait confiance qu\'au PC dont il a scanné le code QR.\n• La clé du téléphone est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.</string>
     <string name="help_trouble_title">Si quelque chose ne marche pas</string>

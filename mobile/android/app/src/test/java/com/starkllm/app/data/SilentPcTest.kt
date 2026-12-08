@@ -98,6 +98,32 @@ class SilentPcTest {
     }
 
     @Test
+    fun aPcThatIsNotReadyIsNotARefusal() = runBlocking {
+        suspend fun answer(code: Int, body: String): Problem? {
+            server.enqueue(MockResponse.Builder().code(code).body(body).build())
+            return problemOf { api().ask(ChatRequest(workspaceId = 3, message = "When?")) {} }
+        }
+        val starting = answer(503, "{\"error\":\"engine-not-ready\"}")
+        assertEquals(Problem.NOT_READY, starting)
+        assertEquals(Problem.NOT_READY, answer(429, "{\"error\":\"try-later\"}"))
+        val nobody = answer(401, "{\"detail\":\"Not authenticated\"}")
+        assertEquals(Problem.NOT_SIGNED_IN, nobody)
+        assertTrue(starting!!.staysWaiting && nobody!!.staysWaiting)
+        // the engine may have had the request when it broke: not this
+        assertEquals(Problem.SERVER, answer(502, "{\"error\":\"engine-not-reached\"}"))
+    }
+
+    @Test
+    fun whatAWaitingQuestionOutlives() {
+        val stays = Problem.entries.filter { it.staysWaiting }.toSet()
+        assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE, Problem.NOT_READY, Problem.NOT_SIGNED_IN,
+            Problem.WRONG_PC, Problem.AWAY_OFF), stays)
+        // asked just now, only a PC that is not there keeps it; the others are said at once
+        assertEquals(setOf(Problem.UNREACHABLE, Problem.UNREACHABLE_AWAY, Problem.PC_OFFLINE), Problem.entries.filter { it.keepsForLater }.toSet())
+        assertTrue(Problem.entries.none { it.staysWaiting && it.removesPairing })
+    }
+
+    @Test
     fun aFileThatCannotBeReadIsNotABrokenConnection() = runBlocking {
         fun body(noSpace: Boolean) = object : RequestBody() {
             override fun contentType() = null

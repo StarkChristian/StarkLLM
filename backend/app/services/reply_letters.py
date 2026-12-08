@@ -16,6 +16,7 @@ Deadlines are never made up: the draft view lists the deadlines printed in the l
 page. A letter without one gets "Please check the deadline". Nothing is ever sent: there is no mail, fax or post.
 A letter with signs of a scam gets no reply letter at all (the caller refuses it).
 """
+import itertools
 import re
 from datetime import date
 from typing import Dict, List, Optional
@@ -24,7 +25,9 @@ from app.services import locale_rules
 from app.services.facts_service import amount_change
 
 KINDS = ("cancel", "objection", "deferral", "correction", "sepa_revoke", "refuse_consent")
-LANGS = ("de", "en", "fr", "es", "it", "tr")
+LANGS = ("de", "en", "fr", "es", "it", "tr", "fa", "ar", "zh", "ja")
+# the words of these are in locale_data/<code>.json ("reply_letters"): a letter in them got an English draft (S18)
+DATA_LANGS = ("fa", "ar", "zh", "ja")
 
 # ---------------------------------------------------------------------------------------------------------------
 # Words of the layout, per language
@@ -315,6 +318,21 @@ AI_NOTE = {"de": "Mit KI-Unterstützung erstellt (StarkLLM)", "en": "Created wit
            "it": "Creato con l'assistenza dell'IA (StarkLLM)", "tr": "Yapay zekâ desteğiyle oluşturuldu (StarkLLM)"}
 AMOUNT_WORD = {"de": "Betrag", "en": "Amount", "fr": "Montant", "es": "Importe", "it": "Importo", "tr": "Tutar"}
 
+# seven digits and more, with spaces or hyphens, also Arabic and Persian digits
+_PHONE_LINE = re.compile(r"(?:[0-9\u0660-\u0669\u06f0-\u06f9][ -]?){7,}")
+REPLY = {code: locale_rules.DATA[code]["reply_letters"] for code in DATA_LANGS}
+for _code, _d in REPLY.items():
+    LAYOUT[_code] = _d["layout"]
+    for _target, _key in ((REFERENCE_WORDS, "references"), (SUBJECTS, "subjects"), (NOUNS, "nouns"), (BODIES, "bodies")):
+        for _name, _text in _d[_key].items():
+            _target[_name][_code] = _text
+    PROFILE_PLACEHOLDERS[_code] = tuple(_d["profile"])
+    for _target, _key in ((RECIPIENT_PLACEHOLDER, "recipient"), (CAUTION["ai"], "caution_ai"), (CAUTION["hidden"], "caution_hidden"),
+                          (SEPA_HINT, "sepa_hint"), (SEPA_PLACEHOLDERS, "sepa_placeholder"), (CHECK_LABEL, "check"),
+                          (CHANGE_PART, "change"), (AI_NOTE, "ai_note"), (AMOUNT_WORD, "amount_word")):
+        _target[_code] = _d[_key]
+_FA_DIGITS = str.maketrans("0123456789", "".join(chr(0x06f0 + k) for k in range(10)))
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # Dates
@@ -332,6 +350,14 @@ def format_date(iso: str, lang: str, us: bool = False) -> str:
         return f"{d.day} de {MONTHS['es'][d.month - 1]} de {d.year}"
     if lang == "it":
         return f"{d.day} {MONTHS['it'][d.month - 1]} {d.year}"
+    if lang in ("zh", "ja"):
+        return f"{d.year}\u5e74{d.month}\u6708{d.day}\u65e5"
+    if lang == "ar":
+        return f"{d.day} {REPLY['ar']['months'][d.month - 1]} {d.year}"
+    if lang == "fa":  # the Solar Hijri date, with the Gregorian one: the letter may name either
+        year, month, day = locale_rules.gregorian_to_jalali(d)
+        return (f"{day} {locale_rules.DATA['fa']['jalali_month_names'][month - 1]} {year} "
+                f"({d.day} {REPLY['fa']['months'][d.month - 1]} {d.year})").translate(_FA_DIGITS)
     return d.isoformat()
 
 
@@ -341,8 +367,8 @@ def date_line(today: str, lang: str, city: str, us: bool = False) -> str:
         return when
     if lang == "fr":
         return f"{city}, le {when}"
-    if lang == "en":
-        return when  # English letters carry no place before the date
+    if lang in ("en", *DATA_LANGS):
+        return when  # these letters carry no place before the date
     return f"{city}, {when}"
 
 
@@ -452,16 +478,19 @@ def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[st
     return short
 
 
-def letter_language(pages: Dict[int, str], fallback: str = "en") -> str:
-    """The language of the letter, by its common words; the UI language when that is unclear."""
+def language_read(pages: Dict[int, str]) -> Optional[str]:
+    """The language the letter is written in, by its letters and common words; None when it is unclear or not one of
+    the ten."""
     from app.api.chat import language_of
     text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))[:6000]
     name = language_of(text)
-    for code in LANGS:
-        if locale_rules.language_name(code) == name:
-            return code
+    return next((code for code in LANGS if locale_rules.language_name(code) == name), None)
+
+
+def letter_language(pages: Dict[int, str], fallback: str = "en") -> str:
+    """The language of the letter; the UI language when that is unclear (the dialog says so, and the user can choose)."""
     fb = (fallback or "en").lower()[:2]
-    return fb if fb in LANGS else "en"
+    return language_read(pages) or (fb if fb in LANGS else "en")
 
 
 def is_us_letter(lines: List[str], facts: Dict) -> bool:
@@ -522,7 +551,8 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     when = format_date(letter_date, lang, us) if letter_date else ""
 
     of_date = ({"de": f" vom {when}", "en": f" dated {when}", "fr": f" du {when}", "es": f" de fecha {when}",
-                "it": f" del {when}", "tr": f"{when} tarihli "}[lang] if when else "")
+                "it": f" del {when}", "tr": f"{when} tarihli ",
+                **{c: d["of_date"].format(when=when) for c, d in REPLY.items()}}[lang] if when else "")
     change = amount_change(facts)
     if kind in ("objection", "refuse_consent") and change:  # "(Erhöhung von 738,00 EUR auf 820,00 EUR)"
         amount_part = CHANGE_PART[lang].format(old=change["old"]["value"], new=change["new"]["value"])
@@ -531,11 +561,13 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     elif kind == "deferral":  # "the amount due of 96.00 EUR"
         amount_part = {"de": f" von {amount_text}", "en": f" of {amount_text}", "fr": f" de {amount_text}",
                        "es": f" de {amount_text}", "it": f" di {amount_text}",
-                       "tr": f" {amount_text} tutarındaki"}[lang] if amount_text else ""
+                       "tr": f" {amount_text} tutarındaki",
+                       **{c: d["amount_deferral"].format(amount=amount_text) for c, d in REPLY.items()}}[lang] if amount_text else ""
     else:  # "your invoice for 96.00 EUR"
         amount_part = {"de": f" über {amount_text}", "en": f" for {amount_text}",
                        "fr": f" d'un montant de {amount_text}", "es": f" por un importe de {amount_text}",
-                       "it": f" dell'importo di {amount_text}", "tr": f"{amount_text} tutarındaki "}[lang] if amount_text else ""
+                       "it": f" dell'importo di {amount_text}", "tr": f"{amount_text} tutarındaki ",
+                       **{c: d["amount"].format(amount=amount_text) for c, d in REPLY.items()}}[lang] if amount_text else ""
     noun = NOUNS[noun_kind][lang]
     values = {"of_date": of_date, "amount": amount_part, "noun": noun, "bill": NOUNS["bill"][lang], "noun_dat": noun,
               "noun_acc": noun, "bill_dat": "", "noun_rif": "", "objection_word": "Widerspruch", "mandate": ""}
@@ -552,7 +584,8 @@ def template_body(kind: str, lang: str, facts: Dict, us: bool = False, careful: 
     elif mandate:
         values["mandate"] = {"de": f" mit der Mandatsreferenz {mandate}", "en": f" with the reference {mandate}",
                              "fr": f" portant la référence {mandate}", "es": f" con la referencia {mandate}",
-                             "it": f" con riferimento {mandate}", "tr": f" ({mandate} referanslı)"}[lang]
+                             "it": f" con riferimento {mandate}", "tr": f" ({mandate} referanslı)",
+                             **{c: d["mandate"].format(mandate=mandate) for c, d in REPLY.items()}}[lang]
     body = BODIES[kind][lang]
     body = body.format(**{k: values[k] for k in re.findall(r"\{(\w+)\}", body)})
     # after "Sehr geehrte Damen und Herren," and "Gentili Signori," the body starts in lower case
@@ -754,7 +787,8 @@ def subject_line(kind: str, lang: str, facts: Dict, us: bool = False) -> str:
         when = format_date(facts["date"]["value"], lang, us)
         subject += {"de": f" – Ihr Schreiben vom {when}", "en": f" – your letter dated {when}",
                     "fr": f" – votre courrier du {when}", "es": f" – su escrito de fecha {when}",
-                    "it": f" – Vostra comunicazione del {when}", "tr": f" – {when} tarihli yazınız"}[lang]
+                    "it": f" – Vostra comunicazione del {when}", "tr": f" – {when} tarihli yazınız",
+                    **{c: d["subject_date"].format(when=when) for c, d in REPLY.items()}}[lang]
     return subject
 
 
@@ -762,7 +796,7 @@ def reference_lines(facts: Dict, lang: str) -> List[str]:
     out = []
     for r in facts.get("references", [])[:4]:
         word = REFERENCE_WORDS.get(r.get("kind"), REFERENCE_WORDS["reference"])[lang]
-        out.append(f"{word}{' : ' if lang == 'fr' else ': '}{r['value']}")
+        out.append(f"{word}{' : ' if lang == 'fr' else chr(0xff1a) if lang in ('zh', 'ja') else ': '}{r['value']}")
     return out
 
 
@@ -771,7 +805,7 @@ def compose(kind: str, lang: str, facts: Dict, recipient: List[str], profile: Di
     """The letter as plain text, laid out the way the country writes it."""
     layout = US_LAYOUT if (lang == "en" and us) else LAYOUT[lang]
     own = profile_lines(profile, lang)
-    to = [layout["recipient_prefix"] + recipient[0]] + recipient[1:] if recipient else [RECIPIENT_PLACEHOLDER[lang]]
+    to = [layout["recipient_prefix"] + recipient[0] + layout.get("recipient_suffix", "")] + recipient[1:] if recipient else [RECIPIENT_PLACEHOLDER[lang]]
     when = date_line(today, lang, (profile or {}).get("city", ""), us)
     subject = layout["subject"] + subject_line(kind, lang, facts, us)
     refs = reference_lines(facts, lang)
@@ -784,9 +818,13 @@ def compose(kind: str, lang: str, facts: Dict, recipient: List[str], profile: Di
         blocks += ["\n".join(own), when, "\n".join(to), "\n".join([subject] + refs)]
     elif lang == "tr":
         blocks += [when, "\n".join(own), "\n".join(to), "\n".join([subject] + refs)]
+    elif lang in REPLY:
+        parts = {"own": "\n".join(own), "to": "\n".join(to), "when": when}
+        blocks += [parts[k] for k in REPLY[lang]["order"]] + ["\n".join([subject] + refs)]
     else:  # French, Spanish, Italian: own address, recipient, place and date, the subject with its word
         blocks += ["\n".join(own), "\n".join(to), when, "\n".join([subject] + refs)]
-    blocks += [layout["salutation"], body.strip(), layout["closing"] + "\n" * layout["gap"] + "\n" + own[0]]
+    blocks += [layout["salutation"], body.strip(), layout["closing"] + "\n" * layout["gap"] + "\n" + own[0]
+               + (f"\n{when}" if lang in REPLY and REPLY[lang].get("date_last") else "")]
     return "\n\n".join(b for b in blocks if b) + "\n"
 
 
@@ -832,14 +870,20 @@ def draft(kind: str, facts: Dict, pages: Dict[int, str], profile: Dict, today: s
     if careful:
         facts = careful_facts(facts)
     lang = language if language in LANGS else letter_language(pages, ui_language)
+    language_from = "choice" if language in LANGS else "letter" if language_read(pages) else "interface"
     name = recipient_name(pages, facts.get("sender"))
     address = sender_address(pages, facts.get("sender"))
+    if lang in DATA_LANGS or letter_language(pages, "en") in DATA_LANGS:
+        # behind the telephone line of these letterheads stands the address of the user: never as the recipient's
+        address = list(itertools.takewhile(lambda line: line.startswith("\u3012") or not _PHONE_LINE.search(line), address))
     recipient = [name] + address if name else []
     us = lang == "en" and is_us_letter(address, facts)
     template = template_body(kind, lang, facts, us, careful)
     letter_text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))
     body, source, used_model = template, "template", None
-    chosen = None if careful else local_model(model)
+    # the check of the model's sentences (check_body) reads dates, time limits and numbers of the other languages only:
+    # in these the fixed body is used
+    chosen = None if careful or lang in DATA_LANGS else local_model(model)
     if chosen and generate:
         written = model_body(kind, lang, facts, template, letter_text, profile, chosen, generate)
         if written:
@@ -849,7 +893,7 @@ def draft(kind: str, facts: Dict, pages: Dict[int, str], profile: Dict, today: s
     amount = _main_amount(facts)
     p = profile or {}
     return {
-        "kind": kind, "language": lang, "us": us, "text": text, "subject": subject_line(kind, lang, facts, us),
+        "kind": kind, "language": lang, "language_from": language_from, "us": us, "text": text, "subject": subject_line(kind, lang, facts, us),
         "body_source": source, "model": used_model,
         "recipient": {"lines": recipient, "page": (facts.get("sender") or {}).get("page"),
                       "text": (facts.get("sender") or {}).get("text"), "check": careful},

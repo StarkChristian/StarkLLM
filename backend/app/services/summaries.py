@@ -26,6 +26,7 @@ from datetime import datetime
 
 from app.core import netguard
 from app.core.config import settings
+from app.services import picture_text
 
 logger = logging.getLogger(__name__)
 
@@ -195,7 +196,10 @@ def _chunks(rows):
             order = int(order)
         except (TypeError, ValueError):
             order = 0
-        out.append({"text": (text or "").strip(), "page": page, "order": order,
+        text = (text or "").strip()
+        if text and picture_text.read_by_model(meta):
+            text = f"{picture_text.MODEL_NOTE}\n{text}"
+        out.append({"text": text, "page": page, "order": order,
                     "section": str(meta.get("section") or "")})
     out.sort(key=lambda c: (c["page"] if c["page"] is not None else 0, c["order"]))
     return [c for c in out if c["text"]]

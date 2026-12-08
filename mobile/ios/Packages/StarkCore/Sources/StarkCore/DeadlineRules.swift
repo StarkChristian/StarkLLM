@@ -16,13 +16,17 @@ extension Deadline: Identifiable {
         }
     }
 
-    /// "Stadtwerke Aachen GmbH · 52,40 EUR": what the deadline is about, as the PC read it
-    public var what: String { [sender ?? title, amount].compactMap { $0 }.joined(separator: " · ") }
+    /// "Stadtwerke Aachen GmbH · 52,40 EUR": what the deadline is about, as the PC read it (each piece isolated: Bidi)
+    public var what: String { Bidi.joined([sender ?? title, amount].compactMap { $0 }) }
 
-    /// the title of the calendar event
-    public var eventTitle: String {
-        let t = [sender ?? title ?? filename, amount].compactMap { $0 }.joined(separator: " · ")
-        return t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? String(text.prefix(80)) : t
+    /// the title of the calendar event (plain text: it is kept in the calendar)
+    public var eventTitle: String { Bidi.plain(shownTitle) }
+
+    /// the title of the calendar event, to show in the app (each piece isolated: Bidi)
+    public var shownTitle: String {
+        let parts = [sender ?? title ?? filename, amount].compactMap { $0 }
+        return parts.joined().trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? Bidi.isolated(String(text.prefix(80))) : Bidi.joined(parts)
     }
 
     /// the sentence the date was read from, and the letter it is in

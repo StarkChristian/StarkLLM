@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
-import { isolate } from '../utils/bidi';
+import { isolate, inputDirection } from '../utils/bidi';
 import { t } from '../i18n';
 import DialogBox from './DialogBox';
 
@@ -301,6 +301,7 @@ export default function GlobalSearch({
             className={styles.input}
             placeholder={t('Type a command or search chats, docs, code...')}
             value={query}
+            dir={inputDirection(query)}
             onChange={e => setQuery(e.target.value)}
             aria-label={t('Command palette and global search')}
             spellCheck={false}

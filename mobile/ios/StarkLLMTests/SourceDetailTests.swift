@@ -1,4 +1,5 @@
 import Foundation
+import StarkCore
 import Testing
 @testable import StarkLLM
 
@@ -11,7 +12,7 @@ import Testing
             #expect(text.contains("\u{060C} "))
             #expect(!text.contains(", "))
         } else if lang == "en" {
-            #expect(text == "letter.pdf · Page 2, read from the image")
+            #expect(Bidi.plain(text) == "letter.pdf · Page 2, read from the image")
         }
     }
 

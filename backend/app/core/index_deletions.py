@@ -65,6 +65,14 @@ def _forget(chroma_dir: str, entry: dict) -> None:
 
 def _delete(chroma_dir: str, client, entry: dict) -> None:
     chroma_clean.note_deleted(chroma_dir)                # its text leaves the index files at the start after this
+    # not while a collection is rebuilt (rag_service.compact_collection holds the lock while it copies): a deletion
+    # that landed on the old collection then would be undone by the copy
+    from app.core import chroma_store
+    with chroma_store.WRITE_LOCK:
+        _delete_now(client, entry)
+
+
+def _delete_now(client, entry: dict) -> None:
     try:
         if "field" not in entry:
             retry_locked(lambda: client.delete_collection(entry["collection"]))

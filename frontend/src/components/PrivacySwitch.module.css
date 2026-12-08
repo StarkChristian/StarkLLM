@@ -7,10 +7,10 @@
   display: inline-flex; align-items: center; gap: 2px; padding: 3px; max-width: 100%;
   border: 2px solid var(--level-color, var(--border-color)); border-radius: 999px; background: var(--bg-tertiary);
 }
-/* fixed colours, the same in every theme: green = connected, amber = offline, violet = confidential */
-.connected { --level-color: #22c55e; --level-text: #06240f; }
-.offline { --level-color: #f59e0b; --level-text: #2b1a00; }
-.confidential { --level-color: #7a10e0; --level-text: #ffffff; }
+/* green = connected, amber = offline, violet = confidential; a theme may set --privacy-* (2.8), these are the defaults */
+.connected { --level-color: var(--privacy-connected, #22c55e); --level-text: var(--privacy-connected-text, #06240f); }
+.offline { --level-color: var(--privacy-offline, #f59e0b); --level-text: var(--privacy-offline-text, #2b1a00); }
+.confidential { --level-color: var(--privacy-confidential, #7a10e0); --level-text: var(--privacy-confidential-text, #ffffff); }
 .option {
   display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 0; border-radius: 999px;
   background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.85rem; font-weight: 600;
@@ -29,3 +29,20 @@
   .option .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .option { position: relative; padding: 5px 9px; }
 }
+/* a low window (400 % zoom leaves 220 px): a slimmer bar, so the message box and Send stay in view */
+@media (max-height: 420px) {
+  .bar { padding-block: 2px; }
+  .group { padding: 1px; }
+  .option { padding: 3px 8px; }
+}
+/* narrow and low (400 % zoom): the switch sits at the end of the top bar with the menu button (a11y.css keeps room
+   for it there) instead of taking a line of its own */
+@media (max-width: 620px) and (max-height: 420px) {
+  .bar {
+    position: fixed; top: 0; inset-inline-end: 0; z-index: 911; height: 38px; padding: 0 8px;
+    border-bottom: 0; background: transparent;
+  }
+}
+
+/* Arabic and Persian: the switch stands at the leading edge of the top bar, the right (Topol, 2.8) */
+:global([dir="rtl"]) .bar { justify-content: flex-start; }

@@ -72,6 +72,31 @@ class WordsTest {
     }
 
     @Test
+    @Config(qualifiers = "ar")
+    fun oneAndTwoInArabicAreWords() {
+        val r = context.resources
+        assertEquals("\u062e\u0644\u0627\u0644 \u064a\u0648\u0645\u064a\u0646", r.getQuantityString(R.plurals.deadline_in_days, 2, 2))
+        for (id in listOf(R.plurals.deadline_in_days, R.plurals.widget_locked)) {
+            for (n in 1..2) assertTrue(r.getQuantityString(id, n, n).none { it.isDigit() })
+            for (n in listOf(0, 3, 11, 100)) assertTrue("$n", r.getQuantityString(id, n, n).any { it.isDigit() })
+        }
+    }
+
+    @Test
+    fun noTextOfAnyLanguageHasOtherPlaceholdersThanEnglish() {
+        val english = texts("")
+        for (dir in listOf("-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-ja", "-zh-rCN")) {
+            for ((key, text) in texts(dir)) assertEquals("$dir $key", holes(english.getValue(key)), holes(text))
+        }
+    }
+
+    private fun holes(s: String) = Regex("%[0-9]+[$][a-z]").findAll(s).map { it.value }.toSortedSet()
+
+    private fun texts(dir: String): Map<String, String> =
+        Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
+            .findAll(java.io.File("src/main/res/values$dir/strings.xml").readText()).associate { it.groupValues[1] to it.groupValues[2] }
+
+    @Test
     fun aFullPhoneIsRecognised() {
         assertTrue(isNoSpace(IOException("write", ErrnoException("write", OsConstants.ENOSPC))))
         assertTrue(isNoSpace(FileNotFoundException("open failed: ENOSPC (No space left on device)")))

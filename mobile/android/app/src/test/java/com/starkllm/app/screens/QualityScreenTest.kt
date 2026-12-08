@@ -192,6 +192,41 @@ class QualityScreenTest : ScreenTest() {
         assertTrue(nodesWithText("\u2066192.168.0.10\u2069").isNotEmpty())
     }
 
+    // ---- an answer that is not whole
+
+    @Test
+    fun anAnswerThatIsNotWholeSaysSo() {
+        val notes = mapOf<String?, Int?>(null to null, "complete" to null, "stopped" to R.string.answer_stopped, "error" to R.string.answer_failed,
+            "incomplete" to R.string.answer_incomplete, "generating" to R.string.answer_sent_waiting, "something-new" to null)
+        for ((status, text) in notes) {
+            val state = Demo.state().copy(screen = Demo.chat, lines = listOf(ChatLine("user", "Wann?"), ChatLine("assistant", "Die Frist", status = status)))
+            show { a, vm -> ChatScreen(state, vm, Demo.chat, a) }
+            val seen = notes.values.filterNotNull().distinct().filter { nodesWithText(activity.getString(it)).isNotEmpty() }
+            assertEquals("$status", listOfNotNull(text), seen)
+            close()
+        }
+    }
+
+    @Test
+    fun homeDoesNotCallABrokenOffAnswerAnswered() {
+        val w = com.starkllm.app.data.Workspace(1, "Briefe")
+        for ((status, text) in mapOf(null to R.string.queue_answered, "stopped" to R.string.answer_stopped, "error" to R.string.answer_failed,
+            "incomplete" to R.string.answer_incomplete, "generating" to R.string.answer_sent_waiting)) {
+            val state = Demo.state(answered = listOf(com.starkllm.app.Answered("a", w, 7, "Wann?", status)))
+            show { a, vm -> HomeScreen(state, vm, a, openDrawer = {}, focusAsk = 0) }
+            assertTrue("$status", nodesWithText(activity.getString(text)).isNotEmpty())
+            if (status != null) assertTrue("$status", nodesWithText(activity.getString(R.string.queue_answered)).isEmpty())
+            close()
+        }
+    }
+
+    @Test
+    fun aQuestionHasNoSuchNote() {
+        val state = Demo.state().copy(screen = Demo.chat, lines = listOf(ChatLine("user", "Wann?", status = "incomplete")))
+        show { a, vm -> ChatScreen(state, vm, Demo.chat, a) }
+        assertTrue(nodesWithText(activity.getString(R.string.answer_incomplete)).isEmpty())
+    }
+
     private companion object {
         /** one line by design, with "…": names and addresses */
         val OWN_LIMIT = listOf("Demo-PC", "192.168.0.10")

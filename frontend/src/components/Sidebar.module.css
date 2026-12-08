@@ -41,7 +41,7 @@
   width: 40px;
   height: 40px;
   object-fit: contain;
-  filter: drop-shadow(0 0 12px var(--accent-glow));
+  filter: drop-shadow(0 0 12px var(--brand-glow));
 }
 
 .brandName {
@@ -460,6 +460,21 @@
 .chatIcon {
   flex-shrink: 0;
   opacity: 0.6;
+}
+
+/* an answer is being written in this chat (it goes on when another chat is opened) */
+.chatWriting {
+  width: 9px;
+  height: 9px;
+  margin: 2px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  animation: chatWriting 1.2s ease-in-out infinite;
+}
+@keyframes chatWriting {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 
 .chatName {

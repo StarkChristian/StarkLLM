@@ -210,7 +210,7 @@ the other parts, and `third-party-licenses.txt` for the web UI.
 | Tesseract OCR |  | Apache-2.0 | https://github.com/tesseract-ocr/tesseract | engine |
 | Leptonica |  | BSD-2-Clause | http://www.leptonica.org/ | engine (OCR) |
 | libpng (macOS) | 1.6 | libpng-2.0 | http://www.libpng.org/pub/png/libpng.html | engine (OCR, macOS) |
-| tessdata_fast (deu, eng, osd) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
+| tessdata_fast (osd, eng, deu, fra, spa, ita, tur, ara, fas, chi_sim, jpn) |  | Apache-2.0 | https://github.com/tesseract-ocr/tessdata_fast | engine (OCR) |
 
 ## Tesseract OCR for Windows (libraries of the UB Mannheim build)
 

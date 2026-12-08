@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,6 +45,17 @@ enum class Problem(val removesPairing: Boolean = false) {
     NO_ANSWER,
     /** the file could not be read on the phone, and: because the phone's storage is full */
     FILE_UNREADABLE, NO_SPACE,
+    /** the PC is there and refused for now: its engine is still starting, or it had too many wrong tries */
+    NOT_READY;
+
+    /** a question for a PC like this is kept on the phone when it is asked */
+    val keepsForLater: Boolean get() = this == UNREACHABLE || this == UNREACHABLE_AWAY || this == PC_OFFLINE
+
+    /**
+     * a question that waits already goes on waiting: the PC does not have it, and this passes (its engine is starting,
+     * nobody is signed in there, the phone is in another Wi-Fi where something else has the PC's address)
+     */
+    val staysWaiting: Boolean get() = keepsForLater || this == NOT_READY || this == NOT_SIGNED_IN || this == WRONG_PC || this == AWAY_OFF
 }
 
 /** How often the PC was silent while it answered one read: it is asked twice */
@@ -356,6 +366,7 @@ class StarkApi(
                 if (address == WAY_DIRECT && !silent) continue
                 // a read once more on the same address (a connection closed by the PC in between); never a question
                 if (method == "GET") {
+                    c.connectionPool.evictAll()        // there may be more connections the PC closed
                     val reachedAgain = Reached()
                     val again = c.newCall(build(address, method, path, body, reachedAgain))
                     register(again)
@@ -399,6 +410,7 @@ class StarkApi(
                 code == "too-many-devices" -> Problem.TOO_MANY_DEVICES
                 code == "not-allowed" -> Problem.NOT_ALLOWED
                 code == "away-off" -> Problem.AWAY_OFF
+                code == "engine-not-ready" || code == "try-later" -> Problem.NOT_READY
                 code == "pair-at-home" -> Problem.PAIR_AT_HOME
                 res.code == 401 -> Problem.NOT_SIGNED_IN
                 else -> Problem.SERVER
@@ -485,6 +497,7 @@ class StarkApi(
      * question went out throws SENT: the question is not sent again.
      */
     suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+        val scope = this
         val calls = Calls()
         // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
         // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
@@ -516,7 +529,9 @@ class StarkApi(
                         chatId
                     }
                 } catch (e: IOException) {
-                    currentCoroutineContext().ensureActive()     // stopped: a CancellationException, not an error
+                    // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
+                    // its children are, so also when the watcher closed the connection before this child was cancelled
+                    scope.ensureActive()
                     // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
                     // and saves the answer on its own, the app fetches it later; never asked a second time
                     throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())

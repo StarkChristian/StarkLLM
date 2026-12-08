@@ -5,8 +5,10 @@
  * interface language.
  */
 import { t } from '../i18n';
+import { EXTRA_THEMES } from './themesExtra';
+import { savedTheme, schemeOf } from './themeIds';
 
-export const AVAILABLE_THEMES = [
+const CURRENT_THEMES = [
   {
     id: 'dark',
     bg: '#05070a',
@@ -30,14 +32,6 @@ export const AVAILABLE_THEMES = [
     accent: '#0284c7',
     bright: '#38bdf8',
     gradient: 'linear-gradient(135deg, #0284c7, #38bdf8)'
-  },
-  {
-    id: 'glass',
-    bg: '#070b16',
-    card: 'rgba(25, 36, 66, 0.42)',
-    accent: '#8b5cf6',
-    bright: '#a78bfa',
-    gradient: 'linear-gradient(135deg, #a855f7, #38bdf8)'
   },
   {
     id: 'emerald',
@@ -118,20 +112,36 @@ export const AVAILABLE_THEMES = [
   }
 ];
 
+/** the list in Settings: the older themes, then the ones added in 2.8 (Liquid Glass was removed in 2.8) */
+export const AVAILABLE_THEMES = [
+  ...CURRENT_THEMES,
+  ...EXTRA_THEMES.map((th) => ({ id: th.id, ...th.picker, bright: th.vars['accent-bright'], ...(th.pattern ? { pattern: true } : {}) })),
+];
+
 const THEME_TEXTS = () => ({
-  dark: { name: t('Midnight Indigo'), badge: t('Default'), desc: t('Classic deep slate with rich indigo and violet radiance.') },
+  dark: { name: t('Midnight Indigo'), badge: t('Classic'), desc: t('Classic deep slate with rich indigo and violet radiance.') },
   pink: { name: t('Cyberpunk Rose'), badge: t('Cyber Rose'), desc: t('Vibrant neon pink & rose with warm ambient cyber glow.') },
   black: { name: t('OLED Pitch Black'), badge: t('OLED Black'), desc: t('Pure #000000 true black for maximum contrast and battery life.') },
-  glass: { name: t('Liquid Glass'), badge: t('Liquid Glass'), desc: t('Translucent frosted glass with iridescent multi-color radiance.') },
   emerald: { name: t('Matrix Emerald'), badge: t('Matrix Emerald'), desc: t('Obsidian matrix with electric cyber emerald green accents.') },
   amber: { name: t('Sunset Volcano'), badge: t('Sunset Amber'), desc: t('Volcanic slate infused with warm glowing amber & flame accents.') },
   nord: { name: t('Arctic Frost'), badge: t('Arctic Frost'), desc: t('Sub-zero arctic navy with crystalline cyan & blue frost.') },
-  light: { name: t('Daylight Minimal'), badge: t('Daylight Light'), desc: t('Clean daylight aesthetic with soft shadows and crisp contrast.') },
+  light: { name: t('Daylight Minimal'), badge: t('Light theme'), desc: t('Clean daylight aesthetic with soft shadows and crisp contrast.') },
   doodle: { name: t('Doodle Chat'), badge: t('Pattern'), desc: t('Warm paper with little dolls, hearts, letters and stars drawn in the background.') },
-  'doodle-night': { name: t('Doodle Night'), badge: t('Pattern'), desc: t('The doodles on a calm dark chat background.') },
+  'doodle-night': { name: t('Doodle Night'), badge: t('Default'), desc: t('The doodles on a calm dark chat background.') },
   flowers: { name: t('Flower Meadow'), badge: t('Pattern'), desc: t('Small pink, lilac and peach flowers on soft blush.') },
   matrix: { name: t('Matrix Code'), badge: t('Pattern'), desc: t('Green code rain on black, in a monospace font.') },
   stars: { name: t('Starry Night'), badge: t('Pattern'), desc: t('A quiet night sky full of small stars, with warm gold accents.') },
+  midnight: { name: t('Midnight'), badge: t('Dark theme'), desc: t('Calm dark slate with a violet accent and a soft blue glow behind the gold logo.') },
+  oled: { name: t('True Black'), badge: t('Dark theme'), desc: t('Pure black with a sky-blue accent and a silver logo, for OLED screens.') },
+  ember: { name: t('Ember'), badge: t('Dark theme'), desc: t('Warm charcoal with an orange accent and a violet logo.') },
+  fjord: { name: t('Fjord'), badge: t('Dark theme'), desc: t('Deep blue-grey with a cyan accent and a gold logo.') },
+  forest: { name: t('Forest'), badge: t('Dark theme'), desc: t('Dark green-grey with a mint accent and a gold logo.') },
+  paper: { name: t('Paper'), badge: t('Default light'), desc: t('Warm paper with a blue accent and an ink logo, easy on the eyes.') },
+  'contrast-dark': { name: t('High Contrast Dark'), badge: t('High contrast'), desc: t('Black and white with a yellow accent and thick focus rings.') },
+  'contrast-light': { name: t('High Contrast Light'), badge: t('High contrast'), desc: t('White and black with a deep blue accent and thick focus rings.') },
+  rose: { name: t('Rose Dusk'), badge: t('Dark theme'), desc: t('Dark plum with a pink accent and a silver logo.') },
+  mist: { name: t('Mist'), badge: t('Light theme'), desc: t('Cool light grey with a teal accent and a bronze logo.') },
+  'doodle-plus': { name: t('Doodle'), badge: t('Pattern'), desc: t('The doodles on warm paper, with calmer colours and a violet logo.') },
 });
 
 /** Name, badge and description of a theme in the interface language (read while rendering). */
@@ -139,11 +149,14 @@ export function themeText(themeId) {
   return THEME_TEXTS()[themeId] || { name: themeId, badge: '', desc: '' };
 }
 
+/** Show a theme: <html data-theme> and data-scheme (light or dark), and save it. */
 export function applyTheme(themeId) {
   document.documentElement.setAttribute('data-theme', themeId);
+  document.documentElement.setAttribute('data-scheme', schemeOf(themeId));
   localStorage.setItem('ui_theme', themeId);
 }
 
+/** The saved theme; a removed theme moves to its replacement (Liquid Glass to Midnight), nothing saved gives Doodle Night. */
 export function getCurrentTheme() {
-  return localStorage.getItem('ui_theme') || 'dark';
+  return savedTheme(localStorage);
 }

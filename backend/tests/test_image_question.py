@@ -124,7 +124,9 @@ def test_the_route_streams_the_answer_and_keeps_the_question_without_the_image(m
     assert r.status_code == 200, r.text
     assert r.text == "The bill is 84 EUR."
     assert sent["model"] == "llava:latest"
-    assert sent["messages"][1]["images"] and "German" in sent["messages"][0]["content"]
+    # the language of the question, not of the interface (2.8: a Persian question in the Arabic interface)
+    assert sent["messages"][1]["images"] and "English" in sent["messages"][0]["content"]
+    assert r.headers["X-Answer-Language"] == "en"
     chat_id = int(r.headers["X-Chat-ID"])
     msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
     contents = [m["content"] for m in (msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs)]

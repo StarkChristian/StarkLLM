@@ -5,6 +5,7 @@ import {
   CheckCircle2, XCircle, AlertTriangle, HelpCircle, Wifi
 } from 'lucide-react';
 import { UI_LOCALE } from '../utils/locale';
+import { sameModel } from '../utils/modelFit';
 import { t } from '../i18n';
 
 /* ── helpers ─────────────────────────────────────────── */
@@ -234,7 +235,7 @@ export default function SystemStatusWidget({ token }) {
                   <span
                     key={m}
                     className={`${styles.modelPill} ${
-                      m === data.text_model?.name || m.startsWith(data.text_model?.name?.split(':')[0])
+                      sameModel(m, data.text_model?.name)
                         ? styles.modelPillActive
                         : ''
                     }`}

@@ -3,9 +3,10 @@ import re
 import json
 import asyncio
 import logging
+import time
 import urllib.parse
-from datetime import date
-from fastapi import APIRouter, Depends, HTTPException, Response, BackgroundTasks, UploadFile, File, Form
+from datetime import date, datetime
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, BackgroundTasks, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select, exists
@@ -18,14 +19,17 @@ from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
-from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
+from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
-from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
+from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
+from app.services import answer_runs
+from app.services import refused_calls
+from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import solar_hijri
+from app.services import picture_text, solar_hijri
 from app.services import untrusted
 from app.services import source_quality
 from app.services.follow_up import is_follow_up, previous_turn, search_text
@@ -33,7 +37,13 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
-from app.services import replaced_notice
+from app.services import replaced_notice, web_off_notice
+from app.services import image_notice
+from app.services import current_info, web_relevance
+from app.services import scam_alert
+from app.services import payment_check
+from app.services import model_choice
+from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.services import side_question
 from app.api.auth import get_current_user
@@ -147,6 +157,9 @@ def _build_citation_label(r: dict) -> tuple[str, str]:
             if c_part.isdigit():
                 locator = f"Chunk {int(c_part) + 1}"
 
+    if picture_text.read_by_model(meta, r.get("id")) and not str(locator or "").endswith("(Vision)"):
+        locator = f"{locator} (Vision)" if locator else "Image (Vision)"  # indexed before the mark was part of it
+
     if locator:
         label = f"{filename} ({locator})"
     else:
@@ -213,6 +226,7 @@ def _citation_evidence(results, scope: str, doc_ids: dict) -> list:
                 "scope": scope,
                 "document_id": meta.get("document_id") if scope == "kb" else doc_ids.get(path),
                 "passages": [],
+                **({"read_by_model": True} if picture_text.read_by_model(meta, r.get("id")) else {}),
             }
         text = _strip_tool_fences(r.get("content") or "").strip()
         if text and len(entry["passages"]) < EVIDENCE_PER_SOURCE and text[:EVIDENCE_CHARS] not in entry["passages"]:
@@ -248,7 +262,9 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
     from app.services.dates_service import letter_date
     out = {}
     try:
-        results = list(ws_results or []) + list(kb_results or [])
+        # a date a vision model read from a picture is no date of the letter to count from
+        results = [r for r in list(ws_results or []) + list(kb_results or [])
+                   if not picture_text.read_by_model(r.get("metadata"), r.get("id"))]
         for source in {_source_of(r) for r in results if solar_hijri.has_open_year(r.get("content") or "")} - {""}:
             own = [r for r in results if _source_of(r) == source]
             found = next(filter(None, (letter_date(r.get("content") or "") for r in own)), None)
@@ -265,8 +281,12 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
 
 
 def _passage_text(r, written: dict) -> str:
-    """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py)."""
-    return solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
+    """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py). What a
+    vision model wrote about a picture says so first (services/picture_text.py)."""
+    text = solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
+    if picture_text.read_by_model(r.get("metadata"), r.get("id")):
+        return f"{picture_text.MODEL_NOTE}\n{text}"
+    return text
 
 
 NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
@@ -340,7 +360,7 @@ def _mark_replaced(results, workspace_id: int, user_id: int):
                       include=["documents", "metadatas"], limit=50)
         replacing = [{"id": cid, "content": text, "metadata": meta or {}}
                      for cid, text, meta in zip(got.get("ids") or [], got.get("documents") or [], got.get("metadatas") or [])
-                     if correction(text)]
+                     if correction(text) and not picture_text.read_by_model(meta, cid)]  # no letter is void by a model's reading
         if not replacing:
             return results
         texts = _letter_texts(col, {_source_of(r) for r in results + replacing} - {""})
@@ -431,9 +451,112 @@ NATIVE_REMINDERS = {
 }
 
 
+def _rule_answer(request, response, run, db, chat_obj, user_msg, question_id: int, text: str, code: str,
+                 chat_renamed: bool, compare: bool):
+    """An answer written by rule, without the model (services/current_info.py: a question about today's news without
+    web results). Saved and shown like any answer, with no sources."""
+    sources = json.dumps({"mode": "none", "kb_used": False, "kb": [], "ws": [], "evidence": [], "warnings": [], "web": [],
+                          "cloud": None, "memory": [], "language": code})
+    headers = {
+        "X-Chat-ID": str(chat_obj.id), "X-Question-ID": str(question_id), "X-KB-Used": "false", "X-KB-Sources": "",
+        "X-WS-Sources": "", "X-Web-Sources": "", "X-Web-Sources-Urls": "", "X-Web-Sources-Json": urllib.parse.quote("[]"),
+        "X-Cloud-Provider": "", "X-Chat-Renamed": "true" if chat_renamed else "false",
+        "X-Doc-Warnings": urllib.parse.quote("[]"), "X-Sources-Mode": "none", "X-Memory-Sources": urllib.parse.quote("[]"),
+        "X-Answer-Language": code,
+        "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,"
+                                         "X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,"
+                                         "X-Memory-Sources,X-Answer-Language",
+    }
+    if run is not None:
+        def produce(r):
+            try:
+                r.emit(text)
+            finally:
+                answer_runs.save(r, r.text, sources)
+        run.start(produce)
+        return StreamingResponse(run.relay(request), media_type="text/plain", headers=headers)
+    if not compare:
+        db.add(models.Message(chat_id=chat_obj.id, role="assistant", content=text, sources=sources,
+                              question_id=question_id, created_at=answer_runs.place_after(db, user_msg)))
+        db.commit()
+    for key, value in headers.items():
+        response.headers[key] = value
+    return {"response": text, "chat_id": chat_obj.id}
+
+
 def answer_language_code(message: str, ui_language: Optional[str] = None) -> Optional[str]:
     """The code of the answer language: the language of the message ("it"), else the interface language."""
     return _LANGUAGE_CODES.get(language_of(message) or "") or ((ui_language or "").lower().split("-")[0] or None)
+
+
+# the languages of the app's interface: the notices, warnings and tips of an answer exist in these
+APP_LANGUAGES = ("en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it")
+
+
+def notice_language(message: str, ui_language: Optional[str] = None, wished: Optional[str] = None) -> str:
+    """The language of the notices, warnings and tips of an answer (2.8, owner on Topol: a Persian question in the
+    Arabic interface got Arabic boxes around a Persian answer): the language the user asks the answer in, else the
+    language of the question, when it is one of the app's languages; else the interface language; else English. The
+    interface itself (buttons, menus, the message box) keeps its own language."""
+    for code in (_LANGUAGE_CODES.get(wished or ""), _LANGUAGE_CODES.get(language_of(message or "") or ""),
+                 (ui_language or "").lower().split("-")[0]):
+        if code in APP_LANGUAGES:
+            return code
+    return "en"
+
+
+# An image question is kept as "<question>\n\n🖼 <file name>" (image_question): the image went to a vision model once
+# and is not among the documents.
+IMAGE_LINE = re.compile(r"\n\n\U0001F5BC️? ([^\n]+)$")
+
+
+def image_of_question(content: str) -> Optional[str]:
+    """The file name of the image an earlier question was asked with, or None."""
+    m = IMAGE_LINE.search(content or "")
+    return m.group(1).strip() if m else None
+
+
+def history_text(content: str) -> str:
+    """A question of the chat as a text model reads it again: an image question says that its image is not there.
+    Topol, 2.8.0 (dolphin3): "<question A>\\n\\n🖼 01-….png" stood in the prompt as it was, the model had no image and,
+    with no passage for the next question, ended its answer with question A and its file name."""
+    name = image_of_question(content)
+    if not name:
+        return content
+    return IMAGE_LINE.sub("", content) + f"\n\n(The user asked this about an image, {name}. You cannot see that image.)"
+
+
+def _with_language(sources_json: str, code: str) -> str:
+    """The sources of an answer with the language of its notices ("language"), kept with the answer."""
+    try:
+        data = json.loads(sources_json)
+        data["language"] = code
+        return json.dumps(data)
+    except Exception:  # the sources line must never cost the answer
+        return sources_json
+
+
+def _warning_files(w: dict) -> set:
+    """The documents a warning of document_checks names: its file, or the files of its bank accounts."""
+    files = {w["file"]} if w.get("file") else set()
+    for a in w.get("accounts") or []:
+        files |= set(a.get("files") or [])
+    return files
+
+
+def _named_warnings(warnings: list, message: str) -> list:
+    """The warnings about documents the question names (an answer that used no document)."""
+    names = set().union(*(_warning_files(w) for w in warnings)) if warnings else set()
+    named = named_files.named(message, names) if names else set()
+    return [w for w in warnings if _warning_files(w) & named]
+
+
+def _image_before(db, chat_id: int, question_id: int) -> Optional[str]:
+    """The image of the user's question just before this one, or None."""
+    before = (db.query(models.Message)
+              .filter(models.Message.chat_id == chat_id, models.Message.role == "user", models.Message.id < question_id)
+              .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+    return image_of_question(before.content) if before is not None else None
 
 
 def _follow_up_context(db, chat_id: int, workspace_id: int, message: str):
@@ -470,10 +593,11 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     except Exception as e:
         logger.warning(f"dates for the prompt skipped: {e}")
         return "", []
+    unread = _model_read_block(items)
     if index_state(items)["state"] != "ok":
         # never "nothing is due" when the letters could not be read
-        unread = index_state(items)["documents"]
-        return (f"\nTHE SEARCH INDEX COULD NOT BE READ: the dates and amounts of {unread} document(s) are not known now. "
+        damaged = index_state(items)["documents"]
+        return (f"\nTHE SEARCH INDEX COULD NOT BE READ: the dates and amounts of {damaged} document(s) are not known now. "
                 "If the user asks what is due or what to pay, say that StarkLLM cannot read its search index at the "
                 "moment, that the list would be incomplete, and that closing and opening StarkLLM may help. Never say "
                 "that nothing is due.\n"), []
@@ -487,12 +611,24 @@ def _dates_section(db, user_id: int, workspace_id: int, include_kb: bool, messag
     # whatever words of it look like a sender (§49: two to three bills of four to six were missing)
     period = asked_period(message, today) if payment_question and message else None
     if payment_question and rows and (period or not (named and len(named) < len(rows))):
-        return overview_block(today, rows, lang, message=message, replaced=replaced_rows(items)), rows
+        return overview_block(today, rows, lang, message=message, replaced=replaced_rows(items)) + unread, rows
     if not dates:
-        return "", []
+        return unread, []
     if named:
         dates = [d for d in dates if d["filename"] in named] or dates
-    return _dates_block(today, dates[:DATES_IN_PROMPT]), []
+    return _dates_block(today, dates[:DATES_IN_PROMPT]) + unread, []
+
+
+def _model_read_block(items) -> str:
+    """Letters only a vision model has read have no dates or amounts in the lists (picture_text.py): the model must not
+    take the list for complete."""
+    files = [i["filename"] for i in items if i.get("read_by_model") and i.get("model_letter") and not i.get("replaced")]
+    if not files:
+        return ""
+    return ("\nNOT IN THIS LIST: the dates and amounts of " + ", ".join(f"[{f}]" for f in files[:8])
+            + (f" and {len(files) - 8} more" if len(files) > 8 else "")
+            + ". These pictures of letters could only be read by an AI model, so nothing in them is certain. If the user asks "
+              "what is due or what to pay, say in one sentence that these letters have to be checked by the user.\n")
 
 
 def _letter_evidence(rows) -> list:
@@ -653,6 +789,44 @@ def _terms_missing(message: str, workspace_id: int, user_id: int, use_kb: bool) 
         return []
 
 
+def _topic_lookup(workspace_id: int, user_id: int, use_kb: bool):
+    """present(word) for source_quality.absent_topic: is the word (its first letters, in each spelling of
+    source_quality.search_forms) in a file name or in the text of any document of the workspace, and of the knowledge
+    base when it is on? When the index cannot be read, every word counts as found (no notice)."""
+    from app.db.session import SessionLocal
+    seen = {}
+    state = {}
+
+    def setup():
+        db = SessionLocal()
+        try:
+            state["names"] = [source_quality._normal(n) for (n,) in db.query(models.Document.filename)
+                              .filter(models.Document.workspace_id == workspace_id).all()]
+        finally:
+            db.close()
+        cols = [rag_service.get_or_create_collection(workspace_id, user_id)]
+        if use_kb:
+            cols.append(rag_service.get_or_create_kb_collection(user_id))
+        state["cols"] = cols
+
+    def present(word: str) -> bool:
+        if word in seen:
+            return seen[word]
+        try:
+            if not state:
+                setup()
+            key, forms = source_quality.topic_key(word), source_quality.search_forms(word)
+            found = (not forms or any(key in n for n in state["names"])
+                     or any(col.get(where_document={"$contains": f}, limit=1, include=[]).get("ids")
+                            for f in forms for col in state["cols"]))
+        except Exception as e:
+            logger.warning(f"topic lookup skipped: {e}")
+            found = True
+        seen[word] = bool(found)
+        return seen[word]
+    return present
+
+
 # told to the model when no passage answers the question well (source_quality.py); the app shows its own notice
 NO_GOOD_SOURCE_NOTE = (
     "\nNO GOOD SOURCE (checked by StarkLLM): no passage of the user's documents answers this question well, so none is "
@@ -736,8 +910,14 @@ def _flagged_letters(db, user_id: int, workspace_id: int, include_kb: bool) -> l
     from app.api.dashboard import documents_with_pages, dates_of_letters, date_choices
     items, pages_of = documents_with_pages(db, user_id, workspace_id, include_kb)
     dates_of_letters(items, pages_of, date_choices(db, user_id), _date.today())
-    return [{"file": item["filename"], "text": "\n".join(text for _, text in sorted(pages.items()))}
-            for item, pages in zip(items, pages_of) if item.get("suspicious") and not item.get("replaced")]
+    out = []
+    for item, pages in zip(items, pages_of):
+        if item.get("suspicious") and not item.get("replaced"):
+            out.append({"file": item["filename"], "text": "\n".join(text for _, text in sorted(pages.items()))})
+            if "scam_signs" in item.get("model_warnings", []):
+                out.append({"file": item["filename"], "read_by_model": True,
+                            "text": "\n".join(text for _, text in sorted(pages.model.items()))})
+    return out
 
 
 # acronyms a question may contain that name no letter in particular
@@ -758,6 +938,17 @@ def _question_words(message: str):
     return list(dict.fromkeys(words)), list(dict.fromkeys(acronyms))
 
 
+_CJK_LETTERS = re.compile(r"[぀-ヿ㐀-鿿가-힯]")
+
+
+def _common_word(word: str) -> bool:
+    """A word every letter may use (source_quality.GENERIC_TOPIC_WORDS: "account", "payment", "pay" in Persian): it
+    names no letter. "What interest rate does my savings account pay?" is not about the fake tax notice that says "your
+    bank accounts will be frozen" (2.8.0-p4 un-en-04), nor is a question about paying the electricity bill about the
+    forged collection notice (ctl-fa-01). Words in CJK scripts are not judged."""
+    return not _CJK_LETTERS.search(word) and not source_quality.topic_words(word)
+
+
 def _matched(message: str, file: str, text: str, generic: bool, whole: bool = False) -> set:
     """The words of the question found in the document's file name and its beginning (sender, subject), or in all of
     its text when whole. generic: only the words that name a kind of letter ("Mahnung"); else only the others."""
@@ -769,6 +960,8 @@ def _matched(message: str, file: str, text: str, generic: bool, whole: bool = Fa
         if (word in _NAMES_A_LETTER) != generic:
             continue
         if word in _GENERIC_NOUNS and word not in _NAMES_A_LETTER:
+            continue
+        if not generic and _common_word(word):
             continue
         # from the start of a word: "inkassobüro" ~ "Inkasso", "zollgebühr" ~ "Zollgebühr", but not "kündigung" in
         # "Pfändungsankündigung"
@@ -825,6 +1018,18 @@ def _vague(message: str) -> bool:
     return len(tokens) <= 6 or any(t in _AUTHENTICITY for t in tokens)
 
 
+# a number, an operator (a sign or a word of the ten languages) and a number: "751,000 + 1", "12 mal 7", "\u06f7\u06f5\u06f1 \u0628\u0647 \u0627\u0636\u0627\u0641\u0647 \u06f1"
+_SUM = re.compile(r"\d[\d.,\u066b\u066c\u060c\u00a0\u202f ]*?\s*(?:[+*\u00d7\u00f7=^]|\s[-/]\s|" + bounded(ARITHMETIC) + r")\s*[-(]?\d",
+                  re.IGNORECASE)
+
+
+def _calculation(message: str) -> bool:
+    """A sum to work out that names no letter ("What is 751,000 + 1?", Persian, R1 of #438). It is about no document,
+    also when the search brought one or a number of it: no warning of a document comes with the answer."""
+    text = normalize_digits(message or "")
+    return bool(_SUM.search(text)) and not source_quality.names_documents(text)
+
+
 def _numbers(text: str) -> set:
     """Amounts and case numbers as digits ("1 248,60" -> "124860"); a year is in nearly every letter and is left out."""
     out = set()
@@ -836,8 +1041,55 @@ def _numbers(text: str) -> set:
 
 
 def _mentions(message: str, file: str, text: str) -> bool:
-    """The question shares a particular word or a number (an amount, a case number) with anything in the document."""
-    return bool(_matched(message, file, text, generic=False, whole=True) or (_numbers(message) & _numbers(text)))
+    """The question shares a number (an amount, a case number) or a word of its subject with anything in the document.
+    A word every letter may use ("account", "payment") is not the subject: "What interest rate does my savings account
+    pay?" is not about the fake tax notice that says "your bank accounts will be frozen" (2.8.0-p3, un-en-04). A
+    question without subject words (CJK, only common words) keeps every shared word."""
+    if _numbers(message) & _numbers(text):
+        return True
+    shared = _matched(message, file, text, generic=False, whole=True)
+    topic = {source_quality.topic_key(w) for w in source_quality.topic_words(message)}
+    if not topic:
+        return bool(shared)
+    return any(source_quality.topic_key(w) in topic for w in shared)
+
+
+def _starts_document(meta: dict) -> bool:
+    """Is this passage the beginning of its document (first page, first chunk)? A passage without the place it was
+    taken from (old index, a whole letter) counts as the beginning."""
+    meta = meta or {}
+    return meta.get("chunk") in (None, 1) and meta.get("page") in (None, 0)
+
+
+def _document_heads(results, workspace_id: int, user_id: int, kb_results=()) -> dict:
+    """{file: its beginning} for _is_about, which reads a document's sender and subject in its first lines. A passage
+    from the middle of a letter does not start with them: the second chunk of the OCR text of the fake tax notice (a
+    photo, 2.8.0-p4 un-en-04) begins with "...your bank accounts will be frozen", and "What interest rate does my
+    savings account pay?" counted as a question about it. The beginning is the retrieved passage that starts the
+    document, else the document's first passage in the search index, else nothing (the file name still counts)."""
+    heads, missing = {}, {}
+    kb_ids = {id(r) for r in (kb_results or [])}
+    for r in results:
+        meta = r.get("metadata") or {}
+        file = _citation_filename(meta)
+        if _starts_document(meta):
+            heads.setdefault(file, r.get("content") or "")
+        elif id(r) not in kb_ids and meta.get("source"):
+            missing.setdefault(file, meta["source"])
+    missing = {f: src for f, src in missing.items() if f not in heads}
+    if missing:
+        try:
+            col = rag_service.get_or_create_collection(workspace_id, user_id)
+            for file, source in missing.items():
+                got = col.get(where={"$and": [{"source": source}, {"chunk": 1}]}, include=["documents", "metadatas"],
+                              limit=20)
+                first = [(m or {}, t) for t, m in zip(got.get("documents") or [], got.get("metadatas") or [])
+                         if _starts_document(m or {})]
+                if first:
+                    heads[file] = first[0][1] or ""
+        except Exception as e:  # the file name alone is then the document's beginning
+            logger.warning(f"document beginnings skipped: {e}")
+    return heads
 
 
 def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, message: str = "",
@@ -848,12 +1100,22 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     whole besides the passages (the letters of the payment overview); a warning about one of them is kept.
     flagged: the letters with the inbox's scam badge as passages {"file", "text"}, for a question about scams
     (is_scam_question): their warning is kept unless the question names another letter and not them."""
+    if asked_without_documents(message):
+        return []  # "answer without my documents": no document is a source, none gets a warning (R1 of #438)
+    calculation = _calculation(message)
     flagged = [p for p in (flagged or []) if p.get("file")]
     flagged_files = {p["file"] for p in flagged}
-    passages = [{"file": _citation_filename(r.get("metadata") or {}), "text": r.get("content") or ""}
-                for r in list(ws_results or []) + list(kb_results or [])]
+    passages, described = [], []
+    for r in list(ws_results or []) + list(kb_results or []):
+        meta = r.get("metadata") or {}
+        # what a vision model wrote about a picture is checked apart: its account numbers are compared with nothing
+        (described if picture_text.read_by_model(meta, r.get("id")) else passages).append(
+            {"file": _citation_filename(meta), "text": r.get("content") or "",
+             # an account number the reader of a scan got wrong, recorded at import (rag_service._add_picture_text)
+             "unreadable": [x for x in str(meta.get("unreadable_accounts") or "").split(" | ") if x]})
     # a flagged letter is checked in full, not only in the passage the search may have brought of it
-    passages = [p for p in passages if p["file"] not in flagged_files] + [dict(p) for p in flagged]
+    passages = [p for p in passages if p["file"] not in flagged_files] + [dict(p) for p in flagged if not p.get("read_by_model")]
+    described += [dict(p) for p in flagged if p.get("read_by_model")]
     try:
         senders = {(p["text"].strip().splitlines() or [""])[0][:60] for p in passages if ibans(p["text"])}
         if senders:
@@ -864,11 +1126,15 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
                     continue
                 got = col.get(where_document={"$contains": phrase}, include=["documents", "metadatas"], limit=30)
                 for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-                    if sender_key(text) == sender_key(first_line):
+                    if sender_key(text) == sender_key(first_line) and not picture_text.read_by_model(meta):
                         passages.append({"file": _citation_filename(meta or {}), "text": text})
     except Exception as e:  # a warning that cannot be computed must never block the answer
         logger.warning(f"document checks skipped: {e}")
     found = findings(passages)
+    known = {(f["kind"], f.get("file")) for f in found}
+    found += [{**f, "read_by_model": True} for f in findings(described)
+              if "file" in f and (f["kind"], f["file"]) not in known]
+    passages = passages + described
     # Only documents the question is about get a warning: retrieval always brings a few passages, and a red box for a
     # fake letter that merely came along with a question about the rent contract made every answer look alarming.
     # The best match counts as relevant; others when the question names their sender, subject or file.
@@ -879,36 +1145,61 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     top = ranked[:1]
     retrieved = set(ranked) | flagged_files  # documents found only to compare bank accounts are not sources of the answer
 
-    others = list(texts.items())
+    # what _is_about reads of each document: its beginning, not the middle passage the search happened to bring
+    all_results = list(ws_results or []) + list(kb_results or [])
+    searched = {_citation_filename(r.get("metadata") or {}) for r in all_results}
+    heads = {f: ("" if f in searched else t) for f, t in texts.items()}  # letters of the sender compared: as found
+    heads.update(_document_heads(all_results, workspace_id, user_id, kb_results))
+    for p in sorted(flagged, key=lambda p: not p.get("read_by_model")):
+        heads[p["file"]] = p["text"]  # a flagged letter is given whole (its own text over what a model wrote of it)
+    others = list(heads.items())
+
+    def about(file):
+        return _is_about(message, file, heads.get(file, ""), others)
 
     def relevant(file):
         text = texts.get(file, "")
-        if file in listed or _is_about(message, file, text, others):
+        if file in listed or about(file):
             return True
+        if calculation:
+            return False  # "751,000 + 1": a sum, whatever the search brought (R1 of #438)
         if file in flagged_files:
             # "Which letters are scams?": the letters the inbox marks, unless the question names another letter
-            return not any(_is_about(message, f, t, others) for f, t in others if f not in flagged_files)
+            return not any(about(f) for f, _ in others if f not in flagged_files)
         # with web results, the best document match of a web question (VAT rate, weather) is no reason for a warning
         if file not in top or web_answered:
             return False
         # The best match counts for a question that names nothing in particular ("Was soll ich tun?", "Ist das
         # echt?") or shares a word or an amount with it. A fake letter that the search put first for "De combien
         # augmente notre loyer ?" is not (scenario round §49: the red box sat above 10 unrelated answers).
-        if any(_is_about(message, f, t, others) for f, t in others if f != file):
+        if any(about(f) for f, _ in others if f != file):
             return False
-        # the only document found is the one the answer is built from
-        return len(retrieved) == 1 or _vague(message) or _mentions(message, file, text)
+        # the only document found is the one the answer is built from, unless the question's subject is not in it at
+        # all: "What interest rate does my savings account pay?" in a workspace whose only match was the fake tax
+        # notice began with the scam warning (2.8.0-p3, un-en-04). absent_topic leaves a question in another
+        # language than the letter to the rule above.
+        # A question that is not about the user's letters at all ("Wie spät ist es in Tokio?", a sum, a question in
+        # another language than the letter) is not answered from it either (R1 of #438): no "my", no letter, no bill.
+        only = (len(retrieved) == 1 and source_quality.about_documents(message, False)
+                and not source_quality.absent_topic(message, [{"content": text}]))
+        return only or _vague(message) or _mentions(message, file, text)
 
+    # the question describes the demand itself ("The National Tax Office wants 1,486 pounds in gift cards", 2.8 un-en-10):
+    # a retrieved letter that demands payment by vouchers is the one it is about, also when the genuine letter of the
+    # same office came first and shares the question's words
+    demand_asked = any(f.get("kind") == "scam_signs" for f in found) and scam_alert.asked_in_question(message)
     out = []
     for f in found:
         files = [f["file"]] if "file" in f else [x for a in f.get("accounts", []) for x in a.get("files", [])]
         if "file" in f:
             # a scam or a manipulated letter: also when it is the best match for a vague question
-            keep = any(x in retrieved and relevant(x) for x in files)
+            keep = any(x in retrieved and relevant(x) for x in files) or (
+                demand_asked and f.get("kind") == "scam_signs" and "voucher_payment" in (f.get("signs") or ())
+                and any(x in retrieved for x in files))
         else:
             # two accounts of one sender: only when the question is about that sender (a genuine tax notice that is
             # merely the best match for a question about medicine gives no warning)
-            keep = any(_is_about(message, x, texts.get(x, ""), others) for x in files)
+            keep = any(about(x) for x in files)
         if keep:
             out.append(f)
     return out
@@ -937,6 +1228,9 @@ class ChatRequest(BaseModel):
     # tools of MCP servers on this PC that the user turned on in the desktop app (docs/roadmap-2026-12.md, R6); the
     # desktop app runs them after the user's yes in the chat, the engine only names them in the prompt
     extra_tools: list[dict] = Field(default_factory=list, max_length=30)
+    # an id the page makes up for this question: POST /chat/stop with it stops its answer, also before the page knows
+    # the chat (services/answer_runs.py)
+    request_id: Optional[str] = Field(None, max_length=80)
 
     @field_validator("message")
     @classmethod
@@ -963,7 +1257,10 @@ class WebTaskRecord(BaseModel):
 
 class TruncateRequest(BaseModel):
     chat_id: int
-    keep_count: int = Field(..., ge=0)
+    # the first message that goes (the page knows its id), or how many stay: the page shows lines that are no messages
+    # of the chat (a greeting, an upload), so its count was wrong (S03: the question was stored twice)
+    from_message_id: Optional[int] = None
+    keep_count: Optional[int] = Field(None, ge=0)
 
 
 class RenameChatRequest(BaseModel):
@@ -977,6 +1274,11 @@ class PinChatRequest(BaseModel):
 class SavePartialRequest(BaseModel):
     chat_id: int
     content: str
+    question_id: Optional[int] = None  # X-Question-ID of the answer; without it, the newest question of the chat
+
+
+class StopRequest(BaseModel):
+    request_id: str = Field(..., min_length=1, max_length=80)
 
 
 
@@ -1091,6 +1393,7 @@ def _ollama_show(model: str) -> dict:
 
 @router.post("/image")
 async def image_question(
+    request: Request,
     workspace_id: int = Form(...),
     message: str = Form("", max_length=20000),
     chat_id: Optional[int] = Form(None),
@@ -1100,6 +1403,7 @@ async def image_question(
     # second question about an image was answered from a web page saved in the workspace)
     previous_question: str = Form("", max_length=4000),
     previous_answer: str = Form("", max_length=20000),
+    request_id: Optional[str] = Form(None, max_length=80),
     image: UploadFile = File(...),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
@@ -1137,37 +1441,42 @@ async def image_question(
         db.commit()
         db.refresh(chat_obj)
     name = re.sub(r"[\[\]()<>*_`\r\n]", "", os.path.basename(image.filename or "image"))[:80] or "image"
-    db.add(models.Message(chat_id=chat_obj.id, role="user", content=f"{question}\n\n🖼 {name}"))
+    await run_in_threadpool(answer_runs.wait_for_stopped, chat_obj.id)
+    user_msg = models.Message(chat_id=chat_obj.id, role="user", content=f"{question}\n\n🖼 {name}")
+    db.add(user_msg)
     db.commit()
     the_chat = chat_obj.id
-    # the app's language (as before); without one, the language of the question. The polite form goes with either.
-    answer_language = language_name(language) or (language_of(message) if message.strip() else None) or "the language of the question"
+    question_id, question_at = user_msg.id, user_msg.created_at
+    # the language of the question, as every other answer (2.8: a Persian question in the Arabic interface was answered
+    # in Arabic); without a clear one, the app's language. The polite form goes with either.
+    answer_code = notice_language(message, language)
+    answer_language = ((language_of(message) if message.strip() else None) or language_name(language)
+                       or "the language of the question")
     previous = (previous_question, previous_answer) if previous_question.strip() and previous_answer.strip() else None
     msgs = iq.messages_for(question, image_b64, answer_language, previous)
 
-    def answer():
-        parts = []
-        try:
-            for chunk in llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2}):
-                parts.append(chunk)
-                yield chunk
-        except LLMBackendError as e:
-            note = f"\n\n⚠️ {e}"
-            parts.append(note)
-            yield note
-        finally:
-            text = "".join(parts).strip()
-            if text:
-                from app.db.session import SessionLocal
-                s = SessionLocal()
-                try:
-                    s.add(models.Message(chat_id=the_chat, role="assistant", content=text))
-                    s.commit()
-                finally:
-                    s.close()
+    run = answer_runs.register(answer_runs.AnswerRun(the_chat, current_user.id, question_id, question_at,
+                                                     request_id=request_id))
 
-    return StreamingResponse(answer(), media_type="text/plain; charset=utf-8",
-                             headers={"X-Chat-ID": str(the_chat), "X-Image-Model": urllib.parse.quote(chosen)})
+    def answer(run):
+        try:
+            for chunk in run.read(lambda: llm_service.generate_chat(chosen, msgs, stream=True, options={"temperature": 0.2})):
+                run.emit(chunk)
+        except LLMBackendError as e:
+            if not run.stopped:
+                run.failed = True
+                run.emit(f"\n\n⚠️ {e}")
+        finally:
+            answer_runs.save(run, run.text.strip(), json.dumps({"language": answer_code}))
+
+    if run.stopped:
+        answer_runs.save(run, "")
+        run.finish()
+    else:
+        run.start(answer)
+    return StreamingResponse(run.relay(request), media_type="text/plain; charset=utf-8",
+                             headers={"X-Chat-ID": str(the_chat), "X-Question-ID": str(question_id),
+                                      "X-Image-Model": urllib.parse.quote(chosen), "X-Answer-Language": answer_code})
 
 
 class KeepAnswerRequest(BaseModel):
@@ -1281,15 +1590,38 @@ def save_partial_message(
     if not chat_obj:
         raise HTTPException(status_code=404, detail="Chat not found")
 
-    # Only save if there is actual content
-    content = req.content.strip() if req.content else ""
-    if not content:
-        content = "*[Generation stopped]*"
+    content = (req.content or "").strip() or answer_runs.STOPPED_MARK
+
+    asked = db.query(models.Message).filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
+    if req.question_id is not None:
+        question = asked.filter(models.Message.id == req.question_id).first()
+        if not question:
+            raise HTTPException(status_code=404, detail="Question not found")
+    else:
+        question = asked.order_by(models.Message.created_at.desc(), models.Message.id.desc()).first()
+    if question is not None:
+        # the answer still being written to this question ends now, and is saved by its own writer
+        for run in answer_runs.of_chat(chat_obj.id):
+            if run.question_id == question.id and not run.compare:
+                run.stop("user")
+                run.wait()
+        db.expire_all()
+        saved = answer_runs.answer_of(db, question)
+        if saved is not None:
+            # the same text with a note of the page behind it ("Response timed out")
+            if saved.content == answer_runs.STOPPED_MARK or content.startswith(saved.content):
+                saved.content = content
+                saved.status = saved.status or answer_runs.STOPPED
+                db.commit()
+            return {"status": "saved", "message_id": saved.id}
 
     ast_msg = models.Message(
         chat_id=chat_obj.id,
         role="assistant",
         content=content,
+        question_id=question.id if question is not None else None,
+        status=answer_runs.STOPPED,
+        created_at=answer_runs.place_after(db, question) if question is not None else datetime.utcnow(),
     )
     db.add(ast_msg)
     db.commit()
@@ -1297,14 +1629,42 @@ def save_partial_message(
     return {"status": "saved", "message_id": ast_msg.id}
 
 
+@router.post("/stop")
+def stop_answer(
+    req: StopRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    """Stop: ends the model's request of one answer (named by the request_id of its question) and returns the answer
+    as it was saved under its question. One that has not arrived yet is stopped when it does; stopping an answer that
+    is complete already is no error."""
+    runs = answer_runs.stop_request(current_user.id, req.request_id)
+    deadline = time.monotonic() + answer_runs.STOP_WAIT_SECONDS
+    for run in runs:
+        run.wait(max(0.0, deadline - time.monotonic()))
+    run = runs[-1] if runs else None
+    saved = db.get(models.Message, run.message_id) if run is not None and run.message_id is not None else None
+    return {
+        "stopped": any(r.stopped for r in runs),
+        "ended": all(r.done for r in runs),
+        "chat_id": run.chat_id if run else None,
+        "question_id": run.question_id if run else None,
+        "message_id": saved.id if saved else None,
+        "content": saved.content if saved else None,
+    }
+
+
 @router.post("/")
 async def chat(
     req: ChatRequest,
+    request: Request,
     response: Response,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
+    run = None  # the answer of this request, from the moment its question is saved
+    handed_over = False  # its worker ends it
     try:
         ws = (
             db.query(models.Workspace)
@@ -1345,6 +1705,10 @@ async def chat(
             db.commit()
             db.refresh(chat_obj)
 
+        # ---- A stopped answer of this chat is saved before the new question
+        if req.chat_id and not req.compare:
+            await asyncio.to_thread(answer_runs.wait_for_stopped, chat_obj.id)
+
         # ---- Persist user message (a comparison asks the question that is saved already)
         if not req.compare:
             user_msg = models.Message(
@@ -1352,6 +1716,16 @@ async def chat(
             )
             db.add(user_msg)
             db.commit()
+        else:
+            user_msg = (db.query(models.Message)
+                        .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
+                        .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+            if not user_msg:
+                raise HTTPException(status_code=409, detail="The question to compare is not the last one of the chat")
+        question_id, question_at = user_msg.id, user_msg.created_at
+        if req.stream:
+            run = answer_runs.register(answer_runs.AnswerRun(
+                chat_obj.id, current_user.id, question_id, question_at, request_id=req.request_id, compare=bool(req.compare)))
 
         # ---- The result of a tool the model asked for (ToolCallCard sends it as the next message, after the user's yes):
         # answered from that result, not searched in the documents (its words "file", ".pdf" made it a document question)
@@ -1371,16 +1745,55 @@ async def chat(
                 _tool_question = _question_before_tool_result(db, chat_obj.id)
             except Exception as e:
                 logger.warning(f"question before the tool result not found: {e}")
+        # Cancel on the approval card: the model answers without the tool (services/refused_calls.py)
+        tool_cancelled = tool_result_turn and refused_calls.is_cancelled_result(req.message)
         # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
         ext_tools = _external_tools(req.extra_tools)
 
+        # ---- A question about today's news, events, weather, prices or scores (services/current_info.py): a model on
+        # this PC knows nothing of today (2.8, owner: qwen3 said "today's important news in the world is about me").
+        # With web search on and allowed by the privacy level it is answered from the web; otherwise by rule, with a
+        # notice in the question's language and without the model. A question with another part as well is answered
+        # by the model for that part, with the notice in front of it. Not with the user's own tools on: they may reach it.
+        _current = None if (tool_result_turn or ext_tools) else current_info.detect(req.message)
+        _current_code = (current_info.notice_language(req.message, req.language, _current,
+                                                      (asked_languages(req.message) or [None])[0])
+                         if _current else "en")
+        _current_level = netguard.level() if _current else "connected"
+        _current_web = bool(_current and getattr(req, "use_web_search", False) and _current_level == "connected")
+        _current_mixed = bool(_current) and current_info.has_other_part(req.message)
+        if _current and not _current_web and not _current_mixed:
+            logger.info(f"Current information asked ({_current}) without web search: answered by rule, privacy level "
+                        f"{_current_level}")
+            handed_over = run is not None
+            return _rule_answer(request, response, run, db, chat_obj, user_msg, question_id, current_info.notice(
+                "off" if _current_level == "connected" else "offline", _current_code, _current_level), _current_code,
+                chat_renamed, bool(req.compare))
+
+        # Offline or Confidential with web search on (an old client, a race with the switch): no web search is made and no
+        # connection is tried; the answer comes from the documents and says so (services/web_off_notice.py)
+        _web_off_level = ""
+        if getattr(req, "use_web_search", False) and netguard.is_offline():
+            _web_off_level = netguard.level()
+            req.use_web_search = False
+            logger.info(f"Web search asked for while the privacy level is {_web_off_level}: not made")
+
         # ---- Determine active model early for routing
         model_name = await asyncio.to_thread(_chat_model, req, current_user.default_model)
+        wanted_model = model_name
+        if not req.compare and (req.provider or "ollama") == "ollama" and not req.base_url:
+            # the chosen model is not installed (any more): the best installed one answers, and the answer says so
+            model_name = await asyncio.to_thread(
+                lambda: model_choice.for_request(wanted_model, llm_service.get_detailed_models()))
 
         # ---- Intent Classification (Routing)
         is_rag_intent = False
+        # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
+        no_documents = not tool_result_turn and asked_without_documents(req.message)
         if tool_result_turn:
             logger.info("Intent Classification: TOOL RESULT")
+        elif no_documents and not getattr(req, "use_web_search", False):
+            logger.info("Intent Classification: GENERAL (the user asks not to use the documents)")
         elif not getattr(req, "use_web_search", False):
             _msg_lower = req.message.lower()
             # Keyword heuristic — catches document/file-related queries instantly
@@ -1418,7 +1831,7 @@ async def chat(
         # the documents of the answer before it stay preferred sources (services/follow_up.py; §49 de-04 lost its
         # sources and invented an amount)
         retrieval_query = req.message
-        if req.chat_id and not tool_result_turn and is_follow_up(req.message):
+        if req.chat_id and not tool_result_turn and not no_documents and is_follow_up(req.message):
             try:
                 retrieval_query, matched_filepaths = _follow_up_context(db, chat_obj.id, req.workspace_id, req.message)
                 if matched_filepaths:
@@ -1446,7 +1859,7 @@ async def chat(
                 .order_by(models.KnowledgeBaseDocument.indexed_at.desc())
                 .all()
             )
-        docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn
+        docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn and not no_documents
         missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                                  bool(req.use_knowledge_base)) if docs_available else [])
         # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
@@ -1492,6 +1905,8 @@ async def chat(
 
         async def fetch_rag():
             summaries.note_chat(req.workspace_id)  # the background summaries wait while the user chats
+            if no_documents:
+                return [], [], "", ""
             if not (is_rag_intent or matched_filepaths or docs_available):
                 logger.info("Skipped RAG vector search: GENERAL intent and no indexed documents.")
                 return [], [], "", ""
@@ -1657,6 +2072,14 @@ async def chat(
                     return results
 
                 web_res = await asyncio.to_thread(do_web_search)
+                if web_res:
+                    # results that share no words with the question are no source (Topol, 2.8: pages about something
+                    # else came as chips under an invented answer; services/web_relevance.py)
+                    kept = web_relevance.relevant(search_query(req.message), web_res)
+                    if len(kept) < len(web_res):
+                        logger.info(f"Web search: {len(web_res) - len(kept)} of {len(web_res)} result(s) left out, "
+                                    f"not about the question")
+                    web_res = kept
                 w_sources = []
                 w_urls = []
                 w_ctx = ""
@@ -1702,11 +2125,15 @@ async def chat(
         # No passage answers the question well (best reranker score or similarity under the threshold of
         # services/source_quality.py): the answer must not guess from them. The passages are left out, so neither the
         # model nor the source chips use them, the model is told to say so, and the app shows a notice with what the
-        # user can do (2.7, option 5).
+        # user can do (2.7, option 5). 2.8: also when the subject of the question is in no document at all
+        # (source_quality.absent_topic); not with web search or the user's own tools on, which are asked for exactly
+        # such things ("Which files are in the folder?").
         no_source = source_quality.no_good_source(
             list(ws_results or []) + list(kb_results or []), req.message,
             strict_document_mode=bool(is_rag_intent and not getattr(req, "use_web_search", False)),
-            whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows))
+            whole_document=bool(summary_sources), named_files=bool(matched_filepaths), overview=bool(overview_rows),
+            present=(None if getattr(req, "use_web_search", False) or ext_tools
+                     else _topic_lookup(req.workspace_id, current_user.id, bool(req.use_knowledge_base))))
         if no_source:
             # the passages of a file the question names stay: an English question shares no word with the German letter
             # it names, and yet it is about that letter. The other passages are left out all the same.
@@ -1745,6 +2172,23 @@ async def chat(
         # Unpack Web
         web_sources, web_source_urls, web_context = web_data
 
+        # a question about current information (see above): the web results answer it, named by their sites; without
+        # usable results the app says so by rule, and the model answers only another part of the question, if there is one
+        _current_notice = ""
+        if _current:
+            if _current_web and web_context:
+                missing_section += current_info.WEB_NOTE
+            elif _current_web and not _current_mixed:
+                logger.info("Current information asked and the web search found nothing usable: answered by rule")
+                handed_over = run is not None
+                return _rule_answer(request, response, run, db, chat_obj, user_msg, question_id,
+                                    current_info.notice("empty", _current_code), _current_code, chat_renamed,
+                                    bool(req.compare))
+            else:
+                _kind = "empty" if _current_web else "off" if _current_level == "connected" else "offline"
+                _current_notice = current_info.notice(_kind, _current_code, _current_level, part=True) + "\n\n"
+                missing_section += current_info.NO_LIVE_NOTE
+
         ws_paths = {(r.get("metadata") or {}).get("source") for r in (ws_results or [])} - {None, ""}
         doc_ids = {}
         if ws_paths:
@@ -1772,8 +2216,34 @@ async def chat(
                                         req.message, bool(getattr(req, "use_web_search", False)),
                                         {r["filename"] for r in overview_rows or []}, flagged)
                     if (ws_results or kb_results or flagged) else [])
+        # 2.8.1: an account number the reader of a scan got wrong, in a document of this answer: said by the note after
+        # the answer (payment_check), in its language; the warning box has no text of its own for it
+        unreadable_account = any(w.get("kind") == "unreadable_account" for w in warnings)
+        warnings = [w for w in warnings if w.get("kind") != "unreadable_account"]
         if no_source:
+            # The answer uses no document: a warning may only name a document the question itself names. Topol, 2.8.0:
+            # "Is this letter a scam?" after a question with an image found no passage, and the red box named the one
+            # letter of the workspace that the inbox marks (07-….pdf), as if the question had been about it.
+            warnings = _named_warnings(warnings, req.message)
+            # The question before was asked with an image (it went to a vision model once and is not among the
+            # documents): the notice says that the image was not read, instead of "no passage answers this"
+            # (services/image_notice.py). The model is told the same.
+            earlier_image = (_image_before(db, chat_obj.id, question_id)
+                             if req.chat_id and not req.compare and not tool_result_turn else None)
+            if earlier_image:
+                no_source = {**no_source, "image": earlier_image, "note": image_notice.text(
+                    notice_language(req.message, req.language, (asked_languages(req.message) or [None])[0]), earlier_image)}
+                missing_section += image_notice.PROMPT_NOTE.format(name=earlier_image)
             warnings = warnings + [no_source]
+        # 2.8: a payment demand of a scam (gift cards, vouchers, crypto, a private person's account; in the name of an
+        # authority or under threats), in a document of the answer or in the question itself: the answer starts with a
+        # warning written by rule (services/scam_alert.py), not left to the model
+        scam_files = scam_alert.flagged_files(warnings)
+        if no_source and not scam_alert.asked_in_question(req.message):
+            # no passage is left for the answer ("not in your documents"): a warning line about a letter in front of it
+            # would be about something the question did not ask (2.8.0-p3, un-en-04); the warning box stays
+            scam_files = []
+        scam = bool(scam_files) or (not tool_result_turn and scam_alert.asked_in_question(req.message))
 
         # How sure it is that the question is about the documents (the same test that picks the prompt mode below):
         # "documents" (strict mode), "maybe" (passages offered, the model decides), "none". With "maybe" the app shows
@@ -1867,6 +2337,8 @@ A web search was made for this question and found nothing useful. If the answer 
 that neither the documents nor the web search had it. Do not say that you have no internet access.
 """
 
+        if _current_notice:
+            web_section, web_empty = "", False  # NO LIVE INFORMATION says what the model may write instead
         custom_instructions_section = ""
         if current_user.profile_context or current_user.custom_instructions:
             parts = []
@@ -1907,7 +2379,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
 STRICT DOCUMENT RAG MODE
 ═══════════════════════════════════════
 - The user is asking a question about their documents, files, or data.
-- You MUST answer STRICTLY based on the 'Retrieved Workspace Context' provided below{" and the web search results above" if web_answers else ""}.
+- You MUST answer STRICTLY based on the passages from the user's documents below{" and the web search results above" if web_answers else ""}.
 {strict_refusal}
 {tool_rule}- You MUST explicitly cite the source {"(file name or web site)" if web_answers else "filename"} for every claim you make (e.g., "According to [report.pdf]...").
 - Do NOT hallucinate facts, numbers, or details that are not explicitly written in the context.
@@ -1939,7 +2411,7 @@ Each chunk is prefixed with [Document: <filename>] so you know which file it cam
 
 --- Available files in this workspace ---
 {ws_file_list if ws_file_list else "  (none: there are no files in this workspace yet)"}{kb_file_list_section}
---- Retrieved Workspace Context ---
+--- Passages from the user's documents ---
 {ws_block or no_passages}
 {kb_section}
 """
@@ -1974,7 +2446,7 @@ DOCUMENT-AWARE MODE
 
 --- Available files in this workspace ---
 {ws_file_list if ws_file_list else "  (none: there are no files in this workspace yet)"}{kb_file_list_section}
---- Retrieved Workspace Context ---
+--- Passages from the user's documents ---
 {ws_block or no_passages}
 {kb_section}
 """
@@ -1994,10 +2466,14 @@ GENERAL CONVERSATION MODE
         # models wrote a tool call instead of answering from them (scenario test: "what do I have to pay by the end of
         # the year?" got a search_local_kb call although every date was listed).
         active_tools = mcp_service.get_active_tools() if not (ws_context or kb_context or dates_section or overview_section) else []
+        # no document tools without documents (2.8.0 rc1: fetch_cited_chunk for "number.txt" in an empty workspace)
+        active_tools = refused_calls.without_document_tools(active_tools, ws_doc_total > 0 or bool(kb_docs))
         # the tools of MCP servers the user added and turned on: always offered. They were left out for every question
         # with "file" or "document" in it, so a "Files" connection was never offered for "Which files are in the folder?"
         # (2.7.0 rc2, report section 51, step 3); the mode rules below say when a tool comes before the passages.
         active_tools = list(active_tools) + ext_tools
+        if tool_cancelled:
+            active_tools = []
         if active_tools:
             tool_descs = []
             for t in active_tools:
@@ -2031,11 +2507,15 @@ Never write a tool's result yourself: you know it only after the app sent it to 
 ..."). Do not write lines like "[FILE] ..." or "[DIR] ...", and do not say that your answer is based on a tool result,
 unless that result is in this chat. To know what is in a folder, call the tool.
 """
+        _tools_section = mcp_section
         if tool_result_turn:
             _q_lang = language_of(_tool_question) or language_name(req.language)
             _q_in = f" ({_q_lang})" if _q_lang else ""
             _q_line = (f"The user's question was: \"{untrusted.sanitize_passage(_tool_question)[:400]}\"{_q_in}.\n"
                        if _tool_question else "")
+        if tool_cancelled:
+            mcp_section += refused_calls.CANCELLED_SECTION.format(lang=_q_in, question=_q_line)
+        elif tool_result_turn:
             mcp_section += f"""
 ═══════════════════════════════════════
 TOOL RESULT
@@ -2105,14 +2585,25 @@ WEB SEARCH
                          + (f"; when the message is too short to tell (one word, a number), answer in {_ui_lang}" if _ui_lang else
                             "; when the message is too short to tell, answer in the language of the documents")
                          + ". Names, amounts, dates and reference numbers from a document stay exactly as written in it.\n")
-        if _lang == "Japanese":
+        # a language the user names comes before both (S06b: "one sentence in Persian and one in Arabic" in an English chat)
+        _wished = [] if tool_result_turn else [x for x in asked_languages(req.message)]
+        if _wished == [_lang]:
+            _wished = []
+        _named = " and ".join(_wished)
+        if _wished:
+            language_rule = (f"\nLANGUAGE: The user asks for {_named}. Write what the user asks for in {_named}, as they ask; this "
+                             f"comes before any other rule about the language. Write only that, without a comment. Names, "
+                             f"amounts, dates and reference numbers from a document stay exactly as written in it.\n")
+        if "Japanese" in (_wished or [_lang]):
             # §53 (ja-02): kanji are shared with Chinese, and a Japanese question was answered in Chinese once
             language_rule += "Japanese is not Chinese: write Japanese, with hiragana and katakana, never Chinese.\n"
         # the app addresses the user politely; the answer does the same (a German tool answer said "bestätige")
-        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get(_lang or _ui_lang or "")
+        _polite = {"German": "Sie", "French": "vous", "Spanish": "usted", "Italian": "Lei", "Turkish": "siz"}.get((_wished[0] if len(_wished) == 1 else "") if _wished else (_lang or _ui_lang or ""))
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
+        if scam:
+            safety_section += scam_alert.PROMPT_NOTE
         system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {custom_instructions_section}
 {workspace_persona_section}
@@ -2125,6 +2616,9 @@ CORE IDENTITY & BEHAVIOR
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
 - Always detect the language of the user's message and respond in that SAME language.
 - Never mix languages unless the user explicitly writes in a mixed style.
+- You run on this PC and have no live information. Never claim to know today's news, current events, weather, prices,
+  exchange rates or scores, and never claim that you yourself are in the news. Only web search results given below can
+  tell what is current; without them, say that live information is not available.
 
 {memory_block}═══════════════════════════════════════
 LANGUAGE & WRITING QUALITY
@@ -2150,8 +2644,9 @@ LANGUAGE & WRITING QUALITY
         # ---- Assemble message history: the newest messages; context_budget makes them fit the model's window below
         history = (
             db.query(models.Message)
-            .filter(models.Message.chat_id == chat_obj.id)
-            .order_by(models.Message.created_at.desc())
+            # up to its own question: another window may have asked a newer one meanwhile
+            .filter(models.Message.chat_id == chat_obj.id, models.Message.created_at <= question_at)
+            .order_by(models.Message.created_at.desc(), models.Message.id.desc())
             .limit(settings.CHAT_HISTORY_MAX_MESSAGES)
             .all()
         )
@@ -2190,11 +2685,17 @@ LANGUAGE & WRITING QUALITY
                     messages.append({"role": "system", "content": _side_note})
             except Exception as e:
                 logger.warning(f"side questions not added to the prompt: {e}")
-        for msg in history:
-            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
-                             else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else msg.content})
+        for msg, _text in zip(history, refused_calls.history_content(history)):
+            messages.append({"role": msg.role, "content": replaced_notice.strip(_text) if msg.role == "assistant"
+                             else untrusted.tool_result(_text) if is_tool_result(_text) else history_text(_text)})
         reminder = []
-        if _lang:
+        # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
+        _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
+        if _wished:
+            reminder.append(f"Write what the user asks for in {_named}. Write only the answer itself.")
+            if len(_wished) == 1 and NATIVE_REMINDERS.get(_wished[0]):
+                reminder.append(NATIVE_REMINDERS[_wished[0]])
+        elif _lang:
             reminder.append(f"Write your answer in {_lang}.")
             _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
                        "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
@@ -2202,6 +2703,7 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
+        _reminders = " ".join(reminder)
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -2244,7 +2746,9 @@ LANGUAGE & WRITING QUALITY
             options["top_p"] = req.top_p
         if req.max_tokens is not None:
             options["num_predict"] = req.max_tokens
-            
+
+        # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
+        _known_results = answer_guard.known_tool_results(messages)
         messages = _fit_to_window(messages, model_name, req, options)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
@@ -2252,7 +2756,6 @@ LANGUAGE & WRITING QUALITY
         _passages = "\n\n".join(p for p in (ws_context, kb_context) if p)
         _answer_code = answer_language_code(_tool_question or req.message, req.language)
         _top_source = (ws_sources or kb_sources or [None])[0]
-        _known_results = answer_guard.known_tool_results(messages)
 
         def _tool_guard():
             if not active_tools:
@@ -2263,100 +2766,170 @@ LANGUAGE & WRITING QUALITY
                                                  hold=answer_guard.HOLD_WITH_CONNECTIONS if ext_tools else 0)
 
         def _answer_stream():
-            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _lang, _passages), _tool_guard(),
+            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
                                              _answer_code, _top_source)
 
-        # written by rule in front of the answer, in the interface language; with the first words of the answer, so an
-        # answer that fails is not saved as a notice alone
+        def _known_files():
+            try:
+                # names may be stored protected: read through the model
+                names = [d.filename for d in db.query(models.Document).filter(
+                    models.Document.workspace_id == req.workspace_id)]
+            except Exception as e:
+                logger.warning(f"workspace file names not read: {e}")
+                return None
+            return names + [d.file_name for d in kb_docs]
+
+        def _refused(call_text):
+            """The messages to ask again when the model called a document tool for a file that does not exist; None
+            when the call may go to the approval card."""
+            if not call_text:
+                return None
+            known = _known_files()
+            missing = refused_calls.unknown_file(refused_calls.parse_call(call_text), known) if known is not None else None
+            if not missing:
+                return None
+            logger.info("Tool call for a file that is not in the workspace: refused, the model answers without it")
+            return _no_tools(messages) + [{"role": "assistant", "content": call_text},
+                                          {"role": "system", "content": refused_calls.refused_note(missing)}]
+
+        def _no_tools(msgs):
+            first = dict(msgs[0])
+            if _tools_section:
+                first["content"] = first["content"].replace(_tools_section, "\n")
+            return [first] + msgs[1:]
+
+        def _without_tools(msgs):
+            """The messages for one more try when nothing of the answer was left (an echo of the question): no tools,
+            a plain nudge at the end"""
+            return _no_tools(msgs) + [{"role": "system", "content": refused_calls.ECHO_NUDGE}]
+
+        # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
+        # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
+        # so the app shows them in it also after the interface language changed.
+        _notice_code = notice_language(_tool_question or req.message, req.language,
+                                       _wished[0] if len(_wished) == 1 else None)
+        sources_json = _with_language(sources_json, _notice_code)
+        # written by rule in front of the answer; with the first words of the answer, so an answer that fails is not
+        # saved as a notice alone
         _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
-                                         (req.language or "").lower().split("-")[0] or answer_language_code(req.message))
+                                         _notice_code)
+        # a question about current information has its own notice, which also names the privacy level
+        if _web_off_level and not _current_notice:
+            _notice = web_off_notice.notice(_web_off_level, _notice_code) + _notice
+        _notice = _current_notice + _notice  # live information the answer does not have (services/current_info.py)
+        if model_name != wanted_model:
+            _line = model_choice.notice(wanted_model, model_name, _notice_code)
+            # once in a chat, not in front of every answer
+            if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
+                    models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")):
+                _notice = _line + _notice
+        if scam:
+            # first of all, in the language of the answer: the one the user names, else the question's
+            _scam_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
+            _notice = scam_alert.line(_scam_code, scam_files) + _notice
+            logger.info(f"Scam alert in front of the answer ({'documents' if scam_files else 'question'})")
         _valid = {by for by, _ in replaced_named.values()}
+        # 2.8.1: an account number or an amount of the answer that the documents do not hold (an IBAN cut short or with
+        # a wrong digit, an amount read wrong from a scan): a note after the answer, written by rule
+        # (services/payment_check.py). Only for answers about documents; what the model read is the text compared with.
+        _pay_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
+        _pay_read = ("\n".join(m["content"] for m in messages if isinstance(m.get("content"), str))
+                     if _passages.strip() else None)
+
+        def _payment_note(answer):
+            if _pay_read is None:
+                return ""
+            note = payment_check.check(answer, _pay_read, _pay_code, unreadable=unreadable_account)
+            if note:
+                logger.info("Payment data note after the answer")
+            return note
 
         if req.stream:
-            def generate():
-                full_response = ""
+            def save_answer():
+                answer_runs.save(run, run.text, _sources_used(sources_json, run.text, [ws_context, kb_context], _valid)
+                                 if run.text.strip() else None)
+
+            def produce(run):
                 notice = _notice
+                said = []  # the answer as the model wrote it, without the notices in front of it
                 # the model's reasoning and copies of the instructions never reach the user (2.7.0 rc1 §50), nor a raw
                 # passage or a tool result the model wrote itself (§54)
                 clean = _answer_stream()
-                try:
-                    for chunk in llm_service.generate_chat(
+
+                def put(out):
+                    nonlocal notice
+                    if out:
+                        said.append(out)
+                        out, notice = notice + out, ""
+                        run.emit(out)
+
+                def put_rest():
+                    out = clean.sanitizer.finish()
+                    if clean.guard:
+                        out = clean.guard.feed(out) + clean.guard.finish()
+                    put(out)
+                def ask(msgs):
+                    return run.read(lambda: llm_service.generate_chat(
                         model_name,
-                        messages,
+                        msgs,
                         stream=True,
                         options=options,
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
                         base_url=req.base_url
-                    ):
-                        out = clean.feed(chunk)
-                        if out:
-                            out, notice = notice + out, ""
-                            full_response += out
-                            yield out
-                    out = clean.finish()
-                    if out:
-                        out, notice = notice + out, ""
-                        full_response += out
-                        yield out
+                    ))
+                try:
+                    used = messages
+                    hold = refused_calls.LeadingCall()  # a tool call is held back until it is checked
+                    for chunk in ask(used):
+                        put(clean.feed(hold.feed(chunk)))
+                    rest = hold.finish()
+                    again = None if run.stopped else _refused(hold.held)
+                    if again:
+                        used = again
+                        for chunk in ask(used):
+                            put(clean.feed(chunk))
+                    else:
+                        put(clean.feed(rest))
+                    if run.stopped:
+                        put_rest()
+                    else:
+                        put(clean.finish(note=False))
+                        if not clean.shown.strip() and not run.stopped:
+                            # nothing of the answer is left (an echo of the question): once more, without tools
+                            logger.warning("answer guard: no answer left; asked once more without tools")
+                            clean = _answer_stream()
+                            for chunk in ask(_without_tools(used)):
+                                put(clean.feed(chunk))
+                            put(clean.finish(note=not run.stopped))
+                        if not run.stopped:
+                            note = _payment_note("".join(said))
+                            if note:
+                                run.emit(note)
                 except Exception as e:
-                    out = clean.sanitizer.finish()
-                    if clean.guard:
-                        out = clean.guard.feed(out) + clean.guard.finish()
-                    if out:
-                        out, notice = notice + out, ""
-                        full_response += out
-                        yield out
-                    yield f"\n\nError generating response: {str(e)}"
+                    put_rest()
+                    if not run.stopped:  # a stop closes the model's connection: that is no error
+                        run.failed = True
+                        run.emit(f"\n\nError generating response: {str(e)}", keep=False)
                 finally:
-                    if full_response:
-                        from app.db.session import SessionLocal
-                        local_db = SessionLocal()
-                        try:
-                            # Check if the frontend already saved a partial message
-                            existing = (
-                                local_db.query(models.Message)
-                                .filter(
-                                    models.Message.chat_id == chat_obj.id,
-                                    models.Message.role == "assistant",
-                                )
-                                .order_by(models.Message.created_at.desc())
-                                .first()
-                            )
-                            # Get the last user message to compare ordering
-                            last_user = (
-                                local_db.query(models.Message)
-                                .filter(
-                                    models.Message.chat_id == chat_obj.id,
-                                    models.Message.role == "user",
-                                )
-                                .order_by(models.Message.created_at.desc())
-                                .first()
-                            )
-                            # Only save if no assistant message exists after the last user message
-                            if req.compare:
-                                pass  # a second answer to compare is not saved ("Keep this answer" saves it)
-                            elif not existing or (last_user and existing.created_at < last_user.created_at):
-                                ast_msg = models.Message(
-                                    chat_id=chat_obj.id,
-                                    role="assistant",
-                                    content=full_response,
-                                    sources=_sources_used(sources_json, full_response, [ws_context, kb_context], _valid),
-                                )
-                                local_db.add(ast_msg)
-                                local_db.commit()
-                            else:
-                                logger.info("Skipping duplicate save — assistant message already exists (likely saved by /save-partial).")
-                        except Exception as save_err:
-                            logger.error(f"Failed to save assistant message: {save_err}")
-                        finally:
-                            local_db.close()
+                    save_answer()
+
+            # stopped, or left, while the documents were searched: the model is not asked
+            if not run.stopped and await answer_runs.client_left(request, within=0.02):
+                run.stop("disconnected")
+            if run.stopped:
+                save_answer()
+                run.finish()
+            else:
+                run.start(produce)
+            handed_over = True
 
             return StreamingResponse(
-                generate(),
+                run.relay(request),
                 media_type="text/plain",
                 headers={
                     "X-Chat-ID": str(chat_obj.id),
+                    "X-Question-ID": str(question_id),
                     "X-KB-Used": "true" if (req.use_knowledge_base and bool(kb_results)) else "false",
                     "X-KB-Sources": urllib.parse.quote("|".join(kb_sources)),
                     "X-WS-Sources": urllib.parse.quote("|".join(ws_sources)),
@@ -2368,7 +2941,8 @@ LANGUAGE & WRITING QUALITY
                     "X-Doc-Warnings": urllib.parse.quote(json.dumps(warnings)),
                     "X-Sources-Mode": sources_mode,
                     "X-Memory-Sources": urllib.parse.quote(json.dumps(memory_sources)),
-                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources",
+                    "X-Answer-Language": _notice_code,
+                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language",
                 },
             )
         else:
@@ -2383,11 +2957,25 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _lang,
-                                          _passages)
-                guard = _tool_guard()
-                if guard:
-                    content = (guard.feed(content) + guard.finish()).strip()
+                def _clean(resp):
+                    text = sanitize_answer(resp.get("message", {}).get("content", ""), _instructions, _shown_lang,
+                                           _passages, _reminders)
+                    guard = _tool_guard()
+                    return (guard.feed(text) + guard.finish()).strip() if guard else text
+
+                def _ask(msgs):
+                    return llm_service.generate_chat(model_name, msgs, False, options, req.provider or "ollama",
+                                                     req.api_key, req.base_url)
+                used = messages
+                _raw = llm_response.get("message", {}).get("content", "") or ""
+                again = _refused(_raw) if _raw.lstrip().startswith(("```tool_call", "<tool_call>")) else None
+                if again:
+                    used = again
+                    llm_response = await asyncio.to_thread(_ask, used)
+                content = _clean(llm_response)
+                if not content.strip():
+                    logger.warning("answer guard: no answer left; asked once more without tools")
+                    content = _clean(await asyncio.to_thread(_ask, _without_tools(used)))
                 if not content.strip():
                     # nothing of the answer is left (empty, or only a raw copy of a passage, §54)
                     content = answer_guard.no_answer_message(_answer_code, _top_source)
@@ -2402,17 +2990,19 @@ LANGUAGE & WRITING QUALITY
                     raise HTTPException(status_code=e.http_status, detail=str(e))
                 raise HTTPException(status_code=502, detail=f"The language model backend (Ollama) failed: {e}")
 
-            content = _notice + content
+            content = _notice + content + _payment_note(content)
             saved_sources = _sources_used(sources_json, content, [ws_context, kb_context], _valid)
             if not req.compare:
                 ast_msg = models.Message(
-                    chat_id=chat_obj.id, role="assistant", content=content, sources=saved_sources
+                    chat_id=chat_obj.id, role="assistant", content=content, sources=saved_sources,
+                    question_id=question_id, created_at=answer_runs.place_after(db, user_msg)
                 )
                 db.add(ast_msg)
                 db.commit()
             # Set headers on the Response object for non-streaming paths
             kb_used_val = "true" if (req.use_knowledge_base and bool(kb_results)) else "false"
             response.headers["X-Chat-ID"] = str(chat_obj.id)
+            response.headers["X-Question-ID"] = str(question_id)
             response.headers["X-KB-Used"] = kb_used_val
             response.headers["X-KB-Sources"] = urllib.parse.quote("|".join(kb_sources))
             response.headers["X-WS-Sources"] = urllib.parse.quote("|".join(json.loads(saved_sources).get("ws") or []))
@@ -2424,7 +3014,8 @@ LANGUAGE & WRITING QUALITY
             response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(warnings))
             response.headers["X-Sources-Mode"] = sources_mode
             response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(memory_sources))
-            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources"
+            response.headers["X-Answer-Language"] = _notice_code
+            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
             
             return {"response": content, "chat_id": chat_obj.id}
 
@@ -2433,6 +3024,9 @@ LANGUAGE & WRITING QUALITY
     except Exception as e:
         logger.error("Chat endpoint error", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        if run is not None and not handed_over:
+            run.finish()  # no answer is being written: nobody waits for one
 
 
 class ChatSummarizeRequest(BaseModel):
@@ -2767,11 +3361,15 @@ def get_session(
         .order_by(models.Message.created_at.asc())
         .all()
     )
+    writing = {r.question_id for r in answer_runs.of_chat(chat_obj.id) if not r.done and not r.compare}
     return {
         "chat_id": chat_obj.id,
         "title": chat_obj.title or "Untitled Chat",
         "messages": [{"role": m.role, "content": m.content, "timestamp": m.created_at.isoformat(), "id": m.id, "feedback": m.feedback,
-                      "sources": json.loads(m.sources) if m.sources else None} for m in messages],
+                      "sources": json.loads(m.sources) if m.sources else None, "question_id": m.question_id,
+                      # an answer being written now is not an incomplete one (messages.status)
+                      "status": "generating" if m.status == answer_runs.INCOMPLETE and m.question_id in writing else m.status}
+                     for m in messages],
     }
 
 
@@ -2809,6 +3407,7 @@ def delete_chat(
     if not chat_obj:
         raise HTTPException(status_code=404, detail="Chat not found")
 
+    answer_runs.discard(chat_id)
     db.query(models.Message).filter(models.Message.chat_id == chat_id).delete()
     db.query(models.SideQuestion).filter(models.SideQuestion.chat_id == chat_id).delete()
     db.delete(chat_obj)
@@ -2891,17 +3490,24 @@ def truncate_chat(
     messages = (
         db.query(models.Message)
         .filter(models.Message.chat_id == req.chat_id)
-        .order_by(models.Message.created_at.asc())
+        .order_by(models.Message.created_at.asc(), models.Message.id.asc())
         .all()
     )
 
-    if req.keep_count < len(messages):
-        msgs_to_delete = messages[req.keep_count:]
+    if req.from_message_id is not None:
+        keep = next((i for i, m in enumerate(messages) if m.id == req.from_message_id), len(messages))
+    elif req.keep_count is not None:
+        keep = req.keep_count
+    else:
+        raise HTTPException(status_code=422, detail="from_message_id or keep_count is needed")
+    if keep < len(messages):
+        msgs_to_delete = messages[keep:]
+        answer_runs.discard(chat_obj.id, {m.id for m in msgs_to_delete})
         for msg in msgs_to_delete:
             db.delete(msg)
         db.commit()
 
-    return {"status": "success", "kept": req.keep_count, "deleted": max(0, len(messages) - req.keep_count)}
+    return {"status": "success", "kept": keep, "deleted": max(0, len(messages) - keep)}
 
 # Memory CRUD routes moved to memory_router.py
 
