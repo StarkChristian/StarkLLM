@@ -92,6 +92,11 @@
     <string name="use_kb_hint">Bilgi tabanı klasörlerinde de ara</string>
     <string name="uploaded">\"%1$s\" alanına gönderildi. Bilgisayar şimdi okuyor.</string>
     <string name="dictation_empty">Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun.</string>
+    <string name="dictation_written_as">Şu dilde yazıldı: %1$s.</string>
+    <string name="dictation_change_to">Şuna değiştir: %1$s</string>
+    <string name="dictation_keep">Kalsın</string>
+    <string name="dictation_unclear">Kayıt anlaşılamadı. Lütfen yeniden deneyin.</string>
+    <string name="dictation_gone">Kayıt artık bilgisayarda değil. Lütfen yeniden dikte edin.</string>
     <string name="action_backup_done">Bilgisayardaki yedekleme tamamlandı ve sınandı.</string>
     <string name="action_backup_failed">Bilgisayardaki yedekleme olmadı. Bilgisayarda Ayarlar &gt; Yedekleme\'ye bakın.</string>
     <string name="action_offline_started">Bilgisayar StarkLLM\'i tamamen çevrimdışı yapıyor. Lütfen bilgisayarda kontrol edin.</string>

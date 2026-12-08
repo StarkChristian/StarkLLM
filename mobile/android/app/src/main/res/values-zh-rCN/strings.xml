@@ -92,6 +92,11 @@
     <string name="use_kb_hint">同时搜索知识库文件夹</string>
     <string name="uploaded">已发送到“%1$s”。电脑正在读取。</string>
     <string name="dictation_empty">没有听清。请在说话时按住按钮。</string>
+    <string name="dictation_written_as">已按%1$s转写。</string>
+    <string name="dictation_change_to">改为%1$s</string>
+    <string name="dictation_keep">保留</string>
+    <string name="dictation_unclear">无法听清录音。请再试一次。</string>
+    <string name="dictation_gone">电脑上已没有这段录音。请重新听写。</string>
     <string name="action_backup_done">电脑上的备份已完成并通过测试。</string>
     <string name="action_backup_failed">电脑上的备份未成功。请查看电脑上的“设置 &gt; 备份”。</string>
     <string name="action_offline_started">电脑正在将 StarkLLM 切换为完全离线。请在电脑上确认。</string>
