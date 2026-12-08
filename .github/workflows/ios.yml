@@ -33,11 +33,13 @@ env:
   XCODEGEN_VERSION: "2.49.0"
   # SHA-256 of xcodegen.zip of that release (github.com/yonaskolb/XcodeGen/releases)
   XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
-  # a fixed image, Xcode and simulators instead of "latest" and "the first available": a run does not change because
-  # the image did. macos-15 lists Xcode 26.3 with the iOS 26.2 simulators (its default Xcode, 16.4, is too old).
+  # a fixed image and Xcode instead of "latest": a run does not change because the image did. macos-15 lists Xcode
+  # 26.3 with the iOS 26.2 simulators (its default Xcode, 16.4, is too old). The simulators below are a preference:
+  # scripts/ci-simulator.py waits for the runner's simulator runtimes and falls back to the newest iPhone or iPad there.
   XCODE_APP: /Applications/Xcode_26.3.app
-  IPHONE: "platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2"
-  IPAD: "platform=iOS Simulator,name=iPad Pro 13-inch (M4),OS=26.2"
+  PREFERRED_IPHONE: "iPhone 17 Pro"
+  PREFERRED_IPAD: "iPad Pro 13-inch (M4)"
+  PREFERRED_IOS: "26.2"
 
 jobs:
   test:
@@ -56,9 +58,14 @@ jobs:
           echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+      - name: Simulators
+        run: |
+          echo "IPHONE=$(python3 scripts/ci-simulator.py iPhone "$PREFERRED_IPHONE" "$PREFERRED_IOS")" >>"$GITHUB_ENV"
+          echo "IPAD=$(python3 scripts/ci-simulator.py iPad "$PREFERRED_IPAD" "$PREFERRED_IOS")" >>"$GITHUB_ENV"
       - name: Unit tests (iPhone and iPad simulators)
         run: |
           xcodebuild -version
+          echo "iPhone: $IPHONE"; echo "iPad: $IPAD"
           xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPHONE" \
             -derivedDataPath build/DerivedData -resultBundlePath build/StarkLLM-iPhone.xcresult
           xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM -destination "$IPAD" \
