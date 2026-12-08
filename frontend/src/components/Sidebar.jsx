@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import BrandMark from './BrandMark';
 import styles from './Sidebar.module.css';
 import {
@@ -16,6 +16,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
+import { fitWords, textMeasure } from '../utils/fitTitle';
 
 const NAV_ITEMS = [
   { id: 'dashboard',      label: t('Dashboard'),      icon: LayoutDashboard },
@@ -24,6 +25,31 @@ const NAV_ITEMS = [
   { id: 'knowledge-base', label: t('Knowledge Base'),  icon: Database },
   { id: 'settings',       label: t('Settings'),        icon: Settings },
 ];
+
+// The title of a chat in the list: it takes the free width of its row, and a title too long for it is shortened at a
+// word with "…" (utils/fitTitle.js), measured again when the row changes its width (the sidebar, the row's buttons on
+// hover, the fonts). The full title is the tooltip and what a screen reader reads.
+function ChatTitle({ text }) {
+  const ref = useRef(null);
+  const [shown, setShown] = useState(text);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const fit = () => setShown(fitWords(text, el.clientWidth - 1, textMeasure(el)));
+    fit();
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    if (watch) watch.observe(el);
+    let live = true;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (live) fit(); });
+    return () => { live = false; if (watch) watch.disconnect(); };
+  }, [text]);
+  return (
+    <span ref={ref} className={styles.chatTitleText} title={text}>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{text}</span>
+    </span>
+  );
+}
 
 export default function Sidebar({
   workspaces,
@@ -309,7 +335,7 @@ export default function Sidebar({
                 {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
                 <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
-                  {!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title}
+                  <ChatTitle text={!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title} />
                 </span>
                 <div className={styles.chatMeta}>
                   {chat.content_match && chatSearchQuery.trim() && (

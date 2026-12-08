@@ -2,6 +2,7 @@ import requests
 import json
 import logging
 import re
+import threading
 import time
 from typing import Generator, List
 from app.core.config import settings
@@ -311,6 +312,17 @@ ANSWER_TOKENS = context_budget.ANSWER_TOKENS
 
 
 _context_used: dict = {}
+
+# The model's own count and time of what it wrote in the last stream of this thread (Ollama: eval_count, eval_duration),
+# without loading the model and reading the prompt: the speed line under an answer (api/chat.py, take_stream_stats).
+_stream_stats = threading.local()
+
+
+def take_stream_stats():
+    """{"tokens", "seconds"} of the last finished stream read in this thread, once; None when the model did not say."""
+    got = getattr(_stream_stats, "value", None)
+    _stream_stats.value = None
+    return got
 
 
 def context_window(messages: list, num_predict=None, max_size: int = CONTEXT_MAX) -> int:
@@ -704,12 +716,16 @@ class LLMService:
                 if response.status_code >= 400:
                     raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
                 wrote, thought = False, False
+                _stream_stats.value = None
                 for line in response.iter_lines():
                     if line:
                         data = json.loads(line)
                         if data.get("error"):
                             # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
                             raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
+                        if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
+                            _stream_stats.value = {"tokens": int(data["eval_count"]),
+                                                   "seconds": float(data["eval_duration"]) / 1e9}
                         message = data.get("message") or {}
                         thought = thought or bool(message.get("thinking"))
                         if message.get("content"):

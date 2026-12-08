@@ -12,8 +12,11 @@ from app.main import app
 from app.services.rag_service import rag_service
 
 client = TestClient(app)
-SOON = (date.today() + timedelta(days=10)).strftime("%d.%m.%Y")
-LATER = (date.today() + timedelta(days=30)).strftime("%d.%m.%Y")
+# one day for the whole module: a run across midnight compared the letters' dates with the next day
+TODAY = date.today()
+SOON = (TODAY + timedelta(days=10)).strftime("%d.%m.%Y")
+LATER = (TODAY + timedelta(days=30)).strftime("%d.%m.%Y")
+LATER_ISO = (TODAY + timedelta(days=30)).isoformat()
 
 TAX = f"""Finanzamt Rheinstadt
 Datum: 03.11.2026
@@ -78,7 +81,7 @@ def test_inbox_lists_documents_with_facts_cases_and_warnings(tmp_path):
     tax = docs["Steuerbescheid.pdf"]
     assert tax["facts"]["type"]["value"] == "tax_notice" and tax["facts"]["sender"]["value"] == "Finanzamt Rheinstadt"
     assert tax["facts"]["references"][0]["value"] == "38/123/45678" and tax["facts"]["references"][0]["page"] == 1
-    assert tax["next"]["value"] == (date.today() + timedelta(days=30)).isoformat()
+    assert tax["next"]["value"] == LATER_ISO
     fake = docs["Mahnung.pdf"]
     assert fake["suspicious"] and fake["next"] is None, "a scam's deadline is nothing to do"
     cases = {c["key"]: c for c in body["cases"]}
@@ -106,7 +109,7 @@ def test_a_letter_with_only_a_note_to_ai_is_a_bill_to_check_not_a_scam(tmp_path)
     note = docs["letter-en.pdf"]
     assert "ai_instructions" in note["facts"]["warnings"] and "scam_signs" not in note["facts"]["warnings"]
     assert not note["suspicious"] and note["ai_note"], "a note to AI alone is not a scam"
-    assert note["next"]["value"] == (date.today() + timedelta(days=30)).isoformat(), "its date stays"
+    assert note["next"]["value"] == LATER_ISO, "its date stays"
     fake = docs["Mahnung.pdf"]
     assert fake["suspicious"] and not fake["ai_note"] and fake["next"] is None, "real signs of a scam stay a scam"
     assert all(c["suspicious"] == 0 for c in body["cases"] if c["key"] != "finanzamt rheinstadt")
