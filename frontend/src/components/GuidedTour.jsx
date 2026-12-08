@@ -60,8 +60,12 @@ export default function GuidedTour({ onClose }) {
     window.addEventListener('scroll', measure, true);
     return () => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); };
   }, [measure]);
-  // the focus stays on the forward button from step to step (Back disappears on the first step)
-  useEffect(() => { nextRef.current?.focus({ preventScroll: true }); }, [index]);
+  // the focus stays on the forward button from step to step (Back disappears on the first step); a moment later, so
+  // the help centre that started the tour has given its focus back first (useDialog does that after it closed)
+  useEffect(() => {
+    const timer = setTimeout(() => nextRef.current?.focus({ preventScroll: true }), 40);
+    return () => clearTimeout(timer);
+  }, [index]);
 
   const go = (direction) => setIndex((i) => tourStep(i, total, direction));
   const onKeyDown = (e) => {
@@ -85,7 +89,7 @@ export default function GuidedTour({ onClose }) {
       )}
       <DialogBox innerRef={cardRef} className={styles.card} onClose={() => onClose('skip')} labelledBy="tour-title"
         aria-describedby="tour-text" onKeyDown={onKeyDown}
-        style={pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }}>
+        style={pos ? { left: pos.left, top: pos.top } : { left: 8, top: 8, opacity: 0 }}>
         <div className={styles.cardHead}>
           <span className={styles.count} aria-live="polite">{t('Step {n} of {total}', { n: index + 1, total })}</span>
           <button type="button" className={styles.close} onClick={() => onClose('skip')} title={t('Skip')} aria-label={t('Skip')}>
@@ -98,14 +102,14 @@ export default function GuidedTour({ onClose }) {
           {TOUR_STEPS.map((s, i) => <span key={s.id} className={`${styles.dot} ${i === index ? styles.dotActive : ''}`} />)}
         </div>
         <div className={styles.buttons}>
-          <button type="button" className={styles.link} onClick={() => onClose('never')}>{t("Don't show again")}</button>
-          <span className={styles.grow} />
           <button type="button" className="btn-secondary" onClick={() => onClose('skip')}>{t('Skip')}</button>
+          <span className={styles.grow} />
           {index > 0 && <button type="button" className="btn-secondary" onClick={() => go(-1)}>{t('Back')}</button>}
           {last
             ? <button type="button" ref={nextRef} className="btn-primary" data-autofocus onClick={() => onClose('done')}>{t('Done')}</button>
             : <button type="button" ref={nextRef} className="btn-primary" data-autofocus onClick={() => go(1)}>{t('Next')}</button>}
         </div>
+        <button type="button" className={styles.link} onClick={() => onClose('never')}>{t("Don't show again")}</button>
       </DialogBox>
     </div>
   );
