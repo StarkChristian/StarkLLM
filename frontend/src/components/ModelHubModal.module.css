@@ -497,3 +497,17 @@
   background: rgba(140, 20, 252, 0.12);
   border: 1px solid rgba(140, 20, 252, 0.3);
 }
+
+/* why the buttons that need the internet are off (a sentence, not only a greyed button) */
+.offlineNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px dashed #6f7a91;
+  border-radius: 8px;
+  color: #e6e9f2; /* this dialog is dark in every theme */;
+  font-size: 0.82rem;
+}
+.offlineNote svg { flex-shrink: 0; margin-top: 3px; }

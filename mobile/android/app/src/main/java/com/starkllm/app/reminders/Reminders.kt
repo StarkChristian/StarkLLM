@@ -64,6 +64,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val link = LinkStore(applicationContext).current() ?: return Result.success()
         val deadlines = runCatching { StarkApi(link).deadlines() }.getOrNull() ?: return Result.success()   // not at home
         val open = openDeadlines(deadlines.deadlines)
+        // another PC is used now, or this one was unpaired while it was asked
+        if (LinkStore(applicationContext).current()?.id != link.id) return Result.success()
         prefs.cachedDeadlines = open
         DeadlinesWidget.update(applicationContext)
         if (!prefs.reminders) return Result.success()
@@ -86,7 +88,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val whenText = when (d.state) {
                 "overdue" -> applicationContext.getString(R.string.deadline_overdue)
                 "today" -> applicationContext.getString(R.string.deadline_today)
-                else -> applicationContext.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days)
+                else -> com.starkllm.app.ui.Words.digits(applicationContext.resources.getQuantityString(R.plurals.deadline_in_days, d.days, d.days),
+                    applicationContext.resources.configuration.locales[0])
             }.replaceFirstChar { it.uppercase() }       // "In 4 Tagen: ..." at the start of the title
             val title = listOfNotNull(d.sender ?: d.title ?: d.filename, d.amount).joinToString(" · ")
             val n = NotificationCompat.Builder(applicationContext, Reminders.CHANNEL)

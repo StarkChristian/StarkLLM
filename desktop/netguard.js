@@ -137,7 +137,29 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
   const localCounts = {};
   const announced = new Map(); // url -> open begin() calls (main-process requests already recorded)
   let nextId = 1;
+  // transfers that run (begin()): closing the switch ends them. id -> { feature, controller, done }
+  const live = new Map();
+  let stoppedLast = [];
   const statePath = dir && path.join(dir, 'privacy.json');
+
+  function watch(feature, host) {
+    if (classify(host) === 'this_pc') return null;
+    const item = { feature, host, controller: new AbortController(), done: false };
+    live.set(nextId++, item);
+    // an answer whose body may still be read stays in the list after its headers (done); the oldest of these go first
+    if (live.size > 200) for (const [id, i] of live) if (i.done) { live.delete(id); if (live.size <= 200) break; }
+    return item;
+  }
+  // the switch closed: every transfer that leaves this PC ends; -> the features of those that had not finished
+  function stopRunning() {
+    const stopped = [];
+    for (const [id, i] of live) {
+      live.delete(id);
+      i.controller.abort(new OfflineError(i.host, i.feature));
+      if (!i.done) stopped.push(i.feature);
+    }
+    return [...new Set(stopped)].sort();
+  }
   const logPath = dir && path.join(dir, 'network-log.jsonl');
 
   if (statePath) {
@@ -216,6 +238,7 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       offline = Boolean(value);
       if (!offline) confidential = false;
       saveState();
+      stoppedLast = offline ? stopRunning() : [];
       return offline;
     },
     getLevel: () => (confidential ? 'confidential' : offline ? 'offline' : 'connected'),
@@ -225,8 +248,11 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       confidential = level === 'confidential';
       offline = level !== 'connected';
       saveState();
+      stoppedLast = offline ? stopRunning() : [];
       return guard.getLevel();
     },
+    // the features whose running transfers the last change of the switch ended (PrivacyPanel: "Ended just now")
+    lastStopped: () => stoppedLast.slice(),
     hasAsked: () => asked,
     markAsked() {
       asked = true;
@@ -298,14 +324,19 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
         if (n > 0) announced.set(key, n); else announced.delete(key);
       };
       const entry = guard.record({ feature, host, purpose, scheme: u.protocol.replace(':', ''), port: u.port ? Number(u.port) : null, method, bytes_out: bytesOut, bytes_in: null, via: via ? 'local Ollama' : '' });
+      const item = watch(feature, host);
       const done = (patch) => {
         release();
+        if (item) item.done = true;
         if (entry) append({ ...entry, ...patch });
       };
+      const cut = () => Boolean(item && item.controller.signal.aborted);
       return {
         entry,
+        signal: item ? item.controller.signal : undefined, // aborted when the switch closes
         finish: ({ status = null, bytesIn = null } = {}) => done({ status, bytes_in: bytesIn }),
-        fail: (e) => done({ outcome: 'error', error: String((e && e.message) || e).slice(0, 200) })
+        // ended by the switch: "cut" in the network log (PrivacyPanel: "Ended by the switch"), not a failure
+        fail: (e) => done(cut() ? { outcome: 'cut', error: 'offline mode' } : { outcome: 'error', error: String((e && e.message) || e).slice(0, 200) })
       };
     },
 
@@ -325,7 +356,8 @@ function createGuard({ dir = null, now = () => new Date(), maxBytes = 2 * 1024 *
       return async (url, opts = {}) => {
         const h = guard.begin(feature, url, purpose, { method: (opts && opts.method) || 'GET', bytesOut: opts && typeof opts.body === 'string' ? opts.body.length : 0 });
         try {
-          const res = await fetchFn(url, opts);
+          const signal = h.signal && opts && opts.signal ? AbortSignal.any([h.signal, opts.signal]) : h.signal;
+          const res = await fetchFn(url, signal ? { ...opts, signal } : opts);
           h.finish({ status: res.status, bytesIn: Number(res.headers && res.headers.get && res.headers.get('content-length')) || null });
           return res;
         } catch (e) {

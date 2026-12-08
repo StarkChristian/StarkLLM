@@ -157,7 +157,7 @@ export function buildChatExport(messages, chatTitle, format = 'md', options = {}
     messages.forEach(msg => {
       if (msg.role === 'system') return;
 
-      const role = msg.role === 'user' ? '🧑 **User**' : '🤖 **Assistant**';
+      const role = msg.role === 'user' ? '🧑 **User**' : '**Lucy (StarkLLM)**';
       const timestamp = msg.timestamp
         ? new Date(msg.timestamp).toLocaleTimeString(UI_LOCALE, { hour: '2-digit', minute: '2-digit' })
         : '';

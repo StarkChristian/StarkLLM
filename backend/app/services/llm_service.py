@@ -2,6 +2,7 @@ import requests
 import json
 import logging
 import re
+import threading
 import time
 from typing import Generator, List
 from app.core.config import settings
@@ -204,7 +205,28 @@ def describe_indexing_error(e: Exception) -> str:
                 f"renamed to .{kind}.")
     # the engine's own upload paths mean nothing to the user ("data/uploads/426583b5_letter.pdf" → "letter.pdf")
     text = re.sub(r"(?:[A-Za-z]:)?[^\s'\"]*?uploads[\\/]+[0-9a-f]{8}_", "", text)
+    if _LOCKED_FILE.search(text):
+        return LOCKED_FILE
+    if _DAMAGED_FILE.search(text) or type(e).__name__ in _DAMAGED_TYPES:
+        return DAMAGED_FILE
     return text[:500]
+
+
+# What the libraries say about a file that is cut off, damaged or not what its name says: python-docx ("Package not found
+# at ..."), openpyxl and the zip reader ("There is no item named ...", "Truncated File Read"), Pillow. It was shown as
+# it is (test of 1 December). The app has these texts in its languages (frontend utils/indexingError.js).
+DAMAGED_FILE = ("This file could not be opened: it is damaged or incomplete, or another kind of file that was renamed. "
+                "Please save or download it again.")
+LOCKED_FILE = ("The file is protected with a password, so StarkLLM cannot read its text. Save a copy without the password "
+               "and upload it again.")
+_DAMAGED_TYPES = {"PackageNotFoundError", "BadZipFile", "BadZipfile", "LargeZipFile", "UnidentifiedImageError",
+                  "InvalidFileException", "XMLSyntaxError", "ParseError"}
+_DAMAGED_FILE = re.compile(
+    r"Package not found at|There is no item named|Truncated File Read|File is not a zip file|Bad CRC-32|"
+    r"Bad magic number for|Compressed file ended before|while decompressing data|cannot identify image file|"
+    r"image file is truncated|broken data stream|there is no relationship of type|not a valid workbook|"
+    r"file is not a Word file|is not a zip file|not well-formed|The file is damaged or not a real", re.IGNORECASE)
+_LOCKED_FILE = re.compile(r"document closed or encrypted|password[- ]protected|is encrypted", re.IGNORECASE)
 
 
 def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
@@ -290,6 +312,17 @@ ANSWER_TOKENS = 1024
 
 
 _context_used: dict = {}
+
+# The model's own count and time of what it wrote in the last stream of this thread (Ollama: eval_count, eval_duration),
+# without loading the model and reading the prompt: the speed line under an answer (api/chat.py, take_stream_stats).
+_stream_stats = threading.local()
+
+
+def take_stream_stats():
+    """{"tokens", "seconds"} of the last finished stream read in this thread, once; None when the model did not say."""
+    got = getattr(_stream_stats, "value", None)
+    _stream_stats.value = None
+    return got
 
 
 def context_window(messages: list, num_predict=None) -> int:
@@ -382,6 +415,13 @@ def _openai_compatible_error(e: requests.exceptions.RequestException) -> LLMBack
     return LLMBackendError("The service could not answer" + (f" (HTTP {status})" if status else "") + ".", "server_error", 502)
 
 
+def same_model(a: str, b: str) -> bool:
+    """Whether two Ollama names mean the same model: a name without a tag is ":latest". Different sizes of one family
+    (qwen3:4b, qwen3:14b) are different models."""
+    full = lambda name: name if ":" in name.split("/")[-1] else f"{name}:latest"
+    return bool(a) and bool(b) and full(a) == full(b)
+
+
 def registry_of(model_name: str) -> str:
     """The host a model is downloaded from: a name can start with one ("hf.co/user/model"), else Ollama's own."""
     first, slash, _rest = str(model_name or "").strip().removeprefix("https://").removeprefix("http://").partition("/")
@@ -422,10 +462,7 @@ class LLMService:
         installed = set(self.get_available_models())
         catalog = []
         for item in RECOMMENDED_MODELS:
-            is_installed = any(
-                item["name"] == m or item["name"].split(":")[0] == m.split(":")[0]
-                for m in installed
-            )
+            is_installed = any(same_model(item["name"], m) for m in installed)
             catalog.append({
                 **item,
                 "is_installed": is_installed
@@ -675,12 +712,16 @@ class LLMService:
                 if response.status_code >= 400:
                     raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
                 wrote, thought = False, False
+                _stream_stats.value = None
                 for line in response.iter_lines():
                     if line:
                         data = json.loads(line)
                         if data.get("error"):
                             # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
                             raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
+                        if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
+                            _stream_stats.value = {"tokens": int(data["eval_count"]),
+                                                   "seconds": float(data["eval_duration"]) / 1e9}
                         message = data.get("message") or {}
                         thought = thought or bool(message.get("thinking"))
                         if message.get("content"):

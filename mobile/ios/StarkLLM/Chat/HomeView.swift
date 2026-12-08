@@ -7,7 +7,14 @@ struct HomeView: View {
     @Bindable var pc: PCModel
     var onDeadlines: () -> Void = {}
     @State private var path = NavigationPath()
-    @State private var input = ""
+    @State private var input = Self.startInput
+
+    #if DEBUG
+    private static var startInput: String { DemoChatService.input }
+    #else
+    private static let startInput = ""
+    #endif
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -15,15 +22,15 @@ struct HomeView: View {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                        Text("home_subtitle").foregroundStyle(.secondary)
+                        Text("home_subtitle").foregroundStyle(Brand.quiet)
                     }
                     Label {
                         VStack(alignment: .leading) {
                             Text(verbatim: pc.pc.pcName)
-                            Text(pc.connectionText).font(.footnote).foregroundStyle(.secondary)
+                            Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                     } icon: {
-                        Image(systemName: "desktopcomputer").foregroundStyle(pc.hello == nil ? Color.secondary : Color.green)
+                        Brand.lucyIcon(reachable: pc.hello != nil)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -32,25 +39,26 @@ struct HomeView: View {
                     Section { PhotographLetter(pc: pc) }
                 }
                 if let deadlines = pc.deadlines {
-                    Section("nav_deadlines") {
+                    Section(quiet: "nav_deadlines") {
                         let next = openDeadlines(deadlines).prefix(3)
-                        if next.isEmpty { Text("no_deadlines").foregroundStyle(.secondary) }
+                        if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
                         ForEach(next) { d in
                             Button(action: onDeadlines) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     DeadlineWhen(deadline: d)
-                                    Text(verbatim: d.eventTitle).font(.footnote)
+                                    Text(verbatim: L.line(d.shownTitle)).font(.footnote)
                                 }
                                 .foregroundStyle(Color.primary)
                             }
                         }
                     }
                 }
+                NewDocumentsSection(pc: pc)
                 if pc.recent.isEmpty, pc.workspace != nil {
                     Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
                 }
                 if !pc.recent.isEmpty {
-                    Section("recent") {
+                    Section(quiet: "recent") {
                         ForEach(pc.recent) { r in
                             row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
                                 image: "bubble.left") { path.append(pc.open(r.chat, in: r.workspace)) }
@@ -58,18 +66,19 @@ struct HomeView: View {
                     }
                 }
                 if let workspaces = pc.workspaces {
-                    Section("workspaces") {
-                        if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(.secondary) }
+                    Section(quiet: "workspaces") {
+                        if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
                         ForEach(workspaces) { ws in
                             NavigationLink(value: ws) { Label(ws.name, systemImage: "folder") }
                         }
                     }
                 }
             }
+            .labelStyle(RowLabelStyle())
             .refreshable { await pc.refresh() }
             .navigationTitle(Text("nav_home"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { AskOptions(pc: pc) }
+            .toolbar { AskOptions(pc: pc, withWorkspace: height == .compact) }
             .safeAreaInset(edge: .bottom) { askBar }
             .navigationDestination(for: Workspace.self) { ws in
                 ChatsView(pc: pc, workspace: ws) { path.append($0) }
@@ -83,14 +92,16 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             NoticeCard(pc: pc)
             UploadCard(pc: pc)
-            if let workspaces = pc.workspaces, let current = pc.workspace {
+            if height != .compact, let workspaces = pc.workspaces, let current = pc.workspace {
                 Menu {
                     Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
                         ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
                     }
                 } label: {
-                    Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 32)
+                    Label(current.name, systemImage: "folder").font(.footnote).lineLimit(1).frame(minHeight: 44)
                 }
+                .accessibilityLabel(Text("workspaces"))
+                .accessibilityValue(Text(verbatim: current.name))
             }
             InputBar(pc: pc, workspace: pc.workspace, text: $input, answering: false, send: { ask(input) }, stop: {})
         }
@@ -102,7 +113,7 @@ struct HomeView: View {
             Label {
                 VStack(alignment: .leading) {
                     Text(verbatim: title).lineLimit(2).foregroundStyle(Color.primary)
-                    Text(verbatim: detail).font(.footnote).foregroundStyle(Color.secondary)
+                    Text(verbatim: detail).font(.footnote).foregroundStyle(Brand.quiet)
                 }
             } icon: {
                 Image(systemName: image)
@@ -140,9 +151,9 @@ struct ChatsView: View {
 
     var body: some View {
         List {
-            Section("chats") {
+            Section(quiet: "chats") {
                 if let chats = pc.chats[workspace.id] {
-                    if chats.isEmpty { Text("no_chats").foregroundStyle(.secondary) }
+                    if chats.isEmpty { Text("no_chats").foregroundStyle(Brand.quiet) }
                     ForEach(chats) { chat in
                         Button { open(pc.open(chat, in: workspace)) } label: {
                             Label { Text(verbatim: title(chat)).foregroundStyle(Color.primary) } icon: { Image(systemName: "bubble.left") }
@@ -154,10 +165,11 @@ struct ChatsView: View {
                         }
                     }
                 } else if pc.busy {
-                    Text("loading").foregroundStyle(.secondary)
+                    Text("loading").foregroundStyle(Brand.quiet)
                 }
             }
         }
+        .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadChats(workspace) }
         .navigationTitle(workspace.name)
         .safeAreaInset(edge: .bottom) { NoticeCard(pc: pc).padding(.horizontal, 12) }

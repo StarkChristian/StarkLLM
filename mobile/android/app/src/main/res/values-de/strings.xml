@@ -47,6 +47,8 @@
     <string name="send">Senden</string>
     <string name="stop">Stopp</string>
     <string name="thinking">Dokumente werden gelesen…</string>
+    <string name="answer_stopped">Die Antwort wurde angehalten.</string>
+    <string name="answer_incomplete">Diese Antwort ist nicht vollständig: StarkLLM wurde geschlossen oder die Verbindung endete, während sie geschrieben wurde.</string>
     <string name="answer_failed">Die Antwort wurde abgebrochen.</string>
     <string name="answer_sent_waiting">Gesendet, die Antwort folgt…</string>
     <string name="unverified_quotes">StarkLLM hat diese zitierten Worte in den Dokumenten nicht gefunden. Prüfen Sie sie, bevor Sie sich darauf verlassen:</string>
@@ -124,7 +126,7 @@
     <string name="actions">Aktionen auf dem PC</string>
     <string name="action_backup">Jetzt sichern</string>
     <string name="action_offline">Vollständig offline schalten</string>
-    <string name="action_offline_confirm">StarkLLM auf dem PC beendet jede Verbindung, auch zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
+    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
     <string name="action_offline_go">Offline schalten</string>
     <string name="actions_not_allowed">Um vom Telefon aus eine Sicherung zu starten oder StarkLLM offline zu schalten, erlauben Sie auf dem PC unter Einstellungen &gt; Telefon „verwalten“.</string>
     <string name="paired_pcs">Gekoppelte PCs</string>
@@ -147,7 +149,6 @@
     <string name="theme_dark">Mitternachtsindigo</string>
     <string name="theme_pink">Cyberpunk-Rosé</string>
     <string name="theme_black">OLED-Tiefschwarz</string>
-    <string name="theme_glass">Flüssigglas</string>
     <string name="theme_emerald">Matrix-Smaragd</string>
     <string name="theme_amber">Vulkan im Abendrot</string>
     <string name="theme_nord">Arktischer Frost</string>
@@ -157,6 +158,17 @@
     <string name="theme_flowers">Blumenwiese</string>
     <string name="theme_matrix">Matrix-Code</string>
     <string name="theme_stars">Sternennacht</string>
+    <string name="theme_midnight">Mitternacht</string>
+    <string name="theme_oled">Echtes Schwarz</string>
+    <string name="theme_ember">Glut</string>
+    <string name="theme_fjord">Fjord</string>
+    <string name="theme_forest">Wald</string>
+    <string name="theme_paper">Papier</string>
+    <string name="theme_contrast_dark">Hoher Kontrast dunkel</string>
+    <string name="theme_contrast_light">Hoher Kontrast hell</string>
+    <string name="theme_rose">Rosendämmerung</string>
+    <string name="theme_mist">Nebel</string>
+    <string name="theme_doodle_plus">Kritzelei</string>
     <string name="theme_system">Automatisch</string>
     <string name="calendar">Kalender</string>
     <string name="calendar_auto">Automatisch, nach Sprache</string>
@@ -268,4 +280,18 @@
     <string name="tag_scam_hint">Möglicher Betrug: nichts zahlen, bevor Sie es beim Absender geprüft haben</string>
     <string name="tag_check">Vor dem Bezahlen prüfen</string>
     <string name="tag_check_hint">Dieser Brief enthält einen versteckten Hinweis an KI-Assistenten. StarkLLM hat ihn ignoriert; prüfen Sie den Brief, bevor Sie zahlen.</string>
+    <string name="nav_documents">Dokumente</string>
+    <string name="nav_privacy">Privatsphäre</string>
+    <string name="privacy_open_hint">Wie privat StarkLLM auf dem PC ist</string>
+    <string name="privacy_intro">Wie privat StarkLLM auf deinem PC gerade ist. Deine Dokumente und das KI-Modell verlassen den PC nie.</string>
+    <string name="mode_connected_hint">Der PC antwortet diesem Handy zu Hause und, wenn du es erlaubt hast, unterwegs.</string>
+    <string name="mode_offline">Komplett offline</string>
+    <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Handys.</string>
+    <string name="mode_confidential">Vertraulich</string>
+    <string name="mode_confidential_hint">Der strengste Modus. Er wird nur am PC eingestellt.</string>
+    <string name="privacy_switch_note">Das Handy kann es nur privater machen. Zurück geht es am PC.</string>
+    <string name="mode_now">jetzt</string>
+    <string name="documents_none">Keine neuen Dokumente.</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Sprache des Handys</string>
 </resources>

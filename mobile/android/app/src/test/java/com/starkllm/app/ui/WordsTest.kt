@@ -56,6 +56,35 @@ class WordsTest {
     }
 
     @Test
+    fun arabicHasEasternArabicDigitsPersianItsOwnTheOthersLatin() {
+        val ar = l("ar")
+        assertEquals("\u0661\u0662", Words.number("12", ar))
+        assertEquals("\u0662\u0660", Words.number(20L, ar))
+        assertEquals("\u0663 \u0661\u0662:\u0660\u0665", Words.digits("3 12:05", ar))
+        assertEquals("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", Words.digits("0123456789", ar))
+        assertEquals("\u06F1\u06F2", Words.digits("12", l("fa")))
+        assertEquals("\u06F1\u06F2", Words.number(12L, l("fa")))
+        for (tag in listOf("en", "de", "es", "tr")) {
+            assertEquals(tag, "12", Words.digits("12", l(tag)))
+            assertEquals(tag, "1200", Words.number(1200L, l(tag)))
+        }
+        assertEquals("a quoted amount is not touched", "1.240,00 EUR", Words.number("1.240,00 EUR", ar))
+    }
+
+    @Test
+    fun aLetterLineHasTheDotBetweenAndNoIsolates() {
+        assertEquals("Stadtwerke \u00B7 486,00 EUR", Words.letterLine(listOf(" Stadtwerke ", "486,00 EUR")))
+        assertEquals("486,00 EUR", Words.letterLine(listOf("", "486,00 EUR")))
+        assertTrue(Words.letterLine(listOf("Stadtwerke", "1,00 EUR")).none { it in '\u2066'..'\u2069' })
+    }
+
+    @Test
+    fun aFullQueueInArabicSaysTwentyInArabicDigits() {
+        assertEquals("\u0662\u0660", notKept(QuestionQueue.Added.FULL, l("ar")).arg)
+        assertEquals("20", notKept(QuestionQueue.Added.FULL, l("en")).arg)
+    }
+
+    @Test
     fun whyAQuestionWasNotKept() {
         val full = notKept(QuestionQueue.Added.FULL, l("fa"))
         assertEquals(R.string.queue_full, full.text)

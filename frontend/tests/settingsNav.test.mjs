@@ -19,8 +19,25 @@ test('a page that is not in the list shows the first page, and that tab is marke
 test('the tab list and every panel of Settings.jsx follow the shown page', () => {
   const src = readFileSync(new URL('../src/components/Settings.jsx', import.meta.url), 'utf8');
   assert.equal(/activeSection\s*===/.test(src), false, 'a panel or tab still compares the raw state');
-  assert.match(src, /shown === id \? styles\.sideNavActive/);
-  assert.match(src, /aria-current=\{shown === id \? 'page' : undefined\}/);
+  // the short list of the group (SettingsNav.jsx) gets the shown page from Settings.jsx and marks it
+  assert.match(src, /<GroupNav group=\{shownGroup\} shown=\{shown\}/);
+  const nav = readFileSync(new URL('../src/components/SettingsNav.jsx', import.meta.url), 'utf8');
+  assert.match(nav, /shown === id \? styles\.rowActive/);
+  assert.match(nav, /aria-current=\{shown === id \? 'page' : undefined\}/);
   const panels = [...src.matchAll(/\{shown === '([\w-]+)'/g)].map((m) => m[1]);
   for (const id of ['account', 'privacy', 'ui', 'about', 'phone']) assert.ok(panels.includes(id), `panel ${id}`);
+});
+
+// every page another part of the app opens directly (a link, a toast, the privacy chip, the cloud badge, a reading hint)
+// is a page of the list, and such a page opens inside its group, not on the overview
+test('pages opened from elsewhere exist and skip the overview', () => {
+  const src = readFileSync(new URL('../src/components/Settings.jsx', import.meta.url), 'utf8');
+  const ids = [...src.slice(src.indexOf('const SECTIONS'), src.indexOf('];', src.indexOf('const SECTIONS'))).matchAll(/id: '([\w-]+)'/g)].map((m) => m[1]);
+  const callers = ['App.jsx', 'components/Inbox.jsx', 'components/PictureNote.jsx']
+    .map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join(String.fromCharCode(10));
+  const asked = [...callers.matchAll(/setSettingsSection\('([\w-]+)'\)|'starkllm_settings_section', '([\w-]+)'/g)].map((m) => m[1] || m[2]);
+  assert.ok(asked.length >= 6, asked.join());
+  for (const id of asked) assert.ok(ids.includes(id), `unknown settings page ${id}`);
+  assert.match(src, /useState\(\(\) => !openedFromElsewhere\.current\)/);
+  assert.match(src, /if \(section\) setOverview\(false\)/);
 });

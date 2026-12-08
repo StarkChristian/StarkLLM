@@ -28,15 +28,21 @@ import com.starkllm.app.data.QuestionQueue
 import com.starkllm.app.data.QueuedQuestion
 import com.starkllm.app.data.Route
 import com.starkllm.app.data.RecentChat
+import com.starkllm.app.data.Session
 import com.starkllm.app.data.SharedFiles
 import com.starkllm.app.data.StarkApi
 import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
+import com.starkllm.app.ui.Words
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -47,7 +53,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
-import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 
@@ -62,6 +67,8 @@ sealed interface Screen {
     data object ThisPc : Screen
     data object Settings : Screen
     data object Guide : Screen
+    data object Documents : Screen
+    data object Privacy : Screen
 }
 
 /**
@@ -74,7 +81,11 @@ data class Notice(
 )
 
 /** A waiting question the PC has answered meanwhile: the home screen offers to open its chat */
-data class Answered(val id: String, val workspace: Workspace, val chatId: Int, val question: String)
+data class Answered(
+    val id: String, val workspace: Workspace, val chatId: Int, val question: String,
+    /** null: the answer is whole; else how it ended ("stopped", "error", "incomplete") or "generating" */
+    val status: String? = null,
+)
 
 /**
  * What the app says after an action on the PC. The PC answers "go offline" before it does it (its link to the phone
@@ -149,7 +160,7 @@ private const val RETRY_MS = 30_000L
 
 /** why a question for a PC that cannot be reached was not kept */
 internal fun notKept(added: QuestionQueue.Added, locale: Locale = Locale.getDefault()): Notice =
-    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = NumberFormat.getIntegerInstance(locale).format(QuestionQueue.MAX))
+    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = Words.number(QuestionQueue.MAX.toLong(), locale))
     else Notice(null, text = R.string.queue_not_kept)
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -163,6 +174,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = _state
     private var api: StarkApi? = null
     private var answer: Job? = null
+    /** what runs for the PC in use; ended when another PC is used or it is unpaired, so that nothing late of it arrives */
+    private var ofThisPc: Job = SupervisorJob(viewModelScope.coroutineContext[Job])
+    private fun launchForPc(block: suspend CoroutineScope.() -> Unit): Job = viewModelScope.launch(ofThisPc, block = block)
+
+    private fun endOfThisPc() {
+        answer?.cancel()
+        ofThisPc.cancel()
+        ofThisPc = SupervisorJob(viewModelScope.coroutineContext[Job])
+        loads = 0
+        // a question that was on its way to that PC may have arrived: never sent again on its own
+        questions.failInterrupted()
+        // the widget and the reminders show the deadlines of the PC in use
+        prefs.cachedDeadlines = emptyList()
+        DeadlinesWidget.update(getApplication())
+    }
     private var loads = 0
 
     init {
@@ -224,6 +250,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        currentCoroutineContext().ensureActive()
         if ((e as? ApiException)?.problem == Problem.NO_ANSWER) throw e
         null
     }
@@ -237,7 +264,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Runs a request; a removed pairing sends the user back to the pairing screen. again: what "Try again" does. */
     private fun request(again: (() -> Unit)? = null, block: suspend (StarkApi) -> Unit) {
         val a = api ?: return
-        viewModelScope.launch {
+        launchForPc {
             loads++
             _state.update { it.copy(busy = true, notice = null) }
             try {
@@ -246,9 +273,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                // a read that was blocked ends with its own error although the PC is not the one in use any more
+                currentCoroutineContext().ensureActive()
                 failed(e, again)
             } finally {
-                loads--
+                if (a === api) loads--
                 if (loads == 0) _state.update { it.copy(busy = false) }
             }
         }
@@ -288,14 +317,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun switchTo(link: Link) {
-        answer?.cancel()
+        endOfThisPc()
         connect(link)
         _state.update {
             UiState(link = link, links = store.all(), screen = Screen.Home, appLock = it.appLock, reminders = it.reminders, theme = it.theme,
-                model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, queue = questions.forPc(link.id))
+                calendar = it.calendar, model = null, workspaceId = 0, useKnowledgeBase = it.useKnowledgeBase, queue = questions.forPc(link.id))
         }
-        flushing?.cancel()
-        retry?.cancel()
         prefs.model = null
         prefs.workspaceId = 0
         refreshAll()
@@ -316,7 +343,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun removePc(id: String) {
-        answer?.cancel()
+        // another PC than the one in use: what runs for that one goes on
+        if (id != _state.value.link?.id) {
+            store.remove(id)
+            questions.removePc(id)
+            _state.update { it.copy(links = store.all()) }
+            return
+        }
+        endOfThisPc()
         store.remove(id)
         questions.removePc(id)
         val next = store.current()
@@ -325,7 +359,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             switchTo(next)
         } else {
             api = null
-            _state.update { UiState(notice = it.notice, appLock = it.appLock, reminders = it.reminders, theme = it.theme) }
+            _state.update { UiState(notice = it.notice, appLock = it.appLock, reminders = it.reminders, theme = it.theme, calendar = it.calendar, useKnowledgeBase = it.useKnowledgeBase) }
         }
     }
 
@@ -374,8 +408,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(screen = screen, notice = null) }
         when (screen) {
             Screen.Deadlines -> loadDeadlines()
-            Screen.ThisPc -> refreshPc()
-            Screen.Workspaces, Screen.Home -> if (_state.value.workspaces == null) refreshAll()
+            Screen.ThisPc, Screen.Privacy -> refreshPc()
+            Screen.Workspaces, Screen.Home, Screen.Documents -> if (_state.value.workspaces == null) refreshAll()
             else -> Unit
         }
     }
@@ -409,11 +443,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun loadChat(a: StarkApi, chatId: Int) {
         val session = a.session(chatId)
         val lines = session.messages.filter { it.role == "user" || it.role == "assistant" }
-            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources)) }
+            .map { ChatLine(it.role, it.content, AnswerSources.from(it.sources), status = it.status) }
         _state.update { s ->
             val screen = s.screen
             if (screen is Screen.Chat && screen.chatId == chatId) s.copy(lines = lines, screen = screen.copy(title = session.title)) else s
         }
+    }
+
+    /** how the newest answer of a chat ended, when it is not whole (a question without an answer: "error") */
+    private fun statusOf(s: Session?): String? {
+        val last = s?.messages?.lastOrNull() ?: return null
+        return if (last.role != "assistant") "error" else last.status?.takeIf { it != "complete" }
     }
 
     fun dismissNotice() = _state.update { it.copy(notice = null) }
@@ -479,7 +519,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         var askedIn: Int? = screen.chatId
         val request = ChatRequest(screen.workspace.id, screen.chatId, question, language = Locale.getDefault().language,
             model = s0.model?.takeIf { it in s0.models }, useKnowledgeBase = s0.useKnowledgeBase)
-        answer = viewModelScope.launch {
+        answer = launchForPc {
             try {
                 val chatId = a.ask(request, onChat = { id ->
                     reached = true
@@ -499,6 +539,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 here { s -> s.copy(lines = s.lines.map { l -> l.copy(streaming = false) }) }
                 throw e
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 if (wasSent(e)) {
                     // the question went to the PC before the connection broke: it is never asked again (and not kept
                     // as a new question). The PC finishes and saves the answer on its own; the chat is read again from
@@ -532,8 +573,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             } finally {
-                _state.update { it.copy(answeringFor = null) }
-                AnswerService.stop(getApplication())
+                // (the next PC may have an answer of its own by now)
+                _state.update { if (it.answeringFor == nonce) it.copy(answeringFor = null) else it }
+                if (_state.value.answeringFor == null) AnswerService.stop(getApplication())
             }
         }
         return true
@@ -595,7 +637,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     private fun waitForPc() {
         if (retry?.isActive == true) return
-        retry = viewModelScope.launch {
+        retry = launchForPc {
             while (isActive && _state.value.queue.any { !it.failed }) {
                 delay(RETRY_MS)
                 if (_state.value.hello?.signedIn == true) {
@@ -620,8 +662,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val link = _state.value.link ?: return
         if (flushing?.isActive == true) return
         if (questions.forPc(link.id).none { !it.failed }) return
-        flushing = viewModelScope.launch {
-            if (!settleSent(link)) return@launch
+        flushing = launchForPc {
+            if (!settleSent(link)) return@launchForPc
             // never one that was sent already (QuestionQueue.toSend)
             for (q in questions.toSend(link.id)) {
                 val a = api ?: break
@@ -663,13 +705,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     if (outcome == QuestionQueue.Outcome.ANSWERED) {
                         val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
-                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text)) }
+                        // a stream that ended is not yet a whole answer: the PC says what it saved
+                        val session = optional { a.session(chatId) }
+                        _state.update { s -> s.copy(answered = s.answered + Answered(q.id, ws, chatId, q.text, statusOf(session))) }
                         // the chat that is open on the screen shows the answer at once
                         val open = _state.value.screen as? Screen.Chat
                         if (open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
                     }
                 } finally {
-                    _state.update { it.copy(queueSending = null) }
+                    _state.update { if (it.queueSending == q.id) it.copy(queueSending = null) else it }
                 }
             }
             runCatching { _state.value.workspaces?.let { loadRecent(a = api ?: return@runCatching, workspaces = it) } }
@@ -690,16 +734,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
             noHello(e)
             waitForPc()
             return false
         }
         for (q in sent) {
-            questions.remove(q.id)
             val chatId = q.chatId
+            // the PC has it when it is in its chat. Without a chat (the connection broke before the PC named it) or not in
+            // it, it stays, as interrupted: it must not vanish without a word
+            var session: Session? = null
+            val there = if (chatId == null) false else {
+                session = runCatching { a.session(chatId) }.getOrElse { e -> if (e is CancellationException) throw e else null }
+                session == null || session.messages.any { it.role == "user" && it.content.trim() == q.text.trim() }
+            }
+            if (!there) {
+                questions.markInterrupted(q.id)
+                _state.update { it.copy(queue = questions.forPc(link.id)) }
+                continue
+            }
+            questions.remove(q.id)
             val ws = _state.value.workspaces?.firstOrNull { it.id == q.workspaceId } ?: Workspace(q.workspaceId, q.workspaceName)
             _state.update { s ->
-                s.copy(queue = questions.forPc(link.id), answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text) else s.answered)
+                s.copy(queue = questions.forPc(link.id), answered = if (chatId != null) s.answered + Answered(q.id, ws, chatId, q.text, statusOf(session)) else s.answered)
             }
             val open = _state.value.screen as? Screen.Chat
             if (chatId != null && open != null && open.chatId == chatId && _state.value.answeringFor == null) runCatching { loadChat(a, chatId) }
@@ -720,7 +777,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                failed(e)
+                if (a === api) failed(e) else _state.update { it.copy(notice = Notice((e as? ApiException)?.problem ?: Problem.UNREACHABLE)) }
             } finally {
                 _state.update { it.copy(uploading = false) }
                 onDone()
@@ -732,7 +789,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun transcribe(audio: ByteArray, fileName: String, mime: String) {
         val a = api ?: return
-        viewModelScope.launch {
+        launchForPc {
             _state.update { it.copy(transcribing = true, notice = null) }
             try {
                 val text = a.transcribe(audio, fileName, mime, Locale.getDefault().language)
@@ -741,6 +798,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 failed(e)
             } finally {
                 _state.update { it.copy(transcribing = false) }
@@ -803,7 +861,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** runs after the fingerprint was confirmed on the phone (ThisPcScreen) */
     fun runAction(name: String) {
         val a = api ?: return
-        viewModelScope.launch {
+        launchForPc {
             _state.update { it.copy(actionRunning = name, notice = null, info = null) }
             try {
                 val r = a.action(name)
@@ -812,6 +870,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
                 failed(e)
             } finally {
                 _state.update { it.copy(actionRunning = null) }
@@ -827,7 +886,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun changeAppLock(on: Boolean, confirm: (onOk: () -> Unit) -> Unit) = confirm { setAppLock(on) }
 
-    private fun setAppLock(on: Boolean) {
+    // internal: the tests switch it without the confirmation
+    internal fun setAppLock(on: Boolean) {
         prefs.appLock = on
         _state.update { it.copy(appLock = on) }
         DeadlinesWidget.update(getApplication())      // the widget shows only a count while the lock is on
@@ -872,7 +932,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             is Screen.Chats -> _state.update { it.copy(screen = Screen.Workspaces) }
-            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide -> _state.update { it.copy(screen = Screen.Home) }
+            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide, Screen.Documents, Screen.Privacy ->
+                _state.update { it.copy(screen = Screen.Home) }
             Screen.Pair -> when {
                 s.scanned != null -> cancelPairing()
                 s.link != null -> _state.update { it.copy(screen = Screen.Home) }

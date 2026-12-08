@@ -174,7 +174,7 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
                 logger.warning(f"Could not remove vectors of deleted document {doc_id}: {e}")
             return
 
-        _set_doc_status(doc_id, DocStatus.INDEXED)
+        _set_doc_status(doc_id, DocStatus.INDEXED, error_message=_pages_left_out(workspace_id, user_id, file_path))
         logger.info(f"Document {doc_id} indexed successfully.")
         if os.environ.get("STARKLLM_SUMMARIES", "on") != "off":
             from app.services import summaries
@@ -185,6 +185,18 @@ def _index_document_background(doc_id: int, workspace_id: int, user_id: int, fil
         # The file stays on disk: the document entry still points to it, "Re-index" needs it after the cause is
         # fixed, and deleting the entry removes the file. (Deleting it here made every re-index of a failed
         # document answer "Original file is missing from disk".)
+
+
+def _pages_left_out(workspace_id: int, user_id: int, file_path: str) -> Optional[str]:
+    """A document is ready, but some of its pages gave no readable text (readable_text.py): which ones."""
+    try:
+        metas = rag_service.get_or_create_collection(workspace_id, user_id).get(
+            where={"source": file_path}, limit=1, include=["metadatas"]).get("metadatas") or []
+        pages = (metas[0] or {}).get("unreadable_pages") if metas else None
+    except Exception as e:
+        logger.warning(f"could not look for pages that were left out: {e}")
+        return None
+    return f"Pages could not be read and were left out: {pages.replace(',', ', ')}" if isinstance(pages, str) and pages else None
 
 
 def _disk_name(prefix: str, display: str) -> str:
@@ -224,9 +236,37 @@ def _sha256(path: str) -> str:
     return _HASHES[path][2]
 
 
+def _as_what_it_is(file_path: str, ext: str):
+    """(path, extension) of a saved copy: a file that is not what its name says gets the extension of what it is, so it
+    is read and shown as that (file_kind.py). One that is no document keeps its name and fails with the reason."""
+    from app.services import file_kind
+    ext = (ext or "").lower().lstrip(".")
+    try:
+        with vault.plain_path(file_path) as readable:
+            real = file_kind.extension_of(readable, "." + ext).lstrip(".")
+    except (file_kind.NotADocument, OSError):
+        return file_path, ext
+    if real == ext:
+        return file_path, ext
+    new_path = os.path.splitext(file_path)[0] + "." + real
+    if os.path.exists(new_path):
+        new_path = file_path + "." + real
+    os.rename(file_path, new_path)
+    logger.info(f"A file named .{ext} is a .{real} and is read as that")
+    return new_path, real
+
+
+def _misread(doc) -> bool:
+    """An older version read this document as something else than it is (a PDF named .txt): what is in the search is not
+    its content, so it does not stand for the file."""
+    from app.services import file_kind
+    with vault.plain_path(doc.filepath) as readable:
+        return file_kind.misnamed(readable)
+
+
 def _same_document(db, workspace_id: int, path: str, size: int):
-    """A document of the workspace with exactly the same bytes (not a failed one), or None. Only files of the same size
-    are hashed, so this stays quick with many documents."""
+    """A document of the workspace with exactly the same bytes (not a failed or misread one), or None. Only files of the
+    same size are hashed, so this stays quick with many documents."""
     candidates = (db.query(models.Document)
                   .filter(models.Document.workspace_id == workspace_id, models.Document.status != DocStatus.FAILED).all())
     digest = None
@@ -235,7 +275,7 @@ def _same_document(db, workspace_id: int, path: str, size: int):
             if not doc.filepath or doc.filepath == path or vault.size(doc.filepath) != size:
                 continue
             digest = digest or _sha256(path)
-            if _sha256(doc.filepath) == digest:
+            if _sha256(doc.filepath) == digest and not _misread(doc):
                 return doc
         except OSError:
             continue
@@ -255,6 +295,7 @@ def _entry_unless_same(db, workspace_id: int, user_id: int, file_path: str, disp
     """(document, duplicate): a new entry for the saved copy, or the document of the workspace with the same bytes (the
     copy is then removed). One caller at a time per workspace: a letter that comes by watched folder, mail and upload
     at once was stored several times."""
+    file_path, ext = _as_what_it_is(file_path, ext)
     with _adding_to(workspace_id):
         same = _same_document(db, workspace_id, file_path, size)
         if same is not None:
@@ -282,7 +323,7 @@ def _register_saved_file(db, workspace_id: int, user_id: int, file_path: str, di
         return doc, True
 
     # Kick off background indexing thread (does not block the HTTP response)
-    _start_indexing(db, doc, workspace_id, user_id, file_path)
+    _start_indexing(db, doc, workspace_id, user_id, doc.filepath)
     return doc, False
 
 
@@ -324,7 +365,7 @@ def store_document_bytes(db, workspace_id: int, user_id: int, filename: str, dat
     doc, duplicate = _entry_unless_same(db, workspace_id, user_id, file_path, display, ext, vault.size(file_path))
     if duplicate:
         return doc, True
-    _index_document_background(doc.id, workspace_id, user_id, file_path)
+    _index_document_background(doc.id, workspace_id, user_id, doc.filepath)
     return doc, False
 
 
@@ -1277,22 +1318,17 @@ PICTURE_FILE_TYPES = {"png", "jpg", "jpeg", "webp"}  # shown by the viewer; TIFF
 
 
 def _indexed_pages(workspace_id: int, user_id: int, filepath: str) -> dict:
-    """The indexed text of one document, joined per page (1-based); files without pages are page 1."""
+    """The indexed text of one document, joined per page (1-based); files without pages are page 1. What a vision model
+    wrote about a picture is kept apart (picture_text.Pages.model)."""
+    from app.services import picture_text
     try:
         got = rag_service.get_or_create_collection(workspace_id, user_id).get(
             where={"source": filepath}, include=["documents", "metadatas"])
     except Exception as e:
         logger.warning(f"Could not read the indexed text of {filepath}: {e}")
-        return {}
-    parts = {}
-    for text, meta in zip(got.get("documents") or [], got.get("metadatas") or []):
-        meta = meta or {}
-        try:
-            page = int(meta["page"]) + 1 if meta.get("page") is not None else 1
-        except (TypeError, ValueError):
-            page = 1
-        parts.setdefault(page, []).append((meta.get("chunk") or meta.get("chunk_index") or 0, text or ""))
-    return {page: "\n\n".join(t for _, t in sorted(items, key=lambda x: x[0])) for page, items in parts.items()}
+        return picture_text.Pages()
+    grouped = picture_text.group_pages(got.get("documents"), got.get("metadatas"), got.get("ids"), key=lambda m: filepath)
+    return grouped.get(filepath, picture_text.Pages())  # not "or": a document that only a model read has no own pages
 
 
 @router.get("/{workspace_id}/documents/{document_id}/facts")
@@ -1313,8 +1349,10 @@ def get_document_facts(
         models.Document.id == document_id, models.Document.workspace_id == workspace_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
+    from app.services import picture_text
+    pages = _indexed_pages(workspace_id, current_user.id, doc.filepath)
     return {"id": doc.id, "filename": doc.filename,
-            "facts": document_facts_cached(_indexed_pages(workspace_id, current_user.id, doc.filepath), doc.filename, doc.created_at)}
+            "facts": document_facts_cached(pages, doc.filename, doc.created_at), **picture_text.describe(pages)}
 
 
 @router.get("/{workspace_id}/documents/{document_id}/health")
@@ -1327,7 +1365,7 @@ async def get_document_health(
     """Document health (2.7): what StarkLLM could read from the document (the first part of the text, passages, pages,
     OCR and its languages) and what may be missing (empty pages, little text, password, tracked changes, flattened
     tables, a reading error). From the indexed passages and the file itself; see services/document_health.py."""
-    from app.services import document_health
+    from app.services import document_health, picture_text
     ws = db.query(models.Workspace).filter(
         models.Workspace.id == workspace_id, household.ws_visible(current_user.id)).first()
     if not ws:
@@ -1353,7 +1391,8 @@ async def get_document_health(
         effective = "missing" if not exists and status == DocStatus.INDEXED else status
         info = document_health.inspect_file(filepath, file_type) if exists else {}
         return effective, document_health.health(status=effective, error_message=error, file_type=file_type,
-                                                 passages=passages, file_info=info)
+                                                 passages=passages, file_info=info,
+                                                 hint=picture_text.reading_hint([m or {} for _, m in passages]))
 
     effective, result = await asyncio.to_thread(collect)
     return {"id": doc.id, "filename": doc.filename, "file_type": file_type, "status": effective, **result}
@@ -1386,7 +1425,9 @@ def get_document_content(
 
     ext = (doc.file_type or "").lower().strip(".")
     # Photos, scans, Word and Excel files: the text StarkLLM indexed (OCR included), page by page
-    indexed = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    from app.services import picture_text
+    own_words = _indexed_pages(workspace_id, current_user.id, doc.filepath)
+    indexed = {**own_words.model, **own_words}
     pages = []
 
     if ext == "pdf":
@@ -1423,6 +1464,7 @@ def get_document_content(
         "pages": pages,
         "full_text": full_text,
         "is_image": ext in PICTURE_FILE_TYPES,
+        **picture_text.describe(own_words),  # the pages a model described, and the language that is missing
         "is_recording": f".{ext}" in _recording_extensions(),
     }
 
