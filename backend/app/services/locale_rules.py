@@ -1478,3 +1478,16 @@ for _code, _d in DATA.items():
             FRAUD_WORDS[_code] = _fragment
         else:
             PAYMENTS[_key] = f"{PAYMENTS[_key]}|{_frag(_code, _fragment)}" if _key in PAYMENTS else _frag(_code, _fragment)
+
+# A sum to work out ("What is 751,000 + 1?", "Was ist 12 mal 7?"): the words between two numbers. A question that is
+# only a sum is about no letter, also when the search brought one (R1 of #438: a fake invoice and its scam warning came
+# with "751,000 + 1" in Persian). The words of Arabic, Persian, Chinese and Japanese: locale_data/<code>.json.
+ARITHMETIC = (r"plus|minus|times|multiplied by|divided by|"
+              r"mal|geteilt durch|dividiert durch|"
+              r"moins|fois|multiplié par|divisé par|"
+              r"más|menos|por|multiplicado por|dividido (?:por|entre)|"
+              r"più|meno|per|moltiplicato per|diviso(?: per)?|"
+              r"artı|eksi|çarpı|bölü")
+for _code, _d in DATA.items():
+    if _d.get("arithmetic"):
+        ARITHMETIC += "|" + _frag(_code, _d["arithmetic"])

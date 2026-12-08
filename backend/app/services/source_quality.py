@@ -157,6 +157,11 @@ def assess(results: List[Dict], message: str = "", embedding_model: Optional[str
     return {"weak": False, "signal": None, "best": None, "shared_words": shared}
 
 
+def names_documents(message: str) -> bool:
+    """Does the message name a letter, a bill, a contract, a document ...?"""
+    return bool(re.search(_DOCUMENT_WORDS, (message or "").lower()))
+
+
 def about_documents(message: str, strict_document_mode: bool) -> bool:
     """Is the message a question about the user's own documents (so "nothing found" is worth a notice)?"""
     if strict_document_mode:

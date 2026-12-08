@@ -19,7 +19,7 @@ from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
 )
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
-from app.services.locale_rules import LANGUAGE_NAMES, compiled, language_name
+from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
@@ -912,6 +912,18 @@ def _vague(message: str) -> bool:
     return len(tokens) <= 6 or any(t in _AUTHENTICITY for t in tokens)
 
 
+# a number, an operator (a sign or a word of the ten languages) and a number: "751,000 + 1", "12 mal 7", "\u06f7\u06f5\u06f1 \u0628\u0647 \u0627\u0636\u0627\u0641\u0647 \u06f1"
+_SUM = re.compile(r"\d[\d.,\u066b\u066c\u060c\u00a0\u202f ]*?\s*(?:[+*\u00d7\u00f7=^]|\s[-/]\s|" + bounded(ARITHMETIC) + r")\s*[-(]?\d",
+                  re.IGNORECASE)
+
+
+def _calculation(message: str) -> bool:
+    """A sum to work out that names no letter ("What is 751,000 + 1?", Persian, R1 of #438). It is about no document,
+    also when the search brought one or a number of it: no warning of a document comes with the answer."""
+    text = normalize_digits(message or "")
+    return bool(_SUM.search(text)) and not source_quality.names_documents(text)
+
+
 def _numbers(text: str) -> set:
     """Amounts and case numbers as digits ("1 248,60" -> "124860"); a year is in nearly every letter and is left out."""
     out = set()
@@ -982,6 +994,9 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     whole besides the passages (the letters of the payment overview); a warning about one of them is kept.
     flagged: the letters with the inbox's scam badge as passages {"file", "text"}, for a question about scams
     (is_scam_question): their warning is kept unless the question names another letter and not them."""
+    if asked_without_documents(message):
+        return []  # "answer without my documents": no document is a source, none gets a warning (R1 of #438)
+    calculation = _calculation(message)
     flagged = [p for p in (flagged or []) if p.get("file")]
     flagged_files = {p["file"] for p in flagged}
     passages, described = [], []
@@ -1040,6 +1055,8 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         text = texts.get(file, "")
         if file in listed or about(file):
             return True
+        if calculation:
+            return False  # "751,000 + 1": a sum, whatever the search brought (R1 of #438)
         if file in flagged_files:
             # "Which letters are scams?": the letters the inbox marks, unless the question names another letter
             return not any(about(f) for f, _ in others if f not in flagged_files)
@@ -1055,7 +1072,10 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         # all: "What interest rate does my savings account pay?" in a workspace whose only match was the fake tax
         # notice began with the scam warning (2.8.0-p3, un-en-04). absent_topic leaves a question in another
         # language than the letter to the rule above.
-        only = len(retrieved) == 1 and not source_quality.absent_topic(message, [{"content": text}])
+        # A question that is not about the user's letters at all ("Wie spät ist es in Tokio?", a sum, a question in
+        # another language than the letter) is not answered from it either (R1 of #438): no "my", no letter, no bill.
+        only = (len(retrieved) == 1 and source_quality.about_documents(message, False)
+                and not source_quality.absent_topic(message, [{"content": text}]))
         return only or _vague(message) or _mentions(message, file, text)
 
     # the question describes the demand itself ("The National Tax Office wants 1,486 pounds in gift cards", 2.8 un-en-10):
