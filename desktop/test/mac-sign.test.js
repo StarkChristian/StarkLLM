@@ -123,7 +123,9 @@ test('package.json: a release is signed by sign.js with the hardened runtime, a 
   assert.ok(!('identity' in m), 'the identity comes from CSC_LINK');
   assert.deepEqual(m.target.map((t) => t.target).sort(), ['dmg', 'zip']);
   for (const f of [m.entitlements, m.entitlementsInherit, m.icon, m.sign]) assert.ok(fs.existsSync(path.join(DESKTOP, f)), f);
-  assert.equal(fs.readFileSync(path.join(DESKTOP, m.icon)).subarray(0, 4).toString(), 'icns');
+  const icns = fs.readFileSync(path.join(DESKTOP, m.icon));
+  assert.equal(icns.subarray(0, 4).toString(), 'icns');
+  assert.ok(icns.includes('ic10'), 'the 1024 px image (512@2x) that macOS wants');
   for (const f of [m.entitlements, m.entitlementsInherit]) assert.doesNotMatch(fs.readFileSync(path.join(DESKTOP, f), 'utf8'), /disable-library-validation|get-task-allow/);
   const testConfig = require('../build/mac/test-config');
   assert.equal(testConfig.mac.sign, null, 'the test build is signed ad-hoc, not by the release signer');
