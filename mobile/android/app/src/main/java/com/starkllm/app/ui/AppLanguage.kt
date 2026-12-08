@@ -20,9 +20,9 @@ object AppLanguage {
 
     /** Each language in its own name, so it can be found whatever the app's language is now */
     val NAMES = mapOf(
-        "en" to "English", "zh-CN" to "中文", "es" to "Español", "ar" to "العربية",
-        "fr" to "Français", "de" to "Deutsch", "ja" to "日本語", "tr" to "Türkçe",
-        "fa" to "فارسی", "it" to "Italiano",
+        "en" to "English", "zh-CN" to "\u4e2d\u6587", "es" to "Español", "ar" to "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+        "fr" to "Français", "de" to "Deutsch", "ja" to "\u65e5\u672c\u8a9e", "tr" to "Türkçe",
+        "fa" to "\u0641\u0627\u0631\u0633\u06cc", "it" to "Italiano",
     )
 
     /** The chosen language tag, "" for the phone's language */

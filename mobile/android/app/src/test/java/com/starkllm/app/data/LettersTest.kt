@@ -9,7 +9,7 @@ class LettersTest {
     @Test
     fun inPersianEachPartIsIsolatedSoItKeepsItsOrder() {
         val doc = RecentDocument(1, "Rechnung.pdf", workspaceId = 1, sender = "Stadtwerke", askedAmount = "10,00 EUR")
-        assertEquals("⁨Stadtwerke⁩ · ⁨K⁩ · ⁨10,00 EUR⁩", documentSummary(doc, "K", emptyList(), java.util.Locale("fa")))
+        assertEquals("\u2068Stadtwerke\u2069 · \u2068K\u2069 · \u206810,00 EUR\u2069", documentSummary(doc, "K", emptyList(), java.util.Locale("fa")))
         assertEquals("Stadtwerke · K · 10,00 EUR", documentSummary(doc, "K", emptyList(), java.util.Locale.GERMAN))
     }
 

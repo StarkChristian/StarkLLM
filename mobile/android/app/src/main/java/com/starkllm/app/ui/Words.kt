@@ -44,6 +44,6 @@ object Words {
         return buildString(text.length) { text.forEach { c -> append(if (c in '0'..'9') zero + (c - '0') else c) } }
     }
 
-    const val FSI = "⁨"
-    const val PDI = "⁩"
+    const val FSI = "\u2068"
+    const val PDI = "\u2069"
 }
