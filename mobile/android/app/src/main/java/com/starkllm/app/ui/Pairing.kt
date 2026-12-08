@@ -130,15 +130,19 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
             Column(
                 Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             ) {
-                Spacer(Modifier.height(if (state.link != null) 8.dp else 28.dp))
-                Mark(56.dp)
-                Spacer(Modifier.height(18.dp))
-                Text(stringResource(R.string.pair_title), style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(if (state.link != null) 8.dp else 20.dp))
+                // design B: Lucy in the connection ring, not connected yet, beside the glowing logo
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LucyRing(if (isCompactHeight()) 64.dp else 92.dp, live = false, description = stringResource(R.string.lucy))
+                    GlowingMark(40.dp, Modifier.padding(start = 6.dp))
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(stringResource(R.string.pair_title), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black))
                 Text(stringResource(R.string.pair_subtitle), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
                 NoticeCard(state, vm)
                 Spacer(Modifier.height(18.dp))
-                Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Step(1, stringResource(R.string.pair_step1))
                         Step(2, stringResource(R.string.pair_step2))
@@ -159,9 +163,9 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
 private fun Step(n: Int, text: String) {
     Row(verticalAlignment = Alignment.Top) {
         Box(
-            Modifier.size(28.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            Modifier.size(28.dp).clip(CircleShape).background(textGradientOf(LocalStarkTheme.current)),
             contentAlignment = Alignment.Center,
-        ) { Text(Words.number("$n", LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer) }
+        ) { Text(Words.number("$n", LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelMedium, color = onGradientOf(LocalStarkTheme.current)) }
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 12.dp, top = 2.dp))
     }
 }
@@ -210,9 +214,9 @@ private fun ConfirmPair(state: UiState, vm: AppViewModel, pcName: String, addres
         },
     ) { pad ->
         Column(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Spacer(Modifier.height(28.dp))
-            Mark(56.dp)
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(20.dp))
+            GlowingMark(56.dp)
+            Spacer(Modifier.height(10.dp))
             Text(stringResource(R.string.confirm_pair_title, pcName), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.confirm_pair_body, addresses), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
@@ -233,7 +237,7 @@ fun LockScreen(activity: FragmentActivity, onUnlocked: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Mark(64.dp)
+        GlowingMark(64.dp)
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(top = 20.dp, bottom = 20.dp))
         Button(onClick = unlock, shape = RoundedCornerShape(14.dp)) {

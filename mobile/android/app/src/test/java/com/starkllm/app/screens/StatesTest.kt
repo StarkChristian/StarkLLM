@@ -89,6 +89,8 @@ class StatesTest : ScreenTest() {
     @Test fun t06_thisPc() = everywhere("pc", false) { a, vm -> ThisPcScreen(Demo.state(level = "manage").copy(screen = Screen.ThisPc), vm, a, openDrawer = {}) }
     @Test fun t07_settings() = everywhere("settings", false) { a, vm -> SettingsScreen(Demo.state().copy(screen = Screen.Settings), vm, a, openDrawer = {}) }
     @Test fun t08_workspaces() = everywhere("workspaces", false) { _, vm -> WorkspacesScreen(Demo.state().copy(screen = Screen.Workspaces), vm, openDrawer = {}) }
+    @Test fun t09_documents() = everywhere("documents", false) { _, vm -> com.starkllm.app.ui.DocumentsScreen(Demo.state().copy(screen = Screen.Documents), vm, openDrawer = {}) }
+    @Test fun t10_privacy() = everywhere("privacy", false) { a, vm -> com.starkllm.app.ui.PrivacyScreen(Demo.state(level = "manage").copy(screen = Screen.Privacy), vm, a, openDrawer = {}) }
 
     // ---- the app as a whole
 
@@ -260,7 +262,8 @@ class StatesTest : ScreenTest() {
         for (l in languages) for (scale in listOf(1f, 2f)) {
             val rows = widget(l, scale)
             assertEquals("$l $scale $rows", 1, rows.size)
-            assertTrue("$l: $rows", rows.single().contains("Finanzamt · 12,00 EUR"))
+            // in Arabic and Persian the sender and the amount are isolates (U+2068 .. U+2069), so their order stays
+            assertTrue("$l: $rows", rows.single().replace("\u2068", "").replace("\u2069", "").contains("Finanzamt · 12,00 EUR"))
         }
     }
 
