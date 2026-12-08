@@ -28,6 +28,11 @@ def whole(q, n=LINES):
     return "".join(line(q, i) for i in range(n)).strip()
 
 
+def _chunk(data: bytes) -> bytes:
+    """one piece of a chunked HTTP body"""
+    return f"{len(data):x}\r\n".encode() + data + b"\r\n"
+
+
 class FakeOllama:
     """Streams LINES lines per question. The question's name ("Q-first") selects the pace: gates[name] is an Event the
     answer waits for before its first byte, pace[name] the seconds between two lines."""
@@ -90,15 +95,18 @@ class FakeOllama:
                     return
                 self.send_response(200)
                 self.send_header("Content-Type", "application/x-ndjson")
+                # chunked like Ollama itself: without it the client read the stream in 512-byte bursts of about 8
+                # lines, so whether a save in between saw one line or eight depended on where a burst began
+                self.send_header("Transfer-Encoding", "chunked")
                 self.send_header("Connection", "close")
                 self.end_headers()
                 try:
                     for i in range(fake.lines.get(name, LINES)):
-                        self.wfile.write((json.dumps({"message": {"content": line(name, i)}}) + "\n").encode())
+                        self.wfile.write(_chunk((json.dumps({"message": {"content": line(name, i)}}) + "\n").encode()))
                         self.wfile.flush()
                         if not self.pause(name, fake.pace.get(name, 0.0)):
                             return
-                    self.wfile.write(b'{"done": true, "message": {"content": ""}}\n')
+                    self.wfile.write(_chunk(b'{"done": true, "message": {"content": ""}}\n') + b"0\r\n\r\n")
                     fake.finished.append(name)
                 except OSError:
                     fake.closed.setdefault(name, time.monotonic())
