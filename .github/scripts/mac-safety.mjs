@@ -269,8 +269,16 @@ await scenario(out, async (start) => {
   // in pieces, until it is full: APFS takes less than it says is free
   const filler = fs.openSync('/Volumes/SmallDisk/filler', 'w');
   let filled = 0;
-  try { while (filled < Number(st.bavail) * Number(st.bsize) - 3e6) filled += fs.writeSync(filler, Buffer.alloc(2e5)); } catch (e) { must(e.code === 'ENOSPC', `filling the small disk: ${e.message}`); }
-  try { fs.fsyncSync(filler); } catch (e) { /* full: what is written stays */ }
+  const freeNow = () => Number(fs.statfsSync('/Volumes/SmallDisk').bavail) * Number(st.bsize);
+  // APFS may report more free space once a fill is on the disk (seen: 8.8 MB free after filling, run 48120655126):
+  // fill again while more than 4 MB are free, at most four rounds
+  for (let round = 0, full = false; round < 4 && !full && freeNow() > 4e6; round++) {
+    const goal = freeNow() - 3e6;
+    let wrote = 0;
+    try { while (wrote < goal) wrote += fs.writeSync(filler, Buffer.alloc(2e5)); } catch (e) { must(e.code === 'ENOSPC', `filling the small disk: ${e.message}`); full = true; }
+    filled += wrote;
+    try { fs.fsyncSync(filler); } catch (e) { /* full: what is written stays */ }
+  }
   fs.closeSync(filler);
   must(filled > 5e6, `the small disk took only ${filled} bytes`);
   // text that cannot be packed smaller (random bytes as base64), larger than what is left: it must not fit, however
