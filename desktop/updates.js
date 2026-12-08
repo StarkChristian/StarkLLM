@@ -179,51 +179,36 @@ function startInstaller(file, args, spawn = nodeSpawn) {
 // version has a window (at most a minute). It never starts the app while the installer still runs, and never a second
 // one. The installer's own start stays: it is the first choice, the helper only covers a start that did not happen
 // (that start goes through an NSIS plugin DLL that Windows can hold back, see build/installer.nsh). It never touches the
-// program files while they are copied. Texts and paths go in the environment, the script is passed encoded.
+// program files while they are copied. Texts and paths go in the environment, never into the
+// script; the script is plain, readable text on the command line (-Command: no script file, nothing encoded, the
+// execution policy is left as it is). It downloads nothing and writes nothing (no registry, no files).
 const RELAUNCH_SCRIPT = [
   "$ErrorActionPreference = 'SilentlyContinue'",
   '$setup = [int]$env:STARKLLM_SETUP_PID',
   '$name = [IO.Path]::GetFileNameWithoutExtension($env:STARKLLM_APP)',
   '$form = $null',
-  'try {',
-  '  Add-Type -AssemblyName System.Windows.Forms',
-  '  Add-Type -AssemblyName System.Drawing',
-  '  [System.Windows.Forms.Application]::EnableVisualStyles()',
-  '  $form = New-Object System.Windows.Forms.Form',
-  '  $form.Text = $env:STARKLLM_UPDATE_TITLE',
-  "  $form.FormBorderStyle = 'FixedDialog'",
-  '  $form.MaximizeBox = $false',
-  '  $form.MinimizeBox = $false',
-  "  $form.StartPosition = 'CenterScreen'",
-  '  $form.TopMost = $true',
-  '  $form.ClientSize = New-Object System.Drawing.Size(460, 130)',
-  "  if ($env:STARKLLM_RTL -eq '1') { $form.RightToLeft = 'Yes'; $form.RightToLeftLayout = $true }",
-  '  $label = New-Object System.Windows.Forms.Label',
-  '  $label.Text = $env:STARKLLM_UPDATE_TEXT',
-  '  $label.SetBounds(16, 14, 428, 64)',
-  '  $bar = New-Object System.Windows.Forms.ProgressBar',
-  "  $bar.Style = 'Marquee'",
-  '  $bar.MarqueeAnimationSpeed = 30',
-  '  $bar.SetBounds(16, 92, 428, 18)',
-  '  $form.Controls.Add($label)',
-  '  $form.Controls.Add($bar)',
-  '  $form.Show()',
-  '} catch { $form = $null }',
+  'try { Add-Type -AssemblyName System.Windows.Forms, System.Drawing; ' +
+    '$form = New-Object System.Windows.Forms.Form; $form.Text = $env:STARKLLM_UPDATE_TITLE; ' +
+    "$form.FormBorderStyle = 'FixedDialog'; $form.MaximizeBox = $false; $form.MinimizeBox = $false; " +
+    "$form.StartPosition = 'CenterScreen'; $form.TopMost = $true; $form.ClientSize = New-Object System.Drawing.Size(460, 130); " +
+    "if ($env:STARKLLM_RTL -eq '1') { $form.RightToLeft = 'Yes'; $form.RightToLeftLayout = $true }; " +
+    '$label = New-Object System.Windows.Forms.Label; $label.Text = $env:STARKLLM_UPDATE_TEXT; $label.SetBounds(16, 14, 428, 64); ' +
+    "$bar = New-Object System.Windows.Forms.ProgressBar; $bar.Style = 'Marquee'; $bar.SetBounds(16, 92, 428, 18); " +
+    '$form.Controls.Add($label); $form.Controls.Add($bar); $form.Show() } catch { $form = $null }',
   'function Wait-Tick { try { if ($form -and -not $form.IsDisposed) { [System.Windows.Forms.Application]::DoEvents() } } catch {}; Start-Sleep -Milliseconds 200 }',
   'if ($setup -gt 0) { while (Get-Process -Id $setup) { Wait-Tick } }',
   'for ($i = 0; $i -lt 15; $i++) { Wait-Tick }',
   'if (-not (Get-Process -Name $name)) { Start-Process -FilePath $env:STARKLLM_APP }',
   'for ($i = 0; $i -lt 300; $i++) { if (Get-Process -Name $name | Where-Object { $_.MainWindowHandle -ne 0 }) { break }; Wait-Tick }',
   'try { if ($form -and -not $form.IsDisposed) { $form.Close() } } catch {}'
-].join('\n');
+].join('; ');
 
 function startRelauncher(installerPid, appPath, spawn = nodeSpawn, env = process.env, { title = '', text = '', rtl = false } = {}) {
   return new Promise((resolve) => {
     const shellDir = path.join(env.SystemRoot || env.windir || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
-    const encoded = Buffer.from(RELAUNCH_SCRIPT, 'utf16le').toString('base64');
     let p;
     try {
-      p = spawn(path.join(shellDir, 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded], {
+      p = spawn(path.join(shellDir, 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', RELAUNCH_SCRIPT], {
         detached: true, stdio: 'ignore', windowsHide: true,
         env: { ...env, STARKLLM_SETUP_PID: String(installerPid || 0), STARKLLM_APP: appPath, STARKLLM_UPDATE_TITLE: title, STARKLLM_UPDATE_TEXT: text, STARKLLM_RTL: rtl ? '1' : '0' }
       });

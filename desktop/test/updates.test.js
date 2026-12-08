@@ -671,9 +671,14 @@ test('"Restart now": a window says the update runs, waits for the installer, the
   assert.strictEqual(run.opts.env.STARKLLM_RTL, '0');
   assert.strictEqual(run.opts.windowsHide, true);
   assert.strictEqual(run.opts.detached, true, 'the window outlives the app');
-  const i = run.args.indexOf('-EncodedCommand');
-  const script = Buffer.from(run.args[i + 1], 'base64').toString('utf16le');
+  // plain, readable text: an encoded command or a bypassed execution policy looks like malware to antivirus programs
+  assert.deepStrictEqual(run.args.slice(0, -1), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command']);
+  const script = run.args[run.args.length - 1];
   assert.strictEqual(script, RELAUNCH_SCRIPT);
+  assert.ok(!/encoded|bypass|executionpolicy/i.test(run.args.join(' ')));
+  assert.ok(!/[\r\n]/.test(script), 'one line, one argument');
+  assert.ok(!/Invoke-Expression|\biex\b|Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile|WebClient|Net\.Http|BitsTransfer|HKLM:|HKCU:|Registry|ItemProperty|Base64|Out-File|Set-Content/i.test(script),
+    'no download, no Invoke-Expression, no registry, no files written');
   assert.ok(!script.includes('StarkLLM.exe') && !script.includes('"'), 'paths and texts only in the environment');
   assert.ok(!/ExtractAssociatedIcon|Test-Path/.test(script), 'the program files are not touched while they are copied');
   const wait = script.indexOf('while (Get-Process -Id $setup)');
