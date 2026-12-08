@@ -2664,6 +2664,12 @@ LANGUAGE & WRITING QUALITY
         _instructions = instructions_only(system_prompt, [ws_block, ws_context, kb_context, kb_section, kb_file_list_section,
                                                           ws_file_list, kb_file_list, web_section, web_context, memory_context,
                                                           dates_section, overview_section, missing_section, safety_section])
+        # the fixed notes of StarkLLM about current information are instructions, not data, although they stand in
+        # missing_section: an answer that copies one is caught like any echo of the instructions (rc2 N1: a summary of
+        # real web results came back as the instruction itself)
+        for _note in (current_info.WEB_NOTE, current_info.NO_LIVE_NOTE):
+            if _note.strip() and _note.strip() in missing_section:
+                _instructions += "\n" + _note
         messages = [{"role": "system", "content": system_prompt}]
         # side questions asked beside this chat since the turns above (services/side_question.py): the model is told
         if history and not req.compare:

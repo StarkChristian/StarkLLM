@@ -91,3 +91,15 @@ def test_the_persian_notice_says_your_own_files():
         text = current_info.TEXTS["fa"][kind]
         assert files in text, kind
         assert "\u0633\u0646\u062f" not in text, kind  # the owner's wording rule: no "sanad" in what the user reads
+
+
+def test_a_copied_note_of_starkllm_is_not_part_of_the_answer():
+    """rc2 N1: the answer to a question with real web results was the internal note itself."""
+    from app.services.answer_sanitizer import sanitize_answer
+    instructions = "Answer the question of the user.\n" + current_info.WEB_NOTE
+    copied = current_info.WEB_NOTE.strip() + "\n\nThe news site reports that the council met today."
+    out = sanitize_answer(copied, instructions)
+    assert "checked by StarkLLM" not in out and "Do not mention or quote this check" not in out
+    assert "The news site reports that the council met today." in out
+    # without the note in the instructions (before the fix in api/chat.py) its sentences stayed
+    assert "the question asks about something current" in sanitize_answer(copied, "Answer the question of the user.")

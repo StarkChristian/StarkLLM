@@ -343,6 +343,23 @@ def test_web_search_on_answers_from_the_web_with_its_sources(env):
     assert [w["url"] for w in web] == ["https://news.example/today"]
 
 
+def test_an_answer_that_copies_the_web_note_is_caught(env, monkeypatch):
+    """rc2 N1 (Topol): with real web results the answer came back as the internal instruction itself."""
+    from app.api import chat as chat_module
+    ask, seen, _ = env
+    seen["web"] = NEWS
+    copied = current_info.WEB_NOTE.strip() + "\n\nThe news site reports that the council met today."
+
+    def model(model_name, messages, stream=False, options=None, *a, **k):
+        seen["model"] += 1
+        return iter([copied]) if stream else {"message": {"content": copied}}
+
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
+    r, saved = ask("What is the important news today?", use_web_search=True)
+    assert "checked by StarkLLM" not in r.text and "Do not mention or quote this check" not in r.text
+    assert "checked by StarkLLM" not in saved["content"]
+
+
 @pytest.mark.parametrize("found", [[], RuntimeError("No results found"), JUNK], ids=["nothing", "errors", "junk"])
 def test_web_search_without_usable_results_gives_the_notice(env, found):
     ask, seen, _ = env
