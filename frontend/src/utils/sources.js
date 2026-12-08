@@ -29,8 +29,16 @@ export function readableLocator(locator, lang) {
   return how ? list([where, how]) : where;
 }
 
-export function readableSource(label, lang) {
+// A source in two parts: the file name and the place in it, in words ("" when the label has no place). The chip under
+// an answer shows them as two isolates (components/SourceChipText.js): a Latin file name must not pull the place of a
+// Persian answer to its side (rc3: "rc2-test-anbar.txt · Part 1" read as "Part 1 · rc2-test-anbar.txt").
+export function sourceParts(label, lang) {
   const m = String(label).match(LOCATOR);
-  if (!m) return String(label);
-  return `${m[1]} · ${readableLocator(m[2], lang)}`;
+  if (!m) return { file: String(label), place: '' };
+  return { file: m[1], place: readableLocator(m[2], lang) };
+}
+
+export function readableSource(label, lang) {
+  const { file, place } = sourceParts(label, lang);
+  return place ? `${file} · ${place}` : file;
 }
