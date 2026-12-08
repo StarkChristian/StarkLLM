@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toolResultMessage, shouldSendResult, filledArguments } from '../src/utils/toolResult.js';
+import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult } from '../src/utils/toolResult.js';
 
 test('the result message: the heading in the user\'s language, then the text or the JSON', () => {
   assert.equal(toolResultMessage('Ergebnis des Werkzeugs list_directory:', '[FILE] a.pdf'), 'Ergebnis des Werkzeugs list_directory:\n\n[FILE] a.pdf');
@@ -55,4 +55,16 @@ test('the new card texts are translated', () => {
       for (const ph of key.match(/\{\w+\}/g) || []) assert.ok(texts[key].includes(ph), `${lang}: ${ph} in ${key}`);
     }
   }
+});
+
+// 2.8.0 rc1: after Cancel the chat stayed silent. The card sends a "cancelled" result (the backend knows it by
+// "cancelled_by_user", services/refused_calls.py), so the assistant answers without the tool.
+test("Cancel sends a cancelled result, as a tool result the chat knows", () => {
+  const msg = toolResultMessage("Result of the tool fetch_cited_chunk:", cancelledResult());
+  assert.ok(msg.startsWith("Result of the tool fetch_cited_chunk:\n\n```json\n"));
+  assert.ok(msg.includes("\"status\": \"cancelled_by_user\""));
+  const card = readFileSync(new URL("../src/components/ToolCallCard.jsx", import.meta.url), "utf8");
+  const cancel = card.slice(card.indexOf("const handleCancel"), card.indexOf("const handleConfirmRun"));
+  assert.match(cancel, /onSendToolResult\(toolResultMessage\(t\('Result of the tool \{tool\}:'/);
+  assert.match(cancel, /cancelledResult\(\)/);
 });
