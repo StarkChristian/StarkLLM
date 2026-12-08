@@ -266,9 +266,15 @@ await scenario(out, async (start) => {
   const filler = fs.openSync('/Volumes/SmallDisk/filler', 'w');
   let filled = 0;
   try { while (filled < Number(st.bavail) * Number(st.bsize) - 3e6) filled += fs.writeSync(filler, Buffer.alloc(2e5)); } catch (e) { must(e.code === 'ENOSPC', `filling the small disk: ${e.message}`); }
+  try { fs.fsyncSync(filler); } catch (e) { /* full: what is written stays */ }
   fs.closeSync(filler);
   must(filled > 5e6, `the small disk took only ${filled} bytes`);
-  const full = await s.call('POST', `/api/v1/documents/${w2}/upload`, { expect: true, form: (() => { const f = new FormData(); f.append('file', new Blob([Buffer.alloc(12e6, 'Text ')]), 'gross.txt'); return f; })() });
+  // text that cannot be packed smaller (random bytes as base64), larger than what is left: it must not fit, however
+  // it is written; a word repeated 12 MB times may fit where 12 MB do not
+  const noise = crypto.randomBytes(9e6).toString('base64');
+  const free = Number(fs.statfsSync('/Volumes/SmallDisk').bavail) * Number(st.bsize);
+  must(free < noise.length / 2, `the small disk still has ${(free / 1e6).toFixed(1)} MB free after filling`);
+  const full = await s.call('POST', `/api/v1/documents/${w2}/upload`, { expect: true, form: (() => { const f = new FormData(); f.append('file', new Blob([noise]), 'gross.txt'); return f; })() });
   await sleep(3000);
   app.alive();
   must((await fetch(`${api}/health`)).ok, 'the engine does not answer on a full disk');
