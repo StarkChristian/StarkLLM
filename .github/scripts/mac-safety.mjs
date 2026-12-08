@@ -80,11 +80,15 @@ await scenario(out, async (start) => {
   say(`deleted workspace: answers 404; places on the disk that still hold its word: ${holders(path.join(userData(), 'data'), ['Zitronenfalter']).join(', ') || 'none'}`);
 
   // 3. quit in the middle of an answer, and of an indexing
+  // the wait for a long document indexed after a restart: the speed of the macOS runners varies by a factor of two or more
+  const INDEX_WAIT_S = 1500;
   const rechnung = await s.upload(ws, path.join(letters, 'rechnung.png'), 'rechnung.png', 'image/png');
   await s.indexed(ws, rechnung.id);
   const asking = s.ask(ws, 'Schreibe einen langen Text über die Rechnung.').catch((e) => e);
   await sleep(4000);
-  const big = Buffer.from(Array.from({ length: 1500 }, (_, i) => `Absatz ${i}: Die Stadtwerke liefern Strom, Posten ${i * 7}, zahlbar bis zum 3. Januar 2027.`).join('\n\n'));
+  // 500 paragraphs: embedding them takes minutes on the CI runner (3 threads, no GPU), far longer than the 1.5 s before
+  // the quit (checked below) and the 2 s before the kill -9 of step 5; 1500 took 400-850 s and once more than 900 s
+  const big = Buffer.from(Array.from({ length: 500 }, (_, i) => `Absatz ${i}: Die Stadtwerke liefern Strom, Posten ${i * 7}, zahlbar bis zum 3. Januar 2027.`).join('\n\n'));
   const long = await s.upload(ws, big, 'lang.txt', 'text/plain');
   await sleep(1500);
   const during = await s.call('GET', `/api/v1/documents/${ws}/documents/${long.id}/status`);
@@ -96,7 +100,7 @@ await scenario(out, async (start) => {
   app = start(appPath, { name: 'app-2' });
   await app.ready();
   s = await session();
-  await s.indexed(ws, long.id, 900);
+  await s.indexed(ws, long.id, INDEX_WAIT_S);
   say(`started again: the interrupted document (${during.status}) was indexed`);
 
   // 4. a second start while it runs: it ends by itself, the first one stays
@@ -117,7 +121,7 @@ await scenario(out, async (start) => {
   app = start(appPath, { name: 'app-3' });
   await app.ready();
   s = await session();
-  await s.indexed(ws, again.id, 900);
+  await s.indexed(ws, again.id, INDEX_WAIT_S);
   say('engine killed in an indexing: the app lives on, database ok, indexed after the next start');
   app.child.kill('SIGKILL');
   await until('the killed app is gone', 20, () => app.exited);
