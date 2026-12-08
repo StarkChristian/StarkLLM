@@ -28,11 +28,11 @@ const { createTerminal } = require('./terminal-core');
 const schedule = require('./schedule-core');
 const browser = require('./browser-core');
 const frame = require('./webtask-frame');
-const { PAGE_SCRIPT } = require('./webtask-page');
+const { PAGE_SCRIPT, untilQuiet } = require('./webtask-page');
 const { createHold } = require('./webtask-effect');
 const { ruleFor, plainHost } = require('./webtask-rules');
 const { modelHost, remoteOf } = require('./model-host');
-const { modelProfile, suitableInstalled, readToldSmall, rememberToldSmall, readModelSettings, plannerOf, suitabilityOf, adviceFor } = require('./webtask-model');
+const { modelProfile, visionInstalled, suitableInstalled, readToldSmall, rememberToldSmall, readModelSettings, plannerOf, suitabilityOf, adviceFor } = require('./webtask-model');
 const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
@@ -1187,6 +1187,8 @@ function electronBrowser(getWindow = null, signal = null) {
       const o = JSON.stringify({ strict: Boolean(opts.strict), mine: (opts.mine || []).slice(-40) });
       let s;
       let url;
+      // a single-page app builds its page after the load: read it when it has been built (at most 6 s)
+      await untilQuiet(() => inPage(wc, 'window.__starkllm.quiet()', 3000));
       for (let k = 0; k < 3; k++) {
         url = wc.getURL();
         s = await inPage(wc, `window.__starkllm.snapshot(${o})`);
@@ -1330,6 +1332,18 @@ function electronBrowser(getWindow = null, signal = null) {
       if (sec) await sleep(150);
       return sec;
     },
+    // A page with nothing to read (drawn as a picture, or a canvas): a description of a screenshot by an image model that is
+    // already on this PC. Nothing is downloaded, and the picture goes only to Ollama on this PC. '' when there is no such
+    // model or no answer.
+    async describe() {
+      const wc = w();
+      const model = await visionInstalled({ post: ollamaPost(), baseUrl: OLLAMA_URL }).catch(() => '');
+      if (!model) return '';
+      const limit = new Promise((resolve) => setTimeout(resolve, 5000, null));
+      const picture = await Promise.race([wc.capturePage(), limit]).catch(() => null);
+      if (!picture || picture.isEmpty()) return '';
+      return describePicture(model, picture.toPNG().toString('base64'));
+    },
     // a site the rules do not allow: back to the page before, or an empty page
     async leave() {
       const wc = w();
@@ -1459,6 +1473,34 @@ function runCommand(command, { cwd, timeoutMs, signal }) {
 
 function stopCommands() {
   for (const child of running) killTree(child);
+}
+
+const ollamaPost = () => getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC) describes a web page that has no readable text');
+
+// What a screenshot of the page shows, in a few sentences, by a local image model (webtask-core.js puts it in the page
+// text for the model of the task, marked as a description). At most 60 s; '' on any problem.
+async function describePicture(model, png) {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 60000);
+  try {
+    const res = await ollamaPost()(OLLAMA_URL + '/api/chat', {
+      method: 'POST',
+      signal: abort.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model, stream: false, options: { temperature: 0, num_predict: 400 },
+        messages: [{ role: 'user', content: 'Describe this screenshot of a web page for someone who cannot see it: what kind of page it is, its visible texts, buttons and fields, and any boxes and arrows between them, in order. Only what is visible; at most 12 short sentences.', images: [png] }],
+      }),
+    });
+    if (!res.ok) return '';
+    const j = await res.json();
+    if (remoteOf(j)) return '';
+    return String((j.message && j.message.content) || '').trim().slice(0, 3000);
+  } catch (e) {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // The local AI model (Ollama on this PC). Recorded by the network layer like every connection of the app.

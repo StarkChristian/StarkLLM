@@ -2242,6 +2242,7 @@
   "Ticked by the page itself and still ticked: {items}.": "由页面自行勾选且仍处于勾选状态：{items}。",
   "Not in the basket, because it is not ticked on the page: {items}.": "不在购物车中，因为页面上没有勾选：{items}。",
   "Sent in this task with your yes: {items}.": "本次任务中经您同意已发送：{items}。",
+  "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "未确认：StarkLLM 在最后一步之后重新读取了页面，没有发现任何已保存或已创建的迹象（没有“已保存”提示，不在列表中，也没有新地址）。请在浏览器窗口中查看。",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "在本次任务中您亲自在浏览器窗口中进行了操作：StarkLLM 不知道那里是否发送了内容。",
   "The fields of the page hold:": "页面的输入框中有：",
   "(filled in by you, not shown here)": "（由您填写，此处不显示）",

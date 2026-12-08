@@ -1,0 +1,145 @@
+// Web tasks: a "done" of a task that creates or saves something needs evidence on the page (8 Dec 2026).
+//
+// On the n8n test PC, a 27b model (qwen3) ended "create the workflow 'daily news to Telegram', do not activate" with "Workflow created and
+// saved ... inactive", and n8n had saved nothing. A model's own words are no proof. So, for a task that asks to create
+// or save something, the loop (webtask-core.js) asks this file before it gives the answer, on a fresh look at the page
+// after the last step that wrote something:
+//  * a saved state that the page shows as a short text of its own ("Saved", "All changes saved", "Gespeichert", ...);
+//  * the name the task gave the thing (in quotes) listed on another page than the one it was made on, where that page
+//    did not show it before the task wrote anything;
+//  * the address that changed during a step that wrote: to one with a new id (n8n 1.x: /workflow/new -> /workflow/AbC123),
+//    or it lost the mark of a new thing (n8n 3.5: /workflow/AbC123?new=true -> /workflow/AbC123). n8n 3.5 shows no
+//    "Saved" anywhere, so for it the address is the evidence.
+// None of them: the model gets one more try (save it, or say plainly that it is not confirmed); after that the answer
+// is given with facts.saved = 'unconfirmed', and the app puts "not confirmed" above it (webTaskText.js).
+// Arabic and Persian words are \u escapes (docs/RULES.md, R2).
+const { fold } = require('./webtask-words');
+
+// The task asks to create or save something. Only these: "add to the basket", "change the address" or "send the form"
+// have their own checks or none (a form that was sent shows no "saved").
+const WRITE_LATIN = /(?<![\p{L}\p{N}])(create[sd]?|creating|save[sd]?|saving|set ?up|make a new|new (workflow|item|entry|page|note|document|contact|project|task|record|file|folder)|erstell\p{L}*|anleg\p{L}*|leg\p{L}* .{1,60}? an|neu\p{L}* (workflow|eintrag|seite|notiz|kontakt|projekt|aufgabe|datei|ordner)|speicher\p{L}*|abspeicher\p{L}*|crea|crear|cree|creen|creado|guarda\p{L}*|guarde|cr[eé]e[rz]?|cr[eé]ation|enregistr\p{L}*|sauvegard\p{L}*|creare|crei|salva\p{L}*|salvare|olu[sş]tur\p{L}*|kaydet\p{L}*|kaydedin)(?![\p{L}\p{N}])/u;
+const WRITE_OTHER = [
+  'أنشئ', 'إنشاء', 'انشاء', 'احفظ', 'حفظ', // ar: create, save
+  'بساز', 'ایجاد', 'ذخیره', 'بسازید', // fa: make, create, save
+  '创建', '新建', '建立', '保存', '儲存', '作成', '新規',
+].map(fold);
+
+// ... unless it asks how to do it: "explain how to create a workflow" makes nothing
+const ASKS_HOW = /(?<![\p{L}\p{N}])(explain\p{L}*|how (do|to|can|would)|describe|erklär\p{L}*|erkläre|wie (kann|man|erstelle|lege|speicher)|beschreib\p{L}*|expl[ií]ca\p{L}*|c[oó]mo (se )?(crea|guarda)|comment (cr[eé]er|enregistrer)|spiega\p{L}*|come (si )?(crea|salva)|nasıl|açıkla\p{L}*)(?![\p{L}\p{N}])/u;
+
+function isWriteTask(task) {
+  const t = fold(task);
+  if (ASKS_HOW.test(t)) return false;
+  return WRITE_LATIN.test(t) || WRITE_OTHER.some((w) => t.includes(w));
+}
+
+// What a page shows as its saved state, as a short text of its own (compared whole, without punctuation).
+const SAVED = new Set([
+  'saved', 'all changes saved', 'changes saved', 'saved successfully', 'successfully saved', 'save successful', 'created successfully', 'successfully created', 'has been saved', 'was saved', 'draft saved', 'workflow saved',
+  'gespeichert', 'alle änderungen gespeichert', 'änderungen gespeichert', 'erfolgreich gespeichert', 'wurde gespeichert', 'gespeichert!', 'erfolgreich erstellt', 'wurde erstellt', 'entwurf gespeichert',
+  'guardado', 'guardada', 'cambios guardados', 'guardado correctamente', 'se ha guardado', 'creado correctamente',
+  'enregistré', 'enregistrée', 'modifications enregistrées', 'enregistré avec succès', 'sauvegardé', 'créé avec succès',
+  'salvato', 'salvata', 'modifiche salvate', 'salvato correttamente', 'creato correttamente',
+  'kaydedildi', 'değişiklikler kaydedildi', 'başarıyla kaydedildi', 'oluşturuldu', 'başarıyla oluşturuldu',
+  'تم الحفظ', 'تم حفظ التغييرات', 'محفوظ', 'تم الإنشاء', // ar
+  'ذخیره شد', 'تغییرات ذخیره شد', 'ذخیره شده', 'ایجاد شد', // fa
+  '已保存', '保存成功', '已儲存', '儲存成功', '创建成功', '已创建',
+  '保存しました', '保存済み', '保存されました', '作成しました', '作成されました',
+].map((w) => fold(w)));
+const whole = (s) => fold(s).replace(/[!.。！✓✔]+$/u, '').replace(/^[✓✔]\s*/u, '').trim();
+function savedSign(snap) {
+  if (!snap) return '';
+  const texts = [...(Array.isArray(snap.shortTexts) ? snap.shortTexts : []), ...(snap.elements || []).map((e) => e && e.label)];
+  return texts.find((x) => typeof x === 'string' && SAVED.has(whole(x))) || '';
+}
+
+// the names a task gives the thing it makes: the text in quotes ('...', "...", „...“, «...», 「...」)
+function namesIn(task) {
+  const out = [];
+  const re = /'([^'\n]{3,80})'|"([^"\n]{3,80})"|„([^“”\n]{3,80})[“”]|“([^”\n]{3,80})”|‘([^’\n]{3,80})’|«\s?([^»\n]{3,80})\s?»|「([^」\n]{3,80})」|『([^』\n]{3,80})』/gu;
+  for (let m = re.exec(String(task || '')); m; m = re.exec(String(task || ''))) {
+    const name = m.slice(1).find(Boolean).trim();
+    if (name && !out.includes(name)) out.push(name);
+  }
+  return out.slice(0, 5);
+}
+const shows = (snap, name) => {
+  const n = fold(name);
+  return [snap.title, snap.text, ...(snap.elements || []).map((e) => e && e.label)].some((x) => fold(x).includes(n));
+};
+
+const where = (url) => {
+  try { const u = new URL(url); return { origin: u.origin, path: u.pathname.replace(/\/+$/, '') || '/', query: u.searchParams }; } catch (e) { return null; }
+};
+// a part of an address that looks like the id of a thing that was just made: letters with digits, or a long code
+const ID = /^(?=.*\d)[A-Za-z0-9_-]{4,64}$|^[A-Za-z0-9_-]{16,64}$/;
+// what marks an address as a thing that is not saved yet: /new, /create, /draft, or ?new=true (n8n 3.5)
+const NEW_PART = /^(new|create|draft|unsaved)$/i;
+const NEW_KEY = /^(new|draft|unsaved|isnew)$/i;
+const markedNew = (at) => at.path.split('/').some((p) => NEW_PART.test(p))
+  || [...at.query.entries()].some(([k, v]) => NEW_KEY.test(k) && !/^(false|0|no)$/i.test(v));
+// How the address changed during a step that wrote, as evidence of a save: '' when it did not. A new id in the path
+// (n8n 1.x: /workflow/new -> /workflow/AbC123), or the mark of a new thing that went away (n8n 3.5 gives the id at
+// once and only drops ?new=true when the workflow is saved: measured 8 Dec 2026).
+function newId(before, after) {
+  const a = where(before);
+  const b = where(after);
+  if (!a || !b || a.origin !== b.origin) return '';
+  if (a.path !== b.path) {
+    const old = new Set(a.path.split('/'));
+    const id = b.path.split('/').find((part) => part && !old.has(part) && ID.test(part));
+    if (id) return id;
+  }
+  return markedNew(a) && !markedNew(b) && (a.path === b.path || b.path.startsWith(a.path.replace(/\/(new|create|draft|unsaved)$/i, ''))) ? 'saved address' : '';
+}
+
+function createEvidence(task) {
+  const write = isWriteTask(task);
+  const names = namesIn(task);
+  const before = new Set(); // path|name: a name the page showed before the task wrote anything
+  let writes = 0;
+  let firstPath = ''; // where the task wrote first (the editor)
+  let pending = null; // the address before the last step that wrote; the next two looks say where it led
+  let lookAfter = 0;
+  let moved = ''; // the address changed to one with a new id during a step that wrote
+
+  return {
+    get writeTask() { return write; },
+    // every look at the page (webtask-core.js, before each step)
+    look(snap) {
+      if (!snap || !snap.url) return;
+      if (pending) {
+        if (newId(pending, snap.url)) { moved = snap.url; pending = null; } else if (--lookAfter <= 0) pending = null;
+      }
+      if (!writes) {
+        const at = where(snap.url);
+        for (const n of names) if (at && shows(snap, n)) before.add(`${at.path}|${fold(n)}`);
+      }
+    },
+    // a step that wrote: a click the user said yes to or that saves, typing (not a search), a choice, a paste
+    wrote(url) {
+      writes++;
+      const at = where(url);
+      if (!firstPath && at) firstPath = at.path;
+      pending = url;
+      lookAfter = 2; // a save can take a moment longer than one step
+    },
+    // On the newest look at the page: { ok, how } or { ok: false, why }. ok for every task that does not create or
+    // save anything.
+    check(snap) {
+      if (!write) return { ok: true, how: 'not a task that creates or saves' };
+      if (!writes) return { ok: false, why: 'no step of this task wrote anything' };
+      if (!snap) return { ok: false, why: 'no page' };
+      if (pending && newId(pending, snap.url)) moved = snap.url;
+      const sign = savedSign(snap);
+      if (sign) return { ok: true, how: `the page shows "${sign}"` };
+      const at = where(snap.url);
+      const listed = names.find((n) => at && at.path !== firstPath && shows(snap, n) && !before.has(`${at.path}|${fold(n)}`));
+      if (listed) return { ok: true, how: `"${listed}" is listed on ${at.path}` };
+      if (moved) return { ok: true, how: `the address changed to ${moved}` };
+      return { ok: false, why: 'the page shows no saved state, the thing is in no list, and the address did not change to a saved one' };
+    },
+  };
+}
+
+module.exports = { createEvidence, isWriteTask, savedSign, namesIn, newId };

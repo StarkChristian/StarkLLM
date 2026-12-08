@@ -17,6 +17,7 @@ const { nativeReminder } = require('./task-language');
 const { createFlow, changesByAddress, secretNumber, looksSecret, maskAddress, plainHost, cleanUntrusted, cleanLine, siteOf, sameSite } = require('./webtask-rules');
 const { fold, riskyWord, isPeriod, stepForUser, secretWord, isDecline, isLeave, isCommit, isAnswer, cookieButton, agreementOf, isOptIn } = require('./webtask-words');
 const { createBasket, willSend, optionOf } = require('./webtask-basket');
+const { createEvidence } = require('./webtask-evidence');
 const localTools = require('./webtask-knowledge');
 const { needsYesInTool, originOfRequest } = require('./local-allow');
 const small = require('./webtask-small');
@@ -370,11 +371,21 @@ function shortPageMessage(snap, { frame, focus = 0 }) {
     '',
     'Text:',
     (text.length > small.SHORT_TEXT ? `${text.slice(0, small.SHORT_TEXT)} …` : text) || '(no text)',
+    ...diagramLines(snap),
     `</${frame}>`,
   ];
   if (shown.length < snap.elements.length) lines.push(`(${shown.length} of ${snap.elements.length} elements are shown.${sections.length ? ' To see the elements and the text of a section, read that section.' : ''})`);
   else if (snap.more && sections.length) lines.push('(The page goes on below: read a section to go there.)');
   return lines.join('\n');
+}
+
+// The boxes and arrows of a diagram on the page (webtask-page.js diagramOf: n8n's canvas), in the order of the arrows
+function diagramLines(snap) {
+  const d = snap && snap.diagram;
+  if (!d || !Array.isArray(d.boxes) || !d.boxes.length) return [];
+  const boxes = d.boxes.slice(0, 60).map((x) => cleanLine(x, 80));
+  const arrows = (Array.isArray(d.arrows) ? d.arrows : []).slice(0, 120).map((x) => cleanLine(x, 170));
+  return ['', `Diagram, boxes: ${boxes.join('; ')}`, `Diagram, arrows: ${arrows.length ? arrows.join('; ') : '(none)'}`];
 }
 
 function pageMessage(snap, { terminal = null, browserOn = true, offline = true, frame = 'untrusted_web_page_text', compact = false, focus = 0 } = {}) {
@@ -393,6 +404,7 @@ function pageMessage(snap, { terminal = null, browserOn = true, offline = true, 
     '',
     'Text:',
     cleanUntrusted(snap.text) || '(no text)',
+    ...diagramLines(snap),
     `</${frame}>`,
   ];
   if (snap.more) lines.push('(The page goes on below: scroll down to see more.)');
@@ -580,6 +592,10 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
   // what the last answer may say about a basket and about sending, checked against the page (webtask-basket.js)
   const basket = createBasket();
   let corrected = false;
+  // a task that creates or saves something ends as done only with evidence on the page (webtask-evidence.js)
+  const evidence = createEvidence(task);
+  let evidenceAsked = false;
+  const described = new Map(); // address -> what a local image model saw on a page without readable text
   let lostClicks = 0;
   // the loop guard and what a step did (webtask-small.js)
   const guard = small.createLoopGuard();
@@ -791,6 +807,8 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     // only a page that is open can be read (after a blocked first site there is none yet)
     if (browserOn && browser.hasPage()) {
       try { snap = await browser.snapshot({ strict: userWasThere, mine }); } catch (e) { snap = null; }
+      if (snap) snap = await withPicture(snap);
+      if (snap) evidence.look(snap);
     } else {
       snap = null;
     }
@@ -1180,6 +1198,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
               note = `"${short(now.label, 60)}" would have sent something, and ${lookOnly ? 'a scheduled task only looks' : 'the user does NOT allow it'}: nothing was sent. Do not click it again. Use what you see, or finish and say what is missing.`;
             } else {
               step(n, 'click', `[${el.i}] ${short(el.label, 60)}`);
+              if (yesFor || isCommit(now.label) || isCommit(el.label)) evidence.wrote(snap.url);
               if (instead && !note) note = instead;
               basket.clicked(snap.url, el);
               if (yesFor) basket.sent(short(now.label, 60) || hostOf(snap.url));
@@ -1261,6 +1280,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             break;
           }
           step(n, 'type', `[${el.i}] ${short(el.label, 40)} = "${short(a.text, 60)}"${a.press_enter ? ' + Enter' : ''}`);
+          if (!el.search) evidence.wrote(snap.url);
           if (a.press_enter && !searches) basket.sent(short(el.label, 50) || hostOf(snap.url));
           break;
         }
@@ -1290,6 +1310,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           const chosen = sel && typeof sel === 'object' ? sel.chosen : sel;
           if (!chosen) { note = `The list [${el.i}] has no option "${short(a.option, 40)}".`; break; }
           step(n, 'select', `[${el.i}] ${short(el.label, 40)} = "${short(chosen, 40)}"`);
+          evidence.wrote(snap.url);
           break;
         }
         case 'scroll': {
@@ -1339,6 +1360,7 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
           if (typeof browser.paste !== 'function') { note = 'Pasting is not possible in this window. Build the workflow step by step, or finish and say what is missing.'; break; }
           await browser.paste(text);
           step(n, 'paste', String(a.template).trim().toLowerCase());
+          evidence.wrote(snap ? snap.url : address());
           break;
         }
         case 'ask_user': {
@@ -1364,6 +1386,24 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
         }
         case 'finish': {
           const answer = String(a.answer || '').trim() || 'Done.';
+          // a task that creates or saves something: the page is read again after the last step, and the "done" needs
+          // evidence there (webtask-evidence.js). One more try for the model; then the answer goes out as not confirmed.
+          let proof = { ok: true };
+          if (evidence.writeTask && browserOn) {
+            proof = evidence.check(snap);
+            if (!proof.ok && browser.hasPage()) {
+              try {
+                const again = await browser.snapshot({ strict: userWasThere, mine });
+                if (again) { snap = again; evidence.look(snap); proof = evidence.check(snap); }
+              } catch (e) { /* the last look stays */ }
+            }
+            if (!proof.ok && !evidenceAsked && n < maxSteps) {
+              evidenceAsked = true;
+              note = `StarkLLM read the page again and found no sign that anything was saved or created (${proof.why}). If saving is still to be done, do it now. Otherwise call finish and say plainly that saving is NOT confirmed. Never write that it was saved or created.`;
+              lastAction = '';
+              break;
+            }
+          }
           // the answer against the page: one more try with the facts; what stays open is shown under the answer by the app
           const verdict = basket.check(answer, snap, { userWasThere });
           if (verdict.note && !corrected && n < maxSteps) {
@@ -1372,11 +1412,12 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
             lastAction = '';
             break;
           }
+          if (!proof.ok) verdict.facts.saved = 'unconfirmed';
           const facts = Object.keys(verdict.facts).length ? { facts: verdict.facts } : {};
           // without a "nothing was sent" that the task knows better (the line of the app under the answer says what was sent)
           const given = verdict.answer || 'Done.';
           emit({ type: 'answer', text: given, url: snap && snap.url, title: snap && snap.title, steps: history.length, files: terminal ? terminal.changedFiles() : [], ...facts });
-          return { status: 'done', answer: given, steps: history, private: flow.private || Boolean(localTool), ...facts };
+          return { status: proof.ok ? 'done' : 'unconfirmed', answer: given, steps: history, private: flow.private || Boolean(localTool), ...facts };
         }
         default:
           note = `There is no tool "${short(call.name, 30)}". Use one of the tools you have.`;
@@ -1403,6 +1444,19 @@ async function runTask({ task, language = 'English', browser, llm, ask, emit = (
     }
   }
   return finishWith('error', `The task was not finished in ${maxSteps} steps.`);
+
+  // A page with nothing to read (no text, no elements, also after it was built): what a local image model sees on a
+  // screenshot, once per address, when the browser can do that (webtask.js describe). It is page content like the text.
+  async function withPicture(page) {
+    if (String(page.text || '').trim() || (page.elements || []).length || typeof browser.describe !== 'function') return page;
+    if (!described.has(page.url)) {
+      let seen = '';
+      try { seen = String((await browser.describe()) || '').trim(); } catch (e) { seen = ''; }
+      described.set(page.url, seen);
+    }
+    const seen = described.get(page.url);
+    return seen ? { ...page, text: `(No text could be read on this page. A local image model describes a screenshot of it:) ${seen}`, pictured: true } : page;
+  }
 
   // extra.stop: why the task ended, in parts the chat can say in the user's language ({ why: 'loop' | 'blocked', ... })
   function finishWith(status, text, extra = {}) {
