@@ -2337,6 +2337,7 @@
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "جستجوی وب در حالت محرمانه خاموش است. برای استفاده دوباره به «متصل» بروید.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "کارهای وب در حالت آفلاین خاموش هستند. برای استفاده دوباره به «متصل» بروید.",
   "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "کارهای وب در حالت محرمانه خاموش هستند. برای استفاده دوباره به «متصل» بروید.",
+  "The terminal is off in Confidential mode. Switch to Connected or Offline to use it again.": "ترمینال در حالت محرمانه خاموش است. برای استفاده دوباره به «متصل» یا «آفلاین» بروید.",
   "General": "عمومی",
   "Look, language and keyboard": "ظاهر، زبان و صفحه‌کلید",
   "AI and answers": "هوش مصنوعی و پاسخ‌ها",

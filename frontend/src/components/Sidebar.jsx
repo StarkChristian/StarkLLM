@@ -309,7 +309,7 @@ export default function Sidebar({
                 {/* the title's direction: most of its words, like the message box and the bubbles (utils/bidi.js) */}
                 <span className={styles.chatName} dir={chat.title && chat.title !== 'New Chat' ? (textDirection(chat.title, pageDirection()) || 'auto') : undefined}>
                   {chat.is_pinned && <Pin size={10} className={styles.pinnedIcon} aria-label={t('Pinned')} role="img" />}
-                  {!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title}
+                  <span className={styles.chatTitleText}>{!chat.title ? t('Untitled') : chat.title === 'New Chat' ? t('New Chat') : chat.title}</span>
                 </span>
                 <div className={styles.chatMeta}>
                   {chat.content_match && chatSearchQuery.trim() && (

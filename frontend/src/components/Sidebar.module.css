@@ -900,6 +900,16 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
+}
+
+/* the title itself: the ellipsis needs a block of its own (the flex box above cut the text at the edge, mid-word) */
+.chatTitleText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .username {

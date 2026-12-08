@@ -2337,6 +2337,7 @@
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "機密モードではウェブ検索はオフです。再び使うには「接続」に切り替えてください。",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "オフラインモードではウェブタスクはオフです。再び使うには「接続」に切り替えてください。",
   "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "機密モードではウェブタスクはオフです。再び使うには「接続」に切り替えてください。",
+  "The terminal is off in Confidential mode. Switch to Connected or Offline to use it again.": "機密モードではターミナルはオフです。再び使うには「接続」または「オフライン」に切り替えてください。",
   "General": "一般",
   "Look, language and keyboard": "外観、言語、キーボード",
   "AI and answers": "AI と回答",

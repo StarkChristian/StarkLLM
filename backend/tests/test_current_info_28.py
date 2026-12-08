@@ -274,6 +274,25 @@ def test_web_search_off_gives_the_notice_without_the_model(env):
     assert saved["role"] == "assistant" and saved["content"] == r.text
     assert seen["model"] == 0 and seen["searched"] == [] and seen["net"] == []
     assert r.headers["X-Sources-Mode"] == "none" and urllib.parse.unquote(r.headers["X-Web-Sources"]) == ""
+    assert r.headers["X-Answer-Kind"] == "rule", "written by rule: the app shows no speed line under it"
+
+
+def test_a_model_answer_keeps_the_models_speed(env, monkeypatch):
+    from app.api import chat as chat_module
+    from app.services import llm_service as llm_module
+
+    def model(model_name, messages, stream=False, options=None, *a, **k):
+        def pieces():
+            yield "Tokyo is "
+            yield "the capital of Japan."
+            llm_module._stream_stats.value = {"tokens": 9, "seconds": 0.3}
+        return pieces() if stream else {"message": {"content": "Tokyo is the capital of Japan."}}
+
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
+    ask, seen, _ = env
+    r, saved = ask("What's new in this letter?")
+    assert "X-Answer-Kind" not in r.headers
+    assert saved["sources"]["speed"] == {"tokens": 9, "seconds": 0.3}
 
 
 def test_the_notice_is_in_the_language_of_the_question_not_the_interface(env):

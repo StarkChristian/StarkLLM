@@ -2337,6 +2337,7 @@
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "La búsqueda web está desactivada en el modo Confidencial. Cambie a Conectado para volver a usarla.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "Las tareas web están desactivadas en el modo Sin conexión. Cambie a Conectado para volver a usarlas.",
   "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Las tareas web están desactivadas en el modo Confidencial. Cambie a Conectado para volver a usarlas.",
+  "The terminal is off in Confidential mode. Switch to Connected or Offline to use it again.": "La terminal está desactivada en el modo Confidencial. Cambie a Conectado o Sin conexión para volver a usarla.",
   "General": "General",
   "Look, language and keyboard": "Aspecto, idioma y teclado",
   "AI and answers": "IA y respuestas",

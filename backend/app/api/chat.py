@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select, exists
 from app.db.session import get_db
 from app.db import models
-from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host
+from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
@@ -25,6 +25,7 @@ from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instruc
 from app.services import answer_guard
 from app.services import answer_runs
 from app.services import refused_calls
+from app.services.chat_title import chat_title
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
@@ -451,6 +452,29 @@ NATIVE_REMINDERS = {
 }
 
 
+def _measured(chunks, speed: dict):
+    """The model's stream, unchanged; at its end the model's own count and time of what it wrote are added to speed
+    (llm_service.take_stream_stats; read in the thread that read the stream)."""
+    yield from chunks
+    got = take_stream_stats()
+    if got:
+        speed["tokens"] += got["tokens"]
+        speed["seconds"] += got["seconds"]
+
+
+def _with_speed(sources_json, speed: dict):
+    """The saved sources of an answer with the model's speed ("speed": tokens and seconds of writing, without loading
+    the model): the speed line under the answer. Unchanged when the model did not say."""
+    if not sources_json or not speed.get("tokens") or not speed.get("seconds"):
+        return sources_json
+    try:
+        data = json.loads(sources_json)
+        data["speed"] = {"tokens": int(speed["tokens"]), "seconds": round(float(speed["seconds"]), 3)}
+        return json.dumps(data)
+    except Exception:  # the speed line must never cost the answer
+        return sources_json
+
+
 def _rule_answer(request, response, run, db, chat_obj, user_msg, question_id: int, text: str, code: str,
                  chat_renamed: bool, compare: bool):
     """An answer written by rule, without the model (services/current_info.py: a question about today's news without
@@ -463,9 +487,10 @@ def _rule_answer(request, response, run, db, chat_obj, user_msg, question_id: in
         "X-Cloud-Provider": "", "X-Chat-Renamed": "true" if chat_renamed else "false",
         "X-Doc-Warnings": urllib.parse.quote("[]"), "X-Sources-Mode": "none", "X-Memory-Sources": urllib.parse.quote("[]"),
         "X-Answer-Language": code,
+        "X-Answer-Kind": "rule",  # written by rule, not by the model: no speed line under it
         "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,"
                                          "X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,"
-                                         "X-Memory-Sources,X-Answer-Language",
+                                         "X-Memory-Sources,X-Answer-Language,X-Answer-Kind",
     }
     if run is not None:
         def produce(r):
@@ -1306,9 +1331,9 @@ def record_web_task(
         if not chat_obj:
             raise HTTPException(status_code=404, detail="Chat not found")
         if not chat_obj.title or chat_obj.title in ("New Chat", "Untitled Chat"):
-            chat_obj.title = req.task.strip()[:50]
+            chat_obj.title = chat_title(req.task)
     else:
-        chat_obj = models.Chat(workspace_id=ws.id, user_id=current_user.id, title=req.task.strip()[:50])
+        chat_obj = models.Chat(workspace_id=ws.id, user_id=current_user.id, title=chat_title(req.task))
         db.add(chat_obj)
         db.commit()
         db.refresh(chat_obj)
@@ -1401,10 +1426,10 @@ async def image_question(
         if not chat_obj:
             raise HTTPException(status_code=404, detail="Chat not found")
         if not chat_obj.title or chat_obj.title in ("New Chat", "Untitled Chat"):
-            chat_obj.title = (message.strip() or "Image")[:50]
+            chat_obj.title = chat_title(message) or "Image"
     question = message.strip() or "Describe this image."
     if not chat_id:
-        chat_obj = models.Chat(workspace_id=ws.id, user_id=current_user.id, title=question[:50])
+        chat_obj = models.Chat(workspace_id=ws.id, user_id=current_user.id, title=chat_title(question))
         db.add(chat_obj)
         db.commit()
         db.refresh(chat_obj)
@@ -1661,13 +1686,13 @@ async def chat(
             if not chat_obj:
                 raise HTTPException(status_code=404, detail="Chat not found")
             if not req.compare and (not chat_obj.title or chat_obj.title in ("New Chat", "Untitled Chat")):
-                chat_obj.title = req.message[:50]
+                chat_obj.title = chat_title(req.message)
                 db.commit()
                 db.refresh(chat_obj)
                 chat_renamed = True
         else:
             chat_obj = models.Chat(
-                workspace_id=req.workspace_id, user_id=current_user.id, title=req.message[:50]
+                workspace_id=req.workspace_id, user_id=current_user.id, title=chat_title(req.message)
             )
             db.add(chat_obj)
             db.commit()
@@ -2810,8 +2835,11 @@ LANGUAGE & WRITING QUALITY
             return note
 
         if req.stream:
+            speed = {"tokens": 0, "seconds": 0.0}  # the model's own count and time (_measured)
+
             def save_answer():
-                answer_runs.save(run, run.text, _sources_used(sources_json, run.text, [ws_context, kb_context], _valid)
+                answer_runs.save(run, run.text, _with_speed(_sources_used(sources_json, run.text, [ws_context, kb_context],
+                                                                          _valid), speed)
                                  if run.text.strip() else None)
 
             def produce(run):
@@ -2834,7 +2862,7 @@ LANGUAGE & WRITING QUALITY
                         out = clean.guard.feed(out) + clean.guard.finish()
                     put(out)
                 def ask(msgs):
-                    return run.read(lambda: llm_service.generate_chat(
+                    return run.read(lambda: _measured(llm_service.generate_chat(
                         model_name,
                         msgs,
                         stream=True,
@@ -2842,7 +2870,7 @@ LANGUAGE & WRITING QUALITY
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
                         base_url=req.base_url
-                    ))
+                    ), speed))
                 try:
                     used = messages
                     hold = refused_calls.LeadingCall()  # a tool call is held back until it is checked

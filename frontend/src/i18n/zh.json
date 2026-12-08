@@ -2337,6 +2337,7 @@
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "在“机密”模式下，网页搜索已关闭。切换到“已联网”即可再次使用。",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "在“离线”模式下，网页任务已关闭。切换到“已联网”即可再次使用。",
   "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "在“机密”模式下，网页任务已关闭。切换到“已联网”即可再次使用。",
+  "The terminal is off in Confidential mode. Switch to Connected or Offline to use it again.": "在“机密”模式下，终端已关闭。切换到“已联网”或“离线”即可再次使用。",
   "General": "通用",
   "Look, language and keyboard": "外观、语言和键盘",
   "AI and answers": "AI 与回答",
