@@ -41,7 +41,7 @@ test('file names, senders and source names are isolated where §53 found them re
   assert.match(inbox, /<bdi>\{doc\.filename\}<\/bdi>/); // "01-ornek-elektrik-faturasi.png · Elif Yıldız"
   assert.match(inbox, /<bdi>\{part\}<\/bdi>/); // the title "Omeksehir Elektrik Perakende Satis A.S. · Invoice · date"
   assert.match(inbox, /file: isolate\(doc\.duplicate_of\.filename\)/);
-  assert.match(read('components/ChatArea.jsx'), /<bdi>\{readableSource\(l\)\}<\/bdi>/); // the source chips ("tax-…-09")
+  assert.match(read('components/ChatArea.jsx'), /<bdi>\{readableSource\(l, lang\)\}<\/bdi>/); // the source chips ("tax-…-09")
   const tax = read('components/TaxPackDialog.jsx');
   assert.match(tax, /<bdi>\{r\.sender \|\| r\.filename\}<\/bdi>/);
   assert.match(tax, /<bdi>\{w\.name\}<\/bdi>/);

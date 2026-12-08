@@ -107,3 +107,38 @@ def test_bundled_tesseract_is_found_on_windows_and_macos(tmp_path):
         assert env["STARKLLM_TESSERACT"] == str(package / "tesseract" / name)
         assert env["TESSDATA_PREFIX"] == str(package / "tesseract" / "tessdata")
     assert serve_native.use_bundled_tesseract(str(tmp_path / "none"), {}) is False
+
+
+def test_the_engine_without_docker_writes_the_info_lines_of_the_app_to_its_log(tmp_path):
+    """rc2: logger.info of the app's modules ("Search index: removed ... folders", app/core/chroma_store.py) never
+    reached engine-native.log, only print lines and warnings. Alembic's logging setup runs first, as in prepare_database;
+    a separate Python, so the logging of this test run stays as it is."""
+    code = "\n".join([
+        "import logging, logging.config, sys",
+        "import serve_native",
+        "early = logging.getLogger('app.core.chroma_store')",  # exists before Alembic switches loggers off
+        f"logging.config.fileConfig({str(BACKEND_DIR / 'alembic.ini')!r})",
+        "serve_native.configure_logging(sys.stdout)",
+        "early.info('Search index: removed 2 folders')",
+        "logging.getLogger('app.services.later').info('later module line')",
+        "logging.getLogger('app.services.later').debug('debug line')",
+        "logging.getLogger('httpx').info('HTTP Request: POST http://127.0.0.1:11434/api/chat')",
+        "logging.getLogger('chromadb.telemetry').info('chromadb chatter')",
+        "logging.getLogger('somelib').info('other library info')",
+        "logging.getLogger('somelib').warning('other library warning')",
+    ])
+    env = {**os.environ, "PYTHONPATH": str(BACKEND_DIR)}
+    r = subprocess.run([sys.executable, "-c", code], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr[-2000:]
+    out = r.stdout
+    assert "INFO [app.core.chroma_store] Search index: removed 2 folders" in out
+    assert "INFO [app.services.later] later module line" in out
+    assert "debug line" not in out
+    assert "HTTP Request" not in out and "chromadb chatter" not in out and "other library info" not in out
+    assert "WARNING [somelib] other library warning" in out
+
+
+def test_the_native_start_sets_up_logging_after_the_migrations():
+    src = (BACKEND_DIR / "serve_native.py").read_text(encoding="utf-8")
+    main = src[src.index("def main("):]
+    assert main.index("prepare_database()") < main.index("configure_logging()") < main.index("server.run()")
