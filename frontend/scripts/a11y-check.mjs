@@ -107,6 +107,7 @@ const HELP_VIEWS = [
   ['help/article', async (page) => { await openHelp(page); await page.getByRole('dialog', { name: 'Help centre' }).getByRole('button', { name: /^Backup/ }).first().click(); await page.locator('#help-article-title').waitFor(); }],
   ['help/search', async (page) => { await openHelp(page); await page.getByRole('searchbox', { name: 'Search help' }).fill('zzzz'); }],
   ['tour', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); await page.locator('#tour-title').waitFor(); }],
+  ['lucy/welcome', async (page) => { await page.evaluate(() => localStorage.setItem('starkllm_lucy_welcome', 'ready')); await page.reload(); await page.getByRole('button', { name: 'Got it' }).waitFor(); }],
   ['tour/privacy-step', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click(); }],
 ];
 const EXTRA = [

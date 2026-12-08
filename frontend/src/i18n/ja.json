@@ -2381,5 +2381,6 @@
   "No help article matches \"{query}\".": "「{query}」に一致するヘルプ記事はありません。",
   "Help articles": "ヘルプ記事",
   "Start the tour again": "ツアーをもう一度見る",
-  "The help is part of the app and works without the internet.": "ヘルプはアプリに含まれているので、インターネットなしでも使えます。"
+  "The help is part of the app and works without the internet.": "ヘルプはアプリに含まれているので、インターネットなしでも使えます。",
+  "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "こんにちは、Lucy です。いつでもお手伝いします。「〜するにはどうすればいい？」という疑問の答えはヘルプにあります。どのページでも ? ボタンか F1 を押してください。ヘルプはこの PC 上で、インターネットなしで使えます。"
 }

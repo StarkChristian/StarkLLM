@@ -2381,5 +2381,6 @@
   "No help article matches \"{query}\".": "هیچ مقالهٔ راهنمایی با «{query}» پیدا نشد.",
   "Help articles": "مقاله‌های راهنما",
   "Start the tour again": "شروع دوبارهٔ تور آشنایی",
-  "The help is part of the app and works without the internet.": "راهنما بخشی از برنامه است و بدون اینترنت هم کار می‌کند."
+  "The help is part of the app and works without the internet.": "راهنما بخشی از برنامه است و بدون اینترنت هم کار می‌کند.",
+  "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "سلام، من Lucy هستم و برای کمک اینجا هستم. پاسخ پرسش‌هایی مثل «چطور …؟» در راهنما است: در هر صفحه دکمهٔ ? یا کلید F1 را بزنید. راهنما همین‌جا روی این رایانه و بدون اینترنت کار می‌کند."
 }

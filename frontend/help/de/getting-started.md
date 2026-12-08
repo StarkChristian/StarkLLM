@@ -38,7 +38,7 @@ Das Hilfe-Center ist Teil der App und funktioniert ohne Internetverbindung. Mit 
 
 ## Lucy, der Hilfsroboter {#lucy}
 
-Lucy ist der kleine blaue Roboter von StarkLLM. In der **Übersicht** erklärt sie die ersten Schritte in drei kurzen Nachrichten. Mit **Weiter** und **Zurück** wechseln Sie zwischen ihnen, mit **Verstanden** beenden Sie die Erklärung. Danach erscheint sie nur noch auf leeren Seiten, zum Beispiel wenn Sie noch keine Dokumente haben, mit einem kurzen Tipp, was Sie dort tun können.
+Lucy ist der kleine blaue Roboter von StarkLLM. Wenn der Rundgang zum ersten Mal endet, begrüßt sie Sie einmal in der **Übersicht** mit einem kurzen Tipp: Fragen wie „Wie mache ich …?“ beantwortet die Hilfe, über die Schaltfläche **?** oder `F1`. Mit **Verstanden** schließen Sie ihre Nachricht; sie erscheint nicht wieder. Danach erscheint Lucy nur noch auf leeren Seiten, zum Beispiel wenn Sie noch keine Dokumente haben, mit einem kurzen Tipp, was Sie dort tun können.
 
 Lucy verdeckt nie Schaltflächen und erscheint nie in Fehlermeldungen. Um sie auszublenden, drücken Sie in ihrer Sprechblase auf **Lucy ausblenden**. Um sie zurückzuholen, gehen Sie zu **Einstellungen** > **Allgemein** > **Darstellung** und schalten Sie **Lucy, den Hilfsroboter, anzeigen** ein.
 

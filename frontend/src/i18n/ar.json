@@ -2381,5 +2381,6 @@
   "No help article matches \"{query}\".": "لا يوجد مقال مساعدة يطابق \"{query}\".",
   "Help articles": "مقالات المساعدة",
   "Start the tour again": "بدء الجولة من جديد",
-  "The help is part of the app and works without the internet.": "المساعدة جزء من التطبيق وتعمل دون اتصال بالإنترنت."
+  "The help is part of the app and works without the internet.": "المساعدة جزء من التطبيق وتعمل دون اتصال بالإنترنت.",
+  "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "مرحبًا، أنا Lucy، وأنا هنا لمساعدتك. تجد إجابات أسئلة مثل «كيف أفعل…؟» في المساعدة: اضغط ? في أي صفحة، أو F1. تعمل المساعدة هنا على هذا الكمبيوتر، دون إنترنت."
 }

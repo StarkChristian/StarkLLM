@@ -2381,5 +2381,6 @@
   "No help article matches \"{query}\".": "\"{query}\" ile eşleşen yardım makalesi yok.",
   "Help articles": "Yardım makaleleri",
   "Start the tour again": "Turu yeniden başlat",
-  "The help is part of the app and works without the internet.": "Yardım uygulamanın bir parçasıdır ve internet olmadan da çalışır."
+  "The help is part of the app and works without the internet.": "Yardım uygulamanın bir parçasıdır ve internet olmadan da çalışır.",
+  "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "Merhaba, ben Lucy; size yardım etmek için buradayım. \"Nasıl yaparım…?\" gibi soruların yanıtı yardımda: herhangi bir sayfada ? düğmesine ya da F1 tuşuna basın. Yardım doğrudan bu bilgisayarda, internet olmadan çalışır."
 }

@@ -38,7 +38,7 @@ El Centro de ayuda forma parte de la aplicación y funciona sin conexión a inte
 
 ## Lucy, la robot ayudante {#lucy}
 
-Lucy es la pequeña robot azul de StarkLLM. En el **Panel** explica los primeros pasos en tres mensajes breves. Use **Siguiente** y **Atrás** para moverse entre ellos, y **Entendido** para terminar. Después solo aparece en las páginas vacías, por ejemplo cuando todavía no tiene documentos, con un breve consejo sobre qué hacer allí.
+Lucy es la pequeña robot azul de StarkLLM. Cuando el recorrido guiado termina por primera vez, le saluda una sola vez en el **Panel** con un breve consejo: las preguntas como «¿Cómo hago…?» tienen respuesta en la ayuda, con el botón **?** o `F1`. Pulse **Entendido** para cerrar su mensaje; no vuelve a aparecer. Después solo aparece en las páginas vacías, por ejemplo cuando todavía no tiene documentos, con un breve consejo sobre qué hacer allí.
 
 Lucy nunca tapa botones y nunca aparece en los mensajes de error. Para ocultarla, pulse **Ocultar a Lucy** en su bocadillo. Para que vuelva, vaya a **Ajustes** > **General** > **Apariencia** y active **Mostrar a Lucy, la robot ayudante**.
 

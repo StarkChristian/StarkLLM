@@ -2381,5 +2381,6 @@
   "No help article matches \"{query}\".": "Kein Hilfeartikel passt zu „{query}“.",
   "Help articles": "Hilfeartikel",
   "Start the tour again": "Rundgang erneut starten",
-  "The help is part of the app and works without the internet.": "Die Hilfe ist Teil der App und funktioniert ohne Internet."
+  "The help is part of the app and works without the internet.": "Die Hilfe ist Teil der App und funktioniert ohne Internet.",
+  "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "Hallo, ich bin Lucy und helfe Ihnen gern. Fragen wie „Wie mache ich …?“ beantwortet die Hilfe: Drücken Sie ? auf jeder Seite oder F1. Sie funktioniert direkt auf diesem PC, ohne Internet."
 }

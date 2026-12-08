@@ -38,7 +38,7 @@ Le Centre d'aide fait partie de l'application et fonctionne sans connexion Inter
 
 ## Lucy, le robot assistant {#lucy}
 
-Lucy est le petit robot bleu de StarkLLM. Sur le **Tableau de bord**, elle explique les premières étapes en trois courts messages. Utilisez **Suivant** et **Retour** pour passer de l'un à l'autre, et **Compris** pour terminer. Ensuite, elle n'apparaît plus que sur les pages vides, par exemple quand vous n'avez pas encore de documents, avec un petit conseil sur ce qu'il faut y faire.
+Lucy est le petit robot bleu de StarkLLM. Lorsque la visite guidée se termine pour la première fois, elle vous accueille une seule fois sur le **Tableau de bord** avec un petit conseil : les questions comme « Comment faire… ? » trouvent leur réponse dans l'aide, avec le bouton **?** ou `F1`. Cliquez sur **Compris** pour fermer son message ; il ne revient pas. Ensuite, elle n'apparaît plus que sur les pages vides, par exemple quand vous n'avez pas encore de documents, avec un petit conseil sur ce qu'il faut y faire.
 
 Lucy ne cache jamais de boutons et n'apparaît jamais dans les messages d'erreur. Pour la masquer, appuyez sur **Masquer Lucy** dans sa bulle. Pour la faire revenir, allez dans **Paramètres** > **Général** > **Apparence** et activez **Afficher Lucy, le robot assistant**.
 

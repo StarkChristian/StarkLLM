@@ -38,7 +38,7 @@ Il centro assistenza fa parte dell'app e funziona senza connessione a Internet. 
 
 ## Lucy, il robot assistente {#lucy}
 
-Lucy è il piccolo robot blu di StarkLLM. Nella **Dashboard** spiega i primi passi in tre brevi messaggi. Usi **Avanti** e **Indietro** per spostarsi tra i messaggi e **Capito** per concludere. Dopodiché compare solo nelle pagine vuote, per esempio quando non ha ancora documenti, con un breve consiglio su che cosa fare lì.
+Lucy è il piccolo robot blu di StarkLLM. Quando la visita guidata termina per la prima volta, La saluta una sola volta nella **Dashboard** con un breve consiglio: le domande come «Come faccio a…?» trovano risposta nella guida, con il pulsante **?** o `F1`. Prema **Capito** per chiudere il suo messaggio; non ricompare. Dopodiché compare solo nelle pagine vuote, per esempio quando non ha ancora documenti, con un breve consiglio su che cosa fare lì.
 
 Lucy non copre mai i pulsanti e non compare mai nei messaggi di errore. Per nasconderla, prema **Nascondi Lucy** nel suo fumetto. Per farla tornare, vada in **Impostazioni** > **Generale** > **Aspetto** e attivi **Mostra Lucy, il robot assistente**.
 

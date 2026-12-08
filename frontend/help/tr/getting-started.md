@@ -38,7 +38,7 @@ Yardım merkezi uygulamanın bir parçasıdır ve internet bağlantısı olmadan
 
 ## Yardımcı robot Lucy {#lucy}
 
-Lucy, StarkLLM'in küçük mavi robotudur. **Gösterge Paneli**'nde ilk adımları üç kısa mesajla açıklar. Mesajlar arasında geçmek için **İleri** ve **Geri**, bitirmek için **Anladım** düğmesini kullanın. Bundan sonra yalnızca boş sayfalarda, örneğin henüz hiç belgeniz yokken, orada ne yapabileceğinize dair kısa bir ipucuyla görünür.
+Lucy, StarkLLM'in küçük mavi robotudur. Rehberli tur ilk kez bittiğinde sizi **Gösterge Paneli**'nde bir kez kısa bir ipucuyla karşılar: "Nasıl yaparım…?" gibi soruların yanıtı yardımdadır; **?** düğmesiyle ya da `F1` ile açılır. Mesajını kapatmak için **Anladım** düğmesine basın; bir daha görünmez. Bundan sonra yalnızca boş sayfalarda, örneğin henüz hiç belgeniz yokken, orada ne yapabileceğinize dair kısa bir ipucuyla görünür.
 
 Lucy düğmelerin üstünü asla kapatmaz ve hata mesajlarında asla görünmez. Onu gizlemek için konuşma balonundaki **Lucy'yi gizle** düğmesine basın. Geri getirmek için **Ayarlar** > **Genel** > **Görünüm** bölümüne gidin ve **Yardımcı robot Lucy'yi göster** seçeneğini açın.
 

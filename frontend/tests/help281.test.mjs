@@ -116,3 +116,46 @@ test('the card of a step stays inside the window: below, above, beside or centre
     assert.ok(p.left >= 0 && p.left + card.width <= view.width && p.top >= 0 && p.top + card.height <= view.height, JSON.stringify(p));
   }
 });
+
+// Lucy's welcome after the tour (owner, 8 Dec 2026): it replaces her three-step guide on the first start
+import { startWelcome, tourEndedForLucy, welcomeDue, dismissWelcome, guideDone, setGuideDone, setHidden, welcomeState } from '../src/utils/lucy.js';
+
+test('Lucy: first start skips her old guide and greets once after the tour, whatever closed it', () => {
+  for (const close of ['done', 'skip', 'never']) {
+    const s = memory();
+    startWelcome(s);
+    assert.equal(guideDone(s), true, 'the three-step guide does not show next to the tour');
+    assert.equal(welcomeDue(s), false, `not during the tour (${close})`);
+    tourEndedForLucy(s);
+    assert.equal(welcomeDue(s), true, close);
+    dismissWelcome(s);
+    assert.equal(welcomeDue(s), false);
+    tourEndedForLucy(s); // the tour again, from the help
+    startWelcome(s);
+    assert.equal(welcomeDue(s), false, 'never again');
+  }
+});
+
+test('Lucy: an existing user, or one who hid her, never gets the welcome', () => {
+  const finished = memory();
+  setGuideDone(true, finished);
+  startWelcome(finished); tourEndedForLucy(finished);
+  assert.equal(welcomeDue(finished), false);
+  assert.equal(welcomeState(finished), '');
+  const noState = memory();
+  tourEndedForLucy(noState); // a replay of the tour without a first start
+  assert.equal(welcomeDue(noState), false);
+  const hidden = memory();
+  startWelcome(hidden); tourEndedForLucy(hidden); setHidden(true, hidden);
+  assert.equal(welcomeDue(hidden), false);
+});
+
+test('Lucy: her welcome is translated into every UI language, names ? and F1, and Persian writes the plain word for computer', () => {
+  const key = 'Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.';
+  const i18n = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'i18n');
+  for (const f of fs.readdirSync(i18n).filter((x) => x.endsWith('.json'))) {
+    const text = JSON.parse(fs.readFileSync(path.join(i18n, f), 'utf8'))[key];
+    assert.ok(text && text.includes('F1') && text.includes('?') && text.includes('Lucy'), f);
+    if (f === 'fa.json') assert.ok(text.includes(String.fromCharCode(0x631, 0x627, 0x6cc, 0x627, 0x646, 0x647)), 'fa: the word for computer');
+  }
+});

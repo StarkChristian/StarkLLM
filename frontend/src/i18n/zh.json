@@ -2381,5 +2381,6 @@
   "No help article matches \"{query}\".": "没有与“{query}”匹配的帮助文章。",
   "Help articles": "帮助文章",
   "Start the tour again": "重新开始导览",
-  "The help is part of the app and works without the internet.": "帮助内置于应用中，无需联网即可使用。"
+  "The help is part of the app and works without the internet.": "帮助内置于应用中，无需联网即可使用。",
+  "Hi, I am Lucy, and I am here to help. Questions like “How do I…?” are answered in the help: press ? on any page, or F1. It works right here on this PC, without the internet.": "你好，我是 Lucy，随时为您提供帮助。“如何……？”这类问题，帮助中都有解答：在任意页面按 ? 按钮，或按 F1。帮助直接在这台电脑上运行，无需联网。"
 }

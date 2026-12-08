@@ -38,6 +38,7 @@ import GuidedTour from './components/GuidedTour';
 import { HELP_EVENT, TOUR_EVENT } from './utils/help';
 import { helpTopicOf } from './utils/helpArticles';
 import { markTourPending, tourDue, tourDone } from './utils/tour';
+import { startWelcome, tourEndedForLucy } from './utils/lucy';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
@@ -1748,6 +1749,7 @@ export default function App() {
   useEffect(() => { if (mainReady && tourDue()) setTourOpen(true); }, [mainReady]);
   const closeTour = (how) => {
     setTourOpen(false);
+    tourEndedForLucy();
     if (how === 'done') tourDone();
     if (how === 'never') tourDone({ never: true });
   };
@@ -1762,6 +1764,7 @@ export default function App() {
     return <OnboardingWizard token={token} onComplete={() => {
       localStorage.setItem('starkllm_onboarding_done', 'true');
       markTourPending(); // the guided tour follows the first-start check
+      startWelcome(); // and Lucy greets once after it, instead of her three-step guide
       setOnboardingDone(true);
     }} />;
   }

@@ -38,7 +38,7 @@ The Help centre is part of the app and works without an internet connection. Use
 
 ## Lucy, the helper robot {#lucy}
 
-Lucy is the small blue robot of StarkLLM. On the **Dashboard** she explains the first steps in three short messages. Use **Next** and **Back** to move between them, and **Got it** to finish. After that she only appears on empty pages, for example when you have no documents yet, with a short tip about what to do there.
+Lucy is the small blue robot of StarkLLM. When the guided tour ends for the first time, she greets you once on the **Dashboard** with a short tip: questions like "How do I…?" are answered in the help, with the **?** button or `F1`. Press **Got it** to close her message; it does not come back. After that she only appears on empty pages, for example when you have no documents yet, with a short tip about what to do there.
 
 Lucy never covers buttons and never appears in error messages. To hide her, press **Hide Lucy** in her speech bubble. To bring her back, go to **Settings** > **General** > **Appearance** and switch on **Show Lucy, the helper robot**.
 
