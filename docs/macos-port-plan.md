@@ -309,6 +309,14 @@ StarkLLM is distributed outside the Mac App Store, so it is **not sandboxed**. C
   cannot check it for malicious software"). **We will not publish unsigned Mac builds and will never tell users to
   bypass Gatekeeper** (no "right-click → Open", no `xattr -d com.apple.quarantine`, no `spctl --master-disable`).
 
+In place (2.9 prep): `package.json` `build.mac` signs a release with `build/mac/sign.js` (electron-builder's
+`mac.sign`; the Developer ID comes from `CSC_LINK`), hardened runtime, the release entitlements, a dmg and a zip, the
+icon `assets/icon.icns`; `notarize` is `false` until the secrets below exist. `build/check-signed-mac.js` checks every
+program file and bundle (one signer, Team ID, hardened runtime, secure timestamp, no test entitlements; with
+`--notarized` the stapled ticket and Gatekeeper). `signing-dry-run-mac.yml` proves signer, check and dmg with a
+self-signed certificate on the runner. Still to do once the account exists: turn on notarization, sign and notarize the
+dmg itself, a release workflow, `latest-mac.yml` and updates on the Mac.
+
 ### 3.4 What the owner must do (only he can)
 
 1. Use (or create) an Apple Account with two-factor authentication.

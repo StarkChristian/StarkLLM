@@ -59,12 +59,16 @@
     "mac": {
       "target": [
         {
+          "target": "dmg",
+          "arch": ["arm64"]
+        },
+        {
           "target": "zip",
           "arch": ["arm64"]
         }
       ],
       "category": "public.app-category.productivity",
-      "icon": "assets/Logo.png",
+      "icon": "assets/icon.icns",
       "minimumSystemVersion": "15.0",
       "artifactName": "StarkLLM-v${version}-mac-${arch}.${ext}",
       "extendInfo": {
@@ -73,7 +77,15 @@
         "NSDocumentsFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose.",
         "NSDesktopFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose.",
         "NSDownloadsFolderUsageDescription": "StarkLLM reads the documents you add or the folders you choose."
-      }
+      },
+      "hardenedRuntime": true,
+      "entitlements": "build/mac/entitlements.app.plist",
+      "entitlementsInherit": "build/mac/entitlements.none.plist",
+      "sign": "./build/mac/sign.js",
+      "notarize": false
+    },
+    "dmg": {
+      "sign": false
     },
     "nsis": {
       "oneClick": false,
