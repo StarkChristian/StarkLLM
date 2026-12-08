@@ -104,7 +104,7 @@ test('the whole app is checked, every file against the first signer; a broken se
   const answers = (deepOk, other) => (cmd, args) => {
     const f = args.at(-1);
     if (args[0] === '-dvvv') return { ok: true, out: info({ signer: other && f.endsWith('node') ? other : DEV_ID }), stdout: '' };
-    if (args[0] === '-d') return { ok: true, out: '', stdout: plist(f.endsWith('.app') ? APP_KEYS : f.endsWith('/node') ? ['com.apple.security.cs.allow-jit'] : []) };
+    if (args[0] === '-d') return { ok: true, out: '', stdout: plist(f.endsWith('.app') ? APP_KEYS : path.basename(f) === 'node' ? ['com.apple.security.cs.allow-jit'] : []) };
     return { ok: deepOk, out: deepOk ? '' : `${app}: a sealed resource is missing or invalid` };
   };
   const good = check(app, { team: 'ABCDE12345', run: answers(true) });
