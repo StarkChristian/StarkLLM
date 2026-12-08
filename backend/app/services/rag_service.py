@@ -14,6 +14,7 @@ from html .parser import HTMLParser
 from app .core import index_deletions
 from app .core .chroma_store import open_chroma 
 from app .core import chroma_clean
+from app .core import chroma_store
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
 from app .services import file_kind
@@ -42,6 +43,7 @@ except ImportError :
     Ranker ,RerankRequest =None ,None 
 
 WRITE_BATCH =5000 # passages per write
+COPY_BATCH =1000 # passages copied at once when a collection is rebuilt without its deleted passages
 MOVE_BATCH =200 # passages embedded at once when a collection moves to another embedding model
 NEW_MODEL ,OLD_MODEL ="__newmodel","__oldmodel"
 
@@ -231,6 +233,10 @@ def _file_of (cand :Dict )->str :
 
 
 class RAGService :
+    # held while a rebuilt collection takes the name of the old one (compact_collection): a collection opened by name in
+    # that moment would be made anew, empty
+    _names_lock =threading .Lock ()
+
     def __init__ (self ):
         self .chroma_client =open_chroma (settings .CHROMA_PERSIST_DIRECTORY )
         self .embedding_model =settings .DEFAULT_EMBEDDING_MODEL
@@ -264,7 +270,12 @@ class RAGService :
         from app .services .household import storage_owner
         user_id =storage_owner (workspace_id ,user_id )
         name =f"user_{user_id }_workspace_{workspace_id }"
-        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+        return self ._open_or_create (name )
+
+    def _open_or_create (self ,name :str ):
+        client =self ._usable (name )
+        with self ._names_lock :
+            return protect_collection (client .get_or_create_collection (name =name ))
 
     def _usable (self ,name :str ):
         """The index client; a collection that is noted for deletion is deleted before its name is used again."""
@@ -277,7 +288,7 @@ class RAGService :
 
     def get_or_create_kb_collection (self ,user_id :int ):
         name =self .get_kb_collection_name (user_id )
-        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+        return self ._open_or_create (name )
 
     def get_document_preview(self, collection, filepath: str) -> str:
         """Fetches the first few chunks of a document to serve as a preview."""
@@ -846,6 +857,67 @@ class RAGService :
                         logger .error (f"RAG: could not check the search index for an exchange that was cut off: {e }")
                     self ._moves_checked =client
         return client
+
+    def compact_collection (self ,name :str )->bool :
+        """Rebuild a collection whose search index is mostly deleted passages (chroma_store measures that while the
+        engine is released): ChromaDB never gives the place of a deleted passage to a new one, so the index files only
+        grow. The passages are copied as they are stored (vectors and sealed text; nothing is embedded again) into a new
+        collection, which takes the place of the old one the way a move to another embedding model does: the old one is
+        deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
+        off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
+        searches go on. Returns whether it was rebuilt."""
+        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name ):
+            return False
+        # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
+        from app .services import protection_migration
+        if not protection_migration ._RUN_LOCK .acquire (blocking =False ):
+            return False
+        try :
+            migration =(protection .state ()or {}).get ("migration")or {}
+            if protection .vector_mode ()=="secure"or migration .get ("state")=="running"or migration .get ("vector_swaps"):
+                return False
+            done =self ._compact (name )
+        finally :
+            protection_migration ._RUN_LOCK .release ()
+        if done and protection .enabled :
+            # the new index files can hold uncleared memory with readable text (see chroma_store)
+            chroma_store .scrub_soon (settings .CHROMA_PERSIST_DIRECTORY )
+        return done
+
+    def _compact (self ,name :str )->bool :
+        client =self .chroma_client
+        with self ._index_lock ,chroma_store .WRITE_LOCK :
+            try :
+                old =client .get_collection (name )
+            except Exception :
+                return False
+            try :
+                client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
+            except Exception :
+                pass
+            new =client .create_collection (name =name +NEW_MODEL ,metadata =old .metadata )
+            try :
+                ids =old .get (include =[])["ids"]
+                for i in range (0 ,len (ids ),COPY_BATCH ):
+                    got =old .get (ids =ids [i :i +COPY_BATCH ],include =["embeddings","documents","metadatas"])
+                    if len (got ["ids"]):
+                        new .add (ids =got ["ids"],embeddings =got ["embeddings"],documents =got ["documents"],
+                        metadatas =got ["metadatas"])
+                if new .count ()!=old .count ():
+                    raise RuntimeError (f"The rebuilt search index of '{name }' is incomplete; the old one stays.")
+            except Exception :
+                try :
+                    client .delete_collection (name +NEW_MODEL )
+                except Exception as e :
+                    logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
+                raise
+            with self ._names_lock :
+                old .modify (name =name +OLD_MODEL )
+                new .modify (name =name )
+            chroma_store .replaced (old ,new )
+            chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
+            client .delete_collection (name +OLD_MODEL )
+        return True
 
             # ------------------------------------------------------------------
             # Public indexing methods
@@ -1953,3 +2025,4 @@ class RAGService :
 
 
 rag_service =RAGService ()
+chroma_store .set_compactor (rag_service .compact_collection )
