@@ -12,12 +12,13 @@
 # at a time, each container limited to --memory 3g --cpus 2. Everything is removed at the end.
 set -euo pipefail
 cd "$(dirname "$0")"
+SELF="$(pwd)/$(basename "$0")"
 REPO=$(cd ../../.. && pwd)
 P=starklab
 IMG=starkllm-natlab
 LIMITS=(--memory 3g --cpus 2)
 
-if [ "${1:-cone}" = both ]; then "$0" cone; exec "$0" symmetric; fi
+if [ "${1:-cone}" = both ]; then "$SELF" cone; exec "$SELF" symmetric; fi
 SCEN=${1:-cone}
 case "$SCEN" in cone) PHONE_NAT="" ;; symmetric) PHONE_NAT="--random-fully" ;; *) echo "usage: $0 cone|symmetric|both" >&2; exit 2 ;; esac
 

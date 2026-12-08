@@ -55,6 +55,7 @@ const KEEPALIVE_MS = 15000;      // an ACK when nothing was sent for this long (
 const DEAD_MS = 45000;           // nothing heard for this long: the path is gone
 const LINGER_MS = 10000;         // a closed session still acknowledges the peer's last packets
 const BUFFER_LIMIT = 1024 * 1024; // bytes waiting to be sent before write() waits
+const READ_LIMIT = 1024 * 1024;   // bytes delivered but not read yet before the stream stops acknowledging
 
 const hmac = (key, ...parts) => { const h = crypto.createHmac('sha256', key); for (const p of parts) h.update(p); return h.digest(); };
 const sessionKey = (key, session) => hmac(key, Buffer.from('SLU1 data', 'ascii'), session);
@@ -118,12 +119,13 @@ function isPublicV4(address) {
   return true;
 }
 
-/** A candidate from the other side, or null: a literal public IPv4 address (never a name) and a port */
+/** A candidate from the other side, or null: a literal public IPv4 address (never a name) and a port from 1024 on (no
+ * well-known service port: a NAT mapping or an ephemeral port never is one) */
 function cleanCandidate(c, allowed = isPublicV4) {
   if (!c || typeof c !== 'object') return null;
   const host = String(c.host || '');
   const port = Number(c.port);
-  if (!allowed(host) || !Number.isInteger(port) || port < 1 || port > 65535) return null;
+  if (!allowed(host) || !Number.isInteger(port) || port < 1024 || port > 65535) return null;
   return { host, port };
 }
 
@@ -225,6 +227,7 @@ class UdpStream extends Duplex {
     this.lastHeard = now();
     this.lastData = now();
     this.gotRst = false;
+    this.paused = false;       // the reader is behind: nothing more is delivered or acknowledged until _read()
     this.timer = setTimer(() => this.tick(), TICK_MS);   // cleared when the stream ends
     this.clearTimer = clearTimer;
   }
@@ -257,7 +260,25 @@ class UdpStream extends Duplex {
     this.pump();
   }
 
-  _read() {}
+  _read() {
+    if (!this.paused || this.destroyed) return;
+    this.paused = false;
+    this.deliver();
+    if (!this.paused) this.out(T.ACK, ackBody(this.expected, this.sackOf()));
+  }
+
+  // hands the packets that are in order to the reader; stops while READ_LIMIT bytes wait unread, so the other side
+  // sees no acknowledgement and slows down instead of this side buffering without end
+  deliver() {
+    while (this.ooo.has(this.expected)) {
+      if (this.readableLength > READ_LIMIT) { this.paused = true; return; }
+      const p = this.ooo.get(this.expected);
+      this.ooo.delete(this.expected);
+      this.expected += 1;
+      if (p.payload.length) this.push(p.payload);
+      if (p.fin) this.push(null);
+    }
+  }
 
   pump() {
     while (this.queue.length && this.inflight.size < Math.floor(this.cwnd)) {
@@ -360,14 +381,8 @@ class UdpStream extends Duplex {
     const payload = body.subarray(9);
     if (payload.length) this.lastData = this.now();
     if (seq >= this.expected && seq < this.expected + MAX_OOO && !this.ooo.has(seq)) this.ooo.set(seq, { payload: Buffer.from(payload), fin });
-    while (this.ooo.has(this.expected)) {
-      const p = this.ooo.get(this.expected);
-      this.ooo.delete(this.expected);
-      this.expected += 1;
-      if (p.payload.length) this.push(p.payload);
-      if (p.fin) this.push(null);
-    }
-    this.out(T.ACK, ackBody(this.expected, this.sackOf()));
+    this.deliver();
+    if (!this.paused) this.out(T.ACK, ackBody(this.expected, this.sackOf()));
   }
 
   tick() {
@@ -387,7 +402,7 @@ class UdpStream extends Duplex {
       this.cwnd = START_WINDOW / 4;
       this.rto = Math.min(MAX_RTO, this.rto * 2);
     }
-    if (t - this.lastSent > KEEPALIVE_MS) this.out(T.ACK, ackBody(this.expected, this.sackOf()));
+    if (t - this.lastSent > KEEPALIVE_MS && !this.paused) this.out(T.ACK, ackBody(this.expected, this.sackOf()));
   }
 
   _destroy(err, cb) {
@@ -466,7 +481,7 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     const stream = new UdpStream({ session: s.session, key: s.key, peer: from, now, idleMs, send: (buf) => send(buf, from) });
     s.stream = stream;
     stream.onGone = () => {
-      sessions.delete(s.id);
+      if (sessions.get(s.id) === s) sessions.delete(s.id);
       lingering.set(s.id, { skey: stream.skey, session: s.session, peer: from, expected: stream.expected, until: now() + LINGER_MS });
       for (const [k, l] of lingering) if (l.until < now()) lingering.delete(k);
     };
@@ -529,8 +544,16 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     return out.slice(0, MAX_CANDIDATES);
   }
 
+  /** a session id that is running or closed less than LINGER_MS ago: never given to a second attempt */
+  function taken(sessionHex) {
+    if (sessions.has(sessionHex)) return true;
+    const l = lingering.get(sessionHex);
+    return Boolean(l && l.until > now());
+  }
+
   // probes to every candidate of the other side until a packet of it arrives, then the stream; null after punchMs
   function punch(sessionHex, { key, candidates: theirs, info = null }) {
+    if (taken(sessionHex)) return Promise.resolve(null);
     const s = { id: sessionHex, session: Buffer.from(sessionHex, 'hex'), key: Buffer.from(key), candidates: cleanCandidates(theirs, peerAllowed),
       peer: null, stream: null, info, timer: null, resolve: null };
     s.skey = sessionKey(s.key, s.session);
@@ -564,6 +587,7 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     /** phone: resolves with the stream, or null when nothing came through in time */
     connect: (sessionHex, opts) => punch(sessionHex, opts),
     port: () => (socket ? socket.address().port : null),
+    taken,
     sessions: () => sessions.size,
     stop() {
       stopped = true;

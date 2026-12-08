@@ -14,7 +14,8 @@ directly where the networks allow it, otherwise through the relay. The phone's t
 or "Connected · away · via relay", from the way the last answer really came. At home nothing changes: the phone uses
 the home network first, as before.
 
-Two more switches under "Phones away from home": "Try a direct connection first" (on; it opens no port) and "Open a
+Two more switches under "Phones away from home": "Try a direct connection first" (on; it opens no port on the router, but after a phone's first UDP ask the PC keeps
+one UDP port bound until the switch is off, answering only packets with a paired phone's key) and "Open a
 port on the router for direct connections (UPnP / NAT-PMP)" (off until the user turns it on).
 
 ## How it works
@@ -142,7 +143,8 @@ sides send to each other at the same moment, each router sees the other side's p
 1. **The reflector** (`relay/reflector.js`, in the relay's service, `STUN_PORT`): it answers a STUN binding request
    (RFC 8489) with the address and port it came from, and nothing else. Only requests of at least 36 bytes are answered
    (StarkLLM's carry a SOFTWARE attribute), the answer has 32: it never sends more than it got. At most 20 answers per
-   second per address and 2000 in all; it keeps no log and no state. It is StarkLLM's own (`stun.starkllm.com:3478`):
+   second per address and 2000 in all; it keeps no log and no state. The PC sends one request per UDP ask and repeats
+   it at most twice (3 tries, 0.7 s apart) when no answer comes. It is StarkLLM's own (`stun.starkllm.com:3478`):
    no third-party STUN server learns that a StarkLLM PC or phone exists. `STARKLLM_STUN` (`host:port`) overrides it on
    the PC for tests.
 2. **The introduction stays inside the encryption.** The phone gets the offer through the relay as before (pinned TLS;
@@ -197,17 +199,16 @@ prints both routers' UDP mappings as proof of the two kinds of NAT.
 
 ## Deploying (relay)
 
-Option 15 (router port, IPv6) needs no change of the relay. The UDP way needs the reflector, reachable from the
-internet on UDP (the Cloudflare tunnel carries TCP only):
+Option 15 (router port, IPv6) needs no change of the relay. The UDP way needs the reflector on a host with a public
+IPv4 address and UDP port 3478 reachable from the internet (a Cloudflare tunnel carries TCP only). Which host that is,
+is still open; the steps are the same:
 
-1. Update `~/starkllm-relay/app` from `relay/` (`server.js`, `reflector.js`); `npm ci` is unchanged (`ws` only).
-2. In `starkllm-relay.service` add `Environment=STUN_PORT=3478` (and `STUN_HOST=` the server's address if it should not
-   listen on all of them); `systemctl --user daemon-reload && systemctl --user restart starkllm-relay`. The log says
-   `StarkLLM reflector on udp 0.0.0.0:3478`. Without `STUN_PORT` the relay runs exactly as before.
-3. Forward UDP 3478 from the home router to the server (and allow it in the server's firewall, if one is on).
-4. DNS: `stun.starkllm.com`, an A record to the home connection's public IPv4 address, **not proxied** (grey cloud:
-   Cloudflare's proxy does not pass UDP). With a changing address, the same dynamic DNS as for the server's other names.
-5. Check from outside: a STUN client against `stun.starkllm.com:3478` must get its own public address (for example
+1. Run `relay/server.js` there with `STUN_PORT=3478` (and `STUN_HOST=` one address if it should not listen on all of
+   them). The log says `StarkLLM reflector on udp 0.0.0.0:3478`. Without `STUN_PORT` the relay runs exactly as before.
+2. Let UDP 3478 reach that host (its firewall, and any forwarding in front of it).
+3. DNS: `stun.starkllm.com`, an A record to that host's public IPv4 address, **not proxied** (Cloudflare's proxy does
+   not pass UDP).
+4. Check from outside: a STUN client against `stun.starkllm.com:3478` must get its own public address (for example
    `node -e` with `stunRequest`/`stunParse` from `desktop/udp-direct.js`).
 
 Until the reflector is reachable, apps that offer the UDP way get no answer from it within 2 s, try nothing further,

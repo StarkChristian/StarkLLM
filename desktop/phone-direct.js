@@ -126,6 +126,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
   const keys = new Map();      // key id (hex) -> { key, deviceId, expires }
   const nonces = new Map();    // nonce (hex) -> when it may be forgotten
   const punches = new Map();   // device id -> { times: [], running }
+  const udpAsked = new Set();   // UDP session ids between the question and the start of punching
   const pending = new Set();   // connections that have not shown a key yet
   const outgoing = new Set();  // punch attempts in progress
   let listener = null;
@@ -338,8 +339,10 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     prune();
     const k = keys.get(idHex);
     if (!k || k.deviceId !== deviceId) return { error: 'bad-key' };
-    const theirs = udp.cleanCandidates(candidates, udpPeerAllowed || udp.isPublicV4);
+    let theirs = udp.cleanCandidates(candidates, udpPeerAllowed || udp.isPublicV4);
     if (!theirs.length) return { error: 'bad-address' };
+    // a session id is used once: a second ask with it would leave the first attempt (and its count) behind
+    if (udpAsked.has(session) || (endpoint && endpoint.taken(session))) return { error: 'bad-session' };
     const t = now();
     const mine = punches.get(deviceId) || { times: [], running: 0 };
     mine.times = mine.times.filter((x) => t - x < 60000);
@@ -347,6 +350,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     mine.times.push(t);
     mine.running += 1;
     punches.set(deviceId, mine);
+    udpAsked.add(session);
     const ep = udpEndpoint();
     let ours = [];
     try {
@@ -354,13 +358,19 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     } catch (e) {
       log(`phone direct: udp (${e.message})`);
     }
-    if (stopped || !ours.length) {
+    // never this PC's own addresses as the phone's: the PC would send its probes to itself
+    theirs = theirs.filter((c) => !ours.some((o) => o.host === c.host && o.port === c.port));
+    const refuse = stopped ? 'offline' : !ours.length ? 'no-address' : !theirs.length ? 'bad-address' : ep.taken(session) ? 'bad-session' : null;
+    if (refuse) {
+      udpAsked.delete(session);
       mine.running = Math.max(0, mine.running - 1);
-      return { error: 'no-address' };
+      return { error: refuse === 'offline' ? 'no-address' : refuse };
     }
     guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this PC and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
     const info = { deviceId, kind: 'udp', counted: true };
-    ep.expect(session, { key: k.key, candidates: theirs, info }).then((stream) => {
+    const started = ep.expect(session, { key: k.key, candidates: theirs, info });
+    udpAsked.delete(session);
+    started.then((stream) => {
       if (!stream && info.counted) { info.counted = false; mine.running = Math.max(0, mine.running - 1); }
     }, () => {});
     return { candidates: ours, expires_in: Math.round(udp.PUNCH_MS / 1000) };

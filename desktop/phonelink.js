@@ -895,7 +895,8 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       syncRelay();
       return status();
     },
-    // Settings > Phone: try the direct way first (on by default with "away from home"; it opens no port by itself)
+    // Settings > Phone: try the direct way first (on by default with "away from home"; it opens no port on the router, but once a phone asked for the UDP way the
+    // PC keeps one UDP port bound until the feature stops; it answers only packets with a paired phone's key)
     setDirect(on) {
       state.direct = Boolean(on);
       save();

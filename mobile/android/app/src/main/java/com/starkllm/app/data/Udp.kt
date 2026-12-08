@@ -125,7 +125,7 @@ object UdpWire {
 /** A candidate from the PC, or null: a literal public IPv4 address (never a name) and a port */
 internal fun udpCandidate(host: String?, port: Int): InetSocketAddress? {
     val a = Direct.literal(host)?.takeIf { it is Inet4Address && Direct.isPublicIpv4(it) } ?: return null
-    return if (port in 1..65535) InetSocketAddress(a, port) else null
+    return if (port in 1024..65535) InetSocketAddress(a, port) else null
 }
 
 /**

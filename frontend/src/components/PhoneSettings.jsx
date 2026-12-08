@@ -200,7 +200,7 @@ export default function PhoneSettings() {
                 <input type="checkbox" checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={(e) => setDirect(e.target.checked)} />
                 {t('Try a direct connection first (faster; the relay stays the fallback)')}
               </label>
-              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port.")}</div>
+              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this PC keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key.")}</div>
               {direct.enabled && direct.active && (
                 <div className={styles.hint}>{direct.ipv6
                   ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')

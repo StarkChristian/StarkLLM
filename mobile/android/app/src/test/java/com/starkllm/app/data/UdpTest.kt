@@ -74,6 +74,8 @@ class UdpTest {
         assertNull(udpCandidate("stun.example.com", 5000))
         assertNull(udpCandidate("2001:4860::1", 5000))
         assertNull(udpCandidate("8.8.4.4", 0))
+        assertNull(udpCandidate("8.8.4.4", 1023))
+        assertNotNull(udpCandidate("8.8.4.4", 1024))
     }
 
     // two streams joined by a link that loses 10 %, duplicates and reorders packets

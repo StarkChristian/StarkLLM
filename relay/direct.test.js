@@ -293,6 +293,23 @@ test('simulation over UDP: candidates swapped inside the TLS through the relay, 
   assert.strictEqual(bad.answer.status, 400);
   assert.strictEqual(bad.answer.json.error, 'bad-key');
 
+  // 2b. a session id counts once, and the PC never takes its own addresses as the phone's
+  {
+    const ep = createUdpEndpoint({ role: 'phone', stun, peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}) });
+    const session = crypto.randomBytes(8).toString('hex');
+    const candidates = await ep.candidates();
+    const ask = (body) => viaRelay(relayPort, id, pin, { method: 'POST', path: '/phone/v1/direct/udp', headers, body: { key_id: offer.key_id, ...body } });
+    const first = await ask({ session, candidates });
+    assert.strictEqual(first.status, 200);
+    const again = await ask({ session, candidates });
+    assert.strictEqual(again.status, 400);
+    assert.strictEqual(again.json.error, 'bad-session');
+    const self = await ask({ session: crypto.randomBytes(8).toString('hex'), candidates: first.json.candidates });
+    assert.strictEqual(self.status, 400);
+    assert.strictEqual(self.json.error, 'bad-address');
+    ep.stop();
+  }
+
   // 3. punching fails (as behind a symmetric or carrier NAT: the probes of both sides go to ports nobody answers):
   //    no stream after the punch time, and the relay answers the same request at once
   const hole = require('dgram').createSocket('udp4');
