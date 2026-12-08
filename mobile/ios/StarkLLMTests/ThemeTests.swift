@@ -81,8 +81,12 @@ struct ThemeTests {
         let texts: [(String, Int)] = [("label", hex(.label)), ("quiet", hex(UIColor(Brand.quiet))), ("red", hex(UIColor(Brand.red))),
                                       ("amber", hex(UIColor(Brand.amber))), ("green", hex(UIColor(Brand.green))), ("tint", t.tintHex)]
         // the background under the accent's glow at its strongest (ThemeBackground.aura, at the top right)
-        let glow = [16, 8, 0].reduce(0) { sum, shift in
-            sum | (Int((Double((t.accentHex >> shift) & 255) * t.auraStrength + Double((t.bgHex >> shift) & 255) * (1 - t.auraStrength)).rounded()) << shift)
+        var glow = 0
+        for shift in [16, 8, 0] {
+            let accent = Double((t.accentHex >> shift) & 255)
+            let ground = Double((t.bgHex >> shift) & 255)
+            let mixed: Double = accent * t.auraStrength + ground * (1 - t.auraStrength)
+            glow |= Int(mixed.rounded()) << shift
         }
         for (name, text) in texts {
             for (ground, g) in [("background", t.bgHex), ("background under the glow", glow), ("card", t.cardHex)] {
