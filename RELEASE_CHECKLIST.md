@@ -2,6 +2,14 @@
 
 For each StarkLLM desktop release (`X.Y.Z`). The rules behind it are in [docs/RULES.md](docs/RULES.md).
 
+## Test builds
+
+A build for testing before the release is named `X.Y.Z-beta.N`: `2.8.1-beta.1`, then `2.8.1-beta.2`, and so on (the
+version in `desktop/package.json` and `backend/app/core/config.py`, on a `test/` branch). Not `-rcN`: a `2.8.0-rc4`
+build could not update itself to 2.8.0 (8 Dec 2026). `npm run dist` and `npm run dist:test` stop on any other label
+(`desktop/build/check-version.js`). In SemVer `2.8.1` is newer than every `2.8.1-beta.N`, so a PC with a test build is
+offered the final release in the app.
+
 ## Before
 
 - [ ] Every pull request in the release is merged with **Checks** green.

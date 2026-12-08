@@ -2357,5 +2357,12 @@
   "Version and licences": "نسخه و مجوزها",
   "Search settings": "جست‌وجو در تنظیمات",
   "No setting matches \"{query}\".": "هیچ تنظیمی با «{query}» جور نیست.",
-  "All settings": "همهٔ تنظیمات"
+  "All settings": "همهٔ تنظیمات",
+  "The update could not be downloaded: {error}": "به‌روزرسانی دانلود نشد: {error}",
+  "The update could not be installed: {error}": "به‌روزرسانی نصب نشد: {error}",
+  "The update check got no answer.": "بررسی به‌روزرسانی پاسخی نگرفت.",
+  "The download of the update stopped.": "دانلود به‌روزرسانی متوقف شد.",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} آماده است. برای ادامه، در پنجرهٔ به‌روزرسانی پاسخ بدهید.",
+  "An update window is already open. Answer it first.": "یک پنجرهٔ به‌روزرسانی از قبل باز است. اول به آن پاسخ بدهید.",
+  "You can also install the newest version from the website:": "می‌توانید تازه‌ترین نسخه را از وب‌سایت هم نصب کنید:"
 }

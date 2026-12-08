@@ -2357,5 +2357,12 @@
   "Version and licences": "Version et licences",
   "Search settings": "Rechercher dans les paramètres",
   "No setting matches \"{query}\".": "Aucun paramètre ne correspond à « {query} ».",
-  "All settings": "Tous les paramètres"
+  "All settings": "Tous les paramètres",
+  "The update could not be downloaded: {error}": "La mise à jour n’a pas pu être téléchargée : {error}",
+  "The update could not be installed: {error}": "La mise à jour n’a pas pu être installée : {error}",
+  "The update check got no answer.": "La recherche de mises à jour n’a reçu aucune réponse.",
+  "The download of the update stopped.": "Le téléchargement de la mise à jour s’est arrêté.",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} est disponible. Répondez dans la fenêtre de mise à jour pour continuer.",
+  "An update window is already open. Answer it first.": "Une fenêtre de mise à jour est déjà ouverte. Répondez-y d’abord.",
+  "You can also install the newest version from the website:": "Vous pouvez aussi installer la dernière version depuis le site web :"
 }

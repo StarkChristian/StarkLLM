@@ -177,8 +177,8 @@ test('offline: the update check, the Ollama installer and the engine download se
     const fakeNet = { fetch: async (...a) => { sent.push(a[0]); throw new Error('network used'); } };
     const dialog = { showMessageBox: async () => ({ response: 0 }) };
     const u = createUpdater({ app: { getVersion: () => '2.0.15', getPath: () => tmp(), isPackaged: false }, dialog, shell: {}, net: fakeNet, getWindow: () => null, guard: real });
-    assert.deepStrictEqual(await u.check({ manual: false }), { error: 'offline' });
-    assert.deepStrictEqual(await u.check({ manual: true }), { error: 'offline' });
+    assert.deepStrictEqual(await u.check({ manual: false }), { error: 'offline', stage: 'check' });
+    assert.deepStrictEqual(await u.check({ manual: true }), { error: 'offline', stage: 'check' });
     await u.onStart();
     // Ollama installer
     const { installOllama } = require('../ollama-install');

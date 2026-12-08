@@ -2357,5 +2357,12 @@
   "Version and licences": "Sürüm ve lisanslar",
   "Search settings": "Ayarlarda ara",
   "No setting matches \"{query}\".": "“{query}” ile eşleşen ayar yok.",
-  "All settings": "Tüm ayarlar"
+  "All settings": "Tüm ayarlar",
+  "The update could not be downloaded: {error}": "Güncelleme indirilemedi: {error}",
+  "The update could not be installed: {error}": "Güncelleme yüklenemedi: {error}",
+  "The update check got no answer.": "Güncelleme denetimi yanıt almadı.",
+  "The download of the update stopped.": "Güncellemenin indirilmesi durdu.",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} kullanılabilir. Devam etmek için güncelleme penceresini yanıtlayın.",
+  "An update window is already open. Answer it first.": "Bir güncelleme penceresi zaten açık. Önce onu yanıtlayın.",
+  "You can also install the newest version from the website:": "En yeni sürümü web sitesinden de yükleyebilirsiniz:"
 }

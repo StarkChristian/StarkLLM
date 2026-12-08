@@ -276,7 +276,9 @@ function initApp() {
   ipcMain.handle('updates:check', async (event) => {
     if (!event.senderFrame || !sameOrigin(event.senderFrame.url, APP_URL)) return { error: 'not allowed' };
     const r = await updater.check({ manual: true, inPage: true }); // the page shows the result: no message box
-    return { latest: r && r.latest, error: r && r.error, note: r && r.note, upToDate: Boolean(r && !r.error && !r.note && !r.show) };
+    // stage: which step failed (check, download, install), so the page names it; busy: an update window is already open
+    return { latest: r && r.latest, error: r && r.error, stage: r && r.stage, busy: Boolean(r && r.busy), note: r && r.note,
+      upToDate: Boolean(r && !r.error && !r.note && !r.show) };
   });
   // Electron grants every permission to every page unless told otherwise: only the app's own page, only what it uses
   // "Record a meeting" with the sound of this PC (Windows): the page arms one screen capture through the bridge right

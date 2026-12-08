@@ -25,6 +25,7 @@ import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
 import { engineText } from '../utils/engineTexts';
+import { IDLE as UPDATE_IDLE, startCheck, withStatus, withResult, withTime, isWorking } from '../utils/updateStatus';
 import { t, language, setLanguage, calendar, setCalendar, calendarExample } from '../i18n';
 import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
@@ -98,22 +99,33 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const [exampleKey, setExampleKey] = useState(false);
   // Only in the desktop app (preload.js): starts the same update check as the tray menu.
   const desktop = typeof window !== 'undefined' ? window.starkllmDesktop : undefined;
-  const [updateState, setUpdateState] = useState('');
-  // percent while an update downloads (the check waits for the whole download and the dialogs)
-  const [updatePercent, setUpdatePercent] = useState(null);
+  // the update line: checking, waiting for the update window, downloading, or why it failed (utils/updateStatus.js)
+  const [update, setUpdate] = useState(UPDATE_IDLE);
   useEffect(() => {
     if (!desktop || !desktop.onUpdateStatus) return undefined;
-    return desktop.onUpdateStatus((st) => setUpdatePercent(st && st.phase === 'downloading' ? st.percent : null));
+    return desktop.onUpdateStatus((st) => setUpdate((s) => withStatus(s, st)));
   }, [desktop]);
+  // no endless "Checking..." or "0 %": a step that hears nothing for too long ends as an error with "Try again"
+  const updateWorking = isWorking(update);
+  useEffect(() => {
+    if (!updateWorking) return undefined;
+    const timer = setInterval(() => setUpdate((s) => withTime(s)), 5000);
+    return () => clearInterval(timer);
+  }, [updateWorking]);
   const checkForUpdates = async () => {
-    setUpdateState('Checking...');
+    setUpdate(startCheck());
     try {
       const r = await desktop.checkForUpdates();
-      // note: the desktop app's own sentence (a Mac has no updates yet)
-      setUpdateState(r && r.note ? r.note : r && r.error ? t('Could not check: {error}', { error: r.error }) : (r && r.upToDate ? t('StarkLLM is up to date.') : ''));
+      setUpdate((s) => withResult(s, r));
     } catch (e) {
-      setUpdateState(t('Could not check: {error}', { error: e.message }));
+      setUpdate((s) => withResult(s, e instanceof Error ? e : new Error(String(e))));
     }
+  };
+  const updateError = (u) => {
+    if (u.timedOut) return u.stage === 'download' ? t('The download of the update stopped.') : t('The update check got no answer.');
+    if (u.stage === 'download') return t('The update could not be downloaded: {error}', { error: u.error });
+    if (u.stage === 'install') return t('The update could not be installed: {error}', { error: u.error });
+    return t('Could not check: {error}', { error: u.error });
   };
   useEffect(() => {
     fetch('/api/v1/version')
@@ -1494,16 +1506,29 @@ print(response.choices[0].message.content)`;
                   <h4>StarkLLM</h4>
                   <span className={styles.aboutVersion}>{appVersion ? t('Version {version}', { version: appVersion }) : t('Version unknown')}</span>
                   {desktop && (
-                    <button type="button" className="btn-primary" style={{ marginInlineStart: 'auto', alignSelf: 'center' }} onClick={checkForUpdates} disabled={updateState === 'Checking...'}>
-                      {updatePercent !== null
-                        ? t('Downloading update: {percent} %', { percent: updatePercent })
-                        : updateState === 'Checking...' ? t('Checking...') : t('Check for updates')}
+                    <button type="button" className="btn-primary" style={{ marginInlineStart: 'auto', alignSelf: 'center' }} onClick={checkForUpdates} disabled={updateWorking}>
+                      {update.phase === 'downloading'
+                        ? t('Downloading update: {percent} %', { percent: update.percent })
+                        : update.phase === 'checking' ? t('Checking...') : t('Check for updates')}
                     </button>
                   )}
                 </div>
-                {updatePercent !== null && <p className={styles.aboutText}>{t('You can keep working. When the download is done, StarkLLM asks whether to restart now.')}</p>}
-                {updateState && updateState !== 'Checking...' && <p className={styles.aboutText}>{updateState}</p>}
-                
+                {update.phase === 'downloading' && <p className={styles.aboutText}>{t('You can keep working. When the download is done, StarkLLM asks whether to restart now.')}</p>}
+                {update.phase === 'available' && <p className={styles.aboutText}>{t('StarkLLM {version} is available. Answer the update window to go on.', { version: update.version })}</p>}
+                {update.phase === 'busy' && <p className={styles.aboutText}>{t('An update window is already open. Answer it first.')}</p>}
+                {update.phase === 'current' && <p className={styles.aboutText}>{t('StarkLLM is up to date.')}</p>}
+                {update.phase === 'note' && <p className={styles.aboutText}>{update.text}</p>}
+                {update.phase === 'error' && (
+                  <div role="alert">
+                    <p className={styles.aboutText}><strong>{updateError(update)}</strong></p>
+                    <p className={styles.aboutText}>
+                      <button type="button" className="btn-secondary" onClick={checkForUpdates} style={{ marginInlineEnd: 8 }}>{t('Try again')}</button>
+                      {t('You can also install the newest version from the website:')}{' '}
+                      <a href="https://www.starkllm.com/download" target="_blank" rel="noreferrer">starkllm.com</a>
+                    </p>
+                  </div>
+                )}
+
                 <p className={styles.aboutText}>
                   {t('StarkLLM is')} <strong>{t('free')}</strong> {t('and')} <strong>{t('open source')}</strong> {t('under the')} <strong>{t('Apache License 2.0')}</strong>. 
                   {' '}{t('It is built local-first: your data stays on your PC.')}

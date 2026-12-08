@@ -2357,5 +2357,12 @@
   "Version and licences": "バージョンとライセンス",
   "Search settings": "設定を検索",
   "No setting matches \"{query}\".": "「{query}」に一致する設定はありません。",
-  "All settings": "すべての設定"
+  "All settings": "すべての設定",
+  "The update could not be downloaded: {error}": "アップデートをダウンロードできませんでした: {error}",
+  "The update could not be installed: {error}": "アップデートをインストールできませんでした: {error}",
+  "The update check got no answer.": "アップデートの確認に応答がありませんでした。",
+  "The download of the update stopped.": "アップデートのダウンロードが止まりました。",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} が利用可能です。続けるにはアップデートのウィンドウで答えてください。",
+  "An update window is already open. Answer it first.": "アップデートのウィンドウがすでに開いています。先にそちらで答えてください。",
+  "You can also install the newest version from the website:": "最新版はウェブサイトからもインストールできます:"
 }

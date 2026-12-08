@@ -2357,5 +2357,12 @@
   "Version and licences": "版本和许可证",
   "Search settings": "搜索设置",
   "No setting matches \"{query}\".": "没有与“{query}”匹配的设置。",
-  "All settings": "所有设置"
+  "All settings": "所有设置",
+  "The update could not be downloaded: {error}": "无法下载更新：{error}",
+  "The update could not be installed: {error}": "无法安装更新：{error}",
+  "The update check got no answer.": "检查更新没有得到回应。",
+  "The download of the update stopped.": "更新下载已停止。",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} 已可用。请在更新窗口中作答以继续。",
+  "An update window is already open. Answer it first.": "更新窗口已经打开。请先在那里作答。",
+  "You can also install the newest version from the website:": "你也可以从网站安装最新版本："
 }

@@ -2357,5 +2357,12 @@
   "Version and licences": "الإصدار والتراخيص",
   "Search settings": "البحث في الإعدادات",
   "No setting matches \"{query}\".": "لا يوجد إعداد يطابق «{query}».",
-  "All settings": "كل الإعدادات"
+  "All settings": "كل الإعدادات",
+  "The update could not be downloaded: {error}": "تعذّر تنزيل التحديث: {error}",
+  "The update could not be installed: {error}": "تعذّر تثبيت التحديث: {error}",
+  "The update check got no answer.": "لم يصل أي رد على البحث عن التحديثات.",
+  "The download of the update stopped.": "توقف تنزيل التحديث.",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} متاح. أجب في نافذة التحديث للمتابعة.",
+  "An update window is already open. Answer it first.": "نافذة تحديث مفتوحة بالفعل. أجب عليها أولاً.",
+  "You can also install the newest version from the website:": "يمكنك أيضًا تثبيت أحدث إصدار من الموقع:"
 }

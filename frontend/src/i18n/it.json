@@ -2357,5 +2357,12 @@
   "Version and licences": "Versione e licenze",
   "Search settings": "Cerca nelle impostazioni",
   "No setting matches \"{query}\".": "Nessuna impostazione corrisponde a «{query}».",
-  "All settings": "Tutte le impostazioni"
+  "All settings": "Tutte le impostazioni",
+  "The update could not be downloaded: {error}": "Non è stato possibile scaricare l’aggiornamento: {error}",
+  "The update could not be installed: {error}": "Non è stato possibile installare l’aggiornamento: {error}",
+  "The update check got no answer.": "La ricerca di aggiornamenti non ha ricevuto risposta.",
+  "The download of the update stopped.": "Il download dell’aggiornamento si è fermato.",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} è disponibile. Rispondi nella finestra di aggiornamento per continuare.",
+  "An update window is already open. Answer it first.": "Una finestra di aggiornamento è già aperta. Rispondi prima a quella.",
+  "You can also install the newest version from the website:": "Puoi anche installare la versione più recente dal sito web:"
 }
