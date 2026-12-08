@@ -1274,7 +1274,8 @@ SCAM = {
                r"en las próximas (?:12|24|48|72) horas|dentro de (?:12|24|48|72) horas|última oportunidad|hoy mismo|"
                r"entro (?:12|24|48|72) ore|ultima possibilità|oggi stesso|"
                r"(?:12|24|48|72) saat içinde|son şans|bugün içinde|"
-               r"act now|last chance|immediately",
+               r"act now|last chance|immediately|"
+               r"(?:within|in|in less than|in the next) (?:12|24|48|72) ?(?:hours|hrs|h)\b",
     "arrest": r"haftbefehl\w*|verhaft\w*|festnahme|gefängnis|anzeige bei der polizei|strafanzeige|"
               rf"mandat d{_A}arrêt|arrestation|garde à vue|poursuites pénales|prison|"
               r"orden de arresto|detención|cárcel|prisión|denuncia penal|"
@@ -1289,6 +1290,137 @@ SCAM = {
            r"spese di pratica|commissione|anticipo|sbloccare|işlem ücreti|masraf|ön ödeme|peşin|harç",
     "secrecy": r"vertraulich|niemandem|geheim|confidential|confidentiel|ne le dites à personne|secret|confidencial|"
                r"no se lo diga a nadie|secreto|riservato|non dirlo a nessuno|segreto|gizli|kimseye söylemeyin",
+    # the common scams of e-mails and text messages (2.8.1): a login to "keep" an account, a prize to claim, a parcel
+    # held for a fee. Each part alone is common in genuine mail; scam_signs() weighs them together.
+    # an account, a mailbox or a login ...
+    "account_word": r"(?:your|ur) (?:\w+ )?(?:accounts?|mailbox|e-?mail(?: account| address| box)?|apple ?id|online access|"
+                    r"online banking|webmail|profile|quota|storage|password|wallet)|"
+                    r"(?:ihr|ihre|ihres|ihrem|ihren|dein|deine|deines) (?:\w+ )?(?:konto|kontos|benutzerkonto\w*|"
+                    r"kundenkonto\w*|postfach\w*|e-mail-konto\w*|zugang\w*|online-banking|account\w*)|"
+                    r"(?:votre|ton) (?:compte|messagerie|boîte (?:mail|aux lettres|de réception)|accès)|"
+                    r"(?:su|tu) (?:cuenta|buzón|correo|acceso)|"
+                    r"(?:il |la )?(?:tuo|suo|tua|sua) (?:account|conto|casella(?: di posta)?|accesso)|"
+                    r"hesabınız\w*|hesabın\w*|posta kutunuz\w*",
+    # an account named without "your", shut in a sentence of its own: "unverified accounts will be suspended"
+    "account_noun": r"accounts?|mailbox(?:es)?|wallet|e-?mail account|webmail|apple ?id|account access|online access|"
+                    r"incoming (?:e-?)?mails|incoming messages|(?:e-?)?mails|messages",
+    "account_aux": r"will be|would be|shall be|has been|have been|had been|is being|are being|is|are|was|were|gets?|got",
+    # a threat without the account named in the same words: "to avoid being deactivated", "permanently blocked"
+    "account_avoid": r"(?:to )?(?:avoid|prevent)\w* (?:\w+ ){0,4}?(?:suspension|deactivation|termination|closure|"
+                     r"shut ?down|being (?:suspended|deactivated|disabled|blocked|closed|deleted|terminated)|"
+                     r"loss of (?:data|access|(?:e-?)?mails|messages|service))|"
+                     r"permanent(?:ly)? (?:blocked|deleted|closed|disabled|suspended|deactivated|lost|shutdown)|"
+                     r"um (?:eine )?(?:sperrung|deaktivierung|schließung|löschung) (?:\w+ ){0,3}?zu vermeiden|"
+                     r"dauerhaft (?:gesperrt|gelöscht|deaktiviert)|"
+                     r"pour éviter (?:la )?(?:suspension|désactivation|fermeture)|"
+                     r"para evitar (?:la )?(?:suspensión|desactivación|cancelación)|"
+                     r"per evitare (?:la )?(?:sospensione|disattivazione|chiusura)",
+    # ... is (to be) shut: "your account will be suspended", "Ihr Konto wird gesperrt", "mailbox ... full"
+    "account_lost": r"suspen(?:d|ded|sion)|locked|lock|blocked|block|clos(?:ed|ure)|be closed|deactivat\w*|de-activat\w*|"
+                    r"disabled|restricted|limited|terminated|deleted|destroyed|on hold|frozen|expire[sd]?|"
+                    r"(?:almost |is )?full|exceed\w*|pending|queued|stopped|"
+                    r"gesperrt|sperrung|deaktiviert|gelöscht|geschlossen|eingeschränkt|eingefroren|stillgelegt|läuft ab|"
+                    r"abgelaufen|voll|überschritten|"
+                    r"suspendu\w*|bloqué\w*|désactivé\w*|supprimé\w*|clôturé\w*|restreint\w*|"
+                    r"suspendid\w*|bloquead\w*|desactivad\w*|eliminad\w*|restringid\w*|"
+                    r"sospes[oa]|bloccat[oa]|disattivat[oa]|limitat[oa]|"
+                    r"askıya alın\w*|kilitlen\w*|bloke edil\w*|kapatıl\w*|kısıtlan\w*|dondurul\w*",
+    # the reader is to verify, confirm or update their login or details ...
+    "login_ask": r"(?:verify|confirm|validate|re-?validate|re-?activate|reactivate|reconfirm|unlock|unblock|restore|"
+                 r"authenticate|upgrade|update|secure) (?:your|ur) (?:\w+ ){0,2}?(?:account|identity|e-?mail|mailbox|"
+                 r"information|info|details|password|billing|payment|login|credentials|apple ?id|profile|quota|wallet)|"
+                 r"(?:bestätigen|verifizieren|aktualisieren|validieren|entsperren|reaktivieren) sie (?:bitte )?(?:jetzt )?"
+                 r"(?:ihr\w* )(?:\w+ )?(?:konto|kontos|daten|identität|zugangsdaten|kundendaten|angaben|account|postfach|"
+                 r"passwort|kennwort|zahlungs\w*|kreditkart\w*)|"
+                 r"ihr\w* (?:\w+ ){0,2}?(?:konto|kontos|daten|identität|zugangsdaten|kundendaten|angaben|account|postfach|"
+                 r"passwort|kennwort|zahlungs\w*|kreditkart\w*) (?:\w+ ){0,3}?(?:zu )?"
+                 r"(?:bestätigen|verifizieren|aktualisieren|validieren|entsperren|reaktivieren)|"
+                 r"(?:vérifie[rz]|confirme[rz]|valide[rz]|mettre à jour|mettez à jour|réactive[rz]) (?:votre|vos) "
+                 r"(?:compte|identité|informations|données|mot de passe|coordonnées bancaires)|"
+                 r"(?:verifi\w+|confirm\w+|actualic\w+|actualizar|valid\w+|(?:re)?activar) (?:nuevamente )?(?:su|tu|sus|tus) "
+                 r"(?:cuenta|identidad|información|datos|contraseña|coordenadas)|"
+                 r"(?:verific\w+|conferm\w+|aggiorn\w+|convalid\w+) (?:il |la |i |le )?(?:tuo|suo|tua|sua|tuoi|suoi|tue|sue) "
+                 r"(?:account|identità|dati|password|credenziali)|"
+                 r"(?:hesab\w*|kimli\w*|bilgileriniz\w*|şifreniz\w*) (?:\w+ ){0,2}?(?:doğrula|onayla|güncelle)\w*",
+    # ... or to log in through what the message shows ("click here to verify", "sign in below to restore")
+    "login_click": r"(?:click|tap|follow|use|press)\w* (?:on )?(?:here|below|the (?:link|button)(?: below)?|this link)\W{0,3}"
+                   r"(?:to|and|in order to) (?:log ?in|sign ?in|verify|confirm|validate|update|unlock|unblock|restore|"
+                   r"reactivate|re-?activate|keep|upgrade|release|avoid|secure|proceed|resolve|approve|renew|deliver|cancel|"
+                   r"continue|regain|allocate)|"
+                   r"(?:keep|continue (?:with|using)) (?:the |your )?same password|"
+                   r"click\W{0,3}(?:here\W{0,3})?to (?:update|verify|validate|confirm|log ?in|sign ?in|upgrade|unlock|"
+                   r"restore|keep|retain|cancel|release|retrieve)|"
+                   r"(?:verify|validate) (?:now|here)|"
+                   r"to keep (?:your )?(?:\w+ ){0,2}?(?:account|password|mailbox)(?: \w+)? active|retain your (?:\w+ )?account|"
+                   r"log ?in with your (?:correct )?(?:\w+ ){0,2}?(?:information\w*|details|credentials|password)|"
+                   r"(?:e-?mail|mail|user ?name|user ?id)(?: address)? and password|"
+                   r"to (?:regain|restore) (?:full )?access|"
+                   r"(?:follow|use|visit|open) the (?:url|link|button|page) below (?:to|and)|"
+                   r"(?:log|sign) ?in(?:to)? (?:to )?your (?:\w+ ){0,2}?account (?:to|and) (?:resolve|restore|remove|unlock|"
+                   r"verify|confirm|reactivate|lift|avoid)|"
+                   r"(?:log|sign) ?in (?:below |here |now )?(?:to|and) (?:verify|confirm|validate|restore|unlock|update|"
+                   r"keep|avoid|continue|release|upgrade|reactivate)|"
+                   r"(?:enter|provide|type in|submit|input) your (?:e-?mail )?(?:password|login details|credentials)|"
+                   r"klicken sie (?:hier|auf (?:den|diesen) link|unten)\W{0,3}(?:um|und)|"
+                   r"(?:melden sie sich|loggen sie sich) (?:hier |jetzt )?(?:an|ein)\W{0,3}(?:um|und) (?:\w+ ){0,4}"
+                   r"(?:zu )?(?:bestätigen|verifizieren|entsperren|aktualisieren|reaktivieren)|"
+                   r"geben sie (?:ihr\w* )?(?:passwort|kennwort|zugangsdaten) ein|"
+                   r"cliquez (?:ici|sur le lien)\W{0,3}pour|haga clic (?:aquí|en el enlace)\W{0,3}para|"
+                   r"clicca (?:qui|sul link)\W{0,3}per|(?:buraya|bağlantıya) tıkla\w*",
+    # a warning of a strange login ("unusual sign-in activity", "ungewöhnliche Anmeldung")
+    "signin_alarm": r"(?:unusual|suspicious|unauthori[sz]ed|irregular|unrecogni[sz]ed|abnormal|fraudulent|strange)"
+                    r" (?:sign[- ]?ins?|log[- ]?ins?|login attempts?|sign[- ]?in attempts?|activity|activities|access|"
+                    r"transactions?|devices?|attempts?)|someone (?:tried to|has|may have) (?:sign|log)\w* in|"
+                    r"unknown device|"
+                    r"(?:ungewöhnliche|verdächtige|unbefugte|unberechtigte)\w* (?:anmeld\w*|aktivität\w*|zugriff\w*|"
+                    r"login\w*|transaktion\w*)|unbekannte\w* gerät\w*|"
+                    r"activité (?:inhabituelle|suspecte)|connexion (?:inhabituelle|suspecte)|accès non autorisé|"
+                    r"actividad (?:inusual|sospechosa)|inicio de sesión (?:inusual|sospechoso)|acceso no autorizado|"
+                    r"attività (?:insolita|sospetta)|accesso (?:insolito|sospetto|non autorizzato)|"
+                    r"olağandışı (?:giriş|etkinlik|işlem)\w*|şüpheli (?:giriş|etkinlik|işlem)\w*|yetkisiz erişim",
+    # a prize won without taking part: "you have won a £1000 prize", "Sie haben ... gewonnen"
+    "prize_win": r"(?:you|u|ur|your (?:mobile )?(?:number|no)\b[^.!?\n]{0,25}?)(?: have| ve|['’]ve| has| are| r)?"
+                 r" (?:been |now )?(?:(?:specially|randomly) )?(?:won|awarded|selected|chosen|picked|guaranteed)\b"
+                 r"(?:[^.!?\n]|\.(?=\d)){0,60}?(?:prizes?|cash|£|\$|€|rewards?|awards?|holiday|vouchers?|lottery|jackpot|draw|bonus|"
+                 r"iphone|ipod|gift ?cards?|\d{3,})|"
+                 r"(?:you are|u r|you['’]re) (?:a|the|our) (?:lucky )?winner|"
+                 r"\bwon (?:a |an )?(?:guaranteed )?(?:£|\$|€)\s?\d|"
+                 r"claim (?:your |ur )?(?:guaranteed )?(?:prize|reward|cash|award|winnings|holiday)|"
+                 r"claim (?:your|ur) (?:guaranteed )?(?:£|\$|€)|"
+                 r"(?:prize|reward|cash|award|holiday|£\d[\d,.]*) (?:is )?(?:waiting|await\w*)|"
+                 r"congratulations?\W[^.!?\n]{0,80}?\b(?:won|winner|awarded)|"
+                 r"sie haben (?:[^.!?\n]|\.(?=\d)){0,60}?gewonnen|gewinnbenachrichtigung|(?:ihr|einen) (?:geld)?gewinn (?:von|in höhe)|"
+                 r"vous avez (?:gagné|été sélectionné)|réclamez votre (?:prix|gain|cadeau)|"
+                 r"(?:usted )?ha ganado|has ganado|reclam[ae] (?:su|tu) premio|"
+                 r"(?:lei )?ha vinto|hai vinto|riscuoti(?:re)? (?:il )?premio|"
+                 r"kazandınız|ödülünüzü (?:almak|talep)",
+    # how to collect it: call, text, reply or click
+    "prize_claim": r"to (?:claim|collect)|claim (?:code|no|number|ref|\d)|"
+                   r"(?:call|ring|txt|text|reply|send|telephone|phone|dial)[^.!?\n]{0,60}?\d{4,}|"
+                   r"call (?:now|today|us)|live operator|click|visit|"
+                   r"(?:rufen sie|anrufen|antworten sie|klicken sie)|zum abholen|"
+                   r"appelez|cliquez|llame|haga clic|chiama|clicca|arayın|tıklayın",
+    # a parcel held for a fee: "your package is on hold due to an unpaid customs fee"
+    "parcel_word": r"parcels?|packages?|shipments?|deliver(?:y|ies)|consignments?|"
+                   r"paket\w*|päckchen|sendung\w*|lieferung\w*|zustellung\w*|"
+                   r"colis|livraison|envoi|paquete\w*|envío|pacco|pacchi|spedizione|consegna|kargo\w*|gönderi\w*",
+    "parcel_held": r"on hold|could not be delivered|was not delivered|unable to deliver|cannot be delivered|"
+                   r"delivery (?:failed|was unsuccessful|attempt failed)|failed delivery|"
+                   r"(?:incomplete|incorrect|invalid|insufficient) (?:shipping |delivery )?address|"
+                   r"awaiting (?:payment|confirmation)|suspended|"
+                   r"konnte nicht zugestellt|nicht zugestellt werden|angehalten|"
+                   r"adresse (?:ist )?(?:unvollständig|fehlerhaft|ungültig)|"
+                   r"en attente|n['’]a pas pu être livré|adresse incomplète|"
+                   r"retenido|no (?:se )?(?:pudo|ha podido) (?:ser )?entregar|dirección incompleta|"
+                   r"in giacenza|non (?:è stato|ha potuto essere) consegnat|indirizzo incompleto|"
+                   r"teslim edilemedi|beklemede|adres(?:iniz)? eksik",
+    "parcel_fee": r"(?:customs|duty|duties|shipping|delivery|redelivery|re-delivery|handling|postage|import|storage)"
+                  r" (?:fees?|charges?|costs?|tax(?:es)?)|unpaid|small fee|fee of|"
+                  r"zoll\w*|\w*gebühr\w*|versandkosten|nachporto|"
+                  r"frais (?:de (?:douane|livraison|port|réexpédition|expédition))|droits de douane|"
+                  r"tasas? (?:de )?aduan\w*|gastos de (?:envío|entrega)|"
+                  r"dazi\w*|spese di (?:spedizione|consegna|sdoganamento)|"
+                  r"gümrük\w*|kargo ücreti|teslimat ücreti",
     "account_change": r"neue\w* (?:bankverbindung|konto|kontoverbindung)|kontowechsel|hausbank gewechselt|"
                       r"(?:bankverbindung|kontoverbindung) (?:hat sich )?geändert|geänderte\w* (?:bankverbindung|kontoverbindung)|"
                       r"new bank (?:details|account)|updated bank details|changed (?:our )?bank|"
@@ -1346,3 +1478,16 @@ for _code, _d in DATA.items():
             FRAUD_WORDS[_code] = _fragment
         else:
             PAYMENTS[_key] = f"{PAYMENTS[_key]}|{_frag(_code, _fragment)}" if _key in PAYMENTS else _frag(_code, _fragment)
+
+# A sum to work out ("What is 751,000 + 1?", "Was ist 12 mal 7?"): the words between two numbers. A question that is
+# only a sum is about no letter, also when the search brought one (R1 of #438: a fake invoice and its scam warning came
+# with "751,000 + 1" in Persian). The words of Arabic, Persian, Chinese and Japanese: locale_data/<code>.json.
+ARITHMETIC = (r"plus|minus|times|multiplied by|divided by|"
+              r"mal|geteilt durch|dividiert durch|"
+              r"moins|fois|multiplié par|divisé par|"
+              r"más|menos|por|multiplicado por|dividido (?:por|entre)|"
+              r"più|meno|per|moltiplicato per|diviso(?: per)?|"
+              r"artı|eksi|çarpı|bölü")
+for _code, _d in DATA.items():
+    if _d.get("arithmetic"):
+        ARITHMETIC += "|" + _frag(_code, _d["arithmetic"])
