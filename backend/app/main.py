@@ -40,6 +40,15 @@ try:
 except Exception as _e:
     logger.error("The search index was not cleaned: %s", _e)
 
+# Folders of deleted collections that an engine left behind (it frees them while it runs, chroma_store.release_now) are
+# removed here too, also when the clean-up above is skipped; and ChromaDB may trim its log.
+try:
+    from app.core import chroma_store as _chroma_store
+    if not _backup_service.pending_restore():
+        _chroma_store.sweep_at_start(settings.CHROMA_PERSIST_DIRECTORY)
+except Exception as _e:
+    logger.error("The search index folders were not checked: %s", _e)
+
 from app.db.session import engine
 from app.api import api_router
 from app.core import app_auth, netguard
