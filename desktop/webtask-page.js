@@ -53,7 +53,9 @@ function pageScript() {
     return 'button';
   };
 
+  const cardNames = new WeakMap(); // a card that opens by a click (cardsOf) -> its heading
   const labelOf = (el) => {
+    if (cardNames.has(el)) return cardNames.get(el);
     const byAria = el.getAttribute('aria-label');
     if (byAria) return clean(byAria);
     const ids = (el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
@@ -352,9 +354,33 @@ function pageScript() {
     return t;
   };
 
+  // A card that the page opens with a click of its own script (n8n's list of workflows: a <div> with the name as its
+  // heading, no link, no button): found by a heading inside a part of the page that shows the hand pointer. Its name is
+  // the heading.
+  function cardsOf(taken) {
+    const out = [];
+    for (const h of [...document.querySelectorAll('h1,h2,h3,h4,[role=heading]')].slice(0, 300)) {
+      if (h.closest(SELECTOR)) continue;
+      let card = null;
+      for (let p = h; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        if (window.getComputedStyle(p).cursor === 'pointer') card = p;
+        else if (card) break;
+      }
+      if (!card || taken.has(card) || out.includes(card) || card.closest(SELECTOR) || !visible(card)) continue;
+      const name = clean(h.innerText);
+      if (!name) continue;
+      cardNames.set(card, name);
+      out.push(card);
+      if (out.length >= 40) break;
+    }
+    return out;
+  }
+
   function snapshot(opts = {}) {
     const vh = window.innerHeight;
-    const all = [...document.querySelectorAll(SELECTOR)].filter((el) => !el.disabled && visible(el));
+    const usable = [...document.querySelectorAll(SELECTOR)].filter((el) => !el.disabled && visible(el));
+    const cards = cardsOf(new Set(usable));
+    const all = cards.length ? [...usable, ...cards].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)) : usable;
     // what the user sees first, then what is just below; far below the page needs a scroll
     const inView = (el) => {
       const r = el.getBoundingClientRect();
@@ -390,14 +416,97 @@ function pageScript() {
     });
     payNow = null;
     // the text around what the window shows: after a scroll the model reads further down, not the top again
-    const textRoot = document.querySelector('main') || document.body;
-    const pageText = textOf(textRoot, opts.strict);
+    const textRoot = rootOf();
+    let pageText = textOf(textRoot, opts.strict);
+    // an app whose page is mostly icons and drawn parts: the names a screen reader would say stand in for the text
+    if (pageText.length < 200) {
+      const named = namedParts(textRoot).filter((x) => !pageText.includes(x));
+      if (named.length) pageText = `${pageText}${pageText ? ' ' : ''}(Named parts: ${named.join('; ')})`;
+    }
+    const diagram = diagramOf();
     const links = [...new Set([...document.querySelectorAll('a[href]')].slice(0, 3000).map((a) => String(a.href)).filter((h) => /^https?:/i.test(h) && h.length <= 2000))].slice(0, 1500);
     const height = Math.max(document.documentElement.scrollHeight, 1);
     const from = pageText.length <= MAX_TEXT ? 0 : Math.max(0, Math.min(pageText.length - MAX_TEXT, Math.floor((window.scrollY / height) * pageText.length) - 300));
     const text = (from > 0 ? '… ' : '') + pageText.slice(from, from + MAX_TEXT) + (from + MAX_TEXT < pageText.length ? ' …' : '');
     const more = document.documentElement.scrollHeight > window.scrollY + vh * 1.05;
-    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections };
+    return { url: location.href, title: clean(document.title, 150), elements, links, text, more, scroll: Math.round(window.scrollY), sections, shortTexts: shortTexts(), ...(diagram ? { diagram } : {}) };
+  }
+
+  // The part of the page to read: its <main>, unless that is empty and the text is elsewhere.
+  function rootOf() {
+    const main = document.querySelector('main');
+    return main && clean(main.innerText, 10) ? main : document.body;
+  }
+
+  // The accessible names of the parts of the page that are not elements to use and say nothing in their text: a box of a
+  // diagram, a picture, an icon with a name. Visible ones only, each name once.
+  function namedParts(root) {
+    const out = [];
+    const all = root && root.querySelectorAll ? [...root.querySelectorAll('[aria-label],img[alt],[title]')].slice(0, 2000) : [];
+    for (const el of all) {
+      // the boxes and arrows of a diagram are read by diagramOf
+      if (el.matches(SELECTOR) || el.hasAttribute('aria-roledescription') || !visible(el)) continue;
+      const name = clean(el.getAttribute('aria-label') || el.getAttribute('alt') || el.getAttribute('title'), 80);
+      if (name && !out.includes(name)) out.push(name);
+      if (out.length >= 40) break;
+    }
+    return out;
+  }
+
+  // A diagram of boxes and arrows built of elements (Vue Flow and React Flow, so n8n's canvas): the boxes by their names
+  // and the arrows between them. Without it a page such as an n8n workflow is a row of names without an order.
+  function diagramOf() {
+    const nodes = [...document.querySelectorAll('[aria-roledescription=node]')].slice(0, 80);
+    if (!nodes.length) return null;
+    const names = new Map();
+    const list = [];
+    nodes.forEach((n, k) => {
+      const named = n.getAttribute('data-node-name') ? n : n.querySelector('[data-node-name]');
+      const name = clean(n.getAttribute('aria-label') || (named && named.getAttribute('data-node-name')) || String(n.innerText || '').split('\n')[0], 80) || `box ${k + 1}`;
+      names.set(n.getAttribute('data-id') || `#${k}`, name);
+      list.push(name);
+    });
+    const arrows = [];
+    for (const e of [...document.querySelectorAll('[aria-roledescription=edge]')].slice(0, 160)) {
+      const m = /from\s+(\S+)\s+to\s+(\S+)/i.exec(e.getAttribute('aria-label') || '');
+      if (!m) continue;
+      const arrow = `${names.get(m[1]) || m[1]} -> ${names.get(m[2]) || m[2]}`;
+      if (!arrows.includes(arrow)) arrows.push(arrow);
+    }
+    return { boxes: list, arrows };
+  }
+
+  // Short texts that stand alone on the page (a state such as "Saved", a message, a badge), each once: the check of a
+  // "done" (webtask-evidence.js) compares them whole, so "Time saved" in a sentence or a column is not "Saved".
+  function shortTexts() {
+    const out = [];
+    const all = [...document.querySelectorAll('span,div,p,small,strong,em,b,label,li,td,button,a,h1,h2,h3,[role=status],[role=alert],[aria-live]')].slice(0, 5000);
+    for (const el of all) {
+      const leaf = !(el.childElementCount > 0) || /^(status|alert)$/.test(el.getAttribute('role') || '');
+      if (!leaf) continue;
+      const t = clean(el.innerText, 60);
+      if (!t || t.length > 40 || out.includes(t) || !visible(el)) continue;
+      out.push(t);
+      if (out.length >= 200) break;
+    }
+    return out;
+  }
+
+  // How far the page is built: a single-page app (n8n) shows an empty frame or a spinner first and builds the page with
+  // its scripts after the load. webtask.js reads again until two looks in a row are the same (untilQuiet below).
+  function quiet() {
+    const root = document.body;
+    // a spinner or loader on view (n8n shows its "node-view-loader" with an "n8n-spinner" until the canvas is there)
+    const LOADER = /(^|[\s_-])(spinner|loader|loading)([\s_-]|$)/i;
+    const spinning = [...(root ? root.getElementsByTagName('*') : [])].slice(0, 6000).some((el) => LOADER.test(el.getAttribute('class') || '') && visible(el));
+    const busy = spinning || Boolean(document.querySelector('[aria-busy=true]') || [...document.querySelectorAll('[role=progressbar]')].some(visible));
+    return {
+      size: root ? root.getElementsByTagName('*').length : 0,
+      text: root ? String(root.innerText || '').replace(/\s+/g, ' ').trim().length : 0,
+      elements: [...document.querySelectorAll(SELECTOR)].filter((el) => !el.disabled && visible(el)).length,
+      busy,
+      ready: document.readyState,
+    };
   }
 
   // centre of element i in the window's coordinates, scrolled into view first; null when it is gone
@@ -525,8 +634,13 @@ function pageScript() {
 
   // the readable text of the whole page, longer than in the snapshot, for read_page
   function read(opts = {}) {
-    const root = document.querySelector('main') || document.body;
-    return clean(textOf(root, opts.strict), 12000);
+    const root = rootOf();
+    let text = textOf(root, opts.strict);
+    if (text.length < 200) {
+      const named = namedParts(root).filter((x) => !text.includes(x));
+      if (named.length) text = `${text}${text ? ' ' : ''}(Named parts: ${named.join('; ')})`;
+    }
+    return clean(text, 12000);
   }
 
   // Section n of the newest look at the page: its heading and the text up to the next heading, cut out of the same
@@ -535,7 +649,7 @@ function pageScript() {
   function section(n, opts = {}) {
     const h = sectionHeads[Number(n) - 1];
     if (!h || h.isConnected === false) return null;
-    const root = document.querySelector('main') || document.body;
+    const root = rootOf();
     const full = textOf(root, opts.strict);
     const titles = sectionHeads.map((x) => String(x.innerText || '').replace(/\s+/g, ' ').trim());
     let at = 0;
@@ -552,10 +666,36 @@ function pageScript() {
     return { title: clean(titles[Number(n) - 1], 80), text: start < 0 ? '' : clean(full.slice(start, end), 6000) };
   }
 
-  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section };
+  window.__starkllm = { snapshot, rect, hit, facts, inField, wrote, linkOf, armClick, clickArrived, clickHere, focusField, choose, scrollPage, read, section, quiet };
 }
 
 // The source to run in the page: defines window.__starkllm once (a navigation removes it again).
 const PAGE_SCRIPT = `(${pageScript.toString()})();`;
 
-module.exports = { PAGE_SCRIPT };
+// Wait until the page has been built: probe() is quiet() of the page script. Done when three looks in a row are the same,
+// nothing says it is busy, and the page has something to read; at the latest after `max` ms (a page that stays empty
+// is read as it is). A page that cannot say (no answer, an error) is read at once: waiting would not help. Measured with n8n 3.5 (8 Dec 2026): at the end of the load its list and its canvas are an empty
+// frame, so the web task read "no text, no elements"; about a second later the whole page is there. A workflow opened from
+// the list (a change of the app's own address, no load) shows only its header for a moment (37 characters, 15 elements,
+// the same in two looks 110 ms apart) before the canvas: so three looks, half a second of quiet, not two.
+async function untilQuiet(probe, { max = 6000, every = 250, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => Date.now() } = {}) {
+  const until = now() + max;
+  let last = null;
+  let looks = 0;
+  let still = 0; // looks in a row that saw the same page
+  for (;;) {
+    let q = null;
+    try { q = await probe(); } catch (e) { q = null; }
+    looks++;
+    if (!q || typeof q !== 'object') return { quiet: false, looks };
+    const filled = Boolean(q && (q.text > 0 || q.elements > 0));
+    const same = Boolean(last && q.size === last.size && q.text === last.text && q.elements === last.elements);
+    still = same ? still + 1 : 0;
+    if (!q.busy && filled && still >= 2 && q.ready !== 'loading') return { quiet: true, looks, ...q };
+    if (now() >= until) return { quiet: false, looks, ...(q || {}) };
+    last = q;
+    await sleep(every);
+  }
+}
+
+module.exports = { PAGE_SCRIPT, untilQuiet };

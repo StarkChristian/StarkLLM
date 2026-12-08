@@ -2242,6 +2242,7 @@
   "Ticked by the page itself and still ticked: {items}.": "Von der Seite selbst angekreuzt und weiterhin angekreuzt: {items}.",
   "Not in the basket, because it is not ticked on the page: {items}.": "Nicht im Warenkorb, weil es auf der Seite nicht angekreuzt ist: {items}.",
   "Sent in this task with your yes: {items}.": "In dieser Aufgabe mit Ihrer Zustimmung gesendet: {items}.",
+  "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "Nicht bestätigt: StarkLLM hat die Seite nach dem letzten Schritt noch einmal gelesen und kein Zeichen gefunden, dass etwas gespeichert oder angelegt wurde (kein Hinweis „gespeichert“, nicht in einer Liste, keine neue Adresse). Bitte prüfen Sie es im Browserfenster.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "Sie haben während dieser Aufgabe selbst im Browserfenster gearbeitet: StarkLLM weiß nicht, ob dort etwas gesendet wurde.",
   "The fields of the page hold:": "In den Feldern der Seite steht:",
   "(filled in by you, not shown here)": "(von Ihnen ausgefüllt, wird hier nicht gezeigt)",
