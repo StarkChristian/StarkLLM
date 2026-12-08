@@ -17,15 +17,15 @@ import pytest
 from app.services import refused_calls
 
 # "What exactly is the number 751,000? Write only the numeric value in Latin digits, with no unit."
-Q_NUMBER = ("عدد ۷۵۱٬۰۰۰ دقیقاً "
-            "چند است؟")
+Q_NUMBER = ("\u0639\u062f\u062f \u06f7\u06f5\u06f1\u066c\u06f0\u06f0\u06f0 \u062f\u0642\u06cc\u0642\u0627\u064b "
+            "\u0686\u0646\u062f \u0627\u0633\u062a\u061f")
 # "This is a simple language question and needs no tool or document. Write 751,000 in Persian words."
-Q_WORDS = ("این یک پرسش زبانی ساده "
-           "است و نیازی به هیچ ابزار "
-           "یا سندی ندارد.")
+Q_WORDS = ("\u0627\u06cc\u0646 \u06cc\u06a9 \u067e\u0631\u0633\u0634 \u0632\u0628\u0627\u0646\u06cc \u0633\u0627\u062f\u0647 "
+           "\u0627\u0633\u062a \u0648 \u0646\u06cc\u0627\u0632\u06cc \u0628\u0647 \u0647\u06cc\u0686 \u0627\u0628\u0632\u0627\u0631 "
+           "\u06cc\u0627 \u0633\u0646\u062f\u06cc \u0646\u062f\u0627\u0631\u062f.")
 # "seven hundred fifty-one thousand"
-WORDS = "هفتصد و پنجاه و یک هزار"
-NO_ANSWER_FA = "این بار نتوانستم"
+WORDS = "\u0647\u0641\u062a\u0635\u062f \u0648 \u067e\u0646\u062c\u0627\u0647 \u0648 \u06cc\u06a9 \u0647\u0632\u0627\u0631"
+NO_ANSWER_FA = "\u0627\u06cc\u0646 \u0628\u0627\u0631 \u0646\u062a\u0648\u0627\u0646\u0633\u062a\u0645"
 
 CALL_MISSING = '```tool_call\n{"name": "fetch_cited_chunk", "arguments": {"filename": "number.txt", "locator": "Page 1"}}\n```'
 CALL_REAL = '```tool_call\n{"name": "fetch_cited_chunk", "arguments": {"filename": "report.pdf", "locator": "Page 1"}}\n```'
@@ -160,6 +160,61 @@ def test_leading_call_holds_only_a_tool_call():
     text = "```python\nprint(1)\n```"
     out = "".join(hold.feed(text[i:i + 2]) for i in range(0, len(text), 2)) + hold.finish()
     assert out == text and hold.held == ""
+
+
+def test_a_normal_answer_streams_chunk_by_chunk():
+    """Only a possible start of a tool call is held: every other chunk goes on at once (no delay for normal answers)"""
+    hold = refused_calls.LeadingCall()
+    for chunk in ["Line 0 of", " the answer.", "NL", "Line 1", " ```tool_call is only text here", "."]:
+        assert hold.feed(chunk.replace("NL", chr(10))) == chunk.replace("NL", chr(10))
+    assert hold.finish() == "" and hold.held == ""
+    # held only while it may still become a call, then given on whole
+    hold = refused_calls.LeadingCall()
+    assert hold.feed("  ") == "" and hold.feed("``") == "" and hold.feed("`js") == "  ```js"
+    assert hold.feed(" x") == " x"
+    hold = refused_calls.LeadingCall()
+    assert hold.feed("<tool") == "" and hold.feed("bar>") == "<toolbar>"
+
+
+@pytest.mark.parametrize("stream", [True])
+def test_a_normal_streamed_answer_is_sent_as_it_comes(env, stream):
+    """end to end: each piece of the model is given out before the next one is read"""
+    ask, seen, replies, history = env
+    from app.api import chat as chat_module
+    from app.services import answer_runs
+    emitted = []
+    real_emit = answer_runs.AnswerRun.emit
+
+    def emit(self, piece, *a, **k):
+        emitted.append(piece)
+        return real_emit(self, piece, *a, **k)
+    pieces = ["Line 0 of the answer.NL", "Line 1 of the answer.NL", "Line 2 of the answer.NL"]
+    pieces = [p.replace("NL", chr(10)) for p in pieces]
+    read = []
+
+    def model(model_name, messages, stream=False, options=None, *a, **k):
+        seen.append(messages)
+
+        def gen():
+            import time
+            for i, p in enumerate(pieces):
+                end = time.monotonic() + 3
+                while len(emitted) < i and time.monotonic() < end:   # the piece before is given out first
+                    time.sleep(0.01)
+                read.append(len(emitted))
+                yield p
+        return gen()
+    import pytest as _pt
+    mp = _pt.MonkeyPatch()
+    try:
+        mp.setattr(answer_runs.AnswerRun, "emit", emit)
+        mp.setattr(chat_module.llm_service, "generate_chat", model)
+        shown, _ = ask("empty", "Tell me a story.", stream=True)
+    finally:
+        mp.undo()
+    assert shown == "".join(pieces).strip()
+    # each piece was given out before the next one was read (a held answer would have waited 3 s and failed here)
+    assert read[1] >= 1 and read[2] >= 2
 
 
 # ---- the answer after Cancel
