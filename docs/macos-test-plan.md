@@ -105,35 +105,21 @@ Off in the main process, with tests that a direct call is refused and that Windo
 
 | Feature | What proves it | Where | State |
 |---|---|---|---|
-| 60 minutes of questions and indexing without growth | mac-endurance.mjs | CI | failing R4: 306 turns, 0 failed, 0 wrong. Index files of the vector store 4 to 124 for 30 deleted workspaces, all other files 153 to 151. Engine memory 344 to 395 MB (second to last third) |
+| 60 minutes of questions and indexing without growth | mac-endurance.mjs | CI and the owner's Mac | proven on an M5 MacBook, 8 Dec 2026, main c352a447 (#449): 1787 turns, 0 failed, 0 wrong. Index files of the vector store 12 to 12 for 178 deleted workspaces, all other files 132 to 132. Engine memory 309.7 to 294.3 MB, data 11.8 to 12.5 MB (second to last third). Before #449 (R4 and the M5 run of 7 Dec) it failed: index files 8 to 860, engine memory 392 to 737 MB |
 
-### Proposal: closing and reopening the vector store (not built)
+### Deleted workspaces in the vector store (fixed by #449)
 
-ChromaDB keeps the index of a deleted workspace in its pool: 2.5 MB of memory and four open files each (100 workspaces
-made and deleted: 315 to 565 MB, 33 to 433 files). The pool ends at 1638 indexes, so this ends at about 4 GB by
-calculation. It is the same on every system; the numbers here are from Linux, ChromaDB 1.5.9, 1 Dec 2026. Questions and
-status polls add nothing to speak of. A letter that is added and deleted adds 0.01 to 0.03 MB once warm (600 letters).
+ChromaDB kept the index of a deleted workspace in its pool (2.5 MB of memory and four open files each), left its folder on
+the disk, and never gave the places of deleted passages to new ones (data_level0.bin 0.3 to 17.7 MB in an hour with one
+passage left). #449 releases the store briefly after deletions (a gate holds calls meanwhile), removes the folders of
+deleted collections (also at start), and rebuilds an index that holds mostly deleted passages without embedding again.
 
-Closing the store as a restore does (`close_vector_stores`) and opening it again, with one collection of 2500 vectors and
-20 of 30 to 49:
+On the owner's M5 MacBook, with the data folder of the failed run (215 index folders, 213 of them of deleted collections,
+110.4 MB): at the start of the app 3 folders were left; after the hour 3 folders, none orphaned, 6.0 MB, the largest
+data_level0.bin 1.6 MB (19.3 MB before); data folder 116.6 to 13.2 MB.
 
-| | Result |
-|---|---|
-| Idle, 5 rounds of 100 deletions | files 420 to 497 before, 16 after. Memory 396 to 455 MB before, 166 to 380 MB after; with glibc's `malloc_trim` 140 to 185 MB, rising by round |
-| Time | close 0.08 to 0.10 s, open 0.01 s, first question 0.05 to 0.06 s |
-| Contents | counts and probes as before; a write that was not yet in the index files is kept |
-| A collection object held over the reopen | fails: `'RustBindingsAPI' object has no attribute 'bindings'` |
-| 4 readers and 1 writer, 20 reopens, no lock | every request during a reopen fails; one request broke off in the middle; no acknowledged write lost, no crash |
-| The same with a lock that waits for running requests and holds new ones | 2136 reads, 570 writes, 0 errors, 0 writes lost, longest pause 0.18 s |
-
-So closing it is not safe by itself, also not "when idle": the background indexer, the folder watcher and the summaries
-use the store without a request, and many places keep a collection object. It is safe with a lock around every use of the
-store. Proposal: one place hands out collections, inside such a lock, and reopens after 50 deletions when nothing runs.
-That touches every user of the store, so it is worth it only if someone deletes hundreds of workspaces in one sitting; a
-restart of the app frees the same memory.
-
-Not measured: Windows and macOS (another allocator: what comes back to the system can differ), a large store, the
-encrypted store of protection at rest (it does not use these collections), other processes on the same store.
+Open: the line "removed N folders" is not in the engine log (the native engine does not set up Python logging for INFO;
+a fix is tracked). Not measured: a large store, the encrypted store of protection at rest.
 
 ## Complete test suites on macOS
 
@@ -146,9 +132,9 @@ encrypted store of protection at rest (it does not use these collections), other
 ## Open reds (1 Dec 2026)
 
 - Privacy: not yet passing; result to be added.
-- Endurance: the index files of deleted workspaces (the proposal above). Once, between turn 63 and 68 in R4 and
-  75 and 79 in run 46542716139, the engine's memory rises by 95 MB without new files; the cause is not known.
-- Deleted workspace: its text in `chroma.sqlite3`.
+- Endurance: passing since #449 (8 Dec). Before it, once between turn 63 and 68 in R4 and 75 and 79 in run
+  46542716139, the engine's memory rose by 95 MB without new files; not seen in the M5 run of 8 Dec.
+- Deleted workspace: its text in `chroma.sqlite3` (not checked again since #449).
 
 ## Cannot be shown on a runner
 
