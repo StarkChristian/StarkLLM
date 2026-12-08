@@ -1,7 +1,7 @@
 ---
 title: Conexiones, herramientas locales y otras aplicaciones
 summary: Conecte StarkLLM con aplicaciones de este PC, añada sus propios servidores de herramientas (MCP) y deje que otros programas usen StarkLLM con una clave.
-keywords: conexiones, aplicaciones, MCP, servidor de herramientas, herramientas, herramientas locales, mcpb, paquete, instalar, Obsidian, Zotero, Blender, otras aplicaciones, API, VS Code, Cursor, clave, integración
+keywords: conexiones, aplicaciones, MCP, servidor de herramientas, herramientas, herramientas locales, mcpb, paquete, instalar, Obsidian, Zotero, Blender, otras aplicaciones, API, VS Code, Cursor, clave, integración, n8n
 ---
 
 StarkLLM puede trabajar junto con otros programas de este PC. Para ello hay tres páginas en **Ajustes** > **Aplicaciones y conexiones**: **Conexiones**, **Herramientas locales** y **Otras aplicaciones**. Las conexiones y los servidores de herramientas requieren la aplicación de escritorio, y se detienen mientras el interruptor de privacidad está en Sin conexión o Confidencial.
@@ -41,3 +41,19 @@ Un servidor de herramientas es un programa independiente: funciona con sus permi
 > **Nota:** Lo que lee un programa sale de StarkLLM. Un asistente en la nube envía a su empresa los fragmentos que lee. Conecte solo programas de confianza.
 
 Para cortar el acceso a un programa, elimine su clave (**Eliminar clave**) o desactive **Permitir otras aplicaciones**.
+
+## Su propio n8n {#n8n}
+
+**Ajustes** > **Aplicaciones y conexiones** > **Herramientas locales** > **Su propio n8n** conecta StarkLLM con su propio n8n a través del acceso MCP de n8n. El asistente trabaja entonces en n8n por usted, sin hacer clic en la página de n8n.
+
+1. En n8n, abra **Settings › MCP access**, actívelo y copie el token de acceso.
+2. En cada flujo de trabajo que el asistente pueda ver, active **Available in MCP** en los ajustes del flujo de trabajo. Los flujos de trabajo nuevos que crea el asistente lo tienen.
+3. En StarkLLM, escriba la dirección de n8n (normalmente http://127.0.0.1:5678) y el token, y haga clic en **Conectar**.
+
+En el chat ya puede pedir al asistente que liste, explique, cree, cambie y pruebe flujos de trabajo. Esto ocurre sin preguntar. Activar un flujo de trabajo y eliminarlo siempre esperan su **Confirmar y ejecutar** en el chat.
+
+- **Copias de seguridad:** antes de cada cambio, eliminación o restauración, StarkLLM guarda el flujo de trabajo como archivo en su carpeta de datos (las últimas 20 versiones de cada flujo de trabajo). Bajo el resultado en el chat, **Restaurar la versión de antes de este cambio** lo devuelve. Un flujo de trabajo eliminado está en el archivo de n8n; n8n puede sacarlo de ahí.
+- **Comprobado:** después de cada cambio, StarkLLM vuelve a leer el flujo de trabajo desde n8n e informa solo de lo que leyó.
+- **Dónde:** solo una dirección en este PC o en su red doméstica, o un host que añada en **Otros hosts** (solo https). El token se guarda en el Administrador de credenciales de Windows.
+
+> **Nota:** n8n es un programa independiente de sus propios creadores. StarkLLM no lo incluye ni lo instala; usted ejecuta su propio n8n.

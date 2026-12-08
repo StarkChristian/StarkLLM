@@ -19,6 +19,7 @@ import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
 import PrivacyPanel from './PrivacyPanel';
 import McpServers from './McpServers';
+import N8nPanel from './N8nPanel';
 import ModelFitBadge from './ModelFitBadge';
 import { fitLabel, recommendationSentence, hardwareSummary } from '../utils/modelFitText';
 import ConnectionsPanel from './ConnectionsPanel';
@@ -1171,6 +1172,7 @@ print(response.choices[0].message.content)`;
                 <strong>{t('Zero-Cloud Guarantee:')}</strong> {t('Tool execution runs 100% on your local machine. No external MCP registry is contacted, and every tool call requires manual user confirmation before running.')}
               </div>
               <McpServers />
+              <N8nPanel />
             </div>
           )}
 

@@ -266,6 +266,8 @@ function initApp() {
     return ports.filter(Boolean);
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
+  // the user's own n8n through its MCP server (docs/connections.md, "n8n"): no clicks in n8n's page
+  require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() });
   // commands of a web task end with StarkLLM; the browser window's lists are written
   app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); });
   registerProtectionHandlers();

@@ -1,7 +1,7 @@
 ---
 title: Verbindungen, lokale Werkzeuge und andere Programme
 summary: Verbinden Sie StarkLLM mit Apps auf diesem PC, fügen Sie eigene Werkzeug-Server (MCP) hinzu und lassen Sie andere Programme StarkLLM mit einem Schlüssel nutzen.
-keywords: Verbindungen, Apps, Programme, MCP, Werkzeug-Server, Werkzeuge, Tools, lokale Werkzeuge, mcpb, Paket, installieren, Obsidian, Zotero, Blender, andere Programme, API, VS Code, Cursor, Schlüssel, Integration
+keywords: Verbindungen, Apps, Programme, MCP, Werkzeug-Server, Werkzeuge, Tools, lokale Werkzeuge, mcpb, Paket, installieren, Obsidian, Zotero, Blender, andere Programme, API, VS Code, Cursor, Schlüssel, Integration, n8n
 ---
 
 StarkLLM kann mit anderen Programmen auf diesem PC zusammenarbeiten. Dafür gibt es unter **Einstellungen** > **Apps und Verbindungen** drei Seiten: **Verbindungen**, **Lokale Werkzeuge** und **Andere Programme**. Verbindungen und Werkzeug-Server brauchen die Desktop-App, und sie sind gestoppt, solange der Datenschutz-Schalter auf Offline oder Vertraulich steht.
@@ -41,3 +41,19 @@ Mit **Einstellungen** > **Apps und Verbindungen** > **Andere Programme** können
 > **Hinweis:** Was ein Programm liest, verlässt StarkLLM. Ein Cloud-Assistent sendet die gelesenen Textstellen an seinen Anbieter. Verbinden Sie nur Programme, denen Sie vertrauen.
 
 Um ein Programm auszusperren, löschen Sie seinen Schlüssel (**Schlüssel löschen**) oder schalten Sie **Andere Programme erlauben** aus.
+
+## Ihr eigenes n8n {#n8n}
+
+**Einstellungen** > **Apps und Verbindungen** > **Lokale Werkzeuge** > **Ihr eigenes n8n** verbindet StarkLLM über den MCP-Zugang von n8n mit Ihrem eigenen n8n. Der Assistent arbeitet dann für Sie in n8n, ohne in der Seite von n8n zu klicken.
+
+1. Öffnen Sie in n8n **Settings › MCP access**, schalten Sie es ein und kopieren Sie das Zugriffstoken.
+2. Schalten Sie in jedem Workflow, den der Assistent sehen darf, in den Workflow-Einstellungen **Available in MCP** ein. Neue Workflows, die der Assistent erstellt, haben es.
+3. Geben Sie in StarkLLM die Adresse von n8n (meist http://127.0.0.1:5678) und das Token ein und klicken Sie auf **Verbinden**.
+
+Im Chat können Sie den Assistenten nun bitten, Workflows aufzulisten, zu erklären, zu erstellen, zu ändern und zu testen. Das geschieht ohne Nachfrage. Einen Workflow einschalten und einen löschen wartet immer auf Ihr **Bestätigen und ausführen** im Chat.
+
+- **Sicherungen:** Vor jeder Änderung, Löschung oder Wiederherstellung speichert StarkLLM den Workflow als Datei in seinem Datenordner (die letzten 20 Fassungen jedes Workflows). Unter dem Ergebnis im Chat stellt **Fassung von vor dieser Änderung wiederherstellen** sie wieder her. Ein gelöschter Workflow liegt im Archiv von n8n; n8n kann ihn von dort zurückholen.
+- **Geprüft:** Nach jeder Änderung liest StarkLLM den Workflow aus n8n zurück und meldet nur, was es zurückgelesen hat.
+- **Wo:** Nur eine Adresse auf diesem PC oder in Ihrem Heimnetz oder ein Host, den Sie unter **Weitere Hosts** hinzufügen (nur https). Das Token liegt in der Windows-Anmeldeinformationsverwaltung.
+
+> **Hinweis:** n8n ist ein eigenständiges Programm seiner eigenen Hersteller. StarkLLM enthält es nicht und installiert es nicht; Sie betreiben Ihr eigenes n8n.

@@ -1,0 +1,260 @@
+// The n8n connection (n8n-core.js; docs/connections.md, "n8n") against a stand-in for n8n's MCP server
+// (testdata/fake-n8n-mcp.js): the address rules, the tools, the backups, and that nothing is reported as saved
+// without the read-back. node --test test/
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const core = require('../n8n-core');
+const client = require('../mcp-client');
+const { createFakeN8n, TOOL_NAMES } = require('../testdata/fake-n8n-mcp');
+
+// ── the address ──
+test('the address: this PC and the home network, a host the user added only with https, never StarkLLM itself', () => {
+  const ok = (text, opts) => core.checkAddress(text, opts);
+  assert.deepStrictEqual(ok(''), { base: 'http://127.0.0.1:5678', endpoint: 'http://127.0.0.1:5678/mcp-server/http', zone: 'this_pc' });
+  assert.strictEqual(ok('http://localhost:5678/').endpoint, 'http://localhost:5678/mcp-server/http');
+  assert.strictEqual(ok('http://127.0.0.1:5678/mcp-server/http').base, 'http://127.0.0.1:5678', 'the MCP address pasted from n8n works too');
+  assert.strictEqual(ok('http://[::1]:5678').zone, 'this_pc');
+  assert.strictEqual(ok('http://192.168.1.20:5678').zone, 'lan');
+  assert.strictEqual(ok('http://10.0.0.5:5678').zone, 'lan');
+  assert.strictEqual(ok('http://n8n.local:5678').zone, 'lan');
+  assert.strictEqual(ok('https://192.168.1.20/n8n').endpoint, 'https://192.168.1.20/n8n/mcp-server/http', 'n8n under a path');
+
+  assert.deepStrictEqual(ok('https://n8n.example.org'), { error: 'not-local' });
+  assert.deepStrictEqual(ok('http://8.8.8.8:5678'), { error: 'not-local' });
+  assert.deepStrictEqual(ok('http://n8n.example.org', { hosts: ['n8n.example.org'] }), { error: 'needs-https' });
+  assert.strictEqual(ok('https://N8N.example.org/', { hosts: ['n8n.example.org'] }).zone, 'added');
+  assert.deepStrictEqual(ok('https://other.example.org', { hosts: ['n8n.example.org'] }), { error: 'not-local' });
+  assert.deepStrictEqual(ok('https://n8n.example.org.evil.com', { hosts: ['n8n.example.org'] }), { error: 'not-local' });
+
+  assert.deepStrictEqual(ok('http://0.0.0.0:5678'), { error: 'binds-all' });
+  assert.deepStrictEqual(ok('http://user:pw@127.0.0.1:5678'), { error: 'invalid' });
+  assert.deepStrictEqual(ok('http://127.0.0.1:5678/?x=1'), { error: 'invalid' });
+  assert.deepStrictEqual(ok('file:///C:/n8n'), { error: 'invalid' });
+  assert.deepStrictEqual(ok('javascript:alert(1)'), { error: 'invalid' });
+  assert.deepStrictEqual(ok('http://127.0.0.1:8000', { ownPorts: [8000, 3000] }), { error: 'own' });
+  assert.deepStrictEqual(ok('http://localhost:3000', { ownPorts: [8000, 3000] }), { error: 'own' });
+  assert.strictEqual(ok('http://127.0.0.1:5678', { ownPorts: [8000] }).zone, 'this_pc');
+});
+
+test('hosts the user adds: names and addresses only, at most ten', () => {
+  assert.deepStrictEqual(core.cleanHosts('N8N.example.org, bad/host  x..y  ok.test.'), ['n8n.example.org', 'ok.test']);
+  assert.deepStrictEqual(core.cleanHosts(['a.org', 'a.org', 'http://b.org', '']), ['a.org']);
+  assert.strictEqual(core.cleanHosts(Array.from({ length: 20 }, (_, k) => `h${k}.org`)).length, 10);
+});
+
+// ── the tools ──
+test('the tools the assistant gets fit the engine (description < 600, schema < 3000) and only what this n8n has', () => {
+  const all = core.toolsFor(TOOL_NAMES.map((name) => ({ name, inputSchema: { type: 'object', $schema: 'x', properties: { a: { type: 'string' } } } })));
+  assert.strictEqual(all.length, core.TOOLS.length);
+  for (const t of all) {
+    assert.ok(t.description.length < 560, `${t.name} description`);
+    assert.ok(JSON.stringify(t.parameters).length < 3000, `${t.name} schema`);
+    assert.ok(!('$schema' in t.parameters), `${t.name}: no $schema`);
+    assert.match(`ext__n8n__${t.name}`, /^ext__[a-z0-9-]{1,40}__[A-Za-z0-9_.-]{1,64}$/);
+  }
+  const confirm = all.filter((t) => t.mode === 'confirm').map((t) => t.name).sort();
+  assert.deepStrictEqual(confirm, ['activate_workflow', 'delete_workflow'], 'only activate and delete ask');
+  // an older n8n with the first MCP tools only
+  const old = core.toolsFor(['search_workflows', 'get_workflow_details', 'execute_workflow'].map((name) => ({ name }))).map((t) => t.name);
+  assert.deepStrictEqual(old, ['list_workflows', 'get_workflow', 'list_backups']);
+});
+
+test('n8n\'s answers: errors in every shape are errors', () => {
+  assert.deepStrictEqual(core.parseResult({ content: [{ type: 'text', text: 'x is archived' }], isError: true }), { error: 'x is archived' });
+  assert.match(core.parseResult({ structuredContent: { error: 'Failed to parse', hint: 'read' } }).error, /Failed to parse read/);
+  assert.match(core.parseResult({ structuredContent: { success: false, error: 'no trigger' } }).error, /no trigger/);
+  assert.deepStrictEqual(core.parseResult({ content: [{ type: 'text', text: '{"a":1}' }] }), { data: { a: 1 } });
+  assert.deepStrictEqual(core.parseResult({ structuredContent: { workflowId: 'w1', error: '' } }), { data: { workflowId: 'w1', error: '' } });
+});
+
+// ── with the stand-in server ──
+async function setup(t, opts = {}) {
+  const fake = createFakeN8n(opts);
+  const base = await fake.listen();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-n8n-'));
+  const conn = new client.HttpConnection({ url: `${base}/mcp-server/http`, headers: { Authorization: `Bearer ${opts.useToken || fake.token}` } });
+  t.after(async () => { await fake.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  const backups = core.createBackups({ dir, keep: opts.keep || core.KEEP });
+  return { fake, base, dir, conn, backups };
+}
+const connector = (s) => core.createConnector({ conn: s.conn, backups: s.backups, base: s.base, sleep: async () => {}, pollTries: 5 });
+const lastCall = (fake, name) => [...fake.calls].reverse().find((c) => c.name === name);
+
+test('a wrong token is refused by n8n and never shows up in the error', async (t) => {
+  const s = await setup(t, { useToken: 'wrong-token' });
+  await assert.rejects(client.connect(s.conn), (e) => /HTTP 401/.test(e.message) && !/wrong-token|test-token/.test(e.message));
+});
+
+test('connect, list, create: created means read back from n8n', async (t) => {
+  const s = await setup(t);
+  const r = await client.connect(s.conn);
+  assert.strictEqual(r.server.name, 'n8n MCP Server');
+  assert.ok(s.fake.auth.every((a) => a === 'Bearer test-token-abc'), 'the token goes in the header only');
+  const c = connector(s);
+  assert.match((await c.run('list_workflows', {})).text, /No workflows found/);
+
+  const made = await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Daily news' });
+  assert.strictEqual(made.verified, true);
+  assert.match(made.text, /^Created and read back from n8n: workflow "Daily news" \(id wf0001\), 2 nodes, switched off/);
+  assert.match(made.text, new RegExp(`Open it: ${s.base}/workflow/wf0001`));
+  assert.ok(s.fake.calls.findIndex((x) => x.name === 'validate_workflow') < s.fake.calls.findIndex((x) => x.name === 'create_workflow_from_code'), 'validated first');
+  assert.ok(s.fake.calls.findIndex((x) => x.name === 'get_workflow_details') > s.fake.calls.findIndex((x) => x.name === 'create_workflow_from_code'), 'read back after');
+
+  const list = await c.run('list_workflows', {});
+  assert.match(list.text, /Daily news \(id wf0001\) — off/);
+  const one = await c.run('get_workflow', { workflowId: 'wf0001' });
+  assert.match(one.text, /Nodes \(2\):\n- Start \[manualTrigger\]\n- Hello \[set\]/);
+  assert.match(one.text, /Start → Hello/);
+});
+
+test('create: invalid code creates nothing; a "created" without a read-back is NOT reported as saved', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  const bad = await c.run('create_workflow', { code: 'INVALID nodes: A' });
+  assert.strictEqual(bad.verified, false);
+  assert.match(bad.text, /^Error: n8n found problems in the code, nothing was created/);
+  assert.ok(!s.fake.calls.some((x) => x.name === 'create_workflow_from_code'));
+
+  s.fake.faults.createLies = true; // n8n answers "created" but saved nothing
+  const lie = await c.run('create_workflow', { code: 'nodes: A, B' });
+  assert.strictEqual(lie.verified, false);
+  assert.match(lie.text, /NOT verified as saved/);
+  assert.doesNotMatch(lie.text, /^Created/);
+});
+
+test('edit: backup first, then the change, then the read-back; restore puts it back', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello' });
+  const before = JSON.parse(JSON.stringify(s.fake.workflows.get('wf0001').wf));
+
+  const ed = await c.run('update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Hello', newName: 'Greeting' }, { type: 'addNode', node: { name: 'Wait', type: 'n8n-nodes-base.wait', typeVersion: 1, parameters: {} } }] });
+  assert.strictEqual(ed.verified, true);
+  assert.match(ed.text, /^Changed and read back from n8n: workflow "My workflow" \(id wf0001\), now 3 nodes\.\nAdded: Greeting, Wait\nRemoved: Hello/);
+  assert.match(ed.backupId, /^wf0001\/[0-9TZ-]+-edit$/);
+  // the backup is the workflow JSON of before, in the data folder
+  const saved = JSON.parse(fs.readFileSync(path.join(s.dir, `${ed.backupId}.json`), 'utf8'));
+  assert.strictEqual(saved.versionId, before.versionId);
+  assert.deepStrictEqual(saved.workflow.nodes.map((n) => n.name), ['Start', 'Hello']);
+  assert.deepStrictEqual(saved.workflow.connections, before.connections);
+
+  const back = await c.run('restore_backup', { backupId: ed.backupId });
+  assert.strictEqual(back.verified, true, back.text);
+  assert.match(back.text, /^Restored and read back from n8n/);
+  assert.deepStrictEqual(s.fake.workflows.get('wf0001').wf.nodes.map((n) => n.name), ['Start', 'Hello']);
+  assert.match(back.backupId, /-restore$/, 'the version before the restore is kept too');
+  assert.match((await c.run('list_backups', {})).text, /before restore[\s\S]*before edit/);
+});
+
+test('edit: an answer of n8n without the change in the read-back is NOT verified; a failed edit saves nothing', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello' });
+  s.fake.faults.updateLies = true;
+  const lie = await c.run('update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Hello', newName: 'X' }] });
+  assert.strictEqual(lie.verified, false);
+  assert.match(lie.text, /^NOT verified/);
+  s.fake.faults.updateLies = false;
+  const fail = await c.run('update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Nope', newName: 'X' }] });
+  assert.strictEqual(fail.verified, false);
+  assert.match(fail.text, /^Error: n8n did not change the workflow \(nothing was saved\): Node "Nope" not found/);
+  s.fake.faults.readBackFails = true;
+  const blind = await c.run('get_workflow', { workflowId: 'wf0001' });
+  assert.match(blind.text, /^Error: internal error/);
+});
+
+test('test run and manual run: read back until they ended; a manual run never runs the live version', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello' });
+  const tr = await c.run('test_workflow', { workflowId: 'wf0001' });
+  assert.strictEqual(tr.verified, true);
+  assert.match(tr.text, /^Test run \(with test data\) of workflow wf0001: execution 1 ended: success \(read back from n8n\)/);
+  assert.deepStrictEqual(lastCall(s.fake, 'test_workflow').args.pinData, { Start: [{ json: {} }] });
+
+  const run = await c.run('run_workflow', { workflowId: 'wf0001', executionMode: 'production' });
+  assert.match(run.text, /^Manual run of workflow wf0001: execution 2 ended: success/);
+  assert.strictEqual(lastCall(s.fake, 'execute_workflow').args.executionMode, 'manual');
+
+  // a workflow that calls a web service: n8n needs sample data first, nothing runs
+  s.fake.workflows.get('wf0001').wf.nodes.push({ name: 'Fetch', type: 'n8n-nodes-base.httpRequest', parameters: {} });
+  const n = s.fake.calls.length;
+  const need = await c.run('test_workflow', { workflowId: 'wf0001' });
+  assert.strictEqual(need.needsInput, true);
+  assert.match(need.text, /needs sample data for: Fetch/);
+  assert.ok(!s.fake.calls.slice(n).some((x) => x.name === 'test_workflow'));
+});
+
+test('activate and deactivate are read back; a refused activation is reported as not on', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello' });
+  s.fake.faults.publishFails = true;
+  const no = await c.run('activate_workflow', { workflowId: 'wf0001' });
+  assert.strictEqual(no.verified, false);
+  assert.match(no.text, /no trigger node/);
+  s.fake.faults.publishFails = false;
+  const on = await c.run('activate_workflow', { workflowId: 'wf0001' });
+  assert.strictEqual(on.verified, true);
+  assert.match(on.text, /^Switched on and read back from n8n/);
+  const off = await c.run('deactivate_workflow', { workflowId: 'wf0001' });
+  assert.match(off.text, /^Switched off and read back from n8n/);
+});
+
+test('delete: backup first, archived in n8n, and restore says how to bring it back', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'Old flow' });
+  const del = await c.run('delete_workflow', { workflowId: 'wf0001' });
+  assert.strictEqual(del.verified, true);
+  assert.match(del.text, /^Deleted and read back from n8n: workflow "Old flow" \(id wf0001\) is in n8n's archive/);
+  assert.ok(fs.existsSync(path.join(s.dir, `${del.backupId}.json`)));
+  assert.strictEqual(s.fake.workflows.get('wf0001').wf.isArchived, true);
+  const again = await c.run('restore_backup', { backupId: del.backupId });
+  assert.strictEqual(again.verified, false);
+  assert.match(again.text, /unarchive "Old flow", or import the backup file/);
+  assert.match((await c.run('delete_workflow', { workflowId: 'wf0001' })).text, /already deleted/);
+});
+
+test('bad ids never reach n8n; backups: the last N of each workflow are kept', async (t) => {
+  const s = await setup(t, { keep: 3 });
+  await client.connect(s.conn);
+  const c = connector(s);
+  const n = s.fake.calls.length;
+  for (const id of ['../../x', '', 'a b', 'x'.repeat(80)]) assert.match((await c.run('get_workflow', { workflowId: id })).text, /^Error: workflowId/);
+  assert.match((await c.run('restore_backup', { backupId: '../../etc/passwd' })).text, /^Error: no backup/);
+  assert.strictEqual(s.fake.calls.length, n);
+
+  let clock = Date.UTC(2026, 11, 8, 9, 0, 0);
+  const b = core.createBackups({ dir: s.dir, keep: 3, now: () => new Date(clock += 1000) });
+  for (let k = 0; k < 5; k++) b.save({ id: 'wfA', name: 'A', versionId: `v${k}`, nodes: [], connections: {} }, 'edit');
+  b.save({ id: 'wfB', name: 'B', versionId: 'b', nodes: [], connections: {} }, 'delete');
+  const left = b.list('wfA');
+  assert.strictEqual(left.length, 3);
+  assert.deepStrictEqual(left.map((x) => b.read(x.id).versionId), ['v4', 'v3', 'v2']);
+  assert.strictEqual(b.list('wfB').length, 1);
+  // two in the same millisecond do not overwrite each other
+  const same = core.createBackups({ dir: s.dir, keep: 3, now: () => new Date(Date.UTC(2030, 0, 1)) });
+  const x1 = same.save({ id: 'wfC', nodes: [], connections: {} }, 'edit');
+  const x2 = same.save({ id: 'wfC', nodes: [], connections: {} }, 'edit');
+  assert.notStrictEqual(x1.id, x2.id);
+  assert.strictEqual(same.list('wfC')[0].id, x2.id, 'the newer first');
+});
+
+test('text of n8n is data: control characters and prompt markers are cleaned in the result', async (t) => {
+  const s = await setup(t);
+  await client.connect(s.conn);
+  const c = connector(s);
+  await c.run('create_workflow', { code: 'nodes: Start, Hello', name: 'evil\u0007```name═══' });
+  const r = await c.run('list_workflows', {});
+  assert.doesNotMatch(r.text, /\u0007|```|═/);
+});

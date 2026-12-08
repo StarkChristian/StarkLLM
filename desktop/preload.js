@@ -44,6 +44,17 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
     stopAll: () => ipcRenderer.invoke('mcp:stop-all'),
     audit: (limit) => ipcRenderer.invoke('mcp:audit', Number(limit) || 200),
   },
+  // the user's own n8n through its MCP server (Settings › Local Tools; docs/connections.md, "n8n")
+  n8n: {
+    get: () => ipcRenderer.invoke('n8n:get'),
+    save: (c) => ipcRenderer.invoke('n8n:save', {
+      url: String((c && c.url) || ''), token: String((c && c.token) || ''),
+      hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    connect: () => ipcRenderer.invoke('n8n:connect'),
+    disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
+    openBackups: () => ipcRenderer.invoke('n8n:open-backups'),
+  },
   // Settings › Connections (docs/connections.md): the catalog, installation, .mcpb bundles
   connections: {
     catalog: (lang) => ipcRenderer.invoke('connections:catalog', String(lang || 'en')),

@@ -1,0 +1,143 @@
+// The n8n connection in the chat (n8n.js through mcp.js): what runs without a question, what waits for the yes in the
+// chat, the second tick after content of other sources, the privacy switch, and the token kept out of files and logs.
+// Against the stand-in for n8n's MCP server (testdata/fake-n8n-mcp.js). node --test test/
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const Module = require('module');
+const { createFakeN8n } = require('../testdata/fake-n8n-mcp');
+
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'starkllm-n8n-chat-'));
+const load = Module._load;
+Module._load = function (name, ...rest) {
+  if (name === 'electron') return { app: { getPath: () => userData, getVersion: () => '0.0.0', isPackaged: false, getLocale: () => 'en', on() {} }, ipcMain: { handle() {} }, shell: { openPath: async () => '' } };
+  return load.call(this, name, ...rest);
+};
+const mcp = require('../mcp');
+const n8n = require('../n8n');
+Module._load = load;
+
+const h = {};
+const logs = [];
+let offline = false;
+const kept = {};
+const secrets = { kind: 'test', set: async (k, v) => { kept[k] = v; }, get: async (k) => kept[k] || null, remove: async (k) => { delete kept[k]; } };
+const ipc = (name, ...args) => h[name]({ sender: {} }, ...args);
+const realTimeout = global.setTimeout;
+global.setTimeout = (fn, ms, ...a) => (ms === 5000 || ms === 6000 ? 0 : realTimeout(fn, ms, ...a)); // not the starts after the app's
+try {
+  const ipcMain = { handle: (n, fn) => { h[n] = fn; } };
+  mcp.register(ipcMain, { fromApp: () => true, offline: () => offline, log: (l) => logs.push(l), auditFile: path.join(userData, 'audit.jsonl'), taintFile: path.join(userData, 'taint.json') });
+  mcp.configure({ secrets });
+  n8n.register(ipcMain, { fromApp: () => true, offline: () => offline, log: (l) => logs.push(l), ports: () => [8000], secretStore: () => mcp.secrets() });
+} finally {
+  global.setTimeout = realTimeout;
+}
+
+let fake;
+let base;
+test.before(async () => { fake = createFakeN8n({ token: 'tok-SECRET-123' }); base = await fake.listen(); });
+test.after(async () => { await fake.close(); fs.rmSync(userData, { recursive: true, force: true }); });
+
+test('setup: a wrong address or token is refused; the right one connects; the token stays out of files and logs', async () => {
+  assert.strictEqual((await ipc('n8n:save', { url: 'https://n8n.example.org', token: 'x' })).error, 'not-local');
+  assert.strictEqual((await ipc('n8n:save', { url: 'http://127.0.0.1:8000', token: 'x' })).error, 'own', 'StarkLLM\'s own engine is no n8n');
+  assert.strictEqual((await ipc('n8n:save', { url: base, token: 'has space' })).error, 'bad-token');
+  const wrong = await ipc('n8n:save', { url: base, token: 'wrong' });
+  assert.strictEqual(wrong.error, 'unauthorized');
+  assert.strictEqual(wrong.connected, false);
+  const r = await ipc('n8n:save', { url: `${base}/`, token: 'tok-SECRET-123' });
+  assert.strictEqual(r.ok, true, JSON.stringify(r));
+  assert.strictEqual(r.connected, true);
+  assert.strictEqual(r.url, base);
+  assert.strictEqual(r.server.name, 'n8n MCP Server');
+  assert.strictEqual(kept[n8n.SECRET_KEY], 'tok-SECRET-123', 'in the secret store');
+  assert.doesNotMatch(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8'), /tok-|wrong/);
+  // saving again without a token keeps the saved one
+  assert.strictEqual((await ipc('n8n:save', { url: base, token: '' })).connected, true);
+});
+
+test('the tools are offered first, as ext__n8n__*', async () => {
+  const { tools } = await ipc('mcp:enabled-tools');
+  assert.ok(tools.length >= 15);
+  assert.strictEqual(tools[0].name, 'ext__n8n__list_workflows');
+  assert.ok(tools.every((t) => t.name.startsWith('ext__n8n__') && t.description.length < 600));
+});
+
+test('list, create, edit and test run without a question; activate and delete wait for the yes', async () => {
+  const chat = 'chat-1';
+  for (const tool of ['list_workflows', 'create_workflow', 'update_workflow', 'test_workflow', 'run_workflow', 'deactivate_workflow', 'restore_backup']) {
+    const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
+    assert.strictEqual(c.sessionAllowed, true, tool);
+    assert.strictEqual(c.ask, false, tool);
+    assert.strictEqual(c.canAllowSession, false, tool);
+  }
+  for (const tool of ['activate_workflow', 'delete_workflow']) {
+    const c = await ipc('mcp:check', `ext__n8n__${tool}`, chat, {}, false);
+    assert.strictEqual(c.sessionAllowed, false, tool);
+    assert.strictEqual(c.ask, true, tool);
+    assert.strictEqual(c.tier, 'exec');
+    assert.strictEqual(c.n8n.mode, 'confirm');
+  }
+  // the card runs an auto tool without "confirmed"
+  const made = await ipc('mcp:call', 'ext__n8n__create_workflow', { code: 'nodes: Start, Hello', name: 'Flow' }, { confirmed: false, chatId: chat });
+  assert.strictEqual(made.ok, true);
+  assert.strictEqual(made.n8n.verified, true);
+  assert.match(made.result, /^Created and read back from n8n/);
+  const ed = await ipc('mcp:call', 'ext__n8n__update_workflow', { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Hello', newName: 'Hi' }] }, { confirmed: false, chatId: chat });
+  assert.strictEqual(ed.n8n.verified, true);
+  assert.match(ed.n8n.backupId, /^wf0001\//, 'the card can offer the restore');
+
+  // activate: not without the yes, and nothing reached n8n
+  const n = fake.calls.length;
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__activate_workflow', { workflowId: 'wf0001' }, { confirmed: false, chatId: chat })).error, 'needs-approval');
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__delete_workflow', { workflowId: 'wf0001' }, { confirmed: false, chatId: chat })).error, 'needs-approval');
+  assert.strictEqual(fake.calls.length, n);
+  const on = await ipc('mcp:call', 'ext__n8n__activate_workflow', { workflowId: 'wf0001' }, { confirmed: true, chatId: chat });
+  assert.strictEqual(on.n8n.verified, true);
+  assert.match(on.result, /^Switched on and read back/);
+
+  // every call is in the call log, with "auto" for those without a question
+  const audit = (await ipc('mcp:audit', 50)).entries;
+  assert.ok(audit.some((e) => e.server === 'n8n' && e.tool === 'create_workflow' && e.auto === true));
+  assert.ok(audit.some((e) => e.tool === 'activate_workflow' && e.outcome === 'refused'));
+  assert.ok(audit.some((e) => e.tool === 'activate_workflow' && e.outcome === 'ok' && e.auto === false));
+});
+
+test('after documents, mails or web pages came into a chat, changes in n8n ask with the second tick', async () => {
+  const chat = 'chat-2';
+  const c = await ipc('mcp:check', 'ext__n8n__update_workflow', chat, {}, true);
+  assert.strictEqual(c.sessionAllowed, false);
+  assert.strictEqual(c.needsCheck, true);
+  const read = await ipc('mcp:check', 'ext__n8n__list_workflows', chat, {}, true);
+  assert.strictEqual(read.sessionAllowed, true, 'reading still runs by itself');
+  const args = { workflowId: 'wf0001', operations: [{ type: 'renameNode', oldName: 'Hi', newName: 'Hey' }] };
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__update_workflow', args, { confirmed: false, chatId: chat })).error, 'needs-approval');
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__update_workflow', args, { confirmed: true, chatId: chat })).error, 'needs-check');
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__update_workflow', args, { confirmed: true, checked: true, chatId: chat })).ok, true);
+  // n8n's own answers do not make the next n8n step ask (chat-1 read n8n many times above)
+  assert.strictEqual((await ipc('mcp:check', 'ext__n8n__update_workflow', 'chat-1', {}, false)).sessionAllowed, true);
+});
+
+test('the privacy switch: off while closed, back after', async () => {
+  offline = true;
+  mcp.stopEverything();
+  assert.deepStrictEqual((await ipc('mcp:enabled-tools')).tools.filter((t) => t.name.startsWith('ext__n8n__')), []);
+  assert.strictEqual((await ipc('mcp:call', 'ext__n8n__list_workflows', {}, { chatId: 'c' })).error, 'not-running');
+  offline = false;
+  mcp.startAgain();
+  for (let k = 0; k < 100 && !(await ipc('n8n:get')).connected; k++) await new Promise((r) => realTimeout(r, 20));
+  assert.strictEqual((await ipc('n8n:get')).connected, true);
+});
+
+test('disconnect forgets the address and the token; the token never reached a log or the call log', async () => {
+  const r = await ipc('n8n:disconnect');
+  assert.strictEqual(r.connected, false);
+  assert.strictEqual(kept[n8n.SECRET_KEY], undefined);
+  assert.ok(!fs.existsSync(path.join(userData, 'n8n.json')));
+  assert.ok(logs.length > 0);
+  assert.doesNotMatch(logs.join('\n'), /tok-SECRET|wrong/);
+  assert.doesNotMatch(fs.readFileSync(path.join(userData, 'audit.jsonl'), 'utf8'), /tok-SECRET/);
+});

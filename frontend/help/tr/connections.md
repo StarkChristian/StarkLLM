@@ -1,7 +1,7 @@
 ---
 title: Bağlantılar, yerel araçlar ve diğer uygulamalar
 summary: StarkLLM'i bu bilgisayardaki uygulamalara bağlayın, kendi araç sunucularınızı (MCP) ekleyin ve diğer programların StarkLLM'i bir anahtarla kullanmasına izin verin.
-keywords: bağlantılar, uygulamalar, MCP, araç sunucusu, araçlar, yerel araçlar, mcpb, paket, yükle, kur, Obsidian, Zotero, Blender, diğer uygulamalar, API, VS Code, Cursor, anahtar, entegrasyon
+keywords: bağlantılar, uygulamalar, MCP, araç sunucusu, araçlar, yerel araçlar, mcpb, paket, yükle, kur, Obsidian, Zotero, Blender, diğer uygulamalar, API, VS Code, Cursor, anahtar, entegrasyon, n8n
 ---
 
 StarkLLM bu bilgisayardaki diğer programlarla birlikte çalışabilir. Bunun için **Ayarlar** > **Uygulamalar ve bağlantılar** altında üç sayfa vardır: **Bağlantılar**, **Yerel Araçlar** ve **Diğer uygulamalar**. Bağlantılar ve araç sunucuları masaüstü uygulamasını gerektirir ve gizlilik anahtarı Çevrimdışı veya Gizli konumdayken durdurulur.
@@ -41,3 +41,19 @@ Araç sunucusu kendi başına bir programdır: sizin yetkilerinizle çalışır 
 > **Not:** Bir programın okuduğu her şey StarkLLM'in dışına çıkar. Bir bulut asistanı okuduğu bölümleri kendi şirketine gönderir. Yalnızca güvendiğiniz programları bağlayın.
 
 Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) veya **Diğer uygulamalara izin ver** seçeneğini kapatın.
+
+## Kendi n8n'iniz {#n8n}
+
+**Ayarlar** > **Uygulamalar ve bağlantılar** > **Yerel Araçlar** > **Kendi n8n'iniz**, StarkLLM'i n8n'in MCP erişimi üzerinden kendi n8n'inize bağlar. Asistan böylece n8n'in sayfasında tıklamadan sizin için n8n'de çalışır.
+
+1. n8n'de **Settings › MCP access** bölümünü açın, etkinleştirin ve erişim belirtecini kopyalayın.
+2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır.
+3. StarkLLM'de n8n'in adresini (genellikle http://127.0.0.1:5678) ve belirteci girin, ardından **Bağlan**'a tıklayın.
+
+Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, oluşturmasını, değiştirmesini ve test etmesini isteyebilirsiniz. Bu, sorulmadan yapılır. Bir iş akışını açmak ve silmek her zaman sohbetteki **Onayla ve çalıştır** onayınızı bekler.
+
+- **Yedekler:** StarkLLM her değişiklik, silme veya geri yüklemeden önce iş akışını veri klasörüne bir dosya olarak kaydeder (her iş akışının son 20 sürümü). Sohbetteki sonucun altında **Bu değişiklikten önceki sürümü geri yükle** onu geri getirir. Silinen bir iş akışı n8n'in arşivindedir; n8n onu oradan geri alabilir.
+- **Doğrulanmış:** StarkLLM her değişiklikten sonra iş akışını n8n'den geri okur ve yalnızca geri okuduğunu bildirir.
+- **Nerede:** Yalnızca bu bilgisayarda veya ev ağınızda bir adres ya da **Diğer ana bilgisayarlar** altında eklediğiniz bir ana bilgisayar (yalnızca https). Belirteç Windows Kimlik Bilgileri Yöneticisi'nde saklanır.
+
+> **Not:** n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız.

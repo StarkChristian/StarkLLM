@@ -1,7 +1,7 @@
 ---
 title: Connections, local tools and other apps
 summary: Connect StarkLLM to apps on this PC, add your own tool servers (MCP), and let other programs use StarkLLM with a key.
-keywords: connections, apps, MCP, tool server, tools, local tools, mcpb, bundle, install, Obsidian, Zotero, Blender, other apps, API, VS Code, Cursor, key, integration
+keywords: connections, apps, MCP, tool server, tools, local tools, mcpb, bundle, install, Obsidian, Zotero, Blender, other apps, API, VS Code, Cursor, key, integration, n8n
 ---
 
 StarkLLM can work together with other programs on this PC. There are three pages for this under **Settings** > **Apps and connections**: **Connections**, **Local Tools** and **Other apps**. Connections and tool servers need the desktop app, and they are stopped while the privacy switch is on Offline or Confidential.
@@ -41,3 +41,19 @@ A tool server is a program of its own: it runs with your rights and may use the 
 > **Note:** What a program reads leaves StarkLLM. A cloud assistant sends the passages it reads to its company. Connect only programs you trust.
 
 To cut off a program, delete its key (**Delete key**) or turn **Allow other apps** off.
+
+## Your own n8n {#n8n}
+
+**Settings** > **Apps and connections** > **Local Tools** > **Your own n8n** connects StarkLLM to your own n8n through n8n's MCP access. The assistant then works in n8n for you, without clicking in n8n's page.
+
+1. In n8n, open **Settings › MCP access**, turn it on and copy the access token.
+2. In each workflow the assistant may see, turn on **Available in MCP** in the workflow settings. New workflows the assistant creates have it.
+3. In StarkLLM, enter the address of n8n (usually http://127.0.0.1:5678) and the token, and click **Connect**.
+
+In the chat you can now ask the assistant to list, explain, create, change and test workflows. This runs without a question. Switching a workflow on and deleting one always wait for your **Confirm and run** in the chat.
+
+- **Backups:** before every change, deletion or restore, StarkLLM saves the workflow as a file in its data folder (the last 20 versions of each workflow). Under the result in the chat, **Restore the version before this change** puts it back. A deleted workflow is in n8n's archive; n8n can take it out of there.
+- **Checked:** after every change, StarkLLM reads the workflow back from n8n and reports only what it read back.
+- **Where:** only an address on this PC or in your home network, or a host you add under **Other hosts** (https only). The token is kept in Windows Credential Manager.
+
+> **Note:** n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.
