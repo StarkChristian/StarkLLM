@@ -3,7 +3,8 @@ name: Checks
 # The checks every change goes through (docs/CHANGES.md). Fast, no language model needed:
 #   frontend  every UI language is complete and consistent, the UI tests pass and the UI builds
 #   accessibility  WCAG 2.1 AA with axe-core, keyboard and zoom
-#   languages the repository holds only English and German text (docs/RULES.md, R2)
+#   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
+#             every feature in every UI language (scripts/check-help.py)
 # The backend tests run in backend-tests.yml (online and without any network), which starts for every change that
 # backend tests read (backend/, frontend/src, docs/, ...). frontend and accessibility are skipped when a pull request
 # changes nothing they read; on main and when started by hand they always run.
@@ -111,3 +112,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Only English and German in the repository
         run: python3 scripts/check-languages.py
+      - name: Every feature and settings page has a help article in every UI language
+        run: python3 scripts/check-help.py

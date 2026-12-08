@@ -1,0 +1,55 @@
+---
+title: Documenti
+summary: Aggiunga lettere, scansioni, foto e registrazioni a un'area di lavoro, le gestisca e registri una riunione su questo PC.
+keywords: documenti, caricare, aggiungere file, lettera, scansione, foto, PDF, Word, registrazione, audio, riunione, trascrizione, reindicizzare, stato del documento, eliminare, pagina web, YouTube, nota
+---
+
+I documenti sono le lettere, le scansioni, le foto e i file che StarkLLM legge per Lei. Ogni documento appartiene a un'area di lavoro. StarkLLM lo legge su questo PC e poi può rispondere a domande su di esso.
+
+## Aggiungere un documento {#add}
+
+Può aggiungere file in diversi modi:
+
+- Nella **Dashboard**, prema **Aggiungi una lettera o un documento**.
+- Nella chat, prema **+** e poi **Aggiungi un file**.
+- Trascini i file in un punto qualsiasi della finestra di StarkLLM.
+- In **Gestisci documenti**, prema **Carica file**.
+
+I file vengono aggiunti all'area di lavoro aperta.
+
+StarkLLM legge PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, file di testo, Markdown, CSV, HTML, JSON, XML e log, e immagini (PNG, JPEG, WebP, TIFF). Un file può essere grande fino a 100 MB.
+
+Le registrazioni come MP3, M4A, WAV, OGG, FLAC, MP4, MOV o WebM vengono trascritte su questo PC, con gli orari. Una registrazione può essere grande fino a 500 MB e durare fino a quattro ore.
+
+Mentre un file viene letto, può continuare a chattare.
+
+## Gestire i Suoi documenti {#manage}
+
+Nella chat, apra la sezione **Documenti** nella barra laterale e prema **Gestisci documenti**. La finestra **Documenti dell'area di lavoro** elenca tutti i documenti di quest'area di lavoro.
+
+- Scriva in **Cerca documenti per nome...** oppure usi le schede (**File**, **Web**, **YouTube**, **GitHub**, **Note**) per trovare un documento.
+- Ogni documento mostra il suo stato, per esempio **Indicizzato** (pronto), **Non riuscito** o **Mancante**.
+- Selezioni un documento per vederne i dettagli e il testo letto da StarkLLM.
+
+Per il documento selezionato può:
+
+- **Apri**: visualizzarlo pagina per pagina, cercare al suo interno o premere **Scarica il file originale**.
+- **Stato del documento**: vedere che cosa StarkLLM ha potuto leggere e che cosa potrebbe mancare.
+- **Reindicizza**: leggere di nuovo il file e aggiornare la ricerca.
+- **Elimina**: lo prema, poi prema **Confermare l'eliminazione?** per rimuovere il documento.
+
+Può anche aggiungere **+ URL web**, **+ Video YouTube**, **+ Repository GitHub** e **+ Nuova nota**. I primi tre richiedono Internet, quindi funzionano solo quando l'interruttore della privacy è su **Connesso**.
+
+## Registrare una riunione {#meeting}
+
+1. In **Gestisci documenti**, prema **Registra una riunione**.
+2. Scelga l'**Area di lavoro per il documento**.
+3. Nell'app desktop su Windows può spuntare **Registra anche l'audio di questo PC (una chiamata online su questo PC)**.
+4. Avvisi tutti che sta registrando, poi spunti **Confermo che tutti i partecipanti a questa riunione hanno acconsentito alla registrazione.**
+5. Prema **Avvia registrazione**. Usi **Pausa** e **Continua** secondo necessità, poi **Interrompi e trascrivi**.
+
+La registrazione viene salvata ogni 15 secondi. Se è stata interrotta, la volta successiva la finestra propone **Trascrivi**. La riunione trascritta compare poi come documento nell'area di lavoro.
+
+Selezioni la riunione in **Gestisci documenti** e prema **Riassumi la riunione** per ottenere **Decisioni**, **Punti aperti** e **Attività**. Controlli ogni attività e prema **Aggiungi all'elenco** per inserirla nell'elenco delle scadenze della posta in arrivo, oppure **Salta**. **Elimina l'audio, mantieni il testo** rimuove la registrazione ma conserva il testo.
+
+> **Nota:** Tutto resta su questo PC: la registrazione, il testo e il riassunto.

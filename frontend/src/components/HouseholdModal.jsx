@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Users, Loader, UserPlus, LogOut, Trash2, Check, History, Lock } from 'lucide-react';
 import styles from './KnowledgeBase.module.css';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import { isolate } from '../utils/bidi';
 import { UI_LOCALE } from '../utils/locale';
 import DialogBox from './DialogBox';
@@ -95,6 +96,7 @@ export default function HouseholdModal({ isOpen, onClose, token, onChanged }) {
       <DialogBox className={styles.modalContent} style={{ maxWidth: '560px', maxHeight: '85vh', overflowY: 'auto' }}
                  onClose={onClose} labelledBy="dlg-household-title">
         <button className={styles.closeBtn} onClick={onClose} aria-label={t('Close')}><X size={20} /></button>
+        <HelpButton topic="workspaces#shared" label={t('Shared workspaces')} className={`help-btn ${styles.helpCorner}`} />
         <h3 id="dlg-household-title" className={styles.modalTitle} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Users size={20} className={styles.iconAccent} /> {t('Shared workspaces')}
         </h3>

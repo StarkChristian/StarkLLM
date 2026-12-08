@@ -1,0 +1,43 @@
+---
+title: Modelos de IA
+summary: Elija, descargue y elimine modelos de IA en el Centro de modelos, vea cuáles caben en este PC y ajuste cómo se generan las respuestas.
+keywords: modelo, modelos, modelo de IA, centro de modelos, descargar modelo, instalar, eliminar modelo, cambiar de modelo, ollama, nube, clave de API, temperatura, tarjeta gráfica, GPU, memoria, recomendado
+---
+
+StarkLLM responde con un modelo de IA que funciona en este PC. En el primer inicio, la aplicación de escritorio elige un modelo adecuado para su equipo, y el panel explica esa elección una vez. Puede cambiar de modelo en cualquier momento.
+
+## El Centro de modelos {#hub}
+
+Abra el Centro de modelos con el botón **Modelo de IA**, cerca de la parte inferior de la barra lateral (muestra el modelo en uso), o pulse `Ctrl+K` y elija **Centro de modelos y selector**.
+
+Arriba, el centro muestra **Este PC** (memoria, tarjeta gráfica, espacio libre en disco) y qué modelo recomienda StarkLLM para él, y por qué. También puede indicar un modelo **Para preguntas sobre imágenes**.
+
+El centro tiene dos pestañas:
+
+- **Modelos recomendados**: modelos que puede descargar. Fíltrelos por categoría (por ejemplo **Programación**, **Imágenes** o **Compactos**). Cada tarjeta muestra el tamaño de descarga y si cabe en este PC: **Cabe bien**, **Justo (más lento)** o **No cabe**, con el motivo en una línea. Los mejores llevan **Recomendado para este PC**.
+- **Modelos locales instalados**: los modelos que ya están en este PC. El que está en uso aparece marcado como **Activo**.
+
+Para descargar un modelo, elija **Instalar modelo** en su tarjeta. Una barra muestra el progreso y, al cabo de unos segundos, el tiempo restante. También puede escribir el nombre de cualquier modelo de Ollama en el cuadro de arriba y elegir **Descargar modelo**.
+
+Para cambiar de modelo, elija **Seleccionar como activo** (primera pestaña) o **Usar este modelo** (segunda pestaña). Para liberar espacio en disco, elija **Eliminar** en un modelo instalado y confírmelo.
+
+En la aplicación de escritorio, los modelos instalados también muestran si son adecuados para las tareas web.
+
+> **Nota:** Para descargar hace falta que el interruptor de privacidad esté en **Conectado**. Los modelos que ya están en este PC funcionan en todos los modos. Solo el administrador de este StarkLLM puede instalar o eliminar modelos; las demás cuentas eligen entre los instalados.
+
+## Ajustes del modelo {#settings}
+
+Abra **Ajustes** > **IA y respuestas** > **Ajustes del modelo**.
+
+En **Proveedor de inferencia de IA**, elija:
+
+- **Ollama local**: el modelo funciona en este PC. Elíjalo en **Modelo local de Ollama**; la lista muestra si cada modelo cabe bien en este PC.
+- **API personalizada / en la nube**: un servicio en línea u otro programa que hable el mismo lenguaje. Escriba la **URL base**, la **Clave de API** y el **ID del modelo**, o parta de uno de los **Preajustes rápidos**. Si la dirección no está en este PC, StarkLLM le advierte de que sus preguntas y los fragmentos de documentos encontrados para ellas se envían a ese servicio, y la conversación lo indica mientras esté activo. Los servicios en línea no funcionan mientras el [interruptor de privacidad](help:privacy#levels) está en Sin conexión o Confidencial.
+
+Debajo puede afinar las respuestas:
+
+- **Temperatura**: los valores altos dan respuestas más creativas; los bajos, más previsibles.
+- **Top P**: controla lo variada que es la elección de palabras.
+- **Tokens máx.**: la respuesta más larga permitida. Déjelo vacío para usar el límite del propio modelo.
+
+Elija **Guardar ajustes** para conservar los cambios, o **Restablecer valores predeterminados** para volver a los valores estándar.

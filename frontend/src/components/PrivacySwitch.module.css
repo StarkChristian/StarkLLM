@@ -46,3 +46,10 @@
 
 /* Arabic and Persian: the switch stands at the leading edge of the top bar, the right (Topol, 2.8) */
 :global([dir="rtl"]) .bar { justify-content: flex-start; }
+/* the "?" of the page on screen, before the switch (2.8.1) */
+.help {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 32px; height: 32px; margin-inline-end: 10px; border-radius: 999px;
+  border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-secondary); cursor: pointer;
+}
+.help:hover { color: var(--text-primary); background: var(--bg-hover); }
