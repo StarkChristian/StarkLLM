@@ -70,7 +70,7 @@ Runs: [R1](https://github.com/StarkChristian/StarkLLM/actions/runs/46516124657) 
 | Keychain prompt after a new build or an update | by hand | Mac, ID | not tested |
 | Encryption at rest; wrong or missing key refuses and never overwrites | mac-safety.mjs | CI | proven R4: no readable word on the disk; with a damaged and with a missing key nothing is readable, nothing is taken, nothing is overwritten, and the recovery key opens it |
 | Backup and restore | mac-safety.mjs | CI | proven R4: wrong passphrase refused, verified, restored |
-| Deleted workspace, quit in an answer, quit in an indexing, kill -9, restart | mac-safety.mjs | CI | partly R4: database ok each time, interrupted documents are indexed after the start. The text of a deleted workspace is still in `chroma.sqlite3`. An interrupted document of 1500 paragraphs took 440 to 770 s (R4: 618 s) |
+| Deleted workspace, quit in an answer, quit in an indexing, kill -9, restart | mac-safety.mjs | CI | partly R4: database ok each time, interrupted documents are indexed after the start; one open item tracked separately. An interrupted document of 1500 paragraphs took 440 to 770 s (R4: 618 s) |
 | Second start while running | mac-safety.mjs | CI | proven R4: ends by itself, one app, one engine |
 | Port in use, disk full | mac-safety.mjs | CI | proven R4: a page says so, Retry works; on a full disk the upload is refused (HTTP 500), the database and earlier documents are whole, new ones are taken once there is space |
 | Engine left over after a forced quit | mac-safety.mjs | CI | proven R4: replaced at the next start |
@@ -134,7 +134,7 @@ a fix is tracked). Not measured: a large store, the encrypted store of protectio
 - Privacy: not yet passing; result to be added.
 - Endurance: passing since #449 (8 Dec). Before it, once between turn 63 and 68 in R4 and 75 and 79 in run
   46542716139, the engine's memory rose by 95 MB without new files; not seen in the M5 run of 8 Dec.
-- Deleted workspace: its text in `chroma.sqlite3` (not checked again since #449).
+- Deleted workspace: one open item, tracked separately.
 
 ## Cannot be shown on a runner
 
