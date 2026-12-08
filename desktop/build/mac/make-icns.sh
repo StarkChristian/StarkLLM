@@ -1,23 +1,21 @@
 #!/bin/bash
 # Makes assets/icon.icns (the Mac app icon) on a Mac, from the same source as the Windows icon.ico: the gold mark of
-# frontend/public/logo-gold.svg, as scripts/gold_icon.py prepares it (tighter square canvas; a bolder drawing for
-# the smallest size). Quick Look renders both at 1024 px, sips scales them down, iconutil packs every size up to
-# 512@2x: 16 px from the bolder drawing (Windows uses it for 16-24 px), 32 px and up from the mark itself.
+# frontend/public/logo-gold.svg as scripts/gold_icon.py prepares it (tighter square canvas; a bolder drawing for the
+# smallest size), each size rendered on a clear ground by headless Chrome, as the Windows icon was
+# (scripts/render_icon.sh), then packed by iconutil: every size up to 512@2x (1024 px); 16 px from the bolder
+# drawing (Windows uses it for 16-24 px), 32 px and up from the mark itself.
 #   bash build/mac/make-icns.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+root=$(cd .. && pwd)
 tmp=$(mktemp -d)
-python3 ../scripts/gold_icon.py svg "$tmp" >/dev/null
-for f in gold-icon gold-icon-small; do
-  qlmanage -t -s 1024 -o "$tmp" "$tmp/$f.svg" >/dev/null
-  [ "$(sips -g pixelWidth "$tmp/$f.svg.png" | awk '/pixelWidth/ {print $2}')" = 1024 ] || { echo "$f did not render at 1024 px" >&2; exit 1; }
-done
+python3 "$root/scripts/gold_icon.py" svg "$tmp" >/dev/null
 set_dir="$tmp/StarkLLM.iconset"
 mkdir -p "$set_dir"
-px() { if [ "$1" -lt 32 ]; then echo "$tmp/gold-icon-small.svg.png"; else echo "$tmp/gold-icon.svg.png"; fi; }
+draw() { local svg="$tmp/gold-icon.svg"; [ "$2" -lt 32 ] && svg="$tmp/gold-icon-small.svg"; bash "$root/scripts/render_icon.sh" "$svg" "$set_dir/$1" "$2" 1 clear; }
 for s in 16 32 128 256 512; do
-  sips -z $s $s "$(px $s)" --out "$set_dir/icon_${s}x${s}.png" >/dev/null
-  sips -z $((s * 2)) $((s * 2)) "$(px $((s * 2)))" --out "$set_dir/icon_${s}x${s}@2x.png" >/dev/null
+  draw "icon_${s}x${s}.png" $s
+  draw "icon_${s}x${s}@2x.png" $((s * 2))
 done
 iconutil -c icns "$set_dir" -o assets/icon.icns
 ls -l assets/icon.icns
