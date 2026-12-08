@@ -19,71 +19,75 @@ struct HomeView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                        Text("home_subtitle").foregroundStyle(Brand.quiet)
-                    }
-                    Label {
-                        VStack(alignment: .leading) {
-                            Text(verbatim: pc.pc.pcName)
-                            Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                Group {
+                    Section {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(greeting).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+                            Text("home_subtitle").foregroundStyle(Brand.quiet)
                         }
-                    } icon: {
-                        Brand.lucyIcon(reachable: pc.hello != nil)
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(verbatim: pc.pc.pcName)
+                                Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                            }
+                        } icon: {
+                            Brand.lucyIcon(reachable: pc.hello != nil)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
-                    .accessibilityElement(children: .combine)
-                }
-                WaitingSection(pc: pc) { path.append($0) }
-                if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Section { PhotographLetter(pc: pc) }
-                }
-                if let deadlines = pc.deadlines {
-                    Section(quiet: "nav_deadlines") {
-                        let next = openDeadlines(deadlines).prefix(3)
-                        if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
-                        ForEach(next) { d in
-                            Button(action: onDeadlines) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    DeadlineWhen(deadline: d)
-                                    Text(verbatim: L.line(d.shownTitle)).font(.footnote)
+                    WaitingSection(pc: pc) { path.append($0) }
+                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                        Section { PhotographLetter(pc: pc) }
+                    }
+                    if let deadlines = pc.deadlines {
+                        Section(quiet: "nav_deadlines") {
+                            let next = openDeadlines(deadlines).prefix(3)
+                            if next.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
+                            ForEach(next) { d in
+                                Button(action: onDeadlines) {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        DeadlineWhen(deadline: d)
+                                        Text(verbatim: L.line(d.shownTitle)).font(.footnote)
+                                    }
+                                    .foregroundStyle(Color.primary)
                                 }
-                                .foregroundStyle(Color.primary)
+                            }
+                        }
+                    }
+                    NewDocumentsSection(pc: pc)
+                    if pc.recent.isEmpty, pc.workspace != nil {
+                        Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
+                    }
+                    if !pc.recent.isEmpty {
+                        Section(quiet: "recent") {
+                            ForEach(pc.recent) { r in
+                                row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
+                                    image: "bubble.left") { path.append(pc.open(r.chat, in: r.workspace)) }
+                            }
+                        }
+                    }
+                    if let workspaces = pc.workspaces {
+                        Section(quiet: "workspaces") {
+                            if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
+                            ForEach(workspaces) { ws in
+                                NavigationLink(value: ws) { Label(ws.name, systemImage: "folder") }
                             }
                         }
                     }
                 }
-                NewDocumentsSection(pc: pc)
-                if pc.recent.isEmpty, pc.workspace != nil {
-                    Section { Suggestions(ask: ask).listRowSeparator(.hidden) }
-                }
-                if !pc.recent.isEmpty {
-                    Section(quiet: "recent") {
-                        ForEach(pc.recent) { r in
-                            row(r.chat.title.isEmpty ? String(localized: "new_chat") : r.chat.title, detail: r.workspace.name,
-                                image: "bubble.left") { path.append(pc.open(r.chat, in: r.workspace)) }
-                        }
-                    }
-                }
-                if let workspaces = pc.workspaces {
-                    Section(quiet: "workspaces") {
-                        if workspaces.isEmpty { Text("no_workspaces").foregroundStyle(Brand.quiet) }
-                        ForEach(workspaces) { ws in
-                            NavigationLink(value: ws) { Label(ws.name, systemImage: "folder") }
-                        }
-                    }
-                }
+                .themedRows()
             }
             .labelStyle(RowLabelStyle())
+            .themedScreen()
             .refreshable { await pc.refresh() }
             .navigationTitle(Text("nav_home"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { AskOptions(pc: pc, withWorkspace: height == .compact) }
             .safeAreaInset(edge: .bottom) { askBar }
             .navigationDestination(for: Workspace.self) { ws in
-                ChatsView(pc: pc, workspace: ws) { path.append($0) }
+                ChatsView(pc: pc, workspace: ws) { path.append($0) }.themedScreen()
             }
-            .navigationDestination(for: ChatModel.self) { ChatView(model: $0, pc: pc) }
+            .navigationDestination(for: ChatModel.self) { ChatView(model: $0, pc: pc).themedScreen() }
         }
         .task { if pc.workspaces == nil { await pc.refresh() } }
     }
@@ -151,23 +155,26 @@ struct ChatsView: View {
 
     var body: some View {
         List {
-            Section(quiet: "chats") {
-                if let chats = pc.chats[workspace.id] {
-                    if chats.isEmpty { Text("no_chats").foregroundStyle(Brand.quiet) }
-                    ForEach(chats) { chat in
-                        Button { open(pc.open(chat, in: workspace)) } label: {
-                            Label { Text(verbatim: title(chat)).foregroundStyle(Color.primary) } icon: { Image(systemName: "bubble.left") }
-                        }
-                        .swipeActions {
-                            if pc.canSend {
-                                Button("delete_chat", systemImage: "trash") { toDelete = chat }.tint(.red)
+            Group {
+                Section(quiet: "chats") {
+                    if let chats = pc.chats[workspace.id] {
+                        if chats.isEmpty { Text("no_chats").foregroundStyle(Brand.quiet) }
+                        ForEach(chats) { chat in
+                            Button { open(pc.open(chat, in: workspace)) } label: {
+                                Label { Text(verbatim: title(chat)).foregroundStyle(Color.primary) } icon: { Image(systemName: "bubble.left") }
+                            }
+                            .swipeActions {
+                                if pc.canSend {
+                                    Button("delete_chat", systemImage: "trash") { toDelete = chat }.tint(.red)
+                                }
                             }
                         }
+                    } else if pc.busy {
+                        Text("loading").foregroundStyle(Brand.quiet)
                     }
-                } else if pc.busy {
-                    Text("loading").foregroundStyle(Brand.quiet)
                 }
             }
+            .themedRows()
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadChats(workspace) }

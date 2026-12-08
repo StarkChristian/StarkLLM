@@ -66,7 +66,10 @@ translated). Arabic and Persian script is allowed only in this catalog (`scripts
 ## Brand
 
 Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
-`Theme.swift`). The mark in the app is the desktop's: gold (`frontend/public/logo-gold.svg`) in dark mode, violet with a
+`Theme.swift`). The app's look is a theme of the PC (`AppTheme.swift`, as the Android app's
+`ui/Themes.kt`): Doodle Night by default on every device (dark, teal, the doodle drawing behind the content), kept
+under `theme` in the app's settings. Its text colours are checked for 4.5:1 on the background, under the accent's glow
+and on the cards (`ThemeTests`). The mark in the app is the desktop's: gold (`frontend/public/logo-gold.svg`) in dark mode, violet with a
 dark edge (`frontend/public/logo-f-on-light.svg`) in light mode (`Logo` in the asset catalog). The app icon (1024 px, no
 alpha channel; Xcode makes every other size from it) is made with the Android icons by `scripts/gold_mobile_icons.sh`
 in the repository root, from `frontend/public/logo-gold.svg`, the source of the Windows and Mac icons.

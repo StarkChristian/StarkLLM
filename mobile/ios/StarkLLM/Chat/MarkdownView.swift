@@ -34,7 +34,7 @@ struct MarkdownView: View {
             Self.inline(text, laid)
         case .item(let marker, let text, let depth):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(verbatim: marker).foregroundStyle(Brand.violet).accessibilityHidden(marker == "\u{2022}")
+                Text(verbatim: marker).foregroundStyle(.tint).accessibilityHidden(marker == "\u{2022}")
                 // an item that reads the other way than its list: its text keeps its own direction beside the marker
                 Self.inline(text, laid)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,7 +47,7 @@ struct MarkdownView: View {
             ScrollView(.horizontal) {
                 Text(verbatim: AnswerLayout.isolatedCode(text)).font(.callout.monospaced()).padding(10)
             }
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
+            .background(.themeCard, in: .rect(cornerRadius: 8))
             .environment(\.layoutDirection, .leftToRight)
         case .quote(let text):
             HStack(spacing: 10) {
