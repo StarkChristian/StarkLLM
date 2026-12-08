@@ -25,7 +25,7 @@ final class ShareViewController: UIViewController {
         #endif
         let model = ShareModel(pcName: name, service: service, lockIsOn: AppGroup.lockIsOn()) { await box.file() }
         self.model = model
-        let host = UIHostingController(rootView: ShareView(model: model) { [weak self] in self?.close() }.tint(Brand.violet))
+        let host = UIHostingController(rootView: ShareView(model: model) { [weak self] in self?.close() }.themed(.doodleNight))
         addChild(host)
         host.view.frame = view.bounds
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
