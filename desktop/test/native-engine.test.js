@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, startNative } = require('../native-engine');
+const { START_MARKER, lastRun, blockedFile, packageName, packageUrl, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, startNative, sitePackages, missingParts, waitForPackage, missingModule } = require('../native-engine');
 const { createGuard } = require('../netguard');
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'native-engine-'));
@@ -425,4 +425,111 @@ test('an installed app without its engine files takes none from elsewhere; with 
   const src = fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
   assert.match(src, /packaged: app\.isPackaged,/);
   for (const d of [base, own]) fs.rmSync(d, { recursive: true, force: true });
+});
+
+// The update test 2.7.2 -> 2.8.0 (Windows, 8 Dec 2026): the first start after the update ended with "No module named
+// 'sqlalchemy'" and Retry worked. The engine is started only when its package is complete, and once more by itself
+// when it still ends at once for a missing module.
+function partialPackage(platform = 'win32') {
+  const dir = tmp();
+  fs.mkdirSync(path.dirname(pythonPath(dir, platform)), { recursive: true });
+  fs.writeFileSync(pythonPath(dir, platform), 'exe');
+  fs.writeFileSync(path.join(dir, 'engine.json'), '{"version":"2.8.1"}');
+  if (platform === 'darwin') fs.mkdirSync(path.join(dir, 'runtime', 'lib', 'python3.11'), { recursive: true });
+  return dir;
+}
+
+function addCore(dir, platform = 'win32', skip = []) {
+  for (const p of ['sqlalchemy', 'alembic', 'fastapi', 'starlette', 'pydantic', 'pydantic_core', 'uvicorn']) {
+    if (!skip.includes(p)) fs.mkdirSync(path.join(sitePackages(dir, platform), p), { recursive: true });
+  }
+  fs.mkdirSync(path.join(dir, 'backend', 'app'), { recursive: true });
+  for (const f of ['backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini']) fs.writeFileSync(path.join(dir, ...f.split('/')), '');
+}
+
+test('an engine package without its Python packages is not complete, even with engine.json and python.exe', () => {
+  for (const platform of ['win32', 'darwin']) {
+    const dir = partialPackage(platform);
+    const sp = platform === 'darwin' ? 'runtime/lib/python3.11/site-packages' : 'runtime/Lib/site-packages';
+    assert.ok(missingParts(dir, platform).includes(`${sp}/sqlalchemy`), platform);
+    addCore(dir, platform, ['sqlalchemy']);
+    assert.deepStrictEqual(missingParts(dir, platform), [`${sp}/sqlalchemy`], platform);
+    addCore(dir, platform);
+    assert.deepStrictEqual(missingParts(dir, platform), [], platform);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the package names its own parts (engine-files.json); paths cannot leave the package', () => {
+  const dir = partialPackage();
+  const list = { required: ['runtime/Lib/site-packages/sqlalchemy', 'runtime/Lib/site-packages/zstandard', 'ui/index.html', '../../outside'] };
+  fs.writeFileSync(path.join(dir, 'engine-files.json'), '\uFEFF' + JSON.stringify(list));
+  assert.deepStrictEqual(missingParts(dir, 'win32'), ['runtime/Lib/site-packages/sqlalchemy', 'runtime/Lib/site-packages/zstandard', 'ui/index.html']);
+  fs.mkdirSync(path.join(dir, 'runtime', 'Lib', 'site-packages', 'sqlalchemy'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'runtime', 'Lib', 'site-packages', 'zstandard'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'ui'));
+  fs.writeFileSync(path.join(dir, 'ui', 'index.html'), '');
+  assert.deepStrictEqual(missingParts(dir, 'win32'), [], 'only the listed parts count; the core list is not used then');
+  fs.writeFileSync(path.join(dir, 'engine-files.json'), '{broken');
+  assert.ok(missingParts(dir, 'win32').includes('runtime/Lib/site-packages/alembic'), 'a broken list: the core list');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('the start waits while the installer still copies engine files, and not at all for a complete package', async () => {
+  const dir = partialPackage();
+  let clock = 0;
+  const waits = [];
+  let sleeps = 0;
+  const done = await waitForPackage(dir, {
+    platform: 'win32', now: () => clock, onWait: (m) => waits.push(m.length),
+    sleep: async (ms) => { clock += ms; sleeps++; if (sleeps === 2) addCore(dir, 'win32', ['uvicorn']); if (sleeps === 4) addCore(dir); }
+  });
+  assert.deepStrictEqual(done, { ok: true, missing: [] });
+  assert.strictEqual(sleeps, 4);
+  assert.deepStrictEqual(waits, [10], 'the start screen is told once');
+  let slept = 0;
+  assert.deepStrictEqual(await waitForPackage(dir, { platform: 'win32', sleep: async () => { slept++; }, onWait: () => assert.fail('complete') }), { ok: true, missing: [] });
+  assert.strictEqual(slept, 0, 'a complete package starts at once');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('the wait ends when no file arrives for a minute, and after five minutes at most', async () => {
+  const dir = partialPackage();
+  let clock = 0;
+  const still = await waitForPackage(dir, { platform: 'win32', now: () => clock, sleep: async (ms) => { clock += ms; } });
+  assert.strictEqual(still.ok, false);
+  assert.ok(still.missing.includes('runtime/Lib/site-packages/sqlalchemy'));
+  assert.ok(clock >= 60000 && clock < 70000, `gave up after ${clock} ms`);
+  // files keep arriving, one every few seconds, but never all of them
+  const parts = Array.from({ length: 400 }, (_, i) => `runtime/Lib/site-packages/p${i}`);
+  fs.writeFileSync(path.join(dir, 'engine-files.json'), JSON.stringify({ required: parts }));
+  clock = 0;
+  let n = 0;
+  const slow = await waitForPackage(dir, { platform: 'win32', now: () => clock, sleep: async (ms) => { clock += ms; fs.mkdirSync(path.join(dir, 'runtime', 'Lib', 'site-packages', `p${n++}`), { recursive: true }); } });
+  assert.strictEqual(slow.ok, false);
+  assert.ok(clock >= 300000 && clock < 310000, `gave up after ${clock} ms`);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a module the engine did not find is read from its log', () => {
+  const lines = [
+    'Traceback (most recent call last):',
+    '  File "C:\\Users\\x\\AppData\\Local\\Programs\\StarkLLM\\resources\\engine-native\\backend\\serve_native.py", line 184, in main',
+    '  File "C:\\Users\\x\\AppData\\Local\\Programs\\StarkLLM\\resources\\engine-native\\backend\\app\\db\\session.py", line 1, in <module>',
+    "ModuleNotFoundError: No module named 'sqlalchemy'"
+  ];
+  assert.strictEqual(missingModule(lines), 'sqlalchemy');
+  assert.strictEqual(missingModule(["ModuleNotFoundError: No module named 'sqlalchemy.cyextension'"]), 'sqlalchemy.cyextension');
+  assert.strictEqual(missingModule(['ImportError: DLL load failed while importing _ext: An Application Control policy has blocked this file.']), null);
+  assert.strictEqual(missingModule([]), null);
+});
+
+test('the desktop app waits for a complete package before Python starts, and starts once more after a missing module', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
+  const start = src.slice(src.indexOf('async function startNativeEngine('), src.indexOf('// Going back to the previous engine'));
+  const wait = start.indexOf('native.waitForPackage(dir');
+  assert.ok(wait > start.indexOf('native.ensurePackage(') && wait < start.indexOf('native.startNative('), 'checked before the first start');
+  assert.match(start, /for \(let attempt = 1; ; attempt\+\+\)/);
+  assert.match(start, /if \(attempt > 1 \|\| exited === null \|\| otherKey > 1\) break;/, 'one more start at most, only for an engine that ended');
+  assert.match(start, /native\.blockedFile\(lines\) \? null : native\.missingModule\(lines\)/, 'a blocked file is not started again');
 });

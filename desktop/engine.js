@@ -619,6 +619,8 @@ async function ensureOllama(status, progress, warnings) {
 // The first start after an install or update is slow: Python compiles the backend (pycache) and Windows checks every
 // program file once. On a busy PC that took more than 3 minutes (2.2.0 test), so it gets 10.
 const NATIVE_ANSWER_MS = Number(process.env.STARKLLM_ENGINE_ANSWER_MS) || 600000;
+// the pause before the second start of an engine that did not find a Python module
+const NATIVE_RETRY_PAUSE_MS = 3000;
 async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, guard = getShared() }) {
   // before Ollama and its models are looked for or downloaded
   if (native.unsupportedMac()) {
@@ -682,10 +684,15 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     pycache: path.join(native.engineBase(), 'pycache')
   });
   const logFile = path.join(app.getPath('userData'), 'engine-native.log');
-  // the working directory is the folder that holds data\ (paths.data), the same folder the Docker engine mounts
-  const child = native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile });
+  // The first start after an update: the update's installer may still be copying the engine files (2.7.2 -> 2.8.0 test:
+  // "No module named 'sqlalchemy'", Retry worked). Python starts only when the package is complete; if it does not
+  // become complete, the engine is started anyway and its own error says what is missing.
+  const ready = await native.waitForPackage(dir, { log, onWait: () => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...') });
+  if (!ready.ok) log('starting the engine anyway');
+  const readLog = () => {
+    try { return native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { return []; } // no log yet
+  };
   let exited = null;
-  child.on('exit', (code) => { exited = code; });
   // what answers as this very engine but certainly has another key is not it: told at once (a second look, so a program
   // that is just ending does not count)
   let otherKey = 0;
@@ -695,21 +702,40 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     otherKey = (await trust.reason(apiUrl())) ? otherKey + 1 : 0;
     return false;
   };
-  const slow = setTimeout(() => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...'), 30000);
   let timedOut = false;
-  if (!(await waitFor(async () => exited !== null || (await answers()) || otherKey > 1, NATIVE_ANSWER_MS))) {
-    timedOut = exited === null;
-    native.stopNative();
+  let current = null;
+  // At most two starts: an engine that ends at once because a Python module is missing is started once more, after the
+  // package is complete (a safety net for files that arrived late), before the user sees an error.
+  for (let attempt = 1; ; attempt++) {
+    exited = null;
+    otherKey = 0;
+    timedOut = false;
+    // the working directory is the folder that holds data\ (paths.data), the same folder the Docker engine mounts
+    const child = native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile });
+    current = child;
+    child.on('exit', (code) => { if (current === child) exited = code; });
+    const slow = setTimeout(() => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...'), 30000);
+    if (!(await waitFor(async () => exited !== null || (await answers()) || otherKey > 1, NATIVE_ANSWER_MS))) {
+      timedOut = exited === null;
+      native.stopNative();
+    }
+    clearTimeout(slow);
+    if (attempt > 1 || exited === null || otherKey > 1) break;
+    const lines = readLog();
+    const lost = native.blockedFile(lines) ? null : native.missingModule(lines);
+    if (!lost) break;
+    log(`the engine ended at once: Python module ${lost} not found; starting it once more when the engine files are complete`);
+    status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...');
+    await native.waitForPackage(dir, { log });
+    await sleep(NATIVE_RETRY_PAUSE_MS);
   }
-  clearTimeout(slow);
   if (otherKey > 1) {
     native.stopNative();
     log(`what answers at port ${port} has another key`);
     return { ok: false, native: true, stage: 'engine', detail: notOurs(port) };
   }
   if (exited !== null || !(await answers())) {
-    let lines = [];
-    try { lines = native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { /* no log yet */ }
+    const lines = readLog();
     const blocked = native.blockedFile(lines);
     let detail;
     if (blocked && IS_MAC) {
