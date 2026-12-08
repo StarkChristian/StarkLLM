@@ -37,17 +37,17 @@ test('a source label in two parts: the file name and the place', async () => {
 });
 
 test('Persian answer: label, file name and place are three isolates, the file name in its own direction', () => {
-  const html = chip({ label: 'اسناد', sources: [{ file: 'rc2-test-anbar.txt', place: 'بخش ۱' }], lang: 'fa', dir: 'rtl' });
+  const html = chip({ label: '\u0627\u0633\u0646\u0627\u062f', sources: [{ file: 'rc2-test-anbar.txt', place: '\u0628\u062e\u0634 \u06f1' }], lang: 'fa', dir: 'rtl' });
   assert.equal(html,
     '<span lang="fa" dir="rtl">'
-    + '<bdi dir="rtl">اسناد:</bdi> '
+    + '<bdi dir="rtl">\u0627\u0633\u0646\u0627\u062f:</bdi> '
     + '<bdi dir="auto">rc2-test-anbar.txt</bdi> · '
-    + '<bdi dir="rtl">بخش ۱</bdi>'
+    + '<bdi dir="rtl">\u0628\u062e\u0634 \u06f1</bdi>'
     + '</span>');
   // the rc3 fault: one isolate around file and place, which took the direction of the Latin file name
   assert.ok(!/<bdi[^>]*>[^<]*rc2-test-anbar\.txt[^<]*·/.test(html));
   // logical order (right to left on screen in an rtl chip): label, file, place
-  const label = html.indexOf('اسناد'); const file = html.indexOf('rc2-test-anbar'); const place = html.indexOf('بخش');
+  const label = html.indexOf('\u0627\u0633\u0646\u0627\u062f'); const file = html.indexOf('rc2-test-anbar'); const place = html.indexOf('\u0628\u062e\u0634');
   assert.ok(label < file && file < place);
 });
 
@@ -69,9 +69,9 @@ test('the chat area builds the chip from the parts, in the direction of the answ
 // a stand-in for the font: every character is 1 wide
 const chars = (s) => [...s].length;
 const TITLES = [
-  'قیمت دلار امروز چیست و فردا چه خواهد شد؟', // قیمت دلار امروز چیست و فردا چه خواهد شد؟
-  'پایتخت فرانسه کجاست و چند نفر جمعیت دارد؟', // پایتخت فرانسه کجاست و چند نفر جمعیت دارد؟
-  'این نامه چه می‌شود اگر دیر برسد', // این نامه چه می‌شود اگر دیر برسد (a word with a zero-width non-joiner)
+  '\u0642\u06cc\u0645\u062a \u062f\u0644\u0627\u0631 \u0627\u0645\u0631\u0648\u0632 \u0686\u06cc\u0633\u062a \u0648 \u0641\u0631\u062f\u0627 \u0686\u0647 \u062e\u0648\u0627\u0647\u062f \u0634\u062f\u061f',
+  '\u067e\u0627\u06cc\u062a\u062e\u062a \u0641\u0631\u0627\u0646\u0633\u0647 \u06a9\u062c\u0627\u0633\u062a \u0648 \u0686\u0646\u062f \u0646\u0641\u0631 \u062c\u0645\u0639\u06cc\u062a \u062f\u0627\u0631\u062f\u061f',
+  '\u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u0686\u0647 \u0645\u06cc\u200c\u0634\u0648\u062f \u0627\u06af\u0631 \u062f\u06cc\u0631 \u0628\u0631\u0633\u062f', // (a word with a zero-width non-joiner)
   'Please compare the rent in the contract with the rent…',
   'Berlin, Paris and Rome',
 ];
@@ -88,12 +88,12 @@ test('a chat title too long for its row ends after a whole word, never inside on
       const body = shown.slice(0, -1);
       const n = body.split(' ').length;
       // the words shown are the first n words of the title (the last one perhaps without a comma after it)
-      assert.equal(words.slice(0, n).join(' ').replace(/[\s,.;:\-،؛]+$/, ''), body, `${title} @${width}`);
+      assert.equal(words.slice(0, n).join(' ').replace(/[\s,.;:\-\u060c\u061b]+$/, ''), body, `${title} @${width}`);
     }
   }
-  assert.equal(fitWords(TITLES[0], 20, chars), 'قیمت دلار امروز…');
+  assert.equal(fitWords(TITLES[0], 20, chars), '\u0642\u06cc\u0645\u062a \u062f\u0644\u0627\u0631 \u0627\u0645\u0631\u0648\u0632…');
   assert.equal(fitWords('Berlin, Paris and Rome', 9, chars), 'Berlin…', 'no comma before the ellipsis');
-  assert.ok(!fitWords(TITLES[2], 17, chars).startsWith('این نامه چه می…'), 'the half-spaced word stays whole');
+  assert.ok(!fitWords(TITLES[2], 17, chars).startsWith('\u0627\u06cc\u0646 \u0646\u0627\u0645\u0647 \u0686\u0647 \u0645\u06cc…'), 'the half-spaced word stays whole');
   assert.equal(fitWords('short', 100, chars), 'short');
   assert.equal(fitWords('x'.repeat(30), 10, chars), 'x'.repeat(30), 'one long word: left to the CSS ellipsis');
   assert.equal(fitWords('anything', 0, chars), 'anything', 'not laid out yet');

@@ -1,9 +1,9 @@
 // A chat title that fits its row in the chat list (Sidebar.jsx, ChatTitle): as many whole words as fit, then "…".
-// The CSS ellipsis cuts where the box ends, in the middle of a word (rc3: «قیمت دلار امروز چ…», «پایتخت فرانسه کجا…»).
-// Words are split at spaces only: a Persian word with a zero-width non-joiner (می‌شود) stays one word.
+// The CSS ellipsis cuts where the box ends, in the middle of a word (rc3: two Persian titles ended in half a word).
+// Words are split at spaces only: a Persian word with a zero-width non-joiner (a half-space) stays one word.
 // No imports: the tests run this file in Node.
 
-const TRAILING = /[\s,.;:\-،؛]+$/u; // what a cut title must not end with before its "…" (also Arabic , and ;)
+const TRAILING = /[\s,.;:\-\u060c\u061b]+$/u; // what a cut title must not end with before its "…" (also Arabic , and ;)
 
 // text: the full title; width: the free width in pixels; measure(s): the width of s in the title's font.
 // A title that fits is returned as it is. A first word that alone does not fit is returned whole: the CSS ellipsis then

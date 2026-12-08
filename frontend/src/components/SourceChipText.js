@@ -8,7 +8,7 @@ import { createElement as h, Fragment } from 'react';
 // - each place ("Part 1", "Page 2") in the answer's direction.
 // The separators between the isolates take the direction of the chip, so in Persian and Arabic the order is
 // label, file, place from right to left. One isolate around file and place together took the direction of a Latin file
-// name and turned the pair around (rc3: «اسناد: بخش ۱ · rc2-test-anbar.txt»).
+// name and turned the pair around (rc3: the Persian "Documents: rc2-test-anbar.txt · Part 1" read as "Part 1" before the file).
 // Plain JavaScript (no JSX), so the tests render it with react-dom/server.
 // sources: [{ file, place }] (utils/sources.js, sourceParts); dir: 'rtl' or 'ltr' of the answer's language.
 export default function SourceChipText({ label, sources, lang, dir }) {
