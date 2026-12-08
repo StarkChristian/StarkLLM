@@ -316,6 +316,7 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
         )}
         {webTaskAvailable && (
           <button
+            data-tour="web-tasks"
             className={`${styles.kbToggle} ${useWebTask ? styles.kbToggleOn : ''}`}
             onClick={onToggleWebTask}
             aria-pressed={Boolean(useWebTask)}

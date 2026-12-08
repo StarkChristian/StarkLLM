@@ -1,0 +1,113 @@
+/* The guided tour: a veil over the app with a lit hole around the step's element, and a card from the theme tokens
+   (works in every theme). Positions are computed in window pixels (GuidedTour.jsx), so they are right in both
+   directions; the text inside the card follows dir. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+.veilClear { background: transparent; }
+
+.spot {
+  position: fixed;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6);
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+  pointer-events: none;
+  transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+}
+
+.card {
+  position: fixed;
+  width: min(380px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: 14px 16px 14px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count {
+  flex: 1;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.close:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+.title {
+  margin: 4px 0 6px;
+  font-size: 1.1rem;
+}
+
+.text {
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  line-height: calc(1.5 * var(--lh-scale, 1));
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  margin-block-end: 12px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-color);
+}
+.dotActive { background: var(--accent); }
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.grow { flex: 1; }
+
+.link {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+.link:hover { color: var(--text-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .spot { transition: none; }
+}

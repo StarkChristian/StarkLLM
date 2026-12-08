@@ -100,6 +100,15 @@ const MAIN = [
   ['settings', nav('Settings')],
 ];
 const SETTINGS = ['Custom Instructions', 'Instructions for this workspace', 'Model Settings', 'Document search', 'Knowledge Base', 'Local Tools', 'Other apps', 'Privacy & network', 'Appearance', 'Language & Locale', 'Reading photos and scans', 'Keyboard Shortcuts', 'Protection', 'Backup & Restore', 'About StarkLLM'];
+// the help centre and the guided tour (2.8.1): checked in every theme, below
+const openHelp = async (page) => { await page.keyboard.press('F1'); await page.getByRole('dialog', { name: 'Help centre' }).waitFor(); };
+const HELP_VIEWS = [
+  ['help/centre', openHelp],
+  ['help/article', async (page) => { await openHelp(page); await page.getByRole('dialog', { name: 'Help centre' }).getByRole('button', { name: /^Backup/ }).first().click(); await page.locator('#help-article-title').waitFor(); }],
+  ['help/search', async (page) => { await openHelp(page); await page.getByRole('searchbox', { name: 'Search help' }).fill('zzzz'); }],
+  ['tour', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); await page.locator('#tour-title').waitFor(); }],
+  ['tour/privacy-step', async (page) => { await openHelp(page); await page.getByRole('button', { name: 'Start the tour again' }).click(); for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click(); }],
+];
 const EXTRA = [
   ['inbox/cases', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Cases/ }).click(); await page.getByRole('button', { name: /Stadtwerke/ }).first().click(); }],
   ['inbox/deadlines', async (page) => { await nav('Inbox')(page); await page.waitForTimeout(500); await page.getByRole('tab', { name: /Deadlines/ }).click(); }],
@@ -112,6 +121,7 @@ const EXTRA = [
   ['dialog/side-questions', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await clickTitle('Side questions')(page); await page.getByRole('dialog', { name: 'Side question' }).waitFor(); }],
   ['chat/add-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Add a file, an image or a prompt template' }).click(); await page.getByRole('menu', { name: 'Add to your message' }).waitFor(); }],
   ['chat/model-menu', async (page) => { await nav('Chat')(page); await page.waitForTimeout(800); }],
+  ...HELP_VIEWS,
   ...SETTINGS.map((s) => [`settings/${s}`, async (page) => { await nav('Settings')(page); await page.waitForTimeout(400); await page.getByRole('button', { name: s, exact: true }).last().click(); }]),
 ];
 
@@ -171,6 +181,10 @@ const browser = await chromium.launch();
 for (const theme of process.env.A11Y_SKIP_AXE ? [] : THEMES) {
   for (const [name, go] of MAIN) await check(browser, theme, name, go);
 }
+// the help centre and the tour in every theme (owner, 8 Dec: the tour works with all themes)
+for (const theme of process.env.A11Y_SKIP_AXE ? [] : THEMES.filter((th) => th !== 'dark' && th !== 'light')) {
+  for (const [name, go] of HELP_VIEWS.filter(([n]) => n === 'help/article' || n === 'tour')) await check(browser, theme, name, go);
+}
 // sections and dialogs: in one dark and one light theme (the markup is the same in every theme)
 for (const theme of process.env.A11Y_SKIP_AXE ? [] : THEMES.filter((th) => th === 'dark' || th === 'light')) {
   for (const [name, go] of EXTRA) await check(browser, theme, name, go);
@@ -218,6 +232,7 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
     const dialogs = [
       ['search (Ctrl+K)', async () => { await page.locator('[title="Global Search (Ctrl+K)"]').focus(); await page.keyboard.press('Control+k'); }],
       ['model hub', async () => { await page.locator('[title="Open StarkLLM Model Hub"]').focus(); await page.keyboard.press('Enter'); }],
+      ['help centre', async () => { await page.locator('[data-help-open]').focus(); await page.keyboard.press('Enter'); }],
     ];
     for (const [label, open] of dialogs) {
       await open(); await page.waitForTimeout(600);
@@ -233,6 +248,20 @@ if (!process.env.A11Y_SKIP_KEYBOARD) {
       a = await active(page);
       expect(a.tag === 'BUTTON' && !a.inDialog, `${label}: the focus goes back to the button that opened it (got ${a.tag} "${a.text}")`);
     }
+    // the guided tour: the focus is in its card, the arrow keys go forward and back, Escape skips it
+    await page.locator('[data-help-open]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+    await page.getByRole('button', { name: 'Start the tour again' }).click(); await page.waitForTimeout(400);
+    a = await active(page);
+    expect(a.inDialog && a.text === 'Next', `tour: the focus is on Next in the card (got ${a.tag} "${a.text}")`);
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
+    expect(/Step 2 of 8/.test(await page.locator('#tour-title').locator('xpath=..').innerText()), 'tour: the right arrow goes to step 2');
+    await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(200);
+    expect(/Step 1 of 8/.test(await page.locator('#tour-title').locator('xpath=..').innerText()), 'tour: the left arrow goes back to step 1');
+    let inTour = true;
+    for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); if (!(await active(page)).inDialog) { inTour = false; break; } }
+    expect(inTour, 'tour: Tab stays inside the card');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    expect(await page.locator('#tour-title').count() === 0, 'tour: Escape closes it');
     // the chat: a log that is not read token by token, and a polite status line for the finished answer
     await nav('Chat')(page); await page.waitForTimeout(800);
     const log = await page.evaluate(() => {

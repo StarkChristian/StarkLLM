@@ -189,7 +189,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
           <h1 className={styles.heroTitle}>{t('Your documents')}</h1>
           <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this PC.')}</p>
           <div className={styles.heroActions}>
-            <button className="btn-primary" onClick={() => fileRef.current && fileRef.current.click()} disabled={!onUpload}>
+            <button className="btn-primary" data-tour="add-documents" onClick={() => fileRef.current && fileRef.current.click()} disabled={!onUpload}>
               <Upload size={16} /> {t('Add a letter or document')}
             </button>
             <button className="btn-secondary" onClick={() => onViewChange('chat')}>

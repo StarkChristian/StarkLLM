@@ -1,0 +1,47 @@
+---
+title: Primeros pasos
+summary: Qué ocurre en el primer inicio, cómo funciona la visita guiada, dónde encontrar ayuda y quién es Lucy.
+keywords: inicio, primer inicio, instalación, configuración, bienvenida, visita guiada, tour, guía, ayuda, centro de ayuda, F1, Lucy, robot, introducción, principiante
+---
+
+StarkLLM es un asistente privado para sus cartas y documentos. Funciona en este PC: sus archivos, conversaciones y respuestas se quedan aquí.
+
+## El primer inicio {#first-start}
+
+Cuando StarkLLM se abre por primera vez, la página **Le damos la bienvenida a StarkLLM** comprueba que todo lo necesario está listo: el **Servidor API del backend**, el **Motor de Ollama**, un modelo de texto y un modelo de embeddings. La primera vez, el motor puede tardar uno o dos minutos en arrancar. La página espera y abre la aplicación por sí sola en cuanto todo está listo.
+
+- **Volver a comprobar el estado** repite la comprobación.
+- **Omitir / Continuar de todos modos** abre la aplicación aunque alguna parte aún no esté lista.
+
+Después, StarkLLM crea su primer espacio de trabajo, llamado «Mis documentos», para que pueda añadir una carta enseguida. Una breve tarjeta, **Modelo de IA elegido para este PC**, explica una sola vez qué modelo de IA se ha elegido para su ordenador. Más adelante puede elegir otro en el Centro de modelos.
+
+## La visita guiada {#tour}
+
+La visita le muestra los lugares más importantes en ocho pasos breves: conversar, añadir documentos, los espacios de trabajo, el interruptor de privacidad, los plazos y la bandeja de entrada, las tareas web, su teléfono, y los ajustes y temas.
+
+1. Lea el paso y mire la parte de la ventana que señala.
+2. Pulse **Siguiente** para continuar, o **Atrás** para volver a ver el paso anterior.
+3. Pulse **Omitir** para cerrar la visita por ahora.
+4. Pulse **No volver a mostrar** si no quiere que la visita se abra sola.
+
+Puede volver a ver la visita en cualquier momento: abra el Centro de ayuda y pulse **Volver a iniciar la visita guiada**.
+
+## Obtener ayuda {#help}
+
+El Centro de ayuda explica cada parte de StarkLLM. Hay tres formas de abrirlo:
+
+- el botón **?** en la parte inferior de la barra lateral,
+- el botón **?** de una página o de un cuadro de diálogo, que abre la ayuda justo de ese lugar,
+- la tecla `F1`.
+
+El Centro de ayuda forma parte de la aplicación y funciona sin conexión a internet. Use su cuadro de búsqueda para encontrar un artículo: escriba unas palabras, por ejemplo «plazo» o «copia de seguridad».
+
+## Lucy, la robot ayudante {#lucy}
+
+Lucy es la pequeña robot azul de StarkLLM. En el **Panel** explica los primeros pasos en tres mensajes breves. Use **Siguiente** y **Atrás** para moverse entre ellos, y **Entendido** para terminar. Después solo aparece en las páginas vacías, por ejemplo cuando todavía no tiene documentos, con un breve consejo sobre qué hacer allí.
+
+Lucy nunca tapa botones y nunca aparece en los mensajes de error. Para ocultarla, pulse **Ocultar a Lucy** en su bocadillo. Para que vuelva, vaya a **Ajustes** > **General** > **Apariencia** y active **Mostrar a Lucy, la robot ayudante**.
+
+> **Nota:** StarkLLM es un asistente de IA. Sus respuestas pueden contener errores, así que compruebe la información importante en el documento original.
+
+Siguientes pasos: [Haga su primera pregunta](help:chat#ask) o [añada un documento](help:documents#add).

@@ -33,6 +33,11 @@ import { installClipboardGuard } from './utils/privacyLevel';
 import WebTaskBanner from './components/WebTaskBanner';
 import WebTaskModelHint from './components/WebTaskModelHint';
 import OnboardingWizard from './components/OnboardingWizard';
+import HelpCentre from './components/HelpCentre';
+import GuidedTour from './components/GuidedTour';
+import { HELP_EVENT, TOUR_EVENT } from './utils/help';
+import { helpTopicOf } from './utils/helpArticles';
+import { markTourPending, tourDue, tourDone } from './utils/tour';
 import ModelHubModal from './components/ModelHubModal';
 import StudioModal from './components/StudioModal';
 import { useToast } from './components/Toast';
@@ -115,6 +120,11 @@ export default function App() {
   }, [token]);
   // the settings page to open (a notice's "Details" opens Settings > Letters from a folder)
   const [settingsSection, setSettingsSection] = useState(null);
+  const [settingsShown, setSettingsShown] = useState(null);  // the settings page on screen (its help topic)
+  // the help centre (null: closed; '' the list; 'chat#ask' an article) and the guided tour (2.8.1)
+  const [helpTopic, setHelpTopic] = useState(null);
+  const [tourOpen, setTourOpen] = useState(false);
+  const pageHelpRef = useRef('');  // the article of the page on screen (F1)
   useEffect(() => { if (activeView !== 'settings') setSettingsSection(null); }, [activeView]);
   // letters imported from a watched folder (Settings > Letters from a folder): a short notice, once per import
   useEffect(() => {
@@ -315,9 +325,25 @@ export default function App() {
       fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
   }, []);
 
+  // ── Help: the "?" buttons and Help > "Start the tour again" (utils/help.js) ──
+  useEffect(() => {
+    const onHelp = (e) => { setTourOpen(false); setHelpTopic((e.detail && e.detail.topic) || ''); };
+    const onTour = () => { setHelpTopic(null); setTourOpen(true); };
+    window.addEventListener(HELP_EVENT, onHelp);
+    window.addEventListener(TOUR_EVENT, onTour);
+    return () => { window.removeEventListener(HELP_EVENT, onHelp); window.removeEventListener(TOUR_EVENT, onTour); };
+  }, []);
+
   // ── Ctrl+K global search shortcut ──
   useEffect(() => {
     const handler = (e) => {
+      if (e.key === 'F1' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // F1: the help of the page on screen (a "?" in a dialog opens that dialog's article)
+        e.preventDefault();
+        setTourOpen(false);
+        setHelpTopic((open) => (open === null ? pageHelpRef.current : open));
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
         setShowGlobalSearch(prev => !prev);
@@ -1710,6 +1736,22 @@ export default function App() {
 
   useEffect(() => { setNavOpen(false); }, [activeChatId, activeWorkspace?.id, showWsModal, showHousehold, showDocManager, showMemoryManager, showModelHub, showStudio, showGlobalSearch]);
 
+  // ── Help of the page on screen: the "?" of the top bar and F1 (frontend/help/features.json) ──
+  const PAGE_HELP = { dashboard: ['dashboard#overview', t('Dashboard')], inbox: ['inbox-deadlines#inbox', t('Inbox')], chat: ['chat#ask', t('Chat')], 'knowledge-base': ['knowledge-base#kb', t('Knowledge Base')] };
+  const [pageHelp, pageHelpLabel] = activeView === 'settings'
+    ? [settingsShown ? helpTopicOf(`settings.${settingsShown}`) : '', t('Settings')]
+    : PAGE_HELP[activeView] || ['', ''];
+  pageHelpRef.current = pageHelp;
+
+  // ── The guided tour: right after the first-start check, until it is finished or "Don't show again" (utils/tour.js) ──
+  const mainReady = Boolean(token && onboardingDone && activeWorkspace);
+  useEffect(() => { if (mainReady && tourDue()) setTourOpen(true); }, [mainReady]);
+  const closeTour = (how) => {
+    setTourOpen(false);
+    if (how === 'done') tourDone();
+    if (how === 'never') tourDone({ never: true });
+  };
+
   // ── Not logged in ──
   if (!token) {
     return <LoginSignup onLoginSuccess={(newToken) => setToken(newToken)} />;
@@ -1719,6 +1761,7 @@ export default function App() {
   if (!onboardingDone) {
     return <OnboardingWizard token={token} onComplete={() => {
       localStorage.setItem('starkllm_onboarding_done', 'true');
+      markTourPending(); // the guided tour follows the first-start check
       setOnboardingDone(true);
     }} />;
   }
@@ -1874,7 +1917,7 @@ export default function App() {
       <main id="main-content" tabIndex={-1} className="app-main">
       {/* the top bar with the privacy switch, above every page */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
-      <PrivacyBar token={token} level={privacyLevel} />
+      <PrivacyBar token={token} level={privacyLevel} helpTopic={pageHelp} helpLabel={pageHelpLabel} />
       <div style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
       <ErrorBoundary>
         {activeView === 'dashboard' && (
@@ -1900,7 +1943,7 @@ export default function App() {
         )}
 
         {activeView === 'settings' && (
-          <Settings key={settingsKey} section={settingsSection} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
+          <Settings key={settingsKey} section={settingsSection} onShown={setSettingsShown} token={token} onSession={(t2) => { localStorage.setItem('token', t2); setToken(t2); }} username={username} activeWorkspace={activeWorkspace} currentModel={currentModel} />
         )}
 
         {activeView === 'chat' && (
@@ -2135,6 +2178,12 @@ export default function App() {
 
       {/* A side question about a selected text: beside the chat, never part of it (components/SideQuestion.jsx) */}
       <SideQuestion token={token} workspaceId={activeWorkspace?.id} chatId={activeChatId} chatVisible={activeView === 'chat'} messages={messages} model={currentModel} />
+
+      {/* the guided tour and the help centre (2.8.1): above everything, the help also above an open dialog */}
+      {tourOpen && <GuidedTour onClose={closeTour} />}
+      {helpTopic !== null && (
+        <HelpCentre topic={helpTopic} onClose={() => setHelpTopic(null)} onStartTour={() => { setHelpTopic(null); setTourOpen(true); }} />
+      )}
     </div>
   );
 }

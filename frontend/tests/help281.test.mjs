@@ -1,0 +1,118 @@
+// The in-app help and the guided tour (2.8.1): parsing the help files, the search in every language, the hooks for
+// Lucy and the support form, and the tour's storage and card position.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArticle, articlesFor, searchArticles, helpPassages, supportRequest, splitTopic, normalize, plainText } from '../src/utils/help.js';
+import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourStep, cardPosition } from '../src/utils/tour.js';
+
+const HELP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'help');
+const features = JSON.parse(fs.readFileSync(path.join(HELP, 'features.json'), 'utf8'));
+const filesOf = (lang) => Object.fromEntries(fs.readdirSync(path.join(HELP, lang)).map((f) => [`help/${lang}/${f}`, fs.readFileSync(path.join(HELP, lang, f), 'utf8')]));
+
+const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+
+test('a help file: front matter, body and the anchors of its headings', () => {
+  const a = parseArticle('---\ntitle: Chat\nsummary: Ask.\nkeywords: ask, question\n---\n\nIntro.\n\n## Ask a question {#ask}\n\nText.\n\n### More {#more}\n');
+  assert.equal(a.title, 'Chat');
+  assert.deepEqual(a.keywords, ['ask', 'question']);
+  assert.deepEqual(a.sections.map((s) => s.id), ['ask', 'more']);
+  assert.equal(a.sections[0].title, 'Ask a question');
+  assert.deepEqual(splitTopic('chat#ask'), { id: 'chat', anchor: 'ask' });
+  assert.equal(plainText('## Ask {#ask}\n**Bold** [link](help:chat)'), 'Ask Bold link');
+});
+
+test('every language has every article, in the order of features.json, with a title', () => {
+  for (const lang of features.languages) {
+    const list = articlesFor({ ...filesOf('en'), ...filesOf(lang) }, lang, features.order);
+    assert.deepEqual(list.map((a) => a.id), features.order, lang);
+    for (const a of list) {
+      assert.equal(a.lang, lang, `${lang}/${a.id} falls back to English`);
+      assert.ok(a.title && a.summary && a.keywords.length, `${lang}/${a.id}`);
+    }
+  }
+});
+
+test('an article missing in a language is shown in English, never left out', () => {
+  const files = { 'help/en/chat.md': '---\ntitle: Chat\nsummary: s\nkeywords: k\n---\nx', 'help/en/backup.md': '---\ntitle: Backup\nsummary: s\nkeywords: k\n---\nx', 'help/de/chat.md': '---\ntitle: Chat (de)\nsummary: s\nkeywords: k\n---\nx' };
+  const list = articlesFor(files, 'de', ['chat', 'backup']);
+  assert.deepEqual(list.map((a) => [a.id, a.lang]), [['chat', 'de'], ['backup', 'en']]);
+});
+
+test('the search finds articles in every language (also Persian with Arabic letter forms, and Chinese without spaces)', () => {
+  const find = (lang, q) => searchArticles(articlesFor({ ...filesOf('en'), ...filesOf(lang) }, lang, features.order), q).map((a) => a.id);
+  assert.equal(find('en', 'backup')[0], 'backup');
+  assert.equal(find('en', 'privacy offline')[0], 'privacy');
+  assert.equal(find('de', 'Sicherung').includes('backup'), true);
+  assert.ok(find('zh', '备份').includes('backup'));
+  const fa = articlesFor({ ...filesOf('en'), ...filesOf('fa') }, 'fa', features.order).find((a) => a.id === 'phone');
+  const word = fa.title.split(/\s+/).find((w) => /ی|ک/.test(w));
+  if (word) {
+    // the same word typed with the Arabic yeh and kaf (an Arabic keyboard) is still found
+    const arabicForms = word.replace(/ی/g, 'ي').replace(/ک/g, 'ك');
+    assert.ok(find('fa', arabicForms).includes('phone'));
+  }
+  assert.equal(searchArticles([], '   '), null);
+  assert.deepEqual(find('en', 'zzzqqq'), []);
+  assert.equal(normalize('Ä'), 'a');
+});
+
+test('Lucy hook: passages from the help text only, with the article and anchor they come from', () => {
+  const list = articlesFor(filesOf('en'), 'en', features.order);
+  const p = helpPassages(list, 'How do I make a backup of my documents?');
+  assert.ok(p.length > 0 && p.length <= 3);
+  assert.ok(p.some((x) => x.topic.startsWith('backup')), JSON.stringify(p.map((x) => x.topic)));
+  for (const x of p) assert.ok(x.text.length > 20 && !x.text.includes('{#'));
+});
+
+test('support hook: exactly what is sent, diagnostics only when ticked, nothing in Offline or Confidential', () => {
+  assert.deepEqual(supportRequest({ message: ' Hi ', diagnostics: { ram: 16 } }), { allowed: true, reason: '', payload: { message: 'Hi' } });
+  assert.deepEqual(supportRequest({ message: 'Hi', includeDiagnostics: true, diagnostics: { ram: 16 } }).payload, { message: 'Hi', diagnostics: { ram: 16 } });
+  assert.equal(supportRequest({ message: 'Hi', level: 'offline' }).allowed, false);
+  assert.equal(supportRequest({ message: 'Hi', level: 'confidential' }).payload, null);
+  assert.equal(supportRequest({ message: '  ' }).allowed, false);
+});
+
+test('the tour: eight steps, each with an existing help article', () => {
+  assert.equal(TOUR_STEPS.length, 8);
+  const en = articlesFor(filesOf('en'), 'en', features.order);
+  for (const s of TOUR_STEPS) {
+    const { id, anchor } = splitTopic(s.help);
+    const a = en.find((x) => x.id === id);
+    assert.ok(a, s.help);
+    if (anchor) assert.ok(a.sections.some((x) => x.id === anchor), s.help);
+  }
+});
+
+test('the tour opens after the first-start check until it is finished or switched off; Skip keeps it for next time', () => {
+  const s = memory();
+  assert.equal(tourDue(s), false); // an existing user: not by itself (Help > Start the tour again)
+  markTourPending(s);
+  assert.equal(tourDue(s), true);
+  tourDone({}, s);
+  assert.equal(tourDue(s), false);
+  markTourPending(s);
+  tourDone({ never: true }, s);
+  markTourPending(s);
+  assert.equal(tourDue(s), false); // "Don't show again" wins
+  assert.equal(tourStep(0, 8, -1), 0);
+  assert.equal(tourStep(7, 8, 1), 7);
+  assert.equal(tourStep(3, 8, 1), 4);
+});
+
+test('the card of a step stays inside the window: below, above, beside or centred', () => {
+  const view = { width: 1000, height: 700 };
+  const card = { width: 360, height: 200 };
+  assert.equal(cardPosition({ left: 10, top: 10, width: 100, height: 30, right: 110, bottom: 40 }, card, view).placement, 'below');
+  assert.equal(cardPosition({ left: 400, top: 600, width: 100, height: 40, right: 500, bottom: 640 }, card, view).placement, 'above');
+  const side = cardPosition({ left: 0, top: 100, width: 200, height: 560, right: 200, bottom: 660 }, card, view);
+  assert.equal(side.placement, 'side');
+  assert.ok(side.left >= 200);
+  assert.equal(cardPosition(null, card, view).placement, 'center');
+  for (const r of [{ left: 950, top: 10, width: 40, height: 20, right: 990, bottom: 30 }, { left: 0, top: 0, width: 1000, height: 700, right: 1000, bottom: 700 }]) {
+    const p = cardPosition(r, card, view);
+    assert.ok(p.left >= 0 && p.left + card.width <= view.width && p.top >= 0 && p.top + card.height <= view.height, JSON.stringify(p));
+  }
+});

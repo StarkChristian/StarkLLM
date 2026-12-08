@@ -6,7 +6,7 @@ import {
   Plus, LogOut, Monitor, ChevronRight, Trash2, Check, X,
   MessageCircle, ChevronDown, FileText, FolderOpen, BrainCircuit,
   Pencil, Search, Pin, PinOff, AlignLeft, SearchCheck,
-  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users
+  FolderPlus, Folder, MoveRight, Cpu, Sparkles, Palette, Inbox, Users, CircleHelp
 } from 'lucide-react';
 import { SidebarStatusDot } from './SystemStatusWidget';
 import { keyName, shortcutText } from '../utils/shortcuts';
@@ -15,6 +15,7 @@ import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../uti
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { t } from '../i18n';
+import { openHelp } from '../utils/help';
 import { pageDirection, textDirection, inputDirection } from '../utils/bidi';
 
 const NAV_ITEMS = [
@@ -406,6 +407,7 @@ export default function Sidebar({
         {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
+            data-tour={id}
             className={`${styles.navItem} ${activeView === id ? styles.navActive : ''}`}
             onClick={() => onViewChange(id)}
             aria-current={activeView === id ? 'page' : undefined}
@@ -422,7 +424,7 @@ export default function Sidebar({
 
       {/* ── Workspace Selector (compact dropdown) ── */}
       {isChat && (
-        <div className={styles.wsSelector} ref={wsDropdownRef} onKeyDown={(e) => { if (e.key === 'Escape' && wsDropdownOpen) { e.stopPropagation(); setWsDropdownOpen(false); } }}>
+        <div className={styles.wsSelector} data-tour="workspaces" ref={wsDropdownRef} onKeyDown={(e) => { if (e.key === 'Escape' && wsDropdownOpen) { e.stopPropagation(); setWsDropdownOpen(false); } }}>
           <div className={styles.wsSelectorHeader}>
             <span className={styles.sectionLabel}>{t('Workspace')}</span>
             {onOpenHousehold && (
@@ -733,6 +735,15 @@ export default function Sidebar({
         <div className={styles.footerActions} ref={themePopoverRef} onKeyDown={(e) => { if (e.key === 'Escape' && showThemeMenu) { e.stopPropagation(); setShowThemeMenu(false); } }}>
           <button
             className={styles.themeToggleBtn}
+            onClick={() => openHelp()}
+            title={t('Open the help centre (F1)')}
+            data-help-open
+          >
+            <CircleHelp size={16} aria-hidden="true" />
+          </button>
+          <button
+            className={styles.themeToggleBtn}
+            data-tour="theme"
             onClick={() => setShowThemeMenu(prev => !prev)}
             title={t('Color Theme')}
             aria-expanded={showThemeMenu}

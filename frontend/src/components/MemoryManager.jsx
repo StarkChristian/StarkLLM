@@ -3,6 +3,7 @@ import { X, Trash2, Plus, BrainCircuit, Pin, PinOff, Edit2, Check, Download, Ale
 import styles from './MemoryManager.module.css';
 import { useToast } from './Toast';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import { useEscape } from '../utils/useEscape';
 import { UI_LOCALE } from '../utils/locale';
 import { downloadFile } from '../utils/download';
@@ -236,6 +237,7 @@ export default function MemoryManager({ workspace, token, onClose }) {
             <BrainCircuit size={24} className={styles.icon} />
             <h2 id="dlg-memory-title">{t('Long-Term Memory')}</h2>
           </div>
+          <HelpButton topic="memory#memory" label={t('Long-Term Memory')} className={styles.closeBtn} size={18} />
           <button type="button" className={styles.closeBtn} onClick={onClose} title={t('Close')} aria-label={t('Close')}>
             <X size={20} />
           </button>
