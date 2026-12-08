@@ -317,5 +317,7 @@
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "您可以随时在“设置 > 隐私与网络”中更改。StarkLLM 连接的所有内容都列在那里。",
   "Stay online (recommended for the first start)": "保持在线（建议首次启动时选择）",
   "Go fully offline": "完全离线",
-  "Try again": "重试"
+  "Try again": "重试",
+  "StarkLLM is being updated": "StarkLLM 正在更新",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "正在安装新版本，大约需要 2 到 3 分钟。完成后 StarkLLM 会自动打开；请不要自行启动。"
 }

@@ -317,5 +317,7 @@
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "Può cambiarlo in qualsiasi momento in Impostazioni > Privacy e rete. Lì è elencato tutto ciò a cui StarkLLM si connette.",
   "Stay online (recommended for the first start)": "Restare online (consigliato per il primo avvio)",
   "Go fully offline": "Passare a completamente offline",
-  "Try again": "Riprova"
+  "Try again": "Riprova",
+  "StarkLLM is being updated": "StarkLLM si sta aggiornando",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "La nuova versione è in fase di installazione. Ci vogliono circa 2–3 minuti. StarkLLM si aprirà da solo al termine; non avviarlo tu."
 }

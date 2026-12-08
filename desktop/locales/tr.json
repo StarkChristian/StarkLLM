@@ -317,5 +317,7 @@
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "Bunu istediğiniz zaman Ayarlar > Gizlilik ve ağ bölümünden değiştirebilirsiniz. StarkLLM'in bağlandığı her şey orada listelenir.",
   "Stay online (recommended for the first start)": "Çevrimiçi kal (ilk başlatma için önerilir)",
   "Go fully offline": "Tamamen çevrimdışına geç",
-  "Try again": "Tekrar dene"
+  "Try again": "Tekrar dene",
+  "StarkLLM is being updated": "StarkLLM güncelleniyor",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "Yeni sürüm yükleniyor. Bu yaklaşık 2–3 dakika sürer. StarkLLM bittiğinde kendiliğinden açılır; lütfen kendiniz başlatmayın."
 }

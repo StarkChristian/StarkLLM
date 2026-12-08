@@ -8,7 +8,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { spawn: nodeSpawn } = require('child_process');
-const { t } = require('./i18n');
+const { t, direction } = require('./i18n');
 const { getShared } = require('./netguard');
 
 const RELEASES_API = 'https://api.github.com/repos/StarkChristian/StarkLLM/releases/latest';
@@ -170,28 +170,62 @@ function startInstaller(file, args, spawn = nodeSpawn) {
   });
 }
 
-// "Restart now" must bring StarkLLM back (2.7.2 -> 2.8.0 on a Windows test PC, 8 Dec 2026: the update was installed but
-// the app did not start again). The installer's own "--force-run" start goes through an NSIS plugin DLL (StdUtils,
-// ExecShellAsUser) that is unpacked unsigned to a temp folder, and Windows can hold such a DLL back (the same kind of
-// block as in build/installer.nsh); then nothing starts and nothing says so. So StarkLLM also leaves a small helper
-// behind: Windows PowerShell (part of Windows, signed by Microsoft) waits until the installer has ended, then starts
-// the installed StarkLLM.exe unless it already runs (the installer's own start worked). Paths go in the environment,
-// never into the command text.
+// "Restart now" (2.7.2 -> 2.8.0 on a Windows test PC, 8 Dec 2026): the app closed, the silent installer then copied about
+// 900 MB for more than two minutes, and nothing was on screen. After 1 min 40 s the user started StarkLLM by hand
+// (from the half-replaced files) because it looked as if nothing happened. So StarkLLM leaves a small window behind
+// while the installer runs: Windows PowerShell (part of Windows, signed by Microsoft) shows "StarkLLM is being updated"
+// with a moving bar, waits until the installer process has ended, then starts the installed StarkLLM.exe unless it
+// already runs (the installer's own "--force-run" start worked, or the user started it), and closes when the new
+// version has a window (at most a minute). It never starts the app while the installer still runs, and never a second
+// one. The installer's own start stays: it is the first choice, the helper only covers a start that did not happen
+// (that start goes through an NSIS plugin DLL that Windows can hold back, see build/installer.nsh). It never touches the
+// program files while they are copied. Texts and paths go in the environment, the script is passed encoded.
 const RELAUNCH_SCRIPT = [
-  'Wait-Process -Id ([int]$env:STARKLLM_SETUP_PID) -ErrorAction SilentlyContinue',
-  'Start-Sleep -Seconds 3',
+  "$ErrorActionPreference = 'SilentlyContinue'",
+  '$setup = [int]$env:STARKLLM_SETUP_PID',
   '$name = [IO.Path]::GetFileNameWithoutExtension($env:STARKLLM_APP)',
-  'if (-not (Get-Process -Name $name -ErrorAction SilentlyContinue)) { Start-Process -FilePath $env:STARKLLM_APP }'
-].join('; ');
+  '$form = $null',
+  'try {',
+  '  Add-Type -AssemblyName System.Windows.Forms',
+  '  Add-Type -AssemblyName System.Drawing',
+  '  [System.Windows.Forms.Application]::EnableVisualStyles()',
+  '  $form = New-Object System.Windows.Forms.Form',
+  '  $form.Text = $env:STARKLLM_UPDATE_TITLE',
+  "  $form.FormBorderStyle = 'FixedDialog'",
+  '  $form.MaximizeBox = $false',
+  '  $form.MinimizeBox = $false',
+  "  $form.StartPosition = 'CenterScreen'",
+  '  $form.TopMost = $true',
+  '  $form.ClientSize = New-Object System.Drawing.Size(460, 130)',
+  "  if ($env:STARKLLM_RTL -eq '1') { $form.RightToLeft = 'Yes'; $form.RightToLeftLayout = $true }",
+  '  $label = New-Object System.Windows.Forms.Label',
+  '  $label.Text = $env:STARKLLM_UPDATE_TEXT',
+  '  $label.SetBounds(16, 14, 428, 64)',
+  '  $bar = New-Object System.Windows.Forms.ProgressBar',
+  "  $bar.Style = 'Marquee'",
+  '  $bar.MarqueeAnimationSpeed = 30',
+  '  $bar.SetBounds(16, 92, 428, 18)',
+  '  $form.Controls.Add($label)',
+  '  $form.Controls.Add($bar)',
+  '  $form.Show()',
+  '} catch { $form = $null }',
+  'function Wait-Tick { try { if ($form -and -not $form.IsDisposed) { [System.Windows.Forms.Application]::DoEvents() } } catch {}; Start-Sleep -Milliseconds 200 }',
+  'if ($setup -gt 0) { while (Get-Process -Id $setup) { Wait-Tick } }',
+  'for ($i = 0; $i -lt 15; $i++) { Wait-Tick }',
+  'if (-not (Get-Process -Name $name)) { Start-Process -FilePath $env:STARKLLM_APP }',
+  'for ($i = 0; $i -lt 300; $i++) { if (Get-Process -Name $name | Where-Object { $_.MainWindowHandle -ne 0 }) { break }; Wait-Tick }',
+  'try { if ($form -and -not $form.IsDisposed) { $form.Close() } } catch {}'
+].join('\n');
 
-function startRelauncher(installerPid, appPath, spawn = nodeSpawn, env = process.env) {
+function startRelauncher(installerPid, appPath, spawn = nodeSpawn, env = process.env, { title = '', text = '', rtl = false } = {}) {
   return new Promise((resolve) => {
     const shellDir = path.join(env.SystemRoot || env.windir || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
+    const encoded = Buffer.from(RELAUNCH_SCRIPT, 'utf16le').toString('base64');
     let p;
     try {
-      p = spawn(path.join(shellDir, 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', RELAUNCH_SCRIPT], {
+      p = spawn(path.join(shellDir, 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', encoded], {
         detached: true, stdio: 'ignore', windowsHide: true,
-        env: { ...env, STARKLLM_SETUP_PID: String(installerPid || 0), STARKLLM_APP: appPath }
+        env: { ...env, STARKLLM_SETUP_PID: String(installerPid || 0), STARKLLM_APP: appPath, STARKLLM_UPDATE_TITLE: title, STARKLLM_UPDATE_TEXT: text, STARKLLM_RTL: rtl ? '1' : '0' }
       });
     } catch (error) {
       resolve({ ok: false, error });
@@ -483,8 +517,12 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     const r = await startInstaller(file, args, spawn);
     if (!r.ok) log(`Windows did not start the installer (${r.error.code || 'no code'}: ${r.error.message}); not retried with admin rights`);
     if (r.ok && runAfter && platform === 'win32') {
-      const helper = await startRelauncher(r.pid, appPath, spawn);
-      log(helper.ok ? 'StarkLLM starts again when the installer has ended' : `the helper that starts StarkLLM again did not start: ${helper.error.message}`);
+      const helper = await startRelauncher(r.pid, appPath, spawn, process.env, {
+        title: t('StarkLLM is being updated'),
+        text: t('The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.'),
+        rtl: direction() === 'rtl'
+      });
+      log(helper.ok ? 'update window shown; StarkLLM starts again when the installer has ended' : `the helper that starts StarkLLM again did not start: ${helper.error.message}`);
     }
     return r;
   }

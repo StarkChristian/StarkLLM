@@ -317,5 +317,7 @@
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "این انتخاب را هر زمان می‌توانید در تنظیمات > حریم خصوصی و شبکه تغییر دهید. هر جایی که برنامه به آن وصل می‌شود همان‌جا فهرست شده است.",
   "Stay online (recommended for the first start)": "آنلاین بماند (برای نخستین اجرا پیشنهاد می‌شود)",
   "Go fully offline": "کاملاً آفلاین شود",
-  "Try again": "تلاش دوباره"
+  "Try again": "تلاش دوباره",
+  "StarkLLM is being updated": "StarkLLM در حال به‌روزرسانی است",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "نسخهٔ تازه در حال نصب است. این کار حدود ۲ تا ۳ دقیقه طول می‌کشد. StarkLLM پس از پایان، خودش باز می‌شود؛ لطفاً خودتان آن را اجرا نکنید."
 }

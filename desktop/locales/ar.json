@@ -317,5 +317,7 @@
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "يمكنك تغيير ذلك في أي وقت من الإعدادات > الخصوصية والشبكة. كل ما يتصل به StarkLLM مذكور هناك.",
   "Stay online (recommended for the first start)": "البقاء متصلًا (موصى به للتشغيل الأول)",
   "Go fully offline": "العمل دون اتصال بالكامل",
-  "Try again": "حاول مرة أخرى"
+  "Try again": "حاول مرة أخرى",
+  "StarkLLM is being updated": "جارٍ تحديث StarkLLM",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "يجري تثبيت الإصدار الجديد. يستغرق ذلك نحو 2 إلى 3 دقائق. سيفتح StarkLLM من تلقاء نفسه عند الانتهاء؛ يُرجى عدم تشغيله بنفسك."
 }

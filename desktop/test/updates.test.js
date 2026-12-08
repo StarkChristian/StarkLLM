@@ -655,21 +655,36 @@ test('GitHubProvider: a 2.8.0-rc4 build found "No published versions" with allow
 
 // 2.7.2 -> 2.8.0 on a Windows test PC (8 Dec 2026): after "Restart now" the update was installed, but StarkLLM did not
 // start again. The installer's own start (--force-run) needs an NSIS plugin DLL that Windows may hold back.
-test('"Restart now": a helper waits for the installer, then starts the installed StarkLLM unless it already runs', async () => {
+test('"Restart now": a window says the update runs, waits for the installer, then starts StarkLLM unless it already runs', async () => {
+  // Topol, 8 Dec 2026: the silent install took 2 min 20 s with nothing on screen, and the user started the app by hand
   const sp = fakeSpawn();
   const env = { SystemRoot: 'C:\\Windows', PATH: 'x' };
-  const r = await startRelauncher(4242, 'C:\\Users\\u\\AppData\\Local\\Programs\\StarkLLM\\StarkLLM.exe', sp.spawn, env);
+  const app = 'C:\\Users\\u\\AppData\\Local\\Programs\\StarkLLM\\StarkLLM.exe';
+  const r = await startRelauncher(4242, app, sp.spawn, env, { title: 'StarkLLM wird aktualisiert', text: 'Bitte warten', rtl: false });
   assert.deepStrictEqual(r, { ok: true });
   const run = sp.runs[0];
   assert.strictEqual(run.file.replace(/\\/g, '/'), 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe');
   assert.strictEqual(run.opts.env.STARKLLM_SETUP_PID, '4242');
-  assert.strictEqual(run.opts.env.STARKLLM_APP, 'C:\\Users\\u\\AppData\\Local\\Programs\\StarkLLM\\StarkLLM.exe');
+  assert.strictEqual(run.opts.env.STARKLLM_APP, app);
+  assert.strictEqual(run.opts.env.STARKLLM_UPDATE_TITLE, 'StarkLLM wird aktualisiert');
+  assert.strictEqual(run.opts.env.STARKLLM_UPDATE_TEXT, 'Bitte warten');
+  assert.strictEqual(run.opts.env.STARKLLM_RTL, '0');
   assert.strictEqual(run.opts.windowsHide, true);
-  const script = run.args[run.args.length - 1];
+  assert.strictEqual(run.opts.detached, true, 'the window outlives the app');
+  const i = run.args.indexOf('-EncodedCommand');
+  const script = Buffer.from(run.args[i + 1], 'base64').toString('utf16le');
   assert.strictEqual(script, RELAUNCH_SCRIPT);
-  assert.ok(!script.includes('StarkLLM.exe') && !script.includes('"'), 'paths only in the environment');
-  assert.ok(script.indexOf('Wait-Process') < script.indexOf('Start-Process'), 'starts only after the installer ended');
-  assert.match(script, /if \(-not \(Get-Process -Name \$name/, 'no second StarkLLM when the installer started it');
+  assert.ok(!script.includes('StarkLLM.exe') && !script.includes('"'), 'paths and texts only in the environment');
+  assert.ok(!/ExtractAssociatedIcon|Test-Path/.test(script), 'the program files are not touched while they are copied');
+  const wait = script.indexOf('while (Get-Process -Id $setup)');
+  const start = script.indexOf('Start-Process');
+  assert.ok(script.indexOf('$form.Show()') < wait && wait < start, 'window first, the start only after the installer ended');
+  assert.match(script, /if \(-not \(Get-Process -Name \$name\)\) \{ Start-Process/, 'no second StarkLLM when it already runs');
+  assert.match(script, /if \(\$setup -gt 0\)/, 'no endless wait on a missing process id');
+  assert.match(script, /\$i -lt 300/, 'the window closes after at most a minute');
+  const rtl = fakeSpawn();
+  await startRelauncher(1, app, rtl.spawn, env, { rtl: true });
+  assert.strictEqual(rtl.runs[0].opts.env.STARKLLM_RTL, '1');
   const refused = await startRelauncher(1, 'a.exe', fakeSpawn({ refuse: true }).spawn, env);
   assert.strictEqual(refused.ok, false);
 });
