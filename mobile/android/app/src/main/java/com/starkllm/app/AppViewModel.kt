@@ -35,6 +35,7 @@ import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
+import com.starkllm.app.ui.DEFAULT_THEME
 import com.starkllm.app.ui.Words
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
@@ -137,8 +138,8 @@ data class UiState(
     val draftFor: Long? = null,
     val appLock: Boolean = false,
     val reminders: Boolean = false,
-    /** the look (ui/Themes.kt), as on the PC; "system" follows the phone's dark or light mode */
-    val theme: String = "system",
+    /** the look (ui/Themes.kt), as on the PC; Doodle Night unless chosen; "system" follows the phone's dark or light mode */
+    val theme: String = DEFAULT_THEME,
     /** the calendar of the dates the app writes */
     val calendar: CalendarChoice = CalendarChoice.AUTO,
     val introSeen: Boolean = true,

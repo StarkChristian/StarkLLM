@@ -37,6 +37,7 @@ const { getShared, isLocalTarget } = require('./netguard');
 const localAllow = require('./local-allow');
 const { featureOn } = require('./platform-features');
 const { t, language, dateLocale } = require('./i18n');
+const contextSize = require('./context-size');
 
 const { onThisPc } = require('./local-address');
 const { system32, withoutFolderInPath } = require('./programs');
@@ -1503,6 +1504,17 @@ async function describePicture(model, png) {
   }
 }
 
+// The context window per model (context-size.js: the model's limit, the video memory, STARKLLM_CONTEXT_MAX), shared by
+// all web tasks of this run so the size per model only grows.
+let sizer = null;
+function contextSizer() {
+  if (!sizer) {
+    const post = getShared().wrapFetch(fetch, 'web_task', 'The local AI model (Ollama on this PC): the context size of a model for a web task');
+    sizer = contextSize.createContextSizer({ post, ollamaUrl: OLLAMA_URL, hardwareFile: contextSize.hardwareFileIn(app.getPath('userData')) });
+  }
+  return sizer;
+}
+
 // The local AI model (Ollama on this PC). Recorded by the network layer like every connection of the app.
 // run: the task the call is for: "Stop" and "Take over" end a call that runs (run.abortCall).
 function ollamaChat(model, run, { cloud = false } = {}) {
@@ -1515,13 +1527,14 @@ function ollamaChat(model, run, { cloud = false } = {}) {
     run.abortCall = stop;
     if (run.abort) run.abort.signal.addEventListener('abort', stop, { once: true });
     try {
+      const numCtx = await contextSizer().numCtx(model, messages, tools, call.options && call.options.num_predict);
       const res = await post(OLLAMA_URL + '/api/chat', {
         method: 'POST',
         signal: abort.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model, messages, ...(Array.isArray(tools) && tools.length ? { tools } : {}), ...(call.format ? { format: call.format } : {}),
-          stream: false, think: call.think === true, options: { num_ctx: 16384, temperature: 0.1, ...(call.options || {}) },
+          stream: false, think: call.think === true, options: { temperature: 0.1, ...(call.options || {}), num_ctx: numCtx },
         }),
       });
       if (!res.ok) {

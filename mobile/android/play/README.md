@@ -18,5 +18,5 @@ change both.
 
 The screenshots are the phone pictures of the six-language tour (`www.starkllm.com/tour`, invented letters of an
 invented person), with a caption on top; `make-images.js` renders them with Playwright and the website's font.
-The icon is the app's own launcher icon (`app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png` on
-`#07060B`).
+The icon is the app's launcher icon: the gold mark on the app navy `#0A0D14`, made with the iOS and launcher icons
+by `scripts/gold_mobile_icons.sh` from `frontend/public/logo-gold.svg` (the source of the Windows and Mac icons).
