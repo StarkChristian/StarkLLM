@@ -70,7 +70,7 @@ await scenario(out, async (start) => {
   // attempts to connect: each must be refused
   const tries = {
     'web search': await s.ask(ws, 'Was schreibt das Internet heute über Strompreise?', { use_web_search: true }).then((r) => `answered without it: ${r.text.slice(0, 60).replace(/\s+/g, ' ')}`, (e) => e.message.slice(0, 120)),
-    'OCR language': await s.call('POST', '/api/v1/ocr/languages/spa/install', { expect: true }).then((r) => `HTTP ${r.status}`),
+    'OCR language': await s.call('POST', '/api/v1/ocr/languages/por/install', { expect: true }).then((r) => `HTTP ${r.status}`),
     'model download': await s.call('POST', '/api/v1/chat/models/pull', { expect: true, json: { model_name: 'all-minilm' }, seconds: 60 }).then((r) => `HTTP ${r.status} ${r.body.slice(0, 120).replace(/\s+/g, ' ')}`),
     'web page': await s.call('POST', `/api/v1/documents/${ws}/ingest-url`, { expect: true, json: { url: 'https://example.com/' } }).then((r) => `HTTP ${r.status}`),
     'prices widget': await s.call('GET', '/api/v1/dashboard/market-prices', { expect: true }).then((r) => `HTTP ${r.status}`),
@@ -97,7 +97,7 @@ await scenario(out, async (start) => {
   must(!on.offline, 'could not go online again');
   const cap2 = capture(path.join(lists, 'online.txt'));
   await sleep(3000);
-  const ocr = await s.call('POST', '/api/v1/ocr/languages/spa/install', { expect: true });
+  const ocr = await s.call('POST', '/api/v1/ocr/languages/por/install', { expect: true });
   must(ocr.status === 200, `OCR language online: HTTP ${ocr.status} ${ocr.body.slice(0, 200)}`);
   await cap2.stop();
   const online = cap2.lines();
@@ -134,10 +134,9 @@ await scenario(out, async (start) => {
   const ALLOWED = [userData(), `${HOME}/Library/Caches/StarkLLM`, `${HOME}/Library/Caches/com.starkllm.desktop`, `${HOME}/Library/Logs/StarkLLM`,
     `${HOME}/Library/Preferences/com.starkllm.desktop`, `${HOME}/Library/Saved Application State/com.starkllm.desktop`, `${HOME}/Library/HTTPStorages/com.starkllm.desktop`,
     `${HOME}/Library/Keychains`, `${HOME}/Documents/StarkLLM Knowledge Base`, '/private/var/folders', '/var/folders', '/dev/', os.tmpdir(), path.resolve(out)];
-  // fs_usage cuts long paths at the front. Such a path (it is not there as it is written) is accepted only when a file or
-  // folder under a known place ends with it. The bytecode folder repeats the bundle's path: whether the bundle itself was
-  // written to is seen in the comparison below (also a file made and removed again: its folder has changed). Python renames
-  // name.pyc.<number> to name.pyc
+  // fs_usage cuts long paths at the front. Such a path (its first folder is not one of the disk's) is accepted only when a
+  // file that is there under a known place ends with it and nothing in the app's bundle does: the bytecode folder repeats
+  // the bundle's path, and a file written into the bundle must still be seen. Python renames name.pyc.<number> to name.pyc
   const under = (...dirs) => sh('/usr/bin/find', ...dirs.filter((d) => fs.existsSync(d))).split('\n').filter(Boolean);
   const known = under(`${HOME}/Library/Caches/StarkLLM`, userData());
   const inBundle = under(appPath);
@@ -146,11 +145,16 @@ await scenario(out, async (start) => {
   const other = inBundle.filter((f) => !bundleBefore.has(f)).concat([...bundleBefore].filter((f) => !inBundle.includes(f)));
   say(`the app's bundle: ${inBundle.length} entries, ${other.length} added or removed, ${changed.length} changed since the start`);
   must(inBundle.length > 1000 && !other.length && !changed.length, `the bundle changed: ${other.concat(changed).slice(0, 5)}`);
-  const cutButKnown = (p) => {
+  const cutButKnown = (raw) => {
+    // "backend/alembic/../app/core/x.pyc": the folder as find lists it
+    const p = path.posix.normalize(raw);
+    // cut exactly behind the bytecode folder it looks like a file of the bundle: the same rule, for bytecode only
+    const bytecode = p.startsWith(`${appPath}/`) && /\.pyc(\.\d+)?$/.test(p);
+    // a path that is there as it is written is a real place, not a cut one ("/Library/Caches/StarkLLM/..." is cut from
+    // the user's Library: its first folder exists, the path does not)
+    if (!bytecode && fs.existsSync(p)) return false;
     const end = p.replace(/\.pyc\.\d+$/, '.pyc');
-    // a path that is there as it is written was not cut; the bundle is compared with itself
-    if (!end.startsWith(`${appPath}/`) && (fs.existsSync(p) || fs.existsSync(end))) return false;
-    return known.some((f) => f.endsWith(end));
+    return known.some((f) => f.endsWith(end)) && !inBundle.some((f) => f.endsWith(end));
   };
   const written = new Set();
   for (const l of read(path.join(out, 'fs_usage.txt')).split('\n')) {

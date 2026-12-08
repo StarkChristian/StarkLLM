@@ -66,67 +66,68 @@
         }
       }
     },
-    "about_open_source": {
+    "about_open_source_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏مجاني ومفتوح المصدر. تبقى مستنداتك على جهاز الكمبيوتر."
+            "state": "needs_review",
+            "value": "‏مجاني ومفتوح المصدر. يقرأ StarkLLM على جهاز الكمبيوتر مستنداتك ويجيب."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kostenlos und quelloffen. Ihre Dokumente bleiben auf Ihrem PC."
+            "value": "Kostenlos und quelloffen. StarkLLM auf Ihrem PC liest Ihre Dokumente und antwortet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Free and open source. Your documents stay on your PC."
+            "value": "Free and open source. StarkLLM on your PC reads your documents and answers."
           }
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gratis y de código abierto. Sus documentos se quedan en su PC."
+            "state": "needs_review",
+            "value": "Gratis y de código abierto. StarkLLM en su PC lee sus documentos y responde."
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏رایگان و متن‌باز. اسناد شما روی رایانه شما می‌مانند."
+            "state": "needs_review",
+            "value": "‏رایگان و متن‌باز. StarkLLM روی رایانه شما اسنادتان را می‌خواند و پاسخ می‌دهد."
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gratuit et open source. Vos documents restent sur votre PC."
+            "state": "needs_review",
+            "value": "Gratuit et open source. StarkLLM sur votre PC lit vos documents et répond."
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Gratuito e open source. I vostri documenti restano sul vostro PC."
+            "state": "needs_review",
+            "value": "Gratuito e open source. StarkLLM sul vostro PC legge i vostri documenti e risponde."
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
-            "value": "無料のオープンソースです。ドキュメントは PC に残ります。"
+            "state": "needs_review",
+            "value": "無料のオープンソースです。PC の StarkLLM がドキュメントを読み取り、回答します。"
           }
         },
         "tr": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Ücretsiz ve açık kaynak. Belgeleriniz bilgisayarınızda kalır."
+            "state": "needs_review",
+            "value": "Ücretsiz ve açık kaynak. Bilgisayarınızdaki StarkLLM belgelerinizi okur ve yanıtlar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
-            "state": "translated",
-            "value": "免费且开源。您的文档保留在您的电脑上。"
+            "state": "needs_review",
+            "value": "免费且开源。电脑上的 StarkLLM 会读取您的文档并回答。"
           }
         }
       }
@@ -458,67 +459,67 @@
       }
     },
     "action_offline_confirm_ios": {
-      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏يوقف StarkLLM على الكمبيوتر كل اتصال، بما في ذلك الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+            "value": "‏يرفض StarkLLM على الكمبيوتر عندها الاتصالات الجديدة وينهي الاتصال بهذا الجهاز. لاستخدام الجهاز مجددًا، أعد تشغيل الاتصال على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM auf dem PC beendet jede Verbindung, auch zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz & Netzwerk)."
+            "value": "StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen > Datenschutz & Netzwerk)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "StarkLLM on the PC stops every connection, also to this device. To use the device again, switch it back on the PC (Settings > Privacy & network)."
+            "value": "StarkLLM on the PC then refuses new connections and ends the one to this device. To use the device again, switch it back on the PC (Settings > Privacy & network)."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM en el PC corta toda conexión, también con este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y red)."
+            "value": "StarkLLM en el PC rechaza entonces las conexiones nuevas y corta la de este dispositivo. Para volver a usar el dispositivo, cámbielo de nuevo en el PC (Ajustes > Privacidad y red)."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏StarkLLM روی رایانه همهٔ اتصال‌ها را قطع می‌کند، از جمله اتصال به همین دستگاه. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و شبکه)."
+            "value": "‏StarkLLM روی رایانه از آن پس اتصال‌های تازه را رد می‌کند و اتصال به همین دستگاه را قطع می‌کند. برای استفادهٔ دوباره از دستگاه، آن را روی رایانه دوباره روشن کنید (تنظیمات > حریم خصوصی و شبکه)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC coupe toute connexion, y compris avec cet appareil. Pour réutiliser l’appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l'appareil, rétablissez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC interrompe ogni connessione, anche con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e rete)."
+            "value": "StarkLLM sul PC rifiuta allora le nuove connessioni e interrompe quella con questo dispositivo. Per usare di nuovo il dispositivo, riattivatelo sul PC (Impostazioni > Privacy e rete)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC の StarkLLM は、このデバイスへの接続も含め、すべての接続を停止します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーとネットワーク)。"
+            "value": "PC の StarkLLM は、以後新しい接続を拒否し、このデバイスとの接続を終了します。デバイスを再び使うには、PC で元に戻してください (設定 > プライバシーとネットワーク)。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM bu cihaz dahil her bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve ağ)."
+            "value": "Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar > Gizlilik ve ağ)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑上的 StarkLLM 会停止所有连接，包括与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私与网络）。"
+            "value": "之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 > 隐私与网络）。"
           }
         }
       }
@@ -560,7 +561,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC n’est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
+            "value": "Le PC n'est pas passé hors ligne. Réessayez, ou changez-le sur le PC (Paramètres > Confidentialité et réseau)."
           }
         },
         "it": {
@@ -1110,6 +1111,138 @@
         }
       }
     },
+    "answer_stopped": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تم الإيقاف"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angehalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Detenida"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏متوقف شد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arrêtée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Interrotta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "停止しました"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Durduruldu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "已停止"
+          }
+        }
+      }
+    },
+    "answer_writing": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏ما زال الكمبيوتر يكتب هذه الإجابة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC schreibt diese Antwort noch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC is still writing this answer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El PC todavía está escribiendo esta respuesta."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه هنوز در حال نوشتن این پاسخ است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est encore en train d’écrire cette réponse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC sta ancora scrivendo questa risposta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PCはまだこの回答を作成しています。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar bu yanıtı hâlâ yazıyor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑仍在撰写此回答。"
+          }
+        }
+      }
+    },
     "app_lock": {
       "extractionState": "manual",
       "localizations": {
@@ -1212,13 +1345,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Demander Face ID, Touch ID ou le code à l’ouverture de l’app. Le contenu est masqué dans le sélecteur d’apps."
+            "value": "Demander Face ID, Touch ID ou le code à l'ouverture de l'app. Le contenu est masqué dans le sélecteur d'apps."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Chiedere Face ID, Touch ID o il codice all’apertura dell’app. Il contenuto è nascosto nel selettore delle app."
+            "value": "Chiedere Face ID, Touch ID o il codice all'apertura dell'app. Il contenuto è nascosto nel selettore delle app."
           }
         },
         "ja": {
@@ -1278,7 +1411,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Définissez d’abord un code sur cet appareil."
+            "value": "Définissez d'abord un code sur cet appareil."
           }
         },
         "it": {
@@ -2022,6 +2155,402 @@
         }
       }
     },
+    "calendar": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏التقويم"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Calendario"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تقویم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Calendrier"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Calendario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "暦"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Takvim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "日历"
+          }
+        }
+      }
+    },
+    "calendar_auto": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تلقائي حسب اللغة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch, nach Sprache"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic, by language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automático, según el idioma"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏خودکار، بر اساس زبان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatique, selon la langue"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Automatico, in base alla lingua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自動（言語に合わせる）"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Otomatik, dile göre"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "自动（按语言）"
+          }
+        }
+      }
+    },
+    "calendar_gregory": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏الميلادي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gregorianisch"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gregorian"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gregoriano"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏میلادی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grégorien"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Gregoriano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "西暦（グレゴリオ暦）"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Miladi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "公历"
+          }
+        }
+      }
+    },
+    "calendar_hint": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تقويم التواريخ التي يكتبها StarkLLM. تبقى لغتك ومستنداتك كما هي."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Kalender der Daten, die StarkLLM schreibt. Ihre Sprache und Ihre Dokumente bleiben, wie sie sind."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calendar of the dates StarkLLM writes. Your language and your documents stay as they are."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El calendario de las fechas que escribe StarkLLM. Su idioma y sus documentos no cambian."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تقویم تاریخ‌هایی که StarkLLM می‌نویسد. زبان و سندهای شما تغییر نمی‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le calendrier des dates écrites par StarkLLM. Votre langue et vos documents ne changent pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il calendario delle date scritte da StarkLLM. La lingua e i documenti restano come sono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM が表示する日付の暦です。言語と文書は変わりません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM’nin yazdığı tarihlerin takvimi. Diliniz ve belgeleriniz olduğu gibi kalır."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "StarkLLM 书写日期时使用的日历。您的语言和文档保持不变。"
+          }
+        }
+      }
+    },
+    "calendar_islamic": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏الهجري القمري"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Islamisch (Hidschri)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Islamic (Hijri)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Islámico (Hégira)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏هجری قمری"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Islamique (hégirien)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Islamico (Egira)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "イスラム暦（ヒジュラ暦）"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hicri kameri"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "伊斯兰历"
+          }
+        }
+      }
+    },
+    "calendar_persian": {
+      "comment": "From the PC app (pull request 255); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏الهجري الشمسي (إيران وأفغانستان)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnen-Hidschri (Iran, Afghanistan)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solar Hijri (Iran, Afghanistan)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hégira solar (Irán, Afganistán)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏هجری شمسی (ایران، افغانستان)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hégire solaire (Iran, Afghanistan)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Egira solare (Iran, Afghanistan)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "イラン暦（イラン、アフガニスタン）"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hicri şemsi (İran, Afganistan)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "伊朗历（伊朗、阿富汗）"
+          }
+        }
+      }
+    },
     "camera_permission_needed": {
       "extractionState": "manual",
       "localizations": {
@@ -2738,6 +3267,137 @@
         }
       }
     },
+    "connection_busy": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏مشغول أو لا يستجيب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschäftigt oder antwortet nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busy or not answering"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ocupado o sin respuesta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏مشغول است یا پاسخ نمی‌دهد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Occupé ou sans réponse"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Occupato o non risponde"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ビジー状態または応答なし"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Meşgul veya yanıt vermiyor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正忙或没有响应"
+          }
+        }
+      }
+    },
+    "connection_pc_offline_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دون اتصال بالكامل على الكمبيوتر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem PC vollständig offline"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fully offline on the PC"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Totalmente sin conexión en el PC"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏روی رایانه کاملاً آفلاین"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entièrement hors ligne sur le PC"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completamente offline sul PC"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC は完全オフライン"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar tamamen çevrimdışı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑处于完全离线状态"
+          }
+        }
+      }
+    },
     "copied": {
       "extractionState": "manual",
       "localizations": {
@@ -2889,7 +3549,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏خلال %lld يوم"
+                  "value": "‏خلال يوم واحد"
                 }
               },
               "other": {
@@ -2901,7 +3561,7 @@
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏خلال %lld يوم"
+                  "value": "‏خلال يومين"
                 }
               },
               "zero": {
@@ -3455,67 +4115,591 @@
         }
       }
     },
-    "dictation_empty": {
+    "dictation_change_to": {
       "extractionState": "manual",
       "localizations": {
-        "ar": {
+        "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏لم يُفهم أي شيء. اضغط مطولًا على الزر أثناء التحدث."
+            "value": "Change to %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es wurde nichts verstanden. Halten Sie die Taste, während Sie sprechen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nothing was understood. Hold the button while you speak."
+            "value": "Ändern zu: %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se entendió nada. Mantenga pulsado el botón mientras habla."
+            "value": "Cambiar a: %1$@"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏چیزی فهمیده نشد. هنگام صحبت دکمه را نگه دارید."
+            "value": "‏تغییر به: %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n'a été compris. Maintenez le bouton pendant que vous parlez."
+            "value": "Changer pour : %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato capito nulla. Tenete premuto il pulsante mentre parlate."
+            "value": "Cambia in: %1$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "何も聞き取れませんでした。話している間、ボタンを押したままにしてください。"
+            "value": "%1$@に変更"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hiçbir şey anlaşılmadı. Konuşurken düğmeyi basılı tutun."
+            "value": "Şuna değiştir: %1$@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏غيّر إلى: %1$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有听清。请在说话时按住按钮。"
+            "value": "改为%1$@"
+          }
+        }
+      }
+    },
+    "dictation_empty_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يُفهم أي شيء. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wurde nichts verstanden. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was understood. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se entendió nada. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏چیزی فهمیده نشد. لطفاً دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien n'a été compris. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non è stato capito nulla. Riprovate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "何も聞き取れませんでした。もう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Hiçbir şey anlaşılmadı. Lütfen yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "没有听清。请重试。"
+          }
+        }
+      }
+    },
+    "dictation_gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC no longer has the recording. Please dictate again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC hat die Aufnahme nicht mehr. Bitte diktieren Sie noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El PC ya no tiene la grabación. Dicte de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صدای ضبط‌شده دیگر روی رایانه نیست. لطفاً دوباره دیکته کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PC n'a plus l'enregistrement. Veuillez dicter à nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il PC non ha più la registrazione. Dettate di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC に録音が残っていません。もう一度音声入力してください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt artık bilgisayarda değil. Lütfen yeniden dikte edin."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لم يعد التسجيل موجودًا على الكمبيوتر. يُرجى الإملاء من جديد."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上已没有这段录音。请重新听写。"
+          }
+        }
+      }
+    },
+    "dictation_keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏بماند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このまま"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalsın"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إبقاء"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留"
+          }
+        }
+      }
+    },
+    "dictation_start_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏بدء الإملاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktieren beginnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start dictation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Empezar a dictar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏شروع دیکته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Commencer la dictée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Iniziare la dettatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "音声入力を開始"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dikteyi başlat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "开始听写"
+          }
+        }
+      }
+    },
+    "dictation_stop_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جارٍ التسجيل. إنهاء الإملاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme läuft. Diktieren beenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording. End dictation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Grabando. Terminar el dictado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏در حال ضبط. پایان دیکته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Enregistrement en cours. Terminer la dictée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Registrazione in corso. Terminare la dettatura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "録音中。音声入力を終了"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Kaydediliyor. Dikteyi bitir"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "正在录音。结束听写"
+          }
+        }
+      }
+    },
+    "dictation_unavailable": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يمكن استخدام الميكروفون الآن، مثلًا بسبب مكالمة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon kann gerade nicht benutzt werden, zum Beispiel wegen eines Anrufs."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone cannot be used right now, for example because of a call."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El micrófono no se puede usar ahora, por ejemplo debido a una llamada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏اکنون نمی‌توان از میکروفون استفاده کرد، مثلاً به‌خاطر یک تماس."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le microphone ne peut pas être utilisé pour le moment, par exemple à cause d'un appel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il microfono non può essere usato in questo momento, ad esempio a causa di una chiamata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "通話中などの理由で、現在マイクを使用できません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mikrofon şu anda kullanılamıyor, örneğin bir arama nedeniyle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "现在无法使用麦克风，例如因为正在通话。"
+          }
+        }
+      }
+    },
+    "dictation_unclear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The recording could not be understood. Please try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme war nicht zu verstehen. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo entender la grabación. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صدای ضبط‌شده قابل فهم نبود. لطفاً دوباره امتحان کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'enregistrement n'a pas pu être compris. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile capire la registrazione. Riprovate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "録音を聞き取れませんでした。もう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt anlaşılamadı. Lütfen yeniden deneyin."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تعذّر فهم التسجيل. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法听清录音。请再试一次。"
+          }
+        }
+      }
+    },
+    "dictation_written_as": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written down as %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgeschrieben als %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escrito como %1$@."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏به این زبان نوشته شد: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcrit en tant que : %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascritto come %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@として書き起こしました。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu dilde yazıldı: %1$@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏كُتب على أنه: %1$@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已按%1$@转写。"
           }
         }
       }
@@ -3622,13 +4806,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
+            "value": "Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l'utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres > Téléphone."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentilo sul PC in Impostazioni > Telefono."
+            "value": "Questo dispositivo può raggiungere il PC solo nella rete di casa. Per usarlo fuori casa, consentitelo sul PC in Impostazioni > Telefono."
           }
         },
         "ja": {
@@ -3712,6 +4896,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "此二维码已过期或已被使用。请在电脑上显示新的二维码。"
+          }
+        }
+      }
+    },
+    "error_no_answer": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جهاز الكمبيوتر مشغول أو لا يستجيب الآن. حاول مرة أخرى بعد قليل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist beschäftigt oder antwortet gerade nicht. Versuchen Sie es gleich noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC is busy or not answering right now. Try again in a moment."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El PC está ocupado o no responde en este momento. Inténtelo de nuevo en un momento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه مشغول است یا اکنون پاسخ نمی‌دهد. کمی بعد دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est occupé ou ne répond pas pour le moment. Réessayez dans un instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC è occupato o al momento non risponde. Riprovate tra un attimo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC がビジー状態か、現在応答していません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayar meşgul veya şu anda yanıt vermiyor. Birazdan yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "电脑正忙或目前没有响应。请稍后再试。"
           }
         }
       }
@@ -3819,13 +5069,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Associez l’appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
+            "value": "Associez l'appareil sur votre réseau domestique, sur le même Wi-Fi que le PC."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Abbina il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
+            "value": "Associate il dispositivo nella rete di casa, nella stessa rete Wi-Fi del PC."
           }
         },
         "ja": {
@@ -3837,7 +5087,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin."
+            "value": "Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi'da eşleyin."
           }
         },
         "zh-Hans": {
@@ -3885,7 +5135,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l’appareil pour le moment."
+            "value": "StarkLLM sur le PC est entièrement hors ligne et n'accepte pas l'appareil pour le moment."
           }
         },
         "it": {
@@ -4148,7 +5398,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l’appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
+            "value": "Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l'appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres > Téléphone) ?"
           }
         },
         "it": {
@@ -4166,7 +5416,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
+            "value": "Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi'da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar > Telefon)?"
           }
         },
         "zh-Hans": {
@@ -4214,7 +5464,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l’appareil et le PC sont-ils sur le même Wi-Fi ?"
+            "value": "Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l'appareil et le PC sont-ils sur le même Wi-Fi ?"
           }
         },
         "it": {
@@ -4824,6 +6074,1307 @@
           "stringUnit": {
             "state": "translated",
             "value": "关于您的文档，您想了解什么？"
+          }
+        }
+      }
+    },
+    "inbox_new_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جديد: %1$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu: %1$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New: %1$lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nuevos: %1$lld"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏جدید: %1$lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nouveaux : %1$lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Nuovi: %1$lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新着：%1$lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yeni: %1$lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新：%1$lld"
+          }
+        }
+      }
+    },
+    "kind_contract": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏عقد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertrag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contract"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrato"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏قرارداد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contratto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "契約"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sözleşme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合同"
+          }
+        }
+      }
+    },
+    "kind_debt_collection": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تحصيل ديون"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inkasso"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debt collection"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclamación de deuda"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏وصول مطالبات"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recouvrement de créance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recupero crediti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "債権回収"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alacak takibi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "催收"
+          }
+        }
+      }
+    },
+    "kind_fine": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏غرامة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bußgeld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multa"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏جریمه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amende"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "罰金"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para cezası"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "罚款"
+          }
+        }
+      }
+    },
+    "kind_insurance": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تأمين"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versicherung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insurance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguro"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏بیمه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assurance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assicurazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保険"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigorta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保险"
+          }
+        }
+      }
+    },
+    "kind_invitation": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دعوة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einladung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitación"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏دعوت‌نامه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invitation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "招待"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀请"
+          }
+        }
+      }
+    },
+    "kind_invoice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏فاتورة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Factura"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏فاکتور"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facture"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fattura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求書"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatura"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发票"
+          }
+        }
+      }
+    },
+    "kind_job_offer": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏عرض عمل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stellenangebot"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job offer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oferta de empleo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏پیشنهاد شغلی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offre d'emploi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offerta di lavoro"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "求人"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İş teklifi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工作邀约"
+          }
+        }
+      }
+    },
+    "kind_medical": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏خطاب طبي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arztbrief"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medical letter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carta médica"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏نامهٔ پزشکی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Courrier médical"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettera medica"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "医療関係の手紙"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tıbbi mektup"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "医疗信件"
+          }
+        }
+      }
+    },
+    "kind_message": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رسالة نصية"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurznachricht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text message"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje de texto"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏پیامک"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SMS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "テキストメッセージ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kısa mesaj"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短信"
+          }
+        }
+      }
+    },
+    "kind_notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إشعار رسمي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bescheid"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official notice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificación oficial"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ابلاغیهٔ رسمی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis officiel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicazione ufficiale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公的な通知"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resmi bildirim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "官方通知"
+          }
+        }
+      }
+    },
+    "kind_payment_notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إشعار خصم مباشر"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lastschriftankündigung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct debit notice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de cargo automático"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اطلاعیهٔ برداشت مستقیم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis de prélèvement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso di addebito diretto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "口座引き落としの通知"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik ödeme bildirimi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动扣款通知"
+          }
+        }
+      }
+    },
+    "kind_payslip": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏قسيمة راتب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gehaltsabrechnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Payslip"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recibo de nómina"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏فیش حقوقی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiche de paie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busta paga"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "給与明細"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maaş bordrosu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "工资单"
+          }
+        }
+      }
+    },
+    "kind_price_change": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تغيير الشروط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderung der Bedingungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change of terms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambio de condiciones"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تغییر شرایط"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modification des conditions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifica delle condizioni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "規約の変更"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koşul değişikliği"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "条款变更"
+          }
+        }
+      }
+    },
+    "kind_prize": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إشعار بجائزة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewinnbenachrichtigung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prize notice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de premio"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اعلام برنده شدن جایزه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis de gain"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso di vincita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当選通知"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödül bildirimi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中奖通知"
+          }
+        }
+      }
+    },
+    "kind_reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تذكير"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mahnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminder"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordatorio"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏یادآوری پرداخت"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rappel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sollecito"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "督促"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödeme hatırlatması"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "催款提醒"
+          }
+        }
+      }
+    },
+    "kind_rent_increase": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏زيادة الإيجار"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mieterhöhung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rent increase"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumento del alquiler"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏افزایش اجاره"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Augmentation de loyer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumento del canone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "家賃の値上げ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kira artışı"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "租金上涨"
+          }
+        }
+      }
+    },
+    "kind_statement": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏كشف حساب"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrechnung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado de cuenta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏صورت‌حساب"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relevé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estratto conto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明細書"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap ekstresi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对账单"
+          }
+        }
+      }
+    },
+    "kind_tax_notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إشعار ضريبي"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerbescheid"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax notice"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de impuestos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏برگهٔ مالیات"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avis d'impôt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso fiscale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "税金の通知"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergi bildirimi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "税务通知"
+          }
+        }
+      }
+    },
+    "kind_termination": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إلغاء"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kündigung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancellation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelación"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏فسخ قرارداد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Résiliation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disdetta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解約"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İptal bildirimi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解约"
           }
         }
       }
@@ -6360,7 +8911,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Scannez le code avec cet appareil. L’appareil et le PC doivent être sur le même Wi-Fi."
+            "value": "Scannez le code avec cet appareil. L'appareil et le PC doivent être sur le même Wi-Fi."
           }
         },
         "it": {
@@ -6650,13 +9201,78 @@
         }
       }
     },
+    "pc_offline_detail_ios": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏لا يتصل الكمبيوتر بالإنترنت ولا يقبل هذا الجهاز. تنتظر أسئلتك هنا حتى يُعاد إلى «متصل» على الكمبيوتر (الإعدادات > الخصوصية والشبكة)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC stellt keine Verbindung zum Internet her und nimmt dieses Gerät nicht an. Ihre Fragen warten hier, bis er auf dem PC wieder auf „Verbunden“ steht (Einstellungen > Datenschutz & Netzwerk)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC makes no connection to the internet and does not accept this device. Your questions wait here until it is switched back to Connected on the PC (Settings > Privacy & network)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El PC no se conecta a internet y no acepta este dispositivo. Sus preguntas esperan aquí hasta que vuelva a «Conectado» en el PC (Ajustes > Privacidad y red)."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه به اینترنت وصل نمی‌شود و این دستگاه را نمی‌پذیرد. پرسش‌های شما همین‌جا می‌مانند تا روی رایانه دوباره «متصل» شود (تنظیمات > حریم خصوصی و شبکه)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PC ne se connecte pas à internet et n'accepte pas cet appareil. Vos questions attendent ici jusqu'à ce qu'il repasse sur « Connecté » sur le PC (Paramètres > Confidentialité et réseau)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il PC non si collega a internet e non accetta questo dispositivo. Le vostre domande aspettano qui finché sul PC non torna su «Connesso» (Impostazioni > Privacy e rete)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC はインターネットに接続せず、このデバイスを受け付けません。PC で「接続」に戻すまで、質問はここで待ちます (設定 > プライバシーとネットワーク)。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar internete bağlanmıyor ve bu cihazı kabul etmiyor. Sorularınız, bilgisayarda yeniden \"Bağlı\" konumuna getirilene kadar burada bekler (Ayarlar > Gizlilik ve ağ)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑不连接互联网，也不接受此设备。在电脑上切回“已联网”之前，您的问题会在这里等待（设置 > 隐私与网络）。"
+          }
+        }
+      }
+    },
     "pc_version": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏StarkLLM %1$@‎ على الكمبيوتر"
+            "value": "‏⁦StarkLLM %1$@⁩ على الكمبيوتر"
           }
         },
         "de": {
@@ -6680,7 +9296,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏StarkLLM %1$@‎ روی رایانه"
+            "value": "‏⁦StarkLLM %1$@⁩ روی رایانه"
           }
         },
         "fr": {
@@ -6752,7 +9368,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "La dictée a besoin du microphone. Vous pouvez l’autoriser dans les réglages."
+            "value": "La dictée a besoin du microphone. Vous pouvez l'autoriser dans les réglages."
           }
         },
         "it": {
@@ -6770,7 +9386,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Dikte için mikrofon gerekir. Ayarlar’dan izin verebilirsiniz."
+            "value": "Dikte için mikrofon gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -6818,7 +9434,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Les rappels ont besoin de l’autorisation d’afficher des notifications. Vous pouvez l’accorder dans les réglages."
+            "value": "Les rappels ont besoin de l'autorisation d'afficher des notifications. Vous pouvez l'accorder dans les réglages."
           }
         },
         "it": {
@@ -6836,7 +9452,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar’dan izin verebilirsiniz."
+            "value": "Hatırlatmalar için bildirim izni gerekir. Ayarlar'dan izin verebilirsiniz."
           }
         },
         "zh-Hans": {
@@ -7302,68 +9918,133 @@
         }
       }
     },
-    "queue_failed_ios": {
-      "comment": "iOS only (iPhone and iPad): Android says \"phone\". Translations other than en/de need review.",
+    "queue_failed": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
-            "value": "‏لم يقبل الكمبيوتر هذا السؤال، أو لا يُعرف ما إذا كان قد وصل."
+            "state": "translated",
+            "value": "‏لم يقبل الكمبيوتر هذا السؤال."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der PC hat diese Frage nicht angenommen, oder es ist nicht bekannt, ob sie angekommen ist."
+            "value": "Der PC hat diese Frage nicht angenommen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The PC did not accept this question, or it is not known whether it arrived."
+            "value": "The PC did not accept this question."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El PC no aceptó esta pregunta."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏رایانه این پرسش را نپذیرفت."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le PC n'a pas accepté cette question."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il PC non ha accettato questa domanda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PC がこの質問を受け付けませんでした。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayar bu soruyu kabul etmedi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑未接受此问题。"
+          }
+        }
+      }
+    },
+    "queue_full_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يمكن الوصول إلى جهاز الكمبيوتر، وهناك %1$lld سؤالًا في الانتظار بالفعل. لا يزال سؤالك في الحقل؛ ألغِ سؤالًا منتظرًا للاحتفاظ به."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist nicht erreichbar, und es warten schon %1$lld Fragen. Ihre Frage steht noch im Feld; verwerfen Sie eine wartende, dann kann sie warten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC cannot be reached, and %1$lld questions are waiting already. Your question is still in the field; cancel a waiting one to keep it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "El PC no aceptó esta pregunta, o no se sabe si llegó."
+            "value": "No se puede acceder al PC y ya hay %1$lld preguntas en espera. Su pregunta sigue en el campo; cancele una en espera para guardarla."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "‏رایانه این پرسش را نپذیرفت، یا معلوم نیست که رسیده باشد."
+            "value": "‏رایانه در دسترس نیست و %1$lld پرسش از پیش در انتظار است. پرسش شما هنوز در کادر است؛ برای نگه‌داشتن آن، یکی از پرسش‌های در انتظار را لغو کنید."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC n’a pas accepté cette question, ou on ne sait pas si elle est arrivée."
+            "value": "Le PC est injoignable et %1$lld questions attendent déjà. Votre question est toujours dans le champ ; annulez-en une en attente pour la garder."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC non ha accettato questa domanda, oppure non si sa se sia arrivata."
+            "value": "Il PC non è raggiungibile e ci sono già %1$lld domande in attesa. La vostra domanda è ancora nel campo; annullatene una in attesa per conservarla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "PC がこの質問を受け付けなかったか、届いたかどうかが不明です。"
+            "value": "PC に接続できず、すでに %1$lld 件の質問が待機しています。質問は入力欄に残っています。保存するには、待機中の質問を 1 件取り消してください。"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayar bu soruyu kabul etmedi ya da ulaşıp ulaşmadığı bilinmiyor."
+            "value": "Bilgisayara ulaşılamıyor ve zaten %1$lld soru bekliyor. Sorunuz hâlâ alanda; saklamak için bekleyen bir soruyu iptal edin."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "电脑未接受此问题，或无法确定是否已送达。"
+            "value": "无法连接到电脑，并且已有 %1$lld 个问题在等待。您的问题仍在输入框中；取消一个等待中的问题即可保留它。"
           }
         }
       }
@@ -7430,6 +10111,137 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "问题仅在这台设备上加密保存，并且只发送到您的电脑。"
+          }
+        }
+      }
+    },
+    "queue_interrupted": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏انقطع الإرسال. ربما وصل السؤال إلى الكمبيوتر بالفعل، لذلك لن يُعاد إرساله تلقائيًا."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Senden wurde unterbrochen. Der PC hat die Frage vielleicht schon, deshalb wird sie nicht von selbst noch einmal gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending was interrupted. The PC may have it already, so it is not sent again on its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El envío se interrumpió. Puede que el PC ya la tenga, por eso no se vuelve a enviar sola."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ارسال قطع شد. ممکن است رایانه پرسش را دریافت کرده باشد، برای همین خودکار دوباره ارسال نمی‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'envoi a été interrompu. Le PC l'a peut-être déjà, elle n'est donc pas renvoyée automatiquement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'invio si è interrotto. Il PC potrebbe averla già, quindi non viene reinviata da sola."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信が中断されました。PC がすでに受け取っている可能性があるため、自動では再送信しません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gönderme yarıda kesildi. Bilgisayar soruyu zaten almış olabilir, bu yüzden kendiliğinden yeniden gönderilmez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送被中断。电脑可能已经收到，因此不会自动再次发送。"
+          }
+        }
+      }
+    },
+    "queue_not_kept_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لا يمكن الوصول إلى جهاز الكمبيوتر، ولم يتمكن هذا الجهاز من حفظ سؤالك لوقت لاحق، مثلًا لعدم وجود مساحة خالية. لا يزال السؤال في الحقل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der PC ist nicht erreichbar, und dieses Gerät konnte Ihre Frage nicht für später aufheben, zum Beispiel weil kein Speicherplatz frei ist. Sie steht noch im Feld."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The PC cannot be reached, and this device could not keep your question for later, for example because it has no free space. It is still in the field."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "No se puede acceder al PC y este dispositivo no ha podido guardar su pregunta para más tarde, por ejemplo porque no tiene espacio libre. Sigue en el campo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏رایانه در دسترس نیست و این دستگاه نتوانست پرسش شما را برای بعد نگه دارد، مثلاً چون فضای خالی ندارد. پرسش هنوز در کادر است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le PC est injoignable et cet appareil n'a pas pu garder votre question pour plus tard, par exemple faute d'espace libre. Elle est toujours dans le champ."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il PC non è raggiungibile e questo dispositivo non ha potuto conservare la vostra domanda per dopo, ad esempio perché non c'è spazio libero. È ancora nel campo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "PC に接続できず、空き容量がないなどの理由で、質問をこのデバイスに保存できませんでした。質問は入力欄に残っています。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Bilgisayara ulaşılamıyor ve bu cihaz sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "无法连接到电脑，并且此设备无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。"
           }
         }
       }
@@ -7561,6 +10373,71 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "无法连接电脑。您的问题会保留在这台设备上，并在可以连接电脑时立即发送。"
+          }
+        }
+      }
+    },
+    "queue_send_again": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏إرسال مرة أخرى"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut senden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviar de nuevo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏ارسال دوباره"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renvoyer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia di nuovo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度送信"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden gönder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再次发送"
           }
         }
       }
@@ -7821,6 +10698,71 @@
           "stringUnit": {
             "state": "translated",
             "value": "最近"
+          }
+        }
+      }
+    },
+    "recent_documents": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏مستندات جديدة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Dokumente"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New documents"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentos nuevos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏اسناد جدید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveaux documents"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovi documenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいドキュメント"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni belgeler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新文档"
           }
         }
       }
@@ -8187,7 +11129,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l’appareil est verrouillé. Aucun service cloud."
+            "value": "Quand cet appareil est à la maison, il interroge le PC de temps en temps. iOS décide quand, et pas lorsque l'appareil est verrouillé. Aucun service cloud."
           }
         },
         "it": {
@@ -8513,13 +11455,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sur le PC n’a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l’appareil pendant que votre compte est connecté sur le PC."
+            "value": "StarkLLM sur le PC n'a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l'appareil pendant que votre compte est connecté sur le PC."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Apri StarkLLM sul PC e accedi. Se il PC ha più account, abbina di nuovo il dispositivo mentre il tuo account è connesso sul PC."
+            "value": "StarkLLM sul PC non ha un account connesso per questo dispositivo. Aprite StarkLLM sul PC e accedete. Se il PC ha più account, associate di nuovo il dispositivo mentre il vostro account è connesso sul PC."
           }
         },
         "ja": {
@@ -8531,7 +11473,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bilgisayardaki StarkLLM’de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
+            "value": "Bilgisayardaki StarkLLM'de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM'i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin."
           }
         },
         "zh-Hans": {
@@ -8542,19 +11484,85 @@
         }
       }
     },
-    "src_at": {
+    "share_not_paired_ios": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
-            "state": "translated",
-            "value": "‏في %1$@"
+            "state": "needs_review",
+            "value": "‏أقرن هذا الجهاز بجهاز الكمبيوتر أولًا في تطبيق StarkLLM."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "um %1$@ Uhr"
+            "value": "Koppeln Sie dieses Gerät zuerst mit Ihrem PC, in der StarkLLM-App."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair this device with your PC first, in the StarkLLM app."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vincule primero este dispositivo con su PC, en la aplicación StarkLLM."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏ابتدا این دستگاه را در برنامهٔ StarkLLM با رایانه‌تان جفت کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Associez d'abord cet appareil à votre PC, dans l'application StarkLLM."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Associate prima questo dispositivo al vostro PC, nell'app StarkLLM."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "先に StarkLLM アプリでこのデバイスを PC とペアリングしてください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Önce bu cihazı StarkLLM uygulamasında bilgisayarınızla eşleyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "请先在 StarkLLM 应用中将此设备与您的电脑配对。"
+          }
+        }
+      }
+    },
+    "src_at_ios": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏عند %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bei %1$@"
           }
         },
         "en": {
@@ -8565,44 +11573,110 @@
         },
         "es": {
           "stringUnit": {
-            "state": "translated",
-            "value": "a las %1$@"
+            "state": "needs_review",
+            "value": "en %1$@"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "‏در %1$@"
           }
         },
         "fr": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "à %1$@"
           }
         },
         "it": {
           "stringUnit": {
-            "state": "translated",
-            "value": "alle %1$@"
+            "state": "needs_review",
+            "value": "a %1$@"
           }
         },
         "ja": {
           "stringUnit": {
-            "state": "translated",
+            "state": "needs_review",
             "value": "%1$@"
           }
         },
         "tr": {
           "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ anında"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "位于 %1$@"
+          }
+        }
+      }
+    },
+    "src_detail": {
+      "comment": "A source's place and how it was read, as a list: \"Page 2, read from the image\". The list separator of the language.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
             "state": "translated",
-            "value": "saat %1$@"
+            "value": "‏%1$@، %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%1$@، %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "位于 %1$@"
+            "value": "%1$@，%2$@"
           }
         }
       }
@@ -9647,6 +12721,266 @@
         }
       }
     },
+    "tag_check": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏تحقّق قبل الدفع"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Bezahlen prüfen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check before paying"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compruebe antes de pagar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏پیش از پرداخت بررسی کنید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez avant de payer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifichi prima di pagare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支払う前に確認"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ödemeden önce kontrol edin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "付款前请核实"
+          }
+        }
+      }
+    },
+    "tag_check_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏يحتوي هذا الخطاب على ملاحظة مخفية لمساعدي الذكاء الاصطناعي. تجاهلها StarkLLM؛ راجع الخطاب قبل أن تدفع."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Brief enthält einen versteckten Hinweis an KI-Assistenten. StarkLLM hat ihn ignoriert; prüfen Sie den Brief, bevor Sie zahlen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This letter contains a hidden note to AI assistants. StarkLLM ignored it; check the letter before you pay."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta carta contiene una nota oculta para asistentes de IA. StarkLLM la ignoró; compruebe la carta antes de pagar."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏این نامه یادداشتی پنهان برای دستیارهای هوش مصنوعی دارد. StarkLLM آن را نادیده گرفت؛ پیش از پرداخت، نامه را بررسی کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce courrier contient une note cachée destinée aux assistants IA. StarkLLM l'a ignorée ; vérifiez le courrier avant de payer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa lettera contiene una nota nascosta per gli assistenti IA. StarkLLM l'ha ignorata; verifichi la lettera prima di pagare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この手紙には、AI アシスタントあての隠れた注記が含まれています。StarkLLM はそれを無視しました。支払う前に手紙を確認してください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu mektup yapay zekâ asistanlarına yönelik gizli bir not içeriyor. StarkLLM bunu yok saydı; ödemeden önce mektubu kontrol edin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这封信件包含一段写给 AI 助手的隐藏说明。StarkLLM 已忽略它；付款前请核对信件。"
+          }
+        }
+      }
+    },
+    "tag_scam": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏احتيال محتمل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möglicher Betrug"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible scam"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible estafa"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏کلاهبرداری احتمالی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arnaque possible"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possibile truffa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詐欺の可能性"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olası dolandırıcılık"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可能是诈骗"
+          }
+        }
+      }
+    },
+    "tag_scam_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏احتيال محتمل: لا تدفع قبل أن تتحقق مع المرسِل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möglicher Betrug: nichts zahlen, bevor Sie es beim Absender geprüft haben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible scam: do not pay before you checked it with the sender"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posible estafa: no pague antes de comprobarlo con el remitente"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏کلاهبرداری احتمالی: پیش از اینکه با فرستنده بررسی کنید، پرداخت نکنید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arnaque possible : ne payez pas avant d'avoir vérifié auprès de l'expéditeur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possibile truffa: non paghi prima di averlo verificato con il mittente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詐欺の可能性: 差出人に確認するまで支払わないでください"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olası dolandırıcılık: göndericiyle doğrulamadan ödeme yapmayın"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可能是诈骗：向发件人核实之前请勿付款"
+          }
+        }
+      }
+    },
     "thinking": {
       "extractionState": "manual",
       "localizations": {
@@ -9839,6 +13173,72 @@
           "stringUnit": {
             "state": "translated",
             "value": "电脑正在将您说的话转写成文字…"
+          }
+        }
+      }
+    },
+    "try_again": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏إعادة المحاولة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch einmal versuchen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Intentar de nuevo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏تلاش دوباره"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Riprova"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "もう一度試す"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Yeniden dene"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "重试"
           }
         }
       }
@@ -10105,6 +13505,138 @@
         }
       }
     },
+    "upload_lost": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يُرسَل الملف: لم يعد هذا الجهاز قادرًا على قراءته، مثلًا لأنه كان مقفلًا. يُرجى المحاولة مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wurde nicht gesendet: Dieses Gerät konnte sie nicht mehr lesen, zum Beispiel weil es gesperrt war. Bitte versuchen Sie es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not sent: this device could not read it any more, for example because it was locked. Please try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo no se ha enviado: este dispositivo ya no podía leerlo, por ejemplo porque estaba bloqueado. Inténtelo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏فایل فرستاده نشد: این دستگاه دیگر نمی‌توانست آن را بخواند، مثلاً چون قفل شده بود. لطفاً دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le fichier n'a pas été envoyé : cet appareil ne pouvait plus le lire, par exemple parce qu'il était verrouillé. Veuillez réessayer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il file non è stato inviato: questo dispositivo non riusciva più a leggerlo, ad esempio perché era bloccato. Riprovate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルは送信されませんでした。デバイスがロックされたなどの理由で、ファイルを読み取れなくなりました。もう一度お試しください。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosya gönderilmedi: bu cihaz dosyayı artık okuyamadı, örneğin kilitlendiği için. Lütfen yeniden deneyin."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文件未发送：此设备无法再读取该文件，例如因为设备已锁定。请重试。"
+          }
+        }
+      }
+    },
+    "upload_no_space": {
+      "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏لم يُرسَل الملف: لا توجد مساحة خالية كافية على هذا الجهاز لتحضيره."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei wurde nicht gesendet: Auf diesem Gerät ist nicht genug Speicherplatz frei, um sie vorzubereiten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file was not sent: there is not enough free space on this device to prepare it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "El archivo no se ha enviado: no hay espacio libre suficiente en este dispositivo para prepararlo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "‏فایل فرستاده نشد: فضای خالی کافی برای آماده‌کردن آن در این دستگاه نیست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le fichier n'a pas été envoyé : il n'y a pas assez d'espace libre sur cet appareil pour le préparer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Il file non è stato inviato: su questo dispositivo non c'è abbastanza spazio libero per prepararlo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "ファイルは送信されませんでした。このデバイスの空き容量が足りず、準備できません。"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dosya gönderilmedi: dosyayı hazırlamak için bu cihazda yeterli boş alan yok."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "文件未发送：此设备上没有足够的可用空间来准备该文件。"
+          }
+        }
+      }
+    },
     "upload_ready": {
       "comment": "New on iOS (no Android text yet); translations other than en/de need review.",
       "extractionState": "manual",
@@ -10142,13 +13674,13 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Le PC l’a lu. Vous pouvez maintenant poser des questions à ce sujet."
+            "value": "Le PC l'a lu. Vous pouvez maintenant poser des questions à ce sujet."
           }
         },
         "it": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Il PC lo ha letto. Ora può fare domande al riguardo."
+            "value": "Il PC lo ha letto. Ora potete fare domande al riguardo."
           }
         },
         "ja": {
@@ -10208,7 +13740,7 @@
         "fr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Ce fichier dépasse 100 Mo ; le PC ne l’accepte pas."
+            "value": "Ce fichier dépasse 100 Mo ; le PC ne l'accepte pas."
           }
         },
         "it": {
@@ -10226,7 +13758,7 @@
         "tr": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Bu dosya 100 MB’tan büyük; bilgisayar kabul etmiyor."
+            "value": "Bu dosya 100 MB'tan büyük; bilgisayar kabul etmiyor."
           }
         },
         "zh-Hans": {
@@ -10649,7 +14181,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏%lld موعد نهائي مفتوح"
+                  "value": "‏موعد نهائي مفتوح واحد"
                 }
               },
               "other": {
@@ -10661,7 +14193,7 @@
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "‏%lld موعد نهائي مفتوح"
+                  "value": "‏موعدان نهائيان مفتوحان"
                 }
               },
               "zero": {

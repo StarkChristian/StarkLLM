@@ -32,7 +32,15 @@ import androidx.compose.ui.semantics.semantics
  * blue body, yellow hair, red shoes. She breathes, blinks and, when waving, waves her right arm.
  */
 @Composable
-fun Lucy(modifier: Modifier = Modifier, waving: Boolean = false, description: String? = null) {
+fun Lucy(modifier: Modifier = Modifier, waving: Boolean = false, description: String? = null, still: Boolean = false) {
+    // still: a small Lucy beside every answer does not move (many of them in a chat, and no distraction while reading)
+    if (still) {
+        Canvas(modifier.aspectRatio(1080f / 1050f).semantics { if (description != null) contentDescription = description }) {
+            val k = size.width / 1080f
+            scale(k, k, pivot = Offset.Zero) { translate(-90f, 50f) { lucy(bob = 0f, blink = 1f, wave = 0f) } }
+        }
+        return
+    }
     val motion = rememberInfiniteTransition(label = "lucy")
     val bob by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse), label = "bob")
     val blink by motion.animateFloat(

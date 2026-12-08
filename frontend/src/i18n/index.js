@@ -5,7 +5,7 @@
 // The language is the user's choice in Settings, else the language of the system when there is a file for it, else
 // English. Changing it reloads the page, so every component simply calls t() while rendering.
 // Adding a language: add the file, nothing else (docs/adding-a-language.md).
-import { SOURCE_LANGUAGE, languageList, pickLanguage, localeFor, applyLanguage, formatValues } from './locales.js';
+import { SOURCE_LANGUAGE, CALENDARS, languageList, pickLanguage, localeFor, applyLanguage, formatValues, noticeLanguage } from './locales.js';
 
 const FILES = import.meta.glob('./*.json', { eager: true, import: 'default' });
 const DICTIONARIES = {};
@@ -17,6 +17,7 @@ for (const [path, dictionary] of Object.entries(FILES)) {
 export const LANGUAGES = languageList(Object.keys(DICTIONARIES));
 const CODES = LANGUAGES.map((l) => l.code);
 const STORAGE_KEY = 'starkllm_language';
+const CALENDAR_KEY = 'starkllm_calendar';
 
 function systemLanguages() {
   if (typeof navigator === 'undefined') return [];
@@ -37,7 +38,25 @@ export function language() {
 
 /** The locale for dates, times and numbers in the current UI language ("en-GB", "en-US", "de-AT", "fr", ...). */
 export function locale() {
-  return localeFor(current, systemLanguages());
+  return localeFor(current, systemLanguages(), calendar());
+}
+
+/** The calendar the user chose for dates: 'auto' (the one of the language), 'gregory', 'persian' or 'islamic-umalqura'. */
+export function calendar() {
+  let saved = null;
+  try { saved = localStorage.getItem(CALENDAR_KEY); } catch (_) { /* private mode */ }
+  return CALENDARS.includes(saved) ? saved : 'auto';
+}
+
+/** Today in a calendar, in the current language: the example on the choices of Settings. */
+export function calendarExample(choice, now = new Date()) {
+  return now.toLocaleDateString(localeFor(current, systemLanguages(), choice), { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function setCalendar(choice) {
+  if (!CALENDARS.includes(choice) || choice === calendar()) return;
+  try { localStorage.setItem(CALENDAR_KEY, choice); } catch (_) { return; /* private mode: it could not be kept */ }
+  window.location.reload();
 }
 
 export function setLanguage(code) {
@@ -60,6 +79,30 @@ export function t(text, values) {
   return out;
 }
 
+/** The language of an answer's notices, warnings and tips (locales.js, noticeLanguage): the one the engine kept with the
+ * answer when the app has it, else the interface language. */
+export function answerLanguage(msg) {
+  return noticeLanguage(msg && msg.answerLanguage, CODES, current);
+}
+
+/** The locale of a language for dates, numbers and lists: the interface's own for the interface language. */
+export function localeIn(lang) {
+  return !lang || lang === current ? locale() : localeFor(lang, systemLanguages(), calendar());
+}
+
+/** t() in another of the app's languages: the notices inside an answer follow the language of the answer, not of the
+ * interface (2.8: a Persian question in the Arabic interface had Arabic boxes around its Persian answer). */
+export function tIn(lang, text, values) {
+  if (!lang || lang === current) return t(text, values);
+  const dict = DICTIONARIES[lang];
+  let out = (dict && dict[text]) || text;
+  if (values) {
+    const shown = formatValues(values, localeIn(lang));
+    out = out.replace(/\{(\w+)\}/g, (m, k) => (k in shown ? String(shown[k]) : m));
+  }
+  return out;
+}
+
 /** The text in the source language and in every UI language: to know a line the app wrote, whichever language the
  * interface had then ("Result of the tool {tool}:", utils/toolResult.js). */
 export function translationsOf(text) {
@@ -68,6 +111,9 @@ export function translationsOf(text) {
 
 if (typeof document !== 'undefined') {
   // the desktop app (dialogs, tray menu) follows the interface language; the browser has no such bridge
-  try { window.starkllmDesktop?.setLanguage?.(current); } catch (_) { /* not in the desktop app */ }
+  try {
+    window.starkllmDesktop?.setCalendar?.(calendar());
+    window.starkllmDesktop?.setLanguage?.(current);
+  } catch (_) { /* not in the desktop app */ }
   applyLanguage(document, current); // lang and dir="rtl" for Arabic and Persian
 }

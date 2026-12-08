@@ -14,6 +14,7 @@ import os
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (app/core/onnx_quiet.py)
 
 import argparse
+import logging
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,6 +78,78 @@ def raise_open_files_limit(platform=sys.platform, resource=None, wanted=(10240, 
     return soft
 
 
+def watch_stop_file(server, path=None, pause=0.2, patience=4.0, leave=os._exit):
+    """The desktop app asks the engine to end by making this file (Windows has no signal for it). The engine ends between
+    two writes to the search index, not in the middle of saving it; the app waits for it and ends it by force otherwise."""
+    path = path or os.environ.get("STARKLLM_STOP_FILE")
+    if not path:
+        return None
+    import threading
+    import time
+    if os.path.exists(path):                                   # of an engine that was ended by force
+        try:
+            os.remove(path)
+        except OSError:
+            return None
+
+    def watch():
+        while not os.path.exists(path):
+            time.sleep(pause)
+        server.should_exit = True                              # no new requests
+        held = []
+        for lock in index_locks():
+            if lock.acquire(timeout=patience / 2):
+                held.append(lock)
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        leave(0)
+
+    thread = threading.Thread(target=watch, name="stop-file", daemon=True)
+    thread.start()
+    return thread
+
+
+def index_locks():
+    """Held by whoever writes to the search index. Empty before the engine has started."""
+    rag, store = sys.modules.get("app.services.rag_service"), sys.modules.get("app.core.chroma_store")
+    return [lock for lock in (getattr(getattr(rag, "rag_service", None), "_index_lock", None),
+                              getattr(store, "WRITE_LOCK", None)) if lock is not None]
+
+
+# third-party libraries stay at WARNING in the log: their INFO lines (every request to Ollama, ChromaDB's own messages)
+# would bury the engine's
+QUIET_LOGGERS = ("httpx", "httpcore", "chromadb", "urllib3", "requests", "multipart", "PIL", "filelock", "fsspec",
+                 "huggingface_hub", "sentence_transformers", "transformers", "onnxruntime", "posthog", "asyncio",
+                 "sqlalchemy", "alembic", "watchfiles", "faster_whisper", "matplotlib", "pdfminer", "pypdf")
+
+
+def configure_logging(stream=None, level=logging.INFO):
+    """The engine's own log lines (logger.info of app.*, e.g. "Search index: removed ... folders") reach the log file,
+    like in the Docker container. Without Docker nothing set this up: Alembic's logging setup (alembic.ini, run by
+    prepare_database) left the root logger at WARNING and switched off the loggers that existed then, so only print()
+    lines and warnings reached engine-native.log. One handler on the root logger writes to stderr, which the desktop
+    app sends to engine-native.log (desktop/native-engine.js); the app's loggers at INFO, everything else at WARNING."""
+    stream = stream or sys.stderr
+    root = logging.getLogger()
+    for old in list(root.handlers):
+        root.removeHandler(old)
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s", "%Y-%m-%d %H:%M:%S"))
+    root.addHandler(handler)
+    root.setLevel(logging.WARNING)
+    app = logging.getLogger("app")
+    app.setLevel(level)
+    app.disabled = False
+    for name, existing in list(logging.Logger.manager.loggerDict.items()):
+        if (name == "app" or name.startswith("app.")) and isinstance(existing, logging.Logger):
+            existing.disabled = False  # switched off by Alembic's fileConfig (disable_existing_loggers)
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+    return handler
+
+
 def prepare_database():
     from app.db.session import engine, Base
     import app.db.models  # noqa: F401  (registers the tables)
@@ -109,10 +182,13 @@ def main(argv=None):
     use_bundled_tesseract()
     use_bundled_models()
     prepare_database()
+    configure_logging()  # after the migrations: Alembic sets up logging its own way
 
     import uvicorn
 
-    uvicorn.run("app.main:app", host=args.host, port=args.port, log_level="info")
+    server = uvicorn.Server(uvicorn.Config("app.main:app", host=args.host, port=args.port, log_level="info"))
+    watch_stop_file(server)
+    server.run()
 
 
 if __name__ == "__main__":

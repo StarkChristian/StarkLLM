@@ -9,6 +9,11 @@ on:
     paths: ['backend/**', 'frontend/**', '.github/workflows/native-engine.yml']
   workflow_dispatch:
 
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   native-engine:
     runs-on: windows-latest
@@ -19,10 +24,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install the backend into its own folder (the future bundled runtime)
         shell: pwsh
@@ -86,6 +95,18 @@ jobs:
           if ($api.StatusCode -ne 404) { throw "an unknown API path should be 404, got $($api.StatusCode)" }
           "web UI and API answer without Docker"
           Stop-Process -Id $p.Id -Force
+
+      - name: Search index frees deleted collections on Windows
+        # Windows does not delete open files: the release of the engine (app/core/chroma_store.py) has to close the index
+        # files of deleted workspaces before their folders can go. Shown on its own, with what it measured.
+        shell: pwsh
+        working-directory: backend
+        run: |
+          $py = "$env:RUNNER_TEMP\runtime\Scripts\python.exe"
+          & $py -m pip install --quiet pytest
+          & $py -c "import chromadb; print('chromadb', chromadb.__version__)"
+          & $py -m pytest -q -s -rs tests/test_index_space.py -p no:cacheprovider
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Backend tests on Windows
         shell: pwsh

@@ -1,5 +1,6 @@
 import Foundation
 import NIOCore
+import NIOPosix
 import Testing
 @testable import StarkLink
 import StarkCore
@@ -75,6 +76,8 @@ struct PhoneLinkTests {
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
         #expect(try await link.chats(workspaceID: 1).map(\.title) == ["Strom"])
         #expect(try await link.session(chatID: 42).lines == [ChatLine(role: "user", text: "Hallo")])
+        try await link.stopAnswer(chatID: 42)
+        #expect(pc.requests.last?.method == .POST && pc.requests.last?.uri == "/api/v1/chat/session/42/stop")
         try await link.deleteChat(chatID: 42)
         #expect(pc.requests.last?.method == .DELETE && pc.requests.last?.uri == "/api/v1/chat/session/42")
     }
@@ -105,6 +108,89 @@ struct PhoneLinkTests {
         #expect(pc.requests.count == 1)
     }
 
+    /// 77: no answer at all; 79: silent in the middle of it. Another address is not tried: it is the same PC.
+    @Test(arguments: [77, 79])
+    func aPcThatIsSilentIsBusyNotAway(workspace: Int) async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1", "localhost"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(400))
+        do {
+            _ = try await link.chats(workspaceID: workspace)
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .noAnswer && !error.keepsForLater)
+        }
+        #expect(pc.requests.count == 2, "a read is asked once more")
+        #expect(try await link.hello().pcName == "Demo-PC", "the link goes on")
+    }
+
+    /// the limit is the silence between two pieces, not the whole answer (a slow way, a large answer)
+    @Test func aSlowAnswerThatGoesOnIsNotCut() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(500))
+        let start = ContinuousClock.now
+        #expect(try await link.chats(workspaceID: 78).first?.title == "Strom")
+        #expect(ContinuousClock.now - start > .milliseconds(1000) && pc.requests.count == 1)
+    }
+
+    /// what makes the model work is not a read: it may be silent longer
+    @Test func aQuestionWaitsLonger() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(200))
+        var question = try LinkRequest.json(.POST, "/api/v1/chat/", ChatRequest(workspaceID: 1, message: "Hallo"))
+        question.headers.append(("X-Test-Hang", "1"))
+        let over = Recorder()
+        let task = Task { [question] in
+            defer { over.add("over") }
+            return try await link.send(question)
+        }
+        try await Task.sleep(for: .seconds(1))
+        #expect(over.values.isEmpty && pc.requests.count == 1)
+        task.cancel()
+        _ = try? await task.value
+    }
+
+    /// takes the connection and never speaks TLS: not the PC, as far as the app knows
+    @Test func aDeviceThatNeverSpeaksIsNotReached() async throws {
+        let quiet = try await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton).bind(host: "127.0.0.1", port: 0).get()
+        defer { quiet.close(promise: nil) }
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: quiet.localAddress!.port!, fingerprint: pc.pin, token: "TOKEN")
+        await link.setReadTimeout(.milliseconds(200))
+        do {
+            _ = try await link.hello()
+            Issue.record("must not succeed")
+        } catch let error as APIError {
+            #expect(error.problem == .unreachable)
+        }
+    }
+
+    @Test func moreHeadersAreAskedForEachRequest() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let values = Recorder()
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN",
+                                 moreHeaders: { values.values.last.map { [("X-StarkLLM-Calendar", $0)] } ?? [] })
+        _ = try await link.hello()
+        values.add("gregory")
+        _ = try await link.hello()
+        #expect(pc.requests.map { $0.headers.first(name: "X-StarkLLM-Calendar") } == [nil, "gregory"])
+    }
+
+    @Test func theNewDocumentsAndTheirCount() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        #expect(try await link.home().recent.map(\.warning) == [.scam])
+        #expect(try await link.inboxCount() == 3)
+    }
+
     @Test func theStatusAndAnAction() async throws {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
@@ -119,11 +205,32 @@ struct PhoneLinkTests {
         let pc = try await FakePC()
         defer { Task { await pc.stop() } }
         let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
-        let text = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
-                                             language: "fa")
+        let heard = try await link.transcribe(audio: Data(repeating: 1, count: 5_000), fileName: "dictation.m4a", mimeType: "audio/mp4",
+                                              uiLanguage: "fa")
         let request = try #require(pc.requests.first)
         #expect(request.uri == "/api/v1/voice/transcribe" && request.headers.first(name: "Content-Type")?.hasPrefix("multipart/form-data") == true)
-        #expect(text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+        #expect(heard.text == request.headers.first(name: "Content-Length"), "trimmed, and every byte arrived")
+        // the PC chooses among the user's languages; the app's language is only a hint, and no language is forced
+        let form = try #require(pc.bodies["/api/v1/voice/transcribe"])
+        #expect(form.contains("name=\"languages\"\r\n\r\nauto\r\n") && form.contains("name=\"ui_language\"\r\n\r\nfa\r\n"))
+        #expect(!form.contains("name=\"language\""))
+        // a PC from before sends only the text
+        #expect(heard.id == nil && heard.language == nil && !heard.uncertain && !heard.outside && heard.alternatives.isEmpty && !heard.offersChange)
+    }
+
+    @Test func aRecordingIsWrittenDownAgainAndLetGo() async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let again = try await link.transcribeAgain(id: "r1", language: "de")
+        #expect(again.text == "wie viel" && again.language == "de" && again.id == "r1")
+        #expect(pc.bodies["/api/v1/voice/again"] == #"{"id":"r1","language":"de"}"# || pc.bodies["/api/v1/voice/again"] == #"{"language":"de","id":"r1"}"#)
+        try await link.dictationDone(id: "r1", kept: true)
+        let done = try #require(pc.bodies["/api/v1/voice/done"])
+        #expect(done.contains(#""id":"r1""#) && done.contains(#""kept":true"#))
+        #expect(pc.requests.map(\.uri).suffix(2) == ["/api/v1/voice/again", "/api/v1/voice/done"])
+        // the PC no longer has it
+        await #expect { _ = try await link.transcribeAgain(id: "old", language: "de") } throws: { ($0 as? APIError)?.detail.hasPrefix("410") == true }
     }
 
     @Test func aFileIsSentInPiecesWithProgress() async throws {
@@ -140,6 +247,26 @@ struct PhoneLinkTests {
         #expect(Int(length)! > 1_000_000)
         #expect(progress.values.count == 4 && progress.values.last == 1 && progress.values == progress.values.sorted())
         #expect(try await link.documentStatus(workspaceID: 1, documentID: 7).readable == true)
+    }
+
+    /// locked while it is sent: gone before the start, or (a folder cannot be read as a file) when its bytes are read
+    @Test(arguments: [true, false])
+    func aFileThatCannotBeReadIsSaidAndNotTriedAgain(gone: Bool) async throws {
+        let pc = try await FakePC()
+        defer { Task { await pc.stop() } }
+        let link = try PhoneLink(addresses: ["127.0.0.1", "localhost"], port: pc.port, fingerprint: pc.pin, token: "TOKEN")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        if !gone { try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true) }
+        defer { try? FileManager.default.removeItem(at: file) }
+        do {
+            _ = try await link.upload(workspaceID: 1, file: file, fileName: "a.pdf", mimeType: "application/pdf") { _ in }
+            Issue.record("must not succeed")
+        } catch LinkError.fileUnreadable {
+        } catch {
+            Issue.record("\(error)")
+        }
+        #expect(try await link.hello().pcName == "Demo-PC", "the link goes on")
+        #expect(pc.requests.filter { $0.uri.contains("upload") }.isEmpty)
     }
 
     @Test func theFormIsTheSameAsFromMemory() throws {

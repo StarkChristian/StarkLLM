@@ -62,11 +62,14 @@ async function setEngineLevel({ fetchFn, apiUrl, secret, level, timeoutMs = 5000
 // The same rule as switchOffline, for three levels: the more private side wins.
 //   more private: the app at once, then the engine.   less private: the engine first; when it refuses, nothing changes.
 // setEngine(level) -> what setEngineLevel returns.
-// -> { level, offline (the app), engine, engineLevel (null when unknown), engineError, engineDetail }
+// -> { level, offline (the app), engine, engineLevel (null when unknown), engineError, engineDetail, stopped }
+// stopped: the features whose running transfers closing the switch ended (netguard.js, lastStopped)
 async function switchLevel({ guard, level, setEngine }) {
   let r;
+  let stopped = [];
   if (RANK[level] >= RANK[guard.getLevel()]) {
     guard.setLevel(level);
+    if (guard.lastStopped) stopped = guard.lastStopped();
     r = await safely(setEngine, level);
   } else {
     r = await safely(setEngine, level);
@@ -78,7 +81,8 @@ async function switchLevel({ guard, level, setEngine }) {
     engine: r.ok ? r.offline : null,
     engineLevel: r.ok ? r.level : null,
     engineError: r.ok ? null : r.reason,
-    engineDetail: r.ok ? null : r.error || null
+    engineDetail: r.ok ? null : r.error || null,
+    stopped
   };
 }
 

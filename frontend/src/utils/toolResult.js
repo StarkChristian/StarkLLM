@@ -8,6 +8,12 @@ export function toolResultMessage(heading, result) {
   return `${heading}\n\n${body}`;
 }
 
+// the result sent after Cancel (2.8.0 rc1: the chat stayed silent). The backend knows it by "cancelled_by_user"
+// (services/refused_calls.py) and the model answers without the tool.
+export function cancelledResult() {
+  return { status: 'cancelled_by_user', note: 'The user cancelled this tool call. The tool did not run.' };
+}
+
 // the result goes on by itself once: after a run the user confirmed (or a read tool allowed for this session), when
 // the chat can take it and it was not sent already
 export function shouldSendResult({ executed, hasResult, canSend, alreadySent }) {

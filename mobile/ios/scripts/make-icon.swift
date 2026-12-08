@@ -1,6 +1,6 @@
 // Makes the app icon (1024 x 1024, no transparency, as the App Store requires) from the logo SVG:
 // the logo on StarkLLM's navy (#0a0d14), centred, at 78 % of the width.
-//   swift mobile/ios/scripts/make-icon.swift frontend/public/logo-f.svg \
+//   swift mobile/ios/scripts/make-icon.swift frontend/public/logo-gold.svg \
 //     mobile/ios/StarkLLM/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 import AppKit
 

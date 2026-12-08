@@ -65,20 +65,49 @@ class DatesTest {
 
     @Test
     fun `a deadline keeps the letter's Gregorian date in Persian`() {
-        assertEquals(persian(8, AZAR, 1405) + " \u2066(29.11.2026)\u2069", Dates.deadline("2026-11-29", fa))
-        assertEquals(persian(1, FARVARDIN, 1405) + " \u2066(21.03.2026)\u2069", Dates.deadline("2026-03-21", fa))
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069", Dates.deadline("2026-11-29", fa))
+        assertEquals(persian(1, FARVARDIN, 1405) + " \u2066(" + digits("21.03.2026") + ")\u2069", Dates.deadline("2026-03-21", fa))
     }
 
     @Test
     fun `Arabic and the other languages stay Gregorian as before`() {
         for (tag in listOf("ar", "de", "en", "es", "fr", "it", "tr", "zh-CN", "ja")) {
             val locale = Locale.forLanguageTag(tag)
-            val before = LocalDate.of(2026, 11, 29).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale))
+            // Arabic in Arabic digits; the others as before
+            val before = Words.digits(LocalDate.of(2026, 11, 29).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), locale)
             assertEquals(tag, before, Dates.show("2026-11-29", locale))
             assertEquals(tag, before, Dates.deadline("2026-11-29", locale))
             assertFalse(tag, Dates.solarHijri(locale))
         }
         assertEquals("29.11.2026", Dates.show("2026-11-29", Locale.GERMANY))
+    }
+
+    @Test
+    fun `Arabic dates are in Eastern Arabic digits in every calendar`() {
+        val ar = Locale.forLanguageTag("ar")
+        val shown = listOf(
+            Dates.show("2026-11-29", ar), Dates.deadline("2026-11-29", ar),
+            Dates.deadline("2026-06-16", ar, CalendarChoice.ISLAMIC), Dates.deadline("2026-11-29", ar, CalendarChoice.PERSIAN),
+        )
+        for (s in shown) {
+            assertTrue(s, s.none { it in '0'..'9' })
+            assertTrue(s, s.any { it in '\u0660'..'\u0669' })
+        }
+        // the letter's own date beside an Islamic one: 16.06.2026
+        assertTrue(shown[2], shown[2].endsWith("(\u0661\u0666.\u0660\u0666.\u0662\u0660\u0662\u0666)\u2069"))
+        // Persian keeps its own digits, English its Latin ones
+        assertTrue(Dates.show("2026-11-29", fa).none { it in '\u0660'..'\u0669' || it in '0'..'9' })
+        assertTrue(Dates.show("2026-11-29", Locale.US).none { it in '\u0660'..'\u0669' || it in '\u06F0'..'\u06F9' })
+    }
+
+    @Test
+    @Config(qualifiers = "ar")
+    fun `the widget line in Arabic has Arabic digits in the date and the letter's amount as it is`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
+        val date = line.substringBefore("  ")
+        assertTrue(line, date.none { it in '0'..'9' } && date.any { it in '\u0660'..'\u0669' })
+        assertTrue(line, line.contains("12,00 EUR"))
     }
 
     @Test
@@ -93,7 +122,7 @@ class DatesTest {
     fun `the widget line in Persian has both dates`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
-        assertEquals(persian(8, AZAR, 1405) + " \u2066(29.11.2026)\u2069  Finanzamt · 12,00 EUR", line)
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069  \u2068Finanzamt\u2069 · \u206812,00 EUR\u2069", line)
     }
 
     @Test

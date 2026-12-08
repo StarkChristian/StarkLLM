@@ -26,6 +26,14 @@ export function directionOf(code) {
   return RIGHT_TO_LEFT.has(base(code)) ? 'rtl' : 'ltr';
 }
 
+/** The language of the notices, warnings and tips inside an answer: the language the engine kept with the answer
+ * (the question's, api/chat.py notice_language) when the app has it, else the interface language. Interface chrome
+ * (buttons, menus, the message box) always keeps the interface language. */
+export function noticeLanguage(answerLang, codes, uiLang) {
+  const code = base(answerLang);
+  return code && (codes || []).includes(code) ? code : uiLang;
+}
+
 /** Sets the language and the direction of the page (<html lang="fa" dir="rtl">); the whole layout follows dir. */
 export function applyLanguage(doc, code) {
   if (!doc?.documentElement) return;
@@ -69,10 +77,10 @@ export function pickLanguage(saved, systemLanguages, codes) {
  * English UI sees 12/15/2026, a Briton 15/12/2026, an Austrian on a German UI "15.12.2026" with Austrian numbers);
  * else the language itself, English as en-GB (day before month, 24-hour clock) because it is the least surprising.
  */
-export function localeFor(code, systemLanguages) {
+export function localeFor(code, systemLanguages, calendar) {
   const same = (systemLanguages || []).find((tag) => base(tag) === code && /[-_]/.test(tag));
   const tag = same ? same.replace('_', '-') : code === SOURCE_LANGUAGE ? 'en-GB' : code;
-  return withCalendar(tag);
+  return CALENDARS.includes(calendar) && calendar !== 'auto' ? calendarLocale(tag, calendar) : withCalendar(tag);
 }
 
 // The calendar of the dates the UI writes. Persian: the Solar Hijri calendar ("\u06f8 \u0622\u0630\u0631 \u06f1\u06f4\u06f0\u06f5"; the owner's decision of
@@ -81,6 +89,10 @@ export function localeFor(code, systemLanguages) {
 // letters and bills in Arab countries are (ar-SA would default to the Islamic calendar). A calendar the system locale
 // names ("ar-SA-u-ca-islamic") is kept. Chromium's ICU (Electron) has the Persian calendar; Node has it too, so the
 // tests run the same code.
+// The user can choose the calendar (Settings > Language & Locale; owner's wish of 30 Nov 2026: a Persian reader in Europe
+// lives with Gregorian dates). 'auto' is the calendar of the language, as described above. The digits and the language
+// stay as they are.
+export const CALENDARS = ['auto', 'gregory', 'persian', 'islamic-umalqura'];
 const CALENDAR = { fa: 'persian', ar: 'gregory' };
 function withCalendar(tag) {
   const calendar = CALENDAR[base(tag)];
@@ -90,9 +102,14 @@ function withCalendar(tag) {
 
 /** The same locale with the Gregorian calendar: 'fa-u-ca-persian' -> 'fa-u-ca-gregory', 'fa-IR' -> 'fa-IR-u-ca-gregory'. */
 export function gregorianLocale(locale) {
+  return calendarLocale(locale, 'gregory');
+}
+
+/** The same locale with another calendar ("islamic-umalqura" is one calendar name of two parts). */
+export function calendarLocale(locale, calendar) {
   const tag = String(locale || '');
-  if (/-u-(.+-)?ca-[a-z0-9]+/i.test(tag)) return tag.replace(/(-u-(?:.+-)?ca-)[a-z0-9]+/i, '$1gregory');
-  return tag.includes('-u-') ? `${tag}-ca-gregory` : `${tag}-u-ca-gregory`;
+  if (/-u-(.+-)?ca-[a-z0-9]+/i.test(tag)) return tag.replace(/(-u-(?:.+-)?ca-)[a-z0-9]{3,8}(?:-[a-z0-9]{3,8})*/i, `$1${calendar}`);
+  return tag.includes('-u-') ? `${tag}-ca-${calendar}` : `${tag}-u-ca-${calendar}`;
 }
 
 /** true when the locale writes its dates in another calendar than the Gregorian one (Persian: Solar Hijri). */
@@ -178,8 +195,11 @@ export function formatSize(value, unit, locale, { decimals = 0, fixed = false } 
   } catch (_) {
     number = fixed ? n.toFixed(decimals) : String(Number(n.toFixed(decimals)));
   }
-  return `${number} ${unit}`;
+  // Arabic and Persian: number and unit are one left-to-right island (LEFT-TO-RIGHT ISOLATE ... POP DIRECTIONAL
+  // ISOLATE), so "8 GB" is not drawn as "GB 8" in a right-to-left sentence (2.8, website review)
+  return RTL_SIZE.has(base(locale)) ? `\u2066${number} ${unit}\u2069` : `${number} ${unit}`;
 }
+const RTL_SIZE = new Set(['ar', 'fa']);
 
 /** Bytes in binary steps (B, KB, MB, GB, TB), one decimal at most: "1.5 MB", "\u06f1\u066b\u06f5 MB" in Persian. */
 export function formatBytes(bytes, locale, { fixed = false } = {}) {

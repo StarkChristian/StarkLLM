@@ -103,16 +103,20 @@
   border: 1px solid var(--border-color);
 }
 
+/* Lucy's head (public/lucy-avatar.svg) on a neutral disc: her own blue, white and dark edge carry her in every theme */
 .assistantAvatar {
-  background-color: var(--accent-color);
-  border: none;
+  background-color: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
 }
+.lucyAvatar { width: 30px; height: 30px; display: block; }
 
 .content {
   background: var(--bg-tertiary);
   padding: 16px 20px;
   border-radius: var(--radius-xl) var(--radius-xl) var(--radius-xl) 4px;
   max-width: 85%;
+  min-width: 0;
+  overflow-wrap: break-word;   /* a file name of 170 characters without a space made the chat scroll sideways */
   line-height: calc(1.9 * var(--lh-scale, 1));
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
@@ -238,6 +242,7 @@
   padding: 4px 12px;
   border-radius: 9999px;
   max-width: 100%;
+  overflow-wrap: anywhere;
   box-shadow: var(--chip-shadow, 0 2px 8px rgba(0,0,0,0.2));
   transition: all 0.2s ease;
   font-family: inherit;
@@ -301,10 +306,11 @@ button.sourceGroup:focus-visible {
 
 
 /* ── RTL & BiDi Support ── */
+/* a right-to-left bubble (dir="rtl" on it, ChatArea.jsx): every line starts at the right. "end" put the lines of the
+   warning boxes and notes inside it at the left (2.8, Topol); plaintext let a first Latin file name turn a line */
 .rtl {
   direction: rtl;
-  text-align: end;
-  unicode-bidi: plaintext;
+  text-align: start;
 }
 
 /* Ensure code blocks and inline code remain LTR and left-aligned */
@@ -375,7 +381,7 @@ button.sourceGroup:focus-visible {
   width: 112px;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 0 32px var(--accent-glow));
+  filter: drop-shadow(0 0 32px var(--brand-glow));
 }
 
 .welcomeTitle {
@@ -393,6 +399,18 @@ button.sourceGroup:focus-visible {
   color: var(--text-secondary);
   max-width: 460px;
   line-height: calc(1.6 * var(--lh-scale, 1));
+}
+
+/* 400 % zoom: the start page keeps its words, the picture gives way */
+@media (max-width: 620px), (max-height: 420px) {
+  .welcomeContainer { padding: 12px; gap: 8px; }
+  .welcomeTitle { font-size: 1.8rem; }
+  .welcomeLogo { width: 64px; }
+}
+@media (max-height: 420px) {
+  .welcomeLogo { display: none; }
+  .welcomeTitle { font-size: 1.3rem; }
+  .messages { padding: 8px 10px 12px; gap: 12px; }
 }
 
 /* the AI notice of the start page (EU AI Act, Article 50(1)): calm, readable, not a warning */
@@ -640,7 +658,12 @@ button.sourceGroup:focus-visible {
   font-size: 0.88rem;
   line-height: calc(1.45 * var(--lh-scale, 1));
 }
+/* the boxes have the direction of the answer's language (dir on the box): their lines start at its side */
+.docWarning, .docNotice, .answerEnd { text-align: start; }
 .docNotice p { margin: 0; }
+/* a numbered list in Persian counts in Persian digits, as every number the app writes in Persian (the digit
+   rule of i18n/locales.js); Arabic keeps the digits of its locale. lang is the answer's (ChatArea.jsx) or the page's. */
+.content ol:lang(fa) { list-style-type: persian; }
 .docNotice p + p { margin-top: 6px; }
 .docNoticeIcon { color: var(--warning, #eab308); flex-shrink: 0; margin-top: 2px; }
 .docNoticeList { margin: 4px 0 0; padding-inline-start: 18px; }
@@ -679,4 +702,14 @@ button.sourceGroup:focus-visible {
 .memorySource {
   background-color: rgba(140, 20, 252, 0.06);
   border-color: rgba(140, 20, 252, 0.25);
+}
+
+/* under an answer that is not whole: stopped, cut off, still being written */
+.answerEnd {
+  margin-top: 8px;
+  padding-inline-start: 10px;
+  border-inline-start: 3px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: calc(1.5 * var(--lh-scale, 1));
 }

@@ -21,7 +21,8 @@ export function reduceWebTask(state, e) {
         title: e.title || state.title,
       };
     case 'ask':
-      return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}) } };
+      // native: after the yes here the desktop app asks once more in a dialog of its own (a command, a file that runs)
+      return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}), ...(e.native ? { native: true } : {}) } };
     case 'answer':
       return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
     case 'error':
@@ -46,6 +47,25 @@ export function reduceWebTask(state, e) {
 
 // After the user answered a question in the chat, the question is gone until the next one.
 export const answered = (state, qid) => (state.ask && state.ask.qid === qid ? { ...state, ask: null } : state);
+
+// The user said yes on the card to a question that the desktop app asks once more in a dialog of its own: until that
+// dialog is answered the card says where to answer, instead of vanishing (2.8.0-p1: "Apply this change" looked lost).
+export const replying = (state, qid, answer) => (state.ask && state.ask.qid === qid && state.ask.native && answer && answer.ok
+  ? { ...state, ask: { ...state.ask, waiting: true } }
+  : answered(state, qid));
+
+// The desktop app's answer to the reply. 'asking': its dialog for this question is already open, so the card keeps waiting.
+// 'busy' (another dialog was open, nobody was asked, or the reply failed): the question is shown again to answer.
+// Anything else: the question is gone (answered, or its task ended meanwhile).
+export function replied(state, qid, r, open) {
+  if (r && r.error === 'asking') return state;
+  if (r && r.error === 'busy' && open && open.qid === qid) {
+    if (state.ask && state.ask.qid !== qid) return state;
+    if (state.status !== 'running' && state.status !== 'starting') return answered(state, qid);
+    return { ...state, ask: { ...open, waiting: false } };
+  }
+  return answered(state, qid);
+}
 
 // A follow-up ("and the 14th?"): the last finished web task of this chat, if the newest answer is one.
 export function previousWebTask(messages) {
@@ -85,7 +105,18 @@ export function withLiveTask(messages, live, chatId) {
 
 // The title of a chat that holds a web task: the task, at once (not "New Chat" like an empty chat)
 export const isUntitledChat = (title) => !title || title === 'New Chat' || title === 'Untitled Chat';
-export const chatTitleOf = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+// The title of a chat: its first question or task in one line, without a list mark in front, cut at a word boundary
+// with an ellipsis; the same rule as the engine's (backend/app/services/chat_title.py)
+const LIST_MARK = /^(?:[\u2022\u25CF\u25E6\u2023\u2043\u00B7\u30FB\u25AA\u25A0]+\s*|(?:[*>#-]+|\d{1,3}[.)])\s+)/;
+export function chatTitleOf(text, limit = 50) {
+  let one = String(text || '').replace(/\s+/g, ' ').trim();
+  for (let before = null; before !== one;) { before = one; one = one.replace(LIST_MARK, '').trim(); }
+  if (one.length <= limit) return one;
+  let cut = one.slice(0, limit);
+  const space = cut.lastIndexOf(' ');
+  if (space >= Math.floor(limit / 2)) cut = cut.slice(0, space);
+  return `${cut.replace(/[ ,.;:\u060C\u061B-]+$/, '')}\u2026`;
+}
 
 // Can this page start web tasks? Only in the desktop app, which has the browser window and the bridge.
 // available === false: the desktop app has it switched off on this system (macOS); then there is no web task and no

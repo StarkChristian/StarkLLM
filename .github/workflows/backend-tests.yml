@@ -1,26 +1,57 @@
 name: Backend tests
 
 # Runs the backend tests inside the engine image, so they see the same Python packages and system tools
-# (Tesseract with German, PDFium, ffmpeg) as the engine users run.
+# (Tesseract with German, PDFium, ffmpeg) as the engine users run. This is the only Linux run of the backend tests
+# (checks.yml used to run them a second time). The run with network and the run without any network are two
+# parallel jobs; both build the image from the same cache.
 
 on:
   pull_request:
     paths:
       - 'backend/**'
       - 'tests/injection/**'
+      # files outside backend/ that backend tests read
+      - 'frontend/src/**'
+      - 'frontend/package.json'
+      - 'frontend/public/third-party-licenses.txt'
+      - 'desktop/build/fetch-runtimes.js'
+      - 'docs/**'
+      - 'NOTICE'
+      - 'THIRD-PARTY.md'
+      - '.github/workflows/native-engine-package.yml'
       - '.github/workflows/backend-tests.yml'
   push:
     branches: [main]
     paths:
       - 'backend/**'
       - 'tests/injection/**'
+      # files outside backend/ that backend tests read
+      - 'frontend/src/**'
+      - 'frontend/package.json'
+      - 'frontend/public/third-party-licenses.txt'
+      - 'desktop/build/fetch-runtimes.js'
+      - 'docs/**'
+      - 'NOTICE'
+      - 'THIRD-PARTY.md'
+      - '.github/workflows/native-engine-package.yml'
+      - '.github/workflows/backend-tests.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# a newer push to the same pull request stops the run of the older one; runs on main all finish
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        network: [online, offline]
+    name: tests (${{ matrix.network }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -40,10 +71,13 @@ jobs:
             type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend-tests
 
-      - name: OCR reads German in the image
-        run: docker run --rm starkllm-backend:test tesseract --list-langs | grep -x deu
+      - name: OCR reads the app's languages in the image
+        run: |
+          langs=$(docker run --rm starkllm-backend:test tesseract --list-langs)
+          for l in eng deu fra spa ita tur ara fas chi_sim jpn osd; do echo "$langs" | grep -qx "$l" || { echo "missing: $l"; exit 1; }; done
 
       - name: Tests
+        if: matrix.network == 'online'
         run: |
           docker run --rm -e STARKLLM_REQUIRE_OCR=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \
             sh -c "pip install -q pytest && python -m pytest -q -rs tests --ignore=tests/run_rigorous_e2e.py -p no:cacheprovider"
@@ -52,6 +86,7 @@ jobs:
       # Nothing in the engine may need, or attempt, a connection to anything but this PC. pytest is installed first,
       # while the network is still there, into a folder that the offline run reads.
       - name: Tests without any network (docker run --network none)
+        if: matrix.network == 'offline'
         run: |
           docker run --rm -v "$PWD/.pytest-lib:/pt" starkllm-backend:test pip install -q --target /pt pytest
           docker run --rm --network none -v "$PWD/.pytest-lib:/pt" -e PYTHONPATH=/pt -e STARKLLM_REQUIRE_OCR=1 -v "$PWD:/repo" -w /repo/backend starkllm-backend:test \

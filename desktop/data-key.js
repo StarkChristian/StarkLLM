@@ -8,6 +8,8 @@
 //   data-key.wrapped          key store (DPAPI) wrapped: the normal way to start without typing anything
 //   data-key.recovery.json    wrapped with the recovery key shown once: for a new PC or a new Windows account
 //   data-key.passphrase.json  optional: wrapped with a passphrase (scrypt); then data-key.wrapped is removed
+//   data-key.recovery.old-<time>.json  recovery envelopes that a newer key replaced: never overwritten, so a recovery key
+//                             that was written down opens the data it was made for; forget() removes them with the key
 // Everything uses AES-256-GCM and scrypt/HKDF from Node's own crypto module; nothing is home-made.
 const crypto = require('crypto');
 const fs = require('fs');
@@ -198,12 +200,12 @@ class DataKeyManager {
   }
 
   // New key: wrapped in the key store, plus a recovery key. The recovery key is returned once and never stored.
-  create() {
+  create({ keepOld = false } = {}) {
     this.requireKeyStore();
     if (this.status().hasKey) throw new DataKeyError('exists', 'There is already a key.');
-    // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A
-    // new key would replace the envelope, and the recovery key the user wrote down would open nothing any more.
-    if (this.status().hasRecovery) throw new DataKeyError('recovery-exists', 'The key of this PC is missing. Use your recovery key.');
+    // The key file is gone but its recovery envelope is here: the data of this PC may still be locked with that key. A new
+    // key only after the user said that the recovery key is lost (keepOld); the envelope is kept all the same (install).
+    if (this.status().hasRecovery && !keepOld) throw new DataKeyError('recovery-exists', 'The key of this PC is missing. Use your recovery key.');
     return this.install(crypto.randomBytes(KEY_BYTES));
   }
 
@@ -212,6 +214,8 @@ class DataKeyManager {
   install(key) {
     this.requireKeyStore();
     if (!Buffer.isBuffer(key) || key.length !== KEY_BYTES) throw new DataKeyError('bad-key', 'The key must be 32 bytes.');
+    const wrapped = this.keyStore.wrap(key);      // what can fail comes before anything is written
+    this.keep('data-key.recovery.json');
     // the same key again (a restore on the same PC) is not a previous key: no second copy of it is made
     if (fs.existsSync(this.file('data-key.wrapped')) && !this.wraps('data-key.wrapped', key)) this.keepPrevious();
     // in passphrase mode the older key is only wrapped with the passphrase: keep that envelope (still locked) for an undone restore
@@ -219,7 +223,7 @@ class DataKeyManager {
     const recovery = crypto.randomBytes(KEY_BYTES);
     const salt = crypto.randomBytes(16);
     this.write('data-key.recovery.json', JSON.stringify(seal(recoveryKek(recovery, salt), key, { salt: b64(salt) })));
-    this.write('data-key.wrapped', this.keyStore.wrap(key));
+    this.write('data-key.wrapped', wrapped);
     this.remove('data-key.passphrase.json');
     return { recoveryKey: formatRecoveryKey(recovery) };
   }
@@ -298,17 +302,77 @@ class DataKeyManager {
     }
   }
 
-  // New PC or new Windows account: the recovery key opens the data key, which is then wrapped for this account.
-  recover(recoveryText) {
-    this.requireKeyStore();
+  // Keeps a copy of a file under a name with the time that is never used again: data-key.recovery.old-<time>.json. The
+  // file itself stays where it is, so a copy that fails leaves everything as it was. A file kept already is not kept twice.
+  keep(name, now = new Date()) {
+    const file = this.file(name);
+    if (!fs.existsSync(file)) return null;
+    const data = fs.readFileSync(file);
+    const [, stem, ext] = name.match(/^(.*?)(\.json)?$/);
+    if (this.kept(stem).some((f) => fs.readFileSync(this.file(f)).equals(data))) return null;
+    const time = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    for (let n = 1; ; n++) {
+      const target = `${stem}.old-${time}${n > 1 ? `-${n}` : ''}${ext || ''}`;
+      try {
+        fs.writeFileSync(this.file(target), data, { mode: 0o600, flag: 'wx' });   // never over another one
+        return target;
+      } catch (e) {
+        if (e.code !== 'EEXIST' || n > 1000) {
+          if (e.code !== 'EEXIST') this.remove(target);                            // half of a copy
+          throw e;
+        }
+      }
+    }
+  }
+
+  // the kept files of a stem, newest first
+  kept(stem) {
+    try {
+      return fs.readdirSync(this.dir).filter((f) => f.startsWith(`${stem}.old-`) && !f.endsWith('.tmp')).sort().reverse();
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // What a recovery key opens, without changing anything: { key, source: 'current' | 'older', file, keptAt }. keptAt: when a
+  // newer key replaced the envelope (the data it belongs to was locked before that).
+  find(recoveryText) {
     const raw = parseRecoveryKey(recoveryText);
     if (!raw) throw new DataKeyError('bad-recovery-key', 'The recovery key is not right. Check every character.');
-    const env = this.readJson('data-key.recovery.json');
-    const key = env && open(recoveryKek(raw, Buffer.from(env.salt, 'base64')), env);
-    if (!key) throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this PC.');
-    this.write('data-key.wrapped', this.keyStore.wrap(key));
+    for (const file of ['data-key.recovery.json', ...this.kept('data-key.recovery')]) {
+      const env = this.readJson(file);
+      const key = env && env.salt && open(recoveryKek(raw, Buffer.from(env.salt, 'base64')), env);
+      if (!key) continue;
+      const t = file.match(/old-(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z/);
+      return { key, source: t ? 'older' : 'current', file, keptAt: t ? `${t[1]}-${t[2]}-${t[3]}T${t[4]}:${t[5]}:${t[6]}Z` : null };
+    }
+    throw new DataKeyError('wrong-recovery-key', 'This recovery key does not belong to the data on this PC.');
+  }
+
+  // New PC or new Windows account: the recovery key opens the data key, which is then wrapped for this account. A key of
+  // older data does not take the place of the one in use: 'older-data' (see adopt).
+  recover(recoveryText) {
+    this.requireKeyStore();
+    const found = this.find(recoveryText);
+    if (found.source === 'older') throw new DataKeyError('older-data', 'This recovery key belongs to older data.');
+    this.write('data-key.wrapped', this.keyStore.wrap(found.key));
     this.remove('data-key.passphrase.json');
-    return key;
+    return found.key;
+  }
+
+  // An older key becomes the key of this PC again (the data is locked with it, see protection:recover in main.js). What
+  // was in use is kept: its recovery envelope under a name with the time, its key as a previous key (as install does).
+  adopt(found) {
+    this.requireKeyStore();
+    const wrapped = this.keyStore.wrap(found.key);
+    const env = fs.readFileSync(this.file(found.file));
+    this.keep('data-key.recovery.json');
+    if (fs.existsSync(this.file('data-key.wrapped')) && !this.wraps('data-key.wrapped', found.key)) this.keepPrevious();
+    if (fs.existsSync(this.file('data-key.passphrase.json'))) fs.copyFileSync(this.file('data-key.passphrase.json'), this.file(this.freeName('data-key.previous-passphrase', '.json')));
+    this.write('data-key.recovery.json', env);
+    this.write('data-key.wrapped', wrapped);
+    this.remove('data-key.passphrase.json');
+    return found.key;
   }
 
   // Optional: also ask for a passphrase at every start. The key store copy is removed, so someone using the open
@@ -346,7 +410,9 @@ class DataKeyManager {
 
   // Protection is off for good and the user wants the key gone (the recovery key stops working as well).
   forget() {
-    for (const f of ['data-key.wrapped', 'data-key.recovery.json', 'data-key.passphrase.json', ...this.previousFiles(), ...this.lockedPrevious()]) this.remove(f);
+    // protection off for good: the key ends, and every recovery envelope of it and of earlier keys ends with it
+    for (const f of ['data-key.wrapped', 'data-key.recovery.json', 'data-key.passphrase.json', ...this.previousFiles(), ...this.lockedPrevious(),
+      ...this.kept('data-key.recovery')]) this.remove(f);
   }
 }
 

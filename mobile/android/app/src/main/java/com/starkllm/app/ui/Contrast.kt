@@ -40,6 +40,21 @@ object Contrast {
      */
     fun textOn(stops: List<Int>): Int = if (stops.all { ratio(WHITE, it) >= 3.0 }) WHITE else INK
 
+    /**
+     * A coloured text (or icon) on several backgrounds: [color] as it is where it reaches 4.5:1 on each of [on], else moved
+     * just enough toward black (on light backgrounds) or white (on dark ones)
+     */
+    fun readableOn(color: Int, on: List<Int>): Int {
+        val toward = if (on.all { luminance(it) > 0.18 }) BLACK else WHITE
+        var step = 0
+        var c = color
+        while (on.any { ratio(c, it) < AA } && step < 50) {
+            step++
+            c = mix(color, toward, step * 0.02)
+        }
+        return c
+    }
+
     /** the gradient's colours, each moved just enough (darker under white, lighter under the ink) for 4.5:1 */
     fun readableStops(stops: List<Int>, text: Int = textOn(stops)): List<Int> = stops.map { stop ->
         val toward = if (luminance(text) > 0.5) BLACK else WHITE
