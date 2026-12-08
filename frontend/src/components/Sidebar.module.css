@@ -421,9 +421,9 @@
   position: relative;
 }
 
-.chatItem:hover .chatActions {
-  opacity: 1;
-  pointer-events: auto;
+.chatItem:hover .chatActions,
+.chatItem:focus-within .chatActions {
+  display: flex;
 }
 
 .chatSelectBtn {
@@ -507,13 +507,12 @@
 }
 
 /* ── Chat Actions Group (Rename + Delete) ── */
+/* not in the row until the row is pointed at or has the keyboard: hidden with opacity they still took a third of the
+   row, and the chat title only had the rest (rc3) */
 .chatActions {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 2px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
   flex-shrink: 0;
   padding-inline-end: 4px;
 }
@@ -903,13 +902,16 @@
   min-width: 0;
 }
 
-/* the title itself: the ellipsis needs a block of its own (the flex box above cut the text at the edge, mid-word) */
+/* the title itself: all the free width of the row (flex-basis 0, so its width does not depend on its text); the
+   text is shortened at a word in Sidebar.jsx (ChatTitle), the CSS ellipsis is left only for a first word longer than
+   the row */
 .chatTitleText {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  word-break: normal;
 }
 
 .username {

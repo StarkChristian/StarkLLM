@@ -51,10 +51,10 @@ test('the place in a source follows the language of the answer', async () => {
 
 test('the source chip label is in the language of the answer, in its direction, isolated with its colon', () => {
   const area = read('../src/components/ChatArea.jsx');
-  assert.ok(area.includes('<span lang={lang} dir={directionOf(lang)}>'));
-  assert.ok(area.includes('<bdi>{label}:</bdi> <SourceNames labels={labels} lang={lang} />'));
-  assert.ok(area.includes("<SourceChipText label={tIn(lang, 'Documents')} labels={shown.ws} lang={lang} />"));
-  assert.ok(area.includes("<SourceChipText label={tIn(lang, 'Knowledge base')} labels={shown.kb} lang={lang} />"));
+  // the chip's markup itself: rc3Polish.test.mjs
+  assert.ok(area.includes('lang={lang} dir={directionOf(lang)} />'));
+  assert.ok(area.includes("<SourceChip label={tIn(lang, 'Documents')} labels={shown.ws} lang={lang} />"));
+  assert.ok(area.includes("<SourceChip label={tIn(lang, 'Knowledge base')} labels={shown.kb} lang={lang} />"));
   assert.ok(!area.includes("{t('Documents')}:"));
 });
 
@@ -73,7 +73,7 @@ test('a chat title is cut at a word with an ellipsis, without a list mark in fro
 
 test('the sidebar title has its own box for the ellipsis', () => {
   const bar = read('../src/components/Sidebar.jsx');
-  assert.ok(bar.includes('<span className={styles.chatTitleText}>'));
+  assert.ok(bar.includes('<span ref={ref} className={styles.chatTitleText} title={text}>')); // rc3Polish.test.mjs
   const css = read('../src/components/Sidebar.module.css');
   const rule = css.slice(css.indexOf('.chatTitleText {'));
   assert.match(rule.slice(0, rule.indexOf('}')), /text-overflow: ellipsis;[\s\S]*white-space: nowrap;/);
