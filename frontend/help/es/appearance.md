@@ -1,0 +1,40 @@
+---
+title: Apariencia e idioma
+summary: Cambie el tema de color y el tamaño del texto, muestre u oculte a Lucy y elija el idioma de la interfaz y el calendario de las fechas.
+keywords: tema, temas, color, colores, modo oscuro, modo claro, alto contraste, tamaño de fuente, tamaño del texto, letra grande, Lucy, idioma, idioma de la interfaz, traducción, calendario, hégira solar, fecha persa, hégira, gregoriano, de derecha a izquierda
+---
+
+Puede cambiar el aspecto de StarkLLM y el idioma en que le habla. Sus preferencias se guardan en este PC.
+
+## Temas y tamaño del texto {#themes}
+
+Abra **Ajustes** > **General** > **Apariencia**.
+
+- **Tema y paleta de colores**: una lista de temas oscuros y claros. Cada tarjeta muestra los colores, un nombre y una breve descripción. Haga clic en una tarjeta y el tema se aplica al instante. Los temas con la etiqueta **Patrón** tienen pequeños dibujos de fondo. **Alto contraste oscuro** y **Alto contraste claro** usan un contraste fuerte y marcos de foco gruesos, lo que ayuda si le cuesta leer el texto.
+- **Tamaño de fuente**: **Pequeño**, **Mediano** o **Grande**. Elija **Aplicar ajustes** para usarlo.
+- **Mostrar a Lucy, la robot ayudante**: Lucy explica los primeros pasos y aparece en las páginas vacías. Desactive el interruptor para ocultarla.
+
+También puede cambiar el tema sin abrir Ajustes: elija **Tema de color** en la parte inferior de la barra lateral y escoja un tema de la lista.
+
+Una instalación nueva empieza con el tema **Noche de garabatos**.
+
+## Idioma y calendario {#language}
+
+Abra **Ajustes** > **General** > **Idioma y región**.
+
+Elija su idioma en la lista. Los idiomas están ordenados según cuántas personas los hablan, de más a menos. Cada tarjeta muestra el nombre del idioma en ese mismo idioma y su nombre en el idioma actual. La página se vuelve a cargar al cambiarlo.
+
+Si nunca elige un idioma, StarkLLM usa el idioma de Windows cuando tiene traducción para él y, si no, el inglés. El árabe y el persa se muestran de derecha a izquierda.
+
+> **Nota:** El idioma de las respuestas de la IA no depende de este ajuste. La IA responde en el idioma de su pregunta.
+
+En **Calendario** elige el calendario de las fechas que escribe StarkLLM, por ejemplo en los plazos, la bandeja de entrada y la hora de las conversaciones. Cada opción muestra la fecha de hoy como ejemplo:
+
+- **Automático, según el idioma**: el calendario adecuado para su idioma. Para el persa es el calendario de la hégira solar; para todos los demás idiomas, incluido el árabe, es el calendario gregoriano.
+- **Gregoriano**: el calendario que se usa en la mayor parte del mundo.
+- **Hégira solar (Irán, Afganistán)**: el calendario persa.
+- **Islámico (Hégira)**: el calendario lunar islámico.
+
+Cambiar el calendario solo cambia cómo se muestran las fechas. Su idioma y sus documentos se quedan como están, y la página se vuelve a cargar. Cuando las fechas se muestran en un calendario distinto del gregoriano, un plazo tomado de una carta muestra también la fecha gregoriana que figura en la propia carta, para que pueda encontrarla en la página.
+
+El orden de día, mes y año sigue la configuración de Windows cuando es del mismo idioma. Con el inglés y sin esa configuración, el día va antes que el mes.

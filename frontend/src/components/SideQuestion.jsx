@@ -13,6 +13,7 @@ import { answerDirections } from '../utils/answerBidi';
 import { MessageCircleQuestion, Send, Square, Trash2, X } from 'lucide-react';
 import styles from './SideQuestion.module.css';
 import { t, language } from '../i18n';
+import HelpButton from './HelpButton';
 import { focusableIn } from '../hooks/useDialog';
 import { OPEN_EVENT, buttonPlace, readStream, selectedIn, sideRequest } from '../utils/sideQuestion';
 
@@ -191,6 +192,7 @@ export default function SideQuestion({ token, workspaceId, chatId, chatVisible, 
           <div className={styles.head}>
             <MessageCircleQuestion size={16} aria-hidden="true" />
             <h2 id="side-question-title" className={styles.title}>{rows.length > 0 ? t('Side questions') : t('Side question')}</h2>
+            <HelpButton topic="chat#side-question" label={t('Side question')} className={styles.closeBtn} />
             <button type="button" className={styles.closeBtn} onClick={close} title={t('Close')} aria-label={t('Close')}>
               <X size={16} aria-hidden="true" />
             </button>

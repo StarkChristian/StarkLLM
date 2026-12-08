@@ -15,6 +15,7 @@ ARABIC_SCRIPT = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDF
 # The translations of the interface into Arabic and Persian, and the tests and per-language tables that check them.
 TRANSLATIONS = re.compile(
     r"^(frontend/src/i18n/(ar|fa)\.json"
+    r"|frontend/help/(ar|fa)/[\w-]+\.md"  # the in-app help in Arabic and Persian (scripts/check-help.py)
     r"|desktop/locales/(ar|fa)\.json"
     r"|desktop/unlock\.html"
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)

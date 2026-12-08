@@ -1,0 +1,38 @@
+---
+title: StarkLLM vom Telefon aus nutzen
+summary: Koppeln Sie die StarkLLM-App für Android mit diesem PC, um zu Hause oder unterwegs Fragen zu Ihren Dokumenten zu stellen und Fotos von Briefen zu senden.
+keywords: Telefon, Handy, Smartphone, Android, mobil, App, koppeln, QR-Code, Heimnetz, WLAN, unterwegs, Relay, Foto, Kamera, Begleit-App
+---
+
+Mit der StarkLLM-App für Android können Sie vom Telefon aus Fragen zu Ihren Dokumenten stellen und Fotos von Briefen senden. Ihre Dokumente und das KI-Modell bleiben auf diesem PC: Das Telefon verbindet sich verschlüsselt damit, und erst nachdem Sie es gekoppelt haben. Die Telefonverbindung richten Sie in der Desktop-App unter **Einstellungen** > **Apps und Verbindungen** > **Telefon** ein.
+
+## Ihr Telefon koppeln {#phone}
+
+1. Installieren Sie die StarkLLM-App auf Ihrem Android-Telefon. Die App ist bei Google Play vorerst in einem geschlossenen Test; die Seite **Telefon** erklärt, wie Sie teilnehmen.
+2. Verbinden Sie das Telefon mit demselben WLAN wie diesen PC.
+3. Öffnen Sie auf dem PC **Einstellungen** > **Apps und Verbindungen** > **Telefon**. Klicken Sie neben **Ein Telefon im Heimnetz zulassen** auf **Einschalten**. Fragt Windows, ob StarkLLM in Netzwerken erreichbar sein darf, erlauben Sie es nur für private Netzwerke (Ihr Zuhause).
+4. Klicken Sie unter **Telefon koppeln** auf **QR-Code anzeigen** und scannen Sie ihn mit der StarkLLM-App. Der Code funktioniert nur einmal und nur kurze Zeit; ist er abgelaufen, lassen Sie einen neuen anzeigen.
+
+Zeigen Sie den QR-Code nur Ihrem eigenen Telefon: Wer ihn scannt, kann StarkLLM aus Ihrem Heimnetz nutzen. Bis zu zehn Telefone lassen sich koppeln.
+
+### Was ein Telefon darf
+
+Jedes gekoppelte Telefon steht unter **Gekoppelte Telefone**. Wählen Sie unter **Dieses Telefon darf:**
+
+- **Nur fragen**: liest Arbeitsbereiche, Chats, Posteingang und Fristen und stellt Fragen. Es ändert nichts.
+- **Fragen und Dokumente senden**: sendet zusätzlich Fotos und Dokumente, löscht Chats und markiert Fristen als erledigt.
+- **Fragen, senden und diesen PC verwalten**: startet zusätzlich eine Sicherung und kann StarkLLM vollständig offline schalten. Das Telefon fragt vorher nach Ihrem Fingerabdruck.
+
+**Entfernen** trennt ein Telefon sofort. Es kann StarkLLM erst wieder erreichen, wenn Sie es erneut koppeln.
+
+### Unterwegs
+
+Ist die Telefonverbindung eingeschaltet, können Sie auch **Telefone unterwegs** einschalten. Setzen Sie dann bei jedem Telefon, das es nutzen darf, das Häkchen bei **Auch unterwegs (direkt oder über das Relay)**. Das Telefon erreicht diesen PC dann auch aus anderen Netzen: direkt, wo die Netze es zulassen, sonst über das StarkLLM-Relay. Die Verbindung bleibt vom Telefon bis zu diesem PC verschlüsselt; das Relay leitet nur verschlüsselte Daten weiter und sieht nie eine Frage, eine Antwort oder ein Dokument.
+
+Zwei weitere Optionen erscheinen: **Zuerst eine direkte Verbindung versuchen (schneller; das Relay bleibt die Rückfallebene)** und **Einen Port am Router für direkte Verbindungen öffnen (UPnP / NAT-PMP)**; letztere ist aus, solange Sie sie nicht einschalten.
+
+### Wenn sich das Telefon nicht verbindet
+
+- Das Telefon erreicht StarkLLM nur, solange dieser PC eingeschaltet ist und StarkLLM läuft.
+- In den Datenschutz-Modi Offline und Vertraulich ist die Telefonverbindung geschlossen. Wechseln Sie zurück zu **Verbunden**, um sie wieder zu nutzen. Siehe [Datenschutz-Schalter](help:privacy).
+- Klicken Sie neben **Ein Telefon im Heimnetz zulassen** auf **Ausschalten**, um die Verbindung für alle Telefone zu schließen.

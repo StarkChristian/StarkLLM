@@ -1,0 +1,83 @@
+name: Signing dry run, macOS (self-signed test certificate)
+
+# Proves the Mac release signing without Apple: the app is built unsigned, signed by build/mac/sign.js (the signer that
+# electron-builder's "mac.sign" calls in a release) with a self-signed certificate made on the runner
+# (build/mac/make-test-identity.sh), checked by build/check-signed-mac.js, packed into the dmg, and checked again
+# inside it. The check must also refuse the unsigned app and a changed one, or it would be blind.
+#
+# What stays untested here (it needs the owner's Apple Developer account, docs/macos-port-plan.md 3.4): the Developer ID
+# certificate and its Team ID, Apple's secure timestamp, notarization, the stapled ticket, Gatekeeper. The engine
+# package is left out (its program files are signed the same way; desktop-mac.yml signs them ad-hoc).
+on:
+  pull_request:
+    paths:
+      - 'desktop/build/mac/**'
+      - 'desktop/build/check-signed-mac.js'
+      - 'desktop/test/mac-sign.test.js'
+      - 'desktop/package.json'
+      - '.github/workflows/signing-dry-run-mac.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Signing tests
+        run: node --test test/mac-sign.test.js test/adhoc-sign.test.js
+
+      - name: A test identity (self-signed, this runner only)
+        id: identity
+        run: bash build/mac/make-test-identity.sh "$RUNNER_TEMP/test-signing" >>"$GITHUB_OUTPUT"
+
+      - name: 1. Unsigned build (no engine package)
+        run: |
+          mkdir -p build/engine-native build/engine-package
+          node build/fetch-runtimes.js
+          npx electron-builder --mac dir --arm64 --publish never -c.mac.identity=null
+          echo "APP=$PWD/dist/mac-arm64/StarkLLM.app" >>"$GITHUB_ENV"
+
+      - name: The check refuses the unsigned app
+        run: |
+          if node build/check-signed-mac.js "$APP" --no-timestamp >"$RUNNER_TEMP/unsigned.txt" 2>&1; then cat "$RUNNER_TEMP/unsigned.txt"; echo "check-signed-mac accepted an unsigned app"; exit 1; fi
+          head -5 "$RUNNER_TEMP/unsigned.txt"
+
+      - name: 2. sign.js with the test identity, then the check
+        run: |
+          node build/mac/sign.js "$APP" --identity "${{ steps.identity.outputs.id }}" --keychain "${{ steps.identity.outputs.keychain }}" --no-timestamp
+          node build/check-signed-mac.js "$APP" --no-timestamp
+          codesign -dvv "$APP" 2>&1 | grep -E '^(Authority|TeamIdentifier|CodeDirectory)'
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p -
+
+      - name: The check refuses a changed app
+        run: |
+          ditto "$APP" "$RUNNER_TEMP/changed/StarkLLM.app"
+          echo changed >>"$RUNNER_TEMP/changed/StarkLLM.app/Contents/Resources/app.asar"
+          if node build/check-signed-mac.js "$RUNNER_TEMP/changed/StarkLLM.app" --no-timestamp; then echo "check-signed-mac accepted a changed app"; exit 1; fi
+
+      - name: 3. The dmg holds the signed app
+        run: |
+          npx electron-builder --mac dmg --arm64 --prepackaged "$APP" --publish never -c.mac.identity=null
+          dmg=$(ls dist/*.dmg)
+          ls -la "$dmg"
+          hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg"
+          node build/check-signed-mac.js "$RUNNER_TEMP/dmg/StarkLLM.app" --no-timestamp
+          hdiutil detach "$RUNNER_TEMP/dmg"

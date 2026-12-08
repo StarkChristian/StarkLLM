@@ -3,6 +3,7 @@ import { Globe, WifiOff, Lock } from 'lucide-react';
 import styles from './PrivacySwitch.module.css';
 import { t } from '../i18n';
 import ConfirmDialog from './ConfirmDialog';
+import HelpButton from './HelpButton';
 import { useToast } from './Toast';
 import { LEVELS, isLoosening } from '../utils/privacyLevel';
 import { readLevel, refreshLevel, setLevel, onLevelChange } from '../utils/privacy';
@@ -73,7 +74,7 @@ export default function PrivacySwitch({ token, level }) {
 
   return (
     <>
-      <div className={`${styles.group} ${styles[level] || ''}`} role="radiogroup" aria-label={t('Privacy mode')} data-privacy-level={level}>
+      <div className={`${styles.group} ${styles[level] || ''}`} data-tour="privacy-switch" role="radiogroup" aria-label={t('Privacy mode')} data-privacy-level={level}>
         {LEVELS.map((l) => {
           const Icon = ICONS[l];
           return (
@@ -102,9 +103,11 @@ export default function PrivacySwitch({ token, level }) {
 }
 
 // The top bar: the switch at the end of the line (right; left in Arabic and Persian), on every page.
-export function PrivacyBar({ token, level }) {
+// Beside it the "?" of the page on screen: the help article that explains it (2.8.1).
+export function PrivacyBar({ token, level, helpTopic, helpLabel }) {
   return (
     <div className={styles.bar}>
+      {helpTopic !== undefined && <HelpButton topic={helpTopic} label={helpLabel} className={styles.help} />}
       <PrivacySwitch token={token} level={level} />
     </div>
   );

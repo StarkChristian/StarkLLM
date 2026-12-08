@@ -1,0 +1,43 @@
+---
+title: Conversation
+summary: Posez des questions sur vos courriers et documents, utilisez les options au-dessus de la zone de message et posez des questions en marge.
+keywords: conversation, chat, demander, question, réponse, message, envoyer, voix, microphone, image, sources, exporter, résumer, comparer des modèles, recherche web, question en marge, mémoriser
+---
+
+Interrogez StarkLLM sur vos documents avec vos propres mots. Chaque conversation appartient à un espace de travail et utilise ses documents.
+
+## Poser une question {#ask}
+
+1. Cliquez sur **Conversation** dans la barre latérale. Une nouvelle conversation propose des suggestions comme **Que veut cette lettre de moi ?**. Cliquez sur l'une d'elles ou tapez votre propre question.
+2. Tapez dans la zone **Écrivez à StarkLLM ou déposez un fichier ici…** et appuyez sur `Enter` pour envoyer. `Shift+Enter` crée une nouvelle ligne.
+3. Pour parler plutôt qu'écrire, appuyez sur le microphone (**Enregistrer un message vocal**), parlez, puis appuyez sur **Arrêter**. Vos paroles sont transcrites dans la zone, sur ce PC.
+4. Pendant la rédaction d'une réponse, appuyez sur **Arrêter la génération** pour l'interrompre.
+
+Sous une réponse, **Documents** ou **Base de connaissances** indique les fichiers utilisés. Cliquez dessus pour voir les passages et ouvrir la page. Les boutons sous un message permettent de **Copier dans le presse-papiers**, **Modifier le message**, **Régénérer la réponse**, **Mémoriser**, **Lire l'audio** ou **Enregistrer cette réponse en Word ou PDF**.
+
+Au-dessus de la conversation se trouvent **Questions en marge**, **Résumer cette conversation** et **Exporter la conversation**. Pour renommer, épingler, déplacer ou supprimer une conversation, pointez-la dans la barre latérale.
+
+## Options pour votre question {#options}
+
+Le bouton **+** à côté de la zone de message propose **Ajouter un fichier**, **Ajouter une image** et **Ajouter un modèle de prompt**. Vous pouvez aussi déposer des fichiers sur la fenêtre ou coller une capture d'écran dans la zone. Une image est transmise à un modèle de vision sur ce PC.
+
+Les boutons au-dessus de la zone de message activent ou désactivent des sources supplémentaires :
+
+- **Base de connaissances** : cherche aussi dans les dossiers de votre base de connaissances. Lorsqu'elle est activée, un second bouton indique les dossiers parcourus et vous permet de les choisir. Voir [Espaces de travail](help:workspaces#folders).
+- **Recherche web** : votre question est envoyée à DuckDuckGo (ou, s'il ne répond pas, à Startpage, Mojeek ou Wikipédia). La recherche web et les tâches web sont désactivées tant que le sélecteur de confidentialité est sur **Hors ligne** ou **Confidentiel**. Voir [Sélecteur de confidentialité](help:privacy#levels).
+- **Tâche web** et **Terminal** : dans l'application de bureau sous Windows, StarkLLM travaille sur des sites web dans son propre navigateur, ou dans un dossier de projet que vous choisissez. Il vous demande avant d'acheter, de réserver ou d'envoyer quoi que ce soit, et avant chaque commande ou modification de fichier. Voir [Tâches web](help:web-tasks#start).
+- **Comparer des modèles** : posez la même question à un second modèle sur ce PC. Vous choisissez ensuite **Garder la première réponse** ou **Garder la deuxième réponse**.
+
+Si un fournisseur cloud est choisi dans les Paramètres, un avis indique quel service reçoit votre question.
+
+## Questions en marge {#side-question}
+
+Une question en marge vous permet de poser une question sur un passage sans modifier la conversation.
+
+1. Sélectionnez du texte dans une réponse ou dans un document ouvert.
+2. Appuyez sur **Poser une question à ce sujet**, qui apparaît sous la sélection. Vous pouvez aussi appuyer sur le bouton **Questions en marge** au-dessus de la conversation.
+3. Tapez une courte question et appuyez sur `Enter`.
+
+La réponse est produite sur ce PC à partir du texte sélectionné et de la conversation affichée ; vos documents ne sont pas parcourus à nouveau. Les questions en marge sont conservées avec la conversation, et StarkLLM en prend connaissance avec votre message suivant. Appuyez sur `Esc` pour fermer le panneau.
+
+> **Note :** Les réponses sont générées par une IA et peuvent contenir des erreurs. Vérifiez les détails importants dans le document original.
