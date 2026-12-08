@@ -48,10 +48,10 @@ test('the search finds articles in every language (also Persian with Arabic lett
   assert.equal(find('de', 'Sicherung').includes('backup'), true);
   assert.ok(find('zh', '备份').includes('backup'));
   const fa = articlesFor({ ...filesOf('en'), ...filesOf('fa') }, 'fa', features.order).find((a) => a.id === 'phone');
-  const word = fa.title.split(/\s+/).find((w) => /ی|ک/.test(w));
+  const word = fa.title.split(/\s+/).find((w) => /\u06cc|\u06a9/.test(w));
   if (word) {
     // the same word typed with the Arabic yeh and kaf (an Arabic keyboard) is still found
-    const arabicForms = word.replace(/ی/g, 'ي').replace(/ک/g, 'ك');
+    const arabicForms = word.replace(/\u06cc/g, '\u064a').replace(/\u06a9/g, '\u0643');
     assert.ok(find('fa', arabicForms).includes('phone'));
   }
   assert.equal(searchArticles([], '   '), null);

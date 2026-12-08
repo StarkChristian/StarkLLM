@@ -40,7 +40,7 @@ const ANCHOR = /\s*\{#([a-z0-9-]+)\}\s*$/;
 
 /** A help file: front matter (title, summary, keywords) and the markdown body. */
 export function parseArticle(text) {
-  const src = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  const src = String(text || '').replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
   const meta = { title: '', summary: '', keywords: [] };
   let body = src;
   const m = src.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -50,7 +50,7 @@ export function parseArticle(text) {
       const kv = line.match(/^(\w+):\s*(.*)$/);
       if (!kv) continue;
       const [, key, value] = kv;
-      if (key === 'keywords') meta.keywords = value.split(/[,،、，]/).map((k) => k.trim()).filter(Boolean);
+      if (key === 'keywords') meta.keywords = value.split(/[,\u060c\u3001\uff0c]/).map((k) => k.trim()).filter(Boolean);
       else if (key === 'title' || key === 'summary') meta[key] = value.trim();
     }
   }
@@ -103,12 +103,12 @@ export function normalize(text) {
   return String(text || '')
     .toLocaleLowerCase()
     .normalize('NFKD')
-    .replace(/[̀-ًͯ-ٰٟ]/g, '')
-    .replace(/[يى]/g, 'ی')
-    .replace(/ك/g, 'ک')
-    .replace(/ة/g, 'ه')
-    .replace(/[آأإ]/g, 'ا')
-    .replace(/‌/g, ' ');
+    .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+    .replace(/[\u064a\u0649]/g, '\u06cc')
+    .replace(/\u0643/g, '\u06a9')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/[\u0622\u0623\u0625]/g, '\u0627')
+    .replace(/\u200c/g, ' ');
 }
 
 /** Plain text of markdown: what the search reads and what a local model would be given. */
@@ -154,7 +154,7 @@ export function searchArticles(articles, query) {
  *   [{ topic: 'backup#backup', title, text }]
  */
 export function helpPassages(articles, question, { limit = 3 } = {}) {
-  const words = normalize(question).split(/\s+/).filter((w) => w.length > 2 || /[　-鿿]/.test(w));
+  const words = normalize(question).split(/\s+/).filter((w) => w.length > 2 || /[\u3000-\u9fff]/.test(w));
   const passages = [];
   for (const a of articles || []) {
     const parts = String(a.body || '').split(/\n(?=#{2,4}\s)/);
