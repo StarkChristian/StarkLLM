@@ -301,7 +301,7 @@ private fun statusWord(status: String) = when (status) {
 private fun relative(millis: Long, locale: java.util.Locale, calendar: CalendarChoice): String =
     if (kotlin.math.abs(System.currentTimeMillis() - millis) >= DateUtils.WEEK_IN_MILLIS)
         Dates.show(java.time.Instant.ofEpochMilli(millis).atZone(java.time.ZoneId.systemDefault()).toLocalDate(), locale, calendar)
-    else DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    else Words.digits(DateUtils.getRelativeTimeSpanString(millis, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString(), locale)
         .replaceFirstChar { it.lowercase() }   // inside a sentence ("zuletzt vor 3 Tagen", not "Vor")
 
 @Composable

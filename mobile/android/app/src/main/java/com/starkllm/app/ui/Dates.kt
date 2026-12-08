@@ -18,6 +18,7 @@ import java.util.Locale
  *
  * - By language (the default): Persian (fa) is Solar Hijri with Persian digits and the Persian month names (Farvardin to
  *   Esfand), "8 Azar 1405" in Persian script; every other language, Arabic included, is Gregorian, the locale's medium date.
+ *   Arabic writes its dates in Eastern Arabic digits (U+0660..), Persian in Persian ones ([Words.digits]).
  * - Solar Hijri and Islamic (Umm al-Qura) come from ICU (android.icu, API 24+; the app's minSdk is 29, so no fallback is
  *   needed).
  *
@@ -40,7 +41,8 @@ object Dates {
             calendar == CalendarChoice.GREGORY && !persian -> Words.digits(day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)), locale)
             // Persian with the Gregorian calendar: Persian digits and month names, as in its other dates
             persian -> icu(day, SimpleDateFormat("d MMMM y", withCalendar(if (calendar == CalendarChoice.PERSIAN) IRAN else ULocale.forLocale(locale), calendar)))
-            else -> icu(day, DateFormat.getDateInstance(DateFormat.LONG, withCalendar(ULocale.forLocale(locale), calendar)))
+            // Arabic with Islamic or Solar Hijri dates: ICU may write Latin digits, the app writes Eastern Arabic ones
+            else -> Words.digits(icu(day, DateFormat.getDateInstance(DateFormat.LONG, withCalendar(ULocale.forLocale(locale), calendar))), locale)
         }
     }
 

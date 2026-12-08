@@ -93,7 +93,7 @@ class DeadlinesWidget : AppWidgetProvider() {
             val prefs = AppPrefs(context)
             val all = prefs.cachedDeadlines
             val lines = if (prefs.appLock) {
-                if (all.isEmpty()) emptyList() else listOf(context.resources.getQuantityString(R.plurals.widget_locked, all.size, all.size))
+                if (all.isEmpty()) emptyList() else listOf(com.starkllm.app.ui.Words.digits(context.resources.getQuantityString(R.plurals.widget_locked, all.size, all.size), context.resources.configuration.locales[0]))
             } else {
                 all.take(3).map { line(context, it) }
             }

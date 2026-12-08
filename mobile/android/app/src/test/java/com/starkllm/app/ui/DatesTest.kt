@@ -83,6 +83,34 @@ class DatesTest {
     }
 
     @Test
+    fun `Arabic dates are in Eastern Arabic digits in every calendar`() {
+        val ar = Locale.forLanguageTag("ar")
+        val shown = listOf(
+            Dates.show("2026-11-29", ar), Dates.deadline("2026-11-29", ar),
+            Dates.deadline("2026-06-16", ar, CalendarChoice.ISLAMIC), Dates.deadline("2026-11-29", ar, CalendarChoice.PERSIAN),
+        )
+        for (s in shown) {
+            assertTrue(s, s.none { it in '0'..'9' })
+            assertTrue(s, s.any { it in '\u0660'..'\u0669' })
+        }
+        // the letter's own date beside an Islamic one: 16.06.2026
+        assertTrue(shown[2], shown[2].endsWith("(\u0661\u0666.\u0660\u0666.\u0662\u0660\u0662\u0666)\u2069"))
+        // Persian keeps its own digits, English its Latin ones
+        assertTrue(Dates.show("2026-11-29", fa).none { it in '\u0660'..'\u0669' || it in '0'..'9' })
+        assertTrue(Dates.show("2026-11-29", Locale.US).none { it in '\u0660'..'\u0669' || it in '\u06F0'..'\u06F9' })
+    }
+
+    @Test
+    @Config(qualifiers = "ar")
+    fun `the widget line in Arabic has Arabic digits in the date and the letter's amount as it is`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
+        val date = line.substringBefore("  ")
+        assertTrue(line, date.none { it in '0'..'9' } && date.any { it in '\u0660'..'\u0669' })
+        assertTrue(line, line.contains("12,00 EUR"))
+    }
+
+    @Test
     fun `an unreadable date is shown as the PC sent it`() {
         assertEquals("bald", Dates.show("bald", fa))
         assertEquals("", Dates.deadline("", fa))

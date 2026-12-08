@@ -394,7 +394,7 @@ internal fun ListCard(icon: ImageVector, title: String, subtitle: String? = null
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer)
-                    .border(1.dp, BrandViolet.copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
+                    .border(1.dp, brand().copy(alpha = 0.18f), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {

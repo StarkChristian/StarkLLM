@@ -21,7 +21,11 @@ object Words {
 
     /** a number of the app's own (a page, a step) in the digits of the language; anything else as it is */
     fun number(text: String, locale: Locale): String =
-        text.toLongOrNull()?.let { NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }.format(it) } ?: text
+        text.toLongOrNull()?.let { number(it, locale) } ?: text
+
+    /** a count of the app's own (questions waiting, new letters) in the digits of the language */
+    fun number(n: Long, locale: Locale): String =
+        digits(NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }.format(n), locale)
 
     /**
      * A piece of text from a letter (a sender, an amount, a file name) kept as one unit inside a line of another
@@ -36,12 +40,20 @@ object Words {
 
     fun rtl(locale: Locale): Boolean = locale.language in RTL
 
-    /** Latin digits (0-9) in the digits of the language: Persian ones in Persian (Android's Arabic uses Latin digits) */
+    /**
+     * Latin digits (0-9) in the digits of the language: Persian ones (U+06F0..) in Persian, Eastern Arabic ones (U+0660..)
+     * in Arabic, whatever Android's own Arabic uses (owner, 8 Dec). Only for the app's own numbers and dates, never for
+     * text from a letter (an amount, an IBAN).
+     */
     fun digits(text: String, locale: Locale): String {
-        if (locale.language !in RTL) return text
-        val zero = android.icu.text.DecimalFormatSymbols.getInstance(locale).zeroDigit
-        if (zero == '0') return text
+        val zero = zeroOf(locale) ?: return text
         return buildString(text.length) { text.forEach { c -> append(if (c in '0'..'9') zero + (c - '0') else c) } }
+    }
+
+    private fun zeroOf(locale: Locale): Char? = when (locale.language) {
+        "fa" -> '\u06F0'
+        "ar" -> '\u0660'
+        else -> null
     }
 
     const val FSI = "\u2068"

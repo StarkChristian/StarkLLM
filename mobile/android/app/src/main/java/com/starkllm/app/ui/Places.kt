@@ -112,7 +112,14 @@ internal fun DocumentsScreen(state: UiState, vm: AppViewModel, openDrawer: () ->
 
 // ---- privacy (design B: the switch of the PC's privacy, as a track of three)
 
-private enum class Mode { CONNECTED, OFFLINE, CONFIDENTIAL }
+internal enum class Mode { CONNECTED, OFFLINE, CONFIDENTIAL }
+
+/**
+ * The stops of the track: Connected and Offline always; "Confidential" only while the PC is in it (owner, 8 Dec), never
+ * as a label in Connected or Offline
+ */
+internal fun shownModes(now: Mode?): List<Mode> =
+    if (now == Mode.CONFIDENTIAL) Mode.entries else listOf(Mode.CONNECTED, Mode.OFFLINE)
 
 /**
  * How private StarkLLM on the PC is: connected (the phone talks to it), fully offline, confidential (set on the PC only).
@@ -132,14 +139,20 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
                 modifier = Modifier.padding(horizontal = 4.dp))
             GlassCard(Modifier.fillMaxWidth().testTag("privacy-track")) {
                 Column(Modifier.padding(vertical = 8.dp)) {
-                    ModeRow(Mode.CONNECTED, stringResource(R.string.connected), stringResource(R.string.mode_connected_hint), now, first = true)
-                    ModeRow(Mode.OFFLINE, stringResource(R.string.mode_offline), stringResource(R.string.mode_offline_hint), now)
-                    ModeRow(Mode.CONFIDENTIAL, stringResource(R.string.mode_confidential), stringResource(R.string.mode_confidential_hint), now, last = true)
+                    val modes = shownModes(now)
+                    modes.forEachIndexed { i, mode ->
+                        val (title, hint) = when (mode) {
+                            Mode.CONNECTED -> R.string.connected to R.string.mode_connected_hint
+                            Mode.OFFLINE -> R.string.mode_offline to R.string.mode_offline_hint
+                            Mode.CONFIDENTIAL -> R.string.mode_confidential to R.string.mode_confidential_hint
+                        }
+                        ModeRow(mode, stringResource(title), stringResource(hint), now, first = i == 0, last = i == modes.lastIndex)
+                    }
                 }
             }
-            Row(Modifier.fillMaxWidth().clip(GlassShape).border(BorderStroke(1.dp, BrandViolet.copy(alpha = 0.4f)), GlassShape)
-                .background(BrandViolet.copy(alpha = 0.07f)).padding(12.dp), verticalAlignment = Alignment.Top) {
-                Icon(StarkIcons.Shield, null, Modifier.size(18.dp), tint = if (LocalStarkTheme.current.light) BrandViolet else BrandVioletBright)
+            Row(Modifier.fillMaxWidth().clip(GlassShape).border(BorderStroke(1.dp, brand().copy(alpha = 0.4f)), GlassShape)
+                .background(brand().copy(alpha = NOTE_TINT)).padding(12.dp), verticalAlignment = Alignment.Top) {
+                Icon(StarkIcons.Shield, null, Modifier.size(18.dp), tint = brandText())
                 Text(stringResource(R.string.privacy_switch_note), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 10.dp))
             }
             if (state.canManage) {
@@ -176,7 +189,7 @@ internal fun PrivacyScreen(state: UiState, vm: AppViewModel, activity: FragmentA
     }
 }
 
-/** One stop of the track: a knob on the vertical line, lit (violet, glowing) for the mode the PC is in now */
+/** One stop of the track: a knob on the vertical line, lit (the brand colour, glowing) for the mode the PC is in now */
 @Composable
 private fun ModeRow(mode: Mode, title: String, hint: String, now: Mode?, first: Boolean = false, last: Boolean = false) {
     val on = mode == now
@@ -191,7 +204,7 @@ private fun ModeRow(mode: Mode, title: String, hint: String, now: Mode?, first: 
                 if (!last) drawLine(line, androidx.compose.ui.geometry.Offset(x, 30.dp.toPx()), androidx.compose.ui.geometry.Offset(x, size.height), w)
             }
             val knob = Modifier.padding(top = 12.dp).size(20.dp)
-            if (on) Box(knob.violetGlow(10.dp, CircleShape, 0.7f).clip(CircleShape).background(Brush.linearGradient(listOf(BrandVioletBright, BrandViolet))))
+            if (on) Box(knob.brandGlow(10.dp, CircleShape, 0.7f).clip(CircleShape).background(Brush.linearGradient(listOf(LocalStarkTheme.current.bright, brand()))))
             else Box(knob.clip(CircleShape).border(2.dp, line, CircleShape))
         }
         Column(Modifier.weight(1f).padding(start = 8.dp, top = 10.dp, bottom = 8.dp)) {

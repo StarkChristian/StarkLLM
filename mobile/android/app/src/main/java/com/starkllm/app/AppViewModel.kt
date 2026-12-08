@@ -35,6 +35,7 @@ import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
+import com.starkllm.app.ui.Words
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -52,7 +53,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
-import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 
@@ -160,7 +160,7 @@ private const val RETRY_MS = 30_000L
 
 /** why a question for a PC that cannot be reached was not kept */
 internal fun notKept(added: QuestionQueue.Added, locale: Locale = Locale.getDefault()): Notice =
-    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = NumberFormat.getIntegerInstance(locale).format(QuestionQueue.MAX))
+    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = Words.number(QuestionQueue.MAX.toLong(), locale))
     else Notice(null, text = R.string.queue_not_kept)
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {

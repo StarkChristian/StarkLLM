@@ -404,7 +404,7 @@ internal fun relativeText(d: Deadline): String = when {
     d.done -> ""
     d.state == "overdue" -> stringResource(R.string.deadline_overdue)
     d.state == "today" -> stringResource(R.string.deadline_today)
-    else -> pluralStringResource(R.plurals.deadline_in_days, d.days, d.days)
+    else -> Words.digits(pluralStringResource(R.plurals.deadline_in_days, d.days, d.days), LocalConfiguration.current.locales[0])
 }
 
 /** Overdue red, this week amber, later neutral: from the PC's state of the deadline (data/Letters.kt, urgencyOf) */
@@ -431,7 +431,7 @@ private fun RecentDocumentsCard(state: UiState) {
                 val n = state.inboxCount ?: 0
                 if (n > 0) {
                     Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Text(stringResource(R.string.inbox_new, n), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                        Text(Words.digits(stringResource(R.string.inbox_new, n), LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                     }
                 }
             }
@@ -751,8 +751,8 @@ private fun Answer(line: ChatLine) {
             if (line.sources.documents.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     line.sources.documents.forEach { name ->
-                        Surface(shape = RoundedCornerShape(10.dp), color = BrandViolet.copy(alpha = if (LocalStarkTheme.current.light) 0.07f else 0.16f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, BrandViolet.copy(alpha = 0.22f))) {
+                        Surface(shape = RoundedCornerShape(10.dp), color = sourceChipOf(LocalStarkTheme.current),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, brand().copy(alpha = 0.22f))) {
                             Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(StarkIcons.Document, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.primary)
                                 Text(readableSource(name), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -1081,7 +1081,7 @@ internal fun readableSource(label: String): String {
     val where = PAGE.matchEntire(rest)?.let { stringResource(R.string.src_page, Words.number(it.groupValues[1], locale)) }
         ?: (if (rest == "Image") stringResource(R.string.src_photo) else null)
         ?: CHUNK.matchEntire(rest)?.let { stringResource(R.string.src_part, Words.number(it.groupValues[1], locale)) }
-        ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, it.groupValues[1]) }
+        ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, Words.digits(it.groupValues[1], locale)) }
         ?: rest
     // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
     // full stop stays where it belongs
