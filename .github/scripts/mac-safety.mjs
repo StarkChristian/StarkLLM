@@ -283,9 +283,11 @@ await scenario(out, async (start) => {
   must(filled > 5e6, `the small disk took only ${filled} bytes`);
   // text that cannot be packed smaller (random bytes as base64), larger than what is left: it must not fit, however
   // it is written; a word repeated 12 MB times may fit where 12 MB do not
-  const noise = crypto.randomBytes(9e6).toString('base64');
+  // APFS keeps reporting a few MB free that cannot be filled (seen 8.1 and 8.8 MB): size the text from what is left,
+  // at least 2.25 times that in random bytes and at least 12 MB of text, so it cannot fit however much of it is real
   const free = Number(fs.statfsSync('/Volumes/SmallDisk').bavail) * Number(st.bsize);
-  must(free < noise.length / 2, `the small disk still has ${(free / 1e6).toFixed(1)} MB free after filling`);
+  must(free < 20e6, `the small disk still has ${(free / 1e6).toFixed(1)} MB free after filling`);
+  const noise = crypto.randomBytes(Math.ceil(Math.max(9e6, free * 2.25))).toString('base64');
   const full = await s.call('POST', `/api/v1/documents/${w2}/upload`, { expect: true, form: (() => { const f = new FormData(); f.append('file', new Blob([noise]), 'gross.txt'); return f; })() });
   await sleep(3000);
   app.alive();
