@@ -46,9 +46,9 @@ Per escludere un programma, elimini la sua chiave (**Elimina chiave**) oppure di
 
 **Impostazioni** > **App e connessioni** > **Strumenti locali** > **Il Suo n8n** collega StarkLLM al Suo n8n tramite l'accesso MCP di n8n. L'assistente lavora poi per Lei in n8n, senza fare clic nella pagina di n8n.
 
-1. In n8n apra **Settings › MCP access**, lo attivi e copi il token di accesso.
-2. In ogni workflow che l'assistente può vedere, attivi **Available in MCP** nelle impostazioni del workflow. I nuovi workflow creati dall'assistente lo hanno.
-3. In StarkLLM inserisca l'indirizzo di n8n (di solito http://127.0.0.1:5678) e il token, poi faccia clic su **Connetti**.
+1. In n8n apra **Settings › AI › Instance level MCP** e faccia clic su **Enable**. In **Connect a client** scelga il token di accesso (API key), non OAuth, e lo copi. n8n lo mostra una sola volta.
+2. In ogni workflow che l'assistente può vedere, attivi **Available in MCP** nelle impostazioni del workflow. I nuovi workflow creati dall'assistente lo hanno. Se l'assistente non trova workflow, nessuno è ancora disponibile in MCP; non c'è nulla di guasto.
+3. In StarkLLM inserisca l'indirizzo di n8n (di solito http://127.0.0.1:5678) e il token, poi faccia clic su **Connetti**. Può anche incollare nel campo dell'indirizzo tutto il JSON che n8n mostra in **Connect a client**; StarkLLM ne ricava indirizzo e token.
 
 Nella chat può ora chiedere all'assistente di elencare, spiegare, creare, modificare e provare i workflow. Avviene senza domande. Attivare un workflow ed eliminarne uno attendono sempre il Suo **Conferma ed esegui** nella chat.
 

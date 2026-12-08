@@ -2393,7 +2393,6 @@
   "This system has no protected place for the token.": "این سیستم جای محافظت‌شده‌ای برای توکن ندارد.",
   "Paste the access token from n8n.": "توکن دسترسی را از n8n جای‌گذاری کنید.",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n توکن را نپذیرفت. در n8n توکن تازه‌ای بسازید و اینجا جای‌گذاری کنید.",
-  "n8n answers, but its MCP access is off. In n8n, turn on Settings › MCP access.": "n8n پاسخ می‌دهد، اما دسترسی MCP آن خاموش است. در n8n گزینهٔ «Settings › MCP access» را روشن کنید.",
   "n8n answered with an error. Please check n8n.": "n8n با خطا پاسخ داد. لطفاً n8n را بررسی کنید.",
   "n8n does not answer at this address. Is it running?": "n8n در این نشانی پاسخ نمی‌دهد. آیا در حال اجراست؟",
   "This n8n offers no workflow tools. Please update n8n.": "این n8n هیچ ابزاری برای گردش‌کار ندارد. لطفاً n8n را به‌روز کنید.",
@@ -2401,9 +2400,7 @@
   "Your own n8n": "n8n خود شما",
   "The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.": "دستیار می‌تواند گردش‌کارهای n8n شما را از راه دسترسی MCP همان n8n خودتان فهرست کند، توضیح دهد، بسازد، تغییر دهد و آزمایش کند. در n8n کلیک نمی‌کند. روشن کردن یک گردش‌کار و حذف آن همیشه منتظر تأیید شما در گفتگو می‌مانند. پیش از هر تغییر، StarkLLM یک نسخهٔ پشتیبان ذخیره می‌کند.",
   "n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.": "n8n برنامه‌ای جداگانه از سازندگان خودش است. StarkLLM آن را در خود ندارد و نصب نمی‌کند؛ شما n8n خودتان را اجرا می‌کنید.",
-  "In n8n, open Settings › MCP access, turn it on and copy the access token.": "در n8n بخش «Settings › MCP access» را باز کنید، آن را روشن کنید و توکن دسترسی را کپی کنید.",
   "In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.": "در هر گردش‌کاری که دستیار اجازهٔ دیدنش را دارد، در تنظیمات گردش‌کار گزینهٔ «Available in MCP» را روشن کنید. گردش‌کارهای تازه‌ای که دستیار می‌سازد این گزینه را دارند.",
-  "Paste the address and the token here and click Connect.": "نشانی و توکن را اینجا جای‌گذاری کنید و روی «اتصال» کلیک کنید.",
   "Address of n8n": "نشانی n8n",
   "Access token (MCP)": "توکن دسترسی (MCP)",
   "Saved. Paste a new one to replace it.": "ذخیره شد. برای جایگزینی، توکن تازه‌ای جای‌گذاری کنید.",
@@ -2425,5 +2422,9 @@
   "Read back from n8n: verified.": "از n8n دوباره خوانده شد: تأیید شد.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "تأیید نشد: StarkLLM نتوانست انجام شدن این کار را از n8n دوباره بخواند.",
   "Restore the version before this change": "بازگرداندن نسخهٔ پیش از این تغییر",
-  "Restoring…": "در حال بازگرداندن…"
+  "Restoring…": "در حال بازگرداندن…",
+  "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n پاسخ می‌دهد، اما دسترسی MCP آن خاموش است. در n8n بخش Settings › AI › Instance level MCP را باز کنید و روی Enable کلیک کنید.",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.": "در n8n بخش Settings › AI › Instance level MCP را باز کنید و روی Enable کلیک کنید. زیر «Connect a client» توکن دسترسی (API key) را انتخاب کنید، نه OAuth، و آن را کپی کنید. n8n آن را فقط یک بار نشان می‌دهد.",
+  "Paste the address and the token here and click Connect. You can also paste the whole JSON that n8n shows under “Connect a client” into the address field.": "نشانی و توکن را اینجا بچسبانید و روی اتصال کلیک کنید. می‌توانید کل JSON ای را هم که n8n زیر «Connect a client» نشان می‌دهد در خانهٔ نشانی بچسبانید.",
+  "This text has no n8n address with an access token. Copy it again from n8n.": "در این متن نشانی n8n همراه با توکن دسترسی نیست. آن را دوباره از n8n کپی کنید."
 }

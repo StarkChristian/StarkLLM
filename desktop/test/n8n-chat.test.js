@@ -55,6 +55,13 @@ test('setup: a wrong address or token is refused; the right one connects; the to
   assert.strictEqual(r.server.name, 'n8n MCP Server');
   assert.strictEqual(kept[n8n.SECRET_KEY], 'tok-SECRET-123', 'in the secret store');
   assert.doesNotMatch(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8'), /tok-|wrong/);
+  // the JSON of n8n's "Connect a client", pasted into the address field
+  const json = JSON.stringify({ mcpServers: { 'n8n-mcp': { type: 'http', url: `${base}/mcp-server/http`, headers: { Authorization: 'Bearer tok-SECRET-123' } } } });
+  const p = await ipc('n8n:save', { url: json, token: '' });
+  assert.strictEqual(p.connected, true, JSON.stringify(p));
+  assert.strictEqual(p.url, base);
+  assert.strictEqual((await ipc('n8n:save', { url: '{"mcpServers":{}}', token: '' })).error, 'bad-json');
+  assert.doesNotMatch(fs.readFileSync(path.join(userData, 'n8n.json'), 'utf8'), /tok-|Bearer/);
   // saving again without a token keeps the saved one
   assert.strictEqual((await ipc('n8n:save', { url: base, token: '' })).connected, true);
 });

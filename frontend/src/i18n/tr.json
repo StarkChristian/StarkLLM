@@ -2393,7 +2393,6 @@
   "This system has no protected place for the token.": "Bu sistemde belirteç için korumalı bir yer yok.",
   "Paste the access token from n8n.": "n8n'deki erişim belirtecini yapıştırın.",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n belirteci reddetti. n8n'de yeni bir tane oluşturup buraya yapıştırın.",
-  "n8n answers, but its MCP access is off. In n8n, turn on Settings › MCP access.": "n8n yanıt veriyor ama MCP erişimi kapalı. n8n'de “Settings › MCP access” seçeneğini açın.",
   "n8n answered with an error. Please check n8n.": "n8n bir hatayla yanıt verdi. Lütfen n8n'i kontrol edin.",
   "n8n does not answer at this address. Is it running?": "n8n bu adreste yanıt vermiyor. Çalışıyor mu?",
   "This n8n offers no workflow tools. Please update n8n.": "Bu n8n hiç iş akışı aracı sunmuyor. Lütfen n8n'i güncelleyin.",
@@ -2401,9 +2400,7 @@
   "Your own n8n": "Kendi n8n'iniz",
   "The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.": "Asistan, kendi n8n'inizin MCP erişimi üzerinden n8n iş akışlarınızı listeleyebilir, açıklayabilir, oluşturabilir, değiştirebilir ve test edebilir. n8n'de tıklamaz. Bir iş akışını açmak ve silmek her zaman sohbette onayınızı bekler. StarkLLM her değişiklikten önce bir yedek kaydeder.",
   "n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.": "n8n, kendi geliştiricilerinin ayrı bir programıdır. StarkLLM onu içermez ve kurmaz; kendi n8n'inizi siz çalıştırırsınız.",
-  "In n8n, open Settings › MCP access, turn it on and copy the access token.": "n8n'de “Settings › MCP access” bölümünü açın, etkinleştirin ve erişim belirtecini kopyalayın.",
   "In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.": "Asistanın görebileceği her iş akışında, iş akışı ayarlarında “Available in MCP” seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır.",
-  "Paste the address and the token here and click Connect.": "Adresi ve belirteci buraya yapıştırıp “Bağlan”a tıklayın.",
   "Address of n8n": "n8n adresi",
   "Access token (MCP)": "Erişim belirteci (MCP)",
   "Saved. Paste a new one to replace it.": "Kaydedildi. Değiştirmek için yenisini yapıştırın.",
@@ -2425,5 +2422,9 @@
   "Read back from n8n: verified.": "n8n'den geri okundu: doğrulandı.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "Doğrulanmadı: StarkLLM bunun yapıldığını n8n'den geri okuyamadı.",
   "Restore the version before this change": "Bu değişiklikten önceki sürümü geri yükle",
-  "Restoring…": "Geri yükleniyor…"
+  "Restoring…": "Geri yükleniyor…",
+  "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n yanıt veriyor, ancak MCP erişimi kapalı. n8n'de Settings › AI › Instance level MCP bölümünü açın ve Enable'a tıklayın.",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.": "n8n'de Settings › AI › Instance level MCP bölümünü açın ve Enable'a tıklayın. “Connect a client” altında OAuth'u değil erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.",
+  "Paste the address and the token here and click Connect. You can also paste the whole JSON that n8n shows under “Connect a client” into the address field.": "Adresi ve belirteci buraya yapıştırın ve Bağlan'a tıklayın. n8n'in “Connect a client” altında gösterdiği JSON'un tamamını da adres alanına yapıştırabilirsiniz.",
+  "This text has no n8n address with an access token. Copy it again from n8n.": "Bu metinde erişim belirteci olan bir n8n adresi yok. n8n'den yeniden kopyalayın."
 }

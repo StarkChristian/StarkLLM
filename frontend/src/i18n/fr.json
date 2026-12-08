@@ -2393,7 +2393,6 @@
   "This system has no protected place for the token.": "Ce système n’a pas d’emplacement protégé pour le jeton.",
   "Paste the access token from n8n.": "Collez le jeton d’accès de n8n.",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n a refusé le jeton. Créez-en un nouveau dans n8n et collez-le ici.",
-  "n8n answers, but its MCP access is off. In n8n, turn on Settings › MCP access.": "n8n répond, mais son accès MCP est désactivé. Dans n8n, activez « Settings › MCP access ».",
   "n8n answered with an error. Please check n8n.": "n8n a répondu par une erreur. Veuillez vérifier n8n.",
   "n8n does not answer at this address. Is it running?": "n8n ne répond pas à cette adresse. Est-il lancé ?",
   "This n8n offers no workflow tools. Please update n8n.": "Ce n8n ne propose aucun outil de workflow. Veuillez mettre à jour n8n.",
@@ -2401,9 +2400,7 @@
   "Your own n8n": "Votre propre n8n",
   "The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.": "L’assistant peut lister, expliquer, créer, modifier et tester vos workflows n8n, par l’accès MCP de votre propre n8n. Il ne clique pas dans n8n. Activer un workflow et en supprimer un attendent toujours votre oui dans le chat. Avant chaque modification, StarkLLM enregistre une sauvegarde.",
   "n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.": "n8n est un programme distinct de ses propres éditeurs. StarkLLM ne l’inclut pas et ne l’installe pas ; vous utilisez votre propre n8n.",
-  "In n8n, open Settings › MCP access, turn it on and copy the access token.": "Dans n8n, ouvrez « Settings › MCP access », activez-le et copiez le jeton d’accès.",
   "In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.": "Dans chaque workflow que l’assistant peut voir, activez « Available in MCP » dans les paramètres du workflow. Les nouveaux workflows créés par l’assistant l’ont.",
-  "Paste the address and the token here and click Connect.": "Collez ici l’adresse et le jeton, puis cliquez sur « Se connecter ».",
   "Address of n8n": "Adresse de n8n",
   "Access token (MCP)": "Jeton d’accès (MCP)",
   "Saved. Paste a new one to replace it.": "Enregistré. Collez-en un nouveau pour le remplacer.",
@@ -2425,5 +2422,9 @@
   "Read back from n8n: verified.": "Relu dans n8n : vérifié.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "Non vérifié : StarkLLM n’a pas pu relire dans n8n que c’était fait.",
   "Restore the version before this change": "Restaurer la version d’avant cette modification",
-  "Restoring…": "Restauration…"
+  "Restoring…": "Restauration…",
+  "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n répond, mais son accès MCP est désactivé. Dans n8n, ouvrez Settings › AI › Instance level MCP et cliquez sur Enable.",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.": "Dans n8n, ouvrez Settings › AI › Instance level MCP et cliquez sur Enable. Sous « Connect a client », choisissez le jeton d'accès (API key), pas OAuth, et copiez-le. n8n ne l'affiche qu'une fois.",
+  "Paste the address and the token here and click Connect. You can also paste the whole JSON that n8n shows under “Connect a client” into the address field.": "Collez ici l'adresse et le jeton, puis cliquez sur Se connecter. Vous pouvez aussi coller dans le champ d'adresse tout le JSON que n8n affiche sous « Connect a client ».",
+  "This text has no n8n address with an access token. Copy it again from n8n.": "Ce texte ne contient aucune adresse n8n avec un jeton d'accès. Copiez-le à nouveau depuis n8n."
 }

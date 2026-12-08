@@ -46,9 +46,9 @@ Para cortar el acceso a un programa, elimine su clave (**Eliminar clave**) o des
 
 **Ajustes** > **Aplicaciones y conexiones** > **Herramientas locales** > **Su propio n8n** conecta StarkLLM con su propio n8n a través del acceso MCP de n8n. El asistente trabaja entonces en n8n por usted, sin hacer clic en la página de n8n.
 
-1. En n8n, abra **Settings › MCP access**, actívelo y copie el token de acceso.
-2. En cada flujo de trabajo que el asistente pueda ver, active **Available in MCP** en los ajustes del flujo de trabajo. Los flujos de trabajo nuevos que crea el asistente lo tienen.
-3. En StarkLLM, escriba la dirección de n8n (normalmente http://127.0.0.1:5678) y el token, y haga clic en **Conectar**.
+1. En n8n, abra **Settings › AI › Instance level MCP** y haga clic en **Enable**. En **Connect a client**, elija el token de acceso (API key), no OAuth, y cópielo. n8n lo muestra solo una vez.
+2. En cada flujo de trabajo que el asistente pueda ver, active **Available in MCP** en los ajustes del flujo de trabajo. Los flujos de trabajo nuevos que crea el asistente lo tienen. Si el asistente no encuentra flujos de trabajo, aún no hay ninguno disponible en MCP; no hay nada roto.
+3. En StarkLLM, escriba la dirección de n8n (normalmente http://127.0.0.1:5678) y el token, y haga clic en **Conectar**. También puede pegar en el campo de dirección todo el JSON que n8n muestra en **Connect a client**; StarkLLM toma de él la dirección y el token.
 
 En el chat ya puede pedir al asistente que liste, explique, cree, cambie y pruebe flujos de trabajo. Esto ocurre sin preguntar. Activar un flujo de trabajo y eliminarlo siempre esperan su **Confirmar y ejecutar** en el chat.
 

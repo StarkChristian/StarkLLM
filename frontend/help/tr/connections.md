@@ -46,9 +46,9 @@ Bir programın erişimini kesmek için anahtarını silin (**Anahtarı sil**) ve
 
 **Ayarlar** > **Uygulamalar ve bağlantılar** > **Yerel Araçlar** > **Kendi n8n'iniz**, StarkLLM'i n8n'in MCP erişimi üzerinden kendi n8n'inize bağlar. Asistan böylece n8n'in sayfasında tıklamadan sizin için n8n'de çalışır.
 
-1. n8n'de **Settings › MCP access** bölümünü açın, etkinleştirin ve erişim belirtecini kopyalayın.
-2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır.
-3. StarkLLM'de n8n'in adresini (genellikle http://127.0.0.1:5678) ve belirteci girin, ardından **Bağlan**'a tıklayın.
+1. n8n'de **Settings › AI › Instance level MCP** bölümünü açın ve **Enable**'a tıklayın. **Connect a client** altında OAuth'u değil erişim belirtecini (API key) seçin ve kopyalayın. n8n onu yalnızca bir kez gösterir.
+2. Asistanın görebileceği her iş akışında, iş akışı ayarlarında **Available in MCP** seçeneğini açın. Asistanın oluşturduğu yeni iş akışlarında bu açıktır. Asistan hiç iş akışı bulamazsa, henüz hiçbiri MCP'de kullanılabilir değildir; bozuk bir şey yoktur.
+3. StarkLLM'de n8n'in adresini (genellikle http://127.0.0.1:5678) ve belirteci girin, ardından **Bağlan**'a tıklayın. n8n'in **Connect a client** altında gösterdiği JSON'un tamamını da adres alanına yapıştırabilirsiniz; StarkLLM adresi ve belirteci oradan alır.
 
 Artık sohbette asistandan iş akışlarını listelemesini, açıklamasını, oluşturmasını, değiştirmesini ve test etmesini isteyebilirsiniz. Bu, sorulmadan yapılır. Bir iş akışını açmak ve silmek her zaman sohbetteki **Onayla ve çalıştır** onayınızı bekler.
 

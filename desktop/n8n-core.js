@@ -62,6 +62,27 @@ function checkAddress(text, { hosts = [], ownPorts = [] } = {}) {
   return { base, endpoint: `${base}${MCP_PATH}`, zone: zone === 'internet' ? 'added' : zone };
 }
 
+// n8n's "Connect a client" shows a JSON like {"mcpServers":{"n8n-mcp":{"type":"http","url":"…/mcp-server/http",
+// "headers":{"Authorization":"Bearer …"}}}}. Pasted into the address or token field, take the address and the token
+// from it. null = not JSON; { error: 'bad-json' } = JSON without an address.
+function fromPasted(text) {
+  const s = String(text || '').trim();
+  if (!s.startsWith('{')) return null;
+  let j;
+  try { if (s.length > 20000) throw new Error('long'); j = JSON.parse(s); } catch (e) { return { error: 'bad-json' }; }
+  const box = j && typeof j === 'object' ? (j.mcpServers || j.servers || { one: j }) : {};
+  const found = [];
+  for (const e of Object.values(box && typeof box === 'object' ? box : {})) {
+    if (!e || typeof e !== 'object' || typeof e.url !== 'string' || !e.url.trim()) continue;
+    const h = e.headers && typeof e.headers === 'object' ? e.headers : {};
+    const auth = Object.keys(h).find((k) => k.toLowerCase() === 'authorization');
+    const m = /^\s*Bearer\s+(\S+)\s*$/i.exec(String(auth ? h[auth] : ''));
+    found.push({ url: e.url.trim(), token: m ? m[1] : '' });
+  }
+  if (!found.length) return { error: 'bad-json' };
+  return found.find((f) => f.url.includes(MCP_PATH)) || found[0];
+}
+
 // ── what n8n's MCP server answers ──
 // a tools/call result -> { error } or { data } (structured content, else the JSON of the text, else the text)
 function parseResult(r) {
@@ -308,7 +329,7 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
       const r = await call('search_workflows', args);
       if (r.error) return fail(r.error);
       const items = (r.data && r.data.data) || [];
-      if (!items.length) return { text: 'No workflows found. n8n shows the assistant only workflows that are available in MCP (in n8n: the workflow\'s settings › "Available in MCP"; new ones made here are).', verified: true };
+      if (!items.length) return { text: 'No workflows found. n8n shows the assistant only workflows that are available in MCP (in n8n: the workflow\'s settings › "Available in MCP"; new ones made here are). Tell the user this kindly; nothing is wrong.', verified: true };
       const lines = items.map((w) => `- ${cleanText(w.name, 120)} (id ${cleanText(w.id, 64)}) — ${w.active ? 'active' : 'off'}${w.updatedAt ? `, changed ${cleanText(w.updatedAt, 30)}` : ''}`);
       return { text: `Workflows in n8n (${items.length}${r.data.count > items.length ? ` of ${r.data.count}` : ''}):\n${lines.join('\n')}`, verified: true };
     },
@@ -509,5 +530,5 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
 }
 
 module.exports = {
-  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, cleanHosts, checkAddress, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
+  SERVER_ID, DEFAULT_URL, MCP_PATH, KEEP, TOOLS, cleanHosts, checkAddress, fromPasted, parseResult, describeWorkflow, createBackups, toolsFor, toolByName, createConnector,
 };

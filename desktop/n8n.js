@@ -171,10 +171,13 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   ipcMain.handle('n8n:save', allowed(async (_e, input) => {
     const i = input && typeof input === 'object' ? input : {};
     const hosts = core.cleanHosts(i.hosts);
-    const url = String(i.url || '').trim() || core.DEFAULT_URL;
+    // the JSON n8n shows under "Connect a client", pasted into either field
+    const pasted = core.fromPasted(i.url) || core.fromPasted(i.token);
+    if (pasted && pasted.error) return { ...view(), error: pasted.error };
+    const url = (pasted ? pasted.url : String(i.url || '').trim()) || core.DEFAULT_URL;
     const addr = core.checkAddress(url, { hosts, ownPorts: ownPorts() });
     if (addr.error) return { ...view(), error: addr.error };
-    const token = String(i.token || '').trim();
+    const token = pasted && pasted.token ? pasted.token : (core.fromPasted(i.token) ? '' : String(i.token || '').trim());
     if (token && (token.length > 4000 || /[\s\u0000-\u001f]/.test(token))) return { ...view(), error: 'bad-token' };
     const store = secrets();
     if (token) {

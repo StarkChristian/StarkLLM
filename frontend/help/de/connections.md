@@ -46,9 +46,9 @@ Um ein Programm auszusperren, löschen Sie seinen Schlüssel (**Schlüssel lösc
 
 **Einstellungen** > **Apps und Verbindungen** > **Lokale Werkzeuge** > **Ihr eigenes n8n** verbindet StarkLLM über den MCP-Zugang von n8n mit Ihrem eigenen n8n. Der Assistent arbeitet dann für Sie in n8n, ohne in der Seite von n8n zu klicken.
 
-1. Öffnen Sie in n8n **Settings › MCP access**, schalten Sie es ein und kopieren Sie das Zugriffstoken.
-2. Schalten Sie in jedem Workflow, den der Assistent sehen darf, in den Workflow-Einstellungen **Available in MCP** ein. Neue Workflows, die der Assistent erstellt, haben es.
-3. Geben Sie in StarkLLM die Adresse von n8n (meist http://127.0.0.1:5678) und das Token ein und klicken Sie auf **Verbinden**.
+1. Öffnen Sie in n8n **Settings › AI › Instance level MCP** und klicken Sie auf **Enable**. Wählen Sie unter **Connect a client** das Zugriffstoken (API key), nicht OAuth, und kopieren Sie es. n8n zeigt es nur einmal.
+2. Schalten Sie in jedem Workflow, den der Assistent sehen darf, in den Workflow-Einstellungen **Available in MCP** ein. Neue Workflows, die der Assistent erstellt, haben es. Findet der Assistent keine Workflows, ist noch keiner in MCP verfügbar; kaputt ist nichts.
+3. Geben Sie in StarkLLM die Adresse von n8n (meist http://127.0.0.1:5678) und das Token ein und klicken Sie auf **Verbinden**. Sie können auch das ganze JSON, das n8n unter **Connect a client** zeigt, in das Adressfeld einfügen; StarkLLM übernimmt daraus Adresse und Token.
 
 Im Chat können Sie den Assistenten nun bitten, Workflows aufzulisten, zu erklären, zu erstellen, zu ändern und zu testen. Das geschieht ohne Nachfrage. Einen Workflow einschalten und einen löschen wartet immer auf Ihr **Bestätigen und ausführen** im Chat.
 

@@ -2393,7 +2393,6 @@
   "This system has no protected place for the token.": "此系统没有受保护的位置来保存令牌。",
   "Paste the access token from n8n.": "请粘贴 n8n 的访问令牌。",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n 拒绝了该令牌。请在 n8n 中创建一个新令牌并粘贴到这里。",
-  "n8n answers, but its MCP access is off. In n8n, turn on Settings › MCP access.": "n8n 有响应，但其 MCP 访问已关闭。请在 n8n 中打开“Settings › MCP access”。",
   "n8n answered with an error. Please check n8n.": "n8n 返回了错误。请检查 n8n。",
   "n8n does not answer at this address. Is it running?": "n8n 在此地址没有响应。它在运行吗？",
   "This n8n offers no workflow tools. Please update n8n.": "此 n8n 不提供工作流工具。请更新 n8n。",
@@ -2401,9 +2400,7 @@
   "Your own n8n": "您自己的 n8n",
   "The assistant can list, explain, create, change and test your n8n workflows, through the MCP access of your own n8n. It does not click in n8n. Switching a workflow on and deleting one always wait for your yes in the chat. Before every change, StarkLLM saves a backup.": "助手可以通过您自己的 n8n 的 MCP 访问，列出、解释、创建、更改和测试您的 n8n 工作流。它不会在 n8n 中点击。启用工作流和删除工作流始终要等您在对话中确认。每次更改之前，StarkLLM 都会保存一个备份。",
   "n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.": "n8n 是其开发者的独立程序。StarkLLM 不包含也不安装它；您运行的是自己的 n8n。",
-  "In n8n, open Settings › MCP access, turn it on and copy the access token.": "在 n8n 中打开“Settings › MCP access”，将其打开并复制访问令牌。",
   "In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.": "在助手可以查看的每个工作流中，在工作流设置里打开“Available in MCP”。助手创建的新工作流已打开此项。",
-  "Paste the address and the token here and click Connect.": "在此粘贴地址和令牌，然后点击“连接”。",
   "Address of n8n": "n8n 的地址",
   "Access token (MCP)": "访问令牌 (MCP)",
   "Saved. Paste a new one to replace it.": "已保存。粘贴新的令牌即可替换。",
@@ -2425,5 +2422,9 @@
   "Read back from n8n: verified.": "已从 n8n 读回：已确认。",
   "Not verified: StarkLLM could not read this back from n8n as done.": "未确认：StarkLLM 无法从 n8n 读回此操作已完成。",
   "Restore the version before this change": "恢复此更改之前的版本",
-  "Restoring…": "正在恢复…"
+  "Restoring…": "正在恢复…",
+  "n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n 有响应，但其 MCP 访问已关闭。请在 n8n 中打开 Settings › AI › Instance level MCP 并点击 Enable。",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.": "在 n8n 中打开 Settings › AI › Instance level MCP 并点击 Enable。在“Connect a client”下选择访问令牌（API key），而不是 OAuth，然后复制它。n8n 只显示一次。",
+  "Paste the address and the token here and click Connect. You can also paste the whole JSON that n8n shows under “Connect a client” into the address field.": "在此粘贴地址和令牌，然后点击“连接”。您也可以把 n8n 在“Connect a client”下显示的整段 JSON 粘贴到地址栏中。",
+  "This text has no n8n address with an access token. Copy it again from n8n.": "此文本中没有带访问令牌的 n8n 地址。请从 n8n 重新复制。"
 }

@@ -258,3 +258,18 @@ test('text of n8n is data: control characters and prompt markers are cleaned in 
   const r = await c.run('list_workflows', {});
   assert.doesNotMatch(r.text, /\u0007|```|═/);
 });
+
+test('the JSON n8n shows under "Connect a client" gives the address and the token', () => {
+  const j = JSON.stringify({ mcpServers: { 'n8n-mcp': { type: 'http', url: 'http://localhost:5678/mcp-server/http', headers: { Authorization: 'Bearer abc.DEF-123' } } } });
+  assert.deepStrictEqual(core.fromPasted(j), { url: 'http://localhost:5678/mcp-server/http', token: 'abc.DEF-123' });
+  assert.deepStrictEqual(core.fromPasted(JSON.stringify({ url: 'http://127.0.0.1:5678/mcp-server/http' })), { url: 'http://127.0.0.1:5678/mcp-server/http', token: '' });
+  assert.strictEqual(core.fromPasted('http://localhost:5678'), null, 'a plain address is no JSON');
+  assert.strictEqual(core.fromPasted('{"mcpServers":{}}').error, 'bad-json');
+  assert.strictEqual(core.fromPasted('{not json').error, 'bad-json');
+  // localhost, 127.0.0.1 and ::1 are the same: this PC
+  for (const u of ['http://localhost:5678/mcp-server/http', 'http://127.0.0.1:5678', 'http://[::1]:5678/']) {
+    const a = core.checkAddress(u);
+    assert.strictEqual(a.zone, 'this_pc', u);
+    assert.match(a.endpoint, /:5678\/mcp-server\/http$/);
+  }
+});

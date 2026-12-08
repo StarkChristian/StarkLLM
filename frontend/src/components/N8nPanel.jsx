@@ -16,11 +16,12 @@ export const n8nErrorText = (code) => ({
   own: t('This is an address of StarkLLM itself, not of n8n.'),
   'not-local': t('Only an address on this PC or in your home network, or a host you added below.'),
   'needs-https': t('A host you added must use https://, so that the token is sent encrypted.'),
+  'bad-json': t('This text has no n8n address with an access token. Copy it again from n8n.'),
   'bad-token': t('The token has spaces or line breaks. Copy it again from n8n.'),
   secrets: t('This system has no protected place for the token.'),
   'no-token': t('Paste the access token from n8n.'),
   unauthorized: t('n8n refused the token. Create a new one in n8n and paste it here.'),
-  'no-mcp': t('n8n answers, but its MCP access is off. In n8n, turn on Settings › MCP access.'),
+  'no-mcp': t('n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.'),
   'n8n-error': t('n8n answered with an error. Please check n8n.'),
   unreachable: t('n8n does not answer at this address. Is it running?'),
   'no-tools': t('This n8n offers no workflow tools. Please update n8n.'),
@@ -49,7 +50,7 @@ export default function N8nPanel() {
     setBusy(true);
     try {
       const r = await bridge.save({ url, token, hosts: hosts.split(/\s+/).filter(Boolean) });
-      take(r);
+      take(r, !!(r && !r.error));
       if (r && !r.error) setToken('');
     } finally {
       setBusy(false);
@@ -75,9 +76,9 @@ export default function N8nPanel() {
         {t('n8n is a separate program of its own makers. StarkLLM does not include or install it; you run your own n8n.')}
       </p>
       <ol style={{ fontSize: '0.86rem', paddingInlineStart: '1.2rem', margin: '0.4rem 0 0.8rem' }}>
-        <li>{t('In n8n, open Settings › MCP access, turn it on and copy the access token.')}</li>
+        <li>{t('In n8n, open Settings › AI › Instance level MCP and click Enable. Under “Connect a client”, choose the access token (API key), not OAuth, and copy it. n8n shows it only once.')}</li>
         <li>{t('In each workflow the assistant may see, turn on “Available in MCP” in the workflow settings. New workflows the assistant creates have it.')}</li>
-        <li>{t('Paste the address and the token here and click Connect.')}</li>
+        <li>{t('Paste the address and the token here and click Connect. You can also paste the whole JSON that n8n shows under “Connect a client” into the address field.')}</li>
       </ol>
 
       <div style={{ display: 'grid', gap: '0.5rem', maxWidth: 560 }}>

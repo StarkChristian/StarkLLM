@@ -190,7 +190,7 @@ then the iPhone app with the same pairing, then App Intents.
 
 Settings › Local Tools › **Your own n8n** (`desktop/n8n.js`, rules in `desktop/n8n-core.js`) connects the assistant to
 the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http`, turned on in n8n under
-Settings › MCP access). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
+Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
 
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and the MCP
