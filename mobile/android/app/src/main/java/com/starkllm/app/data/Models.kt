@@ -61,7 +61,17 @@ data class DirectOffer(
     val ipv6: Boolean = false,
     /** a port on the PC's home router, when the user turned it on there */
     val mapped: DirectAddress? = null,
+    /** the PC offers IPv4 through NAT over UDP (it has a reflector): the phone may try the UDP way */
+    val udp: Boolean = false,
 )
+
+/** POST /phone/v1/direct/udp: a session id, the key id of the offer and this phone's candidates (Udp.kt) */
+@Serializable
+data class UdpRequest(@SerialName("key_id") val keyId: String, val session: String, val candidates: List<DirectAddress>)
+
+/** the PC's candidates for the UDP way */
+@Serializable
+data class UdpAnswer(val candidates: List<DirectAddress> = emptyList())
 
 @Serializable
 data class DirectAddress(val host: String, val port: Int)

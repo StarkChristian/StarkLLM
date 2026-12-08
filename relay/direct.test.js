@@ -210,3 +210,107 @@ test('simulation: direct on localhost first, the relay when the direct way is bl
     assert.strictEqual(all.indexOf(Buffer.from(secret)), -1, `the relay saw "${secret}"`);
   }
 });
+
+// ---------- IPv4 through NAT over UDP (desktop/udp-direct.js) ----------
+const crypto = require('crypto');
+const { createUdpEndpoint } = require('../desktop/udp-direct');
+const { createReflector } = require('./reflector');
+
+const loopback = (h) => h === '127.0.0.1';
+
+// the phone's UDP way (Udp.kt / StarkApi.kt): its candidates from the reflector, the session through the relay, probes,
+// then the 68 bytes and the same pinned TLS over the stream; null when nothing came through in time
+async function viaUdp({ relayPort, id, pin, headers, stun, offer, rewrite = (c) => c, punchMs = 2000 }) {
+  const ep = createUdpEndpoint({ role: 'phone', stun, peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}), punchMs, idleMs: 60000 });
+  const session = crypto.randomBytes(8).toString('hex');
+  const candidates = rewrite(await ep.candidates());
+  const r = await viaRelay(relayPort, id, pin, { method: 'POST', path: '/phone/v1/direct/udp', headers, body: { key_id: offer.key_id, session, candidates } });
+  if (r.status !== 200) { ep.stop(); return { ep, stream: null, answer: r }; }
+  const stream = await ep.connect(session, { key: Buffer.from(offer.key, 'base64url'), candidates: rewrite(r.json.candidates) });
+  if (!stream) { ep.stop(); return { ep, stream: null, answer: r }; }
+  stream.write(preamble(Buffer.from(offer.key_id, 'base64url'), Buffer.from(offer.key, 'base64url')));
+  const ack = await new Promise((resolve) => { stream.once('data', (b) => resolve(b[0])); stream.once('close', () => resolve(-1)); });
+  if (ack !== ACK) { ep.stop(); return { ep, stream: null, answer: r }; }
+  return { ep, stream, answer: r };
+}
+
+const askOver = (stream, pin, opts) => overTls(tls.connect({ socket: stream, rejectUnauthorized: false, servername: 'starkllm-direct' }), pin, opts);
+
+test('simulation over UDP: candidates swapped inside the TLS through the relay, a direct stream, the relay when punching fails', async (t) => {
+  seenByRelay.length = 0;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'udp-sim-'));
+  const engine = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ ok: true, url: req.url })); });
+  await new Promise((r) => engine.listen(0, '127.0.0.1', r));
+  const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay') });
+  await new Promise((r) => relayServer.listen(0, '127.0.0.1', r));
+  const relayPort = relayServer.address().port;
+  const reflector = createReflector();
+  const stun = [{ host: '127.0.0.1', port: await reflector.listen(0, '127.0.0.1') }];
+  const link = createPhoneLink({
+    dir: path.join(dir, 'pc'), guard: createGuard({ dir: null }), getApi: () => ({ url: `http://127.0.0.1:${engine.address().port}`, token: 'LOCAL' }),
+    interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }), firstPort: 0, listenHost: '127.0.0.1',
+    relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, WebSocketImpl: WatchedWebSocket }),
+    createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) })
+  });
+  t.after(() => { link.stop(); relayServer.close(); engine.close(); reflector.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+
+  await link.setEnabled(true);
+  const q = new URL(link.startPairing().uri).searchParams;
+  const paired = await new Promise((resolve, reject) => {
+    const req = https.request({ host: '127.0.0.1', port: link.status().port, method: 'POST', path: '/phone/v1/pair', rejectUnauthorized: false }, (res) => {
+      let text = ''; res.on('data', (c) => { text += c; }); res.on('end', () => resolve(JSON.parse(text)));
+    });
+    req.on('error', reject);
+    req.end(JSON.stringify({ code: q.get('c'), name: 'Phone U' }));
+  });
+  link.setAway(true);
+  link.setDeviceAway(paired.device_id, true);
+  assert.ok(await until(() => link.status().relay.state === 'online'), 'the PC is online at the relay');
+  assert.strictEqual(link.status().direct.udp, true);
+  const id = q.get('i');
+  const pin = q.get('f');
+  const headers = { [DEVICE_HEADER]: paired.token };
+
+  // 1. the offer through the relay names the UDP way; the punch works; hello and an engine call come directly
+  const offer = (await viaRelay(relayPort, id, pin, { method: 'POST', path: '/phone/v1/direct/offer', headers })).json;
+  assert.strictEqual(offer.udp, true);
+  const t0 = Date.now();
+  const u1 = await viaUdp({ relayPort, id, pin, headers, stun, offer });
+  assert.ok(u1.stream, 'a direct stream over UDP');
+  t.diagnostic(`udp: candidates swapped and the stream up after ${Date.now() - t0} ms`);
+  const hello = await askOver(u1.stream, pin, { path: '/phone/v1/hello', headers });
+  assert.strictEqual(hello.status, 200);
+  assert.strictEqual(hello.json.via, 'direct');
+  u1.ep.stop();
+  const u2 = await viaUdp({ relayPort, id, pin, headers, stun, offer });
+  const ws = await askOver(u2.stream, pin, { path: '/api/v1/workspaces/', headers });
+  assert.strictEqual(ws.json.url, '/api/v1/workspaces/');
+  u2.ep.stop();
+
+  // 2. a key of the offer is needed, and only this phone's: a made-up key id is refused before any probe
+  const bad = await viaUdp({ relayPort, id, pin, headers, stun, offer: { ...offer, key_id: crypto.randomBytes(8).toString('base64url') } });
+  assert.strictEqual(bad.stream, null);
+  assert.strictEqual(bad.answer.status, 400);
+  assert.strictEqual(bad.answer.json.error, 'bad-key');
+
+  // 3. punching fails (as behind a symmetric or carrier NAT: the probes of both sides go to ports nobody answers):
+  //    no stream after the punch time, and the relay answers the same request at once
+  const hole = require('dgram').createSocket('udp4');
+  await new Promise((r) => hole.bind(0, '127.0.0.1', r));
+  const away = (list) => list.map((c) => ({ ...c, port: hole.address().port }));
+  const t1 = Date.now();
+  const failed = await viaUdp({ relayPort, id, pin, headers, stun, offer, rewrite: away, punchMs: 1500 });
+  assert.strictEqual(failed.stream, null);
+  const back = await viaRelay(relayPort, id, pin, { path: '/phone/v1/hello', headers });
+  const fallbackMs = Date.now() - t1;
+  assert.strictEqual(back.json.via, 'relay');
+  assert.ok(fallbackMs < 4000, `the relay answered ${fallbackMs} ms after the punch began`);
+  t.diagnostic(`udp punching failed: the relay answered after ${fallbackMs} ms`);
+  hole.close();
+
+  // the relay saw only encrypted bytes: no token, key, session, candidate port or question
+  const all = Buffer.concat(seenByRelay);
+  for (const secret of [paired.token, offer.key, offer.key_id, 'candidates', 'direct/udp', 'workspaces', String(stun[0].port)]) {
+    assert.strictEqual(all.indexOf(Buffer.from(secret)), -1, `the relay saw "${secret}"`);
+  }
+});

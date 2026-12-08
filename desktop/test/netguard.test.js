@@ -224,6 +224,9 @@ const NETWORK_USERS = {
   'phone-relay.js': /guard\.record\(\{ feature: 'phone_relay'/,
   // phones away from home, directly: recorded and refused while offline; only paired phones with a valid key get in
   'phone-direct.js': /guard\.record\(\{ feature: 'phone_direct'/,
+  // the UDP way of phone-direct.js (IPv4 through NAT): used only by phone-direct.js, which refuses it while offline;
+  // every request to the reflector goes through the record() it is given there (guard.record, feature phone_direct)
+  'udp-direct.js': /record\(\{ host: server\.host, port: server\.port \}\)/,
   // the port on the home router: only the router of the home network, every request recorded
   'port-map.js': /guard\.record\(\{ feature: 'port_mapping'/
 };

@@ -21,6 +21,7 @@ const dgram = require('dgram');
 const crypto = require('crypto');
 const os = require('os');
 const { classify } = require('./netguard');
+const udp = require('./udp-direct');
 
 const MAGIC = Buffer.from('SLD1', 'ascii');
 const PREAMBLE = 4 + 8 + 8 + 16 + 32;     // magic, key id, time (ms), nonce, HMAC-SHA256
@@ -121,7 +122,7 @@ function sourceFor(address, interfaces = () => os.networkInterfaces()) {
  */
 function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket, peerAllowed = isGlobalV6, connectImpl = net.connect,
   source = (address) => sourceFor(address), interfaces = () => os.networkInterfaces(), random = crypto.randomBytes,
-  setTimer = setTimeout, clearTimer = clearTimeout }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null }) {
   const keys = new Map();      // key id (hex) -> { key, deviceId, expires }
   const nonces = new Map();    // nonce (hex) -> when it may be forgotten
   const punches = new Map();   // device id -> { times: [], running }
@@ -293,6 +294,78 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     return { host: local, port: localPort, expires_in: Math.round(PUNCH_MS / 1000) };
   }
 
+  // ---- IPv4 through NAT over UDP (udp-direct.js) ----
+  // One UDP socket for all phones, opened at the first request. The phone names a session, the key id of its offer and
+  // its candidates (inside the pinned TLS through the relay); this PC learns its own public address from the reflector,
+  // answers its candidates and sends probes to the phone's at once. A stream that comes up shows the same 68 bytes as
+  // the other ways (gate) and then carries the same TLS.
+  // the reflector: STARKLLM_STUN ("host:port") for tests and labs, else StarkLLM's own (relay/reflector.js)
+  const fromEnv = udp.parseStun(process.env.STARKLLM_STUN);
+  const stunList = stun || (fromEnv.length ? fromEnv : udp.DEFAULT_STUN);
+  let endpoint = null;
+  let stunLogged = 0;
+  function udpEndpoint() {
+    if (endpoint) return endpoint;
+    const make = createUdp || udp.createUdpEndpoint;
+    endpoint = make({ role: 'pc', stun: stunList, log, now, interfaces,
+      ...(udpPeerAllowed ? { peerAllowed: udpPeerAllowed } : {}),
+      record: (server) => {
+        // once per 10 minutes: the reflector sees this PC's public address (as any website would), nothing else
+        const t = now();
+        if (t - stunLogged < PROBE_LOG_MS) return;
+        stunLogged = t;
+        try {
+          guard.record({ feature: 'phone_direct', host: server.host, port: server.port, scheme: 'udp', method: 'OUT',
+            purpose: 'Phones away from home: asks the StarkLLM reflector how the internet sees this PC (address and port only), for a direct connection over UDP' });
+        } catch (e) { /* the list is not essential here */ }
+      },
+      onStream: (stream, info) => {
+        if (stopped || guard.isOffline()) { stream.destroy(); return; }
+        stream.once('close', () => {
+          const mine = punches.get(info.deviceId);
+          if (mine && info.counted) { info.counted = false; mine.running = Math.max(0, mine.running - 1); }
+        });
+        gate(stream, 'udp');
+      } });
+    return endpoint;
+  }
+
+  async function udpPunch(deviceId, { keyId, session, candidates }) {
+    if (stopped || guard.isOffline()) return { error: 'offline' };
+    if (typeof session !== 'string' || !/^[0-9a-f]{16}$/.test(session)) return { error: 'bad-session' };
+    let idHex;
+    try { idHex = Buffer.from(String(keyId || ''), 'base64url').toString('hex'); } catch (e) { return { error: 'bad-key' }; }
+    prune();
+    const k = keys.get(idHex);
+    if (!k || k.deviceId !== deviceId) return { error: 'bad-key' };
+    const theirs = udp.cleanCandidates(candidates, udpPeerAllowed || udp.isPublicV4);
+    if (!theirs.length) return { error: 'bad-address' };
+    const t = now();
+    const mine = punches.get(deviceId) || { times: [], running: 0 };
+    mine.times = mine.times.filter((x) => t - x < 60000);
+    if (mine.times.length >= PUNCHES_PER_MINUTE || mine.running >= PUNCHES_AT_ONCE) return { error: 'busy' };
+    mine.times.push(t);
+    mine.running += 1;
+    punches.set(deviceId, mine);
+    const ep = udpEndpoint();
+    let ours = [];
+    try {
+      ours = await ep.candidates();
+    } catch (e) {
+      log(`phone direct: udp (${e.message})`);
+    }
+    if (stopped || !ours.length) {
+      mine.running = Math.max(0, mine.running - 1);
+      return { error: 'no-address' };
+    }
+    guard.record({ feature: 'phone_direct', host: 'paired phone (UDP, direct)', purpose: 'Phones away from home: this PC and a paired phone send each other a few UDP packets to open a direct way (encrypted end to end, the phone shows its key first)', scheme: 'udp', method: 'OUT' });
+    const info = { deviceId, kind: 'udp', counted: true };
+    ep.expect(session, { key: k.key, candidates: theirs, info }).then((stream) => {
+      if (!stream && info.counted) { info.counted = false; mine.running = Math.max(0, mine.running - 1); }
+    }, () => {});
+    return { candidates: ours, expires_in: Math.round(udp.PUNCH_MS / 1000) };
+  }
+
   // the port on the home router (UPnP / NAT-PMP) leads here; only while the user turned it on
   function listen(port = 0, host = '0.0.0.0') {
     if (listener) return Promise.resolve(listener.address().port);
@@ -321,6 +394,9 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     verify,
     gate,
     punch,
+    udpPunch,
+    // the UDP way is offered when a reflector is configured (the phone needs it as much as the PC)
+    udpAvailable: () => stunList.length > 0,
     listen,
     unlisten,
     listening: () => Boolean(listener),
@@ -329,6 +405,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     stop() {
       stopped = true;
       unlisten();
+      if (endpoint) { endpoint.stop(); endpoint = null; }
       for (const s of [...pending, ...outgoing]) { try { s.destroy(); } catch (e) { /* closed */ } }
       pending.clear();
       outgoing.clear();

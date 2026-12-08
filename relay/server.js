@@ -371,6 +371,14 @@ if (require.main === module) {
   // a port that is taken ends the process (it must not stay alive without listening)
   server.on('error', (e) => { console.error(new Date().toISOString(), 'relay not started:', e.message); process.exit(1); });
   server.listen(port, host, () => console.log(`StarkLLM relay on ${host}:${port}`));
+  // the reflector for direct connections over UDP (reflector.js): only when STUN_PORT is set; it must be reachable from
+  // the internet on that UDP port (not through the Cloudflare tunnel, which carries TCP only)
+  if (process.env.STUN_PORT) {
+    const reflector = require('./reflector').createReflector();
+    reflector.listen(Number(process.env.STUN_PORT), process.env.STUN_HOST || '0.0.0.0')
+      .then((p) => console.log(`StarkLLM reflector on udp ${process.env.STUN_HOST || '0.0.0.0'}:${p}`))
+      .catch((e) => console.error(new Date().toISOString(), 'reflector not started:', e.message));
+  }
   // a bug in a handler must not take every PC offline
   process.on('uncaughtException', (e) => console.error(new Date().toISOString(), 'uncaught', e && e.message));
 }

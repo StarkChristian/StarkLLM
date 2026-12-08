@@ -21,6 +21,7 @@ const path = require('path');
 const crypto = require('crypto');
 const http = require('http');
 const https = require('https');
+const net = require('net');
 const { createSelfSigned, fingerprintOf } = require('./selfcert');
 const { classify } = require('./netguard');
 
@@ -259,6 +260,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       direct = createDirect({ guard, log, now,
         onSocket: (raw, info) => {
           if (!server) { raw.destroy(); return; }
+          if (info.kind === 'udp') { bridgeUdp(raw, info); return; }
           const key = peerKey(raw);
           directPeers.set(key, info);
           raw.once('close', () => directPeers.delete(key));
@@ -271,6 +273,36 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       for (const [socket] of sockets) if (directOf(socket)) socket.destroy();
     }
     syncPortMap();
+  }
+  // A stream over UDP (udp-direct.js) that showed a valid key reaches the TLS server like the relayed connections do:
+  // through a connection of its own to 127.0.0.1, whose port says which phone it belongs to. An end on one side ends the
+  // other after its last byte (the stream still delivers what it holds); an error ends both at once.
+  function bridgeUdp(stream, info) {
+    const b = net.connect({ host: '127.0.0.1', port: server.address().port });
+    let key = null;
+    let grace = null;
+    const forget = () => { if (key) { directPeers.delete(key); key = null; } };
+    const fail = () => {
+      forget();
+      clearTimeout(grace);
+      stream.destroy();
+      b.destroy();
+    };
+    b.once('connect', () => {
+      key = `127.0.0.1|${b.localPort}`;
+      directPeers.set(key, info);
+      stream.pipe(b);
+      b.pipe(stream);
+    });
+    b.on('error', fail);
+    stream.on('error', fail);
+    stream.on('close', () => { forget(); clearTimeout(grace); b.destroy(); });
+    // the TLS server closed: the stream sends what is left and its end; a phone that never ends its side is let go
+    b.on('close', () => {
+      forget();
+      grace = setTimeout(() => stream.destroy(), 30000);
+      if (grace.unref) grace.unref();
+    });
   }
   // the port on the home router: only while the user wants it and the direct way is on
   function syncPortMap() {
@@ -630,7 +662,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (viaDirect && !direct) return send(res, 403, { error: 'direct-off' });
     if (!sockets.get(req.socket)) {
       try {
-        if (viaDirect) guard.inbound('phone_direct', 'paired phone (direct)', `A paired phone away from home, directly (${viaDirect.kind === 'mapped' ? 'port on the router' : 'IPv6'}; encrypted end to end)`);
+        if (viaDirect) guard.inbound('phone_direct', 'paired phone (direct)', `A paired phone away from home, directly (${{ mapped: 'port on the router', udp: 'UDP through the routers' }[viaDirect.kind] || 'IPv6'}; encrypted end to end)`);
         else guard.inbound('phone_link', viaRelay ? 'StarkLLM relay' : address, viaRelay ? 'A paired phone away from home, through the StarkLLM relay (encrypted end to end)' : 'A paired phone on the home network (Settings > Phone)');
       } catch (e) {
         return send(res, 503, { error: 'offline' });
@@ -650,7 +682,21 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
       if (!direct) return send(res, 409, { error: 'direct-off' });
       const m = mapping && state.portMap ? { host: mapping.externalHost, port: mapping.externalPort } : null;
-      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m });
+      return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()) });
+    }
+    // IPv4 through NAT over UDP: the phone names a session, the key of its offer and its public address and port (from
+    // the reflector); the PC answers its own and both send probes now. Through the relay, inside the pinned TLS.
+    if (req.method === 'POST' && url.pathname === '/phone/v1/direct/udp') {
+      if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
+      if (!direct || !direct.udpPunch) return send(res, 409, { error: 'direct-off' });
+      let body;
+      try {
+        body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
+      } catch (e) {
+        return send(res, e.status || 400, { error: 'bad-request' });
+      }
+      const r = await direct.udpPunch(device.id, { keyId: body.key_id, session: body.session, candidates: body.candidates });
+      return send(res, r.error ? (['bad-address', 'bad-session', 'bad-key'].includes(r.error) ? 400 : 409) : 200, r);
     }
     if (req.method === 'POST' && url.pathname === '/phone/v1/direct/punch') {
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
@@ -797,6 +843,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
       away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState },
       direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
+        udp: Boolean(direct && direct.udpAvailable && direct.udpAvailable()),
         portMap: { available: Boolean(portMapper), enabled: Boolean(state.portMap), state: mapState } }
     };
   }
