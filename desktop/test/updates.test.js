@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { EventEmitter } = require('events');
-const { createUpdater, startInstaller, isNewer, parseVersion, decide, backupDatabase, withTimeout, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS } = require('../updates');
+const { createUpdater, startInstaller, startRelauncher, RELAUNCH_SCRIPT, isNewer, parseVersion, decide, backupDatabase, withTimeout, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS } = require('../updates');
 
 test('version comparison', () => {
   assert.deepStrictEqual(parseVersion('v2.0.3'), [2, 0, 3]);
@@ -191,10 +191,12 @@ test('the installed app downloads and installs the update after the user agrees,
   assert.match(calls.dialogs[1], /2\.1\.0 is available/);
   assert.match(calls.dialogs[2], /ready to install/);
   assert.deepStrictEqual(au.calls, ['check', 'download'], 'StarkLLM starts the installer itself, not quitAndInstall');
-  assert.strictEqual(sp.runs.length, 1);
+  assert.strictEqual(sp.runs.length, 2, 'the installer, then the helper that starts StarkLLM again');
   assert.strictEqual(sp.runs[0].file, au.installerPath);
   assert.deepStrictEqual(sp.runs[0].args, ['--updated', '/S', '--force-run']);
   assert.strictEqual(sp.runs[0].opts.detached, true, 'the installer outlives the app');
+  assert.match(sp.runs[1].file, /powershell\.exe$/i);
+  assert.strictEqual(sp.runs[1].opts.detached, true, 'the helper outlives the app');
   assert.strictEqual(calls.quit, 1, 'the app quits so the installer can replace it');
   assert.deepStrictEqual(calls.opened, [], 'no website needed');
   assert.strictEqual(au.autoDownload, false, 'nothing is downloaded without the click');
@@ -272,7 +274,7 @@ test('"When I quit" starts the installer while the app closes, without restartin
 });
 
 test('startInstaller reports a start and a refusal', async () => {
-  assert.deepStrictEqual(await startInstaller('a.exe', [], fakeSpawn().spawn), { ok: true });
+  assert.strictEqual((await startInstaller('a.exe', [], fakeSpawn().spawn)).ok, true);
   const r = await startInstaller('a.exe', [], fakeSpawn({ refuse: true }).spawn);
   assert.strictEqual(r.ok, false);
   assert.strictEqual(r.error.code, 'UNKNOWN');
@@ -539,6 +541,7 @@ test('Windows refuses the installer: the page hears it, and "Try again" starts i
   const au = fakeUpdater();
   let starts = 0;
   const spawn = (file, args) => {
+    if (/powershell\.exe$/i.test(file)) { const h = new EventEmitter(); h.unref = () => {}; process.nextTick(() => h.emit('spawn')); return h; }
     starts++;
     const p = new EventEmitter();
     p.unref = () => {};
@@ -648,4 +651,42 @@ test('GitHubProvider: a 2.8.0-rc4 build found "No published versions" with allow
   // a beta test build: also the final release, and never a newer test build that is published as a pre-release
   const beta = provider({ currentVersion: '2.8.1-beta.1', allowPrerelease: false, tags: ['v2.9.0-beta.1', 'v2.8.1', 'v2.8.0'], latestTag: 'v2.8.1' });
   assert.strictEqual((await beta.p.getLatestVersion()).version, '2.8.1');
+});
+
+// 2.7.2 -> 2.8.0 on a Windows test PC (8 Dec 2026): after "Restart now" the update was installed, but StarkLLM did not
+// start again. The installer's own start (--force-run) needs an NSIS plugin DLL that Windows may hold back.
+test('"Restart now": a helper waits for the installer, then starts the installed StarkLLM unless it already runs', async () => {
+  const sp = fakeSpawn();
+  const env = { SystemRoot: 'C:\\Windows', PATH: 'x' };
+  const r = await startRelauncher(4242, 'C:\\Users\\u\\AppData\\Local\\Programs\\StarkLLM\\StarkLLM.exe', sp.spawn, env);
+  assert.deepStrictEqual(r, { ok: true });
+  const run = sp.runs[0];
+  assert.strictEqual(run.file.replace(/\\/g, '/'), 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe');
+  assert.strictEqual(run.opts.env.STARKLLM_SETUP_PID, '4242');
+  assert.strictEqual(run.opts.env.STARKLLM_APP, 'C:\\Users\\u\\AppData\\Local\\Programs\\StarkLLM\\StarkLLM.exe');
+  assert.strictEqual(run.opts.windowsHide, true);
+  const script = run.args[run.args.length - 1];
+  assert.strictEqual(script, RELAUNCH_SCRIPT);
+  assert.ok(!script.includes('StarkLLM.exe') && !script.includes('"'), 'paths only in the environment');
+  assert.ok(script.indexOf('Wait-Process') < script.indexOf('Start-Process'), 'starts only after the installer ended');
+  assert.match(script, /if \(-not \(Get-Process -Name \$name/, 'no second StarkLLM when the installer started it');
+  const refused = await startRelauncher(1, 'a.exe', fakeSpawn({ refuse: true }).spawn, env);
+  assert.strictEqual(refused.ok, false);
+});
+
+test('only "Restart now" leaves the helper; "When I quit" and a refused installer do not', async () => {
+  const quitLater = fakeSpawn();
+  const a = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: fakeUpdater(), spawn: quitLater.spawn });
+  await a.u.onStart();
+  a.u.installOnQuit();
+  await flush();
+  assert.deepStrictEqual(quitLater.runs.map((x) => /powershell/i.test(x.file)), [false]);
+  const refused = fakeSpawn({ refuse: true });
+  const b = harness({ answers: [0, 0, 0, 0], packaged: true, autoUpdater: fakeUpdater(), spawn: refused.spawn });
+  await b.u.onStart();
+  assert.ok(!refused.runs.some((x) => /powershell/i.test(x.file)));
+  const mac = fakeSpawn();
+  const c = harness({ answers: [0, 0, 0], packaged: true, autoUpdater: fakeUpdater(), spawn: mac.spawn, platform: 'linux' });
+  await c.u.onStart();
+  assert.ok(!mac.runs.some((x) => /powershell/i.test(x.file)), 'Windows only');
 });

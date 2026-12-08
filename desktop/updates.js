@@ -165,6 +165,41 @@ function startInstaller(file, args, spawn = nodeSpawn) {
     p.once('error', (error) => resolve({ ok: false, error }));
     p.once('spawn', () => {
       p.unref();
+      resolve({ ok: true, pid: p.pid });
+    });
+  });
+}
+
+// "Restart now" must bring StarkLLM back (2.7.2 -> 2.8.0 on a Windows test PC, 8 Dec 2026: the update was installed but
+// the app did not start again). The installer's own "--force-run" start goes through an NSIS plugin DLL (StdUtils,
+// ExecShellAsUser) that is unpacked unsigned to a temp folder, and Windows can hold such a DLL back (the same kind of
+// block as in build/installer.nsh); then nothing starts and nothing says so. So StarkLLM also leaves a small helper
+// behind: Windows PowerShell (part of Windows, signed by Microsoft) waits until the installer has ended, then starts
+// the installed StarkLLM.exe unless it already runs (the installer's own start worked). Paths go in the environment,
+// never into the command text.
+const RELAUNCH_SCRIPT = [
+  'Wait-Process -Id ([int]$env:STARKLLM_SETUP_PID) -ErrorAction SilentlyContinue',
+  'Start-Sleep -Seconds 3',
+  '$name = [IO.Path]::GetFileNameWithoutExtension($env:STARKLLM_APP)',
+  'if (-not (Get-Process -Name $name -ErrorAction SilentlyContinue)) { Start-Process -FilePath $env:STARKLLM_APP }'
+].join('; ');
+
+function startRelauncher(installerPid, appPath, spawn = nodeSpawn, env = process.env) {
+  return new Promise((resolve) => {
+    const shellDir = path.join(env.SystemRoot || env.windir || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0');
+    let p;
+    try {
+      p = spawn(path.join(shellDir, 'powershell.exe'), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', RELAUNCH_SCRIPT], {
+        detached: true, stdio: 'ignore', windowsHide: true,
+        env: { ...env, STARKLLM_SETUP_PID: String(installerPid || 0), STARKLLM_APP: appPath }
+      });
+    } catch (error) {
+      resolve({ ok: false, error });
+      return;
+    }
+    p.once('error', (error) => resolve({ ok: false, error }));
+    p.once('spawn', () => {
+      p.unref();
       resolve({ ok: true });
     });
   });
@@ -188,7 +223,7 @@ async function sameFile(file, sums) {
 // message box opens, so the page never stays on "0 %" while the box waits (2.8.0-rc4, 8 Dec 2026).
 function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null, log = () => {}, onChange = () => {}, onStatus = () => {},
   spawn = nodeSpawn, quit = () => app.quit(), guard = getShared(), platform = process.platform, cancellation = newCancellation,
-  checkTimeoutMs = CHECK_TIMEOUT_MS, stallMs = DOWNLOAD_STALL_MS }) {
+  checkTimeoutMs = CHECK_TIMEOUT_MS, stallMs = DOWNLOAD_STALL_MS, appPath = process.execPath }) {
   // Until there is a signed and notarized Mac release (docs/macos-port-plan.md, P3), a Mac asks GitHub nothing, is offered
   // nothing (the releases hold Windows installers) and starts no installer; a check by the user says so.
   const noUpdates = platform === 'darwin';
@@ -447,6 +482,10 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
     log(`starting the installer: ${file} ${args.join(' ')}`);
     const r = await startInstaller(file, args, spawn);
     if (!r.ok) log(`Windows did not start the installer (${r.error.code || 'no code'}: ${r.error.message}); not retried with admin rights`);
+    if (r.ok && runAfter && platform === 'win32') {
+      const helper = await startRelauncher(r.pid, appPath, spawn);
+      log(helper.ok ? 'StarkLLM starts again when the installer has ended' : `the helper that starts StarkLLM again did not start: ${helper.error.message}`);
+    }
     return r;
   }
 
@@ -503,4 +542,4 @@ function createUpdater({ app, dialog, shell, net, getWindow, autoUpdater = null,
   };
 }
 
-module.exports = { createUpdater, startInstaller, parseVersion, isNewer, decide, backupDatabase, withTimeout, RELEASES_API, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS, CHECK_TIMEOUT_MS, DOWNLOAD_STALL_MS };
+module.exports = { createUpdater, startInstaller, startRelauncher, RELAUNCH_SCRIPT, parseVersion, isNewer, decide, backupDatabase, withTimeout, RELEASES_API, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS, CHECK_TIMEOUT_MS, DOWNLOAD_STALL_MS };
