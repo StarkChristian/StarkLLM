@@ -24,6 +24,7 @@ from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
 from app.services import answer_guard
 from app.services import answer_runs
+from app.services import refused_calls
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
@@ -1678,6 +1679,8 @@ async def chat(
                 _tool_question = _question_before_tool_result(db, chat_obj.id)
             except Exception as e:
                 logger.warning(f"question before the tool result not found: {e}")
+        # Cancel on the approval card: the model answers without the tool (services/refused_calls.py)
+        tool_cancelled = tool_result_turn and refused_calls.is_cancelled_result(req.message)
         # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
         ext_tools = _external_tools(req.extra_tools)
 
@@ -2350,10 +2353,14 @@ GENERAL CONVERSATION MODE
         # models wrote a tool call instead of answering from them (scenario test: "what do I have to pay by the end of
         # the year?" got a search_local_kb call although every date was listed).
         active_tools = mcp_service.get_active_tools() if not (ws_context or kb_context or dates_section or overview_section) else []
+        # no document tools without documents (2.8.0 rc1: fetch_cited_chunk for "number.txt" in an empty workspace)
+        active_tools = refused_calls.without_document_tools(active_tools, ws_doc_total > 0 or bool(kb_docs))
         # the tools of MCP servers the user added and turned on: always offered. They were left out for every question
         # with "file" or "document" in it, so a "Files" connection was never offered for "Which files are in the folder?"
         # (2.7.0 rc2, report section 51, step 3); the mode rules below say when a tool comes before the passages.
         active_tools = list(active_tools) + ext_tools
+        if tool_cancelled:
+            active_tools = []
         if active_tools:
             tool_descs = []
             for t in active_tools:
@@ -2387,11 +2394,15 @@ Never write a tool's result yourself: you know it only after the app sent it to 
 ..."). Do not write lines like "[FILE] ..." or "[DIR] ...", and do not say that your answer is based on a tool result,
 unless that result is in this chat. To know what is in a folder, call the tool.
 """
+        _tools_section = mcp_section
         if tool_result_turn:
             _q_lang = language_of(_tool_question) or language_name(req.language)
             _q_in = f" ({_q_lang})" if _q_lang else ""
             _q_line = (f"The user's question was: \"{untrusted.sanitize_passage(_tool_question)[:400]}\"{_q_in}.\n"
                        if _tool_question else "")
+        if tool_cancelled:
+            mcp_section += refused_calls.CANCELLED_SECTION.format(lang=_q_in, question=_q_line)
+        elif tool_result_turn:
             mcp_section += f"""
 ═══════════════════════════════════════
 TOOL RESULT
@@ -2558,9 +2569,9 @@ LANGUAGE & WRITING QUALITY
                     messages.append({"role": "system", "content": _side_note})
             except Exception as e:
                 logger.warning(f"side questions not added to the prompt: {e}")
-        for msg in history:
-            messages.append({"role": msg.role, "content": replaced_notice.strip(msg.content) if msg.role == "assistant"
-                             else untrusted.tool_result(msg.content) if is_tool_result(msg.content) else history_text(msg.content)})
+        for msg, _text in zip(history, refused_calls.history_content(history)):
+            messages.append({"role": msg.role, "content": replaced_notice.strip(_text) if msg.role == "assistant"
+                             else untrusted.tool_result(_text) if is_tool_result(_text) else history_text(_text)})
         reminder = []
         # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
         _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
@@ -2639,6 +2650,40 @@ LANGUAGE & WRITING QUALITY
             return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
                                              _answer_code, _top_source)
 
+        def _known_files():
+            try:
+                # names may be stored protected: read through the model
+                names = [d.filename for d in db.query(models.Document).filter(
+                    models.Document.workspace_id == req.workspace_id)]
+            except Exception as e:
+                logger.warning(f"workspace file names not read: {e}")
+                return None
+            return names + [d.file_name for d in kb_docs]
+
+        def _refused(call_text):
+            """The messages to ask again when the model called a document tool for a file that does not exist; None
+            when the call may go to the approval card."""
+            if not call_text:
+                return None
+            known = _known_files()
+            missing = refused_calls.unknown_file(refused_calls.parse_call(call_text), known) if known is not None else None
+            if not missing:
+                return None
+            logger.info("Tool call for a file that is not in the workspace: refused, the model answers without it")
+            return _no_tools(messages) + [{"role": "assistant", "content": call_text},
+                                          {"role": "system", "content": refused_calls.refused_note(missing)}]
+
+        def _no_tools(msgs):
+            first = dict(msgs[0])
+            if _tools_section:
+                first["content"] = first["content"].replace(_tools_section, "\n")
+            return [first] + msgs[1:]
+
+        def _without_tools(msgs):
+            """The messages for one more try when nothing of the answer was left (an echo of the question): no tools,
+            a plain nudge at the end"""
+            return _no_tools(msgs) + [{"role": "system", "content": refused_calls.ECHO_NUDGE}]
+
         # the notices, warnings and tips of this answer: in the language of the answer (2.8: they were in the interface
         # language, so a Persian question in the Arabic interface read as Arabic and Persian mixed). Kept with the answer,
         # so the app shows them in it also after the interface language changed.
@@ -2702,21 +2747,40 @@ LANGUAGE & WRITING QUALITY
                     if clean.guard:
                         out = clean.guard.feed(out) + clean.guard.finish()
                     put(out)
-                try:
-                    for chunk in run.read(lambda: llm_service.generate_chat(
+                def ask(msgs):
+                    return run.read(lambda: llm_service.generate_chat(
                         model_name,
-                        messages,
+                        msgs,
                         stream=True,
                         options=options,
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
                         base_url=req.base_url
-                    )):
-                        put(clean.feed(chunk))
+                    ))
+                try:
+                    used = messages
+                    hold = refused_calls.LeadingCall()  # a tool call is held back until it is checked
+                    for chunk in ask(used):
+                        put(clean.feed(hold.feed(chunk)))
+                    rest = hold.finish()
+                    again = None if run.stopped else _refused(hold.held)
+                    if again:
+                        used = again
+                        for chunk in ask(used):
+                            put(clean.feed(chunk))
+                    else:
+                        put(clean.feed(rest))
                     if run.stopped:
                         put_rest()
                     else:
-                        put(clean.finish())
+                        put(clean.finish(note=False))
+                        if not clean.shown.strip() and not run.stopped:
+                            # nothing of the answer is left (an echo of the question): once more, without tools
+                            logger.warning("answer guard: no answer left; asked once more without tools")
+                            clean = _answer_stream()
+                            for chunk in ask(_without_tools(used)):
+                                put(clean.feed(chunk))
+                            put(clean.finish(note=not run.stopped))
                         if not run.stopped:
                             note = _payment_note("".join(said))
                             if note:
@@ -2772,11 +2836,25 @@ LANGUAGE & WRITING QUALITY
                     req.api_key,
                     req.base_url
                 )
-                content = sanitize_answer(llm_response.get("message", {}).get("content", ""), _instructions, _shown_lang,
-                                          _passages, _reminders)
-                guard = _tool_guard()
-                if guard:
-                    content = (guard.feed(content) + guard.finish()).strip()
+                def _clean(resp):
+                    text = sanitize_answer(resp.get("message", {}).get("content", ""), _instructions, _shown_lang,
+                                           _passages, _reminders)
+                    guard = _tool_guard()
+                    return (guard.feed(text) + guard.finish()).strip() if guard else text
+
+                def _ask(msgs):
+                    return llm_service.generate_chat(model_name, msgs, False, options, req.provider or "ollama",
+                                                     req.api_key, req.base_url)
+                used = messages
+                _raw = llm_response.get("message", {}).get("content", "") or ""
+                again = _refused(_raw) if _raw.lstrip().startswith(("```tool_call", "<tool_call>")) else None
+                if again:
+                    used = again
+                    llm_response = await asyncio.to_thread(_ask, used)
+                content = _clean(llm_response)
+                if not content.strip():
+                    logger.warning("answer guard: no answer left; asked once more without tools")
+                    content = _clean(await asyncio.to_thread(_ask, _without_tools(used)))
                 if not content.strip():
                     # nothing of the answer is left (empty, or only a raw copy of a passage, §54)
                     content = answer_guard.no_answer_message(_answer_code, _top_source)
