@@ -16,8 +16,13 @@ class AppPrefs(context: Context) {
         set(v) { prefs.edit().putBoolean("appLock", v).apply() }
 
     var theme: String
-        get() = prefs.getString("theme", "system") ?: "system"
+        get() = (prefs.getString("theme", "system") ?: "system").let { if (it == "glass") "midnight" else it }
         set(v) { prefs.edit().putString("theme", v).apply() }
+
+    /** the app's own language below Android 13 (a language tag, "" = the phone's); from 13 on Android keeps it (AppLanguage) */
+    var language: String
+        get() = prefs.getString("language", "") ?: ""
+        set(v) { prefs.edit().putString("language", v).apply() }
 
     /** the calendar of the dates the app writes */
     var calendar: CalendarChoice

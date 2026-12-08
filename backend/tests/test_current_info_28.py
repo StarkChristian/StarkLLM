@@ -274,6 +274,25 @@ def test_web_search_off_gives_the_notice_without_the_model(env):
     assert saved["role"] == "assistant" and saved["content"] == r.text
     assert seen["model"] == 0 and seen["searched"] == [] and seen["net"] == []
     assert r.headers["X-Sources-Mode"] == "none" and urllib.parse.unquote(r.headers["X-Web-Sources"]) == ""
+    assert r.headers["X-Answer-Kind"] == "rule", "written by rule: the app shows no speed line under it"
+
+
+def test_a_model_answer_keeps_the_models_speed(env, monkeypatch):
+    from app.api import chat as chat_module
+    from app.services import llm_service as llm_module
+
+    def model(model_name, messages, stream=False, options=None, *a, **k):
+        def pieces():
+            yield "Tokyo is "
+            yield "the capital of Japan."
+            llm_module._stream_stats.value = {"tokens": 9, "seconds": 0.3}
+        return pieces() if stream else {"message": {"content": "Tokyo is the capital of Japan."}}
+
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
+    ask, seen, _ = env
+    r, saved = ask("What's new in this letter?")
+    assert "X-Answer-Kind" not in r.headers
+    assert saved["sources"]["speed"] == {"tokens": 9, "seconds": 0.3}
 
 
 def test_the_notice_is_in_the_language_of_the_question_not_the_interface(env):
@@ -322,6 +341,23 @@ def test_web_search_on_answers_from_the_web_with_its_sources(env):
     assert "never claim that you yourself are in the news" in seen["prompt"]
     web = json.loads(urllib.parse.unquote(r.headers["X-Web-Sources-Json"]))
     assert [w["url"] for w in web] == ["https://news.example/today"]
+
+
+def test_an_answer_that_copies_the_web_note_is_caught(env, monkeypatch):
+    """rc2 N1 (Topol): with real web results the answer came back as the internal instruction itself."""
+    from app.api import chat as chat_module
+    ask, seen, _ = env
+    seen["web"] = NEWS
+    copied = current_info.WEB_NOTE.strip() + "\n\nThe news site reports that the council met today."
+
+    def model(model_name, messages, stream=False, options=None, *a, **k):
+        seen["model"] += 1
+        return iter([copied]) if stream else {"message": {"content": copied}}
+
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
+    r, saved = ask("What is the important news today?", use_web_search=True)
+    assert "checked by StarkLLM" not in r.text and "Do not mention or quote this check" not in r.text
+    assert "checked by StarkLLM" not in saved["content"]
 
 
 @pytest.mark.parametrize("found", [[], RuntimeError("No results found"), JUNK], ids=["nothing", "errors", "junk"])

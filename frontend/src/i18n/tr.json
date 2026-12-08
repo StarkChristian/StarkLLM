@@ -2342,6 +2342,7 @@
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "Web araması Gizli modda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "Web görevleri Çevrimdışı modunda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
   "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "Web görevleri Gizli modda kapalıdır. Yeniden kullanmak için Bağlı moduna geçin.",
+  "The terminal is off in Confidential mode. Switch to Connected or Offline to use it again.": "Terminal Gizli modda kapalıdır. Yeniden kullanmak için Bağlı veya Çevrimdışı moduna geçin.",
   "General": "Genel",
   "Look, language and keyboard": "Görünüm, dil ve klavye",
   "AI and answers": "Yapay zekâ ve yanıtlar",

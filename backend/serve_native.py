@@ -14,6 +14,7 @@ import os
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before anything else is imported (app/core/onnx_quiet.py)
 
 import argparse
+import logging
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -117,6 +118,38 @@ def index_locks():
                               getattr(store, "WRITE_LOCK", None)) if lock is not None]
 
 
+# third-party libraries stay at WARNING in the log: their INFO lines (every request to Ollama, ChromaDB's own messages)
+# would bury the engine's
+QUIET_LOGGERS = ("httpx", "httpcore", "chromadb", "urllib3", "requests", "multipart", "PIL", "filelock", "fsspec",
+                 "huggingface_hub", "sentence_transformers", "transformers", "onnxruntime", "posthog", "asyncio",
+                 "sqlalchemy", "alembic", "watchfiles", "faster_whisper", "matplotlib", "pdfminer", "pypdf")
+
+
+def configure_logging(stream=None, level=logging.INFO):
+    """The engine's own log lines (logger.info of app.*, e.g. "Search index: removed ... folders") reach the log file,
+    like in the Docker container. Without Docker nothing set this up: Alembic's logging setup (alembic.ini, run by
+    prepare_database) left the root logger at WARNING and switched off the loggers that existed then, so only print()
+    lines and warnings reached engine-native.log. One handler on the root logger writes to stderr, which the desktop
+    app sends to engine-native.log (desktop/native-engine.js); the app's loggers at INFO, everything else at WARNING."""
+    stream = stream or sys.stderr
+    root = logging.getLogger()
+    for old in list(root.handlers):
+        root.removeHandler(old)
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s", "%Y-%m-%d %H:%M:%S"))
+    root.addHandler(handler)
+    root.setLevel(logging.WARNING)
+    app = logging.getLogger("app")
+    app.setLevel(level)
+    app.disabled = False
+    for name, existing in list(logging.Logger.manager.loggerDict.items()):
+        if (name == "app" or name.startswith("app.")) and isinstance(existing, logging.Logger):
+            existing.disabled = False  # switched off by Alembic's fileConfig (disable_existing_loggers)
+    for name in QUIET_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+    return handler
+
+
 def prepare_database():
     from app.db.session import engine, Base
     import app.db.models  # noqa: F401  (registers the tables)
@@ -149,6 +182,7 @@ def main(argv=None):
     use_bundled_tesseract()
     use_bundled_models()
     prepare_database()
+    configure_logging()  # after the migrations: Alembic sets up logging its own way
 
     import uvicorn
 

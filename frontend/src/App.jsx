@@ -49,6 +49,7 @@ import { exportChat } from './utils/chatExport';
 import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion } from './utils/webTaskText';
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
+import { engineSpeed, estimatedSpeed } from './utils/speedStats';
 import { UI_LOCALE, list } from './utils/locale';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
@@ -550,6 +551,7 @@ export default function App() {
                 cloudHost: m.sources.cloud || null,
                 memorySources: memorySources(m.sources.memory),
                 answerLanguage: m.sources.language || null, // the language of its notices (api/chat.py, notice_language)
+                speedStats: engineSpeed(m.sources.speed) || undefined,
               } : m))
           : [{ role: 'assistant', content: t('Chat loaded. How can I help you?'), timestamp: new Date(), greeting: true }]
       ), unsentRef.current.get(data.chat_id), unsentNote())));
@@ -566,6 +568,9 @@ export default function App() {
         if (!res.ok) return;
         const data = await res.json();
         const saved = (data.messages || []).filter(m => m.role === 'assistant' && (m.content || '').trim() === answerText.trim()).pop();
+        // the model's own speed, kept with the answer (utils/speedStats.js), replaces the estimate
+        const exact = saved && saved.sources && engineSpeed(saved.sources.speed);
+        if (exact) setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : { speedStats: exact })));
         if (saved && saved.sources && saved.sources.used) {
           setMessages(prev => patchTurn(prev, turnId, m => ((m.content || '').trim() !== answerText.trim() ? {} : {
             wsSources: saved.sources.ws || [],
@@ -1188,7 +1193,8 @@ export default function App() {
       return;
     }
     // a web task, or a task in the project folder (the terminal works also while StarkLLM is fully offline)
-    if (chatRoute({ bridge: webTaskBridge(), useWebTask, offline, useTerminal, terminalFolder }) === 'task') {
+    // Confidential: no task at all, also none in the project folder (desktop/webtask.js); the chip shows it off
+    if (chatRoute({ bridge: webTaskBridge(), useWebTask, offline, useTerminal: useTerminal && privacyLevel !== 'confidential', terminalFolder }) === 'task') {
       await handleWebTask(text);
       return;
     }
@@ -1307,7 +1313,9 @@ export default function App() {
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
-      const streamStartTime = performance.now();
+      const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
+      let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
+      let lastPieceAt = null;
       let fullText = '';
 
       while (true) {
@@ -1316,6 +1324,7 @@ export default function App() {
         resetTimeout(); // Reset the inactivity timeout upon receiving a chunk
         if (answer.stopped) return; // what is stored of it is shown by onStopped
         fullText += decoder.decode(value, { stream: true });
+        if (fullText.trim()) { lastPieceAt = performance.now(); if (firstPieceAt === null) firstPieceAt = lastPieceAt; }
         answer.text = fullText;
         answer.fields = {
           kbUsed: kbUsedHeader,
@@ -1340,20 +1349,10 @@ export default function App() {
       // The engine saves the answer with the sources it used (not every passage it searched): show those.
       refreshAnswerSources(response.headers.get('X-Chat-ID') || answer.chatId, fullText, answer.turnId);
 
-      const totalElapsedSec = Math.max(0.1, (performance.now() - streamStartTime) / 1000);
-      const totalWords = fullText.trim().split(/\s+/).filter(Boolean).length;
-      const totalTokens = Math.max(1, Math.round(totalWords * 1.3));
-      const tokPerSec = (totalTokens / totalElapsedSec).toFixed(1);
-
       // An error message streamed by the backend is not generated text: no speed badge for it.
       const primaryOk = !fullText.trimStart().startsWith('Error generating response');
-      if (primaryOk) setMessages(prev => patchTurn(prev, answer.turnId, {
-        speedStats: {
-          tokPerSec,
-          tokens: totalTokens,
-          timeSec: totalElapsedSec.toFixed(1)
-        }
-      }));
+      const estimate = primaryOk && !ruleAnswer ? estimatedSpeed(fullText, firstPieceAt, lastPieceAt) : null;
+      if (estimate) setMessages(prev => patchTurn(prev, answer.turnId, m => (m.speedStats && m.speedStats.exact ? {} : { speedStats: estimate })));
 
       if (primaryOk && compareModel && savedProvider === 'ollama' && compareModel !== effectiveModel) {
         clearTimeout(timeoutId); // the second model has its own time: loading it can take minutes
@@ -2020,7 +2019,7 @@ export default function App() {
               useWebTask={useWebTask && !offline}
               onToggleWebTask={() => { const next = toggledWebTask({ useWebTask, useTerminal }); setUseWebTask(next.useWebTask); setUseTerminal(next.useTerminal); }}
               terminalFolder={webTaskBridge() ? terminalFolder : null}
-              useTerminal={useTerminal}
+              useTerminal={useTerminal && privacyLevel !== 'confidential'}
               onToggleTerminal={() => setUseTerminal(!useTerminal)}
               onChooseTerminalFolder={handleChooseTerminalFolder}
               onClearTerminalFolder={() => setTerminalFolder(null)}

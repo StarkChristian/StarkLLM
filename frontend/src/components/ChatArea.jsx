@@ -17,7 +17,8 @@ import ToolResultNote from './ToolResultNote';
 import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
-import { citedSources, readableSource } from '../utils/sources';
+import { citedSources, sourceParts } from '../utils/sources';
+import SourceChipText from './SourceChipText';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
@@ -35,10 +36,10 @@ import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { openSideQuestions } from '../utils/sideQuestion';
 
-// the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
-// "tax-…-09.pdf" was shown as "tax--09")
-function SourceNames({ labels }) {
-  return labels.map((l, i) => <React.Fragment key={i}>{i > 0 && ' | '}<bdi>{readableSource(l)}</bdi></React.Fragment>);
+// The text of a source chip under an answer: label, file names and places, each isolated, in the language and
+// direction of the answer (components/SourceChipText.js)
+function SourceChip({ label, labels, lang }) {
+  return <SourceChipText label={label} sources={labels.map((l) => sourceParts(l, lang))} lang={lang} dir={directionOf(lang)} />;
 }
 
 // The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
@@ -426,7 +427,7 @@ const ChatMessageRenderer = React.memo(({
                       onClick={() => onInspectSources && onInspectSources(msg, shown.ws)}
                     >
                       <Database size={11} className={styles.sourceIcon} />
-                      <span>{t('Documents')}: <SourceNames labels={shown.ws} /></span>
+                      <SourceChip label={tIn(lang, 'Documents')} labels={shown.ws} lang={lang} />
                     </button>
                   )}
                   {shown.kb && shown.kb.length > 0 && (
@@ -437,7 +438,7 @@ const ChatMessageRenderer = React.memo(({
                       onClick={() => onInspectSources && onInspectSources(msg, shown.kb)}
                     >
                       <Database size={11} className={styles.sourceIcon} />
-                      <span>{t('Knowledge base')}: <SourceNames labels={shown.kb} /></span>
+                      <SourceChip label={tIn(lang, 'Knowledge base')} labels={shown.kb} lang={lang} />
                     </button>
                   )}
                   {msg.webSources && msg.webSources.length > 0 && (

@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -70,18 +71,20 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
     val codeBg = MaterialTheme.colorScheme.surfaceVariant
     // each part in the direction of its own language: a German answer in the Persian interface stays left to right
     val body = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // every block takes the full width, so it is aligned by its own direction: a short German answer starts on the
+    // left in the Persian interface too, with or without source chips under it
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (block in parseMarkdown(text)) {
             when (block) {
                 is Block.Heading -> Text(
                     inline(block.text, codeBg),
                     style = (if (block.level <= 2) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall).copy(textDirection = TextDirection.Content),
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                 )
-                is Block.Paragraph -> Text(inline(block.text, codeBg), style = body)
+                is Block.Paragraph -> Text(inline(block.text, codeBg), style = body, modifier = Modifier.fillMaxWidth().testTag("answer-paragraph"))
                 is Block.Item -> Row(Modifier.padding(start = (block.depth * 16).dp)) {
                     Text(block.marker, style = body, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(if (block.marker == "•") 16.dp else 24.dp))
-                    Text(inline(block.text, codeBg), style = body)
+                    Text(inline(block.text, codeBg), style = body, modifier = Modifier.weight(1f))
                 }
                 is Block.Code -> Text(
                     block.text,
@@ -92,7 +95,7 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
                 )
                 is Block.Quote -> Row(Modifier.height(IntrinsicSize.Min)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(MaterialTheme.colorScheme.outline))
-                    Text(inline(block.text, codeBg), style = body, fontStyle = FontStyle.Italic, modifier = Modifier.padding(start = 10.dp))
+                    Text(inline(block.text, codeBg), style = body, fontStyle = FontStyle.Italic, modifier = Modifier.weight(1f).padding(start = 10.dp))
                 }
                 Block.Rule -> HorizontalDivider(Modifier.padding(vertical = 4.dp))
             }

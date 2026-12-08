@@ -149,7 +149,6 @@
     <string name="theme_dark">ミッドナイト・インディゴ</string>
     <string name="theme_pink">サイバーパンク・ローズ</string>
     <string name="theme_black">OLED ピッチブラック</string>
-    <string name="theme_glass">リキッドグラス</string>
     <string name="theme_emerald">マトリックス・エメラルド</string>
     <string name="theme_amber">サンセット・ボルケーノ</string>
     <string name="theme_nord">アークティック・フロスト</string>
@@ -159,6 +158,17 @@
     <string name="theme_flowers">花畑</string>
     <string name="theme_matrix">マトリックスコード</string>
     <string name="theme_stars">星降る夜</string>
+    <string name="theme_midnight">ミッドナイト</string>
+    <string name="theme_oled">トゥルーブラック</string>
+    <string name="theme_ember">残り火</string>
+    <string name="theme_fjord">フィヨルド</string>
+    <string name="theme_forest">森</string>
+    <string name="theme_paper">ペーパー</string>
+    <string name="theme_contrast_dark">ハイコントラスト（ダーク）</string>
+    <string name="theme_contrast_light">ハイコントラスト（ライト）</string>
+    <string name="theme_rose">ローズダスク</string>
+    <string name="theme_mist">ミスト</string>
+    <string name="theme_doodle_plus">落書き</string>
     <string name="theme_system">自動</string>
     <string name="calendar">暦</string>
     <string name="calendar_auto">自動（言語に合わせる）</string>
@@ -268,4 +278,18 @@
     <string name="tag_scam_hint">詐欺の可能性: 差出人に確認するまで支払わないでください</string>
     <string name="tag_check">支払う前に確認</string>
     <string name="tag_check_hint">この手紙には、AI アシスタントあての隠れた注記が含まれています。StarkLLM はそれを無視しました。支払う前に手紙を確認してください。</string>
+    <string name="nav_documents">ドキュメント</string>
+    <string name="nav_privacy">プライバシー</string>
+    <string name="privacy_open_hint">PC の StarkLLM のプライバシー</string>
+    <string name="privacy_intro">PC の StarkLLM の現在のプライバシーの状態です。ドキュメントと AI モデルが PC の外に出ることはありません。</string>
+    <string name="mode_connected_hint">PC は自宅で、許可していれば外出先でも、このスマホに応答します。</string>
+    <string name="mode_offline">完全オフライン</string>
+    <string name="mode_offline_hint">PC の StarkLLM はこのスマホを含むすべての接続を拒否します。</string>
+    <string name="mode_confidential">機密</string>
+    <string name="mode_confidential_hint">最も厳しいモードです。PC でのみ設定できます。</string>
+    <string name="privacy_switch_note">スマホからはプライバシーを高めることしかできません。元に戻すには PC で変更してください。</string>
+    <string name="mode_now">現在</string>
+    <string name="documents_none">新しいドキュメントはありません。</string>
+    <string name="language">言語</string>
+    <string name="language_system">スマホの言語</string>
 </resources>

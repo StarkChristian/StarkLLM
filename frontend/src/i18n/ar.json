@@ -2342,6 +2342,7 @@
   "Web search is off in Confidential mode. Switch to Connected to use it again.": "البحث على الويب متوقف في الوضع «سرّي». انتقل إلى «متصل» لاستخدامه مرة أخرى.",
   "Web tasks are off in Offline mode. Switch to Connected to use them again.": "مهام الويب متوقفة في وضع «دون اتصال». انتقل إلى «متصل» لاستخدامها مرة أخرى.",
   "Web tasks are off in Confidential mode. Switch to Connected to use them again.": "مهام الويب متوقفة في الوضع «سرّي». انتقل إلى «متصل» لاستخدامها مرة أخرى.",
+  "The terminal is off in Confidential mode. Switch to Connected or Offline to use it again.": "الطرفية متوقفة في الوضع «سرّي». انتقل إلى «متصل» أو «دون اتصال» لاستخدامها مرة أخرى.",
   "General": "عام",
   "Look, language and keyboard": "المظهر واللغة ولوحة المفاتيح",
   "AI and answers": "الذكاء الاصطناعي والإجابات",

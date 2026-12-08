@@ -25,7 +25,7 @@ test('offline and confidential: both toggles are disabled, each with its own rea
 test('the toggles in the input bar use the helper (disabled, title, aria-description)', () => {
   const src = fs.readFileSync(new URL('../src/components/InputBar.jsx', import.meta.url), 'utf8');
   assert.equal((src.match(/webToggle\(privacyLevel, '(search|task)', t\)\.reason/g) || []).length, 4);
-  assert.equal((src.match(/aria-description=/g) || []).length, 2);
+  assert.equal((src.match(/aria-description=/g) || []).length, 4); // web search, web task, two terminal chips
   assert.equal((src.match(/disabled=\{offline\}/g) || []).length >= 2, true);
 });
 

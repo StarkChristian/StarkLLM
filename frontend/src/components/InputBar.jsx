@@ -10,13 +10,14 @@ import { isSingular } from '../utils/taxPack';
 import { isWebTaskTemplate, webTaskBridge, webTasksOffHere, terminalChip } from '../utils/webTask';
 import { boxDirection, isolate, pageDirection, splitAround, withLineMarks, withoutLineMarks, plainIndex, shownIndex } from '../utils/bidi';
 import { sendButtonAction } from '../utils/sendButton';
-import { webToggle } from '../utils/privacyToggles';
+import { webToggle, terminalToggle } from '../utils/privacyToggles';
 
 // the entry of the second-model list that turns comparing off (no model has this name)
 const COMPARE_OFF = ' off';
 
 export default function InputBar({ onSendImage, imageFollowUp = '', onClearImageFollowUp, compareModel, onSetCompareModel, comparePicking = false, onSetComparePicking = () => {}, onSendMessage, onFileUpload, useKb, onToggleKb, useWebSearch, onToggleWebSearch, webTaskAvailable, useWebTask, onToggleWebTask, terminalFolder, useTerminal, onToggleTerminal, onChooseTerminalFolder, onClearTerminalFolder, offline, privacyLevel = offline ? 'offline' : 'connected', cloudHost, onOpenSettings, isGenerating, onStopGeneration, token, activeWorkspace, onOpenKbSettings }) {
   const toast = useToast();
+  const terminalOff = terminalToggle(privacyLevel, t); // Confidential: the terminal chip is off, with the reason
   const [text, setText] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
@@ -350,7 +351,9 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
               const r = await onChooseTerminalFolder();
               if (r === 'unsuitable') toast.error(t('Choose a project folder, not a whole drive, your user folder or a system folder.'));
             }}
-            title={t('Choose a project folder: StarkLLM can then read and change its files and run commands there, each after your yes.')}
+            disabled={terminalOff.disabled}
+            aria-description={terminalOff.reason || undefined}
+            title={terminalOff.reason || t('Choose a project folder: StarkLLM can then read and change its files and run commands there, each after your yes.')}
             type="button"
           >
             <TerminalSquare size={16} />
@@ -363,7 +366,9 @@ export default function InputBar({ onSendImage, imageFollowUp = '', onClearImage
             className={styles.kbToggle}
             onClick={onToggleTerminal}
             aria-pressed={false}
-            title={`${t('Terminal off: click to work in this folder')}\n${terminalFolder.folder}`}
+            disabled={terminalOff.disabled}
+            aria-description={terminalOff.reason || undefined}
+            title={`${terminalOff.reason || t('Terminal off: click to work in this folder')}\n${terminalFolder.folder}`}
             type="button"
           >
             <TerminalSquare size={16} />
