@@ -33,7 +33,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import picture_text, solar_hijri
 from app.services import untrusted
-from app.services import source_quality
+from app.services import source_quality, retrieval_plan
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
@@ -415,11 +415,6 @@ DATE_QUESTION = re.compile(
 )
 DATES_IN_PROMPT = 25
 
-
-# a question about what to pay over all letters of a small workspace gets every piece of it (five one-page letters are
-# about 15 pieces); a larger workspace keeps the normal retrieval
-SMALL_WORKSPACE_CHUNKS = 20
-SMALL_WORKSPACE_CHARS = 14000
 
 
 def local_today(sent: Optional[str] = None) -> date:
@@ -1949,23 +1944,15 @@ async def chat(
                     by_name.setdefault(name, []).append(path)
                 named_sources = [p for n in named_files.named(req.message, by_name) for p in by_name[n]]
 
-                n_results, max_ws_chars = 5, None
-                if overview_rows:
-                    # a question about all letters of a small workspace: every piece of it, not only the best five
-                    try:
-                        pieces = rag_service.get_or_create_collection(req.workspace_id, current_user.id).count()
-                        if 0 < pieces <= SMALL_WORKSPACE_CHUNKS:
-                            n_results, max_ws_chars = max(5, pieces), SMALL_WORKSPACE_CHARS
-                    except Exception as e:
-                        logger.warning(f"workspace size unknown: {e}")
+                # the whole workspace when it fits the model's window, else the best passages of every document
+                # (services/retrieval_plan.py)
                 ws_res, kb_res = await asyncio.to_thread(
-                    rag_service.query_merged,
+                    retrieval_plan.retrieve, rag_service, model=model_name, provider=req.provider, base_url=req.base_url,
+                    overview=bool(overview_rows), num_predict=req.max_tokens or getattr(current_user, "max_tokens", None),
                     workspace_id=req.workspace_id,
                     user_id=current_user.id,
                     query_text=retrieval_query,
                     use_kb=use_kb_for_this_request,
-                    n_results=n_results,
-                    max_ws_chars=max_ws_chars,
                     filters=rag_filters,
                     preferred_sources=matched_filepaths,
                     named_sources=named_sources,

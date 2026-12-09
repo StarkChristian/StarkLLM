@@ -1,0 +1,186 @@
+"""Which document text a chat answer gets (retrieval plan, 2.8.1).
+
+Until 2.8.0 every answer got the five best passages of the workspace search, about 3000 characters, whatever the size
+of the workspace and of the model's window. The MSI model comparison of 9 Dec 2026 (qwen3.8:27b, four documents of
+2.6k to 19k characters, 37k in all, knowledge base off) missed a needed passage in 21 of 30 answers: the model said
+"not in the documents" or asked for the text. In Persian all five passages of one question came from the contract, but
+not the one with the rent. Now:
+
+- whole workspace: when every passage of the workspace fits in WHOLE_SHARE of the model's window, next to a fixed
+  reserve for the system prompt, the history and the answer, the answer gets all of them, file by file and in the
+  order of each file (page, piece). The search still runs: its passages keep their scores (source_quality.py decides
+  "no good source" from them), exact codes and bridge marks, and the knowledge base passages come from it as before.
+  The order does not depend on the question, so the document text is the same in every turn.
+- otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), with at
+  least one passage of every document among the search's best 2 x k, so one long document does not crowd out the
+  others. A question that names files keeps the search's own order (rag_service._of_each_named does the same per file).
+- a question about all letters (dates and payments overview) of a small workspace that does not fit whole: every
+  piece, as before (SMALL_WORKSPACE_CHUNKS, SMALL_WORKSPACE_CHARS).
+
+The whole workspace only goes to the local Ollama: a cloud provider gets the best passages, not every document.
+The history needs no measuring here: context_budget.fit_chat_messages shortens it when the prompt would not fit, and
+never cuts the system prompt that carries the documents.
+"""
+import logging
+import time
+from typing import Dict, List, Optional, Tuple
+
+from app.core.config import settings
+from app.services import context_budget
+
+logger = logging.getLogger(__name__)
+
+WHOLE_SHARE = 0.5          # at most half of the window for whole documents
+RESERVE_TOKENS = 6144      # system prompt without the documents (~3k) and the recent history
+PASSAGE_SHARE = 0.125      # the best passages: an eighth of the window
+PASSAGE_TOKENS = 250       # one piece of ~700 characters
+MIN_PASSAGES, MAX_PASSAGES = 5, 10
+PIECE_HEADER_TOKENS = 12   # "[Document: name (Chunk n)]" in front of every piece
+MIN_PIECE_TOKENS = 40      # more pieces than budget / this: the workspace is not read whole (no get of thousands)
+MIN_CANDIDATES = 20       # what the search took for five passages
+SMALL_WORKSPACE_CHUNKS = 20
+SMALL_WORKSPACE_CHARS = 14000
+
+
+def window(model: str, provider: Optional[str], base_url: Optional[str]) -> int:
+    """The model's window as the chat uses it (context_budget.window_for, cached); the old 16384 when unknown."""
+    try:
+        return int(context_budget.window_for(model, provider or "ollama", base_url))
+    except Exception as e:
+        logger.warning(f"retrieval plan: window unknown ({type(e).__name__})")
+        return context_budget.DEFAULT_CONTEXT
+
+
+def whole_budget(window_tokens: int, num_predict=None) -> int:
+    """Tokens the whole workspace may take: WHOLE_SHARE of the window, and never more than is left after the answer,
+    the estimate's margin and the reserve."""
+    free = (window_tokens - context_budget.answer_tokens(num_predict) - context_budget.safety_margin(window_tokens)
+            - RESERVE_TOKENS)
+    return max(0, min(int(window_tokens * WHOLE_SHARE), free))
+
+
+def passages_for(window_tokens: int) -> int:
+    """How many of the best passages an answer gets: grows with the window (16384: 8, 32768 and more: 10)."""
+    return max(MIN_PASSAGES, min(MAX_PASSAGES, int(window_tokens * PASSAGE_SHARE) // PASSAGE_TOKENS))
+
+
+def piece_chars() -> int:
+    return int(getattr(settings, "RAG_CHUNK_SIZE", 700) or 700) + 100
+
+
+def _number(value) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _file(meta: dict) -> str:
+    return str(meta.get("file_name") or meta.get("source") or meta.get("file_path") or "")
+
+
+def order_key(piece: Dict) -> tuple:
+    """File by file (by name), then page and piece in the file."""
+    meta = piece.get("metadata") or {}
+    return (_file(meta).casefold(), str(meta.get("source") or ""), _number(meta.get("page")), _number(meta.get("chunk")),
+            str(piece.get("id") or ""))
+
+
+def whole_workspace(collection, budget_tokens: int) -> Optional[List[Dict]]:
+    """Every piece of the workspace in document order, or None when they do not fit in budget_tokens."""
+    count = collection.count()
+    if not isinstance(count, int) or count <= 0 or count * MIN_PIECE_TOKENS > budget_tokens:
+        return None
+    got = collection.get(include=["documents", "metadatas"])
+    texts, metas, ids = got.get("documents") or [], got.get("metadatas") or [], got.get("ids") or []
+    pieces = [{"id": ids[i] if i < len(ids) else None, "content": text or "",
+               "metadata": {**(metas[i] if i < len(metas) and metas[i] else {}), "_collection_type": "workspace"}}
+              for i, text in enumerate(texts)]
+    tokens = sum(context_budget.estimate_tokens(p["content"]) + PIECE_HEADER_TOKENS for p in pieces)
+    if not pieces or tokens > budget_tokens:
+        return None
+    return sorted(pieces, key=order_key)
+
+
+def in_document_order(pieces: List[Dict], ranked: List[Dict]) -> List[Dict]:
+    """All pieces; a piece the search found is its search result (scores, marks), with the piece's full text."""
+    by_id = {r.get("id"): r for r in ranked if r.get("id")}
+    out = []
+    for piece in pieces:
+        hit = by_id.pop(piece["id"], None)
+        if hit is None:
+            out.append(piece)
+            continue
+        item = dict(hit)
+        item["content"] = piece["content"]
+        item["metadata"] = {**piece["metadata"], **(hit.get("metadata") or {})}
+        out.append(item)
+    return out + [r for r in ranked if r.get("id") in by_id or not r.get("id")]
+
+
+def diverse(ranked: List[Dict], k: int) -> List[Dict]:
+    """k of the ranked passages, in their order: the best of every document among them first (at most k documents),
+    then the best of the rest. Passages with an exact code of the question always stay."""
+    first: Dict[str, int] = {}
+    for i, r in enumerate(ranked):
+        first.setdefault(_file(r.get("metadata") or {}), i)
+    must = set(sorted(first.values())[:k]) | {i for i, r in enumerate(ranked) if r.get("_exact_code")}
+    keep = set(range(min(k, len(ranked)))) | must
+    for i in sorted(keep - must, reverse=True):
+        if len(keep) <= k:
+            break
+        keep.discard(i)
+    return [ranked[i] for i in sorted(keep)]
+
+
+def within(results: List[Dict], max_chars: int) -> List[Dict]:
+    """The passages up to max_chars characters (the last one cut), as rag_service._truncate_context."""
+    out, used = [], 0
+    for r in results:
+        text = r.get("content") or ""
+        if used + len(text) <= max_chars:
+            out.append(r)
+            used += len(text)
+            continue
+        if max_chars - used > 50:
+            out.append({**r, "content": text[:max_chars - used - 3] + "..."})
+        break
+    return out
+
+
+def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str], overview: bool = False,
+             num_predict=None, **search) -> Tuple[List[Dict], List[Dict]]:
+    """(workspace passages, knowledge base passages) for one answer. search: the keyword arguments of
+    rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars."""
+    started = time.perf_counter()
+    win = window(model, provider, base_url)
+    k = passages_for(win)
+    local = (provider or "ollama") == "ollama" and not base_url
+    pieces, count = None, 0
+    try:
+        collection = rag.get_or_create_collection(search["workspace_id"], search["user_id"])
+        count = collection.count()
+        if local:
+            pieces = whole_workspace(collection, whole_budget(win, num_predict))
+    except Exception as e:  # the normal search instead
+        logger.warning(f"retrieval plan: workspace size unknown ({type(e).__name__}: {e})")
+    count = count if isinstance(count, int) else 0
+    if pieces:
+        mode, n, chars = "whole", k, None
+    elif overview and 0 < count <= SMALL_WORKSPACE_CHUNKS:
+        mode, n, chars = "all pieces", max(k, count), max(SMALL_WORKSPACE_CHARS, k * piece_chars())
+    elif search.get("named_sources"):
+        mode, n, chars = "named", k, k * piece_chars()
+    else:
+        mode, n, chars = "best", 2 * k, 2 * k * piece_chars()
+    if mode == "best":  # a longer list of the same candidates (as many as for 3 x k), not a larger search
+        search["n_candidates"] = max(MIN_CANDIDATES, 3 * k)
+    ws, kb = rag.query_merged(n_results=n, max_ws_chars=chars, **search)
+    if mode == "whole":
+        ws = in_document_order(pieces, ws)
+    elif mode == "best":
+        ws = within(diverse(ws, k), k * piece_chars())
+    logger.info(f"Retrieval plan: {mode} | window={win} k={k} pieces={count} ws={len(ws)} "
+                f"tokens~{sum(context_budget.estimate_tokens(r.get('content')) for r in ws)} "
+                f"{(time.perf_counter() - started) * 1000:.0f} ms")
+    return ws, kb
