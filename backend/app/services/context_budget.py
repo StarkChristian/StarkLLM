@@ -247,14 +247,14 @@ def head_and_tail(text: str) -> str:
     return f"{s[:HEAD_CHARS]}\n[... {_kb(left_out)} shortened ...]\n{s[len(s) - TAIL_CHARS:]}"
 
 
-def shorten_old(history: list) -> tuple:
+def shorten_old(history: list, recent: int = None) -> tuple:
     """History with old bulky messages shortened: tool results except the newest KEEP_TOOL_RESULTS become a pointer,
-    other messages longer than LONG_CHARS outside the newest KEEP_RECENT keep their beginning and end.
+    other messages longer than LONG_CHARS outside the newest KEEP_RECENT (or `recent`) keep their beginning and end.
     Returns (new list, number of shortened messages). No model call; the input is not changed."""
     out = [dict(m) for m in history]
     tool_idx = [i for i, m in enumerate(out) if m.get("role") == "user" and _is_tool_result(m.get("content"))]
     keep_tools = set(tool_idx[-KEEP_TOOL_RESULTS:]) if KEEP_TOOL_RESULTS > 0 else set()
-    recent_from = len(out) - KEEP_RECENT
+    recent_from = len(out) - max(KEEP_RECENT, int(recent or 0))
     shortened = 0
     for i, m in enumerate(out):
         if i >= recent_from:
@@ -279,12 +279,13 @@ def _starts_badly(m: dict) -> bool:
     return m.get("role") != "user" or _is_tool_result(m.get("content"))
 
 
-def fit_history(history: list, budget: int) -> tuple:
-    """The newest part of the history that fits in budget tokens. Returns (messages, report)."""
+def fit_history(history: list, budget: int, recent: int = None) -> tuple:
+    """The newest part of the history that fits in budget tokens (the newest `recent` messages are not shortened).
+    Returns (messages, report)."""
     report = {"before": len(history), "shortened": 0, "dropped": 0, "tokens": estimate_messages(history), "budget": budget}
     if report["tokens"] <= budget or not history:
         return list(history), report
-    work, report["shortened"] = shorten_old(history)
+    work, report["shortened"] = shorten_old(history, recent)
     if estimate_messages(work) > budget:
         # the current turn is always kept: the question, and a tool call with its result right after it
         q = max([i for i, m in enumerate(work) if not _starts_badly(m)] or [len(work) - 1])
@@ -308,24 +309,36 @@ def fit_history(history: list, budget: int) -> tuple:
     return work, report
 
 
-def fit_chat_messages(messages: list, window: int, num_predict=None) -> list:
-    """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
-
-    The leading system messages (the system prompt, and notes such as the side questions asked beside the chat) and the
-    reminder are never cut. Room is kept for the answer and a margin for the estimate."""
-    if not messages:
-        return messages
+def split_prompt(messages: list) -> tuple:
+    """(leading system messages, history, trailing system messages) of a chat prompt."""
     head_n = 0
     while head_n < len(messages) and messages[head_n].get("role") == "system":
         head_n += 1
     tail_n = 0
     while len(messages) - tail_n > head_n and messages[len(messages) - 1 - tail_n].get("role") == "system":
         tail_n += 1
-    head, history = messages[:head_n], messages[head_n:len(messages) - tail_n]
-    tail = messages[len(messages) - tail_n:]
+    return messages[:head_n], messages[head_n:len(messages) - tail_n], messages[len(messages) - tail_n:]
+
+
+def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: dict = None, fresh: int = None,
+                      recent: int = None) -> list:
+    """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
+
+    The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
+    beside the chat) and the reminder are never cut. Room is kept for the answer and a margin for the estimate.
+    numbers, when given, is filled with what happened (window, budget, fixed_tokens, history_tokens before fitting,
+    tokens after, shortened, dropped, and fresh_tokens: the newest `fresh` history messages, those no summary covers
+    yet): chat_compaction decides by it when to summarise."""
+    if not messages:
+        return messages
+    head, history, tail = split_prompt(messages)
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-    fitted, report = fit_history(history, max(0, budget))
+    fitted, report = fit_history(history, max(0, budget), recent)
+    if numbers is not None:
+        n = len(history) if fresh is None else max(0, min(int(fresh), len(history)))
+        numbers.update(report, window=int(window), fixed_tokens=fixed, history_tokens=estimate_messages(history),
+                       fresh_tokens=estimate_messages(history[len(history) - n:]))
     if report["shortened"] or report["dropped"]:
         logger.info(
             f"Chat context: window {window}, system {fixed} tokens, history budget {budget}: "

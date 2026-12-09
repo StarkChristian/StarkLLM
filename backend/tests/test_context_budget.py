@@ -232,13 +232,13 @@ def test_other_servers_use_the_configured_maximum(monkeypatch):
 
 def test_chat_route_uses_the_budget(monkeypatch):
     from types import SimpleNamespace
-    from app.api import chat
+    from app.services import chat_compaction
     monkeypatch.setattr(cb, "max_context", lambda model: 8192)
     messages = [{"role": "system", "content": "S"}] + _chat(30) + [{"role": "user", "content": "?"}]
     req = SimpleNamespace(provider=None, base_url=None)
-    out = chat._fit_to_window(messages, "qwen3:4b", req, {})
+    out = chat_compaction.fit(messages, "qwen3:4b", req, {})
     assert out[0] == messages[0] and out[-1] == messages[-1] and len(out) < len(messages)
     assert cb.needed_window(out) <= 8192
     # a num_ctx the user set is the window
-    out2 = chat._fit_to_window(messages, "qwen3:4b", req, {"num_ctx": 4096})
+    out2 = chat_compaction.fit(messages, "qwen3:4b", req, {"num_ctx": 4096})
     assert cb.needed_window(out2) <= 4096

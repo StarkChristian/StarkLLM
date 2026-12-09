@@ -4,9 +4,12 @@ import WebTaskCard from './WebTaskCard';
 import styles from './ChatArea.module.css';
 import { 
   User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
-  Edit2, Download, FileText, AlertTriangle, Sparkles, Code, BookOpen, Upload, CalendarClock,
-  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion
+  Edit2, Download, FileText, AlertTriangle, Sparkles, Code, 
+  ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
 } from 'lucide-react';
+import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog } from './ChatMemory';
+import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
+import { STARTER_PROMPTS } from './starterPrompts';
 import RememberThis from './RememberThis';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js';
@@ -42,8 +45,6 @@ function SourceChip({ label, labels, lang }) {
   return <SourceChipText label={label} sources={labels.map((l) => sourceParts(l, lang))} lang={lang} dir={directionOf(lang)} />;
 }
 
-// The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
-// documents of this workspace.
 // why an answer is not whole (utils/chatTurn.js, answerEnd)
 // in the language of the answer (tIn), like the other notices inside it
 const answerEndText = (ended, lang) => ({
@@ -54,34 +55,6 @@ const answerEndText = (ended, lang) => ({
   generating: tIn(lang, 'This answer is still being written.'),
 })[ended];
 
-const STARTER_PROMPTS = [
-  {
-    icon: Upload,
-    title: t('Add a letter or document'),
-    desc: t('A photo, a scan or a file: StarkLLM reads it on this PC'),
-    upload: true
-  },
-  {
-    icon: FileText,
-    title: t('What does this letter want from me?'),
-    desc: t('Sender, request and deadline, in simple words'),
-    prompt: t('Explain my newest document in simple words: who sent it, what it wants from me, and by when. Name the page you read it on.'),
-    // with the newest file's name, so the model does not have to guess which document is meant
-    promptFor: (name) => t('Explain the document "{name}" in simple words: who sent it, what it wants from me, and by when.', { name })
-  },
-  {
-    icon: CalendarClock,
-    title: t('My deadlines and payments'),
-    desc: t('Every date and amount in my documents'),
-    prompt: t('List every deadline, due date and payment in my documents, sorted by date, with the amount and the document it comes from.')
-  },
-  {
-    icon: BookOpen,
-    title: t('Overview of my documents'),
-    desc: t('What each document is about, by sender'),
-    prompt: t('Give me a short overview of my documents: what each one is about, grouped by sender.')
-  }
-];
 
 // The engine without Docker has no code runner (owner decision 2026-11-16): /api/v1/version says so, and the "Run"
 // button is not shown. Until the answer is in, the button is shown; the engine refuses then with a clear message.
@@ -255,6 +228,7 @@ const ChatMessageRenderer = React.memo(({
   onKeepCompared,
   onRemember,
   onOpenMemory,
+  onSummariseUpTo,
   chatId,
   isLatest,
   toolResult,
@@ -533,6 +507,12 @@ const ChatMessageRenderer = React.memo(({
                 </button>
               )}
 
+              {onSummariseUpTo && (
+                <button className={styles.actionBtn} onClick={() => onSummariseUpTo(msg.id)} title={t('Summarize everything up to here')}>
+                  <Layers size={14} />
+                </button>
+              )}
+
               {msg.role === 'assistant' && onRegenerate && (
                 <button 
                   className={styles.actionBtn} 
@@ -643,9 +623,13 @@ export default function ChatArea({
   token,
   webTaskActions,
   onOpenMemory,
+  onOpenChat,
   isGenerating = false
 }) {
   const toast = useToast();
+  // the AI's memory of a long chat: meter, divider where the summary ends, the summary dialog (ChatMemory.jsx)
+  const memory = useChatMemory({ chatId, token, isGenerating, toast, onOpenChat });
+  const dividerAt = dividerAfter(messages, memory.ctx);
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
   const wasGenerating = useRef(isGenerating);
@@ -975,6 +959,7 @@ export default function ChatArea({
         <>
           {(onExport || onSummarize) && messages.length > 1 && (
             <div className={styles.exportFloating}>
+              <ChatMemoryMeter memory={memory} />
               {/* side questions about a selected text (components/SideQuestion.jsx): the panel, also by keyboard */}
               <button
                 className={styles.exportBtn}
@@ -1041,8 +1026,8 @@ export default function ChatArea({
             tabIndex={0}
           >
           {messages.map((msg, i) => (
+            <React.Fragment key={messageKey(msg, i)}>
             <ChatMessageRenderer
-              key={messageKey(msg, i)}
               msg={msg}
               i={i}
               isRTL={isRTL}
@@ -1074,13 +1059,17 @@ export default function ChatArea({
               chatContent={chatContent}
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
+              onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
             />
+            {i === dividerAt && <SummaryDivider memory={memory} />}
+            </React.Fragment>
           ))}
           <div ref={messagesEndRef} />
         </div>
         </>
       )}
 
+      <SummaryDialog memory={memory} />
       {inspectingSource && (
         <SourcesModal
           labels={inspectingSource.labels}

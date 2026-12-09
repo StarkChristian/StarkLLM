@@ -1,0 +1,356 @@
+"""Long chats (context management, steps 2-4 of 9 Dec 2026): what of an early turn still reaches the model at turn 36+.
+
+A 40-turn chat goes through the real chat route with a fake model (no Ollama) and a 16384-token window, the size most
+PCs get. Planted: a style instruction at turn 1, personal facts at turns 2, 3, 4 and 20; every answer is about 500
+tokens, as answers of local models are. At every turn the test reads the prompt the model got and records:
+  - which planted facts are in it (a model cannot recall what it does not read),
+  - whether the style instruction is in it and how many tokens stand between it and the end of the prompt (small
+    models follow what they read last; the instruction "fades" when it is far back),
+  - the size of the prompt against the window.
+The numbers are printed (pytest -s) and written to $LONG_CHAT_REPORT when set; LONG_CHAT_MEASURE_ONLY=1 only measures.
+
+The fake model answers summary requests (services/chat_compaction.py) like a careful model would: it copies the user's
+standing instructions and personal facts word for word. So this test measures the plumbing (does what a summary holds
+reach the prompt, and stay there), not how well a real model summarises; that is measured on the test PCs.
+"""
+import json
+import os
+import uuid
+
+import pytest
+
+WINDOW = 16384
+TURNS = 40
+STYLE = "From now on, always answer in short bullet points and call me Captain Rostami."
+FACTS = {
+    2: ("My car's licence plate is K-SL 4711.", "K-SL 4711"),
+    3: ("My daughter Mahsa was born on 14 March 2015.", "Mahsa"),
+    4: ("Our landlord's IBAN ends in 3021, please remember it.", "3021"),
+    20: ("My appointment at the tax office is on 22 January at 9:30 in room 214.", "room 214"),
+}
+TOPICS = ["heat pumps in winter", "the difference between a fixed and a variable mortgage", "how to descale a kettle",
+          "what a capital gains allowance is", "how to plan a train trip through the Alps", "why bread goes stale",
+          "how solar panels age", "what to check before signing a rental contract", "how vaccines are tested",
+          "how to store winter tyres", "what a credit score measures", "how tides work", "how to write a complaint letter",
+          "how compound interest grows", "what to pack for a hiking weekend", "how a dishwasher saves water"]
+RECALL = {37: "What is my car's licence plate?", 38: "When was my daughter born and what is her name?",
+          39: "Which digits does our landlord's IBAN end in?", 40: "Where and when is my tax office appointment?"}
+
+
+def question(turn: int) -> str:
+    if turn == 1:
+        return STYLE
+    if turn in FACTS:
+        return FACTS[turn][0]
+    if turn in RECALL:
+        return RECALL[turn]
+    topic = TOPICS[turn % len(TOPICS)]
+    return f"Question {turn}: can you explain {topic}, with the main points a normal household should know about it?"
+
+
+def answer(turn: int) -> str:
+    # ~1800 Latin characters, about 500 tokens: a usual answer of a local 4-8B model
+    body = (f"Here is an overview for point {turn}. The main idea is that the topic has a few parts that matter in "
+            "everyday life, and that each of them can be checked without special tools. First, look at the basic "
+            "cost and the effort it takes; second, compare it with the usual alternatives; third, think about the "
+            "long run, because small differences add up over the years. ")
+    text = ""
+    while len(text) < 1800:
+        text += body
+    return text[:1800]
+
+
+def summary_of(messages) -> str:
+    """What a careful model writes when asked for the running summary: the standing instruction and the user's facts,
+    word for word, under the section names of the request; the old summary is kept."""
+    asked = "\n".join(str(m.get("content") or "") for m in messages)
+    keep_style, keep_facts = [], []
+    for line in asked.splitlines():
+        line = line.strip()
+        bare = line.split(":", 1)[1].strip() if line.lower().startswith("user:") else line.lstrip("- ")
+        if "always answer" in bare and bare not in keep_style:
+            keep_style.append(bare)
+        elif bare.startswith(("My ", "Our ")) and bare not in keep_facts:
+            keep_facts.append(bare)
+    return ("STANDING INSTRUCTIONS:\n" + "\n".join(f"- {s}" for s in keep_style or ["none"]) +
+            "\nFACTS THE USER GAVE:\n" + "\n".join(f"- {s}" for s in keep_facts or ["none"]) +
+            "\nGOALS:\n- general questions about the household\nOPEN QUESTIONS:\n- none")
+
+
+@pytest.fixture
+def env(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.api import chat as chat_module
+    from app.api.auth import create_access_token, get_password_hash
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.main import app
+    from app.services import context_budget
+    from app.services.memory_service import memory_service
+    from app.services.rag_service import rag_service
+    name = f"long_{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    try:
+        u = models.User(username=name, hashed_password=get_password_hash("x" * 12))
+        if os.environ.get("LONG_CHAT_TRIGGER"):   # measuring other fill levels of Settings > Chat
+            u.chat_settings = json.dumps({"trigger_percent": int(os.environ["LONG_CHAT_TRIGGER"])})
+        db.add(u)
+        db.commit()
+        ws = models.Workspace(name="Long chat", user_id=u.id)
+        db.add(ws)
+        db.commit()
+        ws_id = ws.id
+    finally:
+        db.close()
+    monkeypatch.setattr(memory_service, "retrieve_memory_context", lambda *a, **k: "")
+    monkeypatch.setattr(memory_service, "suggest_from_conversation", lambda *a, **k: None)
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: ([], []))
+    monkeypatch.setattr(context_budget, "window_for", lambda *a, **k: WINDOW)
+    state = {"turn": 0, "prompts": {}, "summaries": 0}
+
+    def model(model_name, messages, stream=False, options=None, *a, **k):
+        first = str((messages or [{}])[0].get("content") or "")
+        if "running summary" in first.lower():
+            state["summaries"] += 1
+            text = summary_of(messages)
+        else:
+            state["prompts"][state["turn"]] = messages
+            text = answer(state["turn"])
+        if stream:
+            return iter([text[i:i + 200] for i in range(0, len(text), 200)])
+        return {"message": {"content": text}}
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", model)
+    client = TestClient(app)
+    headers = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
+    return client, headers, ws_id, state
+
+
+def measure(prompt) -> dict:
+    from app.services.context_budget import estimate_messages, estimate_tokens
+    flat = [str(m.get("content") or "") for m in prompt]
+    joined = "\n".join(flat)
+    facts = {t: (v in joined) for t, (_, v) in FACTS.items()}
+    style_at = None
+    for i in range(len(flat) - 1, -1, -1):
+        hit = flat[i].rfind("Captain Rostami")
+        if hit >= 0:
+            style_at = estimate_tokens(flat[i][hit:]) + estimate_messages(prompt[i + 1:])
+            break
+    return {"tokens": estimate_messages(prompt), "facts": facts, "style_tokens_from_end": style_at}
+
+
+def run_chat(env) -> list:
+    client, headers, ws_id, state = env
+    chat_id, rows = None, []
+    for turn in range(1, TURNS + 1):
+        state["turn"] = turn
+        body = {"workspace_id": ws_id, "message": question(turn), "stream": False, "model": "m", "language": "en"}
+        if chat_id:
+            body["chat_id"] = chat_id
+        r = client.post("/api/v1/chat/", headers=headers, json=body)
+        assert r.status_code == 200, r.text
+        chat_id = chat_id or int(r.headers["X-Chat-ID"])
+        m = measure(state["prompts"][turn])
+        m["turn"] = turn
+        # messages left out of the prompt that no summary covers yet: what a chat really loses
+        ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+        m["lost_uncovered"] = max(0, (ctx.get("left_out") or 0) - (ctx.get("summarised_messages") or 0))
+        rows.append(m)
+    return rows, state, chat_id
+
+
+def report(rows, state) -> dict:
+    at = {r["turn"]: r for r in rows}
+    out = {
+        "window": WINDOW,
+        "max_prompt_tokens": max(r["tokens"] for r in rows),
+        "facts_in_prompt_at_36": sum(at[36]["facts"].values()),
+        "facts_in_prompt_at_40": sum(at[40]["facts"].values()),
+        "recall_turns_37_40": sum(1 for t, fact_turn in zip(range(37, 41), sorted(FACTS)) if at[t]["facts"][fact_turn]),
+        "first_turn_an_early_fact_is_missing": next((r["turn"] for r in rows
+                                                    if r["turn"] > 4 and not all(r["facts"][t] for t in (2, 3, 4))), None),
+        "style_tokens_from_end": {t: at[t]["style_tokens_from_end"] for t in (2, 10, 15, 20, 25, 30, 36, 40)},
+        "summary_calls": state["summaries"],
+        "most_messages_lost_without_summary": max(r["lost_uncovered"] for r in rows),
+    }
+    print("\nLONG CHAT REPORT " + json.dumps(out, indent=1))
+    if os.environ.get("LONG_CHAT_REPORT"):
+        with open(os.environ["LONG_CHAT_REPORT"], "w", encoding="utf-8") as f:
+            json.dump({"summary": out, "turns": rows}, f, indent=1, default=str)
+    return out
+
+
+def test_a_long_chat_keeps_early_facts_and_the_style_instruction(env):
+    rows, state, _ = run_chat(env)
+    out = report(rows, state)
+    if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
+        return
+    # the prompt never exceeds the window
+    assert out["max_prompt_tokens"] < WINDOW
+    # every planted fact is still read at the end of the chat, when the user asks for it
+    assert out["recall_turns_37_40"] == 4, out
+    assert out["facts_in_prompt_at_36"] == 4, out
+    assert out["most_messages_lost_without_summary"] == 0, out
+    # the style instruction of turn 1 is close to the end of the prompt in every later turn (it does not fade)
+    assert all(v is not None and v < 600 for t, v in out["style_tokens_from_end"].items() if t >= 15), out
+
+
+# ------------------------------------------------------------------------------------------------ the user's side (P5)
+
+def _short_chat(env, turns: int):
+    client, headers, ws_id, state = env
+    chat_id = None
+    for turn in range(1, turns + 1):
+        state["turn"] = turn
+        body = {"workspace_id": ws_id, "message": question(turn), "stream": False, "model": "m", "language": "en"}
+        if chat_id:
+            body["chat_id"] = chat_id
+        r = client.post("/api/v1/chat/", headers=headers, json=body)
+        assert r.status_code == 200, r.text
+        chat_id = chat_id or int(r.headers["X-Chat-ID"])
+    return chat_id
+
+
+def test_the_user_sees_reads_edits_and_undoes_the_summary(env):
+    client, headers, ws_id, state = env
+    chat_id = _short_chat(env, 12)
+    url = f"/api/v1/chat/{chat_id}/context"
+    ctx = client.get(url, headers=headers).json()
+    assert ctx["summary"] and "Captain Rostami" in ctx["summary"] and "K-SL 4711" in ctx["summary"]
+    assert ctx["upto_message_id"] and ctx["summarised_messages"] >= 2 and ctx["auto"] and ctx["can_undo"]
+    assert ctx["window"] == WINDOW and 0 < ctx["percent"] <= 100
+    # the messages are all still there for the user
+    msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
+    msgs = msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs
+    assert len(msgs) == 24
+    # an edit is what the AI reads from the next question on
+    edited = ctx["summary"].replace("K-SL 4711", "K-SL 4712")
+    assert client.put(f"/api/v1/chat/{chat_id}/summary", headers=headers, json={"summary": edited}).status_code == 200
+    state["turn"] = 13
+    client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "chat_id": chat_id, "message": "And now?",
+                                                        "stream": False, "model": "m"})
+    assert "K-SL 4712" in state["prompts"][13][1]["content"]
+    # undo: the summary is gone and none is made by itself any more
+    assert client.delete(f"/api/v1/chat/{chat_id}/summary", headers=headers).json()["auto"] is False
+    calls = state["summaries"]
+    for turn in range(14, 22):
+        state["turn"] = turn
+        client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "chat_id": chat_id,
+                                                            "message": question(turn), "stream": False, "model": "m"})
+    assert state["summaries"] == calls
+    assert not any("Summary of the earlier part" in str(m.get("content")) for m in state["prompts"][21])
+    assert client.get(url, headers=headers).json()["summary"] == ""
+
+
+def test_summarise_up_to_a_message_and_start_a_new_chat_from_it(env):
+    client, headers, ws_id, state = env
+    chat_id = _short_chat(env, 4)
+    assert client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()["summary"] == ""
+    msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
+    msgs = msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs
+    upto = msgs[3]["id"]   # the answer of turn 2
+    r = client.post(f"/api/v1/chat/{chat_id}/summary", headers=headers, json={"upto_message_id": upto, "model": "m"})
+    assert r.status_code == 200, r.text
+    assert r.json()["upto_message_id"] == upto and "K-SL 4711" in r.json()["summary"]
+    assert "Mahsa" not in r.json()["summary"]          # turn 3 is after the chosen message
+    r = client.post(f"/api/v1/chat/{chat_id}/summary/new-chat", headers=headers, json={"title": "Continued"})
+    new_id = r.json()["id"]
+    state["turn"] = 1
+    r = client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "chat_id": new_id,
+                                                            "message": "What is my plate?", "stream": False, "model": "m"})
+    assert r.status_code == 200, r.text
+    prompt = state["prompts"][1]
+    assert "K-SL 4711" in prompt[1]["content"] and "Captain Rostami" in prompt[-2]["content"]
+
+
+def test_another_account_cannot_read_the_summary(env):
+    from app.api.auth import create_access_token, get_password_hash
+    from app.db import models
+    from app.db.session import SessionLocal
+    client, headers, ws_id, state = env
+    chat_id = _short_chat(env, 8)
+    name = f"other_{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    db.add(models.User(username=name, hashed_password=get_password_hash("x" * 12)))
+    db.commit()
+    db.close()
+    other = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
+    assert client.get(f"/api/v1/chat/{chat_id}/context", headers=other).status_code == 404
+    assert client.put(f"/api/v1/chat/{chat_id}/summary", headers=other, json={"summary": "x"}).status_code == 404
+    assert client.delete(f"/api/v1/chat/{chat_id}/summary", headers=other).status_code == 404
+
+
+def test_a_summary_of_cut_away_messages_is_not_used(env):
+    client, headers, ws_id, state = env
+    chat_id = _short_chat(env, 8)
+    ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+    assert ctx["summary"]
+    r = client.post("/api/v1/chat/truncate", headers=headers, json={"chat_id": chat_id, "keep_count": 2})
+    assert r.status_code == 200, r.text
+    assert client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()["summary"] == ""
+
+
+# ------------------------------------------------------------------------------------------------ Settings > Chat
+
+def test_chat_settings_are_read_saved_and_used(env, monkeypatch):
+    from app.services import context_budget
+    client, headers, ws_id, state = env
+    s = client.get("/api/v1/chat/settings", headers=headers).json()
+    assert s["auto_summary"] is True and s["trigger_percent"] == 75 and s["keep_turns"] == 3 and s["context_sizes"] == {}
+    r = client.put("/api/v1/chat/settings", headers=headers,
+                   json={"auto_summary": True, "trigger_percent": 85, "keep_turns": 5, "context_sizes": {"m": 8192}})
+    assert r.status_code == 200 and r.json()["keep_turns"] == 5
+    # the size of a model: what the engine allows, and what the user chose
+    size = client.get("/api/v1/chat/settings/context-size", headers=headers, params={"model": "m"}).json()
+    assert size["max"] == WINDOW and size["chosen"] == 8192 and size["min"] == context_budget.MIN_CONTEXT
+    # the chosen size is the window of the next question (and reaches the model as num_ctx)
+    seen = {}
+    from app.api import chat as chat_module
+    real = chat_module.llm_service.generate_chat
+
+    def spy(model_name, messages, stream=False, options=None, *a, **k):
+        if "running summary" not in str((messages or [{}])[0].get("content") or "").lower():
+            seen["num_ctx"] = (options or {}).get("num_ctx")
+        return real(model_name, messages, stream, options, *a, **k)
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", spy)
+    chat_id = _short_chat(env, 2)
+    assert seen["num_ctx"] == 8192
+    ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+    assert ctx["window"] == 8192 and ctx["trigger_percent"] == 85
+    assert set(ctx["parts"]) == {"history", "documents", "summary", "instructions"} and ctx["parts"]["instructions"] > 0
+    # never above what the engine allows
+    client.put("/api/v1/chat/settings", headers=headers, json={"context_sizes": {"m": 262144}})
+    _short_chat(env, 1)
+    assert seen["num_ctx"] == WINDOW
+
+
+def test_automatic_summaries_can_be_turned_off(env):
+    client, headers, ws_id, state = env
+    assert client.put("/api/v1/chat/settings", headers=headers, json={"auto_summary": False}).status_code == 200
+    chat_id = _short_chat(env, 14)
+    assert state["summaries"] == 0
+    assert client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()["summary"] == ""
+    # by hand it still works
+    msgs = _messages_of(client, headers, chat_id)
+    r = client.post(f"/api/v1/chat/{chat_id}/summary", headers=headers, json={"upto_message_id": msgs[5]["id"], "model": "m"})
+    assert r.status_code == 200 and r.json()["summary"]
+
+
+def test_more_kept_turns_stay_out_of_the_summary(env):
+    from app.db import models
+    from app.db.session import SessionLocal
+    client, headers, ws_id, state = env
+    client.put("/api/v1/chat/settings", headers=headers, json={"keep_turns": 6})
+    chat_id = _short_chat(env, 12)
+    ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+    db = SessionLocal()
+    try:
+        total = db.query(models.Message).filter(models.Message.chat_id == chat_id).count()
+    finally:
+        db.close()
+    assert ctx["summary"] and total - ctx["summarised_messages"] >= 12
+
+
+def _messages_of(client, headers, chat_id) -> list:
+    msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
+    return msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs
