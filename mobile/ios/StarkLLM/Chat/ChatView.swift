@@ -113,6 +113,7 @@ struct Suggestions: View {
 }
 
 private struct QuestionView: View {
+    @Environment(\.appTheme) private var theme
     let line: ChatLine
     @Environment(\.layoutDirection) private var appDirection
 
@@ -126,7 +127,7 @@ private struct QuestionView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             // the light mode's violet in dark mode too: white text is readable on it
-            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.fill) }
+            .background { RoundedRectangle(cornerRadius: 18).fill(theme.fill) }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.leading, 40)
     }
@@ -165,7 +166,7 @@ struct AnswerView: View {
                             .font(.footnote)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
-                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
+                            .background(.themeCard, in: .rect(cornerRadius: 8))
                     }
                 }
             }
@@ -211,7 +212,7 @@ struct AnswerView: View {
         case (nil, nil): ""
         }
         let file = L.fileName(label.file)
-        return detail.isEmpty ? file : L.line("\(file) · \(detail)")
+        return detail.isEmpty ? file : L.line("\(Bidi.isolated(file)) · \(detail)")
     }
 }
 
@@ -222,7 +223,7 @@ private struct UnverifiedQuotes: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Label { Text("unverified_quotes") } icon: { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
-            ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
+            ForEach(quotes, id: \.self) { Text(verbatim: Bidi.quoted($0)).italic() }
         }
         .accessibilityElement(children: .combine)
         .font(.footnote)
@@ -241,13 +242,14 @@ extension View {
             .frame(maxWidth: Layout.readableWidth)
             .frame(maxWidth: .infinity)
             .background {
-                Rectangle().fill(.bar).ignoresSafeArea(edges: [.bottom, .horizontal]).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+                Rectangle().fill(.themeBar).ignoresSafeArea(edges: [.bottom, .horizontal]).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
             }
     }
 }
 
 /// The question field with Send, or Stop while the answer comes in
 struct InputBar: View {
+    @Environment(\.appTheme) private var theme
     let pc: PCModel
     let workspace: Workspace?
     @Binding var text: String
@@ -307,7 +309,7 @@ struct InputBar: View {
                 round("arrow.up", label: "send", action: sendNow)
             }
         }
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+        .background(.themeCard, in: .rect(cornerRadius: 22))
     }
 
     /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
@@ -356,7 +358,7 @@ struct InputBar: View {
         Button(action: action) {
             Image(systemName: image).font(.system(size: 17 * scale.value, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 34 * scale.value, height: 34 * scale.value)
-                .background { Circle().fill(Brand.fill) }
+                .background { Circle().fill(theme.fill) }
                 .frame(width: 44 * scale.value, height: 44 * scale.value)
                 .contentShape(.rect)
         }
@@ -413,7 +415,7 @@ struct NoticeCard: View {
             AtMostHigh(height: most) {
                 ScrollView { card(info, image: "clock") { pc.info = nil } }.scrollBounceBehavior(.basedOnSize)
             }
-            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+            .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }
 

@@ -88,7 +88,7 @@ struct WaitingRow: View {
 
     private var status: String {
         let state = String(localized: pc.queueSending == question.id ? "queue_sending" : question.failed ? (question.interrupted == false ? "queue_failed" : "queue_interrupted") : "queue_waiting")
-        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(question.workspaceName) · \(state)") : state
+        return showsWorkspace && !question.workspaceName.isEmpty ? L.line("\(Bidi.isolated(question.workspaceName)) · \(state)") : state
     }
 }
 
@@ -101,7 +101,7 @@ struct WaitingInChat: View {
         ForEach(pc.waiting.filter { chat.chatID != nil && $0.chatID == chat.chatID && $0.workspaceID == chat.workspace.id }) { q in
             WaitingRow(pc: pc, question: q)
                 .padding(.leading, 12)
-                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+                .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }
 }

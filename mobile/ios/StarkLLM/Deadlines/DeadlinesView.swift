@@ -8,24 +8,27 @@ struct DeadlinesView: View {
 
     var body: some View {
         List {
-            if let all = pc.deadlines {
-                let groups = groupedDeadlines(all)
-                if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
-                ForEach(groups, id: \.state) { group in
-                    Section {
-                        ForEach(group.deadlines) { d in
-                            DeadlineCard(deadline: d, canChange: pc.canSend, toCalendar: { toCalendar = d }) {
-                                Task { await pc.setDone(d, !d.done) }
+            Group {
+                if let all = pc.deadlines {
+                    let groups = groupedDeadlines(all)
+                    if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
+                    ForEach(groups, id: \.state) { group in
+                        Section {
+                            ForEach(group.deadlines) { d in
+                                DeadlineCard(deadline: d, canChange: pc.canSend, toCalendar: { toCalendar = d }) {
+                                    Task { await pc.setDone(d, !d.done) }
+                                }
                             }
+                        } header: {
+                            QuietText(LocalizedStringKey("state_" + group.state))
                         }
-                    } header: {
-                        QuietText(LocalizedStringKey("state_" + group.state))
                     }
+                } else {
+                    Text(pc.connectionText).foregroundStyle(Brand.quiet)
                 }
-            } else {
-                Text(pc.connectionText).foregroundStyle(Brand.quiet)
+                Section {} footer: { QuietText("deadlines_hint") }
             }
-            Section {} footer: { QuietText("deadlines_hint") }
+            .themedRows()
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadDeadlines() }
@@ -50,7 +53,7 @@ private struct DeadlineCard: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
                 DeadlineWhen(deadline: deadline)
-                if !deadline.what.isEmpty { Text(verbatim: deadline.what).fixedSize(horizontal: false, vertical: true) }
+                if !deadline.what.isEmpty { Text(verbatim: L.line(deadline.what)).fixedSize(horizontal: false, vertical: true) }
                 if !deadline.text.isEmpty {
                     Text(verbatim: deadline.text).font(.footnote).foregroundStyle(Brand.quiet).lineLimit(3)
                         // the row would otherwise cut it to one line with the largest text

@@ -27,6 +27,23 @@ struct ThisPCTests {
         #expect(pc.notice == String(localized: "error_unreachable_ios"))
     }
 
+    @Test func aPcThatIsFullyOfflineIsSaidPlainlyUntilItAnswersAgain() async {
+        let service = FakeChat()
+        service.level = "manage"
+        let pc = model(service)
+        await pc.refresh()
+        #expect(!pc.pcOffline && pc.canManage)
+        service.statusFails = .pcOffline
+        await pc.refreshPC()
+        #expect(pc.pcOffline && pc.hello == nil)
+        #expect(pc.connectionText == String(localized: "connection_pc_offline_ios"))
+        #expect(pc.notice == String(localized: "error_pc_offline_ios"))
+        // the PC answering again ends it
+        service.statusFails = nil
+        await pc.refresh()
+        #expect(!pc.pcOffline && pc.connectionText == String(localized: "connected"))
+    }
+
     @Test func anActionNeedsThePersonAndTheLevel() async {
         let service = FakeChat(), check = FakeCheck()
         service.level = "manage"

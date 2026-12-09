@@ -440,3 +440,13 @@
   font-weight: 500;
   font-size: 0.75rem;
 }
+
+/* Light themes (Daylight, Doodle, Flowers): the panel was a fixed dark glass under dark-on-light text (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-scheme="light"]) .modal { background: var(--bg-secondary); }
+:global([data-scheme="light"]) .footer { background: var(--bg-tertiary); }
+:global([data-scheme="light"]) .commandBadge,
+:global([data-scheme="light"]) .chatBadge { color: var(--accent-bright); }
+:global([data-scheme="light"]) .activeBadge { color: var(--success); }
+:global([data-scheme="light"]) .workspaceBadge { color: var(--info); }
+:global([data-scheme="light"]) .docBadge { color: #92400e; }
+:global([data-scheme="light"]) .resultSelected .contentSnippet { color: var(--text-secondary); }

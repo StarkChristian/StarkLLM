@@ -3,12 +3,14 @@ import styles from './DocumentManager.module.css';
 import { 
   X, FileText, Trash2, Eye, Calendar, HardDrive, File, 
   CheckCircle2, AlertTriangle, RefreshCw, Loader, XCircle,
-  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX
+  Globe, Link2, Plus, ArrowRight, Video, GitBranch, StickyNote, Search, Upload, ExternalLink, Stethoscope, Mic, ListChecks, VolumeX, WifiOff
 } from 'lucide-react';
 import MeetingRecorder from './MeetingRecorder';
 import MeetingSummary from './MeetingSummary';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentHealthModal from './DocumentHealthModal';
+import PictureNote from './PictureNote';
+import AddReadingLanguage from './AddReadingLanguage';
 import { useEscape } from '../utils/useEscape';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { useToast } from './Toast';
@@ -16,9 +18,11 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
-import { indexingError } from '../utils/indexingError';
+import HelpButton from './HelpButton';
+import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
+import { inputDirection } from '../utils/bidi';
 
 /* --- Formatting Helpers --- */
 
@@ -111,7 +115,9 @@ export default function DocumentManager({
   onDeleteDocument,
   onUpload,
   onDocumentsChanged,
-  token 
+  onOpenSettings = null,
+  token,
+  offline = false // the privacy switch is not on Connected: nothing is read from the internet
 }) {
   const toast = useToast();
   const fileInputRef = useRef(null);
@@ -120,6 +126,7 @@ export default function DocumentManager({
   const [selectedDoc, setSelectedDoc] = useState(null);
   const [previewText, setPreviewText] = useState("");
   const [loadingPreview, setLoadingPreview] = useState(false);
+  const [picture, setPicture] = useState(null); // { id, read_by_model, reading_hint } of the selected document
   
   // State for actions
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
@@ -328,7 +335,19 @@ export default function DocumentManager({
     }
   }, [documents]);
 
+  // pages an AI model read, and the language that is missing for a picture (engine: services/picture_text.py)
+  const fetchPicture = async (docId) => {
+    setPicture(null);
+    try {
+      const res = await fetch(`/api/v1/documents/${workspaceId}/documents/${docId}/facts`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (res.ok) setPicture(await res.json());
+    } catch (_) { /* the preview says what is wrong */ }
+  };
+
   const fetchPreview = async (docId) => {
+    fetchPicture(docId);
     setLoadingPreview(true);
     setPreviewText("");
     try {
@@ -457,6 +476,8 @@ export default function DocumentManager({
                 color: activeConnector === 'web' ? '#fff' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'web' ? null : 'web')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <Globe size={13} />
               <span>{activeConnector === 'web' ? t('Close Web') : t('+ Web URL')}</span>
@@ -475,6 +496,8 @@ export default function DocumentManager({
                 borderColor: activeConnector === 'youtube' ? '#ef4444' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'youtube' ? null : 'youtube')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <Video size={13} />
               <span>{activeConnector === 'youtube' ? t('Close YouTube') : t('+ YouTube Video')}</span>
@@ -493,6 +516,8 @@ export default function DocumentManager({
                 borderColor: activeConnector === 'github' ? '#10b981' : undefined
               }}
               onClick={() => setActiveConnector(activeConnector === 'github' ? null : 'github')}
+              disabled={offline}
+              aria-describedby={offline ? 'connectors-offline' : undefined}
             >
               <GitBranch size={13} />
               <span>{activeConnector === 'github' ? t('Close GitHub') : t('+ GitHub Repo')}</span>
@@ -516,13 +541,21 @@ export default function DocumentManager({
               <span>{activeConnector === 'note' ? t('Close Note') : t('+ New Note')}</span>
             </button>
           </div>
+          <HelpButton topic="documents#manage" label={t('Manage Documents')} className={styles.closeBtn} size={18} />
           <button className={styles.closeBtn} onClick={onClose} title={t('Close')}>
             <X size={20} />
           </button>
         </div>
 
+        {offline && (
+          <p id="connectors-offline" className={styles.offlineNote}>
+            <WifiOff size={14} aria-hidden="true" />
+            <span>{t('Reading web pages, videos and repositories from the internet is off while StarkLLM is fully offline. Notes and files work as usual.')}</span>
+          </p>
+        )}
+
         {/* ── Ingest Web URL Form ── */}
-        {activeConnector === 'web' && (
+        {activeConnector === 'web' && !offline && (
           <form onSubmit={handleIngestUrl} style={{
             padding: '12px 24px',
             background: 'rgba(140, 20, 252, 0.08)',
@@ -555,7 +588,7 @@ export default function DocumentManager({
         )}
 
         {/* ── Ingest YouTube Video Form ── */}
-        {activeConnector === 'youtube' && (
+        {activeConnector === 'youtube' && !offline && (
           <form onSubmit={handleIngestYoutube} style={{
             padding: '12px 24px',
             background: 'rgba(239, 68, 68, 0.08)',
@@ -596,7 +629,7 @@ export default function DocumentManager({
         )}
 
         {/* ── Ingest GitHub Repo Form ── */}
-        {activeConnector === 'github' && (
+        {activeConnector === 'github' && !offline && (
           <form onSubmit={handleIngestGithub} style={{
             padding: '12px 24px',
             background: 'rgba(16, 185, 129, 0.08)',
@@ -708,10 +741,11 @@ export default function DocumentManager({
                   type="text"
                   placeholder={t('Search documents by name...')}
                   value={searchQuery}
+                  dir={inputDirection(searchQuery)}
                   onChange={e => setSearchQuery(e.target.value)}
                   style={{
                     width: '100%',
-                    paddingBlock: '6px', paddingInlineStart: '30px', paddingInlineEnd: '10px',
+                    paddingBlock: '6px', paddingInline: '30px', // both sides: the search icon and the clear button, also when a typed text has the other direction (dir)
                     background: 'var(--bg-primary)',
                     border: '1px solid var(--border-color)',
                     borderRadius: '6px',
@@ -898,6 +932,9 @@ export default function DocumentManager({
                     marginBottom: 12,
                   }}>
                     <strong>{t('Indexing error:')}</strong> {indexingError(selectedDoc.error_message)}
+                    {missingLanguages(selectedDoc.error_message) && (
+                      <AddReadingLanguage hint={missingLanguages(selectedDoc.error_message)} token={token} onAdded={() => handleReindex(selectedDoc.id)} />
+                    )}
                   </div>
                 )}
 
@@ -951,6 +988,10 @@ export default function DocumentManager({
                     </div>
                   </div>
                 </div>
+
+                {selectedDoc.status === 'indexed' && picture?.id === selectedDoc.id && (
+                  <PictureNote doc={picture} token={token} onOpenSettings={onOpenSettings} />
+                )}
 
                 {/* Text Preview Card */}
                 {selectedDoc.status === 'indexed' && (

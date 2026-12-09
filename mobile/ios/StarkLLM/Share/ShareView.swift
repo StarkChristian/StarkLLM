@@ -9,35 +9,39 @@ struct ShareView: View {
     var body: some View {
         NavigationStack {
             Form {
-                switch model.state {
-                case .starting:
-                    ProgressView().frame(maxWidth: .infinity)
-                case .locked:
-                    Text("lock_title")
-                    Button("unlock", systemImage: "lock.open") { Task { await model.start() } }
-                case .refused(let text):
-                    Text(verbatim: text)
-                case .choosing:
-                    Section {
-                        Label(L.fileName(model.fileName), systemImage: "doc").lineLimit(2)
-                        Label(model.pcName, systemImage: "desktopcomputer")
-                    }
-                    Section(quiet: "workspaces") {
-                        Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {
-                            ForEach(model.workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                Group {
+                    switch model.state {
+                    case .starting:
+                        ProgressView().frame(maxWidth: .infinity)
+                    case .locked:
+                        Text("lock_title")
+                        Button("unlock", systemImage: "lock.open") { Task { await model.start() } }
+                    case .refused(let text):
+                        Text(verbatim: text)
+                    case .choosing:
+                        Section {
+                            Label(L.fileName(model.fileName), systemImage: "doc").lineLimit(2)
+                            Label { Text(verbatim: model.pcName) } icon: { Brand.lucyIcon() }
                         }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
+                        Section(quiet: "workspaces") {
+                            Picker("workspaces", selection: Binding(get: { model.workspace?.id ?? 0 }, set: { model.workspaceID = $0 })) {
+                                ForEach(model.workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                            }
+                            .pickerStyle(.inline)
+                            .labelsHidden()
+                        }
+                    case .sending(let part):
+                        Text("uploading")
+                        ProgressView(value: part)
+                    case .sent(let text):
+                        Label(text, systemImage: "checkmark.circle")
+                    case .failed(let text):
+                        Label(text, systemImage: "exclamationmark.circle")
                     }
-                case .sending(let part):
-                    Text("uploading")
-                    ProgressView(value: part)
-                case .sent(let text):
-                    Label(text, systemImage: "checkmark.circle")
-                case .failed(let text):
-                    Label(text, systemImage: "exclamationmark.circle")
                 }
+                .themedRows()
             }
+            .themedScreen()
             .labelStyle(RowLabelStyle())
             .navigationTitle(Text(verbatim: "StarkLLM"))
             .navigationBarTitleDisplayMode(.inline)

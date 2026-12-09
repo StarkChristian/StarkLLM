@@ -57,7 +57,7 @@ class HomeScreenTest : ScreenTest() {
     }
 
     @Test
-    fun aLongSenderGivesWayAndALongAmountIsNeverCutAtTheLargestText() {
+    fun aLongSenderTakesTwoLinesAndALongAmountIsNeverCutAtTheLargestText() {
         val long = Demo.deadlines.mapIndexed { i, d ->
             if (i == 0) d.copy(sender = "Assicurazioni del Porto Società per Azioni – Ufficio Sinistri Nord", amount = "1.234.567,89 EUR") else d
         }
@@ -65,8 +65,10 @@ class HomeScreenTest : ScreenTest() {
         screenshot("home-long-sender-largest-text")
         assertDeadlineRowsKeepDateAndAmount()
         assertTrue(nodesWithText("1.234.567,89 EUR").isNotEmpty())
-        // the long sender ends with "…" instead
-        assertTrue(cutTexts().any { it.startsWith("deadline-who: Assicurazioni") })
+        // the long sender gets a second line before it gives way (it was cut after one line on the phone)
+        val who = compose.onAllNodesWithTag("deadline-who", useUnmergedTree = true).fetchSemanticsNodes().first()
+        val when0 = compose.onAllNodesWithTag("deadline-when", useUnmergedTree = true).fetchSemanticsNodes().first()
+        assertTrue("two lines for the sender", who.boundsInRoot.height > when0.boundsInRoot.height * 1.5f)
     }
 
     private val scamAndNote = Demo.home.copy(recent = listOf(

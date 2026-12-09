@@ -21,6 +21,15 @@ except Exception as _e:
     if getattr(_e, "code", "") == "restore_incomplete":
         raise
 
+# A search index that was being saved when the PC or the engine was stopped is found and built again before anything
+# opens it: opening it can end the engine (app/core/index_repair.py).
+try:
+    from app.core import index_repair as _index_repair
+    if not _backup_service.pending_restore():
+        _index_repair.repair_at_start(settings.CHROMA_PERSIST_DIRECTORY)
+except Exception as _e:
+    logger.error("The search index was not checked: %s", _e)
+
 # What deleted documents left in the files of the search index is removed here, while nothing has opened it yet
 # (importing app.api opens it).
 try:
@@ -30,6 +39,15 @@ try:
                                  protection_state=_protection_state.state())
 except Exception as _e:
     logger.error("The search index was not cleaned: %s", _e)
+
+# Folders of deleted collections that an engine left behind (it frees them while it runs, chroma_store.release_now) are
+# removed here too, also when the clean-up above is skipped; and ChromaDB may trim its log.
+try:
+    from app.core import chroma_store as _chroma_store
+    if not _backup_service.pending_restore():
+        _chroma_store.sweep_at_start(settings.CHROMA_PERSIST_DIRECTORY)
+except Exception as _e:
+    logger.error("The search index folders were not checked: %s", _e)
 
 from app.db.session import engine
 from app.api import api_router
@@ -75,7 +93,7 @@ CORS_HEADERS = {
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS, PATCH",
     "Access-Control-Allow-Headers": "Content-Type, Authorization, Accept, Origin, X-Requested-With",
     "Access-Control-Allow-Credentials": "true",
-    "Access-Control-Expose-Headers": "X-Chat-ID, X-KB-Used, X-KB-Sources, X-WS-Sources, X-Web-Sources, X-Web-Sources-Urls, X-Cloud-Provider, X-Chat-Renamed",
+    "Access-Control-Expose-Headers": "X-Chat-ID, X-KB-Used, X-KB-Sources, X-WS-Sources, X-Web-Sources, X-Web-Sources-Urls, X-Cloud-Provider, X-Chat-Renamed, X-Question-ID",
     "Access-Control-Max-Age": "600",
 }
 
@@ -144,7 +162,7 @@ async def cors_middleware(request: Request, call_next):
     if origin in ALLOWED_ORIGINS:
         response.headers["Access-Control-Allow-Origin"] = origin
         response.headers["Access-Control-Allow-Credentials"] = "true"
-        response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID, X-KB-Used, X-KB-Sources, X-WS-Sources, X-Web-Sources, X-Web-Sources-Urls, X-Cloud-Provider, X-Chat-Renamed"
+        response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID, X-KB-Used, X-KB-Sources, X-WS-Sources, X-Web-Sources, X-Web-Sources-Urls, X-Cloud-Provider, X-Chat-Renamed, X-Question-ID"
 
     return response
 
@@ -339,6 +357,16 @@ def on_startup():
     # what could not be deleted from the search index when it was deleted in the app
     import threading as _threads
     _threads.Thread(target=_settle_index_deletions, name="index-deletions", daemon=True).start()
+    try:  # after a repair in which text was missing: the documents are read again (as interrupted ones, below)
+        from app.core import index_repair
+        from app.db.session import SessionLocal
+        with SessionLocal() as _db:
+            index_repair.read_again(settings.CHROMA_PERSIST_DIRECTORY, _db)
+        if index_repair.state(settings.CHROMA_PERSIST_DIRECTORY):
+            _threads.Thread(target=index_repair.finish_in_background, args=(settings.CHROMA_PERSIST_DIRECTORY,),
+                            name="index-repair", daemon=True).start()
+    except Exception as e:
+        logger.error("What is left of the repair of the search index could not be started: %s", e)
     # documents whose indexing was cut off by closing the app are indexed again (N40)
     import threading as _threading
     from app.api.documents import resume_interrupted_indexing

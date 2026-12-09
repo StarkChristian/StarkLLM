@@ -132,11 +132,15 @@ def test_a_question_from_the_phone_with_a_missing_account_model_is_answered_by_t
     assert client.get("/api/v1/auth/me", headers=headers).json()["default_model"] == "gone:7b"
 
 
-def test_the_streamed_answer_begins_with_the_notice_in_the_language_of_the_app(env):
+def test_the_streamed_answer_begins_with_the_notice_in_the_language_of_the_question(env):
+    # 2.8: a notice inside an answer follows the language of the question when it is one of the app's languages
+    # (chat.notice_language), else the language of the app
     _, _, ask, seen = env
-    _, answer = ask(stream=True, model="also-gone:1b", language="de-DE")
+    _, answer = ask(stream=True, model="also-gone:1b", language="de-DE", message="Was ist die Hauptstadt von Italien?")
     assert seen[-1]["model"] == "qwen3.5:9b"
     assert answer == model_choice.notice("also-gone:1b", "qwen3.5:9b", "de") + "Rome."
+    _, answer = ask(stream=True, model="also-gone:1b", language="de-DE")  # an English question in the German app
+    assert answer == model_choice.notice("also-gone:1b", "qwen3.5:9b", "en") + "Rome."
 
 
 def test_an_installed_choice_and_an_online_provider_are_left_alone(env):

@@ -96,6 +96,18 @@ jobs:
           "web UI and API answer without Docker"
           Stop-Process -Id $p.Id -Force
 
+      - name: Search index frees deleted collections on Windows
+        # Windows does not delete open files: the release of the engine (app/core/chroma_store.py) has to close the index
+        # files of deleted workspaces before their folders can go. Shown on its own, with what it measured.
+        shell: pwsh
+        working-directory: backend
+        run: |
+          $py = "$env:RUNNER_TEMP\runtime\Scripts\python.exe"
+          & $py -m pip install --quiet pytest
+          & $py -c "import chromadb; print('chromadb', chromadb.__version__)"
+          & $py -m pytest -q -s -rs tests/test_index_space.py -p no:cacheprovider
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Backend tests on Windows
         shell: pwsh
         working-directory: backend

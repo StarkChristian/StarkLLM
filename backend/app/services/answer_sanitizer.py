@@ -107,6 +107,13 @@ _HEADING = re.compile(r"^[A-Z][A-Z &/,'()\-\u2014]{8,60}$", re.M)
 _HEADING_COMMON = {"web search"}   # also the name of a switch of the app
 
 
+# the label of a note StarkLLM puts into the prompt ("CURRENT INFORMATION (checked by StarkLLM):", api/chat.py and
+# services/current_info.py): too short for the echo check, never part of an answer (rc2 N1)
+_CHECK_LABEL = re.compile(r"^[\s>*#_\-]*[A-Z][A-Z &/-]{2,60}\s*\(checked by StarkLLM\)\s*:?[\s*_]*$")
+# ...and the last sentence of such a note, also too short for the echo check
+_CHECK_CLOSE = re.compile(r"^[\s>*_\-]*do not mention or quote this check[.!]?[\s*_]*$", re.I)
+
+
 def _heading_names(instructions: str) -> list:
     """The names of the prompt's parts, two words and more."""
     out = set()
@@ -302,6 +309,8 @@ class AnswerSanitizer:
             self.dropping = False
         if at_line_start and self._is_reasoning(body):
             self.dropping = True
+            return True
+        if _CHECK_LABEL.match(body) or _CHECK_CLOSE.match(body):
             return True
         if self._names_instructions(body):
             # before the answer: the model thinks about its instructions

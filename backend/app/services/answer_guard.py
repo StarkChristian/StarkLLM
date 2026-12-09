@@ -250,13 +250,14 @@ class AnswerStream:
     def feed(self, chunk: str) -> str:
         return self._pass(self.sanitizer.feed(chunk))
 
-    def finish(self) -> str:
+    def finish(self, note: bool = True) -> str:
+        """note=False: no note when nothing is left (the caller asks the model once more first, api/chat.py)"""
         out = self._pass(self.sanitizer.finish())
         if self.guard:
             rest = self.guard.finish()
             self.shown += rest
             out += rest
-        if not self.shown.strip():
+        if note and not self.shown.strip():
             note = no_answer_message(self.code, self.source)
             logger.warning("answer guard: no answer left (%s); the note is shown instead",
                            "a raw copy of a passage" if getattr(self.sanitizer, "copied", False) else "empty")

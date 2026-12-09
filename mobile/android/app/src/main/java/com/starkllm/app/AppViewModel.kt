@@ -35,6 +35,8 @@ import com.starkllm.app.data.Workspace
 import com.starkllm.app.data.openDeadlines
 import com.starkllm.app.data.route
 import com.starkllm.app.reminders.Reminders
+import com.starkllm.app.ui.DEFAULT_THEME
+import com.starkllm.app.ui.Words
 import com.starkllm.app.widget.DeadlinesWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -52,7 +54,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
-import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 
@@ -67,6 +68,8 @@ sealed interface Screen {
     data object ThisPc : Screen
     data object Settings : Screen
     data object Guide : Screen
+    data object Documents : Screen
+    data object Privacy : Screen
 }
 
 /**
@@ -135,8 +138,8 @@ data class UiState(
     val draftFor: Long? = null,
     val appLock: Boolean = false,
     val reminders: Boolean = false,
-    /** the look (ui/Themes.kt), as on the PC; "system" follows the phone's dark or light mode */
-    val theme: String = "system",
+    /** the look (ui/Themes.kt), as on the PC; Doodle Night unless chosen; "system" follows the phone's dark or light mode */
+    val theme: String = DEFAULT_THEME,
     /** the calendar of the dates the app writes */
     val calendar: CalendarChoice = CalendarChoice.AUTO,
     val introSeen: Boolean = true,
@@ -158,7 +161,7 @@ private const val RETRY_MS = 30_000L
 
 /** why a question for a PC that cannot be reached was not kept */
 internal fun notKept(added: QuestionQueue.Added, locale: Locale = Locale.getDefault()): Notice =
-    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = NumberFormat.getIntegerInstance(locale).format(QuestionQueue.MAX))
+    if (added == QuestionQueue.Added.FULL) Notice(null, text = R.string.queue_full, arg = Words.number(QuestionQueue.MAX.toLong(), locale))
     else Notice(null, text = R.string.queue_not_kept)
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -406,8 +409,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(screen = screen, notice = null) }
         when (screen) {
             Screen.Deadlines -> loadDeadlines()
-            Screen.ThisPc -> refreshPc()
-            Screen.Workspaces, Screen.Home -> if (_state.value.workspaces == null) refreshAll()
+            Screen.ThisPc, Screen.Privacy -> refreshPc()
+            Screen.Workspaces, Screen.Home, Screen.Documents -> if (_state.value.workspaces == null) refreshAll()
             else -> Unit
         }
     }
@@ -930,7 +933,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             is Screen.Chats -> _state.update { it.copy(screen = Screen.Workspaces) }
-            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide -> _state.update { it.copy(screen = Screen.Home) }
+            Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide, Screen.Documents, Screen.Privacy ->
+                _state.update { it.copy(screen = Screen.Home) }
             Screen.Pair -> when {
                 s.scanned != null -> cancelPairing()
                 s.link != null -> _state.update { it.copy(screen = Screen.Home) }

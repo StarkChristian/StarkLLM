@@ -70,7 +70,7 @@ await scenario(out, async (start) => {
   // attempts to connect: each must be refused
   const tries = {
     'web search': await s.ask(ws, 'Was schreibt das Internet heute über Strompreise?', { use_web_search: true }).then((r) => `answered without it: ${r.text.slice(0, 60).replace(/\s+/g, ' ')}`, (e) => e.message.slice(0, 120)),
-    'OCR language': await s.call('POST', '/api/v1/ocr/languages/spa/install', { expect: true }).then((r) => `HTTP ${r.status}`),
+    'OCR language': await s.call('POST', '/api/v1/ocr/languages/por/install', { expect: true }).then((r) => `HTTP ${r.status}`),
     'model download': await s.call('POST', '/api/v1/chat/models/pull', { expect: true, json: { model_name: 'all-minilm' }, seconds: 60 }).then((r) => `HTTP ${r.status} ${r.body.slice(0, 120).replace(/\s+/g, ' ')}`),
     'web page': await s.call('POST', `/api/v1/documents/${ws}/ingest-url`, { expect: true, json: { url: 'https://example.com/' } }).then((r) => `HTTP ${r.status}`),
     'prices widget': await s.call('GET', '/api/v1/dashboard/market-prices', { expect: true }).then((r) => `HTTP ${r.status}`),
@@ -97,7 +97,7 @@ await scenario(out, async (start) => {
   must(!on.offline, 'could not go online again');
   const cap2 = capture(path.join(lists, 'online.txt'));
   await sleep(3000);
-  const ocr = await s.call('POST', '/api/v1/ocr/languages/spa/install', { expect: true });
+  const ocr = await s.call('POST', '/api/v1/ocr/languages/por/install', { expect: true });
   must(ocr.status === 200, `OCR language online: HTTP ${ocr.status} ${ocr.body.slice(0, 200)}`);
   await cap2.stop();
   const online = cap2.lines();

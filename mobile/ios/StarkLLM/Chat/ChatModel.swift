@@ -30,6 +30,8 @@ final class ChatModel {
     }
 
     var isAnswering: Bool { pc.answering === self }
+    /// the stream has ended and the saved answer (title, sources) is being read from the PC
+    private(set) var settling = false
 
     /// an answer of this chat comes in, over the connection or because the PC goes on writing it
     var isWriting: Bool { isAnswering || lines.last?.streaming == true }
@@ -222,8 +224,9 @@ final class ChatModel {
         let result = await work.result
         let stopped = stopping || work.isCancelled
         self.work = nil
+        settling = true
         pc.answering = nil
-        defer { stopping = false }
+        defer { stopping = false; settling = false }
         switch result {
         case .success:
             // the source line and the quotation check are saved with the answer once it is complete

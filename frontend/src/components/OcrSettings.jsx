@@ -6,20 +6,7 @@ import { useToast } from './Toast';
 import { t } from '../i18n';
 import { UI_LOCALE, list } from '../utils/locale';
 import { ocrLanguageName, ocrFailure, ocrFailureDetail } from '../utils/ocrLanguages';
-
-function failureText(kind, detail) {
-  switch (kind) {
-    case 'admin': return t('Only the administrator of this StarkLLM can add languages.');
-    case 'offline': return t('Fully offline mode is on, so no language can be downloaded now. You can turn it off in Settings > Privacy & network.');
-    case 'no_ocr': return t('Text recognition is not available on this installation. Pictures are described by the image model instead.');
-    case 'not_installed': return t('A chosen language is not installed yet. Download it first.');
-    case 'download': return detail
-      ? t('The language could not be downloaded ({error}). Check the internet connection and try again.', { error: detail })
-      : t('The language could not be downloaded. Check the internet connection and try again.');
-    case 'unreachable': return t('Cannot reach StarkLLM backend. Make sure the server is running.');
-    default: return detail ? t('That did not work: {message}', { message: detail }) : t('That did not work. Please try again.');
-  }
-}
+import { failureText } from '../utils/ocrFailureText';
 
 // The languages photos and scans are read in (Tesseract, on this PC). English and German come with the program; any
 // other language is a download of a few MB, only when asked here. Changing languages is for the administrator.

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, Moon, Sun, Archive, FileText, Info, Terminal, BrainCircuit, Server, Play, Loader, Key, Globe, Keyboard, ShieldCheck, Lock, ScanText, Smartphone, FolderOpen, Plug, Mail } from 'lucide-react';
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
@@ -13,7 +13,8 @@ import ProtectionSettings from './ProtectionSettings';
 import EncryptedBackupSettings from './EncryptedBackupSettings';
 import AutomaticBackupSettings from './AutomaticBackupSettings';
 import { keyName } from '../utils/shortcuts';
-import { AVAILABLE_THEMES, applyTheme, themeText } from '../utils/themes';
+import { AVAILABLE_THEMES, applyTheme, getCurrentTheme, themeText } from '../utils/themes';
+import { schemeOf } from '../utils/themeIds';
 import { UPLOAD_EXTENSIONS } from '../utils/uploadTypes';
 import OtherAppsPanel from './OtherAppsPanel';
 import PrivacyPanel from './PrivacyPanel';
@@ -29,6 +30,8 @@ import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
 import { cloudHostFor } from '../utils/cloud';
 import { shownSection } from '../utils/settingsNav';
+import { SettingsOverview, GroupNav } from './SettingsNav';
+import { groupSections, groupOf } from '../utils/settingsGroups';
 import { installedChoice } from '../utils/modelChoice';
 import { isolate } from '../utils/bidi';
 
@@ -40,27 +43,27 @@ const CALENDAR_NAMES = {
 };
 
 const SECTIONS = [
-  { id: 'account',  label: t('Account'),       icon: User },
-  { id: 'instructions', label: t('Custom Instructions'), icon: FileText },
-  { id: 'workspace-prompt', label: t('Instructions for this workspace'), icon: BrainCircuit },
-  { id: 'model',    label: t('Model Settings'),icon: Cpu },
-  { id: 'rag',      label: t('Document search'), icon: Database },
-  { id: 'kb',       label: t('Knowledge Base'), icon: Shield },
-  { id: 'watch',    label: t('Letters from a folder'), icon: FolderOpen },
-  { id: 'connections', label: t('Connections'), icon: Plug },
-  { id: 'mcp',      label: t('Local Tools'),   icon: Terminal },
-  { id: 'dev-api',  label: t('Other apps'), icon: Server },
-  { id: 'privacy',  label: t('Privacy & network'), icon: ShieldCheck },
-  { id: 'phone',    label: t('Phone'),          icon: Smartphone },
-  { id: 'ui',       label: t('Appearance'),    icon: Palette },
-  { id: 'language', label: t('Language & Locale'), icon: Globe },
-  { id: 'ocr',      label: t('Reading photos and scans'), icon: ScanText },
-  { id: 'letters',  label: t('Your details for letters'), icon: Mail },
-  { id: 'mail',     label: t('Letters from e-mail'), icon: Mail },
-  { id: 'shortcuts', label: t('Keyboard Shortcuts'), icon: Keyboard },
-  { id: 'protection', label: t('Protection'), icon: Lock },
-  { id: 'system',   label: t('Backup & Restore'), icon: Archive },
-  { id: 'about',    label: t('About StarkLLM'),icon: Info },
+  { id: 'account',  label: t('Account') },
+  { id: 'instructions', label: t('Custom Instructions') },
+  { id: 'workspace-prompt', label: t('Instructions for this workspace') },
+  { id: 'model',    label: t('Model Settings') },
+  { id: 'rag',      label: t('Document search') },
+  { id: 'kb',       label: t('Knowledge Base') },
+  { id: 'watch',    label: t('Letters from a folder') },
+  { id: 'connections', label: t('Connections') },
+  { id: 'mcp',      label: t('Local Tools') },
+  { id: 'dev-api',  label: t('Other apps') },
+  { id: 'privacy',  label: t('Privacy & network') },
+  { id: 'phone',    label: t('Phone') },
+  { id: 'ui',       label: t('Appearance') },
+  { id: 'language', label: t('Language & Locale') },
+  { id: 'ocr',      label: t('Reading photos and scans') },
+  { id: 'letters',  label: t('Your details for letters') },
+  { id: 'mail',     label: t('Letters from e-mail') },
+  { id: 'shortcuts', label: t('Keyboard Shortcuts') },
+  { id: 'protection', label: t('Protection') },
+  { id: 'system',   label: t('Backup & Restore') },
+  { id: 'about',    label: t('About StarkLLM') },
 ];
 
 function Toggle({ checked, onChange, label, hint }) {
@@ -89,7 +92,7 @@ const isEmbeddingModel = (m) => /embed/i.test(m);
 
 const FONT_SIZES = [['small', t('Small')], ['medium', t('Medium')], ['large', t('Large')]];
 
-export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section, onShown }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
   const [exampleKey, setExampleKey] = useState(false);
@@ -360,7 +363,7 @@ print(response.choices[0].message.content)`;
 
   // UI
   const [fontSize, setFontSize] = useState(localStorage.getItem('ui_font_size') || 'medium');
-  const [theme, setTheme] = useState(() => localStorage.getItem('ui_theme') || 'dark');
+  const [theme, setTheme] = useState(() => getCurrentTheme());
   const [uiSaved, setUiSaved] = useState(false);
   const lucyOn = useLucyVisible();
 
@@ -399,6 +402,7 @@ print(response.choices[0].message.content)`;
   // Apply saved theme on mount
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-scheme', schemeOf(theme));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleThemeChange = (newTheme) => {
@@ -411,18 +415,75 @@ print(response.choices[0].message.content)`;
   // the phone link exists only in the desktop app
   const sections = SECTIONS.filter((s) => !(isLocal && s.id === 'account') && !(s.id === 'phone' && !hasPhoneLink()) && !(s.id === 'connections' && !hasConnections()));
   // another page can open a settings page once (the reply letter of the inbox opens "Your details for letters")
+  const openedFromElsewhere = useRef(Boolean(section));
   const [activeSection, setActiveSection] = useState(() => {
     try {
       const wanted = sessionStorage.getItem('starkllm_settings_section');
       sessionStorage.removeItem('starkllm_settings_section');
-      if (!section && wanted) return wanted;
+      if (!section && wanted) { openedFromElsewhere.current = true; return wanted; }
     } catch (_) { /* private mode */ }
-    return section || sections[0].id;
+    // the overview is shown first; behind it, the first page of the first group
+    return section || groupSections(sections)[0].sections[0].id;
   });
   // a page opened directly from elsewhere (section) is shown and marked like a clicked one
   useEffect(() => { if (section) setActiveSection(section); }, [section]);
   // the page shown and the tab marked are one value (N49)
   const shown = shownSection(sections.map((s) => s.id), activeSection);
+
+  // The pages in groups (utils/settingsGroups.js). Settings opens on an overview of the groups as cards; a card opens
+  // its group with a short list. A page asked for from elsewhere (section, or the one-time page of sessionStorage)
+  // opens directly inside its group.
+  const groups = groupSections(sections);
+  const shownGroup = groupOf(groups, shown);
+  const [overview, setOverview] = useState(() => !openedFromElsewhere.current);
+  const [cameFrom, setCameFrom] = useState(null);
+  const focusRow = useRef(false);
+  // opening a group from the overview adds a step to the history, so the back key (Alt+Left, the mouse back button)
+  // returns to the overview; the step is taken back when the group is left another way
+  const pushed = useRef(false);
+  const groupNow = useRef(shownGroup.id);
+  groupNow.current = shownGroup.id;
+  useEffect(() => { if (section) setOverview(false); }, [section]);
+  // the page on screen (null: the overview), for the help of the top bar's "?" and F1
+  useEffect(() => { if (onShown) onShown(overview ? null : shown); }, [overview, shown, onShown]);
+  useEffect(() => {
+    if (!overview && focusRow.current) { focusRow.current = false; document.getElementById(`sg-row-${shown}`)?.focus(); }
+  }, [overview, shown]);
+  useEffect(() => {
+    const onPop = () => {
+      if (!pushed.current) return;
+      pushed.current = false;
+      setCameFrom(groupNow.current);
+      setOverview(true);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      if (pushed.current) { pushed.current = false; try { window.history.back(); } catch (_) { /* no history */ } }
+    };
+  }, []);
+  const openSection = (id) => {
+    if (overview) {
+      focusRow.current = true;
+      try { window.history.pushState({ starkllmSettings: 'group' }, ''); pushed.current = true; } catch (_) { /* no history */ }
+    }
+    setActiveSection(id);
+    setOverview(false);
+  };
+  const openGroup = (gid) => { const g = groups.find((x) => x.id === gid); if (g) openSection(g.sections[0].id); };
+  const backToOverview = () => {
+    if (pushed.current) { window.history.back(); return; } // popstate shows the overview
+    setCameFrom(shownGroup.id);
+    setOverview(true);
+  };
+  // Esc in a group returns to the overview, unless a field, a menu or a dialog uses it
+  const onPageKey = (e) => {
+    if (e.key !== 'Escape' || overview || e.defaultPrevented) return;
+    const el = e.target;
+    if (el.closest && el.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]')) return;
+    e.preventDefault();
+    backToOverview();
+  };
 
   const getHeaders = (extra = {}) => ({
     Authorization: `Bearer ${token}`,
@@ -489,33 +550,21 @@ print(response.choices[0].message.content)`;
     document.documentElement.style.fontSize =
       fontSize === 'small' ? '14px' : fontSize === 'large' ? '18px' : '16px';
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-scheme', schemeOf(theme));
     setUiSaved(true);
     setTimeout(() => setUiSaved(false), 2000);
   };
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} onKeyDown={onPageKey}>
       <div className={styles.pageHeader}>
         <h1 className={styles.pageTitle}>{t('Settings')}</h1>
         <p className={styles.pageSubtitle}>{t('Manage your account and application preferences.')}</p>
       </div>
 
-      <div className={styles.layout}>
-        {/* ── Sidebar nav ── */}
-        <nav className={styles.sideNav}>
-          {sections.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              className={`${styles.sideNavItem} ${shown === id ? styles.sideNavActive : ''}`}
-              aria-current={shown === id ? 'page' : undefined}
-              onClick={() => setActiveSection(id)}
-            >
-              <Icon size={15} />
-              <span className={styles.sideNavLabel}>{label}</span>
-              <ChevronRight size={13} className={styles.sideNavChevron} />
-            </button>
-          ))}
-        </nav>
+      {overview && <SettingsOverview groups={groups} onOpenGroup={openGroup} onOpen={openSection} focusGroup={cameFrom} />}
+      <div className={styles.layout} style={overview ? { display: 'none' } : undefined}>
+        <GroupNav group={shownGroup} shown={shown} onOpen={openSection} onBack={backToOverview} />
 
         {/* ── Content panels ── */}
         <div className={styles.content}>
@@ -1107,7 +1156,7 @@ print(response.choices[0].message.content)`;
 
               <div className={styles.formGroup}>
                 <label className={styles.label}>{t('Configured Servers (Local Only)')}</label>
-                <div style={{ background: 'rgba(0,0,0,0.3)', padding: '0.8rem 1rem', borderRadius: '6px', border: '1px solid #333', fontSize: '0.88rem' }}>
+                <div className={styles.serverBox}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <strong>{t('StarkLLM Builtin (In-Process)')}</strong>
                     <span className="badge badge-success" style={{ fontSize: '0.75rem' }}>{t('CONNECTED (READ-ONLY)')}</span>
@@ -1336,6 +1385,7 @@ print(response.choices[0].message.content)`;
                   shortcuts: [
                     { keys: [keyName('Ctrl'), 'K'], desc: t('Open Global Search / Command Palette') },
                     { keys: ['Esc'], desc: t('Close modal, dialog, or dropdown') },
+                    { keys: ['F1'], desc: t('Help centre') },
                   ]
                 },
                 {

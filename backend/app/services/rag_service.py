@@ -14,6 +14,7 @@ from html .parser import HTMLParser
 from app .core import index_deletions
 from app .core .chroma_store import open_chroma 
 from app .core import chroma_clean
+from app .core import chroma_store
 from app .core .config import settings 
 from app .core .protection import ProtectionLocked ,protection
 from app .services import file_kind
@@ -24,6 +25,7 @@ from app .services import readable_text
 from app .services .vision_service import vision_service 
 from app.services.recordings import RECORDING_EXTENSIONS, stamp
 from app .services .ocr_service import ocr_service ,PICTURE_EXTENSIONS 
+from app .services import garbled_ocr 
 from app .services import untrusted 
 from app .services import named_files 
 from app .services import exact_codes 
@@ -41,6 +43,7 @@ except ImportError :
     Ranker ,RerankRequest =None ,None 
 
 WRITE_BATCH =5000 # passages per write
+COPY_BATCH =1000 # passages copied at once when a collection is rebuilt without its deleted passages
 MOVE_BATCH =200 # passages embedded at once when a collection moves to another embedding model
 NEW_MODEL ,OLD_MODEL ="__newmodel","__oldmodel"
 
@@ -136,23 +139,6 @@ OTHER_STOP_WORDS ={
 "een","het","de","en","of","maar","niet","is","zijn","was","hebben","dat","wie","wat","wanneer","hoe","waarom","waar","mijn","ik","je",
 }
 
-# Asked of the vision model for a scanned page OCR could not read (forms, certificates, handwriting).
-SCANNED_FORM_PROMPT = (
-    "This is a scanned page from a PDF document. "
-    "It may be a filled form, certificate, or template. "
-    "Please extract the content carefully, paying special attention "
-    "to the difference between the original template text (e.g., "
-    "placeholders, labels) and the actual filled-in values. "
-    "Identify and structure key information: "
-    "1. Clearly separate the template structure from the filled content. "
-    "2. Prioritize extracting the filled-in values (e.g., names, dates, "
-    "addresses, company names, signatures). "
-    "3. If fields use different font sizes, handwriting, or colors, "
-    "pay special attention to those areas as they are usually the filled values. "
-    "4. Provide a structured summary focusing on what was actually entered "
-    "into the document, followed by a detailed transcription."
-)
-
 
 def _cosine (a ,b )->Optional [float ]:
     try :
@@ -162,6 +148,9 @@ def _cosine (a ,b )->Optional [float ]:
         return dot /(na *nb )if na and nb else None 
     except (TypeError ,ValueError ):
         return None 
+
+
+MODEL_PASSAGE_CHARS =1500
 
 
 def ocr_languages_used ()->str :
@@ -244,6 +233,10 @@ def _file_of (cand :Dict )->str :
 
 
 class RAGService :
+    # held while a rebuilt collection takes the name of the old one (compact_collection): a collection opened by name in
+    # that moment would be made anew, empty
+    _names_lock =threading .Lock ()
+
     def __init__ (self ):
         self .chroma_client =open_chroma (settings .CHROMA_PERSIST_DIRECTORY )
         self .embedding_model =settings .DEFAULT_EMBEDDING_MODEL
@@ -277,7 +270,12 @@ class RAGService :
         from app .services .household import storage_owner
         user_id =storage_owner (workspace_id ,user_id )
         name =f"user_{user_id }_workspace_{workspace_id }"
-        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+        return self ._open_or_create (name )
+
+    def _open_or_create (self ,name :str ):
+        client =self ._usable (name )
+        with self ._names_lock :
+            return protect_collection (client .get_or_create_collection (name =name ))
 
     def _usable (self ,name :str ):
         """The index client; a collection that is noted for deletion is deleted before its name is used again."""
@@ -290,7 +288,7 @@ class RAGService :
 
     def get_or_create_kb_collection (self ,user_id :int ):
         name =self .get_kb_collection_name (user_id )
-        return protect_collection (self ._usable (name ).get_or_create_collection (name =name ))
+        return self ._open_or_create (name )
 
     def get_document_preview(self, collection, filepath: str) -> str:
         """Fetches the first few chunks of a document to serve as a preview."""
@@ -347,6 +345,7 @@ class RAGService :
         metadatas :List [Dict ]=[]
         ids :List [str ]=[]
         unreadable_pages :List [int ]=[]# of a PDF: signs instead of letters (readable_text.py)
+        unread_picture =None # the reason of the first scanned page nobody could read (garbled_ocr.UnreadPicture)
 
         try :
         # ---------------------------------------------------------------- PDF
@@ -390,14 +389,15 @@ class RAGService :
                     else:
                         # a scan: OCR, or the vision model when OCR finds no readable text
                         try:
-                            scanned = ocr_service.text_of_scanned_pdf_page(
-                                page, page_num, vision_prompt=SCANNED_FORM_PROMPT
-                            )
+                            scanned = ocr_service.text_of_scanned_pdf_page(page, page_num)
                         except Exception as ocr_err:
                             logger.error(
                                 f"RAG: OCR/Vision fallback failed for page {page_num}: {ocr_err}"
                             )
                             scanned = None
+                            if isinstance (ocr_err ,garbled_ocr .UnreadPicture ):
+                                unreadable_pages .append (page_num +1 )
+                                unread_picture =unread_picture or ocr_err
                         if scanned and not readable_text .unreadable (scanned .text ):
                             pdf_chunks_created += self._add_picture_text(
                                 chunks, metadatas, ids, scanned, file_path,
@@ -410,6 +410,8 @@ class RAGService :
                 logger.info(
                     f"RAG: PDF processing complete — {pdf_chunks_created} chunk(s) created"
                 )
+                if unread_picture and not chunks :
+                    raise unread_picture # with the language that would read it (shown with a download button)
                 if unreadable_pages and not chunks :
                     raise readable_text .UnreadableText ()
                 read_pages ={m .get ("page")for m in metadatas }
@@ -427,7 +429,7 @@ class RAGService :
                         chunks, metadatas, ids, picture, file_path,
                         f"{prefix}_{basename}" + (f"_p{picture.page}" if several else ""), place,
                         page=picture.page if several else None, vision_type="image_description",
-                        vision_locator=place,
+                        vision_locator=f"{place} (Vision)",
                     )
 
             # ---------------------------------------------------------------- Plain text / Markdown
@@ -671,6 +673,12 @@ class RAGService :
             raise ValueError (f"No text content could be extracted from '{basename }'")
         return chunks ,metadatas ,ids 
 
+    def model_parts (self ,text :str )->List [str ]:
+        """What a vision model wrote about a page, as passages: a description stays whole, a transcribed page is cut."""
+        if len (text )<=MODEL_PASSAGE_CHARS :
+            return [text ]
+        return [p .strip ()for p in self ._semantic_chunk_text (text )if p .strip ()]or [text ]
+
     def _add_picture_text (
     self ,chunks ,metadatas ,ids ,picture ,file_path :str ,id_base :str ,place :str ,
     page :Optional [int ]=None ,vision_type :str ="image_description",vision_locator :str =None ,
@@ -679,11 +687,26 @@ class RAGService :
         base ={"source":file_path }
         if page is not None :
             base ["page"]=page
+        if picture .script :
+            base ["picture_script"]=picture .script
+        # 2.8.1: an account number the reader got wrong (mod 97 or length): recorded with the passages, so the checks
+        # of an answer know it (document_checks.findings, "unreadable_account"). Never stops the import.
+        try :
+            from app .services .document_checks import unreadable_ibans
+            unreadable =unreadable_ibans (picture .text or "")
+        except Exception as e :
+            logger .warning (f"RAG: account numbers of a scan not checked: {e }")
+            unreadable =[]
+        if unreadable :
+            base ["unreadable_accounts"]=" | ".join (unreadable )
         if picture .method =="vision":
-            chunks .append (picture .text )
-            metadatas .append ({**base ,"type":vision_type ,"locator":vision_locator or place ,"chunk":1 })
-            ids .append (f"{id_base }_vision")
-            return 1
+            # the type marks what a model wrote about a picture (picture_text.py): no facts are read from it
+            parts =self .model_parts (picture .text )
+            for idx ,part in enumerate (parts ):
+                chunks .append (part )
+                metadatas .append ({**base ,"type":vision_type ,"locator":vision_locator or place ,"chunk":idx +1 })
+                ids .append (f"{id_base }_vision"+(f"_{idx }"if len (parts )>1 else ""))
+            return len (parts )
         added =0
         for idx ,chunk in enumerate (self ._semantic_chunk_text (picture .text )):
             if chunk .strip ():
@@ -834,6 +857,67 @@ class RAGService :
                         logger .error (f"RAG: could not check the search index for an exchange that was cut off: {e }")
                     self ._moves_checked =client
         return client
+
+    def compact_collection (self ,name :str )->bool :
+        """Rebuild a collection whose search index is mostly deleted passages (chroma_store measures that while the
+        engine is released): ChromaDB never gives the place of a deleted passage to a new one, so the index files only
+        grow. The passages are copied as they are stored (vectors and sealed text; nothing is embedded again) into a new
+        collection, which takes the place of the old one the way a move to another embedding model does: the old one is
+        deleted only when the new one is complete and has its name (_finish_moves completes an exchange that was cut
+        off). Objects that still hold the old collection use the new one (chroma_store.current). Writes wait meanwhile;
+        searches go on. Returns whether it was rebuilt."""
+        if not re .fullmatch (r"user_\d+_(workspace_\d+|knowledge_base)",name ):
+            return False
+        # never while protection is turned on or off (it moves the collections); that run holds this lock throughout
+        from app .services import protection_migration
+        if not protection_migration ._RUN_LOCK .acquire (blocking =False ):
+            return False
+        try :
+            migration =(protection .state ()or {}).get ("migration")or {}
+            if protection .vector_mode ()=="secure"or migration .get ("state")=="running"or migration .get ("vector_swaps"):
+                return False
+            done =self ._compact (name )
+        finally :
+            protection_migration ._RUN_LOCK .release ()
+        if done and protection .enabled :
+            # the new index files can hold uncleared memory with readable text (see chroma_store)
+            chroma_store .scrub_soon (settings .CHROMA_PERSIST_DIRECTORY )
+        return done
+
+    def _compact (self ,name :str )->bool :
+        client =self .chroma_client
+        with self ._index_lock ,chroma_store .WRITE_LOCK :
+            try :
+                old =client .get_collection (name )
+            except Exception :
+                return False
+            try :
+                client .delete_collection (name +NEW_MODEL )# of an attempt that was cut off
+            except Exception :
+                pass
+            new =client .create_collection (name =name +NEW_MODEL ,metadata =old .metadata )
+            try :
+                ids =old .get (include =[])["ids"]
+                for i in range (0 ,len (ids ),COPY_BATCH ):
+                    got =old .get (ids =ids [i :i +COPY_BATCH ],include =["embeddings","documents","metadatas"])
+                    if len (got ["ids"]):
+                        new .add (ids =got ["ids"],embeddings =got ["embeddings"],documents =got ["documents"],
+                        metadatas =got ["metadatas"])
+                if new .count ()!=old .count ():
+                    raise RuntimeError (f"The rebuilt search index of '{name }' is incomplete; the old one stays.")
+            except Exception :
+                try :
+                    client .delete_collection (name +NEW_MODEL )
+                except Exception as e :
+                    logger .warning (f"RAG: could not remove the unfinished '{name +NEW_MODEL }': {e }")
+                raise
+            with self ._names_lock :
+                old .modify (name =name +OLD_MODEL )
+                new .modify (name =name )
+            chroma_store .replaced (old ,new )
+            chroma_clean .note_deleted (settings .CHROMA_PERSIST_DIRECTORY )
+            client .delete_collection (name +OLD_MODEL )
+        return True
 
             # ------------------------------------------------------------------
             # Public indexing methods
@@ -1941,3 +2025,4 @@ class RAGService :
 
 
 rag_service =RAGService ()
+chroma_store .set_compactor (rag_service .compact_collection )

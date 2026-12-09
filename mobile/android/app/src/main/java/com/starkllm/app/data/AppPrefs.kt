@@ -1,6 +1,7 @@
 package com.starkllm.app.data
 
 import android.content.Context
+import com.starkllm.app.ui.DEFAULT_THEME
 import kotlinx.serialization.builtins.ListSerializer
 
 /**
@@ -15,9 +16,18 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean("appLock", false)
         set(v) { prefs.edit().putBoolean("appLock", v).apply() }
 
+    /**
+     * The chosen theme (ui/Themes.kt). Only a pick in the settings writes it, so nothing saved means nobody chose: that
+     * gives DEFAULT_THEME, Doodle Night (2.8.1; up to 2.8.0 it was "system"). A saved "system" was picked and stays.
+     */
     var theme: String
-        get() = prefs.getString("theme", "system") ?: "system"
+        get() = (prefs.getString("theme", null) ?: DEFAULT_THEME).let { if (it == "glass") "midnight" else it }
         set(v) { prefs.edit().putString("theme", v).apply() }
+
+    /** the app's own language below Android 13 (a language tag, "" = the phone's); from 13 on Android keeps it (AppLanguage) */
+    var language: String
+        get() = prefs.getString("language", "") ?: ""
+        set(v) { prefs.edit().putString("language", v).apply() }
 
     /** the calendar of the dates the app writes */
     var calendar: CalendarChoice

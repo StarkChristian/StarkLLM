@@ -1,0 +1,43 @@
+---
+title: Chat
+summary: Faccia domande sulle Sue lettere e sui Suoi documenti, usi le opzioni sopra la casella dei messaggi e ponga domande a margine.
+keywords: chat, chiedere, domanda, risposta, messaggio, inviare, voce, microfono, immagine, fonti, esportare, riassumere, confrontare modelli, ricerca web, domanda a margine, ricordare
+---
+
+Faccia domande a StarkLLM sui Suoi documenti con parole Sue. Ogni chat appartiene a un'area di lavoro e ne usa i documenti.
+
+## Fare una domanda {#ask}
+
+1. Clicchi su **Chat** nella barra laterale. Una nuova chat mostra suggerimenti come **Cosa mi chiede questa lettera?**. Ne clicchi uno oppure scriva la Sua domanda.
+2. Scriva nella casella **Scriva a StarkLLM o trascini qui un file...** e prema `Enter` per inviare. `Shift+Enter` va a capo.
+3. Per parlare invece di scrivere, prema il microfono (**Registra messaggio vocale**), parli e poi prema **Ferma**. Le Sue parole vengono trascritte nella casella su questo PC.
+4. Mentre una risposta viene scritta, prema **Interrompi generazione** per fermarla.
+
+Sotto una risposta, **Documenti** o **Base di conoscenza** indica i file usati. Ci clicchi sopra per vedere i passaggi e aprire la pagina. Con i pulsanti sotto un messaggio può usare **Copia negli appunti**, **Modifica messaggio**, **Rigenera risposta**, **Ricorda questo**, **Riproduci audio** o **Salva questa risposta come Word o PDF**.
+
+Sopra la conversazione trova **Domande a margine**, **Riassumi questa chat** ed **Esporta chat**. Per rinominare, fissare, spostare o eliminare una chat, ci passi sopra con il puntatore nella barra laterale.
+
+## Opzioni per la Sua domanda {#options}
+
+Il pulsante **+** accanto alla casella dei messaggi offre **Aggiungi un file**, **Aggiungi un’immagine** e **Aggiungi un modello di prompt**. Può anche trascinare file sulla finestra o incollare uno screenshot nella casella. Un'immagine viene passata a un modello visivo su questo PC.
+
+I pulsanti sopra la casella dei messaggi attivano e disattivano fonti aggiuntive:
+
+- **Base di conoscenza**: cerca anche nelle cartelle della Sua base di conoscenza. Quando è attiva, un secondo pulsante mostra in quali cartelle si cerca e Le permette di sceglierle. Veda [Aree di lavoro](help:workspaces#folders).
+- **Ricerca web**: la Sua domanda viene inviata a DuckDuckGo (oppure, se non risponde, a Startpage, Mojeek o Wikipedia). La ricerca web e le attività web sono disattivate mentre l'interruttore della privacy è su **Offline** o **Riservato**. Veda [Interruttore della privacy](help:privacy#levels).
+- **Attività web** e **Terminale**: nell'app desktop su Windows, StarkLLM lavora sui siti web nel proprio browser oppure in una cartella di progetto scelta da Lei. Le chiede conferma prima di acquistare, prenotare o inviare qualcosa, e prima di ogni comando o modifica a un file. Veda [Attività web](help:web-tasks#start).
+- **Confronta modelli**: fa la stessa domanda a un secondo modello su questo PC. Poi sceglie **Tieni la prima risposta** o **Tieni la seconda risposta**.
+
+Se nelle Impostazioni è scelto un fornitore cloud, un avviso indica quale servizio riceve la Sua domanda.
+
+## Domande a margine {#side-question}
+
+Una domanda a margine Le permette di chiedere qualcosa su un passaggio senza modificare la chat.
+
+1. Selezioni del testo in una risposta o in un documento aperto.
+2. Prema **Chiedi su questo**, che compare sotto la selezione. Può anche premere il pulsante **Domande a margine** sopra la chat.
+3. Scriva una breve domanda e prema `Enter`.
+
+La risposta viene data su questo PC in base al testo selezionato e alla chat sullo schermo; i Suoi documenti non vengono cercati di nuovo. Le domande a margine vengono conservate con la chat e StarkLLM ne viene a conoscenza con il Suo prossimo messaggio. Prema `Esc` per chiudere il pannello.
+
+> **Nota:** Le risposte sono generate dall'IA e possono contenere errori. Verifichi i dettagli importanti nel documento originale.
