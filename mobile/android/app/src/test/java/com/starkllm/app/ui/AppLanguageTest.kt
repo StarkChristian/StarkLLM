@@ -18,4 +18,16 @@ class AppLanguageTest {
         assertEquals("fa", AppLanguage.match(Locale.forLanguageTag("fa-IR")))
         assertEquals("", AppLanguage.match(Locale.forLanguageTag("pt-BR")))
     }
+
+    @Test
+    fun aStoredLanguageThatIsNotAnExactListTagIsStillTheAppsLanguage() {
+        for (stored in listOf("zh", "zh-CN", "zh-Hans", "zh-Hans-CN", "zh-TW", "zh-HK")) assertEquals(stored, "zh-CN", AppLanguage.canonical(stored))
+        assertEquals("de", AppLanguage.canonical("de"))
+        assertEquals("de", AppLanguage.canonical("de-AT"))
+        assertEquals("fa", AppLanguage.canonical("fa-IR"))
+        // nothing chosen, or a language the app does not have: the phone's language
+        assertEquals("", AppLanguage.canonical(""))
+        assertEquals("", AppLanguage.canonical("pt-BR"))
+        assertEquals("", AppLanguage.canonical("nonsense"))
+    }
 }

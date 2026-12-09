@@ -30,7 +30,7 @@ object AppLanguage {
         if (Build.VERSION.SDK_INT >= 33) {
             val list = context.getSystemService(LocaleManager::class.java)?.applicationLocales
             if (list == null || list.isEmpty) "" else match(list[0])
-        } else AppPrefs(context).language
+        } else canonical(AppPrefs(context).language)
 
     /** Use [tag] ("" = the phone's language). Android 13+ recreates the activity itself; below the activity is recreated here. */
     fun set(activity: Activity, tag: String) {
@@ -46,16 +46,24 @@ object AppLanguage {
     /** The context in the chosen language, below Android 13 (from 13 on Android does it) */
     fun wrap(base: Context): Context {
         if (Build.VERSION.SDK_INT >= 33) return base
-        val tag = AppPrefs(base).language.takeIf { it in TAGS } ?: return base
+        val tag = canonical(AppPrefs(base).language).takeIf { it.isNotEmpty() } ?: return base
         val config = Configuration(base.resources.configuration)
         config.setLocales(LocaleList(Locale.forLanguageTag(tag)))
         return base.createConfigurationContext(config)
     }
 
     /**
+     * The tag of the app's language for a stored or given tag: "zh", "zh-Hans" and "zh-TW" are the app's "zh-CN" (it has
+     * one Chinese), "de-AT" is "de", "" or a language the app does not have is "" (the phone's language). Only the exact
+     * list tags were accepted before, so a stored "zh" was ignored and the phone's language was shown instead.
+     */
+    internal fun canonical(tag: String): String = if (tag.isEmpty()) "" else match(Locale.forLanguageTag(tag))
+
+    /**
      * The app's language that a locale belongs to: by language, so "zh", "zh-Hans" and "zh-CN" are all the app's Chinese
      * (res/values-zh, simplified characters; a plain "zh" used to find no text with the old values-zh-rCN folder).
-     * Traditional Chinese (zh-TW, zh-HK) is not translated yet: Android shows English for it.
+     * Traditional Chinese (zh-TW, zh-HK) is not translated yet: the app shows its simplified Chinese for it (below Android
+     * 13, [canonical] and [wrap]); Android's own per-app language from 13 on does not give it the simplified texts.
      */
     internal fun match(locale: Locale): String =
         TAGS.firstOrNull { Locale.forLanguageTag(it).language == locale.language } ?: ""
