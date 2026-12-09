@@ -77,8 +77,10 @@ class Settings(BaseSettings):
     # Context window (services/context_budget.py): the largest window a model gets, in tokens. The real size per model
     # is min(this, the model's own limit, what fits in the video memory); PCs without a graphics card stay at 16384.
     CONTEXT_MAX_TOKENS: int = int(os.getenv("STARKLLM_CONTEXT_MAX", "32768") or 32768)
-    # an upper bound for the chat history by count; the token budget decides how much of it the model sees
-    CHAT_HISTORY_MAX_MESSAGES: int = 60
+    # an upper bound for the chat history by count, only against loading huge chats from the database; the token budget
+    # (context_budget) decides how much of it the model sees. 60 cut facts from turn 2-4 by turn 36 although the window
+    # still had room (MSI long-chat test, 9 Dec 2026), so the count no longer limits ordinary chats.
+    CHAT_HISTORY_MAX_MESSAGES: int = 400
     
     # Advanced RAG
     RAG_HYBRID_SEARCH: bool = True
