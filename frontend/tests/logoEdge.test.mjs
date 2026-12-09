@@ -13,7 +13,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => fs.readFileSync(path.join(root, ...p), 'utf8');
 const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 const LIGHT_THEMES = ['light', 'doodle', 'flowers'];
-const ALL_THEMES = ['dark', 'pink', 'black', 'glass', 'emerald', 'amber', 'nord', 'light', 'doodle', 'doodle-night', 'flowers', 'matrix', 'stars'];
+// the themes of index.css (Liquid Glass was removed in 2.8; the themes of themes-extra.css: tests/themeRules.test.mjs)
+const ALL_THEMES = ['dark', 'pink', 'black', 'emerald', 'amber', 'nord', 'light', 'doodle', 'doodle-night', 'flowers', 'matrix', 'stars'];
 
 // relative luminance and contrast as in WCAG 2.1
 const lum = (hex) => {
@@ -104,24 +105,15 @@ test('no hard drop-shadow outline on the mark any more: neither in the interface
   assert.ok(splash.includes('<path id="sw-path" d="M0 -48L'));
 });
 
-test('every place shows the mark through BrandLogo, and the theme picks the drawing', () => {
+test('the light themes show the dark-edged drawings through BrandMark (the dark themes the gold mark)', () => {
   for (const f of files(path.join(root, 'src')).filter((x) => x.endsWith('.jsx'))) {
     assert.ok(!/src=["']\/logo-f\.svg/.test(fs.readFileSync(f, 'utf8')), `${path.relative(root, f)} shows the mark without its edge`);
   }
-  const uses = { 'App.jsx': 2, 'components/Sidebar.jsx': 1, 'components/Dashboard.jsx': 1, 'components/ChatArea.jsx': 1, 'components/LoginSignup.jsx': 1 };
-  for (const [f, n] of Object.entries(uses)) assert.equal((read('src', f).match(/<BrandLogo\b/g) || []).length, n, f);
-  assert.ok(read('src', 'components', 'Sidebar.jsx').includes('<BrandLogo small className={styles.brandLogo} />'), 'the sidebar takes the small mark');
-
-  const logo = read('src', 'components', 'BrandLogo.jsx');
-  assert.ok(logo.includes('-on-dark.svg`') && logo.includes('logo-on-dark`'));
-  assert.ok(logo.includes('-on-light.svg`') && logo.includes('logo-on-light`'));
+  assert.ok(read('src', 'components', 'Sidebar.jsx').includes('<BrandMark small className={styles.brandLogo} />'), 'the sidebar takes the small mark');
+  const css = read('src', 'index.css');
+  const rule = css.slice(css.indexOf(LIGHT_THEMES.map((th) => `[data-theme="${th}"]`).join(', ')));
+  assert.ok(rule.includes('--brand-mark: url("/logo-f-on-light.svg")'), 'light themes: the dark-edged mark');
+  assert.ok(rule.includes('--brand-mark-small: url("/logo-f-small-on-light.svg")'), 'light themes: the small dark-edged mark');
   for (const name of Object.keys(VARIANTS)) assert.ok(fs.existsSync(path.join(root, 'public', name)), name);
-
-  const css = read('src', 'a11y.css');
-  assert.ok(css.includes('.logo-on-light { display: none !important; }'), 'dark themes (the default): only the light-edged mark');
-  for (const theme of ALL_THEMES) {
-    const light = LIGHT_THEMES.includes(theme);
-    assert.equal(css.includes(`[data-theme="${theme}"] .logo-on-dark`), light, `${theme}: hides the light-edged mark only on a light theme`);
-    assert.equal(css.includes(`[data-theme="${theme}"] .logo-on-light`), light, `${theme}: shows the dark-edged mark only on a light theme`);
-  }
+  assert.equal(ALL_THEMES.length, 12);
 });

@@ -1,0 +1,43 @@
+---
+title: AI models
+summary: Choose, download and remove AI models in the Model Hub, see which ones fit this PC, and adjust how answers are generated.
+keywords: model, models, AI model, model hub, download model, install, delete model, switch model, ollama, cloud, API key, temperature, graphics card, GPU, memory, recommended
+---
+
+StarkLLM answers with an AI model that runs on this PC. At the first start, the desktop app picks a model that suits your hardware, and the dashboard explains that choice once. You can change the model at any time.
+
+## The Model Hub {#hub}
+
+Open the Model Hub with the **AI Model** button near the bottom of the sidebar (it shows the model in use), or press `Ctrl+K` and choose **Model Hub & Switcher**.
+
+At the top, the hub shows **This PC** (memory, graphics card, free disk space) and which model StarkLLM recommends for it, and why. It may also name a model **For questions about images**.
+
+The hub has two tabs:
+
+- **Recommended Models**: models you can download. Filter them by category (for example **Coding**, **Images** or **Compact**). Each card shows its download size and whether it fits this PC: **Fits well**, **Tight (slower)** or **Will not fit**, with the reason in one line. The best ones carry **Recommended for this PC**.
+- **Installed Local Models**: the models already on this PC. The one in use is marked **Active**.
+
+To download a model, choose **Install Model** on its card. A bar shows the progress and, after a few seconds, the time left. You can also type the name of any Ollama model in the box at the top and choose **Pull Model**.
+
+To switch, choose **Select as Active** (first tab) or **Use This Model** (second tab). To free disk space, choose **Delete** on an installed model and confirm.
+
+In the desktop app, installed models also show how well they suit web tasks.
+
+> **Note:** Downloading needs the privacy switch on **Connected**. Models that are already on this PC work in every mode. Only the administrator of this StarkLLM can install or delete models; other accounts choose among the installed ones.
+
+## Model Settings {#settings}
+
+Open **Settings** > **AI and answers** > **Model Settings**.
+
+Under **AI Inference Provider** choose:
+
+- **Local Ollama**: the model runs on this PC. Pick it under **Local Ollama Model**; the list shows how well each model fits this PC.
+- **Custom / Cloud API**: an online service or another program that speaks the same language. Enter the **Base URL**, the **API Key** and the **Model ID**, or start from one of the **Quick Presets**. If the address is not on this PC, StarkLLM warns that your questions and the document passages found for them are sent to that service, and the chat shows this while it is active. Online services do not work while the [privacy switch](help:privacy#levels) is on Offline or Confidential.
+
+Below that you can fine-tune the answers:
+
+- **Temperature**: higher values make answers more creative, lower values more predictable.
+- **Top P**: controls how varied the word choice is.
+- **Max Tokens**: the longest answer allowed. Leave it empty to use the model's own limit.
+
+Choose **Save Settings** to keep your changes, or **Reset to Defaults** to go back to the standard values.

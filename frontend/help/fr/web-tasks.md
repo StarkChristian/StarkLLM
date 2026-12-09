@@ -1,0 +1,41 @@
+---
+title: Tâches web et terminal
+summary: Laissez StarkLLM effectuer une tâche sur des sites web dans son propre navigateur, la répéter selon un planning ou travailler dans un dossier de projet, en demandant toujours avant les étapes risquées.
+keywords: tâche web, navigateur, Lucy by StarkLLM, site web, vols, prix, reprendre la main, arrêter, planifier, répéter, terminal, dossier de projet, commandes, fichiers, bandeau de cookies
+---
+
+Avec une tâche web, StarkLLM travaille pour vous sur des sites web, par exemple pour comparer des prix. Il utilise sa propre fenêtre de navigateur, **Lucy by StarkLLM**, jamais votre propre navigateur. Les tâches web et le terminal ne fonctionnent que dans l'application de bureau sous Windows, pas encore sur Mac. Les tâches web nécessitent que le sélecteur de confidentialité soit sur **Connecté**.
+
+## Lancer une tâche web {#start}
+
+1. Dans la conversation, cliquez sur **Tâche web** pour qu'il affiche **Tâche web ACTIVÉE**.
+2. Tapez la tâche, par exemple « Trouve le train le moins cher de Berlin à Hambourg vendredi prochain », et envoyez-la.
+3. StarkLLM ouvre sa fenêtre de navigateur. Une carte dans la conversation liste les étapes.
+
+Pendant que l'IA travaille, un cadre violet entoure la page et vos clics ne l'atteignent pas. Pour faire quelque chose vous-même, choisissez **Reprendre la main** ; quand vous avez terminé, choisissez **Rendre la main à StarkLLM**. **Arrêter** dans la fenêtre du navigateur met fin à la tâche, tout comme la fermeture de la fenêtre.
+
+StarkLLM vous demande avant d'agir :
+
+- Avant un clic qui peut acheter, réserver, payer, envoyer ou supprimer, la carte vous demande de choisir **Autoriser ce clic** ou **Ne pas autoriser**.
+- StarkLLM ne saisit jamais de mots de passe, de données de paiement ni de codes, ne répond jamais à une vérification destinée à prouver que vous êtes une personne et ne coche jamais une case qui accepte des conditions. Faites ces étapes vous-même dans la fenêtre, puis appuyez sur **Continuer** (ou **Passer**).
+- Avant de travailler sur un site de banque, de paiement, de santé ou d'administration, il demande : **Autoriser pour cette tâche**, **Toujours autoriser ce site**, **Pas maintenant** ou **Jamais sur ce site**. Les sites pour adultes sont bloqués.
+- Au premier bandeau de cookies, il vous demande une seule fois si vous voulez **Accepter** les cookies ou **Uniquement les nécessaires**, et retient votre réponse pour tous les sites web.
+
+Une fois la tâche terminée, la réponse reste dans la conversation. Vous pouvez choisir **Enregistrer cette page dans l’espace de travail** et poser des questions à son sujet plus tard. **Ouvrir Lucy by StarkLLM** ouvre le navigateur pour votre propre usage. Les tâches web fonctionnent bien mieux avec un modèle local plus grand (14B ou plus).
+
+## Tâches web planifiées {#scheduled}
+
+Après une tâche web terminée, choisissez **Répéter cette tâche**, sélectionnez **tous les jours** ou **chaque semaine**, un jour et une heure, et cliquez sur **Planifier**. Une tâche planifiée s'exécute d'elle-même tant que StarkLLM fonctionne et est en ligne. Elle se contente de regarder : chaque question reçoit la réponse « non », elle n'achète, ne réserve et n'envoie donc jamais rien. Elle n'utilise vos connexions que si vous cochez **Peut utiliser vos connexions de Lucy by StarkLLM**. Une notification vous prévient quand une réponse a changé.
+
+Gérez-les dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau**, sous **Tâches web planifiées** : **Exécuter maintenant**, **Mettre en pause**, **Retirer** et **Dernière réponse**.
+
+## Travailler dans un dossier de projet {#project-folder}
+
+Cliquez sur **Terminal** dans la conversation et choisissez un dossier de projet (pas un lecteur entier, ni votre dossier utilisateur, ni un dossier système). StarkLLM peut alors lire et modifier ses fichiers et y exécuter des commandes. Cela fonctionne aussi en mode Hors ligne, mais pas en mode Confidentiel.
+
+- Chaque modification de fichier est d'abord présentée : **Appliquer cette modification**, **Appliquer toutes les modifications de cette tâche** ou **Ne pas modifier**.
+- Chaque commande demande : **Exécuter une fois**, **Autoriser cette commande pour la tâche** ou **Ne pas exécuter**. Quelques commandes qui se contentent de consulter s'exécutent sans demander.
+- StarkLLM peut redemander une confirmation dans une fenêtre à part. Si vous ne la voyez pas, cliquez sur StarkLLM dans la barre des tâches.
+- Après la tâche, **Annuler les modifications des fichiers** remet les fichiers dans leur état d'origine. Les changements effectués par des commandes, comme des paquets installés, ne sont pas annulés.
+
+Pour ne plus utiliser le dossier, cliquez sur le **x** (**Ne plus utiliser ce dossier**) à côté de **Terminal ACTIVÉ**.

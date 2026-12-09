@@ -1,0 +1,37 @@
+---
+title: Boîte de réception et échéances
+summary: Voyez ce que StarkLLM a lu dans vos courriers, marquez-les comme traités, suivez les échéances avec des rappels et des fichiers de calendrier, et rédigez des lettres de réponse.
+keywords: boîte de réception, courriers, lettres, courrier, échéances, date limite, paiement, rappel, calendrier, ics, dossiers, arnaque, lettre de réponse, conseiller fiscal, comptable, exporter, zip
+---
+
+La **Boîte de réception** montre ce que StarkLLM a lu dans chaque nouveau courrier ou document : expéditeur, type, date, références, montants et dates. Tout est lu sur ce PC selon des règles fixes, mot pour mot depuis vos documents. Vérifiez le courrier avant d'agir.
+
+## Traiter votre boîte de réception {#inbox}
+
+Ouvrez **Boîte de réception** dans la barre latérale. Elle comporte quatre onglets : **Nouveau**, **Dossiers**, **Échéances** et **Tous les documents**.
+
+1. Dans **Nouveau**, chaque courrier affiche ce que StarkLLM y a trouvé. Cliquez sur une valeur pour la voir mise en évidence sur la page du courrier.
+2. Une fois un courrier traité, cliquez sur **Terminé**. Pour le faire revenir, cliquez sur **Nouveau** sur ce courrier. S'il y a plusieurs nouveaux courriers, vous pouvez utiliser **Tout marquer comme traité**.
+3. Pour donner votre propre titre à un courrier, cliquez sur le crayon (**Renommer**), tapez le titre et enregistrez.
+
+**Dossiers** regroupe les courriers d'un même expéditeur, avec leurs références et la prochaine date. Cliquez sur un dossier pour ouvrir ses courriers.
+
+Certains courriers portent une étiquette d'avertissement, par exemple **Arnaque possible : ne payez pas avant d'avoir vérifié auprès de l'expéditeur**. Ne contactez un tel expéditeur qu'au moyen d'une adresse ou d'un numéro de téléphone que vous connaissez déjà.
+
+### Rédiger une lettre de réponse
+
+Pour de nombreux courriers, le bouton **Lettre de réponse** apparaît. Choisissez ce que la lettre doit faire, par exemple **Résilier un contrat ou un abonnement** ou **Demander un délai de paiement ou un échéancier**. Le modèle d'IA local rédige un brouillon à partir des faits du courrier et de vos informations saisies dans **Vos coordonnées pour les lettres**. Complétez les parties entre crochets, vérifiez les échéances affichées à côté, puis utilisez **Copier**, **Word** ou **PDF**. StarkLLM n'envoie jamais de lettres : imprimez-la ou enregistrez-la, signez-la et envoyez-la vous-même. Le brouillon ne constitue pas un conseil juridique.
+
+### Exporter pour votre conseiller fiscal
+
+**Exporter pour mon conseiller fiscal** réunit dans un fichier ZIP les courriers financiers et les justificatifs d'une année, renommés et classés dans des dossiers, avec un tableau récapitulatif. Choisissez l'année et les espaces de travail, vérifiez la liste, puis **Enregistrer le ZIP…**. Vous pouvez définir un mot de passe facultatif pour le ZIP. Rien n'est envoyé nulle part.
+
+## Échéances et rappels {#deadlines}
+
+L'onglet **Échéances** liste chaque échéance, date de paiement, date de préavis et rendez-vous trouvés dans vos courriers, avec la phrase, le fichier, la page et la ligne d'où ils proviennent. Il suit l'espace de travail ouvert. Les tâches issues des réunions y figurent aussi.
+
+- **Me le rappeler** : choisissez **7 jours avant**, **3 jours avant**, **1 jour avant** ou **Le jour même**. Les rappels arrivés à échéance et les échéances dépassées apparaissent sous **Échéances à examiner** dans le **Tableau de bord**, où vous pouvez cliquer sur **Terminé** ou **Compris**.
+- **Terminé** marque une échéance comme traitée ; le courrier reste dans la boîte de réception. **Non terminé** l'annule. Cochez **Afficher les terminées** pour les revoir.
+- **Ajouter au calendrier** (l'icône de calendrier) enregistre une échéance dans un fichier de calendrier. Cochez-en plusieurs et utilisez **Ajouter la sélection au calendrier**, ou utilisez **Tout ajouter au calendrier** pour toutes les échéances à partir d'aujourd'hui. Ouvrez le fichier avec Outlook, Google Agenda ou votre téléphone.
+
+Les rappels et les fichiers de calendrier restent sur ce PC jusqu'à ce que vous les ouvriez ou les partagiez vous-même.

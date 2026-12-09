@@ -1,0 +1,21 @@
+{
+  "_about": [
+    "Which installed chat model is the best one, higher is better; the first match of the name and the Ollama family wins.",
+    "Read by the engine (backend/app/services/model_choice.py). desktop/models.js holds the same tables (TEXT_RANK,",
+    "VISION_ONLY); desktop/test/models.test.js fails when they differ."
+  ],
+  "text_rank": [
+    ["qwen3\\.5|qwen35", 90],
+    ["qwen3(?!-?embed)", 80],
+    ["gemma4", 78],
+    ["gemma3", 70],
+    ["llama3\\.3|llama4", 68],
+    ["mistral-small|mistral-nemo|ministral", 62],
+    ["llama3\\.[12]|llama3(?!\\.)", 60],
+    ["phi4", 58],
+    ["qwen2\\.5", 55],
+    ["mistral", 50],
+    ["deepseek-r1", 50]
+  ],
+  "vision_only": "llava|moondream|minicpm-v|vision|clip|ocr"
+}

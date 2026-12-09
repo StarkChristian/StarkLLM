@@ -7,11 +7,15 @@ struct ChatView: View {
     @Bindable var pc: PCModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var height
+    /// the end is shown as an answer grows, until the user scrolls up to read
+    @State private var follows = true
 
     var body: some View {
         ScrollViewReader { scroll in
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                // lazy: a chat of hundreds of messages is not laid out as a whole
+                LazyVStack(alignment: .leading, spacing: 18) {
                     if model.lines.isEmpty {
                         if model.loading { ProgressView().frame(maxWidth: .infinity) } else if model.chatID == nil { emptyChat }
                     }
@@ -21,22 +25,40 @@ struct ChatView: View {
                         }
                         .id(i)
                     }
-                    Color.clear.frame(height: 1).id("end")
+                    Color.clear.frame(height: 1).id("end").onAppear { follows = true }
                 }
                 .padding(16)
                 .frame(maxWidth: Layout.readableWidth)
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: model.lines.count) { scroll.scrollTo("end", anchor: .bottom) }
-            .onChange(of: model.lines.last?.text) { scroll.scrollTo("end", anchor: .bottom) }
+            // what is far away was not laid out yet, so the first jump can end too early
+            .task(id: model.lines.count) {
+                follows = true
+                for wait in [0, 60, 200] {
+                    guard (try? await Task.sleep(for: .milliseconds(wait))) != nil else { return }
+                    toEnd(scroll)
+                }
+            }
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onChanged { if $0.translation.height > 0 { follows = false } })
+            .onChange(of: model.lines.last?.text) { if follows { toEnd(scroll) } }
+            // the device was turned: a chat that showed its end shows it again, once the new width is laid out
+            .onChange(of: height) {
+                guard follows else { return }
+                Task {
+                    for wait in [60, 300] {
+                        try? await Task.sleep(for: .milliseconds(wait))
+                        toEnd(scroll)
+                    }
+                }
+            }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 NoticeCard(pc: pc)
                 UploadCard(pc: pc)
                 WaitingInChat(pc: pc, chat: model)
-                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isAnswering, send: { model.send() }, stop: model.stop)
+                InputBar(pc: pc, workspace: model.workspace, text: $model.input, answering: model.isWriting, stopping: model.stopping, send: { model.send() }, stop: model.stop)
             }
             .bottomBar()
         }
@@ -44,19 +66,28 @@ struct ChatView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { AskOptions(pc: pc) }
         .toolbar(.hidden, for: .tabBar)
-        .task { await model.load() }
+        .task { await model.appear() }
         .onAppear { pc.shownChat = model }
-        .onDisappear { if pc.shownChat === model { pc.shownChat = nil } }
+        .onDisappear {
+            if pc.shownChat === model { pc.shownChat = nil }
+            model.leave()
+        }
         .onChange(of: model.closes) { _, closes in if closes { dismiss() } }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.recover() } }
+            if phase == .active { Task { await model.recover() } } else if phase == .background { model.leave() }
         }
+    }
+
+    /// To the last message, not to the line under it: with only that line on the screen the lazy stack guesses the height
+    /// of everything else, and a chat with large text on a low screen stayed empty.
+    private func toEnd(_ scroll: ScrollViewProxy) {
+        if model.lines.isEmpty { scroll.scrollTo("end", anchor: .bottom) } else { scroll.scrollTo(model.lines.count - 1, anchor: .bottom) }
     }
 
     private var emptyChat: some View {
         VStack(spacing: 10) {
             Brand.logo.resizable().scaledToFit().frame(width: 72, height: 72).accessibilityHidden(true)
-            Text("empty_chat_hint").foregroundStyle(.secondary).multilineTextAlignment(.center).padding(.bottom, 8)
+            Text("empty_chat_hint").foregroundStyle(Brand.quiet).multilineTextAlignment(.center).padding(.bottom, 8)
             Suggestions { model.input = $0; model.send() }
         }
         .frame(maxWidth: .infinity)
@@ -72,15 +103,17 @@ struct Suggestions: View {
         ForEach(["suggestion_1", "suggestion_2", "suggestion_3"], id: \.self) { key in
             let text = String(localized: String.LocalizationValue(key))
             Button { ask(text) } label: {
-                Text(text).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
+                Text(text).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 4)
             }
             .buttonStyle(.bordered)
+            .modifier(ButtonShape())
             .tint(.primary)
         }
     }
 }
 
 private struct QuestionView: View {
+    @Environment(\.appTheme) private var theme
     let line: ChatLine
     @Environment(\.layoutDirection) private var appDirection
 
@@ -94,7 +127,7 @@ private struct QuestionView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             // the light mode's violet in dark mode too: white text is readable on it
-            .background { RoundedRectangle(cornerRadius: 18).fill(Brand.violet).environment(\.colorScheme, .light) }
+            .background { RoundedRectangle(cornerRadius: 18).fill(theme.fill) }
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.leading, 40)
     }
@@ -109,21 +142,31 @@ struct AnswerView: View {
             if line.text.isEmpty && line.streaming {
                 HStack(spacing: 10) {
                     ProgressView()
-                    Text("thinking").foregroundStyle(.secondary)
+                    Text("thinking").foregroundStyle(Brand.quiet)
                 }
                 .accessibilityElement(children: .combine)
             } else {
                 MarkdownView(text: line.text)
             }
-            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(.red) }
+            if line.streaming && !line.text.isEmpty {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("answer_writing").font(.footnote).foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if line.stopped { Text("answer_stopped").font(.footnote).foregroundStyle(.secondary) }
+            if line.failed { Text("answer_failed").font(.footnote).foregroundStyle(Brand.red) }
             if !line.sources.documents.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(line.sources.documents, id: \.self) { name in
                         Label(Self.readable(name), systemImage: "doc.text")
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(verbatim: Self.readable(name)))
                             .font(.footnote)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
-                            .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 8))
+                            .background(.themeCard, in: .rect(cornerRadius: 8))
                     }
                 }
             }
@@ -136,7 +179,7 @@ struct AnswerView: View {
                     Label(copied ? "copied" : "copy", systemImage: copied ? "checkmark" : "doc.on.doc").font(.footnote)
                         .frame(minHeight: 44)
                 }
-                .tint(.secondary)
+                .tint(Brand.quiet)
                 .task(id: copied) {
                     guard copied, (try? await Task.sleep(for: .seconds(2))) != nil else { return }
                     copied = false
@@ -149,10 +192,10 @@ struct AnswerView: View {
     static func readable(_ name: String) -> String {
         let label = SourceLabel(name)
         let place: String? = switch label.place {
-        case .page(let n): L.format("src_page", n)
+        case .page(let n): L.format("src_page", L.number(n))
         case .photo: String(localized: "src_photo")
-        case .part(let n): L.format("src_part", n)
-        case .time(let t): L.format("src_at", t)
+        case .part(let n): L.format("src_part", L.number(n))
+        case .time(let t): L.format("src_at_ios", t)
         case .other(let text): text
         case nil: nil
         }
@@ -168,7 +211,8 @@ struct AnswerView: View {
         case let (nil, how?): how
         case (nil, nil): ""
         }
-        return detail.isEmpty ? label.file : L.line("\(label.file) · \(detail)")
+        let file = L.fileName(label.file)
+        return detail.isEmpty ? file : L.line("\(Bidi.isolated(file)) · \(detail)")
     }
 }
 
@@ -178,9 +222,10 @@ private struct UnverifiedQuotes: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Label("unverified_quotes", systemImage: "exclamationmark.triangle.fill")
-            ForEach(quotes, id: \.self) { Text(verbatim: "“\($0)”").italic() }
+            Label { Text("unverified_quotes") } icon: { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+            ForEach(quotes, id: \.self) { Text(verbatim: Bidi.quoted($0)).italic() }
         }
+        .accessibilityElement(children: .combine)
         .font(.footnote)
         .foregroundStyle(Brand.amber)
         .padding(10)
@@ -197,21 +242,24 @@ extension View {
             .frame(maxWidth: Layout.readableWidth)
             .frame(maxWidth: .infinity)
             .background {
-                Rectangle().fill(.bar).ignoresSafeArea(edges: .bottom).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
+                Rectangle().fill(.themeBar).ignoresSafeArea(edges: [.bottom, .horizontal]).contentShape(.rect).onTapGesture {}.accessibilityHidden(true)
             }
     }
 }
 
 /// The question field with Send, or Stop while the answer comes in
 struct InputBar: View {
+    @Environment(\.appTheme) private var theme
     let pc: PCModel
     let workspace: Workspace?
     @Binding var text: String
     let answering: Bool
+    var stopping = false
     let send: () -> Void
     let stop: () -> Void
     /// given only to draw the bar with a dictation under way
     @State var dictation = DictationModel()
+    @Environment(\.verticalSizeClass) private var height
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var size
     // not private: a private property would make the memberwise initializer private on older compilers
@@ -224,7 +272,7 @@ struct InputBar: View {
             if dictation.state == .transcribing {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("transcribing").font(.footnote).foregroundStyle(.secondary)
+                    Text("transcribing").font(.footnote).foregroundStyle(Brand.quiet)
                 }
                 .padding(.leading, 12)
                 .accessibilityElement(children: .combine)
@@ -243,22 +291,25 @@ struct InputBar: View {
     private var field: some View {
         HStack(alignment: .bottom, spacing: 2) {
             AttachMenu(pc: pc, workspace: workspace)
-            TextField(dictation.state == .recording ? "recording" : "message_hint", text: $text, axis: .vertical)
-                .lineLimit(1...6)
+            TextField("message_hint", text: $text,
+                      prompt: Text(dictation.state == .recording ? "recording" : "message_hint").foregroundStyle(Brand.quiet), axis: .vertical)
+                .accessibilityLabel(Text("message_hint"))
+                // an iPhone in landscape has no room for more
+                .lineLimit(1...(height == .compact ? 2 : 6))
                 // the field keeps the height of the old text size when the size changes while the app is open: a new one is measured afresh (the text stays)
                 .id(size)
                 .padding(.vertical, 11)
             if answering {
-                round("stop.fill", label: "stop", action: stop)
+                round("stop.fill", label: "stop", action: stop).opacity(stopping ? 0.5 : 1)
             } else if empty {
-                HoldToTalk(dictation: dictation) {
+                HoldToTalk(dictation: dictation, pc: pc) {
                     dictation.release(pc: pc) { text = DictationModel.joined(text, $0) }
                 }
             } else {
                 round("arrow.up", label: "send", action: sendNow)
             }
         }
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 22))
+        .background(.themeCard, in: .rect(cornerRadius: 22))
     }
 
     /// the PC learns whether the dictated words were sent; only once the question really went (the field is emptied)
@@ -307,12 +358,13 @@ struct InputBar: View {
         Button(action: action) {
             Image(systemName: image).font(.system(size: 17 * scale.value, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 34 * scale.value, height: 34 * scale.value)
-                .background { Circle().fill(Brand.violet).environment(\.colorScheme, .light) }
+                .background { Circle().fill(theme.fill) }
                 .frame(width: 44 * scale.value, height: 44 * scale.value)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
+        .accessibilityIdentifier(image)
         .accessibilityShowsLargeContentViewer { Image(systemName: image); Text(label) }
     }
 }
@@ -320,10 +372,17 @@ struct InputBar: View {
 /// The model and the knowledge base for the next questions
 struct AskOptions: ToolbarContent {
     @Bindable var pc: PCModel
+    /// in landscape on an iPhone the workspace is chosen here
+    var withWorkspace = false
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
+                if withWorkspace, let workspaces = pc.workspaces, let current = pc.workspace {
+                    Picker("workspaces", selection: Binding(get: { current.id }, set: { pc.workspaceID = $0 })) {
+                        ForEach(workspaces) { Text(verbatim: $0.name).tag($0.id) }
+                    }
+                }
                 Picker("model", selection: $pc.model) {
                     Text("model_default").tag(String?.none)
                     ForEach(pc.models, id: \.self) { Text(verbatim: $0).tag(String?.some($0)) }
@@ -342,25 +401,57 @@ struct AskOptions: ToolbarContent {
 /// What went wrong, with a button to close it
 struct NoticeCard: View {
     @Bindable var pc: PCModel
+    @Environment(\.verticalSizeClass) private var height
 
     var body: some View {
         if let notice = pc.notice {
-            card(notice, image: "exclamationmark.circle", color: .red.opacity(0.12)) { pc.notice = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(notice, image: "exclamationmark.circle", again: pc.tryAgain) { pc.notice = nil } }
+                    .scrollBounceBehavior(.basedOnSize)
+            }
+            .background(Color.red.opacity(0.12), in: .rect(cornerRadius: 12))
         }
         if let info = pc.info {
-            card(info, image: "clock", color: Color(.secondarySystemBackground)) { pc.info = nil }
+            AtMostHigh(height: most) {
+                ScrollView { card(info, image: "clock") { pc.info = nil } }.scrollBounceBehavior(.basedOnSize)
+            }
+            .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }
 
-    private func card(_ text: String, image: String, color: Color, close: @escaping () -> Void) -> some View {
+    /// the most a notice takes of the screen; a longer one is scrolled. Two on a low screen share it.
+    private var most: CGFloat { height == .compact ? (pc.notice != nil && pc.info != nil ? 70 : 90) : 170 }
+
+    private func card(_ text: String, image: String, again: (@MainActor () async -> Void)? = nil,
+                      close: @escaping () -> Void) -> some View {
         HStack(alignment: .top) {
-            Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Label(text, systemImage: image).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                if let again {
+                    Button { Task { await again() } } label: { Text("try_again").foregroundStyle(Color.primary) }.font(.footnote).buttonStyle(.bordered).frame(minHeight: 44)
+                }
+            }
             Spacer(minLength: 0)
-            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 32) }
+            Button(action: close) { Image(systemName: "xmark").frame(minWidth: 44, minHeight: 44) }
                 .accessibilityLabel(Text("close"))
-                .tint(.secondary)
+                .tint(Brand.quiet)
         }
         .padding(10)
-        .background(color, in: .rect(cornerRadius: 12))
+        // it must not push the screen away, nor its own close button off it
+        .dynamicTypeSize(...(height == .compact ? DynamicTypeSize.accessibility1 : .accessibility3))
+    }
+}
+
+/// As high as its content, at most so high (a scroll view then scrolls)
+private struct AtMostHigh: SwiftUI.Layout {
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: proposal.width ?? ideal.width, height: min(ideal.height, height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

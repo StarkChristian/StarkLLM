@@ -1,5 +1,9 @@
 package com.starkllm.app.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -77,7 +81,7 @@ internal fun GuideScreen(openDrawer: () -> Unit) {
                     Lucy(Modifier.width(92.dp), waving = true, description = stringResource(R.string.lucy))
                     Surface(
                         shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 4.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        color = glassFill(), border = glassBorder(),
                         modifier = Modifier.padding(start = 12.dp),
                     ) {
                         Text(stringResource(R.string.help_hello), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(12.dp))
@@ -89,7 +93,7 @@ internal fun GuideScreen(openDrawer: () -> Unit) {
                 Surface(
                     onClick = { open = if (expanded) -1 else i },
                     shape = CardShape,
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = glassFill(), border = glassBorder(),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 ) {
                     Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
@@ -150,13 +154,17 @@ fun IntroScreen(onDone: () -> Unit) {
                 modifier = Modifier.weight(1f),
                 label = "intro",
             ) { p ->
-                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Lucy(Modifier.width(190.dp), waving = p == 0, description = stringResource(R.string.lucy))
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                // scrolls when large text does not fit (or the phone is held sideways), else in the middle
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    if (!isCompactHeight()) Lucy(Modifier.width(190.dp), waving = p == 0, description = stringResource(R.string.lucy))
                     Spacer(Modifier.height(28.dp))
                     Text(stringResource(pages[p].first), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onBackground)
                     Text(stringResource(pages[p].second), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
+                }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.Center) {
@@ -167,14 +175,14 @@ fun IntroScreen(onDone: () -> Unit) {
             }
             Button(
                 onClick = { if (page < pages.size - 1) page++ else onDone() },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                 contentPadding = PaddingValues(),
             ) {
-                Box(Modifier.fillMaxSize().background(textGradientOf(theme)), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).background(textGradientOf(theme)).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(if (page < pages.size - 1) R.string.intro_next else R.string.intro_start),
-                        style = MaterialTheme.typography.labelLarge, color = onGradientOf(theme))
+                        style = MaterialTheme.typography.labelLarge, color = onGradientOf(theme), textAlign = TextAlign.Center)
                 }
             }
         }

@@ -10,7 +10,7 @@ for _name, _value in (("ANONYMIZED_TELEMETRY", "False"), ("HF_HUB_DISABLE_TELEME
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "StarkLLM"
-    VERSION: str = "2.7.2"  # shown by /health; keep equal to the released app version
+    VERSION: str = "2.8.0"  # shown by /health; keep equal to the released app version
     
     # API settings
     API_V1_STR: str = "/api/v1"
@@ -73,6 +73,12 @@ class Settings(BaseSettings):
     # RAG Improvements
     RAG_QUERY_REWRITING: bool = False
     RAG_MAX_CONTEXT_CHARS: int = 8000
+
+    # Context window (services/context_budget.py): the largest window a model gets, in tokens. The real size per model
+    # is min(this, the model's own limit, what fits in the video memory); PCs without a graphics card stay at 16384.
+    CONTEXT_MAX_TOKENS: int = int(os.getenv("STARKLLM_CONTEXT_MAX", "32768") or 32768)
+    # an upper bound for the chat history by count; the token budget decides how much of it the model sees
+    CHAT_HISTORY_MAX_MESSAGES: int = 60
     
     # Advanced RAG
     RAG_HYBRID_SEARCH: bool = True

@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read   # which files a pull request changes (the hour-long scenario)
 
 concurrency:
   group: desktop-mac-${{ github.ref }}
@@ -36,6 +37,8 @@ jobs:
   desktop:
     needs: package
     runs-on: macos-15
+    outputs:
+      scenarios: ${{ steps.pick.outputs.scenarios }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +53,18 @@ jobs:
         with:
           name: starkllm-engine-mac-arm64
           path: engine-package
+
+      - name: Which scenarios (the hour-long one only by hand, or when it changes)
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          list='["daily","safety","privacy"]'
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename' | grep -qx '.github/scripts/mac-endurance.mjs'; then
+            list='["daily","safety","privacy","endurance"]'
+          fi
+          echo "scenarios=$list" >>"$GITHUB_OUTPUT"
 
       - name: Unit tests of the desktop app on macOS
         working-directory: desktop
@@ -167,9 +182,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        name: [daily]
+        name: ${{ fromJSON(needs.desktop.outputs.scenarios) }}
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
 

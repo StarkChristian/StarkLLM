@@ -30,21 +30,25 @@ test('lists: Arabic and Persian take the Arabic comma, Chinese and Japanese the 
   assert.equal(joinList([], 'fa'), '');
 });
 
+// Arabic and Persian: number and unit are one left-to-right island, so "8 GB" is not drawn as "GB 8" (2.8)
+const lri = (s) => `\u2066${s}\u2069`;
+
 test('sizes the app writes itself use the locale digits; the unit stays', () => {
-  assert.equal(formatSize(358, 'MB', 'fa'), `${FA_358} MB`);
-  assert.equal(formatSize(1.6, 'GB', 'fa', { decimals: 1 }), `${FA_1_6} GB`);
+  assert.equal(formatSize(358, 'MB', 'fa'), lri(`${FA_358} MB`));
+  assert.equal(formatSize(1.6, 'GB', 'fa', { decimals: 1 }), lri(`${FA_1_6} GB`));
   assert.equal(formatSize(5, 'GB', 'en', { decimals: 1, fixed: true }), '5.0 GB');
   assert.equal(formatSize(5, 'GB', 'en', { decimals: 1 }), '5 GB');
   assert.equal(formatSize(1.5, 'GB', 'de', { decimals: 1 }), '1,5 GB');
-  assert.equal(megabytes(357941199, 'fa'), `${FA_358} MB`);
+  assert.equal(megabytes(357941199, 'fa'), lri(`${FA_358} MB`));
   assert.equal(megabytes(357941199), '358 MB');
-  assert.equal(memoryText(1.6 * 1024 ** 3, 'fa'), `${FA_1_6} GB`);
+  assert.equal(memoryText(1.6 * 1024 ** 3, 'fa'), lri(`${FA_1_6} GB`));
   assert.equal(sizeText(5.2e9, 'de'), '5,2 GB');
   assert.equal(formatBytes(1536, 'en'), '2 KB');
   assert.equal(formatBytes(1.5 * 1024 * 1024, 'en'), '1.5 MB');
   assert.equal(formatBytes(0, 'en'), '0 B');
-  assert.equal(formatBytes(1.5 * 1024 * 1024, 'fa'), `\u06f1\u066b\u06f5 MB`);
-  assert.equal(connectionBytes(5 * 1024 * 1024, 'fa'), `\u06f5\u066b\u06f0 MB`);
+  assert.equal(formatBytes(1.5 * 1024 * 1024, 'fa'), lri(`\u06f1\u066b\u06f5 MB`));
+  assert.equal(formatSize(8, 'GB', 'ar'), lri('8 GB'));
+  assert.equal(connectionBytes(5 * 1024 * 1024, 'fa'), lri(`\u06f5\u066b\u06f0 MB`));
 });
 
 test('page lists: locale digits and commas, years not grouped', () => {
@@ -55,7 +59,9 @@ test('page lists: locale digits and commas, years not grouped', () => {
 
 test('the scam warning and the source locator join with the locale comma, not ", "', () => {
   const warnings = read('components/DocumentWarnings.jsx');
-  assert.ok(warnings.includes('signs: list((w.signs || []).map(signText))'));
+  // the comma of the answer's language (2.8: the boxes follow the language of the answer, DocumentWarnings.jsx)
+  assert.ok(warnings.includes('signs: list((w.signs || []).map((sign) => signText(sign, tr)))'));
+  assert.ok(warnings.includes('const list = (items) => joinList(items, localeIn(lang));'));
   assert.ok(!/\.join\(', '\)/.test(warnings), 'DocumentWarnings.jsx still joins with ", "');
   const sources = read('utils/sources.js');
   assert.ok(sources.includes('list([where, how])'));

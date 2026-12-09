@@ -82,7 +82,7 @@ export default function ScheduledWebTasks() {
               )}
               {bridge.schedules.setSignedIn && (
                 <label className={styles.muted}>
-                  <input type="checkbox" checked={s.signedIn === true} onChange={() => signIns(s)} /> {t('May use your sign-ins of the StarkLLM browser')}
+                  <input type="checkbox" checked={s.signedIn === true} onChange={() => signIns(s)} /> {t('May use your sign-ins of Lucy by StarkLLM')}
                 </label>
               )}
               <div className={styles.toolbar}>

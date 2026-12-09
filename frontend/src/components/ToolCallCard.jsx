@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styles from './ToolCallCard.module.css';
 import { Terminal, Check, X, AlertTriangle, Play, Loader2, Send } from 'lucide-react';
-import { toolResultMessage, shouldSendResult, filledArguments } from '../utils/toolResult';
+import { toolResultMessage, shouldSendResult, filledArguments, cancelledResult } from '../utils/toolResult';
 import { t } from '../i18n';
 import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
@@ -178,6 +178,16 @@ export default function ToolCallCard({
         });
       } catch (err) {
         console.warn('Failed to cancel pending call:', err);
+      }
+    }
+    // the chat goes on: the assistant is told the tool did not run and answers without it (2.8.0 rc1: no answer at all)
+    if (isLatest && onSendToolResult && !sentRef.current) {
+      sentRef.current = true;
+      const label = external ? externalToolLabel(toolName) : toolName;
+      try {
+        onSendToolResult(toolResultMessage(t('Result of the tool {tool}:', { tool: label }), cancelledResult()));
+      } catch (err) {
+        sentRef.current = false;
       }
     }
   };

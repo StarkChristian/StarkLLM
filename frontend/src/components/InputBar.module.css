@@ -74,15 +74,19 @@
   unicode-bidi: isolate;
 }
 
-/* every line's first letter agrees with that line's own words: each line keeps its own direction (a Persian line,
-   an English line below it) */
+/* with text: each line keeps its own direction (a Persian line, an English line below it); a line whose first word
+   has the other direction is shown with an invisible mark in front (utils/bidi.js, withLineMarks), so every line's
+   first letter agrees with its words */
 .textarea.perLine {
   unicode-bidi: plaintext;
 }
 
+/* one line: in a narrow window the placeholder is cut at its end instead of showing half of a second line */
 .textarea::placeholder {
   color: var(--text-secondary);
   unicode-bidi: plaintext;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .actions {
@@ -201,10 +205,19 @@
   flex-shrink: 0;
 }
 
-.kbToggle:hover {
+.kbToggle:hover:not(:disabled) {
   background-color: var(--bg-hover);
   color: var(--text-primary);
   border-color: var(--text-muted);
+}
+
+/* off by the privacy switch (Offline, Confidential): looks off, no hover, no click */
+.kbToggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background-color: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-color);
 }
 
 .kbToggleOn {
@@ -213,7 +226,7 @@
   border-color: var(--accent-glow);
 }
 
-.kbToggleOn:hover {
+.kbToggleOn:hover:not(:disabled) {
   background-color: rgba(140, 20, 252, 0.22);
   color: var(--kb-on-hover-text, #fff);
   border-color: var(--accent-bright);
@@ -405,3 +418,24 @@
 /* the dictation button while recording: a red square and the word "Stop" */
 .recordingBtn { gap: 4px; padding: 6px 12px; border-radius: 999px; width: auto; }
 .recordingStopLabel { font-size: 0.85rem; font-weight: 600; color: #ef4444; }
+
+/* narrow (a phone, 400 % zoom) and low windows: the box and Send stay in view, the switches are one line to swipe */
+@media (max-width: 620px), (max-height: 420px) {
+  .container { padding: 0 10px 8px; }
+  .inputWrapper { padding: 8px 10px; gap: 6px; border-radius: 24px; }
+  .textarea { font-size: 1rem; }
+}
+@media (max-height: 420px) {
+  .toolbar { flex-wrap: nowrap; flex-shrink: 0; overflow-x: auto; margin-bottom: 4px; padding-block: 2px; scrollbar-width: none; }
+  .toolbar > * { flex-shrink: 0; }
+  .inputWrapper { padding: 2px 8px; }
+  .textarea { max-height: 64px; padding: 2px 4px; }
+  .textarea:placeholder-shown { height: 32px !important; overflow: hidden; }
+  .textarea::placeholder { white-space: nowrap; }
+  .iconBtn { width: 36px; height: 36px; }
+  .charCounter { display: none; }
+  .aiNote { margin-top: 2px; }
+}
+
+/* Light themes (Daylight, Doodle, Flowers): the faded AI note was 4.1:1 in Doodle (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-scheme="light"]) .aiNote { opacity: 1; }

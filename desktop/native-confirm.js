@@ -175,14 +175,14 @@ function createConfirm({ dialog, parent = () => null, showText = null }) {
     }),
     useSignIns: ({ task }) => ask({
       message: t('Let this scheduled task use your sign-ins?'),
-      intro: t('It then opens pages the way you see them when you are signed in in StarkLLM\'s browser, also when you are not there. It only looks.'),
+      intro: t('It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.'),
       body: String(task || ''),
       button: t('Allow')
     }),
     // a tool on this PC for StarkLLM's browser (local-allow.js): the address as the browser will use it
     allowLocalTool: ({ origin }) => ask({
-      message: t('Allow this local tool for StarkLLM\'s browser?'),
-      intro: t('StarkLLM\'s browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
+      message: t('Allow this local tool for Lucy by StarkLLM?'),
+      intro: t('Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.'),
       body: fieldText(origin),
       button: t('Allow')
     }),
