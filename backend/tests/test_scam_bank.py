@@ -39,19 +39,27 @@ def test_no_genuine_look_alike_warns(lang):
     assert alarms == []
 
 
-# holdout*.json: 10 + 10 per language each, written by someone who had seen neither the rules nor the other texts.
-# holdout and holdout2 were measured blind and then used to make the rules more general; holdout3 was never used for
-# tuning, so its numbers are the honest estimate of texts the rules have not seen. They may only go up.
-HOLDOUT3_FLOOR = {"en": 9, "de": 7, "fa": 8, "ar": 6}
+# Sets of 10 + 10 per language, each written by someone who had seen neither the rules nor the other texts.
+# holdout, holdout2 and ar_tune (Arabic, UAE style) were measured blind and then used to make the rules more general;
+# holdout3 and holdout4_ar (Arabic, UAE style) were never used for tuning, so their numbers are the honest estimate for
+# texts the rules have not seen: their blind results are floors that may only go up.
+HELD_OUT = ("holdout.json", "holdout2.json", "holdout3.json", "ar_tune.json", "holdout4_ar.json")
+BLIND_FLOOR = {"holdout3.json": {"en": 9, "de": 7, "fa": 8, "ar": 6}, "holdout4_ar.json": {"ar": 6}}
+
+
+def held(name: str) -> dict:
+    return json.loads((BANK / name).read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("lang", LANGUAGES)
 def test_held_out_sets(lang):
-    for name in ("holdout.json", "holdout2.json", "holdout3.json"):
-        b = json.loads((BANK / name).read_text(encoding="utf-8"))[lang]
+    for name in HELD_OUT:
+        b = held(name).get(lang)
+        if not b:
+            continue
         found = sum(warns(i["text"]) for i in b["scam"])
         alarms = [i["id"] for i in b["genuine"] if warns(i["text"])]
-        floor = HOLDOUT3_FLOOR[lang] if name == "holdout3.json" else 0.7 * len(b["scam"])
+        floor = BLIND_FLOOR[name][lang] if name in BLIND_FLOOR else 0.7 * len(b["scam"])
         assert found >= floor, (name, found)
         assert alarms == [], (name, alarms)
 
@@ -60,9 +68,8 @@ def test_bank_is_invented():
     """Domains only on .example, no real-looking web addresses."""
     import re
     items = [i for lang in LANGUAGES for i in bank(lang)["scam"] + bank(lang)["genuine"]]
-    for name in ("holdout.json", "holdout2.json", "holdout3.json"):
-        held = json.loads((BANK / name).read_text(encoding="utf-8"))
-        items += [i for lang in LANGUAGES for i in held[lang]["scam"] + held[lang]["genuine"]]
+    for name in HELD_OUT:
+        items += [i for b in held(name).values() if isinstance(b, dict) for i in b["scam"] + b["genuine"]]
     for item in items:
         for host in re.findall(r"(?:https?://)?([\w.-]+\.[a-z]{2,})(?:/|\b)", item["text"]):
             assert host.endswith(".example"), (item["id"], host)

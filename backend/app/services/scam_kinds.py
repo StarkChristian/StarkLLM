@@ -32,7 +32,7 @@ from app.services.locale_rules import bounded
 
 STRONG, MEDIUM, WEAK = 3, 2, 1  # as in document_checks
 
-_GAP = r"[^.!?\n。！？؟]{0,%d}?"
+_GAP = r"[^.!?\n。！？\u061f]{0,%d}?"
 
 # per kind the words of each language, as regular expression fragments (all matched with re.IGNORECASE)
 WORDS: Dict[str, Dict[str, str]] = {

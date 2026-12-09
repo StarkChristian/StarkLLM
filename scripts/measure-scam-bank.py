@@ -31,10 +31,13 @@ def warns(text: str):
     return sum(s["weight"] for s in signs) >= SCAM_THRESHOLD, [f"{s['sign']}:{s['weight']}" for s in signs]
 
 
-def _bank(lang: str) -> dict:
-    for name in ("holdout", "holdout2", "holdout3"):
+SETS = ("holdout", "holdout2", "holdout3", "ar_tune", "holdout4_ar")  # --<name>: that file instead of the bank
+
+
+def _bank(lang: str):
+    for name in SETS:
         if f"--{name}" in sys.argv:
-            return json.loads((BANK / f"{name}.json").read_text(encoding="utf-8"))[lang]
+            return json.loads((BANK / f"{name}.json").read_text(encoding="utf-8")).get(lang)
     return json.loads((BANK / f"{lang}.json").read_text(encoding="utf-8"))
 
 
@@ -42,6 +45,8 @@ def measure():
     out = {}
     for lang in LANGUAGES:
         bank = _bank(lang)
+        if not bank:
+            continue  # ar_tune and holdout4_ar are Arabic only
         row = {"scam": len(bank["scam"]), "genuine": len(bank["genuine"]), "found": 0, "false_alarms": 0,
                "missed": [], "alarms": []}
         for item in bank["scam"]:
