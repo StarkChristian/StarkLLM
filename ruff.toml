@@ -1,0 +1,14 @@
+# Python style rules (owner decision 9 Dec 2026): for now ruff only REPORTS (job "style" in checks.yml, never fails);
+# later the same rules become binding for new and changed files. Formatting (ruff format) is not enforced: it would
+# rewrite 357 files at once.
+line-length = 120
+extend-exclude = ["backend/alembic", "backend/migrations", "**/node_modules"]
+
+[lint]
+# ruff defaults: pyflakes and the pycodestyle errors that are never a matter of taste
+select = ["E4", "E7", "E9", "F"]
+
+[lint.per-file-ignores]
+# pytest fixtures are passed by name, which pyflakes reads as a redefinition
+"**/tests/**" = ["F811"]
+"**/test_*.py" = ["F811"]
