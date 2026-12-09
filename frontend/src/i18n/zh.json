@@ -2435,5 +2435,16 @@
   "We keep your message for 90 days and then delete it.": "我们会将你的消息保存 90 天，之后删除。",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "它会发送到 StarkLLM 网站（www.starkllm.com），再由网站转发到我们的支持邮箱。不会发送其他任何内容：没有文档、聊天、文件或设置。",
   "Sending…": "正在发送……",
-  "Question or suggestion to StarkLLM support": "发给 StarkLLM 支持团队的问题或建议"
+  "Question or suggestion to StarkLLM support": "发给 StarkLLM 支持团队的问题或建议",
+  "The phone and this PC connect without the relay where the networks allow it (IPv6, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port.": "在网络允许的情况下（IPv6 或路由器上的端口），手机和这台电脑会不经中继直接连接。加密方式相同：使用这台电脑的证书进行 TLS 加密，手机在配对时已验证过该证书。此设置不会打开任何端口。",
+  "This PC has no IPv6 address: a direct connection needs the port on the router, otherwise the relay is used.": "这台电脑没有 IPv6 地址：直接连接需要路由器上的端口，否则将使用中继。",
+  "The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6 or the relay.": "路由器没有打开端口：它不支持 UPnP 和 NAT-PMP，或者已将其关闭。手机将使用 IPv6 或中继。",
+  "The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6 or the relay.": "路由器没有自己的公网地址（运营商 NAT）：在它上面开端口也无济于事。手机将使用 IPv6 或中继。",
+  "The update could not be downloaded: {error}": "无法下载更新：{error}",
+  "The update could not be installed: {error}": "无法安装更新：{error}",
+  "The update check got no answer.": "检查更新没有得到回应。",
+  "The download of the update stopped.": "更新下载已停止。",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} 已可用。请在更新窗口中作答以继续。",
+  "An update window is already open. Answer it first.": "更新窗口已经打开。请先在那里作答。",
+  "You can also install the newest version from the website:": "你也可以从网站安装最新版本："
 }

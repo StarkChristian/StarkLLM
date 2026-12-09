@@ -25,6 +25,7 @@ import ConnectionsPanel from './ConnectionsPanel';
 import { hasConnections } from '../utils/connections';
 import PhoneSettings, { hasPhoneLink } from './PhoneSettings';
 import { engineText } from '../utils/engineTexts';
+import { useUpdateCheck, UpdateLines } from './UpdateCheck';
 import { t, language, setLanguage, calendar, setCalendar, calendarExample } from '../i18n';
 import { languageName, CALENDARS } from '../i18n/locales';
 import { SUPPORTED_LANGUAGES } from '../utils/languages';
@@ -98,23 +99,8 @@ export default function Settings({ token, onSession, username, activeWorkspace, 
   const [exampleKey, setExampleKey] = useState(false);
   // Only in the desktop app (preload.js): starts the same update check as the tray menu.
   const desktop = typeof window !== 'undefined' ? window.starkllmDesktop : undefined;
-  const [updateState, setUpdateState] = useState('');
-  // percent while an update downloads (the check waits for the whole download and the dialogs)
-  const [updatePercent, setUpdatePercent] = useState(null);
-  useEffect(() => {
-    if (!desktop || !desktop.onUpdateStatus) return undefined;
-    return desktop.onUpdateStatus((st) => setUpdatePercent(st && st.phase === 'downloading' ? st.percent : null));
-  }, [desktop]);
-  const checkForUpdates = async () => {
-    setUpdateState('Checking...');
-    try {
-      const r = await desktop.checkForUpdates();
-      // note: the desktop app's own sentence (a Mac has no updates yet)
-      setUpdateState(r && r.note ? r.note : r && r.error ? t('Could not check: {error}', { error: r.error }) : (r && r.upToDate ? t('StarkLLM is up to date.') : ''));
-    } catch (e) {
-      setUpdateState(t('Could not check: {error}', { error: e.message }));
-    }
-  };
+  // the update line: checking, waiting for the update window, downloading, or why it failed (UpdateCheck.jsx)
+  const { update, updateWorking, checkForUpdates } = useUpdateCheck(desktop);
   useEffect(() => {
     fetch('/api/v1/version')
       .then((r) => (r.ok ? r.json() : null))
@@ -1497,16 +1483,15 @@ print(response.choices[0].message.content)`;
                   <h4>StarkLLM</h4>
                   <span className={styles.aboutVersion}>{appVersion ? t('Version {version}', { version: appVersion }) : t('Version unknown')}</span>
                   {desktop && (
-                    <button type="button" className="btn-primary" style={{ marginInlineStart: 'auto', alignSelf: 'center' }} onClick={checkForUpdates} disabled={updateState === 'Checking...'}>
-                      {updatePercent !== null
-                        ? t('Downloading update: {percent} %', { percent: updatePercent })
-                        : updateState === 'Checking...' ? t('Checking...') : t('Check for updates')}
+                    <button type="button" className="btn-primary" style={{ marginInlineStart: 'auto', alignSelf: 'center' }} onClick={checkForUpdates} disabled={updateWorking}>
+                      {update.phase === 'downloading'
+                        ? t('Downloading update: {percent} %', { percent: update.percent })
+                        : update.phase === 'checking' ? t('Checking...') : t('Check for updates')}
                     </button>
                   )}
                 </div>
-                {updatePercent !== null && <p className={styles.aboutText}>{t('You can keep working. When the download is done, StarkLLM asks whether to restart now.')}</p>}
-                {updateState && updateState !== 'Checking...' && <p className={styles.aboutText}>{updateState}</p>}
-                
+                <UpdateLines update={update} onRetry={checkForUpdates} className={styles.aboutText} />
+
                 <p className={styles.aboutText}>
                   {t('StarkLLM is')} <strong>{t('free')}</strong> {t('and')} <strong>{t('open source')}</strong> {t('under the')} <strong>{t('Apache License 2.0')}</strong>. 
                   {' '}{t('It is built local-first: your data stays on your PC.')}

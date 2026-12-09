@@ -2435,5 +2435,16 @@
   "We keep your message for 90 days and then delete it.": "نحتفظ برسالتك 90 يومًا ثم نحذفها.",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "يُرسَل إلى موقع StarkLLM (www.starkllm.com) الذي يحوّله إلى صندوق بريد الدعم لدينا. لا يُرسَل أي شيء آخر: لا مستندات ولا محادثات ولا ملفات ولا إعدادات.",
   "Sending…": "جارٍ الإرسال…",
-  "Question or suggestion to StarkLLM support": "سؤال أو اقتراح إلى دعم StarkLLM"
+  "Question or suggestion to StarkLLM support": "سؤال أو اقتراح إلى دعم StarkLLM",
+  "The phone and this PC connect without the relay where the networks allow it (IPv6, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port.": "يتصل الهاتف وهذا الكمبيوتر دون المرحّل حيث تسمح الشبكات بذلك (IPv6 أو منفذ على جهاز التوجيه). التشفير هو نفسه: TLS بشهادة هذا الكمبيوتر، التي تحقق منها الهاتف عند الإقران. لا يفتح هذا الإعداد أي منفذ.",
+  "This PC has no IPv6 address: a direct connection needs the port on the router, otherwise the relay is used.": "ليس لهذا الكمبيوتر عنوان IPv6: يحتاج الاتصال المباشر إلى المنفذ على جهاز التوجيه، وإلا فيُستخدم المرحّل.",
+  "The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6 or the relay.": "لم يفتح جهاز التوجيه منفذًا: UPnP وNAT-PMP غير متاحين أو متوقفان فيه. تستخدم الهواتف IPv6 أو المرحّل.",
+  "The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6 or the relay.": "ليس لجهاز التوجيه عنوان عام خاص به (NAT لدى مزوّد الخدمة): لن يفيد فتح منفذ عليه. تستخدم الهواتف IPv6 أو المرحّل.",
+  "The update could not be downloaded: {error}": "تعذّر تنزيل التحديث: {error}",
+  "The update could not be installed: {error}": "تعذّر تثبيت التحديث: {error}",
+  "The update check got no answer.": "لم يصل أي رد على البحث عن التحديثات.",
+  "The download of the update stopped.": "توقف تنزيل التحديث.",
+  "StarkLLM {version} is available. Answer the update window to go on.": "StarkLLM {version} متاح. أجب في نافذة التحديث للمتابعة.",
+  "An update window is already open. Answer it first.": "نافذة تحديث مفتوحة بالفعل. أجب عليها أولاً.",
+  "You can also install the newest version from the website:": "يمكنك أيضًا تثبيت أحدث إصدار من الموقع:"
 }
