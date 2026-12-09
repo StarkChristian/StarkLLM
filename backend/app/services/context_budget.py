@@ -213,6 +213,7 @@ def window_for(model: str, provider: str = "ollama", base_url: str = None) -> in
 KEEP_TOOL_RESULTS = 3   # the newest tool results stay whole
 KEEP_RECENT = 4         # the newest messages are never shortened
 LONG_CHARS = 3000       # an older message longer than this keeps only its beginning and end
+STABLE_STEP = 16        # summarised messages are left out in steps of this many, so the start stays the same (P4.3)
 HEAD_CHARS, TAIL_CHARS = 800, 400
 
 _TOOL_NAME = re.compile(r"(?:tool|Werkzeugs|herramienta|outil|strumento)\s+[`\"'“„«]?([\w.:/-]+)", re.I)
@@ -292,10 +293,12 @@ def _cap_kept(work: list, keep: set, keep_budget) -> None:
         work[i] = dict(work[i], content=head_and_tail(work[i].get("content")))
 
 
-def fit_history(history: list, budget: int, recent: int = None, keep=(), keep_budget=None) -> tuple:
+def fit_history(history: list, budget: int, recent: int = None, keep=(), keep_budget=None, settled: int = 0) -> tuple:
     """The newest part of the history that fits in budget tokens (the newest `recent` messages are not shortened).
     Returns (messages, report). keep: positions of messages the user pinned: they stay in their place (whole while
-    they fit in keep_budget tokens), also when older and newer messages are left out."""
+    they fit in keep_budget tokens), also when older and newer messages are left out. settled: the messages before this
+    position are covered by a summary; of those, the oldest are left out in steps of STABLE_STEP, counted back from
+    there, so the first message sent stays the same for several turns and the engine can reuse its cache."""
     keep = {i for i in keep if 0 <= i < len(history)}
     report = {"before": len(history), "shortened": 0, "dropped": 0, "tokens": estimate_messages(history), "budget": budget}
     if report["tokens"] <= budget or not history:
@@ -320,6 +323,9 @@ def fit_history(history: list, budget: int, recent: int = None, keep=(), keep_bu
             older.append(i)
             used += cost
         older.reverse()
+        if older and settled > older[0]:
+            start = settled - ((settled - older[0]) // STABLE_STEP) * STABLE_STEP
+            older = [i for i in older if i >= start]
         while older and _starts_badly(work[older[0]]):
             older.pop(0)
         chosen = sorted(set(older) | set(pinned))
@@ -354,8 +360,9 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     head, history, tail = split_prompt(messages)
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
+    settled = 0 if fresh is None else max(0, len(history) - max(0, int(fresh)))
     fitted, report = fit_history(history, max(0, budget), recent, keep,
-                                 int(window * keep_share) if keep_share else None)
+                                 int(window * keep_share) if keep_share else None, settled)
     if numbers is not None:
         n = len(history) if fresh is None else max(0, min(int(fresh), len(history)))
         numbers.update(report, window=int(window), fixed_tokens=fixed, history_tokens=estimate_messages(history),

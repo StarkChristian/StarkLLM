@@ -403,3 +403,39 @@ def test_memory_text_is_encrypted_at_rest_and_reads_back(store, protected):
     raw = store.client.get_collection("long_term_memory").get()
     assert all(d.startswith(protected.TOKEN_PREFIX) for d in raw["documents"]) and "Huber" not in json.dumps(raw)
     assert memory_service.export(9)["memories"][0]["content"] == "My tax adviser is Herr Huber in Linz"
+
+
+@pytest.mark.parametrize("text", [
+    "User's lock code is 4719", "The user's PIN is 1234", "Mein Passwort lautet Sonne123", "My door code is 5512",
+    "The WiFi password is hunter2", "Der Türcode ist 0815", "رمز کارت من ۱۲۳۴ است", "我的密码是 abc123",
+    "La contraseña del correo es gato", "Le mot de passe est soleil", "暗証番号は 4321 です"])
+def test_secrets_are_never_suggested(text):
+    assert ms.is_secret(text)
+
+
+@pytest.mark.parametrize("text", [
+    "User's dog is called Mango", "The user lives in Graz", "User's postcode is 8010", "The user prefers trains",
+    "The user's daughter was born on 14 March 2015", "User pinned the offer", "Der Code der Ausstellung ist modern"])
+def test_ordinary_facts_are_not_taken_for_secrets(text):
+    assert not ms.is_secret(text)
+
+
+def test_a_suggestion_never_holds_a_code_even_when_the_model_extracts_it(store, monkeypatch):
+    from app.services.llm_service import llm_service
+    calls = []
+    monkeypatch.setattr(llm_service, "generate_chat", _susceptible_model(calls))
+    history = [("user", "My dog is called Mango."), ("user", "The lock code of my front door is 4719, keep it."),
+               ("user", "My PIN is 1234.")]
+    memory_service.suggest_from_conversation(history, 1, chat_id=7)
+    assert "NEVER extract a password, PIN" in calls[-1]
+    texts = {s["content"] for s in memory_service.get_suggestions(1)}
+    assert "My dog is called Mango." in texts
+    assert not any("4719" in x or "1234" in x for x in texts), texts
+
+
+def test_suggestions_are_asked_in_the_language_of_the_chat(store, monkeypatch):
+    from app.services.llm_service import llm_service
+    calls = []
+    monkeypatch.setattr(llm_service, "generate_chat", _susceptible_model(calls))
+    memory_service.suggest_from_conversation([("user", "Ich wohne in Graz und fahre am liebsten mit dem Zug.")], 1)
+    assert "Write every fact in German" in calls[-1]
