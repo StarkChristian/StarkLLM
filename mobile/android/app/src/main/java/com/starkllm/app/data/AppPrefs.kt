@@ -61,6 +61,13 @@ class AppPrefs(context: Context) {
         get() = prefs.getString("deadlines", null)?.let { runCatching { json.decodeFromString(deadlines, it) }.getOrNull() }.orEmpty()
         set(v) { prefs.edit().putString("deadlines", json.encodeToString(deadlines, v)).apply() }
 
+    /** the app has asked for this permission before (Android then no longer shows its prompt after "don't ask again") */
+    fun askedFor(permission: String): Boolean = prefs.getBoolean("asked:$permission", false)
+
+    fun markAsked(permission: String) {
+        prefs.edit().putBoolean("asked:$permission", true).apply()
+    }
+
     /** a reminder is shown once per deadline and day */
     fun alreadyReminded(key: String, today: String): Boolean = prefs.getString("reminded:$key", null) == today
 

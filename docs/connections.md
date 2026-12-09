@@ -186,6 +186,43 @@ the apps it would control - Blender, Resolve, OBS, Zotero - run on the PC). It u
 Order of work: the `/phone/mcp` route and the per-tool phone switch on the PC (testable with the Android app first),
 then the iPhone app with the same pairing, then App Intents.
 
+## n8n (the user's own instance)
+
+Settings › Local Tools › **Your own n8n** (`desktop/n8n.js`, rules in `desktop/n8n-core.js`) connects the assistant to
+the user's own n8n through n8n's built-in MCP server (`<address>/mcp-server/http`, turned on in n8n under
+Settings › AI › Instance level MCP; "Connect a client" → access token, or paste the mcpServers JSON n8n shows). StarkLLM never clicks n8n's web page for this, and it does not bundle, host or install n8n: the
+user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
+
+- **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and the MCP
+  access token the user creates in n8n. The token is a connection secret (`secret-store.js`, key `n8n-mcp-token`),
+  sent only as `Authorization: Bearer …` to that address and never written to `n8n.json`, a log or the call log.
+- **Address rules** (`checkAddress`): this PC or the home network (netguard's `this_pc` and `lan` zones); an internet
+  host only when the user added it under "Other hosts", and then only with https. Never `0.0.0.0`/`::`, never an
+  address with a name and password, never one of StarkLLM's own ports (`local-allow.js` `isOwnAddress`).
+- **Tools** (`ext__n8n__*`, offered first in the chat's tool list): `list_workflows`, `get_workflow`,
+  `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow`,
+  `update_workflow`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never the live version),
+  `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it), `list_backups`,
+  `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
+- **Questions** (owner's decision, 8 Dec 2026): everything runs without a question except `activate_workflow` and
+  `delete_workflow`, which wait for the yes in the chat's tool card. As for every connection, once content of another
+  source (documents, mails, web pages, another connection) is in the chat, a tool that changes or runs asks again with
+  the second tick; n8n's own answers do not count for this. Every call is in the call log, marked `auto` when it ran
+  without a question. The privacy switch (Offline, Confidential) turns the connection off.
+- **Backups:** before `update_workflow`, `delete_workflow` and `restore_backup`, the workflow as n8n returns it is
+  written to `<profile>/n8n-backups/<workflow id>/<time>-<action>.json` (importable in n8n); the last 20 of each
+  workflow are kept. The tool card offers "Restore the version before this change", which calls `restore_backup`:
+  n8n's `restore_workflow_version` with the backup's version id. n8n's tools cannot take a workflow out of the archive,
+  so for a deleted workflow the result says how to do that in n8n, and where the backup file is.
+- **Read-back:** after every write StarkLLM reads the workflow (or the run) back with `get_workflow_details` /
+  `get_workflow_execution` and reports only that. A result says "NOT verified" when the read-back does not show the
+  change (n8n's answer alone never counts as "saved"); the card shows "verified" or "not verified".
+
+Tests: `desktop/test/n8n-core.test.js` (address rules, tool table, backups, every tool against a stand-in for n8n's
+MCP server, `desktop/testdata/fake-n8n-mcp.js`, including an n8n that claims success without saving) and
+`desktop/test/n8n-chat.test.js` (the chat path through `mcp.js`: what runs without a question, the yes for activate
+and delete, the second tick, the privacy switch, the token kept out of files and logs).
+
 ## Tests
 
 `desktop/test/connections.test.js` (run with the desktop tests): catalog validation, form generation and answers,

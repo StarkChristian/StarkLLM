@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.data.SharedFiles
+import com.starkllm.app.ui.CappedWidth
 import com.starkllm.app.ui.LockScreen
 import com.starkllm.app.ui.Photos
 import com.starkllm.app.ui.StarkApp
@@ -51,7 +52,7 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(ui.appLock) { secure(ui.appLock) }
             StarkTheme(themeId = ui.theme) {
                 if (locked) {
-                    LockScreen(this) { locked = false }
+                    CappedWidth { LockScreen(this) { locked = false } }
                 } else {
                     StarkApp(
                         vm,

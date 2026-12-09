@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On a tablet or an unfolded foldable (smallest width 600 dp) the app says "device" instead of "phone". Only the
+     strings that mention the phone are here; "Settings > Phone" is the name of the PC's menu and stays. -->
+<resources>
+    <string name="pair_subtitle">Fragen Sie die Dokumente auf Ihrem PC vom Gerät aus.</string>
+    <string name="pair_step3">Scannen Sie den Code mit diesem Gerät. Gerät und PC müssen im selben WLAN sein.</string>
+    <string name="privacy_note">Ihre Dokumente und das KI-Modell bleiben auf Ihrem PC. Das Gerät verbindet sich über Ihr Heimnetz oder, wenn Sie es auf dem PC erlauben, unterwegs direkt oder über das StarkLLM-Relay; in beiden Fällen verschlüsselt vom Gerät bis zum PC, und es zeigt nur die Antworten.</string>
+    <string name="error_unreachable">Der PC ist nicht erreichbar. Ist er an, läuft StarkLLM, und sind Gerät und PC im selben WLAN?</string>
+    <string name="error_too_many">Mit diesem PC sind bereits zehn Geräte gekoppelt. Entfernen Sie zuerst eines auf dem PC (Einstellungen &gt; Telefon).</string>
+    <string name="error_unpaired">Dieses Gerät ist nicht mehr mit dem PC gekoppelt. Koppeln Sie es erneut.</string>
+    <string name="error_pc_offline">StarkLLM auf dem PC ist vollständig offline und nimmt das Gerät gerade nicht an.</string>
+    <string name="several_accounts">StarkLLM auf dem PC hat für dieses Gerät kein angemeldetes Konto. Öffnen Sie StarkLLM auf dem PC und melden Sie sich an. Hat der PC mehrere Konten, koppeln Sie das Gerät erneut, während Ihr Konto auf dem PC angemeldet ist.</string>
+    <string name="unpair">Dieses Gerät entkoppeln</string>
+    <string name="unpair_confirm">Um StarkLLM wieder zu nutzen, brauchen Sie einen neuen QR-Code vom PC. Entfernen Sie dieses Gerät auch auf dem PC unter Einstellungen &gt; Telefon.</string>
+    <string name="error_not_allowed">Der PC erlaubt das für dieses Gerät nicht. Sie können es auf dem PC unter Einstellungen &gt; Telefon ändern.</string>
+    <string name="share_not_paired">Koppeln Sie dieses Gerät zuerst mit Ihrem PC.</string>
+    <string name="this_phone_may">Dieses Gerät darf</string>
+    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Gerät. Um das Gerät wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
+    <string name="actions_not_allowed">Um vom Gerät aus eine Sicherung zu starten oder StarkLLM offline zu schalten, erlauben Sie auf dem PC unter Einstellungen &gt; Telefon „verwalten“.</string>
+    <string name="app_lock_unavailable">Richten Sie zuerst eine Bildschirmsperre auf dem Gerät ein</string>
+    <string name="reminders_hint">Wenn das Gerät zu Hause ist, fragt es alle paar Stunden den PC. Kein Cloud-Dienst.</string>
+    <string name="queue_not_kept">Der PC ist nicht erreichbar, und dieses Gerät konnte Ihre Frage nicht für später aufheben, zum Beispiel weil kein Speicherplatz frei ist. Sie steht noch im Feld.</string>
+    <string name="intro1_body">StarkLLM läuft auf Ihrem PC. Diese App ist sein Fenster auf dem Gerät: Sie fragen, Ihr PC liest und antwortet. Keine Cloud.</string>
+    <string name="intro3_body">Auf Ihrem PC: StarkLLM, Einstellungen &gt; Telefon, „QR-Code anzeigen“. Scannen Sie ihn mit diesem Gerät, und die beiden kennen sich.</string>
+    <string name="help_connect">• Auf dem PC: StarkLLM &gt; Einstellungen &gt; Telefon &gt; Einschalten &gt; QR-Code anzeigen.\n• In der App: QR-Code scannen, dann Koppeln.\n• Gerät und PC müssen im selben WLAN sein. Windows fragt eventuell einmal: nur private Netzwerke erlauben.\n• Weitere PCs: Menü &gt; Ihr PC &gt; Weiteren PC koppeln.</string>
+    <string name="help_deadlines">• Der PC liest Fälligkeiten und Beträge nach festen Regeln aus Ihren Briefen (kein Raten durch KI).\n• „Erledigt“ markiert eine Frist als bezahlt oder erledigt, auch auf dem PC.\n• Einstellungen &gt; Erinnerungen an Fristen: Zu Hause fragt das Gerät alle paar Stunden den PC.\n• Widget „StarkLLM-Fristen“: Startbildschirm lange drücken &gt; Widgets.</string>
+    <string name="help_pcs_title">PCs und was ein Gerät darf</string>
+    <string name="help_pcs">• Auf dem PC legt Einstellungen &gt; Telefon für jedes Gerät fest: nur fragen, fragen und Dokumente senden oder auch den PC verwalten.\n• „Dieser PC“ zeigt Modell, Sicherung und Schutz und bietet bei „verwalten“ Jetzt sichern und Vollständig offline schalten, jeweils nach Ihrem Fingerabdruck.\n• Mehrere PCs: im Menü wechseln.</string>
+    <string name="help_privacy">• Dokumente und KI-Modell verlassen nie Ihren PC; das Gerät zeigt nur Antworten.\n• Die Verbindung ist verschlüsselt, und das Gerät vertraut nur dem PC, dessen QR-Code es gescannt hat.\n• Der Schlüssel des Geräts liegt verschlossen im Android-Keystore; die App hat kein Cloud-Backup, keine Werbung und kein Tracking.\n• Einstellungen &gt; App-Sperre fragt beim Öffnen nach dem Fingerabdruck.</string>
+    <string name="help_trouble">• „PC nicht erreichbar“: Ist der PC an, läuft StarkLLM, ist das Gerät im selben WLAN, und hat Windows private Netzwerke erlaubt?\n• „Nicht der gekoppelte PC“: StarkLLM wurde neu installiert oder hat ein neues Zertifikat; mit neuem QR-Code erneut koppeln.\n• „Der PC erlaubt das nicht“: die Stufe auf dem PC unter Einstellungen &gt; Telefon ändern.\n• „Vollständig offline“: auf dem PC unter Einstellungen &gt; Datenschutz &amp; Netzwerk zurückschalten.</string>
+    <string name="camera_unavailable">Die Kamera lässt sich gerade nicht nutzen (das Gerät hat keine, oder eine andere App verwendet sie). Schließen Sie andere Kamera-Apps und versuchen Sie es erneut.</string>
+    <string name="error_away_off">Dieses Gerät darf den PC nur im Heimnetz erreichen. Um es unterwegs zu nutzen, erlauben Sie es auf dem PC unter Einstellungen &gt; Telefon.</string>
+    <string name="error_pair_at_home">Koppeln Sie das Gerät im Heimnetz, im selben WLAN wie der PC.</string>
+    <string name="error_unreachable_away">Der PC ist nicht erreichbar. Ist er an und läuft StarkLLM? Zu Hause: Sind Gerät und PC im selben WLAN? Unterwegs: Ist dieses Gerät auf dem PC für unterwegs erlaubt (Einstellungen &gt; Telefon)?</string>
+    <string name="calendar_unavailable">Keine Kalender-App auf diesem Gerät kann den Termin übernehmen.</string>
+    <string name="queue_saved">Der PC ist nicht erreichbar. Ihre Frage bleibt auf diesem Gerät und wird gesendet, sobald der PC erreichbar ist.</string>
+    <string name="queue_hint">Fragen bleiben verschlüsselt nur auf diesem Gerät und gehen nur an Ihren PC.</string>
+    <string name="mode_connected_hint">Der PC antwortet diesem Gerät zu Hause und, wenn Sie es erlaubt haben, unterwegs.</string>
+    <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Geräts.</string>
+</resources>

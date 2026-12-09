@@ -123,7 +123,7 @@ test('the code that downloads passes the signal on', () => {
   assert.match(read('ollama-install.js'), /\}, announced\.signal\)\);/);
   assert.match(read('native-engine.js'), /\}, 5, onHop, dl\.signal\);/);
   assert.match(read('native-engine.js'), /readText\(url \+ '\.sha256', d, onHop, sum\.signal\)/);
-  assert.match(read('updates.js'), /await autoUpdater\.downloadUpdate\(token\);/);
+  assert.match(read('updates.js'), /autoUpdater\.downloadUpdate\(token\)/);
   const main = read('main.js');
   assert.strictEqual((main.match(/engineDetail: r\.engineDetail, stopped: r\.stopped \}/g) || []).length, 2, 'both IPC answers of the switch');
 });

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On a tablet or an unfolded foldable (smallest width 600 dp) the app says "device" instead of "phone". Only the
+     strings that mention the phone are here; "Settings > Phone" is the name of the PC's menu and stays. -->
+<resources>
+    <string name="pair_subtitle">PC 上のドキュメントについて、端末から質問できます。</string>
+    <string name="pair_step3">この端末でコードを読み取ります。端末と PC は同じ Wi-Fi に接続している必要があります。</string>
+    <string name="privacy_note">ドキュメントと AI モデルは PC に残ります。端末はホームネットワーク経由で、または PC で許可した場合は外出先から直接または StarkLLM リレー経由で接続します。いずれの場合も端末から PC まで暗号化され、端末は回答を表示するだけです。</string>
+    <string name="error_unreachable">PC に接続できません。PC の電源は入っていますか? StarkLLM は起動していますか? 端末と PC は同じ Wi-Fi に接続していますか?</string>
+    <string name="error_too_many">この PC にはすでに 10 台の端末がペアリングされています。先に PC で 1 台削除してください (設定 &gt; スマートフォン)。</string>
+    <string name="error_unpaired">この端末は PC とのペアリングが解除されています。もう一度ペアリングしてください。</string>
+    <string name="error_pc_offline">PC の StarkLLM は完全オフラインのため、現在端末を受け付けていません。</string>
+    <string name="several_accounts">PC の StarkLLM に、この端末用にサインインしているアカウントがありません。PC で StarkLLM を開いてサインインしてください。PC に複数のアカウントがある場合は、PC であなたのアカウントにサインインした状態で、この端末をもう一度ペアリングしてください。</string>
+    <string name="unpair">この端末のペアリングを解除</string>
+    <string name="unpair_confirm">StarkLLM を再び使うには、PC から新しい QR コードが必要です。PC の「設定 &gt; スマートフォン」でも、この端末を削除してください。</string>
+    <string name="error_not_allowed">PC はこの端末にこの操作を許可していません。PC の「設定 &gt; スマートフォン」で変更できます。</string>
+    <string name="share_not_paired">先にこの端末を PC とペアリングしてください。</string>
+    <string name="this_phone_may">この端末でできること</string>
+    <string name="action_offline_confirm">PC の StarkLLM は、以後新しい接続を拒否し、この端末との接続を終了します。端末を再び使うには、PC で元に戻してください (設定 &gt; プライバシーとネットワーク)。</string>
+    <string name="actions_not_allowed">この端末からバックアップを開始したり StarkLLM をオフラインに切り替えたりするには、PC の「設定 &gt; スマートフォン」で「管理」を許可してください。</string>
+    <string name="app_lock_unavailable">先に端末で画面ロックを設定してください</string>
+    <string name="reminders_hint">端末が自宅にあるとき、数時間ごとに PC を確認します。クラウドサービスは使いません。</string>
+    <string name="queue_not_kept">PC に接続できず、空き容量がないなどの理由で、質問をこの端末に保存できませんでした。質問は入力欄に残っています。</string>
+    <string name="intro1_body">StarkLLM はあなたの PC で動作します。このアプリは端末上の窓口です: あなたが質問し、PC が読み取って答えます。クラウドは使いません。</string>
+    <string name="intro3_body">PC で: StarkLLM の「設定 &gt; スマートフォン」で「QR コードを表示」。この端末で読み取れば、お互いを認識します。</string>
+    <string name="help_connect">• PC で: StarkLLM &gt; 設定 &gt; スマートフォン &gt; オンにする &gt; QR コードを表示。\n• アプリで: QR コードを読み取り、「ペアリング」をタップ。\n• 端末と PC は同じ Wi-Fi に接続している必要があります。Windows が一度確認する場合があります: プライベートネットワークのみ許可してください。\n• 他の PC: メニュー &gt; あなたの PC &gt; 別の PC とペアリング。</string>
+    <string name="help_deadlines">• PC は、決まったルールで手紙から期日と金額を読み取ります (AI による推測はしません)。\n• 「完了」で期限を支払い済み・対応済みにします。PC にも反映されます。\n• 設定 &gt; 期限のリマインダー: 端末が自宅にあるとき、数時間ごとに PC を確認します。\n• 「StarkLLM の期限」ウィジェット: ホーム画面を長押し &gt; ウィジェット。</string>
+    <string name="help_pcs_title">PC と端末でできること</string>
+    <string name="help_pcs">• PC の「設定 &gt; スマートフォン」で、端末ごとに設定します: 質問のみ、質問とドキュメント送信、または PC の管理まで。\n• 「この PC」にはモデル、バックアップ、保護が表示され、「管理」では「今すぐバックアップ」と「完全オフラインに切り替え」を、それぞれ指紋認証の後に実行できます。\n• 複数の PC: メニューで切り替えます。</string>
+    <string name="help_privacy">• ドキュメントと AI モデルが PC の外に出ることはありません。端末は回答を表示するだけです。\n• 接続は暗号化され、端末は QR コードを読み取った PC だけを信頼します。\n• 端末のキーは Android Keystore にロックされています。アプリにはクラウドバックアップ、広告、トラッキングはありません。\n• 設定 &gt; アプリのロック で、アプリを開くときに指紋を求めます。</string>
+    <string name="help_trouble">• 「PC に接続できません」: PC の電源は入っていますか? StarkLLM は起動していますか? 端末は同じ Wi-Fi に接続していますか? Windows でプライベートネットワークを許可しましたか?\n• 「ペアリング済みの PC ではありません」: StarkLLM が再インストールされたか、証明書が新しくなっています。新しい QR コードでもう一度ペアリングしてください。\n• 「PC はこの操作を許可していません」: PC の「設定 &gt; スマートフォン」でレベルを変更してください。\n• 「完全オフライン」: PC の「設定 &gt; プライバシーとネットワーク」で元に戻してください。</string>
+    <string name="camera_unavailable">現在カメラを使えません (この端末にカメラがないか、別のアプリが使用中です)。他のカメラアプリを閉じてから、もう一度お試しください。</string>
+    <string name="error_away_off">この端末は、ホームネットワーク内でのみ PC に接続できます。外出先で使うには、PC の「設定 &gt; スマートフォン」で許可してください。</string>
+    <string name="error_pair_at_home">ホームネットワーク内で、PC と同じ Wi-Fi に接続して端末をペアリングしてください。</string>
+    <string name="error_unreachable_away">PC に接続できません。PC の電源は入っていて、StarkLLM は起動していますか? 自宅の場合: 端末と PC は同じ Wi-Fi に接続していますか? 外出先の場合: PC でこの端末の外出先での接続を許可していますか (設定 &gt; スマートフォン)?</string>
+    <string name="calendar_unavailable">この端末には、日付を登録できるカレンダーアプリがありません。</string>
+    <string name="queue_saved">PC に接続できません。質問はこの端末に保存され、PC に接続でき次第送信されます。</string>
+    <string name="queue_hint">質問はこの端末上にのみ暗号化して保存され、あなたの PC にだけ送信されます。</string>
+    <string name="mode_connected_hint">PC は自宅で、許可していれば外出先でも、この端末に応答します。</string>
+    <string name="mode_offline_hint">PC の StarkLLM はこの端末を含むすべての接続を拒否します。</string>
+    <string name="privacy_switch_note">端末からはプライバシーを高めることしかできません。元に戻すには PC で変更してください。</string>
+    <string name="language_system">端末の言語</string>
+</resources>
