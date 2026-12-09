@@ -2242,6 +2242,7 @@
   "Ticked by the page itself and still ticked: {items}.": "Selezionato dalla pagina stessa e ancora selezionato: {items}.",
   "Not in the basket, because it is not ticked on the page: {items}.": "Non è nel carrello, perché non è selezionato nella pagina: {items}.",
   "Sent in this task with your yes: {items}.": "Inviato in questa attività con il Suo consenso: {items}.",
+  "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "Non confermato: StarkLLM ha riletto la pagina dopo l’ultimo passaggio e non ha trovato alcun segno che qualcosa sia stato salvato o creato (nessun avviso di salvataggio, non in un elenco, nessun nuovo indirizzo). La preghiamo di verificarlo nella finestra del browser.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "Durante questa attività Lei ha lavorato di persona nella finestra del browser: StarkLLM non sa se lì è stato inviato qualcosa.",
   "The fields of the page hold:": "I campi della pagina contengono:",
   "(filled in by you, not shown here)": "(compilato da Lei, non mostrato qui)",

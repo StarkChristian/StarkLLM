@@ -15,55 +15,58 @@ struct ThisPCView: View {
 
     var body: some View {
         List {
-            Section {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: pc.pc.pcName).font(.headline)
-                    Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
-                    if let version = [pc.status?.version, pc.hello?.version].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
-                        Text(L.format("pc_version", version)).font(.footnote).foregroundStyle(Brand.quiet)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                // the privacy switch on the PC is not on "Connected": said plainly, not only as a passing notice
-                if pc.pcOffline {
-                    Label {
-                        Text("pc_offline_detail_ios").fixedSize(horizontal: false, vertical: true)
-                    } icon: {
-                        Image(systemName: "wifi.slash").foregroundStyle(Brand.violet)
-                    }
-                }
-            }
-            Section {
-                row("ai_model", Self.model(pc.engine, loading: pc.busy)) { Brand.lucyIcon() }
-                if let b = pc.status?.backup { row("backup", Self.backup(b), image: "externaldrive") }
-                if let p = pc.status?.protection {
-                    row("protection", String(localized: p.enabled ? "protection_on" : "protection_off"), image: "lock.shield")
-                }
-                row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
-            }
-            // nothing reaches a PC that is fully offline: no actions offered
-            if !pc.pcOffline { actions }
-            Section(quiet: "paired_pcs") {
-                ForEach(pcs) { p in
-                    Button { if p.id != pc.pc.id { select(p) } } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: p.pcName).foregroundStyle(Color.primary)
-                                if let address = p.addresses.first {
-                                    Text(verbatim: address).font(.footnote).foregroundStyle(Brand.quiet)
-                                }
-                            }
-                            Spacer()
-                            if p.id == pc.pc.id { Image(systemName: "checkmark").accessibilityHidden(true) }
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(verbatim: pc.pc.pcName).font(.headline)
+                        Text(pc.connectionText).font(.footnote).foregroundStyle(Brand.quiet)
+                        if let version = [pc.status?.version, pc.hello?.version].compactMap({ $0 }).first(where: { !$0.isEmpty }) {
+                            Text(L.format("pc_version", version)).font(.footnote).foregroundStyle(Brand.quiet)
                         }
                     }
-                    .accessibilityAddTraits(p.id == pc.pc.id ? .isSelected : [])
+                    .accessibilityElement(children: .combine)
+                    // the privacy switch on the PC is not on "Connected": said plainly, not only as a passing notice
+                    if pc.pcOffline {
+                        Label {
+                            Text("pc_offline_detail_ios").fixedSize(horizontal: false, vertical: true)
+                        } icon: {
+                            Image(systemName: "wifi.slash").foregroundStyle(Brand.violet)
+                        }
+                    }
                 }
-                Button("add_pc", systemImage: "plus", action: add)
+                Section {
+                    row("ai_model", Self.model(pc.engine, loading: pc.busy)) { Brand.lucyIcon() }
+                    if let b = pc.status?.backup { row("backup", Self.backup(b), image: "externaldrive") }
+                    if let p = pc.status?.protection {
+                        row("protection", String(localized: p.enabled ? "protection_on" : "protection_off"), image: "lock.shield")
+                    }
+                    row("this_device_may_ios", Self.level(pc.hello?.level), image: "hand.raised")
+                }
+                // nothing reaches a PC that is fully offline: no actions offered
+                if !pc.pcOffline { actions }
+                Section(quiet: "paired_pcs") {
+                    ForEach(pcs) { p in
+                        Button { if p.id != pc.pc.id { select(p) } } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(verbatim: p.pcName).foregroundStyle(Color.primary)
+                                    if let address = p.addresses.first {
+                                        Text(verbatim: address).font(.footnote).foregroundStyle(Brand.quiet)
+                                    }
+                                }
+                                Spacer()
+                                if p.id == pc.pc.id { Image(systemName: "checkmark").accessibilityHidden(true) }
+                            }
+                        }
+                        .accessibilityAddTraits(p.id == pc.pc.id ? .isSelected : [])
+                    }
+                    Button("add_pc", systemImage: "plus", action: add)
+                }
+                Section {
+                    Button(role: .destructive) { confirmUnpair = true } label: { Text("unpair_ios").foregroundStyle(Brand.red) }
+                }
             }
-            Section {
-                Button(role: .destructive) { confirmUnpair = true } label: { Text("unpair_ios").foregroundStyle(Brand.red) }
-            }
+            .themedRows()
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.refreshPC() }

@@ -101,7 +101,7 @@ struct WaitingInChat: View {
         ForEach(pc.waiting.filter { chat.chatID != nil && $0.chatID == chat.chatID && $0.workspaceID == chat.workspace.id }) { q in
             WaitingRow(pc: pc, question: q)
                 .padding(.leading, 12)
-                .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+                .background(.themeCard, in: .rect(cornerRadius: 12))
         }
     }
 }

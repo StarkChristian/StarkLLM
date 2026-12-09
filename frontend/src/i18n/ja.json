@@ -2242,6 +2242,7 @@
   "Ticked by the page itself and still ticked: {items}.": "ページ側があらかじめチェックを入れており、今もチェックが入っています：{items}。",
   "Not in the basket, because it is not ticked on the page: {items}.": "カートには入っていません（ページでチェックが入っていないため）：{items}。",
   "Sent in this task with your yes: {items}.": "このタスクでは、お客様の許可を得て送信しました：{items}。",
+  "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "未確認：StarkLLM は最後の手順のあとでページを読み直しましたが、何かが保存または作成されたことを示すものは見つかりませんでした（「保存済み」の表示がなく、一覧にもなく、新しいアドレスもありません）。ブラウザーのウィンドウでご確認ください。",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "このタスクの間、お客様ご自身がブラウザーウィンドウで操作されました。そこで何かが送信されたかどうか、StarkLLM にはわかりません。",
   "The fields of the page hold:": "ページの入力欄の内容：",
   "(filled in by you, not shown here)": "（お客様が入力されたもので、ここには表示されません）",

@@ -2242,6 +2242,7 @@
   "Ticked by the page itself and still ticked: {items}.": "Sayfanın kendisi tarafından işaretlenmiş ve hâlâ işaretli: {items}.",
   "Not in the basket, because it is not ticked on the page: {items}.": "Sepette değil, çünkü sayfada işaretli değil: {items}.",
   "Sent in this task with your yes: {items}.": "Bu görevde onayınızla gönderildi: {items}.",
+  "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "Onaylanmadı: StarkLLM son adımdan sonra sayfayı yeniden okudu ve bir şeyin kaydedildiğine veya oluşturulduğuna dair hiçbir işaret bulamadı (kaydedildi notu yok, bir listede yok, yeni adres yok). Lütfen tarayıcı penceresinde kontrol edin.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "Bu görev sırasında tarayıcı penceresinde kendiniz çalıştınız: StarkLLM orada bir şey gönderilip gönderilmediğini bilmiyor.",
   "The fields of the page hold:": "Sayfadaki alanlarda şunlar yazıyor:",
   "(filled in by you, not shown here)": "(sizin tarafınızdan dolduruldu, burada gösterilmiyor)",

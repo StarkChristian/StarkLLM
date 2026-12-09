@@ -2242,6 +2242,7 @@
   "Ticked by the page itself and still ticked: {items}.": "خود صفحه آن را تیک زده و هنوز تیک دارد: {items}.",
   "Not in the basket, because it is not ticked on the page: {items}.": "در سبد نیست، چون در صفحه تیک ندارد: {items}.",
   "Sent in this task with your yes: {items}.": "در این کار با تأیید شما ارسال شد: {items}.",
+  "Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.": "تأیید نشد: StarkLLM پس از آخرین گام صفحه را دوباره خواند و هیچ نشانه‌ای پیدا نکرد که چیزی ذخیره یا ساخته شده باشد (نه پیام «ذخیره شد»، نه در فهرستی، نه نشانی تازه). لطفاً آن را در پنجرهٔ مرورگر بررسی کنید.",
   "You worked in the browser window yourself during this task: StarkLLM does not know whether something was sent there.": "در طول این کار خودتان در پنجرهٔ مرورگر کار کردید: StarkLLM نمی‌داند آنجا چیزی ارسال شده است یا نه.",
   "The fields of the page hold:": "در فیلدهای صفحه این‌ها نوشته شده است:",
   "(filled in by you, not shown here)": "(خودتان پر کرده‌اید، اینجا نشان داده نمی‌شود)",
