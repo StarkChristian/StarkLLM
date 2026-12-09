@@ -7,8 +7,9 @@ import {
 } from 'lucide-react';
 import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
-import { isolate } from '../utils/bidi';
+import { isolate, inputDirection } from '../utils/bidi';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import DialogBox from './DialogBox';
 
 function useDebounce(value, delay) {
@@ -301,6 +302,7 @@ export default function GlobalSearch({
             className={styles.input}
             placeholder={t('Type a command or search chats, docs, code...')}
             value={query}
+            dir={inputDirection(query)}
             onChange={e => setQuery(e.target.value)}
             aria-label={t('Command palette and global search')}
             spellCheck={false}
@@ -311,6 +313,7 @@ export default function GlobalSearch({
               <X size={14} />
             </button>
           )}
+          <HelpButton topic="search#search" label={t('Search everything…')} />
           <button className={styles.closeKbd} onClick={onClose} title={t('Close (Esc)')}>
             <kbd>{t('Esc')}</kbd>
           </button>

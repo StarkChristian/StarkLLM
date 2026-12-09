@@ -11,9 +11,10 @@ const REFUSED_MS = 15 * 60 * 1000;   // a refused id is tried again after this (
 /**
  * url: the relay ("wss://relay.example"); id, key: this PC's relay id and secret; localPort(): the phone link's port;
  * guard: the network layer (feature "phone_relay"); onRelayed(port, on): a local connection of the relay starts/ends
- * (the phone link tells relayed connections apart by their local port); WebSocketImpl: for tests.
+ * (the phone link tells relayed connections apart by their local port); onDirect(allowed): the relay's switch for direct
+ * connections ("direct" in its hello and config messages; an older relay sends none); WebSocketImpl: for tests.
  */
-function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onRelayed = () => {}, onState = () => {},
+function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onRelayed = () => {}, onState = () => {}, onDirect = () => {},
   WebSocketImpl = globalThis.WebSocket, setTimer = setTimeout, clearTimer = clearTimeout }) {
   let control = null;
   let stopped = true;
@@ -51,6 +52,7 @@ function createRelayClient({ url, id, key, localPort, guard, log = () => {}, onR
       let m = null;
       try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === 'hello') { retry = 1000; setState('online'); log('phone relay: online'); }
+      if ((m.type === 'hello' || m.type === 'config') && typeof m.direct === 'boolean') onDirect(m.direct);
       if (m.type === 'open' && typeof m.sid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(m.sid)) stream(m.sid);
     });
     const closed = (ev) => {

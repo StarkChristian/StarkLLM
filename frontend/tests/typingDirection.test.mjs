@@ -96,7 +96,8 @@ test('the message box: each line keeps its own direction only when its first let
   // a Persian line that starts with "StarkLLM": the whole box right to left, not line by line
   assert.deepEqual(boxDirection(caseB, 'rtl'), { dir: 'rtl', perLine: false });
   assert.deepEqual(boxDirection(`${caseB}\n${NAME} ${RA} ${KHOLASE} ${KON}.`, 'rtl'), { dir: 'rtl', perLine: false });
-  // a textarea has one direction for all its lines: this mix stays right to left (not mainly Latin)
+  // this mix is right to left as a whole (not mainly Latin); the box shows each line in its own direction, the
+  // Persian line with a mark in front (messageBoxLines.test.mjs)
   assert.deepEqual(boxDirection(`${caseB}\nPlease answer in English.`, 'rtl'), { dir: 'rtl', perLine: false });
   assert.deepEqual(boxDirection(caseF, 'rtl'), { dir: 'ltr', perLine: true });
   assert.deepEqual(boxDirection('', 'rtl'), { dir: '', perLine: false });
@@ -124,7 +125,7 @@ test('the bubbles, the chat titles and the message box use the same rule', () =>
   assert.match(read('index.css'), /\.bidi-text :is\(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, ul, ol, table\)\[dir\] \{ unicode-bidi: isolate; \}/);
   assert.match(read('components/Sidebar.jsx'), /className=\{styles\.chatName\} dir=\{chat\.title && chat\.title !== 'New Chat' \? \(textDirection\(chat\.title, pageDirection\(\)\)/);
   const bar = read('components/InputBar.jsx');
-  assert.match(bar, /const typed = boxDirection\(text, pageDirection\(\)\)/);
+  assert.match(bar, /const uiDir = pageDirection\(\);\s*const typed = boxDirection\(text, uiDir\)/);
   assert.match(bar, /styles\.perLine/);
 });
 
@@ -174,7 +175,8 @@ test('model comparison: the second button uses the accent ink of each theme, 4.5
     const a = m[2].match(/--accent:\s*(#[0-9a-f]{6})/i);
     if (a) accents[m[1]] = a[1];
   }
-  assert.ok(Object.keys(accents).length >= 13, Object.keys(accents).join(','));
+  // the themes of index.css (Liquid Glass removed in 2.8); the ones of themes-extra.css: tests/themeRules.test.mjs
+  assert.ok(Object.keys(accents).length >= 12, Object.keys(accents).join(','));
   const a11y = read('a11y.css');
   const dark = a11y.match(/((?:\[data-theme="[\w-]+"\],?\s*)+)\{ --on-accent: (#[0-9a-f]{6}); \}/i);
   const darkThemes = new Set([...dark[1].matchAll(/"([\w-]+)"/g)].map((m) => m[1]));

@@ -28,7 +28,30 @@ CI: `.github/workflows/ios.yml` runs the same on every pull request that changes
 
 `StarkLLMWidget` shows what the app last wrote into the App Group `group.com.starkllm.app` (`Shared/WidgetData.swift`).
 On a real device the group needs the owner's development team; without it the widget stays empty and the app works.
-`*.entitlements` and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
+
+## Looking at the screens
+
+The scheme `StarkLLMAudit` (not in CI) starts the app with demo data, keeps a picture of every screen in the result bundle
+and, with `AUDIT=1`, runs Apple's accessibility audit and prints what it finds (it also lists iOS's own grey texts):
+
+    TEST_RUNNER_AUDIT_LANG=fa TEST_RUNNER_AUDIT_SIZE=UICTContentSizeCategoryAccessibilityXXXL TEST_RUNNER_AUDIT_DARK=1 \
+      xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLMAudit -destination "id=<simulator>"
+
+`AUDIT_ARGS` adds launch arguments, e.g. `TEST_RUNNER_AUDIT_ARGS="-StarkDemoTable YES"` for an answer that ends with a
+table. If the app comes up in the simulator's own language and text size, leave `AUDIT_SIZE` out and set the size on the
+simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra-extra-extra-large` (back with `large`).
+
+A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
+is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
+
+## Share extension
+
+`StarkLLMShare` sends one file or photo from another app to the paired PC (`StarkLLM/Share`). It finds the PCs in the App
+Group and the token in the Keychain group `com.starkllm.app.shared` (`Shared/AppGroup.swift`, plan 3.2); on a real device
+both need the owner's development team. A photo in a format the PC does not read is made at most 4096 pixels wide or high,
+because an extension has little memory. To look at it without a PC: start the app once with `-StarkDemo YES` (Debug).
+
+`*.entitlements`, the share extension's and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
 
 ## Texts
 
@@ -43,5 +66,14 @@ translated). Arabic and Persian script is allowed only in this catalog (`scripts
 ## Brand
 
 Violet `#8c14fc` (`#b78cff` in dark mode) and navy `#0a0d14` are colours in the asset catalog (`Brand` in
-`Theme.swift`). The logo is `frontend/public/logo-f.svg`; the app icon is made from it with
-`scripts/make-icon.swift` (see the file).
+`Theme.swift`). The app's look is a theme of the PC (`AppTheme.swift`, as the Android app's
+`ui/Themes.kt`): Doodle Night by default on every device (dark, teal, the doodle drawing behind the content), kept
+under `theme` in the app's settings. Its text colours are checked for 4.5:1 on the background, under the accent's glow
+and on the cards (`ThemeTests`). The mark in the app is the desktop's: gold (`frontend/public/logo-gold.svg`) in dark mode, violet with a
+dark edge (`frontend/public/logo-f-on-light.svg`) in light mode (`Logo` in the asset catalog). The app icon (1024 px, no
+alpha channel; Xcode makes every other size from it) is made with the Android icons by `scripts/gold_mobile_icons.sh`
+in the repository root, from `frontend/public/logo-gold.svg`, the source of the Windows and Mac icons.
+
+Lucy, the robot of the desktop app and the Android app, stands for the PC and its assistant (the This PC tab, the PC
+on Home and in the share sheet, the AI model row). `Lucy` in the asset catalog is the still picture of
+`frontend/src/assets/lucy/lucy-markup.html`, made with `scripts/make-lucy.py`.

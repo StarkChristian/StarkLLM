@@ -224,7 +224,9 @@ def test_serve_native_says_that_there_is_no_container():
     import os
     src = open(os.path.join(os.path.dirname(__file__), "..", "serve_native.py"), encoding="utf-8").read()
     assert 'os.environ["STARKLLM_NATIVE_ENGINE"] = "1"' in src
-    assert src.index("STARKLLM_NATIVE_ENGINE") < src.index("uvicorn.run")
+    # the server is started as uvicorn.Server (not uvicorn.run), so that the desktop app can end it between two writes
+    # to the search index (watch_stop_file)
+    assert src.index("STARKLLM_NATIVE_ENGINE") < src.index("uvicorn.Server(") < src.index("server.run()")
 
 
 def test_a_folder_is_watched_only_when_the_desktop_app_asks(db, native, tmp_path):

@@ -15,6 +15,7 @@ ARABIC_SCRIPT = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDF
 # The translations of the interface into Arabic and Persian, and the tests and per-language tables that check them.
 TRANSLATIONS = re.compile(
     r"^(frontend/src/i18n/(ar|fa)\.json"
+    r"|frontend/help/(ar|fa)/[\w-]+\.md"  # the in-app help in Arabic and Persian (scripts/check-help.py)
     r"|desktop/locales/(ar|fa)\.json"
     r"|desktop/unlock\.html"
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
@@ -32,13 +33,17 @@ TRANSLATIONS = re.compile(
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )
 
+# The Persian word for "computer" is written in its plain form everywhere (owner's decision): never with the ezafe
+# mark (U+0654) or the written -ye suffix (ZWNJ + U+06CC, or U+06C0) after it. Only Persian files can hold it.
+COMPUTER_FA = "\u0631\u0627\u06cc\u0627\u0646"
+COMPUTER_FA_WRONG = re.compile(COMPUTER_FA + "(\u0647\u0654|\u0647\u200c\u06cc|\u06c0)")
+
 
 def main() -> int:
     files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True).stdout.decode().split("\0")
     found = []
     for path in filter(None, files):
-        if TRANSLATIONS.match(path):
-            continue
+        translation = bool(TRANSLATIONS.match(path))
         try:
             with open(path, "rb") as f:
                 data = f.read()
@@ -48,11 +53,14 @@ def main() -> int:
             continue  # binary
         text = data.decode("utf-8", errors="ignore")
         for number, line in enumerate(text.splitlines(), 1):
-            if ARABIC_SCRIPT.search(line):
+            if translation:
+                if COMPUTER_FA_WRONG.search(line):
+                    found.append(f"{path}:{number}: the Persian word for computer must be written in its plain form")
+            elif ARABIC_SCRIPT.search(line):
                 found.append(f"{path}:{number}: {line.strip()[:80]}")
     for place in found:
         print(place)
-    print(f"{len(found)} line(s) with Persian or Arabic script" if found else "no Persian or Arabic script found")
+    print(f"{len(found)} problem(s) found" if found else "no Persian or Arabic script found")
     return 1 if found else 0
 
 

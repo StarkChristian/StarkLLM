@@ -32,12 +32,25 @@ struct ReminderTests {
         r.onDeadlines = { widget = $0.count }
         await r.set(true)
         #expect(n.shown.map(\.id) == ["over", "soon"] && pc.scheduled == 1 && widget == 4)
-        #expect(n.shown[1].title.contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
+        #expect(Bidi.plain(n.shown[1].title).contains("Tax office · 12 EUR") && n.shown[1].body == "Send the form.")
         await r.run()
         #expect(n.shown.count == 2 && pc.scheduled == 2)
         pc.value = try deadlines("2026-12-01")
         await r.run()
         #expect(n.shown.count == 4)
+    }
+
+    @Test func aDoneOrRemovedDeadlineTakesItsReminderAway() async throws {
+        let n = FakeNotifier(), pc = FakeDeadlines(try deadlines())
+        let r = reminders(n, pc)
+        await r.set(true)
+        #expect(n.removed.isEmpty)
+        var now = pc.value!.deadlines
+        now[now.firstIndex { $0.key == "soon" }!].done = true
+        r.settle(now)
+        #expect(n.removed == ["soon"])
+        r.settle(now.filter { $0.key != "over" })
+        #expect(n.removed == ["soon", "over", "soon"])
     }
 
     @Test func withTheAppLockNoContents() async throws {
@@ -144,5 +157,7 @@ final class FakeNotifier: Notifier, @unchecked Sendable {
     }
     func allowed() async -> Bool { allow }
     func show(_ reminder: Reminder) async { lock.withLock { _shown.append(reminder) } }
+    var removed: [String] = []
+    func remove(_ ids: [String]) { removed += ids }
     func clear() { cleared += 1 }
 }

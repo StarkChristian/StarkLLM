@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import BrandMark from './BrandMark';
 import { MessageSquare, ArrowRight, MessageCircle, FileText, History, Upload, CalendarClock, CalendarPlus, Image } from 'lucide-react';
 import DocumentViewerModal from './DocumentViewerModal';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
@@ -10,13 +11,12 @@ import SystemStatusWidget from './SystemStatusWidget';
 import ModelIntro from './ModelIntro';
 import EmptyState from './EmptyState';
 import { DueReminders } from './Deadlines';
-import { LucyGuide, LucyHelper } from './Lucy';
+import { LucyGuide, LucyHelper, LucyWelcome } from './Lucy';
 import { t, language } from '../i18n';
 import { isolate } from '../utils/bidi';
 import { serverDate } from '../utils/time';
 import IndexProblem from './IndexProblem';
 import { indexUnreadable } from '../utils/indexState';
-import BrandLogo from './BrandLogo';
 
 const IMAGE_TYPES = new Set(['png', 'jpg', 'jpeg', 'webp', 'tif', 'tiff']);
 const KIND_STYLE = { deadline: 'kindDeadline', payment: 'kindPayment', appointment: 'kindAppointment', change: 'kindChange' };
@@ -189,7 +189,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
           <h1 className={styles.heroTitle}>{t('Your documents')}</h1>
           <p className={styles.heroSubtitle}>{t('Your private assistant for letters and documents, on this PC.')}</p>
           <div className={styles.heroActions}>
-            <button className="btn-primary" onClick={() => fileRef.current && fileRef.current.click()} disabled={!onUpload}>
+            <button className="btn-primary" data-tour="add-documents" onClick={() => fileRef.current && fileRef.current.click()} disabled={!onUpload}>
               <Upload size={16} /> {t('Add a letter or document')}
             </button>
             <button className="btn-secondary" onClick={() => onViewChange('chat')}>
@@ -212,7 +212,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
             />
           </div>
         </div>
-        <BrandLogo className={styles.heroLogo} />
+        <BrandMark className={styles.heroLogo} />
       </div>
 
       {/* ── Reminders that have begun, and overdue deadlines (nothing is shown when there are none) ── */}
@@ -226,6 +226,8 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
       />
       {/* Lucy explains the first steps once (not over the buttons: she is part of the page) */}
       <LucyGuide />
+      {/* after the guided tour of the first start: her one welcome instead of the guide (2.8.1) */}
+      <LucyWelcome />
 
       <div className={styles.twoCol}>
         {/* ── Dates found in the documents ── */}
@@ -299,6 +301,7 @@ export default function Dashboard({ token, username, workspaces, onNewWorkspace,
                     {doc.replaced && <span className={styles.docReplaced}>{t('Replaced by a newer letter')}</span>}
                     {doc.suspicious && <span className={styles.docSuspicious}>{t('Possible scam')}</span>}
                     {doc.ai_note && !doc.suspicious && <span className={styles.docCaution}>{t('Check before paying')}</span>}
+                    {doc.read_by_model && <span className={styles.docCaution}>{t('Read by the AI model, please check')}</span>}
                     <span className={styles.docWhere}>
                       {doc.scope === 'kb' ? t('Knowledge base') : <bdi>{doc.workspace}</bdi>}
                       {doc.added ? ` · ${serverDate(doc.added).toLocaleDateString(UI_LOCALE)}` : ''}

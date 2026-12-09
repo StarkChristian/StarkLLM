@@ -48,6 +48,8 @@
     <string name="send">Send</string>
     <string name="stop">Stop</string>
     <string name="thinking">Reading the documents…</string>
+    <string name="answer_stopped">The answer was stopped.</string>
+    <string name="answer_incomplete">This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.</string>
     <string name="answer_failed">The answer was cut off.</string>
     <string name="answer_sent_waiting">Sent, waiting for the answer…</string>
     <string name="unverified_quotes">StarkLLM did not find these quoted words in the documents. Check them before you rely on them:</string>
@@ -125,7 +127,7 @@
     <string name="actions">Actions on the PC</string>
     <string name="action_backup">Back up now</string>
     <string name="action_offline">Switch fully offline</string>
-    <string name="action_offline_confirm">StarkLLM on the PC stops every connection, also to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
+    <string name="action_offline_confirm">StarkLLM on the PC then refuses new connections and ends the one to this phone. To use the phone again, switch it back on the PC (Settings &gt; Privacy &amp; network).</string>
     <string name="action_offline_go">Switch offline</string>
     <string name="actions_not_allowed">To start a backup or switch StarkLLM offline from this phone, allow \"manage\" for it on the PC under Settings &gt; Phone.</string>
     <string name="paired_pcs">Paired PCs</string>
@@ -148,7 +150,6 @@
     <string name="theme_dark">Midnight Indigo</string>
     <string name="theme_pink">Cyberpunk Rose</string>
     <string name="theme_black">OLED Pitch Black</string>
-    <string name="theme_glass">Liquid Glass</string>
     <string name="theme_emerald">Matrix Emerald</string>
     <string name="theme_amber">Sunset Volcano</string>
     <string name="theme_nord">Arctic Frost</string>
@@ -158,6 +159,17 @@
     <string name="theme_flowers">Flower Meadow</string>
     <string name="theme_matrix">Matrix Code</string>
     <string name="theme_stars">Starry Night</string>
+    <string name="theme_midnight">Midnight</string>
+    <string name="theme_oled">True Black</string>
+    <string name="theme_ember">Ember</string>
+    <string name="theme_fjord">Fjord</string>
+    <string name="theme_forest">Forest</string>
+    <string name="theme_paper">Paper</string>
+    <string name="theme_contrast_dark">High Contrast Dark</string>
+    <string name="theme_contrast_light">High Contrast Light</string>
+    <string name="theme_rose">Rose Dusk</string>
+    <string name="theme_mist">Mist</string>
+    <string name="theme_doodle_plus">Doodle</string>
     <string name="theme_system">Automatic</string>
     <string name="calendar">Calendar</string>
     <string name="calendar_auto">Automatic, by language</string>
@@ -269,4 +281,18 @@
     <string name="tag_scam_hint">Possible scam: do not pay before you have checked it with the sender</string>
     <string name="tag_check">Check before paying</string>
     <string name="tag_check_hint">This letter contains a hidden note to AI assistants. StarkLLM ignored it; check the letter before you pay.</string>
+    <string name="nav_documents">Documents</string>
+    <string name="nav_privacy">Privacy</string>
+    <string name="privacy_open_hint">How private StarkLLM on the PC is</string>
+    <string name="privacy_intro">How private StarkLLM on your PC is right now. Your documents and the AI model never leave the PC.</string>
+    <string name="mode_connected_hint">The PC answers this phone at home and, if you allowed it, away from home.</string>
+    <string name="mode_offline">Fully offline</string>
+    <string name="mode_offline_hint">StarkLLM on the PC refuses every connection, this phone\'s too.</string>
+    <string name="mode_confidential">Confidential</string>
+    <string name="mode_confidential_hint">The strictest mode. It is set on the PC only.</string>
+    <string name="privacy_switch_note">The phone can only make it more private. To go back, switch it on the PC.</string>
+    <string name="mode_now">now</string>
+    <string name="documents_none">No new documents.</string>
+    <string name="language">Language</string>
+    <string name="language_system">Phone language</string>
 </resources>

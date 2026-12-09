@@ -9,7 +9,7 @@ import { indexingError } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import { deleteProblem, deletedLater } from '../utils/deleteAnswer';
 import DialogBox from './DialogBox';
-import { isolate } from '../utils/bidi';
+import { isolate, inputDirection } from '../utils/bidi';
 import { WIN_PATH, crumbs, insideFolder, isOwnFolder, joinPath, lastPart } from '../utils/kbPath';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
@@ -572,6 +572,7 @@ function FolderRow({ folder, token, onRefresh }) {
                 type="text"
                 placeholder={t('Filter documents…')}
                 value={docSearch}
+                dir={inputDirection(docSearch)}
                 onChange={e => setDocSearch(e.target.value)}
               />
               {docSearch && (
@@ -771,6 +772,7 @@ export default function KnowledgeBase({ token }) {
               type="text"
               placeholder={t('Search folders…')}
               value={search}
+              dir={inputDirection(search)}
               onChange={e => setSearch(e.target.value)}
             />
             {search && (

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+@testable import StarkLLM
 
 /// Every UI language of StarkLLM is in the app, and every text of the catalog is there in each of them.
 struct LocalizationTests {
@@ -70,6 +71,52 @@ struct LocalizationTests {
                 .replacing("microphone", with: "").replacing(#/>\s*\w+/#, with: "")
             for word in try #require(words[language]) { #expect(!text.contains(word), "\(language) \(key): \(text)") }
         }
+    }
+
+    /// "StarkLLM 2.7.0": iOS isolates the inserted number, so the name must be in the same left-to-right part
+    @Test(arguments: ["ar", "fa"])
+    func aNameAndItsNumberStayTogether(language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        for key in Self.keys {
+            let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+            #expect(!text.contains("StarkLLM %1$@") || text.contains("\u{2066}StarkLLM %1$@\u{2069}"), "\(language): \(key)")
+        }
+        #expect(bundle.localizedString(forKey: "pc_version", value: nil, table: nil).contains("\u{2066}StarkLLM %1$@\u{2069}"))
+    }
+
+    @Test func addressesKeepTheirOrder() {
+        #expect(L.addresses(["10.0.0.5", "10.0.0.6"], language: "de") == "10.0.0.5, 10.0.0.6")
+        #expect(L.addresses(["10.0.0.5", "10.0.0.6"], language: "fa") == "\u{200F}\u{2066}10.0.0.5\u{2069}\u{60C} \u{2066}10.0.0.6\u{2069}")
+    }
+
+    @Test func datesInFileNamesKeepTheirOrder() {
+        #expect(L.fileName("\u{639}\u{6A9}\u{633}-2026-12-01-081500.jpg") == "\u{639}\u{6A9}\u{633}-\u{200E}2026-12-01-081500.jpg")
+        #expect(L.fileName("\u{635}\u{648}\u{631}\u{629}_2026.jpg") == "\u{635}\u{648}\u{631}\u{629}_\u{200E}2026.jpg")
+        for name in ["Foto-2026-12-01.jpg", "2026-12-01.pdf", "letter.pdf", ""] { #expect(L.fileName(name) == name) }
+    }
+
+    @Test(arguments: languages)
+    func theTextWithoutTheAddresses(language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let full = try #require(Bundle(path: path)).localizedString(forKey: "confirm_pair_body", value: nil, table: nil)
+        let text = L.withoutAddresses(full)
+        #expect(full.contains("%1$@") && !text.contains("%") && !text.contains(where: { "()\u{FF08}\u{FF09}".contains($0) }) && !text.contains("  "), "\(text)")
+    }
+
+    /// true with VoiceOver too, where nothing is held
+    @Test(arguments: languages)
+    func theMicrophoneTextSaysRecording(language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let text = try #require(Bundle(path: path)).localizedString(forKey: "NSMicrophoneUsageDescription", value: nil, table: "InfoPlist").lowercased()
+        let held = ["en": "hold", "de": "halten", "es": "mantiene", "fr": "maintenez", "it": "tenete", "tr": "bas\u{131}l\u{131}",
+                    "ar": "\u{627}\u{644}\u{645}\u{637}\u{648}\u{651}\u{644}", "fa": "\u{646}\u{6AF}\u{647}", "zh-Hans": "\u{6309}\u{4F4F}", "ja": "\u{62BC}\u{3057}\u{3066}"]
+        #expect(!text.contains(try #require(held[language])), "\(text)")
+    }
+
+    @Test func numbersOfThePcAreInTheDigitsOfTheLanguage() {
+        #expect(L.number("12", locale: Locale(identifier: "fa")) == "\u{6F1}\u{6F2}")
+        #expect(L.number("1200", locale: Locale(identifier: "de")) == "1200" && L.number("2-3", locale: Locale(identifier: "fa")) == "2-3")
     }
 
     @Test func rightToLeftLanguages() {

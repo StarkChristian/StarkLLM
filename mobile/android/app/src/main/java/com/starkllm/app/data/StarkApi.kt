@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -238,9 +237,10 @@ class StarkApi(
         val ways = buildList {
             o.mapped?.let { m -> Direct.literal(m.host)?.takeIf { Direct.allowed(it) && m.port in 1..65535 }?.let { add(DirectWay.Mapped(InetSocketAddress(it, m.port))) } }
             if (o.ipv6) Direct.localIpv6()?.let { add(DirectWay.Ipv6(it)) }
+            if (o.udp) add(DirectWay.Udp4(UdpEndpoint.stunServer()))
         }
         for (way in ways) {
-            val plan = DirectPlan(way, key, ::signal)
+            val plan = DirectPlan(way, key, udpSignal = ::udpSignal, signal = ::signal)
             val c = Direct.client(client, plan)
             val hello = runCatching {
                 reading(c).newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
@@ -283,6 +283,28 @@ class StarkApi(
                 val a = json.decodeFromString(PunchAnswer.serializer(), res.body.string())
                 val host = Direct.literal(a.host)?.takeIf { Direct.isGlobalIpv6(it) && a.port in 1..65535 } ?: throw DirectRefusedException("bad address")
                 return InetSocketAddress(host, a.port)
+            }
+        } catch (e: DirectRefusedException) {
+            throw e
+        } catch (e: Exception) {
+            throw DirectRefusedException(e.message ?: "relay")
+        }
+    }
+
+    // the UDP way: tells the PC (through the relay) a session id, the key id and this phone's public address and port;
+    // the PC answers its own and sends probes now (Udp.kt)
+    private fun udpSignal(session: ByteArray, keyId: ByteArray, mine: List<InetSocketAddress>): List<InetSocketAddress> {
+        val rc = relayClient ?: throw DirectRefusedException("no relay")
+        val req = UdpRequest(
+            java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(keyId),
+            session.joinToString("") { "%02x".format(it) },
+            mine.map { DirectAddress(it.address.hostAddress.orEmpty(), it.port) },
+        )
+        try {
+            rc.newCall(build(WAY_RELAY, "POST", "/phone/v1/direct/udp", json.encodeToString(UdpRequest.serializer(), req).toRequestBody(JSON_TYPE))).execute().use { res ->
+                if (!res.isSuccessful) throw DirectRefusedException("udp ${res.code}")
+                val a = json.decodeFromString(UdpAnswer.serializer(), res.body.string())
+                return a.candidates.mapNotNull { udpCandidate(it.host, it.port) }.take(4).ifEmpty { throw DirectRefusedException("bad address") }
             }
         } catch (e: DirectRefusedException) {
             throw e
@@ -367,6 +389,7 @@ class StarkApi(
                 if (address == WAY_DIRECT && !silent) continue
                 // a read once more on the same address (a connection closed by the PC in between); never a question
                 if (method == "GET") {
+                    c.connectionPool.evictAll()        // there may be more connections the PC closed
                     val reachedAgain = Reached()
                     val again = c.newCall(build(address, method, path, body, reachedAgain))
                     register(again)
@@ -497,6 +520,7 @@ class StarkApi(
      * question went out throws SENT: the question is not sent again.
      */
     suspend fun ask(request: ChatRequest, onChat: (Int) -> Unit = {}, onText: (String) -> Unit): Int = coroutineScope {
+        val scope = this
         val calls = Calls()
         // "Stop": the coroutine is cancelled, but a thread blocked in a read does not notice that (and a completion
         // handler of the job runs only after the read ended). This watcher is cancelled with it at once and closes the
@@ -528,7 +552,9 @@ class StarkApi(
                         chatId
                     }
                 } catch (e: IOException) {
-                    currentCoroutineContext().ensureActive()     // stopped: a CancellationException, not an error
+                    // stopped: a CancellationException, not an error. The outer scope is asked: it is cancelled before
+                    // its children are, so also when the watcher closed the connection before this child was cancelled
+                    scope.ensureActive()
                     // the question went out (execute throws UNREACHABLE only when nothing was sent): the PC finishes
                     // and saves the answer on its own, the app fetches it later; never asked a second time
                     throw e as? ApiException ?: ApiException(Problem.SENT, e.message.orEmpty())

@@ -1,0 +1,43 @@
+---
+title: Sohbet
+summary: Mektuplarınız ve belgeleriniz hakkında soru sorun, mesaj kutusunun üstündeki seçenekleri kullanın ve yan sorular sorun.
+keywords: sohbet, sor, soru, yanıt, cevap, mesaj, gönder, ses, mikrofon, görsel, kaynaklar, dışa aktar, özetle, modelleri karşılaştır, web araması, yan soru, hatırla
+---
+
+StarkLLM'e belgelerinizi kendi sözcüklerinizle sorun. Her sohbet bir çalışma alanına aittir ve o alanın belgelerini kullanır.
+
+## Soru sorun {#ask}
+
+1. Kenar çubuğunda **Sohbet** seçeneğine tıklayın. Yeni bir sohbet **Bu mektup benden ne istiyor?** gibi öneriler gösterir. Birine tıklayın veya kendi sorunuzu yazın.
+2. **StarkLLM'e mesaj yazın veya buraya bir dosya bırakın...** kutusuna yazın ve göndermek için `Enter` tuşuna basın. `Shift+Enter` yeni bir satır başlatır.
+3. Yazmak yerine konuşmak için mikrofona (**Sesli mesaj kaydet**) basın, konuşun ve ardından **Durdur** düğmesine basın. Söyledikleriniz bu bilgisayarda yazıya dökülerek kutuya eklenir.
+4. Bir yanıt yazılırken onu sonlandırmak için **Oluşturmayı durdur** düğmesine basın.
+
+Bir yanıtın altında **Belgeler** veya **Bilgi tabanı**, yanıtın kullandığı dosyaları gösterir. İlgili bölümleri görmek ve sayfayı açmak için buna tıklayın. Bir mesajın altındaki düğmelerle şunları yapabilirsiniz: **Panoya kopyala**, **Mesajı düzenle**, **Yanıtı yeniden oluştur**, **Bunu hatırla**, **Sesi oynat** veya **Bu yanıtı Word veya PDF olarak kaydet**.
+
+Konuşmanın üstünde **Yan sorular**, **Bu sohbeti özetle** ve **Sohbeti dışa aktar** bulunur. Bir sohbeti yeniden adlandırmak, sabitlemek, taşımak veya silmek için kenar çubuğunda işaretçiyi üzerine getirin.
+
+## Sorunuz için seçenekler {#options}
+
+Mesaj kutusunun yanındaki **+** düğmesi **Dosya ekleyin**, **Görsel ekleyin** ve **İstem şablonu ekleyin** seçeneklerini sunar. Dosyaları pencereye de bırakabilir veya kutuya bir ekran görüntüsü yapıştırabilirsiniz. Bir görsel, bu bilgisayardaki bir görme modeline gider.
+
+Mesaj kutusunun üstündeki düğmeler ek kaynakları açar ve kapatır:
+
+- **Bilgi Tabanı**: bilgi tabanınızın klasörlerinde de arar. Açıkken ikinci bir düğme hangi klasörlerde arandığını gösterir ve bunları seçmenizi sağlar. Bkz. [Çalışma alanları](help:workspaces#folders).
+- **Web Araması**: sorunuz DuckDuckGo'ya (yanıt vermezse Startpage, Mojeek veya Wikipedia'ya) gönderilir. Gizlilik anahtarı **Çevrimdışı** veya **Gizli** konumdayken web araması ve web görevleri kapalıdır. Bkz. [Gizlilik anahtarı](help:privacy#levels).
+- **Web görevi** ve **Terminal**: Windows'taki masaüstü uygulamasında StarkLLM, web sitelerinde kendi tarayıcısıyla ya da seçtiğiniz bir proje klasöründe çalışır. Herhangi bir şey satın almadan, rezervasyon yapmadan veya göndermeden önce ve her komuttan ya da dosya değişikliğinden önce size sorar. Bkz. [Web görevleri](help:web-tasks#start).
+- **Modelleri karşılaştır**: aynı soruyu bu bilgisayardaki ikinci bir modele sorun. Ardından **İlk yanıtı tut** veya **İkinci yanıtı tut** seçeneğini seçersiniz.
+
+Ayarlar'da bir bulut sağlayıcısı seçiliyse bir bildirim, sorunuzu hangi hizmetin aldığını söyler.
+
+## Yan sorular {#side-question}
+
+Yan soru, sohbeti değiştirmeden tek bir bölüm hakkında soru sormanızı sağlar.
+
+1. Bir yanıtta veya açık bir belgede bir metin seçin.
+2. Seçimin altında beliren **Bunu sor** düğmesine basın. Sohbetin üstündeki **Yan sorular** düğmesine de basabilirsiniz.
+3. Kısa bir soru yazın ve `Enter` tuşuna basın.
+
+Soru, bu bilgisayarda seçilen metne ve ekrandaki sohbete göre yanıtlanır; belgelerinizde yeniden arama yapılmaz. Yan sorular sohbetle birlikte saklanır ve StarkLLM bir sonraki mesajınızla bunlardan haberdar olur. Paneli kapatmak için `Esc` tuşuna basın.
+
+> **Not:** Yanıtlar yapay zekâ tarafından oluşturulur ve hata içerebilir. Önemli ayrıntıları özgün belgeden kontrol edin.

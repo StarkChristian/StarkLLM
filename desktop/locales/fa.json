@@ -156,7 +156,7 @@
   "StarkLLM is working here": "StarkLLM اینجا در حال کار است",
   "You have taken over": "کنترل را به دست گرفته‌اید",
   "StarkLLM is fully offline: web pages are not opened.": "StarkLLM کاملاً آفلاین است: صفحه‌های وب باز نمی‌شوند.",
-  "StarkLLM's browser does not open pages of this PC or your home network (for example your router).": "مرورگر StarkLLM صفحه‌های این رایانه یا شبکهٔ خانگی شما (برای نمونه مودم/روتر شما) را باز نمی‌کند.",
+  "Lucy by StarkLLM does not open pages of this PC or your home network (for example your router).": "Lucy by StarkLLM صفحه‌های این رایانه یا شبکهٔ خانگی شما (برای نمونه مودم/روتر شما) را باز نمی‌کند.",
   "This page could not be opened.": "این صفحه باز نشد.",
   "Not opened": "باز نشد",
   "Downloading AI model {model}: {percent} % ({done} of {total})": "در حال دانلود مدل هوش مصنوعی {model}: {percent} % ({done} از {total})",
@@ -277,7 +277,7 @@
   "Use this cloud model for tasks?": "این مدل ابری برای کارها به کار رود؟",
   "The AI model {model} does not run on this PC: it runs at {host}. Everything it works with is sent there: the pages it reads, and with a project folder your files and the output of commands.": "مدل هوش مصنوعی {model} روی این رایانه اجرا نمی‌شود، بلکه نزد {host} اجرا می‌شود. هر چیزی که با آن کار می‌کند به آنجا فرستاده می‌شود: صفحه‌هایی که می‌خواند و، اگر پوشهٔ پروژه باشد، فایل‌های شما و خروجی فرمان‌ها.",
   "Let this scheduled task use your sign-ins?": "این کار زمان‌بندی‌شده از ورودهای شما استفاده کند؟",
-  "It then opens pages the way you see them when you are signed in in StarkLLM's browser, also when you are not there. It only looks.": "آن‌گاه صفحه‌ها را همان‌گونه باز می‌کند که شما هنگام ورود در مرورگر StarkLLM می‌بینید، حتی وقتی آنجا نیستید. فقط نگاه می‌کند.",
+  "It then opens pages the way you see them when you are signed in in Lucy by StarkLLM, also when you are not there. It only looks.": "آن‌گاه صفحه‌ها را همان‌گونه باز می‌کند که شما هنگام ورود در Lucy by StarkLLM می‌بینید، حتی وقتی آنجا نیستید. فقط نگاه می‌کند.",
   "your documents, mails or web pages": "سندها، ایمیل‌ها یا صفحه‌های وب شما",
   "Use a new passphrase for the automatic backup?": "عبارت عبور تازه‌ای برای پشتیبان‌گیری خودکار به کار رود؟",
   "Whoever knows it can open the backups. Say yes only if you typed it yourself just now in Settings.": "هر کس آن را بداند می‌تواند نسخه‌های پشتیبان را باز کند. فقط اگر همین حالا خودتان آن را در تنظیمات نوشته‌اید موافقت کنید.",
@@ -309,6 +309,12 @@
   "Local tool allowed: {origin}": "ابزار محلی مجاز: {origin}",
   "A tool on this PC that you allowed in Settings. This tab reaches only this address, nothing else.": "ابزاری روی این رایانه که در تنظیمات به آن اجازه داده‌اید. این زبانه فقط به همین نشانی دسترسی دارد و نه چیز دیگر.",
   "This tab is only for the local tool {origin}. Other addresses are not opened in it.": "این زبانه فقط برای ابزار محلی {origin} است. نشانی‌های دیگر در آن باز نمی‌شوند.",
-  "Allow this local tool for StarkLLM's browser?": "این ابزار محلی برای مرورگر StarkLLM مجاز شود؟",
-  "StarkLLM's browser will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "مرورگر StarkLLM می‌تواند این نشانی را روی این رایانه باز کند و مدل هوش مصنوعی می‌تواند در کاری که این نشانی را نام می‌برد آنجا کار کند. آنجا می‌تواند چیزها را تغییر دهد و حذف کند و هر چه را این ابزار می‌تواند آغاز کند، آغاز کند؛ StarkLLM پیش از چنین کلیکی از شما می‌پرسد. فقط ابزارهایی را بیفزایید که خودتان اجرا می‌کنید."
+  "Allow this local tool for Lucy by StarkLLM?": "این ابزار محلی برای Lucy by StarkLLM مجاز شود؟",
+  "Lucy by StarkLLM will be able to open this address on this PC, and the AI model can work there in a task that names it. It can change and delete things there and start what this tool can start; StarkLLM asks you before such a click. Add only tools that you run yourself.": "Lucy by StarkLLM می‌تواند این نشانی را روی این رایانه باز کند و مدل هوش مصنوعی می‌تواند در کاری که این نشانی را نام می‌برد آنجا کار کند. آنجا می‌تواند چیزها را تغییر دهد و حذف کند و هر چه را این ابزار می‌تواند آغاز کند، آغاز کند؛ StarkLLM پیش از چنین کلیکی از شما می‌پرسد. فقط ابزارهایی را بیفزایید که خودتان اجرا می‌کنید.",
+  "Should StarkLLM be fully offline?": "آیا برنامه کاملاً آفلاین کار کند؟",
+  "Fully offline: StarkLLM refuses new connections to the internet and to other devices. No update check, no downloads, no web search, no online AI providers, no phone; only the AI engine on this PC is used. Other programs and the operating system are not controlled by this switch.": "کاملاً آفلاین: برنامه اتصال‌های تازه به اینترنت و دستگاه‌های دیگر را رد می‌کند. بدون بررسی به‌روزرسانی، بدون دانلود، بدون جستجوی وب، بدون هوش مصنوعی آنلاین و بدون گوشی؛ فقط موتور هوش مصنوعی روی همین رایانه به کار می‌رود. برنامه‌های دیگر و سیستم‌عامل زیر فرمان این کلید نیستند.",
+  "The first start needs the internet once to download the engine and an AI model. Stay online for now and switch to fully offline afterwards, unless the engine and a model are already on this PC.": "نخستین اجرا یک بار به اینترنت نیاز دارد تا موتور و یک مدل هوش مصنوعی دانلود شود. فعلاً آنلاین بمانید و بعد به حالت کاملاً آفلاین بروید، مگر اینکه موتور و یک مدل از پیش روی این رایانه باشند.",
+  "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "این انتخاب را هر زمان می‌توانید در تنظیمات > حریم خصوصی و شبکه تغییر دهید. هر جایی که برنامه به آن وصل می‌شود همان‌جا فهرست شده است.",
+  "Stay online (recommended for the first start)": "آنلاین بماند (برای نخستین اجرا پیشنهاد می‌شود)",
+  "Go fully offline": "کاملاً آفلاین شود"
 }

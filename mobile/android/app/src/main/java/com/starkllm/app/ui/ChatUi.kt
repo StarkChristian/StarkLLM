@@ -159,7 +159,7 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
     )
     val compact = isCompactHeight()
     val tabletop = LocalPosture.current.tabletop
-    StarkScaffold(topBar = {
+    StarkScaffold(nav = NavTab.HOME, topBar = {
         Bar(state.link?.pcName ?: stringResource(R.string.app_name),
             subtitle = if (state.silent) stringResource(R.string.connection_busy) else state.hello?.let { stringResource(connectedText(it)) },
             dot = state.hello != null && !state.silent, onMenu = openDrawer) {
@@ -176,11 +176,21 @@ internal fun HomeScreen(state: UiState, vm: AppViewModel, activity: FragmentActi
                 PullToRefreshBox(isRefreshing = state.busy, onRefresh = vm::refreshAll, modifier = Modifier.weight(1f)) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                         Spacer(Modifier.height(if (compact) 4.dp else 12.dp))
-                        Text(greeting, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() })
-                        if (!compact) {
-                            Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
+                        // design B: today's date as a violet kicker, the greeting large, Lucy in the connection ring beside it
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                val locale = LocalConfiguration.current.locales[0]
+                                val today = remember(locale, state.calendar) { Dates.show(java.time.LocalDate.now(), locale, state.calendar) }
+                                if (!compact) Kicker(today, Modifier.padding(horizontal = 4.dp))
+                                Text(greeting, style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium)
+                                    .copy(fontWeight = FontWeight.Black),
+                                    modifier = Modifier.padding(horizontal = 4.dp).semantics { heading() })
+                                if (!compact) {
+                                    Text(stringResource(R.string.home_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp))
+                                }
+                            }
+                            if (!compact) LucyRing(68.dp, live = state.hello != null && !state.silent, description = stringResource(R.string.lucy))
                         }
                         Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
                         // in tabletop posture the camera button is in the lower half, at the hands
@@ -233,7 +243,7 @@ private fun Suggestions(state: UiState, vm: AppViewModel) {
             onClick = { vm.askNew(text) },
             enabled = state.workspace != null,
             shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = glassFill(), border = glassBorder(),
             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
         ) { Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) }
     }
@@ -241,7 +251,7 @@ private fun Suggestions(state: UiState, vm: AppViewModel) {
 
 /** "Photograph a letter": the camera app takes the photo (no camera code in StarkLLM for it), the PC reads it */
 @Composable
-private fun PhotoLetterButton(state: UiState) {
+internal fun PhotoLetterButton(state: UiState) {
     val takePhoto = LocalTakePhoto.current
     val target = state.workspace
     val enabled = state.canSend && target != null
@@ -274,7 +284,7 @@ private fun PhotoLetterButton(state: UiState) {
 @Composable
 private fun QueueCard(state: UiState, vm: AppViewModel) {
     if (state.queue.isEmpty() && state.answered.isEmpty()) return
-    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).testTag("queue")) {
+    Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp).testTag("queue")) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(StarkIcons.Schedule, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -286,7 +296,14 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
                     Surface(onClick = { vm.openAnswered(a) }, color = Color.Transparent, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(vertical = 4.dp)) {
                             Text(a.question, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text("${stringResource(R.string.queue_answered)} · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
+                            val how = stringResource(when (a.status) {
+                                "stopped" -> R.string.answer_stopped
+                                "error" -> R.string.answer_failed
+                                "incomplete" -> R.string.answer_incomplete
+                                "generating" -> R.string.answer_sent_waiting
+                                else -> R.string.queue_answered
+                            })
+                            Text("$how · ${stringResource(R.string.queue_open)}", style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary)
                         }
                     }
@@ -332,7 +349,7 @@ private fun QueueCard(state: UiState, vm: AppViewModel) {
 @Composable
 private fun DeadlinesCard(state: UiState, vm: AppViewModel) {
     val open = openDeadlines(state.deadlines.orEmpty()).take(3)
-    Surface(onClick = { vm.go(Screen.Deadlines) }, shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = { vm.go(Screen.Deadlines) }, shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.DateRange, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -360,6 +377,9 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     // two dates (another calendar and the letter's own) and how urgent it is may need a second line
     val longDate = calendar.of(LocalConfiguration.current.locales[0]) != CalendarChoice.GREGORY
     val who = d.sender ?: d.title ?: d.filename
+    // a German sender or a euro amount in a Persian or Arabic line: each an isolated piece, so the order stays right
+    val rtl = Words.rtl(LocalConfiguration.current.locales[0])
+    val piece = { text: String -> if (rtl) Words.isolate(text) else text }
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 7.dp).size(8.dp).clip(CircleShape).background(color))
         Column(Modifier.padding(start = 8.dp)) {
@@ -367,9 +387,10 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
                 color = color, maxLines = if (longDate) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("deadline-when"))
             if (who != null || d.amount != null) {
                 Row {
-                    if (who != null) Text(who, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    // two lines for the sender (a long name was cut after one on the phone), then "…"
+                    if (who != null) Text(piece(who), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false).testTag("deadline-who"))
-                    if (d.amount != null) Text(if (who != null) " · ${d.amount}" else d.amount, style = MaterialTheme.typography.bodyMedium,
+                    if (d.amount != null) Text(if (who != null) " · ${piece(d.amount)}" else piece(d.amount), style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1, softWrap = false, modifier = Modifier.testTag("deadline-amount"))
                 }
             }
@@ -383,7 +404,7 @@ internal fun relativeText(d: Deadline): String = when {
     d.done -> ""
     d.state == "overdue" -> stringResource(R.string.deadline_overdue)
     d.state == "today" -> stringResource(R.string.deadline_today)
-    else -> pluralStringResource(R.plurals.deadline_in_days, d.days, d.days)
+    else -> Words.digits(pluralStringResource(R.plurals.deadline_in_days, d.days, d.days), LocalConfiguration.current.locales[0])
 }
 
 /** Overdue red, this week amber, later neutral: from the PC's state of the deadline (data/Letters.kt, urgencyOf) */
@@ -402,7 +423,7 @@ internal fun warningColor(): Color = if (MaterialTheme.colorScheme.surfaceContai
 private fun RecentDocumentsCard(state: UiState) {
     val recent = state.home?.recent.orEmpty().take(3)
     if (recent.isEmpty() && state.inboxCount == null) return
-    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = CardShape, color = glassFill(), border = glassBorder(), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(StarkIcons.Document, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -410,14 +431,14 @@ private fun RecentDocumentsCard(state: UiState) {
                 val n = state.inboxCount ?: 0
                 if (n > 0) {
                     Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                        Text(stringResource(R.string.inbox_new, n), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                        Text(Words.digits(stringResource(R.string.inbox_new, n), LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                     }
                 }
             }
             val deadlines = state.deadlines.orEmpty()
             recent.forEach { doc ->
                 letterWarning(doc)?.let { LetterWarningTag(it) }
-                Text(documentSummary(doc, letterKindText(doc.letterKind), deadlines), style = MaterialTheme.typography.bodyMedium,
+                Text(documentSummary(doc, letterKindText(doc.letterKind), deadlines, LocalConfiguration.current.locales[0]), style = MaterialTheme.typography.bodyMedium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = if (letterWarning(doc) == null) 8.dp else 4.dp).testTag("document-row"))
             }
         }
@@ -429,12 +450,14 @@ private fun RecentDocumentsCard(state: UiState) {
  * paying" for a letter with a hidden note to AI. TalkBack reads the full explanation.
  */
 @Composable
-private fun LetterWarningTag(w: LetterWarning) {
+internal fun LetterWarningTag(w: LetterWarning) {
     val scam = w == LetterWarning.SCAM
     val hint = stringResource(if (scam) R.string.tag_scam_hint else R.string.tag_check_hint)
     Surface(
         shape = RoundedCornerShape(8.dp),
         color = if (scam) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+        // the scam tag glows red a little (design B): the only red on the card
+        border = if (scam) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.55f)) else null,
         contentColor = if (scam) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 10.dp).testTag(if (scam) "tag-scam" else "tag-check")
             .semantics(mergeDescendants = true) { contentDescription = hint },
@@ -637,7 +660,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
 /** A question of this chat that waits for the PC: shown as asked, with its state and Cancel */
 @Composable
 private fun WaitingQuestion(text: String, sending: Boolean, failed: Boolean, interrupted: Boolean, onSendAgain: () -> Unit, onCancel: () -> Unit) {
-    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer,
+    Surface(shape = CardShape, color = glassFill(), border = glassBorder(),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).testTag("waiting-question")) {
         Row(Modifier.padding(start = 14.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(StarkIcons.Schedule, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
@@ -669,7 +692,7 @@ private fun EmptyChat(modifier: Modifier, onAsk: (String) -> Unit) {
             Surface(
                 onClick = { onAsk(example) },
                 shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surfaceContainer,
+                color = glassFill(), border = glassBorder(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
             ) { Text(example, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) }
         }
@@ -698,8 +721,10 @@ private fun Question(line: ChatLine) {
 private fun Answer(line: ChatLine) {
     val context = LocalContext.current
     Row(Modifier.fillMaxWidth()) {
-        Box(Modifier.padding(top = 2.dp)) { Mark(24.dp) }
-        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+        // Lucy answers (design B), where the knot was
+        Box(Modifier.padding(top = 2.dp)) { LucyAvatar(30.dp) }
+        Column(Modifier.weight(1f).padding(start = 10.dp).glass(RoundedCornerShape(topStart = 4.dp, topEnd = 18.dp, bottomEnd = 18.dp, bottomStart = 18.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)) {
             if (line.text.isEmpty() && line.streaming) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 3.dp)) {
                     TypingDots()
@@ -707,19 +732,27 @@ private fun Answer(line: ChatLine) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
-                SelectionContainer { MarkdownText(line.text) }
+                SelectionContainer { MarkdownText(line.text, Modifier.fillMaxWidth()) }
             }
-            if (line.waiting) {
-                Text(stringResource(R.string.answer_sent_waiting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp))
-            } else if (line.failed) {
-                Text(stringResource(R.string.answer_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 6.dp))
+            // an answer that is not whole does not look like a whole one
+            val note = when {
+                line.waiting -> R.string.answer_sent_waiting
+                line.failed || line.status == "error" -> R.string.answer_failed
+                line.streaming || line.status == null || line.status == "complete" -> null
+                line.status == "generating" -> R.string.answer_sent_waiting
+                line.status == "stopped" -> R.string.answer_stopped
+                line.status == "incomplete" -> R.string.answer_incomplete
+                else -> null        // a state of a later PC: nothing is claimed about it
+            }
+            if (note != null) {
+                Text(stringResource(note), color = if (note == R.string.answer_failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp))
             }
             if (line.sources.documents.isNotEmpty()) {
                 FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     line.sources.documents.forEach { name ->
-                        Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                        Surface(shape = RoundedCornerShape(10.dp), color = sourceChipOf(LocalStarkTheme.current),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, brand().copy(alpha = 0.22f))) {
                             Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(StarkIcons.Document, null, Modifier.size(13.dp), tint = MaterialTheme.colorScheme.primary)
                                 Text(readableSource(name), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -1048,7 +1081,10 @@ internal fun readableSource(label: String): String {
     val where = PAGE.matchEntire(rest)?.let { stringResource(R.string.src_page, Words.number(it.groupValues[1], locale)) }
         ?: (if (rest == "Image") stringResource(R.string.src_photo) else null)
         ?: CHUNK.matchEntire(rest)?.let { stringResource(R.string.src_part, Words.number(it.groupValues[1], locale)) }
-        ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, it.groupValues[1]) }
+        ?: TIME.matchEntire(rest)?.let { stringResource(R.string.src_at, Words.digits(it.groupValues[1], locale)) }
         ?: rest
-    return "${m.groupValues[1]} · " + (if (how != null) where + Words.comma(locale) + how else where)
+    // in Persian and Arabic the line is right to left and the file name ("Brief.pdf") one isolated piece in it, so its
+    // full stop stays where it belongs
+    val file = if (Words.rtl(locale)) "‏" + Words.isolate(m.groupValues[1]) else m.groupValues[1]
+    return "$file · " + (if (how != null) where + Words.comma(locale) + how else where)
 }

@@ -35,58 +35,6 @@
   align-items: flex-start;
 }
 
-/* ── Side nav ── */
-.sideNav {
-  width: 240px;   /* the longest single word of the ten languages fits beside its arrow */
-  flex-shrink: 0;
-  /* theme colours: the fixed dark glass stayed dark on the light themes */
-  background: var(--glass-bg);
-  backdrop-filter: blur(40px) saturate(1.6);
-  -webkit-backdrop-filter: blur(40px) saturate(1.6);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-xl);
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  box-shadow: var(--shadow-lg);
-}
-
-.sideNavItem {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  width: 100%;
-  padding: 9px 12px;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: var(--transition-fast);
-  text-align: start;
-}
-/* icons keep their size when a (German) label wraps onto two lines */
-.sideNavItem svg {
-  flex-shrink: 0;
-}
-
-/* hover only with a mouse: on a touch screen the hover colour stays on the last touched tab and looks marked */
-@media (hover: hover) {
-  .sideNavItem:hover {
-    background: var(--bg-hover);
-    color: var(--text-primary);
-  }
-}
-.sideNavActive {
-  background: var(--bg-active) !important;
-  color: var(--accent-bright) !important;
-}
-.sideNavLabel { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
-.sideNavChevron { margin-inline-start: auto; opacity: 0.4; }
-
 /* ── Content panel ── */
 .content { flex: 1; min-width: 0; }
 
@@ -566,3 +514,10 @@
   font-size: 0.9rem;
 }
 .input:focus { outline: none; border-color: var(--accent-color); }
+
+/* Light themes (Daylight, Doodle, Flowers): the "Active" badge was light green on a light background (WCAG 1.4.3, 4.5:1 for text). Dark themes unchanged. */
+:global([data-scheme="light"]) .languageBadgeActive { color: var(--success); }
+
+/* the built-in tool server in Local Tools: darkened in the dark themes, a plain light surface in the light ones */
+.serverBox { background: rgba(0, 0, 0, 0.3); padding: 0.8rem 1rem; border-radius: 6px; border: 1px solid #333; font-size: 0.88rem; }
+:global([data-scheme="light"]) .serverBox { background: var(--bg-tertiary); border-color: var(--border-color); }
