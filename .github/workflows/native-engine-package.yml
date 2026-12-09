@@ -209,6 +209,20 @@ jobs:
           foreach ($l in @('eng', 'osd') + $bundled) { if (-not ($langs -match "^$l$")) { throw "language $l missing: $langs" } }
           "tesseract: $((Get-ChildItem $t -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) MB, languages: $($langs -join ' ')"
 
+      - name: List of the parts the engine needs (engine-files.json)
+        shell: pwsh
+        run: |
+          # The desktop app starts the engine only when all of these are there (native-engine.js, missingParts): the
+          # installer of an update copies the files one by one, and an engine started before the last of them are in
+          # place does not find its packages (2.7.2 -> 2.8.0 test: "No module named 'sqlalchemy'"). Folders only, never
+          # __pycache__: electron-builder leaves out some file names, but no folder of these.
+          $need = @(Get-ChildItem "$env:PKG\runtime\Lib\site-packages" -Directory | Where-Object { $_.Name -ne '__pycache__' } | Sort-Object Name | ForEach-Object { "runtime/Lib/site-packages/$($_.Name)" })
+          if ($need.Count -lt 20 -or -not ($need -contains 'runtime/Lib/site-packages/sqlalchemy')) { throw "unexpected site-packages ($($need.Count) folders)" }
+          $need += 'runtime/python.exe', 'runtime/python311._pth', 'runtime/python311.zip', 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini', 'backend/alembic', 'ui/index.html', 'models', 'tesseract/tesseract.exe'
+          foreach ($p in $need) { if (-not (Test-Path (Join-Path $env:PKG $p))) { throw "engine-files.json names $p, which is not in the package" } }
+          @{ required = $need } | ConvertTo-Json -Depth 3 | Set-Content "$env:PKG\engine-files.json" -Encoding utf8NoBOM
+          "engine-files.json: $($need.Count) parts"
+
       - name: Zip
         shell: pwsh
         run: |
@@ -296,6 +310,12 @@ jobs:
           Pop-Location
           if ($code -ne 0) { throw "a downloaded OCR language is not read ($code)" }
           if (-not (Test-Path "$ocr\data\tessdata\deu.traineddata")) { throw 'the bundled German data is not next to the downloaded pack' }
+
+      - name: The desktop app finds the unpacked package complete
+        shell: pwsh
+        run: |
+          node -e "const m = require('./desktop/native-engine').missingParts(process.argv[1], 'win32'); if (m.length) { console.error('missing: ' + m.join(', ')); process.exit(1); } console.log('the package is complete for the desktop app')" "$env:RUNNER_TEMP\unpacked"
+          if ($LASTEXITCODE -ne 0) { throw 'the desktop app would wait for parts the package does not have' }
 
       - name: Program files and their signatures (Smart App Control)
         shell: pwsh

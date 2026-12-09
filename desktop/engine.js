@@ -23,6 +23,7 @@ const { onThisPc } = require('./local-address');
 const { system32, findProgram } = require('./programs');
 const { createEngineTrust } = require('./engine-trust');
 const { ollamaEnv } = require('./ollama-env');
+const { startWithRetry } = require('./native-start');
 
 const OLLAMA_URL = onThisPc(process.env.STARKLLM_OLLAMA_URL || 'http://127.0.0.1:11434', { ipv6: false });
 const TEXT_MODEL = process.env.DEFAULT_TEXT_MODEL || 'qwen2.5:7b';
@@ -682,46 +683,45 @@ async function startNativeEngine(appUrl, { status, onStatus, warnings, paths, gu
     pycache: path.join(native.engineBase(), 'pycache')
   });
   const logFile = path.join(app.getPath('userData'), 'engine-native.log');
-  // the working directory is the folder that holds data\ (paths.data), the same folder the Docker engine mounts
-  const child = native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile });
-  let exited = null;
-  child.on('exit', (code) => { exited = code; });
+  // The first start after an update: the update's installer may still be copying the engine files (2.7.2 -> 2.8.0 test:
+  // "No module named 'sqlalchemy'", Retry worked). Python starts only when the package is complete; if it does not
+  // become complete, the engine is started anyway and its own error says what is missing.
+  const ready = await native.waitForPackage(dir, { log, onWait: () => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...') });
+  if (!ready.ok) log('starting the engine anyway');
+  const readLog = () => {
+    try { return native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { return []; } // no log yet
+  };
   // what answers as this very engine but certainly has another key is not it: told at once (a second look, so a program
   // that is just ending does not count)
-  let otherKey = 0;
-  const answers = async () => {
-    if (exited !== null || !(await isStarkLLM(appUrl)) || !engineIsCurrent(await engineHealth(), build)) return false;
+  const answers = async (run) => {
+    if (run.exited !== null || !(await isStarkLLM(appUrl)) || !engineIsCurrent(await engineHealth(), build)) return false;
     if (await ours(appUrl)) return true;
-    otherKey = (await trust.reason(apiUrl())) ? otherKey + 1 : 0;
+    run.otherKey = (await trust.reason(apiUrl())) ? run.otherKey + 1 : 0;
     return false;
   };
-  const slow = setTimeout(() => status('Starting the StarkLLM engine. The first start after an install or update can take a few minutes...'), 30000);
-  let timedOut = false;
-  if (!(await waitFor(async () => exited !== null || (await answers()) || otherKey > 1, NATIVE_ANSWER_MS))) {
-    timedOut = exited === null;
-    native.stopNative();
-  }
-  clearTimeout(slow);
-  if (otherKey > 1) {
+  // at most two starts (native-start.js); the working directory holds data\ (paths.data), as the Docker engine mounts it
+  const run = await startWithRetry({ native, dir, answers, waitFor, readLog, status, log, answerMs: NATIVE_ANSWER_MS,
+    start: () => native.startNative(dir, { port, userDir: path.dirname(paths.data), env, logFile }),
+    slowText: 'Starting the StarkLLM engine. The first start after an install or update can take a few minutes...' });
+  if (run.otherKey > 1) {
     native.stopNative();
     log(`what answers at port ${port} has another key`);
     return { ok: false, native: true, stage: 'engine', detail: notOurs(port) };
   }
-  if (exited !== null || !(await answers())) {
-    let lines = [];
-    try { lines = native.lastRun(fs.readFileSync(logFile, 'utf8').split(/\r?\n/).filter(Boolean)).slice(-60); } catch (e) { /* no log yet */ }
+  if (run.exited !== null || !(await answers(run))) {
+    const lines = readLog();
     const blocked = native.blockedFile(lines);
     let detail;
     if (blocked && IS_MAC) {
       detail = t('macOS blocked a program file of the StarkLLM engine ({file}). Please report this on the StarkLLM page on GitHub. The details are in {log}.', { file: blocked, log: logFile });
     } else if (blocked) {
       detail = t('Windows blocked a program file of the StarkLLM engine ({file}). Smart App Control or another application control rule on this PC does not allow it. Please report this on the StarkLLM page on GitHub; a newer version of StarkLLM fixes it. The details are in {log}.', { file: blocked, log: logFile });
-    } else if (timedOut) {
+    } else if (run.timedOut) {
       detail = t('The StarkLLM engine did not answer within {minutes} minutes. Its log is in {log}.', { minutes: Math.round(NATIVE_ANSWER_MS / 60000), log: logFile });
     } else {
       detail = t('The StarkLLM engine did not start. Its log is in {log}.', { log: logFile });
     }
-    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : timedOut ? 'no answer in time' : `exit code ${exited}`}`);
+    log(`the engine without Docker did not start: ${blocked ? `${IS_MAC ? 'macOS' : 'Windows'} blocked ${blocked}` : run.timedOut ? 'no answer in time' : `exit code ${run.exited}`}`);
     return { ok: false, native: true, stage: 'engine', detail, log: lines.slice(-12) };
   }
   status('Ready.');
