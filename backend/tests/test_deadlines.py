@@ -577,3 +577,54 @@ def test_ics_in_the_new_interface_languages_and_never_a_split_character():
         lines = _unfold(ics)
         assert any(l.startswith(f"SUMMARY:{word}: Finanzamt Rheinstadt") for l in lines), lang
         assert any(source in l for l in lines), lang
+
+
+# ---------------------------------------------------------------- n8n trial of 2.7.0 (synthetic letters)
+
+def _found(text):
+    from app.services.dates_service import find_dates
+    return {(f.date, f.kind): f for f in find_dates(text)}
+
+
+DENTIST = ("Date: 26 November 2026\n\nAppointment confirmation\n\nDear Ms Probst,\n\n"
+           "Your check-up and cleaning is booked for 9 December 2026 at 10:30.{sep}"
+           "If you cannot attend, please cancel by 7 December 2026. Later cancellations are charged 40.00 EUR.\n")
+
+
+def test_an_appointment_with_a_time_is_found_beside_the_day_to_cancel():
+    for sep in ("\n", " "):  # on two lines, or in one line of text
+        found = _found(DENTIST.format(sep=sep))
+        appointment = found[("2026-12-09", "appointment")]
+        assert appointment.time == "10:30" and appointment.amount is None
+        call_off = found[("2026-12-07", "deadline")]
+        assert call_off.amount is None
+        assert not call_off.cancel, "an appointment is called off; no contract ends"
+
+
+def test_a_day_with_a_time_after_the_letter_is_an_appointment_in_every_word_order():
+    for line in ("The chimney sweep comes on 9 December 2026 at 10:30.",
+                 "Der Schornsteinfeger kommt am 09.12.2026 um 10:30 Uhr.",
+                 "Le ramoneur passe le 9 d\u00e9cembre 2026 \u00e0 10h30."):
+        assert ("2026-12-09", "appointment") in _found(f"Datum: 26.11.2026\n\n{line}\n"), line
+
+
+def test_a_day_with_a_time_before_the_letter_is_no_appointment():
+    assert not _found("Date: 26 November 2026\n\nThe parcel was handed over on 20 November 2026 at 10:30.\n")
+
+
+def test_a_request_for_an_answer_takes_no_amount_of_the_sentence_before():
+    rent = _found("Datum: 24.11.2026\n\nab dem 01.02.2027 betr\u00e4gt Ihre Kaltmiete 780,00 EUR statt bisher 745,00 EUR.\n"
+                  "Bitte senden Sie uns Ihre schriftliche Zustimmung bis zum 18.12.2026.\n")
+    assert rent[("2026-12-18", "deadline")].amount is None
+    power = _found("Datum: 25.11.2026\n\nIhr monatlicher Abschlag betr\u00e4gt ab dem 01.01.2027 64,00 EUR.\n"
+                   "Bitte teilen Sie uns Ihren Z\u00e4hlerstand bis zum 11.12.2026 mit.\n")
+    assert power[("2026-12-11", "deadline")].amount is None
+    club = _found("Date: 22 November 2026\n\nThe membership fee for 2027 is 96.00 EUR. Please pay it by 28 December 2026.\n")
+    assert club[("2026-12-28", "deadline")].amount and "96" in club[("2026-12-28", "deadline")].amount
+
+
+def test_the_last_day_to_refuse_a_renewal_is_still_called_notice():
+    found = _found("Date: 23 November 2026\n\nYour policy renews on 1 January 2027. The yearly premium will be 148.90 EUR.\n"
+                   "If you do not wish to renew, we must receive your written notice by 15 December 2026.\n")
+    day = found[("2026-12-15", "deadline")]
+    assert day.cancel and day.amount is None

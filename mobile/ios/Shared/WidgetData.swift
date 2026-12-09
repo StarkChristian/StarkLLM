@@ -19,7 +19,6 @@ struct WidgetData: Codable, Equatable, Sendable {
     /// the user's calendar: the widget cannot read the app's settings
     var calendar: String?
 
-    static let group = "group.com.starkllm.app"
     static let kind = "com.starkllm.app.deadlines"
     static let openDeadlines = URL(string: "starkllm://deadlines")!
     static let shown = 3
@@ -34,7 +33,7 @@ struct WidgetData: Codable, Equatable, Sendable {
         let open = StarkCore.openDeadlines(all)
         count = open.count
         items = locked ? nil : open.prefix(Self.shown).map {
-            Item(key: $0.key, date: $0.date, what: $0.eventTitle, urgent: $0.state == "overdue" || $0.state == "today")
+            Item(key: $0.key, date: $0.date, what: $0.shownTitle, urgent: $0.state == "overdue" || $0.state == "today")
         }
     }
 }
@@ -45,7 +44,7 @@ struct WidgetFile: Sendable {
     let url: URL?
 
     static var shared: WidgetFile {
-        WidgetFile(url: FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetData.group)?
+        WidgetFile(url: AppGroup.directory?
             .appendingPathComponent("deadlines-widget.json"))
     }
 

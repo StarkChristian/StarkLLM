@@ -8,7 +8,7 @@ const LOCAL_BLOCKED = /^The address (\S+) of this PC is blocked and was not open
 export const isLocalBlocked = (text) => LOCAL_BLOCKED.test(String(text || ''));
 
 const KNOWN = [
-  [LOCAL_BLOCKED, (m) => t('The address {address} is blocked: StarkLLM\'s browser does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: t('Privacy & network'), section: t('Local tools on this PC') })],
+  [LOCAL_BLOCKED, (m) => t('The address {address} is blocked: Lucy by StarkLLM does not open addresses of this PC, and an answer in the chat cannot allow it. You can allow a tool on this PC under Settings › {page} › “{section}”. Then start the task again and name the address.', { address: m[1], page: t('Privacy & network'), section: t('Local tools on this PC') })],
   [/^The task took longer than (\d+) minutes and was ended\.$/, (m) => t('The task took longer than {minutes} minutes and was ended.', { minutes: m[1] })],
   [/^The AI model did not choose a step three times in a row\.$/, () => t('The AI model did not choose a step three times in a row.')],
   [/^The AI model repeated the same step without getting further\./, () => t('The AI model repeated the same step without getting further. Try a larger model or describe the task differently.')],
@@ -23,7 +23,7 @@ const KNOWN = [
   [/^the click did not reach the page and nothing was pressed; the browser window may be covered or minimised$/,
     () => t('the click did not reach the page and nothing was pressed; the browser window may be covered or minimised')],
   [/^A click did not reach the page twice, so nothing was pressed and the task was ended\. The StarkLLM browser window may be covered or minimised: show it and start the task again\.$/,
-    () => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The StarkLLM browser window may be covered or minimised: show it and start the task again.')],
+    () => t('A click did not reach the page twice, so nothing was pressed and the task was ended. The Lucy by StarkLLM window may be covered or minimised: show it and start the task again.')],
   [/^the element is no longer on the page$/, () => t('the element is no longer on the page')],
   [/^the field is no longer on the page$/, () => t('the field is no longer on the page')],
   [/^the program could not start: (.*)$/, (m) => t('The program could not start: {detail}', { detail: m[1] })],
@@ -93,6 +93,8 @@ const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' &&
 export function webTaskFactLines(facts) {
   if (!facts || typeof facts !== 'object') return [];
   const out = [];
+  // first: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
+  if (facts.saved === 'unconfirmed') out.push(t('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
   if (some(facts.period).length) out.push(t('Check this: the page shows {shown} as the billing period, and the answer names another one.', { shown: quoted(some(facts.period)) }));
   if (some(facts.extras).length) out.push(t('Ticked by the page itself and still ticked: {items}.', { items: quoted(some(facts.extras)) }));
   if (some(facts.notIn).length) out.push(t('Not in the basket, because it is not ticked on the page: {items}.', { items: quoted(some(facts.notIn)) }));

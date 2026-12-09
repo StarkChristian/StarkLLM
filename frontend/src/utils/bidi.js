@@ -25,6 +25,30 @@ export function isolate(value) {
   return `${FSI}${s}${PDI}`;
 }
 
+// Latin names inside a translated label of the Arabic or Persian UI ("<Persian> (Lucy by StarkLLM)", "(UPnP / NAT-PMP)"):
+// each run of Latin words is isolated, so the bracket around it stays with it (2.8, website review). Other UIs and
+// labels without right-to-left letters are returned as they are.
+const LATIN_NAME = /[A-Za-z][\w.+-]*(?:(?: \/ | |-)[A-Za-z0-9][\w.+-]*)*/g;
+
+/** "<Persian> (Lucy by StarkLLM)" -> "<Persian> (" + FSI + "Lucy by StarkLLM" + PDI + ")" in a right-to-left UI. */
+export function isolateLatinNames(text, uiDir = pageDirection()) {
+  const s = String(text ?? '');
+  if (uiDir !== 'rtl' || !RTL_RANGE.test(s)) return s;
+  return s.replace(LATIN_NAME, (m) => isolate(m));
+}
+
+// A web address with Arabic or Persian words in its path ("https://fa.wikipedia.org/wiki/<word>/<word>"): in a
+// left-to-right line the browser joins the words with the "/" between them into one right-to-left run and turns their
+// order around. Every part between the signs of the address is isolated on its own (2.8, website review).
+const URL_PARTS = /([/?#&=])/;
+
+/** The address with each part that holds right-to-left letters isolated; an address without them stays as it is. */
+export function isolateUrlParts(url) {
+  const s = String(url ?? '');
+  if (!RTL_RANGE.test(s)) return s;
+  return s.split(URL_PARTS).map((part) => (RTL_RANGE.test(part) ? isolate(part) : part)).join('');
+}
+
 /** The parts of a line, each isolated, joined: joinIsolated(['a.png', 'Elif'], ' · '). Empty parts are left out. */
 export function joinIsolated(parts, separator = ' · ') {
   return (parts || []).filter((p) => p !== null && p !== undefined && String(p) !== '').map(isolate).join(separator);
@@ -104,6 +128,63 @@ export function boxDirection(text, uiDir = 'ltr') {
     return !first || first === textDirection(line, uiDir);
   });
   return { dir, perLine };
+}
+
+// A textarea has one direction for all its lines, and unicode-bidi: plaintext looks only at each line's first letter.
+// So a Persian line that starts with "StarkLLM" and an English line below it could not both read right: one of them
+// was turned around ("?How do I install it on Windows" in the Persian UI, the question mark in the middle of an Arabic
+// line in the Arabic UI). The message box shows such a line with an invisible RIGHT-TO-LEFT MARK (or LEFT-TO-RIGHT
+// MARK) in front, the strong letter the browser looks for. The marks are only in the box, never in the text that is
+// kept and sent (withoutLineMarks), and the caret is kept in its place across them (shownIndex, plainIndex).
+
+export const LRM = '‎';
+export const RLM = '‏';
+const LINE_MARKS = /(^|\n)[‎‏]+/g;
+
+/** The mark a line needs in front: '' when its first letter already gives the direction of most of its words. */
+export function lineMark(line, uiDir = 'ltr') {
+  const first = firstStrong(line);
+  const dir = textDirection(line, uiDir);
+  if (!first || !dir || first === dir) return '';
+  return dir === 'rtl' ? RLM : LRM;
+}
+
+/** The text as the message box shows it: a line whose first letter has the other direction than its words gets a
+ *  mark in front, so every line reads right with unicode-bidi: plaintext. */
+export function withLineMarks(text, uiDir = 'ltr') {
+  return String(text ?? '').split('\n').map((line) => lineMark(line, uiDir) + line).join('\n');
+}
+
+/** What the box holds without the marks at the start of its lines: the text that is kept and sent. */
+export function withoutLineMarks(shown) {
+  return String(shown ?? '').replace(LINE_MARKS, '$1');
+}
+
+/** A caret position in the box (with marks) -> the same place in the text (without them). */
+export function plainIndex(shown, index) {
+  const s = String(shown ?? '');
+  return withoutLineMarks(s.slice(0, Math.max(0, Math.min(index, s.length)))).length;
+}
+
+/** A caret position in the text -> the place in the box, after the mark of its line (typing goes on inside the line). */
+export function shownIndex(text, uiDir, index) {
+  const s = String(text ?? '');
+  const at = Math.max(0, Math.min(index, s.length));
+  let marks = 0;
+  let start = 0;
+  for (const line of s.split('\n')) {
+    if (start > at) break;
+    marks += lineMark(line, uiDir).length;
+    start += line.length + 1;
+  }
+  return at + marks;
+}
+
+/** dir of a one-line search field: the direction of what is typed (textDirection), undefined while it is empty or has
+ *  no letters (then the page's, and its placeholder reads in the UI's direction). Without it an English search in the
+ *  Arabic or Persian UI was shown as "?How does StarkLLM work". */
+export function inputDirection(value) {
+  return textDirection(value, pageDirection()) || undefined;
 }
 
 /** The direction of the page: <html dir="rtl"> in Arabic and Persian (i18n/locales.js, applyLanguage). */

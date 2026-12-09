@@ -19,7 +19,9 @@ struct UploadTests {
         let upload = UploadModel(name: file.name, workspace: letters)
         #expect(FileManager.default.fileExists(atPath: file.url.path))
         upload.start(file, pc: pc, poll: .milliseconds(5))
+        #expect(upload.announcement == nil, "nothing while it is sent")
         await until { upload.phase == .ready }
+        #expect(upload.announcement == String(localized: "upload_ready"))
         #expect(service.uploaded == ["1 brief.pdf application/pdf"])
         #expect(service.statusCalls == 3)
         #expect(!FileManager.default.fileExists(atPath: file.url.path))
@@ -66,6 +68,16 @@ struct UploadTests {
         pc.send(second, to: letters)
         #expect(pc.upload?.name == "a.txt" && !FileManager.default.fileExists(atPath: second.url.path))
         pc.upload?.cancel()
+    }
+
+    @Test func aFullDeviceIsSaid() {
+        let posix = NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))
+        #expect(UploadFile.Refused.of(posix) == .noSpace)
+        #expect(UploadFile.Refused.of(CocoaError(.fileWriteOutOfSpace)) == .noSpace)
+        #expect(UploadFile.Refused.of(NSError(domain: NSCocoaErrorDomain, code: 512, userInfo: [NSUnderlyingErrorKey: posix])) == .noSpace)
+        #expect(UploadFile.Refused.of(CocoaError(.fileReadNoSuchFile)) == .unreadable && UploadFile.Refused.of(nil) == .unreadable)
+        #expect(UploadFile.Refused.of(UploadFile.Refused.tooLarge) == .tooLarge)
+        #expect(UploadModel(refused: .noSpace, workspace: letters).phase == .failed(String(localized: "upload_no_space")))
     }
 
     @Test func onlyWhatThePcTakes() throws {

@@ -1,0 +1,37 @@
+---
+title: Gelen kutusu ve son tarihler
+summary: StarkLLM'in mektuplarınızda neler okuduğunu görün, onları tamamlandı olarak işaretleyin, son tarihleri hatırlatıcılar ve takvim dosyalarıyla takip edin ve yanıt mektupları yazın.
+keywords: gelen kutusu, mektuplar, posta, son tarihler, vade tarihi, ödeme, hatırlatıcı, takvim, ics, yazışmalar, dolandırıcılık, yanıt mektubu, mali müşavir, dışa aktar, zip
+---
+
+**Gelen kutusu**, StarkLLM'in her yeni mektupta veya belgede ne okuduğunu gösterir: gönderen, tür, tarih, referans numaraları, tutarlar ve tarihler. Her şey bu bilgisayarda sabit kurallarla, belgelerinizden kelimesi kelimesine okunur. Bir mektuba göre harekete geçmeden önce mektubu kontrol edin.
+
+## Gelen kutunuzu gözden geçirin {#inbox}
+
+Kenar çubuğunda **Gelen kutusu** bölümünü açın. Dört sekmesi vardır: **Yeni**, **Yazışmalar**, **Son tarihler** ve **Tüm belgeler**.
+
+1. **Yeni** sekmesinde her mektup StarkLLM'in içinde ne bulduğunu gösterir. Bir değeri mektubun sayfasında vurgulanmış olarak görmek için üzerine tıklayın.
+2. Bir mektupla işiniz bitince **Bitti** düğmesine tıklayın. Geri getirmek için o mektuptaki **Yeni** düğmesine tıklayın. Birden fazla yeni mektup varsa **Tümünü tamamlandı olarak işaretle** seçeneğini kullanabilirsiniz.
+3. Bir mektuba kendi başlığınızı vermek için kaleme (**Yeniden adlandır**) tıklayın, başlığı yazın ve kaydedin.
+
+**Yazışmalar**, aynı göndericiden gelen mektupları referans numaraları ve bir sonraki tarihle birlikte gruplar. Mektuplarını açmak için bir yazışmaya tıklayın.
+
+Bazı mektuplar bir uyarı etiketi taşır; örneğin **Olası dolandırıcılık: göndericiyle doğrulamadan ödeme yapmayın**. Böyle bir göndericiyle yalnızca zaten bildiğiniz bir adres veya telefon numarası üzerinden iletişime geçin.
+
+### Yanıt mektubu yazma
+
+Birçok mektup için **Yanıt mektubu** düğmesi görünür. Mektubun ne yapması gerektiğini seçin; örneğin **Sözleşmeyi veya aboneliği feshetmek** veya **Ödeme ertelemesi veya taksit planı istemek**. Yerel yapay zekâ modeli, mektuptaki bilgilerden ve **Mektuplar için bilgileriniz** bölümündeki bilgilerinizden bir taslak yazar. Köşeli parantez içindeki kısımları doldurun, yanında gösterilen son tarihleri kontrol edin, ardından **Kopyala**, **Word** veya **PDF** seçeneğini kullanın. StarkLLM asla mektup göndermez: mektubu yazdırın veya kaydedin, imzalayın ve kendiniz gönderin. Taslak hukuki tavsiye değildir.
+
+### Mali müşaviriniz için dışa aktarma
+
+**Mali müşavirim için dışa aktar**, bir yılın mali mektuplarını ve makbuzlarını yeniden adlandırılmış ve klasörlere ayrılmış olarak, bir özet tablosuyla birlikte bir ZIP dosyasına koyar. Yılı ve çalışma alanlarını seçin, listeyi kontrol edin, ardından **ZIP'i kaydet…** düğmesine basın. ZIP için isteğe bağlı bir şifre belirleyebilirsiniz. Hiçbir yere hiçbir şey gönderilmez.
+
+## Son tarihler ve hatırlatıcılar {#deadlines}
+
+**Son tarihler** sekmesi mektuplarınızda bulunan her son tarihi, ödeme tarihini, fesih bildirim tarihini ve randevuyu, geldiği cümle, dosya, sayfa ve satırla birlikte listeler. Açık olan çalışma alanını izler. Toplantılardan gelen görevler de burada listelenir.
+
+- **Bana hatırlat**: **7 gün önce**, **3 gün önce**, **1 gün önce** veya **Aynı gün** seçeneğini seçin. Zamanı gelen hatırlatıcılar ve süresi geçmiş son tarihler **Gösterge Paneli**'nde **Göz atılacak son tarihler** altında görünür; orada **Bitti** veya **Anladım** düğmesine tıklayabilirsiniz.
+- **Bitti** bir son tarihi ilgilenildi olarak işaretler; mektup gelen kutusunda kalır. **Tamamlanmadı** bunu geri alır. Bunları yeniden görmek için **Tamamlananları göster** kutusunu işaretleyin.
+- **Takvime ekle** (takvim simgesi) tek bir son tarihi takvim dosyası olarak kaydeder. Birkaçını işaretleyip **Seçilenleri takvime ekle** seçeneğini veya bugünden itibaren tüm son tarihler için **Hepsini takvime ekle** seçeneğini kullanın. Dosyayı Outlook, Google Takvim veya telefonunuzla açın.
+
+Hatırlatıcılar ve takvim dosyaları, siz kendiniz açana veya paylaşana kadar bu bilgisayarda kalır.

@@ -5,8 +5,18 @@
 /* No web fonts: importing Google Fonts would tell Google about every start of this local app. */
 
 :root {
+  /* the AI Studio card in the sidebar (2.8: the accent of the theme, it was violet in every theme) */
+  --studio-bg:     color-mix(in srgb, var(--accent) 12%, transparent);
+  --studio-border: color-mix(in srgb, var(--accent) 30%, transparent);
+  --studio-text:   var(--accent-bright);
+  --studio-icon:   var(--accent-bright);
   /* --- Core Palette --- */
   --bg-primary:    #05070a;
+  --brand-mark:    url("/logo-gold.svg");  /* BrandMark.jsx; violet on the light themes below */
+  --brand-mark-small: url("/logo-gold.svg");
+  --brand-glow:    rgba(242, 184, 75, 0.26);
+  /* the glow behind the mark on the dashboard: weaker under the gold mark, so that it keeps 3:1 there too */
+  --hero-glow:     color-mix(in srgb, var(--accent-glow) 35%, transparent);  /* 2.8: at most 16 % (tests/themeRules.test.mjs) */
   --bg-secondary:  #0a0d14;
   --bg-tertiary:   #0f131c;
   --bg-card:       #121622;
@@ -93,7 +103,15 @@
    ========================================================= */
 
 /* ── 1. Light Theme ── */
+/* the violet mark with its dark edge (#400, scripts/logo-variants.mjs); every other theme has the gold one (tests/brandMark.test.mjs) */
+[data-theme="light"], [data-theme="doodle"], [data-theme="flowers"] {
+  --brand-mark: url("/logo-f-on-light.svg"); --brand-mark-small: url("/logo-f-small-on-light.svg"); --brand-glow: var(--accent-glow);
+  /* 2.8: amber warnings were about 2:1 on the light grounds; #a15c00 is 3:1 or more (and stays apart from red for colour blindness) */
+  --warning: #a15c00;
+}
+
 [data-theme="light"] {
+  --hero-glow:     rgba(251, 146, 60, 0.14);   /* 2.8: a peach glow, not the violet of the mark */
   --bg-primary:    #f0f2f8;
   --bg-secondary:  #ffffff;
   --bg-tertiary:   #e8eaf2;
@@ -150,8 +168,6 @@
   --soft-bg:          var(--bg-card);
   --soft-border:      var(--border-color);
   --time-opacity:     1;
-  --studio-text:      #6d28d9;
-  --studio-icon:      #7c3aed;
   --kb-on-hover-text: var(--accent-bright);
   --table-bg:         var(--bg-card);
   --table-head-bg:    var(--bg-tertiary);
@@ -245,43 +261,6 @@
   --shadow-accent: 0 0 28px rgba(56, 189, 248, 0.35);
 }
 
-/* ── 4. Liquid Glassmorphism Theme ── */
-[data-theme="glass"] {
-  --bg-primary:    #070b16;
-  --bg-secondary:  rgba(15, 22, 40, 0.55);
-  --bg-tertiary:   rgba(22, 32, 58, 0.50);
-  --bg-card:       rgba(25, 36, 66, 0.42);
-  --bg-hover:      rgba(255, 255, 255, 0.09);
-  --bg-active:     rgba(139, 92, 246, 0.25);
-
-  --glass-bg:      rgba(18, 26, 52, 0.45);
-  --glass-border:  rgba(255, 255, 255, 0.22);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.32);
-  --glass-blur:    blur(32px);
-
-  --border-color:  rgba(255, 255, 255, 0.18);
-  --border-subtle: rgba(255, 255, 255, 0.10);
-
-  --text-primary:  #f8fafc;
-  --text-secondary:#cbd5e1;
-  --text-muted:    #94a3b8;
-  --text-accent:   #c084fc;
-
-  --accent:        #8b5cf6;
-  --accent-bright: #a78bfa;
-  --accent-hover:  #7c3aed;
-  --accent-glow:   rgba(167, 139, 250, 0.48);
-
-  --grad-accent:   linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #38bdf8 100%);
-  --grad-card:     linear-gradient(135deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.02) 100%);
-  --grad-glow:     radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.25) 0%, transparent 45%),
-                   radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.20) 0%, transparent 50%),
-                   radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.16) 0%, transparent 60%);
-
-  --shadow-md:     0 8px 32px 0 rgba(0, 0, 0, 0.55);
-  --shadow-accent: 0 0 32px rgba(168, 85, 247, 0.45);
-}
-
 /* ── 5. Cyber Matrix Emerald Theme ── */
 [data-theme="emerald"] {
   --bg-primary:    #030c08;
@@ -317,6 +296,8 @@
 
 /* ── 6. Sunset Volcano Amber Theme ── */
 [data-theme="amber"] {
+  /* 2.8: the silver mark; the gold one vanished in the gold glow on the gold ground */
+  --brand-mark: url("/marks/mark-silver.svg"); --brand-mark-small: url("/marks/mark-silver.svg");
   --bg-primary:    #0b0602;
   --bg-secondary:  #140d05;
   --bg-tertiary:   #1d1308;
@@ -389,6 +370,7 @@
 
 /* ── Doodle Chat (light, little dolls, hearts and letters) ── */
 [data-theme="doodle"] {
+  --hero-glow:     rgba(20, 184, 166, 0.14);   /* 2.8: a teal glow, not the violet of the mark */
   --bg-primary:    #efe6dc;
   --bg-secondary:  #f7f1ea;
   --bg-tertiary:   #e6dccf;
@@ -413,7 +395,7 @@
   --accent-hover:  #115e59;
   --accent-glow:   #0f766e33;
 
-  --grad-accent:   linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
+  --grad-accent:   linear-gradient(135deg, #0f766e 0%, #115e59 100%);  /* 2.8: white text was 2.5:1 on the light teal */
   --grad-card:     linear-gradient(145deg, #fffdf9 0%, #e6dccf 100%);
   --grad-glow:     none;
 
@@ -445,8 +427,6 @@
   --soft-bg:          var(--bg-card);
   --soft-border:      var(--border-color);
   --time-opacity:     1;
-  --studio-text:      #6d28d9;
-  --studio-icon:      #7c3aed;
   --kb-on-hover-text: var(--accent-bright);
   --table-bg:         var(--bg-card);
   --table-head-bg:    var(--bg-tertiary);
@@ -514,6 +494,7 @@
 
 /* ── Flower Meadow (light, small flowers) ── */
 [data-theme="flowers"] {
+  --hero-glow:     rgba(251, 146, 60, 0.12);   /* 2.8: a peach glow, not the violet of the mark */
   --bg-primary:    #fdf2f6;
   --bg-secondary:  #fff7fa;
   --bg-tertiary:   #fbe4ec;
@@ -538,7 +519,7 @@
   --accent-hover:  #be185d;
   --accent-glow:   #db277733;
 
-  --grad-accent:   linear-gradient(135deg, #ec4899 0%, #f59e0b 100%);
+  --grad-accent:   linear-gradient(135deg, #be185d 0%, #9d174d 100%);  /* 2.8: white text was 2.2:1 on pink and gold */
   --grad-card:     linear-gradient(145deg, #ffffff 0%, #fbe4ec 100%);
   --grad-glow:     none;
 
@@ -570,8 +551,6 @@
   --soft-bg:          var(--bg-card);
   --soft-border:      var(--border-color);
   --time-opacity:     1;
-  --studio-text:      #6d28d9;
-  --studio-icon:      #7c3aed;
   --kb-on-hover-text: var(--accent-bright);
   --table-bg:         var(--bg-card);
   --table-head-bg:    var(--bg-tertiary);
@@ -640,6 +619,7 @@
 
 /* ── Starry Night (stars and a quiet sky) ── */
 [data-theme="stars"] {
+  --hero-glow:     rgba(129, 140, 248, 0.14);  /* 2.8: an indigo glow behind the gold mark (it was gold on gold) */
   --bg-primary:    #0a0f24;
   --bg-secondary:  #0e1430;
   --bg-tertiary:   #131a3b;
@@ -806,6 +786,7 @@ button { font-family: var(--font-main); }
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+.badge:disabled { opacity: 0.55; cursor: not-allowed !important; }
 .badge-accent {
   background: var(--bg-active);
   color: var(--accent-bright);
@@ -1103,3 +1084,11 @@ bdi { unicode-bidi: isolate; }
    box still breaks instead of running out of it. Chinese and Japanese: no line starts with a small kana, "。" or "、". */
 :root:lang(ja) :is(h1, h2, h3, h4, p, button, label, li, a, th, td, dt, dd, legend, summary) { word-break: auto-phrase; overflow-wrap: break-word; }
 :root:lang(ja), :root:lang(zh) { line-break: strict; }
+
+/* the "?" of a dialog without a button style of its own (components/HelpButton.jsx, 2.8.1) */
+.help-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 32px; height: 32px; padding: 0 6px; border-radius: var(--radius-sm);
+  border: 1px solid transparent; background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit;
+}
+.help-btn:hover { color: var(--text-primary); background: var(--bg-hover); }

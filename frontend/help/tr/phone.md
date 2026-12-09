@@ -1,0 +1,38 @@
+---
+title: StarkLLM'i telefonunuzdan kullanın
+summary: Evde veya dışarıdayken belgeleriniz hakkında soru sormak ve mektup fotoğrafları göndermek için Android için StarkLLM uygulamasını bu bilgisayarla eşleyin.
+keywords: telefon, android, mobil, cep telefonu, uygulama, eşle, eşleştir, QR kodu, ev ağı, wifi, evden uzakta, aktarıcı, relay, fotoğraf, kamera, yardımcı uygulama
+---
+
+Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru sorabilir ve mektup fotoğrafları gönderebilirsiniz. Belgeleriniz ve yapay zekâ modeli bu bilgisayarda kalır: telefon bu bilgisayara şifreli olarak ve yalnızca siz eşledikten sonra bağlanır. Telefon bağlantısı masaüstü uygulamasında, **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** altında kurulur.
+
+## Telefonunuzu eşleyin {#phone}
+
+1. StarkLLM uygulamasını Android telefonunuza yükleyin. Uygulama şimdilik Google Play'de kapalı testtedir; **Telefon** sayfası teste nasıl katılacağınızı anlatır.
+2. Telefonu bu bilgisayarla aynı Wi-Fi ağına bağlayın.
+3. Bilgisayarda **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** bölümünü açın. **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Aç** düğmesine tıklayın. Windows, StarkLLM'e ağlardan erişilip erişilemeyeceğini sorarsa yalnızca özel ağlar (eviniz) için izin verin.
+4. **Telefon eşle** bölümünde **QR kodunu göster** düğmesine tıklayın ve kodu StarkLLM uygulamasıyla tarayın. Kod yalnızca bir kez ve kısa bir süre için geçerlidir; süresi dolduysa yenisini gösterin.
+
+QR kodunu yalnızca kendi telefonunuza gösterin: onu tarayan herkes ev ağınızdan StarkLLM'i kullanabilir. En fazla on telefon eşlenebilir.
+
+### Bir telefonun neler yapabileceği
+
+Eşlenen her telefon **Eşlenen telefonlar** altında listelenir. **Bu telefon şunları yapabilir:** altında şunlardan birini seçin:
+
+- **Yalnızca soru sormak**: çalışma alanlarını, sohbetleri, gelen kutusunu ve son tarihleri okur ve soru sorar. Hiçbir şeyi değiştirmez.
+- **Soru sormak ve belge göndermek**: ayrıca fotoğraf ve belge gönderir, sohbetleri siler ve son tarihleri tamamlandı olarak işaretler.
+- **Soru sormak, göndermek ve bu bilgisayarı yönetmek**: ayrıca bir yedekleme başlatır ve StarkLLM'i tamamen çevrimdışı moda geçirebilir. Telefon önce parmak izinizi ister.
+
+**Kaldır** bir telefonun bağlantısını hemen keser. Telefon, siz yeniden eşleyene kadar StarkLLM'e erişemez.
+
+### Evden uzaktayken
+
+Telefon bağlantısı açıkken **Evden uzaktaki telefonlar** seçeneğini de açabilirsiniz. Ardından bunu kullanabilecek her telefon için **Evden uzaktayken de (doğrudan veya aktarıcı üzerinden)** kutusunu işaretleyin. Telefon bu durumda bu bilgisayara başka ağlardan da ulaşır: ağlar izin veriyorsa doğrudan, vermiyorsa StarkLLM aktarıcısı üzerinden. Bağlantı telefondan bu bilgisayara kadar şifreli kalır; aktarıcı yalnızca şifreli verileri iletir ve hiçbir soruyu, yanıtı veya belgeyi asla görmez.
+
+İki seçenek daha görünür: **Önce doğrudan bağlantıyı dene (daha hızlı; aktarıcı yedek olarak kalır)** ve siz açmadığınız sürece kapalı olan **Doğrudan bağlantılar için yönlendiricide bir bağlantı noktası aç (UPnP / NAT-PMP)**.
+
+### Telefon bağlanamadığında
+
+- Telefon StarkLLM'e yalnızca bu bilgisayar açıkken ve StarkLLM çalışırken ulaşır.
+- Çevrimdışı ve Gizli gizlilik modlarında telefon bağlantısı kapalıdır. Yeniden kullanmak için **Bağlı** moduna geri geçin. Bkz. [Gizlilik anahtarı](help:privacy).
+- Bağlantıyı tüm telefonlar için kapatmak üzere **Ev ağında bir telefona izin ver** seçeneğinin yanındaki **Kapat** düğmesine tıklayın.

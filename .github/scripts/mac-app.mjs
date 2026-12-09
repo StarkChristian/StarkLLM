@@ -10,9 +10,11 @@ import { createRequire } from 'node:module';
 // the request of the desktop app, as the app itself makes it (desktop/engine-trust.js)
 const { appRequest } = createRequire(import.meta.url)('../../desktop/engine-trust.js');
 
-export const userData = path.join(os.homedir(), 'Library', 'Application Support', 'StarkLLM');
-export const engineLog = path.join(userData, 'engine.log');
-export const nativeLog = path.join(userData, 'engine-native.log');
+let dataFolder = path.join(os.homedir(), 'Library', 'Application Support', 'StarkLLM');
+export const userData = () => dataFolder;
+export const setUserData = (dir) => { dataFolder = dir; }; // with --user-data-dir
+export const engineLog = () => path.join(dataFolder, 'engine.log');
+export const nativeLog = () => path.join(dataFolder, 'engine-native.log');
 export const api = 'http://127.0.0.1:5173';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export const read = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } };
@@ -60,23 +62,28 @@ async function evaluate(socket, expression, { seconds = 30, ...params } = {}) {
   return r.result.value;
 }
 
-export const engineProcesses = () => sh('/bin/ps', '-axo', 'pid=,ppid=,pgid=,rss=,command=').split('\n').filter((l) => l.includes('serve_native.py'))
+// the engines of the apps this test started (from their own Resources), also one left alone after its app was killed;
+// an engine of another copy of StarkLLM on the same Mac is not counted, measured or ended
+const ownApps = new Set();
+export const engineProcesses = () => sh('/bin/ps', '-axww', '-o', 'pid=,ppid=,pgid=,rss=,command=').split('\n')
+  .filter((l) => l.includes('serve_native.py') && [...ownApps].some((a) => l.includes(a)))
   .map((l) => { const [pid, ppid, pgid, rss] = l.trim().split(/\s+/).map(Number); return { pid, ppid, pgid, rss }; });
 
 // the app, started with a short PATH and without the shell's variables; env adds test variables of the app
 export function launch(appPath, { out, env = {}, name = 'app', args = [] } = {}) {
+  for (const p of [path.resolve(appPath), fs.realpathSync(appPath)]) ownApps.add(path.join(p, 'Contents', 'Resources') + path.sep);
   fs.mkdirSync(out, { recursive: true });
   const fd = fs.openSync(path.join(out, `${name}.log`), 'a');
-  const child = spawn(path.join(appPath, 'Contents', 'MacOS', 'StarkLLM'), ['--remote-debugging-port=9333', '--inspect=127.0.0.1:9444', ...args], {
+  const child = spawn(path.join(appPath, 'Contents', 'MacOS', 'StarkLLM'), [...(args.some((a) => a.startsWith('--remote-debugging-port')) ? [] : ['--remote-debugging-port=9333', '--inspect=127.0.0.1:9444']), ...args], {
     env: { HOME: os.homedir(), USER: os.userInfo().username, TMPDIR: os.tmpdir(), PATH: '/usr/bin:/bin:/usr/sbin:/sbin',
       STARKLLM_UPDATE_CHECK: '0', STARKLLM_ASK_OFFLINE: '0', ...env },
     stdio: ['ignore', fd, fd],
   });
-  const app = { child, exited: null, logFrom: read(engineLog).length };
+  const app = { child, exited: null, logFrom: read(engineLog()).length };
   child.on('exit', (code, signal) => { app.exited = `code ${code}, signal ${signal}`; });
   app.alive = () => { if (app.exited) fail(`the app exited (${app.exited})`); };
   // the part of engine.log written since this start
-  app.log = () => read(engineLog).slice(app.logFrom);
+  app.log = () => read(engineLog()).slice(app.logFrom);
   app.page = async (expression, opts) => {
     const targets = await (await fetch('http://127.0.0.1:9333/json', { signal: AbortSignal.timeout(5000) })).json();
     const t = targets.find((x) => x.type === 'page');
@@ -131,7 +138,7 @@ export function launch(appPath, { out, env = {}, name = 'app', args = [] } = {})
 
 // calls of the engine as the local user of the app
 export async function session() {
-  const secret = read(path.join(userData, 'secret.key')).trim();
+  const secret = read(path.join(userData(), 'secret.key')).trim();
   const call = async (method, url, { headers = {}, json, form, seconds = 600, raw = false, expect = null } = {}) => {
     const res = await fetch(api + url, { method, headers: { ...headers, ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: form || (json ? JSON.stringify(json) : undefined), signal: AbortSignal.timeout(seconds * 1000) });
     if (expect) return { status: res.status, body: await res.text(), headers: res.headers };
@@ -155,9 +162,14 @@ export async function session() {
       return call('POST', `/api/v1/documents/${ws}/upload`, { headers: auth, form });
     },
     indexed: async (ws, id, seconds = 600) => {
+      let last = null;
       const s = await until('the document is indexed', seconds, async () => {
-        const r = await call('GET', `/api/v1/documents/${ws}/documents/${id}/status`, { headers: auth });
-        return /indexed|failed|error/i.test(r.status) && r;
+        last = await call('GET', `/api/v1/documents/${ws}/documents/${id}/status`, { headers: auth });
+        return /indexed|failed|error/i.test(last.status) && last;
+      }).catch(async (e) => {
+        // what the engine and Ollama were doing then
+        const busy = sh('/bin/ps', '-axo', 'pcpu=,rss=,command=').split('\n').filter((l) => /serve_native|ollama/.test(l)).map((l) => l.trim().slice(0, 90)).join(' | ');
+        fail(`${e.message}; its state: ${JSON.stringify(last)}; ${busy}`);
       });
       must(/indexed/i.test(s.status), `the document was not indexed: ${JSON.stringify(s)}`);
     },
@@ -185,11 +197,11 @@ export async function scenario(out, run) {
       console.log('page: ' + JSON.stringify(await last.tryPage('location.href.slice(0, 80) + " | " + document.body.innerText.slice(0, 600)')));
       await last.screenshot('failed.png').catch(() => {});
     }
-    console.log('--- engine.log\n' + read(engineLog).split('\n').slice(-40).join('\n'));
-    console.log('--- engine-native.log\n' + read(nativeLog).split('\n').slice(-60).join('\n'));
+    console.log('--- engine.log\n' + read(engineLog()).split('\n').slice(-40).join('\n'));
+    console.log('--- engine-native.log\n' + read(nativeLog()).split('\n').slice(-60).join('\n'));
     for (const f of fs.readdirSync(out).filter((n) => n.endsWith('.log'))) console.log(`--- ${f}\n` + read(path.join(out, f)).split('\n').slice(-25).join('\n'));
   }
-  for (const f of [engineLog, nativeLog]) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(out, path.basename(f)));
+  for (const f of [engineLog(), nativeLog()]) if (fs.existsSync(f)) fs.copyFileSync(f, path.join(out, path.basename(f)));
   for (const a of apps) if (!a.exited) a.child.kill('SIGKILL');
   for (const p of engineProcesses()) { try { process.kill(p.pid, 'SIGKILL'); } catch (e) { /* gone */ } }
   process.exit(failure ? 1 : 0);

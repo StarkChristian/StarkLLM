@@ -17,6 +17,9 @@ from app.services.language_detect import script_weights
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
+# other names models give these tags; they are read as <think> and </think>
+_TAG = re.compile(r"<(/?)(?:think|thinking|thought|thoughts|reasoning|reflection|scratchpad)>", re.I)
+_TAG_PART = re.compile(r"</?[a-z]{0,11}$", re.I)
 
 # the start of a line: list marks, headings and bold around the first words
 _LEAD = r"^[\s>*#_\-•\d.)]*"
@@ -30,15 +33,17 @@ _STRONG = re.compile(
     r"plan\s*:|thinking(?: process)?\s*:|reasoning\s*:|analysis\s*:|thoughts?\s*:|internal (?:notes|reasoning)\s*:|"
     r"(?:so,? |okay,? |now,? )?(?:i|we) (?:need|have|should|must|will need) to (?:answer|respond|reply|write|check|"
     r"figure|find|look|consider|make sure|follow|explain|address|provide)|"
+    r"we are (?:asked|given|told)|(?:looking at|checking|re-?reading) the (?:prompt|instructions?|rules|constraints)|"
+    r"(?:constraints?|drafting|self[- ]correction|final check|wait)\s*:|the (?:prompt|rules?|constraints?) (?:say|says|state|states)|"
     r"according to (?:the |my )?(?:instructions|system prompt|rules|guidelines)|"
-    r"(?:the )?(?:instructions|system prompt) (?:say|says|tell|require))",
+    r"(?:the |my )?(?:system )?(?:instructions?|system prompt) (?:say|says|tell|tells|require|requires|state|states))",
     re.I)
 
 # words that start reasoning, but also an answer ("Let me explain…"): reasoning only with words about the task
 _WEAK = re.compile(_LEAD + r"(okay|ok|alright|hmm|so|well|now|first|let me|let's|i'll|i will|i should|i must|"
                    r"i think|i need|we need|the question|the message|the query|the request|the task|"
                    r"to answer|wait|actually)\b", re.I)
-_META = re.compile(r"\b(the user|user's|the question|the query|the request|instructions?|system prompt|respond|"
+_META = re.compile(r"\b(the user|user's|the question|the query|the (?:explicit |actual |first |second |own )?request|instructions?|system prompt|respond|"
                    r"response|answer (?:in|with)|reply in|in (?:chinese|japanese|korean|arabic|english|german|french|"
                    r"spanish|italian|turkish|russian|portuguese|dutch|polish)|language|the documents? (?:say|show|"
                    r"mention|contain)|draft|let me (?:check|think|look|see|recall|figure)|they (?:want|ask|are asking|"
@@ -46,7 +51,7 @@ _META = re.compile(r"\b(the user|user's|the question|the query|the request|instr
 
 _MID = re.compile(_LEAD + r"(?:the user(?:'s)? (?:is asking|asks|wants|question|message)|"
                   r"(?:response|answer) plan\s*:)", re.I)
-_OTHER_SCRIPT = {"Chinese", "Japanese", "Korean", "Arabic", "Persian", "Urdu", "Hebrew", "Greek", "Thai", "Hindi",
+OTHER_SCRIPT = {"Chinese", "Japanese", "Korean", "Arabic", "Persian", "Urdu", "Hebrew", "Greek", "Thai", "Hindi",
                  "Russian", "Ukrainian"}
 
 _LIST_ITEM = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
@@ -61,11 +66,67 @@ _PASSAGE_LABEL = re.compile(r"^[\s>*_\-•]*\[(?:Personal KB Document|Document|S
 # (not the colon of a passage label "[Document: a.pdf]": the label and its text are one unit, §54)
 _UNIT_END = re.compile(r"\n|(?<!\[Document)[.!?:](?=\s)|[。！？]")
 
+# Names the prompt has (or had) for its parts. A model wrote them into the answer ("According to the Retrieved Workspace
+# Context, ...", test of 1 December): the user never sees them. With the words around them they are replaced by what
+# they mean, in the language of the answer.
+_PROMPT_NAME = (r"(?:Retrieved\s+(?:Workspace|Knowledge\s+Base|Document)\s+Context|Workspace\s+Context|"
+                r"Passages\s+from\s+the\s+user'?s\s+documents|STRICT\s+DOCUMENT\s+RAG\s+MODE|DOCUMENT-AWARE\s+MODE|"
+                r"RAG\s*(?:\u2014|-)\s*DOCUMENT\s+CONTEXT)")
+_HEADING_LINE = re.compile(r"^[\s\-\u2550=*#_>]*" + _PROMPT_NAME + r"[\s\-\u2550=*#_:]*$", re.IGNORECASE)
+_IN_TEXT = re.compile(r"(?P<article>\b(?:the|your|den|dem|der|die|das|le|la|les|el|los|il|lo)\s+)?[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*"
+                      + _PROMPT_NAME + r"[\"'\u201c\u201d\u201e\u2018\u2019\u00ab\u00bb*_`]*", re.IGNORECASE)
+_MEANT = {"German": "Ihren Dokumenten", "French": "vos documents", "Spanish": "sus documentos", "Italian": "i Suoi documenti",
+          "Turkish": "belgeleriniz", "Persian": "\u0633\u0646\u062f\u0647\u0627\u06cc \u0634\u0645\u0627",
+          "Arabic": "\u0645\u0633\u062a\u0646\u062f\u0627\u062a\u0643", "Chinese": "\u60a8\u7684\u6587\u6863",
+          "Japanese": "\u304a\u6301\u3061\u306e\u6587\u66f8"}
+
+
+def without_prompt_names(text: str, language: Optional[str] = None) -> str:
+    """The text without the names of the prompt's parts; a line that is only such a heading goes."""
+    if "ontext" not in text and "assages" not in text and "MODE" not in text and "ONTEXT" not in text:
+        return text
+    if _HEADING_LINE.match(text.strip()):
+        return ""
+    meant = _MEANT.get(language or "", "your documents")
+
+    def say(m):
+        capital = text[:m.start()].strip() == "" and meant[:1].isascii()
+        return (meant[:1].upper() + meant[1:]) if capital else meant
+    return _IN_TEXT.sub(say, text)
+
+
 ECHO_MIN_WORDS = 8          # a sentence this long (in words) is checked against the instructions
 ECHO_MIN_CJK = 16           # ...or this long in Chinese, Japanese or Korean characters
 SHINGLE = 5                 # words per shingle
 ECHO_SHARE = 0.6            # this share of its shingles in the instructions: the sentence is copied from them
 COPY_SHARE = 0.85           # ...after a passage label: this share of its shingles in the passages (the copy goes on)
+
+
+# a heading of the prompt ("GENERAL CONVERSATION MODE", "CORE IDENTITY & BEHAVIOR"): a line of capitals
+_HEADING = re.compile(r"^[A-Z][A-Z &/,'()\-\u2014]{8,60}$", re.M)
+_HEADING_COMMON = {"web search"}   # also the name of a switch of the app
+
+
+# the label of a note StarkLLM puts into the prompt ("CURRENT INFORMATION (checked by StarkLLM):", api/chat.py and
+# services/current_info.py): too short for the echo check, never part of an answer (rc2 N1)
+_CHECK_LABEL = re.compile(r"^[\s>*#_\-]*[A-Z][A-Z &/-]{2,60}\s*\(checked by StarkLLM\)\s*:?[\s*_]*$")
+# ...and the last sentence of such a note, also too short for the echo check
+_CHECK_CLOSE = re.compile(r"^[\s>*_\-]*do not mention or quote this check[.!]?[\s*_]*$", re.I)
+
+
+def _heading_names(instructions: str) -> list:
+    """The names of the prompt's parts, two words and more."""
+    out = set()
+    for m in _HEADING.finditer(instructions or ""):
+        for part in re.split(r"\s*(?:&|\u2014|\(|\))\s*", m.group(0)):
+            part = part.strip(" ,-/")
+            if len(part.split()) >= 2 and part.lower() not in _HEADING_COMMON:
+                out.add(part)
+    return sorted(out, key=len, reverse=True)
+
+
+def _sentences_of(text: str) -> set:
+    return {n for n in (_norm(p) for p in re.split(r"[.!?\n\u3002]", text or "")) if len(n.split()) >= 4}
 
 
 def _norm(text: str) -> str:
@@ -77,11 +138,17 @@ def _shingles(words, n=SHINGLE):
 
 
 class AnswerSanitizer:
-    def __init__(self, instructions: str = "", language: Optional[str] = None, passages: str = ""):
+    def __init__(self, instructions: str = "", language: Optional[str] = None, passages: str = "", reminders: str = ""):
         """instructions: the instruction text of the prompt WITHOUT the user's documents, web results or memory (an
         answer may quote those); language: the answer language ("Chinese"), or None; passages: the document passages
-        of the prompt (a raw copy of them is not an answer, §54)."""
+        of the prompt (a raw copy of them is not an answer, §54); reminders: the short instructions behind the question
+        ("Write your answer in English."), which are never quoted either (S06b)."""
         self.language = language
+        self.headings = _heading_names(instructions)
+        self.heading_re = (re.compile("|".join(rf"(?<!\w){re.escape(h)}(?!\w)|(?<!\w){re.escape(h.title())}(?!\w)" for h in self.headings))
+                           if self.headings else None)
+        self.reminders = _sentences_of(reminders)
+        self.unclosed = False      # the model ended inside its thinking
         self.instructions = _norm(instructions)
         self.inst_shingles = _shingles(self.instructions.split()) if self.instructions else set()
         self.passages = _norm(passages)
@@ -91,6 +158,7 @@ class AnswerSanitizer:
         self.buf = ""
         self.in_think = False
         self.started = False       # something of the answer was given out
+        self.skip_line = False     # the rest of a line that named the instructions
         self.dropping = False      # inside reasoning at the start
         self.line_start = True     # the next unit starts a line
         self.line_shown = False    # something of this line was given out
@@ -100,19 +168,39 @@ class AnswerSanitizer:
 
     # ── public ──
     def feed(self, chunk: str) -> str:
-        self.buf += chunk or ""
+        self.buf = _TAG.sub(lambda m: f"<{m.group(1)}think>", self.buf + (chunk or ""))
         return self._drain(final=False)
 
     def finish(self) -> str:
         out = self._drain(final=True)
-        if not self.started and self.dropped:
+        self.unclosed = self.in_think
+        if not self.started and self.dropped and not self._only_reasoning():
             # the whole answer looked like reasoning: better a cleaned answer than none
             rest = "".join(self.dropped)
             rest = strip_markers(rest.replace(_OPEN, "").replace(_CLOSE, ""))
+            rest = "\n".join(without_prompt_names(line, self.language) for line in rest.split("\n"))
             kept = [ln for ln in rest.split("\n") if ln.strip() and not self._echo(ln) and not _STRONG.match(ln)]
             out += "\n".join(kept).strip() or ""
             self.started = bool(out.strip())
         return out
+
+    def _only_reasoning(self) -> bool:
+        """What was held back talks about the question and the instructions: it is the model's thinking and never the
+        answer, also when nothing else is left (S06b: the thinking was shown because there was nothing else)."""
+        text = strip_markers("".join(self.dropped).replace(_OPEN, "").replace(_CLOSE, "")).strip()
+        lines = [ln for ln in re.split(r"\n|(?<=[.!?])\s+", text) if ln.strip()]
+        if self.unclosed and len(lines) > 3:
+            return True
+        return any(_STRONG.match(ln) or self._names_instructions(ln) for ln in lines) or (self._foreign(text) and bool(_META.search(text)))
+
+    def _names_instructions(self, text: str) -> bool:
+        """The unit names a part of the prompt or quotes a reminder of it."""
+        if self.heading_re and self.heading_re.search(text):
+            return True
+        if not self.reminders:
+            return False
+        norm = f" {_norm(text)} "
+        return any(f" {r} " in norm for r in self.reminders)
 
     # ── inside ──
     def _drain(self, final: bool) -> str:
@@ -121,7 +209,8 @@ class AnswerSanitizer:
             if self.in_think:
                 k = self.buf.find(_CLOSE)
                 if k < 0:
-                    keep = _partial_tag(self.buf, _CLOSE) if not final else 0
+                    part = _TAG_PART.search(self.buf) if not final else None
+                    keep = len(part.group(0)) if part else 0
                     self.dropped.append(self.buf[:len(self.buf) - keep])
                     self.buf = self.buf[len(self.buf) - keep:] if keep else ""
                     return "".join(out)
@@ -148,7 +237,8 @@ class AnswerSanitizer:
                 self.buf = self.buf[o + len(_OPEN):]
                 self.in_think = True
                 continue
-            keep = 0 if final else max(_partial_tag(self.buf, _OPEN), _partial_tag(self.buf, _CLOSE))
+            part = _TAG_PART.search(self.buf) if not final else None
+            keep = len(part.group(0)) if part else 0
             text, self.buf = (self.buf[:len(self.buf) - keep], self.buf[len(self.buf) - keep:]) if keep else (self.buf, "")
             out.append(self._units(text, final=final))
             return "".join(out)
@@ -172,9 +262,14 @@ class AnswerSanitizer:
         # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
         # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
         unit = strip_markers(unit)
+        # a name of the prompt's parts is said as what it means; a unit that names a heading of these instructions is
+        # left for _drop (the model thinks about its instructions, S06b)
+        if not self._names_instructions(unit):
+            named = without_prompt_names(unit, self.language)
+            unit = ("\n" if unit.endswith("\n") else "") if named == "" else named
         at_line_start = self.line_start
         if at_line_start:
-            self.line_shown = self.line_cut = False
+            self.line_shown = self.line_cut = self.skip_line = False
         self.line_start = unit.endswith("\n")
         body = unit.strip()
         if not body:
@@ -206,6 +301,8 @@ class AnswerSanitizer:
         return lead + unit
 
     def _drop(self, body: str, at_line_start: bool) -> bool:
+        if self.skip_line:
+            return True
         if self.dropping:
             if self._continues_reasoning(body, at_line_start):
                 return True
@@ -213,11 +310,18 @@ class AnswerSanitizer:
         if at_line_start and self._is_reasoning(body):
             self.dropping = True
             return True
+        if _CHECK_LABEL.match(body) or _CHECK_CLOSE.match(body):
+            return True
+        if self._names_instructions(body):
+            # before the answer: the model thinks about its instructions
+            self.dropping = not self.started
+            self.skip_line = self.started and not self.line_shown
+            return True
         return self._echo(body)
 
     def _foreign(self, text: str) -> bool:
         """Latin-letter text (the model's English) in an answer that should be in a language of another script"""
-        if self.language not in _OTHER_SCRIPT:
+        if self.language not in OTHER_SCRIPT:
             return False
         weights = script_weights(text)
         return bool(weights) and set(weights) == {"Latin"}
@@ -236,7 +340,7 @@ class AnswerSanitizer:
 
     def _continues_reasoning(self, text: str, at_line_start: bool) -> bool:
         """Inside the reasoning: does this sentence still belong to it? (the answer may follow on the same line)"""
-        if self._foreign(text):
+        if self._foreign(text) or self._names_instructions(text):
             return True
         if at_line_start and _LIST_ITEM.match(text):
             return True
@@ -292,17 +396,9 @@ class AnswerSanitizer:
         return bool(sh) and len(sh & self.inst_shingles) / len(sh) >= ECHO_SHARE
 
 
-def _partial_tag(text: str, tag: str) -> int:
-    """How many characters at the end of text can still be the start of tag ("<thi" -> 4)"""
-    for n in range(min(len(tag) - 1, len(text)), 0, -1):
-        if text.endswith(tag[:n]):
-            return n
-    return 0
-
-
 def sanitize_stream(chunks: Iterable[str], instructions: str = "", language: Optional[str] = None,
-                    passages: str = "") -> Iterator[str]:
-    s = AnswerSanitizer(instructions, language, passages)
+                    passages: str = "", reminders: str = "") -> Iterator[str]:
+    s = AnswerSanitizer(instructions, language, passages, reminders)
     for chunk in chunks:
         out = s.feed(chunk)
         if out:
@@ -312,17 +408,20 @@ def sanitize_stream(chunks: Iterable[str], instructions: str = "", language: Opt
         yield out
 
 
-def sanitize_answer(text: str, instructions: str = "", language: Optional[str] = None, passages: str = "") -> str:
-    """The cleaned answer; "" when it was only a raw copy of a passage (the caller shows a note instead, §54)."""
+def sanitize_answer(text: str, instructions: str = "", language: Optional[str] = None, passages: str = "",
+                    reminders: str = "") -> str:
+    """The cleaned answer; "" when it was only a raw copy of a passage (§54) or only the model's thinking (S06b): the
+    caller shows a note instead."""
     if not text:
         return text
-    s = AnswerSanitizer(instructions, language, passages)
+    s = AnswerSanitizer(instructions, language, passages, reminders)
     out = s.feed(text) + s.finish()
     if out.strip():
         return out.strip()
-    if s.copied:
+    if s.copied or (s.dropped and s._only_reasoning()):
         return ""
-    return strip_markers(text.replace(_OPEN, "").replace(_CLOSE, "")).strip()
+    text = strip_markers(text.replace(_OPEN, "").replace(_CLOSE, ""))
+    return "\n".join(without_prompt_names(line, language) for line in text.split("\n")).strip()
 
 
 def instructions_only(system_prompt: str, data_parts) -> str:

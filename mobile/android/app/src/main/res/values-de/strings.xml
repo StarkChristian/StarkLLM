@@ -47,6 +47,8 @@
     <string name="send">Senden</string>
     <string name="stop">Stopp</string>
     <string name="thinking">Dokumente werden gelesen…</string>
+    <string name="answer_stopped">Die Antwort wurde angehalten.</string>
+    <string name="answer_incomplete">Diese Antwort ist nicht vollständig: StarkLLM wurde geschlossen oder die Verbindung endete, während sie geschrieben wurde.</string>
     <string name="answer_failed">Die Antwort wurde abgebrochen.</string>
     <string name="answer_sent_waiting">Gesendet, die Antwort folgt…</string>
     <string name="unverified_quotes">StarkLLM hat diese zitierten Worte in den Dokumenten nicht gefunden. Prüfen Sie sie, bevor Sie sich darauf verlassen:</string>
@@ -73,7 +75,7 @@
     <string name="loading">Wird geladen…</string>
     <string name="no_deadlines">Keine offenen Fristen.</string>
     <string name="recent_documents">Neue Dokumente</string>
-    <string name="inbox_new">%1$d neu</string>
+    <string name="inbox_new">Neu: %1$d</string>
     <string name="attach">Hinzufügen</string>
     <string name="recording">Aufnahme… zum Beenden loslassen</string>
     <string name="hold_to_talk">Zum Sprechen halten</string>
@@ -124,7 +126,7 @@
     <string name="actions">Aktionen auf dem PC</string>
     <string name="action_backup">Jetzt sichern</string>
     <string name="action_offline">Vollständig offline schalten</string>
-    <string name="action_offline_confirm">StarkLLM auf dem PC beendet jede Verbindung, auch zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
+    <string name="action_offline_confirm">StarkLLM auf dem PC lehnt dann neue Verbindungen ab und beendet die zu diesem Telefon. Um das Telefon wieder zu nutzen, schalten Sie es auf dem PC zurück (Einstellungen &gt; Datenschutz &amp; Netzwerk).</string>
     <string name="action_offline_go">Offline schalten</string>
     <string name="actions_not_allowed">Um vom Telefon aus eine Sicherung zu starten oder StarkLLM offline zu schalten, erlauben Sie auf dem PC unter Einstellungen &gt; Telefon „verwalten“.</string>
     <string name="paired_pcs">Gekoppelte PCs</string>
@@ -136,7 +138,7 @@
     <string name="shortcuts">Schnellzugriff</string>
     <string name="shortcuts_hint">Fügen Sie die Kachel „StarkLLM fragen“ zu den Schnelleinstellungen und das Widget „StarkLLM-Fristen“ zum Startbildschirm hinzu. Teilen Sie PDFs und Fotos aus anderen Apps an StarkLLM.</string>
     <string name="about">Über</string>
-    <string name="about_open_source">Kostenlos und quelloffen. Ihre Dokumente bleiben auf Ihrem PC.</string>
+    <string name="about_open_source">Kostenlos und quelloffen. StarkLLM auf Ihrem PC liest Ihre Dokumente und antwortet.</string>
     <string name="channel_deadlines">Fristen</string>
     <string name="widget_name">StarkLLM-Fristen</string>
     <string name="widget_description">Die nächsten Fristen aus Ihren Briefen</string>
@@ -147,7 +149,6 @@
     <string name="theme_dark">Mitternachtsindigo</string>
     <string name="theme_pink">Cyberpunk-Rosé</string>
     <string name="theme_black">OLED-Tiefschwarz</string>
-    <string name="theme_glass">Flüssigglas</string>
     <string name="theme_emerald">Matrix-Smaragd</string>
     <string name="theme_amber">Vulkan im Abendrot</string>
     <string name="theme_nord">Arktischer Frost</string>
@@ -157,6 +158,17 @@
     <string name="theme_flowers">Blumenwiese</string>
     <string name="theme_matrix">Matrix-Code</string>
     <string name="theme_stars">Sternennacht</string>
+    <string name="theme_midnight">Mitternacht</string>
+    <string name="theme_oled">Echtes Schwarz</string>
+    <string name="theme_ember">Glut</string>
+    <string name="theme_fjord">Fjord</string>
+    <string name="theme_forest">Wald</string>
+    <string name="theme_paper">Papier</string>
+    <string name="theme_contrast_dark">Hoher Kontrast dunkel</string>
+    <string name="theme_contrast_light">Hoher Kontrast hell</string>
+    <string name="theme_rose">Rosendämmerung</string>
+    <string name="theme_mist">Nebel</string>
+    <string name="theme_doodle_plus">Kritzelei</string>
     <string name="theme_system">Automatisch</string>
     <string name="calendar">Kalender</string>
     <string name="calendar_auto">Automatisch, nach Sprache</string>
@@ -164,6 +176,13 @@
     <string name="calendar_persian">Sonnen-Hidschri (Iran, Afghanistan)</string>
     <string name="calendar_islamic">Islamisch (Hidschri)</string>
     <string name="calendar_hint">Der Kalender der Daten, die StarkLLM schreibt. Ihre Sprache und Ihre Dokumente bleiben, wie sie sind.</string>
+    <string name="connection_busy">Beschäftigt oder antwortet nicht</string>
+    <string name="dictation_unavailable">Das Mikrofon kann gerade nicht benutzt werden, zum Beispiel wegen eines Anrufs.</string>
+    <string name="error_no_answer">Der PC ist beschäftigt oder antwortet gerade nicht. Versuchen Sie es gleich noch einmal.</string>
+    <string name="try_again">Noch einmal versuchen</string>
+    <string name="upload_no_space">Die Datei wurde nicht gesendet: Auf diesem Gerät ist nicht genug Speicherplatz frei, um sie vorzubereiten.</string>
+    <string name="queue_full">Der PC ist nicht erreichbar, und es warten schon %1$s Fragen. Ihre Frage steht noch im Feld; verwerfen Sie eine wartende, dann kann sie warten.</string>
+    <string name="queue_not_kept">Der PC ist nicht erreichbar, und dieses Telefon konnte Ihre Frage nicht für später aufheben, zum Beispiel weil kein Speicherplatz frei ist. Sie steht noch im Feld.</string>
     <string name="appearance">Erscheinungsbild</string>
     <string name="nav_guide">Hilfe &amp; Anleitung</string>
     <string name="lucy">Lucy, der StarkLLM-Roboter</string>
@@ -219,7 +238,7 @@
     <string name="src_page">Seite %1$s</string>
     <string name="src_photo">Foto</string>
     <string name="src_part">Teil %1$s</string>
-    <string name="src_at">um %1$s Uhr</string>
+    <string name="src_at">bei %1$s</string>
     <string name="src_ocr">aus dem Bild gelesen</string>
     <string name="src_vision">vom Bildmodell beschrieben</string>
     <string name="home_photo">Brief fotografieren</string>
@@ -261,4 +280,18 @@
     <string name="tag_scam_hint">Möglicher Betrug: nichts zahlen, bevor Sie es beim Absender geprüft haben</string>
     <string name="tag_check">Vor dem Bezahlen prüfen</string>
     <string name="tag_check_hint">Dieser Brief enthält einen versteckten Hinweis an KI-Assistenten. StarkLLM hat ihn ignoriert; prüfen Sie den Brief, bevor Sie zahlen.</string>
+    <string name="nav_documents">Dokumente</string>
+    <string name="nav_privacy">Privatsphäre</string>
+    <string name="privacy_open_hint">Wie privat StarkLLM auf dem PC ist</string>
+    <string name="privacy_intro">Wie privat StarkLLM auf deinem PC gerade ist. Deine Dokumente und das KI-Modell verlassen den PC nie.</string>
+    <string name="mode_connected_hint">Der PC antwortet diesem Handy zu Hause und, wenn du es erlaubt hast, unterwegs.</string>
+    <string name="mode_offline">Komplett offline</string>
+    <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Handys.</string>
+    <string name="mode_confidential">Vertraulich</string>
+    <string name="mode_confidential_hint">Der strengste Modus. Er wird nur am PC eingestellt.</string>
+    <string name="privacy_switch_note">Das Handy kann es nur privater machen. Zurück geht es am PC.</string>
+    <string name="mode_now">jetzt</string>
+    <string name="documents_none">Keine neuen Dokumente.</string>
+    <string name="language">Sprache</string>
+    <string name="language_system">Sprache des Handys</string>
 </resources>

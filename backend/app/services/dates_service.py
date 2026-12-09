@@ -362,6 +362,8 @@ TOTAL_BEFORE = re.compile(rf"{_START}(?<!ara )(?:{rule('total')}){_NOT_WORD}[ \t
                           r"(?:of|von|de|di|du|:|=)?[ \t]*:?[ \t]*$", re.IGNORECASE)
 # a sentence about paying or a due day ("Due by: 12 December 2026"); see find_dates
 PAY_DUE = compiled("pay_due")
+# a sentence that asks for an answer, a consent, a reading or a paper, not for money
+ASKS_ANSWER = compiled("asks_answer")
 # "you can appeal by 20 December 2026", "Einspruch bis", "recours avant", "ricorso entro": an objection deadline
 OBJECTION = compiled("objection")
 # "if you do not want to renew, tell us by 31 December 2026", "Kündigung bis", "disdetta entro": the last day to opt out
@@ -1168,6 +1170,9 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             cancel = kind in ("deadline", "payment") and not notice and not pays and bool(opt_out)
             if cancel:
                 kind = "deadline"
+            # "If you cannot attend, please cancel by 7 December": the appointment is cancelled, no contract ends, so
+            # the date is not called the last day to give notice (and it has no amount either)
+            call_off = cancel and bool(APPOINTMENT_WORDS.search(ctx))
             key = (when.isoformat(), kind)
             if nearest:
                 key = (key[0], f"{kind}?")  # never one entry with a date that exists
@@ -1188,7 +1193,10 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
             # a Chinese, Japanese, Arabic or Persian sentence (it ends with its end mark; a row of a table does not)
             # that says nothing about money takes no amount of the sentences before it: "请于2026年12月31日前告知是否续租。"
             # after "押金不变（4,200.00元）" (2.6.1 kit, zh/05)
-            about_money = not (_NOSPACE_CHAR.search(sentence) and re.search(r"[.!?。！？]$", sentence)) or bool(
+            # in the other languages when it asks for an answer: "Ihre Kaltmiete beträgt 780,00 EUR. Bitte senden Sie uns
+            # Ihre Zustimmung bis zum 18.12.2026." (n8n trial, 2.7.0: 780,00 EUR stood beside the consent)
+            about_money = not (re.search(r"[.!?。！？]$", sentence) and (
+                _NOSPACE_CHAR.search(sentence) or kind == "deadline" and ASKS_ANSWER.search(sentence))) or bool(
                 PAYMENT_WORDS.search(ctx) or PAY_DUE.search(ctx) or PAY_VERB.search(ctx))
             for back in (1, 2) if about_money else ():  # "beträgt 687,12 EUR. … Der Betrag wird am 01.01.2027 eingezogen."
                 if index >= back:
@@ -1215,7 +1223,7 @@ def find_dates(text: str, reference: Optional[date] = None, order_hint: Optional
                 amount = _amount_text(after[0], text) if after else None
             item = FoundDate(date=when.isoformat(), kind=kind, text=_window(sentence, m.start(), m.end()),
                              amount=amount, time=time_of_day if kind == "appointment" else None,
-                             line=_line_number(text or "", m.group(0), sentence), cancel=cancel)
+                             line=_line_number(text or "", m.group(0), sentence), cancel=cancel and not call_off)
             if key in positions:
                 if not amount:
                     continue

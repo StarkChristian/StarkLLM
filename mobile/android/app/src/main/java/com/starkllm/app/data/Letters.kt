@@ -18,8 +18,9 @@ fun urgencyOf(d: Deadline): Urgency = when {
  * letter's own amount (letter_amount), else the amount of one of its deadlines; a suspicious letter shows none
  * (an older PC sends no letter_amount). The file name only when the PC found neither sender
  * nor kind (a photo, a note, a letter not read yet). [kind] is the kind already in the app's language, or null.
+ * In Persian and Arabic each part is a Unicode isolate (Words.parts): a German sender and a euro amount keep their order.
  */
-fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline>): String {
+fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline>, locale: java.util.Locale = java.util.Locale.ROOT): String {
     // a suspicious letter's amount is what the scam asks for: it is not shown as something to pay
     val amount = if (doc.suspicious) null else doc.askedAmount?.trim()?.takeIf { it.isNotEmpty() }
         ?: doc.letterAmount?.trim()?.takeIf { it.isNotEmpty() }
@@ -28,8 +29,8 @@ fun documentSummary(doc: RecentDocument, kind: String?, deadlines: List<Deadline
                 (doc.workspaceId == null || d.workspaceId == null || d.workspaceId == doc.workspaceId)
         }?.amount?.trim()
     val sender = doc.sender?.trim()?.takeIf { it.isNotEmpty() }
-    if (sender == null && kind == null) return listOfNotNull(doc.filename.ifBlank { null }, amount).joinToString(" · ")
-    return listOfNotNull(sender, kind, amount).joinToString(" · ")
+    if (sender == null && kind == null) return com.starkllm.app.ui.Words.parts(listOfNotNull(doc.filename.ifBlank { null }, amount), locale)
+    return com.starkllm.app.ui.Words.parts(listOfNotNull(sender, kind, amount), locale)
 }
 
 /** The kinds of letters the PC knows (facts_service.py TYPES), as in the desktop app's inbox (Inbox.jsx TYPE_LABEL) */

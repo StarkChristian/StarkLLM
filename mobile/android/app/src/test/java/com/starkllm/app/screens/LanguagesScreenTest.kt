@@ -80,8 +80,8 @@ class LanguagesScreenTest : ScreenTest() {
         assertTranslated("fa")
         assertDirection(rtl = true)
         assertDates("fa")
-        // the letter's own date stays next to the Solar Hijri one: "(20.11.2026)"
-        assertTrue(nodesWithText("(20.11.2026)").isNotEmpty())
+        // the letter's own date stays next to the Solar Hijri one, in Persian digits: "(20.11.2026)"
+        assertTrue(nodesWithText(com.starkllm.app.ui.Words.digits("(20.11.2026)", java.util.Locale("fa"))).isNotEmpty())
         screenshot("home-fa")
     }
 

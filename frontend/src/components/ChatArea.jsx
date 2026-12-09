@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import BrandMark from './BrandMark';
 import WebTaskCard from './WebTaskCard';
 import styles from './ChatArea.module.css';
 import { 
-  User, Bot, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
+  User, Volume2, Square, Database, Copy, Check, Globe, RefreshCw, 
   Edit2, Download, FileText, AlertTriangle, Sparkles, Code, BookOpen, Upload, CalendarClock,
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion
 } from 'lucide-react';
@@ -13,16 +14,19 @@ import 'highlight.js/styles/github-dark.css';
 import { useToast } from './Toast';
 import ToolCallCard from './ToolCallCard';
 import ToolResultNote from './ToolResultNote';
+import { answerEnd, messageKey } from '../utils/chatTurn';
 import { toolResultOf } from '../utils/toolResult';
 import { serverDate } from '../utils/time';
-import { citedSources, readableSource } from '../utils/sources';
+import { citedSources, sourceParts } from '../utils/sources';
+import SourceChipText from './SourceChipText';
 import SourcesModal from './SourcesModal';
 import DocumentViewerModal from './DocumentViewerModal';
 import DocumentWarnings from './DocumentWarnings';
 import { UI_LOCALE } from '../utils/locale';
 import { isolate, pageDirection, splitAround, textDirection } from '../utils/bidi';
 import { answerDirections } from '../utils/answerBidi';
-import { t, language, translationsOf } from '../i18n';
+import { t, tIn, answerLanguage, language, translationsOf } from '../i18n';
+import { directionOf } from '../i18n/locales.js';
 import { pickVoice } from '../utils/speech';
 import { UPLOAD_ACCEPT } from '../utils/uploadTypes';
 import { blockRemoteImages, escapeHtml } from '../utils/markdown';
@@ -31,16 +35,25 @@ import { boundLinkify } from '../utils/boundLinkify';
 import { chatAnnouncement } from '../utils/announce';
 import { menuKeys } from '../utils/menuKeys';
 import { openSideQuestions } from '../utils/sideQuestion';
-import BrandLogo from './BrandLogo';
 
-// the source names under an answer: each file name keeps its own direction in the Arabic and Persian UI (§53:
-// "tax-…-09.pdf" was shown as "tax--09")
-function SourceNames({ labels }) {
-  return labels.map((l, i) => <React.Fragment key={i}>{i > 0 && ' | '}<bdi>{readableSource(l)}</bdi></React.Fragment>);
+// The text of a source chip under an answer: label, file names and places, each isolated, in the language and
+// direction of the answer (components/SourceChipText.js)
+function SourceChip({ label, labels, lang }) {
+  return <SourceChipText label={label} sources={labels.map((l) => sourceParts(l, lang))} lang={lang} dir={directionOf(lang)} />;
 }
 
 // The start page of a chat: what StarkLLM is for. The first card opens the file picker, the others ask about the
 // documents of this workspace.
+// why an answer is not whole (utils/chatTurn.js, answerEnd)
+// in the language of the answer (tIn), like the other notices inside it
+const answerEndText = (ended, lang) => ({
+  stopped: tIn(lang, 'You stopped this answer.'),
+  'stopped-before': tIn(lang, 'You stopped this answer before it began.'),
+  incomplete: tIn(lang, 'This answer is not complete: StarkLLM was closed, or the connection ended, while it was being written.'),
+  error: tIn(lang, 'This answer is not complete: the AI model ended with an error.'),
+  generating: tIn(lang, 'This answer is still being written.'),
+})[ended];
+
 const STARTER_PROMPTS = [
   {
     icon: Upload,
@@ -270,6 +283,12 @@ const ChatMessageRenderer = React.memo(({
   }, [msg.id, token, localFeedback, onFeedback]);
 
   const shown = citedSources(msg);
+  const ended = answerEnd(msg);
+  // The notices, warnings and tips of an answer follow the language of the answer (kept with it by the engine), not
+  // of the interface; the bubble has its direction set explicitly (the direction of its words, else of that language),
+  // never the browser's first-letter rule: a paragraph that began with a Latin file name became left to right.
+  const lang = answerLanguage(msg);
+  const bubbleDir = textDirection(msg.content, pageDirection()) || (msg.role === 'assistant' ? directionOf(lang) : pageDirection());
 
   // a tool result StarkLLM sent to the assistant: not a bubble of the user ("You wrote: …", §53), but a folded card
   if (toolResult) return <ToolResultNote tool={toolResult.tool} body={toolResult.body} />;
@@ -277,13 +296,19 @@ const ChatMessageRenderer = React.memo(({
   return (
     <div className={`${styles.messageWrapper} ${msg.role === 'user' ? styles.user : ''} ${msg.role === 'system' ? styles.system : ''}`}>
       {msg.role !== 'system' && (
-        <div className={`${styles.avatar} ${msg.role === 'assistant' ? styles.assistantAvatar : ''}`} aria-hidden="true">
-          {msg.role === 'user' ? <User size={20} /> : <Bot size={20} color="white" />}
-        </div>
+        msg.role === 'user' ? (
+          <div className={styles.avatar} aria-hidden="true"><User size={20} /></div>
+        ) : (
+          // Lucy, the app's mascot, answers (owner, 2.8: not a generic robot icon); public/lucy-avatar.svg is her head
+          <div className={`${styles.avatar} ${styles.assistantAvatar}`}>
+            <img src="/lucy-avatar.svg" alt={t('Lucy, the StarkLLM robot')} width="30" height="30" className={styles.lucyAvatar} draggable="false" />
+          </div>
+        )
       )}
       
       <div 
-        className={`${styles.content} ${msg.role !== 'system' && isRTL(msg.content) ? styles.rtl : ''}`} 
+        className={`${styles.content} ${msg.role !== 'system' && bubbleDir === 'rtl' ? styles.rtl : ''}`}
+        dir={msg.role !== 'system' ? bubbleDir : undefined}
         style={msg.role === 'system' ? { fontStyle: 'italic', color: 'var(--text-secondary)', background: 'transparent', border: 'none', margin: '0 auto' } : {}}
       >
         {msg.role !== 'system' && <span className="sr-only">{msg.role === 'user' ? t('You wrote:') : t('StarkLLM answered:')}</span>}
@@ -304,6 +329,8 @@ const ChatMessageRenderer = React.memo(({
             </div>
           ) : msg.webTask && msg.content === '' ? (
             <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />
+          ) : ended === 'stopped-before' ? (
+            <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
             <div className={styles.thinking} role="img" aria-label={t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
@@ -314,10 +341,10 @@ const ChatMessageRenderer = React.memo(({
             <>
               {msg.webTask && <WebTaskCard task={msg.webTask} {...(webTaskActions || {})} />}
               {msg.role === 'assistant' && msg.warnings && msg.warnings.length > 0 && (
-                <DocumentWarnings warnings={msg.warnings} />
+                <DocumentWarnings warnings={msg.warnings} lang={lang} />
               )}
               {msg.image && <img src={msg.image} alt={msg.imageName || ''} className={styles.questionImage} />}
-              {msg.imageModel && <div className={styles.imageModel}>{t('Answered from the image by {model}', { model: msg.imageModel })}</div>}
+              {msg.imageModel && <div className={styles.imageModel}>{tIn(lang, 'Answered from the image by {model}', { model: isolate(msg.imageModel) })}</div>}
               {contentSegments ? (
                 contentSegments.map((seg, sIdx) => {
                   if (seg.type === 'tool_call') {
@@ -339,11 +366,11 @@ const ChatMessageRenderer = React.memo(({
                     );
                   }
                   return seg.text ? (
-                    <div key={sIdx} dir="auto" data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
+                    <div key={sIdx} dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(seg.text) }} />
                   ) : null;
                 })
               ) : (
-                <div dir="auto" data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
+                <div dir={bubbleDir} lang={msg.role === 'assistant' ? lang : undefined} data-side-ask={msg.role === 'assistant' ? '' : undefined} className="bidi-text" dangerouslySetInnerHTML={{ __html: md.render(msg.content) }} />
               )}
               {msg.answeredBy && <div className={styles.compareNote}>{withModel(t('Answer of {model}'), msg.answeredBy)}</div>}
               {msg.compare && (
@@ -400,7 +427,7 @@ const ChatMessageRenderer = React.memo(({
                       onClick={() => onInspectSources && onInspectSources(msg, shown.ws)}
                     >
                       <Database size={11} className={styles.sourceIcon} />
-                      <span>{t('Documents')}: <SourceNames labels={shown.ws} /></span>
+                      <SourceChip label={tIn(lang, 'Documents')} labels={shown.ws} lang={lang} />
                     </button>
                   )}
                   {shown.kb && shown.kb.length > 0 && (
@@ -411,7 +438,7 @@ const ChatMessageRenderer = React.memo(({
                       onClick={() => onInspectSources && onInspectSources(msg, shown.kb)}
                     >
                       <Database size={11} className={styles.sourceIcon} />
-                      <span>{t('Knowledge base')}: <SourceNames labels={shown.kb} /></span>
+                      <SourceChip label={tIn(lang, 'Knowledge base')} labels={shown.kb} lang={lang} />
                     </button>
                   )}
                   {msg.webSources && msg.webSources.length > 0 && (
@@ -450,14 +477,16 @@ const ChatMessageRenderer = React.memo(({
         )}
 
         {msg.role === 'assistant' && msg.unverifiedQuotes?.length > 0 && (
-          <div className={styles.chatErrorBox} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
+          <div className={styles.chatErrorBox} lang={lang} dir={directionOf(lang)} style={{ borderColor: 'rgba(245,158,11,0.35)', background: 'rgba(245,158,11,0.08)', color: '#b45309' }}>
             <AlertTriangle size={14} className={styles.chatErrorIcon} />
             <span style={{ flex: 1 }}>
-              {t('StarkLLM did not find these quoted words in the documents. Check them before you rely on them:')}
-              {msg.unverifiedQuotes.map((q, qi) => <span key={qi} style={{ display: 'block', fontStyle: 'italic', marginTop: 4 }}>“{q}”</span>)}
+              {tIn(lang, 'StarkLLM did not find these quoted words in the documents. Check them before you rely on them:')}
+              {msg.unverifiedQuotes.map((q, qi) => <bdi key={qi} dir="auto" style={{ display: 'block', fontStyle: 'italic', marginTop: 4 }}>“{q}”</bdi>)}
             </span>
           </div>
         )}
+
+        {ended && ended !== 'stopped-before' && <div className={styles.answerEnd} role="note" lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>}
 
         {msg.isError && (
           <div className={styles.chatErrorBox}>
@@ -768,6 +797,9 @@ export default function ChatArea({
     };
   }, [token]);
 
+  // an open edit box belongs to its chat: it stood open in the next chat at the same place (S02b)
+  useEffect(() => { setEditingIndex(null); setEditText(''); }, [chatId]);
+
   const handleStartEdit = (index, text) => {
     setEditingIndex(index);
     setEditText(text);
@@ -888,7 +920,7 @@ export default function ChatArea({
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</div>
       {isWelcomeState ? (
         <div className={styles.welcomeContainer}>
-          <BrandLogo alt="StarkLLM" className={styles.welcomeLogo} />
+          <BrandMark label="StarkLLM" className={styles.welcomeLogo} />
           <h1 className={styles.welcomeTitle}>StarkLLM</h1>
           <p className={styles.welcomeSubtitle}>
             {t('Your private assistant for letters and documents, on this PC.')}
@@ -1010,7 +1042,7 @@ export default function ChatArea({
           >
           {messages.map((msg, i) => (
             <ChatMessageRenderer
-              key={msg.id || i}
+              key={messageKey(msg, i)}
               msg={msg}
               i={i}
               isRTL={isRTL}

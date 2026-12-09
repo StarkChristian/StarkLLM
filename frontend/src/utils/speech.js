@@ -54,3 +54,42 @@ export function pickVoice(voices, text, fallback = 'en') {
   const code = detectLanguage(text) || fallback;
   return (voices || []).find((v) => v.language === code)?.id || null;
 }
+
+/**
+ * A voice of this PC for speaking in the page: one of the language, else the PC's default voice, else any of its
+ * voices. A voice that works over the internet (localService false, as some browsers offer) is never chosen.
+ * Returns null when this PC has no voice of its own.
+ */
+export function localVoice(voices, tag) {
+  const own = (voices || []).filter((v) => v && v.localService === true);
+  const want = String(tag || '').toLowerCase();
+  const lang = (v) => String(v.lang || '').replace('_', '-').toLowerCase();
+  return own.find((v) => lang(v) === want)
+    || own.find((v) => lang(v).split('-')[0] === want.split('-')[0])
+    || own.find((v) => v.default) || own[0] || null;
+}
+
+/**
+ * The voice for reading a text aloud in the page. While the privacy switch is not on Connected (offline): only a
+ * voice of this PC, or null when there is none (better silent than sending the text to a voice on the internet).
+ * While Connected: undefined, so the browser picks its voice as before.
+ */
+export function pageVoice(voices, tag, offline) {
+  return offline ? localVoice(voices, tag) : undefined;
+}
+
+/** The voices of the page's speech output; a browser may need a moment to list them (at most wait ms). */
+export function listVoices(synth, wait = 1500) {
+  const now = synth && synth.getVoices ? synth.getVoices() : [];
+  if (now.length || !synth || !synth.addEventListener) return Promise.resolve(now);
+  return new Promise((resolve) => {
+    let timer = null;
+    const done = () => {
+      clearTimeout(timer);
+      synth.removeEventListener('voiceschanged', done);
+      resolve(synth.getVoices());
+    };
+    timer = setTimeout(done, wait);
+    synth.addEventListener('voiceschanged', done);
+  });
+}

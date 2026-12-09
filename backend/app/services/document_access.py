@@ -10,6 +10,7 @@ from typing import Dict, List
 
 from app.db import models
 from app.db.session import SessionLocal
+from app.services import picture_text
 from app.services.rag_service import rag_service
 from app.services.household import ws_visible   # own workspaces and the shared ones the account joined
 
@@ -56,7 +57,9 @@ def search(user_id: int, query: str, limit: int = 6, status: dict = None) -> Lis
                 seen.add(key)
                 meta = r.get("metadata") or {}
                 out.append({"file": _citation_filename(meta), "where": meta.get("locator") or "",
-                            "workspace": r["_workspace"], "text": (r.get("content") or "").strip(), "_raw": r})
+                            "workspace": r["_workspace"], "text": (r.get("content") or "").strip(), "_raw": r,
+                            # not the letter's own words: an AI model described a picture
+                            **({"read_by_model": True} if picture_text.read_by_model(meta, r.get("id")) else {})})
     return out[:limit]
 
 
@@ -86,6 +89,8 @@ def dates(user_id: int, days: int = 30) -> Dict:
             "dates": [{k: d.get(k) for k in ("date", "kind", "time", "amount", "incoming", "filename", "text", "page")} for d in upcoming],
             "possible_scams": [i["filename"] for i in items if i.get("suspicious")],
             "replaced_letters": [i["filename"] for i in items if i.get("replaced")],
+            # pictures only a vision model has read: their dates are not listed because nothing in them is certain
+            "read_by_ai_model": [i["filename"] for i in items if i.get("read_by_model") and i.get("model_letter")],
             # their search index cannot be read: their dates are missing here, not "none"
             "unreadable_documents": [i["filename"] for i in items if i.get("unreadable")]}
 
@@ -111,7 +116,10 @@ def prepare(user_id: int, question: str) -> Dict:
     lang = language_of(question)
     today = date.today()
     from app.services import untrusted
-    context = untrusted.data_block("\n\n".join(f"[Document: {one_line(p['file'])}, {one_line(p['where'])}]\n{solar_hijri.annotate(p['text'], letter_date(p['text']))}" for p in passages) or "No passages found.")
+    context = untrusted.data_block("\n\n".join(
+        f"[Document: {one_line(p['file'])}, {one_line(p['where'])}]\n"
+        + (f"{picture_text.MODEL_NOTE}\n" if p.get("read_by_model") else "")
+        + solar_hijri.annotate(p["text"], letter_date(p["text"])) for p in passages) or "No passages found.")
     system = (
         "You are StarkLLM, a private assistant for the user's letters and documents, answering a request from another "
         f"program on the user's PC. Today is {today:%A, %d %B %Y} ({today.isoformat()}).\n"

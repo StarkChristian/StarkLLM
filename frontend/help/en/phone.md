@@ -1,0 +1,38 @@
+---
+title: Use StarkLLM from your phone
+summary: Pair the StarkLLM app for Android with this PC to ask about your documents and send photos of letters, at home or away.
+keywords: phone, android, mobile, app, pair, QR code, home network, wifi, away from home, relay, photo, camera, companion
+---
+
+With the StarkLLM app for Android you can ask about your documents and send photos of letters from your phone. Your documents and the AI model stay on this PC: the phone connects to it, encrypted, and only after you paired it. The phone link is set up in the desktop app, under **Settings** > **Apps and connections** > **Phone**.
+
+## Pair your phone {#phone}
+
+1. Install the StarkLLM app on your Android phone. The app is in a closed test on Google Play for now; the **Phone** page says how to take part.
+2. Connect the phone to the same Wi-Fi as this PC.
+3. On the PC, open **Settings** > **Apps and connections** > **Phone**. Next to **Allow a phone on the home network**, click **Turn on**. If Windows asks whether StarkLLM may be reached on networks, allow it for private networks (your home) only.
+4. Under **Pair a phone**, click **Show QR code** and scan it with the StarkLLM app. The code works once and only for a short time; if it has expired, show a new one.
+
+Only show the QR code to your own phone: whoever scans it can use StarkLLM from your home network. Up to ten phones can be paired.
+
+### What a phone may do
+
+Each paired phone is listed under **Paired phones**. Under **This phone may:** choose:
+
+- **Ask only**: reads workspaces, chats, the inbox and deadlines, and asks questions. It changes nothing.
+- **Ask and send documents**: also sends photos and documents, deletes chats and marks deadlines as done.
+- **Ask, send and manage this PC**: also starts a backup and can switch StarkLLM fully offline. The phone asks for your fingerprint first.
+
+**Remove** disconnects a phone at once. It can no longer reach StarkLLM until you pair it again.
+
+### Away from home
+
+When the phone link is on, you can also turn on **Phones away from home**. Then tick **Also away from home (directly or through the relay)** for each phone that may use it. The phone then reaches this PC from other networks: directly where the networks allow it, otherwise through the StarkLLM relay. The connection stays encrypted from the phone to this PC; the relay passes on only encrypted data and never sees a question, an answer or a document.
+
+Two more options appear: **Try a direct connection first (faster; the relay stays the fallback)**, and **Open a port on the router for direct connections (UPnP / NAT-PMP)**, which is off unless you turn it on.
+
+### When the phone cannot connect
+
+- The phone reaches StarkLLM only while this PC is on and StarkLLM is running.
+- In the privacy modes Offline and Confidential the phone link is closed. Switch back to **Connected** to use it again. See [Privacy switch](help:privacy).
+- Click **Turn off** next to **Allow a phone on the home network** to close the link for all phones.

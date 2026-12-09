@@ -1,0 +1,55 @@
+---
+title: Dokumente
+summary: Fügen Sie Briefe, Scans, Fotos und Aufnahmen zu einem Arbeitsbereich hinzu, verwalten Sie sie und nehmen Sie eine Besprechung auf diesem PC auf.
+keywords: Dokumente, hochladen, Datei hinzufügen, Brief, Scan, Foto, PDF, Word, Aufnahme, Audio, Besprechung, Meeting, Protokoll, Transkript, neu indexieren, Dokumentzustand, löschen, Webseite, YouTube, Notiz
+---
+
+Dokumente sind die Briefe, Scans, Fotos und Dateien, die StarkLLM für Sie liest. Jedes Dokument gehört zu einem Arbeitsbereich. StarkLLM liest es auf diesem PC und kann danach Fragen dazu beantworten.
+
+## Ein Dokument hinzufügen {#add}
+
+Sie können Dateien auf mehreren Wegen hinzufügen:
+
+- Drücken Sie in der **Übersicht** auf **Brief oder Dokument hinzufügen**.
+- Drücken Sie im Chat auf **+** und dann auf **Datei hinzufügen**.
+- Ziehen Sie Dateien an eine beliebige Stelle des StarkLLM-Fensters.
+- Drücken Sie in **Dokumente verwalten** auf **Dateien hochladen**.
+
+Die Dateien kommen in den geöffneten Arbeitsbereich.
+
+StarkLLM liest PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, Text, Markdown, CSV, HTML, JSON, XML und Logdateien sowie Bilder (PNG, JPEG, WebP, TIFF). Eine Datei darf bis zu 100 MB groß sein.
+
+Aufnahmen wie MP3, M4A, WAV, OGG, FLAC, MP4, MOV oder WebM werden auf diesem PC mit Zeitangaben als Text festgehalten. Eine Aufnahme darf bis zu 500 MB groß und vier Stunden lang sein.
+
+Während eine Datei gelesen wird, können Sie weiterchatten.
+
+## Ihre Dokumente verwalten {#manage}
+
+Öffnen Sie im Chat in der Seitenleiste den Abschnitt **Dokumente** und drücken Sie auf **Dokumente verwalten**. Das Fenster **Dokumente des Arbeitsbereichs** listet jedes Dokument dieses Arbeitsbereichs auf.
+
+- Tippen Sie in **Dokumente nach Namen suchen…** oder nutzen Sie die Reiter (**Dateien**, **Web**, **YouTube**, **GitHub**, **Notizen**), um ein Dokument zu finden.
+- Jedes Dokument zeigt seinen Zustand, zum Beispiel **Indexiert** (bereit), **Fehlgeschlagen** oder **Fehlt**.
+- Wählen Sie ein Dokument aus, um seine Details und den Text zu sehen, den StarkLLM gelesen hat.
+
+Für das ausgewählte Dokument können Sie:
+
+- **Öffnen**: es Seite für Seite ansehen, darin suchen oder auf **Originaldatei herunterladen** drücken.
+- **Dokumentzustand**: sehen, was StarkLLM lesen konnte und was möglicherweise fehlt.
+- **Neu indexieren**: die Datei erneut lesen und die Suche aktualisieren.
+- **Löschen**: darauf drücken und dann auf **Wirklich löschen?** drücken, um das Dokument zu entfernen.
+
+Sie können auch **+ Webseite**, **+ YouTube-Video**, **+ GitHub-Repository** und **+ Neue Notiz** hinzufügen. Die ersten drei brauchen das Internet und funktionieren daher nur, wenn der Datenschutz-Schalter auf **Verbunden** steht.
+
+## Eine Besprechung aufnehmen {#meeting}
+
+1. Drücken Sie in **Dokumente verwalten** auf **Besprechung aufnehmen**.
+2. Wählen Sie den **Arbeitsbereich für das Dokument**.
+3. In der Desktop-App unter Windows können Sie das Häkchen bei **Auch den Ton dieses PCs aufnehmen (ein Online-Gespräch auf diesem PC)** setzen.
+4. Sagen Sie allen, dass Sie aufnehmen, und setzen Sie dann das Häkchen bei **Ich bestätige, dass alle Teilnehmenden dieser Besprechung der Aufnahme zugestimmt haben.**
+5. Drücken Sie auf **Aufnahme starten**. Nutzen Sie bei Bedarf **Pausieren** und **Weiter**, dann **Beenden und als Text festhalten**.
+
+Die Aufnahme wird alle 15 Sekunden gespeichert. Wurde sie unterbrochen, bietet das Fenster beim nächsten Mal **Als Text festhalten** an. Die schriftliche Besprechung erscheint dann als Dokument im Arbeitsbereich.
+
+Wählen Sie die Besprechung in **Dokumente verwalten** aus und drücken Sie auf **Besprechung zusammenfassen**, um **Entscheidungen**, **Offene Punkte** und **Aufgaben** zu erhalten. Prüfen Sie jede Aufgabe und drücken Sie auf **In die Liste aufnehmen**, um sie in die Fristenliste des Posteingangs zu übernehmen, oder auf **Überspringen**. **Aufnahme löschen, Text behalten** entfernt die Aufnahme, behält aber den Text.
+
+> **Hinweis:** Alles bleibt auf diesem PC: die Aufnahme, der Text und die Zusammenfassung.

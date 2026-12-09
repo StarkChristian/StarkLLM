@@ -105,7 +105,18 @@ export function withLiveTask(messages, live, chatId) {
 
 // The title of a chat that holds a web task: the task, at once (not "New Chat" like an empty chat)
 export const isUntitledChat = (title) => !title || title === 'New Chat' || title === 'Untitled Chat';
-export const chatTitleOf = (text) => String(text || '').replace(/\s+/g, ' ').trim().slice(0, 50);
+// The title of a chat: its first question or task in one line, without a list mark in front, cut at a word boundary
+// with an ellipsis; the same rule as the engine's (backend/app/services/chat_title.py)
+const LIST_MARK = /^(?:[\u2022\u25CF\u25E6\u2023\u2043\u00B7\u30FB\u25AA\u25A0]+\s*|(?:[*>#-]+|\d{1,3}[.)])\s+)/;
+export function chatTitleOf(text, limit = 50) {
+  let one = String(text || '').replace(/\s+/g, ' ').trim();
+  for (let before = null; before !== one;) { before = one; one = one.replace(LIST_MARK, '').trim(); }
+  if (one.length <= limit) return one;
+  let cut = one.slice(0, limit);
+  const space = cut.lastIndexOf(' ');
+  if (space >= Math.floor(limit / 2)) cut = cut.slice(0, space);
+  return `${cut.replace(/[ ,.;:\u060C\u061B-]+$/, '')}\u2026`;
+}
 
 // Can this page start web tasks? Only in the desktop app, which has the browser window and the bridge.
 // available === false: the desktop app has it switched off on this system (macOS); then there is no web task and no

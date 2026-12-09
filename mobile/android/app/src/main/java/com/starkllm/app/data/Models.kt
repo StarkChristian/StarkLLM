@@ -61,7 +61,17 @@ data class DirectOffer(
     val ipv6: Boolean = false,
     /** a port on the PC's home router, when the user turned it on there */
     val mapped: DirectAddress? = null,
+    /** the PC offers IPv4 through NAT over UDP (it has a STUN server): the phone may try the UDP way */
+    val udp: Boolean = false,
 )
+
+/** POST /phone/v1/direct/udp: a session id, the key id of the offer and this phone's candidates (Udp.kt) */
+@Serializable
+data class UdpRequest(@SerialName("key_id") val keyId: String, val session: String, val candidates: List<DirectAddress>)
+
+/** the PC's candidates for the UDP way */
+@Serializable
+data class UdpAnswer(val candidates: List<DirectAddress> = emptyList())
 
 @Serializable
 data class DirectAddress(val host: String, val port: Int)
@@ -204,6 +214,8 @@ data class SessionMessage(
     val role: String,
     val content: String = "",
     val sources: JsonElement? = null,
+    /** "generating", "stopped", "error", "incomplete"; a whole answer has none (or "complete"); older PCs send none */
+    val status: String? = null,
 )
 
 @Serializable
@@ -253,4 +265,6 @@ data class ChatLine(
     val failed: Boolean = false,
     /** the question went to the PC, but the connection broke before the answer was in: the answer is fetched later */
     val waiting: Boolean = false,
+    /** the PC's state of this answer: "generating", "stopped", "error", "incomplete"; null or "complete": whole */
+    val status: String? = null,
 )

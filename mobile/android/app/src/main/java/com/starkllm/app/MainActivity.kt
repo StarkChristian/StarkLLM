@@ -31,6 +31,11 @@ class MainActivity : FragmentActivity() {
     private var focusAsk by mutableStateOf(0)
     private var stoppedAt = 0L
 
+    // the app's own language below Android 13 (Settings, Language); from 13 on Android applies it
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(com.starkllm.app.ui.AppLanguage.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
