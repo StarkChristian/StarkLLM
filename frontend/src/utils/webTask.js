@@ -24,7 +24,8 @@ export function reduceWebTask(state, e) {
       // native: after the yes here the desktop app asks once more in a dialog of its own (a command, a file that runs)
       return { ...state, ask: { qid: e.qid, kind: e.ask, text: e.text || '', url: e.url || '', siteKind: e.kind || '', ...(e.extra ? { extra: e.extra } : {}), ...(e.native ? { native: true } : {}) } };
     case 'answer':
-      return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null };
+      // findings: the notes the task wrote down on its pages (desktop/webtask-context.js), for a follow-up
+      return { ...state, status: 'done', ask: null, answer: e.text || '', url: e.url || state.url, title: e.title || state.title, files: e.files || state.files || [], facts: e.facts || null, ...withFindings(e.findings) };
     case 'error':
       // stop: why the task ended, in parts ({ why: 'loop' | 'blocked', ... }), when the desktop app knows it
       return { ...state, status: 'error', ask: null, error: e.text || '', files: e.files || state.files || [], ...(e.stop && typeof e.stop === 'object' ? { stop: e.stop } : {}) };
@@ -67,7 +68,13 @@ export function replied(state, qid, r, open) {
   return answered(state, qid);
 }
 
-// A follow-up ("and the 14th?"): the last finished web task of this chat, if the newest answer is one.
+// The notes of a web task ("host: fact", at most 15): only when there are some
+const withFindings = (list) => {
+  const found = Array.isArray(list) ? list.filter((x) => typeof x === 'string' && x.trim()).slice(0, 15) : [];
+  return found.length ? { findings: found } : {};
+};
+
+// A follow-up ("and the 14th?"): the last finished web task of this chat, if the newest answer is one, with its notes.
 export function previousWebTask(messages) {
   for (let k = messages.length - 1; k > 0; k--) {
     const m = messages[k];
@@ -75,12 +82,12 @@ export function previousWebTask(messages) {
     // a web task answer loaded with its chat from the engine (the task ended while another chat was open)
     if (!m.webTask && m.sources && m.sources.web_task) {
       const asked = messages[k - 1];
-      return { task: asked && asked.role === 'user' ? asked.content : '', answer: m.sources.answer || m.content || '' };
+      return { task: asked && asked.role === 'user' ? asked.content : '', answer: m.sources.answer || m.content || '', ...withFindings(m.sources.findings) };
     }
     if (!m.webTask || m.webTask.status !== 'done') return null;
     const asked = messages[k - 1];
     // a follow-up of a follow-up: the whole task it stood for, not only its last words
-    return { task: m.webTask.fullTask || (asked && asked.role === 'user' ? asked.content : ''), answer: m.webTask.answer || m.content || '' };
+    return { task: m.webTask.fullTask || (asked && asked.role === 'user' ? asked.content : ''), answer: m.webTask.answer || m.content || '', ...withFindings(m.webTask.findings) };
   }
   return null;
 }
