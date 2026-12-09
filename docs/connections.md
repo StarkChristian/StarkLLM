@@ -194,7 +194,7 @@ Settings › AI › Instance level MCP; "Connect a client" → access token, or 
 user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies no partnership.
 
 - **Setup:** the address (default `http://127.0.0.1:5678`; the MCP address pasted from n8n works too) and the MCP
-  access token the user creates in n8n. The token is a connection secret (`secret-store.js`, key `n8n-mcp-token`),
+  access token the user creates in n8n. The token is a connection secret (`secret-store.js`, key `n8n/mcp-token`),
   sent only as `Authorization: Bearer …` to that address and never written to `n8n.json`, a log or the call log.
 - **Address rules** (`checkAddress`): this PC or the home network (netguard's `this_pc` and `lan` zones); an internet
   host only when the user added it under "Other hosts", and then only with https. Never `0.0.0.0`/`::`, never an
