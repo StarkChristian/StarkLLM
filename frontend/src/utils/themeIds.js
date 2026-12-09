@@ -27,22 +27,34 @@ export function migrateTheme(id) {
 /** 'light' or 'dark': <html data-scheme> (styles that apply to every light theme use [data-scheme="light"]) */
 export const schemeOf = (id) => (LIGHT_IDS.includes(id) ? 'light' : 'dark');
 
-/** the theme someone who never chose one saw up to 2.7 (Midnight Indigo) */
+/** Midnight Indigo: the default up to 2.7; 2.8.0 saved it by itself for installations used before that never chose */
 export const OLD_DEFAULT = 'dark';
-/** set when the first-start wizard is finished (App.jsx, since the first version): this installation was used before */
-export const USED_MARKER = 'starkllm_onboarding_done';
+/** set when someone picks a theme (applyTheme in themes.js: Settings and the sidebar menu), since 2.8.1 */
+export const CHOSEN_MARKER = 'ui_theme_chosen';
+/** set once by savedTheme() since 2.8.1: the one-time move of the Midnight Indigo 2.8.0 saved by itself is done */
+export const MOVE_MARKER = 'ui_theme_default_v281';
 
 /**
- * The saved theme, moved on and written back when it was removed. With nothing saved, the default is chosen once and
- * saved: a new installation gets DEFAULT_DARK; an installation that was used before (the wizard was finished) keeps
- * what it showed up to 2.7, Midnight Indigo, so the update does not change the look nobody chose.
+ * The saved theme, moved on and written back when it was removed. Nothing saved gives DEFAULT_DARK, Doodle Night (not
+ * written, so a later default reaches everyone who never chose). 2.8.0 saved Midnight Indigo by itself for
+ * installations used before, and that cannot be told apart from a deliberate choice: once (MOVE_MARKER), a saved
+ * Midnight Indigo without CHOSEN_MARKER moves to Doodle Night. Every other saved theme stays.
  */
 export function savedTheme(storage) {
   let raw = null;
-  let used = false;
-  try { raw = storage.getItem('ui_theme'); used = storage.getItem(USED_MARKER) === 'true'; } catch (_) { /* no storage */ }
-  const id = raw ? migrateTheme(raw) : used ? OLD_DEFAULT : DEFAULT_DARK;
-  if (raw !== id) {
+  let moveDone = true;
+  let chosen = false;
+  try {
+    raw = storage.getItem('ui_theme');
+    moveDone = storage.getItem(MOVE_MARKER) === 'true';
+    chosen = storage.getItem(CHOSEN_MARKER) === 'true';
+  } catch (_) { /* no storage */ }
+  let id = raw ? migrateTheme(raw) : DEFAULT_DARK;
+  if (!moveDone) {
+    if (raw === OLD_DEFAULT && !chosen) id = DEFAULT_DARK;
+    try { storage.setItem(MOVE_MARKER, 'true'); } catch (_) { /* no storage */ }
+  }
+  if (raw && raw !== id) {
     try { storage.setItem('ui_theme', id); } catch (_) { /* no storage */ }
   }
   return id;

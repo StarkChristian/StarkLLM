@@ -1,0 +1,84 @@
+{
+  "_note": "Written by scripts/check-architecture.py --baseline. Listed items may shrink, never grow; remove an entry once it is inside the general limit.",
+  "max_file_lines": 800,
+  "max_function_lines": 150,
+  "grace_lines": 0,
+  "files": {
+    "backend/app/api/chat.py": 3658,
+    "backend/app/api/dashboard.py": 1125,
+    "backend/app/api/documents.py": 1525,
+    "backend/app/core/netguard.py": 889,
+    "backend/app/services/backup_service.py": 945,
+    "backend/app/services/dates_service.py": 1654,
+    "backend/app/services/kb_service.py": 1106,
+    "backend/app/services/llm_service.py": 808,
+    "backend/app/services/locale_rules.py": 1493,
+    "backend/app/services/pdf_reader.py": 834,
+    "backend/app/services/rag_service.py": 2028,
+    "backend/app/services/reply_letters.py": 912,
+    "backend/app/services/tax_pack.py": 1126,
+    "desktop/engine.js": 1079,
+    "desktop/main.js": 1158,
+    "desktop/phonelink.js": 963,
+    "desktop/webtask-core.js": 1495,
+    "desktop/webtask.js": 2108,
+    "frontend/src/App.jsx": 2274,
+    "frontend/src/components/ChatArea.jsx": 1117,
+    "frontend/src/components/DocumentManager.jsx": 1067,
+    "frontend/src/components/KnowledgeBase.jsx": 926,
+    "frontend/src/components/KnowledgeBase.module.css": 938,
+    "frontend/src/components/Settings.jsx": 1553,
+    "frontend/src/components/Sidebar.jsx": 812,
+    "frontend/src/components/Sidebar.module.css": 1312,
+    "frontend/src/index.css": 1094,
+    "mobile/android/app/src/main/java/com/starkllm/app/AppViewModel.kt": 947,
+    "mobile/android/app/src/main/java/com/starkllm/app/ui/ChatUi.kt": 1090
+  },
+  "functions": {
+    "backend/app/api/chat.py::chat": 1381,
+    "backend/app/api/documents.py::ingest_github": 190,
+    "backend/app/api/openai_compat.py::chat_completions": 152,
+    "backend/app/api/search.py::global_search": 301,
+    "backend/app/api/studio.py::synthesize_studio": 157,
+    "backend/app/services/dates_service.py::find_dates": 223,
+    "backend/app/services/kb_service.py::KBService.index_document": 312,
+    "backend/app/services/kb_service.py::KBService.sync_folder": 172,
+    "backend/app/services/rag_service.py::RAGService._process_file_to_chunks_impl": 348
+  },
+  "layer_exceptions": {
+    "backend/app/core/index_repair.py": [
+      "app.services.backup_service",
+      "app.services.llm_service",
+      "app.services.protected_collection",
+      "app.services.rag_service"
+    ],
+    "backend/app/db/models.py": [
+      "app.services.meetings"
+    ],
+    "backend/app/services/current_info.py": [
+      "app.api.chat"
+    ],
+    "backend/app/services/document_access.py": [
+      "app.api.chat",
+      "app.api.dashboard"
+    ],
+    "backend/app/services/household.py": [
+      "app.api.auth"
+    ],
+    "backend/app/services/mail_import.py": [
+      "app.api"
+    ],
+    "backend/app/services/meetings.py": [
+      "app.api"
+    ],
+    "backend/app/services/reply_letters.py": [
+      "app.api.chat"
+    ],
+    "backend/app/services/summaries.py": [
+      "app.api.chat"
+    ],
+    "backend/app/services/watch_service.py": [
+      "app.api.documents"
+    ]
+  }
+}

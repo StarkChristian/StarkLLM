@@ -122,8 +122,8 @@ export default function PhoneSettings() {
   const portMapText = (s) => ({
     mapping: t('Asking the router for a port…'),
     mapped: t('The router forwards a port to StarkLLM. Only your paired phones get past it; everything else is closed without an answer.'),
-    unavailable: t('The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6 or the relay.'),
-    'double-nat': t('The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6 or the relay.'),
+    unavailable: t('The router did not open a port: UPnP and NAT-PMP are not available or turned off there. Phones use IPv6, UDP through the routers or the relay.'),
+    'double-nat': t('The router has no public address of its own (provider NAT): a port on it would not help. Phones use IPv6, UDP through the routers or the relay.'),
     offline: t('Fully offline: phones away from home are off.'),
   }[s] || '');
   const direct = status && status.direct;
@@ -200,11 +200,11 @@ export default function PhoneSettings() {
                 <input type="checkbox" checked={Boolean(direct.enabled)} disabled={busy === 'direct'} onChange={(e) => setDirect(e.target.checked)} />
                 {t('Try a direct connection first (faster; the relay stays the fallback)')}
               </label>
-              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port.")}</div>
+              <div className={styles.hint}>{t("The phone and this PC connect without the relay where the networks allow it (IPv6, UDP through the routers, or a port on the router). The encryption is the same: TLS with this PC's certificate, which the phone checked when it paired. This setting opens no port on the router. Once a phone has asked for the UDP way, this PC keeps one UDP port open until the setting is turned off; it answers only packets with a paired phone's key. For UDP, this PC and the phone each ask Cloudflare's public STUN server for their public address; Cloudflare sees that address, nothing else.")}</div>
               {direct.enabled && direct.active && (
                 <div className={styles.hint}>{direct.ipv6
                   ? t('This PC has an IPv6 address: direct connections work on networks that allow them, many mobile networks among them.')
-                  : t('This PC has no IPv6 address: a direct connection needs the port on the router, otherwise the relay is used.')}</div>
+                  : t('This PC has no IPv6 address: a direct connection goes over UDP through the routers or the port on the router, otherwise the relay is used.')}</div>
               )}
               {direct.enabled && direct.portMap && direct.portMap.available && (
                 <>

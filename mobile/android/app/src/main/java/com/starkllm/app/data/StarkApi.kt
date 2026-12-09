@@ -237,9 +237,10 @@ class StarkApi(
         val ways = buildList {
             o.mapped?.let { m -> Direct.literal(m.host)?.takeIf { Direct.allowed(it) && m.port in 1..65535 }?.let { add(DirectWay.Mapped(InetSocketAddress(it, m.port))) } }
             if (o.ipv6) Direct.localIpv6()?.let { add(DirectWay.Ipv6(it)) }
+            if (o.udp) add(DirectWay.Udp4(UdpEndpoint.stunServer()))
         }
         for (way in ways) {
-            val plan = DirectPlan(way, key, ::signal)
+            val plan = DirectPlan(way, key, udpSignal = ::udpSignal, signal = ::signal)
             val c = Direct.client(client, plan)
             val hello = runCatching {
                 reading(c).newCall(build(WAY_DIRECT, "GET", "/phone/v1/hello", null)).execute().use { res ->
@@ -282,6 +283,28 @@ class StarkApi(
                 val a = json.decodeFromString(PunchAnswer.serializer(), res.body.string())
                 val host = Direct.literal(a.host)?.takeIf { Direct.isGlobalIpv6(it) && a.port in 1..65535 } ?: throw DirectRefusedException("bad address")
                 return InetSocketAddress(host, a.port)
+            }
+        } catch (e: DirectRefusedException) {
+            throw e
+        } catch (e: Exception) {
+            throw DirectRefusedException(e.message ?: "relay")
+        }
+    }
+
+    // the UDP way: tells the PC (through the relay) a session id, the key id and this phone's public address and port;
+    // the PC answers its own and sends probes now (Udp.kt)
+    private fun udpSignal(session: ByteArray, keyId: ByteArray, mine: List<InetSocketAddress>): List<InetSocketAddress> {
+        val rc = relayClient ?: throw DirectRefusedException("no relay")
+        val req = UdpRequest(
+            java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(keyId),
+            session.joinToString("") { "%02x".format(it) },
+            mine.map { DirectAddress(it.address.hostAddress.orEmpty(), it.port) },
+        )
+        try {
+            rc.newCall(build(WAY_RELAY, "POST", "/phone/v1/direct/udp", json.encodeToString(UdpRequest.serializer(), req).toRequestBody(JSON_TYPE))).execute().use { res ->
+                if (!res.isSuccessful) throw DirectRefusedException("udp ${res.code}")
+                val a = json.decodeFromString(UdpAnswer.serializer(), res.body.string())
+                return a.candidates.mapNotNull { udpCandidate(it.host, it.port) }.take(4).ifEmpty { throw DirectRefusedException("bad address") }
             }
         } catch (e: DirectRefusedException) {
             throw e

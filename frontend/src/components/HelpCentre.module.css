@@ -90,6 +90,19 @@
   font: inherit;
 }
 
+.noneAsk {
+  margin: 0 12px 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-accent);
+  text-decoration: underline;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: start;
+}
+
 .none {
   margin: 0 12px 8px;
   color: var(--text-secondary);
@@ -178,8 +191,11 @@
 .welcome {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 16px;
+  overflow-y: auto;
   padding: 24px;
   color: var(--text-secondary);
   text-align: center;
@@ -187,6 +203,7 @@
 
 .foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 10px 16px;

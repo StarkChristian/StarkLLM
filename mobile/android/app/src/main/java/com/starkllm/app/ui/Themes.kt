@@ -30,7 +30,8 @@ enum class Pattern { DOODLE, FLOWERS, MATRIX, STARS }
 
 /**
  * The themes of StarkLLM on the PC (frontend/src/utils/themes.js): the same ids, names and colours, so the phone looks
- * like the PC it belongs to. "system" follows the phone's dark or light mode with Doodle Night / Paper, the PC's defaults.
+ * like the PC it belongs to. The default is Doodle Night (DEFAULT_THEME); "system", which a user can pick, follows the
+ * phone's dark or light mode with Doodle Night / Paper, the PC's defaults.
  */
 data class AppTheme(
     val id: String,
@@ -71,6 +72,10 @@ val THEMES = listOf(
 )
 
 const val SYSTEM_THEME = "system"
+
+/** The theme of everyone who never chose one, as on the PC (themeIds.js DEFAULT_DARK): Doodle Night, also on a light
+ * phone (owner, 8 Dec: Doodle Night on all devices; up to 2.8.0 the default was "system") */
+const val DEFAULT_THEME = "doodle-night"
 
 /** "system" follows the phone with the PC's defaults: Doodle Night when dark, Paper when light */
 const val SYSTEM_DARK = "doodle-night"

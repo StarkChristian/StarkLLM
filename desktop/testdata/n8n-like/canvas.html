@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- A page that renders like a workflow of n8n 3.5 on its canvas (Vue Flow) (desktop/test/webtask-n8n-page.test.js).
+     Written by hand after the page as Chromium showed it on 8 Dec 2026: the same structure, roles and names, shorter
+     class names, no code or styles of n8n. The boxes are elements with aria-roledescription="node", the arrows SVG
+     groups with aria-label="Edge from <id> to <id>"; the buttons on a box are icons with names only. -->
+<html lang="en">
+<head><title>daily news to Telegram - n8n</title></head>
+<body>
+<main id="content"><div class="app-grid">
+  <header id="header"><div>
+    <a href="/projects/p1/workflows">Personal</a><span> / </span><span>daily news to Telegram</span>
+    <button type="button" aria-live="polite"><span>Publish</span></button>
+    <button type="button" aria-label="More actions" aria-live="polite"><svg></svg></button>
+    <div role="radiogroup"><button role="radio" aria-checked="true" aria-label="Editor">Editor</button><button role="radio" aria-checked="false" aria-label="Executions">Executions</button></div>
+  </div></header>
+  <div data-test-id="canvas-wrapper"><div data-test-id="canvas" class="vue-flow">
+    <div class="vue-flow__nodes">
+      <div data-id="a" class="vue-flow__node" tabindex="0" role="group" aria-roledescription="node">
+        <div data-test-id="canvas-node" data-node-name="Schedule Trigger" data-node-type="n8n-nodes-base.scheduleTrigger">
+          <div data-test-id="canvas-node-toolbar">
+            <button type="button" aria-label="Execute step" aria-live="polite"><div><svg></svg></div></button>
+            <button type="button" aria-label="Deactivate" aria-live="polite"><div><svg></svg></div></button>
+            <button type="button" aria-label="Delete" aria-live="polite"><div><svg></svg></div></button>
+          </div>
+          <div data-test-id="canvas-trigger-node"><div class="n8n-node-icon"><svg></svg></div></div>
+          <div class="description"><div class="label">Schedule Trigger</div></div>
+        </div>
+      </div>
+      <div data-id="b" class="vue-flow__node" tabindex="0" role="group" aria-roledescription="node">
+        <div data-test-id="canvas-node" data-node-name="RSS Read" data-node-type="n8n-nodes-base.rssFeedRead">
+          <div data-test-id="canvas-node-toolbar">
+            <button type="button" aria-label="Execute step" aria-live="polite"><div><svg></svg></div></button>
+            <button type="button" aria-label="Delete" aria-live="polite"><div><svg></svg></div></button>
+          </div>
+          <div class="n8n-node-icon"><svg></svg></div>
+          <div class="description"><div class="label">RSS Read</div></div>
+        </div>
+      </div>
+      <div data-id="c" class="vue-flow__node" tabindex="0" role="group" aria-roledescription="node">
+        <div data-test-id="canvas-node" data-node-name="Telegram" data-node-type="n8n-nodes-base.telegram">
+          <div class="n8n-node-icon"><svg></svg></div>
+          <div class="description"><div class="label">Telegram</div><div class="subtitle">sendMessage: message</div></div>
+        </div>
+      </div>
+      <div id="vue-flow__node-desc-1" style="display: none">Press enter or space to select a node.</div>
+    </div>
+    <svg class="vue-flow__edges">
+      <g data-id="[a/outputs/main/0][b/inputs/main/0]" class="vue-flow__edge" tabindex="0" aria-label="Edge from a to b" aria-roledescription="edge" role="group"><path d="M104,48 C176,48 176,48 248,48"></path></g>
+      <g data-id="[b/outputs/main/0][c/inputs/main/0]" class="vue-flow__edge" tabindex="0" aria-label="Edge from b to c" aria-roledescription="edge" role="group"><path d="M352,48 C424,48 424,48 496,48"></path></g>
+    </svg>
+    <div data-test-id="canvas-controls">
+      <button type="button" aria-label="Zoom to Fit"><svg></svg></button>
+      <button type="button" aria-label="Zoom In"><svg></svg></button>
+    </div>
+    <div><button type="button" data-test-id="execute-workflow-button" aria-label="Execute workflow"><span>Execute</span></button></div>
+  </div></div>
+</div></main>
+</body>
+</html>

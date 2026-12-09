@@ -186,7 +186,7 @@ struct UploadCard: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
-            .background(failed(upload) ? Color.red.opacity(0.12) : Color(.secondarySystemBackground), in: .rect(cornerRadius: 12))
+            .background(failed(upload) ? AnyShapeStyle(Color.red.opacity(0.12)) : AnyShapeStyle(.themeCard), in: .rect(cornerRadius: 12))
         }
     }
 

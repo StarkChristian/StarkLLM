@@ -14,46 +14,49 @@ struct SettingsView: View {
     var body: some View {
         let available = lock.available
         Form {
-            Section {
-                SwitchRow("app_lock", image: "lock", isOn: Binding(get: { lock.isOn }, set: { on in Task { await lock.set(on) } }))
-                .disabled(!available || lock.asking)
-            } footer: {
-                QuietText(available ? "app_lock_hint_ios" : "app_lock_unavailable_ios")
-            }
-            Section {
-                SwitchRow("reminders", image: "bell", isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } }))
-            } footer: {
-                QuietText("reminders_hint_ios")
-            }
-            Section {
-                Picker(selection: $calendar) {
-                    ForEach(CalendarChoice.allCases) { choice in
-                        VStack(alignment: .leading) {
-                            Text(Self.name(of: choice)).foregroundStyle(Color.primary)
-                            let today = Dates.show(Date(), calendar: choice)
-                            Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).font(.footnote).foregroundStyle(Brand.quiet)
+            Group {
+                Section {
+                    SwitchRow("app_lock", image: "lock", isOn: Binding(get: { lock.isOn }, set: { on in Task { await lock.set(on) } }))
+                    .disabled(!available || lock.asking)
+                } footer: {
+                    QuietText(available ? "app_lock_hint_ios" : "app_lock_unavailable_ios")
+                }
+                Section {
+                    SwitchRow("reminders", image: "bell", isOn: Binding(get: { reminders.isOn }, set: { on in Task { await reminders.set(on) } }))
+                } footer: {
+                    QuietText("reminders_hint_ios")
+                }
+                Section {
+                    Picker(selection: $calendar) {
+                        ForEach(CalendarChoice.allCases) { choice in
+                            VStack(alignment: .leading) {
+                                Text(Self.name(of: choice)).foregroundStyle(Color.primary)
+                                let today = Dates.show(Date(), calendar: choice)
+                                Text(verbatim: today).lineLimit(Dates.breaks(today) ? nil : 1).minimumScaleFactor(0.6).font(.footnote).foregroundStyle(Brand.quiet)
+                            }
+                            .tag(choice.rawValue)
                         }
-                        .tag(choice.rawValue)
+                    } label: {
+                        Label("calendar", systemImage: "calendar")
                     }
-                } label: {
-                    Label("calendar", systemImage: "calendar")
+                    .pickerStyle(.navigationLink)
+                    .onChange(of: calendar) { onCalendar() }
+                } footer: {
+                    QuietText("calendar_hint")
                 }
-                .pickerStyle(.navigationLink)
-                .onChange(of: calendar) { onCalendar() }
-            } footer: {
-                QuietText("calendar_hint")
-            }
-            Section(quiet: "about") {
-                let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
-                layout {
-                    Brand.logo.resizable().scaledToFit().frame(width: logo, height: logo).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: "StarkLLM \(Self.version)").font(.headline)
-                        Text("about_open_source_ios").font(.footnote).foregroundStyle(Brand.quiet)
+                Section(quiet: "about") {
+                    let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                    layout {
+                        Brand.logo.resizable().scaledToFit().frame(width: logo, height: logo).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: "StarkLLM \(Self.version)").font(.headline)
+                            Text("about_open_source_ios").font(.footnote).foregroundStyle(Brand.quiet)
+                        }
                     }
+                    .accessibilityElement(children: .combine)
                 }
-                .accessibilityElement(children: .combine)
             }
+            .themedRows()
         }
         .labelStyle(RowLabelStyle())
         .navigationTitle(Text("nav_settings"))

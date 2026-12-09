@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseArticle, articlesFor, searchArticles, helpPassages, supportRequest, splitTopic, normalize, plainText } from '../src/utils/help.js';
+import { parseArticle, articlesFor, searchArticles, helpPassages, splitTopic, normalize, plainText } from '../src/utils/help.js';
 import { TOUR_STEPS, markTourPending, tourDue, tourDone, tourStep, cardPosition } from '../src/utils/tour.js';
 
 const HELP = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'help');
@@ -67,13 +67,7 @@ test('Lucy hook: passages from the help text only, with the article and anchor t
   for (const x of p) assert.ok(x.text.length > 20 && !x.text.includes('{#'));
 });
 
-test('support hook: exactly what is sent, diagnostics only when ticked, nothing in Offline or Confidential', () => {
-  assert.deepEqual(supportRequest({ message: ' Hi ', diagnostics: { ram: 16 } }), { allowed: true, reason: '', payload: { message: 'Hi' } });
-  assert.deepEqual(supportRequest({ message: 'Hi', includeDiagnostics: true, diagnostics: { ram: 16 } }).payload, { message: 'Hi', diagnostics: { ram: 16 } });
-  assert.equal(supportRequest({ message: 'Hi', level: 'offline' }).allowed, false);
-  assert.equal(supportRequest({ message: 'Hi', level: 'confidential' }).payload, null);
-  assert.equal(supportRequest({ message: '  ' }).allowed, false);
-});
+// the support form's payload: tests/helpLucy.test.mjs
 
 test('the tour: eight steps, each with an existing help article', () => {
   assert.equal(TOUR_STEPS.length, 8);

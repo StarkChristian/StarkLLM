@@ -162,6 +162,29 @@ async function suitableInstalled({ post, baseUrl, not = '', limit = 3, look = 8 
   }
 }
 
+// An image model of this PC (Ollama names the capability "vision"), for the description of a web page that has nothing to
+// read (webtask.js describe). The first one found among at most `look` installed models; '' when there is none. Only what
+// is installed: nothing is downloaded, and never a cloud model.
+async function visionInstalled({ post, baseUrl, look = 12 }) {
+  try {
+    const res = await post(`${baseUrl}/api/tags`, { method: 'GET' });
+    if (!res.ok) return '';
+    const j = await res.json();
+    const local = (Array.isArray(j && j.models) ? j.models : [])
+      .map((m) => ({ name: String((m && (m.name || m.model)) || ''), entry: m }))
+      .filter((m) => m.name && !cloudName(m.name) && !remoteOf(m.entry))
+      .slice(0, look);
+    for (const m of local) {
+      const show = await showOf({ model: m.name, post, baseUrl }).catch(() => null);
+      const caps = show && !remoteOf(show) && Array.isArray(show.capabilities) ? show.capabilities.map((c) => String(c).toLowerCase()) : [];
+      if (caps.includes('vision')) return m.name;
+    }
+    return '';
+  } catch (e) {
+    return '';
+  }
+}
+
 // The small models the user was told about and went on with: told once per model, kept in the profile folder.
 function readToldSmall(file, fs) {
   try {
@@ -181,4 +204,4 @@ function rememberToldSmall(file, fs, model) {
   return next;
 }
 
-module.exports = { suitability, suitabilityOf, adviceFor, plannerOf, modelProfile, profileOf, readModelSettings, LOOP_SMALL_BELOW, modelFit, judge, sizeOf, billionsOf, suitableInstalled, readToldSmall, rememberToldSmall, SMALL_BELOW };
+module.exports = { suitability, suitabilityOf, adviceFor, plannerOf, modelProfile, profileOf, readModelSettings, LOOP_SMALL_BELOW, modelFit, judge, sizeOf, billionsOf, suitableInstalled, visionInstalled, readToldSmall, rememberToldSmall, SMALL_BELOW };
