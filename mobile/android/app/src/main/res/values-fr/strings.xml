@@ -285,12 +285,12 @@
     <string name="nav_privacy">Confidentialité</string>
     <string name="privacy_open_hint">Le niveau de confidentialité de StarkLLM sur le PC</string>
     <string name="privacy_intro">Le niveau de confidentialité actuel de StarkLLM sur ton PC. Tes documents et le modèle d\'IA ne quittent jamais le PC.</string>
-    <string name="mode_connected_hint">Le PC répond à ce téléphone à la maison et, si tu l\'as autorisé, en déplacement.</string>
+    <string name="mode_connected_hint">Le PC répond à ce téléphone à la maison et, si vous l\'avez autorisé, en déplacement.</string>
     <string name="mode_offline">Entièrement hors ligne</string>
     <string name="mode_offline_hint">StarkLLM sur le PC refuse toute connexion, y compris celle de ce téléphone.</string>
     <string name="mode_confidential">Confidentiel</string>
     <string name="mode_confidential_hint">Le mode le plus strict. Il se règle uniquement sur le PC.</string>
-    <string name="privacy_switch_note">Le téléphone peut seulement le rendre plus privé. Pour revenir en arrière, change-le sur le PC.</string>
+    <string name="privacy_switch_note">Le téléphone peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur le PC.</string>
     <string name="mode_now">maintenant</string>
     <string name="documents_none">Aucun nouveau document.</string>
     <string name="language">Langue</string>

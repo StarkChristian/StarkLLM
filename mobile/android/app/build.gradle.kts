@@ -65,7 +65,7 @@ android {
 
     // the app has the languages of the desktop app (frontend/src/i18n)
     androidResources {
-        localeFilters += listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh-rCN", "ja")
+        localeFilters += listOf("en", "de", "es", "fr", "it", "tr", "ar", "fa", "zh", "ja")
     }
 
     // Robolectric runs the screens' tests on the JVM, with the app's resources and real drawing (screenshots)

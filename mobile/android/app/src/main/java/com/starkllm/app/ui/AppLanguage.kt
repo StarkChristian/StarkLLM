@@ -52,6 +52,11 @@ object AppLanguage {
         return base.createConfigurationContext(config)
     }
 
-    private fun match(locale: Locale): String =
+    /**
+     * The app's language that a locale belongs to: by language, so "zh", "zh-Hans" and "zh-CN" are all the app's Chinese
+     * (res/values-zh, simplified characters; a plain "zh" used to find no text with the old values-zh-rCN folder).
+     * Traditional Chinese (zh-TW, zh-HK) is not translated yet: Android shows English for it.
+     */
+    internal fun match(locale: Locale): String =
         TAGS.firstOrNull { Locale.forLanguageTag(it).language == locale.language } ?: ""
 }

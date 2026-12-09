@@ -121,6 +121,7 @@ import com.starkllm.app.R
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
 import com.starkllm.app.data.CalendarChoice
+import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.ChatLine
 import com.starkllm.app.data.ChatSummary
 import com.starkllm.app.data.Deadline
@@ -864,7 +865,12 @@ internal fun InputBar(
                             .pointerInput(Unit) {
                                 detectTapGestures(onPress = {
                                     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                                        micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                                        // refused for good: the dialog with the settings, not a prompt that never comes
+                                        if (context.permissionRefusedForGood(Manifest.permission.RECORD_AUDIO)) micDenied = true
+                                        else {
+                                            AppPrefs(context).markAsked(Manifest.permission.RECORD_AUDIO)
+                                            micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                                        }
                                         return@detectTapGestures
                                     }
                                     if (!dictation.start()) {

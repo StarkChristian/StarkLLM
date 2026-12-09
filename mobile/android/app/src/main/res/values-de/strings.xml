@@ -284,9 +284,9 @@
     <string name="nav_privacy">Privatsphäre</string>
     <string name="privacy_open_hint">Wie privat StarkLLM auf dem PC ist</string>
     <string name="privacy_intro">Wie privat StarkLLM auf deinem PC gerade ist. Deine Dokumente und das KI-Modell verlassen den PC nie.</string>
-    <string name="mode_connected_hint">Der PC antwortet diesem Handy zu Hause und, wenn du es erlaubt hast, unterwegs.</string>
+    <string name="mode_connected_hint">Der PC antwortet diesem Telefon zu Hause und, wenn Sie es erlaubt haben, unterwegs.</string>
     <string name="mode_offline">Komplett offline</string>
-    <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Handys.</string>
+    <string name="mode_offline_hint">StarkLLM auf dem PC lehnt jede Verbindung ab, auch die dieses Telefons.</string>
     <string name="mode_confidential">Vertraulich</string>
     <string name="mode_confidential_hint">Der strengste Modus. Er wird nur am PC eingestellt.</string>
     <string name="privacy_switch_note">Das Handy kann es nur privater machen. Zurück geht es am PC.</string>

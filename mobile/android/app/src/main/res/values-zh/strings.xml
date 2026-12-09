@@ -282,7 +282,7 @@
     <string name="nav_privacy">隐私</string>
     <string name="privacy_open_hint">电脑上 StarkLLM 的隐私程度</string>
     <string name="privacy_intro">你电脑上的 StarkLLM 现在的隐私程度。你的文档和 AI 模型从不离开电脑。</string>
-    <string name="mode_connected_hint">电脑在家中回应这部手机；如果你允许，在外也会回应。</string>
+    <string name="mode_connected_hint">电脑在家中回应这部手机；如果您允许，在外也会回应。</string>
     <string name="mode_offline">完全离线</string>
     <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这部手机的连接。</string>
     <string name="mode_confidential">机密</string>

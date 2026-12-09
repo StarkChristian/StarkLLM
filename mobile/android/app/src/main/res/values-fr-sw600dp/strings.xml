@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On a tablet or an unfolded foldable (smallest width 600 dp) the app says "device" instead of "phone". Only the
+     strings that mention the phone are here; "Settings > Phone" is the name of the PC's menu and stays. -->
+<resources>
+    <string name="pair_subtitle">Interrogez les documents de votre PC depuis votre appareil.</string>
+    <string name="pair_step3">Scannez le code avec cet appareil. L\'appareil et le PC doivent être sur le même Wi-Fi.</string>
+    <string name="privacy_note">Vos documents et le modèle d’IA restent sur votre PC. L\'appareil se connecte via votre réseau domestique ou, si vous l’autorisez sur le PC, hors de chez vous directement ou via le relais StarkLLM ; dans les deux cas chiffré de l\'appareil jusqu’au PC, et il n’affiche que les réponses.</string>
+    <string name="error_unreachable">Le PC est injoignable. Est-il allumé, StarkLLM fonctionne-t-il, et l\'appareil et le PC sont-ils sur le même Wi-Fi ?</string>
+    <string name="error_too_many">Dix appareils sont déjà associés à ce PC. Retirez-en d\'abord un sur le PC (Paramètres &gt; Téléphone).</string>
+    <string name="error_unpaired">Cet appareil n\'est plus associé au PC. Associez-le à nouveau.</string>
+    <string name="error_pc_offline">StarkLLM sur le PC est entièrement hors ligne et n\'accepte pas l\'appareil pour le moment.</string>
+    <string name="several_accounts">StarkLLM sur le PC n’a aucun compte connecté pour cet appareil. Ouvrez StarkLLM sur le PC et connectez-vous. Si le PC a plusieurs comptes, associez à nouveau l\'appareil pendant que votre compte est connecté sur le PC.</string>
+    <string name="unpair">Dissocier cet appareil</string>
+    <string name="unpair_confirm">Pour réutiliser StarkLLM, il vous faudra un nouveau code QR du PC. Retirez aussi cet appareil sur le PC dans Paramètres &gt; Téléphone.</string>
+    <string name="error_not_allowed">Le PC ne l\'autorise pas pour cet appareil. Vous pouvez le modifier sur le PC dans Paramètres &gt; Téléphone.</string>
+    <string name="share_not_paired">Associez d\'abord cet appareil à votre PC.</string>
+    <string name="this_phone_may">Cet appareil peut</string>
+    <string name="action_offline_confirm">StarkLLM sur le PC refuse alors les nouvelles connexions et coupe celle avec cet appareil. Pour réutiliser l\'appareil, rétablissez-le sur le PC (Paramètres &gt; Confidentialité et réseau).</string>
+    <string name="actions_not_allowed">Pour lancer une sauvegarde ou passer StarkLLM hors ligne depuis cet appareil, autorisez « gérer » sur le PC dans Paramètres &gt; Téléphone.</string>
+    <string name="app_lock_unavailable">Configurez d\'abord un verrouillage d\'écran sur l\'appareil</string>
+    <string name="reminders_hint">Quand l\'appareil est à la maison, il consulte le PC toutes les quelques heures. Aucun service cloud.</string>
+    <string name="queue_not_kept">Le PC est injoignable et cet appareil n\'a pas pu garder votre question pour plus tard, par exemple faute d\'espace libre. Elle est toujours dans le champ.</string>
+    <string name="intro1_body">StarkLLM fonctionne sur votre PC. Cette app est sa fenêtre sur votre appareil : vous demandez, votre PC lit et répond. Pas de cloud.</string>
+    <string name="intro3_body">Sur votre PC : StarkLLM, Paramètres &gt; Téléphone, « Afficher le code QR ». Scannez-le avec cet appareil, et ils se connaissent.</string>
+    <string name="help_connect">• Sur le PC : StarkLLM &gt; Paramètres &gt; Téléphone &gt; Activer &gt; Afficher le code QR.\n• Dans l\'app : Scanner le code QR, puis Associer.\n• L\'appareil et le PC doivent être sur le même Wi-Fi. Windows peut demander une fois : autorisez seulement les réseaux privés.\n• Autres PC : menu &gt; votre PC &gt; Associer un autre PC.</string>
+    <string name="help_deadlines">• Le PC lit échéances et montants dans vos courriers selon des règles fixes (aucune devinette d\'IA).\n• « Fait » marque une échéance comme payée ou traitée, aussi sur le PC.\n• Paramètres &gt; Rappels d\'échéances : à la maison, l\'appareil consulte le PC toutes les quelques heures.\n• Widget « Échéances StarkLLM » : appui long sur l\'écran d\'accueil &gt; Widgets.</string>
+    <string name="help_pcs_title">PC et droits de l\'appareil</string>
+    <string name="help_pcs">• Sur le PC, Paramètres &gt; Téléphone fixe pour chaque appareil : seulement demander, demander et envoyer, ou aussi gérer le PC.\n• « Ce PC » montre modèle, sauvegarde et protection, et avec « gérer » propose Sauvegarder maintenant et Passer entièrement hors ligne, chaque fois après votre empreinte.\n• Plusieurs PC : changez dans le menu.</string>
+    <string name="help_privacy">• Les documents et le modèle d\'IA ne quittent jamais votre PC ; l\'appareil n\'affiche que les réponses.\n• La connexion est chiffrée et l\'appareil ne fait confiance qu\'au PC dont il a scanné le code QR.\n• La clé de l\'appareil est enfermée dans l\'Android Keystore ; l\'app n\'a ni sauvegarde cloud, ni publicité, ni pistage.\n• Paramètres &gt; Verrouillage de l\'app demande votre empreinte à l\'ouverture.</string>
+    <string name="help_trouble">• « PC injoignable » : le PC est-il allumé, StarkLLM fonctionne-t-il, l\'appareil est-il sur le même Wi-Fi, et Windows a-t-il autorisé les réseaux privés ?\n• « Pas le PC associé » : StarkLLM a été réinstallé ou a un nouveau certificat ; associez à nouveau avec un nouveau code QR.\n• « Le PC ne l\'autorise pas » : changez le niveau sur le PC dans Paramètres &gt; Téléphone.\n• « Entièrement hors ligne » : rétablissez-le sur le PC dans Paramètres &gt; Confidentialité et réseau.</string>
+    <string name="camera_unavailable">L\'appareil photo n\'est pas utilisable pour l\'instant (cet appareil n\'en a pas, ou une autre app l\'utilise). Fermez les autres apps photo et réessayez.</string>
+    <string name="error_away_off">Cet appareil ne peut joindre le PC que sur votre réseau domestique. Pour l’utiliser hors de chez vous, autorisez-le sur le PC dans Paramètres &gt; Téléphone.</string>
+    <string name="error_pair_at_home">Associez l\'appareil sur votre réseau domestique, sur le même Wi-Fi que le PC.</string>
+    <string name="error_unreachable_away">Le PC est injoignable. Est-il allumé et StarkLLM est-il lancé ? À la maison : l\'appareil et le PC sont-ils sur le même Wi-Fi ? Hors de chez vous : cet appareil est-il autorisé hors de chez vous sur le PC (Paramètres &gt; Téléphone) ?</string>
+    <string name="calendar_unavailable">Aucune application d\'agenda de cet appareil ne peut recevoir la date.</string>
+    <string name="queue_saved">Le PC est injoignable. Votre question reste sur cet appareil et sera envoyée dès que le PC sera joignable.</string>
+    <string name="queue_hint">Les questions restent chiffrées sur cet appareil uniquement et ne sont envoyées qu\'à votre PC.</string>
+    <string name="mode_connected_hint">Le PC répond à cet appareil à la maison et, si vous l\'avez autorisé, en déplacement.</string>
+    <string name="mode_offline_hint">StarkLLM sur le PC refuse toute connexion, y compris celle de cet appareil.</string>
+    <string name="privacy_switch_note">L\'appareil peut seulement le rendre plus privé. Pour revenir en arrière, modifiez-le sur le PC.</string>
+    <string name="language_system">Langue de l\'appareil</string>
+</resources>

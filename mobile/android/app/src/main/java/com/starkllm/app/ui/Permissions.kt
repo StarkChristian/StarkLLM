@@ -1,7 +1,11 @@
 package com.starkllm.app.ui
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import androidx.core.app.ActivityCompat
+import com.starkllm.app.data.AppPrefs
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.material3.AlertDialog
@@ -22,6 +26,27 @@ fun openAppSettings(context: Context) {
         )
     }
 }
+
+/**
+ * Android's prompt will not come again: the app asked before, the permission is not granted, and Android has nothing
+ * left to explain (shouldShowRequestPermissionRationale is false after "don't ask again", and on HarmonyOS after any
+ * refusal). A tap then only needs to say so and lead to the app's settings; launching the request would do nothing.
+ */
+fun refusedForGood(granted: Boolean, askedBefore: Boolean, canExplain: Boolean): Boolean = !granted && askedBefore && !canExplain
+
+/** The activity behind a composable's context (it may be wrapped) */
+private fun Context.activityOrNull(): Activity? = generateSequence(this) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
+
+/** [refusedForGood] for [permission] now */
+internal fun Context.permissionRefusedForGood(permission: String): Boolean {
+    val granted = androidx.core.content.ContextCompat.checkSelfPermission(this, permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    val canExplain = activityOrNull()?.let { ActivityCompat.shouldShowRequestPermissionRationale(it, permission) } ?: false
+    return refusedForGood(granted, AppPrefs(this).askedFor(permission), canExplain)
+}
+
+/** Android has just answered "no" and will not ask again (no rationale): the settings are the only way */
+internal fun Context.answeredNoForGood(permission: String): Boolean =
+    activityOrNull()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, permission) } ?: false
 
 /**
  * A permission was refused (or Android no longer asks, after "Don't allow" twice): what it is needed for, and the way
