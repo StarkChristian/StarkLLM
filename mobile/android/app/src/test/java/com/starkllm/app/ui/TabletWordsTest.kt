@@ -14,8 +14,9 @@ class TabletWordsTest {
         "" to Regex("\\bphones?\\b", RegexOption.IGNORE_CASE), "-de" to Regex("Telefon"), "-es" to Regex("tel[ée]fono", RegexOption.IGNORE_CASE),
         "-fr" to Regex("t[ée]l[ée]phone", RegexOption.IGNORE_CASE), "-it" to Regex("telefon", RegexOption.IGNORE_CASE),
         "-tr" to Regex("telefon", RegexOption.IGNORE_CASE), "-zh" to Regex("手机"), "-ja" to Regex("スマートフォン|スマホ"),
+        "-fa" to Regex("گوشی"), "-ar" to Regex("هاتف|هواتف"),
     )
-    private val menu = Regex("(Settings|Einstellungen|Ajustes|Paramètres|Impostazioni|Ayarlar|设置|設定) &gt; (Phone|Telefon|Teléfono|Téléphone|Telefono|手机|スマートフォン)")
+    private val menu = Regex("(Settings|Einstellungen|Ajustes|Paramètres|Impostazioni|Ayarlar|设置|設定) &gt; (Phone|Telefon|Teléfono|Téléphone|Telefono|手机|スマートフォン)|تنظیمات ← گوشی|الإعدادات ← الهاتف")
 
     private fun texts(dir: String): Map<String, String> =
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)
