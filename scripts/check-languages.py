@@ -29,6 +29,7 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     r"|backend/tests/test_deadlines\.py"
+    r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )

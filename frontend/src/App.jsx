@@ -2187,7 +2187,7 @@ export default function App() {
       {/* the guided tour and the help centre (2.8.1): above everything, the help also above an open dialog */}
       {tourOpen && <GuidedTour onClose={closeTour} />}
       {helpTopic !== null && (
-        <HelpCentre topic={helpTopic} onClose={() => setHelpTopic(null)} onStartTour={() => { setHelpTopic(null); setTourOpen(true); }} />
+        <HelpCentre topic={helpTopic} token={token} level={privacyLevel} onClose={() => setHelpTopic(null)} onStartTour={() => { setHelpTopic(null); setTourOpen(true); }} />
       )}
     </div>
   );

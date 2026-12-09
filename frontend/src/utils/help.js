@@ -147,38 +147,203 @@ export function searchArticles(articles, query) {
   return hits.sort((x, y) => y.score - x.score).map((h) => h.article);
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// Lucy's answers (2.8.1): "how do I ...?" answered from the help text ONLY, on this PC. The question is matched against
+// every section of every article; words that stand in many sections count little, rare ones ("backup", "Sicherung",
+// "备份") much (inverse document frequency), and the few words that only make a question ("how do I", "wie kann ich")
+// not at all. Chinese and Japanese have no spaces: their runs of characters are read as pairs of characters.
+// frontend/tests/fixtures/help-questions.json holds questions in every UI language that must find their article.
+
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;
+const CJK_RUN = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/g;
+const COMMON = 0.25;     // a word in more than a quarter of the sections says little about the question
+const UNKNOWN = 0.6;     // the weight of a word no section has, against a rare one that is found
+const ENOUGH = 0.4;      // the share of the question's telling words a section must have to be an answer
+// The words of a question that say nothing about its subject ("how do I", "wie kann ich", ...), normalized, in the
+// ten UI languages (Arabic and Persian written as escapes: only translation files hold Arabic script).
+const QUESTION_WORDS = new Set([
+  '\u0628\u06af\u06cc\u0631\u0645', '\u0628\u0632\u0646\u0645', '\u0628\u0631\u0648\u0645',
+  '\u0628\u062f\u0647\u0645', '\u0628\u0628\u06cc\u0646\u0645', '\u0628\u0633\u0627\u0632\u0645',
+  '\u06a9\u0646\u06cc\u0645', '\u0634\u0648\u062f', '\u0645\u06cc\u0634\u0648\u062f', 'alla', 'al\u0131r\u0131m',
+  'avec', 'bir', 'bitte', 'can', 'come', 'comment', 'como', 'con', 'cosa', 'could', 'cuando', 'dans', 'das', 'dei',
+  'del', 'den', 'der', 'des', 'die', 'does', 'donde', 'dove', 'ederim', 'eine', 'einen', 'einer', 'est', 'faccio',
+  'faire', 'fare', 'from', 'fur', 'gibt', 'hacer', 'hago', 'hangi', 'have', 'how', 'ich', 'icin', 'ile', 'into',
+  'kann', 'konnen', 'las', 'les', 'los', 'mache', 'machen', 'make', 'mein', 'meine', 'meinen', 'meiner', 'meines',
+  'mes', 'mia', 'miei', 'mine', 'mio', 'mis', 'mit', 'mochte', 'mon', 'muss', 'nas\u0131l', 'neden', 'nedir', 'need',
+  'nerede', 'para', 'per', 'peux', 'por', 'posso', 'pour', 'puedo', 'puis', 'quando', 'que', 'quiero', 'quoi',
+  'should', 'that', 'there', 'this', 'una', 'und', 'une', 'uno', 'voglio', 'von', 'wann', 'want', 'warum', 'was',
+  'welche', 'welcher', 'welches', 'what', 'when', 'where', 'which', 'why', 'wie', 'with', 'wo', 'would',
+  'yapar\u0131m', 'yap\u0131l\u0131r', 'your', '\u0627\u062e\u0631', '\u0627\u0631\u06cc\u062f', '\u0627\u0632',
+  '\u0627\u0644\u06cc', '\u0627\u06cc\u0646', '\u0628\u0627', '\u0628\u0647', '\u0628\u06a9\u0646\u0645',
+  '\u062f\u06cc\u06af\u0631', '\u0631\u0627', '\u0639\u0644\u06cc', '\u0639\u0646', '\u0641\u06cc',
+  '\u0645\u0627\u0630\u0627', '\u0645\u0646', '\u0645\u06cc\u062e\u0648\u0627\u0647\u0645', '\u0647\u0644',
+  '\u0686\u0631\u0627', '\u0686\u0637\u0648\u0631', '\u0686\u0637\u0648\u0631\u06cc',
+  '\u0686\u06af\u0648\u0646\u0647', '\u06a9\u062c\u0627', '\u06a9\u0646\u0645', '\u06a9\u06cc\u0641',
+  '\u06cc\u0645\u06a9\u0646\u0646\u06cc', '\u06cc\u06a9', '\u3059\u308b', '\u3068\u3099\u3046', '\u306b\u306f',
+  '\u307e\u3059', '\u308b\u306b', '\u4ec0\u4e48', '\u53ef\u4ee5', '\u54ea\u91cc', '\u5982\u4f55', '\u600e\u4e48',
+  '\u600e\u6837', '\u6211\u7684'
+]);
+const PERSIAN_ENDING = /^\u0647\u0627(\u06cc)?(\u0645|\u062a|\u0634|\u0645\u0627\u0646|\u062a\u0627\u0646|\u0634\u0627\u0646)?$/;
+const ARABIC_SCRIPT = /[\u0600-\u06ff]/;
+const ARABIC_PREFIX = /^(\u0648\u0627\u0644|\u0628\u0627\u0644|\u0644\u0644|\u0627\u0644|\u0648|\u0628|\u0644|\u0641)(?=.{3})/;
+
 /**
- * The hook for Lucy (later, not in 2.8.1): "how do I ...?" answered by a local model from the help text ONLY.
- * Splits the articles into their sections and returns the ones that best match the question, as plain text with the
- * article and anchor they come from, so the answer can link to them. Nothing here leaves the PC.
- *   [{ topic: 'backup#backup', title, text }]
+ * The search terms of a question: normalized words (long ones cut to their stem) and the pairs of characters of a
+ * Chinese or Japanese run, in order: [{ term, cjk, run, at, word }].
  */
-export function helpPassages(articles, question, { limit = 3 } = {}) {
-  const words = normalize(question).split(/\s+/).filter((w) => w.length > 2 || /[\u3000-\u9fff]/.test(w));
-  const passages = [];
+export function questionTerms(text) {
+  const norm = normalize(text);
+  const out = [];
+  const seen = new Set();
+  const add = (term, extra) => { if (!seen.has(term) && !QUESTION_WORDS.has(term)) { seen.add(term); out.push({ term, ...extra }); } };
+  (norm.match(CJK_RUN) || []).forEach((run, r) => {
+    if (run.length === 1) add(run, { cjk: true, run: r, at: 0 });
+    for (let i = 0; i < run.length - 1; i++) add(run.slice(i, i + 2), { cjk: true, run: r, at: i });
+  });
+  for (const w of norm.replace(CJK_RUN, ' ').split(/[^\p{L}\p{N}]+/u)) {
+    if ((w.length < 3 && !/^\p{N}+$/u.test(w)) || QUESTION_WORDS.has(w) || PERSIAN_ENDING.test(w)) continue;
+    add(w.length >= 7 ? w.slice(0, w.length - 2) : w.length === 6 ? w.slice(0, 5) : w, { cjk: false, word: w });
+  }
+  return out;
+}
+
+/** Every section of every article, with the text the matching reads and the markdown the answer shows. */
+export function helpSections(articles) {
+  const out = [];
   for (const a of articles || []) {
-    const parts = String(a.body || '').split(/\n(?=#{2,4}\s)/);
-    for (const part of parts) {
+    for (const part of String(a.body || '').split(/\n(?=#{2,4}\s)/)) {
       const head = part.match(/^#{2,4}\s+(.*)/);
       const { text: heading, id } = head ? headingAnchor(head[1]) : { text: a.title, id: '' };
-      const text = plainText(part);
-      const hay = normalize(`${a.title} ${heading} ${(a.keywords || []).join(' ')} ${text}`);
-      const score = words.reduce((n, w) => n + (hay.includes(w) ? 1 : 0), 0);
-      if (score) passages.push({ topic: id ? `${a.id}#${id}` : a.id, title: `${a.title}: ${heading.trim()}`, text, score });
+      const markdown = (head ? part.slice(head[0].length) : part).trim();
+      if (!markdown) continue;
+      const text = plainText(markdown);
+      out.push({
+        topic: id ? `${a.id}#${id}` : a.id, article: a.id, lang: a.lang,
+        title: head ? `${a.title}: ${heading.trim()}` : a.title,
+        head: normalize(`${a.title} ${heading} ${(a.keywords || []).join(' ')}`), name: normalize(a.title),
+        hay: normalize(text), text, markdown,
+      });
+      const last = out[out.length - 1];
+      last.hayWords = wordsOf(last.hay);
+      last.headWords = wordsOf(last.head);
+      last.nameWords = wordsOf(last.name);
     }
   }
-  return passages.sort((x, y) => y.score - x.score).slice(0, limit).map(({ score, ...p }) => p);
+  return out;
+}
+
+// A short word (five letters or less, as the question writes it) is found only as a word of its own or with one more
+// letter ("phone", "phones"), not inside a longer one ("backe" is not "Backend"); a stem and a pair of CJK characters may
+// stand anywhere (German compounds: "sicherung" in "Sicherungskopie").
+const wordsOf = (text) => text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function has(s, term, part, whole = false) {
+  // a title or keyword is also found by a longer form of it in the question ("telefon" for "telefonumu")
+  if (part === 'head' && !CJK.test(term) && s.headWords.some((w) => w.length >= 4 && term.startsWith(w))) return true;
+  if (!whole) return s[part].includes(term);
+  return s[`${part}Words`].some((w) => w.startsWith(term) && w.length <= term.length + 1);
+}
+const inSection = (s, term, whole) => has(s, term, 'hay', whole) || has(s, term, 'head', whole);
+
+// A word of the question that no section has may be a form the help writes differently (Turkish "yedeğini" for
+// "yedek", Arabic with the article "al-"): shorter forms are tried, down to half the word and never under four
+// letters. A word that still matches nothing stays: the help does not know it, which is what "not found" means.
+function variants(word) {
+  const out = [];
+  const bare = String(word).replace(ARABIC_PREFIX, '');
+  if (bare !== word && bare.length >= 3) out.push(bare);
+  for (const base of new Set([word, bare])) {
+    if (ARABIC_SCRIPT.test(base)) for (const cut of [1, 2]) if (base.length - cut >= 4) out.push(base.slice(0, base.length - cut));
+    if (base.length >= 7) for (let n = base.length - 1; n >= Math.max(4, Math.ceil(base.length / 2)); n--) out.push(base.slice(0, n));
+  }
+  return out;
 }
 
 /**
- * The hook for the support / suggestion form (later, not in 2.8.1). The form shows `payload` to the user exactly as it
- * would be sent; diagnostics are in it only when the user ticked them; nothing can be sent in Offline or Confidential.
- *   supportRequest({ message, includeDiagnostics, diagnostics, level }) -> { allowed, reason, payload }
+ * The sections of the help that answer a question, best first: [{ topic, title, text, markdown, score }], and whether
+ * the best one is good enough to be called an answer (found). Nothing found: Lucy says so and offers the support form.
  */
-export function supportRequest({ message = '', includeDiagnostics = false, diagnostics = null, level = 'connected' } = {}) {
+export function lucyFind(articles, question, { limit = 3 } = {}) {
+  const sections = helpSections(articles);
+  const n = sections.length || 1;
+  const df = (term, whole = false) => sections.filter((s) => inSection(s, term, whole)).length;
+  const terms = questionTerms(question).map((q) => {
+    let term = q.term;
+    const whole = !q.cjk && q.word.length <= 5;
+    let count = df(term, whole);
+    if (!count && !q.cjk) {
+      for (const v of variants(q.word)) { const c = df(v); if (c) { term = v; count = c; break; } }
+    }
+    // a word the help does not have counts less than a rare word it has: often it is only a verb in another form
+    return { ...q, term, whole: whole && term === q.word, df: count, idf: Math.log((n + 1) / (count + 0.5)) * (count ? 1 : UNKNOWN) };
+  });
+  // a pair of characters no section has, next to a pair that is found, is the seam between two words ("份我" in
+  // "备份我的"), not a word the help lacks
+  const known = (run, at) => terms.some((x) => x.cjk && x.run === run && x.at === at && x.df > 0);
+  const seam = (w) => w.cjk && !w.df && (known(w.run, w.at - 1) || known(w.run, w.at + 1));
+  // a word that stands in many sections still counts when it is what an article is about ("chat" in the title Chat)
+  const topical = (w) => sections.some((s) => has(s, w.term, 'name', w.whole));
+  const telling = terms.filter((w) => (w.df / n <= COMMON || topical(w)) && !seam(w));
+  const total = telling.reduce((x, w) => x + w.idf, 0);
+  if (!total) return { found: false, passages: [] };
+  const scored = [];
+  for (const s of sections) {
+    let got = 0;
+    let bonus = 0;
+    let words = 0;
+    for (const w of telling) {
+      const inHead = has(s, w.term, 'head', w.whole);
+      if (inHead || has(s, w.term, 'hay', w.whole)) { got += w.idf; words += 1; }
+      if (inHead) bonus += w.idf;
+      if (has(s, w.term, 'name', w.whole)) bonus += w.idf;     // the article is about it
+    }
+    if (got) scored.push({ section: s, share: got / total, score: got + bonus, words });
+  }
+  scored.sort((x, y) => y.score - x.score);
+  const best = scored[0];
+  // an answer has enough of the question's weight, and at least as many of its telling words as it misses
+  const found = Boolean(best && best.share >= ENOUGH && best.words * 2 >= telling.length);
+  const passages = scored.slice(0, limit).filter((x) => x.share >= ENOUGH / 2)
+    .map(({ section: s, score }) => ({ topic: s.topic, title: s.title, text: s.text, markdown: s.markdown, score }));
+  return { found, passages };
+}
+
+/** The passages given to the local model (utils/support.js, POST /help/answer): title and text, nothing else. */
+export function helpPassages(articles, question, { limit = 3 } = {}) {
+  return lucyFind(articles, question, { limit }).passages.map(({ topic, title, text }) => ({ topic, title, text }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The support / suggestion form (2.8.1): the form shows `payload` exactly as it is sent (backend/app/services/
+// help_support.py checks the same rules); technical details are in it only when the user ticked them; nothing can be
+// sent in Offline or Confidential.
+
+export const SUPPORT_KINDS = ['question', 'suggestion'];
+export const MIN_MESSAGE = 10;
+export const MAX_MESSAGE = 4000;
+const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
+export const DIAGNOSTIC_KEYS = ['app_version', 'platform', 'desktop_app', 'ui_language', 'privacy_level', 'model'];
+
+/**
+ * supportRequest({ kind, message, email, language, includeDiagnostics, diagnostics, level })
+ *   -> { allowed, reason, payload }   reason: offline, confidential, empty, short, long, email ('' when allowed)
+ */
+export function supportRequest({ kind = 'question', message = '', email = '', language = 'en', includeDiagnostics = false,
+  diagnostics = null, level = 'connected' } = {}) {
   if (level === 'offline' || level === 'confidential') return { allowed: false, reason: level, payload: null };
-  const payload = { message: String(message).trim() };
-  if (includeDiagnostics && diagnostics) payload.diagnostics = diagnostics;
-  if (!payload.message) return { allowed: false, reason: 'empty', payload };
-  return { allowed: true, reason: '', payload };
+  const text = String(message).trim();
+  const address = String(email || '').trim();
+  const payload = { kind: SUPPORT_KINDS.includes(kind) ? kind : 'question', message: text };
+  if (address) payload.email = address;
+  payload.language = language;
+  if (includeDiagnostics && diagnostics) {
+    const picked = Object.fromEntries(DIAGNOSTIC_KEYS.filter((k) => diagnostics[k] !== undefined && diagnostics[k] !== null && diagnostics[k] !== '')
+      .map((k) => [k, diagnostics[k]]));
+    if (Object.keys(picked).length) payload.diagnostics = picked;
+  }
+  let reason = '';
+  if (!text) reason = 'empty';
+  else if (text.length < MIN_MESSAGE) reason = 'short';
+  else if (text.length > MAX_MESSAGE) reason = 'long';
+  else if ((payload.kind === 'question' && !address) || (address && (address.length > 254 || !EMAIL.test(address)))) reason = 'email';
+  return { allowed: !reason, reason, payload };
 }
