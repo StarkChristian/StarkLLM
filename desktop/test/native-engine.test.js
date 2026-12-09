@@ -524,12 +524,64 @@ test('a module the engine did not find is read from its log', () => {
   assert.strictEqual(missingModule([]), null);
 });
 
-test('the desktop app waits for a complete package before Python starts, and starts once more after a missing module', () => {
+test('the desktop app waits for a complete package before Python starts', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'engine.js'), 'utf8');
   const start = src.slice(src.indexOf('async function startNativeEngine('), src.indexOf('// Going back to the previous engine'));
   const wait = start.indexOf('native.waitForPackage(dir');
   assert.ok(wait > start.indexOf('native.ensurePackage(') && wait < start.indexOf('native.startNative('), 'checked before the first start');
-  assert.match(start, /for \(let attempt = 1; ; attempt\+\+\)/);
-  assert.match(start, /if \(attempt > 1 \|\| exited === null \|\| otherKey > 1\) break;/, 'one more start at most, only for an engine that ended');
-  assert.match(start, /native\.blockedFile\(lines\) \? null : native\.missingModule\(lines\)/, 'a blocked file is not started again');
+  assert.ok(start.indexOf('startWithRetry(') > wait, 'started through native-start.js');
+});
+
+// a fake engine for native-start.js: each start() ends with the next exit code (null: it answers)
+function fakeStart(plan, logs) {
+  const { EventEmitter } = require('events');
+  const calls = { starts: 0, waits: 0, stops: 0 };
+  const native = {
+    stopNative: () => { calls.stops++; },
+    blockedFile: (lines) => (lines.some((l) => l.includes('blocked')) ? 'x.pyd' : null),
+    missingModule: (lines) => (lines.some((l) => l.includes('No module')) ? 'sqlalchemy' : null),
+    waitForPackage: async () => { calls.waits++; return { ok: true }; }
+  };
+  let answering = false;
+  const opts = {
+    native, dir: 'd', answerMs: 1000, retryPauseMs: 0, slowMs: 1e6, slowText: 'slow', status: () => {}, log: () => {},
+    readLog: () => logs[calls.starts - 1] || [],
+    start: () => {
+      const child = new EventEmitter();
+      const code = plan[calls.starts++];
+      answering = code === null;
+      if (code !== null) setImmediate(() => child.emit('exit', code));
+      return child;
+    },
+    answers: async () => answering,
+    waitFor: async (check) => { for (let i = 0; i < 50; i++) { if (await check()) return true; await new Promise((r) => setImmediate(r)); } return false; }
+  };
+  return { opts, calls };
+}
+
+test('native-start: an engine that answers is started once', async () => {
+  const { startWithRetry } = require('../native-start');
+  const { opts, calls } = fakeStart([null], []);
+  const run = await startWithRetry(opts);
+  assert.deepStrictEqual([calls.starts, calls.waits, run.exited, run.timedOut], [1, 0, null, false]);
+});
+
+test('native-start: a missing Python module gets one more start after the package is complete', async () => {
+  const { startWithRetry } = require('../native-start');
+  const { opts, calls } = fakeStart([1, null], [["ModuleNotFoundError: No module named 'sqlalchemy'"]]);
+  const run = await startWithRetry(opts);
+  assert.deepStrictEqual([calls.starts, calls.waits, run.exited], [2, 1, null]);
+});
+
+test('native-start: at most two starts, and none again for a blocked file or another error', async () => {
+  const { startWithRetry } = require('../native-start');
+  let f = fakeStart([1, 1, null], [['No module named x'], ['No module named x']]);
+  assert.strictEqual((await startWithRetry(f.opts)).exited, 1);
+  assert.strictEqual(f.calls.starts, 2, 'no third start');
+  f = fakeStart([1, null], [['No module named x', 'An Application Control policy has blocked this file']]);
+  assert.strictEqual((await startWithRetry(f.opts)).exited, 1);
+  assert.strictEqual(f.calls.starts, 1, 'a blocked file is not started again');
+  f = fakeStart([3, null], [['Traceback: something else']]);
+  assert.strictEqual((await startWithRetry(f.opts)).exited, 3);
+  assert.strictEqual(f.calls.starts, 1);
 });
