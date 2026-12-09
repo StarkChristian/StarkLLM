@@ -407,8 +407,8 @@ def test_memory_text_is_encrypted_at_rest_and_reads_back(store, protected):
 
 @pytest.mark.parametrize("text", [
     "User's lock code is 4719", "The user's PIN is 1234", "Mein Passwort lautet Sonne123", "My door code is 5512",
-    "The WiFi password is hunter2", "Der Türcode ist 0815", "رمز کارت من ۱۲۳۴ است", "我的密码是 abc123",
-    "La contraseña del correo es gato", "Le mot de passe est soleil", "暗証番号は 4321 です"])
+    "The WiFi password is hunter2", "Der Türcode ist 0815", "\u0631\u0645\u0632 \u06a9\u0627\u0631\u062a \u0645\u0646 \u06f1\u06f2\u06f3\u06f4 \u0627\u0633\u062a", "\u6211\u7684\u5bc6\u7801\u662f abc123",
+    "La contrase\u00f1a del correo es gato", "Le mot de passe est soleil", "\u6697\u8a3c\u756a\u53f7\u306f 4321 \u3067\u3059"])
 def test_secrets_are_never_suggested(text):
     assert ms.is_secret(text)
 
