@@ -1,7 +1,7 @@
 ---
 title: Connexions, outils locaux et autres applications
 summary: Connectez StarkLLM à des applications sur ce PC, ajoutez vos propres serveurs d'outils (MCP) et permettez à d'autres programmes d'utiliser StarkLLM avec une clé.
-keywords: connexions, applications, MCP, serveur d'outils, outils, outils locaux, mcpb, paquet, installer, Obsidian, Zotero, Blender, autres applications, API, VS Code, Cursor, clé, intégration
+keywords: connexions, applications, MCP, serveur d'outils, outils, outils locaux, mcpb, paquet, installer, Obsidian, Zotero, Blender, autres applications, API, VS Code, Cursor, clé, intégration, n8n
 ---
 
 StarkLLM peut travailler avec d'autres programmes sur ce PC. Trois pages y sont consacrées dans **Paramètres** > **Applications et connexions** : **Connexions**, **Outils locaux** et **Autres applications**. Les connexions et les serveurs d'outils nécessitent l'application de bureau, et ils sont arrêtés tant que le sélecteur de confidentialité est sur Hors ligne ou Confidentiel.
@@ -41,3 +41,19 @@ Un serveur d'outils est un programme à part entière : il s'exécute avec vos d
 > **Note :** Ce qu'un programme lit quitte StarkLLM. Un assistant cloud envoie les passages qu'il lit à son éditeur. Ne connectez que des programmes de confiance.
 
 Pour couper l'accès d'un programme, supprimez sa clé (**Supprimer la clé**) ou désactivez **Autoriser d'autres applications**.
+
+## Votre propre n8n {#n8n}
+
+**Paramètres** > **Applications et connexions** > **Outils locaux** > **Votre propre n8n** relie StarkLLM à votre propre n8n par l'accès MCP de n8n. L'assistant travaille alors pour vous dans n8n, sans cliquer dans la page de n8n.
+
+1. Dans n8n, ouvrez **Settings › AI › Instance level MCP** et cliquez sur **Enable**. Sous **Connect a client**, choisissez le jeton d'accès (API key), pas OAuth, et copiez-le. n8n ne l'affiche qu'une fois.
+2. Dans chaque workflow que l'assistant peut voir, activez **Available in MCP** dans les paramètres du workflow. Les nouveaux workflows créés par l'assistant l'ont. Si l'assistant ne trouve aucun workflow, aucun n'est encore disponible dans MCP ; rien n'est cassé.
+3. Dans StarkLLM, saisissez l'adresse de n8n (en général http://127.0.0.1:5678) et le jeton, puis cliquez sur **Se connecter**. Vous pouvez aussi coller dans le champ d'adresse tout le JSON que n8n affiche sous **Connect a client** ; StarkLLM en reprend l'adresse et le jeton.
+
+Dans le chat, vous pouvez maintenant demander à l'assistant de lister, expliquer, créer, modifier et tester des workflows. Cela se fait sans question. Activer un workflow et en supprimer un attendent toujours votre **Confirmer et exécuter** dans le chat.
+
+- **Sauvegardes :** avant chaque modification, suppression ou restauration, StarkLLM enregistre le workflow dans un fichier de son dossier de données (les 20 dernières versions de chaque workflow). Sous le résultat dans le chat, **Restaurer la version d'avant cette modification** le remet en place. Un workflow supprimé se trouve dans les archives de n8n ; n8n peut l'en sortir.
+- **Vérifié :** après chaque modification, StarkLLM relit le workflow dans n8n et ne rapporte que ce qu'il a relu.
+- **Où :** seulement une adresse sur ce PC ou dans votre réseau domestique, ou un hôte que vous ajoutez sous **Autres hôtes** (https uniquement). Le jeton est conservé dans le Gestionnaire d'identification de Windows.
+
+> **Remarque :** n8n est un programme distinct de ses propres éditeurs. StarkLLM ne l'inclut pas et ne l'installe pas ; vous utilisez votre propre n8n.

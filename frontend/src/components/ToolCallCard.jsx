@@ -7,6 +7,13 @@ import { list } from '../utils/locale';
 import { isExternalTool, externalToolLabel, mcpBridge } from '../utils/mcpBridge';
 import { TierBadge } from './McpServers';
 
+// the user's own n8n (desktop/n8n.js): its tools run without a question, except switching on and deleting
+const isN8nTool = (name) => String(name || '').startsWith('ext__n8n__');
+const N8N_CONFIRM = {
+  activate_workflow: () => t('This switches the workflow on in n8n: from then on it runs by itself on its trigger.'),
+  delete_workflow: () => t('This deletes the workflow in n8n (n8n moves it to its archive). StarkLLM saves a backup first.'),
+};
+
 // read tools allowed for the session run by themselves once, in the newest answer only (not again on a re-render or
 // when an older chat is opened)
 const MAX_AUTO_RUNS = 8; // in a row for one question; then the card asks again
@@ -70,6 +77,9 @@ export default function ToolCallCard({
   // the result goes to the assistant by itself after the run (§52); the button stays for a failed send
   const [sent, setSent] = useState(false);
   const sentRef = useRef(false);
+  // n8n: what StarkLLM read back after the change, and the backup it can go back to
+  const [n8nInfo, setN8nInfo] = useState(null);
+  const [restore, setRestore] = useState(null); // { status: 'running' | 'done' | 'error', text }
 
   const toolName = parsedCall?.name || '';
   // a tool of one of the user's MCP servers (R6): run by the desktop app after the yes below, not by the engine
@@ -99,7 +109,9 @@ export default function ToolCallCard({
     setAutoRun(true);
     if (runRef.current) runRef.current(true);
   }, [policy, isLatest]); // eslint-disable-line react-hooks/exhaustive-deps
-  const toolDesc = external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
+  const n8n = isN8nTool(toolName);
+  const n8nAction = n8n ? externalToolLabel(toolName) : '';
+  const toolDesc = n8n ? t('A tool of your n8n ({tool}).', { tool: n8nAction }) : external ? t('A tool of an MCP server you added ({tool}). It runs on this PC only after you press Confirm and run.', { tool: externalToolLabel(toolName) })
     : TOOL_DESCRIPTIONS[toolName] ? TOOL_DESCRIPTIONS[toolName]() : t('Local read-only tool.');
 
   // Execution Gate: register pending tool call server-side on mount
@@ -220,6 +232,7 @@ export default function ToolCallCard({
         return;
       }
       setExecResult(r.result);
+      if (r.n8n) setN8nInfo(r.n8n);
       setStatus('executed');
       if (onToolExecuted) onToolExecuted(toolName, argsObj, r.result);
       sendResult(r.result);
@@ -283,6 +296,15 @@ export default function ToolCallCard({
     }
   }
   const handleSendToChat = () => { if (execResult) sendResult(execResult); };
+  // n8n: back to the backup made before this change (desktop/n8n-core.js restore_backup), read back from n8n
+  const handleRestore = async () => {
+    const bridge = mcpBridge();
+    if (!bridge || !n8nInfo || !n8nInfo.backupId) return;
+    setRestore({ status: 'running', text: '' });
+    const r = await bridge.call('ext__n8n__restore_backup', { backupId: n8nInfo.backupId }, { confirmed: true, chatId, content });
+    if (r && r.ok) setRestore({ status: r.n8n && r.n8n.verified ? 'done' : 'error', text: r.result });
+    else setRestore({ status: 'error', text: (r && r.message) || t('Execution error') });
+  };
 
   return (
     <div className={styles.toolCard}>
@@ -338,7 +360,12 @@ export default function ToolCallCard({
           )}
           {jsonError && <div className={styles.argsError} role="alert">{jsonError}</div>}
           {execError && <div className={styles.argsError} role="alert">{execError}</div>}
-          {tier === 'exec' && (
+          {n8n && N8N_CONFIRM[n8nAction] && (
+            <div className={styles.argsError}>
+              <AlertTriangle size={13} /> {N8N_CONFIRM[n8nAction]()}
+            </div>
+          )}
+          {tier === 'exec' && !n8n && (
             <div className={styles.argsError}>
               <AlertTriangle size={13} /> {t('This tool can run programs, send or delete. Please check every argument above before you run it.')}
             </div>
@@ -380,13 +407,27 @@ export default function ToolCallCard({
 
       {status === 'executed' && execResult && (
         <div>
-          {autoRun && <div className={styles.argsLabelNote}>{t('Allowed for this session: it ran without asking.')}</div>}
+          {autoRun && <div className={styles.argsLabelNote}>{n8n ? t('n8n: ran without asking. StarkLLM saves a backup before every change.') : t('Allowed for this session: it ran without asking.')}</div>}
+          {n8nInfo && tier !== 'read' && !n8nInfo.needsInput && (
+            <div className={styles.argsLabelNote} style={{ color: n8nInfo.verified ? '#10b981' : 'var(--danger, #ef4444)' }}>
+              {n8nInfo.verified ? t('Read back from n8n: verified.') : t('Not verified: StarkLLM could not read this back from n8n as done.')}
+            </div>
+          )}
           <div className={styles.argsLabel} style={{ color: '#10b981', marginTop: '0.4rem' }}>
             {t('Result of the tool:')}
           </div>
           <div className={styles.resultBox}>
             {typeof execResult === 'object' ? JSON.stringify(execResult, null, 2) : String(execResult)}
           </div>
+          {n8nInfo && n8nInfo.backupId && !['restore_backup', 'delete_workflow'].includes(n8nAction) && (
+            <div style={{ marginTop: '0.5rem' }}>
+              {!restore && (
+                <button type="button" className={styles.cancelBtn} onClick={handleRestore}>{t('Restore the version before this change')}</button>
+              )}
+              {restore && restore.status === 'running' && <div className={styles.argsLabelNote}><Loader2 size={12} className="spin" /> {t('Restoring…')}</div>}
+              {restore && restore.status !== 'running' && <div className={restore.status === 'done' ? styles.resultBox : styles.argsError}>{restore.text}</div>}
+            </div>
+          )}
           {onSendToolResult && sent && (
             <div className={styles.argsLabelNote} style={{ marginTop: '0.4rem' }}>
               <Check size={12} /> {t('The result was sent to the assistant.')}

@@ -138,9 +138,11 @@ class StdioConnection {
 class HttpConnection {
   // allowLan: only for catalog connections that say so (Home Assistant on the home network; docs/connections.md);
   // headers: extra headers (Authorization from Windows Credential Manager), never stored with the connection
-  constructor({ url, fetchFn = fetch, allowLan = false, headers = {} }) {
+  // checked: the caller checked the address against the user's own rules (n8n.js: n8n-core.js checkAddress)
+  constructor({ url, fetchFn = fetch, allowLan = false, headers = {}, checked = false }) {
     this.url = localUrl(url);
     if (!this.url && allowLan && !require('./connections-core').checkUrl(url, { allowLan: true })) this.url = new URL(String(url)).href;
+    if (!this.url && checked) this.url = new URL(String(url)).href;
     if (!this.url) throw new Error('only servers on this PC (127.0.0.1 or localhost)');
     this.fetch = fetchFn;
     this.extraHeaders = headers || {};
@@ -233,4 +235,4 @@ function parseExternalName(name) {
   return m ? { serverId: m[1], tool: m[2] } : null;
 }
 
-module.exports = { StdioConnection, HttpConnection, connect, callTool, cleanTool, resultText, localUrl, externalName, parseExternalName, PROTOCOL };
+module.exports = { StdioConnection, HttpConnection, connect, callTool, cleanTool, cleanText, resultText, localUrl, externalName, parseExternalName, PROTOCOL };
