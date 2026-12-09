@@ -2432,6 +2432,7 @@
   "Add technical details (helps us find the cause)": "إضافة تفاصيل تقنية (تساعدنا في العثور على السبب)",
   "Reading the technical details…": "جارٍ قراءة التفاصيل التقنية…",
   "Exactly this will be sent:": "سيُرسَل هذا بالضبط:",
+  "We keep your message for 90 days and then delete it.": "نحتفظ برسالتك 90 يومًا ثم نحذفها.",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "يُرسَل إلى موقع StarkLLM (www.starkllm.com) الذي يحوّله إلى صندوق بريد الدعم لدينا. لا يُرسَل أي شيء آخر: لا مستندات ولا محادثات ولا ملفات ولا إعدادات.",
   "Sending…": "جارٍ الإرسال…",
   "Question or suggestion to StarkLLM support": "سؤال أو اقتراح إلى دعم StarkLLM"

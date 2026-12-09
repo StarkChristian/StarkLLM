@@ -31,7 +31,7 @@ Puoi inviare un messaggio ogni 30 secondi.
 
 ## Cosa viene inviato, e dove {#privacy}
 
-Il modulo è l'unica parte della guida che invia qualcosa, e solo quando premi **Invia**. Il messaggio va al sito di StarkLLM (www.starkllm.com), che lo inoltra alla nostra casella del supporto. Non vengono inviati documenti, chat, file o impostazioni.
+Il modulo è l'unica parte della guida che invia qualcosa, e solo quando premi **Invia**. Il messaggio va al sito di StarkLLM (www.starkllm.com), che lo inoltra alla nostra casella del supporto. Non vengono inviati documenti, chat, file o impostazioni. Conserviamo il tuo messaggio e il tuo indirizzo e-mail per 90 giorni e poi li cancelliamo.
 
 Nelle modalità **Offline** e **Riservato** il modulo non può inviare: lo dice, e anche il motore di StarkLLM rifiuta la connessione. Per inviare un messaggio, passa prima a **Connesso** nella barra in alto. Ogni messaggio inviato compare in **Impostazioni** > **Privacy e sicurezza** > **Privacy e rete** come connessione a www.starkllm.com; vedi [Interruttore della privacy e rete](help:privacy#settings).
 

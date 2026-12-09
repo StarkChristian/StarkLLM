@@ -31,7 +31,7 @@ Sie können alle 30 Sekunden eine Nachricht senden.
 
 ## Was gesendet wird, und wohin {#privacy}
 
-Das Formular ist der einzige Teil der Hilfe, der etwas sendet, und das nur, wenn Sie **Senden** drücken. Die Nachricht geht an die StarkLLM-Website (www.starkllm.com), die sie an unser Support-Postfach weiterleitet. Dokumente, Chats, Dateien oder Einstellungen werden nicht gesendet.
+Das Formular ist der einzige Teil der Hilfe, der etwas sendet, und das nur, wenn Sie **Senden** drücken. Die Nachricht geht an die StarkLLM-Website (www.starkllm.com), die sie an unser Support-Postfach weiterleitet. Dokumente, Chats, Dateien oder Einstellungen werden nicht gesendet. Wir bewahren Ihre Nachricht und Ihre E-Mail-Adresse 90 Tage auf und löschen sie dann.
 
 In den Modi **Offline** und **Vertraulich** kann das Formular nicht senden: Es sagt das, und die StarkLLM-Engine verweigert die Verbindung ebenfalls. Um eine Nachricht zu senden, wechseln Sie zuerst in der oberen Leiste zu **Verbunden**. Jede gesendete Nachricht steht unter **Einstellungen** > **Datenschutz und Sicherheit** > **Datenschutz & Netzwerk** als Verbindung zu www.starkllm.com; siehe [Datenschutz-Schalter und Netzwerk](help:privacy#settings).
 

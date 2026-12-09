@@ -2432,6 +2432,7 @@
   "Add technical details (helps us find the cause)": "添加技术信息（帮助我们找到原因）",
   "Reading the technical details…": "正在读取技术信息……",
   "Exactly this will be sent:": "将发送的内容正是以下这些：",
+  "We keep your message for 90 days and then delete it.": "我们会将你的消息保存 90 天，之后删除。",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "它会发送到 StarkLLM 网站（www.starkllm.com），再由网站转发到我们的支持邮箱。不会发送其他任何内容：没有文档、聊天、文件或设置。",
   "Sending…": "正在发送……",
   "Question or suggestion to StarkLLM support": "发给 StarkLLM 支持团队的问题或建议"
