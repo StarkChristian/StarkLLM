@@ -105,7 +105,8 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             workspaceId = ws.id
             workspaceName = ws.name
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start.value()
-            else permission.launch(Manifest.permission.CAMERA)
+            // refused for good (HarmonyOS: after one refusal): the dialog with the settings, not a prompt that never comes
+            else context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true })
         }
     }
 }

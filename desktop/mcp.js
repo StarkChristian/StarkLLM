@@ -13,6 +13,7 @@ const { t } = require('./i18n');
 const { createPolicy } = require('./tool-policy');
 const { getShared } = require('./netguard');
 const { featureOn } = require('./platform-features');
+const n8n = require('./n8n');
 
 const MAX_SERVERS = 24;
 const connections = new Map(); // server id -> { conn, tools, raw, server, error }
@@ -114,12 +115,14 @@ function stopForLevel() {
   for (const [id, c] of connections) if (c.conn) resume.add(id);
   stopAll();
   policy.stopAll();
+  n8n.stop();
 }
 function startAgain() {
   if (isOffline()) return [];
   const again = readServers().filter((s) => resume.has(s.id) && !(connections.get(s.id) || {}).conn);
   resume = new Set();
   for (const s of again) start(s).catch((e) => log(`MCP server ${s.name} did not start again: ${e.message}`));
+  n8n.startAgain();
   return again.map((s) => s.id);
 }
 
@@ -208,7 +211,7 @@ function view() {
 
 // the tools the user turned on, of the servers that run: for the model's prompt (names ext__<server>__<tool>)
 function enabledTools() {
-  const out = [];
+  const out = [...n8n.enabledTools()]; // the user's own n8n (n8n.js), first: the list has room for 30
   for (const s of readServers()) {
     const c = connections.get(s.id);
     if (!c || !c.conn) continue;
@@ -307,6 +310,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   // shows what will run (§52)
   // content: the page says that documents, mails or web pages are in this chat (it can only make the rules stricter)
   ipcMain.handle('mcp:check', allowed(async (_e, name, chatId, args, content) => {
+    if (n8n.owns(name)) return n8n.check(name, chatId, content, policy, t('your documents, mails or web pages'));
     const l = lookup(name);
     if (l.error) return l;
     if (content === true) policy.noteResult({ chatId, untrusted: true, server: t('your documents, mails or web pages'), tool: 'StarkLLM' });
@@ -326,6 +330,8 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   }));
   // one call, after the user's yes in the tool card of the chat (or a read tool allowed for this session)
   ipcMain.handle('mcp:call', allowed(async (_e, name, args, approval) => {
+    // the user's n8n: list, explain, create, edit and test without a question; activate and delete after the yes (n8n.js)
+    if (n8n.owns(name)) return n8n.call(name, args, approval, policy, t('your documents, mails or web pages'));
     const l = lookup(name);
     if (l.error) return l;
     const { p, s, c, tier } = l;
@@ -393,6 +399,9 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
   }, 5000);
 }
 
+// the secrets of connections (secret-store.js), for n8n.js
+const secrets = () => secretStore;
+
 function configure({ secrets, launch }) {
   if (secrets) secretStore = secrets;
   if (launch) resolveLaunch = launch;
@@ -400,5 +409,5 @@ function configure({ secrets, launch }) {
 
 module.exports = {
   register, configure, stopAll, cleanServer, serverEnv, readServers, writeServers, updateServer, start, stop, view, toolTier, toolLocked,
-  stopEverything: stopForLevel, startAgain, MAX_SERVERS,
+  stopEverything: stopForLevel, startAgain, MAX_SERVERS, secrets,
 };
