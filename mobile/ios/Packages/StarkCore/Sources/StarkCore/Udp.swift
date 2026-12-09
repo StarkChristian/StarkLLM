@@ -35,8 +35,8 @@ public enum UdpWire {
 
     public static func packet(_ type: UInt8, session: [UInt8], key: [UInt8], body: [UInt8] = []) -> [UInt8] {
         precondition(session.count == 8)
-        let head = magic + [type] + session
-        return head + body + hmac(key, head, body).prefix(tag)
+        let head = join(magic, [type], session)
+        return join(head, body, Array(hmac(key, head, body).prefix(tag)))
     }
 
     /// the type of a packet that starts with "SLU", or nil
@@ -59,27 +59,47 @@ public enum UdpWire {
     }
 
     public static func probeBody(role: UInt8, nonce: [UInt8]) -> [UInt8] {
-        [role] + Array((nonce + [UInt8](repeating: 0, count: 8)).prefix(8))
+        join([role], Array(join(nonce, [UInt8](repeating: 0, count: 8)).prefix(8)))
     }
 
     public static func dataBody(seq: UInt32, ack: UInt32, payload: [UInt8], fin: Bool) -> [UInt8] {
-        [fin ? 1 : 0] + be(seq) + be(ack) + payload
+        join([fin ? 1 : 0], be(seq), be(ack), payload)
     }
 
-    public static func ackBody(ack: UInt32, sack: UInt32 = 0) -> [UInt8] { be(ack) + be(sack) }
+    public static func ackBody(ack: UInt32, sack: UInt32 = 0) -> [UInt8] { join(be(ack), be(sack)) }
 
     public static func u32(_ b: [UInt8], at i: Int) -> UInt32 {
-        UInt32(b[i]) << 24 | UInt32(b[i + 1]) << 16 | UInt32(b[i + 2]) << 8 | UInt32(b[i + 3])
+        var v: UInt32 = 0
+        for k in 0..<4 { v = v << 8 | UInt32(b[i + k]) }
+        return v
     }
 
-    static func be(_ v: UInt32) -> [UInt8] { [UInt8(v >> 24), UInt8(v >> 16 & 0xFF), UInt8(v >> 8 & 0xFF), UInt8(v & 0xFF)] }
+    static func u16(_ b: [UInt8], at i: Int) -> Int {
+        let hi = Int(b[i])
+        let lo = Int(b[i + 1])
+        return hi << 8 | lo
+    }
+
+    /// the parts one after another (written out: older compilers give up on long chains of `+` on byte arrays)
+    static func join(_ parts: [UInt8]...) -> [UInt8] {
+        var out: [UInt8] = []
+        out.reserveCapacity(parts.reduce(0) { $0 + $1.count })
+        for p in parts { out.append(contentsOf: p) }
+        return out
+    }
+
+    static func be(_ v: UInt32) -> [UInt8] {
+        var out: [UInt8] = []
+        for shift: UInt32 in [24, 16, 8, 0] { out.append(UInt8(truncatingIfNeeded: v >> shift)) }
+        return out
+    }
 
     // MARK: STUN (RFC 8489)
 
     /// a plain binding request: 20 bytes, no attribute (it names no app)
     public static func stunRequest(tid: [UInt8]) -> [UInt8] {
         precondition(tid.count == 12)
-        return [0, 1, 0, 0] + be(stunCookie) + tid
+        return join([0, 1, 0, 0], be(stunCookie), tid)
     }
 
     public static func isStun(_ b: [UInt8]) -> Bool {
@@ -90,20 +110,21 @@ public enum UdpWire {
     /// alone is not taken: a middlebox may rewrite it)
     public static func stunParse(_ b: [UInt8], tid: [UInt8]) -> DirectAddress? {
         guard isStun(b), b[0] == 0x01, b[1] == 0x01, Array(b[8..<20]) == tid else { return nil }
-        let total = 20 + (Int(b[2]) << 8 | Int(b[3]))
+        let total = 20 + u16(b, at: 2)
         guard total <= b.count else { return nil }
         var i = 20
         var mapped: DirectAddress?
         while i + 4 <= total {
-            let type = Int(b[i]) << 8 | Int(b[i + 1])
-            let len = Int(b[i + 2]) << 8 | Int(b[i + 3])
+            let type = u16(b, at: i)
+            let len = u16(b, at: i + 2)
             guard i + 4 + len <= total else { return nil }
             if type == 0x0020, len == 8, b[i + 5] == 1, mapped == nil {
-                let port = (Int(b[i + 6]) << 8 | Int(b[i + 7])) ^ Int(stunCookie >> 16)
-                let a = u32(b, at: i + 8) ^ stunCookie
-                mapped = DirectAddress(host: "\(a >> 24).\(a >> 16 & 0xFF).\(a >> 8 & 0xFF).\(a & 0xFF)", port: port)
+                let port = u16(b, at: i + 6) ^ Int(stunCookie >> 16)
+                let host = be(u32(b, at: i + 8) ^ stunCookie).map(String.init).joined(separator: ".")
+                mapped = DirectAddress(host: host, port: port)
             }
-            i += 4 + len + (4 - len % 4) % 4
+            let padding = (4 - len % 4) % 4
+            i += 4 + len + padding
         }
         return mapped
     }

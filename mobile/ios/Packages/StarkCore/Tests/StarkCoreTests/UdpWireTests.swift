@@ -57,7 +57,7 @@ struct UdpWireTests {
         #expect(UdpWire.open(bad, key: skey) == nil, "a changed byte")
         #expect(UdpWire.open(data, key: key) == nil, "another key")
         #expect(UdpWire.type(Array(data.prefix(20))) == nil, "too short")
-        #expect(UdpWire.type(Array("XYZ".utf8) + Array(data.dropFirst(3))) == nil, "not SLU")
+        #expect(UdpWire.type(UdpWire.join(Array("XYZ".utf8), Array(data.dropFirst(3)))) == nil, "not SLU")
     }
 
     @Test func theSTUNAnswerGivesThePublicAddressFromXorMappedAddressOnly() {

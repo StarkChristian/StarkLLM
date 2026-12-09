@@ -251,4 +251,4 @@ private fun unhex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it 
 // desktop/test/fixtures/udp-wire.json, from the module directory (Gradle runs unit tests there) or the repository root
 private fun wireFile(): java.io.File =
     listOf("../../../desktop/test/fixtures/udp-wire.json", "desktop/test/fixtures/udp-wire.json")
-        .map(::java.io.File).firstOrNull { it.isFile } ?: error("desktop/test/fixtures/udp-wire.json not found")
+        .map { java.io.File(it) }.firstOrNull { it.isFile } ?: error("desktop/test/fixtures/udp-wire.json not found")
