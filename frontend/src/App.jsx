@@ -1021,7 +1021,7 @@ export default function App() {
         const res = await fetch('/api/v1/chat/web-task', {
           method: 'POST',
           headers: getHeaders({ 'Content-Type': 'application/json' }),
-          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: unconfirmed + state.answer, url: state.url, title: state.title }),
+          body: JSON.stringify({ workspace_id: activeWorkspace.id, chat_id: taskChatId, task: text, answer: unconfirmed + state.answer, url: state.url, title: state.title, findings: state.findings || [] }),
         });
         if (res.ok) {
           const { chat_id } = await res.json();
