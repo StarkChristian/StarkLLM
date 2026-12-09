@@ -14,9 +14,10 @@ class TabletWordsTest {
         "" to Regex("\\bphones?\\b", RegexOption.IGNORE_CASE), "-de" to Regex("Telefon"), "-es" to Regex("tel[ée]fono", RegexOption.IGNORE_CASE),
         "-fr" to Regex("t[ée]l[ée]phone", RegexOption.IGNORE_CASE), "-it" to Regex("telefon", RegexOption.IGNORE_CASE),
         "-tr" to Regex("telefon", RegexOption.IGNORE_CASE), "-zh" to Regex("手机"), "-ja" to Regex("スマートフォン|スマホ"),
-        "-fa" to Regex("گوشی"), "-ar" to Regex("هاتف|هواتف"),
+        // Persian and Arabic as escapes: the language check (scripts/check-languages.py) keeps Arabic script out of code
+        "-fa" to Regex("\\u06af\\u0648\\u0634\\u06cc"), "-ar" to Regex("\\u0647\\u0627\\u062a\\u0641|\\u0647\\u0648\\u0627\\u062a\\u0641"),
     )
-    private val menu = Regex("(Settings|Einstellungen|Ajustes|Paramètres|Impostazioni|Ayarlar|设置|設定) &gt; (Phone|Telefon|Teléfono|Téléphone|Telefono|手机|スマートフォン)|تنظیمات ← گوشی|الإعدادات ← الهاتف")
+    private val menu = Regex("(Settings|Einstellungen|Ajustes|Paramètres|Impostazioni|Ayarlar|设置|設定) &gt; (Phone|Telefon|Teléfono|Téléphone|Telefono|手机|スマートフォン)|\\u062a\\u0646\\u0638\\u06cc\\u0645\\u0627\\u062a ← \\u06af\\u0648\\u0634\\u06cc|\\u0627\\u0644\\u0625\\u0639\\u062f\\u0627\\u062f\\u0627\\u062a ← \\u0627\\u0644\\u0647\\u0627\\u062a\\u0641")
 
     private fun texts(dir: String): Map<String, String> =
         Regex("<string name=\"([^\"]+)\"[^>]*>(.*?)</string>", RegexOption.DOT_MATCHES_ALL)

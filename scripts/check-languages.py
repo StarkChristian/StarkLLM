@@ -21,7 +21,7 @@ TRANSLATIONS = re.compile(
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
     r"|desktop/tools/webtask-site/nordlicht/texts-fa\.js"  # the Persian texts of the test shop of the web-task kit
     r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
-    r"|mobile/android/app/src/main/res/values-(ar|fa)/strings\.xml"
+    r"|mobile/android/app/src/main/res/values-(ar|fa)(-sw600dp)?/strings\.xml"  # also the tablet wording (\"device\" for \"phone\")
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
     r"|backend/app/services/deadlines_service\.py"
     # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
