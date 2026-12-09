@@ -62,11 +62,16 @@ async function evaluate(socket, expression, { seconds = 30, ...params } = {}) {
   return r.result.value;
 }
 
-export const engineProcesses = () => sh('/bin/ps', '-axo', 'pid=,ppid=,pgid=,rss=,command=').split('\n').filter((l) => l.includes('serve_native.py'))
+// the engines of the apps this test started (from their own Resources), also one left alone after its app was killed;
+// an engine of another copy of StarkLLM on the same Mac is not counted, measured or ended
+const ownApps = new Set();
+export const engineProcesses = () => sh('/bin/ps', '-axww', '-o', 'pid=,ppid=,pgid=,rss=,command=').split('\n')
+  .filter((l) => l.includes('serve_native.py') && [...ownApps].some((a) => l.includes(a)))
   .map((l) => { const [pid, ppid, pgid, rss] = l.trim().split(/\s+/).map(Number); return { pid, ppid, pgid, rss }; });
 
 // the app, started with a short PATH and without the shell's variables; env adds test variables of the app
 export function launch(appPath, { out, env = {}, name = 'app', args = [] } = {}) {
+  for (const p of [path.resolve(appPath), fs.realpathSync(appPath)]) ownApps.add(path.join(p, 'Contents', 'Resources') + path.sep);
   fs.mkdirSync(out, { recursive: true });
   const fd = fs.openSync(path.join(out, `${name}.log`), 'a');
   const child = spawn(path.join(appPath, 'Contents', 'MacOS', 'StarkLLM'), [...(args.some((a) => a.startsWith('--remote-debugging-port')) ? [] : ['--remote-debugging-port=9333', '--inspect=127.0.0.1:9444']), ...args], {

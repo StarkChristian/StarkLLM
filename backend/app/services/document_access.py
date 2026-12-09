@@ -99,7 +99,8 @@ def prepare(user_id: int, question: str) -> Dict:
     """What every answer for another program is built from (the MCP tool and the OpenAI-compatible API alike): the
     passages of this account as data, the rule for untrusted text and the warnings of StarkLLM's checks.
     Returns {"system", "passages", "warnings"}."""
-    from app.api.chat import _document_warnings, language_of
+    from app.api.chat import _document_warnings
+    from app.services.language_detect import language_of
     from app.services import solar_hijri
     from app.services.dates_service import letter_date
     from app.services.document_checks import note

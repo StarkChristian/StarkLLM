@@ -8,24 +8,27 @@ struct DeadlinesView: View {
 
     var body: some View {
         List {
-            if let all = pc.deadlines {
-                let groups = groupedDeadlines(all)
-                if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
-                ForEach(groups, id: \.state) { group in
-                    Section {
-                        ForEach(group.deadlines) { d in
-                            DeadlineCard(deadline: d, canChange: pc.canSend, toCalendar: { toCalendar = d }) {
-                                Task { await pc.setDone(d, !d.done) }
+            Group {
+                if let all = pc.deadlines {
+                    let groups = groupedDeadlines(all)
+                    if groups.isEmpty { Text("no_deadlines").foregroundStyle(Brand.quiet) }
+                    ForEach(groups, id: \.state) { group in
+                        Section {
+                            ForEach(group.deadlines) { d in
+                                DeadlineCard(deadline: d, canChange: pc.canSend, toCalendar: { toCalendar = d }) {
+                                    Task { await pc.setDone(d, !d.done) }
+                                }
                             }
+                        } header: {
+                            QuietText(LocalizedStringKey("state_" + group.state))
                         }
-                    } header: {
-                        QuietText(LocalizedStringKey("state_" + group.state))
                     }
+                } else {
+                    Text(pc.connectionText).foregroundStyle(Brand.quiet)
                 }
-            } else {
-                Text(pc.connectionText).foregroundStyle(Brand.quiet)
+                Section {} footer: { QuietText("deadlines_hint") }
             }
-            Section {} footer: { QuietText("deadlines_hint") }
+            .themedRows()
         }
         .labelStyle(RowLabelStyle())
         .refreshable { await pc.loadDeadlines() }

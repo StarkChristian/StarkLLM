@@ -1,0 +1,41 @@
+---
+title: Web görevleri ve terminal
+summary: StarkLLM'in kendi tarayıcısında web sitelerinde bir görev yapmasına, bunu bir zamanlamayla tekrarlamasına veya bir proje klasöründe çalışmasına izin verin; riskli adımlardan önce her zaman sorar.
+keywords: web görevi, tarayıcı, Lucy by StarkLLM, web sitesi, uçuşlar, fiyatlar, devral, durdur, zamanla, tekrarla, terminal, proje klasörü, komutlar, dosyalar, çerez bildirimi
+---
+
+Bir web göreviyle StarkLLM sizin için web sitelerinde çalışır; örneğin fiyatları karşılaştırır. Bunun için asla sizin tarayıcınızı değil, kendi tarayıcı penceresi olan **Lucy by StarkLLM**'i kullanır. Web görevleri ve terminal yalnızca Windows'taki masaüstü uygulamasında çalışır, Mac'te henüz çalışmaz. Web görevleri için gizlilik anahtarının **Bağlı** konumda olması gerekir.
+
+## Bir web görevi başlatın {#start}
+
+1. Sohbette **Web görevi** düğmesine tıklayın; düğmede **Web görevi AÇIK** yazmalıdır.
+2. Görevi yazın, örneğin "Gelecek cuma Berlin'den Hamburg'a en ucuz treni bul", ve gönderin.
+3. StarkLLM tarayıcı penceresini açar. Sohbetteki bir kart adımları listeler.
+
+Yapay zekâ çalışırken sayfanın çevresinde mor bir çerçeve olur ve tıklamalarınız sayfaya ulaşmaz. Bir şeyi kendiniz yapmak için **Devral** düğmesini seçin; işiniz bitince **StarkLLM’e geri ver** düğmesini seçin. Tarayıcı penceresindeki **Durdur** görevi sonlandırır; pencereyi kapatmak da aynı sonucu verir.
+
+StarkLLM harekete geçmeden önce sorar:
+
+- Satın alabilecek, rezervasyon yapabilecek, ödeme yapabilecek, gönderebilecek veya silebilecek bir tıklamadan önce kart, **Bu tıklamaya izin ver** veya **İzin verme** seçeneklerinden birini seçmenizi ister.
+- StarkLLM asla şifre, ödeme bilgisi veya kod yazmaz, insan olduğunuzu doğrulayan bir denetimi asla yanıtlamaz ve koşulları kabul eden bir kutuyu asla işaretlemez. Bu adımları pencerede kendiniz yapın, ardından **Devam** (veya **Atla**) düğmesine basın.
+- Bir banka, ödeme, sağlık veya kamu sitesinde çalışmadan önce sorar: **Bu görev için izin ver**, **Bu siteye her zaman izin ver**, **Şimdi değil** veya **Bu sitede asla**. Yetişkinlere yönelik siteler engellenir.
+- İlk çerez bildiriminde çerezleri **Kabul et** mi yoksa **Yalnızca gerekli olanlar** mı istediğinizi bir kez sorar ve yanıtınızı tüm web siteleri için hatırlar.
+
+Görev bitince yanıt sohbette kalır. **Bu sayfayı çalışma alanına kaydet** ile sayfayı kaydedip daha sonra onun hakkında soru sorabilirsiniz. **Lucy by StarkLLM’i aç** tarayıcıyı kendi kullanımınız için açar. Web görevleri daha büyük bir yerel modelle (14B veya üstü) çok daha iyi çalışır.
+
+## Zamanlanmış web görevleri {#scheduled}
+
+Tamamlanan bir web görevinden sonra **Bu görevi tekrarla** seçeneğini seçin, **her gün** veya **her hafta**, bir gün ve bir saat belirleyin ve **Zamanla** düğmesine tıklayın. Zamanlanmış bir görev, StarkLLM çalışırken ve çevrimiçiyken kendiliğinden çalışır. Yalnızca bakar: her soru "hayır" ile yanıtlanır; bu yüzden asla bir şey satın almaz, rezervasyon yapmaz veya göndermez. Oturumlarınızı yalnızca **Lucy by StarkLLM’deki oturumlarınızı kullanabilir** kutusunu işaretlerseniz kullanır. Bir yanıt değiştiğinde bir bildirim gösterilir.
+
+Bunları **Ayarlar** > **Gizlilik ve güvenlik** > **Gizlilik ve ağ** bölümünde, **Zamanlanmış web görevleri** altında yönetin: **Şimdi çalıştır**, **Duraklat**, **Kaldır** ve **Son yanıt**.
+
+## Bir proje klasöründe çalışın {#project-folder}
+
+Sohbette **Terminal** düğmesine tıklayın ve bir proje klasörü seçin (bir sürücünün tamamını, kullanıcı klasörünüzü veya bir sistem klasörünü değil). StarkLLM bundan sonra klasörün dosyalarını okuyabilir, değiştirebilir ve orada komut çalıştırabilir. Bu Çevrimdışı modda da çalışır, ancak Gizli modda çalışmaz.
+
+- Bir dosyadaki her değişiklik önce gösterilir: **Bu değişikliği uygula**, **Bu görevdeki tüm değişiklikleri uygula** veya **Değiştirme**.
+- Her komut sorar: **Bir kez çalıştır**, **Bu komuta görev boyunca izin ver** veya **Çalıştırma**. Yalnızca bakan birkaç komut sormadan çalışır.
+- StarkLLM kendi penceresinde bir kez daha sorabilir. O pencereyi görmüyorsanız görev çubuğunda StarkLLM'e tıklayın.
+- Görevden sonra **Dosya değişikliklerini geri al** dosyaları eski hâline getirir. Komutların yaptığı değişiklikler, örneğin kurulan paketler, geri alınmaz.
+
+Klasörü kullanmayı bırakmak için **Terminal AÇIK** yanındaki **x** düğmesine (**Bu klasörü artık kullanma**) tıklayın.

@@ -5,6 +5,8 @@ import UserNotifications
 struct StarkLLMApp: App {
     private let store: LinkStore
     @State private var reminders: Reminders
+    /// the theme (Doodle Night unless another is chosen)
+    @AppStorage(AppTheme.key) private var themeID = AppTheme.defaultID
 
     init() {
         UploadFile.clear()
@@ -18,7 +20,7 @@ struct StarkLLMApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(store: store, reminders: reminders)
-                .tint(Brand.violet)
+                .themed(AppTheme.named(themeID))
         }
         .backgroundTask(.appRefresh(Reminders.taskID)) { await reminders.run() }
     }

@@ -101,7 +101,7 @@ and CI no longer sets `A11Y_CONTRAST_PENDING`.
   avatar initials are hidden from screen readers.
 
 **Contrast (1.4.3, 1.4.11)**, dark themes only (`src/a11y.css`)
-- `--text-muted` raised in Midnight Indigo (default), Doodle Night, Starry Night and Liquid Glass.
+- `--text-muted` raised in Midnight Indigo (the default up to 2.7), Doodle Night, Starry Night and Liquid Glass.
 - Text on solid accent backgrounds (`--on-accent`): dark ink where white was below 4.5:1 (Cyberpunk Rose, OLED Pitch Black, Liquid Glass,
   Matrix Emerald, Sunset Volcano, Arctic Frost, Doodle Night, Matrix Code, Starry Night); the gradient buttons too, with a slightly adjusted
   gradient in Midnight Indigo, Liquid Glass and Starry Night so that both ends reach 4.5:1.

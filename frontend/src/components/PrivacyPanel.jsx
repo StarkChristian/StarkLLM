@@ -46,6 +46,7 @@ function featureLabel(key) {
     case 'web_task_local': return t('Local tool (Lucy by StarkLLM)');
     case 'mcp': return t('Tool server (MCP) you added');
     case 'connection_install': return t('Connection package download');
+    case 'support_request': return t('Question or suggestion to StarkLLM support');
     case 'unattributed': return t('Not through the network layer');
     default: return t('Other connection');
   }

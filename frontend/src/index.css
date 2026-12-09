@@ -1084,3 +1084,11 @@ bdi { unicode-bidi: isolate; }
    box still breaks instead of running out of it. Chinese and Japanese: no line starts with a small kana, "。" or "、". */
 :root:lang(ja) :is(h1, h2, h3, h4, p, button, label, li, a, th, td, dt, dd, legend, summary) { word-break: auto-phrase; overflow-wrap: break-word; }
 :root:lang(ja), :root:lang(zh) { line-break: strict; }
+
+/* the "?" of a dialog without a button style of its own (components/HelpButton.jsx, 2.8.1) */
+.help-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 32px; height: 32px; padding: 0 6px; border-radius: var(--radius-sm);
+  border: 1px solid transparent; background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit;
+}
+.help-btn:hover { color: var(--text-primary); background: var(--bg-hover); }

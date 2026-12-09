@@ -9,6 +9,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, count } from '../utils/locale';
 import { isolate, inputDirection } from '../utils/bidi';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import DialogBox from './DialogBox';
 
 function useDebounce(value, delay) {
@@ -312,6 +313,7 @@ export default function GlobalSearch({
               <X size={14} />
             </button>
           )}
+          <HelpButton topic="search#search" label={t('Search everything…')} />
           <button className={styles.closeKbd} onClick={onClose} title={t('Close (Esc)')}>
             <kbd>{t('Esc')}</kbd>
           </button>

@@ -44,7 +44,7 @@ struct DeadlinesWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("nav_deadlines", systemImage: "calendar").font(.footnote.bold()).foregroundStyle(Brand.violet).lineLimit(1)
+            Label("nav_deadlines", systemImage: "calendar").font(.footnote.bold()).foregroundStyle(AppTheme.widgetAccent).lineLimit(1)
             if let data, data.count > 0 {
                 if let items = data.items {
                     let most = family == .systemSmall ? 2 : WidgetData.shown

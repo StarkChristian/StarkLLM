@@ -6,7 +6,7 @@
  */
 import { t } from '../i18n';
 import { EXTRA_THEMES } from './themesExtra';
-import { savedTheme, schemeOf } from './themeIds';
+import { CHOSEN_MARKER, savedTheme, schemeOf } from './themeIds';
 
 const CURRENT_THEMES = [
   {
@@ -149,11 +149,13 @@ export function themeText(themeId) {
   return THEME_TEXTS()[themeId] || { name: themeId, badge: '', desc: '' };
 }
 
-/** Show a theme: <html data-theme> and data-scheme (light or dark), and save it. */
+/** Show a theme the user picked (Settings, sidebar menu): <html data-theme> and data-scheme (light or dark), save it and
+ * mark it as chosen, so a later change of the default never touches it. */
 export function applyTheme(themeId) {
   document.documentElement.setAttribute('data-theme', themeId);
   document.documentElement.setAttribute('data-scheme', schemeOf(themeId));
   localStorage.setItem('ui_theme', themeId);
+  localStorage.setItem(CHOSEN_MARKER, 'true');
 }
 
 /** The saved theme; a removed theme moves to its replacement (Liquid Glass to Midnight), nothing saved gives Doodle Night. */

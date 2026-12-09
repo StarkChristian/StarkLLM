@@ -93,7 +93,7 @@ const isEmbeddingModel = (m) => /embed/i.test(m);
 
 const FONT_SIZES = [['small', t('Small')], ['medium', t('Medium')], ['large', t('Large')]];
 
-export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section }) {
+export default function Settings({ token, onSession, username, activeWorkspace, currentModel, section, onShown }) {
   // The About page showed a fixed "v1.0.0-beta"; the engine reports its real version.
   const [appVersion, setAppVersion] = useState('');
   const [exampleKey, setExampleKey] = useState(false);
@@ -456,6 +456,8 @@ print(response.choices[0].message.content)`;
   const groupNow = useRef(shownGroup.id);
   groupNow.current = shownGroup.id;
   useEffect(() => { if (section) setOverview(false); }, [section]);
+  // the page on screen (null: the overview), for the help of the top bar's "?" and F1
+  useEffect(() => { if (onShown) onShown(overview ? null : shown); }, [overview, shown, onShown]);
   useEffect(() => {
     if (!overview && focusRow.current) { focusRow.current = false; document.getElementById(`sg-row-${shown}`)?.focus(); }
   }, [overview, shown]);
@@ -1395,6 +1397,7 @@ print(response.choices[0].message.content)`;
                   shortcuts: [
                     { keys: [keyName('Ctrl'), 'K'], desc: t('Open Global Search / Command Palette') },
                     { keys: ['Esc'], desc: t('Close modal, dialog, or dropdown') },
+                    { keys: ['F1'], desc: t('Help centre') },
                   ]
                 },
                 {

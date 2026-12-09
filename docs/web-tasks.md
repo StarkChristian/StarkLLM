@@ -470,6 +470,38 @@ the user must do, the reliable order of steps) and one more tool, `paste_workflo
 - Tests: `desktop/test/webtask-knowledge.test.js` (where the notes appear, the format of the templates, the questions
   before running, the sign-up page).
 
+## Reading app pages, and a "done" that needs evidence (8 December 2026)
+
+Two problems from the n8n tests on the test PC, checked again with a live n8n 3.5.4:
+
+- **Empty page reading.** The list and the canvas of n8n were read as "no text, no elements", so "explain the
+  workflow" got nothing, with 14b and 27b models. The cause was the timing: at the end of the load n8n's page is an empty
+  frame, and its script builds the page about a second later. There was no shadow DOM and no `<canvas>`. Now:
+  - before each look at the page `webtask.js` waits until the page is built (`untilQuiet` in `webtask-page.js`): three
+    looks in a row show the same page, no spinner or loader is on view and nothing says it is busy, and there is
+    something to read. It waits 6 s at most, and not at all on a page that cannot say how far it is. The list read fine
+    in the tests; the canvas did not: a workflow opened from the list is a change of n8n's own address, not a load, and
+    for half a second or more (longer on the first open) the page is only the editor tabs and n8n's spinner.
+  - the canvas is read as a diagram: its boxes by their names and the arrows between them (`aria-roledescription` of
+    Vue Flow and React Flow). The model gets "Diagram, arrows: Schedule Trigger -> RSS Read" inside the untrusted page
+    text.
+  - a card that the page opens with its own script (n8n's workflow list: a `<div>` with the name as its heading, no link)
+    is an element now, named by its heading.
+  - when the text is thin, the accessible names of pictures and icons stand in for it ("Named parts: ...").
+  - a page with nothing to read at all, after it was built: a description of a screenshot by an image model that is
+    already on this PC (Ollama capability `vision`), once per address. Nothing is downloaded; the picture goes only to
+    Ollama on this PC. Without such a model the page stays as it is.
+- **False success.** With the 27b model, "create the workflow 'daily news to Telegram', do not activate" ended with
+  "created and saved", and n8n had saved nothing. For a task that creates or saves something (`webtask-evidence.js`),
+  the page is read again at `finish`, and the "done" needs one of: a saved state the page shows as a short text of its
+  own ("Saved", "Gespeichert", ...; "Time saved" is not one), the name from the task listed on another page that did
+  not show it before, or the address changed during a step that wrote (a new id, or n8n 3.5's `?new=true` went away:
+  n8n 3.5 shows no "Saved" at all). Without it the model gets one more try; then the answer goes out with
+  `facts.saved = 'unconfirmed'` and the result status `unconfirmed`, and the chat puts "Not confirmed: ..." above the
+  model's words, also in the chat history.
+- Tests: `desktop/test/webtask-n8n-page.test.js` (saved pages that render like n8n in `desktop/testdata/n8n-like/`, no
+  live n8n), `desktop/test/webtask-evidence.test.js`, `frontend/tests/webTaskUnconfirmed.test.mjs`.
+
 ## Not in this version (next steps)
 
 - **The user's own browser** (with their sign-ins), with permission: planned as a browser extension that the user

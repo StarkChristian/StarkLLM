@@ -51,7 +51,7 @@ struct RootView: View {
     private var shell: some View {
         tabs
         // the first frame, before the lock's own window is there
-        .overlay { if lock.locked { Color(.systemBackground).ignoresSafeArea() } }
+        .overlay { if lock.locked { AppTheme.current.bg.ignoresSafeArea() } }
         .background(LockWindow(lock: lock))
         .onAppear {
             if pc == nil { connect() }
@@ -89,31 +89,40 @@ struct RootView: View {
         if let pc {
             HomeView(pc: pc, onDeadlines: { tab = .deadlines }).id(ObjectIdentifier(pc))
         } else {
-            NavigationStack { PairIntroView(store: store, onPaired: connect) }
+            NavigationStack { PairIntroView(store: store, onPaired: connect).themedScreen() }
         }
     }
 
     private var deadlinesTab: some View {
         NavigationStack {
-            if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
+            Group {
+                if let pc { DeadlinesView(pc: pc) } else { Placeholder(title: "nav_deadlines") }
+            }
+            .themedScreen()
         }
     }
 
     private var pcTab: some View {
         NavigationStack {
-            if let pc {
-                ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) })
-                    .id(ObjectIdentifier(pc))
-            } else {
-                Placeholder(title: "nav_this_pc")
+            Group {
+                if let pc {
+                    ThisPCView(pc: pc, pcs: pcs(pc), select: select, add: { pairing = true }, unpair: { forget(pc) })
+                        .id(ObjectIdentifier(pc))
+                } else {
+                    Placeholder(title: "nav_this_pc")
+                }
             }
+            .themedScreen()
         }
     }
 
     private var settingsTab: some View {
-        NavigationStack { SettingsView(lock: lock, reminders: reminders, onCalendar: {
-            if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
-        }) }
+        NavigationStack {
+            SettingsView(lock: lock, reminders: reminders, onCalendar: {
+                if let deadlines = pc?.deadlines { widget.update(deadlines, locked: lock.isOn) }
+            })
+            .themedScreen()
+        }
     }
 
     private static func announce(_ text: String?) {
@@ -187,6 +196,7 @@ struct RootView: View {
 /// How to pair (the Android app's pairing screen, `ui/Pairing.kt`); the scan button comes with the protocol client.
 /// On an iPad (or any wide window) the text keeps a readable width in the middle instead of running across the screen.
 struct PairIntroView: View {
+    @Environment(\.appTheme) private var theme
     let store: LinkStore
     var onPaired: () -> Void = {}
     @State private var pairing = false
@@ -216,7 +226,7 @@ struct PairIntroView: View {
                 } label: {
                     Label("scan_button", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).tint(Brand.fill)
+                .buttonStyle(.borderedProminent).tint(theme.fill)
                 .controlSize(.large)
             }
             .padding(24)
@@ -235,6 +245,7 @@ enum Layout {
 }
 
 private struct Step: View {
+    @Environment(\.appTheme) private var theme
     let number: Int
     let text: LocalizedStringKey
     @ScaledMetric(relativeTo: .headline) private var side = 28.0
@@ -245,7 +256,7 @@ private struct Step: View {
                 .font(.headline)
                 .foregroundStyle(.white)
                 .frame(width: side, height: side)
-                .background(Circle().fill(Brand.fill))
+                .background(Circle().fill(theme.fill))
                 .accessibilityHidden(true)
             Text(text)
                 .fixedSize(horizontal: false, vertical: true)
@@ -264,6 +275,7 @@ private struct Placeholder: View {
             .frame(width: 64, height: 64)
             .opacity(0.4)
             .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle(title)
     }
 }
