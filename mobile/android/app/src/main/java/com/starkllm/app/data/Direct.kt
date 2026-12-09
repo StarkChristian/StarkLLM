@@ -236,7 +236,7 @@ class DirectSocket(private val plan: DirectPlan) : Socket() {
         throw last ?: SocketTimeoutException("No direct connection in time")
     }
 
-    // IPv4 through NAT: this phone's public address from the reflector, the session through the relay, then probes
+    // IPv4 through NAT: this phone's public address from a public STUN server, the session through the relay, then probes
     private fun udp(way: DirectWay.Udp4, key: DirectKey, budget: Int): Socket {
         val deadline = System.currentTimeMillis() + budget
         val ep = UdpEndpoint()

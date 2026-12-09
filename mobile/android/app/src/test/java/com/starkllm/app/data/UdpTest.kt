@@ -18,7 +18,7 @@ import kotlin.concurrent.thread
 
 /**
  * Away from home, directly over IPv4 through NAT (Udp.kt): the same bytes as the PC (desktop/test/udp-direct.test.js),
- * the reflector's answer, the reliable stream over a link that loses and reorders packets, punching on loopback against
+ * the STUN answer, the reliable stream over a link that loses and reorders packets, punching on loopback against
  * a PC that follows desktop/udp-direct.js, and that the phone gives up in time. The whole way between two NATed networks
  * is tested in relay/lab/nat.
  */
@@ -56,9 +56,12 @@ class UdpTest {
     }
 
     @Test
-    fun `the reflector's answer gives the public address and port`() {
+    fun `the STUN answer gives the public address and port, from XOR-MAPPED-ADDRESS only`() {
         val tid = ByteArray(12) { 9 }
-        assertEquals("000100102112a4420909090909090909090909098022000c537461726b4c4c4d20312e30", hex(UdpWire.stunRequest(tid)))
+        assertEquals("000100002112a442090909090909090909090909", hex(UdpWire.stunRequest(tid)))
+        // MAPPED-ADDRESS alone is not taken
+        val mappedOnly = unhex("0101000c2112a442090909090909090909090909000100080001000901020304")
+        assertNull(UdpWire.stunParse(mappedOnly, mappedOnly.size, tid))
         val answer = unhex("0101000c2112a442090909090909090909090909002000080001bd53ea12d545")
         val got = UdpWire.stunParse(answer, answer.size, tid)
         assertEquals("203.0.113.7", got?.address?.hostAddress)
@@ -127,7 +130,7 @@ class UdpTest {
         assertArrayEquals(two, gotA)
     }
 
-    // a PC on loopback that follows desktop/udp-direct.js: answers the reflector's part too, probes the phone, ACKs data
+    // a PC on loopback that follows desktop/udp-direct.js: answers the STUN server's part too, probes the phone, ACKs data
     private class FakePc(val key: ByteArray, val session: ByteArray) {
         val socket = DatagramSocket(0, InetAddress.getLoopbackAddress())
         val received = java.io.ByteArrayOutputStream()
@@ -143,7 +146,7 @@ class UdpTest {
                     val from = InetSocketAddress(dp.address, dp.port)
                     val pkt = buf.copyOf(dp.length)
                     if (UdpWire.isStun(pkt, pkt.size)) {
-                        // the reflector: the sender's address, XOR-mapped (RFC 8489)
+                        // the STUN server: the sender's address, XOR-mapped (RFC 8489)
                         val tid = pkt.copyOfRange(8, 20)
                         val a = java.nio.ByteBuffer.wrap(from.address.address).int xor 0x2112a442
                         val ans = java.nio.ByteBuffer.allocate(32).putShort(0x0101).putShort(12).putInt(0x2112a442).put(tid)
@@ -205,7 +208,31 @@ class UdpTest {
         val strict = UdpEndpoint(InetAddress.getLoopbackAddress())
         closers += { strict.close() }
         assertNull(strict.connect(session, key, listOf(InetSocketAddress(InetAddress.getLoopbackAddress(), hole.localPort)), 700))
-        // the reflector did not answer: no candidate, so the UDP way is not tried
+        // the STUN server did not answer: no candidate, so the UDP way is not tried
         assertEquals(emptyList<InetSocketAddress>(), ep.candidates(InetSocketAddress(InetAddress.getLoopbackAddress(), hole.localPort)))
+    }
+
+    @Test(timeout = 20_000)
+    fun `a STUN answer from another address than the server asked is ignored`() {
+        // the "server" gets the request, but the answer (right transaction) comes from another socket
+        val server = DatagramSocket(0, InetAddress.getLoopbackAddress())
+        val other = DatagramSocket(0, InetAddress.getLoopbackAddress())
+        closers += { server.close(); other.close() }
+        thread(isDaemon = true) {
+            val buf = ByteArray(2048)
+            while (!server.isClosed) {
+                val dp = DatagramPacket(buf, buf.size)
+                runCatching { server.receive(dp) }.onFailure { return@thread }
+                val tid = buf.copyOfRange(8, 20)
+                val a = java.nio.ByteBuffer.wrap(dp.address.address).int xor 0x2112a442
+                val ans = java.nio.ByteBuffer.allocate(32).putShort(0x0101).putShort(12).putInt(0x2112a442).put(tid)
+                    .putShort(0x0020).putShort(8).put(0).put(1).putShort((dp.port xor 0x2112).toShort()).putInt(a).array()
+                runCatching { other.send(DatagramPacket(ans, ans.size, dp.address, dp.port)) }
+            }
+        }
+        val ep = UdpEndpoint(InetAddress.getLoopbackAddress(), loopback)
+        closers += { ep.close() }
+        assertNull(ep.reflexive(InetSocketAddress(InetAddress.getLoopbackAddress(), server.localPort), tries = 2, tryMs = 300))
+        assertEquals("stun.cloudflare.com" to 3478, UdpEndpoint.STUN_SERVERS.first())
     }
 }

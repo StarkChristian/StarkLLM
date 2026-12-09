@@ -61,7 +61,7 @@ data class DirectOffer(
     val ipv6: Boolean = false,
     /** a port on the PC's home router, when the user turned it on there */
     val mapped: DirectAddress? = null,
-    /** the PC offers IPv4 through NAT over UDP (it has a reflector): the phone may try the UDP way */
+    /** the PC offers IPv4 through NAT over UDP (it has a STUN server): the phone may try the UDP way */
     val udp: Boolean = false,
 )
 

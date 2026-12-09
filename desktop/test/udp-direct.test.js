@@ -1,4 +1,4 @@
-// IPv4 through NAT over UDP (udp-direct.js; docs/phone-away.md, "Direct over UDP"): the reflector's answer, the packets
+// IPv4 through NAT over UDP (udp-direct.js; docs/phone-away.md, "Direct over UDP"): the STUN answer, the packets
 // (the same bytes as UdpTest.kt on Android), the reliable stream over a link that loses and reorders packets, punching
 // on loopback, and that nothing without the key gets an answer.
 const test = require('node:test');
@@ -7,49 +7,54 @@ const crypto = require('crypto');
 const dgram = require('dgram');
 const path = require('path');
 const u = require('../udp-direct');
-const { createReflector, bindingAnswer, bindingRequest } = require(path.join(__dirname, '..', '..', 'relay', 'reflector'));
+const { createFakeStun, bindingAnswer, isBindingRequest } = require(path.join(__dirname, '..', '..', 'relay', 'lab', 'nat', 'fake-stun'));
 
 const loopback = (h) => h === '127.0.0.1';
 const KEY = Buffer.alloc(32, 7);
 const SESSION = Buffer.from('0102030405060708', 'hex');
 
-test('the reflector answers StarkLLM binding requests with the sender address, never more bytes than it got', async () => {
-  const req = u.stunRequest(Buffer.alloc(12, 9));
-  assert.strictEqual(req.length, 36);
-  assert.ok(bindingRequest(req));
-  const ans = bindingAnswer(Buffer.alloc(12, 9), '203.0.113.7', 40001);
-  assert.ok(ans.length <= req.length, 'no amplification');
-  assert.deepStrictEqual(u.stunParse(ans, Buffer.alloc(12, 9)), { address: '203.0.113.7', port: 40001 });
+test('STUN: a plain binding request; only the XOR-MAPPED-ADDRESS of our own transaction is taken', () => {
+  const tid = Buffer.alloc(12, 9);
+  const req = u.stunRequest(tid);
+  assert.strictEqual(req.toString('hex'), STUN_REQ_HEX, 'the same bytes as UdpTest.kt: 20 bytes, no attribute, no app name');
+  assert.ok(isBindingRequest(req));
+  const ans = Buffer.from(STUN_ANS_HEX, 'hex');
+  assert.deepStrictEqual(u.stunParse(ans, tid), { address: '203.0.113.7', port: 40001 });
   assert.strictEqual(u.stunParse(ans, Buffer.alloc(12, 8)), null, 'another transaction');
-  // a plain 20-byte request (other STUN clients) is too small to be answered
-  const plain = Buffer.alloc(20); plain.writeUInt16BE(1, 0); plain.writeUInt32BE(0x2112a442, 4);
-  assert.strictEqual(bindingRequest(plain), null);
+  // a lying MAPPED-ADDRESS next to it is ignored; an answer with MAPPED-ADDRESS only gives nothing
+  assert.deepStrictEqual(u.stunParse(bindingAnswer(tid, '198.51.7.9', 50000, { decoy: true }), tid), { address: '198.51.7.9', port: 50000 });
+  const mappedOnly = Buffer.from('0101000c2112a4420909090909090909090909090001000800010009 01020304'.replace(/ /g, ''), 'hex');
+  assert.strictEqual(u.stunParse(mappedOnly, tid), null);
+  assert.strictEqual(u.stunParse(req, tid), null, 'a request is no answer');
+});
 
-  const r = createReflector();
-  const port = await r.listen(0, '127.0.0.1');
-  const ep = u.createUdpEndpoint({ role: 'phone', stun: [{ host: '127.0.0.1', port }], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}) });
+test('STUN against a stand-in for the public server: the sender address; an answer from another address is ignored', async () => {
+  const server = createFakeStun();
+  const port = await server.listen(0, '127.0.0.1');
+  const recorded = [];
+  const ep = u.createUdpEndpoint({ role: 'phone', stun: [{ host: '127.0.0.1', port }], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}), record: (w) => recorded.push(w) });
+  const liarSocket = dgram.createSocket('udp4');
+  await new Promise((res) => liarSocket.bind(0, '127.0.0.1', res));
+  const liar = createFakeStun({ answerFrom: liarSocket });
+  const liarPort = await liar.listen(0, '127.0.0.1');
+  const ep2 = u.createUdpEndpoint({ role: 'phone', stun: [{ host: '127.0.0.1', port: liarPort }], peerAllowed: loopback, bindAddress: '127.0.0.1', interfaces: () => ({}) });
   try {
     const own = await ep.ensure();
     assert.deepStrictEqual(await ep.reflexive(), { host: '127.0.0.1', port: own });
     assert.deepStrictEqual(await ep.candidates(), [{ host: '127.0.0.1', port: own }]);
+    assert.deepStrictEqual(recorded[0], { host: '127.0.0.1', port }, 'each request goes through record() (the network list)');
+    // the right transaction, but from another port than the server asked: no address; three tries, then nothing
+    const t0 = Date.now();
+    assert.strictEqual(await ep2.reflexive(), null);
+    assert.strictEqual(liar.requests(), 3);
+    assert.ok(Date.now() - t0 < 3000);
   } finally {
     ep.stop();
-    await r.close();
+    ep2.stop();
+    liarSocket.close();
+    await server.close();
+    await liar.close();
   }
-});
-
-test('the reflector drops floods per address', async () => {
-  let t = 1000;
-  const sent = [];
-  const fake = { on(ev, fn) { if (ev === 'message') this.msg = fn; }, send: (b) => sent.push(b), bind() {}, close: (cb) => cb && cb() };
-  const r = createReflector({ now: () => t, createSocket: () => fake });
-  for (let i = 0; i < 50; i += 1) fake.msg(u.stunRequest(), { address: '198.18.0.1', port: 1, family: 'IPv4' });
-  assert.strictEqual(sent.length, 20);
-  t += 1000;
-  fake.msg(u.stunRequest(), { address: '198.18.0.1', port: 1, family: 'IPv4' });
-  assert.strictEqual(sent.length, 21);
-  fake.msg(Buffer.from('hello there, this is not stun at all!!'), { address: '198.18.0.2', port: 1, family: 'IPv4' });
-  assert.strictEqual(sent.length, 21);
 });
 
 test('packets: the same bytes as on Android (UdpTest.kt)', () => {
@@ -75,7 +80,8 @@ test('candidates: literal public IPv4 addresses only, ports from 1024, at most f
   ]);
   assert.deepStrictEqual(c, [{ host: '8.8.4.4', port: 5000 }, { host: '9.9.9.9', port: 1024 }, { host: '9.9.9.10', port: 2000 }, { host: '9.9.9.11', port: 3000 }]);
   assert.deepStrictEqual(u.hostCandidates(7, { eth0: [{ family: 'IPv4', address: '81.2.3.4', internal: false }, { family: 'IPv4', address: '10.0.0.2', internal: false }] }), [{ host: '81.2.3.4', port: 7 }]);
-  assert.deepStrictEqual(u.parseStun('stun.starkllm.com:3478, 10.0.0.1:99,bad,x:0'), [{ host: 'stun.starkllm.com', port: 3478 }, { host: '10.0.0.1', port: 99 }]);
+  assert.deepStrictEqual(u.parseStun('stun.cloudflare.com:3478, 10.0.0.1:99,bad,x:0'), [{ host: 'stun.cloudflare.com', port: 3478 }, { host: '10.0.0.1', port: 99 }]);
+  assert.deepStrictEqual(u.DEFAULT_STUN, [{ host: 'stun.cloudflare.com', port: 3478 }]);
 });
 
 // two streams joined by a link that loses, duplicates and reorders packets
@@ -129,7 +135,7 @@ test('a stream whose other side is gone ends with an error instead of hanging', 
 });
 
 test('punching on loopback: both sides find each other, the stream carries data; the PC listens to nothing else', async () => {
-  const r = createReflector();
+  const r = createFakeStun();
   const rport = await r.listen(0, '127.0.0.1');
   const stun = [{ host: '127.0.0.1', port: rport }];
   const streams = [];
@@ -277,3 +283,5 @@ test('punching gives up after its time when the other side never answers (a symm
 const PROBE_HEX = '534c5501010203040506070800aaaaaaaaaaaaaaaa58f71dc5874a4625edc15f3fb506907b';
 const SKEY_HEX = 'c03b1ab1bb9f1aa9f62444e7a586db0e0b8afb027eefb83ae9a3bcebcd5679bb';
 const DATA_HEX = '534c55100102030405060708000000000500000003686951d30077f9f2c40d53bb3af08259bb1c';
+const STUN_REQ_HEX = '000100002112a442090909090909090909090909';
+const STUN_ANS_HEX = '0101000c2112a442090909090909090909090909002000080001bd53ea12d545';

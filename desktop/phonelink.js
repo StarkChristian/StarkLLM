@@ -223,6 +223,9 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     return state.relay;
   }
   const relayedSockets = new WeakSet();
+  // the relay's switch for direct connections (relay/relay-direct): when off, no new direct way is offered or accepted;
+  // connections that are up stay up, and the phones use the relay for everything new. Kept until the relay says otherwise.
+  let relayAllowsDirect = true;
   const fromRelay = (socket) => Boolean(socket) && ['127.0.0.1', '::1'].includes(plainAddress(socket.remoteAddress)) && relayedPorts.has(socket.remotePort);
   const isRelayed = (socket) => Boolean(socket) && relayedSockets.has(socket);
   function syncRelay() {
@@ -231,7 +234,13 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       const r = relayIdentity();
       relay = createRelay({ url: relayUrl, id: r.id, key: r.key, localPort: () => port, guard, log,
         onRelayed: (p, on) => { if (on) relayedPorts.add(p); else relayedPorts.delete(p); },
-        onState: (s) => { relayState = s; onChange(); } });
+        onState: (s) => { relayState = s; onChange(); },
+        onDirect: (on) => {
+          if (on === relayAllowsDirect) return;
+          relayAllowsDirect = on;
+          log(`phone direct: ${on ? 'allowed again by the relay' : 'turned off by the relay (new phone connections go through the relay)'}`);
+          onChange();
+        } });
       relay.start();
     } else if (!wanted && relay) {
       relay.stop();
@@ -257,7 +266,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
   function syncDirect() {
     const wanted = directWanted();
     if (wanted && !direct) {
-      direct = createDirect({ guard, log, now,
+      direct = createDirect({ guard, log, now, allowed: () => relayAllowsDirect,
         onSocket: (raw, info) => {
           if (!server) { raw.destroy(); return; }
           if (info.kind === 'udp') { bridgeUdp(raw, info); return; }
@@ -674,21 +683,21 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     if (req.method === 'GET' && url.pathname === '/phone/v1/hello') {
       const api = apiFor(device);
       return send(res, 200, { pc_name: pcName, version, device_id: device.id, signed_in: Boolean(api.token), level, away: Boolean(state.away && device.away),
-        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && state.away && device.away) });
+        via_relay: viaRelay, via: viaDirect ? 'direct' : viaRelay ? 'relay' : 'home', direct: Boolean(direct && relayAllowsDirect && state.away && device.away) });
     }
     // the direct way (phone-direct.js): a key for this phone and the ways this PC offers; asked through a connection the
     // phone already has (the relay, end to end encrypted), so the relay never sees an address or a key
     if (req.method === 'POST' && url.pathname === '/phone/v1/direct/offer') {
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
-      if (!direct) return send(res, 409, { error: 'direct-off' });
+      if (!direct || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       const m = mapping && state.portMap ? { host: mapping.externalHost, port: mapping.externalPort } : null;
       return send(res, 200, { ...direct.issue(device.id), ipv6: direct.hasIpv6(), mapped: m, udp: Boolean(direct.udpAvailable && direct.udpAvailable()) });
     }
     // IPv4 through NAT over UDP: the phone names a session, the key of its offer and its public address and port (from
-    // the reflector); the PC answers its own and both send probes now. Through the relay, inside the pinned TLS.
+    // a public STUN server); the PC answers its own and both send probes now. Through the relay, inside the pinned TLS.
     if (req.method === 'POST' && url.pathname === '/phone/v1/direct/udp') {
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
-      if (!direct || !direct.udpPunch) return send(res, 409, { error: 'direct-off' });
+      if (!direct || !direct.udpPunch || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       let body;
       try {
         body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
@@ -700,7 +709,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
     }
     if (req.method === 'POST' && url.pathname === '/phone/v1/direct/punch') {
       if (!(state.away && device.away)) return send(res, 403, { error: 'away-off' });
-      if (!direct) return send(res, 409, { error: 'direct-off' });
+      if (!direct || !relayAllowsDirect) return send(res, 409, { error: 'direct-off' });
       let body;
       try {
         body = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}');
@@ -843,7 +852,7 @@ function createPhoneLink({ dir, guard, getApi, engineReady = async () => true, r
       devices: state.devices.map((d) => ({ id: d.id, name: d.name, created: d.created, lastSeen: d.lastSeen, level: levelOf(d), user: d.user || '', away: Boolean(d.away) })),
       away: state.away, relay: { available: Boolean(relayUrl && createRelay), state: relayState },
       direct: { available: Boolean(createDirect), enabled: state.direct !== false, active: Boolean(direct), ipv6: Boolean(direct && direct.hasIpv6()),
-        udp: Boolean(direct && direct.udpAvailable && direct.udpAvailable()),
+        udp: Boolean(direct && direct.udpAvailable && direct.udpAvailable()), relayAllows: relayAllowsDirect,
         portMap: { available: Boolean(portMapper), enabled: Boolean(state.portMap), state: mapState } }
     };
   }

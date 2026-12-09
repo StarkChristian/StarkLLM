@@ -3,7 +3,7 @@ name: Checks
 # The checks every change goes through (docs/CHANGES.md). Fast, no language model needed:
 #   frontend  every UI language is complete and consistent, the UI tests pass and the UI builds
 #   accessibility  WCAG 2.1 AA with axe-core, keyboard and zoom
-#   relay     the relay, its reflector and the simulations of phones away from home (relay/)
+#   relay     the relay, its switch for direct connections and the simulations of phones away from home (relay/)
 #   languages the repository holds only English and German text (docs/RULES.md, R2), and the in-app help covers
 #             every feature in every UI language (scripts/check-help.py); the app icons (scripts/check-icons.py)
 # The backend tests run in backend-tests.yml (online and without any network), which starts for every change that
@@ -119,7 +119,7 @@ jobs:
         run: python3 scripts/check-icons.py
 
   relay:
-    # the StarkLLM relay and its reflector (relay/), and the simulations of phones away from home through it: direct
+    # the StarkLLM relay (relay/), its switch for direct connections, and the simulations of phones away from home through it: direct
     # over a router port, over UDP through NAT, and the relay as the fallback (docs/phone-away.md)
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -138,5 +138,5 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Relay, reflector and the simulations
+      - name: Relay, its switch and the simulations
         run: npm test

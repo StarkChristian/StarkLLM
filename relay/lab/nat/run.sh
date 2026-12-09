@@ -1,12 +1,13 @@
 #!/bin/bash
 # The NAT lab for phones away from home (docs/phone-away.md, "Direct over UDP"): a PC and a phone, each in a network of
-# its own behind a NAT router, and the relay with its reflector on a simulated internet (11.11.0.0/24, closed to the
+# its own behind a NAT router, and the relay and a stand-in for the public STUN server on a simulated internet (11.11.0.0/24, closed to the
 # real one: all three networks are Docker "internal" networks).
 #
 #   ./run.sh cone         both routers keep the port (Linux MASQUERADE, like most home routers): direct over UDP expected
 #   ./run.sh symmetric    the phone's router gives every destination a new port (MASQUERADE --random-fully, like many
 #                         carrier NATs): punching fails, the relay must take over at once
-#   ./run.sh both         both, one after the other
+#   ./run.sh off          as cone, but the relay's switch is off (relay-direct off): no direct way, the relay at once
+#   ./run.sh both         cone and symmetric, one after the other (all: and off)
 #
 # Needs Docker and the repository with `npm ci` done in relay/ and desktop/ (it is mounted read-only). One container set
 # at a time, each container limited to --memory 3g --cpus 2. Everything is removed at the end.
@@ -19,8 +20,9 @@ IMG=starkllm-natlab
 LIMITS=(--memory 3g --cpus 2)
 
 if [ "${1:-cone}" = both ]; then "$SELF" cone; exec "$SELF" symmetric; fi
+if [ "${1:-cone}" = all ]; then "$SELF" cone; "$SELF" symmetric; exec "$SELF" off; fi
 SCEN=${1:-cone}
-case "$SCEN" in cone) PHONE_NAT="" ;; symmetric) PHONE_NAT="--random-fully" ;; *) echo "usage: $0 cone|symmetric|both" >&2; exit 2 ;; esac
+case "$SCEN" in cone|off) PHONE_NAT="" ;; symmetric) PHONE_NAT="--random-fully" ;; *) echo "usage: $0 cone|symmetric|off|both|all" >&2; exit 2 ;; esac
 
 OUT=$(mktemp -d)
 cleanup() {
@@ -66,7 +68,10 @@ docker exec $P-pc ip route replace default via 10.31.1.2
 docker exec $P-phone ip route replace default via 10.31.2.2
 
 ME="$(id -u):$(id -g)"
-docker exec -d -u "$ME" $P-relay sh -c 'cd /repo/relay && HOST=0.0.0.0 PORT=8787 STUN_PORT=3478 RELAY_DATA=/tmp/relay node server.js > /out/relay.log 2>&1'
+[ "$SCEN" = off ] && docker exec -u "$ME" $P-relay sh -c 'RELAY_DATA=/tmp/relay sh /repo/relay/relay-direct off'
+docker exec -d -u "$ME" $P-relay sh -c 'cd /repo/relay && HOST=0.0.0.0 PORT=8787 RELAY_DATA=/tmp/relay node server.js > /out/relay.log 2>&1'
+# the public STUN server (stun.cloudflare.com in real life) on the simulated internet
+docker exec -d -u "$ME" $P-relay sh -c 'node /repo/relay/lab/nat/fake-stun.js 3478 0.0.0.0 > /out/stun.log 2>&1'
 sleep 1
 docker exec -d -u "$ME" $P-pc sh -c 'HOME=/tmp node /repo/relay/lab/nat/pc.js > /out/pc.log 2>&1'
 for _ in $(seq 1 60); do [ -f "$OUT/pair.json" ] && break; sleep 0.5; done

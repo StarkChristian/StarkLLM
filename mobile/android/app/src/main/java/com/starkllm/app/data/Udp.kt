@@ -26,7 +26,8 @@ import kotlin.concurrent.withLock
  * Away from home, directly over IPv4 through NAT (docs/phone-away.md, "Direct over UDP"); the same protocol as the PC's
  * desktop/udp-direct.js, and the test vectors in UdpTest.kt are the same bytes as in desktop/test/udp-direct.test.js.
  *
- * The phone learns its public address and port from StarkLLM's reflector (a STUN binding, nothing else), tells the PC
+ * The phone learns its public address and port from a public STUN server (a plain binding request, RFC 8489; by default
+ * Cloudflare's stun.cloudflare.com:3478), tells the PC
  * through the relay (inside the pinned TLS) and both send authenticated probes at the same moment; each probe opens the
  * sender's own router for exactly the other side. When a probe of the PC arrives, a small reliable stream runs over that
  * path and carries the same 68 bytes and the same pinned TLS as the other direct ways ([DirectSocket]).
@@ -48,7 +49,6 @@ object UdpWire {
     const val MSS = 1200
     private val MAGIC = "SLU".toByteArray(Charsets.US_ASCII)
     private const val STUN_COOKIE = 0x2112a442
-    private val SOFTWARE = "StarkLLM 1.0".toByteArray(Charsets.US_ASCII)
 
     fun hmac(key: ByteArray, vararg parts: ByteArray): ByteArray =
         Mac.getInstance("HmacSHA256").apply { init(SecretKeySpec(key, "HmacSHA256")); parts.forEach { update(it) } }.doFinal()
@@ -88,13 +88,14 @@ object UdpWire {
 
     fun u32(b: ByteArray, at: Int): Long = ByteBuffer.wrap(b, at, 4).int.toLong() and 0xffffffffL
 
-    fun stunRequest(tid: ByteArray): ByteArray = ByteBuffer.allocate(36)
-        .putShort(1).putShort(16).putInt(STUN_COOKIE).put(tid, 0, 12)
-        .putShort(0x8022.toShort()).putShort(SOFTWARE.size.toShort()).put(SOFTWARE).array()
+    /** a plain binding request: 20 bytes, no attribute (it names no app) */
+    fun stunRequest(tid: ByteArray): ByteArray = ByteBuffer.allocate(20)
+        .putShort(1).putShort(0).putInt(STUN_COOKIE).put(tid, 0, 12).array()
 
     fun isStun(b: ByteArray, len: Int): Boolean = len >= 20 && (b[0].toInt() and 0xc0) == 0 && ByteBuffer.wrap(b, 4, 4).int == STUN_COOKIE
 
-    /** the IPv4 address and port of a binding success answer to tid, or null */
+    /** the IPv4 address and port of the XOR-MAPPED-ADDRESS in a binding success answer to tid, or null (MAPPED-ADDRESS alone
+     *  is not taken: a middlebox may rewrite it) */
     fun stunParse(b: ByteArray, len: Int, tid: ByteArray): InetSocketAddress? {
         if (!isStun(b, len) || ByteBuffer.wrap(b, 0, 2).short.toInt() != 0x0101) return null
         if (!b.copyOfRange(8, 20).contentEquals(tid)) return null
@@ -106,15 +107,10 @@ object UdpWire {
             val type = ByteBuffer.wrap(b, i, 2).short.toInt() and 0xffff
             val alen = ByteBuffer.wrap(b, i + 2, 2).short.toInt() and 0xffff
             if (i + 4 + alen > total) return null
-            if ((type == 0x0020 || type == 0x0001) && alen == 8 && b[i + 5].toInt() == 1) {
-                var port = ByteBuffer.wrap(b, i + 6, 2).short.toInt() and 0xffff
-                var a = ByteBuffer.wrap(b, i + 8, 4).int
-                if (type == 0x0020) {
-                    port = port xor (STUN_COOKIE ushr 16)
-                    a = a xor STUN_COOKIE
-                }
-                val addr = InetAddress.getByAddress(ByteBuffer.allocate(4).putInt(a).array())
-                if (type == 0x0020 || mapped == null) mapped = InetSocketAddress(addr, port)
+            if (type == 0x0020 && alen == 8 && b[i + 5].toInt() == 1 && mapped == null) {
+                val port = (ByteBuffer.wrap(b, i + 6, 2).short.toInt() and 0xffff) xor (STUN_COOKIE ushr 16)
+                val a = ByteBuffer.wrap(b, i + 8, 4).int xor STUN_COOKIE
+                mapped = InetSocketAddress(InetAddress.getByAddress(ByteBuffer.allocate(4).putInt(a).array()), port)
             }
             i += 4 + alen + ((4 - alen % 4) % 4)
         }
@@ -371,7 +367,7 @@ class UdpStream internal constructor(
 }
 
 /**
- * The phone's end of the UDP way: one socket per direct connection, the reflector, the probes, and the stream on it.
+ * The phone's end of the UDP way: one socket per direct connection, the STUN request, the probes, and the stream on it.
  * [peerAllowed]: where probes may go (public IPv4; tests: loopback).
  */
 class UdpEndpoint(
@@ -381,7 +377,8 @@ class UdpEndpoint(
 ) {
     private val socket = DatagramSocket(InetSocketAddress(bindAddress, 0))
     private val random = SecureRandom()
-    @Volatile private var stunWait: Pair<ByteArray, LinkedBlockingQueue<InetSocketAddress>>? = null
+    private class StunWait(val tid: ByteArray, val server: InetSocketAddress, val answer: LinkedBlockingQueue<InetSocketAddress>)
+    @Volatile private var stunWait: StunWait? = null
     @Volatile private var punch: Punch? = null
     @Volatile private var closed = false
 
@@ -405,7 +402,8 @@ class UdpEndpoint(
             val len = dp.length
             val from = InetSocketAddress(dp.address, dp.port)
             if (UdpWire.isStun(buf, len)) {
-                stunWait?.let { (tid, q) -> UdpWire.stunParse(buf, len, tid)?.let { q.offer(it) } }
+                // only the answer to our transaction, and only from the server it was sent to
+                stunWait?.takeIf { it.server == from }?.let { w -> UdpWire.stunParse(buf, len, w.tid)?.let { w.answer.offer(it) } }
                 continue
             }
             val type = UdpWire.type(buf, len)
@@ -443,12 +441,12 @@ class UdpEndpoint(
 
     private fun nonce() = ByteArray(8).also(random::nextBytes)
 
-    /** this phone's address and port as the reflector sees them, or null */
+    /** this phone's address and port as the STUN server sees them, or null */
     fun reflexive(server: InetSocketAddress, tries: Int = 3, tryMs: Long = 700): InetSocketAddress? {
         repeat(tries) {
             val tid = ByteArray(12).also(random::nextBytes)
             val q = LinkedBlockingQueue<InetSocketAddress>()
-            stunWait = tid to q
+            stunWait = StunWait(tid, server, q)
             send(UdpWire.stunRequest(tid), server)
             q.poll(tryMs, TimeUnit.MILLISECONDS)?.let { stunWait = null; return it }
         }
@@ -483,14 +481,17 @@ class UdpEndpoint(
     }
 
     companion object {
-        /** StarkLLM's reflector (relay/reflector.js on the relay's server) */
-        const val STUN_HOST = "stun.starkllm.com"
-        const val STUN_PORT = 3478
+        /**
+         * The public STUN servers, tried in this order: Cloudflare's (Cloudflare, Inc. already carries the relay's
+         * traffic; it sees the public address and port of the request, nothing else). No second one: when it does not
+         * answer, the relay is used as before. The same list as DEFAULT_STUN in desktop/udp-direct.js.
+         */
+        val STUN_SERVERS = listOf("stun.cloudflare.com" to 3478)
 
-        /** the reflector's IPv4 address (a name StarkLLM owns, looked up by the system's DNS), or null */
-        fun stunServer(): InetSocketAddress? = runCatching {
-            InetAddress.getAllByName(STUN_HOST).firstOrNull { it is Inet4Address }?.let { InetSocketAddress(it, STUN_PORT) }
-        }.getOrNull()
+        /** the first STUN server whose name has an IPv4 address (system DNS), or null */
+        fun stunServer(servers: List<Pair<String, Int>> = STUN_SERVERS): InetSocketAddress? = servers.firstNotNullOfOrNull { (host, port) ->
+            runCatching { InetAddress.getAllByName(host).firstOrNull { it is Inet4Address }?.let { InetSocketAddress(it, port) } }.getOrNull()
+        }
     }
 }
 

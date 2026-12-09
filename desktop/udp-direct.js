@@ -1,5 +1,6 @@
 // Phones away from home, directly over IPv4 through NAT (docs/phone-away.md, "Direct over UDP"): the phone and this PC
-// learn their public address and port from a reflector (STUN binding, RFC 8489, nothing else), swap them inside the
+// learn their public address and port from a public STUN server (a plain binding request, RFC 8489; by default
+// Cloudflare's stun.cloudflare.com:3478), swap them inside the
 // pinned TLS they already share through the relay, and send each other authenticated UDP probes at the same moment
 // ("hole punching"). Each side's probe opens its own router for exactly the other side's address and port. When both
 // sides heard each other, a small reliable stream runs over that UDP path, and on it the same 68 bytes and the same
@@ -35,7 +36,6 @@ const MSS = 1200;                // payload of one DATA packet: 1200 + 37 + 28 b
 const ROLE = { phone: 0, pc: 1 };
 
 const STUN_COOKIE = 0x2112a442;
-const STUN_SOFTWARE = Buffer.from('StarkLLM 1.0', 'ascii');   // 12 bytes: the request is as long as the answer (36)
 const STUN_TRY_MS = 700;
 const STUN_TRIES = 3;
 
@@ -62,21 +62,20 @@ const sessionKey = (key, session) => hmac(key, Buffer.from('SLU1 data', 'ascii')
 
 // ---------- STUN (binding request and answer only) ----------
 
+/** a plain binding request (20 bytes, no attributes): it names no app, so the server learns only an address and port */
 function stunRequest(tid = crypto.randomBytes(12)) {
-  const b = Buffer.alloc(36);
+  const b = Buffer.alloc(20);
   b.writeUInt16BE(0x0001, 0);
-  b.writeUInt16BE(16, 2);
+  b.writeUInt16BE(0, 2);
   b.writeUInt32BE(STUN_COOKIE, 4);
   Buffer.from(tid).copy(b, 8, 0, 12);
-  b.writeUInt16BE(0x8022, 20);            // SOFTWARE
-  b.writeUInt16BE(STUN_SOFTWARE.length, 22);
-  STUN_SOFTWARE.copy(b, 24);
   return b;
 }
 
 const isStun = (b) => b.length >= 20 && (b[0] & 0xc0) === 0 && b.readUInt32BE(4) === STUN_COOKIE;
 
-/** The IPv4 address and port in a binding success answer to the transaction tid, or null */
+/** The IPv4 address and port of the XOR-MAPPED-ADDRESS in a binding success answer to the transaction tid, or null
+ * (MAPPED-ADDRESS alone is not taken: a middlebox may rewrite it) */
 function stunParse(b, tid) {
   if (!isStun(b) || b.readUInt16BE(0) !== 0x0101) return null;
   if (tid && !b.subarray(8, 20).equals(Buffer.from(tid))) return null;
@@ -89,12 +88,10 @@ function stunParse(b, tid) {
     const alen = b.readUInt16BE(i + 2);
     const v = b.subarray(i + 4, i + 4 + alen);
     if (v.length < alen) return null;
-    if ((type === 0x0020 || type === 0x0001) && alen === 8 && v[1] === 0x01) {
-      let port = v.readUInt16BE(2);
-      let a = v.readUInt32BE(4);
-      if (type === 0x0020) { port ^= STUN_COOKIE >>> 16; a = (a ^ STUN_COOKIE) >>> 0; }
-      const address = [a >>> 24, (a >>> 16) & 255, (a >>> 8) & 255, a & 255].join('.');
-      if (type === 0x0020 || !mapped) mapped = { address, port };
+    if (type === 0x0020 && alen === 8 && v[1] === 0x01 && !mapped) {
+      const port = v.readUInt16BE(2) ^ (STUN_COOKIE >>> 16);
+      const a = (v.readUInt32BE(4) ^ STUN_COOKIE) >>> 0;
+      mapped = { address: [a >>> 24, (a >>> 16) & 255, (a >>> 8) & 255, a & 255].join('.'), port };
     }
     i += 4 + alen + ((4 - (alen % 4)) % 4);
   }
@@ -416,7 +413,7 @@ class UdpStream extends Duplex {
   }
 }
 
-// ---------- the endpoint: one UDP socket, the reflector, punching and the streams on it ----------
+// ---------- the endpoint: one UDP socket, the STUN request, punching and the streams on it ----------
 
 /**
  * role: 'pc' or 'phone'. stun: [{ host, port }] (names are looked up once per request; only IPv4). peerAllowed(host):
@@ -431,19 +428,20 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
   let stopped = false;
   const sessions = new Map();     // session (hex) -> { key, skey, session, candidates, peer, stream, info, timer, resolve, reject, until }
   const lingering = new Map();    // session (hex) -> { skey, session, peer, expected, until }
-  const stunWaits = new Map();    // tid (hex) -> resolve
+  const stunWaits = new Map();    // tid (hex) -> { server: { host, port } asked, done(mapped) }
 
   function onMessage(b, rinfo) {
     if (stopped) return;
+    const from = { host: String(rinfo.address).replace(/^::ffff:/, ''), port: rinfo.port };
     if (isStun(b)) {
+      // only the answer to a transaction of ours, and only from the server it was sent to
       const tid = b.subarray(8, 20).toString('hex');
       const w = stunWaits.get(tid);
-      if (w) { const m = stunParse(b, b.subarray(8, 20)); if (m) w(m); }
+      if (w && same(from, w.server)) { const m = stunParse(b, b.subarray(8, 20)); if (m) w.done(m); }
       return;
     }
     const p = peek(b);
     if (!p) return;
-    const from = { host: String(rinfo.address).replace(/^::ffff:/, ''), port: rinfo.port };
     const s = sessions.get(p.session);
     if (!s) {
       const l = lingering.get(p.session);
@@ -513,7 +511,7 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
     return new Promise((resolve) => lookup(host, { family: 4 }, (e, a) => resolve(e ? null : a)));
   }
 
-  /** this side's address and port as the reflector sees them, or null */
+  /** this side's address and port as the STUN server sees them, or null */
   async function reflexive() {
     await ensure();
     for (const server of stun) {
@@ -525,7 +523,7 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
         const tid = req.subarray(8, 20).toString('hex');
         const got = await new Promise((resolve) => {
           const timer = setTimeout(() => { stunWaits.delete(tid); resolve(null); }, STUN_TRY_MS);
-          stunWaits.set(tid, (m) => { clearTimeout(timer); stunWaits.delete(tid); resolve(m); });
+          stunWaits.set(tid, { server: { host, port: server.port }, done: (m) => { clearTimeout(timer); stunWaits.delete(tid); resolve(m); } });
           send(req, { host, port: server.port });
         });
         if (got) return { host: got.address, port: got.port };
@@ -599,7 +597,9 @@ function createUdpEndpoint({ role = 'pc', stun = [], peerAllowed = isPublicV4, o
   };
 }
 
-const DEFAULT_STUN = [{ host: 'stun.starkllm.com', port: 3478 }];
+// Cloudflare's public STUN server (Cloudflare, Inc. already carries the relay's traffic): it sees the public address
+// and port of the request, nothing else. No second server: when it does not answer, the relay is used as before.
+const DEFAULT_STUN = [{ host: 'stun.cloudflare.com', port: 3478 }];
 
 /** "host:port,host:port" (STARKLLM_STUN) -> [{ host, port }] */
 function parseStun(text) {

@@ -122,7 +122,7 @@ function sourceFor(address, interfaces = () => os.networkInterfaces()) {
  */
 function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket, peerAllowed = isGlobalV6, connectImpl = net.connect,
   source = (address) => sourceFor(address), interfaces = () => os.networkInterfaces(), random = crypto.randomBytes,
-  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null }) {
+  setTimer = setTimeout, clearTimer = clearTimeout, stun = null, udpPeerAllowed = undefined, createUdp = null, allowed = () => true }) {
   const keys = new Map();      // key id (hex) -> { key, deviceId, expires }
   const nonces = new Map();    // nonce (hex) -> when it may be forgotten
   const punches = new Map();   // device id -> { times: [], running }
@@ -187,7 +187,8 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
   // The first 68 bytes of a connection, then one byte back; nothing of TLS is read here. A phone that sends more before
   // the answer breaks the protocol and is closed.
   function gate(socket, kind) {
-    if (stopped || guard.isOffline() || pending.size >= MAX_PENDING) {
+    // allowed(): the relay's switch for direct connections (relay/relay-direct); when off, no new one starts
+    if (stopped || guard.isOffline() || !allowed() || pending.size >= MAX_PENDING) {
       socket.destroy();
       return;
     }
@@ -297,10 +298,10 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
 
   // ---- IPv4 through NAT over UDP (udp-direct.js) ----
   // One UDP socket for all phones, opened at the first request. The phone names a session, the key id of its offer and
-  // its candidates (inside the pinned TLS through the relay); this PC learns its own public address from the reflector,
+  // its candidates (inside the pinned TLS through the relay); this PC learns its own public address from the STUN server,
   // answers its candidates and sends probes to the phone's at once. A stream that comes up shows the same 68 bytes as
   // the other ways (gate) and then carries the same TLS.
-  // the reflector: STARKLLM_STUN ("host:port") for tests and labs, else StarkLLM's own (relay/reflector.js)
+  // the STUN servers: the stun option, else STARKLLM_STUN ("host:port,host:port"), else Cloudflare's (udp.DEFAULT_STUN)
   const fromEnv = udp.parseStun(process.env.STARKLLM_STUN);
   const stunList = stun || (fromEnv.length ? fromEnv : udp.DEFAULT_STUN);
   let endpoint = null;
@@ -311,13 +312,13 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     endpoint = make({ role: 'pc', stun: stunList, log, now, interfaces,
       ...(udpPeerAllowed ? { peerAllowed: udpPeerAllowed } : {}),
       record: (server) => {
-        // once per 10 minutes: the reflector sees this PC's public address (as any website would), nothing else
+        // once per 10 minutes in the list: the STUN server sees this PC's public address (as any website would), nothing else
         const t = now();
         if (t - stunLogged < PROBE_LOG_MS) return;
         stunLogged = t;
         try {
           guard.record({ feature: 'phone_direct', host: server.host, port: server.port, scheme: 'udp', method: 'OUT',
-            purpose: 'Phones away from home: asks the StarkLLM reflector how the internet sees this PC (address and port only), for a direct connection over UDP' });
+            purpose: 'Phones away from home: asks a public STUN server (Cloudflare) how the internet sees this PC (address and port only), for a direct connection over UDP' });
         } catch (e) { /* the list is not essential here */ }
       },
       onStream: (stream, info) => {
@@ -405,7 +406,7 @@ function createDirect({ guard, log = () => {}, now = () => Date.now(), onSocket,
     gate,
     punch,
     udpPunch,
-    // the UDP way is offered when a reflector is configured (the phone needs it as much as the PC)
+    // the UDP way is offered when a STUN server is configured (the phone needs one as much as the PC)
     udpAvailable: () => stunList.length > 0,
     listen,
     unlisten,

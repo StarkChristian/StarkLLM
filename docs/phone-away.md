@@ -75,8 +75,9 @@ starts connecting at once. So the relay never sees an address, a port or a key: 
 and **the relay needs no change** for option 15 (`relay/server.js` is the same; nothing to deploy).
 
 IPv6 needs no address translation, so the two sides know their addresses themselves. For IPv4 behind NAT see
-[Direct over UDP](#direct-over-udp-ipv4-through-nat) below: it needs StarkLLM's own reflector, which runs next to the
-relay (the relay itself is reached through the Cloudflare tunnel, which carries TCP only and hides the public port).
+[Direct over UDP](#direct-over-udp-ipv4-through-nat) below: each side learns its public address and port from a public
+STUN server (Cloudflare's), because the relay is reached through the Cloudflare tunnel, which carries TCP only and hides
+the public port.
 
 **The ways, in the phone's order** (`StarkApi.kt`, `routeOrder` in `Direct.kt`): the PC's home addresses, then the
 direct way (when one worked), then the relay. The way that answered last goes first; after a minute away from home the
@@ -93,7 +94,7 @@ home addresses are tried first again (as before).
    the system would use for the phone (a UDP socket is "connected", nothing is sent). No port is opened: the attempt
    from the PC opens the home router's firewall only for that phone address and port.
 3. *UDP through NAT* (IPv4, `desktop/udp-direct.js`, `Udp.kt`): see the next section. Tried after the other two,
-   because it needs the reflector and a round trip through the relay for every new connection.
+   because it needs a STUN request and a round trip through the relay for every new connection.
 
 **Security on the direct way.** Before TLS the phone sends 68 bytes: `SLD1`, the key id, the time in ms, a 16-byte
 random nonce and an HMAC-SHA256 with the key over those 36 bytes. The PC accepts a nonce once (replay), a time within
@@ -133,26 +134,28 @@ Most home networks and many mobile networks give the PC and the phone only a pri
 sides send to each other at the same moment, each router sees the other side's packets as answers ("hole punching").
 
 ```
- PC ──udp──▶ reflector (STUN binding): "you are 81.x.x.x:40001"      phone ──udp──▶ reflector: "you are 93.x.x.x:51234"
+ PC ──udp──▶ stun.cloudflare.com (binding): "you are 81.x.x.x:40001"   phone ──udp──▶ stun.cloudflare.com: "you are 93.x.x.x:51234"
  phone ──(relay, pinned TLS): POST /phone/v1/direct/udp {key_id, session, candidates: [93.x.x.x:51234]}──▶ PC
        ◀──────────────────────────────────── {candidates: [81.x.x.x:40001]} ── PC starts probing at once
  phone ⇄ PC: PROBE / PROBE_ACK (HMAC with the offer's key) until each heard the other, at most 6 s
  phone ⇄ PC: reliable stream over that UDP path ─▶ 68 bytes "SLD1" ─▶ PC answers 0x01 ─▶ the same pinned TLS as at home
 ```
 
-1. **The reflector** (`relay/reflector.js`, in the relay's service, `STUN_PORT`): it answers a STUN binding request
-   (RFC 8489) with the address and port it came from, and nothing else. Only requests of at least 36 bytes are answered
-   (StarkLLM's carry a SOFTWARE attribute), the answer has 32: it never sends more than it got. At most 20 answers per
-   second per address and 2000 in all; it keeps no log and no state. The PC sends one request per UDP ask and repeats
-   it at most twice (3 tries, 0.7 s apart) when no answer comes. It is StarkLLM's own (`stun.starkllm.com:3478`):
-   no third-party STUN server learns that a StarkLLM PC or phone exists. `STARKLLM_STUN` (`host:port`) overrides it on
-   the PC for tests.
+1. **The public address: a STUN request to Cloudflare.** Each side sends a plain STUN binding request (RFC 8489,
+   20 bytes, no attribute, so it names no app) to `stun.cloudflare.com:3478`, Cloudflare's free public STUN server, and
+   takes the XOR-MAPPED-ADDRESS of the answer: only an answer to its own transaction id, only from the address it asked,
+   and never the plain MAPPED-ADDRESS. One request per UDP ask, repeated at most twice (3 tries, 0.7 s apart) when no
+   answer comes. **Cloudflare sees the public IP address and port of the PC and of the phone for that request** (as any
+   server one talks to does), nothing else: no id, no content, nothing that ties the two together. Cloudflare, Inc.
+   already processes the relay's traffic (the tunnel). StarkLLM runs no STUN server of its own. There is no second
+   server: when Cloudflare does not answer, the phone simply stays on the relay. The list is `DEFAULT_STUN` in
+   `desktop/udp-direct.js` and `STUN_SERVERS` in `Udp.kt`; `STARKLLM_STUN` (`host:port,…`) overrides it on the PC for
+   tests and the lab.
 2. **The introduction stays inside the encryption.** The phone gets the offer through the relay as before (pinned TLS;
-   `udp: true` when the PC has a reflector), asks the reflector for its own public address and port, and sends a random
-   session id, the key id of the offer and that address in `POST /phone/v1/direct/udp`, again inside the TLS through
-   the relay. The PC asks the reflector for its own, answers it and starts probing. The relay never sees an address, a
-   port, a session or a key; the reflector sees each side's public address once, as any website would, and nothing that
-   ties the two together.
+   `udp: true` when the PC has a STUN server configured), asks the STUN server for its own public address and port, and
+   sends a random session id (used once), the key id of the offer and that address in `POST /phone/v1/direct/udp`, again
+   inside the TLS through the relay. The PC asks the STUN server for its own, answers it and starts probing. The relay
+   never sees an address, a port, a session or a key.
 3. **Probes** (`SLU` packets, the same bytes in `desktop/udp-direct.js` and `Udp.kt`): every 100 ms in the first second,
    then every 250 ms, to at most 4 candidates, for 6 seconds. A probe carries an HMAC-SHA256 tag with the offer's key (15
    minutes, this phone only). A side binds to the first address it hears a valid probe from: one of the other side's
@@ -179,11 +182,12 @@ sides send to each other at the same moment, each router sees the other side's p
    encryption is the existing pinned TLS, end to end, unchanged.
 
 **Lab** (`relay/lab/nat/run.sh`, Docker, each container `--memory 3g --cpus 2`, one set at a time): a PC and a phone in
-networks of their own behind Linux NAT routers with a home-router firewall, the relay with its reflector on a simulated
-internet (all networks `internal`). `cone`: both routers keep the port: the probes meet, `hello` answers `via: direct`,
+networks of their own behind Linux NAT routers with a home-router firewall, the relay and a stand-in for the public STUN
+server (`relay/lab/nat/fake-stun.js`) on a simulated internet (all networks `internal`). `cone`: both routers keep the port: the probes meet, `hello` answers `via: direct`,
 2 MB from the engine arrive intact over the UDP stream. `symmetric`: the phone's router gives each destination a new
-port (`MASQUERADE --random-fully`): no stream after 6 s, and the relay answers the same request at once. The script
-prints both routers' UDP mappings as proof of the two kinds of NAT.
+port (`MASQUERADE --random-fully`): no stream after 6 s, and the relay answers the same request at once. `off`: as
+`cone`, but with `relay-direct off`: the PC offers no direct way and the phone uses the relay at once. The script prints
+both routers' UDP mappings as proof of the two kinds of NAT.
 
 **What only a real network can test.**
 
@@ -199,25 +203,27 @@ prints both routers' UDP mappings as proof of the two kinds of NAT.
 
 ## Deploying (relay)
 
-Option 15 (router port, IPv6) needs no change of the relay. The UDP way needs the reflector on a host with a public
-IPv4 address and UDP port 3478 reachable from the internet (a Cloudflare tunnel carries TCP only). Which host that is,
-is still open; the steps are the same:
+Nothing new on the relay's server and no new DNS record: the UDP way uses Cloudflare's public STUN server. Updating the
+relay's code (`server.js`) adds only the switch below; a relay without it never sends the switch, and the PCs treat that
+as "allowed".
 
-1. Run `relay/server.js` there with `STUN_PORT=3478` (and `STUN_HOST=` one address if it should not listen on all of
-   them). The log says `StarkLLM reflector on udp 0.0.0.0:3478`. Without `STUN_PORT` the relay runs exactly as before.
-2. Let UDP 3478 reach that host (its firewall, and any forwarding in front of it).
-3. DNS: `stun.starkllm.com`, an A record to that host's public IPv4 address, **not proxied** (Cloudflare's proxy does
-   not pass UDP).
-4. Check from outside: a STUN client against `stun.starkllm.com:3478` must get its own public address (for example
-   `node -e` with `stunRequest`/`stunParse` from `desktop/udp-direct.js`).
+### Turning direct connections off (for everyone, without an app update)
 
-Until the reflector is reachable, apps that offer the UDP way get no answer from it within 2 s, try nothing further,
-and stay on the relay: nothing breaks, the UDP way just does not happen. Rolling back is removing `STUN_PORT`.
+```
+relay/relay-direct off      # or: on, status
+```
+
+`off` creates `direct-off` in the relay's data folder (`RELAY_DATA`, as in the service). The relay checks it every 5
+seconds and tells every connected PC (`{"type":"config","direct":false}`), and every PC that connects later in its
+hello. Such a PC offers no direct way (`/phone/v1/direct/*` answers 409 `direct-off`, `hello` says `direct: false`) and
+accepts no new direct connection; its phones use the relay for everything new. Nobody is disconnected: connections that
+are up keep running until they end on their own (the phone closes an idle UDP stream after 60 s). `on` removes the file,
+and the PCs offer the direct ways again within 5 seconds. The PC keeps the last state it heard while the relay is away.
 
 ## Running the relay
 
 `relay/` is a small Node service (`npm install`, `node server.js`; `PORT`, `HOST`, `RELAY_DATA`,
-`RELAY_PROXIES`, `RELAY_CLIENT_HEADER`; `STUN_PORT`, `STUN_HOST` for the reflector). Callers are counted per address: by default the address Cloudflare names
+`RELAY_PROXIES`, `RELAY_CLIENT_HEADER`; `relay-direct` for the switch above). Callers are counted per address: by default the address Cloudflare names
 (`cf-connecting-ip`), only from a proxy on the same PC. Behind another proxy, `RELAY_PROXIES` lists the addresses or networks (CIDR) it
 connects from and `RELAY_CLIENT_HEADER` names the header it sets (or `none`). It must be reachable
 as `wss://relay.starkllm.com` (the address the desktop app names in the pairing code; `STARKLLM_RELAY_URL` overrides it
@@ -228,8 +234,8 @@ for tests). Two ways, both need the owner:
 - **As a Cloudflare Worker with a Durable Object** (no home server needed): a port of `server.js`; the Cloudflare login on
   the server can only write Pages, not Workers, so this needs the owner's permission or token.
 
-`npm test` in `relay/` runs `e2e.test.js`, `limits.test.js`, `reflector.test.js` and the simulations of the direct
-ways, `direct.test.js` (router port, and UDP with the relay as the fallback); CI runs it in `checks.yml` (job `relay`).
+`npm test` in `relay/` runs `e2e.test.js`, `limits.test.js`, `relay-direct.test.js` (the switch) and the simulations of
+the direct ways, `direct.test.js` (router port, and UDP with the relay as the fallback and the switch); CI runs it in `checks.yml` (job `relay`).
 The UDP stream, the packets and punching are tested in `desktop/test/udp-direct.test.js` and `UdpTest.kt`.
 
 Network log entries: `phone_relay` (the PC's connection to the relay), incoming `phone_link` entries named

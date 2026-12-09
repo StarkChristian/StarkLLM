@@ -1,5 +1,5 @@
 // The phone of the NAT lab (run.sh), following the Android app (StarkApi.kt, Udp.kt): the first answer through the
-// relay; then the offer, its own candidates from the reflector, the session through the relay, probes; on success the
+// relay; then the offer, its own candidates from the STUN server, the session through the relay, probes; on success the
 // 68 bytes and the same pinned TLS over the UDP stream, else the relay at once. Prints one JSON line with the results.
 'use strict';
 const fs = require('fs');
@@ -61,7 +61,21 @@ let stage = { scenario: process.env.LAB_SCENARIO };   // what was reached when s
   const first = await viaRelay({ path: '/phone/v1/hello' });
   out.first = { via: first.json.via, ms: Date.now() - t };
 
-  const offer = (await viaRelay({ method: 'POST', path: '/phone/v1/direct/offer' })).json;
+  const offered = await viaRelay({ method: 'POST', path: '/phone/v1/direct/offer' });
+  if (offered.status !== 200) {
+    // the PC offers no direct way (the relay's switch is off): the app stays on the relay
+    out.offer = `${offered.status} ${offered.json && offered.json.error}`;
+    t = Date.now();
+    const back = await viaRelay({ path: '/phone/v1/hello' });
+    out.result = back.json.via;
+    out.hello_direct = back.json.direct;
+    out.fallback_ms = Date.now() - t;
+    const big = await viaRelay({ path: '/api/v1/dashboard/home' });
+    out.relay_2mb_ok = big.bytes === 2 * 1024 * 1024;
+    console.log(`RESULT ${JSON.stringify(out)}`);
+    process.exit(0);
+  }
+  const offer = offered.json;
   out.offer_udp = offer.udp;
 
 
