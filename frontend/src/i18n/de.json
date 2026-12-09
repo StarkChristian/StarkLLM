@@ -2426,5 +2426,13 @@
   "Context size for {model}": "Kontextgröße für {model}",
   "Automatic": "Automatisch",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "Dieser PC erlaubt für dieses Modell bis zu {max} Tokens. Größer heißt: Die KI liest mehr auf einmal, braucht aber mehr Arbeitsspeicher und antwortet langsamer. Leer: automatisch.",
-  "Context sizes of other models": "Kontextgrößen anderer Modelle"
+  "Context sizes of other models": "Kontextgrößen anderer Modelle",
+  "Pin: the AI keeps this message whole": "Anheften: Die KI behält diese Nachricht vollständig",
+  "Unpin this message": "Diese Nachricht lösen",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "Noch nichts angeheftet. Nutzen Sie die Nadel unter einer Nachricht oder heften Sie hier ein Dokument an.",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "Angeheftete Nachrichten und Dokumente bleiben in dem, was die KI liest – auch in einem langen Chat.",
+  "Pin a document": "Dokument anheften",
+  "Too many pins in this chat. Unpin one first.": "Zu viele angeheftete Einträge in diesem Chat. Lösen Sie zuerst einen.",
+  "Pinned. The AI keeps it from the next question on.": "Angeheftet. Die KI behält es ab der nächsten Frage.",
+  "The pin could not be changed. Please try again in a moment.": "Die Anheftung konnte nicht geändert werden. Bitte versuchen Sie es gleich noch einmal."
 }

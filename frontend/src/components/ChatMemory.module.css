@@ -147,3 +147,55 @@
 .sideMeterText {
   white-space: nowrap;
 }
+
+/* pinned messages and documents (P6) */
+.pins {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.pins h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+}
+
+.pins ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pins li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 0.85rem;
+}
+
+.pins li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pins li button,
+.pins select {
+  flex-shrink: 0;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.pins select {
+  margin-top: 6px;
+  max-width: 100%;
+}

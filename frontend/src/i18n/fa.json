@@ -2426,5 +2426,13 @@
   "Context size for {model}": "اندازهٔ زمینه برای {model}",
   "Automatic": "خودکار",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "این رایانه برای این مدل تا {max} توکن اجازه می‌دهد. بزرگ‌تر یعنی هوش مصنوعی یک‌جا بیشتر می‌خواند، اما حافظهٔ بیشتری لازم دارد و کندتر پاسخ می‌دهد. خالی: خودکار.",
-  "Context sizes of other models": "اندازهٔ زمینهٔ مدل‌های دیگر"
+  "Context sizes of other models": "اندازهٔ زمینهٔ مدل‌های دیگر",
+  "Pin: the AI keeps this message whole": "سنجاق: هوش مصنوعی این پیام را کامل نگه می‌دارد",
+  "Unpin this message": "برداشتن سنجاق این پیام",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "هنوز چیزی سنجاق نشده است. از سنجاق زیر هر پیام استفاده کنید یا اینجا یک سند را سنجاق کنید.",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "پیام‌ها و سندهای سنجاق‌شده، حتی در گفتگوی طولانی، در آنچه هوش مصنوعی می‌خواند باقی می‌مانند.",
+  "Pin a document": "سنجاق کردن سند",
+  "Too many pins in this chat. Unpin one first.": "در این گفتگو موارد سنجاق‌شده زیاد است. اول یکی را بردارید.",
+  "Pinned. The AI keeps it from the next question on.": "سنجاق شد. هوش مصنوعی از پرسش بعدی آن را نگه می‌دارد.",
+  "The pin could not be changed. Please try again in a moment.": "سنجاق تغییر نکرد. لطفاً کمی بعد دوباره امتحان کنید."
 }

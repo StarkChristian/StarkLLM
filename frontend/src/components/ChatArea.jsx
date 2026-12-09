@@ -7,7 +7,7 @@ import {
   Edit2, Download, FileText, AlertTriangle, Sparkles, Code, 
   ThumbsUp, ThumbsDown, Zap, Cloud, FileDown, BrainCircuit, MessageCircleQuestion, Layers
 } from 'lucide-react';
-import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog } from './ChatMemory';
+import { useChatMemory, ChatMemoryMeter, SummaryDivider, SummaryDialog, PinButton } from './ChatMemory';
 import { canSummariseAt, dividerAfter } from '../utils/chatMemory';
 import { STARTER_PROMPTS } from './starterPrompts';
 import RememberThis from './RememberThis';
@@ -229,6 +229,7 @@ const ChatMessageRenderer = React.memo(({
   onRemember,
   onOpenMemory,
   onSummariseUpTo,
+  pinButton,
   chatId,
   isLatest,
   toolResult,
@@ -512,6 +513,7 @@ const ChatMessageRenderer = React.memo(({
                   <Layers size={14} />
                 </button>
               )}
+              {pinButton}
 
               {msg.role === 'assistant' && onRegenerate && (
                 <button 
@@ -628,7 +630,7 @@ export default function ChatArea({
 }) {
   const toast = useToast();
   // the AI's memory of a long chat: meter, divider where the summary ends, the summary dialog (ChatMemory.jsx)
-  const memory = useChatMemory({ chatId, token, isGenerating, toast, onOpenChat });
+  const memory = useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, workspaceId });
   const dividerAt = dividerAfter(messages, memory.ctx);
   // screen readers: one line when an answer starts, the answer once when it is finished (not every streamed token)
   const [announcement, setAnnouncement] = useState('');
@@ -1060,6 +1062,7 @@ export default function ChatArea({
               toolRuns={i === messages.length - 1 ? toolRuns : 0}
               toolResult={toolResultOf(msg, messages[i - 1], TOOL_RESULT_HEADINGS)}
               onSummariseUpTo={canSummariseAt(messages, i, isGenerating) ? memory.summariseUpTo : null}
+              pinButton={msg.id && !isGenerating ? <PinButton memory={memory} id={msg.id} className={styles.actionBtn} /> : null}
             />
             {i === dividerAt && <SummaryDivider memory={memory} />}
             </React.Fragment>

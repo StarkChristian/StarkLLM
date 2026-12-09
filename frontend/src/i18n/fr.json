@@ -2426,5 +2426,13 @@
   "Context size for {model}": "Taille du contexte pour {model}",
   "Automatic": "Automatique",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "Ce PC permet jusqu’à {max} jetons pour ce modèle. Plus grand : l’IA lit davantage en une fois, mais demande plus de mémoire et répond plus lentement. Vide : automatique.",
-  "Context sizes of other models": "Tailles de contexte des autres modèles"
+  "Context sizes of other models": "Tailles de contexte des autres modèles",
+  "Pin: the AI keeps this message whole": "Épingler : l’IA garde ce message en entier",
+  "Unpin this message": "Détacher ce message",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "Rien n’est encore épinglé. Utilisez l’épingle sous un message ou épinglez un document ici.",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "Les messages et documents épinglés restent dans ce que lit l’IA, même dans une longue conversation.",
+  "Pin a document": "Épingler un document",
+  "Too many pins in this chat. Unpin one first.": "Trop d’éléments épinglés dans cette conversation. Détachez-en d’abord un.",
+  "Pinned. The AI keeps it from the next question on.": "Épinglé. L’IA le garde à partir de la prochaine question.",
+  "The pin could not be changed. Please try again in a moment.": "L’épingle n’a pas pu être modifiée. Veuillez réessayer dans un instant."
 }

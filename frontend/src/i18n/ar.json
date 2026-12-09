@@ -2426,5 +2426,13 @@
   "Context size for {model}": "حجم السياق لـ {model}",
   "Automatic": "تلقائي",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "يسمح هذا الحاسوب بما يصل إلى {max} رمز لهذا النموذج. الحجم الأكبر يعني أن الذكاء الاصطناعي يقرأ أكثر دفعة واحدة، لكنه يحتاج ذاكرة أكبر ويجيب أبطأ. فارغ: تلقائي.",
-  "Context sizes of other models": "أحجام السياق للنماذج الأخرى"
+  "Context sizes of other models": "أحجام السياق للنماذج الأخرى",
+  "Pin: the AI keeps this message whole": "تثبيت: يحتفظ الذكاء الاصطناعي بهذه الرسالة كاملة",
+  "Unpin this message": "إلغاء تثبيت هذه الرسالة",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "لا يوجد شيء مثبّت بعد. استخدم الدبوس أسفل الرسالة، أو ثبّت مستندًا هنا.",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "تبقى الرسائل والمستندات المثبّتة ضمن ما يقرؤه الذكاء الاصطناعي، حتى في المحادثة الطويلة.",
+  "Pin a document": "تثبيت مستند",
+  "Too many pins in this chat. Unpin one first.": "هناك عناصر مثبّتة كثيرة في هذه المحادثة. ألغِ تثبيت أحدها أولًا.",
+  "Pinned. The AI keeps it from the next question on.": "تم التثبيت. يحتفظ به الذكاء الاصطناعي بدءًا من السؤال التالي.",
+  "The pin could not be changed. Please try again in a moment.": "تعذّر تغيير التثبيت. يرجى المحاولة مرة أخرى بعد قليل."
 }

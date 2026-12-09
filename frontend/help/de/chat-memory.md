@@ -17,6 +17,10 @@ Wenn das Gedächtnis voll wird, schreibt StarkLLM für die KI eine kurze Zusamme
 - Wählen Sie unter einer Antwort **Alles bis hierher zusammenfassen**, um es selbst zu tun.
 - Im Fenster der Zusammenfassung können Sie sie lesen und korrigieren, rückgängig machen oder mit **Neuen Chat mit dieser Zusammenfassung beginnen** weitermachen.
 
+## Festhalten, was bleiben muss {#pins}
+
+Manches muss die KI wörtlich lesen, etwa eine Vertragsklausel oder eine genaue Adresse. Wählen Sie die Nadel unter einer Nachricht: Sie bleibt dann vollständig in dem, was die KI liest – auch in einem sehr langen Chat. Im Fenster der Zusammenfassung sehen Sie die angehefteten Nachrichten, können sie lösen und ein Dokument des Arbeitsbereichs anheften: Die KI erfährt bei jeder Frage davon, und seine Stellen werden bei der Suche bevorzugt. In einem Chat lassen sich bis zu 10 Nachrichten und 5 Dokumente anheften.
+
 ## Einstellungen für Chats {#settings}
 
 Unter **Einstellungen › KI und Antworten › Chat** legen Sie fest:

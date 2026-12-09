@@ -2426,5 +2426,13 @@
   "Context size for {model}": "{model} 的上下文长度",
   "Automatic": "自动",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "此电脑允许该模型最多使用 {max} 个词元。更大意味着 AI 一次能读取更多内容，但需要更多内存，回答也更慢。留空：自动。",
-  "Context sizes of other models": "其他模型的上下文长度"
+  "Context sizes of other models": "其他模型的上下文长度",
+  "Pin: the AI keeps this message whole": "置顶：AI 会完整保留这条消息",
+  "Unpin this message": "取消置顶这条消息",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "还没有置顶内容。可使用消息下方的图钉，或在这里置顶一个文档。",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "置顶的消息和文档会一直保留在 AI 读取的内容中，长对话也一样。",
+  "Pin a document": "置顶一个文档",
+  "Too many pins in this chat. Unpin one first.": "此对话的置顶项太多。请先取消一个。",
+  "Pinned. The AI keeps it from the next question on.": "已置顶。从下一个问题起，AI 会一直保留它。",
+  "The pin could not be changed. Please try again in a moment.": "无法更改置顶。请稍后再试。"
 }
