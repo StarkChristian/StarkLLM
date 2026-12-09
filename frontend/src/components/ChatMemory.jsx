@@ -7,12 +7,15 @@ import modal from './SummaryModal.module.css';
 import styles from './ChatMemory.module.css';
 import DialogBox from './DialogBox';
 import { t } from '../i18n';
+import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
-import { meterLevel, modelSettings, toLocalHeadings, toModelHeadings } from '../utils/chatMemory';
+import { formatTokens, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
 export const headings = () => [t('How you want answers'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
   t('Documents and files'), t('Open questions')];
+
+const OPEN_EVENT = 'starkllm:chat-memory';
 
 export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat }) {
   const [ctx, setCtx] = useState(null);
@@ -31,6 +34,12 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat }
     } catch { /* the meter waits for the next answer */ }
   }, [token, headers]);
 
+  // the meter beside the model picker opens this dialog (SidebarTokenMeter)
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_EVENT, show);
+    return () => window.removeEventListener(OPEN_EVENT, show);
+  }, []);
   // another chat, or an answer that just ended (a summary may have been made after it)
   useEffect(() => { setCtx(null); reload(); }, [chatId, reload]);
   useEffect(() => {
@@ -91,6 +100,42 @@ export function ChatMemoryMeter({ memory }) {
       aria-label={label}>
       <Gauge size={14} aria-hidden="true" />
       <span className={styles.meterBar} aria-hidden="true"><span style={{ width: `${Math.max(4, Math.min(100, ctx.percent))}%` }} /></span>
+    </button>
+  );
+}
+
+// beside the model picker (Sidebar.jsx): tokens used of the current model's context size, and what fills it
+export function SidebarTokenMeter({ token, chatId, model, writing }) {
+  const [ctx, setCtx] = useState(null);
+  const [limit, setLimit] = useState(null);
+  const auth = { headers: { Authorization: `Bearer ${token}` } };
+  useEffect(() => {
+    if (!token || !model) { setLimit(null); return; }
+    const { provider, base_url: baseUrl } = modelSettings(window.localStorage);
+    const q = new URLSearchParams({ model, provider: provider || 'ollama', ...(baseUrl ? { base_url: baseUrl } : {}) });
+    fetch(`/api/v1/chat/settings/context-size?${q}`, auth).then((r) => (r.ok ? r.json() : null)).then(setLimit).catch(() => setLimit(null));
+  }, [token, model]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!chatId) setCtx(null);
+    if (!token || !chatId || writing) return undefined;
+    let gone = false;
+    const timer = setTimeout(() => fetch(`/api/v1/chat/${chatId}/context`, auth).then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!gone) setCtx(d); }).catch(() => {}), 1500);
+    return () => { gone = true; clearTimeout(timer); };
+  }, [token, chatId, writing]); // eslint-disable-line react-hooks/exhaustive-deps
+  const view = meterView(ctx, limit);
+  if (!view) return null;
+  const names = { history: t('Chat history'), documents: t('Documents'), summary: t('Summary of the chat'), instructions: t('Instructions') };
+  const title = [t('Context size of {model}: {window} tokens', { model, window: count(view.window) }),
+    t('Used at the last answer: {used} tokens ({percent} %)', { used: count(view.used), percent: view.percent }),
+    ...view.parts.map(([k, n]) => `${names[k]}: ${count(n)}`),
+    t('Click to see the summary, summarize the chat or start a new chat with the summary.')].join('\n');
+  return (
+    <button type="button" className={`${styles.sideMeter} ${styles[view.level] || ''}`} title={title}
+      aria-label={t('Conversation memory: {percent} %', { percent: view.percent })}
+      onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT))}>
+      <span className={styles.meterBar} aria-hidden="true"><span style={{ width: `${Math.max(2, view.percent)}%` }} /></span>
+      <span className={styles.sideMeterText}><bdi>{formatTokens(view.used)} / {formatTokens(view.window)}</bdi> · {view.percent} %</span>
     </button>
   );
 }

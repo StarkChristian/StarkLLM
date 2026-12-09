@@ -33,13 +33,32 @@ def test_standing_instructions_are_read_from_the_summary():
 
 
 def test_when_a_summary_is_made():
-    budget = 10000
-    # the first one early (it carries the style), later ones when the uncovered part fills TRIGGER of the budget
-    assert not cc.needs_summary({"budget": budget, "fresh_tokens": 2500})
-    assert cc.needs_summary({"budget": budget, "fresh_tokens": 3500})
-    assert not cc.needs_summary({"budget": budget, "fresh_tokens": 3500, "has_summary": True})
-    assert cc.needs_summary({"budget": budget, "fresh_tokens": 6600, "has_summary": True})
+    r = {"budget": 12000, "window": 16384, "fixed_tokens": 1000}
+    # the first one early (it carries the style), later ones at the fill level of Settings > Chat (75 % by default)
+    assert not cc.needs_summary(dict(r, fresh_tokens=2500))
+    assert cc.needs_summary(dict(r, fresh_tokens=3500))
+    assert not cc.needs_summary(dict(r, fresh_tokens=3500, has_summary=True))
+    assert not cc.needs_summary(dict(r, fresh_tokens=11000, has_summary=True))        # 73 %
+    assert cc.needs_summary(dict(r, fresh_tokens=11400, has_summary=True))            # 76 %
+    assert not cc.needs_summary(dict(r, fresh_tokens=11400, has_summary=True, trigger_percent=90))
+    assert cc.needs_summary(dict(r, fresh_tokens=9000, has_summary=True, trigger_percent=60))
+    # a big document alone does not start a summary of a short history
+    assert not cc.needs_summary(dict(r, fixed_tokens=14000, fresh_tokens=900, has_summary=True))
+    # turned off in Settings > Chat
+    assert not cc.needs_summary(dict(r, fresh_tokens=99999, auto_summary=False))
     assert not cc.needs_summary({"budget": 0, "fresh_tokens": 99999}) and not cc.needs_summary({})
+
+
+def test_chat_settings_are_checked_and_kept_in_range():
+    from app.services import chat_settings as cs
+    assert cs.clean(None) == cs.DEFAULTS
+    out = cs.clean({"auto_summary": "yes", "trigger_percent": 300, "keep_turns": 0, "evil": 1,
+                    "context_sizes": {"qwen3:8b": 999999, "tiny": 100, "": 8192, "gone": 0}})
+    assert out == {"auto_summary": True, "trigger_percent": 95, "keep_turns": 1,
+                   "context_sizes": {"qwen3:8b": cs.CONTEXT_CEILING, "tiny": 2048}}
+    # the window: the user's choice, never above what the engine allows
+    assert cs.window(out, "qwen3:8b", 32768) == 32768 and cs.window(out, "tiny", 32768) == 2048
+    assert cs.window(out, "other", 16384) == 16384
 
 
 def test_the_split_keeps_the_newest_turns_and_starts_with_a_question():

@@ -1,0 +1,27 @@
+---
+title: Longues conversations et mémoire de la conversation
+summary: Voir quelle part de la mémoire de l’IA une conversation occupe, résumer une longue conversation et choisir quand StarkLLM le fait de lui-même.
+keywords: jetons, tokens, contexte, taille du contexte, mémoire de la conversation, longue conversation, résumé, résumer, compresser, oublier, jauge, réglages de la conversation
+---
+
+Un modèle d’IA ne peut lire qu’une quantité limitée de texte à la fois : sa taille de contexte, comptée en jetons (environ trois quarts de mot chacun). Votre question, les instructions, les passages de vos documents et la conversation jusqu’ici doivent y tenir.
+
+## La jauge de mémoire {#meter}
+
+Sous le modèle d’IA, dans la barre latérale, une petite barre montre quelle part de la taille de contexte du modèle actuel la conversation a occupée lors de la dernière réponse, par exemple « 6.2k / 16k · 38 % ». Survolez-la pour voir ce qui la remplit : historique de la conversation, documents, résumé de la conversation et instructions. Cliquez dessus pour ouvrir le résumé de la conversation.
+
+## Le résumé d’une longue conversation {#summary}
+
+Quand la mémoire se remplit, StarkLLM écrit pour l’IA un court résumé de la partie la plus ancienne : ce que vous lui avez demandé de respecter, les informations que vous avez données, les objectifs, les décisions, les documents et les questions ouvertes. Vos messages restent dans la conversation ; seul ce que lit l’IA change. Une ligne dans la conversation montre où le résumé s’arrête.
+
+- Sous une réponse, choisissez **Tout résumer jusqu’ici** pour le faire vous-même.
+- Dans la fenêtre du résumé, vous pouvez le lire et le corriger, l’annuler ou choisir **Commencer une nouvelle conversation avec ce résumé**.
+
+## Réglages des conversations {#settings}
+
+Dans **Paramètres › IA et réponses › Conversation**, vous choisissez :
+
+- si les longues conversations sont résumées automatiquement ;
+- à quel niveau de remplissage de la mémoire (75 % par défaut) ;
+- combien des derniers échanges (une question et sa réponse) restent toujours mot pour mot (3 par défaut) ;
+- la taille du contexte du modèle actuel. StarkLLM ne dépasse jamais ce que ce PC permet pour lui. Plus grand : l’IA lit davantage en une fois, mais demande plus de mémoire et répond plus lentement.

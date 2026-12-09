@@ -16,6 +16,7 @@ class User(Base):
     # core/names.py: what the name is compared by, unique (db/schema.py); empty for an older name that is like another one
     name_key = Column(String, nullable=True)
     hashed_password = Column(String)
+    chat_settings = Column(String, nullable=True)   # Settings > Chat as JSON (services/chat_settings.py)
     own_password = Column(Integer, nullable=True)   # 1: chosen by the person; 0: none yet ("local"); empty: before 2.7.1
     # with 0: the password it says that about (auth.py, password_state). An older version changes the password only.
     own_password_for = Column(String, nullable=True)

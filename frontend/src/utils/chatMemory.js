@@ -48,6 +48,34 @@ export function canSummariseAt(messages, i, generating) {
   return Boolean(!generating && m && m.id && m.role === 'assistant' && i < messages.length - 1);
 }
 
+// the token meter beside the model picker: what the current model can read at once and what fills it
+export function formatTokens(n) {
+  const v = Math.max(0, Math.round(Number(n) || 0));
+  return v < 1000 ? String(v) : `${(v / 1000).toFixed(v < 10000 ? 1 : 0)}k`;
+}
+
+// ctx: GET /chat/{id}/context (null for a new chat); limit: GET /chat/settings/context-size of the current model
+export function meterView(ctx, limit) {
+  const chosen = limit && (limit.chosen ? Math.min(limit.chosen, limit.max) : limit.max);
+  const window = chosen || (ctx && ctx.window) || 0;
+  if (!window) return null;
+  const used = (ctx && ctx.used_tokens) || 0;
+  const percent = Math.min(100, Math.round((100 * used) / window));
+  const parts = (ctx && ctx.parts) || {};
+  return { used, window, percent, level: meterLevel({ percent }),
+    parts: ['history', 'documents', 'summary', 'instructions'].map((k) => [k, parts[k] || 0]) };
+}
+
+// the context sizes per model with one changed (an empty size: automatic again)
+export function withContextSize(sizes, model, size) {
+  const out = { ...(sizes || {}) };
+  if (!model) return out;
+  const n = Number(size);
+  if (size === null || size === undefined || size === '' || !Number.isFinite(n) || n <= 0) delete out[model];
+  else out[model] = Math.round(n);
+  return out;
+}
+
 // the settings of the model the chat uses (the same as a question sends)
 export function modelSettings(storage) {
   const get = (k) => { try { return storage.getItem(k) || undefined; } catch { return undefined; } };

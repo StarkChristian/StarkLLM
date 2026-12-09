@@ -92,6 +92,8 @@ def env(monkeypatch):
     db = SessionLocal()
     try:
         u = models.User(username=name, hashed_password=get_password_hash("x" * 12))
+        if os.environ.get("LONG_CHAT_TRIGGER"):   # measuring other fill levels of Settings > Chat
+            u.chat_settings = json.dumps({"trigger_percent": int(os.environ["LONG_CHAT_TRIGGER"])})
         db.add(u)
         db.commit()
         ws = models.Workspace(name="Long chat", user_id=u.id)
@@ -150,6 +152,9 @@ def run_chat(env) -> list:
         chat_id = chat_id or int(r.headers["X-Chat-ID"])
         m = measure(state["prompts"][turn])
         m["turn"] = turn
+        # messages left out of the prompt that no summary covers yet: what a chat really loses
+        ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+        m["lost_uncovered"] = max(0, (ctx.get("left_out") or 0) - (ctx.get("summarised_messages") or 0))
         rows.append(m)
     return rows, state, chat_id
 
@@ -166,6 +171,7 @@ def report(rows, state) -> dict:
                                                     if r["turn"] > 4 and not all(r["facts"][t] for t in (2, 3, 4))), None),
         "style_tokens_from_end": {t: at[t]["style_tokens_from_end"] for t in (2, 10, 15, 20, 25, 30, 36, 40)},
         "summary_calls": state["summaries"],
+        "most_messages_lost_without_summary": max(r["lost_uncovered"] for r in rows),
     }
     print("\nLONG CHAT REPORT " + json.dumps(out, indent=1))
     if os.environ.get("LONG_CHAT_REPORT"):
@@ -184,6 +190,7 @@ def test_a_long_chat_keeps_early_facts_and_the_style_instruction(env):
     # every planted fact is still read at the end of the chat, when the user asks for it
     assert out["recall_turns_37_40"] == 4, out
     assert out["facts_in_prompt_at_36"] == 4, out
+    assert out["most_messages_lost_without_summary"] == 0, out
     # the style instruction of turn 1 is close to the end of the prompt in every later turn (it does not fade)
     assert all(v is not None and v < 600 for t, v in out["style_tokens_from_end"].items() if t >= 15), out
 
@@ -281,3 +288,69 @@ def test_a_summary_of_cut_away_messages_is_not_used(env):
     r = client.post("/api/v1/chat/truncate", headers=headers, json={"chat_id": chat_id, "keep_count": 2})
     assert r.status_code == 200, r.text
     assert client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()["summary"] == ""
+
+
+# ------------------------------------------------------------------------------------------------ Settings > Chat
+
+def test_chat_settings_are_read_saved_and_used(env, monkeypatch):
+    from app.services import context_budget
+    client, headers, ws_id, state = env
+    s = client.get("/api/v1/chat/settings", headers=headers).json()
+    assert s["auto_summary"] is True and s["trigger_percent"] == 75 and s["keep_turns"] == 3 and s["context_sizes"] == {}
+    r = client.put("/api/v1/chat/settings", headers=headers,
+                   json={"auto_summary": True, "trigger_percent": 85, "keep_turns": 5, "context_sizes": {"m": 8192}})
+    assert r.status_code == 200 and r.json()["keep_turns"] == 5
+    # the size of a model: what the engine allows, and what the user chose
+    size = client.get("/api/v1/chat/settings/context-size", headers=headers, params={"model": "m"}).json()
+    assert size["max"] == WINDOW and size["chosen"] == 8192 and size["min"] == context_budget.MIN_CONTEXT
+    # the chosen size is the window of the next question (and reaches the model as num_ctx)
+    seen = {}
+    from app.api import chat as chat_module
+    real = chat_module.llm_service.generate_chat
+
+    def spy(model_name, messages, stream=False, options=None, *a, **k):
+        if "running summary" not in str((messages or [{}])[0].get("content") or "").lower():
+            seen["num_ctx"] = (options or {}).get("num_ctx")
+        return real(model_name, messages, stream, options, *a, **k)
+    monkeypatch.setattr(chat_module.llm_service, "generate_chat", spy)
+    chat_id = _short_chat(env, 2)
+    assert seen["num_ctx"] == 8192
+    ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+    assert ctx["window"] == 8192 and ctx["trigger_percent"] == 85
+    assert set(ctx["parts"]) == {"history", "documents", "summary", "instructions"} and ctx["parts"]["instructions"] > 0
+    # never above what the engine allows
+    client.put("/api/v1/chat/settings", headers=headers, json={"context_sizes": {"m": 262144}})
+    _short_chat(env, 1)
+    assert seen["num_ctx"] == WINDOW
+
+
+def test_automatic_summaries_can_be_turned_off(env):
+    client, headers, ws_id, state = env
+    assert client.put("/api/v1/chat/settings", headers=headers, json={"auto_summary": False}).status_code == 200
+    chat_id = _short_chat(env, 14)
+    assert state["summaries"] == 0
+    assert client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()["summary"] == ""
+    # by hand it still works
+    msgs = _messages_of(client, headers, chat_id)
+    r = client.post(f"/api/v1/chat/{chat_id}/summary", headers=headers, json={"upto_message_id": msgs[5]["id"], "model": "m"})
+    assert r.status_code == 200 and r.json()["summary"]
+
+
+def test_more_kept_turns_stay_out_of_the_summary(env):
+    from app.db import models
+    from app.db.session import SessionLocal
+    client, headers, ws_id, state = env
+    client.put("/api/v1/chat/settings", headers=headers, json={"keep_turns": 6})
+    chat_id = _short_chat(env, 12)
+    ctx = client.get(f"/api/v1/chat/{chat_id}/context", headers=headers).json()
+    db = SessionLocal()
+    try:
+        total = db.query(models.Message).filter(models.Message.chat_id == chat_id).count()
+    finally:
+        db.close()
+    assert ctx["summary"] and total - ctx["summarised_messages"] >= 12
+
+
+def _messages_of(client, headers, chat_id) -> list:
+    msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
+    return msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs

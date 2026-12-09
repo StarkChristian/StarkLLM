@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction
+from app.services import chat_compaction, chat_settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -35,6 +35,30 @@ class SummaryRequest(BaseModel):
 
 class NewChatRequest(BaseModel):
     title: Optional[str] = Field(None, max_length=200)
+
+
+# ------------------------------------------------------------------------------------------------ Settings > Chat
+
+@router.get("/settings")
+def get_settings(current_user: models.User = Depends(get_current_user)):
+    """Automatic summary, its fill level, the turns kept word for word and the context size per model."""
+    return dict(chat_settings.read(current_user), limits={"trigger_percent": chat_settings.TRIGGER_RANGE,
+                                                          "keep_turns": chat_settings.KEEP_RANGE})
+
+
+@router.put("/settings")
+def put_settings(body: dict, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    user = db.get(models.User, current_user.id)
+    return chat_settings.save(db, user, body)
+
+
+@router.get("/settings/context-size")
+def context_size(model: str, provider: str = "ollama", base_url: Optional[str] = None,
+                 current_user: models.User = Depends(get_current_user)):
+    """What the engine allows for this model on this PC, and the size the user chose for it (null: the engine decides)."""
+    out = chat_settings.engine_limit(model[:200], provider, base_url)
+    out["chosen"] = chat_settings.context_size(chat_settings.read(current_user), model)
+    return out
 
 
 @router.get("/{chat_id:int}/context")

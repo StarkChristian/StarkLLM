@@ -10,7 +10,7 @@
 //  about        the version and licences
 export const SETTINGS_GROUPS = [
   { id: 'general', items: ['ui', 'language', 'shortcuts', 'account'] },
-  { id: 'ai', items: ['instructions', 'workspace-prompt', 'model'] },
+  { id: 'ai', items: ['instructions', 'workspace-prompt', 'model', 'chat'] },
   { id: 'documents', items: ['rag', 'kb', 'ocr', 'watch', 'mail', 'letters'] },
   { id: 'safety', items: ['privacy', 'protection', 'system'] },
   { id: 'connections', items: ['connections', 'phone', 'mcp', 'dev-api'] },

@@ -4,9 +4,9 @@ Step 1 (context_budget.py) makes the prompt fit the window by shortening and, at
 In a long chat that loses what the user said early: measured on 9 Dec, facts from turns 2-4 and the style asked for
 in turn 1 were gone by turn 27-36. This module keeps them:
 
-- after an answer, when the history that no summary covers yet fills more than TRIGGER of the history budget (the
-  first time already at FIRST_AT_TOKENS), a background job folds the older turns (all but the newest KEEP_RECENT
-  messages) into the chat's running summary, together with the summary so far ("incremental" compaction). The model
+- after an answer, when the conversation memory is filled to the level set in Settings > Chat (TRIGGER_PERCENT of the
+  window by default; the first time already at FIRST_AT_TOKENS of history), a background job folds the older turns
+  (all but the newest turns the user keeps word for word, three by default) into the chat's running summary, together with the summary so far ("incremental" compaction). The model
   writes it in fixed sections, copying names, numbers, dates and the user's standing instructions word for word;
 - the prompt then carries the summary (as data, in the system part, never cut). The messages themselves stay in the
   prompt as long as they fit (context_budget leaves out the oldest first), so a summary hides nothing that has room;
@@ -29,9 +29,9 @@ from app.services import context_budget, untrusted
 
 logger = logging.getLogger(__name__)
 
-TRIGGER = 0.65            # share of the history budget the unsummarised history may fill before a summary is made
+TRIGGER_PERCENT = 75      # fill level of the window that starts a summary (default of Settings > Chat, measured)
+MIN_FOLD_TOKENS = 1500    # less new history than this is not worth a model call
 FIRST_AT_TOKENS = 3000    # the first summary comes early (about turn 6): it carries the user's standing instructions
-KEEP_RECENT = 6           # the newest messages are never summarised automatically (three question/answer pairs)
 SUMMARY_TOKENS = 1200     # the length a summary may have
 SUMMARY_MAX_CHARS = 6000
 CHUNK_TOKENS = 6000       # messages read per summary call (several calls when more is to be folded)
@@ -136,7 +136,8 @@ def for_prompt(db, chat, history: list) -> tuple:
     (fit() decides by it). Without a summary: (history, [], []). Never raises."""
     chat._fresh_messages, chat._has_summary = len(history), False
     try:
-        from app.services import summaries
+        from app.services import chat_settings, summaries
+        chat._chat_settings = chat_settings.for_user(db, chat.user_id)   # Settings > Chat
         summaries.note_chat()   # a summary being written for this chat gives way to the question (_ask_model)
         if not _summary_valid(db, chat):
             return history, [], []
@@ -157,11 +158,18 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
     summary of the older turns is made after the answer when the history is getting full."""
-    numbers = {}
+    from app.services import chat_settings
+    numbers, prefs = {}, getattr(chat, "_chat_settings", None) or chat_settings.clean({})
     try:
-        window = options.get("num_ctx") or context_budget.window_for(model, req.provider or "ollama", req.base_url)
+        window = options.get("num_ctx")
+        if not window:
+            window = context_budget.window_for(model, req.provider or "ollama", req.base_url)
+            if chat_settings.context_size(prefs, model):   # the size the user chose for this model (Settings > Chat)
+                window = options["num_ctx"] = chat_settings.window(prefs, model, window)
         out = context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"), numbers,
-                                               getattr(chat, "_fresh_messages", None))
+                                               getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"])
+        numbers.update(_parts(messages), trigger_percent=prefs["trigger_percent"],
+                       auto_summary=prefs["auto_summary"])
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
         return messages
@@ -173,6 +181,22 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
         else:
             note_report(chat.id, numbers)
     return out
+
+
+def _parts(messages: list) -> dict:
+    """What fills the fixed part of the prompt, for the meter: documents (the passages found, inside the system prompt),
+    the running summary and the instructions (the rest: system prompt, notes, reminder)."""
+    head, _, tail = context_budget.split_prompt(messages)
+    docs = summary = 0
+    for i, m in enumerate(head):
+        text = str(m.get("content") or "")
+        if text.startswith(PROMPT_HEAD):
+            summary += context_budget.estimate_tokens(text)
+        elif i == 0:
+            docs += sum(context_budget.estimate_tokens(part.split(f"<<<{untrusted.END_DATA}>>>", 1)[0])
+                        for part in text.split(f"<<<{untrusted.BEGIN_DATA}>>>")[1:])
+    fixed = context_budget.estimate_messages(head) + context_budget.estimate_messages(tail)
+    return {"documents_tokens": docs, "summary_tokens": summary, "instruction_tokens": max(0, fixed - docs - summary)}
 
 
 _last_report: dict = {}       # chat id -> the context numbers of its last answer (for the meter)
@@ -193,15 +217,21 @@ def last_report(chat_id: int) -> dict:
 
 
 def needs_summary(report: dict) -> bool:
-    """True when the history no summary covers yet fills more than TRIGGER of the history budget (before shortening);
-    the first summary already at FIRST_AT_TOKENS."""
+    """True when the conversation memory (the fixed part and the history no summary covers yet, before shortening) is
+    filled to the user's trigger_percent of the window (Settings > Chat), or when the history alone would no longer
+    fit; the first summary already at FIRST_AT_TOKENS (it carries the user's standing instructions). Never with
+    automatic summaries turned off, nor for less than MIN_FOLD_TOKENS of new history."""
     report = report or {}
-    budget = report.get("budget") or 0
-    if budget <= 0:
+    budget, window = report.get("budget") or 0, report.get("window") or 0
+    if budget <= 0 or window <= 0 or report.get("auto_summary") is False:
         return False
     fresh = report.get("fresh_tokens", report.get("history_tokens")) or 0
-    limit = TRIGGER * budget if report.get("has_summary") else min(TRIGGER * budget, FIRST_AT_TOKENS)
-    return fresh > limit
+    if fresh < MIN_FOLD_TOKENS:
+        return False
+    if not report.get("has_summary") and fresh > FIRST_AT_TOKENS:
+        return True
+    percent = report.get("trigger_percent") or TRIGGER_PERCENT
+    return (report.get("fixed_tokens") or 0) + fresh >= percent / 100 * window or fresh > budget
 
 
 def schedule(background_tasks, chat_id: int, report: dict, model: str, provider: str = "ollama",
@@ -280,7 +310,7 @@ def _ask_model(model, provider, base_url, api_key, old_summary: str, lines: list
 
 def compact(chat_id: int, model: str, provider: str = "ollama", base_url: str = None, api_key: str = None,
             upto_message_id: int = None, manual: bool = False, window: int = None) -> dict:
-    """Fold the older messages of a chat into its summary. Automatic: all but the newest KEEP_RECENT; manual: up to and
+    """Fold the older messages of a chat into its summary. Automatic: all but the newest kept turns; manual: up to and
     including upto_message_id. Returns {"ok", "reason", "summary", "upto"}; never raises."""
     with _lock:
         if chat_id in _running:
@@ -305,7 +335,9 @@ def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manua
         chat = db.get(models.Chat, chat_id)
         if not chat:
             return {"ok": False, "reason": "no chat"}
-        if not manual and chat.summary_auto == 0:
+        from app.services import chat_settings
+        prefs = chat_settings.for_user(db, chat.user_id)
+        if not manual and (chat.summary_auto == 0 or not prefs["auto_summary"]):
             return {"ok": False, "reason": "off"}
         before = chat.summary_upto
         valid = _summary_valid(db, chat)
@@ -316,7 +348,7 @@ def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manua
         if manual and upto_message_id:
             fold = [r for r in rows if r.id <= upto_message_id]
         else:
-            fold = rows[:_split_point(rows, KEEP_RECENT)]
+            fold = rows[:_split_point(rows, max(2, 2 * prefs["keep_turns"]))]
         if not fold:
             return {"ok": False, "reason": "nothing to summarise"}
         limit = min(CHUNK_TOKENS, max(1500, int((window or context_budget.DEFAULT_CONTEXT) * 0.4)))
@@ -367,6 +399,9 @@ def state(db, chat) -> dict:
         "used_tokens": used or None,
         "percent": min(100, round(100 * used / window)) if window else None,
         "left_out": rep.get("dropped") or 0,
+        "parts": {"history": rep.get("tokens") or 0, "documents": rep.get("documents_tokens") or 0,
+                  "summary": rep.get("summary_tokens") or 0, "instructions": rep.get("instruction_tokens") or 0},
+        "trigger_percent": rep.get("trigger_percent"),
     }
 
 

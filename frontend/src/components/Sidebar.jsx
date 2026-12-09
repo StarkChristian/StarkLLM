@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { SidebarTokenMeter } from './ChatMemory';
 import BrandMark from './BrandMark';
 import styles from './Sidebar.module.css';
 import {
@@ -717,11 +718,7 @@ export default function Sidebar({
 
       {/* ── Active Model & Model Hub ── */}
       <div className={styles.modelSection}>
-        <button 
-          className={styles.modelHubBtn}
-          onClick={onOpenModelHub}
-          title={t('Open StarkLLM Model Hub')}
-        >
+        <button className={styles.modelHubBtn} onClick={onOpenModelHub} title={t('Open StarkLLM Model Hub')}>
           <Cpu size={18} className={styles.modelIcon} />
           <div className={styles.modelDetails}>
             <span className={styles.modelLabel}>{t('AI Model')}</span>
@@ -729,6 +726,7 @@ export default function Sidebar({
           </div>
           <Sparkles size={14} className={styles.modelSparkle} />
         </button>
+        <SidebarTokenMeter token={token} chatId={activeChatId} model={currentModel} writing={(writingChatIds || []).includes(activeChatId)} />
       </div>
 
       {/* ── AI Studio Quick Launch ── */}

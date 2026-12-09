@@ -3,6 +3,7 @@ import { User, Shield, Cpu, Database, Palette, Save, CheckCircle, ChevronRight, 
 import styles from './Settings.module.css';
 import BackupRestoreSettings from './BackupRestoreSettings';
 import OcrSettings from './OcrSettings';
+import ChatSettings from './ChatSettings';
 import WatchedFolders from './WatchedFolders';
 import RerankerSettings from './RerankerSettings';
 import LetterProfileSettings from './LetterProfileSettings';
@@ -46,7 +47,7 @@ const SECTIONS = [
   { id: 'account',  label: t('Account') },
   { id: 'instructions', label: t('Custom Instructions') },
   { id: 'workspace-prompt', label: t('Instructions for this workspace') },
-  { id: 'model',    label: t('Model Settings') },
+  { id: 'model',    label: t('Model Settings') }, { id: 'chat', label: t('Chat') },
   { id: 'rag',      label: t('Document search') },
   { id: 'kb',       label: t('Knowledge Base') },
   { id: 'watch',    label: t('Letters from a folder') },
@@ -1359,9 +1360,8 @@ print(response.choices[0].message.content)`;
             </div>
           )}
 
-          {/* ───── Reading photos and scans (OCR languages) ───── */}
-          {shown === 'ocr' && <OcrSettings token={token} />}
-
+          {shown === 'ocr' && <OcrSettings token={token} />}{/* reading photos and scans */}
+          {shown === 'chat' && <ChatSettings token={token} currentModel={currentModel} />}
           {/* ───── Watched folders for letters ───── */}
           {shown === 'watch' && <WatchedFolders token={token} />}
           {/* ───── Your details for reply letters ───── */}
