@@ -36,6 +36,8 @@ Das Hilfe-Center erklärt jeden Teil von StarkLLM. Sie können es auf drei Wegen
 
 Das Hilfe-Center ist Teil der App und funktioniert ohne Internetverbindung. Mit seinem Suchfeld finden Sie einen Artikel: Tippen Sie ein paar Wörter ein, zum Beispiel „Frist“ oder „Sicherung“.
 
+Sie können auch [Lucy fragen](help:support#ask-lucy) („Wie mache ich …?“) oder [dem Support eine Frage senden](help:support#support).
+
 ## Lucy, der Hilfsroboter {#lucy}
 
 Lucy ist der kleine blaue Roboter von StarkLLM. Wenn der Rundgang zum ersten Mal endet, begrüßt sie Sie einmal in der **Übersicht** mit einem kurzen Tipp: Fragen wie „Wie mache ich …?“ beantwortet die Hilfe, über die Schaltfläche **?** oder `F1`. Mit **Verstanden** schließen Sie ihre Nachricht; sie erscheint nicht wieder. Danach erscheint Lucy nur noch auf leeren Seiten, zum Beispiel wenn Sie noch keine Dokumente haben, mit einem kurzen Tipp, was Sie dort tun können.

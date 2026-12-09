@@ -58,6 +58,7 @@ FEATURES: Dict[str, str] = {
     "ocr_language_pack": "Download of one OCR language file the user asked for in Settings",
     "reranker_model_download": "One-time download of the search reranker model the user asked for in Settings",
     "mail_import": "Check of the e-mail account the user added for letters (attachments only, read-only)",
+    "support_request": "Question or suggestion the user sent to StarkLLM support from the help",
     "unattributed": "A connection that did not go through StarkLLM's network layer",
 }
 
@@ -202,8 +203,7 @@ def set_level(value: str, set_by: Optional[int] = None) -> str:
 def reset_for_tests() -> None:
     global _state, _local_counts
     with _lock:
-        _state = None
-        _local_counts = {}
+        _state, _local_counts = None, {}
         _names.clear()
         _this_pc_cache.update(ips=set(), at=0.0)
         _models.update(at=0.0, base="", hosts={})

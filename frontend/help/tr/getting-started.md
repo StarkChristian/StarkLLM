@@ -36,6 +36,8 @@ Yardım merkezi StarkLLM'in her bölümünü açıklar. Onu açmanın üç yolu 
 
 Yardım merkezi uygulamanın bir parçasıdır ve internet bağlantısı olmadan çalışır. Bir makale bulmak için arama kutusunu kullanın: birkaç sözcük yazın, örneğin "son tarih" veya "yedek".
 
+Ayrıca [Lucy'ye "Nasıl yaparım…?" diye sorabilir](help:support#ask-lucy) veya [desteğe soru gönderebilirsiniz](help:support#support).
+
 ## Yardımcı robot Lucy {#lucy}
 
 Lucy, StarkLLM'in küçük mavi robotudur. Rehberli tur ilk kez bittiğinde sizi **Gösterge Paneli**'nde bir kez kısa bir ipucuyla karşılar: "Nasıl yaparım…?" gibi soruların yanıtı yardımdadır; **?** düğmesiyle ya da `F1` ile açılır. Mesajını kapatmak için **Anladım** düğmesine basın; bir daha görünmez. Bundan sonra yalnızca boş sayfalarda, örneğin henüz hiç belgeniz yokken, orada ne yapabileceğinize dair kısa bir ipucuyla görünür.

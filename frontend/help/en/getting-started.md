@@ -36,6 +36,8 @@ The Help centre explains every part of StarkLLM. There are three ways to open it
 
 The Help centre is part of the app and works without an internet connection. Use its search box to find an article: type a few words, for example "deadline" or "backup".
 
+You can also [ask Lucy](help:support#ask-lucy) a "How do I…?" question, or [send a question to support](help:support#support).
+
 ## Lucy, the helper robot {#lucy}
 
 Lucy is the small blue robot of StarkLLM. When the guided tour ends for the first time, she greets you once on the **Dashboard** with a short tip: questions like "How do I…?" are answered in the help, with the **?** button or `F1`. Press **Got it** to close her message; it does not come back. After that she only appears on empty pages, for example when you have no documents yet, with a short tip about what to do there.
