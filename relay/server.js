@@ -114,8 +114,15 @@ function addressOf(req, settings = proxySettings()) {
   return full.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
 }
 
-function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, now = () => Date.now(), heartbeatMs = 30000, sweepMs = 10 * 60 * 1000, proxy = proxySettings() } = {}) {
+function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, now = () => Date.now(), heartbeatMs = 30000, sweepMs = 10 * 60 * 1000, proxy = proxySettings(),
+  directCheckMs = 5000 } = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
+  // the switch for direct connections (relay-direct off|on): the file direct-off in the data folder. PCs hear it in their
+  // hello and, when it changes, in a config message; a PC that is told "off" offers no direct way, and its phones use
+  // the relay. Nobody is disconnected.
+  const directOffPath = path.join(dataDir, 'direct-off');
+  const directAllowed = () => !fs.existsSync(directOffPath);
+  let directNow = directAllowed();
   const keysPath = path.join(dataDir, 'pcs.json');
   let keys = {};
   if (fs.existsSync(keysPath)) {
@@ -255,7 +262,15 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
     try { forgetUnconfirmed(); } catch (e) { log(`sweep failed: ${e.message}`); }
   }, sweepMs);
   sweep.unref();
-  server.on('close', () => { clearInterval(beat); clearInterval(sweep); });
+  const directWatch = setInterval(() => {
+    const on = directAllowed();
+    if (on === directNow) return;
+    directNow = on;
+    log(`direct connections ${on ? 'allowed' : 'turned off'} (relay-direct)`);
+    for (const p of pcs.values()) { if (p.control) { try { p.control.send(JSON.stringify({ type: 'config', direct: on })); } catch (e) { /* closed */ } } }
+  }, directCheckMs);
+  directWatch.unref();
+  server.on('close', () => { clearInterval(beat); clearInterval(sweep); clearInterval(directWatch); });
 
   function handleUpgrade(req, socket, head) {
     let url;
@@ -333,7 +348,8 @@ function createRelay({ dataDir = path.join(__dirname, 'data'), log = () => {}, n
       p.control = ws;
       ws.on('close', () => { if (p.control === ws) p.control = null; dropIfUnused(id); });
       ws.on('message', () => {}); // keep-alive pings of the PC
-      ws.send(JSON.stringify({ type: 'hello' }));
+      directNow = directAllowed();
+      ws.send(JSON.stringify({ type: 'hello', direct: directNow }));
       log(`pc online (${id.slice(0, 6)}…)`);
       return undefined;
     }

@@ -1,0 +1,17 @@
+#!/bin/sh
+# relay-direct off|on|status: the switch for direct connections of phones away from home, for every PC at once and
+# without an app update (docs/phone-away.md, "Turning direct connections off"). "off" creates the file direct-off in the
+# relay's data folder; the running relay tells every PC within 5 seconds, and PCs that connect later in their hello.
+# Those PCs offer no direct way any more and their phones use the relay; nobody is disconnected. "on" removes the file.
+# The data folder: RELAY_DATA as in the relay's service, else ~/starkllm-relay/data, else data/ next to this script.
+set -eu
+if [ -n "${RELAY_DATA:-}" ]; then DATA=$RELAY_DATA
+elif [ -d "$HOME/starkllm-relay/data" ]; then DATA=$HOME/starkllm-relay/data
+else DATA=$(cd "$(dirname "$0")" && pwd)/data; fi
+F=$DATA/direct-off
+case "${1:-status}" in
+  off) mkdir -p "$DATA"; : > "$F"; echo "direct connections: off ($F)" ;;
+  on) rm -f "$F"; echo "direct connections: on" ;;
+  status) if [ -e "$F" ]; then echo "direct connections: off"; else echo "direct connections: on"; fi ;;
+  *) echo "usage: $0 off|on|status" >&2; exit 2 ;;
+esac

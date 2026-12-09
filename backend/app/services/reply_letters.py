@@ -481,7 +481,7 @@ def recipient_name(pages: Dict[int, str], sender: Optional[Dict]) -> Optional[st
 def language_read(pages: Dict[int, str]) -> Optional[str]:
     """The language the letter is written in, by its letters and common words; None when it is unclear or not one of
     the ten."""
-    from app.api.chat import language_of
+    from app.services.language_detect import language_of
     text = "\n".join((pages or {})[p] or "" for p in sorted(pages or {}))[:6000]
     name = language_of(text)
     return next((code for code in LANGS if locale_rules.language_name(code) == name), None)

@@ -1,0 +1,43 @@
+---
+title: Yapay zekâ modelleri
+summary: Model Merkezi'nde yapay zekâ modellerini seçin, indirin ve kaldırın, hangilerinin bu bilgisayara uygun olduğunu görün ve yanıtların nasıl oluşturulduğunu ayarlayın.
+keywords: model, modeller, yapay zekâ modeli, yapay zeka modeli, model merkezi, model indir, kur, model sil, model değiştir, ollama, bulut, API anahtarı, sıcaklık, ekran kartı, GPU, bellek, önerilen
+---
+
+StarkLLM, bu bilgisayarda çalışan bir yapay zekâ modeliyle yanıt verir. İlk açılışta masaüstü uygulaması donanımınıza uygun bir model seçer ve gösterge paneli bu seçimi bir kez açıklar. Modeli istediğiniz zaman değiştirebilirsiniz.
+
+## Model Merkezi {#hub}
+
+Model Merkezi'ni kenar çubuğunun alt kısmına yakın **Yapay Zeka Modeli** düğmesiyle (kullanılan modeli gösterir) açın veya `Ctrl+K` tuşlarına basıp **Model Merkezi ve Değiştirici** seçeneğini seçin.
+
+Merkez en üstte **Bu PC** bilgilerini (bellek, ekran kartı, boş disk alanı) ve StarkLLM'in bu bilgisayar için hangi modeli önerdiğini, nedeniyle birlikte gösterir. Ayrıca **Görüntülerle ilgili sorular için** bir model de belirtebilir.
+
+Merkezin iki sekmesi vardır:
+
+- **Önerilen Modeller**: indirebileceğiniz modeller. Bunları kategoriye göre filtreleyin (örneğin **Programlama**, **Görüntüler** veya **Kompakt**). Her kart indirme boyutunu ve modelin bu bilgisayara uyup uymadığını gösterir: **Rahat sığar**, **Sınırda (daha yavaş)** veya **Sığmaz**; nedeni tek satırda yazılıdır. En iyileri **Bu bilgisayar için önerilen** etiketini taşır.
+- **Kurulu Yerel Modeller**: bu bilgisayarda zaten bulunan modeller. Kullanılan model **Etkin** olarak işaretlenir.
+
+Bir modeli indirmek için kartındaki **Modeli Kur** düğmesini seçin. Bir çubuk ilerlemeyi ve birkaç saniye sonra kalan süreyi gösterir. Ayrıca en üstteki kutuya herhangi bir Ollama modelinin adını yazıp **Modeli İndir** düğmesini seçebilirsiniz.
+
+Model değiştirmek için **Etkin Olarak Seç** (ilk sekme) veya **Bu Modeli Kullan** (ikinci sekme) düğmesini seçin. Disk alanı açmak için kurulu bir modelde **Sil** düğmesini seçin ve onaylayın.
+
+Masaüstü uygulamasında kurulu modeller, web görevlerine ne kadar uygun olduklarını da gösterir.
+
+> **Not:** İndirme için gizlilik anahtarının **Bağlı** konumda olması gerekir. Bu bilgisayarda zaten bulunan modeller her modda çalışır. Modelleri yalnızca bu StarkLLM'in yöneticisi kurabilir veya silebilir; diğer hesaplar kurulu olanlar arasından seçim yapar.
+
+## Model Ayarları {#settings}
+
+**Ayarlar** > **Yapay zekâ ve yanıtlar** > **Model Ayarları** bölümünü açın.
+
+**Yapay Zeka Çıkarım Sağlayıcısı** altında şunlardan birini seçin:
+
+- **Yerel Ollama**: model bu bilgisayarda çalışır. Modeli **Yerel Ollama Modeli** altında seçin; liste her modelin bu bilgisayara ne kadar uygun olduğunu gösterir.
+- **Özel / Bulut API**: çevrimiçi bir hizmet veya aynı dili konuşan başka bir program. **Temel URL**, **API Anahtarı** ve **Model Kimliği** bilgilerini girin veya **Hızlı Ön Ayarlar** arasından biriyle başlayın. Adres bu bilgisayarda değilse StarkLLM, sorularınızın ve bunlar için bulunan belge bölümlerinin o hizmete gönderileceği konusunda uyarır; bu seçenek etkinken sohbet de bunu gösterir. Çevrimiçi hizmetler, [gizlilik anahtarı](help:privacy#levels) Çevrimdışı veya Gizli konumdayken çalışmaz.
+
+Bunun altında yanıtlara ince ayar yapabilirsiniz:
+
+- **Sıcaklık**: yüksek değerler yanıtları daha yaratıcı, düşük değerler daha öngörülebilir yapar.
+- **Top P**: sözcük seçiminin ne kadar çeşitli olacağını belirler.
+- **Maks. Token**: izin verilen en uzun yanıt. Modelin kendi sınırını kullanmak için boş bırakın.
+
+Değişikliklerinizi saklamak için **Ayarları Kaydet**, standart değerlere dönmek için **Varsayılanlara Sıfırla** düğmesini seçin.

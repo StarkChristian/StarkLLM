@@ -1,0 +1,43 @@
+---
+title: Chat
+summary: Stellen Sie Fragen zu Ihren Briefen und Dokumenten, nutzen Sie die Optionen über dem Eingabefeld und stellen Sie Nebenfragen.
+keywords: Chat, fragen, Frage, Antwort, Nachricht, senden, Sprache, Spracheingabe, Mikrofon, Bild, Quellen, exportieren, zusammenfassen, Modelle vergleichen, Websuche, Nebenfrage, merken
+---
+
+Fragen Sie StarkLLM in Ihren eigenen Worten zu Ihren Dokumenten. Jeder Chat gehört zu einem Arbeitsbereich und verwendet dessen Dokumente.
+
+## Eine Frage stellen {#ask}
+
+1. Klicken Sie in der Seitenleiste auf **Chat**. Ein neuer Chat zeigt Vorschläge wie **Was will dieser Brief von mir?**. Klicken Sie auf einen davon oder tippen Sie Ihre eigene Frage.
+2. Tippen Sie in das Feld **Nachricht an StarkLLM oder Datei hierher ziehen…** und drücken Sie `Enter`, um zu senden. `Shift+Enter` beginnt eine neue Zeile.
+3. Wenn Sie lieber sprechen, drücken Sie auf das Mikrofon (**Sprachnachricht aufnehmen**), sprechen Sie und drücken Sie dann auf **Stoppen**. Ihre Worte werden auf diesem PC ins Feld geschrieben.
+4. Während eine Antwort geschrieben wird, beenden Sie sie mit **Antwort anhalten**.
+
+Unter einer Antwort nennt **Dokumente** oder **Wissensdatenbank** die Dateien, die verwendet wurden. Klicken Sie darauf, um die Textstellen zu sehen und die Seite zu öffnen. Mit den Schaltflächen unter einer Nachricht können Sie **In die Zwischenablage kopieren**, **Nachricht bearbeiten**, **Antwort neu erzeugen**, **Merken**, **Vorlesen** oder **Diese Antwort als Word oder PDF speichern**.
+
+Über dem Gespräch finden Sie **Nebenfragen**, **Chat zusammenfassen** und **Chat exportieren**. Um einen Chat umzubenennen, anzuheften, zu verschieben oder zu löschen, zeigen Sie in der Seitenleiste mit der Maus darauf.
+
+## Optionen für Ihre Frage {#options}
+
+Die Schaltfläche **+** neben dem Eingabefeld bietet **Datei hinzufügen**, **Bild hinzufügen** und **Vorlage hinzufügen**. Sie können auch Dateien ins Fenster ziehen oder einen Screenshot ins Feld einfügen. Ein Bild geht an ein Bildmodell auf diesem PC.
+
+Die Schaltflächen über dem Eingabefeld schalten zusätzliche Quellen ein und aus:
+
+- **Wissensdatenbank**: durchsucht zusätzlich die Ordner Ihrer Wissensdatenbank. Ist sie eingeschaltet, zeigt eine zweite Schaltfläche, welche Ordner durchsucht werden, und lässt Sie diese auswählen. Siehe [Arbeitsbereiche](help:workspaces#folders).
+- **Websuche**: Ihre Frage wird an DuckDuckGo gesendet (oder, falls dort keine Antwort kommt, an Startpage, Mojeek oder Wikipedia). Websuche und Web-Aufgaben sind aus, solange der Datenschutz-Schalter auf **Offline** oder **Vertraulich** steht. Siehe [Datenschutz-Schalter](help:privacy#levels).
+- **Web-Aufgabe** und **Terminal**: In der Desktop-App unter Windows arbeitet StarkLLM auf Websites in seinem eigenen Browser oder in einem Projektordner, den Sie wählen. Es fragt Sie, bevor es etwas kauft, bucht oder sendet, und vor jedem Befehl und jeder Dateiänderung. Siehe [Web-Aufgaben](help:web-tasks#start).
+- **Modelle vergleichen**: Stellt dieselbe Frage einem zweiten Modell auf diesem PC. Danach wählen Sie **Erste Antwort behalten** oder **Zweite Antwort behalten**.
+
+Ist in den Einstellungen ein Cloud-Anbieter gewählt, zeigt ein Hinweis, welcher Dienst Ihre Frage erhält.
+
+## Nebenfragen {#side-question}
+
+Mit einer Nebenfrage fragen Sie zu einer einzelnen Textstelle, ohne den Chat zu verändern.
+
+1. Markieren Sie Text in einer Antwort oder in einem geöffneten Dokument.
+2. Drücken Sie auf **Dazu fragen**; die Schaltfläche erscheint unter der Markierung. Sie können auch die Schaltfläche **Nebenfragen** über dem Chat drücken.
+3. Tippen Sie eine kurze Frage und drücken Sie `Enter`.
+
+Die Antwort entsteht auf diesem PC aus dem markierten Text und dem Chat auf dem Bildschirm; Ihre Dokumente werden nicht erneut durchsucht. Nebenfragen werden mit dem Chat gespeichert, und StarkLLM erfährt mit Ihrer nächsten Nachricht davon. Drücken Sie `Esc`, um den Bereich zu schließen.
+
+> **Hinweis:** Antworten werden von einer KI erzeugt und können Fehler enthalten. Prüfen Sie wichtige Angaben im Originaldokument.

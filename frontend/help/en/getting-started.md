@@ -1,0 +1,49 @@
+---
+title: Getting started
+summary: What happens on the first start, how the guided tour works, where to find help, and who Lucy is.
+keywords: start, first start, setup, welcome, tour, guide, help, help centre, F1, Lucy, robot, introduction, beginner
+---
+
+StarkLLM is a private assistant for your letters and documents. It runs on this PC: your files, chats and answers stay here.
+
+## The first start {#first-start}
+
+When StarkLLM opens for the first time, the **Welcome to StarkLLM** page checks that everything it needs is ready: the **Backend API Server**, the **Ollama Engine**, a text model and an embedding model. On the first run the engine can take one or two minutes to start. The page waits and opens the app by itself as soon as everything is ready.
+
+- **Re-check Status** runs the check again.
+- **Skip / Proceed anyway** opens the app even if a part is not ready yet.
+
+StarkLLM then creates your first workspace, called "My documents", so you can add a letter straight away. A short card, **AI model chosen for this PC**, explains once which AI model was picked for your computer. You can choose another one later in the Model Hub.
+
+## The guided tour {#tour}
+
+The tour shows you the most important places in eight short steps: chatting, adding documents, workspaces, the privacy switch, deadlines and the inbox, web tasks, your phone, and settings and themes.
+
+1. Read the step and look at the part of the window it points to.
+2. Press **Next** to go on, or **Back** to see the previous step again.
+3. Press **Skip** to close the tour for now.
+4. Press **Don't show again** if you do not want the tour to open by itself.
+
+You can watch the tour again at any time: open the Help centre and press **Start the tour again**.
+
+## Getting help {#help}
+
+The Help centre explains every part of StarkLLM. There are three ways to open it:
+
+- the **?** button at the bottom of the sidebar,
+- the **?** button on a page or in a dialog, which opens the help for exactly that place,
+- the `F1` key.
+
+The Help centre is part of the app and works without an internet connection. Use its search box to find an article: type a few words, for example "deadline" or "backup".
+
+You can also [ask Lucy](help:support#ask-lucy) a "How do I…?" question, or [send a question to support](help:support#support).
+
+## Lucy, the helper robot {#lucy}
+
+Lucy is the small blue robot of StarkLLM. When the guided tour ends for the first time, she greets you once on the **Dashboard** with a short tip: questions like "How do I…?" are answered in the help, with the **?** button or `F1`. Press **Got it** to close her message; it does not come back. After that she only appears on empty pages, for example when you have no documents yet, with a short tip about what to do there.
+
+Lucy never covers buttons and never appears in error messages. To hide her, press **Hide Lucy** in her speech bubble. To bring her back, go to **Settings** > **General** > **Appearance** and switch on **Show Lucy, the helper robot**.
+
+> **Note:** StarkLLM is an AI assistant. Its answers can contain mistakes, so check important information in the original document.
+
+Next steps: [Ask your first question](help:chat#ask) or [add a document](help:documents#add).

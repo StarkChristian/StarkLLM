@@ -19,6 +19,7 @@ import WebTaskFitBadge from './WebTaskFitBadge';
 import { webTaskBridge } from '../utils/webTask';
 import { engineText } from '../utils/engineTexts';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import { UI_LOCALE, bytes, count } from '../utils/locale';
 import DialogBox from './DialogBox';
 import { createDownloadTracker, sameModel, sortForThisPc, sizeText } from '../utils/modelFit';
@@ -248,6 +249,7 @@ export default function ModelHubModal({ isOpen, onClose, token, offline = false,
               <p className={styles.subtitle}>{t('Discover, download and manage offline local AI models')}</p>
             </div>
           </div>
+          <HelpButton topic="models#hub" label={t('StarkLLM Model Hub')} className={styles.closeBtn} />
           <button 
             className={styles.closeBtn} 
             onClick={onClose} 

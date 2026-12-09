@@ -18,6 +18,7 @@ import { serverDate } from '../utils/time';
 import { UI_LOCALE, bytes } from '../utils/locale';
 import { pagesLeftOut } from '../utils/pagesLeftOut';
 import { t } from '../i18n';
+import HelpButton from './HelpButton';
 import { indexingError, missingLanguages } from '../utils/indexingError';
 import { engineText } from '../utils/engineTexts';
 import DialogBox from './DialogBox';
@@ -540,6 +541,7 @@ export default function DocumentManager({
               <span>{activeConnector === 'note' ? t('Close Note') : t('+ New Note')}</span>
             </button>
           </div>
+          <HelpButton topic="documents#manage" label={t('Manage Documents')} className={styles.closeBtn} size={18} />
           <button className={styles.closeBtn} onClick={onClose} title={t('Close')}>
             <X size={20} />
           </button>

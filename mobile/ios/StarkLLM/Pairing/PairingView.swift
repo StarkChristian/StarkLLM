@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Scan the PC's QR code (or choose a picture of it), confirm the PC, pair.
 struct PairingView: View {
+    @Environment(\.appTheme) private var theme
     @State var model: PairingModel
     @State private var picked: PhotosPickerItem?
     @State private var camera = CameraAccess.now
@@ -27,6 +28,7 @@ struct PairingView: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .modifier(ButtonShape())
+                .themedScreen()
             }
                 // the result is not "scan"; and beside its button it must not be cut
                 .navigationTitle(Text(model.state == .idle ? "scan_button" : "pair_button"))
@@ -63,7 +65,7 @@ struct PairingView: View {
                 if camera == .denied {
                     Text("camera_permission_needed").font(.callout).foregroundStyle(Brand.quiet)
                     Button("open_settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
-                        .buttonStyle(.borderedProminent).tint(Brand.fill)
+                        .buttonStyle(.borderedProminent).tint(theme.fill)
                 } else {
                     Text("scan_hint").font(.callout).foregroundStyle(Brand.quiet)
                 }
@@ -94,24 +96,24 @@ struct PairingView: View {
             ProgressView { Text("pairing_progress") }
         case .paired(let name, let version):
             VStack(spacing: 12) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(Brand.violet)
+                Image(systemName: "checkmark.circle.fill").font(.system(size: check)).foregroundStyle(.tint)
                     .accessibilityHidden(true)
                 Text("connected").font(.title2.bold())
                 Text(name).font(.headline)
                 if !version.isEmpty { Text(L.format("pc_version", version)).foregroundStyle(Brand.quiet).multilineTextAlignment(.center) }
-                Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(Brand.fill)
+                Button("close") { dismiss() }.buttonStyle(.borderedProminent).tint(theme.fill)
             }
         case .failed(let message):
             VStack(spacing: 16) {
                 Text(message).multilineTextAlignment(.center)
-                Button("scan_button") { model.cancel() }.buttonStyle(.borderedProminent).tint(Brand.fill)
+                Button("scan_button") { model.cancel() }.buttonStyle(.borderedProminent).tint(theme.fill)
             }
         }
     }
 
     @ViewBuilder private var confirmButtons: some View {
         Button("cancel", role: .cancel) { model.cancel() }.buttonStyle(.bordered)
-        Button("pair_button") { Task { await model.confirm() } }.buttonStyle(.borderedProminent).tint(Brand.fill)
+        Button("pair_button") { Task { await model.confirm() } }.buttonStyle(.borderedProminent).tint(theme.fill)
     }
 
     /// iOS asks the first time; after a "no" the screen says where it can be allowed

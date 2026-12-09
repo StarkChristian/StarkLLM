@@ -1,0 +1,38 @@
+---
+title: Usar StarkLLM desde el teléfono
+summary: Vincule la aplicación StarkLLM para Android con este PC para preguntar por sus documentos y enviar fotos de cartas, en casa o fuera de ella.
+keywords: teléfono, móvil, celular, android, aplicación, app, vincular, emparejar, código QR, red doméstica, wifi, fuera de casa, relé, foto, cámara, aplicación complementaria
+---
+
+Con la aplicación StarkLLM para Android puede preguntar por sus documentos y enviar fotos de cartas desde el teléfono. Sus documentos y el modelo de IA se quedan en este PC: el teléfono se conecta a él, de forma cifrada, y solo después de haberlo vinculado. La conexión con el teléfono se configura en la aplicación de escritorio, en **Ajustes** > **Aplicaciones y conexiones** > **Teléfono**.
+
+## Vincular su teléfono {#phone}
+
+1. Instale la aplicación StarkLLM en su teléfono Android. Por ahora la aplicación está en una prueba cerrada en Google Play; la página **Teléfono** explica cómo participar.
+2. Conecte el teléfono a la misma red wifi que este PC.
+3. En el PC, abra **Ajustes** > **Aplicaciones y conexiones** > **Teléfono**. Junto a **Permitir un teléfono en la red doméstica**, haga clic en **Activar**. Si Windows pregunta si se puede acceder a StarkLLM desde las redes, permítalo solo para redes privadas (su casa).
+4. En **Vincular un teléfono**, haga clic en **Mostrar código QR** y escanéelo con la aplicación StarkLLM. El código solo funciona una vez y durante poco tiempo; si ha caducado, muestre uno nuevo.
+
+Muestre el código QR solo a su propio teléfono: quien lo escanee puede usar StarkLLM desde su red doméstica. Se pueden vincular hasta diez teléfonos.
+
+### Qué puede hacer un teléfono
+
+Cada teléfono vinculado aparece en **Teléfonos vinculados**. En **Este teléfono puede:**, elija:
+
+- **Solo preguntar**: lee espacios de trabajo, conversaciones, la bandeja de entrada y los plazos, y hace preguntas. No cambia nada.
+- **Preguntar y enviar documentos**: además envía fotos y documentos, elimina conversaciones y marca plazos como resueltos.
+- **Preguntar, enviar y gestionar este PC**: además inicia una copia de seguridad y puede poner StarkLLM totalmente sin conexión. El teléfono le pide antes su huella dactilar.
+
+**Quitar** desconecta un teléfono al instante. Ya no puede acceder a StarkLLM hasta que lo vuelva a vincular.
+
+### Fuera de casa
+
+Cuando la conexión con el teléfono está activada, también puede activar **Teléfonos fuera de casa**. Después, marque **También fuera de casa (directamente o a través del relé)** en cada teléfono que pueda usarlo. El teléfono llega entonces a este PC desde otras redes: directamente donde las redes lo permiten y, si no, a través del relé de StarkLLM. La conexión sigue cifrada desde el teléfono hasta este PC; el relé solo transmite datos cifrados y nunca ve una pregunta, una respuesta ni un documento.
+
+Aparecen dos opciones más: **Intentar primero una conexión directa (más rápida; el relé sigue como respaldo)** y **Abrir un puerto en el router para conexiones directas (UPnP / NAT-PMP)**, que está desactivada a menos que usted la active.
+
+### Cuando el teléfono no puede conectarse
+
+- El teléfono solo llega a StarkLLM mientras este PC está encendido y StarkLLM está en marcha.
+- En los modos de privacidad Sin conexión y Confidencial, la conexión con el teléfono está cerrada. Vuelva a **Conectado** para usarla de nuevo. Consulte [Interruptor de privacidad](help:privacy).
+- Haga clic en **Desactivar** junto a **Permitir un teléfono en la red doméstica** para cerrar la conexión para todos los teléfonos.

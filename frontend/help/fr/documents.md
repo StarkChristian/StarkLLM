@@ -1,0 +1,55 @@
+---
+title: Documents
+summary: Ajoutez des courriers, des scans, des photos et des enregistrements à un espace de travail, gérez-les et enregistrez une réunion sur ce PC.
+keywords: documents, envoyer, importer, ajouter un fichier, courrier, lettre, scan, photo, PDF, Word, enregistrement, audio, réunion, transcription, réindexer, état du document, supprimer, page web, YouTube, note
+---
+
+Les documents sont les courriers, scans, photos et fichiers que StarkLLM lit pour vous. Chaque document appartient à un espace de travail. StarkLLM le lit sur ce PC et peut ensuite répondre à des questions à son sujet.
+
+## Ajouter un document {#add}
+
+Vous pouvez ajouter des fichiers de plusieurs façons :
+
+- Dans le **Tableau de bord**, appuyez sur **Ajouter un courrier ou un document**.
+- Dans la conversation, appuyez sur **+** puis sur **Ajouter un fichier**.
+- Déposez des fichiers n'importe où sur la fenêtre de StarkLLM.
+- Dans **Gérer les documents**, appuyez sur **Envoyer des fichiers**.
+
+Les fichiers sont ajoutés à l'espace de travail ouvert.
+
+StarkLLM lit les fichiers PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), EPUB, texte, Markdown, CSV, HTML, JSON, XML et journaux (log), ainsi que les images (PNG, JPEG, WebP, TIFF). Un fichier peut faire jusqu'à 100 Mo.
+
+Les enregistrements comme MP3, M4A, WAV, OGG, FLAC, MP4, MOV ou WebM sont transcrits sur ce PC, avec les horodatages. Un enregistrement peut faire jusqu'à 500 Mo et durer jusqu'à quatre heures.
+
+Pendant la lecture d'un fichier, vous pouvez continuer à converser.
+
+## Gérer vos documents {#manage}
+
+Dans la conversation, ouvrez la section **Documents** de la barre latérale et appuyez sur **Gérer les documents**. La fenêtre **Documents de l'espace de travail** liste tous les documents de cet espace de travail.
+
+- Tapez dans **Rechercher des documents par nom…** ou utilisez les onglets (**Fichiers**, **Web**, **YouTube**, **GitHub**, **Notes**) pour trouver un document.
+- Chaque document affiche son état, par exemple **Indexé** (prêt), **Échec** ou **Manquant**.
+- Sélectionnez un document pour voir ses détails et le texte lu par StarkLLM.
+
+Pour le document sélectionné, vous pouvez :
+
+- **Ouvrir** : l'afficher page par page, y faire une recherche, ou appuyer sur **Télécharger le fichier d'origine**.
+- **État du document** : voir ce que StarkLLM a pu lire et ce qui manque peut-être.
+- **Réindexer** : relire le fichier et mettre à jour la recherche.
+- **Supprimer** : appuyez dessus, puis sur **Confirmer la suppression ?** pour retirer le document.
+
+Vous pouvez aussi ajouter **+ URL web**, **+ Vidéo YouTube**, **+ Dépôt GitHub** et **+ Nouvelle note**. Les trois premiers nécessitent Internet : ils ne fonctionnent donc que si le sélecteur de confidentialité est sur **Connecté**.
+
+## Enregistrer une réunion {#meeting}
+
+1. Dans **Gérer les documents**, appuyez sur **Enregistrer une réunion**.
+2. Choisissez l'**Espace de travail pour le document**.
+3. Dans l'application de bureau sous Windows, vous pouvez cocher **Enregistrer aussi le son de ce PC (un appel en ligne sur ce PC)**.
+4. Prévenez tout le monde que vous enregistrez, puis cochez **Je confirme que toutes les personnes présentes à cette réunion ont accepté d'être enregistrées.**
+5. Appuyez sur **Démarrer l'enregistrement**. Utilisez **Mettre en pause** et **Continuer** selon vos besoins, puis **Arrêter et transcrire**.
+
+L'enregistrement est sauvegardé toutes les 15 secondes. S'il a été interrompu, la fenêtre propose **Transcrire** la fois suivante. La réunion transcrite apparaît ensuite comme document dans l'espace de travail.
+
+Sélectionnez la réunion dans **Gérer les documents** et appuyez sur **Résumer la réunion** pour obtenir les **Décisions**, les **Points en suspens** et les **Tâches**. Vérifiez chaque tâche et appuyez sur **Ajouter à la liste** pour l'ajouter à la liste des échéances de la boîte de réception, ou sur **Passer**. **Supprimer l'audio, garder le texte** supprime l'enregistrement mais conserve le texte.
+
+> **Note :** Tout reste sur ce PC : l'enregistrement, le texte et le résumé.

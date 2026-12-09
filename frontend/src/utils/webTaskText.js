@@ -93,6 +93,8 @@ const some = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string' &&
 export function webTaskFactLines(facts) {
   if (!facts || typeof facts !== 'object') return [];
   const out = [];
+  // first: the task was to create or save something, and the page shows no evidence of it (desktop/webtask-evidence.js)
+  if (facts.saved === 'unconfirmed') out.push(t('Not confirmed: StarkLLM read the page again after the last step and found no sign that anything was saved or created (no saved note, not in a list, no new address). Please check it in the browser window.'));
   if (some(facts.period).length) out.push(t('Check this: the page shows {shown} as the billing period, and the answer names another one.', { shown: quoted(some(facts.period)) }));
   if (some(facts.extras).length) out.push(t('Ticked by the page itself and still ticked: {items}.', { items: quoted(some(facts.extras)) }));
   if (some(facts.notIn).length) out.push(t('Not in the basket, because it is not ticked on the page: {items}.', { items: quoted(some(facts.notIn)) }));

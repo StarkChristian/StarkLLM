@@ -15,6 +15,7 @@ ARABIC_SCRIPT = re.compile("[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDF
 # The translations of the interface into Arabic and Persian, and the tests and per-language tables that check them.
 TRANSLATIONS = re.compile(
     r"^(frontend/src/i18n/(ar|fa)\.json"
+    r"|frontend/help/(ar|fa)/[\w-]+\.md"  # the in-app help in Arabic and Persian (scripts/check-help.py)
     r"|desktop/locales/(ar|fa)\.json"
     r"|desktop/unlock\.html"
     r"|desktop/webtask-risky/(ar|fa)\.json"  # words on a button that mean "the user decides" (webtask-core.js)
@@ -28,6 +29,7 @@ TRANSLATIONS = re.compile(
     r"|backend/app/services/locale_data/(ar|fa)\.json"
     r"|backend/tests/fixtures/intl4/((ar|fa)-[\w-]+\.txt|expected\.json)"
     r"|backend/tests/test_deadlines\.py"
+    r"|frontend/tests/fixtures/help-questions\.json"  # questions for Lucy in every UI language (tests/helpLucy.test.mjs)
     r"|frontend/tests/locales\.test\.mjs"
     r"|frontend/tests/sourceLine\.test\.mjs)$"  # Persian and Arabic digits in the lines a source is opened at
 )

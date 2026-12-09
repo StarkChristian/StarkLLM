@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import MarkdownIt from 'markdown-it';
 import { t, language } from '../i18n';
+import HelpButton from './HelpButton';
 import { speechLanguage, pageVoice, listVoices } from '../utils/speech';
 import { useEscape } from '../utils/useEscape';
 import { blockRemoteImages } from '../utils/markdown';
@@ -219,6 +220,7 @@ export default function StudioModal({
             </h2>
             <span className={styles.studioBadge}>{t('AI Studio Mode')}</span>
           </div>
+          <HelpButton topic="studio#studio" label={t('AI Studio')} className={styles.closeBtn} />
           <button className={styles.closeBtn} onClick={onClose}>✕</button>
         </div>
 
