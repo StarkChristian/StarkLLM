@@ -316,5 +316,8 @@
   "The first start needs the internet once to download the engine and an AI model. Stay online for now and switch to fully offline afterwards, unless the engine and a model are already on this PC.": "Le premier démarrage a besoin d'Internet une fois pour télécharger le moteur et un modèle d'IA. Restez en ligne pour l'instant et passez ensuite en mode entièrement hors ligne, sauf si le moteur et un modèle sont déjà sur ce PC.",
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "Vous pouvez le modifier à tout moment dans Paramètres > Confidentialité et réseau. Tout ce à quoi StarkLLM se connecte y est listé.",
   "Stay online (recommended for the first start)": "Rester en ligne (recommandé pour le premier démarrage)",
-  "Go fully offline": "Passer entièrement hors ligne"
+  "Go fully offline": "Passer entièrement hors ligne",
+  "Try again": "Réessayer",
+  "StarkLLM is being updated": "StarkLLM est en cours de mise à jour",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "La nouvelle version est en cours d’installation. Cela prend environ 2 à 3 minutes. StarkLLM s’ouvrira tout seul à la fin ; ne le lancez pas vous-même."
 }

@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { EventEmitter } = require('events');
-const { createUpdater, startInstaller, isNewer, parseVersion, decide, backupDatabase, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS } = require('../updates');
+const { createUpdater, startInstaller, startRelauncher, RELAUNCH_SCRIPT, isNewer, parseVersion, decide, backupDatabase, withTimeout, DOWNLOAD_PAGE, AUTO_MIN_RELEASE_AGE_MS } = require('../updates');
 
 test('version comparison', () => {
   assert.deepStrictEqual(parseVersion('v2.0.3'), [2, 0, 3]);
@@ -191,10 +191,12 @@ test('the installed app downloads and installs the update after the user agrees,
   assert.match(calls.dialogs[1], /2\.1\.0 is available/);
   assert.match(calls.dialogs[2], /ready to install/);
   assert.deepStrictEqual(au.calls, ['check', 'download'], 'StarkLLM starts the installer itself, not quitAndInstall');
-  assert.strictEqual(sp.runs.length, 1);
+  assert.strictEqual(sp.runs.length, 2, 'the installer, then the helper that starts StarkLLM again');
   assert.strictEqual(sp.runs[0].file, au.installerPath);
   assert.deepStrictEqual(sp.runs[0].args, ['--updated', '/S', '--force-run']);
   assert.strictEqual(sp.runs[0].opts.detached, true, 'the installer outlives the app');
+  assert.match(sp.runs[1].file, /powershell\.exe$/i);
+  assert.strictEqual(sp.runs[1].opts.detached, true, 'the helper outlives the app');
   assert.strictEqual(calls.quit, 1, 'the app quits so the installer can replace it');
   assert.deepStrictEqual(calls.opened, [], 'no website needed');
   assert.strictEqual(au.autoDownload, false, 'nothing is downloaded without the click');
@@ -212,7 +214,7 @@ test('"Later" downloads nothing', async () => {
 
 test('a failed download offers the download page instead', async () => {
   const au = fakeUpdater({ failDownload: true });
-  const { u, calls } = harness({ answers: [0, 0, 0], packaged: true, autoUpdater: au });
+  const { u, calls } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au });
   await u.onStart();
   assert.match(calls.dialogs[2], /could not be downloaded/);
   assert.deepStrictEqual(calls.opened, [DOWNLOAD_PAGE]);
@@ -236,7 +238,7 @@ test('the page hears the download progress and its end (Settings showed "Checkin
   const seen = [];
   const { u } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, onStatus: (st) => seen.push(st) });
   await u.onStart();
-  assert.deepStrictEqual(seen, [{ phase: 'downloading', percent: 0 }, { phase: 'downloading', percent: 50 }, { phase: 'done' }]);
+  assert.deepStrictEqual(seen, [{ phase: 'available', version: '2.1.0' }, { phase: 'downloading', percent: 0 }, { phase: 'downloading', percent: 50 }, { phase: 'done' }]);
 });
 
 test('Windows refuses the new installer: no admin prompt, the app keeps running and says why', async () => {
@@ -272,7 +274,7 @@ test('"When I quit" starts the installer while the app closes, without restartin
 });
 
 test('startInstaller reports a start and a refusal', async () => {
-  assert.deepStrictEqual(await startInstaller('a.exe', [], fakeSpawn().spawn), { ok: true });
+  assert.strictEqual((await startInstaller('a.exe', [], fakeSpawn().spawn)).ok, true);
   const r = await startInstaller('a.exe', [], fakeSpawn({ refuse: true }).spawn);
   assert.strictEqual(r.ok, false);
   assert.strictEqual(r.error.code, 'UNKNOWN');
@@ -335,7 +337,7 @@ test('a Mac asks GitHub nothing, offers nothing and starts no installer; a check
 
 test('the page and the menus of a Mac follow the updater', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  assert.match(main, /note: r && r\.note, upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
+  assert.match(main, /note: r && r\.note,\s+upToDate: Boolean\(r && !r\.error && !r\.note && !r\.show\)/, '"no Mac updates" is not "up to date"');
   assert.match(main, /process\.platform === 'darwin' \? \[\] : \[\{\s+label: t\('Check for Updates\.\.\.'\)/, 'the tray menu of a Mac has no update entries');
 });
 
@@ -443,4 +445,268 @@ test('a test build with the same number is offered the final version, never the 
   assert.strictEqual(back.show, false);
   assert.strictEqual(back.ahead, true);
   assert.strictEqual(decide({ tag_name: 'v2.7.2' }, '2.7.2', {}).show, false);
+});
+
+// ---- 2.8.1: every update error is shown, nothing waits for good, test builds update to the final release ----
+// 8 Dec 2026, a 2.8.0-rc4 test build on a test PC: our check offered 2.8.0, electron-updater answered "No published
+// versions on GitHub", and Settings > About stayed on "Checking..." and "Downloading update: 0 %".
+
+// statuses and message boxes in the order they happened
+test('a failed download tells the page before its message box, and the page is never left on a percent', async () => {
+  const events = [];
+  const answers = [0, 2]; // download and install, then "Close"
+  const dialog = { showMessageBox: async (_w, opts) => { events.push(opts.message); return { response: answers.shift() ?? 1 }; } };
+  const { u } = harness({ packaged: true, autoUpdater: fakeUpdater({ failDownload: true }), onStatus: (st) => events.push(st), more: { dialog } });
+  await u.check({ manual: true, inPage: true });
+  const failedBox = events.indexOf('The update could not be downloaded.');
+  const errorStatus = events.findIndex((e) => e && e.phase === 'error');
+  assert.ok(errorStatus >= 0 && failedBox > errorStatus, 'the page hears the error before the box opens');
+  assert.deepStrictEqual(events[errorStatus], { phase: 'error', stage: 'download', error: '404 latest.yml' });
+  assert.ok(!events.slice(errorStatus).some((e) => e && (e.phase === 'downloading' || e.phase === 'done')), 'no percent and no "done" after the error');
+});
+
+test('"Try again" in the failed-download box downloads again; the check from Settings gets the stage of a failure', async () => {
+  const au = fakeUpdater();
+  let tries = 0;
+  au.downloadUpdate = async () => { au.calls.push('download'); tries++; if (tries === 1) throw new Error('socket hang up'); };
+  const seen = [];
+  const { u, calls } = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: au, onStatus: (st) => seen.push(st) });
+  // answers: download and install, try again, then "When I quit"
+  await u.check({ manual: true, inPage: true });
+  assert.deepStrictEqual(au.calls, ['check', 'download', 'check', 'download']);
+  assert.match(calls.dialogs[1], /could not be downloaded/);
+  assert.match(calls.dialogs[2], /ready to install/);
+  assert.deepStrictEqual(seen.filter((s) => s.phase === 'error'), [{ phase: 'error', stage: 'download', error: 'socket hang up' }]);
+  assert.deepStrictEqual(seen[seen.length - 1], { phase: 'done' });
+
+  const failing = harness({ answers: [0, 2], packaged: true, autoUpdater: fakeUpdater({ failDownload: true }) });
+  const r = await failing.u.check({ manual: true, inPage: true });
+  assert.strictEqual(r.stage, 'download');
+  assert.strictEqual(r.error, '404 latest.yml');
+  assert.deepStrictEqual(failing.calls.opened, [], '"Close" opens nothing');
+});
+
+test('electron-updater\'s own check cannot hang: it ends after its time limit with an error and "Try again"', async () => {
+  const au = fakeUpdater();
+  au.checkForUpdates = () => new Promise(() => {}); // never answers
+  const seen = [];
+  const { u, calls } = harness({ answers: [0, 2], packaged: true, autoUpdater: au, onStatus: (st) => seen.push(st), more: { checkTimeoutMs: 20 } });
+  const r = await u.check({ manual: true, inPage: true });
+  assert.strictEqual(r.stage, 'download');
+  assert.match(r.error, /no answer from GitHub within/);
+  assert.match(calls.dialogs[1], /could not be downloaded/);
+  assert.strictEqual(seen.filter((s) => s.phase === 'error').length, 1);
+});
+
+test('a download that stops moving is ended (its token cancelled) instead of showing 0 % for good', async () => {
+  const au = fakeUpdater();
+  let cancelled = 0;
+  au.downloadUpdate = () => new Promise(() => {}); // no data, ever
+  const seen = [];
+  const { u } = harness({
+    answers: [0, 2], packaged: true, autoUpdater: au, onStatus: (st) => seen.push(st),
+    more: { stallMs: 40, cancellation: () => ({ cancel: () => { cancelled++; } }) }
+  });
+  const r = await u.check({ manual: true, inPage: true });
+  assert.strictEqual(cancelled, 1);
+  assert.match(r.error, /the download stopped: no data for/);
+  assert.strictEqual(seen[seen.length - 1].phase, 'error');
+});
+
+test('a failed check from the tray menu offers "Try again" and the download page; from Settings it reports the stage', async () => {
+  let fetches = 0;
+  // the first try fails, the second one answers
+  const net = { fetch: async () => { fetches++; if (fetches === 1) throw new Error('getaddrinfo ENOTFOUND'); return { ok: true, status: 200, json: async () => ({ tag_name: 'v2.1.0' }) }; } };
+  const tray = harness({ answers: [0, 1], more: { net } });
+  const r = await tray.u.check({ manual: true });
+  assert.strictEqual(fetches, 2, '"Try again" checks again');
+  assert.match(tray.calls.dialogs[0], /Could not check for updates/);
+  assert.match(tray.calls.dialogs[1], /2\.1\.0 is available/);
+  assert.strictEqual(r.latest, '2.1.0');
+
+  const seen = [];
+  const page = harness({ fail: true, onStatus: (st) => seen.push(st) });
+  const p = await page.u.check({ manual: true, inPage: true });
+  assert.deepStrictEqual(p, { error: 'offline', stage: 'check' });
+  assert.deepStrictEqual(seen, [{ phase: 'error', stage: 'check', error: 'offline' }]);
+  assert.strictEqual(page.calls.dialogs.length, 0, 'the page shows it, no message box');
+
+  const silent = [];
+  const start = harness({ answers: [0], fail: true, onStatus: (st) => silent.push(st) });
+  await start.u.onStart();
+  assert.deepStrictEqual(silent, [], 'the automatic check on start stays silent');
+});
+
+test('Windows refuses the installer: the page hears it, and "Try again" starts it once more', async () => {
+  const au = fakeUpdater();
+  let starts = 0;
+  const spawn = (file, args) => {
+    if (/powershell\.exe$/i.test(file)) { const h = new EventEmitter(); h.unref = () => {}; process.nextTick(() => h.emit('spawn')); return h; }
+    starts++;
+    const p = new EventEmitter();
+    p.unref = () => {};
+    process.nextTick(() => (starts === 1 ? p.emit('error', Object.assign(new Error('spawn UNKNOWN'), { code: 'UNKNOWN' })) : p.emit('spawn')));
+    return p;
+  };
+  const seen = [];
+  const { u, calls } = harness({ answers: [0, 0, 2], packaged: true, autoUpdater: au, spawn, onStatus: (st) => seen.push(st) });
+  // answers: download and install, restart now, "Try again" in the blocked box
+  const r = await u.check({ manual: true, inPage: true });
+  assert.strictEqual(starts, 2);
+  assert.strictEqual(r.installing, true);
+  assert.strictEqual(calls.quit, 1);
+  assert.deepStrictEqual(seen.filter((s) => s.phase === 'error'), [{ phase: 'error', stage: 'install', error: 'spawn UNKNOWN' }]);
+});
+
+test('the database copy fails: the page hears an install error; "Try again" copies again', async () => {
+  const seen = [];
+  let dir = null;
+  const answers = [0, 1, 1]; // download and install, "Try again" in the backup box, then "When I quit"
+  const dialog = {
+    showMessageBox: async (_w, opts) => {
+      // the user makes room before "Try again": the folder for the copies can be made now
+      if (/could not be backed up/.test(opts.message)) fs.rmSync(path.join(dir, 'backups'), { force: true });
+      return { response: answers.shift() ?? 1 };
+    }
+  };
+  const h = harness({ packaged: true, autoUpdater: fakeUpdater(), spawn: fakeSpawn().spawn, onStatus: (st) => seen.push(st), more: { dialog } });
+  dir = h.dir;
+  fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'data', 'starkllm.db'), 'db');
+  fs.writeFileSync(path.join(dir, 'backups'), 'a file where the folder belongs');
+  const r = await h.u.check({ manual: true, inPage: true });
+  assert.strictEqual(seen.filter((s) => s.phase === 'error' && s.stage === 'install').length, 1);
+  assert.strictEqual(r.downloaded, true);
+  assert.ok(!r.backupFailed, 'the second copy worked');
+  assert.strictEqual(fs.readdirSync(path.join(dir, 'backups')).length, 1);
+});
+
+test('electron-updater only looks at final releases, also in a test build', () => {
+  for (const version of ['2.8.0-rc4', '2.8.1-beta.1', '2.8.0']) {
+    const au = fakeUpdater();
+    au.allowPrerelease = /-/.test(version); // what electron-updater sets for a pre-release version
+    harness({ packaged: true, autoUpdater: au, version });
+    assert.strictEqual(au.allowPrerelease, false, version);
+  }
+});
+
+test('test builds named -beta.N (and the old -rcN) are offered the final release, never an older one', () => {
+  assert.strictEqual(decide({ tag_name: 'v2.8.1' }, '2.8.1-beta.1', {}).show, true);
+  assert.strictEqual(decide({ tag_name: 'v2.8.0' }, '2.8.0-rc4', {}).show, true);
+  assert.ok(isNewer('2.8.1-beta.2', '2.8.1-beta.1'));
+  assert.ok(isNewer('2.8.1-beta.10', '2.8.1-beta.9'));
+  assert.strictEqual(decide({ tag_name: 'v2.8.0' }, '2.8.1-beta.1', {}).ahead, true);
+});
+
+test('withTimeout gives the answer, or an error after the time limit', async () => {
+  assert.strictEqual(await withTimeout(Promise.resolve(7), 50, 'late'), 7);
+  await assert.rejects(withTimeout(new Promise(() => {}), 10, 'late'), /late/);
+});
+
+// The real GitHub provider of electron-updater (node_modules/electron-updater/out/providers/GitHubProvider.js), fed a
+// releases feed like GitHub's: what a test build finds with allowPrerelease on (electron-updater's default for it) and
+// off (StarkLLM's setting).
+function provider({ currentVersion, allowPrerelease, tags, latestTag }) {
+  const { GitHubProvider } = require('electron-updater/out/providers/GitHubProvider');
+  // electron-updater's own copy of semver: AppUpdater keeps currentVersion as one of its SemVer objects, and a SemVer
+  // of another copy reads as no version at all
+  const semver = require(require.resolve('semver', { paths: [path.dirname(require.resolve('electron-updater'))] }));
+  const entries = tags.map((tag) => `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><updated>2026-12-08T16:33:00Z</updated><link rel="alternate" type="text/html" href="https://github.com/StarkChristian/StarkLLM/releases/tag/${tag}"/><title>${tag}</title><content type="html">notes</content></entry>`).join('');
+  const feed = `<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom">${entries}</feed>`;
+  const requested = [];
+  const executor = {
+    request: async (opts) => {
+      requested.push(opts.path);
+      if (opts.path.endsWith('/releases.atom')) return feed;
+      if (opts.path.endsWith('/releases/latest')) return JSON.stringify({ tag_name: latestTag });
+      const m = opts.path.match(/\/download\/(v?[^/]+)\/latest\.yml$/);
+      if (m) {
+        const v = m[1].replace(/^v/, '');
+        return `version: ${v}\nfiles:\n  - url: StarkLLM-v${v}-Setup.exe\n    sha512: c2hh\n    size: 1\npath: StarkLLM-v${v}-Setup.exe\nsha512: c2hh\nreleaseDate: '2026-12-08T16:33:00.000Z'\n`;
+      }
+      const err = new Error(`404 ${opts.path}`);
+      throw err;
+    }
+  };
+  const updater = { allowPrerelease, channel: null, currentVersion: semver.parse(currentVersion), fullChangelog: false };
+  const p = new GitHubProvider({ provider: 'github', owner: 'StarkChristian', repo: 'StarkLLM' }, updater, { executor, platform: 'win32', isUseMultipleRangeRequest: false });
+  return { p, requested };
+}
+
+test('GitHubProvider: a 2.8.0-rc4 build found "No published versions" with allowPrerelease on; off, it finds 2.8.0', async () => {
+  let ok = true;
+  try {
+    require.resolve('electron-updater/out/providers/GitHubProvider');
+  } catch (e) {
+    ok = false;
+  }
+  if (!ok) return; // node_modules not installed
+  const tags = ['v2.8.0', 'v2.7.2', 'v2.7.1'];
+  const before = provider({ currentVersion: '2.8.0-rc4', allowPrerelease: true, tags, latestTag: 'v2.8.0' });
+  await assert.rejects(before.p.getLatestVersion(), (e) => e.code === 'ERR_UPDATER_NO_PUBLISHED_VERSIONS');
+  const after = provider({ currentVersion: '2.8.0-rc4', allowPrerelease: false, tags, latestTag: 'v2.8.0' });
+  const info = await after.p.getLatestVersion();
+  assert.strictEqual(info.version, '2.8.0');
+  assert.ok(after.requested.some((p) => p.endsWith('/download/v2.8.0/latest.yml')), 'the stable channel file');
+  // a beta test build: also the final release, and never a newer test build that is published as a pre-release
+  const beta = provider({ currentVersion: '2.8.1-beta.1', allowPrerelease: false, tags: ['v2.9.0-beta.1', 'v2.8.1', 'v2.8.0'], latestTag: 'v2.8.1' });
+  assert.strictEqual((await beta.p.getLatestVersion()).version, '2.8.1');
+});
+
+// 2.7.2 -> 2.8.0 on a Windows test PC (8 Dec 2026): after "Restart now" the update was installed, but StarkLLM did not
+// start again. The installer's own start (--force-run) needs an NSIS plugin DLL that Windows may hold back.
+test('"Restart now": a window says the update runs, waits for the installer, then starts StarkLLM unless it already runs', async () => {
+  // Topol, 8 Dec 2026: the silent install took 2 min 20 s with nothing on screen, and the user started the app by hand
+  const sp = fakeSpawn();
+  const env = { SystemRoot: 'C:\\Windows', PATH: 'x' };
+  const app = 'C:\\Users\\u\\AppData\\Local\\Programs\\StarkLLM\\StarkLLM.exe';
+  const r = await startRelauncher(4242, app, sp.spawn, env, { title: 'StarkLLM wird aktualisiert', text: 'Bitte warten', rtl: false });
+  assert.deepStrictEqual(r, { ok: true });
+  const run = sp.runs[0];
+  assert.strictEqual(run.file.replace(/\\/g, '/'), 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe');
+  assert.strictEqual(run.opts.env.STARKLLM_SETUP_PID, '4242');
+  assert.strictEqual(run.opts.env.STARKLLM_APP, app);
+  assert.strictEqual(run.opts.env.STARKLLM_UPDATE_TITLE, 'StarkLLM wird aktualisiert');
+  assert.strictEqual(run.opts.env.STARKLLM_UPDATE_TEXT, 'Bitte warten');
+  assert.strictEqual(run.opts.env.STARKLLM_RTL, '0');
+  assert.strictEqual(run.opts.windowsHide, true);
+  assert.strictEqual(run.opts.detached, true, 'the window outlives the app');
+  // plain, readable text: an encoded command or a bypassed execution policy looks like malware to antivirus programs
+  assert.deepStrictEqual(run.args.slice(0, -1), ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command']);
+  const script = run.args[run.args.length - 1];
+  assert.strictEqual(script, RELAUNCH_SCRIPT);
+  assert.ok(!/encoded|bypass|executionpolicy/i.test(run.args.join(' ')));
+  assert.ok(!/[\r\n]/.test(script), 'one line, one argument');
+  assert.ok(!/Invoke-Expression|\biex\b|Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile|WebClient|Net\.Http|BitsTransfer|HKLM:|HKCU:|Registry|ItemProperty|Base64|Out-File|Set-Content/i.test(script),
+    'no download, no Invoke-Expression, no registry, no files written');
+  assert.ok(!script.includes('StarkLLM.exe') && !script.includes('"'), 'paths and texts only in the environment');
+  assert.ok(!/ExtractAssociatedIcon|Test-Path/.test(script), 'the program files are not touched while they are copied');
+  const wait = script.indexOf('while (Get-Process -Id $setup)');
+  const start = script.indexOf('Start-Process');
+  assert.ok(script.indexOf('$form.Show()') < wait && wait < start, 'window first, the start only after the installer ended');
+  assert.match(script, /if \(-not \(Get-Process -Name \$name\)\) \{ Start-Process/, 'no second StarkLLM when it already runs');
+  assert.match(script, /if \(\$setup -gt 0\)/, 'no endless wait on a missing process id');
+  assert.match(script, /\$i -lt 300/, 'the window closes after at most a minute');
+  const rtl = fakeSpawn();
+  await startRelauncher(1, app, rtl.spawn, env, { rtl: true });
+  assert.strictEqual(rtl.runs[0].opts.env.STARKLLM_RTL, '1');
+  const refused = await startRelauncher(1, 'a.exe', fakeSpawn({ refuse: true }).spawn, env);
+  assert.strictEqual(refused.ok, false);
+});
+
+test('only "Restart now" leaves the helper; "When I quit" and a refused installer do not', async () => {
+  const quitLater = fakeSpawn();
+  const a = harness({ answers: [0, 0, 1], packaged: true, autoUpdater: fakeUpdater(), spawn: quitLater.spawn });
+  await a.u.onStart();
+  a.u.installOnQuit();
+  await flush();
+  assert.deepStrictEqual(quitLater.runs.map((x) => /powershell/i.test(x.file)), [false]);
+  const refused = fakeSpawn({ refuse: true });
+  const b = harness({ answers: [0, 0, 0, 0], packaged: true, autoUpdater: fakeUpdater(), spawn: refused.spawn });
+  await b.u.onStart();
+  assert.ok(!refused.runs.some((x) => /powershell/i.test(x.file)));
+  const mac = fakeSpawn();
+  const c = harness({ answers: [0, 0, 0], packaged: true, autoUpdater: fakeUpdater(), spawn: mac.spawn, platform: 'linux' });
+  await c.u.onStart();
+  assert.ok(!mac.runs.some((x) => /powershell/i.test(x.file)), 'Windows only');
 });

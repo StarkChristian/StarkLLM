@@ -266,10 +266,8 @@ function initApp() {
     return ports.filter(Boolean);
   };
   webtask.register(ipcMain, { fromApp, log: logLine, confirm, ports: ownPorts });
-  // the user's own n8n through its MCP server (docs/connections.md, "n8n"): no clicks in n8n's page
-  require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() });
-  // commands of a web task end with StarkLLM; the browser window's lists are written
-  app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); });
+  require('./n8n').register(ipcMain, { fromApp, offline: () => require('./netguard').getShared().isOffline(), log: logLine, ports: ownPorts, secretStore: () => mcp.secrets() }); // your own n8n via its MCP server (docs/connections.md)
+  app.on("will-quit", () => { webtask.stopCommands(); webtask.saveProfile(); }); // web task commands end; its lists are written
   registerProtectionHandlers();
   registerMailHandlers();
   registerUnlockHandlers();
@@ -278,7 +276,7 @@ function initApp() {
   ipcMain.handle('updates:check', async (event) => {
     if (!event.senderFrame || !sameOrigin(event.senderFrame.url, APP_URL)) return { error: 'not allowed' };
     const r = await updater.check({ manual: true, inPage: true }); // the page shows the result: no message box
-    return { latest: r && r.latest, error: r && r.error, note: r && r.note, upToDate: Boolean(r && !r.error && !r.note && !r.show) };
+    return { latest: r && r.latest, error: r && r.error, stage: r && r.stage, busy: Boolean(r && r.busy), note: r && r.note, upToDate: Boolean(r && !r.error && !r.note && !r.show) }; // stage: check, download or install; busy: a window is open
   });
   // Electron grants every permission to every page unless told otherwise: only the app's own page, only what it uses
   // "Record a meeting" with the sound of this PC (Windows): the page arms one screen capture through the bridge right

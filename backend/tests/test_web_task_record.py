@@ -81,3 +81,32 @@ def test_a_page_needs_a_web_address_and_text():
     assert client.post(f"/api/v1/documents/{ws_id}/ingest-page", headers=headers, json={"url": "https://a.example/", "text": "short"}).status_code == 400
     _other, headers_b = _user()
     assert client.post(f"/api/v1/documents/{ws_id}/ingest-page", headers=headers_b, json={"url": "https://a.example/", "text": "x" * 50}).status_code == 404
+
+
+def test_the_notes_of_a_web_task_are_kept_in_the_sources_of_its_answer():
+    import json as _json
+    ws_id, headers = _user()
+    r = client.post("/api/v1/chat/web-task", headers=headers, json={
+        "workspace_id": ws_id, "task": "Where is the kettle cheapest?", "answer": "b.example, 17.50 EUR.",
+        "findings": ["a.example: Kettle 19.90 EUR", "b.example:  Kettle\n17.50 EUR", "  "]})
+    assert r.status_code == 200, r.text
+    db = SessionLocal()
+    try:
+        msg = db.query(models.Message).filter(models.Message.chat_id == r.json()["chat_id"], models.Message.role == "assistant").first()
+        sources = _json.loads(msg.sources)
+    finally:
+        db.close()
+    assert sources == {"web_task": True, "answer": "b.example, 17.50 EUR.",
+                       "findings": ["a.example: Kettle 19.90 EUR", "b.example: Kettle 17.50 EUR"]}
+    # without notes the sources stay as before; too many or too long notes are refused
+    r = client.post("/api/v1/chat/web-task", headers=headers, json={"workspace_id": ws_id, "task": "x", "answer": "y"})
+    db = SessionLocal()
+    try:
+        msg = db.query(models.Message).filter(models.Message.chat_id == r.json()["chat_id"], models.Message.role == "assistant").first()
+        assert _json.loads(msg.sources) == {"web_task": True, "answer": "y"}
+    finally:
+        db.close()
+    assert client.post("/api/v1/chat/web-task", headers=headers, json={
+        "workspace_id": ws_id, "task": "x", "answer": "y", "findings": ["f"] * 16}).status_code == 422
+    assert client.post("/api/v1/chat/web-task", headers=headers, json={
+        "workspace_id": ws_id, "task": "x", "answer": "y", "findings": ["f" * 301]}).status_code == 422
