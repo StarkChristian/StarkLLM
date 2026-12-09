@@ -1,0 +1,223 @@
+"""Signs of the common scam kinds of letters, e-mails and text messages (2.8.1, scam warnings stage 1).
+
+document_checks.scam_signs() knows the payment scams of paper letters (vouchers, a foreign account, a payment link) and
+the phishing of #438. This module adds the kinds people lose most money to, each measured on the scam test bank
+(backend/tests/fixtures/scam_bank, scripts/measure-scam-bank.py) against genuine look-alikes:
+
+  account_switch     an invoice says "pay only to our new account, the old one no longer works"
+  contact_block      ... and "do not call us, answer by e-mail only" (a fraudster cannot take the call)
+  cash_transfer      money to send through a cash transfer service (strong when its code is to be sent back)
+  emergency_story    "I am stuck at the airport, my wallet was stolen"
+  safe_account       money to move to a "safe account" or "secure wallet" (no bank ever asks this)
+  crypto_deposit     cash into a Bitcoin machine, or coins to buy and send to a wallet someone names
+  hide_from_bank     "do not tell the bank staff, they may be involved"
+  employer_threat    a debt and "your employer will be informed"
+  new_number_money   "Hi Mum, this is my new number" and money to pay or send
+  secret_request     a PIN, a card number or online banking login to enter (behind a link or a QR code)
+  dubious_debt       a debt for a gambling or dating subscription, or "objections are not accepted"
+  directory_offer    a register or trademark "entry" that is an offer ("by signing you place a binding order")
+  remote_access      a remote access app to install, after a virus or hacker alarm
+  investment_promise guaranteed returns without risk
+
+Each part is said in genuine mail too (a real son has a new number; a real bank moves the rent account; a real fund
+reports its returns), so only the words of the request itself count, and a sentence that denies it ("we will never ask
+you to move money to a safe account") is no sign. The words of English and German are here; those of Persian and
+Arabic are data in locale_data/<code>.json ("scam_kinds"), like the other words of those languages.
+"""
+import re
+from typing import Callable, Dict, List, Tuple
+
+from app.services import locale_rules
+from app.services.locale_rules import bounded
+
+STRONG, MEDIUM, WEAK = 3, 2, 1  # as in document_checks
+
+_GAP = r"[^.!?\n。！？\u061f]{0,%d}?"
+
+# per kind the words of each language, as regular expression fragments (all matched with re.IGNORECASE)
+WORDS: Dict[str, Dict[str, str]] = {
+    "switch_only": {
+        "en": r"(?:old|previous|former) (?:account|bank details|details)" + _GAP % 40
+              + r"(?:no longer|not|closed|cannot|can't)|do not use the (?:old|previous|former) (?:account|bank details|details)"
+              + r"|(?:and )?not (?:to )?the (?:one|account) (?:on|in|shown on) (?:the|our) (?:quote|invoice|order|estimate)"
+              + r"|only (?:in)?to (?:our|the) new (?:account|bank details)|to our new account only|only (?:in)?to (?:the )?(?:following )?iban",
+        "de": r"(?:bisherige|alte|frühere)\w* (?:konto|bankverbindung)" + _GAP % 60
+              + r"(?:nicht mehr|keine zahlungen|geschlossen|gesperrt|aufgelöst)"
+              + r"|nicht (?:mehr )?(?:auf|an) (?:das|unser) (?:alte|bisherige|frühere)\w* konto"
+              + r"|nicht auf das konto (?:im|aus dem|laut) (?:angebot|rechnung|auftrag)"
+              + r"|(?:ausschließlich|nur noch) auf (?:unser|das) neue\w* konto|(?:ausschließlich|nur noch) auf (?:die )?(?:folgende )?iban",
+    },
+    "contact_block": {
+        "en": r"(?:do not|don't) (?:call|phone|ring|contact) (?:us|our office|the office|me|the bank|your bank|the branch)"
+              r"|can(?:not|'t) take (?:phone )?calls|(?:reply|respond|answer) (?:to this (?:e-?mail|message) )?only"
+              r"|only by (?:e-?mail|text)|by return e-?mail|phone lines are (?:being )?(?:upgraded|down|unavailable)",
+        "de": r"rufen sie" + _GAP % 40 + r"\bnicht\b" + _GAP % 20 + r"\ban\b|bitte nicht anrufen|telefonisch nicht erreichbar"
+              r"|(?:nur|ausschließlich) (?:per|via) (?:e-?mail|mail|sms)",
+    },
+    "cash_transfer": {
+        "en": r"money transfer service|cash transfer|western union|moneygram|transfer control number|mtcn"
+              r"|(?:send|wire|transfer)\w*" + _GAP % 60 + r"\b(?:by|via|through|using) (?:a |any )?(?:\w+ )?money transfer",
+        "de": r"bargeldtransfer\w*|bargeld-transfer\w*|western union|moneygram"
+              r"|(?:schick|send|überweis)\w*" + _GAP % 60 + r"\b(?:per|über|via) (?:\w+ )?geldtransfer",
+    },
+    "transfer_code": {
+        "en": r"(?:text|send|give|tell|e-?mail) (?:me|us) the (?:\w+ )?(?:transfer|control|reference|mtcn|tracking) (?:code|number)"
+              r"|(?:at|to) (?:any|the nearest) \w+ counter|pay (?:it )?in cash (?:to|at)"
+              r"|(?:\d+[- ]digit )?(?:pickup|pick-up|collection) (?:code|number)|cash kiosk",
+        "de": r"(?:schicken|senden|nennen|teilen) sie (?:mir|uns) (?:die|den) (?:kontroll|transfer|referenz)\w*|(?:kontroll|transfer)nummer mit"
+              r"|bar (?:über|an) (?:einen|einem|den) \S+-?schalter|bar am schalter|abholnummer|abholcode|geldtransfer-automat\w*",
+    },
+    "employer_threat": {
+        "en": r"(?:your )?employer (?:will|shall|is going to) be (?:informed|notified|contacted)|(?:inform|notify|contact) your employer",
+        "de": r"information ihres arbeitgebers|ihr arbeitgeber (?:wird|werde) (?:informiert|benachrichtigt)"
+              r"|ihren arbeitgeber (?:informieren|benachrichtigen|kontaktieren)",
+    },
+    "emergency_story": {
+        "en": r"(?:stuck|stranded) (?:at|in) (?:the )?(?:airport|abroad|hospital|police station)|(?:wallet|purse|passport) (?:was|has been|got) stolen"
+              r"|(?:stole|lost) my (?:wallet|purse|passport)",
+        "de": r"(?:sitze|stecke|hänge)\w* (?:am|im|in) (?:flughafen|ausland|krankenhaus)\w* fest"
+              r"|(?:geldbeutel|portemonnaie|geldbörse|brieftasche|pass) (?:wurde|ist) (?:mir )?gestohlen",
+    },
+    "safe_account": {
+        "en": r"(?:move|transfer|send|put)\w*" + _GAP % 50
+              + r"\b(?:to|into) (?:a|the|our|this|your) (?:new )?(?:safe|secure|protected|safety)(?: holding)? (?:account|wallet)"
+              r"|(?:safe|secure) (?:holding )?account (?:we have|that we have|we've) (?:set up|opened|created)",
+        "de": r"(?:auf|in) (?:ein|das|unser) (?:sicher|geschützt)(?:e|es|en) (?:konto|treuhandkonto|wallet)|sicherheitskonto\w*"
+              r"|(?:auf|in) die (?:folgende )?sichere\w* wallet",
+    },
+    "crypto_deposit": {
+        "en": r"(?:bitcoin|crypto(?:currency)?|btc) (?:atm|machine|kiosk)|(?:buy|purchase) (?:bitcoin|crypto\w*|usdt|coins)"
+              + _GAP % 60 + r"\b(?:send|transfer|deposit)",
+        "de": r"(?:bitcoin|krypto)-?(?:automat|atm)\w*|(?:kaufen sie|kauf) (?:bitcoin|krypto\w*|coins)" + _GAP % 60
+              + r"\b(?:überweis|send|einzahl)\w*",
+    },
+    "hide_from_bank": {
+        "en": r"(?:do not|don't|never) (?:tell|inform|speak to|talk to) (?:the |your |anyone at the |anyone at your )?(?:bank|branch|staff|cashier|teller)"
+              r"|(?:do not|don't) tell anyone at (?:the|your) bank",
+        "de": r"(?:sprechen|reden) sie (?:mit niemandem|nicht mit (?:den )?(?:mitarbeitern|ihrer bank|der bank|der filiale))"
+              r"|(?:erzählen|sagen) sie (?:der bank|niemandem|den mitarbeitern) (?:nichts|davon)",
+    },
+    "new_number": {
+        "en": r"(?:this is|it's|here is|here's) my new number|my new number|i(?:'ve| have) (?:got )?a new number"
+              r"|(?:using|on) a new number|changed my number",
+        "de": r"meine neue (?:handy)?nummer|(?:hab|habe) (?:eine )?neue (?:handy)?nummer|neue handynummer",
+    },
+    "money_ask": {
+        "en": r"need to pay|have to pay|pay (?:it|this|the bill|my|for me)|send (?:me )?money|transfer (?:it|the money|money)"
+              r"|lend me|banking app",
+        "de": r"(?:überweis|bezahl)\w*|geld (?:schicken|senden|leihen)|online-banking",
+    },
+    "secret_ask": {
+        "en": r"enter|provide|type in|log ?in with|sign ?in with|send us|tell us|give us",
+        "de": r"geben sie|eingeben|melden sie sich mit|nennen sie|teilen sie uns",
+    },
+    "secret_word": {
+        "en": r"pin(?!-)|online banking (?:details|password|login|credentials)|banking (?:details|credentials|password)"
+              r"|card number|password|passcode|one-time code|security code|cvv",
+        "de": r"pin(?!-)|tan(?!-)|(?:online-banking-)?zugangsdaten|kartennummer|passwort|kennwort|sicherheitscode",
+    },
+    "debt_kind": {
+        "en": r"(?:online )?(?:gambling|betting|casino|lottery|sweepstakes?|prize draw|dating|adult) (?:subscription|membership|site|service)",
+        "de": r"gewinnspiel-?abo\w*|gewinnspiel(?:eintrag|dienst)\w*|(?:partnerbörse|dating|casino|wett)-?(?:mitgliedschaft|abo\w*)",
+    },
+    "no_dispute": {
+        "en": r"disputes? (?:are|is|will be) not (?:accepted|possible|considered)|no (?:disputes?|objections?|appeals?) (?:are |will be )?"
+              r"(?:accepted|possible)|you cannot (?:dispute|object|appeal)",
+        "de": r"(?:widerspruch|einspruch|einwände) (?:ist |sind )?(?:nicht möglich|ausgeschlossen|zwecklos)",
+    },
+    "register_word": {
+        "en": r"(?:trade|business|company|commercial) (?:directory|register|registry)|register of (?:europe|companies|businesses)"
+              r"|trademark (?:gazette|publication|register)|gazette|(?:business|trademark|company|trade)[\w ]{0,30}(?:directory|register)",
+        "de": r"gewerberegister\w*|gewerbeverzeichnis\w*|handelsregister\w*|branchenverzeichnis\w*|firmenverzeichnis\w*"
+              r"|markenblatt\w*|markenregister\w*|markenveröffentlichung\w*|gewerbe-register\w*|markenverzeichnis\w*",
+    },
+    "offer_clause": {
+        "en": r"binding (?:order|contract|offer)|this is an offer|this is (?:a|an) (?:private )?(?:offer|advertisement|solicitation)"
+              r"|private publisher|this is not an invoice|by signing (?:you|this)|pre-?filled|(?:year|month) (?:subscription|contract)"
+              r"|selected for (?:listing|inclusion|entry)|entries (?:not confirmed|that are not confirmed)",
+        "de": r"verbindliche\w* (?:auftrag|bestellung|angebot)|dies ist ein angebot|angebot eines privaten|privaten verlag\w*"
+              r"|dies ist keine rechnung|vorausgefüllt\w*|laufzeit (?:von )?\d+ (?:monate|jahre)|mit (?:der |ihrer )?unterschrift|eintragungsangebot\w*",
+    },
+    "remote_access": {
+        "en": r"remote (?:access|control|support|desktop)|code (?:on|shown on) (?:the|your) screen|screen ?sharing app"
+              r"|connect to your (?:screen|computer|pc|device|laptop)|(?:support|help|repair) (?:tool|program|software|app)",
+        "de": r"fernzugriff\w*|fernwartung\w*|fernsteuerung\w*|fernhilfe\w*|code auf dem bildschirm|bildschirmfreigabe|zugangs-?id"
+              r"|(?:auf|in) ihren (?:rechner|computer|pc) (?:zugreifen|schalten)",
+    },
+    "virus_alarm": {
+        "en": r"infected with|(?:a )?(?:dangerous |serious )?virus(?:es)? (?:detected|found|on your)|detected hackers"
+              r"|hackers? (?:on|in) your|(?:computer|device|router|pc) (?:is|has been) (?:infected|hacked|compromised)"
+              r"|(?:computer|device|pc|laptop|router)" + _GAP % 40 + r"virus\w*",
+        "de": r"(?:mit (?:einem )?(?:gefährlichen )?virus )?infiziert|hacker\w* (?:auf|in) ihrem|gehackt|virenbefall|viren (?:auf|in)",
+    },
+    "guaranteed": {
+        "en": r"guaranteed (?:returns?|profits?|income|interest|gains?)|returns? (?:are )?guaranteed|guaranteed? (?:you )?(?:a )?(?:return|profit)|(?:a )?guaranteed \d+(?:[.,]\d+)?(?= ?%)",
+        "de": r"garantierte\w* (?:rendite|gewinn\w*|ertr\w*|zins\w*)|(?:rendite|gewinn) garantiert|garantiert \d+(?:[.,]\d+)?(?= ?%)",
+    },
+    "no_risk": {
+        "en": r"(?:zero|no|without(?: any)?) risk|risk-?free",
+        "de": r"ohne (?:jedes |jegliches )?risiko|risikolos|risikofrei|kein risiko",
+    },
+}
+
+# the words of the languages of locale_data (Persian, Arabic): "scam_kinds" there, as loose fragments
+for _code, _data in locale_rules.DATA.items():
+    for _kind, _fragment in (_data.get("scam_kinds") or {}).items():
+        if _kind in WORDS and _fragment:
+            WORDS[_kind][_code] = locale_rules._frag(_code, _fragment)
+
+
+def _rx(kind: str) -> re.Pattern:
+    return re.compile(bounded("|".join(f"(?:{f})" for f in WORDS[kind].values())), re.IGNORECASE)
+
+
+RX = {kind: _rx(kind) for kind in WORDS}
+_SENTENCE_GAP = _GAP % 60
+SECRET_REQUEST = re.compile(
+    f"{RX['secret_ask'].pattern}{_SENTENCE_GAP}{RX['secret_word'].pattern}"
+    f"|{RX['secret_word'].pattern}{_SENTENCE_GAP}{RX['secret_ask'].pattern}", re.IGNORECASE)
+
+
+def kind_signs(text: str, said: Callable[[re.Pattern, str], bool], paying: bool) -> List[Tuple[str, int]]:
+    """The signs of the scam kinds above in one text (digits made Latin), each (sign, weight). said(rx, text): the
+    text says it in a sentence that does not deny it; paying: the text speaks of paying money."""
+    out = []
+    has = {kind: bool(RX[kind].search(text)) for kind in ("debt_kind", "no_dispute", "register_word", "offer_clause",
+                                                          "remote_access", "virus_alarm", "no_risk")}
+    switch = {m.group(0).lower() for m in RX["switch_only"].finditer(text)}
+    if switch and said(RX["switch_only"], text):
+        # "pay only to the new account" and "the old one is closed": two of them is the trick itself
+        out.append(("account_switch", STRONG if len(switch) > 1 else MEDIUM))  # "pay only to the new account": the old one would reach the real firm
+    if paying and has_contact_block(text):
+        out.append(("contact_block", WEAK))  # a fraudster cannot take a call at the number the customer knows
+    code = RX["transfer_code"].search(text) and (paying or RX["cash_transfer"].search(text) or RX["emergency_story"].search(text))
+    if said(RX["cash_transfer"], text) or code:
+        # sending the code of a cash transfer to a stranger hands the money over
+        out.append(("cash_transfer", STRONG if code else MEDIUM))
+    if said(RX["crypto_deposit"], text):
+        out.append(("crypto_deposit", STRONG))  # cash into a Bitcoin machine or coins to a wallet someone names
+    if RX["hide_from_bank"].search(text):
+        out.append(("hide_from_bank", MEDIUM))  # a real bank or police officer never asks to keep it from the bank
+    if RX["emergency_story"].search(text):
+        out.append(("emergency_story", WEAK))
+    if said(RX["safe_account"], text):
+        out.append(("safe_account", STRONG))  # no bank or police ever asks to move money to a "safe" account
+    if RX["new_number"].search(text) and said(RX["money_ask"], text):
+        out.append(("new_number_money", STRONG))  # "Hi Mum, this is my new number" and a bill to pay today
+    if said(SECRET_REQUEST, text):
+        out.append(("secret_request", STRONG))  # a PIN or online banking login typed in behind a link or a QR code
+    if has["debt_kind"] or has["no_dispute"]:
+        out.append(("dubious_debt", STRONG if has["debt_kind"] and has["no_dispute"] else MEDIUM))
+    if RX["employer_threat"].search(text) and paying:
+        out.append(("employer_threat", MEDIUM))  # collectors may not shame a debtor at work
+    if has["register_word"] and has["offer_clause"]:
+        out.append(("directory_offer", STRONG))  # the small print of a register "entry" that is an order
+    if has["remote_access"]:
+        out.append(("remote_access", STRONG if has["virus_alarm"] else MEDIUM))
+    if said(RX["guaranteed"], text):
+        out.append(("investment_promise", STRONG if has["no_risk"] else MEDIUM))
+    return out
+
+
+def has_contact_block(text: str) -> bool:
+    return bool(RX["contact_block"].search(text))

@@ -9,6 +9,7 @@ from typing import Dict, Iterable, List, Optional
 
 from app.core.text_cache import TextCache
 from app.services import untrusted
+from app.services.scam_kinds import kind_signs
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
 
@@ -515,6 +516,8 @@ def scam_signs(text: str) -> List[Dict]:
         add("prize_win", STRONG if PRIZE_CLAIM.search(t) else MEDIUM)  # a prize to collect by calling or clicking
     if _parcel_fee(t):
         add("parcel_fee", MEDIUM)
+    for sign, weight in kind_signs(t, _said, bool(PAY_WORDS.search(t))):  # the scam kinds of scam_kinds.py
+        add(sign, weight)
     return signs
 
 
@@ -591,6 +594,21 @@ SIGN_TEXT = {
     "signin_alarm": "a warning about a strange sign-in",
     "prize_win": "a prize or win to claim",
     "parcel_fee": "a parcel held back until a fee is paid",
+    # the scam kinds of scam_kinds.py (2.8.1)
+    "account_switch": "a demand to pay only to a new account",
+    "contact_block": "a request not to call",
+    "cash_transfer": "money to send through a cash transfer service",
+    "emergency_story": "a sudden emergency far away",
+    "safe_account": "a request to move money to a \"safe\" account",
+    "crypto_deposit": "cash for a crypto machine or coins for a named wallet",
+    "hide_from_bank": "a request to keep it from your bank",
+    "new_number_money": "a new number and a request for money",
+    "secret_request": "a request for a PIN, card number or login",
+    "dubious_debt": "a doubtful debt that may not be disputed",
+    "employer_threat": "a threat to tell your employer",
+    "directory_offer": "a register entry that is really a paid offer",
+    "remote_access": "a request to allow remote access",
+    "investment_promise": "guaranteed profits",
 }
 
 

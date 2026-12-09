@@ -58,6 +58,20 @@ function signText(sign, tr) {
     case 'signin_alarm': return tr('a warning about a strange sign-in');
     case 'prize_win': return tr('a prize or win to claim');
     case 'parcel_fee': return tr('a parcel held back until a fee is paid');
+    case 'account_switch': return tr('a demand to pay only to a new account');
+    case 'contact_block': return tr('a request not to call');
+    case 'cash_transfer': return tr('money to send through a cash transfer service');
+    case 'emergency_story': return tr('a sudden emergency far away');
+    case 'safe_account': return tr('a request to move money to a "safe" account');
+    case 'new_number_money': return tr('a new number and a request for money');
+    case 'secret_request': return tr('a request for a PIN, card number or login');
+    case 'dubious_debt': return tr('a doubtful debt that may not be disputed');
+    case 'directory_offer': return tr('a register entry that is really a paid offer');
+    case 'remote_access': return tr('a request to allow remote access');
+    case 'investment_promise': return tr('guaranteed profits');
+    case 'crypto_deposit': return tr('cash for a crypto machine or coins for a named wallet');
+    case 'hide_from_bank': return tr('a request to keep it from your bank');
+    case 'employer_threat': return tr('a threat to tell your employer');
     default: return sign;
   }
 }
