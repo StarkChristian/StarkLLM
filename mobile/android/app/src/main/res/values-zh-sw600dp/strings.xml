@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On a tablet or an unfolded foldable (smallest width 600 dp) the app says "device" instead of "phone". Only the
+     strings that mention the phone are here; "Settings > Phone" is the name of the PC's menu and stays. -->
+<resources>
+    <string name="pair_subtitle">用设备询问您电脑上的文档。</string>
+    <string name="pair_step3">用这台设备扫描二维码。设备和电脑必须连接同一个 Wi-Fi。</string>
+    <string name="privacy_note">您的文档和 AI 模型保留在您的电脑上。设备通过家庭网络连接；如果您在电脑上允许，外出时也可以直接连接或通过 StarkLLM 中继连接。无论哪种方式，从设备到电脑全程加密，设备只显示回答。</string>
+    <string name="error_unreachable">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行，设备和电脑是否连接同一个 Wi-Fi？</string>
+    <string name="error_too_many">这台电脑已配对十台设备。请先在电脑上移除一台（设置 &gt; 手机）。</string>
+    <string name="error_unpaired">这台设备已不再与电脑配对。请重新配对。</string>
+    <string name="error_pc_offline">电脑上的 StarkLLM 处于完全离线状态，因此目前不接受设备连接。</string>
+    <string name="several_accounts">电脑上的 StarkLLM 没有为这台设备登录的账户。请在电脑上打开 StarkLLM 并登录。如果电脑上有多个账户，请在您的账户已登录电脑时重新配对这台设备。</string>
+    <string name="unpair">取消配对这台设备</string>
+    <string name="unpair_confirm">要再次使用 StarkLLM，您需要从电脑获取新的二维码。也请在电脑上的“设置 &gt; 手机”中移除这台设备。</string>
+    <string name="error_not_allowed">电脑不允许这台设备执行此操作。您可以在电脑上的“设置 &gt; 手机”中更改。</string>
+    <string name="share_not_paired">请先将这台设备与您的电脑配对。</string>
+    <string name="this_phone_may">此设备可以</string>
+    <string name="action_offline_confirm">之后电脑上的 StarkLLM 会拒绝新连接，并断开与这台设备的连接。要再次使用设备，请在电脑上重新开启（设置 &gt; 隐私与网络）。</string>
+    <string name="actions_not_allowed">要从这台设备开始备份或将 StarkLLM 切换为离线，请在电脑上的“设置 &gt; 手机”中为它允许“管理”。</string>
+    <string name="app_lock_unavailable">请先在设备上设置屏幕锁定</string>
+    <string name="reminders_hint">设备在家时，每隔几小时检查一次电脑。不使用云服务。</string>
+    <string name="queue_not_kept">无法连接到电脑，并且此设备无法保存您的问题以便稍后发送，例如因为没有可用空间。问题仍在输入框中。</string>
+    <string name="intro1_body">StarkLLM 在您的电脑上运行。这个应用是它在您设备上的窗口：您提问，电脑阅读并回答。不使用云端。</string>
+    <string name="intro3_body">在您的电脑上：StarkLLM，设置 &gt; 手机，“显示二维码”。用这台设备扫描，它们就互相认识了。</string>
+    <string name="help_connect">• 在电脑上：StarkLLM &gt; 设置 &gt; 手机 &gt; 开启 &gt; 显示二维码。\n• 在应用中：扫描二维码，然后配对。\n• 设备和电脑必须连接同一个 Wi-Fi。Windows 可能会询问一次：请仅允许专用网络。\n• 更多电脑：菜单 &gt; 您的电脑 &gt; 配对另一台电脑。</string>
+    <string name="help_deadlines">• 电脑按固定规则从您的信件中读取到期日和金额（不由 AI 猜测）。\n• “完成”会将截止日期标记为已付款或已处理，电脑上也会同步。\n• 设置 &gt; 截止日期提醒：设备在家时，每隔几小时检查一次电脑。\n• “StarkLLM 截止日期”小组件：长按主屏幕 &gt; 小组件。</string>
+    <string name="help_pcs_title">电脑以及设备可以做什么</string>
+    <string name="help_pcs">• 在电脑上，“设置 &gt; 手机”可为每台设备设置：仅提问、提问和发送文档，或同时管理电脑。\n• “这台电脑”显示模型、备份和保护状态；在“管理”级别下，还提供“立即备份”和“切换为完全离线”，每项都需先验证您的指纹。\n• 多台电脑：在菜单中切换。</string>
+    <string name="help_privacy">• 文档和 AI 模型绝不会离开您的电脑；设备只显示回答。\n• 连接是加密的，设备只信任它扫描过二维码的那台电脑。\n• 设备的密钥锁定在 Android Keystore 中；应用没有云备份、没有广告，也没有跟踪。\n• 设置 &gt; 应用锁会在打开应用时要求验证您的指纹。</string>
+    <string name="help_trouble">• “无法连接电脑”：电脑是否已开机、StarkLLM 是否正在运行、设备是否连接同一个 Wi-Fi，以及 Windows 是否允许了专用网络？\n• “不是已配对的电脑”：StarkLLM 已重新安装或其证书已更新；请使用新的二维码重新配对。\n• “电脑不允许此操作”：在电脑上的“设置 &gt; 手机”中更改级别。\n• “完全离线”：在电脑上的“设置 &gt; 隐私与网络”中重新开启。</string>
+    <string name="camera_unavailable">目前无法使用摄像头（这台设备没有摄像头，或其他应用正在使用）。请关闭其他相机应用后重试。</string>
+    <string name="error_away_off">这台设备只能在您的家庭网络中连接电脑。如需外出时使用，请在电脑上的“设置 &gt; 手机”中允许。</string>
+    <string name="error_pair_at_home">请在家庭网络中、与电脑连接同一个 Wi-Fi 时配对设备。</string>
+    <string name="error_unreachable_away">无法连接电脑。电脑是否已开机、StarkLLM 是否正在运行？在家时：设备和电脑是否连接同一个 Wi-Fi？外出时：电脑上是否允许这台设备在外出时使用（设置 &gt; 手机）？</string>
+    <string name="calendar_unavailable">这台设备上没有可以接收该日期的日历应用。</string>
+    <string name="queue_saved">无法连接电脑。您的问题会保留在这台设备上，并在可以连接电脑时立即发送。</string>
+    <string name="queue_hint">问题仅在这台设备上加密保存，并且只发送到您的电脑。</string>
+    <string name="mode_connected_hint">电脑在家中回应这台设备；如果您允许，在外也会回应。</string>
+    <string name="mode_offline_hint">电脑上的 StarkLLM 拒绝所有连接，包括这台设备的连接。</string>
+    <string name="privacy_switch_note">设备只能让它更私密。要恢复，请在电脑上更改。</string>
+    <string name="language_system">设备语言</string>
+</resources>

@@ -93,6 +93,19 @@ class LanguagesScreenTest : ScreenTest() {
         screenshot("home-zh")
     }
 
+    /**
+     * A phone or a per-app choice that says only "zh" (HarmonyOS, adb), or "zh-Hans": Chinese, not English. (Traditional
+     * Chinese, zh-TW and zh-HK, is not translated: Android does not give it the simplified texts, it shows English.)
+     */
+    @Test
+    fun chineseWithoutARegionIsChineseToo() {
+        for (tag in listOf("zh-ldltr", "zh-rCN-ldltr", "b+zh+Hans-ldltr", "b+zh+Hans+CN-ldltr")) {
+            home(tag)
+            assertTranslated(tag)
+            assertEquals("zh", activity.resources.configuration.locales[0].language)
+        }
+    }
+
     @Test
     fun japaneseIsLeftToRight() {
         home("ja-ldltr")

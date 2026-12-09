@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -78,6 +79,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.annotation.StringRes
@@ -94,6 +100,21 @@ import kotlinx.coroutines.launch
 
 internal val CardShape = GlassShape
 
+/** The widest a screen's content gets, in dp: 680 is a comfortable line of text and a card of a sensible size */
+internal val MaxContentWidth = 680.dp
+
+/**
+ * On a tablet or an unfolded foldable the content is as wide as a phone's at most, centred, with the theme's background
+ * at both sides (before, buttons were 2300 px wide and the right half of the screen was empty). A phone is narrower than
+ * [MaxContentWidth], so nothing changes for it.
+ */
+@Composable
+internal fun CappedWidth(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize()) { content() }
+    }
+}
+
 @Composable
 fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSharedDone: () -> Unit, focusAsk: Int, onExit: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -106,7 +127,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
     val topLevel = state.screen in setOf(Screen.Home, Screen.Workspaces, Screen.Deadlines, Screen.ThisPc, Screen.Settings, Screen.Guide,
         Screen.Documents, Screen.Privacy)
     if (!state.introSeen && state.link == null) {
-        IntroScreen(onDone = vm::introDone)
+        CappedWidth { IntroScreen(onDone = vm::introDone) }
         return
     }
     val takePhoto = rememberPhotoCamera(vm)
@@ -134,6 +155,7 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                     transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
                     label = "screens",
                 ) { screen ->
+                  CappedWidth {
                     when (screen) {
                         Screen.Pair -> PairScreen(state, vm)
                         Screen.Home -> HomeScreen(state, vm, activity, openDrawer, focusAsk)
@@ -147,18 +169,43 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                         Screen.Documents -> DocumentsScreen(state, vm, openDrawer)
                         Screen.Privacy -> PrivacyScreen(state, vm, activity, openDrawer)
                     }
+                  }
                 }
             }
         }
     }
     if (shared != null) SharedDialog(state, vm, shared, onSharedDone)
     state.info?.let { info ->
+        // a short message at the top of the screen (a system toast sat at the bottom, on top of the button it was about)
+        val text = stringResource(info.text, info.arg)
         LaunchedEffect(info) {
-            android.widget.Toast.makeText(activity, activity.getString(info.text, info.arg), android.widget.Toast.LENGTH_LONG).show()
+            delay(INFO_SHOWN_MS)
             vm.dismissInfo()
+        }
+        CappedWidth { InfoBanner(text, onDismiss = vm::dismissInfo) }
+    }
+}
+
+/** A short message at the top of the screen, read out by TalkBack when it appears */
+@Composable
+internal fun InfoBanner(text: String, onDismiss: () -> Unit) {
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.TopCenter) {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.inverseSurface,
+            contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+            shadowElevation = 6.dp,
+            modifier = Modifier.testTag("info-banner").semantics { liveRegion = LiveRegionMode.Polite },
+        ) {
+            Row(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(18.dp)) }
+            }
         }
     }
 }
+
+private const val INFO_SHOWN_MS = 5_000L
 
 // ---- the drawer
 
