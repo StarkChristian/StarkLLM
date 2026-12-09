@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On a tablet or an unfolded foldable (smallest width 600 dp) the app says "device" instead of "phone". Only the
+     strings that mention the phone are here; "Settings > Phone" is the name of the PC's menu and stays. -->
+<resources>
+    <string name="pair_subtitle">Bilgisayarınızdaki belgelere cihazınızdan soru sorun.</string>
+    <string name="pair_step3">Kodu bu cihazla tarayın. Cihaz ve bilgisayar aynı Wi-Fi ağında olmalıdır.</string>
+    <string name="privacy_note">Belgeleriniz ve yapay zekâ modeli bilgisayarınızda kalır. Cihaz ev ağınız üzerinden ya da bilgisayarda izin verirseniz evden uzakta doğrudan ya da StarkLLM aktarıcısı üzerinden bağlanır; her iki durumda da cihazdan bilgisayara kadar şifrelidir ve yalnızca yanıtları gösterir.</string>
+    <string name="error_unreachable">Bilgisayara ulaşılamıyor. Açık mı, StarkLLM çalışıyor mu, cihaz ve bilgisayar aynı Wi-Fi ağında mı?</string>
+    <string name="error_too_many">Bu bilgisayarla zaten on cihaz eşlendi. Önce bilgisayarda birini kaldırın (Ayarlar &gt; Telefon).</string>
+    <string name="error_unpaired">Bu cihaz artık bilgisayarla eşli değil. Yeniden eşleyin.</string>
+    <string name="error_pc_offline">Bilgisayardaki StarkLLM tamamen çevrimdışı olduğu için şu anda cihazı kabul etmiyor.</string>
+    <string name="several_accounts">Bilgisayardaki StarkLLM’de bu cihaz için oturum açmış bir hesap yok. Bilgisayarda StarkLLM’i açıp oturum açın. Bilgisayarda birden çok hesap varsa, hesabınız bilgisayarda açıkken cihazı yeniden eşleyin.</string>
+    <string name="unpair">Bu cihazın eşlemesini kaldır</string>
+    <string name="unpair_confirm">StarkLLM\'i yeniden kullanmak için bilgisayardan yeni bir QR kodu gerekir. Bu cihazı bilgisayarda Ayarlar &gt; Telefon bölümünden de kaldırın.</string>
+    <string name="error_not_allowed">Bilgisayar bu cihaz için buna izin vermiyor. Bunu bilgisayarda Ayarlar &gt; Telefon bölümünden değiştirebilirsiniz.</string>
+    <string name="share_not_paired">Önce bu cihazı bilgisayarınızla eşleyin.</string>
+    <string name="this_phone_may">Bu cihaz şunları yapabilir</string>
+    <string name="action_offline_confirm">Bilgisayardaki StarkLLM bundan sonra yeni bağlantıları reddeder ve bu cihazla olan bağlantıyı keser. Cihazı yeniden kullanmak için bilgisayarda geri açın (Ayarlar &gt; Gizlilik ve ağ).</string>
+    <string name="actions_not_allowed">Bu cihazdan yedekleme başlatmak veya StarkLLM\'i çevrimdışı yapmak için bilgisayarda Ayarlar &gt; Telefon bölümünden \"yönetme\" izni verin.</string>
+    <string name="app_lock_unavailable">Önce cihazda bir ekran kilidi ayarlayın</string>
+    <string name="reminders_hint">Cihaz evdeyken birkaç saatte bir bilgisayara bakar. Bulut hizmeti yok.</string>
+    <string name="queue_not_kept">Bilgisayara ulaşılamıyor ve bu cihaz sorunuzu sonrası için saklayamadı, örneğin boş alan olmadığı için. Sorunuz hâlâ alanda.</string>
+    <string name="intro1_body">StarkLLM bilgisayarınızda çalışır. Bu uygulama onun cihazdaki penceresidir: siz sorarsınız, bilgisayarınız okur ve yanıtlar. Bulut yok.</string>
+    <string name="intro3_body">Bilgisayarınızda: StarkLLM, Ayarlar &gt; Telefon, \"QR kodunu göster\". Bu cihazla tarayın, artık birbirlerini tanırlar.</string>
+    <string name="help_connect">• Bilgisayarda: StarkLLM &gt; Ayarlar &gt; Telefon &gt; Aç &gt; QR kodunu göster.\n• Uygulamada: QR kodunu tara, ardından Eşle.\n• Cihaz ve bilgisayar aynı Wi-Fi ağında olmalı. Windows bir kez sorabilir: yalnızca özel ağlara izin verin.\n• Başka bilgisayarlar: menü &gt; bilgisayarınız &gt; Başka bir bilgisayar eşle.</string>
+    <string name="help_deadlines">• Bilgisayar vade tarihlerini ve tutarları mektuplarınızdan sabit kurallarla okur (yapay zekâ tahmini yok).\n• \"Tamamlandı\" bir son tarihi ödendi ya da halledildi olarak işaretler, bilgisayarda da.\n• Ayarlar &gt; Son tarih hatırlatıcıları: cihaz evdeyken birkaç saatte bir bilgisayara bakar.\n• \"StarkLLM son tarihleri\" widget\'ı: ana ekrana uzun basın &gt; Widget\'lar.</string>
+    <string name="help_pcs_title">Bilgisayarlar ve cihaz izinleri</string>
+    <string name="help_pcs">• Bilgisayarda Ayarlar &gt; Telefon her cihaz için belirler: yalnızca sormak, sormak ve belge göndermek ya da bilgisayarı da yönetmek.\n• \"Bu bilgisayar\" modeli, yedeklemeyi ve korumayı gösterir; \"yönetme\" izninde parmak izinizden sonra Şimdi yedekle ve Tamamen çevrimdışı yap sunar.\n• Birden çok bilgisayar: menüden geçin.</string>
+    <string name="help_privacy">• Belgeler ve yapay zekâ modeli bilgisayarınızdan hiç çıkmaz; cihaz yalnızca yanıtları gösterir.\n• Bağlantı şifrelidir ve cihaz yalnızca QR kodunu taradığı bilgisayara güvenir.\n• Cihazın anahtarı Android Keystore\'da kilitlidir; uygulamada bulut yedeği, reklam ve izleme yoktur.\n• Ayarlar &gt; Uygulama kilidi, uygulama açılırken parmak izinizi ister.</string>
+    <string name="help_trouble">• \"Bilgisayara ulaşılamıyor\": bilgisayar açık mı, StarkLLM çalışıyor mu, cihaz aynı Wi-Fi ağında mı ve Windows özel ağlara izin verdi mi?\n• \"Eşlenen bilgisayar değil\": StarkLLM yeniden yüklendi veya yeni bir sertifikası var; yeni bir QR koduyla yeniden eşleyin.\n• \"Bilgisayar buna izin vermiyor\": bilgisayarda Ayarlar &gt; Telefon bölümünden seviyeyi değiştirin.\n• \"Tamamen çevrimdışı\": bilgisayarda Ayarlar &gt; Gizlilik ve ağ bölümünden geri açın.</string>
+    <string name="camera_unavailable">Kamera şu anda kullanılamıyor (bu cihazda kamera yok veya başka bir uygulama kullanıyor). Diğer kamera uygulamalarını kapatıp yeniden deneyin.</string>
+    <string name="error_away_off">Bu cihaz bilgisayara yalnızca ev ağınızda ulaşabilir. Evden uzakta kullanmak için bilgisayarda Ayarlar &gt; Telefon bölümünden izin verin.</string>
+    <string name="error_pair_at_home">Cihazı ev ağınızda, bilgisayarla aynı Wi-Fi’da eşleyin.</string>
+    <string name="error_unreachable_away">Bilgisayara ulaşılamıyor. Açık mı ve StarkLLM çalışıyor mu? Evde: cihaz ve bilgisayar aynı Wi-Fi’da mı? Evden uzakta: bu cihaza bilgisayarda evden uzakta izin verildi mi (Ayarlar &gt; Telefon)?</string>
+    <string name="calendar_unavailable">Bu cihazdaki hiçbir takvim uygulaması tarihi alamıyor.</string>
+    <string name="queue_saved">Bilgisayara ulaşılamıyor. Sorunuz bu cihazda kalır ve bilgisayara ulaşılır ulaşılmaz gönderilir.</string>
+    <string name="queue_hint">Sorular yalnızca bu cihazda şifreli tutulur ve yalnızca bilgisayarınıza gönderilir.</string>
+    <string name="mode_connected_hint">PC bu cihaza evde ve izin verdiyseniz ev dışında yanıt verir.</string>
+    <string name="mode_offline_hint">PC\'deki StarkLLM bu cihazınki dahil her bağlantıyı reddeder.</string>
+    <string name="privacy_switch_note">Cihaz yalnızca daha gizli hâle getirebilir. Geri almak için PC\'de değiştirin.</string>
+    <string name="language_system">Cihazın dili</string>
+</resources>

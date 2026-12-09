@@ -316,5 +316,8 @@
   "The first start needs the internet once to download the engine and an AI model. Stay online for now and switch to fully offline afterwards, unless the engine and a model are already on this PC.": "最初の起動では、エンジンと AI モデルをダウンロードするために一度だけインターネットが必要です。エンジンとモデルがすでにこの PC にある場合を除き、今はオンラインのままにして、後で完全オフラインに切り替えてください。",
   "You can change this at any time in Settings > Privacy & network. Everything StarkLLM connects to is listed there.": "この設定は「設定 > プライバシーとネットワーク」でいつでも変更できます。StarkLLM の接続先はすべてそこに表示されます。",
   "Stay online (recommended for the first start)": "オンラインのまま (最初の起動ではおすすめ)",
-  "Go fully offline": "完全オフラインにする"
+  "Go fully offline": "完全オフラインにする",
+  "Try again": "もう一度試す",
+  "StarkLLM is being updated": "StarkLLM を更新しています",
+  "The new version is being installed. This takes about 2 to 3 minutes. StarkLLM opens by itself when it is done; please do not start it yourself.": "新しいバージョンをインストールしています。2〜3 分ほどかかります。完了すると StarkLLM は自動で開きます。ご自分で起動しないでください。"
 }

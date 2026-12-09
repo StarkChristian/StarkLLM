@@ -502,6 +502,32 @@ Two problems from the n8n tests on the test PC, checked again with a live n8n 3.
 - Tests: `desktop/test/webtask-n8n-page.test.js` (saved pages that render like n8n in `desktop/testdata/n8n-like/`, no
   live n8n), `desktop/test/webtask-evidence.test.js`, `frontend/tests/webTaskUnconfirmed.test.mjs`.
 
+## Long tasks: notes, task list, folded steps, the window (context step 4, 2.8.1)
+
+Measured with the real loop (`desktop/test/webtask-context-measure.test.js`: four shops, 40+ steps, the cheapest price
+seen on step ~20): before, a price was gone from the prompt as soon as the task left its page, and on large pages the
+prompt grew to about 15,800 tokens for a model with an 8,192-token window. `desktop/webtask-context.js`:
+
+- **Notes.** A model that calls tools in the long vocabulary gets the tool `note` ("write down a fact the task needs
+  that the current page shows"). At most 15 notes of at most 200 characters, each with its site, are shown at every
+  step under "What you found so far", in an `<untrusted_notes_...>` frame: they come from pages and are data, never
+  instructions. A note that looks like a card number, an account number or a code, or like an instruction ("ignore
+  ...", "you must now ...", a frame tag), is not kept. The step line says only "note on <site>".
+- **Task list.** The tool `plan` sets 2 to 6 items and marks them done by number; each step shows the list with done
+  and open, and a `finish` while items are open is sent back once. Small models in the compact mode keep their own
+  planner (`webtask-small.js`) and do not get `note` or `plan` (their vocabulary takes only the names it knows).
+  `note` and `plan` are bookkeeping: up to 24 of them do not count against the steps of a task.
+- **Folded steps.** After 12 steps the older ones are folded into one line per site, from the step records, without a
+  model call; the last 8 stay as they are, and refused, blocked and asked steps are never dropped from a folded line.
+- **The window.** The loop asks the model's window once per task (`context-size.js` `maxContext`). Each step's request
+  (messages, tools and the answer) is fitted to it: the page text, the element list (below the fold first), the text
+  read and the files of the terminal are cut step by step; the rules, the task, the notes and the last steps are not.
+- **Follow-ups.** The task before, its answer (now up to 1,500 / 3,000 characters instead of 400 / 800) and its notes
+  go to a follow-up. `POST /chat/web-task` keeps the notes in the answer's `sources` (`findings`), so a follow-up
+  gets them also after the chat was loaded again.
+
+The prompt itself is built in `desktop/webtask-prompt.js` (moved out of `webtask-core.js`).
+
 ## Not in this version (next steps)
 
 - **The user's own browser** (with their sign-ins), with permission: planned as a browser extension that the user

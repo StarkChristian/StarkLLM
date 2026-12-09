@@ -85,6 +85,78 @@ function bundledPackage(resourcesPath, platform = process.platform) {
   return fs.existsSync(path.join(dir, 'engine.json')) && fs.existsSync(pythonPath(dir, platform)) ? dir : null;
 }
 
+// The folder with the engine's Python packages.
+function sitePackages(dir, platform = process.platform) {
+  if (platform !== 'darwin') return path.join(dir, 'runtime', 'Lib', 'site-packages');
+  let version = 'python3.11';
+  try {
+    version = fs.readdirSync(path.join(dir, 'runtime', 'lib')).find((n) => /^python3\.\d+$/.test(n)) || version;
+  } catch (e) { /* not there (yet) */ }
+  return path.join(dir, 'runtime', 'lib', version, 'site-packages');
+}
+
+// What the engine loads before it answers for the first time (serve_native.py: database, migrations, web server).
+// Used when the package has no list of its own (engine-files.json, written by native-engine-package.yml since 2.8.1).
+const CORE_PACKAGES = ['sqlalchemy', 'alembic', 'fastapi', 'starlette', 'pydantic', 'pydantic_core', 'uvicorn'];
+
+// The parts of the engine package that are not there (relative paths, "/" as separator); [] when it is complete.
+// Found in the update test 2.7.2 -> 2.8.0 (Windows, 8 Dec 2026): the first start after the update ended with
+// "No module named 'sqlalchemy'", and Retry worked a moment later. The in-app update runs the installer silently (no
+// window): it first moves the old files away, then copies thousands of new ones into resources\engine-native. The app
+// was started by hand while that copy still ran. bundledPackage only looks for engine.json and python.exe, which are
+// there early; an engine started before the last files are in place finds only part of its packages.
+function missingParts(dir, platform = process.platform) {
+  let wanted = null;
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(dir, 'engine-files.json'), 'utf8').replace(/^﻿/, ''));
+    if (list && Array.isArray(list.required) && list.required.every((p) => typeof p === 'string')) wanted = list.required;
+  } catch (e) { /* an older package (or not copied yet): the core list below */ }
+  if (!wanted) {
+    const sp = path.relative(dir, sitePackages(dir, platform)).split(path.sep).join('/');
+    wanted = [...CORE_PACKAGES.map((p) => `${sp}/${p}`), 'backend/serve_native.py', 'backend/app/main.py', 'backend/alembic.ini'];
+  }
+  // only places inside the package count
+  return wanted.filter((p) => {
+    const rel = p.split(/[\\/]/).filter((s) => s && s !== '.');
+    return rel.length > 0 && !rel.includes('..') && !/:/.test(p) && !fs.existsSync(path.join(dir, ...rel));
+  });
+}
+
+/**
+ * Waits until the engine package is complete (missingParts is empty). Returns { ok: true } at once for a complete
+ * package. Otherwise it looks again every few seconds while files keep arriving, and gives up when nothing arrived
+ * for `stillMs` or after `maxMs`: { ok: false, missing }. onWait(missing) is called once, when the wait begins.
+ */
+async function waitForPackage(dir, { platform = process.platform, onWait = () => {}, log = () => {}, pauseMs = 2000, stillMs = 60000, maxMs = 5 * 60000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = Date.now } = {}) {
+  let missing = missingParts(dir, platform);
+  if (!missing.length) return { ok: true, missing };
+  log(`the engine files are not complete yet (${missing.length} missing, e.g. ${missing.slice(0, 3).join(', ')}); waiting for them`);
+  onWait(missing);
+  const start = now();
+  let changed = start;
+  while (now() - start < maxMs && now() - changed < stillMs) {
+    await sleep(pauseMs);
+    const next = missingParts(dir, platform);
+    if (!next.length) {
+      log(`the engine files are complete after ${Math.round((now() - start) / 1000)} s`);
+      return { ok: true, missing: next };
+    }
+    if (next.length !== missing.length) changed = now();
+    missing = next;
+  }
+  log(`the engine files are still not complete (${missing.length} missing, e.g. ${missing.slice(0, 3).join(', ')})`);
+  return { ok: false, missing };
+}
+
+// The Python module the engine did not find at its last start ("ModuleNotFoundError: No module named 'x'"), or null.
+function missingModule(lines) {
+  for (const l of [].concat(lines || [])) {
+    const m = /ModuleNotFoundError: No module named '([^']+)'/.exec(String(l));
+    if (m) return m[1];
+  }
+  return null;
+}
+
 // An installed app whose own engine files are missing. It downloads an engine only when its build says which one: the
 // checksum beside a download says nothing about who made it.
 class EngineMissingError extends Error {
@@ -470,4 +542,4 @@ function blockedFile(lines) {
   return [pkg, mod].filter(Boolean).join(' / ') || 'unknown file';
 }
 
-module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };
+module.exports = { EngineMissingError, expectedPackage, START_MARKER, lastRun, blockedFile, packageName, packageUrl, unsupportedMac, pythonPath, pythonArgs, engineBase, stopGroup, askToStop, engineMode, readEngineChoice, writeEngineChoice, bundledPackage, sitePackages, missingParts, waitForPackage, missingModule, packageVersion, removeDownloadedPackages, parseSha256, ensurePackage, nativeEnv, startNative, stopNative, runningEngine, leftEngine, leftEngineMac, stopLeftEngine, sha256File };

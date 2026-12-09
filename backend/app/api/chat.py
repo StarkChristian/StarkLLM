@@ -26,6 +26,7 @@ from app.services import answer_guard
 from app.services import answer_runs
 from app.services import refused_calls
 from app.services.chat_title import chat_title
+from app.api.web_task_schema import WebTaskRecord, web_task_sources
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
@@ -1270,16 +1271,6 @@ class ChatRequest(BaseModel):
 # Model management routes moved to models_router.py
 
 
-class WebTaskRecord(BaseModel):
-    """A web task that the desktop app did in its own browser window (docs/web-tasks.md): the task and its result."""
-    workspace_id: int
-    chat_id: Optional[int] = None
-    task: str = Field(..., min_length=1, max_length=2000)
-    answer: str = Field(..., min_length=1, max_length=8000)
-    url: Optional[str] = Field(None, max_length=2000)
-    title: Optional[str] = Field(None, max_length=300)
-
-
 class TruncateRequest(BaseModel):
     chat_id: int
     # the first message that goes (the page knows its id), or how many stay: the page shows lines that are no messages
@@ -1364,9 +1355,8 @@ def record_web_task(
         title = re.sub(r"[\[\]()<>*_`]", "", (req.title or "").strip())[:120] or url
         answer += f"\n\n[{title}]({url})"
     db.add(models.Message(chat_id=chat_obj.id, role="user", content=req.task.strip()))
-    # marked as a web task: a follow-up continues it also after the chat was loaded again (MSI 2.5.0 round 5)
-    db.add(models.Message(chat_id=chat_obj.id, role="assistant", content=answer,
-                          sources=json.dumps({"web_task": True, "answer": req.answer.strip()[:4000]})))
+    # marked as a web task: a follow-up continues it also after the chat was loaded again (MSI 2.5.0 round 5), with its notes
+    db.add(models.Message(chat_id=chat_obj.id, role="assistant", content=answer, sources=web_task_sources(req)))
     db.commit()
     return {"chat_id": chat_obj.id}
 

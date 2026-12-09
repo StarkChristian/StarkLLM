@@ -67,9 +67,12 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
     var scanning by rememberSaveable { mutableStateOf(false) }
     var denied by rememberSaveable { mutableStateOf(false) }
     var cameraFailed by rememberSaveable { mutableStateOf(false) }
+    // Android (HarmonyOS at once) may refuse for good: then the tap shows this instead of doing nothing
+    var settingsDialog by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         scanning = granted
         denied = !granted
+        if (!granted && context.answeredNoForGood(Manifest.permission.CAMERA)) settingsDialog = true
     }
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
     // allowed meanwhile in the settings; or taken away there while the scanner was open (it would only be black)
@@ -86,10 +89,11 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         if (allowed()) {
             scanning = true
         } else {
-            permission.launch(Manifest.permission.CAMERA)
+            context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true; settingsDialog = true })
         }
     }
     val scanned = state.scanned
+    if (settingsDialog) PermissionDialog(stringResource(R.string.camera_permission_needed)) { settingsDialog = false }
     when {
         scanning && scanned == null && allowed() -> ScanView(
             onCode = { code ->

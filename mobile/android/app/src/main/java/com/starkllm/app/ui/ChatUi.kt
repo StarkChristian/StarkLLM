@@ -864,7 +864,7 @@ internal fun InputBar(
                             .pointerInput(Unit) {
                                 detectTapGestures(onPress = {
                                     if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                                        micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                                        context.askForPermission(Manifest.permission.RECORD_AUDIO, { micPermission.launch(Manifest.permission.RECORD_AUDIO) }, { micDenied = true })
                                         return@detectTapGestures
                                     }
                                     if (!dictation.start()) {

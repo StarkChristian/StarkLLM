@@ -114,7 +114,7 @@ class WordsTest {
     @Test
     fun noTextOfAnyLanguageHasOtherPlaceholdersThanEnglish() {
         val english = texts("")
-        for (dir in listOf("-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-ja", "-zh-rCN")) {
+        for (dir in listOf("-de", "-es", "-fr", "-it", "-tr", "-ar", "-fa", "-ja", "-zh")) {
             for ((key, text) in texts(dir)) assertEquals("$dir $key", holes(english.getValue(key)), holes(text))
         }
     }

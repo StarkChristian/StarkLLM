@@ -20,6 +20,7 @@ user paired it in Settings > Phone on the PC.
 | Settings | App lock (fingerprint when the app opens; while it is on, no screenshots or recent-apps preview, and the widget shows only how many deadlines are open), reminders (private on the lock screen), the calendar of the dates (by language, Gregorian, Solar Hijri, Islamic; it goes to the paired PC as `X-StarkLLM-Calendar` unless it is by language), shortcuts (Quick Settings tile "Ask StarkLLM", widget, share). |
 | Languages | The languages of the desktop app: English, German, Spanish, French, Italian, Turkish, with formal address. Larger system text is followed by 40 %; at Android's largest text and display size no button, heading or deadline is cut (tested). |
 | Galaxy Z Flip | Flex mode (half folded): home and chats put the cards and answers above the fold, the question field, camera button and examples below it (Jetpack WindowManager, `ui/Posture.kt`). Cover screen (Flex Window): the app leaves out decoration in small windows (height under 520 dp); the widget "StarkLLM deadlines (cover screen)" can be added under Settings > Cover screen > Widgets (Samsung's `sub_screen` metadata, `res/xml/samsung_widget_cover.xml`). The cover screen is visible on the closed phone: with the app lock on, the widget shows only how many deadlines are open. Whether the app itself opens on the cover screen is up to Samsung's settings (Labs / Good Lock), not the app. |
+| Tablets | On a large window (tablet, unfolded foldable) the content is at most 680 dp wide and centred with the theme's background at both sides, instead of stretching over the whole screen; a phone is narrower and does not change. On a smallest width of 600 dp or more the app says "device" instead of "phone" (resource folders `values-<language>-sw600dp`; "Settings > Phone" is the name of the PC's menu and stays). Chinese is `values-zh` (simplified), so "zh", "zh-Hans" and "zh-CN" all get it; before, only "zh-CN" did (`values-zh-rCN`) and a plain "zh" fell back. Traditional Chinese (zh-TW, zh-HK) is not translated and shows English. The Arabic and Persian texts have no tablet wording yet and keep "phone". |
 | Accessibility | Every button has a label for TalkBack (tested on each main screen); switches are one row with title and state; section titles are headings; the theme tiles are one group of choices. |
 
 The phone keeps only what it shows (chat list, the open chat, the next deadlines for the widget), the questions that wait
@@ -108,6 +109,20 @@ Away from home: since 2.6.0, per phone and only when switched on, through the St
 - Google Play "Data safety": no data collected, none shared.
 - Play path for a personal developer account: internal test, then a closed test with at least 12 testers for 14 days,
   then production.
+
+## Installing without Google Play (APK)
+
+The app has no Google Play services, so it runs on phones and tablets without them. A debug APK from CI (artifact
+`starkllm-android-debug`) is installed from a PC with USB debugging on:
+`adb install -r app-debug.apk` (the debug build is `com.starkllm.app.debug` and installs next to a store version). The
+debug build's version name carries its commit (`0.4.0-debug+<sha>`; `adb shell dumpsys package com.starkllm.app.debug`
+or Settings > About).
+
+**Huawei (HarmonyOS), tested on a MatePad Pro with HarmonyOS 4.2 (Android 12, API 31):** an app that does not come from
+AppGallery is installed from a PC only after the device's own install protection: it shows a "risk detected" warning
+and asks for the Huawei ID of the device. This is Huawei's check of every app from outside AppGallery, not a finding
+about StarkLLM. Continue anyway and confirm with the Huawei ID on the device. HarmonyOS also makes a refused camera
+permission permanent at once: the app then shows a dialog with a button to its settings page instead of asking again.
 
 ## Release on Google Play
 
