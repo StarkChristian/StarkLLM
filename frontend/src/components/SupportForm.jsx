@@ -151,7 +151,7 @@ export default function SupportForm({ token, level = 'connected', initialKind = 
               <p className={styles.label}>{t('Exactly this will be sent:')}</p>
               <pre className={styles.payload} dir="ltr">{JSON.stringify(request.payload, null, 2)}</pre>
               <p className={styles.hint}>
-                {t('It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.')}
+                {t('It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.')} {t('We keep your message for 90 days and then delete it.')}
               </p>
             </div>
 

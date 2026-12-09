@@ -2432,6 +2432,7 @@
   "Add technical details (helps us find the cause)": "Aggiungi dettagli tecnici (ci aiutano a trovare la causa)",
   "Reading the technical details…": "Lettura dei dettagli tecnici…",
   "Exactly this will be sent:": "Verrà inviato esattamente questo:",
+  "We keep your message for 90 days and then delete it.": "Conserviamo il tuo messaggio per 90 giorni e poi lo cancelliamo.",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "Va al sito di StarkLLM (www.starkllm.com), che lo inoltra alla nostra casella del supporto. Non viene inviato nient'altro: né documenti, né chat, né file, né impostazioni.",
   "Sending…": "Invio in corso…",
   "Question or suggestion to StarkLLM support": "Domanda o suggerimento al supporto di StarkLLM"

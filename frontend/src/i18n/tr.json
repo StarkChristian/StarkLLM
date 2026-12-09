@@ -2432,6 +2432,7 @@
   "Add technical details (helps us find the cause)": "Teknik ayrıntıları ekle (nedeni bulmamıza yardımcı olur)",
   "Reading the technical details…": "Teknik ayrıntılar okunuyor…",
   "Exactly this will be sent:": "Tam olarak bu gönderilecek:",
+  "We keep your message for 90 days and then delete it.": "Mesajınızı 90 gün saklarız, ardından sileriz.",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "StarkLLM web sitesine (www.starkllm.com) gider ve oradan destek posta kutumuza iletilir. Başka hiçbir şey gönderilmez: belge, sohbet, dosya veya ayar yoktur.",
   "Sending…": "Gönderiliyor…",
   "Question or suggestion to StarkLLM support": "StarkLLM desteğine soru veya öneri"

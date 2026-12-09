@@ -2432,6 +2432,7 @@
   "Add technical details (helps us find the cause)": "技術情報を追加（原因の特定に役立ちます）",
   "Reading the technical details…": "技術情報を読み取っています…",
   "Exactly this will be sent:": "送信されるのは、まさに次の内容です：",
+  "We keep your message for 90 days and then delete it.": "メッセージは 90 日間保管し、その後削除します。",
   "It goes to the StarkLLM website (www.starkllm.com), which forwards it to our support mailbox. Nothing else is sent: no documents, chats, files or settings.": "StarkLLM のウェブサイト（www.starkllm.com）に送られ、そこからサポートの受信箱に転送されます。それ以外は何も送信されません。文書、チャット、ファイル、設定も送信されません。",
   "Sending…": "送信中…",
   "Question or suggestion to StarkLLM support": "StarkLLM サポートへの質問または提案"

@@ -31,7 +31,7 @@ Vous pouvez envoyer un message toutes les 30 secondes.
 
 ## Ce qui est envoyé, et où {#privacy}
 
-Le formulaire est la seule partie de l'aide qui envoie quelque chose, et seulement quand vous appuyez sur **Envoyer**. Le message est envoyé au site web de StarkLLM (www.starkllm.com), qui le transmet à notre boîte d'assistance. Aucun document, aucune discussion, aucun fichier ni réglage n'est envoyé.
+Le formulaire est la seule partie de l'aide qui envoie quelque chose, et seulement quand vous appuyez sur **Envoyer**. Le message est envoyé au site web de StarkLLM (www.starkllm.com), qui le transmet à notre boîte d'assistance. Aucun document, aucune discussion, aucun fichier ni réglage n'est envoyé. Nous conservons votre message et votre adresse e-mail 90 jours, puis nous les supprimons.
 
 Dans les modes **Hors ligne** et **Confidentiel**, le formulaire ne peut pas envoyer : il l'indique, et le moteur de StarkLLM refuse aussi la connexion. Pour envoyer un message, passez d'abord à **Connecté** dans la barre du haut. Chaque message envoyé figure dans **Paramètres** > **Confidentialité et sécurité** > **Confidentialité et réseau** comme une connexion à www.starkllm.com ; voir [Sélecteur de confidentialité et réseau](help:privacy#settings).
 
