@@ -44,6 +44,20 @@ internal fun Context.permissionRefusedForGood(permission: String): Boolean {
     return refusedForGood(granted, AppPrefs(this).askedFor(permission), canExplain)
 }
 
+/**
+ * The tap of a button that needs [permission]: asks Android ([launch]), unless Android will not ask again, then
+ * [refusedForGood] (a dialog with the settings). The app remembers that it asked, which is how a first request is told
+ * from a refusal for good.
+ */
+internal fun Context.askForPermission(permission: String, launch: () -> Unit, refusedForGood: () -> Unit) {
+    if (permissionRefusedForGood(permission)) {
+        refusedForGood()
+    } else {
+        AppPrefs(this).markAsked(permission)
+        launch()
+    }
+}
+
 /** Android has just answered "no" and will not ask again (no rationale): the settings are the only way */
 internal fun Context.answeredNoForGood(permission: String): Boolean =
     activityOrNull()?.let { !ActivityCompat.shouldShowRequestPermissionRationale(it, permission) } ?: false

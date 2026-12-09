@@ -60,7 +60,6 @@ import androidx.fragment.app.FragmentActivity
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
 import com.starkllm.app.UiState
-import com.starkllm.app.data.AppPrefs
 
 @Composable
 internal fun PairScreen(state: UiState, vm: AppViewModel) {
@@ -89,12 +88,8 @@ internal fun PairScreen(state: UiState, vm: AppViewModel) {
         cameraFailed = false
         if (allowed()) {
             scanning = true
-        } else if (context.permissionRefusedForGood(Manifest.permission.CAMERA)) {
-            denied = true
-            settingsDialog = true
         } else {
-            AppPrefs(context).markAsked(Manifest.permission.CAMERA)
-            permission.launch(Manifest.permission.CAMERA)
+            context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true; settingsDialog = true })
         }
     }
     val scanned = state.scanned

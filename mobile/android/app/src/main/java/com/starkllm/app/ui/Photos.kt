@@ -21,7 +21,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.starkllm.app.AppViewModel
 import com.starkllm.app.R
-import com.starkllm.app.data.AppPrefs
 import com.starkllm.app.data.Workspace
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.asRequestBody
@@ -107,11 +106,7 @@ internal fun rememberPhotoCamera(vm: AppViewModel): (Workspace) -> Unit {
             workspaceName = ws.name
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start.value()
             // refused for good (HarmonyOS: after one refusal): the dialog with the settings, not a prompt that never comes
-            else if (context.permissionRefusedForGood(Manifest.permission.CAMERA)) denied = true
-            else {
-                AppPrefs(context).markAsked(Manifest.permission.CAMERA)
-                permission.launch(Manifest.permission.CAMERA)
-            }
+            else context.askForPermission(Manifest.permission.CAMERA, { permission.launch(Manifest.permission.CAMERA) }, { denied = true })
         }
     }
 }
