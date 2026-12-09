@@ -9,11 +9,17 @@ closed, or with no tag at all.
 AnswerSanitizer works on a streamed answer (feed() per chunk, finish() at the end) and holds back only what it still
 has to decide: a part of a <think> tag, the unfinished sentence, and the reasoning at the start until it ends.
 sanitize_answer() is the same for a whole answer.
+
+Reasoning in the MIDDLE of an answer ("Wait, ...", "*Self-Correction:*", "Warten Sie. ...", MSI 8 Dec 2026) is
+decided per line by answer_midreasoning.MidReasoning; a quote of the instructions, also cut off with "...", is held
+until its end of line and taken out with the rest of its line.
 """
 import re
 from typing import Iterable, Iterator, Optional
 
 from app.services.language_detect import script_weights
+from app.services.answer_midreasoning import (CUT_OFF, ELLIPSIS, INTRO, PIECES, QUOTED, MidReasoning, is_bare,
+                                              quote_open, starts_quote)
 from app.services.untrusted import strip_markers
 
 _OPEN, _CLOSE = "<think>", "</think>"
@@ -165,6 +171,12 @@ class AnswerSanitizer:
         self.line_cut = False      # something of this line was taken out
         self.dropped = []          # what was held back (the fallback when nothing else is left)
         self.blank = ""            # blank lines between parts of the answer, given out with the next part
+        self.mid = MidReasoning()  # reasoning in the middle of the answer (answer_midreasoning.py)
+        self.mid_skip = False      # the rest of a line that is such reasoning
+        self.mid_cut = False       # something was taken out since the last part given out
+        self.ended_line = False    # the last part given out ended its line
+        self.held = []             # units held back until it is clear what they are (a quote, "Wait.")
+        self.hold_kind = ""
 
     # ── public ──
     def feed(self, chunk: str) -> str:
@@ -173,6 +185,8 @@ class AnswerSanitizer:
 
     def finish(self) -> str:
         out = self._drain(final=True)
+        while self.held:
+            out += self._settle(final=True)
         self.unclosed = self.in_think
         if not self.started and self.dropped and not self._only_reasoning():
             # the whole answer looked like reasoning: better a cleaned answer than none
@@ -259,6 +273,67 @@ class AnswerSanitizer:
         return "".join(out)
 
     def _unit(self, unit: str) -> str:
+        """One unit, or held back with the ones before it: a quote until it ends (it may be a cut-off copy of the
+        instructions, "Never calculate... If a letter gives a period..."), a bare "Wait." / "Warten Sie." at the start
+        of a line until the next sentence says whether it is reasoning. Held at most to the end of the line."""
+        if self.held:
+            self.held.append(unit)
+            return self._settle(final=False)
+        if self.started and unit.strip() and not unit.endswith("\n"):
+            if self.line_start and is_bare(unit):
+                self.held, self.hold_kind = [unit], "line"
+                return ""
+            if self._pending([unit]):
+                self.held, self.hold_kind = [unit], "quote"
+                return ""
+        if self.started and self._quotes_instructions(unit):
+            return self._cut(unit)
+        return self._one(unit)
+
+    def _cut(self, *units) -> str:
+        out = "".join(self._one(u, cut=True) for u in units)
+        self.mid_skip = True    # the rest of the line goes with the quote
+        return out
+
+    @staticmethod
+    def _pending(held) -> bool:
+        """A quote is open, a piece was cut off with "...", or "the instructions say:" waits for its quote."""
+        joined = "".join(held)
+        return (quote_open(joined) or bool(CUT_OFF.search(joined))
+                or (len(held) == 1 and bool(INTRO.search(joined)))
+                or (len(held) == 2 and bool(INTRO.search(held[0])) and starts_quote(held[1])))
+
+    def _settle(self, final: bool) -> str:
+        held, joined = self.held, "".join(self.held)
+        if self.hold_kind == "line":
+            if not final and len(held) < 2:
+                return ""
+            self.held = []
+            return self._one(held[0], look=joined) + "".join(self._unit(u) for u in held[1:])
+        if not final and "\n" not in held[-1] and len(held) < 12 and self._pending(held):
+            return ""
+        self.held = []
+        if not self._quotes_instructions(joined):
+            return self._one(held[0]) + "".join(self._unit(u) for u in held[1:])
+        return self._cut(*held)
+
+    def _quotes_instructions(self, text: str) -> bool:
+        """A quote of the instructions, also cut off and with "..." between its pieces: each piece is in the
+        instructions word for word (not in the documents), 6 words and more in all, one piece of 4 and more."""
+        if not self.instructions:
+            return False
+        inst, docs = f" {self.instructions} ", f" {self.passages} "
+        spans = [m.group(1) for m in QUOTED.finditer(text)] + ([text] if ELLIPSIS.search(text) else [])
+        for span in spans:
+            parts = [p for p in (_norm(x) for x in PIECES.split(span)) if p]
+            sizes = [len(p.split()) for p in parts]
+            if not parts or sum(sizes) < 6 or max(sizes) < 4:
+                continue
+            if all(f" {p} " in inst for p in parts) and not any(n >= 4 and f" {p} " in docs for p, n in zip(parts, sizes)):
+                return True
+        return False
+
+    def _one(self, unit: str, look: Optional[str] = None, cut: bool = False) -> str:
         # "<<<BEGIN_DOCUMENT_DATA>>>": the frame of the documents in the prompt is never part of an answer (\u00a755).
         # A unit ends only at a line end or an end mark, never inside such a marker, so it is whole here.
         unit = strip_markers(unit)
@@ -269,7 +344,7 @@ class AnswerSanitizer:
             unit = ("\n" if unit.endswith("\n") else "") if named == "" else named
         at_line_start = self.line_start
         if at_line_start:
-            self.line_shown = self.line_cut = self.skip_line = False
+            self.line_shown = self.line_cut = self.skip_line = self.mid_skip = False
         self.line_start = unit.endswith("\n")
         body = unit.strip()
         if not body:
@@ -280,8 +355,14 @@ class AnswerSanitizer:
                 self.line_cut = False
             if self.started:
                 self.blank += unit
+                if at_line_start:
+                    self.mid.blank_line()
             else:
                 self.dropped.append(unit)
+            return ""
+        # a cut copy of the instructions is reasoning as well: it neither begins nor ends the reasoning around it
+        if cut or self._mid(look or unit, at_line_start):
+            self.line_cut = self.mid_cut = True
             return ""
         if self._copy(body, at_line_start):
             # a raw passage is never part of the answer, and never its fallback either (not in self.dropped)
@@ -293,12 +374,26 @@ class AnswerSanitizer:
             self.line_cut = True
             return ""
         lead = self.blank if self.started else ""
+        if self.mid_cut:
+            # one blank line where reasoning was taken out
+            most = 1 if self.ended_line else 2
+            lead = "\n" * most if lead.count("\n") > most else lead
+        self.ended_line = unit.endswith("\n")
         if not self.started:
             unit = unit.lstrip()
         self.blank = ""
+        self.mid_cut = False
         self.started = True
         self.line_shown = True
         return lead + unit
+
+    def _mid(self, line: str, at_line_start: bool) -> bool:
+        """Reasoning in the middle of the answer: decided per line (answer_midreasoning.py)"""
+        if not self.started:
+            return False
+        if at_line_start:
+            self.mid_skip = self.mid.line(line)
+        return self.mid_skip
 
     def _drop(self, body: str, at_line_start: bool) -> bool:
         if self.skip_line:
