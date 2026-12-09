@@ -1,4 +1,4 @@
-# Phones away from home (2.6.0; direct connection: option 15)
+# Phones away from home (2.6.0; direct connection: option 15; UDP through NAT)
 
 Status: the relay way is built on `dev/2.6.0`, tested end to end (`relay/e2e.test.js`, `relay/limits.test.js`) and on
 the real phone. The relay runs at `wss://relay.starkllm.com` (since 23 Nov 2026): a user service on the home server
@@ -14,7 +14,8 @@ directly where the networks allow it, otherwise through the relay. The phone's t
 or "Connected · away · via relay", from the way the last answer really came. At home nothing changes: the phone uses
 the home network first, as before.
 
-Two more switches under "Phones away from home": "Try a direct connection first" (on; it opens no port) and "Open a
+Two more switches under "Phones away from home": "Try a direct connection first" (on; it opens no port on the router, but after a phone's first UDP ask the PC keeps
+one UDP port bound until the switch is off, answering only packets with a paired phone's key) and "Open a
 port on the router for direct connections (UPnP / NAT-PMP)" (off until the user turns it on).
 
 ## How it works
@@ -73,11 +74,10 @@ mapped) and whether it has an IPv6 address. For the IPv6 way the phone sends its
 starts connecting at once. So the relay never sees an address, a port or a key: it passes encrypted bytes as before,
 and **the relay needs no change** for option 15 (`relay/server.js` is the same; nothing to deploy).
 
-Why not a reflector on the relay (STUN-like, for IPv4 hole punching): the relay is reached through the Cloudflare
-tunnel, which ends TCP at Cloudflare, so the relay cannot see the public port of a phone or a PC, only the address in
-`CF-Connecting-IP`. IPv4 hole punching would need a public STUN server (another third party that sees both addresses)
-and a reliable transport over UDP on both sides (QUIC or DTLS); that is not in this step. IPv6 needs no address
-translation, so the two sides know their addresses themselves.
+IPv6 needs no address translation, so the two sides know their addresses themselves. For IPv4 behind NAT see
+[Direct over UDP](#direct-over-udp-ipv4-through-nat) below: each side learns its public address and port from a public
+STUN server (Cloudflare's), because the relay is reached through the Cloudflare tunnel, which carries TCP only and hides
+the public port.
 
 **The ways, in the phone's order** (`StarkApi.kt`, `routeOrder` in `Direct.kt`): the PC's home addresses, then the
 direct way (when one worked), then the relay. The way that answered last goes first; after a minute away from home the
@@ -93,6 +93,8 @@ home addresses are tried first again (as before).
    Teredo addresses), at most 4 at once and 30 a minute per phone, for 8 seconds; the PC's source address is the one
    the system would use for the phone (a UDP socket is "connected", nothing is sent). No port is opened: the attempt
    from the PC opens the home router's firewall only for that phone address and port.
+3. *UDP through NAT* (IPv4, `desktop/udp-direct.js`, `Udp.kt`): see the next section. Tried after the other two,
+   because it needs a STUN request and a round trip through the relay for every new connection.
 
 **Security on the direct way.** Before TLS the phone sends 68 bytes: `SLD1`, the key id, the time in ms, a 16-byte
 random nonce and an HMAC-SHA256 with the key over those 36 bytes. The PC accepts a nonce once (replay), a time within
@@ -125,25 +127,103 @@ addresses a direct way may go to, the IPv6 socket); `relay/direct.test.js` (a si
 relay and a fake phone that follows `StarkApi.kt`; direct on localhost, the relay when the direct way is blocked,
 direct again after a network change, and the relay sees no token, key, address or question).
 
+### Direct over UDP (IPv4 through NAT)
+
+Most home networks and many mobile networks give the PC and the phone only a private IPv4 address behind a router
+(NAT). Neither side can be reached from outside, but each side's router lets the answers in to what it sent. When both
+sides send to each other at the same moment, each router sees the other side's packets as answers ("hole punching").
+
+```
+ PC ──udp──▶ stun.cloudflare.com (binding): "you are 81.x.x.x:40001"   phone ──udp──▶ stun.cloudflare.com: "you are 93.x.x.x:51234"
+ phone ──(relay, pinned TLS): POST /phone/v1/direct/udp {key_id, session, candidates: [93.x.x.x:51234]}──▶ PC
+       ◀──────────────────────────────────── {candidates: [81.x.x.x:40001]} ── PC starts probing at once
+ phone ⇄ PC: PROBE / PROBE_ACK (HMAC with the offer's key) until each heard the other, at most 6 s
+ phone ⇄ PC: reliable stream over that UDP path ─▶ 68 bytes "SLD1" ─▶ PC answers 0x01 ─▶ the same pinned TLS as at home
+```
+
+1. **The public address: a STUN request to Cloudflare.** Each side sends a plain STUN binding request (RFC 8489,
+   20 bytes, no attribute, so it names no app) to `stun.cloudflare.com:3478`, Cloudflare's free public STUN server, and
+   takes the XOR-MAPPED-ADDRESS of the answer: only an answer to its own transaction id, only from the address it asked,
+   and never the plain MAPPED-ADDRESS. One request per UDP ask, repeated at most twice (3 tries, 0.7 s apart) when no
+   answer comes. **Cloudflare sees the public IP address and port of the PC and of the phone for that request** (as any
+   server one talks to does), nothing else: no id, no content, nothing that ties the two together. Cloudflare, Inc.
+   already processes the relay's traffic (the tunnel). StarkLLM runs no STUN server of its own. There is no second
+   server: when Cloudflare does not answer, the phone simply stays on the relay. The list is `DEFAULT_STUN` in
+   `desktop/udp-direct.js` and `STUN_SERVERS` in `Udp.kt`; `STARKLLM_STUN` (`host:port,…`) overrides it on the PC for
+   tests and the lab.
+2. **The introduction stays inside the encryption.** The phone gets the offer through the relay as before (pinned TLS;
+   `udp: true` when the PC has a STUN server configured), asks the STUN server for its own public address and port, and
+   sends a random session id (used once), the key id of the offer and that address in `POST /phone/v1/direct/udp`, again
+   inside the TLS through the relay. The PC asks the STUN server for its own, answers it and starts probing. The relay
+   never sees an address, a port, a session or a key.
+3. **Probes** (`SLU` packets, the same bytes in `desktop/udp-direct.js` and `Udp.kt`): every 100 ms in the first second,
+   then every 250 ms, to at most 4 candidates, for 6 seconds. A probe carries an HMAC-SHA256 tag with the offer's key (15
+   minutes, this phone only). A side binds to the first address it hears a valid probe from: one of the other side's
+   candidates, or the same address with another port (a router that gives every destination a port of its own on one
+   side only). Anything without a valid tag, of an unknown session or from another address is dropped without an
+   answer: the PC's UDP port says nothing to a scanner. Candidates are literal public IPv4 addresses only (no names,
+   no home-network, carrier-NAT or reserved addresses), so an answer cannot send probes into a home network.
+4. **The stream.** Over the bound path a small reliable, ordered stream (sequence numbers, cumulative and selective
+   ACKs, retransmission after an RTT-based timeout or when three later packets arrived, a window that grows like TCP's
+   and halves on loss; 1200-byte payloads so a packet stays under 1280 bytes). Every packet has a tag with a session key
+   derived from the offer's key, so nothing can be injected without it. On it: the 68 bytes and the pinned TLS of the
+   other direct ways, device token, levels, accounts, `pair-at-home`, all as before. On the PC the stream reaches the TLS
+   server through its own connection to 127.0.0.1, whose port marks it as the phone's direct connection.
+5. **Fallback.** Behind a router that gives every destination a new port (symmetric NAT, common in carrier NAT on mobile
+   networks) the probes never meet; after 6 seconds the phone stays on the relay. The phone tries this in the
+   background after an answer through the relay, so no question waits for it; a failed try is repeated after two minutes
+   or a network change, as for the other direct ways.
+6. **Battery and keep-alive.** Each side sends a packet at the latest every 15 s while a stream is open (routers forget
+   UDP mappings after 30 s or more); the phone ends a stream after 60 s without data and nothing runs while the app does
+   not ask. A stream that hears nothing for 45 s is gone, and OkHttp opens a new connection (a new punch) when needed.
+7. **Why a stream of its own, not QUIC or WebRTC.** Neither Electron's Node nor Android has QUIC or WebRTC built in:
+   both would need a large native library on each side (libwebrtc, or a QUIC library) and their own certificate checks
+   next to the pinning StarkLLM already has. The stream here is about 300 lines on each side with no dependency, and the
+   encryption is the existing pinned TLS, end to end, unchanged.
+
+**Lab** (`relay/lab/nat/run.sh`, Docker, each container `--memory 3g --cpus 2`, one set at a time): a PC and a phone in
+networks of their own behind Linux NAT routers with a home-router firewall, the relay and a stand-in for the public STUN
+server (`relay/lab/nat/fake-stun.js`) on a simulated internet (all networks `internal`). `cone`: both routers keep the port: the probes meet, `hello` answers `via: direct`,
+2 MB from the engine arrive intact over the UDP stream. `symmetric`: the phone's router gives each destination a new
+port (`MASQUERADE --random-fully`): no stream after 6 s, and the relay answers the same request at once. `off`: as
+`cone`, but with `relay-direct off`: the PC offers no direct way and the phone uses the relay at once. The script prints
+both routers' UDP mappings as proof of the two kinds of NAT.
+
 **What only a real network can test.**
 
 - The IPv6 way (TCP simultaneous open) through a real home router's firewall (for example a FRITZ!Box) and a mobile
   network's firewall. It cannot be simulated on one machine: on loopback a connection attempt to a port without a
   listener is refused at once, so the attempts of both sides never cross.
 - The phone on mobile data with carrier NAT (IPv4 only): the relay must take over within a few seconds.
+- UDP through a real home router (FRITZ!Box, Speedport, an OpenWrt router) and a real mobile network: which of them keep
+  the port (the lab shows both kinds), and how long they keep a UDP mapping without traffic.
 - UPnP and NAT-PMP on the real home router (turned on there?), its answer for a double NAT, and that the port is gone
   after quitting StarkLLM.
 - Wi-Fi ↔ mobile data on the phone while a question is answered.
 
 ## Deploying (relay)
 
-Nothing: option 15 needs no change of `relay/server.js`; the offer and the IPv6 introduction pass through the relay
-inside the end-to-end TLS like any other request. The relay service on the home server stays as it is.
+Nothing new on the relay's server and no new DNS record: the UDP way uses Cloudflare's public STUN server. Updating the
+relay's code (`server.js`) adds only the switch below; a relay without it never sends the switch, and the PCs treat that
+as "allowed".
+
+### Turning direct connections off (for everyone, without an app update)
+
+```
+relay/relay-direct off      # or: on, status
+```
+
+`off` creates `direct-off` in the relay's data folder (`RELAY_DATA`, as in the service). The relay checks it every 5
+seconds and tells every connected PC (`{"type":"config","direct":false}`), and every PC that connects later in its
+hello. Such a PC offers no direct way (`/phone/v1/direct/*` answers 409 `direct-off`, `hello` says `direct: false`) and
+accepts no new direct connection; its phones use the relay for everything new. Nobody is disconnected: connections that
+are up keep running until they end on their own (the phone closes an idle UDP stream after 60 s). `on` removes the file,
+and the PCs offer the direct ways again within 5 seconds. The PC keeps the last state it heard while the relay is away.
 
 ## Running the relay
 
 `relay/` is a small Node service (`npm install`, `node server.js`; `PORT`, `HOST`, `RELAY_DATA`,
-`RELAY_PROXIES`, `RELAY_CLIENT_HEADER`). Callers are counted per address: by default the address Cloudflare names
+`RELAY_PROXIES`, `RELAY_CLIENT_HEADER`; `relay-direct` for the switch above). Callers are counted per address: by default the address Cloudflare names
 (`cf-connecting-ip`), only from a proxy on the same PC. Behind another proxy, `RELAY_PROXIES` lists the addresses or networks (CIDR) it
 connects from and `RELAY_CLIENT_HEADER` names the header it sets (or `none`). It must be reachable
 as `wss://relay.starkllm.com` (the address the desktop app names in the pairing code; `STARKLLM_RELAY_URL` overrides it
@@ -154,7 +234,9 @@ for tests). Two ways, both need the owner:
 - **As a Cloudflare Worker with a Durable Object** (no home server needed): a port of `server.js`; the Cloudflare login on
   the server can only write Pages, not Workers, so this needs the owner's permission or token.
 
-`npm test` in `relay/` runs `e2e.test.js`, `limits.test.js` and the simulation of the direct way, `direct.test.js`.
+`npm test` in `relay/` runs `e2e.test.js`, `limits.test.js`, `relay-direct.test.js` (the switch) and the simulations of
+the direct ways, `direct.test.js` (router port, and UDP with the relay as the fallback and the switch); CI runs it in `checks.yml` (job `relay`).
+The UDP stream, the packets and punching are tested in `desktop/test/udp-direct.test.js` and `UdpTest.kt`.
 
 Network log entries: `phone_relay` (the PC's connection to the relay), incoming `phone_link` entries named
 "StarkLLM relay", `phone_direct` (direct connections, in and out) and `port_mapping` (the router port).
