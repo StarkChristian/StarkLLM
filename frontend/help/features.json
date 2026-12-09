@@ -2,7 +2,7 @@
   "_comment": "Every feature and every settings page of StarkLLM with the help article (and anchor) that explains it. scripts/check-help.py fails when one has no article in one of the UI languages, when an anchor is missing, when a settings page of Settings.jsx is not listed here, or when a ? button opens an article that does not exist. 'order' is the order of the articles in the help centre.",
   "languages": ["en", "zh", "es", "ar", "fr", "de", "ja", "tr", "fa", "it"],
   "order": [
-    "getting-started", "dashboard", "chat", "chat-memory", "documents", "workspaces", "privacy", "inbox-deadlines", "web-tasks",
+    "getting-started", "support", "dashboard", "chat", "chat-memory", "documents", "workspaces", "privacy", "inbox-deadlines", "web-tasks",
     "phone", "knowledge-base", "models", "studio", "memory", "search", "appearance", "instructions",
     "document-search", "letters-in", "account-protection", "backup", "connections", "about"
   ],
@@ -10,6 +10,9 @@
     { "id": "first-start", "help": "getting-started#first-start" },
     { "id": "tour", "help": "getting-started#tour" },
     { "id": "help-centre", "help": "getting-started#help" },
+    { "id": "help-ask-lucy", "help": "support#ask-lucy" },
+    { "id": "help-support", "help": "support#support" },
+    { "id": "help-support-privacy", "help": "support#privacy" },
     { "id": "lucy", "help": "getting-started#lucy" },
     { "id": "dashboard", "help": "dashboard#overview" },
     { "id": "chat", "help": "chat#ask" },

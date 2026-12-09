@@ -1,7 +1,7 @@
 ---
 title: StarkLLM'i telefonunuzdan kullanın
 summary: Evde veya dışarıdayken belgeleriniz hakkında soru sormak ve mektup fotoğrafları göndermek için Android için StarkLLM uygulamasını bu bilgisayarla eşleyin.
-keywords: telefon, android, mobil, cep telefonu, uygulama, eşle, eşleştir, QR kodu, ev ağı, wifi, evden uzakta, aktarıcı, relay, fotoğraf, kamera, yardımcı uygulama
+keywords: telefon, android, mobil, cep telefonu, telefonu bağla, bağlan, uygulama, eşle, eşleştir, QR kodu, ev ağı, wifi, evden uzakta, aktarıcı, relay, fotoğraf, kamera, yardımcı uygulama
 ---
 
 Android için StarkLLM uygulamasıyla telefonunuzdan belgeleriniz hakkında soru sorabilir ve mektup fotoğrafları gönderebilirsiniz. Belgeleriniz ve yapay zekâ modeli bu bilgisayarda kalır: telefon bu bilgisayara şifreli olarak ve yalnızca siz eşledikten sonra bağlanır. Telefon bağlantısı masaüstü uygulamasında, **Ayarlar** > **Uygulamalar ve bağlantılar** > **Telefon** altında kurulur.

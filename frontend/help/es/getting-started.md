@@ -36,6 +36,8 @@ El Centro de ayuda explica cada parte de StarkLLM. Hay tres formas de abrirlo:
 
 El Centro de ayuda forma parte de la aplicación y funciona sin conexión a internet. Use su cuadro de búsqueda para encontrar un artículo: escriba unas palabras, por ejemplo «plazo» o «copia de seguridad».
 
+También puedes [preguntar a Lucy](help:support#ask-lucy) «¿Cómo hago…?» o [enviar una pregunta al soporte](help:support#support).
+
 ## Lucy, la robot ayudante {#lucy}
 
 Lucy es la pequeña robot azul de StarkLLM. Cuando el recorrido guiado termina por primera vez, le saluda una sola vez en el **Panel** con un breve consejo: las preguntas como «¿Cómo hago…?» tienen respuesta en la ayuda, con el botón **?** o `F1`. Pulse **Entendido** para cerrar su mensaje; no vuelve a aparecer. Después solo aparece en las páginas vacías, por ejemplo cuando todavía no tiene documentos, con un breve consejo sobre qué hacer allí.
