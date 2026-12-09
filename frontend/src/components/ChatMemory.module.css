@@ -1,0 +1,118 @@
+/* The AI's memory of a long chat (ChatMemory.jsx): meter, divider, summary dialog */
+
+.meter {
+  background: var(--glass-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  width: 36px;
+  padding: 6px 0 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.meter:hover,
+.meter:focus-visible {
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+
+.meterBar {
+  display: block;
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-color);
+  overflow: hidden;
+}
+
+.meterBar > span {
+  display: block;
+  height: 100%;
+  background: var(--success);
+}
+
+.high .meterBar > span { background: var(--warning, #d97706); }
+.full .meterBar > span { background: var(--danger); }
+
+.divider {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px auto 18px;
+  padding: 6px 12px;
+  max-width: 720px;
+  border-top: 1px dashed var(--border-color);
+  border-bottom: 1px dashed var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.divider span {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.divider button,
+.actions button {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px 10px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+.divider button:hover,
+.actions button:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+}
+
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.hint {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin: 0 0 10px;
+}
+
+.summaryText {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+.editor {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actions .primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--on-accent, #fff);
+}

@@ -38,6 +38,13 @@ ADDED_COLUMNS = (
     ("messages", "question_id", "INTEGER"),
     # how an answer ended when not normally (services/answer_runs.py)
     ("messages", "status", "TEXT"),
+    # 2.8.1: the running summary of a long chat (services/chat_compaction.py)
+    ("chats", "summary", "TEXT"),
+    ("chats", "summary_upto", "INTEGER"),
+    ("chats", "summary_at", "DATETIME"),
+    ("chats", "summary_prev", "TEXT"),
+    ("chats", "summary_prev_upto", "INTEGER"),
+    ("chats", "summary_auto", "INTEGER"),
 )
 
 TRIES = 6          # another program can hold the file for a moment (a virus scanner, a second start)

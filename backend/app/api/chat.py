@@ -46,7 +46,7 @@ from app.services import payment_check
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
-from app.services import side_question
+from app.services import side_question, chat_compaction
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1397,18 +1397,6 @@ def export_docx(req: ExportDocxRequest, current_user: models.User = Depends(get_
     return Response(content=data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 
-def _fit_to_window(messages: list, model_name: str, req, options: dict) -> list:
-    """The chat history made to fit the model's context window (services/context_budget.py): the system prompt is
-    never cut; old bulky messages are shortened first, then the oldest left out. On any error: unchanged."""
-    from app.services import context_budget
-    try:
-        window = options.get("num_ctx") or context_budget.window_for(model_name, req.provider or "ollama", req.base_url)
-        return context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"))
-    except Exception as e:
-        logger.warning(f"Chat context budget skipped: {e}")
-        return messages
-
-
 def _ollama_show(model: str) -> dict:
     """Ollama's information about an installed model (its capabilities: "vision", "tools", ...)."""
     r = netguard.post(f"{llm_service.base_url}/api/show", feature="ollama", json={"model": model}, timeout=15)
@@ -2675,7 +2663,7 @@ LANGUAGE & WRITING QUALITY
             .limit(settings.CHAT_HISTORY_MAX_MESSAGES)
             .all()
         )
-        history.reverse()
+        history, _summary, _summary_reminder = chat_compaction.for_prompt(db, chat_obj, history[::-1])
         if req.compare:
             # the second model answers the same question without seeing the first answer
             if history and history[-1].role == "assistant":
@@ -2702,7 +2690,7 @@ LANGUAGE & WRITING QUALITY
         for _note in (current_info.WEB_NOTE, current_info.NO_LIVE_NOTE):
             if _note.strip() and _note.strip() in missing_section:
                 _instructions += "\n" + _note
-        messages = [{"role": "system", "content": system_prompt}]
+        messages = [{"role": "system", "content": system_prompt}] + _summary
         # side questions asked beside this chat since the turns above (services/side_question.py): the model is told
         if history and not req.compare:
             try:
@@ -2734,7 +2722,7 @@ LANGUAGE & WRITING QUALITY
                        "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
             if _native:
                 reminder.append(_native)
-        _reminders = " ".join(reminder)
+        _reminders = " ".join(reminder := reminder + _summary_reminder)
         if search_status.get("embedding_failed") or search_status.get("search_failed"):
             # a busy PC is no reason for "not in your documents"
             reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
@@ -2780,7 +2768,7 @@ LANGUAGE & WRITING QUALITY
 
         # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
         _known_results = answer_guard.known_tool_results(messages)
-        messages = _fit_to_window(messages, model_name, req, options)
+        messages = chat_compaction.fit(messages, model_name, req, options, None if req.compare else background_tasks, chat_obj)
 
         # §54: what the answer is checked against. The passages (a raw copy of them is no answer), the language and the
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.

@@ -6,7 +6,6 @@ import { createUnsent, sendProblem, withUnsent, withoutUnsent } from './utils/se
 import { createAnswers, cutFrom, newTurnId, patchTurn, questionTurn, stopOnEngine, STOPPED_MARK, withQuestionId, withRunningAnswer } from './utils/chatTurn';
 import { freeWorkspaceName, workspaceNamed } from './utils/workspaceNames';
 
-
 import { chatToOpen, lastPlace, savePlace, workspaceToOpen } from './utils/lastPlace';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
@@ -1976,6 +1975,7 @@ export default function App() {
               onSelectStarter={handleSendMessage}
               workspaceId={activeWorkspace?.id}
               chatId={activeChatId}
+              onOpenChat={(id) => { if (activeWorkspace) refreshChatList(activeWorkspace.id).catch(() => {}); return loadChat(id); }}
               onOpenMemory={() => setShowMemoryManager(true)}
               onUpload={handleFileUpload}
               newestDocument={[...workspaceDocs].filter(d => d.status === 'indexed').sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0]?.filename}

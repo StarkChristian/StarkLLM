@@ -78,6 +78,14 @@ class Chat(Base):
     title = Column(ProtectedText("chats.title", locked_value="\U0001F512"))
     is_pinned = Column(Integer, default=0, nullable=False)  # 0 = unpinned, 1 = pinned
     created_at = Column(DateTime, default=datetime.utcnow)
+    # the running summary of the older part of a long chat (services/chat_compaction.py): it stands in the prompt for
+    # the messages up to summary_upto (a message id; 0: a chat started from the summary of another). The messages stay.
+    summary = Column(ProtectedText("chats.summary", locked_value=None), nullable=True)
+    summary_upto = Column(Integer, nullable=True)
+    summary_at = Column(DateTime, nullable=True)
+    summary_prev = Column(ProtectedText("chats.summary_prev", locked_value=None), nullable=True)  # before the last change
+    summary_prev_upto = Column(Integer, nullable=True)
+    summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
 
     workspace = relationship("Workspace", back_populates="chats")
     folder = relationship("ChatFolder", back_populates="chats")
