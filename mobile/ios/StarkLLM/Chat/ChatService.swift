@@ -32,7 +32,8 @@ protocol ChatService: Sendable {
 extension PhoneLink: ChatService {}
 
 extension LinkStore {
-    /// the connection to a paired PC; nil when its token is gone
+    /// the connection to a paired PC; nil when its token is gone. The app's own connection looks for a direct way away
+    /// from home (docs/phone-away.md); the share extension's (`readsOnly`) does not: it lives for a few seconds only.
     func link(to pc: PairedPC, readsOnly: Bool = false, onRoute: @escaping @Sendable (Route) -> Void) -> PhoneLink? {
         guard let token = token(for: pc) else { return nil }
         return try? PhoneLink(addresses: pc.addresses, port: pc.port, fingerprint: pc.fingerprint, token: token,
@@ -42,7 +43,8 @@ extension LinkStore {
                                   let choice = CalendarChoice.current
                                   return choice == .auto ? [] : [(CalendarChoice.header, choice.rawValue)]
                               },
-                              onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } }, onRouteChanged: onRoute)
+                              onAddressWorked: { [self] in if !readsOnly { try? preferAddress($0, for: pc.id) } }, onRouteChanged: onRoute,
+                              tryDirect: !readsOnly)
     }
 }
 
@@ -54,13 +56,21 @@ extension LinkStore {
     }
 }
 
-/// Wi-Fi <-> mobile data: the way to the PC is found again (home network, direct, relay; docs/phone-away.md)
+/// Wi-Fi <-> mobile data: the way to the PC is found again (home network, direct, relay; docs/phone-away.md). Leaving
+/// the screen drops the direct UDP way (iOS suspends the app, the routers forget the path); coming back looks again.
 final class NetworkWatch: Sendable {
     private let monitor = NWPathMonitor()
+    private let link: PhoneLink
 
     init(_ link: PhoneLink) {
+        self.link = link
         monitor.pathUpdateHandler = { _ in Task { await link.networkChanged() } }
         monitor.start(queue: DispatchQueue(label: "com.starkllm.network"))
+    }
+
+    func appActive(_ active: Bool) {
+        let link = link
+        Task { active ? await link.networkChanged() : await link.leftForeground() }
     }
 
     deinit { monitor.cancel() }

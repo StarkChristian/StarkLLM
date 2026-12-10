@@ -24,7 +24,7 @@ public enum Direct {
         return head + Array(mac)
     }
 
-    static func randomBytes(_ n: Int) -> [UInt8] {
+    public static func randomBytes(_ n: Int) -> [UInt8] {
         var g = SystemRandomNumberGenerator()
         return (0..<n).map { _ in UInt8.random(in: .min ... .max, using: &g) }
     }

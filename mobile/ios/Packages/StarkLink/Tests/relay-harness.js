@@ -8,6 +8,10 @@
 //   POST /engine/<on|off>    the engine is ready, or still starting
 //   POST /account/<in|out>   somebody is signed in on the PC, or nobody
 //   POST /offline            the PC goes fully offline
+//   POST /direct-off, /direct-on   the relay's switch for direct connections (relay/relay-direct); answers when the PC
+//                            heard it
+// With --direct the PC offers the direct UDP way as in relay/direct.test.js: a STUN stand-in on 127.0.0.1 (its port is
+// in the line it prints) and probes to 127.0.0.1 allowed. Without it the PC offers no direct way.
 // It stops when its standard input closes (the test ended).
 'use strict';
 const fs = require('fs');
@@ -21,6 +25,9 @@ const { createRelay } = require(path.join(root, 'relay/server'));
 const { createPhoneLink } = require(path.join(root, 'desktop/phonelink'));
 const { createRelayClient } = require(path.join(root, 'desktop/phone-relay'));
 const { createGuard } = require(path.join(root, 'desktop/netguard'));
+const { createDirect } = require(path.join(root, 'desktop/phone-direct'));
+const { createFakeStun } = require(path.join(root, 'relay/lab/nat/fake-stun'));
+const withDirect = process.argv.includes('--direct');
 
 const until = async (fn, ms = 10000) => {
   const end = Date.now() + ms;
@@ -64,7 +71,7 @@ class LoggedWebSocket extends WebSocket {
     });
   });
   await listen(engine);
-  const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay'), log: (m) => log(`relay: ${m}`) });
+  const { server: relayServer } = createRelay({ dataDir: path.join(dir, 'relay'), log: (m) => log(`relay: ${m}`), directCheckMs: 100 });
   relayServer.on('upgrade', (req, socket) => {
     const what = String(req.url).split('?')[0];
     log(`relay: asked for ${what}`);
@@ -72,6 +79,9 @@ class LoggedWebSocket extends WebSocket {
   });
   await listen(relayServer);
   const relayPort = relayServer.address().port;
+  const stunServer = withDirect ? createFakeStun() : null;
+  const stun = stunServer ? [{ host: '127.0.0.1', port: await stunServer.listen(0, '127.0.0.1') }] : [];
+  const loopback = (h) => h === '127.0.0.1';
   const link = createPhoneLink({
     dir: path.join(dir, 'pc'), guard,
     getApi: () => ({ url: ready ? `http://127.0.0.1:${engine.address().port}` : null, token: signedIn ? 'LOCAL' : null }),
@@ -79,6 +89,7 @@ class LoggedWebSocket extends WebSocket {
     interfaces: () => ({ wlan: [{ family: 'IPv4', address: '192.168.0.47', internal: false }] }),
     firstPort: 0, listenHost: '127.0.0.1', log,
     relayUrl: `ws://127.0.0.1:${relayPort}`, createRelay: (o) => createRelayClient({ ...o, log, WebSocketImpl: LoggedWebSocket }),
+    ...(withDirect ? { createDirect: (o) => createDirect({ ...o, stun, udpPeerAllowed: loopback, interfaces: () => ({}) }) } : {}),
   });
   await link.setEnabled(true);
   const q = new URL(link.startPairing().uri).searchParams;
@@ -92,6 +103,14 @@ class LoggedWebSocket extends WebSocket {
     if (verb === 'engine') { ready = what === 'on'; return done(); }
     if (verb === 'account') { signedIn = what === 'in'; return done(); }
     if (verb === 'offline') { guard.setOffline(true); await link.start(); return done(); }
+    if (verb === 'direct-off' || verb === 'direct-on') {
+      const off = verb === 'direct-off';
+      const file = path.join(dir, 'relay', 'direct-off');
+      if (off) fs.writeFileSync(file, ''); else fs.rmSync(file, { force: true });
+      const heard = await until(() => link.status().direct && link.status().direct.relayAllows === !off);
+      res.writeHead(heard ? 200 : 504);
+      return res.end();
+    }
     const m = /^\/away\/([^/]+)$/.exec(req.url);
     if (req.method !== 'POST' || !m) { res.writeHead(404); res.end(); return; }
     link.setAway(true);
@@ -104,6 +123,7 @@ class LoggedWebSocket extends WebSocket {
 
   const stop = () => {
     link.stop(); relayServer.close(); engine.close(); control.close();
+    if (stunServer) stunServer.close();
     fs.rmSync(dir, { recursive: true, force: true });
     process.exit(0);
   };
@@ -113,6 +133,6 @@ class LoggedWebSocket extends WebSocket {
 
   console.log(JSON.stringify({
     homePort: link.status().port, relayURL: `ws://127.0.0.1:${relayPort}`, relayID: q.get('i'),
-    fingerprint: q.get('f'), code: q.get('c'), controlPort: control.address().port,
+    fingerprint: q.get('f'), code: q.get('c'), controlPort: control.address().port, stunPort: stun.length ? stun[0].port : 0,
   }));
 })().catch((e) => { console.error(e); process.exit(1); });
