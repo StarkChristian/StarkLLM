@@ -164,7 +164,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
     summary of the older turns is made after the answer when the history is getting full."""
-    from app.services import chat_pins, chat_settings
+    from app.services import chat_pins, chat_settings, prompt_cache
     numbers, prefs = {}, getattr(chat, "_chat_settings", None) or chat_settings.clean({})
     try:
         window = options.get("num_ctx")
@@ -180,7 +180,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
-        return messages
+        return prompt_cache.arrange(messages, getattr(chat, "id", None))
+    out = prompt_cache.arrange(out, getattr(chat, "id", None))
     if chat is not None:
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
         if background_tasks is not None:

@@ -529,3 +529,62 @@ def test_an_unpinned_style_instruction_fades_without_a_summary(env):
     if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
         return
     assert out[40] is None or out[40] > 5000, out
+
+
+# ------------------------------------------------------------------------------------------------ a stable prefix (P4.3)
+
+def _rendered(prompt) -> str:
+    # what the engine turns into tokens, in order: a changed character makes it read everything after it again
+    return "".join(f"<|{m.get('role')}|>{m.get('content') or ''}<|end|>" for m in prompt)
+
+
+def _common(a: str, b: str) -> int:
+    n = min(len(a), len(b))
+    i = 0
+    while i < n and a[i] == b[i]:
+        i += 1
+    return i
+
+
+def prefix_report(state) -> dict:
+    """Per turn: how much of the prompt is the same, character for character, as the prompt of the turn before (the
+    part the engine can take from its cache instead of reading it again)."""
+    from app.services.context_budget import estimate_tokens
+    turns = sorted(state["prompts"])
+    rows = []
+    for a, b in zip(turns, turns[1:]):
+        old, new = _rendered(state["prompts"][a]), _rendered(state["prompts"][b])
+        same = _common(old, new)
+        rows.append({"turn": b, "reused_share": round(same / max(1, len(new)), 3),
+                     "new_tokens": estimate_tokens(new[same:])})
+    later = [r for r in rows if r["turn"] >= 10]
+    return {
+        "median_reused_share_from_10": sorted(r["reused_share"] for r in later)[len(later) // 2],
+        "turns_from_10_reusing_under_half": sum(1 for r in later if r["reused_share"] < 0.5),
+        "mean_new_tokens_from_10": round(sum(r["new_tokens"] for r in later) / len(later)),
+        "max_new_tokens_from_10": max(r["new_tokens"] for r in later),
+        "turns": rows,
+    }
+
+
+def test_the_prompt_keeps_a_stable_prefix(env):
+    rows, state, _ = run_chat(env)
+    out = prefix_report(state)
+    print("\nPREFIX REPORT " + json.dumps({k: v for k, v in out.items() if k != "turns"}, indent=1))
+    print("PER TURN " + " ".join(f"{r['turn']}:{r['reused_share']}/{r['new_tokens']}" for r in out["turns"]))
+    if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
+        return
+    # before (2.8.0 + steps 2/3): 15 of 31 turns from turn 10 read more than half the prompt again, ~6700 new tokens
+    # a turn; now only a new summary and a step of the history start do (3), ~1750
+    assert out["turns_from_10_reusing_under_half"] <= 4, out
+    assert out["mean_new_tokens_from_10"] < 3000, out
+
+
+def test_dump_prompts_for_timing(env):
+    """LONG_CHAT_DUMP=<file>: writes the prompts of every turn, to time them against a real engine (PR: P4.3)."""
+    out = os.environ.get("LONG_CHAT_DUMP")
+    if not out:
+        return
+    rows, state, _ = run_chat(env)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({str(t): p for t, p in state["prompts"].items()}, f, ensure_ascii=False)
