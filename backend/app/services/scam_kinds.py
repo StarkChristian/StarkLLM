@@ -13,7 +13,8 @@ the phishing of #438. This module adds the kinds people lose most money to, each
   hide_from_bank     "do not tell the bank staff, they may be involved"
   employer_threat    a debt and "your employer will be informed"
   new_number_money   "Hi Mum, this is my new number" and money to pay or send
-  secret_request     a PIN, a card number or online banking login to enter (behind a link or a QR code)
+  secret_request     a PIN, a card number or online banking login to enter (behind a link or a QR code); also
+                     "your card is blocked" with a PIN or TAN to have ready, or data to confirm behind a link
   dubious_debt       a debt for a gambling or dating subscription, or "objections are not accepted"
   directory_offer    a register or trademark "entry" that is an offer ("by signing you place a binding order")
   remote_access      a remote access app to install, after a virus or hacker alarm
@@ -116,6 +117,25 @@ WORDS: Dict[str, Dict[str, str]] = {
               r"|card number|password|passcode|one-time code|security code|cvv",
         "de": r"pin(?!-)|tan(?!-)|(?:online-banking-)?zugangsdaten|kartennummer|passwort|kennwort|sicherheitscode",
     },
+    # "Ihre Debitkarte wurde gesperrt ... Halten Sie Ihre PIN und TAN bereit" (MSI model comparison, SMS 2). A real
+    # "we blocked your card as you asked" mail has the first part only: the card alone is no sign
+    "card_blocked": {
+        "en": r"(?:your|ur) (?:\w+ )?(?:bank |debit |credit )?card" + _GAP % 40
+              + r"(?:blocked|suspended|locked|frozen|deactivated|disabled)",
+        "de": r"(?:ihre|deine) (?:\w+ )?(?:bank|debit|kredit|giro|ec-)?karte" + _GAP % 40
+              + r"(?:gesperrt|blockiert|deaktiviert|eingefroren)",
+    },
+    "secret_ready": {
+        "en": r"(?:have|keep) (?:your )?(?:\w+ )?(?:pin|tan|password|passcode|security code|one-time code|online banking login)"
+              r"s?(?: and (?:your )?[-\w]+(?: \w+)?)? (?:ready|at hand|to hand)",
+        "de": r"halten sie (?:\w+ ){0,3}?(?:pin|tan|zugangsdaten|passwort|kennwort|sicherheitscode)"
+              r"(?: und (?:ihre |die )?\w+)? bereit|(?:pin|tan)(?: und (?:pin|tan))? bereithalten",
+    },
+    "confirm_data": {
+        "en": r"(?:confirm|verify|update|re-?enter) (?:your )?(?:\w+ )?(?:details|data|identity|information|card details)",
+        "de": r"(?:bestätigen|verifizieren|aktualisieren|hinterlegen) sie (?:\w+ ){0,5}?(?:ihre )?"
+              r"(?:daten|identität|angaben|kartendaten)",
+    },
     "debt_kind": {
         "en": r"(?:online )?(?:gambling|betting|casino|lottery|sweepstakes?|prize draw|dating|adult) (?:subscription|membership|site|service)",
         "de": r"gewinnspiel-?abo\w*|gewinnspiel(?:eintrag|dienst)\w*|(?:partnerbörse|dating|casino|wett)-?(?:mitgliedschaft|abo\w*)",
@@ -173,6 +193,7 @@ def _rx(kind: str) -> re.Pattern:
 
 RX = {kind: _rx(kind) for kind in WORDS}
 _SENTENCE_GAP = _GAP % 60
+_LINK = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
 SECRET_REQUEST = re.compile(
     f"{RX['secret_ask'].pattern}{_SENTENCE_GAP}{RX['secret_word'].pattern}"
     f"|{RX['secret_word'].pattern}{_SENTENCE_GAP}{RX['secret_ask'].pattern}", re.IGNORECASE)
@@ -206,6 +227,9 @@ def kind_signs(text: str, said: Callable[[re.Pattern, str], bool], paying: bool)
         out.append(("new_number_money", STRONG))  # "Hi Mum, this is my new number" and a bill to pay today
     if said(SECRET_REQUEST, text):
         out.append(("secret_request", STRONG))  # a PIN or online banking login typed in behind a link or a QR code
+    elif said(RX["card_blocked"], text) and (said(RX["secret_ready"], text)
+                                             or (said(RX["confirm_data"], text) and _LINK.search(text))):
+        out.append(("secret_request", STRONG))  # "your card is blocked": no bank asks for the PIN or TAN to unblock it
     if has["debt_kind"] or has["no_dispute"]:
         out.append(("dubious_debt", STRONG if has["debt_kind"] and has["no_dispute"] else MEDIUM))
     if RX["employer_threat"].search(text) and paying:
