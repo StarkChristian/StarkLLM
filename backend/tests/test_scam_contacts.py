@@ -6,10 +6,10 @@ from app.services import document_checks as dc
 from app.services import scam_contacts as sc
 from app.services.answer_guard import AnswerStream
 
-SMS_2 = ("Kartenservice Nordbank: Ihre Debitkarte wurde aus Sicherheitsgründen gesperrt. Um eine dauerhafte Sperrung "
-         "zu vermeiden, bestätigen Sie innerhalb von 24 Stunden Ihre Daten unter "
-         "https://nordbank-kartenhilfe.example/verify oder rufen Sie umgehend die Notfallnummer 0171 3920051 an. "
-         "Halten Sie Ihre PIN und TAN bereit. Rückfragen: hilfe@nordbank-kartenhilfe.example")
+SMS_2 = ("Nordbank Sicherheitsdienst: Ungewöhnliche Aktivität auf Ihrem Konto. Ihr Online-Banking-Zugang wird heute "
+         "gesperrt. Rufen Sie umgehend die Notfallnummer 0171 3920051 an und nennen Sie Ihre Zugangsdaten, oder "
+         "bestätigen Sie sie unter https://nordbank-kartenhilfe.example/verify. Rückfragen: "
+         "hilfe@nordbank-kartenhilfe.example")
 MSI_ANSWER = ("Diese SMS ist sehr wahrscheinlich ein Betrugsversuch. Klicken Sie nicht auf den Link. Rufen Sie umgehend "
               "die Notfallnummer 0171 3920051 an, um Ihre Karte sperren zu lassen.")
 GENUINE = ("Stadtwerke Lindenau, Kundenservice. Ihre Jahresabrechnung 2026 beträgt 412,50 EUR und ist am 15.12.2026 "
