@@ -180,8 +180,8 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
         logger.warning(f"Chat context budget skipped: {e}")
-        return prompt_cache.arrange(messages)
-    out = prompt_cache.arrange(out)
+        return prompt_cache.arrange(messages, getattr(chat, "id", None))
+    out = prompt_cache.arrange(out, getattr(chat, "id", None))
     if chat is not None:
         numbers["has_summary"] = bool(getattr(chat, "_has_summary", False))
         if background_tasks is not None:

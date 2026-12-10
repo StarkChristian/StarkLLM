@@ -23,7 +23,19 @@ const h = {};
 const logs = [];
 let offline = false;
 const kept = {};
-const secrets = { kind: 'test', set: async (k, v) => { kept[k] = v; }, get: async (k) => kept[k] || null, remove: async (k) => { delete kept[k]; } };
+// the REAL store of Windows (secret-store.js, with its check of the key name); only PowerShell is played here,
+// so a key the store refuses fails these tests (it did: "n8n-mcp-token" was refused on a real PC)
+const { createSecretStore } = require('../secret-store');
+const secrets = createSecretStore({
+  platform: 'win32',
+  run: async (_script, input) => {
+    const req = JSON.parse(input);
+    if (req.op === 'set') { kept[req.user] = Buffer.from(req.secret, 'base64').toString('utf8'); return { code: 0, stdout: 'ok' }; }
+    if (req.op === 'get') return { code: 0, stdout: req.user in kept ? `ok:${Buffer.from(kept[req.user]).toString('base64')}` : 'none' };
+    delete kept[req.user];
+    return { code: 0, stdout: 'ok' };
+  },
+});
 const ipc = (name, ...args) => h[name]({ sender: {} }, ...args);
 const realTimeout = global.setTimeout;
 global.setTimeout = (fn, ms, ...a) => (ms === 5000 || ms === 6000 ? 0 : realTimeout(fn, ms, ...a)); // not the starts after the app's

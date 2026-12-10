@@ -1311,7 +1311,7 @@ class RAGService :
     use_hybrid_search :Optional [bool ]=None ,
     use_query_rewriting :Optional [bool ]=None ,
     use_context_compression :Optional [bool ]=None ,
-    max_ws_chars :Optional [int ]=None ,
+    max_ws_chars :Optional [int ]=None ,n_candidates :Optional [int ]=None ,
     translate_model :Optional [str ]=None ,
     status :Optional [dict ]=None ,
     )->Tuple [List [Dict ],List [Dict ]]:
@@ -1323,7 +1323,7 @@ class RAGService :
         """
         use_rewrite =use_query_rewriting if use_query_rewriting is not None else getattr (settings ,"RAG_QUERY_REWRITING",True )
         queries =self .rewrite_query (query_text )if use_rewrite else [query_text ]
-        n_candidates =self ._pool_size (n_results *4 )
+        n_candidates =self ._pool_size (n_candidates or n_results *4 )# retrieval_plan.py: a longer list, not more candidates
         use_hybrid =use_hybrid_search if use_hybrid_search is not None else getattr (settings ,"RAG_HYBRID_SEARCH",True )
 
         status ={}if status is None else status

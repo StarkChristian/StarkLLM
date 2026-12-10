@@ -68,3 +68,35 @@ def test_a_chat_with_earlier_turns_says_the_user_s_own_words_may_be_given_back()
                                   {"role": "assistant", "content": "Noted."},
                                   {"role": "user", "content": "What was my lock code?"}])
     assert prompt_cache.OWN_WORDS_RULE in later[0]["content"] and "do not refuse" in later[0]["content"]
+
+
+def _turn(docs: str, question: str, history):
+    return ([{"role": "system", "content": "lasting rules\n" + M + "RAG MODE\n" + docs + "\nLANGUAGE: English"}]
+            + history + [{"role": "user", "content": question}])
+
+
+def test_the_same_whole_workspace_documents_move_up_and_stay():
+    from app.services import untrusted
+    docs = untrusted.data_block("[Document: contract.md (Chunk 1)]\n" + "The rent is 2850 dollars. " * 300)
+    history = _chat(20)
+    first = prompt_cache.arrange(_turn(docs, "q1", history), chat_key="chat-a")
+    assert first[1]["role"] == "user" and docs in first[-2]["content"]          # turn 1 of it: next to the question
+    second = prompt_cache.arrange(_turn(docs, "q2", history + [{"role": "user", "content": "q1"},
+                                                               {"role": "assistant", "content": "a1"}]), chat_key="chat-a")
+    assert second[1]["content"].startswith(prompt_cache.DOCS_HEAD) and docs in second[1]["content"]
+    assert docs not in second[-2]["content"] and prompt_cache.DOCS_POINTER in second[-2]["content"]
+    third = prompt_cache.arrange(_turn(docs, "q3", history + [{"role": "user", "content": "q1"},
+                                                              {"role": "assistant", "content": "a1"},
+                                                              {"role": "user", "content": "q2"},
+                                                              {"role": "assistant", "content": "a2"}]), chat_key="chat-a")
+    assert third[:len(second) - 2] == second[:-2]                              # the start of the prompt is reused
+
+
+def test_passages_that_change_with_the_question_stay_next_to_it():
+    from app.services import untrusted
+    history = _chat(20)
+    a = untrusted.data_block("passage about rent " * 400)
+    b = untrusted.data_block("passage about the dog " * 400)
+    prompt_cache.arrange(_turn(a, "q1", history), chat_key="chat-b")
+    out = prompt_cache.arrange(_turn(b, "q2", history), chat_key="chat-b")
+    assert b in out[-2]["content"] and not out[1]["content"].startswith(prompt_cache.DOCS_HEAD)

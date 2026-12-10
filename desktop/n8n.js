@@ -9,7 +9,7 @@ const client = require('./mcp-client');
 const core = require('./n8n-core');
 const { getShared } = require('./netguard');
 
-const SECRET_KEY = 'n8n-mcp-token';
+const SECRET_KEY = 'n8n/mcp-token'; // secret-store.js takes only "<id>/<field>"
 let secrets = () => null; // secret-store.js, set by mcp.js configure
 let isOffline = () => false;
 let ownPorts = () => [];
