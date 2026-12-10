@@ -1294,9 +1294,9 @@ SCAM = {
     # held for a fee. Each part alone is common in genuine mail; scam_signs() weighs them together.
     # an account, a mailbox or a login ...
     "account_word": r"(?:your|ur) (?:\w+ )?(?:accounts?|mailbox|e-?mail(?: account| address| box)?|apple ?id|online access|"
-                    r"online banking|webmail|profile|quota|storage|password|wallet)|"
+                    r"online banking|webmail|profile|quota|storage|password|wallet|(?:bank |debit |credit )?card)|"
                     r"(?:ihr|ihre|ihres|ihrem|ihren|dein|deine|deines) (?:\w+ )?(?:konto|kontos|benutzerkonto\w*|"
-                    r"kundenkonto\w*|postfach\w*|e-mail-konto\w*|zugang\w*|online-banking|account\w*)|"
+                    r"kundenkonto\w*|postfach\w*|e-mail-konto\w*|zugang\w*|online-banking|account\w*|(?:bank|debit|kredit|giro)?karte)|"
                     r"(?:votre|ton) (?:compte|messagerie|boîte (?:mail|aux lettres|de réception)|accès)|"
                     r"(?:su|tu) (?:cuenta|buzón|correo|acceso)|"
                     r"(?:il |la )?(?:tuo|suo|tua|sua) (?:account|conto|casella(?: di posta)?|accesso)|"

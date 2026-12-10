@@ -22,7 +22,7 @@ from app.services.document_checks import fact_block, findings, note, ibans, send
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard
+from app.services import answer_guard, scam_contacts
 from app.services import answer_runs
 from app.services import refused_calls
 from app.services.chat_title import chat_title
@@ -2764,7 +2764,7 @@ LANGUAGE & WRITING QUALITY
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
         _passages = "\n\n".join(p for p in (ws_context, kb_context) if p)
         _answer_code = answer_language_code(_tool_question or req.message, req.language)
-        _top_source = (ws_sources or kb_sources or [None])[0]
+        _top_source, _scam_keys = (ws_sources or kb_sources or [None])[0], scam_contacts.for_answer(warnings, req.message)
 
         def _tool_guard():
             if not active_tools:
@@ -2775,8 +2775,8 @@ LANGUAGE & WRITING QUALITY
                                                  hold=answer_guard.HOLD_WITH_CONNECTIONS if ext_tools else 0)
 
         def _answer_stream():
-            return answer_guard.AnswerStream(AnswerSanitizer(_instructions, _shown_lang, _passages, _reminders), _tool_guard(),
-                                             _answer_code, _top_source)
+            return answer_guard.AnswerStream(scam_contacts.wrap(AnswerSanitizer(_instructions, _shown_lang, _passages,
+                                             _reminders), _scam_keys, _answer_code), _tool_guard(), _answer_code, _top_source)
 
         def _known_files():
             try:
@@ -2970,8 +2970,8 @@ LANGUAGE & WRITING QUALITY
                     req.base_url
                 )
                 def _clean(resp):
-                    text = sanitize_answer(resp.get("message", {}).get("content", ""), _instructions, _shown_lang,
-                                           _passages, _reminders)
+                    text = scam_contacts.scrub_answer(sanitize_answer(resp.get("message", {}).get("content", ""),
+                                                      _instructions, _shown_lang, _passages, _reminders), _scam_keys, _answer_code)
                     guard = _tool_guard()
                     return (guard.feed(text) + guard.finish()).strip() if guard else text
 
