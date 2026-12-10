@@ -247,10 +247,11 @@ def head_and_tail(text: str) -> str:
     return f"{s[:HEAD_CHARS]}\n[... {_kb(left_out)} shortened ...]\n{s[len(s) - TAIL_CHARS:]}"
 
 
-def shorten_old(history: list, recent: int = None) -> tuple:
+def shorten_old(history: list, recent: int = None, keep=()) -> tuple:
     """History with old bulky messages shortened: tool results except the newest KEEP_TOOL_RESULTS become a pointer,
     other messages longer than LONG_CHARS outside the newest KEEP_RECENT (or `recent`) keep their beginning and end.
-    Returns (new list, number of shortened messages). No model call; the input is not changed."""
+    The positions in keep (messages the user pinned) stay whole. Returns (new list, number of shortened messages).
+    No model call; the input is not changed."""
     out = [dict(m) for m in history]
     tool_idx = [i for i, m in enumerate(out) if m.get("role") == "user" and _is_tool_result(m.get("content"))]
     keep_tools = set(tool_idx[-KEEP_TOOL_RESULTS:]) if KEEP_TOOL_RESULTS > 0 else set()
@@ -259,6 +260,8 @@ def shorten_old(history: list, recent: int = None) -> tuple:
     for i, m in enumerate(out):
         if i >= recent_from:
             break
+        if i in keep:
+            continue
         text = str(m.get("content") or "")
         if i in tool_idx and i not in keep_tools:
             new = tool_pointer(text)
@@ -279,32 +282,49 @@ def _starts_badly(m: dict) -> bool:
     return m.get("role") != "user" or _is_tool_result(m.get("content"))
 
 
-def fit_history(history: list, budget: int, recent: int = None) -> tuple:
+def _cap_kept(work: list, keep: set, keep_budget) -> None:
+    """Pinned messages that together fill more than keep_budget keep their beginning and end, the oldest first."""
+    if keep_budget is None:
+        return
+    for i in sorted(keep):
+        if estimate_messages([work[k] for k in keep]) <= keep_budget:
+            return
+        work[i] = dict(work[i], content=head_and_tail(work[i].get("content")))
+
+
+def fit_history(history: list, budget: int, recent: int = None, keep=(), keep_budget=None) -> tuple:
     """The newest part of the history that fits in budget tokens (the newest `recent` messages are not shortened).
-    Returns (messages, report)."""
+    Returns (messages, report). keep: positions of messages the user pinned: they stay in their place (whole while
+    they fit in keep_budget tokens), also when older and newer messages are left out."""
+    keep = {i for i in keep if 0 <= i < len(history)}
     report = {"before": len(history), "shortened": 0, "dropped": 0, "tokens": estimate_messages(history), "budget": budget}
     if report["tokens"] <= budget or not history:
         return list(history), report
-    work, report["shortened"] = shorten_old(history, recent)
+    work, report["shortened"] = shorten_old(history, recent, keep)
+    _cap_kept(work, keep, keep_budget)
     if estimate_messages(work) > budget:
         # the current turn is always kept: the question, and a tool call with its result right after it
         q = max([i for i, m in enumerate(work) if not _starts_badly(m)] or [len(work) - 1])
         if len(work) - q > 3:
             q = len(work) - 1
         kept = work[q:]
-        used = estimate_messages(kept)
+        pinned = [i for i in sorted(keep) if i < q]
+        used = estimate_messages(kept) + estimate_messages([work[i] for i in pinned])
         older = []
-        for m in reversed(work[:q]):  # newest first
-            cost = estimate_tokens(m.get("content")) + MESSAGE_OVERHEAD
+        for i in range(q - 1, -1, -1):  # newest first
+            if i in keep:
+                continue
+            cost = estimate_tokens(work[i].get("content")) + MESSAGE_OVERHEAD
             if used + cost > budget:
                 break
-            older.append(m)
+            older.append(i)
             used += cost
         older.reverse()
-        while older and _starts_badly(older[0]):
+        while older and _starts_badly(work[older[0]]):
             older.pop(0)
-        report["dropped"] = len(work) - len(older) - len(kept)
-        work = older + kept
+        chosen = sorted(set(older) | set(pinned))
+        report["dropped"] = q - len(chosen)
+        work = [work[i] for i in chosen] + kept
     report["tokens"] = estimate_messages(work)
     return work, report
 
@@ -321,7 +341,7 @@ def split_prompt(messages: list) -> tuple:
 
 
 def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: dict = None, fresh: int = None,
-                      recent: int = None) -> list:
+                      recent: int = None, keep=(), keep_share: float = None) -> list:
     """messages = [system prompt(s), history..., optional trailing system reminder]: the history made to fit the window.
 
     The leading system messages (the system prompt, the summary of a long chat, notes such as the side questions asked
@@ -334,7 +354,8 @@ def fit_chat_messages(messages: list, window: int, num_predict=None, numbers: di
     head, history, tail = split_prompt(messages)
     fixed = estimate_messages(head) + estimate_messages(tail)
     budget = int(window) - fixed - answer_tokens(num_predict) - safety_margin(window)
-    fitted, report = fit_history(history, max(0, budget), recent)
+    fitted, report = fit_history(history, max(0, budget), recent, keep,
+                                 int(window * keep_share) if keep_share else None)
     if numbers is not None:
         n = len(history) if fresh is None else max(0, min(int(fresh), len(history)))
         numbers.update(report, window=int(window), fixed_tokens=fixed, history_tokens=estimate_messages(history),

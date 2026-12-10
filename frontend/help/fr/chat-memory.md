@@ -17,6 +17,10 @@ Quand la mémoire se remplit, StarkLLM écrit pour l’IA un court résumé de l
 - Sous une réponse, choisissez **Tout résumer jusqu’ici** pour le faire vous-même.
 - Dans la fenêtre du résumé, vous pouvez le lire et le corriger, l’annuler ou choisir **Commencer une nouvelle conversation avec ce résumé**.
 
+## Épingler ce qui doit rester {#pins}
+
+Certaines choses doivent parvenir mot pour mot à l’IA, comme une clause de contrat ou une adresse exacte. Choisissez l’épingle sous un message : il reste alors entier dans ce que lit l’IA, même dans une très longue conversation. Dans la fenêtre du résumé, vous voyez les messages épinglés, pouvez les détacher et épingler un document de l’espace de travail : l’IA en est informée à chaque question et ses passages sont privilégiés lors de la recherche. Une conversation peut compter jusqu’à 10 messages et 5 documents épinglés.
+
 ## Réglages des conversations {#settings}
 
 Dans **Paramètres › IA et réponses › Conversation**, vous choisissez :

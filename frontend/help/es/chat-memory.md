@@ -17,6 +17,10 @@ Cuando la memoria se llena, StarkLLM escribe para la IA un breve resumen de la p
 - Bajo una respuesta, elija **Resumir todo hasta aquí** para hacerlo usted.
 - En la ventana del resumen puede leerlo y corregirlo, deshacerlo o elegir **Empezar una conversación nueva con este resumen**.
 
+## Fijar lo que debe quedarse {#pins}
+
+Algunas cosas deben llegar a la IA palabra por palabra, como una cláusula de un contrato o una dirección exacta. Elija el alfiler bajo un mensaje: así se queda completo en lo que lee la IA, también en un chat muy largo. En la ventana del resumen puede ver los mensajes fijados, desfijarlos y fijar un documento del espacio de trabajo: la IA lo conoce en cada pregunta y sus pasajes tienen preferencia cuando StarkLLM busca. En un chat se pueden fijar hasta 10 mensajes y 5 documentos.
+
 ## Ajustes de los chats {#settings}
 
 En **Ajustes › IA y respuestas › Conversación** usted elige:

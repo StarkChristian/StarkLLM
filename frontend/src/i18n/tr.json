@@ -2545,5 +2545,13 @@
   "Context size for {model}": "{model} için bağlam boyutu",
   "Automatic": "Otomatik",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "Bu bilgisayar bu model için en fazla {max} token'a izin verir. Daha büyük değer, yapay zekânın bir seferde daha fazla okuması demektir; ancak daha fazla bellek gerekir ve yanıtlar yavaşlar. Boş: otomatik.",
-  "Context sizes of other models": "Diğer modellerin bağlam boyutları"
+  "Context sizes of other models": "Diğer modellerin bağlam boyutları",
+  "Pin: the AI keeps this message whole": "Sabitle: Yapay zekâ bu mesajı eksiksiz tutar",
+  "Unpin this message": "Bu mesajın sabitlemesini kaldır",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "Henüz sabitlenen bir şey yok. Bir mesajın altındaki raptiyeyi kullanın veya burada bir belge sabitleyin.",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "Sabitlenen mesajlar ve belgeler, uzun bir sohbette de yapay zekânın okuduklarında kalır.",
+  "Pin a document": "Belge sabitle",
+  "Too many pins in this chat. Unpin one first.": "Bu sohbette çok fazla sabitleme var. Önce birini kaldırın.",
+  "Pinned. The AI keeps it from the next question on.": "Sabitlendi. Yapay zekâ bir sonraki sorudan itibaren bunu tutar.",
+  "The pin could not be changed. Please try again in a moment.": "Sabitleme değiştirilemedi. Lütfen birazdan tekrar deneyin."
 }

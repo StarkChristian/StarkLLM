@@ -134,22 +134,28 @@ def for_prompt(db, chat, history: list) -> tuple:
     """(history rows, extra system messages, reminder lines) for this turn's prompt. The rows stay as they are (the
     budget leaves out the oldest when they do not fit); the chat object notes how many of them no summary covers yet
     (fit() decides by it). Without a summary: (history, [], []). Never raises."""
-    chat._fresh_messages, chat._has_summary = len(history), False
+    chat._fresh_messages, chat._has_summary, chat._history_ids = len(history), False, None
+    msgs, reminder = [], []
     try:
-        from app.services import chat_settings, summaries
+        from app.services import chat_pins, chat_settings, summaries
         chat._chat_settings = chat_settings.for_user(db, chat.user_id)   # Settings > Chat
         summaries.note_chat()   # a summary being written for this chat gives way to the question (_ask_model)
+        # pinned messages older than the loaded rows come along; pinned documents are named (step 3, P6)
+        history = chat_pins.pinned_rows(db, chat, history)
+        chat._fresh_messages, chat._history_ids = len(history), [m.id for m in history]
+        docs = chat_pins.documents_message(db, chat, int(context_budget.DEFAULT_CONTEXT * chat_pins.PIN_SHARE / 2))
+        reminder = chat_pins.reminder(chat, history)
         if not _summary_valid(db, chat):
-            return history, [], []
+            return history, docs, reminder
         upto = chat.summary_upto or 0
         chat._fresh_messages, chat._has_summary = sum(1 for m in history if (m.id or 0) > upto), True
-        msgs = [{"role": "system", "content": f"{PROMPT_HEAD}\n{untrusted.data_block(chat.summary)}"}]
+        msgs = [{"role": "system", "content": f"{PROMPT_HEAD}\n{untrusted.data_block(chat.summary)}"}] + docs
         style = standing_instructions(chat.summary)
-        reminder = [f"Earlier in this chat the user asked: \"{style}\" Keep to it."] if style else []
+        reminder = ([f"Earlier in this chat the user asked: \"{style}\" Keep to it."] if style else []) + reminder
         return history, msgs, reminder
     except Exception as e:
         logger.warning(f"chat summary not used: {e}")
-        return history, [], []
+        return history, msgs, reminder
 
 
 # ------------------------------------------------------------------------------------------------ when to summarise
@@ -158,7 +164,7 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
     """The chat prompt made to fit the model's window (context_budget: the system part is never cut; old bulky messages
     are shortened first, then the oldest left out; on any error: unchanged). With background_tasks and the chat: a
     summary of the older turns is made after the answer when the history is getting full."""
-    from app.services import chat_settings
+    from app.services import chat_pins, chat_settings
     numbers, prefs = {}, getattr(chat, "_chat_settings", None) or chat_settings.clean({})
     try:
         window = options.get("num_ctx")
@@ -166,8 +172,10 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
             window = context_budget.window_for(model, req.provider or "ollama", req.base_url)
             if chat_settings.context_size(prefs, model):   # the size the user chose for this model (Settings > Chat)
                 window = options["num_ctx"] = chat_settings.window(prefs, model, window)
+        keep = chat_pins.kept_positions(chat, len(context_budget.split_prompt(messages)[1])) if chat is not None else set()
         out = context_budget.fit_chat_messages(messages, int(window), options.get("num_predict"), numbers,
-                                               getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"])
+                                               getattr(chat, "_fresh_messages", None), 2 * prefs["keep_turns"],
+                                               keep, chat_pins.PIN_SHARE)
         numbers.update(_parts(messages), trigger_percent=prefs["trigger_percent"],
                        auto_summary=prefs["auto_summary"])
     except Exception as e:
@@ -186,12 +194,15 @@ def fit(messages: list, model: str, req, options: dict, background_tasks=None, c
 def _parts(messages: list) -> dict:
     """What fills the fixed part of the prompt, for the meter: documents (the passages found, inside the system prompt),
     the running summary and the instructions (the rest: system prompt, notes, reminder)."""
+    from app.services import chat_pins
     head, _, tail = context_budget.split_prompt(messages)
     docs = summary = 0
     for i, m in enumerate(head):
         text = str(m.get("content") or "")
         if text.startswith(PROMPT_HEAD):
             summary += context_budget.estimate_tokens(text)
+        elif text.startswith(chat_pins.DOCS_HEAD):   # the documents the user pinned (step 3, P6)
+            docs += context_budget.estimate_tokens(text)
         elif i == 0:
             docs += sum(context_budget.estimate_tokens(part.split(f"<<<{untrusted.END_DATA}>>>", 1)[0])
                         for part in text.split(f"<<<{untrusted.BEGIN_DATA}>>>")[1:])
@@ -361,6 +372,8 @@ def _compact(chat_id, model, provider, base_url, api_key, upto_message_id, manua
             if not text:
                 return {"ok": False, "reason": "empty"}
             summary = text
+        from app.services import chat_pins
+        summary = chat_pins.with_files(summary, chat_pins.files_of(fold))   # the files used stay named (P6)
         db.refresh(chat)
         if chat.summary_upto != before:
             return {"ok": False, "reason": "changed meanwhile"}
@@ -402,7 +415,17 @@ def state(db, chat) -> dict:
         "parts": {"history": rep.get("tokens") or 0, "documents": rep.get("documents_tokens") or 0,
                   "summary": rep.get("summary_tokens") or 0, "instructions": rep.get("instruction_tokens") or 0},
         "trigger_percent": rep.get("trigger_percent"),
+        "pins": _pins_state(db, chat),
     }
+
+
+def _pins_state(db, chat) -> dict:
+    from app.services import chat_pins
+    try:
+        return chat_pins.state(db, chat)
+    except Exception as e:
+        logger.warning(f"pins of chat {chat.id} not read: {e}")
+        return {"messages": [], "documents": [], "tokens": 0}
 
 
 def edit(db, chat, text: str) -> str:

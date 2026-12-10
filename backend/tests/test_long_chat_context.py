@@ -354,3 +354,178 @@ def test_more_kept_turns_stay_out_of_the_summary(env):
 def _messages_of(client, headers, chat_id) -> list:
     msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
     return msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs
+
+
+# ------------------------------------------------------------------------------------------------ pins (step 3, P6)
+
+CLAUSE_TURN = 5
+CLAUSE = ("Please keep this exact wording of clause 7 of the lease: \"The tenant may sublet one room with written "
+          "consent, which the landlord shall not refuse without good cause.\"")
+CLAUSE_KEY = "which the landlord shall not refuse without good cause"
+
+
+def _messages(client, headers, chat_id) -> list:
+    msgs = client.get(f"/api/v1/chat/session/{chat_id}", headers=headers).json()
+    return msgs.get("messages", msgs) if isinstance(msgs, dict) else msgs
+
+
+def run_pinned_chat(env, pin: bool) -> dict:
+    """40 turns with a contract clause at turn 5 that must stay word for word; pinned right after it, or not."""
+    client, headers, ws_id, state = env
+    chat_id, verbatim, tokens = None, {}, []
+    for turn in range(1, TURNS + 1):
+        state["turn"] = turn
+        text = CLAUSE if turn == CLAUSE_TURN else question(turn)
+        body = {"workspace_id": ws_id, "message": text, "stream": False, "model": "m", "language": "en"}
+        if chat_id:
+            body["chat_id"] = chat_id
+        r = client.post("/api/v1/chat/", headers=headers, json=body)
+        assert r.status_code == 200, r.text
+        chat_id = chat_id or int(r.headers["X-Chat-ID"])
+        if pin and turn == CLAUSE_TURN:
+            mid = next(m["id"] for m in _messages(client, headers, chat_id) if m["role"] == "user" and CLAUSE_KEY in m["content"])
+            r = client.post(f"/api/v1/chat/{chat_id}/pins", headers=headers, json={"message_id": mid})
+            assert r.status_code == 200, r.text
+        prompt = state["prompts"][turn]
+        joined = "\n".join(str(m.get("content") or "") for m in prompt)
+        verbatim[turn] = CLAUSE_KEY in joined
+        tokens.append(measure(prompt)["tokens"])
+    later = [t for t in verbatim if t > CLAUSE_TURN]
+    return {"pinned": pin, "clause_verbatim_turns_6_40": sum(verbatim[t] for t in later), "of": len(later),
+            "first_turn_clause_missing": next((t for t in later if not verbatim[t]), None),
+            "clause_verbatim_at_40": verbatim[TURNS], "max_prompt_tokens": max(tokens), "chat_id": chat_id}
+
+
+def test_a_pinned_message_stays_word_for_word_in_a_long_chat(env):
+    out = run_pinned_chat(env, pin=True)
+    print("\nPINNED CHAT REPORT " + json.dumps(out, indent=1))
+    if os.environ.get("LONG_CHAT_REPORT"):
+        with open(os.environ["LONG_CHAT_REPORT"] + ".pins.json", "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=1)
+    if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
+        return
+    assert out["clause_verbatim_turns_6_40"] == out["of"], out
+    assert out["max_prompt_tokens"] < WINDOW, out
+    client, headers, _, _ = env
+    pins = client.get(f"/api/v1/chat/{out['chat_id']}/context", headers=headers).json()["pins"]
+    assert len(pins["messages"]) == 1 and CLAUSE_KEY[:40] in pins["messages"][0]["excerpt"]
+
+
+def test_without_a_pin_the_clause_is_only_kept_as_long_as_it_fits(env):
+    # the measurement the pin is for: unpinned, the exact wording leaves the prompt once the chat is long
+    out = run_pinned_chat(env, pin=False)
+    print("\nUNPINNED CHAT REPORT " + json.dumps(out, indent=1))
+    if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
+        return
+    assert not out["clause_verbatim_at_40"], out
+
+
+def test_pin_unpin_limits_and_other_accounts(env):
+    from app.api.auth import create_access_token, get_password_hash
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.services import chat_pins
+    client, headers, ws_id, state = env
+    chat_id = _short_chat(env, 6)
+    msgs = _messages(client, headers, chat_id)
+    url = f"/api/v1/chat/{chat_id}/pins"
+    assert client.post(url, headers=headers, json={}).status_code == 422
+    assert client.post(url, headers=headers, json={"message_id": 10 ** 9}).status_code == 404
+    for m in msgs[:chat_pins.MAX_MESSAGES]:
+        assert client.post(url, headers=headers, json={"message_id": m["id"]}).status_code == 200
+    assert client.post(url, headers=headers, json={"message_id": msgs[-1]["id"]}).status_code == 409
+    r = client.post(url + "/remove", headers=headers, json={"message_id": msgs[0]["id"]})
+    assert r.status_code == 200 and msgs[0]["id"] not in [m["id"] for m in r.json()["pins"]["messages"]]
+    # a message of another chat cannot be pinned here
+    other_chat = _short_chat(env, 1)
+    foreign = _messages(client, headers, other_chat)[0]["id"]
+    assert client.post(url, headers=headers, json={"message_id": foreign}).status_code == 404
+    # another account sees and changes nothing
+    name = f"other_{uuid.uuid4().hex[:8]}"
+    db = SessionLocal()
+    db.add(models.User(username=name, hashed_password=get_password_hash("x" * 12)))
+    db.commit()
+    db.close()
+    other = {"Authorization": f"Bearer {create_access_token({'sub': name})}"}
+    assert client.post(url, headers=other, json={"message_id": msgs[1]["id"]}).status_code == 404
+    assert client.post(url + "/remove", headers=other, json={"message_id": msgs[1]["id"]}).status_code == 404
+
+
+def test_a_pinned_document_is_named_and_preferred_by_the_search(env, monkeypatch, tmp_path):
+    from app.db import models
+    from app.db.session import SessionLocal
+    from app.services.rag_service import rag_service
+    client, headers, ws_id, state = env
+    path = tmp_path / "lease.pdf"
+    path.write_bytes(b"%PDF-1.4")
+    db = SessionLocal()
+    try:
+        doc = models.Document(workspace_id=ws_id, filename="lease.pdf", filepath=str(path), file_type="pdf")
+        other = models.Document(workspace_id=ws_id, filename="offer.pdf", filepath=str(tmp_path / "offer.pdf"), file_type="pdf")
+        db.add_all([doc, other])
+        db.commit()
+        doc_id = doc.id
+    finally:
+        db.close()
+    asked = []
+    monkeypatch.setattr(rag_service, "query_merged", lambda *a, **k: (asked.append(k.get("preferred_sources")), ([], []))[1])
+    chat_id = _short_chat(env, 2)
+    r = client.post(f"/api/v1/chat/{chat_id}/pins", headers=headers, json={"document_id": doc_id})
+    assert r.status_code == 200 and [d["filename"] for d in r.json()["pins"]["documents"]] == ["lease.pdf"]
+    asked.clear()
+    state["turn"] = 3
+    client.post("/api/v1/chat/", headers=headers, json={"workspace_id": ws_id, "chat_id": chat_id, "stream": False,
+                                                        "message": "What does the lease say about pets?", "model": "m"})
+    pinned = [str(m.get("content")) for m in state["prompts"][3]
+              if m.get("role") == "system" and "Documents the user pinned" in str(m.get("content"))]
+    assert len(pinned) == 1 and "lease.pdf" in pinned[0] and "offer.pdf" not in pinned[0], pinned
+    assert asked and str(path) in asked[-1]
+    # a document of another workspace cannot be pinned
+    db = SessionLocal()
+    try:
+        ws2 = models.Workspace(name="Other", user_id=db.query(models.Workspace).get(ws_id).user_id)
+        db.add(ws2)
+        db.commit()
+        foreign = models.Document(workspace_id=ws2.id, filename="x.pdf", filepath=str(path), file_type="pdf")
+        db.add(foreign)
+        db.commit()
+        foreign_id = foreign.id
+    finally:
+        db.close()
+    assert client.post(f"/api/v1/chat/{chat_id}/pins", headers=headers, json={"document_id": foreign_id}).status_code == 404
+
+
+def _style_run(env, pin: bool) -> dict:
+    """40 turns with automatic summaries off (so only a pin can help): how far from the end the style of turn 1 is."""
+    client, headers, ws_id, state = env
+    client.put("/api/v1/chat/settings", headers=headers, json={"auto_summary": False})
+    chat_id, far = None, {}
+    for turn in range(1, TURNS + 1):
+        state["turn"] = turn
+        body = {"workspace_id": ws_id, "message": question(turn), "stream": False, "model": "m", "language": "en"}
+        if chat_id:
+            body["chat_id"] = chat_id
+        r = client.post("/api/v1/chat/", headers=headers, json=body)
+        assert r.status_code == 200, r.text
+        chat_id = chat_id or int(r.headers["X-Chat-ID"])
+        if pin and turn == 1:
+            mid = _messages(client, headers, chat_id)[0]["id"]
+            assert client.post(f"/api/v1/chat/{chat_id}/pins", headers=headers, json={"message_id": mid}).status_code == 200
+        far[turn] = measure(state["prompts"][turn])["style_tokens_from_end"]
+    return {t: far[t] for t in (2, 10, 20, 30, 40)}
+
+
+def test_a_pinned_style_instruction_is_repeated_at_the_end(env):
+    out = _style_run(env, pin=True)
+    print("\nPINNED STYLE (tokens from the end) " + json.dumps(out))
+    if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
+        return
+    assert all(v is not None and v < 200 for v in out.values()), out
+
+
+def test_an_unpinned_style_instruction_fades_without_a_summary(env):
+    out = _style_run(env, pin=False)
+    print("\nUNPINNED STYLE, NO SUMMARY (tokens from the end) " + json.dumps(out))
+    if os.environ.get("LONG_CHAT_MEASURE_ONLY"):
+        return
+    assert out[40] is None or out[40] > 5000, out
