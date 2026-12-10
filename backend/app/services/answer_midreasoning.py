@@ -22,32 +22,32 @@ import re
 _ITEM = r"^\s*(?:>\s*)*(?:(?:[-*•+]|\d+[.)])\s+)?"
 _EM = r"[*_]{0,3}"
 # "However, let me re-check", "But wait,", "Aber warte,"
-_CONN = r"(?:(?:however|but|so|okay|ok|now|aber|doch|also|اما|ولی)\s*,?\s+)?"
+_CONN = r"(?:(?:however|but|so|okay|ok|now|aber|doch|also|\u0627\u0645\u0627|\u0648\u0644\u06cc)\s*,?\s+)?"
 
 # "Wait," "*Wait*," "Moment," "Warten Sie." "Hmm," ...: reasoning only with words about the task (_CUE) after them
 _INTERJECTION = re.compile(
     _ITEM + _EM + _CONN + r"(?:wait|hold on|hmm+|moment|warte|warten sie|augenblick|"
-    r"صبر\s*کن(?:ید)?|等等|等一下)"
-    + _EM + r"(?=\s*[,.;:!?…—–\-،，。]|\s*$)", re.I)
+    r"\u0635\u0628\u0631\s*\u06a9\u0646(?:\u06cc\u062f)?|等等|等一下)"
+    + _EM + r"(?=\s*[,.;:!?…—–\-\u060c，。]|\s*$)", re.I)
 # ...the same, when it is all there is of the unit so far ("Warten Sie."): the next sentence decides
-_BARE = re.compile(_INTERJECTION.pattern + r"\s*[,.;:!?…—–\-،，。]?[*_\s]*$", re.I)
+_BARE = re.compile(_INTERJECTION.pattern + r"\s*[,.;:!?…—–\-\u060c，。]?[*_\s]*$", re.I)
 
 # labels and phrases that are reasoning by themselves
 _LABEL = re.compile(
     _ITEM + r"(?:"
     # "*Self-Correction:*", "Selbstkorrektur:" (any emphasis)
-    + _EM + r"(?:(?:self[- ]?correction|selbst-?korrektur)\b|خود\s*اصلاحی|"
-    r"اصلاح\s*به\s*خود|自我(?:修正|纠正))|"
+    + _EM + r"(?:(?:self[- ]?correction|selbst-?korrektur)\b|\u062e\u0648\u062f\s*\u0627\u0635\u0644\u0627\u062d\u06cc|"
+    r"\u0627\u0635\u0644\u0627\u062d\s*\u0628\u0647\s*\u062e\u0648\u062f|自我(?:修正|纠正))|"
     # "*Correction based on ...:*", "*Korrektur:*", "*Re-reading closely:*": only as an italic label (a "**Correction:**"
     # in bold may be the answer to "correct my text")
     r"(?:\*(?!\*)|_(?!_))(?:correction|korrektur|re-?reading|rereading|wartung|"
-    r"تصحیح|اصلاح)\b[^*_\n]{0,60}[*_]|"
+    r"\u062a\u0635\u062d\u06cc\u062d|\u0627\u0635\u0644\u0627\u062d)\b[^*_\n]{0,60}[*_]|"
     # "Let me re-read", "Actually, looking at", "Re-reading the prompt", "Lassen Sie mich die Passagen erneut prüfen"
     + _EM + _CONN + r"(?:let(?: me|'s| us) (?:re-?read|re-?check|double[- ]check|check again|look again|reconsider|"
     r"re-?examine|re-?evaluate)|actually,? (?:looking|re-?reading|checking|wait|let me|i (?:missed|need|should|must))|"
     r"re-?reading\b[^\n]{0,40}:|re-?reading (?:the |my )?(?:prompt|instructions?|question|text|passages?|context|"
     r"chunks?|documents?)|lass(?:en sie)? (?:mich|uns)\b[^\n.]{0,50}\b(?:erneut|nochmal|noch einmal|genauer)|"
-    r"بگذار(?:ید)? (?:دوباره|مجدد)|"
+    r"\u0628\u06af\u0630\u0627\u0631(?:\u06cc\u062f)? (?:\u062f\u0648\u0628\u0627\u0631\u0647|\u0645\u062c\u062f\u062f)|"
     r"让我(?:再|重新))|"
     # the model's outline of its own answer
     + _EM + r"(?:(?:answer|response) (?:structure|outline|plan)|antwortstruktur|zusammenfassung für die antwort|"
@@ -64,16 +64,16 @@ _CUE = re.compile(
     r"this problem|is there a chance)\b|"
     r"\b(?:ich|mich|mir|wir|uns|schauen wir|anweisung\w*|vorgabe\w*|passagen?|erneut|nochmal|noch einmal|"
     r"übersehen)\b|"
-    r"(?<!\w)(?:من|بگذارید|بگذار|"
-    r"دستورالعمل\w*|پرامپت|"
-    r"دوباره|مجدد)(?!\w)|"
+    r"(?<!\w)(?:\u0645\u0646|\u0628\u06af\u0630\u0627\u0631\u06cc\u062f|\u0628\u06af\u0630\u0627\u0631|"
+    r"\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644\w*|\u067e\u0631\u0627\u0645\u067e\u062a|"
+    r"\u062f\u0648\u0628\u0627\u0631\u0647|\u0645\u062c\u062f\u062f)(?!\w)|"
     r"我|让我|提示词|指令", re.I)
 
 _LIST = re.compile(r"^\s*(?:>\s*)*(?:[-*•+]|\d+[.)])\s+")
 
 # what the model says before it quotes its instructions ("because the instructions say:")
 INTRO = re.compile(r"(?:\b(?:instructions?|system prompt|prompt|rules|guidelines|anweisung\w*|vorgabe\w*|regeln)\b|"
-                   r"دستورالعمل|指令|提示)"
+                   r"\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644|指令|提示)"
                    r"[^\n]{0,40}:[*_\s]*$", re.I)
 _OPENERS, _CLOSERS = "\"“„«", "\"”“»"
 QUOTED = re.compile("[" + _OPENERS + "]([^" + _OPENERS + _CLOSERS + "\n]{3,400})(?:[" + _CLOSERS + "]|$)")

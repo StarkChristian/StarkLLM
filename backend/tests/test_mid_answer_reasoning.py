@@ -177,18 +177,18 @@ def test_de_p1_and_p9_korrektur_items_go_and_the_answer_goes_on():
 
 
 # ---- Persian (no such case in the fa run of 8 December; the forms models use)
-FA_HEAD = "مهلت پرداخت ۲۵ آذر است."
-FA_TAIL = "مبلغ ۱۲۰ میلیون ریال است."
+FA_HEAD = "\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a \u06f2\u06f5 \u0622\u0630\u0631 \u0627\u0633\u062a."
+FA_TAIL = "\u0645\u0628\u0644\u063a \u06f1\u06f2\u06f0 \u0645\u06cc\u0644\u06cc\u0648\u0646 \u0631\u06cc\u0627\u0644 \u0627\u0633\u062a."
 
 
 @pytest.mark.parametrize("reasoning", [
     # "*Correction:* let me read the text again"
-    "*اصلاح:* بگذارید متن را "
-    "دوباره بخوانم.",
+    "*\u0627\u0635\u0644\u0627\u062d:* \u0628\u06af\u0630\u0627\u0631\u06cc\u062f \u0645\u062a\u0646 \u0631\u0627 "
+    "\u062f\u0648\u0628\u0627\u0631\u0647 \u0628\u062e\u0648\u0627\u0646\u0645.",
     # "Wait, I have to check the instructions again."
-    "صبر کنید، من باید "
-    "دستورالعمل را دوباره "
-    "ببینم.",
+    "\u0635\u0628\u0631 \u06a9\u0646\u06cc\u062f\u060c \u0645\u0646 \u0628\u0627\u06cc\u062f "
+    "\u062f\u0633\u062a\u0648\u0631\u0627\u0644\u0639\u0645\u0644 \u0631\u0627 \u062f\u0648\u0628\u0627\u0631\u0647 "
+    "\u0628\u0628\u06cc\u0646\u0645.",
     "*Wait, let me re-read the prompt:* the user wants the date.",
 ])
 def test_persian_reasoning_in_the_middle_goes(reasoning):
@@ -210,9 +210,9 @@ def test_persian_reasoning_in_the_middle_goes(reasoning):
     ("Die Frist:\n\nMoment, in dem die Frist beginnt: der Tag nach der Bekanntgabe.\n\nIm Moment ist keine Zahlung "
      "fällig.", "German"),
     ("Ihr Text:\n\n**Korrektur:** Der Satz muss lauten: \"Ich habe den Brief erhalten.\"", "German"),
-    (FA_HEAD + "\n\nصبر کنید تا نامه "
-     "برسد.\n\nاصلاح قرارداد "
-     "باید کتبی باشد.", "Persian"),
+    (FA_HEAD + "\n\n\u0635\u0628\u0631 \u06a9\u0646\u06cc\u062f \u062a\u0627 \u0646\u0627\u0645\u0647 "
+     "\u0628\u0631\u0633\u062f.\n\n\u0627\u0635\u0644\u0627\u062d \u0642\u0631\u0627\u0631\u062f\u0627\u062f "
+     "\u0628\u0627\u06cc\u062f \u06a9\u062a\u0628\u06cc \u0628\u0627\u0634\u062f.", "Persian"),
     ("Total: 1095 / 31 = 35.32... EUR per day.\nThe contract says \"rent is due on the 1st\" (§ 4.1).", "English"),
 ])
 def test_answers_that_only_look_like_reasoning_stay(text, language):
