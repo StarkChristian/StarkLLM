@@ -14,7 +14,10 @@ from app.services.deadlines_service import (
 from test_document_inbox import _drop, _user
 
 client = TestClient(app)
-D = lambda days: (date.today() + timedelta(days=days))
+# one date for the whole module: the letters below are written at import, the checks run up to 20 minutes later,
+# and a run across midnight compared 19 Dec with 20 Dec
+TODAY = date.today()
+D = lambda days: (TODAY + timedelta(days=days))
 FMT = lambda days: D(days).strftime("%d.%m.%Y")
 API = "/api/v1/dashboard"
 
