@@ -17,6 +17,10 @@ Quando la memoria si riempie, StarkLLM scrive per l’IA un breve riepilogo dell
 - Sotto una risposta, scegli **Riassumi tutto fino a qui** per farlo tu.
 - Nella finestra del riepilogo puoi leggerlo e correggerlo, annullarlo o **iniziare una nuova chat con questo riepilogo**.
 
+## Fissare ciò che deve restare {#pins}
+
+Alcune cose devono arrivare all’IA parola per parola, come una clausola di un contratto o un indirizzo esatto. Scegli la puntina sotto un messaggio: resta così intero in ciò che l’IA legge, anche in una chat molto lunga. Nella finestra del riepilogo vedi i messaggi fissati, puoi toglierli e fissare un documento dello spazio di lavoro: l’IA lo sa a ogni domanda e i suoi passaggi hanno la precedenza quando StarkLLM cerca. In una chat si possono fissare fino a 10 messaggi e 5 documenti.
+
 ## Impostazioni delle chat {#settings}
 
 In **Impostazioni › IA e risposte › Chat** scegli:

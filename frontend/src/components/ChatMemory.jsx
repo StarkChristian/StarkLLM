@@ -1,15 +1,17 @@
 // The AI's memory of a long chat (proposal P5): a small meter of how full it was at the last answer, a divider where
 // the running summary ends, and a dialog to read, correct or undo the summary or start a new chat from it. The
-// summary is made by the engine (services/chat_compaction.py); nothing here deletes a message.
+// summary is made by the engine (services/chat_compaction.py); nothing here deletes a message. Pins (proposal P6,
+// services/chat_pins.py): a pinned message stays whole in what the AI reads, a pinned document is named in every
+// prompt and its passages are preferred.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Layers, Gauge } from 'lucide-react';
+import { X, Layers, Gauge, Pin, PinOff } from 'lucide-react';
 import modal from './SummaryModal.module.css';
 import styles from './ChatMemory.module.css';
 import DialogBox from './DialogBox';
 import { t } from '../i18n';
 import { count } from '../utils/locale';
 import { useEscape } from '../utils/useEscape';
-import { formatTokens, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings } from '../utils/chatMemory';
+import { formatTokens, isPinned, meterLevel, meterView, modelSettings, toLocalHeadings, toModelHeadings, unpinnedDocuments } from '../utils/chatMemory';
 
 // the sections of a summary as the user reads them, in the order of MODEL_HEADINGS (utils/chatMemory.js)
 export const headings = () => [t('How you want answers'), t('Facts you gave'), t('Goals'), t('Decisions and agreements'),
@@ -17,8 +19,9 @@ export const headings = () => [t('How you want answers'), t('Facts you gave'), t
 
 const OPEN_EVENT = 'starkllm:chat-memory';
 
-export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat }) {
+export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat, workspaceId }) {
   const [ctx, setCtx] = useState(null);
+  const [documents, setDocuments] = useState([]);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const chatRef = useRef(chatId);
@@ -86,7 +89,68 @@ export function useChatMemory({ chatId, token, isGenerating, toast, onOpenChat }
     if (data && onOpenChat) { setOpen(false); onOpenChat(data.id); }
   }, [call, onOpenChat]);
 
-  return { ctx, open, setOpen, busy, reload, summariseUpTo, save, undo, newChat };
+  // pin or unpin a message ({message_id}) or a document ({document_id})
+  const setPin = useCallback(async (body, on) => {
+    const id = chatRef.current;
+    if (!id) return;
+    try {
+      const r = await fetch(`/api/v1/chat/${id}/pins${on ? '' : '/remove'}`, { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+      if (r.status === 409) { if (toast) toast.error(t('Too many pins in this chat. Unpin one first.')); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      if (chatRef.current === id) setCtx(await r.json());
+      if (on && toast) toast.success(t('Pinned. The AI keeps it from the next question on.'));
+    } catch {
+      if (toast) toast.error(t('The pin could not be changed. Please try again in a moment.'));
+    }
+  }, [headers, toast]);
+  // the documents of the workspace, for "pin a document" in the dialog
+  useEffect(() => {
+    if (!open || !workspaceId || !token) return;
+    fetch(`/api/v1/documents/${workspaceId}`, { headers: headers() })
+      .then((r) => (r.ok ? r.json() : [])).then((d) => setDocuments(Array.isArray(d) ? d : [])).catch(() => setDocuments([]));
+  }, [open, workspaceId, token, headers]);
+
+  return { ctx, open, setOpen, busy, reload, summariseUpTo, save, undo, newChat, setPin, documents };
+}
+
+export function PinButton({ memory, id, className }) {
+  const pinned = isPinned(memory.ctx, id);
+  const label = pinned ? t('Unpin this message') : t('Pin: the AI keeps this message whole');
+  return (
+    <button type="button" className={className} onClick={() => memory.setPin({ message_id: id }, !pinned)} title={label}
+      aria-label={label} aria-pressed={pinned}>
+      {pinned ? <PinOff size={14} /> : <Pin size={14} />}
+    </button>
+  );
+}
+
+function PinnedSection({ memory }) {
+  const pins = (memory.ctx && memory.ctx.pins) || { messages: [], documents: [] };
+  const free = unpinnedDocuments(memory.documents, memory.ctx);
+  const empty = !pins.messages.length && !pins.documents.length;
+  return (
+    <section className={styles.pins} aria-labelledby="dlg-chat-pins-title">
+      <h4 id="dlg-chat-pins-title"><Pin size={13} aria-hidden="true" /> {t('Pinned')}</h4>
+      <p className={styles.hint}>{empty ? t('Nothing pinned yet. Use the pin under a message, or pin a document here.')
+        : t('Pinned messages and documents stay in what the AI reads, also in a long chat.')}</p>
+      <ul>
+        {pins.messages.map((m) => (
+          <li key={`m${m.id}`}><span dir="auto">{m.excerpt}</span>
+            <button type="button" onClick={() => memory.setPin({ message_id: m.id }, false)}>{t('Unpin')}</button></li>
+        ))}
+        {pins.documents.map((d) => (
+          <li key={`d${d.id}`}><span dir="auto">{d.filename}</span>
+            <button type="button" onClick={() => memory.setPin({ document_id: d.id }, false)}>{t('Unpin')}</button></li>
+        ))}
+      </ul>
+      {free.length > 0 && (
+        <select value="" aria-label={t('Pin a document')} onChange={(e) => { if (e.target.value) memory.setPin({ document_id: Number(e.target.value) }, true); }}>
+          <option value="">{t('Pin a document')}</option>
+          {free.map((d) => <option key={d.id} value={d.id}>{d.filename}</option>)}
+        </select>
+      )}
+    </section>
+  );
 }
 
 export function ChatMemoryMeter({ memory }) {
@@ -173,6 +237,7 @@ export function SummaryDialog({ memory }) {
           <button className={modal.closeBtn} onClick={close} title={t('Close')}><X size={16} /></button>
         </div>
         <div className={modal.body}>
+          <PinnedSection memory={memory} />
           {ctx && ctx.summary ? (
             <>
               <p className={styles.hint}>{t('This is what the AI keeps of the older part of this chat. You can correct it; the AI reads your version from the next question on.')}</p>

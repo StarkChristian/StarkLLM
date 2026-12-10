@@ -2545,5 +2545,13 @@
   "Context size for {model}": "Tamaño de contexto para {model}",
   "Automatic": "Automático",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "Este PC permite hasta {max} tokens para este modelo. Más grande significa que la IA lee más de una vez, pero necesita más memoria y responde más despacio. Vacío: automático.",
-  "Context sizes of other models": "Tamaños de contexto de otros modelos"
+  "Context sizes of other models": "Tamaños de contexto de otros modelos",
+  "Pin: the AI keeps this message whole": "Fijar: la IA conserva este mensaje completo",
+  "Unpin this message": "Desfijar este mensaje",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "Aún no hay nada fijado. Use el alfiler bajo un mensaje o fije aquí un documento.",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "Los mensajes y documentos fijados permanecen en lo que lee la IA, también en un chat largo.",
+  "Pin a document": "Fijar un documento",
+  "Too many pins in this chat. Unpin one first.": "Demasiados elementos fijados en este chat. Desfije uno primero.",
+  "Pinned. The AI keeps it from the next question on.": "Fijado. La IA lo conserva desde la próxima pregunta.",
+  "The pin could not be changed. Please try again in a moment.": "No se pudo cambiar el elemento fijado. Inténtelo de nuevo en un momento."
 }

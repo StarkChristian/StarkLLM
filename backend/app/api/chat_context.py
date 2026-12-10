@@ -15,7 +15,7 @@ from app.api.chat import _chat_model
 from app.api.deps import get_chat_or_404
 from app.db import models
 from app.db.session import get_db
-from app.services import chat_compaction, chat_settings
+from app.services import chat_compaction, chat_pins, chat_settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -31,6 +31,11 @@ class SummaryRequest(BaseModel):
     provider: Optional[str] = "ollama"
     base_url: Optional[str] = None
     api_key: Optional[str] = None
+
+
+class PinRequest(BaseModel):
+    message_id: Optional[int] = None
+    document_id: Optional[int] = None
 
 
 class NewChatRequest(BaseModel):
@@ -107,6 +112,28 @@ def make_summary(chat_id: int, req: SummaryRequest, db: Session = Depends(get_db
             raise HTTPException(status_code=409, detail="A summary of this chat is being made already.")
         raise HTTPException(status_code=503, detail="The summary could not be made. Please try again in a moment.")
     db.refresh(chat)
+    return chat_compaction.state(db, chat)
+
+
+@router.post("/{chat_id:int}/pins")
+def pin(chat_id: int, req: PinRequest, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    """Pin a message (it stays whole in what the AI reads) or a document (named in every prompt, its passages preferred)."""
+    chat = get_chat_or_404(db, chat_id, current_user.id)
+    if req.message_id is None and req.document_id is None:
+        raise HTTPException(status_code=422, detail="message_id or document_id is needed")
+    try:
+        chat_pins.pin(db, chat, req.message_id, req.document_id)
+    except chat_pins.PinRefused as e:
+        if str(e) == "too many":
+            raise HTTPException(status_code=409, detail="Too many pins in this chat. Unpin one first.")
+        raise HTTPException(status_code=404, detail="Not found")
+    return chat_compaction.state(db, chat)
+
+
+@router.post("/{chat_id:int}/pins/remove")
+def unpin(chat_id: int, req: PinRequest, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    chat = get_chat_or_404(db, chat_id, current_user.id)
+    chat_pins.unpin(db, chat, req.message_id, req.document_id)
     return chat_compaction.state(db, chat)
 
 

@@ -20,6 +20,7 @@
     { "id": "side-question", "help": "chat#side-question" },
     { "id": "chat-memory-meter", "help": "chat-memory#meter" },
     { "id": "chat-summary", "help": "chat-memory#summary" },
+    { "id": "chat-pins", "help": "chat-memory#pins" },
     { "id": "settings.chat", "help": "chat-memory#settings" },
     { "id": "add-documents", "help": "documents#add" },
     { "id": "document-manager", "help": "documents#manage" },

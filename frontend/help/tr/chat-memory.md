@@ -17,6 +17,10 @@ Bellek dolduğunda StarkLLM, yapay zekâ için sohbetin eski kısmının kısa b
 - Bunu kendiniz yapmak için bir yanıtın altında **Buraya kadar her şeyi özetle** seçeneğini seçin.
 - Özet penceresinde özeti okuyup düzeltebilir, geri alabilir veya **Bu özetle yeni bir sohbet başlat** seçeneğiyle devam edebilirsiniz.
 
+## Kalması gerekeni sabitleyin {#pins}
+
+Bazı şeylerin yapay zekâya kelimesi kelimesine ulaşması gerekir; örneğin bir sözleşme maddesi veya tam bir adres. Bir mesajın altındaki raptiyeyi seçin: mesaj, çok uzun bir sohbette de yapay zekânın okuduklarında eksiksiz kalır. Özet penceresinde sabitlenen mesajları görebilir, sabitlemelerini kaldırabilir ve çalışma alanından bir belge sabitleyebilirsiniz: yapay zekâ her soruda bundan haberdar olur ve StarkLLM ararken belgenin bölümleri öne alınır. Bir sohbette en fazla 10 mesaj ve 5 belge sabitlenebilir.
+
 ## Sohbet ayarları {#settings}
 
 **Ayarlar › Yapay zekâ ve yanıtlar › Sohbet** altında şunları seçersiniz:

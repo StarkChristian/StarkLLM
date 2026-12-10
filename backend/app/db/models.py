@@ -87,6 +87,7 @@ class Chat(Base):
     summary_prev = Column(ProtectedText("chats.summary_prev", locked_value=None), nullable=True)  # before the last change
     summary_prev_upto = Column(Integer, nullable=True)
     summary_auto = Column(Integer, nullable=True)   # 0: the user undid the summary, none is made by itself
+    pins = Column(String, nullable=True)   # {"messages": [ids], "documents": [ids]} the user pinned (services/chat_pins.py)
 
     workspace = relationship("Workspace", back_populates="chats")
     folder = relationship("ChatFolder", back_populates="chats")

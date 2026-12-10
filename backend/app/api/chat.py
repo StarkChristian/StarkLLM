@@ -47,7 +47,7 @@ from app.services import payment_check
 from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
-from app.services import side_question, chat_compaction
+from app.services import side_question, chat_compaction, chat_pins
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1955,7 +1955,7 @@ async def chat(
                     n_results=n_results,
                     max_ws_chars=max_ws_chars,
                     filters=rag_filters,
-                    preferred_sources=matched_filepaths,
+                    preferred_sources=list(dict.fromkeys(matched_filepaths + chat_pins.document_paths(db, chat_obj))),  # + pinned (P6)
                     named_sources=named_sources,
                     use_hybrid_search=req.use_hybrid_search,
                     use_query_rewriting=False if getattr(req, "use_web_search", False) else req.use_query_rewriting,

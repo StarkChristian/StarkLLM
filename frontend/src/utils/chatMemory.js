@@ -76,6 +76,17 @@ export function withContextSize(sizes, model, size) {
   return out;
 }
 
+// pins (proposal P6, backend: services/chat_pins.py): is this message pinned, and the documents not pinned yet
+export function isPinned(ctx, id) {
+  const pins = ctx && ctx.pins;
+  return Boolean(id && pins && Array.isArray(pins.messages) && pins.messages.some((m) => m && m.id === id));
+}
+
+export function unpinnedDocuments(docs, ctx) {
+  const pinned = new Set(((ctx && ctx.pins && ctx.pins.documents) || []).map((d) => d.id));
+  return (Array.isArray(docs) ? docs : []).filter((d) => d && d.id && !pinned.has(d.id));
+}
+
 // the settings of the model the chat uses (the same as a question sends)
 export function modelSettings(storage) {
   const get = (k) => { try { return storage.getItem(k) || undefined; } catch { return undefined; } };

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize } from '../src/utils/chatMemory.js';
+import { MODEL_HEADINGS, toLocalHeadings, toModelHeadings, dividerAfter, meterLevel, canSummariseAt, modelSettings, formatTokens, meterView, withContextSize, isPinned, unpinnedDocuments } from '../src/utils/chatMemory.js';
 
 const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const read = (...p) => fs.readFileSync(path.join(src, ...p), 'utf8').replace(/\r\n/g, '\n');
@@ -126,4 +126,23 @@ test('Settings > Chat: context sizes per model, the page, the meter and help are
       for (const ph of s.match(/\{\w+\}/g) || []) assert.ok(dict[s].includes(ph), `${file}: ${s} lost ${ph}`);
     }
   }
+});
+
+test('pins: which message is pinned, which documents can still be pinned, and every pin text is translated', () => {
+  const ctx = { pins: { messages: [{ id: 7, excerpt: 'Clause 4.2' }], documents: [{ id: 3, filename: 'contract.pdf' }] } };
+  assert.equal(isPinned(ctx, 7), true);
+  assert.equal(isPinned(ctx, 8), false);
+  assert.equal(isPinned(null, 7), false);
+  assert.deepEqual(unpinnedDocuments([{ id: 3, filename: 'contract.pdf' }, { id: 4, filename: 'offer.pdf' }], ctx).map((d) => d.id), [4]);
+  assert.deepEqual(unpinnedDocuments(null, ctx), []);
+  const comp = read('components', 'ChatMemory.jsx');
+  const texts = [...comp.matchAll(/\bt\('([^']+)'/g)].map((m) => m[1]).filter((s) => /pin/i.test(s));
+  assert.ok(texts.length >= 9, texts.join(' | '));
+  for (const file of fs.readdirSync(path.join(src, 'i18n')).filter((f) => f.endsWith('.json'))) {
+    const dict = JSON.parse(read('i18n', file));
+    for (const s of texts) assert.ok(dict[s], `${file}: ${s}`);
+  }
+  // the pin sits under each message of the chat, and the dialog lists the pins
+  assert.match(read('components', 'ChatArea.jsx'), /pinButton=\{msg\.id && !isGenerating \? <PinButton/);
+  assert.match(comp, /<PinnedSection memory=\{memory\} \/>/);
 });

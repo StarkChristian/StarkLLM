@@ -2545,5 +2545,13 @@
   "Context size for {model}": "{model} のコンテキストサイズ",
   "Automatic": "自動",
   "This PC allows up to {max} tokens for this model. Larger means the AI reads more at once, but needs more memory and answers more slowly. Empty: automatic.": "この PC では、このモデルに最大 {max} トークンまで使えます。大きくすると AI が一度に多く読めますが、メモリを多く使い、回答が遅くなります。空欄：自動。",
-  "Context sizes of other models": "他のモデルのコンテキストサイズ"
+  "Context sizes of other models": "他のモデルのコンテキストサイズ",
+  "Pin: the AI keeps this message whole": "ピン留め：AI がこのメッセージを全文のまま保持します",
+  "Unpin this message": "このメッセージのピン留めを外す",
+  "Nothing pinned yet. Use the pin under a message, or pin a document here.": "まだ何もピン留めされていません。メッセージの下のピンを使うか、ここで文書をピン留めしてください。",
+  "Pinned messages and documents stay in what the AI reads, also in a long chat.": "ピン留めしたメッセージと文書は、長いチャットでも AI が読む内容に残ります。",
+  "Pin a document": "文書をピン留め",
+  "Too many pins in this chat. Unpin one first.": "このチャットのピン留めが多すぎます。先に 1 つ外してください。",
+  "Pinned. The AI keeps it from the next question on.": "ピン留めしました。次の質問から AI がこれを保持します。",
+  "The pin could not be changed. Please try again in a moment.": "ピン留めを変更できませんでした。少ししてからもう一度お試しください。"
 }
