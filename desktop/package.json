@@ -12,6 +12,7 @@
     "dist": "electron-builder --win --x64",
     "dist:test": "node build/check-texts.js --test-build && node build/check-version.js && node build/fetch-runtimes.js && electron-builder --win --x64 --publish never",
     "dist:mac-test": "node build/fetch-runtimes.js && electron-builder --config build/mac/test-config.js --mac dir --arm64 --publish never",
+    "dist:mac": "node build/check-texts.js && node build/check-version.js && node build/fetch-runtimes.js && electron-builder --config build/mac/release-config.js --mac --arm64 --publish never",
     "pretest": "install-electron",
     "test": "node --test",
     "fetch-runtimes": "node build/fetch-runtimes.js",

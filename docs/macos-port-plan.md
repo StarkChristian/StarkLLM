@@ -319,6 +319,8 @@ dmg itself, a release workflow, `latest-mac.yml` and updates on the Mac.
 
 ### 3.4 What the owner must do (only he can)
 
+The step-by-step version, with the workflow that uses them: `docs/mac-release-secrets.md`.
+
 1. Use (or create) an Apple Account with two-factor authentication.
 2. Enrol in the **Apple Developer Program** as an individual (developer.apple.com/programs/enroll, 99 USD/year),
    including Apple's identity verification. Only the account holder can do this; it cannot be delegated to us.
