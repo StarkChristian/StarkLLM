@@ -2554,5 +2554,21 @@
   "Pin a document": "Dokument anheften",
   "Too many pins in this chat. Unpin one first.": "Zu viele angeheftete Einträge in diesem Chat. Lösen Sie zuerst einen.",
   "Pinned. The AI keeps it from the next question on.": "Angeheftet. Die KI behält es ab der nächsten Frage.",
-  "The pin could not be changed. Please try again in a moment.": "Die Anheftung konnte nicht geändert werden. Bitte versuchen Sie es gleich noch einmal."
+  "The pin could not be changed. Please try again in a moment.": "Die Anheftung konnte nicht geändert werden. Bitte versuchen Sie es gleich noch einmal.",
+  "Sign in with n8n (recommended)": "Mit n8n anmelden (empfohlen)",
+  "Use an access token instead": "Stattdessen ein Zugriffstoken verwenden",
+  "Sign in to n8n again": "Erneut bei n8n anmelden",
+  "Waiting for your approval in n8n in the browser…": "Warte auf Ihre Freigabe in n8n im Browser…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "Öffnen Sie in n8n Settings › AI › Instance level MCP und klicken Sie auf Enable.",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "Klicken Sie auf „Mit n8n anmelden“. Ihr Browser öffnet n8n: Melden Sie sich dort an und erlauben Sie StarkLLM den Zugriff. StarkLLM sieht Ihr n8n-Passwort nie, und die Anmeldung bleibt gültig, wenn n8n neu startet.",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n akzeptiert die Anmeldung nicht mehr. Melden Sie sich erneut bei n8n an.",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "Dieses n8n bietet keine Anmeldung für Apps an. Verwenden Sie stattdessen ein Zugriffstoken.",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n lässt StarkLLM nicht für die Anmeldung registrieren. Verwenden Sie stattdessen ein Zugriffstoken.",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n nennt für seine Anmeldung eine andere Adresse als die hier eingegebene. Geben Sie die Adresse ein, die n8n selbst verwendet, oder verwenden Sie stattdessen ein Zugriffstoken.",
+  "The sign-in was not allowed in n8n.": "Die Anmeldung wurde in n8n nicht erlaubt.",
+  "The sign-in took longer than 5 minutes. Please try again.": "Die Anmeldung hat länger als 5 Minuten gedauert. Bitte versuchen Sie es erneut.",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "Die Antwort des Browsers gehört nicht zu dieser Anmeldung, deshalb hat StarkLLM sie abgelehnt. Bitte versuchen Sie es erneut.",
+  "n8n did not finish the sign-in. Please try again.": "n8n hat die Anmeldung nicht abgeschlossen. Bitte versuchen Sie es erneut.",
+  "Sign-in cancelled.": "Anmeldung abgebrochen.",
+  "A sign-in is already waiting in the browser.": "Eine Anmeldung wartet bereits im Browser."
 }

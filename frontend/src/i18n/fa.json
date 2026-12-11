@@ -2554,5 +2554,21 @@
   "Pin a document": "سنجاق کردن سند",
   "Too many pins in this chat. Unpin one first.": "در این گفتگو موارد سنجاق‌شده زیاد است. اول یکی را بردارید.",
   "Pinned. The AI keeps it from the next question on.": "سنجاق شد. هوش مصنوعی از پرسش بعدی آن را نگه می‌دارد.",
-  "The pin could not be changed. Please try again in a moment.": "سنجاق تغییر نکرد. لطفاً کمی بعد دوباره امتحان کنید."
+  "The pin could not be changed. Please try again in a moment.": "سنجاق تغییر نکرد. لطفاً کمی بعد دوباره امتحان کنید.",
+  "Sign in with n8n (recommended)": "ورود با n8n (پیشنهادی)",
+  "Use an access token instead": "به‌جای آن از توکن دسترسی استفاده کنید",
+  "Sign in to n8n again": "ورود دوباره به n8n",
+  "Waiting for your approval in n8n in the browser…": "در انتظار تأیید شما در n8n در مرورگر…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "در n8n بخش Settings › AI › Instance level MCP را باز کنید و روی Enable کلیک کنید.",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "روی «ورود با n8n» کلیک کنید. مرورگر شما n8n را باز می‌کند: آنجا وارد شوید و به StarkLLM اجازه دهید. StarkLLM هرگز گذرواژهٔ n8n شما را نمی‌بیند و ورود پس از راه‌اندازی دوبارهٔ n8n هم معتبر می‌ماند.",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n دیگر این ورود را نمی‌پذیرد. دوباره به n8n وارد شوید.",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "این n8n امکان ورود برای برنامه‌ها را ندارد. به‌جای آن از توکن دسترسی استفاده کنید.",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n اجازه نمی‌دهد StarkLLM برای ورود ثبت شود. به‌جای آن از توکن دسترسی استفاده کنید.",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n برای ورود نشانی‌ای متفاوت با نشانی واردشده در اینجا اعلام می‌کند. نشانی‌ای را که خود n8n به کار می‌برد وارد کنید، یا به‌جای آن از توکن دسترسی استفاده کنید.",
+  "The sign-in was not allowed in n8n.": "ورود در n8n اجازه داده نشد.",
+  "The sign-in took longer than 5 minutes. Please try again.": "ورود بیش از ۵ دقیقه طول کشید. لطفاً دوباره تلاش کنید.",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "پاسخ مرورگر به این ورود تعلق ندارد، به همین دلیل StarkLLM آن را رد کرد. لطفاً دوباره تلاش کنید.",
+  "n8n did not finish the sign-in. Please try again.": "n8n ورود را کامل نکرد. لطفاً دوباره تلاش کنید.",
+  "Sign-in cancelled.": "ورود لغو شد.",
+  "A sign-in is already waiting in the browser.": "یک ورود از قبل در مرورگر در انتظار است."
 }

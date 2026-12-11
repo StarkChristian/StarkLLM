@@ -48,9 +48,17 @@ contextBridge.exposeInMainWorld('starkllmDesktop', {
   n8n: {
     get: () => ipcRenderer.invoke('n8n:get'),
     save: (c) => ipcRenderer.invoke('n8n:save', {
-      url: String((c && c.url) || ''), token: String((c && c.token) || ''),
+      url: String((c && c.url) || ''), token: String((c && c.token) || ''), auth: c && c.auth === 'token' ? 'token' : '',
       hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
     }),
+    // sign in with OAuth: n8n's own page opens in the browser (desktop/n8n-oauth.js)
+    discover: (c) => ipcRenderer.invoke('n8n:discover', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    signIn: (c) => ipcRenderer.invoke('n8n:signin', {
+      url: String((c && c.url) || ''), hosts: Array.isArray(c && c.hosts) ? c.hosts.map((h) => String(h)) : String((c && c.hosts) || ''),
+    }),
+    cancelSignIn: () => ipcRenderer.invoke('n8n:signin-cancel'),
     connect: () => ipcRenderer.invoke('n8n:connect'),
     disconnect: () => ipcRenderer.invoke('n8n:disconnect'),
     openBackups: () => ipcRenderer.invoke('n8n:open-backups'),

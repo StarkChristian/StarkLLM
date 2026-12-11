@@ -2554,5 +2554,21 @@
   "Pin a document": "文書をピン留め",
   "Too many pins in this chat. Unpin one first.": "このチャットのピン留めが多すぎます。先に 1 つ外してください。",
   "Pinned. The AI keeps it from the next question on.": "ピン留めしました。次の質問から AI がこれを保持します。",
-  "The pin could not be changed. Please try again in a moment.": "ピン留めを変更できませんでした。少ししてからもう一度お試しください。"
+  "The pin could not be changed. Please try again in a moment.": "ピン留めを変更できませんでした。少ししてからもう一度お試しください。",
+  "Sign in with n8n (recommended)": "n8n でサインイン（推奨）",
+  "Use an access token instead": "代わりにアクセストークンを使う",
+  "Sign in to n8n again": "n8n にもう一度サインイン",
+  "Waiting for your approval in n8n in the browser…": "ブラウザーの n8n で承認されるのを待っています…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n で Settings › AI › Instance level MCP を開き、Enable をクリックしてください。",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "「n8n でサインイン」をクリックします。ブラウザーで n8n が開くので、そこでサインインして StarkLLM を許可してください。StarkLLM が n8n のパスワードを見ることはなく、n8n を再起動してもサインインは有効なままです。",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n はこのサインインを受け付けなくなりました。n8n にもう一度サインインしてください。",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "この n8n にはアプリ向けのサインインがありません。代わりにアクセストークンを使ってください。",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n が StarkLLM のサインイン用登録を許可しません。代わりにアクセストークンを使ってください。",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n はサインイン用に、ここに入力したものとは別のアドレスを示しています。n8n 自身が使っているアドレスを入力するか、代わりにアクセストークンを使ってください。",
+  "The sign-in was not allowed in n8n.": "n8n でサインインが許可されませんでした。",
+  "The sign-in took longer than 5 minutes. Please try again.": "サインインに 5 分以上かかりました。もう一度お試しください。",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "ブラウザーからの応答がこのサインインのものではないため、StarkLLM は拒否しました。もう一度お試しください。",
+  "n8n did not finish the sign-in. Please try again.": "n8n がサインインを完了しませんでした。もう一度お試しください。",
+  "Sign-in cancelled.": "サインインをキャンセルしました。",
+  "A sign-in is already waiting in the browser.": "ブラウザーで別のサインインがすでに待機中です。"
 }

@@ -2,14 +2,20 @@
 // test/n8n-core.test.js and test/n8n-chat.test.js. It keeps workflows in memory with versions and an archive, and
 // answers in the shapes n8n 3.5 answered on 8 Dec 2026 (search_workflows, get_workflow_details, create_workflow_from_code,
 // update_workflow, test_workflow, execute_workflow, get_workflow_execution, publish/unpublish/archive,
-// restore_workflow_version). `faults` makes it misbehave: { createLies, updateLies, readBackFails, publishFails }.
+// restore_workflow_version). `faults` makes it misbehave: { createLies, updateLies, readBackFails, publishFails,
+// refreshRefused }.
+// OAuth as n8n 2.49.9 publishes it (public metadata only): discovery, dynamic registration, authorize (the test plays
+// the browser's approval with approve()), token with PKCE S256 and refresh rotation, revoke, and restart(), which
+// makes every access token (and the static token) invalid but keeps the refresh tokens, as n8n does.
+// oauth: { registration: 'open' | 'refused', issuer: '<origin n8n names>' , endpointOrigin: '<origin of the endpoints>' }
 const http = require('http');
+const crypto = require('crypto');
 
 const TOOL_NAMES = ['search_workflows', 'get_workflow_details', 'get_workflow_sdk_reference', 'search_nodes', 'get_node_types', 'validate_workflow',
   'create_workflow_from_code', 'update_workflow', 'prepare_workflow_pin_data', 'test_workflow', 'execute_workflow', 'get_workflow_execution',
   'publish_workflow', 'unpublish_workflow', 'archive_workflow', 'restore_workflow_version', 'get_workflow_history'];
 
-function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES } = {}) {
+function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES, oauth = {} } = {}) {
   const workflows = new Map(); // id -> { wf, versions: [{ versionId, nodes, connections }] }
   const executions = new Map();
   const calls = [];
@@ -18,6 +24,8 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES } = {}) {
   let nextVersion = 1;
   let nextExec = 1;
   const auth = [];
+  const o = { clients: new Map(), codes: new Map(), access: new Set(), refresh: new Map(), revoked: [], pending: [], requests: [], issued: [], staticToken: token, registration: oauth.registration || 'open', n: 1 };
+  const rnd = (prefix) => `${prefix}-${crypto.randomBytes(12).toString('hex')}`;
 
   const text = (obj) => ({ content: [{ type: 'text', text: JSON.stringify(obj, null, 2) }], structuredContent: obj });
   const errorText = (msg) => ({ content: [{ type: 'text', text: msg }], isError: true });
@@ -150,13 +158,93 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES } = {}) {
     }
   }
 
+  const json = (res, status, obj) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+  // the OAuth endpoints -> true when the request was one of them
+  function oauthRoute(req, res, body) {
+    const u = new URL(req.url, 'http://x');
+    const origin = `http://${req.headers.host}`;
+    const issuer = oauth.issuer || origin;
+    const at = oauth.endpointOrigin || issuer;
+    o.requests.push({ method: req.method, path: u.pathname });
+    if (u.pathname === '/.well-known/oauth-authorization-server' && req.method === 'GET') {
+      json(res, 200, {
+        issuer, authorization_endpoint: `${at}/mcp-oauth/authorize`, token_endpoint: `${at}/mcp-oauth/token`, registration_endpoint: `${at}/mcp-oauth/register`,
+        revocation_endpoint: `${at}/mcp-oauth/revoke`, response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
+        code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none', 'client_secret_post', 'client_secret_basic'],
+        scopes_supported: ['workflow:create', 'workflow:read', 'workflow:update', 'workflow:delete', 'workflow:list', 'workflow:activate', 'workflow:deactivate',
+          'workflow:execute', 'execution:read', 'credential:read', 'project:read', 'agent:read'],
+      });
+      return true;
+    }
+    if (/^\/\.well-known\/oauth-protected-resource(\/mcp-server\/http)?$/.test(u.pathname) && req.method === 'GET') {
+      json(res, 200, { resource: `${issuer}/mcp-server/http`, authorization_servers: [issuer], bearer_methods_supported: ['header'] });
+      return true;
+    }
+    if (u.pathname === '/mcp-oauth/register' && req.method === 'POST') {
+      if (o.registration === 'refused') { json(res, 401, { message: 'Unauthorized' }); return true; }
+      let m = {};
+      try { m = JSON.parse(body); } catch (e) { json(res, 400, { error: 'invalid_client_metadata' }); return true; }
+      const id = `client-${o.n++}`;
+      o.clients.set(id, m);
+      json(res, 201, { client_id: id, client_name: m.client_name, redirect_uris: m.redirect_uris, token_endpoint_auth_method: m.token_endpoint_auth_method });
+      return true;
+    }
+    if (u.pathname === '/mcp-oauth/authorize' && req.method === 'GET') {
+      const q = Object.fromEntries(u.searchParams);
+      const c = o.clients.get(q.client_id);
+      if (!c || !(c.redirect_uris || []).includes(q.redirect_uri) || q.code_challenge_method !== 'S256') { res.writeHead(400); res.end('bad request'); return true; }
+      o.pending.push(q);
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      res.end('<p>Allow StarkLLM?</p>');
+      return true;
+    }
+    if (u.pathname === '/mcp-oauth/token' && req.method === 'POST') {
+      const f = Object.fromEntries(new URLSearchParams(body));
+      const issue = (clientId, scope) => {
+        const access = rnd('acc'); const refresh = rnd('ref');
+        o.access.add(access);
+        o.issued.push(access, refresh);
+        o.refresh.set(refresh, { clientId, scope });
+        json(res, 200, { access_token: access, token_type: 'Bearer', expires_in: 3600, refresh_token: refresh, scope });
+      };
+      if (f.grant_type === 'authorization_code') {
+        const c = o.codes.get(f.code);
+        o.codes.delete(f.code);
+        const challenge = crypto.createHash('sha256').update(String(f.code_verifier || '')).digest('base64url');
+        if (!c || c.client_id !== f.client_id || c.redirect_uri !== f.redirect_uri || c.code_challenge !== challenge) { json(res, 400, { error: 'invalid_grant' }); return true; }
+        issue(c.client_id, c.scope);
+        return true;
+      }
+      if (f.grant_type === 'refresh_token') {
+        const r = o.refresh.get(f.refresh_token);
+        if (faults.refreshRefused || !r || r.clientId !== f.client_id) { json(res, 400, { error: 'invalid_grant' }); return true; }
+        o.refresh.delete(f.refresh_token); // rotation: the old one is used up
+        issue(r.clientId, r.scope);
+        return true;
+      }
+      json(res, 400, { error: 'unsupported_grant_type' });
+      return true;
+    }
+    if (u.pathname === '/mcp-oauth/revoke' && req.method === 'POST') {
+      const f = Object.fromEntries(new URLSearchParams(body));
+      o.revoked.push(f.token);
+      o.refresh.delete(f.token);
+      o.access.delete(f.token);
+      res.writeHead(200); res.end();
+      return true;
+    }
+    return false;
+  }
+  const bearerOk = (h) => h === `Bearer ${o.staticToken}` || (/^Bearer /.test(h || '') && o.access.has(h.slice(7)));
+
   const server = http.createServer((req, res) => {
     let body = '';
     req.on('data', (b) => { body += b; });
     req.on('end', () => {
       auth.push(req.headers.authorization || '');
+      if (oauthRoute(req, res, body)) return;
       if (req.url !== '/mcp-server/http' || req.method !== 'POST') { res.writeHead(404); res.end('Not found'); return; }
-      if (req.headers.authorization !== `Bearer ${token}`) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end('{"message":"Unauthorized"}'); return; }
+      if (!bearerOk(req.headers.authorization)) { res.writeHead(401, { 'Content-Type': 'application/json' }); res.end('{"message":"Unauthorized"}'); return; }
       let msg;
       try { msg = JSON.parse(body); } catch (e) { res.writeHead(400); res.end(); return; }
       if (msg.id === undefined) { res.writeHead(202); res.end(); return; } // a notification
@@ -169,8 +257,29 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES } = {}) {
       res.end(`event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: msg.id, result })}\n\n`);
     });
   });
+  // the user's approval in n8n's page: n8n sends the browser to the redirect address with a code and the state
+  async function approve({ state, deny = false } = {}) {
+    const q = o.pending.shift();
+    if (!q) throw new Error('no sign-in is waiting');
+    const back = new URL(q.redirect_uri);
+    if (deny) back.searchParams.set('error', 'access_denied');
+    else {
+      const code = rnd('code');
+      o.codes.set(code, q);
+      o.issued.push(code);
+      back.searchParams.set('code', code);
+    }
+    back.searchParams.set('state', state === undefined ? q.state : state);
+    const r = await fetch(back.href);
+    return { status: r.status, text: await r.text(), type: r.headers.get('content-type') || '' };
+  }
+  // n8n restarts: new signing keys, so every access token and the static token stop working; refresh tokens stay
+  function restart() {
+    o.access.clear();
+    o.staticToken = `${token}-after-restart`;
+  }
   return {
-    workflows, executions, calls, faults, auth, token,
+    workflows, executions, calls, faults, auth, token, oauth: o, approve, restart,
     listen: () => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`))),
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };

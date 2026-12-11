@@ -2554,5 +2554,21 @@
   "Pin a document": "Fijar un documento",
   "Too many pins in this chat. Unpin one first.": "Demasiados elementos fijados en este chat. Desfije uno primero.",
   "Pinned. The AI keeps it from the next question on.": "Fijado. La IA lo conserva desde la próxima pregunta.",
-  "The pin could not be changed. Please try again in a moment.": "No se pudo cambiar el elemento fijado. Inténtelo de nuevo en un momento."
+  "The pin could not be changed. Please try again in a moment.": "No se pudo cambiar el elemento fijado. Inténtelo de nuevo en un momento.",
+  "Sign in with n8n (recommended)": "Iniciar sesión con n8n (recomendado)",
+  "Use an access token instead": "Usar un token de acceso en su lugar",
+  "Sign in to n8n again": "Volver a iniciar sesión en n8n",
+  "Waiting for your approval in n8n in the browser…": "Esperando su aprobación en n8n en el navegador…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "En n8n, abra Settings › AI › Instance level MCP y haga clic en Enable.",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "Haga clic en «Iniciar sesión con n8n». Su navegador abre n8n: inicie sesión allí y permita el acceso a StarkLLM. StarkLLM nunca ve su contraseña de n8n, y el inicio de sesión sigue siendo válido cuando n8n se reinicia.",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n ya no acepta el inicio de sesión. Vuelva a iniciar sesión en n8n.",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "Este n8n no ofrece inicio de sesión para aplicaciones. Use un token de acceso en su lugar.",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n no permite que StarkLLM se registre para el inicio de sesión. Use un token de acceso en su lugar.",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n indica para su inicio de sesión una dirección distinta de la que se ha introducido aquí. Introduzca la dirección que usa el propio n8n, o use un token de acceso en su lugar.",
+  "The sign-in was not allowed in n8n.": "El inicio de sesión no se permitió en n8n.",
+  "The sign-in took longer than 5 minutes. Please try again.": "El inicio de sesión tardó más de 5 minutos. Inténtelo de nuevo.",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "La respuesta del navegador no pertenece a este inicio de sesión, por lo que StarkLLM la rechazó. Inténtelo de nuevo.",
+  "n8n did not finish the sign-in. Please try again.": "n8n no completó el inicio de sesión. Inténtelo de nuevo.",
+  "Sign-in cancelled.": "Inicio de sesión cancelado.",
+  "A sign-in is already waiting in the browser.": "Ya hay un inicio de sesión esperando en el navegador."
 }

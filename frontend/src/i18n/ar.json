@@ -2554,5 +2554,21 @@
   "Pin a document": "تثبيت مستند",
   "Too many pins in this chat. Unpin one first.": "هناك عناصر مثبّتة كثيرة في هذه المحادثة. ألغِ تثبيت أحدها أولًا.",
   "Pinned. The AI keeps it from the next question on.": "تم التثبيت. يحتفظ به الذكاء الاصطناعي بدءًا من السؤال التالي.",
-  "The pin could not be changed. Please try again in a moment.": "تعذّر تغيير التثبيت. يرجى المحاولة مرة أخرى بعد قليل."
+  "The pin could not be changed. Please try again in a moment.": "تعذّر تغيير التثبيت. يرجى المحاولة مرة أخرى بعد قليل.",
+  "Sign in with n8n (recommended)": "تسجيل الدخول عبر n8n (مُستحسن)",
+  "Use an access token instead": "استخدام رمز وصول بدلًا من ذلك",
+  "Sign in to n8n again": "سجّل الدخول إلى n8n مرة أخرى",
+  "Waiting for your approval in n8n in the browser…": "بانتظار موافقتك في n8n داخل المتصفح…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "في n8n، افتح Settings › AI › Instance level MCP وانقر على Enable.",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "انقر على «تسجيل الدخول عبر n8n». يفتح متصفحك n8n: سجّل الدخول هناك واسمح لـ StarkLLM. لا يرى StarkLLM كلمة مرور n8n الخاصة بك أبدًا، ويبقى تسجيل الدخول صالحًا عند إعادة تشغيل n8n.",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "لم يعد n8n يقبل تسجيل الدخول. سجّل الدخول إلى n8n مرة أخرى.",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "لا يوفّر n8n هذا تسجيل دخول للتطبيقات. استخدم رمز وصول بدلًا من ذلك.",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "لا يسمح n8n لـ StarkLLM بالتسجيل لتسجيل الدخول. استخدم رمز وصول بدلًا من ذلك.",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "يذكر n8n لتسجيل الدخول عنوانًا مختلفًا عن العنوان المُدخل هنا. أدخل العنوان الذي يستخدمه n8n نفسه، أو استخدم رمز وصول بدلًا من ذلك.",
+  "The sign-in was not allowed in n8n.": "لم يُسمح بتسجيل الدخول في n8n.",
+  "The sign-in took longer than 5 minutes. Please try again.": "استغرق تسجيل الدخول أكثر من 5 دقائق. يرجى المحاولة مرة أخرى.",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "الرد القادم من المتصفح لا يخص عملية تسجيل الدخول هذه، لذلك رفضه StarkLLM. يرجى المحاولة مرة أخرى.",
+  "n8n did not finish the sign-in. Please try again.": "لم يُكمل n8n تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+  "Sign-in cancelled.": "أُلغي تسجيل الدخول.",
+  "A sign-in is already waiting in the browser.": "هناك تسجيل دخول ينتظر بالفعل في المتصفح."
 }

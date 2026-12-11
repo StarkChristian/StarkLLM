@@ -2554,5 +2554,21 @@
   "Pin a document": "Fissa un documento",
   "Too many pins in this chat. Unpin one first.": "Troppi elementi fissati in questa chat. Togline prima uno.",
   "Pinned. The AI keeps it from the next question on.": "Fissato. L’IA lo conserva dalla prossima domanda.",
-  "The pin could not be changed. Please try again in a moment.": "Non è stato possibile cambiare l’elemento fissato. Riprova tra un momento."
+  "The pin could not be changed. Please try again in a moment.": "Non è stato possibile cambiare l’elemento fissato. Riprova tra un momento.",
+  "Sign in with n8n (recommended)": "Accedi con n8n (consigliato)",
+  "Use an access token instead": "Usa invece un token di accesso",
+  "Sign in to n8n again": "Accedi di nuovo a n8n",
+  "Waiting for your approval in n8n in the browser…": "In attesa della Sua approvazione in n8n nel browser…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "In n8n apra Settings › AI › Instance level MCP e faccia clic su Enable.",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "Faccia clic su «Accedi con n8n». Il browser apre n8n: acceda lì e autorizzi StarkLLM. StarkLLM non vede mai la Sua password di n8n, e l’accesso resta valido quando n8n si riavvia.",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n non accetta più l’accesso. Acceda di nuovo a n8n.",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "Questo n8n non offre l’accesso per le app. Usi invece un token di accesso.",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n non permette a StarkLLM di registrarsi per l’accesso. Usi invece un token di accesso.",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n indica per il suo accesso un indirizzo diverso da quello inserito qui. Inserisca l’indirizzo che usa n8n stesso, oppure usi un token di accesso.",
+  "The sign-in was not allowed in n8n.": "L’accesso non è stato consentito in n8n.",
+  "The sign-in took longer than 5 minutes. Please try again.": "L’accesso ha richiesto più di 5 minuti. Riprovi.",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "La risposta del browser non appartiene a questo accesso, perciò StarkLLM l’ha rifiutata. Riprovi.",
+  "n8n did not finish the sign-in. Please try again.": "n8n non ha completato l’accesso. Riprovi.",
+  "Sign-in cancelled.": "Accesso annullato.",
+  "A sign-in is already waiting in the browser.": "Un accesso è già in attesa nel browser."
 }

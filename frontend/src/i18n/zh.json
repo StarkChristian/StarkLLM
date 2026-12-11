@@ -2554,5 +2554,21 @@
   "Pin a document": "置顶一个文档",
   "Too many pins in this chat. Unpin one first.": "此对话的置顶项太多。请先取消一个。",
   "Pinned. The AI keeps it from the next question on.": "已置顶。从下一个问题起，AI 会一直保留它。",
-  "The pin could not be changed. Please try again in a moment.": "无法更改置顶。请稍后再试。"
+  "The pin could not be changed. Please try again in a moment.": "无法更改置顶。请稍后再试。",
+  "Sign in with n8n (recommended)": "使用 n8n 登录（推荐）",
+  "Use an access token instead": "改用访问令牌",
+  "Sign in to n8n again": "重新登录 n8n",
+  "Waiting for your approval in n8n in the browser…": "正在等待您在浏览器中的 n8n 里批准…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "请在 n8n 中打开 Settings › AI › Instance level MCP 并点击 Enable。",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "点击“使用 n8n 登录”。浏览器会打开 n8n：请在那里登录并允许 StarkLLM。StarkLLM 永远看不到您的 n8n 密码，n8n 重启后登录仍然有效。",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n 不再接受此登录。请重新登录 n8n。",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "此 n8n 不提供应用登录。请改用访问令牌。",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n 不允许 StarkLLM 注册登录。请改用访问令牌。",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n 为其登录提供的地址与此处输入的地址不同。请输入 n8n 自身使用的地址，或改用访问令牌。",
+  "The sign-in was not allowed in n8n.": "n8n 中未允许此次登录。",
+  "The sign-in took longer than 5 minutes. Please try again.": "登录用时超过 5 分钟。请重试。",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "浏览器的回应不属于此次登录，因此 StarkLLM 已拒绝。请重试。",
+  "n8n did not finish the sign-in. Please try again.": "n8n 未完成登录。请重试。",
+  "Sign-in cancelled.": "已取消登录。",
+  "A sign-in is already waiting in the browser.": "浏览器中已有一个登录在等待。"
 }

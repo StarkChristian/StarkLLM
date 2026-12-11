@@ -2554,5 +2554,21 @@
   "Pin a document": "Belge sabitle",
   "Too many pins in this chat. Unpin one first.": "Bu sohbette çok fazla sabitleme var. Önce birini kaldırın.",
   "Pinned. The AI keeps it from the next question on.": "Sabitlendi. Yapay zekâ bir sonraki sorudan itibaren bunu tutar.",
-  "The pin could not be changed. Please try again in a moment.": "Sabitleme değiştirilemedi. Lütfen birazdan tekrar deneyin."
+  "The pin could not be changed. Please try again in a moment.": "Sabitleme değiştirilemedi. Lütfen birazdan tekrar deneyin.",
+  "Sign in with n8n (recommended)": "n8n ile oturum aç (önerilen)",
+  "Use an access token instead": "Bunun yerine erişim belirteci kullan",
+  "Sign in to n8n again": "n8n'de yeniden oturum aç",
+  "Waiting for your approval in n8n in the browser…": "Tarayıcıda n8n'de onayınız bekleniyor…",
+  "In n8n, open Settings › AI › Instance level MCP and click Enable.": "n8n'de Settings › AI › Instance level MCP bölümünü açın ve Enable'a tıklayın.",
+  "Click “Sign in with n8n”. Your browser opens n8n: sign in there and allow StarkLLM. StarkLLM never sees your n8n password, and the sign-in stays valid when n8n restarts.": "“n8n ile oturum aç”a tıklayın. Tarayıcınız n8n'i açar: orada oturum açın ve StarkLLM'e izin verin. StarkLLM n8n parolanızı hiçbir zaman görmez ve oturum n8n yeniden başladığında da geçerli kalır.",
+  "n8n no longer accepts the sign-in. Sign in to n8n again.": "n8n artık oturumu kabul etmiyor. n8n'de yeniden oturum açın.",
+  "This n8n offers no sign-in for apps. Use an access token instead.": "Bu n8n uygulamalar için oturum açma sunmuyor. Bunun yerine erişim belirteci kullanın.",
+  "n8n does not let StarkLLM register for the sign-in. Use an access token instead.": "n8n, StarkLLM'in oturum açma için kaydolmasına izin vermiyor. Bunun yerine erişim belirteci kullanın.",
+  "n8n names a different address for its sign-in than the one entered here. Enter the address n8n itself uses, or use an access token instead.": "n8n oturum açma için burada girilenden farklı bir adres bildiriyor. n8n'in kendisinin kullandığı adresi girin ya da bunun yerine erişim belirteci kullanın.",
+  "The sign-in was not allowed in n8n.": "Oturum açmaya n8n'de izin verilmedi.",
+  "The sign-in took longer than 5 minutes. Please try again.": "Oturum açma 5 dakikadan uzun sürdü. Lütfen yeniden deneyin.",
+  "The answer from the browser does not belong to this sign-in, so StarkLLM refused it. Please try again.": "Tarayıcıdan gelen yanıt bu oturum açmaya ait değil, bu yüzden StarkLLM onu reddetti. Lütfen yeniden deneyin.",
+  "n8n did not finish the sign-in. Please try again.": "n8n oturum açmayı tamamlamadı. Lütfen yeniden deneyin.",
+  "Sign-in cancelled.": "Oturum açma iptal edildi.",
+  "A sign-in is already waiting in the browser.": "Tarayıcıda zaten bekleyen bir oturum açma var."
 }
