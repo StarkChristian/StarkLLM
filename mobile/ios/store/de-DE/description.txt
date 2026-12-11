@@ -1,0 +1,18 @@
+StarkLLM ist ein KI-Assistent, der auf Ihrem eigenen PC läuft. Diese App ist sein Begleiter für iPhone und iPad. Sie braucht einen PC mit der StarkLLM-Desktop-App. Die KI arbeitet auf dem PC, nicht auf Ihrem Telefon.
+
+– Stellen Sie Fragen zu Ihren Briefen und Dokumenten. Jede Antwort zeigt, aus welchem Dokument sie stammt.
+– Fotografieren Sie einen Brief mit der Kamera. Er geht an Ihren PC, der ihn liest.
+– Teilen Sie Dateien aus anderen Apps mit Ihrem PC.
+– Fristen aus Ihren Briefen sehen Sie in einer Liste und im Widget auf dem Home-Bildschirm, auf Wunsch mit Erinnerung.
+– Zeigt ein Brief Anzeichen von Betrug, weist die App darauf hin: erst prüfen, dann zahlen.
+– Sprechen Sie Ihre Frage. Ihr PC schreibt sie auf.
+
+Zum Koppeln scannen Sie den QR-Code, den Ihr PC anzeigt. Zu Hause verbindet sich die App über Ihr Heimnetz. Unterwegs geht sie über den Relay-Server von StarkLLM, in einer verschlüsselten Verbindung, die an das Zertifikat Ihres eigenen PCs gebunden ist. Der Relay-Server kann sie nicht lesen.
+
+Ihre Dokumente bleiben auf Ihrem PC. Kein Konto bei uns, kein Tracking, keine Werbung, keine Analyse. Auf Wunsch sperren Sie die App mit Face ID.
+
+Sprachen: Deutsch, Englisch, Spanisch, Französisch, Italienisch, Türkisch, Arabisch, Persisch, Chinesisch (vereinfacht) und Japanisch.
+
+Noch kein PC eingerichtet? Mit „Demo ansehen“ sehen Sie sich die App mit Beispielbriefen an.
+
+Benötigt die StarkLLM-Desktop-App auf einem PC.

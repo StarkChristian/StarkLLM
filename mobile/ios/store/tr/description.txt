@@ -1,0 +1,18 @@
+StarkLLM, kendi PC'nizde çalışan bir yapay zekâ asistanıdır. Bu uygulama, iPhone ve iPad için onun yardımcısıdır. StarkLLM masaüstü uygulamasının kurulu olduğu bir PC gerekir. Yapay zekâ telefonunuzda değil, PC'de çalışır.
+
+– Mektuplarınız ve belgeleriniz hakkında soru sorun. Her yanıt, hangi belgeden geldiğini gösterir.
+– Bir mektubun fotoğrafını kamerayla çekin. Fotoğraf PC'nize gider ve PC onu okur.
+– Başka uygulamalardaki dosyaları PC'nizle paylaşın.
+– Mektuplarınızdaki son tarihleri bir listede ve ana ekran widget'ında görün; isterseniz hatırlatıcı da alın.
+– Bir mektupta dolandırıcılık belirtileri varsa uygulama bunu gösterir: ödemeden önce kontrol edin.
+– Sorunuzu sesli söyleyin. PC'niz onu yazıya döker.
+
+Eşleştirmek için PC'nizde gösterilen QR kodunu okutun. Evde uygulama ev ağınız üzerinden bağlanır. Ev dışında StarkLLM'in aktarma sunucusundan geçer; bağlantı, kendi PC'nizin sertifikasına sabitlenmiş şifreli bir bağlantının içindedir, bu yüzden aktarma sunucusu onu okuyamaz.
+
+Belgeleriniz PC'nizde kalır. Bizde hesap açmanız gerekmez; izleme yok, reklam yok, analiz yok. Uygulamayı Face ID ile kilitleyebilirsiniz.
+
+Diller: Türkçe, İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Arapça, Farsça, Çince (Basitleştirilmiş) ve Japonca.
+
+Henüz hazır bir PC'niz yok mu? “Demoyu dene” ile uygulamayı örnek mektuplarla inceleyin.
+
+Bir PC'de StarkLLM masaüstü uygulaması gerektirir.
