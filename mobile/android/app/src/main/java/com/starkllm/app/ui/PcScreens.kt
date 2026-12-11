@@ -132,7 +132,7 @@ private fun DeadlineCard(d: Deadline, calendar: CalendarChoice, canChange: Boole
                 FlowRow(verticalArrangement = Arrangement.Center) {
                     Text(date, style = MaterialTheme.typography.titleSmall)
                     val rel = relativeText(d)
-                    if (rel.isNotEmpty()) Text(" · $rel", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = color,
+                    if (rel.isNotEmpty()) Text("${Words.separator(LocalConfiguration.current.locales[0])}$rel", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold), color = color,
                         modifier = Modifier.align(Alignment.CenterVertically))
                 }
                 // sender, amount and the quote come from the letter: each line in its own direction (a German letter left to

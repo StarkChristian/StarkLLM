@@ -377,20 +377,20 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     // two dates (another calendar and the letter's own) and how urgent it is may need a second line
     val longDate = calendar.of(LocalConfiguration.current.locales[0]) != CalendarChoice.GREGORY
     val who = d.sender ?: d.title ?: d.filename
-    // a German sender or a euro amount in a Persian or Arabic line: each an isolated piece, so the order stays right
-    val rtl = Words.rtl(LocalConfiguration.current.locales[0])
+    // fa/ar: a German sender or euro amount is an isolated piece (order stays right); Words.separator: no "·" next to digits
+    val (rtl, sep) = LocalConfiguration.current.locales[0].let { Words.rtl(it) to Words.separator(it) }
     val piece = { text: String -> if (rtl) Words.isolate(text) else text }
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 7.dp).size(8.dp).clip(CircleShape).background(color))
         Column(Modifier.padding(start = 8.dp)) {
-            Text(if (rel.isEmpty()) date else "$date · $rel", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+            Text(if (rel.isEmpty()) date else "$date$sep$rel", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = color, maxLines = if (longDate) 2 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("deadline-when"))
             if (who != null || d.amount != null) {
                 Row {
                     // two lines for the sender (a long name was cut after one on the phone), then "…"
                     if (who != null) Text(piece(who), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false).testTag("deadline-who"))
-                    if (d.amount != null) Text(if (who != null) " · ${piece(d.amount)}" else piece(d.amount), style = MaterialTheme.typography.bodyMedium,
+                    if (d.amount != null) Text(if (who != null) "$sep${piece(d.amount)}" else piece(d.amount), style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1, softWrap = false, modifier = Modifier.testTag("deadline-amount"))
                 }
             }

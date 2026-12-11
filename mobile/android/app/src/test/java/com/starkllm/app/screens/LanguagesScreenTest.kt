@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.text.TextLayoutResult
 import com.starkllm.app.R
 import com.starkllm.app.ui.Dates
+import com.starkllm.app.ui.Words
 import com.starkllm.app.ui.HomeScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,7 +54,9 @@ class LanguagesScreenTest : ScreenTest() {
             n.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
             val r = results.first()
             val text = r.layoutInput.text.text
-            val date = text.substringBefore(" · ")
+            val date = text.substringBefore(Words.separator(locale))
+            // Persian and Arabic: no middle dot, which next to their digits reads as a zero
+            if (Words.rtl(locale)) assertFalse("$language: $text", text.contains('\u00B7'))
             assertTrue("$language: the date is seen whole in $text", r.getLineEnd(0, visibleEnd = true) >= date.length)
         }
     }
