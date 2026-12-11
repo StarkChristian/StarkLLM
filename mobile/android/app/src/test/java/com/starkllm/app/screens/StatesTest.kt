@@ -263,7 +263,7 @@ class StatesTest : ScreenTest() {
             val rows = widget(l, scale)
             assertEquals("$l $scale $rows", 1, rows.size)
             // in Arabic and Persian the sender and the amount are isolates (U+2068 .. U+2069), so their order stays
-            assertTrue("$l: $rows", rows.single().replace("\u2068", "").replace("\u2069", "").contains("Finanzamt · 12,00 EUR"))
+            assertTrue("$l: $rows", rows.single().replace("\u2068", "").replace("\u2069", "").contains("Finanzamt" + com.starkllm.app.ui.Words.separator(java.util.Locale.forLanguageTag(l)) + "12,00 EUR"))
         }
     }
 
