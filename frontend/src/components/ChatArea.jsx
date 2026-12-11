@@ -307,10 +307,13 @@ const ChatMessageRenderer = React.memo(({
           ) : ended === 'stopped-before' ? (
             <div className={styles.answerEnd} lang={lang} dir={directionOf(lang)}>{answerEndText(ended, lang)}</div>
           ) : msg.role === 'assistant' && msg.content === '' ? (
-            <div className={styles.thinking} role="img" aria-label={t('StarkLLM is writing the answer…')}>
+            <div className={styles.thinking} role="img"
+              aria-label={msg.streamStatus === 'model_loading' ? t('The model is loading…') : t('StarkLLM is writing the answer…')}>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
               <span className={styles.dot}></span>
+              {/* the engine waited 20 s for the model's first word (utils/streamStatus.js, 2.8.1) */}
+              {msg.streamStatus === 'model_loading' && <span className={styles.loadingNote} aria-hidden="true">{t('The model is loading…')}</span>}
             </div>
           ) : (
             <>

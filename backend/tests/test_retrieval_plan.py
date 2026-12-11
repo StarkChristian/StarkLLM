@@ -107,7 +107,7 @@ def test_a_small_workspace_goes_whole_in_document_order(workspaces, window, lang
 def test_without_room_the_best_passages_come_from_every_document(workspaces, window):
     window["tokens"] = WINDOWS["cpu"]                    # 37k characters do not fit in half of 16384 tokens
     ws = workspaces["en"]
-    k = retrieval_plan.passages_for(window["tokens"])
+    k = retrieval_plan.passages_in(window["tokens"])
     for question, _, _ in fixture.QUESTIONS["en"]:
         found, _ = _ask(ws, question)
         assert 0 < len(found) <= k
@@ -173,20 +173,20 @@ def test_a_named_file_keeps_the_search_order(monkeypatch):
     hits = [_hit(i, "a.md") for i in range(6)] + [_hit(0, "b.md")]
     rag = _Rag(_Collection(400), ws=hits)
     ws_res, _ = _plan(rag, 16384, monkeypatch, named_sources=["/d/a.md"])
-    assert rag.calls[0]["n_results"] == 8
+    assert rag.calls[0]["n_results"] == retrieval_plan.passages_in(16384) == 24
     assert [r["id"] for r in ws_res] == [r["id"] for r in hits]
 
 
 def test_an_overview_of_a_small_workspace_gets_every_piece(monkeypatch):
     rag = _Rag(_Collection(15, text="word " * 2000))    # too long to go whole into the window
     _plan(rag, 16384, monkeypatch, overview=True)
-    assert rag.calls[0]["n_results"] == 15 and rag.calls[0]["max_ws_chars"] >= retrieval_plan.SMALL_WORKSPACE_CHARS
+    assert rag.calls[0]["n_results"] == max(15, retrieval_plan.passages_in(16384)) and rag.calls[0]["max_ws_chars"] >= retrieval_plan.SMALL_WORKSPACE_CHARS
 
 
 def test_an_unknown_workspace_size_keeps_the_normal_search(monkeypatch):
     rag = _Rag(RuntimeError("index busy"), ws=[_hit(0, "a.md"), _hit(1, "a.md")])
     ws_res, _ = _plan(rag, 32768, monkeypatch)
-    assert len(ws_res) == 2 and rag.calls[0]["n_results"] == 2 * 10 and rag.calls[0]["n_candidates"] == 30
+    assert len(ws_res) == 2 and rag.calls[0]["n_results"] == 2 * 24 and rag.calls[0]["n_candidates"] == 3 * 24
 
 
 def test_one_passage_of_every_document_then_the_best_of_the_rest():
@@ -235,3 +235,22 @@ def test_report_before_and_after(workspaces, window, monkeypatch):
     print("|---|---|---|---|---|---|---|")
     for lang, name, hit, med, worst, tok, files in rows:
         print(f"| {lang} | {name} | {hit} | {med:.0f} | {worst:.0f} | {tok:.0f} | {files:.0f} |")
+
+
+def test_the_local_model_fills_the_budget_with_the_best_passages():
+    """MSI score 11 Dec 2026: 8 passages at 16384 left 6000 tokens free and cost the answers the rent and the fees."""
+    assert retrieval_plan.passages_in(16384) == 24
+    assert retrieval_plan.passages_in(8192) == 5                       # no room after the reserve: as before
+    assert retrieval_plan.passages_in(16384, local=False) == 8          # a cloud provider: as before
+    assert retrieval_plan.passages_in(131072) == retrieval_plan.MAX_LOCAL_PASSAGES
+    used = retrieval_plan.passages_in(16384) * (retrieval_plan.PASSAGE_TOKENS + retrieval_plan.PIECE_HEADER_TOKENS)
+    assert used <= retrieval_plan.whole_budget(16384)
+
+
+def test_the_best_mode_asks_for_the_larger_list(monkeypatch):
+    hits = [_hit(i, "a.md") for i in range(60)]
+    rag = _Rag(_Collection(400), ws=hits)
+    ws_res, _ = _plan(rag, 16384, monkeypatch)
+    assert rag.calls[0]["n_results"] == 48 and len(ws_res) == 24
+    ws_res, _ = _plan(rag, 16384, monkeypatch, provider="openai")
+    assert rag.calls[1]["n_results"] == 16 and len(ws_res) == 8

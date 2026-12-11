@@ -1922,6 +1922,7 @@
   "This answer is not complete: the AI model ended with an error.": "هذه الإجابة غير مكتملة: انتهى نموذج الذكاء الاصطناعي بخطأ.",
   "This answer is still being written.": "لا تزال هذه الإجابة قيد الكتابة.",
   "StarkLLM is writing the answer…": "StarkLLM يكتب الإجابة…",
+  "The model is loading…": "يجري تحميل النموذج…",
   "Answer: {answer}": "الإجابة: {answer}",
   "Conversation": "المحادثة",
   "Previous page": "الصفحة السابقة",

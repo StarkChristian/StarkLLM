@@ -1922,6 +1922,7 @@
   "This answer is not complete: the AI model ended with an error.": "Bu yanıt tamamlanmadı: yapay zekâ modeli bir hatayla sona erdi.",
   "This answer is still being written.": "Bu yanıt hâlâ yazılıyor.",
   "StarkLLM is writing the answer…": "StarkLLM yanıtı yazıyor…",
+  "The model is loading…": "Model yükleniyor…",
   "Answer: {answer}": "Yanıt: {answer}",
   "Conversation": "Sohbet",
   "Previous page": "Önceki sayfa",

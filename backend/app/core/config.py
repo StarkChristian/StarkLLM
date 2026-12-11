@@ -55,6 +55,13 @@ class Settings(BaseSettings):
     # Thinking models (qwen3, deepseek-r1, ...) write a hidden draft first; with a token limit that draft can use the
     # whole budget and leave no answer. Off by default; OLLAMA_THINK=true turns it on (only for models that support it).
     OLLAMA_THINK: bool = os.getenv("OLLAMA_THINK", "false").lower() in ("1", "true", "yes")
+    # The wait for the model's first word (2.8.1, MSI 10 Dec 2026: an Ollama reload hung with "timed out waiting for
+    # llama-server to start" and the chat showed nothing for 23 minutes, then an empty answer). After
+    # MODEL_LOADING_NOTICE_SECONDS without a word the page shows "The model is loading…"; after
+    # FIRST_TOKEN_TIMEOUT_SECONDS the request is given up and asked once more, then the answer fails with a message
+    # (llm_service._stream_response).
+    MODEL_LOADING_NOTICE_SECONDS: float = float(os.getenv("MODEL_LOADING_NOTICE_SECONDS", "20"))
+    FIRST_TOKEN_TIMEOUT_SECONDS: float = float(os.getenv("FIRST_TOKEN_TIMEOUT_SECONDS", "180"))
     
     # Paths for uploads
     UPLOAD_DIR: str = "data/uploads"
