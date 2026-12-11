@@ -1,3 +1,4 @@
+import itertools
 import requests
 import json
 import logging
@@ -241,6 +242,43 @@ def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     return LLMBackendError(f"Model '{model}' returned an empty answer. Try again or choose another model.", "empty_answer", 502)
 
 
+# A thinking model that wrote only thinking and no answer (2.8.1, MSI: inkling-2-mini:26b-a5b, 2 of 10 Persian
+# questions with about 8.5k prompt tokens and num_ctx 24576 ended after about 110 s with empty_answer). Some models
+# think even with "think": false, and then the token budget is gone before the answer begins. The question is asked
+# once more with thinking switched off and this line at the end; the thinking itself is never shown.
+ANSWER_NOW = ("Answer now, directly, in the language of the user's question. Do not think aloud and do not explain "
+              "your reasoning; write only the answer.")
+
+
+def without_thinking(payload: dict) -> dict:
+    """The same request once more: thinking off, and ANSWER_NOW as the last message."""
+    again = dict(payload, think=False)
+    again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
+    return again
+
+
+# The engine's status notes inside a streamed answer, for the page only (api/chat.py, ChatRequest.stream_status): a
+# small JSON object between two ASCII record separators, which a model never writes. The page takes them out of the
+# answer text (frontend utils/streamStatus.js); they are never saved with the answer.
+MODEL_LOADING = "model_loading"
+STATUS_MARK = "\x1e"
+
+
+def status_marker(status: str) -> str:
+    return f"{STATUS_MARK}{json.dumps({'status': status})}{STATUS_MARK}"
+
+
+class _NoFirstWord(Exception):
+    """Ollama sent nothing at all within settings.FIRST_TOKEN_TIMEOUT_SECONDS."""
+
+
+def no_first_word_error(model: str, seconds: float) -> "LLMBackendError":
+    return LLMBackendError(
+        f"Model '{model}' did not start to answer within {int(seconds)} seconds, also on a second try. It may still be "
+        f"loading, or it does not fit in the memory of this computer next to the other models. Try again in a moment, "
+        f"or choose a smaller model.", "timeout", 504)
+
+
 # A chat template that leaks its role header into the answer: llama3.1 through Ollama began an answer in "Compare models"
 # with a line that only said "assistant" (2.6.0, test laptop). A template token ("<|im_start|>assistant",
 # "<|start_header_id|>assistant<|end_header_id|>", "<|assistant|>") at the start is never text and always goes; the bare
@@ -355,6 +393,12 @@ REQUEST_TIMEOUT_SECONDS = 150
 EMBED_TIMEOUT = (10, 600)
 QUERY_EMBED_TIMEOUT = (10, 90)  # one question: a busy Ollama must not hold the chat (MSI §47)  # connect, read: a big batch on a slow PC may take minutes, an absent Ollama must not
 EMBED_BATCH = 64  # passages per embedding request
+# Bulk embedding (indexing a document, moving to another embedding model, saving many memories) ends with
+# "keep_alive": 0, so Ollama unloads the embedding model right after the last passage and the chat model keeps the
+# graphics card (2.8.1, MSI: after an upload nomic-embed-text and the chat model did not both fit, Ollama swapped them
+# several times before the first answer, which then took 11 to 22 s to begin). Only the last request of a batch carries
+# it: with every request, the embedding model would be loaded again for each group of EMBED_BATCH passages of a book.
+BULK_EMBED_KEEP_ALIVE = 0
 
 
 def _ollama_error_text(response) -> str:
@@ -516,8 +560,11 @@ class LLMService:
         options: dict = None,
         provider: str = "ollama",
         api_key: str = None,
-        base_url: str = None
+        base_url: str = None,
+        on_status=None,
     ):
+        """on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
@@ -553,21 +600,26 @@ class LLMService:
         payload["options"] = options
 
         if stream:
-            return strip_role_marker_stream(self._stream_response(url, payload))
+            return strip_role_marker_stream(self._stream_response(url, payload, on_status))
         else:
             try:
-                response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
-                if response.status_code == 404:
-                    raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                if response.status_code >= 400:
-                    raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                data = response.json()
-                message = data.get("message") or {}
-                if message.get("content"):
-                    message["content"] = strip_role_marker(message["content"])
-                if not (message.get("content") or "").strip():
-                    raise empty_answer_error(model, bool(message.get("thinking")))
-                return data
+                for last in (False, True):
+                    response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
+                    if response.status_code == 404:
+                        raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
+                    if response.status_code >= 400:
+                        raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
+                    data = response.json()
+                    message = data.get("message") or {}
+                    if message.get("content"):
+                        message["content"] = strip_role_marker(message["content"])
+                    if (message.get("content") or "").strip():
+                        return data
+                    if last or not message.get("thinking"):
+                        raise empty_answer_error(model, bool(message.get("thinking")))
+                    # only thinking, no answer: once more without thinking (ANSWER_NOW)
+                    logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
+                    payload = without_thinking(payload)
             except LLMBackendError as e:
                 logger.error(f"LLM API Error ({e.kind}): {e}")
                 raise
@@ -708,40 +760,123 @@ class LLMService:
             logger.error(f"OpenAI-Compatible API Error: {e}")
             raise _openai_compatible_error(e) from e
 
-    def _stream_response(self, url: str, payload: dict) -> Generator[str, None, None]:
+    def _stream_response(self, url: str, payload: dict, on_status=None) -> Generator[str, None, None]:
+        """The answer of Ollama, piece by piece. Two things are asked again once, before anything of the answer was
+        shown: a request that got no word at all within settings.FIRST_TOKEN_TIMEOUT_SECONDS (a model load that hangs,
+        2.8.1), and an answer that was only thinking (without_thinking). Neither ends with an empty answer: the
+        second time it is an LLMBackendError the chat shows."""
+        model = payload.get("model")
+        waited_again, thought_again = False, False
         try:
-            with netguard.post(url, feature="ollama", json=payload, stream=True, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-                if response.status_code == 404:
-                    raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                if response.status_code >= 400:
-                    raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                wrote, thought = False, False
-                _stream_stats.value = None
-                for line in response.iter_lines():
-                    if line:
-                        data = json.loads(line)
-                        if data.get("error"):
-                            # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
-                            raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
-                        if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
-                            _stream_stats.value = {"tokens": int(data["eval_count"]),
-                                                   "seconds": float(data["eval_duration"]) / 1e9}
-                        message = data.get("message") or {}
-                        thought = thought or bool(message.get("thinking"))
-                        if message.get("content"):
-                            wrote = wrote or bool(message["content"].strip())
-                            yield message["content"]
-                if not wrote:
-                    raise empty_answer_error(payload.get("model"), thought)
+            while True:
+                try:
+                    wrote, thought = yield from self._stream_once(url, payload, on_status)
+                except _NoFirstWord:
+                    if waited_again:
+                        raise no_first_word_error(model, settings.FIRST_TOKEN_TIMEOUT_SECONDS)
+                    waited_again = True
+                    logger.warning(f"Model '{model}' wrote nothing within {settings.FIRST_TOKEN_TIMEOUT_SECONDS:g} s: "
+                                   f"request given up, asked once more")
+                    continue
+                if wrote:
+                    return
+                if thought and not thought_again:
+                    thought_again = True
+                    logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
+                    payload = without_thinking(payload)
+                    continue
+                raise empty_answer_error(model, thought)
         except LLMBackendError as e:
             logger.error(f"LLM Streaming API Error ({e.kind}): {e}")
             raise
         except requests.exceptions.RequestException as e:
             logger.error(f"LLM Streaming API Error: {e}")
-            friendly = _transport_error(payload.get("model"), e)
+            friendly = _transport_error(model, e)
             if friendly:
                 raise friendly from e
             raise
+
+    def _stream_once(self, url: str, payload: dict, on_status=None):
+        """One request to Ollama: yields the pieces of the answer, returns (wrote, thought). Raises _NoFirstWord when
+        Ollama sent nothing within the hard limit."""
+        response, lines, first = self._first_line(url, payload, on_status)
+        with response:
+            if response.status_code == 404:
+                raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
+            if response.status_code >= 400:
+                raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
+            wrote, thought = False, False
+            _stream_stats.value = None
+            for line in (itertools.chain((first,), lines) if first is not None else ()):
+                if line:
+                    data = json.loads(line)
+                    if data.get("error"):
+                        # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
+                        raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
+                    if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
+                        _stream_stats.value = {"tokens": int(data["eval_count"]),
+                                               "seconds": float(data["eval_duration"]) / 1e9}
+                    message = data.get("message") or {}
+                    # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
+                    thought = thought or bool(message.get("thinking"))
+                    if message.get("content"):
+                        wrote = wrote or bool(message["content"].strip())
+                        yield message["content"]
+            return wrote, thought
+
+    def _first_line(self, url: str, payload: dict, on_status=None):
+        """(response, the iterator of its lines, its first line or None), watched until Ollama sends something.
+
+        Ollama sends nothing, not even the HTTP header, while it loads the model and reads the prompt. A second thread
+        does the request and waits for the first line; this one looks at the clock: every
+        settings.MODEL_LOADING_NOTICE_SECONDS it calls on_status(MODEL_LOADING), and after
+        settings.FIRST_TOKEN_TIMEOUT_SECONDS it ends the connection (Ollama sees that and drops the request) and raises
+        _NoFirstWord. After the first line the stream is read here directly: a normal answer costs one short thread
+        and nothing per piece. The connection is also given to whoever listened in this thread (answer_runs: Stop)."""
+        notice = max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS))
+        limit = max(0.01, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS))
+        outer = getattr(netguard._opened, "listener", None)
+        sockets, got, ready = [], {}, threading.Event()
+
+        def opened(sock):
+            sockets.append(sock)
+            if outer is not None:
+                outer(sock)
+
+        def ask():
+            try:
+                with netguard.connections_to(opened):
+                    # the socket waits longer than the watch, so that the watch decides
+                    got["response"] = netguard.post(url, feature="ollama", json=payload, stream=True,
+                                                    timeout=max(REQUEST_TIMEOUT_SECONDS, limit + 10))
+                if got["response"].status_code < 400:
+                    got["lines"] = got["response"].iter_lines()
+                    got["first"] = next(got["lines"], None)
+            except BaseException as e:  # given to the thread that waits
+                got["error"] = e
+            finally:
+                ready.set()
+
+        threading.Thread(target=ask, name="ollama-first-word", daemon=True).start()
+        started = time.monotonic()
+        while not ready.wait(min(notice, max(0.0, limit - (time.monotonic() - started)))):
+            if time.monotonic() - started >= limit:
+                for sock in sockets:
+                    netguard.end_connection(sock)
+                try:
+                    if "response" in got:
+                        got["response"].close()
+                except Exception:
+                    pass
+                raise _NoFirstWord()
+            if on_status is not None:
+                try:
+                    on_status(MODEL_LOADING)
+                except Exception as e:  # a note for the page must never end the answer
+                    logger.warning(f"status note not sent: {e}")
+        if "error" in got:
+            raise got["error"]
+        return got["response"], got.get("lines", iter(())), got.get("first")
 
     @staticmethod
     def _check_embedding_model(model: str) -> None:
@@ -749,13 +884,20 @@ class LLMService:
         if netguard.is_phone_request() or netguard.is_offline():
             netguard.check_model(model)
 
-    def generate_embeddings(self, model: str, prompt: str, timeout=None) -> list[float]:
+    def generate_embeddings(self, model: str, prompt: str, timeout=None, keep_alive=None) -> list[float]:
+        """One embedding. The embedding of a question keeps Ollama's normal keep_alive (keep_alive=None): when the
+        embedding model and the chat model both fit on the graphics card, both stay loaded and nothing is swapped. When
+        they do not fit, loading the embedding model pushes the chat model out whatever keep_alive says, and the chat
+        model is loaded again for the answer either way; "keep_alive": 0 here would only add a load of the embedding
+        model to every question on the PCs where both fit."""
         self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
         payload = {
             "model": model,
             "prompt": prompt
         }
+        if keep_alive is not None:
+            payload["keep_alive"] = keep_alive
         try:
             response = netguard.post(url, feature="ollama", json=payload, timeout=timeout or EMBED_TIMEOUT)
             response.raise_for_status()
@@ -770,13 +912,19 @@ class LLMService:
         self._check_embedding_model(model)
         out: List[List[float]] = []
         for i in range(0, len(prompts), EMBED_BATCH):
-            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH]))
+            last = i + EMBED_BATCH >= len(prompts)
+            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH],
+                                         BULK_EMBED_KEEP_ALIVE if last else None))
         return out
 
-    def _embed_group(self, model: str, group: List[str]) -> List[List[float]]:
+    def _embed_group(self, model: str, group: List[str], keep_alive=None) -> List[List[float]]:
+        """keep_alive: sent with the request when not None (BULK_EMBED_KEEP_ALIVE with the last group of a batch)."""
         url = f"{self.base_url}/api/embed"
+        body = {"model": model, "input": group}
+        if keep_alive is not None:
+            body["keep_alive"] = keep_alive
         try:
-            response = netguard.post(url, feature="ollama", json={"model": model, "input": group}, timeout=EMBED_TIMEOUT)
+            response = netguard.post(url, feature="ollama", json=body, timeout=EMBED_TIMEOUT)
             response.raise_for_status()
             embeddings = response.json().get("embeddings", [])
             if len(embeddings) != len(group):
@@ -801,8 +949,8 @@ class LLMService:
         # only the refused group is split (halves, down to single passages on the older single-passage API), so one
         # passage Ollama does not take costs a few requests instead of one request per passage of the whole book
         if len(group) == 1:
-            return [self.generate_embeddings(model, group[0])]
+            return [self.generate_embeddings(model, group[0], keep_alive=keep_alive)]
         mid = len(group) // 2
-        return self._embed_group(model, group[:mid]) + self._embed_group(model, group[mid:])
+        return self._embed_group(model, group[:mid]) + self._embed_group(model, group[mid:], keep_alive)
 
 llm_service = LLMService()

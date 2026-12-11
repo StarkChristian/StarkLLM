@@ -1922,6 +1922,7 @@
   "This answer is not complete: the AI model ended with an error.": "این پاسخ کامل نیست: مدل هوش مصنوعی با خطا پایان یافت.",
   "This answer is still being written.": "این پاسخ هنوز در حال نوشته شدن است.",
   "StarkLLM is writing the answer…": "StarkLLM در حال نوشتن پاسخ است…",
+  "The model is loading…": "مدل در حال بارگذاری است…",
   "Answer: {answer}": "پاسخ: {answer}",
   "Conversation": "گفتگو",
   "Previous page": "صفحهٔ قبلی",

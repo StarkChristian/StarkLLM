@@ -1922,6 +1922,7 @@
   "This answer is not complete: the AI model ended with an error.": "Esta respuesta no está completa: el modelo de IA terminó con un error.",
   "This answer is still being written.": "Esta respuesta todavía se está escribiendo.",
   "StarkLLM is writing the answer…": "StarkLLM está escribiendo la respuesta…",
+  "The model is loading…": "El modelo se está cargando…",
   "Answer: {answer}": "Respuesta: {answer}",
   "Conversation": "Conversación",
   "Previous page": "Página anterior",
