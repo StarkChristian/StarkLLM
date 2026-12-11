@@ -20,9 +20,8 @@ final class ShareViewController: UIViewController {
         let box = ProviderBox(copies == nil ? nil : provider)
         var name = pc?.pcName ?? ""
         var service: ChatService? = pc.flatMap { store?.link(to: $0, readsOnly: true, onRoute: { _ in }) }
-        #if DEBUG
-        if AppGroup.defaults?.bool(forKey: "StarkDemo") == true { (name, service) = (DemoChatService.pc.pcName, DemoChatService()) }
-        #endif
+        // the demo (sample data): the file goes nowhere
+        if AppGroup.defaults?.bool(forKey: DemoChatService.key) == true { (name, service) = (DemoChatService.pc.pcName, DemoChatService()) }
         let model = ShareModel(pcName: name, service: service, lockIsOn: AppGroup.lockIsOn()) { await box.file() }
         self.model = model
         let host = UIHostingController(rootView: ShareView(model: model) { [weak self] in self?.close() }.themed(.doodleNight))

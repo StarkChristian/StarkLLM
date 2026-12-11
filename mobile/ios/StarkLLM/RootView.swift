@@ -14,6 +14,8 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     /// why the PC is gone (it said that this device is no longer paired)
     @State private var unpairedNotice: String?
+    /// the demo is shown (sample data, no PC)
+    @State private var demo = false
 
     init(store: LinkStore, reminders: Reminders, queue: @autoclosure () -> QuestionQueue = .live(),
          lock: @autoclosure () -> AppLock = .live(), widget: @autoclosure () -> WidgetFeed = WidgetFeed()) {
@@ -50,6 +52,8 @@ struct RootView: View {
     /// the tabs with the lock and what VoiceOver is told
     private var shell: some View {
         tabs
+        // the demo says on every screen that it is one, and ends there
+        .safeAreaInset(edge: .top, spacing: 0) { if demo { DemoBar(end: endDemo) } }
         // the first frame, before the lock's own window is there
         .overlay { if lock.locked { AppTheme.current.bg.ignoresSafeArea() } }
         .background(LockWindow(lock: lock))
@@ -89,7 +93,7 @@ struct RootView: View {
         if let pc {
             HomeView(pc: pc, onDeadlines: { tab = .deadlines }).id(ObjectIdentifier(pc))
         } else {
-            NavigationStack { PairIntroView(store: store, onPaired: connect).themedScreen() }
+            NavigationStack { PairIntroView(store: store, onPaired: connect, onDemo: startDemo).themedScreen() }
         }
     }
 
@@ -144,6 +148,8 @@ struct RootView: View {
 
     /// what is shown of the PC before goes; its pairing, choices and waiting questions stay
     private func switched() {
+        // a PC paired from the demo: the demo ends
+        DemoChatService.end()
         pc?.retire()
         widget.clear()
         reminders.forget()
@@ -151,9 +157,9 @@ struct RootView: View {
     }
 
     private func connect() {
-        #if DEBUG
         // the share extension shows the same demo
-        AppGroup.defaults?.set(DemoChatService.isOn, forKey: "StarkDemo")
+        AppGroup.defaults?.set(DemoChatService.isOn, forKey: DemoChatService.key)
+        demo = DemoChatService.isOn
         if DemoChatService.isOn {
             pc = PCModel(pc: DemoChatService.pc, service: DemoChatService(), prefs: UserDefaults(suiteName: "demo") ?? .standard,
                          queue: QuestionQueue(directory: FileManager.default.temporaryDirectory.appendingPathComponent("demo-queue"),
@@ -161,7 +167,6 @@ struct RootView: View {
             feedWidget()
             return
         }
-        #endif
         guard let current = store.current else { pc = nil; return }
         let token = store.token(for: current)
         pc = PCModel.live(current, store: store, queue: queue) {
@@ -182,7 +187,24 @@ struct RootView: View {
         }
     }
 
+    private func startDemo() {
+        DemoChatService.start()
+        tab = .home
+        connect()
+    }
+
+    private func endDemo() {
+        DemoChatService.end()
+        pc?.retire()
+        widget.clear()
+        reminders.forget()
+        tab = .home
+        connect()
+    }
+
     private func forget(_ old: PCModel) {
+        // "Unpair" in the demo ends it; there is no pairing to remove
+        if demo { return endDemo() }
         old.onDeadlines = nil
         old.forgetChoices()
         widget.clear()
@@ -199,6 +221,7 @@ struct PairIntroView: View {
     @Environment(\.appTheme) private var theme
     let store: LinkStore
     var onPaired: () -> Void = {}
+    var onDemo: () -> Void = {}
     @State private var pairing = false
 
     var body: some View {
@@ -228,6 +251,21 @@ struct PairIntroView: View {
                 }
                 .buttonStyle(.borderedProminent).tint(theme.fill)
                 .controlSize(.large)
+                // without a PC: the app with sample letters (and App Review)
+                VStack(spacing: 6) {
+                    Button(action: onDemo) {
+                        Label("demo_try", systemImage: "sparkles.rectangle.stack").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).tint(theme.tint)
+                    .controlSize(.large)
+                    .accessibilityHint(Text("demo_try_note"))
+                    Text("demo_try_note")
+                        .font(.footnote)
+                        .foregroundStyle(Brand.quiet)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .accessibilityHidden(true)
+                }
             }
             .padding(24)
             .frame(maxWidth: Layout.readableWidth)
@@ -284,4 +322,29 @@ private struct Placeholder: View {
     RootView(store: LinkStore(directory: FileManager.default.temporaryDirectory, vault: MemoryVault()),
              reminders: Reminders(read: { nil }),
              queue: QuestionQueue(directory: FileManager.default.temporaryDirectory, keys: MemoryQueueKey()))
+}
+
+/// The bar of the demo: on every screen, so a screenshot or a reviewer always sees that the data are samples
+struct DemoBar: View {
+    @Environment(\.appTheme) private var theme
+    let end: () -> Void
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Label("demo_banner", systemImage: "sparkles")
+                .font(.footnote.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 8)
+            Button("demo_end", action: end)
+                .font(.footnote.weight(.semibold))
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .tint(theme.tint)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(.bar)
+        .accessibilityElement(children: .contain)
+    }
 }
