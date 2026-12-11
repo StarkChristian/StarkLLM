@@ -49,6 +49,7 @@ import { webTaskEndText, webTaskFactLines, modelNoToolsText, smallModelQuestion 
 import { exportItems, exportTitle, saveAsWord, saveAsPdf } from './utils/exportDocs';
 import { readableSource } from './utils/sources';
 import { engineSpeed, estimatedSpeed } from './utils/speedStats';
+import { streamAnswer } from './utils/streamStatus';
 import { UI_LOCALE, list } from './utils/locale';
 import { mcpBridge } from './utils/mcpBridge';
 import { connectionsBridge } from './utils/connections';
@@ -1248,7 +1249,7 @@ export default function App() {
           headers: getHeaders({ 'Content-Type': 'application/json' }),
           signal: answer.controller.signal,
           body: JSON.stringify({
-            request_id: answer.turnId,
+            request_id: answer.turnId, stream_status: true, // stream_status: "The model is loading…" (utils/streamStatus.js)
             extra_tools: extraTools,
             workspace_id: activeWorkspace.id,
             chat_id: answer.chatId,
@@ -1317,15 +1318,14 @@ export default function App() {
       const decoder = new TextDecoder('utf-8');
       const ruleAnswer = response.headers.get('X-Answer-Kind') === 'rule'; // a fixed notice: no speed line
       let firstPieceAt = null; // the speed counts from the first piece of the answer: loading the model is not in it
-      let lastPieceAt = null;
-      let fullText = '';
+      let lastPieceAt = null, fullText = '', streamStatus = null; const addPiece = streamAnswer(); // without status notes
 
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        resetTimeout(); // Reset the inactivity timeout upon receiving a chunk
+        resetTimeout(); // Reset the inactivity timeout upon receiving a chunk (a status note too: the engine still waits)
         if (answer.stopped) return; // what is stored of it is shown by onStopped
-        fullText += decoder.decode(value, { stream: true });
+        ({ text: fullText, status: streamStatus } = addPiece(decoder.decode(value, { stream: true })));
         if (fullText.trim()) { lastPieceAt = performance.now(); if (firstPieceAt === null) firstPieceAt = lastPieceAt; }
         answer.text = fullText;
         answer.fields = {
@@ -1339,7 +1339,7 @@ export default function App() {
           warnings: docWarnings,
           answerLanguage: response.headers.get('X-Answer-Language') || null
         };
-        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText }));
+        setMessages(prev => patchTurn(prev, answer.turnId, { ...answer.fields, content: fullText, streamStatus }));
       }
       if (answer.stopped) return;
 

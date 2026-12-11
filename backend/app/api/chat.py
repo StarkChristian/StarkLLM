@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select, exists
 from app.db.session import get_db
 from app.db import models
-from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats
+from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats, status_marker
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
@@ -1252,6 +1252,10 @@ class ChatRequest(BaseModel):
     # an id the page makes up for this question: POST /chat/stop with it stops its answer, also before the page knows
     # the chat (services/answer_runs.py)
     request_id: Optional[str] = Field(None, max_length=80)
+    # the page understands status notes in the stream (llm_service.status_marker): "The model is loading…" while the
+    # model has not written its first word (2.8.1). Off for every other client (the phone apps, older pages), which
+    # would show the note as text.
+    stream_status: bool = False
 
     @field_validator("message")
     @classmethod
@@ -2870,6 +2874,12 @@ LANGUAGE & WRITING QUALITY
                     if clean.guard:
                         out = clean.guard.feed(out) + clean.guard.finish()
                     put(out)
+                def loading(status):
+                    # shown, never saved (keep=False); it also tells the page that the engine still waits for the model,
+                    # so the page's own wait for a word starts again
+                    if not run.stopped:
+                        run.emit(status_marker(status), keep=False)
+
                 def ask(msgs):
                     return run.read(lambda: _measured(llm_service.generate_chat(
                         model_name,
@@ -2878,7 +2888,8 @@ LANGUAGE & WRITING QUALITY
                         options=options,
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
-                        base_url=req.base_url
+                        base_url=req.base_url,
+                        **({"on_status": loading} if req.stream_status else {}),
                     ), speed))
                 try:
                     used = messages

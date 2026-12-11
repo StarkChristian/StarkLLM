@@ -1,0 +1,35 @@
+// 2.8.1 (MSI, 10 Dec 2026): "The model is loading…" while the model has not written its first word.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { splitStreamStatus } from '../src/utils/streamStatus.js';
+
+const note = '\u001e{"status":"model_loading"}\u001e';
+
+test('a status note is taken out of the answer', () => {
+  assert.deepEqual(splitStreamStatus(note), { text: '', status: 'model_loading' });
+  assert.deepEqual(splitStreamStatus(note + note + 'Hello'), { text: 'Hello', status: 'model_loading' });
+});
+
+test('an answer without notes is unchanged', () => {
+  assert.deepEqual(splitStreamStatus('Hello, world'), { text: 'Hello, world', status: null });
+  assert.deepEqual(splitStreamStatus(''), { text: '', status: null });
+});
+
+test('a note cut in two waits for its second half', () => {
+  const half = note.slice(0, 10);
+  assert.deepEqual(splitStreamStatus(half), { text: '', status: null });
+  assert.deepEqual(splitStreamStatus(half + note.slice(10) + 'Hi'), { text: 'Hi', status: 'model_loading' });
+});
+
+test('the page asks for the notes and shows the loading line in every language', () => {
+  const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
+  assert.match(app, /stream_status: true/);
+  assert.match(app, /streamAnswer\(\)/);
+  const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
+  assert.match(area, /t\('The model is loading…'\)/);
+  for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {
+    const texts = JSON.parse(readFileSync(new URL(`../src/i18n/${code}.json`, import.meta.url), 'utf8'));
+    assert.ok(texts['The model is loading…'], code);
+  }
+});

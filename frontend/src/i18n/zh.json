@@ -1922,6 +1922,7 @@
   "This answer is not complete: the AI model ended with an error.": "此回答不完整：AI 模型因错误而结束。",
   "This answer is still being written.": "此回答仍在书写中。",
   "StarkLLM is writing the answer…": "StarkLLM 正在撰写回答…",
+  "The model is loading…": "正在加载模型…",
   "Answer: {answer}": "回答：{answer}",
   "Conversation": "对话",
   "Previous page": "上一页",

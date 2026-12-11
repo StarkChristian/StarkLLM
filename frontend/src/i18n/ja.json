@@ -1922,6 +1922,7 @@
   "This answer is not complete: the AI model ended with an error.": "この回答は完全ではありません。AI モデルがエラーで終了しました。",
   "This answer is still being written.": "この回答はまだ作成中です。",
   "StarkLLM is writing the answer…": "StarkLLM が回答を作成中…",
+  "The model is loading…": "モデルを読み込んでいます…",
   "Answer: {answer}": "回答: {answer}",
   "Conversation": "会話",
   "Previous page": "前のページ",
