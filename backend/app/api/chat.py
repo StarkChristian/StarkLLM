@@ -2357,9 +2357,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
                      "  block instead of saying that it is not in the documents.\n") if ext_tools else ""
         # only with such dates in the passages: without them the prompt stays what it was
         solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ws_context}\n{kb_context}") else ""
-        # the weekdays of the months the question and passages name, so the model looks them up (services/weekday_calendar.py)
-        calendar_text = weekday_calendar.calendar_section(_today, req.message, ws_context, kb_context)
-        calendar_rule = (weekday_calendar.RULE + calendar_text) if calendar_text else ""
+        calendar_rule = weekday_calendar.prompt_part(_today, req.message, ws_context, kb_context)  # weekdays
         web_answers = bool(getattr(req, "use_web_search", False) and web_context)
         if web_answers:
             # web search on and results found: the web results are a valid source next to the documents

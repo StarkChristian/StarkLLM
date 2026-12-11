@@ -44,5 +44,10 @@ def test_the_chat_prompt_carries_the_rule_and_the_calendar():
     import inspect
     from app.api import chat
     source = inspect.getsource(chat)
-    assert "weekday_calendar.calendar_section(_today, req.message, ws_context, kb_context)" in source
+    assert "weekday_calendar.prompt_part(_today, req.message, ws_context, kb_context)" in source
     assert "{calendar_rule}" in source
+
+
+def test_the_prompt_part_is_the_rule_and_the_calendar_or_nothing():
+    assert w.prompt_part(TODAY, "Frist bis 28.12.2026").startswith(w.RULE + "CALENDAR")
+    assert w.prompt_part(TODAY, "keine Daten") == ""
