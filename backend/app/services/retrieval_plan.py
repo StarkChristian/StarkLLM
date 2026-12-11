@@ -11,7 +11,8 @@ not the one with the rent. Now:
   order of each file (page, piece). The search still runs: its passages keep their scores (source_quality.py decides
   "no good source" from them), exact codes and bridge marks, and the knowledge base passages come from it as before.
   The order does not depend on the question, so the document text is the same in every turn.
-- otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), with at
+- otherwise the best passages, as many as fit in PASSAGE_SHARE of the window (MIN_PASSAGES to MAX_PASSAGES), and for
+  the local Ollama as many as fit in the budget the whole workspace would have had (at most MAX_LOCAL_PASSAGES), with at
   least one passage of every document among the search's best 2 x k, so one long document does not crowd out the
   others. A question that names files keeps the search's own order (rag_service._of_each_named does the same per file).
 - a question about all letters (dates and payments overview) of a small workspace that does not fit whole: every
@@ -35,6 +36,11 @@ RESERVE_TOKENS = 6144      # system prompt without the documents (~3k) and the r
 PASSAGE_SHARE = 0.125      # the best passages: an eighth of the window
 PASSAGE_TOKENS = 250       # one piece of ~700 characters
 MIN_PASSAGES, MAX_PASSAGES = 5, 10
+# MSI score of 11 Dec 2026 (ae69acea, four letters of 38 to 51 pieces): at window 16384 the workspace did not fit whole
+# (8192 tokens) and the answer got 8 passages, about 2000 tokens, while 6000 more were free. The three models at 16384
+# said "not in the documents" for the rent, the fees and the deadlines; the one at 24576 read everything and scored
+# 87 % against 38-48 %. So the local Ollama fills that budget with the best passages; a cloud provider does not.
+MAX_LOCAL_PASSAGES = 24
 PIECE_HEADER_TOKENS = 12   # "[Document: name (Chunk n)]" in front of every piece
 MIN_PIECE_TOKENS = 40      # more pieces than budget / this: the workspace is not read whole (no get of thousands)
 MIN_CANDIDATES = 20       # what the search took for five passages
@@ -62,6 +68,16 @@ def whole_budget(window_tokens: int, num_predict=None) -> int:
 def passages_for(window_tokens: int) -> int:
     """How many of the best passages an answer gets: grows with the window (16384: 8, 32768 and more: 10)."""
     return max(MIN_PASSAGES, min(MAX_PASSAGES, int(window_tokens * PASSAGE_SHARE) // PASSAGE_TOKENS))
+
+
+def passages_in(window_tokens: int, num_predict=None, local: bool = True) -> int:
+    """How many of the best passages an answer gets when the workspace does not fit whole: passages_for, and for the
+    local Ollama as many as fit in whole_budget (16384: 24 instead of 8, 8192: still 5)."""
+    k = passages_for(window_tokens)
+    if not local:
+        return k
+    room = whole_budget(window_tokens, num_predict) // (PASSAGE_TOKENS + PIECE_HEADER_TOKENS)
+    return max(k, min(MAX_LOCAL_PASSAGES, room))
 
 
 def piece_chars() -> int:
@@ -154,8 +170,8 @@ def retrieve(rag, *, model: str, provider: Optional[str], base_url: Optional[str
     rag.query_merged (workspace_id, user_id, query_text, use_kb, ...) without n_results and max_ws_chars."""
     started = time.perf_counter()
     win = window(model, provider, base_url)
-    k = passages_for(win)
     local = (provider or "ollama") == "ollama" and not base_url
+    k = passages_in(win, num_predict, local)
     pieces, count = None, 0
     try:
         collection = rag.get_or_create_collection(search["workspace_id"], search["user_id"])
