@@ -8,6 +8,8 @@ from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
 from app.services import context_budget
+from app.services import ollama_first_token
+from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, status_marker, without_thinking  # noqa: F401
 
 
 def uses_openai_compatible(provider: str, base_url: str = None) -> bool:
@@ -355,6 +357,12 @@ REQUEST_TIMEOUT_SECONDS = 150
 EMBED_TIMEOUT = (10, 600)
 QUERY_EMBED_TIMEOUT = (10, 90)  # one question: a busy Ollama must not hold the chat (MSI §47)  # connect, read: a big batch on a slow PC may take minutes, an absent Ollama must not
 EMBED_BATCH = 64  # passages per embedding request
+# Bulk embedding (indexing a document, moving to another embedding model, saving many memories) ends with
+# "keep_alive": 0, so Ollama unloads the embedding model right after the last passage and the chat model keeps the
+# graphics card (2.8.1, MSI: after an upload nomic-embed-text and the chat model did not both fit, Ollama swapped them
+# several times before the first answer, which then took 11 to 22 s to begin). Only the last request of a batch carries
+# it: with every request, the embedding model would be loaded again for each group of EMBED_BATCH passages of a book.
+BULK_EMBED_KEEP_ALIVE = 0
 
 
 def _ollama_error_text(response) -> str:
@@ -380,7 +388,9 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
     return LLMBackendError(f"Ollama could not answer with model '{model}'{where}" + (f": {detail}" if detail else "") + ".", "server_error", 502)
 
 
-def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLMBackendError | None:
+def _transport_error(model: str, e: requests.exceptions.RequestException,
+                     seconds: float = None) -> LLMBackendError | None:
+    """seconds: the read timeout of the request that failed (a streamed answer waits longer)."""
     if isinstance(e, netguard.CloudModelOnPhone):
         return LLMBackendError(f"Model '{model}' runs online, not on your PC. Questions from the phone are answered only by "
                                f"models on the PC. Choose another model.", "cloud_on_phone", 403)
@@ -389,7 +399,7 @@ def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLM
                                f"fully offline switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
     if isinstance(e, requests.exceptions.Timeout):
         return LLMBackendError(
-            f"Model '{model}' did not answer within {REQUEST_TIMEOUT_SECONDS} seconds. It may still be loading, or this computer is too slow "
+            f"Model '{model}' did not answer within {int(seconds or REQUEST_TIMEOUT_SECONDS)} seconds. It may still be loading, or this computer is too slow "
             f"for it. Try again, or choose a smaller model.", "timeout", 504,
         )
     if isinstance(e, requests.exceptions.ConnectionError):
@@ -516,8 +526,11 @@ class LLMService:
         options: dict = None,
         provider: str = "ollama",
         api_key: str = None,
-        base_url: str = None
+        base_url: str = None,
+        on_status=None,
     ):
+        """on_status(status): called while a streamed answer of Ollama waits for its first word (MODEL_LOADING),
+        from the thread that reads the stream; see _stream_response."""
         # OpenAI-Compatible endpoint (Cloud APIs or LM Studio / vLLM)
         if uses_openai_compatible(provider, base_url):
             target_base = base_url or "https://api.openai.com/v1"
@@ -553,21 +566,26 @@ class LLMService:
         payload["options"] = options
 
         if stream:
-            return strip_role_marker_stream(self._stream_response(url, payload))
+            return strip_role_marker_stream(self._stream_response(url, payload, on_status))
         else:
             try:
-                response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
-                if response.status_code == 404:
-                    raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                if response.status_code >= 400:
-                    raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                data = response.json()
-                message = data.get("message") or {}
-                if message.get("content"):
-                    message["content"] = strip_role_marker(message["content"])
-                if not (message.get("content") or "").strip():
-                    raise empty_answer_error(model, bool(message.get("thinking")))
-                return data
+                for last in (False, True):
+                    response = netguard.post(url, feature="ollama", json=payload, timeout=REQUEST_TIMEOUT_SECONDS)
+                    if response.status_code == 404:
+                        raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
+                    if response.status_code >= 400:
+                        raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
+                    data = response.json()
+                    message = data.get("message") or {}
+                    if message.get("content"):
+                        message["content"] = strip_role_marker(message["content"])
+                    if (message.get("content") or "").strip():
+                        return data
+                    if last or not message.get("thinking"):
+                        raise empty_answer_error(model, bool(message.get("thinking")))
+                    # only thinking, no answer: once more without thinking (ANSWER_NOW)
+                    logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
+                    payload = without_thinking(payload)
             except LLMBackendError as e:
                 logger.error(f"LLM API Error ({e.kind}): {e}")
                 raise
@@ -708,40 +726,9 @@ class LLMService:
             logger.error(f"OpenAI-Compatible API Error: {e}")
             raise _openai_compatible_error(e) from e
 
-    def _stream_response(self, url: str, payload: dict) -> Generator[str, None, None]:
-        try:
-            with netguard.post(url, feature="ollama", json=payload, stream=True, timeout=REQUEST_TIMEOUT_SECONDS) as response:
-                if response.status_code == 404:
-                    raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-                if response.status_code >= 400:
-                    raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-                wrote, thought = False, False
-                _stream_stats.value = None
-                for line in response.iter_lines():
-                    if line:
-                        data = json.loads(line)
-                        if data.get("error"):
-                            # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
-                            raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
-                        if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
-                            _stream_stats.value = {"tokens": int(data["eval_count"]),
-                                                   "seconds": float(data["eval_duration"]) / 1e9}
-                        message = data.get("message") or {}
-                        thought = thought or bool(message.get("thinking"))
-                        if message.get("content"):
-                            wrote = wrote or bool(message["content"].strip())
-                            yield message["content"]
-                if not wrote:
-                    raise empty_answer_error(payload.get("model"), thought)
-        except LLMBackendError as e:
-            logger.error(f"LLM Streaming API Error ({e.kind}): {e}")
-            raise
-        except requests.exceptions.RequestException as e:
-            logger.error(f"LLM Streaming API Error: {e}")
-            friendly = _transport_error(payload.get("model"), e)
-            if friendly:
-                raise friendly from e
-            raise
+    def _stream_response(self, url: str, payload: dict, on_status=None) -> Generator[str, None, None]:
+        # the watch of the first word, one more try for an answer that was only thinking (ollama_first_token.py)
+        return ollama_first_token.stream(url, payload, on_status)
 
     @staticmethod
     def _check_embedding_model(model: str) -> None:
@@ -749,13 +736,20 @@ class LLMService:
         if netguard.is_phone_request() or netguard.is_offline():
             netguard.check_model(model)
 
-    def generate_embeddings(self, model: str, prompt: str, timeout=None) -> list[float]:
+    def generate_embeddings(self, model: str, prompt: str, timeout=None, keep_alive=None) -> list[float]:
+        """One embedding. The embedding of a question keeps Ollama's normal keep_alive (keep_alive=None): when the
+        embedding model and the chat model both fit on the graphics card, both stay loaded and nothing is swapped. When
+        they do not fit, loading the embedding model pushes the chat model out whatever keep_alive says, and the chat
+        model is loaded again for the answer either way; "keep_alive": 0 here would only add a load of the embedding
+        model to every question on the PCs where both fit."""
         self._check_embedding_model(model)
         url = f"{self.base_url}/api/embeddings"
         payload = {
             "model": model,
             "prompt": prompt
         }
+        if keep_alive is not None:
+            payload["keep_alive"] = keep_alive
         try:
             response = netguard.post(url, feature="ollama", json=payload, timeout=timeout or EMBED_TIMEOUT)
             response.raise_for_status()
@@ -770,13 +764,19 @@ class LLMService:
         self._check_embedding_model(model)
         out: List[List[float]] = []
         for i in range(0, len(prompts), EMBED_BATCH):
-            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH]))
+            last = i + EMBED_BATCH >= len(prompts)
+            out.extend(self._embed_group(model, prompts[i:i + EMBED_BATCH],
+                                         BULK_EMBED_KEEP_ALIVE if last else None))
         return out
 
-    def _embed_group(self, model: str, group: List[str]) -> List[List[float]]:
+    def _embed_group(self, model: str, group: List[str], keep_alive=None) -> List[List[float]]:
+        """keep_alive: sent with the request when not None (BULK_EMBED_KEEP_ALIVE with the last group of a batch)."""
         url = f"{self.base_url}/api/embed"
+        body = {"model": model, "input": group}
+        if keep_alive is not None:
+            body["keep_alive"] = keep_alive
         try:
-            response = netguard.post(url, feature="ollama", json={"model": model, "input": group}, timeout=EMBED_TIMEOUT)
+            response = netguard.post(url, feature="ollama", json=body, timeout=EMBED_TIMEOUT)
             response.raise_for_status()
             embeddings = response.json().get("embeddings", [])
             if len(embeddings) != len(group):
@@ -801,8 +801,8 @@ class LLMService:
         # only the refused group is split (halves, down to single passages on the older single-passage API), so one
         # passage Ollama does not take costs a few requests instead of one request per passage of the whole book
         if len(group) == 1:
-            return [self.generate_embeddings(model, group[0])]
+            return [self.generate_embeddings(model, group[0], keep_alive=keep_alive)]
         mid = len(group) // 2
-        return self._embed_group(model, group[:mid]) + self._embed_group(model, group[mid:])
+        return self._embed_group(model, group[:mid]) + self._embed_group(model, group[mid:], keep_alive)
 
 llm_service = LLMService()

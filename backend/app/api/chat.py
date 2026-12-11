@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_, and_, select, exists
 from app.db.session import get_db
 from app.db import models
-from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats
+from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats, status_marker
 from app.services.rag_service import rag_service
 from app.services import summaries
 from app.services.payments_overview import (
@@ -31,7 +31,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import picture_text, solar_hijri
+from app.services import picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
 from app.services import source_quality, retrieval_plan
 from app.services.follow_up import is_follow_up, previous_turn, search_text
@@ -1252,6 +1252,10 @@ class ChatRequest(BaseModel):
     # an id the page makes up for this question: POST /chat/stop with it stops its answer, also before the page knows
     # the chat (services/answer_runs.py)
     request_id: Optional[str] = Field(None, max_length=80)
+    # the page understands status notes in the stream (llm_service.status_marker): "The model is loading…" while the
+    # model has not written its first word (2.8.1). Off for every other client (the phone apps, older pages), which
+    # would show the note as text.
+    stream_status: bool = False
 
     @field_validator("message")
     @classmethod
@@ -2353,6 +2357,7 @@ USER CUSTOM INSTRUCTIONS & PERSONA
                      "  block instead of saying that it is not in the documents.\n") if ext_tools else ""
         # only with such dates in the passages: without them the prompt stays what it was
         solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ws_context}\n{kb_context}") else ""
+        calendar_rule = weekday_calendar.prompt_part(_today, req.message, ws_context, kb_context)  # weekdays
         web_answers = bool(getattr(req, "use_web_search", False) and web_context)
         if web_answers:
             # web search on and results found: the web results are a valid source next to the documents
@@ -2604,7 +2609,7 @@ CORE IDENTITY & BEHAVIOR
 - You are knowledgeable, precise, and articulate.
 - Today is {_today:%A}, {_today:%d %B %Y} ({_today.isoformat()}). Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
-- Always detect the language of the user's message and respond in that SAME language.
+{calendar_rule}- Always detect the language of the user's message and respond in that SAME language.
 - Never mix languages unless the user explicitly writes in a mixed style.
 - You run on this PC and have no live information. Never claim to know today's news, current events, weather, prices,
   exchange rates or scores, and never claim that you yourself are in the news. Only web search results given below can
@@ -2867,6 +2872,12 @@ LANGUAGE & WRITING QUALITY
                     if clean.guard:
                         out = clean.guard.feed(out) + clean.guard.finish()
                     put(out)
+                def loading(status):
+                    # shown, never saved (keep=False); it also tells the page that the engine still waits for the model,
+                    # so the page's own wait for a word starts again
+                    if not run.stopped:
+                        run.emit(status_marker(status), keep=False)
+
                 def ask(msgs):
                     return run.read(lambda: _measured(llm_service.generate_chat(
                         model_name,
@@ -2875,7 +2886,8 @@ LANGUAGE & WRITING QUALITY
                         options=options,
                         provider=req.provider or "ollama",
                         api_key=req.api_key,
-                        base_url=req.base_url
+                        base_url=req.base_url,
+                        **({"on_status": loading} if req.stream_status else {}),
                     ), speed))
                 try:
                     used = messages

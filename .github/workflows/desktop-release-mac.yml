@@ -1,0 +1,120 @@
+name: Desktop release (macOS, Developer ID + notarization)
+
+# The Mac app for users: signed with the Developer ID Application certificate, notarized by Apple, the ticket stapled,
+# in a signed dmg (desktop/build/mac/release-config.js). It starts by hand only, and only builds when every secret is
+# there (docs/mac-release-secrets.md); without them it lists the missing names and stops. Nothing is published: the dmg
+# and the zip are a CI artifact, and the owner decides about a release.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-release-mac
+  cancel-in-progress: false
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Which secrets are there (names only)
+        id: check
+        env:
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=""
+          for name in MAC_CSC_LINK MAC_CSC_KEY_PASSWORD APPLE_API_KEY APPLE_API_KEY_ID APPLE_API_ISSUER APPLE_TEAM_ID; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            { echo "### No Mac release: secrets missing"; echo; for m in $missing; do echo "- \`$m\`"; done
+              echo; echo "See docs/mac-release-secrets.md."; } >>"$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >>"$GITHUB_OUTPUT"
+          fi
+
+  package:
+    needs: secrets
+    if: needs.secrets.outputs.ready == 'true'
+    uses: ./.github/workflows/engine-package-mac.yml
+
+  release:
+    needs: [secrets, package]
+    if: needs.secrets.outputs.ready == 'true'
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: starkllm-engine-mac-arm64
+          path: engine-package
+
+      - name: Build, sign, notarize
+        working-directory: desktop
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_API_KEY_CONTENT: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # notarytool reads the API key from a file; it lives in the runner's temp folder only for this step
+          key="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY_ID.p8"
+          umask 077
+          printf '%s\n' "$APPLE_API_KEY_CONTENT" >"$key"
+          export APPLE_API_KEY="$key"
+          trap 'rm -f "$key"' EXIT
+          npm ci --no-audit --no-fund
+          (cd ../engine-package && shasum -a 256 -c ./*.sha256)
+          mkdir -p build/engine-native build/engine-package
+          f=$(ls ../engine-package/*.tar.gz); printf '{"name":"%s","sha256":"%s"}\n' "$(basename "$f")" "$(shasum -a 256 "$f" | cut -d' ' -f1)" > build/engine-package/engine-package.json
+          tar -xzf ../engine-package/*.tar.gz -C build/engine-native
+          npm run dist:mac
+          ls -la dist
+
+      - name: Check the release as Gatekeeper will
+        working-directory: desktop
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          app=dist/mac-arm64/StarkLLM.app
+          node build/check-signed-mac.js "$app" --team "$APPLE_TEAM_ID" --notarized
+          xcrun stapler validate "$app"
+          spctl --assess --type execute -vv "$app"
+          for dmg in dist/*.dmg; do
+            codesign --verify --strict -vv "$dmg"
+            spctl -a -t open --context context:primary-signature -vv "$dmg"
+          done
+          {
+            echo "### Mac release (Developer ID, notarized)"
+            echo
+            for f in dist/*.dmg dist/*.zip; do echo "- $(basename "$f"): $(($(stat -f %z "$f") / 1000000)) MB"; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starkllm-mac-arm64-release
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+          compression-level: 0
+          retention-days: 14

@@ -347,6 +347,12 @@ button.sourceGroup:focus-visible {
   animation: bounce 1.4s infinite ease-in-out both;
 }
 
+.loadingNote {
+  margin-inline-start: 8px;
+  font-size: 0.85em;
+  color: var(--text-secondary);
+}
+
 .dot:nth-child(1) { animation-delay: -0.32s; }
 .dot:nth-child(2) { animation-delay: -0.16s; }
 
