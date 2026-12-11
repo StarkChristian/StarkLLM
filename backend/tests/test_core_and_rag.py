@@ -108,7 +108,7 @@ def test_compression_splits_persian_arabic_chinese_and_japanese_sentences():
     assert _units("房租已付。下个月到期！还有问题吗？", ["房租已付。", "下个月到期！", "还有问题吗？"])
     assert _units("家賃は払いました。次は十五日です。", ["家賃は払いました。", "次は十五日です。"])
     assert _units("SMS 1: rent paid\nSMS 2: fee due", ["SMS 1: rent paid", "SMS 2: fee due"])  # a line break
-    assert rag_service._compress_context([{"content": "房租已付。下个月到期！"}])[0]["content"] == "房租已付。 下个月到期！"
+    assert rag_service._compress_context([{"content": "房租已付。下个月到期！"}])[0]["content"] == "房租已付。下个月到期！"
 
 
 def test_compression_removes_a_repeated_persian_sentence_and_keeps_a_new_one():
@@ -126,3 +126,12 @@ def test_compression_of_english_is_unchanged():
     assert not _units("e.g.3.5 percent stays", ["e.g."])  # no space after the stop: no split, as before
     out = rag_service._compress_context([{"content": "A b. C d."}, {"content": "C d. E f."}])
     assert [c["content"] for c in out] == ["A b. C d.", "E f."]
+
+
+def test_compression_keeps_the_line_breaks_of_a_list():
+    """Bills, bank statements and SMS lists are read line by line: a removed line takes only itself away."""
+    first = {"content": "01.12. Miete 950 EUR"}
+    rows = {"content": "01.12. Miete 950 EUR\n03.12. Strom 62 EUR\n05.12. Internet 30 EUR"}
+    assert rag_service._compress_context([first, rows])[1]["content"] == "03.12. Strom 62 EUR\n05.12. Internet 30 EUR"
+    sms = {"content": "پیامک ۱: اجاره پرداخت شد.\n\nپیامک ۲: قسط تا پانزدهم. بله"}
+    assert rag_service._compress_context([sms])[0]["content"] == sms["content"]  # nothing removed: as it was
