@@ -92,3 +92,37 @@ def test_rag_context_compression():
     # The duplicate sentence "It keeps data private." should only appear once
     all_text = " ".join(c["content"] for c in compressed)
     assert all_text.count("It keeps data private.") == 1
+
+
+def _units(text, parts):
+    """Each part is its own sentence for compression: a later passage of only that part is left out as a repeat."""
+    return all(len(rag_service._compress_context([{"content": text}, {"content": part}])) == 1 for part in parts)
+
+
+def test_compression_splits_persian_arabic_chinese_and_japanese_sentences():
+    """MSI test of 11 Dec 2026: Persian SMS 4 and 5 were missing, German and English had all five. Compression split
+    only after . ? ! and a space, so a Persian piece with ؟ was one "sentence", kept or dropped as a whole."""
+    assert _units("اجاره کی پرداخت می‌شود؟ قسط بعدی چقدر است؟ مهلت تا پانزدهم است.",
+                  ["اجاره کی پرداخت می‌شود؟", "قسط بعدی چقدر است؟", "مهلت تا پانزدهم است."])
+    assert _units("هل دفعت الإيجار؟ نعم، دفعته۔ شكرا", ["هل دفعت الإيجار؟", "نعم، دفعته۔", "شكرا"])
+    assert _units("房租已付。下个月到期！还有问题吗？", ["房租已付。", "下个月到期！", "还有问题吗？"])
+    assert _units("家賃は払いました。次は十五日です。", ["家賃は払いました。", "次は十五日です。"])
+    assert _units("SMS 1: rent paid\nSMS 2: fee due", ["SMS 1: rent paid", "SMS 2: fee due"])  # a line break
+    assert rag_service._compress_context([{"content": "房租已付。下个月到期！"}])[0]["content"] == "房租已付。 下个月到期！"
+
+
+def test_compression_removes_a_repeated_persian_sentence_and_keeps_a_new_one():
+    chunks = [{"content": "پیامک ۳: اجاره پرداخت شد؟ بله."},
+              {"content": "پیامک ۳: اجاره پرداخت شد؟ پیامک ۴: قسط ۵۰۰ یورو تا پانزدهم."}]
+    out = rag_service._compress_context(chunks)
+    assert len(out) == 2
+    assert out[1]["content"] == "پیامک ۴: قسط ۵۰۰ یورو تا پانزدهم."
+    # a lower-ranked passage with nothing new is still left out whole
+    assert len(rag_service._compress_context(chunks[:1] + [{"content": "پیامک ۳: اجاره پرداخت شد؟"}])) == 1
+
+
+def test_compression_of_english_is_unchanged():
+    assert _units("First sentence. Second one? Third! Fourth", ["First sentence.", "Second one?", "Third!", "Fourth"])
+    assert not _units("e.g.3.5 percent stays", ["e.g."])  # no space after the stop: no split, as before
+    out = rag_service._compress_context([{"content": "A b. C d."}, {"content": "C d. E f."}])
+    assert [c["content"] for c in out] == ["A b. C d.", "E f."]
