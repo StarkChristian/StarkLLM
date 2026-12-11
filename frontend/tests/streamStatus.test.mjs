@@ -25,7 +25,7 @@ test('a note cut in two waits for its second half', () => {
 test('the page asks for the notes and shows the loading line in every language', () => {
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   assert.match(app, /stream_status: true/);
-  assert.match(app, /splitStreamStatus\(/);
+  assert.match(app, /streamAnswer\(\)/);
   const area = readFileSync(new URL('../src/components/ChatArea.jsx', import.meta.url), 'utf8');
   assert.match(area, /t\('The model is loading…'\)/);
   for (const code of ['ar', 'de', 'es', 'fa', 'fr', 'it', 'ja', 'tr', 'zh']) {

@@ -27,3 +27,9 @@ export function splitStreamStatus(raw) {
   }
   return { text, status };
 }
+
+// The reader of one streamed answer: give it each decoded piece, it gives { text, status } of the whole answer so far.
+export function streamAnswer() {
+  let raw = '';
+  return (piece) => splitStreamStatus((raw += piece));
+}

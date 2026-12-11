@@ -1,4 +1,3 @@
-import itertools
 import requests
 import json
 import logging
@@ -9,6 +8,8 @@ from typing import Generator, List
 from app.core.config import settings
 from app.core import netguard
 from app.services import context_budget
+from app.services import ollama_first_token
+from app.services.ollama_first_token import ANSWER_NOW, MODEL_LOADING, status_marker, without_thinking  # noqa: F401
 
 
 def uses_openai_compatible(provider: str, base_url: str = None) -> bool:
@@ -242,43 +243,6 @@ def empty_answer_error(model: str, thought: bool) -> "LLMBackendError":
     return LLMBackendError(f"Model '{model}' returned an empty answer. Try again or choose another model.", "empty_answer", 502)
 
 
-# A thinking model that wrote only thinking and no answer (2.8.1, MSI: inkling-2-mini:26b-a5b, 2 of 10 Persian
-# questions with about 8.5k prompt tokens and num_ctx 24576 ended after about 110 s with empty_answer). Some models
-# think even with "think": false, and then the token budget is gone before the answer begins. The question is asked
-# once more with thinking switched off and this line at the end; the thinking itself is never shown.
-ANSWER_NOW = ("Answer now, directly, in the language of the user's question. Do not think aloud and do not explain "
-              "your reasoning; write only the answer.")
-
-
-def without_thinking(payload: dict) -> dict:
-    """The same request once more: thinking off, and ANSWER_NOW as the last message."""
-    again = dict(payload, think=False)
-    again["messages"] = list(payload.get("messages") or []) + [{"role": "system", "content": ANSWER_NOW}]
-    return again
-
-
-# The engine's status notes inside a streamed answer, for the page only (api/chat.py, ChatRequest.stream_status): a
-# small JSON object between two ASCII record separators, which a model never writes. The page takes them out of the
-# answer text (frontend utils/streamStatus.js); they are never saved with the answer.
-MODEL_LOADING = "model_loading"
-STATUS_MARK = "\x1e"
-
-
-def status_marker(status: str) -> str:
-    return f"{STATUS_MARK}{json.dumps({'status': status})}{STATUS_MARK}"
-
-
-class _NoFirstWord(Exception):
-    """Ollama sent nothing at all within settings.FIRST_TOKEN_TIMEOUT_SECONDS."""
-
-
-def no_first_word_error(model: str, seconds: float) -> "LLMBackendError":
-    return LLMBackendError(
-        f"Model '{model}' did not start to answer within {int(seconds)} seconds, also on a second try. It may still be "
-        f"loading, or it does not fit in the memory of this computer next to the other models. Try again in a moment, "
-        f"or choose a smaller model.", "timeout", 504)
-
-
 # A chat template that leaks its role header into the answer: llama3.1 through Ollama began an answer in "Compare models"
 # with a line that only said "assistant" (2.6.0, test laptop). A template token ("<|im_start|>assistant",
 # "<|start_header_id|>assistant<|end_header_id|>", "<|assistant|>") at the start is never text and always goes; the bare
@@ -424,7 +388,9 @@ def explain_ollama_error(model: str, detail: str, status: int | None = None) -> 
     return LLMBackendError(f"Ollama could not answer with model '{model}'{where}" + (f": {detail}" if detail else "") + ".", "server_error", 502)
 
 
-def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLMBackendError | None:
+def _transport_error(model: str, e: requests.exceptions.RequestException,
+                     seconds: float = None) -> LLMBackendError | None:
+    """seconds: the read timeout of the request that failed (a streamed answer waits longer)."""
     if isinstance(e, netguard.CloudModelOnPhone):
         return LLMBackendError(f"Model '{model}' runs online, not on your PC. Questions from the phone are answered only by "
                                f"models on the PC. Choose another model.", "cloud_on_phone", 403)
@@ -433,7 +399,7 @@ def _transport_error(model: str, e: requests.exceptions.RequestException) -> LLM
                                f"fully offline switch in Settings > Privacy, or choose a model on this PC.", "offline", 403)
     if isinstance(e, requests.exceptions.Timeout):
         return LLMBackendError(
-            f"Model '{model}' did not answer within {REQUEST_TIMEOUT_SECONDS} seconds. It may still be loading, or this computer is too slow "
+            f"Model '{model}' did not answer within {int(seconds or REQUEST_TIMEOUT_SECONDS)} seconds. It may still be loading, or this computer is too slow "
             f"for it. Try again, or choose a smaller model.", "timeout", 504,
         )
     if isinstance(e, requests.exceptions.ConnectionError):
@@ -761,122 +727,8 @@ class LLMService:
             raise _openai_compatible_error(e) from e
 
     def _stream_response(self, url: str, payload: dict, on_status=None) -> Generator[str, None, None]:
-        """The answer of Ollama, piece by piece. Two things are asked again once, before anything of the answer was
-        shown: a request that got no word at all within settings.FIRST_TOKEN_TIMEOUT_SECONDS (a model load that hangs,
-        2.8.1), and an answer that was only thinking (without_thinking). Neither ends with an empty answer: the
-        second time it is an LLMBackendError the chat shows."""
-        model = payload.get("model")
-        waited_again, thought_again = False, False
-        try:
-            while True:
-                try:
-                    wrote, thought = yield from self._stream_once(url, payload, on_status)
-                except _NoFirstWord:
-                    if waited_again:
-                        raise no_first_word_error(model, settings.FIRST_TOKEN_TIMEOUT_SECONDS)
-                    waited_again = True
-                    logger.warning(f"Model '{model}' wrote nothing within {settings.FIRST_TOKEN_TIMEOUT_SECONDS:g} s: "
-                                   f"request given up, asked once more")
-                    continue
-                if wrote:
-                    return
-                if thought and not thought_again:
-                    thought_again = True
-                    logger.warning(f"Model '{model}' wrote only thinking and no answer; asked once more without thinking")
-                    payload = without_thinking(payload)
-                    continue
-                raise empty_answer_error(model, thought)
-        except LLMBackendError as e:
-            logger.error(f"LLM Streaming API Error ({e.kind}): {e}")
-            raise
-        except requests.exceptions.RequestException as e:
-            logger.error(f"LLM Streaming API Error: {e}")
-            friendly = _transport_error(model, e)
-            if friendly:
-                raise friendly from e
-            raise
-
-    def _stream_once(self, url: str, payload: dict, on_status=None):
-        """One request to Ollama: yields the pieces of the answer, returns (wrote, thought). Raises _NoFirstWord when
-        Ollama sent nothing within the hard limit."""
-        response, lines, first = self._first_line(url, payload, on_status)
-        with response:
-            if response.status_code == 404:
-                raise ModelNotFoundError(f"Model '{payload.get('model')}' not found in Ollama. Please ensure it is pulled (e.g. ollama pull {payload.get('model')}).")
-            if response.status_code >= 400:
-                raise explain_ollama_error(payload.get("model"), _ollama_error_text(response), response.status_code)
-            wrote, thought = False, False
-            _stream_stats.value = None
-            for line in (itertools.chain((first,), lines) if first is not None else ()):
-                if line:
-                    data = json.loads(line)
-                    if data.get("error"):
-                        # Ollama reports a runner crash (often out of memory) as an error line inside a 200 stream
-                        raise explain_ollama_error(payload.get("model"), str(data["error"])[:300])
-                    if data.get("done") and data.get("eval_count") and data.get("eval_duration"):
-                        _stream_stats.value = {"tokens": int(data["eval_count"]),
-                                               "seconds": float(data["eval_duration"]) / 1e9}
-                    message = data.get("message") or {}
-                    # thinking ("message.thinking") is only noted, never passed on: the user sees the answer alone
-                    thought = thought or bool(message.get("thinking"))
-                    if message.get("content"):
-                        wrote = wrote or bool(message["content"].strip())
-                        yield message["content"]
-            return wrote, thought
-
-    def _first_line(self, url: str, payload: dict, on_status=None):
-        """(response, the iterator of its lines, its first line or None), watched until Ollama sends something.
-
-        Ollama sends nothing, not even the HTTP header, while it loads the model and reads the prompt. A second thread
-        does the request and waits for the first line; this one looks at the clock: every
-        settings.MODEL_LOADING_NOTICE_SECONDS it calls on_status(MODEL_LOADING), and after
-        settings.FIRST_TOKEN_TIMEOUT_SECONDS it ends the connection (Ollama sees that and drops the request) and raises
-        _NoFirstWord. After the first line the stream is read here directly: a normal answer costs one short thread
-        and nothing per piece. The connection is also given to whoever listened in this thread (answer_runs: Stop)."""
-        notice = max(0.01, float(settings.MODEL_LOADING_NOTICE_SECONDS))
-        limit = max(0.01, float(settings.FIRST_TOKEN_TIMEOUT_SECONDS))
-        outer = getattr(netguard._opened, "listener", None)
-        sockets, got, ready = [], {}, threading.Event()
-
-        def opened(sock):
-            sockets.append(sock)
-            if outer is not None:
-                outer(sock)
-
-        def ask():
-            try:
-                with netguard.connections_to(opened):
-                    # the socket waits longer than the watch, so that the watch decides
-                    got["response"] = netguard.post(url, feature="ollama", json=payload, stream=True,
-                                                    timeout=max(REQUEST_TIMEOUT_SECONDS, limit + 10))
-                if got["response"].status_code < 400:
-                    got["lines"] = got["response"].iter_lines()
-                    got["first"] = next(got["lines"], None)
-            except BaseException as e:  # given to the thread that waits
-                got["error"] = e
-            finally:
-                ready.set()
-
-        threading.Thread(target=ask, name="ollama-first-word", daemon=True).start()
-        started = time.monotonic()
-        while not ready.wait(min(notice, max(0.0, limit - (time.monotonic() - started)))):
-            if time.monotonic() - started >= limit:
-                for sock in sockets:
-                    netguard.end_connection(sock)
-                try:
-                    if "response" in got:
-                        got["response"].close()
-                except Exception:
-                    pass
-                raise _NoFirstWord()
-            if on_status is not None:
-                try:
-                    on_status(MODEL_LOADING)
-                except Exception as e:  # a note for the page must never end the answer
-                    logger.warning(f"status note not sent: {e}")
-        if "error" in got:
-            raise got["error"]
-        return got["response"], got.get("lines", iter(())), got.get("first")
+        # the watch of the first word, one more try for an answer that was only thinking (ollama_first_token.py)
+        return ollama_first_token.stream(url, payload, on_status)
 
     @staticmethod
     def _check_embedding_model(model: str) -> None:

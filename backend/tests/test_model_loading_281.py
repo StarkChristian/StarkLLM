@@ -271,14 +271,17 @@ def test_single_passage_fallback_of_the_last_group_unloads_too(monkeypatch):
 
 THINKING_ONLY = [{"message": {"content": "", "thinking": "Der Nutzer fragt nach ..."}},
                  {"message": {"content": "", "thinking": "Ich sollte ..."}}, {"done": True}]
-FA_ANSWER = [{"message": {"content": "مهلت پرداخت "}}, {"message": {"content": "۳۰ روز است."}}, {"done": True}]
+# Persian, written as escapes (Arabic script only in translation files, scripts/check-languages.py):
+# "the payment period " + "is 30 days."
+FA_START, FA_END = "\u0645\u0647\u0644\u062a \u067e\u0631\u062f\u0627\u062e\u062a ", "\u06f3\u06f0 \u0631\u0648\u0632 \u0627\u0633\u062a."
+FA_ANSWER = [{"message": {"content": FA_START}}, {"message": {"content": FA_END}}, {"done": True}]
 
 
 def test_stream_with_only_thinking_is_asked_again_without_thinking(monkeypatch):
     seen = []
     text = _stream(monkeypatch, [FakeResponse(THINKING_ONLY), FakeResponse(FA_ANSWER)], seen=seen,
                    model="inkling-2-mini:26b-a5b")
-    assert text == "مهلت پرداخت ۳۰ روز است."
+    assert text == FA_START + FA_END
     assert "Nutzer" not in text and "sollte" not in text  # the thinking is never shown
     assert len(seen) == 2 and seen[1]["think"] is False
     assert seen[1]["messages"][-1] == {"role": "system", "content": L.ANSWER_NOW}
@@ -302,12 +305,12 @@ def test_empty_answer_without_thinking_is_not_asked_again(monkeypatch):
 def test_not_streamed_answer_with_only_thinking_is_asked_again(monkeypatch):
     seen = []
     given = [FakeResponse(body={"message": {"content": "", "thinking": "Hmm"}}),
-             FakeResponse(body={"message": {"content": "۳۰ روز"}})]
+             FakeResponse(body={"message": {"content": "\u06f3\u06f0 \u0631\u0648\u0632"}})]
 
     def post(url, json=None, **kw):
         seen.append(json)
         return given.pop(0)
     monkeypatch.setattr(requests, "post", post)
-    data = L.LLMService().generate_chat("inkling-2-mini:26b-a5b", [{"role": "user", "content": "مهلت؟"}])
-    assert data["message"]["content"] == "۳۰ روز"
+    data = L.LLMService().generate_chat("inkling-2-mini:26b-a5b", [{"role": "user", "content": "\u0645\u0647\u0644\u062a\u061f"}])
+    assert data["message"]["content"] == "\u06f3\u06f0 \u0631\u0648\u0632"
     assert len(seen) == 2 and seen[1]["think"] is False and seen[1]["messages"][-1]["content"] == L.ANSWER_NOW
