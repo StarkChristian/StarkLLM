@@ -52,8 +52,6 @@ struct RootView: View {
     /// the tabs with the lock and what VoiceOver is told
     private var shell: some View {
         tabs
-        // the demo says on every screen that it is one, and ends there
-        .safeAreaInset(edge: .top, spacing: 0) { if demo { DemoBar(end: endDemo) } }
         // the first frame, before the lock's own window is there
         .overlay { if lock.locked { AppTheme.current.bg.ignoresSafeArea() } }
         .background(LockWindow(lock: lock))
@@ -74,19 +72,25 @@ struct RootView: View {
 
     private var tabs: some View {
         TabView(selection: $tab) {
-            homeTab
+            marked(homeTab)
                 .tabItem { Label("nav_home", systemImage: "house") }
                 .tag(Tab.home)
-            deadlinesTab
+            marked(deadlinesTab)
                 .tabItem { Label("nav_deadlines", systemImage: "calendar") }
                 .tag(Tab.deadlines)
-            pcTab
+            marked(pcTab)
                 .tabItem { Label { Text("nav_this_pc") } icon: { Brand.lucy } }
                 .tag(Tab.pc)
-            settingsTab
+            marked(settingsTab)
                 .tabItem { Label("nav_settings", systemImage: "gearshape") }
                 .tag(Tab.settings)
         }
+    }
+
+    /// the demo says on every screen that it is one, and ends there: inside each tab, so that the iPad's tab bar at the
+    /// top stays above it
+    private func marked(_ screen: some View) -> some View {
+        screen.safeAreaInset(edge: .top, spacing: 0) { if demo { DemoBar(end: endDemo) } }
     }
 
     @ViewBuilder private var homeTab: some View {

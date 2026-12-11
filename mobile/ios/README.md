@@ -44,6 +44,15 @@ simulator instead: `xcrun simctl ui <simulator> content_size accessibility-extra
 A "Contrast failed" on text that the audit scrolled partly behind the navigation bar or the tab bar, or off the screen,
 is marked "(behind a bar)": the glass fades it there, its colours are not the cause.
 
+## App Store pictures
+
+`scripts/store-screenshots.sh <out-dir> "<iPhone 6.9\" simulator> <iPad 13\" simulator>" [languages…]` takes the store
+pictures from the demo (`StarkLLMUITests/StoreScreenshots.swift`, scheme `StarkLLMAudit`): home, a chat with its
+sources, deadlines, this PC and the pairing screen, in all ten languages unless some are named. The simulator is
+switched to each language (the iPad's status bar shows the date), the status bar reads 9:41, and the 6.5" pictures
+(1284 x 2778) are made from the 6.9" ones. The demo's answer has no unverified quotation unless
+`-StarkDemoUnverified YES` is set (the audit sets it, to look at the warning).
+
 ## Share extension
 
 `StarkLLMShare` sends one file or photo from another app to the paired PC (`StarkLLM/Share`). It finds the PCs in the App

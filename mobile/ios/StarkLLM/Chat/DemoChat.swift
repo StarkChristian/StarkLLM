@@ -72,9 +72,12 @@ struct DemoChatService: ChatService {
             SessionMessage(role: "user", content: question),
             SessionMessage(role: "assistant", content: full, sources: AnswerSources(
                 documents: ["electricity.pdf", "contract.pdf"],
-                unverifiedQuotes: [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []))),
+                unverifiedQuotes: Self.unverified ? [String(localized: "demo_quote")] + (Self.mixed ? [Self.quote] : []) : [])),
         ])
     }
+    /// `-StarkDemoUnverified YES`: the answer has a quotation that the documents do not hold, to look at its warning.
+    /// Off by default, so the demo that a reviewer or a store picture shows has none.
+    static var unverified: Bool { UserDefaults.standard.bool(forKey: "StarkDemoUnverified") || mixed }
     /// `-StarkDemoLevel manage`
     private var level: String { UserDefaults.standard.string(forKey: "StarkDemoLevel") ?? "work" }
 
@@ -92,7 +95,7 @@ struct DemoChatService: ChatService {
         if UserDefaults.standard.bool(forKey: "StarkDemoPCOffline") { throw APIError(.pcOffline) }
         let now = Date().timeIntervalSince1970 * 1000
         return try JSONDecoder().decode(PCStatus.self, from: Data(#"""
-        {"version":"2.7.0","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
+        {"version":"2.8.1","level":"\#(level)","backup":{"enabled":true,"lastSuccess":\#(now - 7_200_000),"nextDue":\#(now + 79_200_000)},"protection":{"enabled":true}}
         """#.utf8))
     }
     func engineStatus() async throws -> EngineStatus {
