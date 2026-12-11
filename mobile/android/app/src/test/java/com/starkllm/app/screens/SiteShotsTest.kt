@@ -1,6 +1,11 @@
 package com.starkllm.app.screens
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.starkllm.app.Screen
 import com.starkllm.app.UiState
 import com.starkllm.app.data.AnswerSources
@@ -25,8 +30,9 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 /**
- * The pictures of the app for the website (starkllm.com), in its ten languages: the chat with one question about an
- * electricity bill and its answer (phone-01-chat), and the home screen with deadlines (phone-02-home). Made-up,
+ * The pictures of the app for the website (starkllm.com), in its ten languages: the chat with a question about an
+ * electricity bill and one about a parcel company's reminder that is a scam, each with its answer (phone-01-chat), and the
+ * home screen with deadlines (phone-02-home). Made-up,
  * localized demo data: every person, company, PC and document is fictional. Default theme (Doodle Night), a phone of
  * 1080 x 2340 px. Screenshots: build/outputs/screens/site-<language>-phone-01-chat.png and site-<language>-phone-02-home.png.
  */
@@ -135,8 +141,54 @@ class SiteShotsTest : ScreenTest() {
             "مدیریت ساختمان نمونه", "بیمه نمونه", "۲٬۹۰۰٬۰۰۰ تومان", "پیگیری مرسولات پست سریع", "شهرداری شهر نمونه"),
     )
 
+    /**
+     * The second exchange of the chat: is the parcel company's reminder (the one with the scam tag on the home screen)
+     * genuine? The answer starts with the PC's own scam warning, word for word as backend/app/services/scam_alert.py
+     * (line) writes it in front of an answer, then the signs the model names, with the letter as its one source.
+     */
+    private class Scam(val file: String, val question: String, val answer: String)
+
+    private val scams = mapOf(
+        "en" to Scam("Parcel-reminder.pdf", "Is the reminder from Parcel Express Collections genuine?",
+            "**Warning:** [Parcel-reminder.pdf] looks like a scam. Real authorities and companies never ask for payment by gift cards, vouchers or crypto, or to a private person's account. Do not pay and do not send any codes; check it through the official channel, with a phone number or website you already know, not one from the demand.\n\n" +
+                "Signs of a scam in the letter:\n\n- payment by gift card code or through an unknown link\n- pressure: \$2.99 **within 24 hours**"),
+        "de" to Scam("Paket-Mahnung.pdf", "Ist die Mahnung vom Express-Paketdienst Inkasso echt?",
+            "**Achtung:** [Paket-Mahnung.pdf] sieht nach Betrug aus. Echte Behörden und Firmen verlangen nie eine Zahlung mit Gutschein- oder Geschenkkarten, Kryptowährung oder auf das Konto einer Privatperson. Zahlen Sie nicht und senden Sie keine Codes; prüfen Sie es über den offiziellen Weg, mit einer Telefonnummer oder Website, die Sie selbst schon kennen, nicht mit einer aus der Forderung.\n\n" +
+                "Anzeichen im Brief:\n\n- Zahlung per Gutscheincode oder über einen unbekannten Link\n- Druck: 2,99 € **innerhalb von 24 Stunden**"),
+        "es" to Scam("Aviso-paquete.pdf", "¿Es auténtico el recordatorio de Envíos Rápidos Cobros?",
+            "**Atención:** [Aviso-paquete.pdf] parece una estafa. Las autoridades y empresas reales nunca piden pagos con tarjetas regalo, cupones o criptomonedas, ni a la cuenta de un particular. No pague ni envíe ningún código; compruébelo por el canal oficial, con un teléfono o una web que ya conozca, no con los de la exigencia.\n\n" +
+                "Señales en la carta:\n\n- pago con código de tarjeta regalo o mediante un enlace desconocido\n- presión: 2,99 € **en 24 horas**"),
+        "fr" to Scam("Relance-colis.pdf", "Le rappel de Colis Express Recouvrement est-il authentique ?",
+            "**Attention :** [Relance-colis.pdf] ressemble à une arnaque. Les vraies administrations et entreprises ne demandent jamais un paiement en cartes cadeaux, en bons d'achat ou en cryptomonnaie, ni sur le compte d'un particulier. Ne payez pas et n'envoyez aucun code ; vérifiez par le canal officiel, avec un numéro de téléphone ou un site que vous connaissez déjà, et non ceux indiqués dans la demande.\n\n" +
+                "Les signes dans la lettre :\n\n- paiement par code de carte cadeau ou via un lien inconnu\n- pression : 2,99 € **sous 24 heures**"),
+        "it" to Scam("Sollecito-pacco.pdf", "Il sollecito di Pacchi Veloci Recupero Crediti è autentico?",
+            "**Attenzione:** [Sollecito-pacco.pdf] sembra una truffa. Le vere autorità e aziende non chiedono mai pagamenti con carte regalo, buoni o criptovalute, né su un conto di un privato. Non paghi e non invii codici; verifichi tramite il canale ufficiale, con un numero di telefono o un sito che conosce già, non con quelli della richiesta.\n\n" +
+                "I segnali nella lettera:\n\n- pagamento con codice di una carta regalo o tramite un link sconosciuto\n- pressione: 2,99 € **entro 24 ore**"),
+        "tr" to Scam("Kargo-uyari.pdf", "Hızlı Kargo Tahsilat'tan gelen hatırlatma gerçek mi?",
+            "**Uyarı:** [Kargo-uyari.pdf] dolandırıcılığa benziyor. Gerçek kurumlar ve şirketler hiçbir zaman hediye kartı, kupon veya kripto para ile ya da bir kişinin özel hesabına ödeme istemez. Ödeme yapmayın ve hiçbir kod göndermeyin; resmi kanaldan, zaten bildiğiniz bir telefon numarası veya web sitesiyle kontrol edin, talepteki iletişim bilgileriyle değil.\n\n" +
+                "Mektuptaki işaretler:\n\n- hediye kartı koduyla ya da bilinmeyen bir bağlantıdan ödeme\n- baskı: **24 saat içinde** 49,90 TL"),
+        "zh" to Scam("快递催款单.pdf", "快递理赔中心的催款单是真的吗？",
+            "**警告：** [快递催款单.pdf] 看起来是诈骗。 真正的政府机关和公司绝不会要求用礼品卡、代金券或加密货币付款，也不会要求转账到个人账户。请不要付款，也不要发送任何代码；请通过官方渠道核实，使用您原本就知道的电话号码或网站，而不是要求中给出的联系方式。\n\n" +
+                "信中的诈骗迹象：\n\n- 要求用礼品卡代码或通过陌生链接付款\n- 施压：**24 小时内** 支付 19.90 元"),
+        "ja" to Scam("宅配便督促状.pdf", "宅配便未払い通知センターからの督促状は本物ですか？",
+            "**警告：** [宅配便督促状.pdf] は詐欺の可能性が高いです。 本物の官公庁や企業が、ギフトカード、プリペイド券、暗号資産での支払いや個人の口座への振込を求めることはありません。支払わず、コードも送らないでください。要求に書かれた連絡先ではなく、ご自身で以前から知っている電話番号やウェブサイトなど公式の窓口で確認してください。\n\n" +
+                "手紙にある詐欺の特徴：\n\n- ギフトカードのコードか不明なリンクでの支払い\n- **24時間以内**に300円を払うよう急かしている"),
+        "ar" to Scam("تذكير-الطرد.pdf", "هل التذكير من خدمة الطرود السريعة للتحصيل حقيقي؟",
+            "**تحذير:** \u2066[تذكير-الطرد.pdf]\u2069 يبدو احتيالًا. الجهات الرسمية والشركات الحقيقية لا تطلب أبدًا الدفع ببطاقات الهدايا أو القسائم أو العملات المشفرة، ولا التحويل إلى حساب شخص. لا تدفع ولا ترسل أي رموز، وتحقق عبر القناة الرسمية، برقم هاتف أو موقع تعرفه مسبقًا، لا بما ورد في الطلب.\n\n" +
+                "علامات الاحتيال في الرسالة:\n\n- الدفع برمز بطاقة هدايا أو عبر رابط غير معروف\n- الضغط: ١٢ ريالًا **خلال ٢٤ ساعة**"),
+        "fa" to Scam("اخطار-مرسوله.pdf", "اخطار پیگیری مرسولات پست سریع واقعی است؟",
+            "**هشدار:** \u2066[اخطار-مرسوله.pdf]\u2069 به احتمال زیاد کلاهبرداری است. نهادهای رسمی و شرکت\u200Cهای واقعی هرگز پرداخت با کارت هدیه، کوپن یا رمزارز، یا واریز به حساب یک شخص را نمی\u200Cخواهند. پولی نپردازید و هیچ کدی نفرستید؛ موضوع را از راه رسمی بررسی کنید، با شماره تلفن یا وبگاهی که از قبل می\u200Cشناسید، نه با آنچه در این درخواست آمده است.\n\n" +
+                "نشانه\u200Cهای کلاهبرداری در نامه:\n\n- پرداخت با کد کارت هدیه یا از راه یک پیوند ناشناس\n- فشار: ۹۸٬۰۰۰ تومان **ظرف ۲۴ ساعت**"),
+    )
+
     /** 1080 x 2340 px at 480 dpi */
     private fun device(site: Site) = "${site.qualifiers}-w360dp-h780dp-port-480dpi"
+
+    /**
+     * The room of the status bar at the top (84 px): the app is drawn edge to edge under it, as on a phone, so the notch
+     * of the website's phone frame sits in it and not on the title. It stays empty: no clock, no icons.
+     */
+    private val statusBar = 28.dp
 
     private val today: LocalDate = LocalDate.now()
     private val due: LocalDate = today.plusDays(4)
@@ -165,7 +217,7 @@ class SiteShotsTest : ScreenTest() {
         )
         val recent = listOf(
             RecentDocument(1, site.bill, site.folder, 1, sender = site.sender, letterKind = "invoice"),
-            RecentDocument(2, "parcel.pdf", site.folder, 1, sender = site.scam, letterKind = "reminder", askedAmount = "2.99", suspicious = true),
+            RecentDocument(2, scams.getValue(site.language).file, site.folder, 1, sender = site.scam, letterKind = "reminder", askedAmount = "2.99", suspicious = true),
             RecentDocument(3, "tax.pdf", site.folder, 1, sender = site.city, letterKind = "tax_notice"),
         )
         return UiState(
@@ -192,23 +244,32 @@ class SiteShotsTest : ScreenTest() {
         for (site in sites) {
             val base = state(site)
             val chat = Screen.Chat(Workspace(1, site.folder), 7, site.title, Screen.Home, nonce = 1)
+            val scam = scams.getValue(site.language)
             val lines = listOf(
                 ChatLine("user", site.question),
                 ChatLine("assistant", site.answer.format(dueText(site.language)), AnswerSources(site.sources, emptyList())),
+                ChatLine("user", scam.question),
+                ChatLine("assistant", scam.answer, AnswerSources(listOf("${scam.file} (Page 1)"), emptyList())),
             )
             show(device = device(site), fontScale = 1.15f, theme = DEFAULT_THEME) { a, vm ->
-                CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { ChatScreen(base.copy(screen = chat, lines = lines), vm, chat, a) }
+                CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) {
+                    Box(Modifier.fillMaxSize().padding(top = statusBar)) { ChatScreen(base.copy(screen = chat, lines = lines), vm, chat, a) }
+                }
             }
-            // the question and the chat's title are seen whole, at the top
+            // both questions and both answers are seen whole: the list did not scroll, the first question is under the title
+            val top = with(activity.resources.displayMetrics) { statusBar.value * density }
             val q = nodesWithText(site.question)
-            if (q.isEmpty() || q.first().boundsInRoot.top < 0f) problems += "${site.language}: question not seen whole"
+            if (q.isEmpty() || q.first().boundsInRoot.top < top) problems += "${site.language}: first question not seen whole"
+            if (nodesWithText(scam.question).isEmpty()) problems += "${site.language}: second question not shown"
             if (nodesWithText(site.title).isEmpty()) problems += "${site.language}: title not shown"
             check("${site.language} chat")
             screenshot("site-${site.language}-phone-01-chat")
             close()
 
             show(device = device(site), fontScale = 1.15f, theme = DEFAULT_THEME) { a, vm ->
-                CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) { HomeScreen(base, vm, a, openDrawer = {}, focusAsk = 0) }
+                CompositionLocalProvider(LocalNavigate provides { _: Screen -> }) {
+                    Box(Modifier.fillMaxSize().padding(top = statusBar)) { HomeScreen(base, vm, a, openDrawer = {}, focusAsk = 0) }
+                }
             }
             check("${site.language} home")
             screenshot("site-${site.language}-phone-02-home")
