@@ -13,7 +13,7 @@ final class AuditTests: XCTestCase {
         let language = env["AUDIT_LANG"] ?? "en", size = env["AUDIT_SIZE"] ?? "", dark = env["AUDIT_DARK"] == "1"
         XCUIDevice.shared.appearance = dark ? .dark : .light
         defer { XCUIDevice.shared.appearance = .light }
-        app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoLevel", "manage", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoUnverified", "YES", "-StarkDemoLevel", "manage", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         if !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         let landscape = env["AUDIT_LANDSCAPE"] == "1"
         app.launchArguments += (env["AUDIT_ARGS"] ?? "").split(separator: " ").map(String.init)
@@ -73,7 +73,7 @@ final class AuditTests: XCTestCase {
         continueAfterFailure = true
         let env = ProcessInfo.processInfo.environment
         let language = env["AUDIT_LANG"] ?? "en", size = env["AUDIT_SIZE"] ?? ""
-        app.launchArguments = ["-StarkDemo", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
+        app.launchArguments = ["-StarkDemo", "YES", "-StarkDemoUnverified", "YES", "-AppleLanguages", "(\(language))", "-AppleLocale", language]
         if !size.isEmpty { app.launchArguments += ["-UIPreferredContentSizeCategoryName", size] }
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }

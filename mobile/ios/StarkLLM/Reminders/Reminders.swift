@@ -57,9 +57,7 @@ final class Reminders {
 
     static func live(store: LinkStore) -> Reminders {
         let reminders = Reminders(read: {
-            #if DEBUG
             if DemoChatService.isOn { return try? await DemoChatService().deadlines() }
-            #endif
             // locked: neither the list of PCs nor the token can be read
             guard let pc = store.current, let link = store.homeLink(to: pc) else { return nil }
             return await within(seconds: 20) { try? await link.deadlines() }
