@@ -62,7 +62,8 @@ extension LinkRequest {
     func contentLength() throws -> Int {
         var n = (body?.count ?? 0) + (tail?.count ?? 0)
         if let file {
-            guard let size = try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int else { throw LinkError.fileUnreadable }
+            // the size only (no file dates: those would need a reason in the privacy manifest)
+            guard let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize else { throw LinkError.fileUnreadable }
             n += size
         }
         return n
