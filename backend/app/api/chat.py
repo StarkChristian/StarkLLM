@@ -31,7 +31,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import picture_text, solar_hijri
+from app.services import picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
 from app.services import source_quality, retrieval_plan
 from app.services.follow_up import is_follow_up, previous_turn, search_text
@@ -2353,6 +2353,9 @@ USER CUSTOM INSTRUCTIONS & PERSONA
                      "  block instead of saying that it is not in the documents.\n") if ext_tools else ""
         # only with such dates in the passages: without them the prompt stays what it was
         solar_rule = solar_hijri.RULE if solar_hijri.annotated(f"{ws_context}\n{kb_context}") else ""
+        # the weekdays of the months the question and passages name, so the model looks them up (services/weekday_calendar.py)
+        calendar_text = weekday_calendar.calendar_section(_today, req.message, ws_context, kb_context)
+        calendar_rule = (weekday_calendar.RULE + calendar_text) if calendar_text else ""
         web_answers = bool(getattr(req, "use_web_search", False) and web_context)
         if web_answers:
             # web search on and results found: the web results are a valid source next to the documents
@@ -2604,7 +2607,7 @@ CORE IDENTITY & BEHAVIOR
 - You are knowledgeable, precise, and articulate.
 - Today is {_today:%A}, {_today:%d %B %Y} ({_today.isoformat()}). Use this date for everything relative to now: "today",
   "this week", "in the next 14 days", "overdue", "how many days are left". A date before today has passed.
-- Always detect the language of the user's message and respond in that SAME language.
+{calendar_rule}- Always detect the language of the user's message and respond in that SAME language.
 - Never mix languages unless the user explicitly writes in a mixed style.
 - You run on this PC and have no live information. Never claim to know today's news, current events, weather, prices,
   exchange rates or scores, and never claim that you yourself are in the news. Only web search results given below can
