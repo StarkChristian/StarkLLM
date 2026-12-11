@@ -377,11 +377,9 @@ private fun DeadlineRow(d: Deadline, calendar: CalendarChoice) {
     // two dates (another calendar and the letter's own) and how urgent it is may need a second line
     val longDate = calendar.of(LocalConfiguration.current.locales[0]) != CalendarChoice.GREGORY
     val who = d.sender ?: d.title ?: d.filename
-    // a German sender or a euro amount in a Persian or Arabic line: each an isolated piece, so the order stays right
-    val rtl = Words.rtl(LocalConfiguration.current.locales[0])
+    // fa/ar: a German sender or euro amount is an isolated piece (order stays right); Words.separator: no "·" next to digits
+    val (rtl, sep) = LocalConfiguration.current.locales[0].let { Words.rtl(it) to Words.separator(it) }
     val piece = { text: String -> if (rtl) Words.isolate(text) else text }
-    // " · ", in Persian and Arabic the Arabic comma: a middle dot next to their digits reads as a zero (Words.separator)
-    val sep = Words.separator(LocalConfiguration.current.locales[0])
     Row(Modifier.padding(top = 8.dp).testTag("deadline-row"), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 7.dp).size(8.dp).clip(CircleShape).background(color))
         Column(Modifier.padding(start = 8.dp)) {
