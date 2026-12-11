@@ -28,7 +28,7 @@ Check them with:
 
     python3 -I mobile/ios/store-tools/check.py
 
-It checks every locale folder in `store/` and `store-extra/`, and also the Persian spelling rule: the word for computer is written plain, رایانه, never with an ezafe mark.
+It checks every locale folder in `store/` and `store-extra/`. The Persian spelling of the word for computer is checked by `scripts/check-languages.py`, as everywhere in the repository.
 
 ## Style
 

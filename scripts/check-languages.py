@@ -23,6 +23,7 @@ TRANSLATIONS = re.compile(
     r"|desktop/connections/catalog\.json"  # the connections catalog: its texts in every UI language
     r"|mobile/android/app/src/main/res/values-(ar|fa)(-sw600dp)?/strings\.xml"  # also the tablet wording (\"device\" for \"phone\")
     r"|mobile/ios/StarkLLM/Resources/(Localizable|InfoPlist)\.xcstrings"  # the iOS string catalogs: every language in one file
+    r"|mobile/ios/store/ar-SA/\w+\.txt|mobile/ios/store-extra/fa/\w+\.txt"  # the App Store listing (and Persian, for the website)
     r"|backend/app/services/deadlines_service\.py"
     # the words of Arabic and Persian letters the rules read (locale_rules.py loads them), and the text of the
     # Arabic and Persian letters of the scenario kit the tests read them from (tests/test_intl4_letters.py)

@@ -14,9 +14,6 @@ ROOTS = [os.path.join(os.path.dirname(HERE), "store"), os.path.join(os.path.dirn
 FILES = ("name", "subtitle", "promotional_text", "description", "keywords")
 LIMITS = {"name": 30, "subtitle": 30, "promotional_text": 170, "description": 4000, "keywords": 100}
 
-# Persian "computer" must stay plain: no ezafe hamza, no "-ye" with ZWNJ or ye, no heh-with-hamza.
-PERSIAN_BAD = ("رایانهٔ", "رایانه‌ی", "رایانه‌ٔ", "رایانۀ", "رایانه ی", "رایانهٔ")
-
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿️]")
 
 
@@ -44,9 +41,6 @@ def check_locale(folder):
             errors.append(f"{key} has a line break")
         if EMOJI.search(text):
             errors.append(f"{key} contains an emoji")
-        for bad in PERSIAN_BAD:
-            if bad in text:
-                errors.append(f"{key} contains {bad!r}; write رایانه plain")
 
     kw = texts.get("keywords", "")
     if kw:
