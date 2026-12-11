@@ -2470,7 +2470,7 @@
   "The token has spaces or line breaks. Copy it again from n8n.": "令牌中有空格或换行。请从 n8n 重新复制。",
   "This system has no protected place for the token.": "此系统没有受保护的位置来保存令牌。",
   "Paste the access token from n8n.": "请粘贴 n8n 的访问令牌。",
-  "n8n refused the token. Create a new one in n8n and paste it here.": "n8n 拒绝了该令牌。请在 n8n 中创建一个新令牌并粘贴到这里。",
+  "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n 拒绝了该令牌。n8n 重启后会出现这种情况。请在 n8n 中打开 MCP 访问，点击“Generate new token”，然后把新令牌粘贴到这里。",
   "n8n does not answer. Is n8n running?": "n8n 没有响应。n8n 是否在运行？",
   "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n 拒绝了该令牌。请在 n8n 中创建一个新令牌，并粘贴到 StarkLLM 的 n8n 设置中。",
   "n8n answered with an error. Please check n8n.": "n8n 返回了错误。请检查 n8n。",

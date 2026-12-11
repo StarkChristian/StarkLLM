@@ -2470,7 +2470,7 @@
   "The token has spaces or line breaks. Copy it again from n8n.": "Das Token enthält Leerzeichen oder Zeilenumbrüche. Kopieren Sie es erneut aus n8n.",
   "This system has no protected place for the token.": "Dieses System hat keinen geschützten Ort für das Token.",
   "Paste the access token from n8n.": "Fügen Sie das Zugriffstoken aus n8n ein.",
-  "n8n refused the token. Create a new one in n8n and paste it here.": "n8n hat das Token abgelehnt. Erstellen Sie in n8n ein neues und fügen Sie es hier ein.",
+  "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n hat das Token abgelehnt. Das passiert nach einem Neustart von n8n. Öffnen Sie in n8n den MCP-Zugang, klicken Sie auf „Generate new token“ und fügen Sie das neue Token hier ein.",
   "n8n does not answer. Is n8n running?": "n8n antwortet nicht. Läuft n8n?",
   "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n hat das Token abgelehnt. Erstellen Sie in n8n ein neues Token und fügen Sie es in den n8n-Einstellungen von StarkLLM ein.",
   "n8n answered with an error. Please check n8n.": "n8n hat mit einem Fehler geantwortet. Bitte prüfen Sie n8n.",

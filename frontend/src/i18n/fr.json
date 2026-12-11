@@ -2470,7 +2470,7 @@
   "The token has spaces or line breaks. Copy it again from n8n.": "Le jeton contient des espaces ou des sauts de ligne. Copiez-le à nouveau depuis n8n.",
   "This system has no protected place for the token.": "Ce système n’a pas d’emplacement protégé pour le jeton.",
   "Paste the access token from n8n.": "Collez le jeton d’accès de n8n.",
-  "n8n refused the token. Create a new one in n8n and paste it here.": "n8n a refusé le jeton. Créez-en un nouveau dans n8n et collez-le ici.",
+  "n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here.": "n8n a refusé le jeton. Cela arrive après un redémarrage de n8n. Dans n8n, ouvrez l'accès MCP, cliquez sur « Generate new token », puis collez ici le nouveau jeton.",
   "n8n does not answer. Is n8n running?": "n8n ne répond pas. n8n est-il lancé ?",
   "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n a refusé le jeton. Créez un nouveau jeton dans n8n et collez-le dans les réglages n8n de StarkLLM.",
   "n8n answered with an error. Please check n8n.": "n8n a répondu par une erreur. Veuillez vérifier n8n.",
