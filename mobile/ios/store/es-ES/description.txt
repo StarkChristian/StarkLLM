@@ -1,0 +1,18 @@
+StarkLLM es un asistente de IA que funciona en su propio PC. Esta app es su compañera para iPhone y iPad. Necesita un PC con la app de escritorio StarkLLM. La IA trabaja en el PC, no en su teléfono.
+
+– Pregunte por sus cartas y documentos. Cada respuesta indica de qué documento procede.
+– Fotografíe una carta con la cámara. Se envía a su PC, que la lee.
+– Comparta archivos desde otras apps con su PC.
+– Vea los plazos de sus cartas en una lista y en un widget de la pantalla de inicio, con recordatorios si lo desea.
+– Si una carta muestra señales de estafa, la app se lo indica: compruebe antes de pagar.
+– Diga su pregunta en voz alta. Su PC la escribe.
+
+Para vincular, escanee el código QR que muestra su PC. En casa, la app se conecta por la red de su hogar. Fuera de casa pasa por el relé de StarkLLM, dentro de una conexión cifrada vinculada al certificado de su propio PC, de modo que el relé no puede leerla.
+
+Sus documentos se quedan en su PC. Sin cuenta con nosotros, sin seguimiento, sin publicidad, sin analíticas. Puede bloquear la app con Face ID.
+
+Idiomas: español, inglés, alemán, francés, italiano, turco, árabe, persa, chino (simplificado) y japonés.
+
+¿Aún no tiene un PC preparado? Con «Probar la demo» puede ver la app con cartas de ejemplo.
+
+Requiere la app de escritorio StarkLLM en un PC.

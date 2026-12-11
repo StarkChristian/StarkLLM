@@ -1,0 +1,18 @@
+StarkLLM is an AI assistant that runs on your own PC. This app is its companion for iPhone and iPad. It needs a PC with the StarkLLM desktop app. The AI runs on the PC, not on your iPhone or iPad.
+
+– Ask about your letters and documents. Each answer shows which document it comes from.
+– Photograph a letter with the camera. It goes to your PC, which reads it.
+– Share files from other apps to your PC.
+– See the deadlines from your letters in a list and in a home screen widget, with reminders if you want them.
+– When a letter shows signs of a scam, the app points it out: check before paying.
+– Speak a question. Your PC writes it down.
+
+To pair, scan the QR code shown on your PC. At home the app connects over your home network. Away from home it goes through StarkLLM's relay, inside an encrypted connection pinned to your own PC's certificate, so the relay cannot read it.
+
+Your documents stay on your PC. No account with us, no tracking, no ads, no analytics. You can lock the app with Face ID.
+
+Languages: English, German, Spanish, French, Italian, Turkish, Arabic, Persian, Chinese (Simplified) and Japanese.
+
+No PC set up yet? Tap "Try the demo" to look around with sample letters.
+
+Requires the StarkLLM desktop app on a PC.
