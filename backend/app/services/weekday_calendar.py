@@ -68,3 +68,9 @@ def calendar_section(today: date, *texts: Optional[str]) -> str:
         return ""
     return ("CALENDAR (worked out by StarkLLM; today is "
             f"{WEEKDAYS[today.weekday()]}, {today.isoformat()}):\n" + "\n".join(month_block(y, m) for y, m in months) + "\n")
+
+
+def prompt_part(today: date, *texts: Optional[str]) -> str:
+    """RULE and the CALENDAR for the system prompt, or "" without a date near today."""
+    section = calendar_section(today, *texts)
+    return RULE + section if section else ""
