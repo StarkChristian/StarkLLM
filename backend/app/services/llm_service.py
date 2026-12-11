@@ -312,6 +312,20 @@ ANSWER_TOKENS = context_budget.ANSWER_TOKENS
 
 
 _context_used: dict = {}
+# The window a caller chose for a model (the chat: Settings > Chat, chat_compaction). Every other call to that model
+# (titles, memory suggestions, the second reader) uses the same window: a different num_ctx makes Ollama evict and reload
+# the model, which took 8-9 s per switch on the MSI and once hung for 23 minutes (10 Dec 2026, qwen3.8:27b).
+_context_pinned: dict = {}
+
+
+def _window_for(model: str, messages: list, num_predict=None, max_size: int = None) -> int:
+    """One window per model: the pinned one when a caller chose it, else the smallest that holds the prompt, never
+    smaller than what the model already has loaded (it only grows, so it settles quickly)."""
+    if model in _context_pinned:
+        return _context_pinned[model]
+    size = max(context_window(messages, num_predict, max_size or CONTEXT_MAX), _context_used.get(model, 0))
+    _context_used[model] = size
+    return size
 
 # The model's own count and time of what it wrote in the last stream of this thread (Ollama: eval_count, eval_duration),
 # without loading the model and reading the prompt: the speed line under an answer (api/chat.py, take_stream_stats).
@@ -541,15 +555,15 @@ class LLMService:
         }
         
         options = dict(options or {})
-        if "num_ctx" not in options:
-            # a different window makes Ollama reload the model: per model it only grows, so it settles quickly
+        if "num_ctx" in options:
+            _context_pinned[model] = _context_used[model] = int(options["num_ctx"])
+        else:
+            # a different window makes Ollama reload the model: one window per model (_window_for)
             # more than 16384 only when the prompt needs it and the model and the PC allow it (context_budget)
             limit = CONTEXT_MAX
             if context_budget.needed_window(messages, options.get("num_predict")) > CONTEXT_MAX:
                 limit = context_budget.max_context(model)
-            size = max(context_window(messages, options.get("num_predict"), limit), _context_used.get(model, 0))
-            _context_used[model] = size
-            options["num_ctx"] = size
+            options["num_ctx"] = _window_for(model, messages, options.get("num_predict"), limit)
         payload["options"] = options
 
         if stream:
@@ -586,8 +600,7 @@ class LLMService:
         from app.services.second_reader import ANSWER_TOKENS, Cancelled, ollama_payload
         if netguard.is_cloud_model(model) or not on_this_pc(self.base_url):
             raise CloudRefused(f"'{model}' does not run on this PC.")
-        size = max(context_window(messages, ANSWER_TOKENS), _context_used.get(model, 0))
-        _context_used[model] = size
+        size = _window_for(model, messages, ANSWER_TOKENS)
         payload = ollama_payload(model, messages, schema, size, stream=True)
         until = time.monotonic() + timeout
         out = []
