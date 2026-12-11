@@ -17,7 +17,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     # Simulator builds need no signing; a team is set by the owner for a real iPhone (docs/ios-companion-plan.md)
     CODE_SIGN_STYLE: Automatic
@@ -90,7 +90,6 @@ targets:
       - path: StarkLLM/Deadlines/Dates.swift
       - path: StarkLLM/Resources/Localizable.xcstrings
       - path: StarkLLM/Resources/Assets.xcassets
-      - path: StarkLLM/Resources/PrivacyInfo.xcprivacy
     entitlements:
       path: StarkLLMWidget/StarkLLMWidget.entitlements
       properties:
@@ -138,7 +137,6 @@ targets:
       - path: StarkLLM/Resources/Localizable.xcstrings
       - path: StarkLLM/Resources/InfoPlist.xcstrings
       - path: StarkLLM/Resources/Assets.xcassets
-      - path: StarkLLM/Resources/PrivacyInfo.xcprivacy
     entitlements:
       path: StarkLLMShare/StarkLLMShare.entitlements
       properties:
