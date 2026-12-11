@@ -148,8 +148,10 @@ async function call(name, args, approval, policy, sourceName) {
     return { ok: true, result: r.text, tier: tool.tier, n8n: { verified: Boolean(r.verified), needsInput: Boolean(r.needsInput), backupId: r.backupId || '', workflowId: r.workflowId || '', action: tool.name } };
   } catch (e) {
     policy.audit({ ...base, outcome: 'error', error: e.message, ms: Date.now() - t0 });
-    if (/HTTP 40[13]/.test(String(e.message))) state.error = 'unauthorized';
-    return { error: 'failed', message: `n8n: ${errorCode(e) === 'unreachable' ? 'no answer (is n8n running?)' : String(e.message || e).slice(0, 200)}` };
+    const code = errorCode(e);
+    if (code === 'unauthorized') state.error = 'unauthorized';
+    // code: the chat card says it in the user's language (Topol, 11 Dec 2026: this line was English in the German app)
+    return { error: 'failed', code, message: `n8n: ${code === 'unreachable' ? 'no answer (is n8n running?)' : String(e.message || e).slice(0, 200)}` };
   }
 }
 
@@ -212,3 +214,4 @@ function stopForLevel() { stop(); }
 function startAgain() { if (readConfig() && !isOffline()) connect().catch(() => {}); }
 
 module.exports = { register, owns, check, call, enabledTools, stop: stopForLevel, startAgain, view, SECRET_KEY };
+module.exports.errorCode = errorCode;

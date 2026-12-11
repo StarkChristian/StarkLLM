@@ -227,7 +227,9 @@ export default function ToolCallCard({
         if (why === 'cancelled' || why === 'busy') { setStatus('pending'); return; } // busy: another question is open, nobody was asked
         setExecError(why === 'tool-off' ? t('This tool is turned off in Settings › Tools.') : why === 'not-running' ? t('The tool server is not running.') : why === 'offline' ? t('StarkLLM is fully offline: tool servers are off.')
           : why === 'needs-check' ? t('Please tick the box to confirm that you checked the arguments.') : why === 'tool-blocked' ? t('This tool is always off for your safety.')
-            : why === 'needs-approval' ? t('This tool needs your confirmation.') : (r && r.message) || t('Execution error'));
+            : why === 'needs-approval' ? t('This tool needs your confirmation.')
+              : r && r.code === 'unreachable' ? t('n8n does not answer. Is n8n running?') : r && r.code === 'unauthorized' ? t("n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.")
+                : (r && r.message) || t('Execution error'));
         setStatus(why === 'needs-check' || why === 'needs-approval' ? 'pending' : 'error');
         return;
       }
