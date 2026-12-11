@@ -2471,6 +2471,8 @@
   "This system has no protected place for the token.": "Bu sistemde belirteç için korumalı bir yer yok.",
   "Paste the access token from n8n.": "n8n'deki erişim belirtecini yapıştırın.",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n belirteci reddetti. n8n'de yeni bir tane oluşturup buraya yapıştırın.",
+  "n8n does not answer. Is n8n running?": "n8n yanıt vermiyor. n8n çalışıyor mu?",
+  "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n belirteci reddetti. n8n'de yeni bir belirteç oluşturup StarkLLM'in n8n ayarlarına yapıştırın.",
   "n8n answered with an error. Please check n8n.": "n8n bir hatayla yanıt verdi. Lütfen n8n'i kontrol edin.",
   "n8n does not answer at this address. Is it running?": "n8n bu adreste yanıt vermiyor. Çalışıyor mu?",
   "This n8n offers no workflow tools. Please update n8n.": "Bu n8n hiç iş akışı aracı sunmuyor. Lütfen n8n'i güncelleyin.",

@@ -2471,6 +2471,8 @@
   "This system has no protected place for the token.": "このシステムにはトークンを保管する保護された場所がありません。",
   "Paste the access token from n8n.": "n8n のアクセストークンを貼り付けてください。",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n がトークンを拒否しました。n8n で新しいトークンを作成し、ここに貼り付けてください。",
+  "n8n does not answer. Is n8n running?": "n8n が応答しません。n8n は起動していますか？",
+  "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n がトークンを拒否しました。n8n で新しいトークンを作成し、StarkLLM の n8n 設定に貼り付けてください。",
   "n8n answered with an error. Please check n8n.": "n8n がエラーを返しました。n8n を確認してください。",
   "n8n does not answer at this address. Is it running?": "このアドレスで n8n が応答しません。起動していますか？",
   "This n8n offers no workflow tools. Please update n8n.": "この n8n にはワークフロー用のツールがありません。n8n を更新してください。",

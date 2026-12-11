@@ -2471,6 +2471,8 @@
   "This system has no protected place for the token.": "此系统没有受保护的位置来保存令牌。",
   "Paste the access token from n8n.": "请粘贴 n8n 的访问令牌。",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n 拒绝了该令牌。请在 n8n 中创建一个新令牌并粘贴到这里。",
+  "n8n does not answer. Is n8n running?": "n8n 没有响应。n8n 是否在运行？",
+  "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n 拒绝了该令牌。请在 n8n 中创建一个新令牌，并粘贴到 StarkLLM 的 n8n 设置中。",
   "n8n answered with an error. Please check n8n.": "n8n 返回了错误。请检查 n8n。",
   "n8n does not answer at this address. Is it running?": "n8n 在此地址没有响应。它在运行吗？",
   "This n8n offers no workflow tools. Please update n8n.": "此 n8n 不提供工作流工具。请更新 n8n。",

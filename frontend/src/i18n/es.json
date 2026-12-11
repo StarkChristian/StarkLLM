@@ -2471,6 +2471,8 @@
   "This system has no protected place for the token.": "Este sistema no tiene un lugar protegido para el token.",
   "Paste the access token from n8n.": "Pegue el token de acceso de n8n.",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n rechazó el token. Cree uno nuevo en n8n y péguelo aquí.",
+  "n8n does not answer. Is n8n running?": "n8n no responde. ¿Está n8n en marcha?",
+  "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n rechazó el token. Cree un token nuevo en n8n y péguelo en los ajustes de n8n de StarkLLM.",
   "n8n answered with an error. Please check n8n.": "n8n respondió con un error. Revise n8n.",
   "n8n does not answer at this address. Is it running?": "n8n no responde en esta dirección. ¿Está en marcha?",
   "This n8n offers no workflow tools. Please update n8n.": "Este n8n no ofrece herramientas de flujos de trabajo. Actualice n8n.",

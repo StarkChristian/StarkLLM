@@ -2471,6 +2471,8 @@
   "This system has no protected place for the token.": "این سیستم جای محافظت‌شده‌ای برای توکن ندارد.",
   "Paste the access token from n8n.": "توکن دسترسی را از n8n جای‌گذاری کنید.",
   "n8n refused the token. Create a new one in n8n and paste it here.": "n8n توکن را نپذیرفت. در n8n توکن تازه‌ای بسازید و اینجا جای‌گذاری کنید.",
+  "n8n does not answer. Is n8n running?": "n8n پاسخ نمی‌دهد. آیا n8n در حال اجراست؟",
+  "n8n refused the token. Create a new token in n8n and paste it in StarkLLM's n8n settings.": "n8n توکن را نپذیرفت. در n8n توکن تازه‌ای بسازید و آن را در تنظیمات n8n در StarkLLM جای‌گذاری کنید.",
   "n8n answered with an error. Please check n8n.": "n8n با خطا پاسخ داد. لطفاً n8n را بررسی کنید.",
   "n8n does not answer at this address. Is it running?": "n8n در این نشانی پاسخ نمی‌دهد. آیا در حال اجراست؟",
   "This n8n offers no workflow tools. Please update n8n.": "این n8n هیچ ابزاری برای گردش‌کار ندارد. لطفاً n8n را به‌روز کنید.",
