@@ -2017,7 +2017,7 @@ class RAGService :
                     unique .append (s_strip )
 
             if unique :
-                item_copy =item .copy ()
+                item_copy ={**item ,"_raw_chars":len (content )}# length before compression (retrieval_plan.log_prompt)
                 item_copy ["content"]=" ".join (unique )
                 compressed .append (item_copy )
 
