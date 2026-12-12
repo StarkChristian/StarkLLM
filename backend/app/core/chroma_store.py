@@ -57,6 +57,8 @@ def prepare() -> None:
     if _prepared:
         return
     _prepared = True
+    from app.core import hnsw_threads
+    hnsw_threads.one_writer_thread()          # before ChromaDB starts its thread pool (crashes on ARM otherwise)
     windows = platform.system() == "Windows"
     if windows:
         try:

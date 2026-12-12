@@ -17,7 +17,7 @@ jobs:
       matrix:
         part: [1, 2, 3]
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,14 +32,14 @@ jobs:
           export PYTHONFAULTHANDLER=1 PYTHONUTF8=1
           PY=$(python -c "import sys; print(sys.executable)")
           crashes=0
-          for i in $(seq 1 30); do
+          for i in $(seq 1 35); do
             lldb --batch -o run -o continue -k "thread backtrace all" -k "process kill" -k quit -- "$PY" -m pytest -v -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1
             if grep -qE "stop reason = EXC_BAD_ACCESS|stop reason = signal SIGSEGV|EXC_BAD|Fatal Python" "$RUNNER_TEMP/run-$i.txt"; then
               crashes=$((crashes+1))
               echo "round $i: CRASH"
               grep -E "PASSED|FAILED|::" "$RUNNER_TEMP/run-$i.txt" | tail -3
               grep -n -A400 "stop reason" "$RUNNER_TEMP/run-$i.txt" | grep -vE "^\S*-\s*$" | head -400
-              [ $crashes -ge 2 ] && break
+              
             else
               echo "round $i: $(grep -E "passed|failed" "$RUNNER_TEMP/run-$i.txt" | tail -1)"
               [ $i -eq 1 ] && head -60 "$RUNNER_TEMP/run-$i.txt" && tail -30 "$RUNNER_TEMP/run-$i.txt"
