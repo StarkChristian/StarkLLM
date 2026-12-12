@@ -32,7 +32,7 @@ from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
 from app.services.mcp_service import mcp_service
 from app.core import netguard
-from app.services import picture_text, solar_hijri, weekday_calendar
+from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
 from app.services import source_quality, retrieval_plan
 from app.services.follow_up import is_follow_up, previous_turn, search_text
@@ -195,9 +195,10 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=()) -> s
             data[key] = [l for l in listed if l in used or l not in known]
         data["used"] = True
         if passages is not None:
-            # a quotation may carry the Gregorian date written behind a Solar Hijri one for the model
+            # a quotation may carry the Gregorian date written behind a Solar Hijri one, or the Latin digits written
+            # behind Arabic-Indic ones, for the model
             data["unverified_quotes"] = quote_check.unverified(
-                solar_hijri.strip(answer), [solar_hijri.strip(p) for p in passages])
+                digit_notes.strip(solar_hijri.strip(answer)), [digit_notes.strip(solar_hijri.strip(p)) for p in passages])
         return json.dumps(data)
     except Exception as e:  # the sources line must never cost the answer
         logger.warning(f"sources of the answer not reduced: {e}")
@@ -285,8 +286,10 @@ def _solar_letter_dates(ws_results, kb_results, workspace_id: int, user_id: int)
 
 def _passage_text(r, written: dict) -> str:
     """A passage as the model reads it: cleaned, and the Solar Hijri dates converted (services/solar_hijri.py). What a
-    vision model wrote about a picture says so first (services/picture_text.py)."""
+    vision model wrote about a picture says so first (services/picture_text.py). Numbers in Arabic-Indic and Persian
+    digits get their Latin form next to them."""
     text = solar_hijri.annotate(_strip_tool_fences(r.get("for_model") or r["content"]), written.get(_source_of(r)))
+    text = digit_notes.annotate(text)  # "\u0661\u0662\u0660\u0660 (1200)": small models misread these digits (services/digit_notes.py)
     if picture_text.read_by_model(r.get("metadata"), r.get("id")):
         return f"{picture_text.MODEL_NOTE}\n{text}"
     return text
