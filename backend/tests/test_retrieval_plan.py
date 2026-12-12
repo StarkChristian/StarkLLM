@@ -262,8 +262,9 @@ def test_the_prompt_pieces_line_names_ids_and_lengths_but_no_text(caplog):
     document id and piece, with their lengths, and never their text, the question or a file name."""
     import logging
 
-    secret = "پیامک ۵: قسط اجاره تا پانزدهم"
-    ws = [{"id": "w_sms.txt_p0_c2", "content": secret + " و پیامک ۴", "_raw_chars": 40, "_kept_chars": 30,
+    # Persian: "SMS 5: rent instalment by the fifteenth", "and SMS 4"; then "SMS" and "rent"
+    secret = "\u067e\u06cc\u0627\u0645\u06a9 \u06f5: \u0642\u0633\u0637 \u0627\u062c\u0627\u0631\u0647 \u062a\u0627 \u067e\u0627\u0646\u0632\u062f\u0647\u0645"
+    ws = [{"id": "w_sms.txt_p0_c2", "content": secret + " \u0648 \u067e\u06cc\u0627\u0645\u06a9 \u06f4", "_raw_chars": 40, "_kept_chars": 30,
            "metadata": {"source": "/data/u1/sms-maryam.txt", "file_name": "sms-maryam.txt", "chunk": 3}}]
     kb = [{"id": "k1", "content": "Mietvertrag Seite zwei", "metadata": {"source": "/kb/vertrag.pdf", "page": 1, "chunk": 2}}]
     log = logging.getLogger("test.prompt_pieces")
@@ -275,7 +276,7 @@ def test_the_prompt_pieces_line_names_ids_and_lengths_but_no_text(caplog):
         line = retrieval_plan.piece_line(ws, kb, {"/data/u1/sms-maryam.txt": 41, "/kb/vertrag.pdf": 9})
         log.debug(line)
     assert line == f"RAG prompt pieces (2): ws:doc=41 c3 chars=40>30>{len(ws[0]['content'])}; kb:doc=9 p1c2 chars=22>22>22"
-    for word in ("پیامک", "اجاره", "sms", "maryam", "Mietvertrag", "vertrag", "/data", "/kb", ".txt", ".pdf"):
+    for word in ("\u067e\u06cc\u0627\u0645\u06a9", "\u0627\u062c\u0627\u0631\u0647", "sms", "maryam", "Mietvertrag", "vertrag", "/data", "/kb", ".txt", ".pdf"):
         assert word not in caplog.text
     caplog.clear()
     with caplog.at_level(logging.INFO, logger="test.prompt_pieces"):
