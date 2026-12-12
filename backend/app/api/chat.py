@@ -38,7 +38,7 @@ from app.core.config import settings
 from app.core.protection import protection
 from app.services import label_search
 from app.services import named_files
-from app.services import replaced_notice, web_off_notice
+from app.services import replaced_notice
 from app.services import image_notice
 from app.services import current_info, web_relevance
 from app.services import scam_alert
@@ -47,7 +47,7 @@ from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.services import side_question, chat_compaction, chat_pins
-from app.services.chat_pipeline import answer_headers, intent, prompt as chat_prompt, reminders as chat_reminders
+from app.services.chat_pipeline import answer_headers, intent, notices, prompt as chat_prompt, reminders as chat_reminders
 from app.services.chat_pipeline.reminders import NATIVE_REMINDERS  # noqa: F401 (tests import it from here)
 from app.services.chat_pipeline.prompt import DEADLINE_RULES  # noqa: F401 (tests import it from here)
 from app.api.auth import get_current_user
@@ -2378,25 +2378,13 @@ async def chat(
         _notice_code = notice_language(_tool_question or req.message, req.language,
                                        _wished[0] if len(_wished) == 1 else None)
         sources_json = _with_language(sources_json, _notice_code)
-        # written by rule in front of the answer; with the first words of the answer, so an answer that fails is not
-        # saved as a notice alone
-        _notice = replaced_notice.notice([(file, by, text) for file, (by, text) in sorted(replaced_named.items())],
-                                         _notice_code)
-        # a question about current information has its own notice, which also names the privacy level
-        if _web_off_level and not _current_notice:
-            _notice = web_off_notice.notice(_web_off_level, _notice_code) + _notice
-        _notice = _current_notice + _notice  # live information the answer does not have (services/current_info.py)
-        if model_name != wanted_model:
-            _line = model_choice.notice(wanted_model, model_name, _notice_code)
-            # once in a chat, not in front of every answer
-            if not any(scam_alert.strip(c or "").startswith(_line.strip()) for (c,) in db.query(models.Message.content).filter(
-                    models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")):
-                _notice = _line + _notice
-        if scam:
-            # first of all, in the language of the answer: the one the user names, else the question's
-            _scam_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
-            _notice = scam_alert.line(_scam_code, scam_files) + _notice
-            logger.info(f"Scam alert in front of the answer ({'documents' if scam_files else 'question'})")
+        # the notices written by rule in front of the answer (services/chat_pipeline/notices.py); a scam warning in the
+        # language the user names, else in the question's
+        _scam_code = (_LANGUAGE_CODES.get(_wished[0]) if len(_wished) == 1 else None) or _answer_code
+        _notice = notices.answer_notice(
+            db, chat_obj.id, replaced_named=replaced_named, notice_code=_notice_code, web_off_level=_web_off_level,
+            current_notice=_current_notice, wanted_model=wanted_model, model_name=model_name, scam=scam,
+            scam_code=_scam_code, scam_files=scam_files)
         _valid = {by for by, _ in replaced_named.values()}
         # 2.8.1: an account number or an amount of the answer that the documents do not hold (an IBAN cut short or with
         # a wrong digit, an amount read wrong from a scan): a note after the answer, written by rule
