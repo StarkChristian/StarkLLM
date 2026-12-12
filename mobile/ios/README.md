@@ -16,7 +16,8 @@ xcodebuild test -project StarkLLM.xcodeproj -scheme StarkLLM \
 ```
 
 Or open `StarkLLM.xcodeproj` in Xcode after `xcodegen generate` and run the `StarkLLM` scheme in a Simulator. A real
-iPhone needs the owner's development team in Signing & Capabilities.
+iPhone or iPad is signed with the owner's team `BNZAX6P33N` (project.yml); on the command line add
+`-allowProvisioningUpdates` so that Xcode registers the device and the App IDs.
 
 To look at the home and chat screens without a PC, start a debug build with the launch argument `-StarkDemo YES`
 (demo data, no connection); with `-StarkDemoOffline YES` too, questions wait as if the PC could not be reached,
@@ -27,7 +28,7 @@ CI: `.github/workflows/ios.yml` runs the same on every pull request that changes
 ## Widget
 
 `StarkLLMWidget` shows what the app last wrote into the App Group `group.com.starkllm.app` (`Shared/WidgetData.swift`).
-On a real device the group needs the owner's development team; without it the widget stays empty and the app works.
+On a real device the group belongs to the owner's team (project.yml).
 
 ## Looking at the screens
 
@@ -57,7 +58,7 @@ switched to each language (the iPad's status bar shows the date), the status bar
 
 `StarkLLMShare` sends one file or photo from another app to the paired PC (`StarkLLM/Share`). It finds the PCs in the App
 Group and the token in the Keychain group `com.starkllm.app.shared` (`Shared/AppGroup.swift`, plan 3.2); on a real device
-both need the owner's development team. A photo in a format the PC does not read is made at most 4096 pixels wide or high,
+both belong to the owner's team. A photo in a format the PC does not read is made at most 4096 pixels wide or high,
 because an extension has little memory. To look at it without a PC: start the app once with `-StarkDemo YES` (Debug).
 
 `*.entitlements`, the share extension's and the widget's `Info.plist` and the app's `Info.plist` are written by XcodeGen from `project.yml`.
