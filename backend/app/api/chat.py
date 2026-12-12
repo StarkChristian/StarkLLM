@@ -23,7 +23,7 @@ from app.services.document_checks import fact_block, findings, note, ibans, send
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
 from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
-from app.services import answer_guard, scam_contacts
+from app.services import answer_guard, pasted_scam, scam_contacts
 from app.services import answer_runs
 from app.services import refused_calls
 from app.services.chat_title import chat_title
@@ -195,6 +195,12 @@ def _sources_used(sources_json: str, answer: str, passages=None, always=()) -> s
             # a label that is not a retrieved passage (a summary of the whole document) stays when it was given
             data[key] = [l for l in listed if l in used or l not in known]
         data["used"] = True
+        # a warning about a letter that was only listed in the payment overview: shown when the answer used that letter
+        # (it names it, or shares its numbers and words), not because the letter came along (kit 2.8.1, ja Q3)
+        used_files = {e.get("file") for e in evidence if (e.get("ui") or e.get("label")) in used}
+        waiting = [w for w in data.pop("waiting_warnings", None) or [] if w.get("file") in used_files]
+        if waiting:
+            data["warnings"] = list(data.get("warnings") or []) + waiting
         if passages is not None:
             # a quotation may carry the Gregorian date written behind a Solar Hijri one, or the Latin digits written
             # behind Arabic-Indic ones, for the model
@@ -1144,9 +1150,9 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
     def about(file):
         return _is_about(message, file, heads.get(file, ""), others)
 
-    def relevant(file):
+    def relevant(file, listing=True):
         text = texts.get(file, "")
-        if file in listed or about(file):
+        if (listing and file in listed) or about(file):
             return True
         if calculation:
             return False  # "751,000 + 1": a sum, whatever the search brought (R1 of #438)
@@ -1180,16 +1186,40 @@ def _document_warnings(ws_results, kb_results, workspace_id: int, user_id: int, 
         files = [f["file"]] if "file" in f else [x for a in f.get("accounts", []) for x in a.get("files", [])]
         if "file" in f:
             # a scam or a manipulated letter: also when it is the best match for a vague question
-            keep = any(x in retrieved and relevant(x) for x in files) or (
-                demand_asked and f.get("kind") == "scam_signs" and "voucher_payment" in (f.get("signs") or ())
-                and any(x in retrieved for x in files))
+            demanded = (demand_asked and f.get("kind") == "scam_signs" and "voucher_payment" in (f.get("signs") or ())
+                        and any(x in retrieved for x in files))
+            keep = demanded or any(x in retrieved and relevant(x) for x in files)
+            if keep and not demanded and not any(x in retrieved and relevant(x, listing=False) for x in files):
+                # Only in the payment overview: "When is the bill due?" lists every letter, the scam SMS too (kit 2.8.1,
+                # Topol, ja Q3). Its warning waits for the answer and is kept when the answer uses that letter
+                # (_sources_used, "waiting_warnings").
+                f = {**f, "listed_only": True}
         else:
             # two accounts of one sender: only when the question is about that sender (a genuine tax notice that is
             # merely the best match for a question about medicine gives no warning)
             keep = any(about(x) for x in files)
         if keep:
             out.append(f)
+    if pasted_scam.pasted(message):
+        # the question carries its own message ("Ist diese SMS ein Betrug?" and the SMS): a document is what it is about
+        # only when the question names its file or the document holds a link, number or address of that message
+        # (Topol, 2.8.1-beta.2: the workspace's scam SMS got the red box above the answer about a pasted DHL notice)
+        asked = set(scam_contacts.contacts(message))
+
+        def meant(x):
+            return bool(x) and (x.lower() in message.lower() or bool(asked & set(scam_contacts.contacts(texts.get(x, "")))))
+        out = [f for f in out if any(meant(x) for x in ([f["file"]] if "file" in f
+                                                        else [y for a in f.get("accounts", []) for y in a.get("files", [])]))]
     return out
+
+
+def _waiting(warnings: list):
+    """(the warnings of the answer, those that wait for it). A warning about a letter that is only in the payment
+    overview (the question is not about it) gets neither the box, the line in front of the answer nor the safety notes
+    of the prompt (the overview marks a scam itself); it is shown when the answer uses that letter (_sources_used). The
+    removal of a scam's phone numbers and links from the answer still knows of it."""
+    return ([w for w in warnings if not w.get("listed_only")],
+            [{k: v for k, v in w.items() if k != "listed_only"} for w in warnings if w.get("listed_only")])
 
 
 class ChatRequest(BaseModel):
@@ -2165,13 +2195,13 @@ async def chat(
                 if e["ui"] not in target:
                     target.append(e["ui"])
         flagged = []
-        if docs_available and is_scam_question(req.message):
+        if docs_available and is_scam_question(req.message) and not pasted_scam.pasted(req.message):
             try:
                 flagged = await asyncio.to_thread(_flagged_letters, db, current_user.id, req.workspace_id,
                                                   bool(req.use_knowledge_base))
             except Exception as e:  # never blocks the answer
                 logger.warning(f"flagged letters skipped: {e}")
-        warnings = (await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
+        warnings, waiting_warnings = _waiting(await asyncio.to_thread(_document_warnings, ws_results, kb_results, req.workspace_id, current_user.id,
                                         req.message, bool(getattr(req, "use_web_search", False)),
                                         {r["filename"] for r in overview_rows or []}, flagged)
                     if (ws_results or kb_results or flagged) else [])
@@ -2194,9 +2224,9 @@ async def chat(
                     notice_language(req.message, req.language, (asked_languages(req.message) or [None])[0]), earlier_image)}
                 missing_section += image_notice.PROMPT_NOTE.format(name=earlier_image)
             warnings = warnings + [no_source]
-        # 2.8: a payment demand of a scam (gift cards, vouchers, crypto, a private person's account; in the name of an
-        # authority or under threats), in a document of the answer or in the question itself: the answer starts with a
-        # warning written by rule (services/scam_alert.py), not left to the model
+        # a scam text pasted into the question gets the red box like a document (services/pasted_scam.py). 2.8: a scam's
+        # payment demand in a document or the question: the answer starts with a warning by rule (services/scam_alert.py)
+        warnings = warnings + pasted_scam.warnings(req.message, answer_language_code(req.message, req.language))
         scam_files = scam_alert.flagged_files(warnings)
         if no_source and not scam_alert.asked_in_question(req.message):
             # no passage is left for the answer ("not in your documents"): a warning line about a letter in front of it
@@ -2215,7 +2245,7 @@ async def chat(
             "kb": kb_sources,
             "ws": ws_sources,
             "evidence": evidence,
-            "warnings": warnings,
+            "warnings": warnings, "waiting_warnings": waiting_warnings,
             "web": [{"title": t, "url": (web_source_urls[i] if i < len(web_source_urls) else "")} for i, t in enumerate(web_sources)],
             "cloud": cloud_host(req.provider or "ollama", req.base_url),
             "memory": memory_sources,
@@ -2562,8 +2592,7 @@ WEB SEARCH
         if _polite:
             language_rule += f"Address the user politely ({_polite}), as the app does.\n"
         safety_section = _safety_section([w for w in warnings if w.get("kind") != "no_good_source"])
-        if scam:
-            safety_section += scam_alert.PROMPT_NOTE
+        safety_section += (scam_alert.PROMPT_NOTE if scam else "") + pasted_scam.judge_note(req.message)
         system_prompt = f"""You are StarkLLM, a premium private AI assistant with Retrieval-Augmented Generation (RAG) capabilities.
 {custom_instructions_section}
 {workspace_persona_section}
@@ -2721,7 +2750,7 @@ LANGUAGE & WRITING QUALITY
         # first source of the note shown instead, and the tools of this turn with the results already in the chat.
         _passages = "\n\n".join(p for p in (ws_context, kb_context) if p)
         _answer_code = answer_language_code(_tool_question or req.message, req.language)
-        _top_source, _scam_keys = (ws_sources or kb_sources or [None])[0], scam_contacts.for_answer(warnings, req.message)
+        _top_source, _scam_keys = (ws_sources or kb_sources or [None])[0], scam_contacts.for_answer(warnings + waiting_warnings, req.message)
 
         def _tool_guard():
             if not active_tools:
@@ -2988,7 +3017,7 @@ LANGUAGE & WRITING QUALITY
             response.headers["X-Web-Sources-Json"] = urllib.parse.quote(json.dumps([{"title": t, "url": (web_source_urls[i] if i < len(web_source_urls) else "")} for i, t in enumerate(web_sources)]))
             response.headers["X-Cloud-Provider"] = cloud
             response.headers["X-Chat-Renamed"] = "true" if chat_renamed else "false"
-            response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(warnings))
+            response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(json.loads(saved_sources).get("warnings") or []))
             response.headers["X-Sources-Mode"] = sources_mode
             response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(memory_sources))
             response.headers["X-Answer-Language"] = _notice_code

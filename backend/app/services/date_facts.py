@@ -104,6 +104,37 @@ def _number(text: str, numbers: dict) -> Optional[int]:
 
 def periods(text: str) -> List[Tuple[int, str]]:
     """The periods written in the text, in order, without repeats: [(30, "days"), (2, "months")]."""
+    out = []
+    for _, n, unit in _periods_at(text):
+        if (n, unit) not in out:
+            out.append((n, unit))
+    return out
+
+
+def _notice_words() -> re.Pattern:
+    """The words that make a sentence about giving notice of a contract, in the ten languages (locale_rules.NOTICE_WORDS
+    for the languages in Latin letters, locale_data notice_period.words for Arabic, Persian, Chinese and Japanese)."""
+    from app.services import notice_periods
+    parts = list(locale_rules.NOTICE_WORDS.values()) + [lang.words.pattern for lang in notice_periods.LANGUAGES]
+    return re.compile("|".join(f"(?:{p})" for p in parts if p), re.IGNORECASE)
+
+
+NOTICE = _notice_words()
+
+
+def notice_periods_in(text: str) -> List[Tuple[int, str]]:
+    """The periods written in a line about giving notice ("Notice period: 2 months"), in order, without repeats."""
+    text = normalize_digits(text or "")
+    out = []
+    for pos, n, unit in _periods_at(text):
+        line = text[text.rfind("\n", 0, pos) + 1:(text.find("\n", pos) + 1 or len(text) + 1) - 1]
+        if NOTICE.search(line) and (n, unit) not in out:
+            out.append((n, unit))
+    return out
+
+
+def _periods_at(text: str) -> List[Tuple[int, int, str]]:
+    """(position, number, unit) of every period of the text, in order."""
     text = normalize_digits(text or "")
     found = []
     for rx, numbers in [(_LATIN, {})] + [(rx, numbers) for _, rx, numbers in _DATA]:
@@ -117,11 +148,7 @@ def periods(text: str) -> List[Tuple[int, str]]:
             unit = unit[:-2] if unit.endswith("_2") else unit
             if n and 0 < n <= 400 and (m.start(), n, unit) not in found:
                 found.append((m.start(), n, unit))
-    out = []
-    for _, n, unit in sorted(found):
-        if (n, unit) not in out:
-            out.append((n, unit))
-    return out
+    return sorted(found)
 
 
 def dates_in(text: str) -> List[date]:
@@ -219,7 +246,15 @@ def period_end(d: date, n: int, unit: str, cal: str = "gregorian") -> str:
                 f"day {n} is {say(d + timedelta(days=n - 1), cal)}.")
     if unit == "weeks":
         return f"- {say(d, cal)} + {n} weeks = {say(d + timedelta(weeks=n), cal)} (the same weekday)."
-    return (f"- {say(d, cal)} + {n} months = {say(_add_months(d, n, cal), cal)} (the same day of the month"
+    end = _add_months(d, n, cal)
+    if cal == "islamic" and _islamic(d) and _islamic(end):
+        # Gregorian months, so the Gregorian dates come first: "3 Rajab + 2 months = 5 Ramadan (the same day of the
+        # month)" read as a contradiction, and an Arabic answer (kit 2.8.1, Topol, ar Q5, a contract dated in Hijri)
+        # counted 60 days and gave 11 instead of 12 February 2027
+        (hy, hm, hd, _), (ey, em, ed, _) = _islamic(d), _islamic(end)
+        return (f"- {solar_hijri.say(d)} (= {hd} {ISLAMIC_MONTHS[hm - 1]} {hy} AH) + {n} months = {solar_hijri.say(end)} "
+                f"(= {ed} {ISLAMIC_MONTHS[em - 1]} {ey} AH): the same day of the Gregorian month, never {n} x 30 days.")
+    return (f"- {say(d, cal)} + {n} months = {say(end, cal)} (the same day of the month"
             + (", in the Solar Hijri calendar" if cal == "solar" else "") + ").")
 
 
@@ -255,10 +290,18 @@ def section(today: date, question: str, passages: str = "") -> str:
     # the periods of the question first; "1 day" and "1 week" need no counting
     found = [p for p in periods(question) + periods(passages) if p not in (((1, "days"), (1, "weeks")))]
     found = [p for i, p in enumerate(found) if p not in found[:i]]
+    # A question about giving notice: the notice period of the documents alone, named as such, and no month ends of the
+    # dates in the documents. Kit 2.8.1 (Topol, qwen3:14b): with "+ 24 months" (the lease term) first and four month
+    # ends, the Turkish answer said 12 October 2027 and the Arabic one 11 February 2027 for a notice of two months.
+    notice = [p for p in notice_periods_in(passages) if p in found] if NOTICE.search(normalize_digits(question)) else []
+    if notice:
+        found = [p for p in periods(question) if p not in notice] + notice
+        written = []
     anchors = (asked or [named or today])[:MAX_ANCHORS]
     lines = []
     if asked or found:
-        lines += [period_end(a, n, unit, cal) for a in anchors for n, unit in found[:MAX_PERIODS]]
+        lines += [("- notice period of the documents: " if (n, unit) in notice else "- ") + period_end(a, n, unit, cal)[2:]
+                  for a in anchors for n, unit in found[:MAX_PERIODS]]
         lines += [month_end(d, cal) for d in (asked + written)[:MAX_MONTH_ENDS]]
     if cal == "solar" and (asked or written):
         months = []
