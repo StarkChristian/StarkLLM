@@ -29,10 +29,10 @@ jobs:
         shell: bash {0}
         run: |
           cd backend
-          export PYTHONFAULTHANDLER=1 PYTHONUTF8=1
+          export PYTHONFAULTHANDLER=1 PYTHONUTF8=1 MallocPreScribble=1 MallocScribble=1
           PY=$(python -c "import sys; print(sys.executable)")
           crashes=0
-          for i in $(seq 1 35); do
+          for i in $(seq 1 12); do
             lldb --batch -o run -o continue -k "thread backtrace all" -k "process kill" -k quit -- "$PY" -m pytest -v -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1
             if grep -qE "stop reason = EXC_BAD_ACCESS|stop reason = signal SIGSEGV|EXC_BAD|Fatal Python" "$RUNNER_TEMP/run-$i.txt"; then
               crashes=$((crashes+1))
