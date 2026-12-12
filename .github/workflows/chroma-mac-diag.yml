@@ -1,0 +1,66 @@
+name: chroma mac segfault diag (temporary)
+
+# Temporary: runs the test that crashed on macOS 15 (12 Dec 2026, test_index_space churn) many times to catch the native
+# stack of the crash (macOS crash report). Deleted again before the branch is merged; never on main.
+
+on:
+  push:
+    branches: ['diag/chroma-mac-segv']
+
+permissions:
+  contents: read
+
+jobs:
+  churn:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15]
+        part: [1, 2]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Packages
+        run: python -m pip install --quiet -r backend/requirements.txt pytest
+      - name: The churn test, again and again
+        run: |
+          cd backend
+          export PYTHONFAULTHANDLER=1 PYTHONUTF8=1
+          crashes=0
+          for i in $(seq 1 40); do
+            python -m pytest -q -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1
+            code=$?
+            echo "round $i: exit $code ($(tail -1 "$RUNNER_TEMP/run-$i.txt"))"
+            if [ $code -ne 0 ]; then crashes=$((crashes+1)); tail -80 "$RUNNER_TEMP/run-$i.txt"; fi
+          done
+          echo "crashes: $crashes of 40"
+      - name: Crash reports
+        if: always()
+        run: |
+          ls -la ~/Library/Logs/DiagnosticReports/ || true
+          for f in ~/Library/Logs/DiagnosticReports/*ython*; do
+            [ -f "$f" ] || continue
+            echo "=== $f"
+            python3 - "$f" <<'EOF'
+          import json, sys
+          raw = open(sys.argv[1]).read()
+          head, _, body = raw.partition("\n")
+          try:
+              d = json.loads(body)
+          except Exception:
+              print(raw[:20000]); sys.exit()
+          print(json.dumps(d.get("exception"), indent=1), d.get("faultingThread"))
+          imgs = d.get("usedImages", [])
+          for n, t in enumerate(d.get("threads", [])):
+              if n != d.get("faultingThread") and not t.get("triggered"):
+                  continue
+              print("thread", n, t.get("name"), t.get("queue"))
+              for fr in t.get("frames", [])[:40]:
+                  img = imgs[fr["imageIndex"]].get("name") if fr.get("imageIndex", -1) < len(imgs) else "?"
+                  print("  ", img, fr.get("symbol"), fr.get("symbolLocation"), fr.get("imageOffset"))
+          EOF
+          done
