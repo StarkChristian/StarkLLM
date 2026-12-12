@@ -181,7 +181,7 @@ LARGER = {"it": ("bill.txt", "contract.txt"), "de": ("vertrag.txt", "rechnung.tx
 def test_the_amounts_of_a_comparison_come_in_order(lang):
     part = amount_facts.section(QUESTION[lang], CONTEXT[lang])
     assert "AMOUNT ORDER (worked out by StarkLLM" in part, part
-    line = next(ln for ln in part.splitlines() if ln.startswith("- "))
+    line = next(ln for ln in part.splitlines() if " > " in ln)
     big, small = LARGER[lang]
     assert " > " in line and line.index(f"[{big}]") < line.index(f"[{small}]"), line
 

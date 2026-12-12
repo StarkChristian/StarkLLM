@@ -17,7 +17,7 @@ _LATIN = (
     r"\bwho are the\b|\bname the\b|\blist (the|all)\b|wer sind die|nenne (die|alle)|"
     r"\brole (of|do|does|did)\b|welche rolle|\bthemes?\b|\bthema\b|worum geht|what is .{0,60} about\b|"
     r"in (two|three|four|five|\d+) sentences|in (zwei|drei|vier|fünf|\d+) sätzen|"
-    r"résum|resum|riassun|sintesi|özet|"
+    r"résum|resum|riassun|riassum|sintesi|özet|"
     # French, Spanish, Italian, Turkish
     r"de quoi (parle|traite)|vue d.ensemble|aperçu|personnages? principa\w*|tout le (livre|document|roman|texte)|"
     r"comment (se termine|finit)|en (deux|trois|quatre|cinq|\d+) phrases|"

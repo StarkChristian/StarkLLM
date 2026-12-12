@@ -33,7 +33,8 @@ _OPENERS = ("```tool_call", "<tool_call>")
 # "`tool_call {name: search_local_kb, arguments: {query: brief summary}}`", shown to the user as text): "tool_call"
 # without the fence, in single backticks, a ```json block or a bare object with "name" and "arguments". Only an answer
 # that is nothing else is read as a call (as_call).
-_LOOSE_OPENERS = ("tool_call", "`tool_call", "```json", '{"name"', "{name", '{ "name"')
+# (a ```json block is not held back: a code answer starting with ```js must stream as it comes)
+_LOOSE_OPENERS = ("tool_call", "`tool_call", '{"name"', "{name", '{ "name"')
 _LOOSE = re.compile(r"^[`\s]*(?:json\s*)?(?:tool_call\b[\s:]*)?(\{[\s\S]*\})[`\s]*$", re.I)
 _LOOSE_NAME = re.compile(r"""^\{\s*["']?name["']?\s*:\s*["']?([\w.\-]+)["']?\s*,\s*["']?arguments["']?\s*:\s*(\{[\s\S]*\})\s*\}$""")
 _LOOSE_PAIR = re.compile(r"""["']?(\w+)["']?\s*:\s*("[^"]*"|'[^']*'|[^,{}]+)""")
