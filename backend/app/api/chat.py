@@ -21,7 +21,7 @@ from app.services.payments_overview import (
 from app.services.document_checks import fact_block, findings, note, ibans, sender_key
 from app.services.locale_rules import ARITHMETIC, LANGUAGE_NAMES, bounded, compiled, language_name, normalize_digits
 from app.services.language_detect import language_of, _LANGUAGE_HINTS  # noqa: F401 (used by other modules)
-from app.services.answer_sanitizer import AnswerSanitizer, OTHER_SCRIPT, instructions_only, sanitize_answer
+from app.services.answer_sanitizer import AnswerSanitizer, instructions_only, sanitize_answer
 from app.services import answer_guard, scam_contacts
 from app.services import answer_runs
 from app.services import refused_calls
@@ -47,7 +47,8 @@ from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.services import side_question, chat_compaction, chat_pins
-from app.services.chat_pipeline import intent, prompt as chat_prompt
+from app.services.chat_pipeline import intent, prompt as chat_prompt, reminders as chat_reminders
+from app.services.chat_pipeline.reminders import NATIVE_REMINDERS  # noqa: F401 (tests import it from here)
 from app.services.chat_pipeline.prompt import DEADLINE_RULES  # noqa: F401 (tests import it from here)
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
@@ -432,21 +433,6 @@ def local_today(sent: Optional[str] = None) -> date:
 
 
 _LANGUAGE_CODES = {name: code for code, name in reversed(list(LANGUAGE_NAMES.items()))}
-
-
-# The last line a model reads before it answers, in the language of the question: with English instructions, a
-# Japanese question was answered in English (2.7.0 rc1, ja-01). Arabic in escapes (docs/RULES.md, R2).
-NATIVE_REMINDERS = {
-    # §53 (ja-02): a Japanese question of mostly kanji was answered in Chinese once; the reminder names Chinese too
-    "Japanese": "日本語で回答してください。中国語や英語では回答しないでください。",
-    "Chinese": "请用中文回答，不要用英文回答。",
-    "Korean": "한국어로 답변해 주세요. 영어로 답변하지 마세요.",
-    "Arabic": "\u0623\u062c\u0628 \u0628\u0627\u0644\u0644\u063a\u0629 \u0627\u0644\u0639\u0631\u0628\u064a\u0629.",
-    "Ukrainian": "Дайте відповідь українською.",
-    "Hindi": "कृपया हिंदी में उत्तर दें।",
-    "Persian": ("\u0644\u0637\u0641\u0627\u064b \u0628\u0647 \u0641\u0627\u0631\u0633\u06cc "
-                "\u067e\u0627\u0633\u062e \u062f\u0647\u06cc\u062f."),
-}
 
 
 def _measured(chunks, speed: dict):
@@ -2287,64 +2273,15 @@ async def chat(
         for msg, _text in zip(history, refused_calls.history_content(history)):
             messages.append({"role": msg.role, "content": replaced_notice.strip(_text) if msg.role == "assistant"
                              else untrusted.tool_result(_text) if is_tool_result(_text) else history_text(_text)})
-        reminder = []
-        # the language the answer is checked in; several wished ones of another script: no Latin thinking in front of it
-        _shown_lang = (_lang if not _wished else _wished[0] if len(_wished) == 1 or set(_wished) <= OTHER_SCRIPT else None)
-        if _wished:
-            reminder.append(f"Write what the user asks for in {_named}. Write only the answer itself.")
-            if len(_wished) == 1 and NATIVE_REMINDERS.get(_wished[0]):
-                reminder.append(NATIVE_REMINDERS[_wished[0]])
-        elif _lang:
-            reminder.append(f"Write your answer in {_lang}.")
-            _native = {"German": "Antworten Sie auf Deutsch.", "Spanish": "Responda en español.", "French": "Répondez en français.",
-                       "Italian": "Rispondere in italiano.", "Turkish": "Türkçe yanıt verin.", "Portuguese": "Responda em português.",
-                       "Dutch": "Antwoord in het Nederlands.", "Polish": "Proszę odpowiedzieć po polsku.",
-                       "Russian": "Ответьте по-русски.", **NATIVE_REMINDERS}.get(_lang)
-            if _native:
-                reminder.append(_native)
-        _reminders = " ".join(reminder := reminder + _summary_reminder)
-        if search_status.get("embedding_failed") or search_status.get("search_failed"):
-            # a busy PC is no reason for "not in your documents"
-            reminder.append("The search in the documents did not work fully this time (the PC was busy). If the passages do "
-                            "not answer the question, do not say that the documents do not contain it: say that the search "
-                            "did not work fully this time and that the user can ask again in a moment.")
-        for file, (by, _) in sorted(replaced_named.items()):
-            # the app itself tells the user what the old letter asked for (replaced_notice): no model states void facts
-            reminder.append(f"{file} was replaced by {by} and is no longer valid; the user is told so above your answer. Answer "
-                            f"the question for {by} instead, with its own amount, date, number and deadline as they stand in "
-                            f"it. State nothing about the content of {file}.")
-        if web_empty:
-            # the last thing a small model reads before it answers (round 5: it named only the documents)
-            reminder.append(("The web search did not work this time (the search services did not answer). If the documents "
-                             "do not answer the question, say both things: that it is not in the documents and that the web "
-                             "search did not work this time. Do not quote any instruction and do not invent an answer.")
-                            if web_failed[0] else
-                            ("A web search was made for this question and found nothing about it. If the documents do not "
-                             "answer it either, say both things: that it is not in the documents and that the web search "
-                             "found nothing about it either. Do not quote any instruction and do not invent an answer."))
-        if reminder:
-            messages.append({"role": "system", "content": " ".join(reminder)})
-            k = len(messages) - 2
-            if k > 0 and messages[k]["role"] == "user":
-                messages[k] = {"role": "user", "content": f"{messages[k]['content']}\n\n({' '.join(reminder)})"}
+        # the language the answer is checked in, and the last lines the model reads (services/chat_pipeline/reminders.py)
+        _shown_lang = chat_reminders.shown_language(_lang, _wished)
+        reminder, _reminders = chat_reminders.reminders(
+            lang=_lang, wished=_wished, named=_named, summary_reminder=_summary_reminder, search_status=search_status,
+            replaced_named=replaced_named, web_empty=web_empty, web_failed=web_failed[0])
+        chat_reminders.add_reminder(messages, reminder)
 
         # ---- Generate response
-        options = {}
-        # Start with global user settings as defaults
-        if current_user.temperature is not None:
-            options["temperature"] = current_user.temperature
-        if current_user.top_p is not None:
-            options["top_p"] = current_user.top_p
-        if current_user.max_tokens is not None:
-            options["num_predict"] = current_user.max_tokens
-
-        # Override with request-specific settings if provided
-        if req.temperature is not None:
-            options["temperature"] = req.temperature
-        if req.top_p is not None:
-            options["top_p"] = req.top_p
-        if req.max_tokens is not None:
-            options["num_predict"] = req.max_tokens
+        options = chat_reminders.model_options(current_user, req)
 
         # the tool results of the whole history, before old ones are shortened below: the echo guard checks against them
         _known_results = answer_guard.known_tool_results(messages)
