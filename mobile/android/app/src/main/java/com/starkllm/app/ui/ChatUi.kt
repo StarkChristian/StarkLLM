@@ -556,11 +556,11 @@ internal fun WorkspacesScreen(state: UiState, vm: AppViewModel, openDrawer: () -
 internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats) {
     var toDelete by remember { mutableStateOf<ChatSummary?>(null) }
     StarkScaffold(
-        topBar = { Bar(screen.workspace.name, subtitle = state.link?.pcName, onBack = { vm.back() }) },
+        topBar = { Bar(screen.workspace.name, subtitle = state.link?.pcName, onBack = chatListBack(vm)) },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { vm.newChat(screen.workspace) },
-                icon = { Icon(Icons.Filled.Add, null) },
+                icon = { Icon(Icons.Filled.Add, stringResource(R.string.new_chat)) },    // TalkBack: the button hides its text
                 text = { Text(stringResource(R.string.new_chat), style = MaterialTheme.typography.labelLarge) },
                 shape = RoundedCornerShape(16.dp),
             )
@@ -574,7 +574,7 @@ internal fun ChatsScreen(state: UiState, vm: AppViewModel, screen: Screen.Chats)
             if (list != null && list.isEmpty()) EmptyHint(stringResource(R.string.no_chats))
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 items(list.orEmpty(), key = { it.id }) { chat ->
-                    ListCard(StarkIcons.Chat, chat.title.ifBlank { stringResource(R.string.new_chat) }, onClick = { vm.openChat(screen.workspace, chat) }) {
+                    ListCard(StarkIcons.Chat, chat.title.ifBlank { stringResource(R.string.new_chat) }, onClick = { vm.openChat(screen.workspace, chat) }, modifier = chatRowModifier(chat.id)) {
                         if (state.canSend) {
                             IconButton(onClick = { toDelete = chat }) {
                                 Icon(Icons.Filled.Delete, stringResource(R.string.delete_chat), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -618,7 +618,7 @@ internal fun ChatScreen(state: UiState, vm: AppViewModel, screen: Screen.Chat, a
         if (state.lines.isNotEmpty()) listState.scrollToItem(state.lines.size - 1, Int.MAX_VALUE / 2)
     }
     StarkScaffold(topBar = {
-        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = { vm.back() })
+        Bar(screen.title.ifBlank { stringResource(R.string.new_chat) }, subtitle = screen.workspace.name, onBack = backUnlessBesideList { vm.back() })
     }) { pad ->
         // the bar insets are in pad already: without consumeWindowInsets the keyboard height counted twice
         // half folded (flex mode): the answers above the fold, the question field below it

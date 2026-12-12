@@ -143,10 +143,14 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                     if (state.link != null) Drawer(state, vm) { scope.launch { drawer.close() } }
                 },
             ) {
+                // a tablet shows a workspace's chats and the open chat side by side (ListDetail.kt)
+                val twoPanes = isListDetail()
                 AnimatedContent(
                     targetState = state.screen,
                     contentKey = { s ->
-                        when (s) {
+                        // beside each other, opening or changing a chat does not change the screen: the list stays
+                        val panes = if (twoPanes) chatListOf(s) else null
+                        if (panes != null) "panes-${panes.workspace.id}" else when (s) {
                             is Screen.Chat -> "chat-${s.nonce}"
                             is Screen.Chats -> "chats-${s.workspace.id}"
                             else -> s.toString()
@@ -155,7 +159,11 @@ fun StarkApp(vm: AppViewModel, activity: FragmentActivity, shared: Shared?, onSh
                     transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(140)) },
                     label = "screens",
                 ) { screen ->
-                  CappedWidth {
+                  val panes = if (twoPanes) chatListOf(screen) else null
+                  if (panes != null) {
+                    val chat = (screen as? Screen.Chat)?.let { s -> (state.screen as? Screen.Chat)?.takeIf { it.nonce == s.nonce } ?: s }
+                    ChatListDetail(state, vm, panes, chat, activity)
+                  } else CappedWidth {
                     when (screen) {
                         Screen.Pair -> PairScreen(state, vm)
                         Screen.Home -> HomeScreen(state, vm, activity, openDrawer, focusAsk)

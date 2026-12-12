@@ -43,13 +43,19 @@ object AppLanguage {
         }
     }
 
-    /** The context in the chosen language, below Android 13 (from 13 on Android does it) */
-    fun wrap(base: Context): Context {
-        if (Build.VERSION.SDK_INT >= 33) return base
-        val tag = canonical(AppPrefs(base).language).takeIf { it.isNotEmpty() } ?: return base
-        val config = Configuration(base.resources.configuration)
-        config.setLocales(LocaleList(Locale.forLanguageTag(tag)))
-        return base.createConfigurationContext(config)
+    /**
+     * The activity's context: in the chosen language below Android 13 (from 13 on Android does that itself), and on a
+     * tablet with the device's own smallest width, so that its texts say "device" in a narrow split-screen window too.
+     * Only these two are set: a copy of the whole configuration would keep the window's size of this moment for good.
+     */
+    fun wrap(base: Context, deviceWidthDp: Int = deviceSmallestWidthDp(base)): Context {
+        val tag = if (Build.VERSION.SDK_INT >= 33) "" else canonical(AppPrefs(base).language)
+        val tablet = deviceWidthDp >= TABLET_DP
+        if (tag.isEmpty() && !tablet) return base
+        val change = Configuration().apply { fontScale = 0f }     // 0: not set, the system's text size stays
+        if (tag.isNotEmpty()) change.setLocales(LocaleList(Locale.forLanguageTag(tag)))
+        if (tablet) change.smallestScreenWidthDp = deviceWidthDp
+        return base.createConfigurationContext(change)
     }
 
     /**
