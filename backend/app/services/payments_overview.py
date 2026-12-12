@@ -42,7 +42,7 @@ from contextvars import ContextVar
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional
 
-from app.services import bill_identity
+from app.services import bill_identity, letter_names
 from app.services import untrusted
 from app.services.locale_rules import (
     CURRENCY as _CURRENCY, FRAUD_WORDS as _FRAUD_WORDS, JALALI_MONTH_NAMES, JALALI_MONTH_PATTERN, PAYMENTS as _PAYMENTS, gregorian_to_jalali,
@@ -161,52 +161,8 @@ FRAUD_WORDS = {
 }
 
 
-# Words of a question that never name a letter: question words, pronouns, verbs and time words of the six languages.
-# What remains ("Stadtwerke", "insurance", "Finanzamt") names a letter when its sender or file name has it.
-_STOP = set("""
-what which when where have need must should will still much many pay paying payment payments paid bill bills due
-until year years month months week weeks today tomorrow end next upcoming open outstanding owe deadline deadlines
-appointment appointments letter letters there their this that these those does from with about
-muss musst müssen habe haben ich bezahlen zahlen nachzahlen einzahlen zahlung zahlungen frist fristen termin termine
-jahresende ende jahres monat monats woche wochen heute morgen noch bald welche welcher alles insgesamt bitte brief briefe
-qué tengo debo tiene pagar pago pagos antes hasta final año años mes semana hoy mañana cuánto cuándo todo todos plazo
-plazos vencimiento fecha fechas carta cartas factura facturas
-dois doit devrais payer paiement paiements avant jusqu fin année années mois semaine aujourd demain combien quand tout
-tous lettre lettres facture factures échéance échéances date dates limite
-cosa devo deve pagare pagamento pagamenti entro fine anno anni mese settimana oggi domani quanto quando tutto tutti
-scadenza scadenze lettera lettere bolletta bollette
-sonuna kadar ödemem ödemeliyim gerekiyor ödeme ödemeler ödenecek yıl yılın ayın hafta bugün yarın kadar ne zaman tüm
-hepsi mektup mektuplar fatura faturalar son tarih
-must have need does what when nous devons avons quelle quel quels quelles payer régler dobbiamo abbiamo tenemos
-debemos müssen wir haben neyi zamana ayında aralık ayı gereken
-january february march april june july august september october november december
-januar februar märz april juni juli august oktober dezember
-enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre
-janvier février mars avril juin juillet août septembre octobre novembre décembre
-gennaio febbraio aprile maggio giugno luglio agosto settembre ottobre dicembre
-ocak şubat mart nisan mayıs haziran temmuz ağustos eylül ekim kasım aralık
-""".split())
-
-
-def _words(text: str) -> List[str]:
-    return [w for w in re.findall(r"[^\W\d_]+", (text or "").lower()) if len(w) >= 4]
-
-
-def named_letters(message: str, letters: Iterable[Dict]) -> List[str]:
-    """The file names of the letters the question names by a word of their sender or file name ("Stadtwerke",
-    "Finanzamt", "car insurance"). Question words, verbs and time words of the six languages never count, so
-    "¿Qué tengo que pagar antes de fin de año?" names none."""
-    asked = [w for w in _words(message) if w not in _STOP]
-    if not asked:
-        return []
-    out = []
-    for letter in letters:
-        head = _words(re.sub(r"\.[a-z0-9]{2,5}$", "", letter.get("filename") or "", flags=re.I) + " "
-                      + (letter.get("sender") or ""))
-        if any(any(h == w or (len(w) >= 6 and h.startswith(w[:6])) or (len(h) >= 6 and w.startswith(h[:6]))
-                   for h in head) for w in asked):
-            out.append(letter["filename"])
-    return out
+# the letters a question names by their sender or file name (letter_names.py, ten languages)
+named_letters = letter_names.named_letters
 
 
 def replaced_rows(items: List[Dict]) -> List[Dict]:
