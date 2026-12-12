@@ -207,6 +207,7 @@ final class RelayHarness: @unchecked Sendable {
         let fingerprint: String
         let code: String
         let controlPort: Int
+        let stunPort: Int
     }
 
     let info: Info
@@ -219,14 +220,15 @@ final class RelayHarness: @unchecked Sendable {
         return candidates.first { FileManager.default.isExecutableFile(atPath: $0) }
     }()
 
-    static func start() throws -> RelayHarness { try RelayHarness() }
+    /// `direct`: the PC offers the direct UDP way (a STUN stand-in on this machine, `info.stunPort`)
+    static func start(direct: Bool = false) throws -> RelayHarness { try RelayHarness(direct: direct) }
 
-    private init() throws {
+    private init(direct: Bool) throws {
         let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("relay-harness.js")
         process = Process()
         process.executableURL = URL(fileURLWithPath: try #require(Self.node))
-        process.arguments = [script.path]
+        process.arguments = [script.path] + (direct ? ["--direct"] : [])
         input = Pipe()
         let output = Pipe()
         process.standardInput = input

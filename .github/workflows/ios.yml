@@ -13,6 +13,10 @@ on:
       - "frontend/src/utils/answerBidi.js"
       - "frontend/src/utils/bidi.js"
       - "frontend/tests/fixtures/answerDirection*"
+      # the direct UDP way: the bytes shared with the PC and Android, and the PC's side for the tests against it
+      - "desktop/test/fixtures/udp-wire.json"
+      - "desktop/udp-direct.js"
+      - "desktop/phone-direct.js"
       - ".github/workflows/ios.yml"
   push:
     branches: [main]

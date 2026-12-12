@@ -273,6 +273,7 @@ final class PCModel {
     func setActive(_ now: Bool) {
         guard now != active else { return }
         active = now
+        networkWatch?.appActive(now)
         guard now else { return }
         queue?.recoverInterrupted(except: queueSending)
         readWaiting()

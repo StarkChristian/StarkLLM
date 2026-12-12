@@ -111,7 +111,7 @@ public enum LinkError: Error, Sendable {
 }
 
 /// The end of the pipeline: hands the response head to `head` and its body to the stream.
-final class ResponseHandler: ChannelInboundHandler, @unchecked Sendable {
+final class ResponseHandler: ChannelInboundHandler, RemovableChannelHandler, @unchecked Sendable {
     typealias InboundIn = HTTPClientResponsePart
 
     private let head: EventLoopPromise<HTTPResponseHead>
@@ -119,6 +119,10 @@ final class ResponseHandler: ChannelInboundHandler, @unchecked Sendable {
     private let reads: Bool
     private let readTimeout: TimeAmount
     private let outcome: PinOutcome
+    /// the direct UDP way: after the whole answer the connection is handed back for the next request, unless the PC
+    /// said it closes it
+    private let onIdle: (@Sendable (Channel) -> Void)?
+    private var closes = false
     private var gotHead = false
     private var ended = false
     private var last = NIODeadline.now()
@@ -127,7 +131,8 @@ final class ResponseHandler: ChannelInboundHandler, @unchecked Sendable {
     /// `readTimeout`: the longest silence of the PC while it answers a read (between any two pieces, not the whole
     /// answer) and during the TLS handshake. Where the model works, the first word may take five minutes.
     init(head: EventLoopPromise<HTTPResponseHead>, continuation: AsyncThrowingStream<Data, Error>.Continuation,
-         reads: Bool, readTimeout: TimeAmount, outcome: PinOutcome) {
+         reads: Bool, readTimeout: TimeAmount, outcome: PinOutcome, onIdle: (@Sendable (Channel) -> Void)? = nil) {
+        self.onIdle = onIdle
         self.head = head
         self.continuation = continuation
         self.reads = reads
@@ -164,13 +169,23 @@ final class ResponseHandler: ChannelInboundHandler, @unchecked Sendable {
         switch unwrapInboundIn(data) {
         case .head(let h):
             gotHead = true
+            closes = h.headers[canonicalForm: "connection"].contains { $0.lowercased() == "close" } || h.version != .http1_1
             head.succeed(h)
         case .body(var buffer):
             if let bytes = buffer.readBytes(length: buffer.readableBytes) { continuation.yield(Data(bytes)) }
         case .end:
             ended = true
-            continuation.finish()
-            context.close(promise: nil)
+            if let onIdle, !closes {
+                // handed back before the body ends, so the next request finds the connection
+                timer?.cancel()
+                let channel = context.channel
+                context.pipeline.syncOperations.removeHandler(context: context, promise: nil)
+                onIdle(channel)
+                continuation.finish()
+            } else {
+                continuation.finish()
+                context.close(promise: nil)
+            }
         }
     }
 
