@@ -25,215 +25,8 @@ from decimal import Decimal, InvalidOperation
 from typing import Callable, Dict, Iterable, List, Optional, Tuple
 
 from app.services import bill_identity, locale_rules
-
-LANGS = ("en", "de", "es", "fr", "it", "tr")
-CATEGORIES = ("tax", "insurance", "housing", "work", "health", "other")
-
-CATEGORY_NAMES = {
-    "en": {"tax": "Tax", "insurance": "Insurance", "housing": "Housing", "work": "Work", "health": "Health", "other": "Other"},
-    "de": {"tax": "Steuer", "insurance": "Versicherung", "housing": "Wohnen", "work": "Arbeit", "health": "Gesundheit", "other": "Sonstiges"},
-    "es": {"tax": "Impuestos", "insurance": "Seguros", "housing": "Vivienda", "work": "Trabajo", "health": "Salud", "other": "Otros"},
-    "fr": {"tax": "Impôts", "insurance": "Assurances", "housing": "Logement", "work": "Travail", "health": "Santé", "other": "Autres"},
-    "it": {"tax": "Tasse", "insurance": "Assicurazioni", "housing": "Casa", "work": "Lavoro", "health": "Salute", "other": "Altro"},
-    "tr": {"tax": "Vergi", "insurance": "Sigorta", "housing": "Konut", "work": "Çalışma", "health": "Sağlık", "other": "Diğer"},
-}
-
-# The kinds of facts_service.doc_type (locale_rules.TYPES), plus "receipt" found here.
-KIND_NAMES = {
-    "en": {"debt_collection": "Debt collection", "reminder": "Reminder", "fine": "Fine", "tax_notice": "Tax notice",
-           "payslip": "Payslip", "rent_increase": "Rent increase", "termination": "Cancellation", "statement": "Statement", "invoice": "Invoice",
-           "job_offer": "Job offer", "contract": "Contract", "invitation": "Invitation", "medical": "Medical letter",
-           "price_change": "Change of terms", "payment_notice": "Direct debit notice", "notice": "Official notice",
-           "insurance": "Insurance", "prize": "Prize notice", "message": "Text message", "receipt": "Receipt",
-           None: "Document"},
-    "de": {"debt_collection": "Inkasso", "reminder": "Mahnung", "fine": "Bußgeld", "tax_notice": "Steuerbescheid",
-           "payslip": "Gehaltsabrechnung", "rent_increase": "Mieterhöhung", "termination": "Kündigung", "statement": "Abrechnung", "invoice": "Rechnung",
-           "job_offer": "Stellenangebot", "contract": "Vertrag", "invitation": "Einladung", "medical": "Arztbrief",
-           "price_change": "Änderung der Bedingungen", "payment_notice": "Lastschriftankündigung", "notice": "Bescheid",
-           "insurance": "Versicherung", "prize": "Gewinnbenachrichtigung", "message": "Kurznachricht", "receipt": "Quittung",
-           None: "Dokument"},
-    "es": {"debt_collection": "Reclamación de deuda", "reminder": "Recordatorio", "fine": "Multa",
-           "tax_notice": "Aviso de impuestos", "payslip": "Recibo de nómina", "rent_increase": "Aumento del alquiler",
-           "termination": "Cancelación",
-           "statement": "Estado de cuenta", "invoice": "Factura", "job_offer": "Oferta de empleo", "contract": "Contrato",
-           "invitation": "Invitación", "medical": "Carta médica", "price_change": "Cambio de condiciones",
-           "payment_notice": "Aviso de cargo automático", "notice": "Notificación oficial", "insurance": "Seguro",
-           "prize": "Aviso de premio", "message": "Mensaje de texto", "receipt": "Recibo", None: "Documento"},
-    "fr": {"debt_collection": "Recouvrement de créance", "reminder": "Rappel", "fine": "Amende",
-           "tax_notice": "Avis d'impôt", "payslip": "Fiche de paie", "rent_increase": "Augmentation de loyer",
-           "termination": "Résiliation", "statement": "Relevé",
-           "invoice": "Facture", "job_offer": "Offre d'emploi", "contract": "Contrat", "invitation": "Invitation",
-           "medical": "Courrier médical", "price_change": "Modification des conditions",
-           "payment_notice": "Avis de prélèvement", "notice": "Avis officiel", "insurance": "Assurance",
-           "prize": "Avis de gain", "message": "SMS", "receipt": "Reçu", None: "Document"},
-    "it": {"debt_collection": "Recupero crediti", "reminder": "Sollecito", "fine": "Sanzione",
-           "tax_notice": "Avviso fiscale", "payslip": "Busta paga", "rent_increase": "Aumento del canone",
-           "termination": "Disdetta", "statement": "Estratto conto",
-           "invoice": "Fattura", "job_offer": "Offerta di lavoro", "contract": "Contratto", "invitation": "Invito",
-           "medical": "Lettera medica", "price_change": "Modifica delle condizioni",
-           "payment_notice": "Avviso di addebito diretto", "notice": "Comunicazione ufficiale", "insurance": "Assicurazione",
-           "prize": "Avviso di vincita", "message": "SMS", "receipt": "Ricevuta", None: "Documento"},
-    "tr": {"debt_collection": "Alacak takibi", "reminder": "Ödeme hatırlatması", "fine": "Para cezası",
-           "tax_notice": "Vergi bildirimi", "payslip": "Maaş bordrosu", "rent_increase": "Kira artışı",
-           "termination": "İptal bildirimi",
-           "statement": "Hesap ekstresi", "invoice": "Fatura", "job_offer": "İş teklifi", "contract": "Sözleşme",
-           "invitation": "Davet", "medical": "Tıbbi mektup", "price_change": "Koşul değişikliği",
-           "payment_notice": "Otomatik ödeme bildirimi", "notice": "Resmi bildirim", "insurance": "Sigorta",
-           "prize": "Ödül bildirimi", "message": "Kısa mesaj", "receipt": "Makbuz", None: "Belge"},
-}
-
-TEXTS = {
-    "en": {"columns": ["Date", "Sender", "Kind", "Category", "Amount", "Currency", "Due date", "Status", "File name",
-                       "Page", "Original file"],
-           "refund": "refund", "refunds": "Refunds (money received)", "income": "Pay (money received)",
-           "same_bill": "same bill as {file}, counted once", "possibly_same": "possibly the same bill as {file}",
-           "bill_note": "Letters about the same bill (a bill and its reminder) are added up once. Letters that are only possibly the same are all added up: please check them.",
-           "status": {"paid": "paid", "done": "done", "open": "open", "": "not marked"},
-           "package": "Tax_documents_{year}", "overview": "Overview_{year}", "summary_file": "Summary_{year}",
-           "sheet": "Documents", "totals_sheet": "Totals",
-           "title": "Documents for the tax advisor {year}", "ai": "AI-assisted",
-           "ai_note": "Made by StarkLLM on this computer. Kinds, amounts and dates were read by fixed rules from the documents; "
-                      "categories come from a rule set{model}, and the user checked the list before the export. "
-                      "Please check every value against the original document.",
-           "model_note": ", with suggestions of a local AI model for some documents",
-           "totals": "Totals per category", "category": "Category", "count": "Documents", "total": "Total",
-           "no_amount": "{count} without an amount", "left_out": "Left out",
-           "left_scam": "{count} with signs of a scam", "left_duplicate": "{count} duplicates",
-           "left_user": "{count} left out by the user", "left_missing": "{count} files could not be read",
-           "left_replaced": "{count} replaced by a newer letter", "left_not_financial": "{count} not about money",
-           "left_next_year": "{count} due next year (in the {next} package)", "left_items": "Documents left out",
-           "reasons": {"scam": "signs of a scam", "duplicate": "the same letter as another document",
-                       "replaced": "replaced by a newer letter", "not_financial": "not about money",
-                       "user": "left out by the user", "missing": "the file could not be read",
-                       "next_year": "due on {due}: belongs to the {next} package (paid next year)"},
-           "made": "Created on {date}. {count} documents.",
-           "mixed": "Amounts in different currencies are added up separately."},
-    "de": {"columns": ["Datum", "Absender", "Art", "Kategorie", "Betrag", "Währung", "Fällig am", "Status", "Dateiname",
-                       "Seite", "Originaldatei"],
-           "refund": "Erstattung", "refunds": "Erstattungen (Geldeingang)", "income": "Gehalt (Geldeingang)",
-           "same_bill": "dieselbe Rechnung wie {file}, einmal gezählt", "possibly_same": "möglicherweise dieselbe Rechnung wie {file}",
-           "bill_note": "Schreiben über dieselbe Rechnung (Rechnung und Mahnung) sind einmal addiert. Schreiben, die nur möglicherweise dieselbe Rechnung betreffen, sind alle addiert: bitte prüfen.",
-           "status": {"paid": "bezahlt", "done": "erledigt", "open": "offen", "": "nicht markiert"},
-           "package": "Steuerunterlagen_{year}", "overview": "Uebersicht_{year}", "summary_file": "Zusammenfassung_{year}",
-           "sheet": "Dokumente", "totals_sheet": "Summen",
-           "title": "Unterlagen für die Steuerberatung {year}", "ai": "KI-gestützt",
-           "ai_note": "Von StarkLLM auf diesem Computer erstellt. Art, Beträge und Daten wurden mit festen Regeln aus den "
-                      "Dokumenten gelesen; die Kategorien stammen aus einem Regelwerk{model}, und die Liste wurde vor dem "
-                      "Export geprüft. Bitte prüfen Sie jeden Wert am Originaldokument.",
-           "model_note": ", für einige Dokumente mit Vorschlägen eines lokalen KI-Modells",
-           "totals": "Summen je Kategorie", "category": "Kategorie", "count": "Dokumente", "total": "Summe",
-           "no_amount": "{count} ohne Betrag", "left_out": "Nicht enthalten",
-           "left_scam": "{count} mit Anzeichen für Betrug", "left_duplicate": "{count} Duplikate",
-           "left_user": "{count} von Ihnen ausgeschlossen", "left_missing": "{count} Dateien konnten nicht gelesen werden",
-           "left_replaced": "{count} durch ein neueres Schreiben ersetzt", "left_not_financial": "{count} ohne Bezug zu Geld",
-           "left_next_year": "{count} im nächsten Jahr fällig (im Paket {next})", "left_items": "Nicht enthaltene Dokumente",
-           "reasons": {"scam": "Anzeichen für Betrug", "duplicate": "dasselbe Schreiben wie ein anderes Dokument",
-                       "replaced": "durch ein neueres Schreiben ersetzt", "not_financial": "kein Schreiben über Geld",
-                       "user": "von Ihnen ausgeschlossen", "missing": "die Datei konnte nicht gelesen werden",
-                       "next_year": "fällig am {due}: gehört in das Paket {next} (Zahlung im nächsten Jahr)"},
-           "made": "Erstellt am {date}. {count} Dokumente.",
-           "mixed": "Beträge in verschiedenen Währungen werden getrennt addiert."},
-    "es": {"columns": ["Fecha", "Remitente", "Tipo", "Categoría", "Importe", "Moneda", "Vencimiento", "Estado",
-                       "Nombre del archivo", "Página", "Archivo original"],
-           "refund": "reembolso", "refunds": "Reembolsos (dinero recibido)", "income": "Nómina (dinero recibido)",
-           "same_bill": "la misma factura que {file}, sumada una vez", "possibly_same": "posiblemente la misma factura que {file}",
-           "bill_note": "Las cartas sobre la misma factura (la factura y su recordatorio) se suman una sola vez. Las que solo posiblemente son la misma se suman todas: compruébelas.",
-           "status": {"paid": "pagado", "done": "hecho", "open": "pendiente", "": "sin marcar"},
-           "package": "Documentos_fiscales_{year}", "overview": "Resumen_{year}", "summary_file": "Sintesis_{year}",
-           "sheet": "Documentos", "totals_sheet": "Totales",
-           "title": "Documentos para el asesor fiscal {year}", "ai": "Asistido por IA",
-           "ai_note": "Creado por StarkLLM en este ordenador. Los tipos, importes y fechas se leyeron de los documentos con "
-                      "reglas fijas; las categorías proceden de un conjunto de reglas{model}, y la lista se revisó antes de "
-                      "la exportación. Compruebe cada valor en el documento original.",
-           "model_note": ", con sugerencias de un modelo de IA local para algunos documentos",
-           "totals": "Totales por categoría", "category": "Categoría", "count": "Documentos", "total": "Total",
-           "no_amount": "{count} sin importe", "left_out": "No incluidos",
-           "left_scam": "{count} con indicios de fraude", "left_duplicate": "{count} duplicados",
-           "left_user": "{count} excluidos por usted", "left_missing": "{count} archivos no se pudieron leer",
-           "left_replaced": "{count} sustituidos por una carta más reciente", "left_not_financial": "{count} sin relación con dinero",
-           "left_next_year": "{count} vencen el año próximo (en el paquete {next})", "left_items": "Documentos no incluidos",
-           "reasons": {"scam": "indicios de fraude", "duplicate": "la misma carta que otro documento",
-                       "replaced": "sustituido por una carta más reciente", "not_financial": "no trata de dinero",
-                       "user": "excluido por usted", "missing": "no se pudo leer el archivo",
-                       "next_year": "vence el {due}: pertenece al paquete {next} (pago el año próximo)"},
-           "made": "Creado el {date}. {count} documentos.",
-           "mixed": "Los importes en distintas monedas se suman por separado."},
-    "fr": {"columns": ["Date", "Expéditeur", "Type", "Catégorie", "Montant", "Devise", "Échéance", "Statut",
-                       "Nom du fichier", "Page", "Fichier d'origine"],
-           "refund": "remboursement", "refunds": "Remboursements (argent reçu)", "income": "Salaire (argent reçu)",
-           "same_bill": "même facture que {file}, comptée une fois", "possibly_same": "peut-être la même facture que {file}",
-           "bill_note": "Les courriers concernant la même facture (la facture et son rappel) sont comptés une seule fois. Ceux qui concernent peut-être la même facture sont tous comptés : veuillez les vérifier.",
-           "status": {"paid": "payé", "done": "traité", "open": "en attente", "": "non marqué"},
-           "package": "Documents_fiscaux_{year}", "overview": "Apercu_{year}", "summary_file": "Synthese_{year}",
-           "sheet": "Documents", "totals_sheet": "Totaux",
-           "title": "Documents pour le conseiller fiscal {year}", "ai": "Assisté par IA",
-           "ai_note": "Créé par StarkLLM sur cet ordinateur. Les types, montants et dates ont été lus dans les documents "
-                      "par des règles fixes ; les catégories viennent d'un jeu de règles{model}, et la liste a été vérifiée "
-                      "avant l'export. Veuillez vérifier chaque valeur sur le document d'origine.",
-           "model_note": ", avec des suggestions d'un modèle d'IA local pour certains documents",
-           "totals": "Totaux par catégorie", "category": "Catégorie", "count": "Documents", "total": "Total",
-           "no_amount": "{count} sans montant", "left_out": "Non inclus",
-           "left_scam": "{count} avec des signes d'escroquerie", "left_duplicate": "{count} doublons",
-           "left_user": "{count} exclus par vous", "left_missing": "{count} fichiers n'ont pas pu être lus",
-           "left_replaced": "{count} remplacés par un courrier plus récent", "left_not_financial": "{count} sans rapport avec l'argent",
-           "left_next_year": "{count} à payer l'année prochaine (dans le dossier {next})", "left_items": "Documents non inclus",
-           "reasons": {"scam": "signes d'escroquerie", "duplicate": "le même courrier qu'un autre document",
-                       "replaced": "remplacé par un courrier plus récent", "not_financial": "ne concerne pas l'argent",
-                       "user": "exclu par vous", "missing": "le fichier n'a pas pu être lu",
-                       "next_year": "échéance le {due} : appartient au dossier {next} (paiement l'année prochaine)"},
-           "made": "Créé le {date}. {count} documents.",
-           "mixed": "Les montants en devises différentes sont additionnés séparément."},
-    "it": {"columns": ["Data", "Mittente", "Tipo", "Categoria", "Importo", "Valuta", "Scadenza", "Stato",
-                       "Nome del file", "Pagina", "File originale"],
-           "refund": "rimborso", "refunds": "Rimborsi (denaro ricevuto)", "income": "Stipendio (denaro ricevuto)",
-           "same_bill": "stessa fattura di {file}, contata una volta", "possibly_same": "forse la stessa fattura di {file}",
-           "bill_note": "Le lettere sulla stessa fattura (la fattura e il suo sollecito) sono sommate una sola volta. Quelle che forse riguardano la stessa fattura sono tutte sommate: verificarle.",
-           "status": {"paid": "pagato", "done": "fatto", "open": "aperto", "": "non segnato"},
-           "package": "Documenti_fiscali_{year}", "overview": "Riepilogo_{year}", "summary_file": "Sintesi_{year}",
-           "sheet": "Documenti", "totals_sheet": "Totali",
-           "title": "Documenti per il consulente fiscale {year}", "ai": "Assistito dall'IA",
-           "ai_note": "Creato da StarkLLM su questo computer. Tipi, importi e date sono stati letti dai documenti con regole "
-                      "fisse; le categorie derivano da un insieme di regole{model}, e l'elenco è stato controllato prima "
-                      "dell'esportazione. Verifichi ogni valore sul documento originale.",
-           "model_note": ", con suggerimenti di un modello di IA locale per alcuni documenti",
-           "totals": "Totali per categoria", "category": "Categoria", "count": "Documenti", "total": "Totale",
-           "no_amount": "{count} senza importo", "left_out": "Non inclusi",
-           "left_scam": "{count} con segni di truffa", "left_duplicate": "{count} duplicati",
-           "left_user": "{count} esclusi da Lei", "left_missing": "{count} file non hanno potuto essere letti",
-           "left_replaced": "{count} sostituiti da una lettera più recente", "left_not_financial": "{count} non riguardano denaro",
-           "left_next_year": "{count} in scadenza l'anno prossimo (nel pacchetto {next})", "left_items": "Documenti non inclusi",
-           "reasons": {"scam": "segni di truffa", "duplicate": "la stessa lettera di un altro documento",
-                       "replaced": "sostituito da una lettera più recente", "not_financial": "non riguarda denaro",
-                       "user": "escluso da Lei", "missing": "il file non ha potuto essere letto",
-                       "next_year": "scadenza il {due}: appartiene al pacchetto {next} (pagamento l'anno prossimo)"},
-           "made": "Creato il {date}. {count} documenti.",
-           "mixed": "Gli importi in valute diverse sono sommati separatamente."},
-    "tr": {"columns": ["Tarih", "Gönderen", "Tür", "Kategori", "Tutar", "Para birimi", "Son ödeme tarihi", "Durum",
-                       "Dosya adı", "Sayfa", "Orijinal dosya"],
-           "refund": "iade", "refunds": "İadeler (alınan para)", "income": "Maaş (alınan para)",
-           "same_bill": "{file} ile aynı fatura, bir kez sayıldı", "possibly_same": "{file} ile aynı fatura olabilir",
-           "bill_note": "Aynı faturayla ilgili mektuplar (fatura ve hatırlatması) bir kez toplanır. Yalnızca aynı olabilecek mektupların hepsi toplanır: lütfen kontrol ediniz.",
-           "status": {"paid": "ödendi", "done": "tamamlandı", "open": "açık", "": "işaretlenmedi"},
-           "package": "Vergi_belgeleri_{year}", "overview": "Genel_bakis_{year}", "summary_file": "Ozet_{year}",
-           "sheet": "Belgeler", "totals_sheet": "Toplamlar",
-           "title": "Mali müşavir için belgeler {year}", "ai": "Yapay zekâ destekli",
-           "ai_note": "StarkLLM tarafından bu bilgisayarda oluşturuldu. Türler, tutarlar ve tarihler belgelerden sabit "
-                      "kurallarla okundu; kategoriler bir kural setinden geliyor{model} ve liste dışa aktarmadan önce "
-                      "kontrol edildi. Lütfen her değeri orijinal belgede kontrol ediniz.",
-           "model_note": ", bazı belgeler için yerel bir yapay zekâ modelinin önerileriyle",
-           "totals": "Kategoriye göre toplamlar", "category": "Kategori", "count": "Belgeler", "total": "Toplam",
-           "no_amount": "{count} belgede tutar yok", "left_out": "Dahil edilmeyenler",
-           "left_scam": "{count} dolandırıcılık belirtisi olan", "left_duplicate": "{count} kopya",
-           "left_user": "{count} sizin tarafınızdan çıkarıldı", "left_missing": "{count} dosya okunamadı",
-           "left_replaced": "{count} daha yeni bir mektupla değiştirildi", "left_not_financial": "{count} parayla ilgili değil",
-           "left_next_year": "{count} gelecek yıl ödenecek ({next} paketinde)", "left_items": "Dahil edilmeyen belgeler",
-           "reasons": {"scam": "dolandırıcılık belirtisi", "duplicate": "başka bir belgeyle aynı mektup",
-                       "replaced": "daha yeni bir mektupla değiştirildi", "not_financial": "parayla ilgili değil",
-                       "user": "sizin tarafınızdan çıkarıldı", "missing": "dosya okunamadı",
-                       "next_year": "son ödeme {due}: {next} paketine ait (gelecek yıl ödenir)"},
-           "made": "{date} tarihinde oluşturuldu. {count} belge.",
-           "mixed": "Farklı para birimlerindeki tutarlar ayrı ayrı toplanır."},
-}
+from app.services.tax_pack_texts import (CATEGORIES, CATEGORY_NAMES, COMMA_DECIMAL, DATE_FORMS, EXCEL_DATE_FORMS,
+                                        KIND_NAMES, LANGS, TEXTS, TEXTS_ONE, file_lang, words)
 
 # Kinds that belong into the package without asking: bills, notices about money, insurance, pay, statements.
 FINANCIAL_KINDS = frozenset({"invoice", "reminder", "debt_collection", "fine", "tax_notice", "payslip", "statement",
@@ -241,14 +34,15 @@ FINANCIAL_KINDS = frozenset({"invoice", "reminder", "debt_collection", "fine", "
 # Kinds that are no financial letter unless they name an amount (a "Bescheid" with a refund, a doctor's letter with fees).
 AMOUNT_KINDS = frozenset({None, "notice", "medical", "contract", "termination"})
 
-# Receipts are not a kind of facts_service (it knows "invoice", "ricevuta" is an invoice there): words of the six languages.
+# Receipts are not a kind of facts_service (it knows "invoice", "ricevuta" is an invoice there): words of the six Latin
+# languages here, of Chinese, Japanese, Arabic and Persian in tax_pack_texts.
 RECEIPT = re.compile(
     r"\b(quittung|kassenbon|kassenbeleg|zahlungsbeleg|zahlungsbestatigung|spendenbescheinigung|zuwendungsbestatigung|"
     r"receipt|proof of payment|payment confirmation|donation receipt|"
     r"recu|ticket de caisse|justificatif de paiement|recu fiscal|"
     r"recibo|ticket de compra|justificante de pago|"
     r"ricevuta|scontrino|quietanza|"
-    r"makbuz|odeme dekontu|dekont|bagis makbuzu)\b")
+    r"makbuz|odeme dekontu|dekont|bagis makbuzu)\b|" + words("receipt"))
 
 # The rule set for the categories: words in the accent-free, lower-case text (locale_rules.strip_accents). A word
 # in the sender counts 3, in the first lines 2, further down 1 (at most twice); the kind of letter adds its own
@@ -292,7 +86,7 @@ _RULES = {
                 r"\baffitto\b|\blocatore\b|\bcondominio\b|energia elettrica|\briscaldamento\b|\bmutuo\b|"
                 r"\bkira\b|ev sahibi|\baidat\b|\belektrik\b|\bdogalgaz\b|su idaresi"),
 }
-_RULE_RES = {cat: re.compile(rx) for cat, rx in _RULES.items()}
+_RULE_RES = {cat: re.compile(f"{rx}|{words(cat)}") for cat, rx in _RULES.items()}  # + Chinese, Japanese, Arabic, Persian
 _KIND_WEIGHT = {"tax_notice": ("tax", 4), "payslip": ("work", 4), "insurance": ("insurance", 3), "medical": ("health", 3),
                 "rent_increase": ("housing", 4)}
 _ORDER = {c: i for i, c in enumerate(CATEGORIES)}
@@ -304,7 +98,7 @@ TOTAL_LINE = re.compile(
     r"montant (?:total|a payer|du)|net a payer|"
     r"\bimporte\b|total a pagar|liquido|"
     r"\btotale\b|importo|netto a pagare|"
-    r"\btoplam\b|\btutar\w*|odenecek|net ucret")
+    r"\btoplam\b|\btutar\w*|odenecek|net ucret|" + words("total"))
 
 MAX_PART = 40
 
@@ -550,7 +344,7 @@ def amount_part(row: Dict) -> str:
 
 def file_name(row: Dict, lang: str, used: set) -> str:
     """YYYY-MM-DD_Sender_Kind_Amount.ext, unique among `used` (compared without case, as on Windows)."""
-    ext = safe_part(row.get("ext") or "", 8).lower()
+    ext, lang = safe_part(row.get("ext") or "", 8).lower(), file_lang(lang)
     parts = [row.get("date") or "0000-00-00",
              safe_part(row.get("sender") or "") or safe_part(row.get("name_hint") or "") or safe_part(KIND_NAMES[lang][None]),
              safe_part(KIND_NAMES[lang].get(row.get("kind"), KIND_NAMES[lang][None]))]
@@ -567,7 +361,7 @@ def file_name(row: Dict, lang: str, used: set) -> str:
 
 
 def folder_name(category: str, lang: str) -> str:
-    return safe_part(CATEGORY_NAMES[lang][category])
+    return safe_part(CATEGORY_NAMES[file_lang(lang)][category])
 
 
 def _ext(filename: str, file_type: Optional[str]) -> str:
@@ -784,28 +578,6 @@ def _t(lang: str) -> Dict:
     return TEXTS[lang_code(lang)]
 
 
-# the texts above with a count, for one document (§52: Summary_2027.docx said "1 documents"). Turkish keeps the
-# singular after a number, so it needs none; French also writes the singular for 0.
-TEXTS_ONE = {
-    "en": {"made": "Created on {date}. {count} document.", "left_duplicate": "{count} duplicate",
-           "left_missing": "{count} file could not be read"},
-    "de": {"made": "Erstellt am {date}. {count} Dokument.", "left_duplicate": "{count} Duplikat",
-           "left_missing": "{count} Datei konnte nicht gelesen werden"},
-    "es": {"made": "Creado el {date}. {count} documento.", "left_duplicate": "{count} duplicado",
-           "left_user": "{count} excluido por usted", "left_missing": "{count} archivo no se pudo leer",
-           "left_replaced": "{count} sustituido por una carta más reciente",
-           "left_next_year": "{count} vence el año próximo (en el paquete {next})"},
-    "fr": {"made": "Créé le {date}. {count} document.", "left_duplicate": "{count} doublon",
-           "left_user": "{count} exclu par vous", "left_missing": "{count} fichier n'a pas pu être lu",
-           "left_replaced": "{count} remplacé par un courrier plus récent"},
-    "it": {"made": "Creato il {date}. {count} documento.", "left_duplicate": "{count} duplicato",
-           "left_user": "{count} escluso da Lei", "left_missing": "{count} file non ha potuto essere letto",
-           "left_replaced": "{count} sostituito da una lettera più recente",
-           "left_not_financial": "{count} non riguarda denaro"},
-    "tr": {},
-}
-
-
 def counted(lang: str, key: str, count: int, **values) -> str:
     """The text `key` for `count` documents, in the singular for one (French: also for none)."""
     lang = lang_code(lang)
@@ -818,11 +590,7 @@ def _local_date(iso: Optional[str], lang: str) -> str:
     if not iso:
         return ""
     y, m, d = iso[:10].split("-")
-    if lang in ("de", "tr"):
-        return f"{d}.{m}.{y}"
-    if lang in ("es", "fr", "it"):
-        return f"{d}/{m}/{y}"
-    return iso[:10]
+    return DATE_FORMS[lang].format(d=d, m=m, y=y) if lang in DATE_FORMS else iso[:10]
 
 
 def _local_number(number, lang: str) -> str:
@@ -830,7 +598,7 @@ def _local_number(number, lang: str) -> str:
     if n is None:
         return ""
     text = f"{n.quantize(Decimal('0.01'))}"
-    return text.replace(".", ",") if lang != "en" else text
+    return text.replace(".", ",") if lang in COMMA_DECIMAL else text
 
 
 def _kind(row: Dict, lang: str) -> str:
@@ -867,7 +635,7 @@ def csv_bytes(rows: List[Dict], lang: str) -> bytes:
     those countries expects it), "," in English."""
     lang = lang_code(lang)
     buf = io.StringIO()
-    writer = csv.writer(buf, delimiter=";" if lang != "en" else ",", lineterminator="\r\n")
+    writer = csv.writer(buf, delimiter=";" if lang in COMMA_DECIMAL else ",", lineterminator="\r\n")
     writer.writerow(_t(lang)["columns"])
     for row in overview_rows(rows, lang):
         writer.writerow([_csv_safe(v) for v in row])
@@ -929,8 +697,7 @@ def xlsx_bytes(rows: List[Dict], lang: str, year: int) -> bytes:
         line = ws.max_row
         for col in (1, 7):
             if ws.cell(line, col).value:
-                ws.cell(line, col).number_format = "DD.MM.YYYY" if lang in ("de", "tr") else (
-                    "DD/MM/YYYY" if lang in ("es", "fr", "it") else "YYYY-MM-DD")
+                ws.cell(line, col).number_format = EXCEL_DATE_FORMS.get(lang, "YYYY-MM-DD")
         ws.cell(line, 5).number_format = "#,##0.00"
     widths = [12, 30, 22, 16, 12, 9, 12, 14, 60, 7, 40]
     for i, w in enumerate(widths, start=1):
@@ -1084,7 +851,7 @@ def left_out_items(rows: List[Dict], lang: str, year: int) -> List[str]:
 
 
 def package_name(lang: str, year: int) -> str:
-    return f"{_t(lang)['package'].format(year=year)}.zip"
+    return f"{_t(file_lang(lang))['package'].format(year=year)}.zip"
 
 
 def build_package(rows: List[Dict], read_file: Callable[[Dict], Optional[bytes]], lang: str, year: int, today: str,
@@ -1092,7 +859,7 @@ def build_package(rows: List[Dict], read_file: Callable[[Dict], Optional[bytes]]
     """(ZIP bytes, info). The documents are read with read_file(row) (decrypted in memory) and written only into the
     archive; no plain copy is put on disk. With a password every entry is encrypted with AES-256 (zip_aes)."""
     lang = lang_code(lang)
-    tx = _t(lang)
+    tx = _t(file_lang(lang))  # the names of the files
     name_rows(rows, lang)
     files: List[Tuple[str, bytes]] = []
     missing = 0

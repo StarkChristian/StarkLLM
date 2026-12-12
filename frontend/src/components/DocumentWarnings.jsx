@@ -58,6 +58,7 @@ function signText(sign, tr) {
     case 'signin_alarm': return tr('a warning about a strange sign-in');
     case 'prize_win': return tr('a prize or win to claim');
     case 'parcel_fee': return tr('a parcel held back until a fee is paid');
+    case 'parcel_redirect': return tr('a parcel held back until details are entered behind a link');
     case 'account_switch': return tr('a demand to pay only to a new account');
     case 'contact_block': return tr('a request not to call');
     case 'cash_transfer': return tr('money to send through a cash transfer service');

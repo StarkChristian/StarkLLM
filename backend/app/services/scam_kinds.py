@@ -174,6 +174,28 @@ WORDS: Dict[str, Dict[str, str]] = {
         "en": r"guaranteed (?:returns?|profits?|income|interest|gains?)|returns? (?:are )?guaranteed|guaranteed? (?:you )?(?:a )?(?:return|profit)|(?:a )?guaranteed \d+(?:[.,]\d+)?(?= ?%)",
         "de": r"garantierte\w* (?:rendite|gewinn\w*|ertr\w*|zins\w*)|(?:rendite|gewinn) garantiert|garantiert \d+(?:[.,]\d+)?(?= ?%)",
     },
+    # a parcel "held" and the address or a new delivery to enter behind a link (the text message without a fee)
+    "parcel_act": {
+        "en": r"(?:update|confirm|verify|correct|complete|provide|re-?enter|submit) (?:your |the )?(?:delivery |shipping |home |postal )?"
+              r"(?:address|details|information|info)|(?:reschedule|rearrange|re-?book|schedule|arrange|request) (?:a |your |the )?"
+              r"(?:new )?(?:re-?)?delivery|redeliver\w*|re-delivery",
+        "de": r"(?:aktualisieren|bestätigen|vervollständigen|korrigieren|ergänzen|hinterlegen) sie (?:ihre |die |jetzt )?"
+              r"(?:liefer|zustell|versand)?(?:adresse|anschrift|daten|angaben)|(?:liefer|zustell|versand)?(?:adresse|anschrift|daten|angaben)"
+              r" (?:\w+ ){0,3}?(?:zu )?(?:aktualisieren|bestätigen|vervollständigen|korrigieren|ergänzen)|neue\w* zustell\w*"
+              r" (?:\w+ ){0,2}?(?:vereinbaren|anfordern|buchen|planen|beauftragen)|erneute\w* zustellung",
+        "fr": r"(?:mettez à jour|mettre à jour|confirmez|confirmer|complétez|compléter|vérifiez|vérifier|corrigez|corriger)"
+              r" (?:votre |vos |l['’])?(?:adresse|coordonnées|informations)|(?:programmez|programmer|reprogrammez|reprogrammer|"
+              r"planifiez|planifier) (?:une |la |votre )?(?:nouvelle )?livraison|nouvelle livraison",
+        "es": r"(?:actualice|actualiza|actualizar|confirme|confirma|confirmar|complete|completa|completar|verifique|verificar|"
+              r"corrija|corregir) (?:su |tu |la |sus |tus )?(?:dirección|datos|información)|(?:programe|programa|programar|reprograme|"
+              r"reprogramar|solicite|solicitar) (?:una |la |su |tu )?(?:nueva )?entrega|nueva entrega",
+        "it": r"(?:aggiorna|aggiorni|aggiornare|conferma|confermi|confermare|completa|completi|completare|verifica|verifichi|"
+              r"verificare|correggi|correggere) (?:il |la |i |l['’])?(?:tuo |suo |tua |sua |tuoi |suoi )?(?:indirizzo|dati|informazioni)"
+              r"|(?:programma|programmare|riprogramma|riprogrammare|richiedi|richiedere|prenota|prenotare) (?:una |la |nuova )*consegna"
+              r"|nuova consegna",
+        "tr": r"(?:adres|teslimat|bilgi)\w* (?:\w+ ){0,2}?(?:güncelle|doğrula|onayla|tamamla|düzelt)\w*|yeniden teslimat\w*"
+              r"|teslimat\w* (?:\w+ ){0,2}?planla\w*",
+    },
     "no_risk": {
         "en": r"(?:zero|no|without(?: any)?) risk|risk-?free",
         "de": r"ohne (?:jedes |jegliches )?risiko|risikolos|risikofrei|kein risiko",

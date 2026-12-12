@@ -27,3 +27,5 @@ ddgs==9.16.0
 httpx==0.28.1
 youtube-transcript-api==1.2.4
 openpyxl==3.1.5
+# dates of the Islamic (Umm al-Qura) calendar in Arabic letters (app/services/hijri_dates.py); pure Python, no dependencies
+hijridate==2.6.0
