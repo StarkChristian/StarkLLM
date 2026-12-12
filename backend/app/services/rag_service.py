@@ -30,6 +30,8 @@ from app .services import untrusted
 from app .services import named_files 
 from app .services import exact_codes 
 from app .services import search_words
+from app .services import keyword_search
+from app .services .query_bridge import question_script as query_bridge_script
 from app .services import reranker as ml_reranker 
 from app .services import pdf_reader
 
@@ -165,6 +167,11 @@ def _fold(text :str )->str :
     """Lowercase and fold German umlauts / accents so 'Zähler' matches 'Zaehler' and 'Straße' matches 'Strasse'."""
     text =text .lower ().replace ("ä","ae").replace ("ö","oe").replace ("ü","ue").replace ("ß","ss")
     return "".join (c for c in unicodedata .normalize ("NFKD",text )if not unicodedata .combining (c ))
+
+
+# the keyword search compares folded words ("icin" for "için") and needs the Arabic and Persian ones too
+KEYWORD_STOP_WORDS =keyword_search .stop_words (lambda w :_fold (w ),ENGLISH_STOP_WORDS ,GERMAN_STOP_WORDS ,OTHER_STOP_WORDS ,
+search_words .ARABIC_SCRIPT_STOP_WORDS )
 
 
 class HTMLTextExtractor (HTMLParser ):
@@ -1346,7 +1353,9 @@ class RAGService :
         weights =[1.0 ]*len (queries )
         if bridge and bridge not in queries :
             queries .append (bridge )
-            weights =[self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
+            # a translation in the question's own script (Turkish > Spanish): names and numbers of the question still match
+            same =query_bridge_script (query_text )==query_bridge_script (bridge )
+            weights =[1.0 if same else self .BRIDGE_ORIGINAL_WEIGHT ]*(len (queries )-1 )+[1.0 ]
 
         ws_lists =[]
         kb_lists =[]
@@ -1744,14 +1753,9 @@ class RAGService :
         if N ==0 :
             return []
 
-            # Tokenize query, filter stop words
-        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded
-        raw_words =search_words .tokens (_fold (query_text ))
-        query_terms =[w for w in raw_words if len (w )>1 and w not in ENGLISH_STOP_WORDS and w not in GERMAN_STOP_WORDS and w not in OTHER_STOP_WORDS ]
-        if not query_terms :
-        # Safeguard fallback: if all query terms are stop words, retain them
-            query_terms =[w for w in raw_words if len (w )>1 ]
-
+        # search_words.py: Japanese and Chinese text as pairs of characters, Arabic and Persian letters folded;
+        # keyword_search.py: the folded stop words of all languages, BM25 without the numbers, word endings
+        query_terms =keyword_search .question_words (search_words .tokens (_fold (query_text )),KEYWORD_STOP_WORDS )
         if not query_terms :
         # Fallback to returning sequential elements if no terms can be analyzed
             return [
@@ -1763,13 +1767,10 @@ class RAGService :
             for i in range (min (n_candidates ,N ))
             ]
 
-            # Tokenize document texts — also include filename tokens from metadata
-            # so that queries mentioning a filename (e.g. "book4page") score the
-            # correct file's chunks without polluting stored chunk text.
+        # the words of each piece and of its file name: a question that names "book4page" finds that file's pieces
         doc_words =[]
         for doc_idx ,doc in enumerate (docs ):
             words =search_words .tokens (_fold (doc ))
-            # Append filename-derived tokens from metadata
             meta =metas [doc_idx ]if doc_idx <len (metas )else {}
             for meta_key in ("file_name","source","file_path"):
                 raw_name =meta .get (meta_key ,"")
@@ -1779,42 +1780,11 @@ class RAGService :
                     name_tokens =search_words .tokens (_fold (basename ))
                     if ext :
                         name_tokens .append (ext .replace (".","").lower ())
-                    # Also index the raw filename and full lowercased name
                     name_tokens .append (_fold (filename ))
                     words =words +name_tokens
                     break # one source is enough
             doc_words .append (words )
-
-            # Term counts per chunk (one pass over the tokens instead of one list scan per query term)
-        doc_counts =[Counter (words )for words in doc_words ]
-
-            # Document frequency count
-        df ={}
-        for term in query_terms :
-            df [term ]=sum (1 for counts in doc_counts if term in counts )
-
-            # Calculate IDF values
-        idf ={}
-        for term in query_terms :
-            doc_freq =df [term ]
-            idf [term ]=math .log (N /doc_freq )+1.0 if doc_freq >0 else 0.0 
-
-            # Score candidates
-        scored =[]
-        for i ,words in enumerate (doc_words ):
-            if not words :
-                continue 
-
-            score =0.0 
-            counts =doc_counts [i ]
-            for term in query_terms :
-                term_count =counts .get (term ,0 )
-                if term_count >0 :
-                    tf =term_count /len (words )
-                    score +=tf *idf [term ]
-
-            if score >0.0 :
-                scored .append ((score ,i ))
+        scored =keyword_search .rank (query_terms ,doc_words )
 
         # a code, reference or number of the question as a whole ("ZK-4117", not "zk" and "4117"): these come first
         wanted =[exact_codes .pattern (c )for c in exact_codes .codes (exact or query_text )]
