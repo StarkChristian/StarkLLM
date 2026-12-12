@@ -9,7 +9,7 @@ from typing import Dict, Iterable, List, Optional
 
 from app.core.text_cache import TextCache
 from app.services import untrusted
-from app.services.scam_kinds import kind_signs
+from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
 from app.services.scam_contacts import contacts
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
@@ -255,6 +255,7 @@ PRIZE_WIN = re.compile(bounded(SCAM["prize_win"]), re.IGNORECASE)
 PRIZE_CLAIM = re.compile(bounded(SCAM["prize_claim"]), re.IGNORECASE)
 PARCEL_HELD = re.compile(_near(SCAM["parcel_word"], SCAM["parcel_held"], 80), re.IGNORECASE)
 PARCEL_FEE = re.compile(bounded(SCAM["parcel_fee"]), re.IGNORECASE)
+PARCEL_ACT = KIND_WORDS["parcel_act"]
 
 
 NEGATED = re.compile(SCAM["negated"], re.IGNORECASE)
@@ -476,6 +477,15 @@ def _parcel_fee(text: str) -> bool:
     return False
 
 
+def _parcel_redirect(text: str) -> bool:
+    """A parcel held back, the address or a new delivery to enter near it, a link, and an odd link or a deadline of
+    hours: the parcel text message that asks for no fee but for card details on the page behind the link. A genuine
+    notice links to the carrier's own site and gives days ("we keep it for 7 days"), never hours."""
+    if not LINK.search(text) or not (ODD_LINK.search(text) or URGENCY.search(text)):
+        return False
+    return any(_said(PARCEL_ACT, text[max(0, m.start() - 300):m.end() + 300]) for m in PARCEL_HELD.finditer(text))
+
+
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
     t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
@@ -517,6 +527,8 @@ def scam_signs(text: str) -> List[Dict]:
         add("prize_win", STRONG if PRIZE_CLAIM.search(t) else MEDIUM)  # a prize to collect by calling or clicking
     if _parcel_fee(t):
         add("parcel_fee", MEDIUM)
+    elif _parcel_redirect(t):  # an odd link alone is enough; with the carrier's look-alike, time pressure adds to it
+        add("parcel_redirect", STRONG if any(ODD_LINK.search(l.group(0)) for l in LINK.finditer(t)) else MEDIUM)
     for sign, weight in kind_signs(t, _said, bool(PAY_WORDS.search(t))):  # the scam kinds of scam_kinds.py
         add(sign, weight)
     return signs
@@ -598,6 +610,7 @@ SIGN_TEXT = {
     "signin_alarm": "a warning about a strange sign-in",
     "prize_win": "a prize or win to claim",
     "parcel_fee": "a parcel held back until a fee is paid",
+    "parcel_redirect": "a parcel held back until details are entered behind a link",
     # the scam kinds of scam_kinds.py (2.8.1)
     "account_switch": "a demand to pay only to a new account",
     "contact_block": "a request not to call",
