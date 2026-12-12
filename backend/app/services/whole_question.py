@@ -57,5 +57,25 @@ ENDING = re.compile(
     re.IGNORECASE)
 
 
+# A summary of the documents or a question about all of them (narrower than WHOLE_DOCUMENT: "What is the letter
+# about the household insurance?" asks about one thing). The "no good source" check never leaves the passages of such
+# a question out (api/chat.py, MSI 12 Dec 2026: "brief summary of my documents" in en, es and fr got no document).
+SUMMARY = re.compile(
+    r"summar|zusammenfass|fass\w* .{0,60}zusammen|überblick|overview|résum|resum|riassun|riassum|sintesi|özet|"
+    r"vue d.ensemble|aperçu|visión general|panoramica|genel bakış|"
+    r"\ball (?:of )?(?:my |our |the )?(?:documents|files|letters)\b|alle (?:meine[n]? |unsere[n]? )?(?:dokumente|dateien|briefe)|"
+    r"tous (?:mes|nos|les) (?:documents|fichiers)|todos (?:mis|los) (?:documentos|archivos)|"
+    r"tutti i (?:miei )?(?:documenti|file)|(?:tüm|bütün) belge|"
+    r"总结|總結|概括|摘要|概述|要約|まとめ|概要|"
+    "\u0644\u062e\u0635|\u0644\u062e\u0651\u0635|\u0645\u0644\u062e\u0635|\u062a\u0644\u062e\u064a\u0635|"
+    "\u062e\u0644\u0627\u0635\u0629|\u0646\u0638\u0631\u0629 \u0639\u0627\u0645\u0629|"
+    "\u062e\u0644\u0627\u0635\u0647|\u062c\u0645\u0639[\u200c ]?\u0628\u0646\u062f\u06cc",
+    re.IGNORECASE)
+
+
+def is_summary_question(message: str) -> bool:
+    return bool(SUMMARY.search(message or ""))
+
+
 def is_whole_document_question(message: str) -> bool:
     return bool(WHOLE_DOCUMENT.search(message or ""))

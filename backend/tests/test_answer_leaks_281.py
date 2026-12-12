@@ -15,7 +15,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.services import amount_facts, refused_calls, retrieval_plan, summaries, weekday_calendar
+from app.services import amount_facts, refused_calls, retrieval_plan, summaries, weekday_calendar, whole_question
 from app.services.answer_sanitizer import AnswerSanitizer, as_citation, sanitize_answer
 
 TODAY = date(2026, 12, 12)
@@ -76,7 +76,12 @@ def test_the_chat_never_leaves_a_whole_workspace_or_a_summary_out():
     "\u0644\u062e\u0651\u0635 \u0645\u0633\u062a\u0646\u062f\u0627\u062a\u064a", "\u603b\u7ed3\u4e00\u4e0b\u6211\u7684\u6587\u4ef6",
     "\u79c1\u306e\u66f8\u985e\u3092\u8981\u7d04\u3057\u3066"])
 def test_a_summary_question_is_known_in_the_ten_languages(question):
-    assert summaries.is_whole_document_question(question)
+    assert summaries.is_whole_document_question(question) and whole_question.is_summary_question(question)
+
+
+def test_a_question_about_one_thing_is_no_summary_question():
+    assert not whole_question.is_summary_question("What is the letter about the household insurance?")
+    assert whole_question.is_summary_question("What is in all my documents?")
 
 
 # ---- 2. a tool call written another way ----------------------------------------------------------------------------

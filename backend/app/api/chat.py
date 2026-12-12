@@ -35,7 +35,7 @@ from app.services.mcp_service import mcp_service
 from app.core import netguard
 from app.services import digit_notes, picture_text, solar_hijri, weekday_calendar
 from app.services import untrusted
-from app.services import source_quality, retrieval_plan
+from app.services import source_quality, retrieval_plan, whole_question
 from app.services.follow_up import is_follow_up, previous_turn, search_text
 from app.core.config import settings
 from app.core.protection import protection
@@ -290,8 +290,11 @@ def _answers_whole(summary_sources, ws_results, message: str) -> bool:
     passages of a question about the documents as a whole. "No good source" never leaves those out (MSI, 12 Dec 2026:
     "brief summary of my documents" shares no topic word with a rent contract, and the model got none of the four
     documents it had been sent whole)."""
-    return bool(summary_sources or any(r.get("_whole_workspace") for r in ws_results or [])
-                or (ws_results and summaries.is_whole_document_question(message)))
+    if summary_sources or any(r.get("_whole_workspace") for r in ws_results or []):
+        return True
+    # all the documents, not one the question names ("What is the letter 10-jobcenter about?": its passages stay anyway)
+    return bool(ws_results and whole_question.is_summary_question(message) and not named_files.named(
+        message, {_citation_filename(r.get("metadata") or {}) for r in ws_results}))
 
 
 def _passage_text(r, written: dict) -> str:

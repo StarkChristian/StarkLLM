@@ -262,6 +262,32 @@ GENERIC_TOPIC_WORDS = {
     "\u0635\u0644\u0627\u062d\u06cc\u0647", "\u062c\u062f\u06cc\u062f", "\u062c\u062f\u06cc\u062f\u0647",
     "\u0642\u062f\u06cc\u0645", "\u0647\u0646\u0627\u06a9", "\u06a9\u0627\u0646\u062a",
 }
+# The words of a comparison ("higher", "or", "which one") are no subject either. MSI, 12 Dec 2026 (tr Q7, "Kira m\u0131
+# yoksa fatura m\u0131 daha y\u00fcksek?"): "yoksa" and "y\u00fcksek" were the topic words, no letter has them, and the rent
+# contract and the bill were left out; the answer said there is no rent amount. Written as in a question; folded and
+# normalised when used (_comparison_words).
+COMPARISON_WORDS = (
+    "higher lower bigger larger smaller greater cheaper dearer expensive compare compared comparison which "
+    "h\u00f6her niedriger gr\u00f6\u00dfer kleiner teurer billiger vergleich vergleiche oder "
+    "\u00e9lev\u00e9 \u00e9lev\u00e9e sup\u00e9rieur inf\u00e9rieur comparer comparaison lequel laquelle "
+    "mayor menor comparar comparaci\u00f3n "
+    "maggiore minore confronta confronto oppure "
+    "y\u00fcksek d\u00fc\u015f\u00fck fazla pahal\u0131 ucuz b\u00fcy\u00fck k\u00fc\u00e7\u00fck yoksa hangisi hangisinin "
+    "kar\u015f\u0131la\u015ft\u0131r "
+    "\u0628\u06cc\u0634\u062a\u0631 \u06a9\u0645\u062a\u0631 \u0628\u0627\u0644\u0627\u062a\u0631 "
+    "\u06af\u0631\u0627\u0646\u062a\u0631 \u0627\u0631\u0632\u0627\u0646\u062a\u0631 \u0645\u0642\u0627\u06cc\u0633\u0647 "
+    "\u06a9\u062f\u0627\u0645\u06cc\u06a9 "
+    "\u0623\u0639\u0644\u0649 \u0623\u0643\u062b\u0631 \u0623\u0643\u0628\u0631 \u0623\u0635\u063a\u0631 \u0623\u0631\u062e\u0635 "
+    "\u0623\u063a\u0644\u0649 \u0645\u0642\u0627\u0631\u0646\u0629 \u0623\u064a\u0647\u0645\u0627").split()
+_COMPARISON_KEYS: set = set()
+
+
+def _comparison_words() -> set:
+    if not _COMPARISON_KEYS:
+        _COMPARISON_KEYS.update(_arabic_core(w) if _ARABIC_SCRIPT.search(w) else _normal(w) for w in COMPARISON_WORDS)
+    return _COMPARISON_KEYS
+
+
 _ARABIC_SCRIPT = re.compile("[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]")
 _CJK = re.compile("[぀-ヿ㐀-鿿가-힯]")
 _AR_NORMAL = str.maketrans({"\u064a": "\u06cc", "\u0649": "\u06cc", "\u0643": "\u06a9", "\u0629": "\u0647",
@@ -295,7 +321,7 @@ def topic_words(message: str) -> List[str]:
     """The words of the question that name its subject, as written (for Arabic script: normalised, without the
     article). "How much is my monthly gym membership?" -> ["membership"]."""
     from app.services.rag_service import ENGLISH_STOP_WORDS, GERMAN_STOP_WORDS, OTHER_STOP_WORDS
-    stop = ENGLISH_STOP_WORDS | GERMAN_STOP_WORDS | OTHER_STOP_WORDS | GENERIC_TOPIC_WORDS
+    stop = ENGLISH_STOP_WORDS | GERMAN_STOP_WORDS | OTHER_STOP_WORDS | GENERIC_TOPIC_WORDS | _comparison_words()
     out = []
     for token in re.findall(r"\w+", message or ""):
         if token.isdigit() or _CJK.search(token) or any(c.isdigit() for c in token):
