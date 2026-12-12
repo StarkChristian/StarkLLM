@@ -577,7 +577,7 @@ export default function App() {
             kbSources: saved.sources.kb || [],
             evidence: saved.sources.evidence || m.evidence || null,
             sourcesUsed: true,
-            unverifiedQuotes: saved.sources.unverified_quotes || [],
+            unverifiedQuotes: saved.sources.unverified_quotes || [], warnings: saved.sources.warnings || m.warnings || [],
           })));
           return;
         }
