@@ -282,3 +282,18 @@ def test_the_prompt_pieces_line_names_ids_and_lengths_but_no_text(caplog):
     with caplog.at_level(logging.INFO, logger="test.prompt_pieces"):
         retrieval_plan.log_prompt(log, None, 22, 7, ws, kb, secret, "")
     assert [r.levelname for r in caplog.records] == ["INFO"]  # the default log stays as it was
+
+
+def test_the_pieces_line_switch_writes_it_at_info_without_text(caplog, monkeypatch):
+    """STARKLLM_RAG_PIECES=1 writes the pieces line at INFO, for a test PC without debug logging; still no text."""
+    import logging
+
+    ws = [{"id": "w1", "content": "Mietvertrag Seite eins", "metadata": {"source": "/data/u1/vertrag.txt", "chunk": 0}}]
+    log = logging.getLogger("test.prompt_pieces_switch")
+    monkeypatch.setenv("STARKLLM_RAG_PIECES", "1")
+    with caplog.at_level(logging.INFO, logger="test.prompt_pieces_switch"):
+        retrieval_plan.log_prompt(log, None, 22, 7, ws, [], "x", "")
+    assert [r.levelname for r in caplog.records] == ["INFO", "INFO", "INFO"]  # counts, ids unknown, the pieces
+    assert "RAG prompt pieces (1): ws:doc=? c0" in caplog.text
+    for word in ("Mietvertrag", "vertrag", "/data"):
+        assert word not in caplog.text
