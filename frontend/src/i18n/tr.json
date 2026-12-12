@@ -2500,6 +2500,7 @@
   "A tool of your n8n ({tool}).": "n8n'inizin bir aracı ({tool}).",
   "n8n: ran without asking. StarkLLM saves a backup before every change.": "n8n: sormadan çalıştı. StarkLLM her değişiklikten önce bir yedek kaydeder.",
   "Read back from n8n: verified.": "n8n'den geri okundu: doğrulandı.",
+  "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "Basit adımlardan, kod olmadan oluşturuldu. Açılmasına onay verene kadar kapalı kalır.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "Doğrulanmadı: StarkLLM bunun yapıldığını n8n'den geri okuyamadı.",
   "Restore the version before this change": "Bu değişiklikten önceki sürümü geri yükle",
   "Restoring…": "Geri yükleniyor…",

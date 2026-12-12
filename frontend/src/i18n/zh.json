@@ -2500,6 +2500,7 @@
   "A tool of your n8n ({tool}).": "您的 n8n 的工具（{tool}）。",
   "n8n: ran without asking. StarkLLM saves a backup before every change.": "n8n：未经询问即已运行。StarkLLM 在每次更改前都会保存备份。",
   "Read back from n8n: verified.": "已从 n8n 读回：已确认。",
+  "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "由简单步骤创建，无需代码。在您同意开启之前，它保持关闭。",
   "Not verified: StarkLLM could not read this back from n8n as done.": "未确认：StarkLLM 无法从 n8n 读回此操作已完成。",
   "Restore the version before this change": "恢复此更改之前的版本",
   "Restoring…": "正在恢复…",

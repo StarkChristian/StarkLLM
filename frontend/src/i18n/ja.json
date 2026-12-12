@@ -2500,6 +2500,7 @@
   "A tool of your n8n ({tool}).": "ご自身の n8n のツール ({tool})。",
   "n8n: ran without asking. StarkLLM saves a backup before every change.": "n8n: 確認なしで実行しました。StarkLLM は変更のたびに事前にバックアップを保存します。",
   "Read back from n8n: verified.": "n8n から読み戻しました: 確認済み。",
+  "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "コードなしで、簡単なステップから作成しました。オンにすることに同意するまで、オフのままです。",
   "Not verified: StarkLLM could not read this back from n8n as done.": "未確認: StarkLLM はこれが完了したことを n8n から読み戻せませんでした。",
   "Restore the version before this change": "この変更前の版に戻す",
   "Restoring…": "復元中…",

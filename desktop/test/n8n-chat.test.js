@@ -159,6 +159,29 @@ test('a failed n8n call says why with a code the chat card translates', () => {
   assert.match(card, /r\.code === 'unauthorized'/);
 });
 
+test('the simple create tool: first of the create tools, the model size steers, it runs without a question and stays off', async () => {
+  const desc = (tools, name) => tools.find((t) => t.name === `ext__n8n__${name}`).description;
+  const names = (await ipc('mcp:enabled-tools')).tools.map((t) => t.name);
+  assert.ok(names.indexOf('ext__n8n__create_workflow_simple') < names.indexOf('ext__n8n__create_workflow'));
+  const small = (await ipc('mcp:enabled-tools', { model: 'qwen3:14b' })).tools;
+  assert.match(desc(small, 'create_workflow'), /^NOT for your model: use create_workflow_simple/);
+  const big = (await ipc('mcp:enabled-tools', { model: 'llama3.3:70b' })).tools;
+  assert.match(desc(big, 'create_workflow'), /^Advanced, for large models/);
+  const unknown = (await ipc('mcp:enabled-tools', { model: 'my-model' })).tools;
+  assert.match(desc(unknown, 'create_workflow'), /^Advanced/);
+  assert.ok(small.every((t) => t.description.length < 600));
+
+  const c = await ipc('mcp:check', 'ext__n8n__create_workflow_simple', 'chat-s', {}, false);
+  assert.strictEqual(c.ask, false);
+  const made = await ipc('mcp:call', 'ext__n8n__create_workflow_simple', { template: 'manual_set', fields: { fields: { hello: 'world' } } }, { confirmed: false, chatId: 'chat-s' });
+  assert.strictEqual(made.ok, true, JSON.stringify(made));
+  assert.strictEqual(made.n8n.verified, true);
+  assert.strictEqual(made.n8n.backupId, '', 'a new workflow has no version before to restore');
+  assert.match(made.result, /^Created and read back from n8n: workflow "Set fields" .*switched off/);
+  assert.strictEqual(fake.workflows.get(made.n8n.workflowId).wf.active, false);
+  assert.ok((await ipc('mcp:audit', 50)).entries.some((e) => e.tool === 'create_workflow_simple' && e.outcome === 'ok' && e.auto === true), 'in the call log');
+});
+
 test('disconnect forgets the address and the token; the token never reached a log or the call log', async () => {
   const r = await ipc('n8n:disconnect');
   assert.strictEqual(r.connected, false);

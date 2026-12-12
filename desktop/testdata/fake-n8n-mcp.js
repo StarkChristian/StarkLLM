@@ -2,7 +2,7 @@
 // test/n8n-core.test.js and test/n8n-chat.test.js. It keeps workflows in memory with versions and an archive, and
 // answers in the shapes n8n 3.5 answered on 8 Dec 2026 (search_workflows, get_workflow_details, create_workflow_from_code,
 // update_workflow, test_workflow, execute_workflow, get_workflow_execution, publish/unpublish/archive,
-// restore_workflow_version). `faults` makes it misbehave: { createLies, updateLies, readBackFails, publishFails }.
+// restore_workflow_version; SDK code as n8n-simple.js writes it). `faults` makes it misbehave: { createLies, updateLies, readBackFails, publishFails }.
 const http = require('http');
 
 const TOOL_NAMES = ['search_workflows', 'get_workflow_details', 'get_workflow_sdk_reference', 'search_nodes', 'get_node_types', 'validate_workflow',
@@ -27,8 +27,24 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES } = {}) {
     entry.wf.updatedAt = new Date(Date.UTC(2026, 11, 8, 12, 0, nextVersion)).toISOString();
     entry.versions.push({ versionId, nodes: JSON.parse(JSON.stringify(entry.wf.nodes)), connections: JSON.parse(JSON.stringify(entry.wf.connections)) });
   };
+  // SDK code as n8n-simple.js writes it (one `const sN = trigger|node|ifElse({ type, version, config: { name, parameters } });`
+  // per line): its nodes with their parameters, chained in order (an IF on its true output). Like n8n, no import line.
+  const SDK_LINE = /^const (s\d+) = (trigger|node|ifElse)\(\{ (?:type: ("[^"]+"), )?version: ([\d.]+), config: \{ name: ("(?:[^"\\]|\\.)*"), parameters: (.*) \} \}\);$/;
+  const sdkNodes = (code) => {
+    const nodes = [];
+    for (const line of String(code).split('\n')) {
+      const m = SDK_LINE.exec(line);
+      if (!m) continue;
+      nodes.push({ id: m[1], name: JSON.parse(m[5]), type: m[3] ? JSON.parse(m[3]) : 'n8n-nodes-base.if', typeVersion: Number(m[4]), position: [nodes.length * 200, 0], parameters: JSON.parse(m[6]) });
+    }
+    const connections = {};
+    for (let k = 0; k + 1 < nodes.length; k++) connections[nodes[k].name] = { main: [[{ node: nodes[k + 1].name, type: 'main', index: 0 }]] };
+    return { nodes, connections };
+  };
+  const badSdk = (code) => (/^\s*import\s/m.test(code) ? 'Import declarations are not allowed in SDK code' : /export default workflow\(/.test(code) && !sdkNodes(code).nodes.length ? 'no nodes' : '');
   // the code of a test: "nodes: A,B,C" makes a chain A -> B -> C
   const nodesOf = (code) => {
+    if (/export default workflow\(/.test(code)) return sdkNodes(code);
     const m = String(code).match(/nodes:\s*([\w ,]+)/);
     const names = m ? m[1].split(',').map((s) => s.trim()).filter(Boolean) : ['Start'];
     const nodes = names.map((n, k) => ({ id: `n${k}`, name: n, type: k === 0 ? 'n8n-nodes-base.manualTrigger' : 'n8n-nodes-base.set', typeVersion: 1, position: [k * 200, 0], parameters: {} }));
@@ -59,9 +75,12 @@ function createFakeN8n({ token = 'test-token-abc', tools = TOOL_NAMES } = {}) {
       case 'get_workflow_sdk_reference': return text({ reference: 'use workflow(), trigger(), node()' });
       case 'search_nodes': return text({ results: [{ nodeId: 'n8n-nodes-base.set' }] });
       case 'get_node_types': return text({ nodes: [] });
-      case 'validate_workflow': return text(/INVALID/.test(a.code) ? { valid: false, errors: ['Syntax error at 1:1'] } : { valid: true, nodeCount: nodesOf(a.code).nodes.length });
+      case 'validate_workflow': {
+        const why = /INVALID/.test(a.code) ? 'Syntax error at 1:1' : badSdk(a.code);
+        return text(why ? { valid: false, errors: [why] } : { valid: true, nodeCount: nodesOf(a.code).nodes.length });
+      }
       case 'create_workflow_from_code': {
-        if (/INVALID/.test(a.code)) return text({ error: 'Failed to parse', hint: 'read the reference' });
+        if (/INVALID/.test(a.code) || badSdk(a.code)) return text({ error: 'Failed to parse', hint: 'read the reference' });
         const id = `wf${String(nextId++).padStart(4, '0')}`;
         const { nodes, connections } = nodesOf(a.code);
         if (faults.createLies) return text({ workflowId: id, name: a.name || 'My workflow', nodeCount: nodes.length }); // says so, saves nothing

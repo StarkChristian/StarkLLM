@@ -2500,6 +2500,7 @@
   "A tool of your n8n ({tool}).": "Una herramienta de su n8n ({tool}).",
   "n8n: ran without asking. StarkLLM saves a backup before every change.": "n8n: se ejecutó sin preguntar. StarkLLM guarda una copia de seguridad antes de cada cambio.",
   "Read back from n8n: verified.": "Leído de nuevo desde n8n: comprobado.",
+  "Made from simple steps, without code. It stays switched off until you say yes to switching it on.": "Creado a partir de pasos sencillos, sin código. Permanece desactivado hasta que acepte activarlo.",
   "Not verified: StarkLLM could not read this back from n8n as done.": "Sin comprobar: StarkLLM no pudo leer de nuevo desde n8n que esto se hizo.",
   "Restore the version before this change": "Restaurar la versión de antes de este cambio",
   "Restoring…": "Restaurando…",

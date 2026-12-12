@@ -210,8 +210,8 @@ function view() {
 }
 
 // the tools the user turned on, of the servers that run: for the model's prompt (names ext__<server>__<tool>)
-function enabledTools() {
-  const out = [...n8n.enabledTools()]; // the user's own n8n (n8n.js), first: the list has room for 30
+function enabledTools(opts = {}) {
+  const out = [...n8n.enabledTools(opts)]; // the user's own n8n (n8n.js), first: the list has room for 30
   for (const s of readServers()) {
     const c = connections.get(s.id);
     if (!c || !c.conn) continue;
@@ -304,7 +304,7 @@ function register(ipcMain, { fromApp, offline = () => false, log: logFn = () => 
     updateServer(String(id), (s) => ({ ...s, ...core.pinned(c.raw), changedTools: [] }));
     return { ok: true, servers: view() };
   }));
-  ipcMain.handle('mcp:enabled-tools', allowed(async () => ({ tools: enabledTools() })));
+  ipcMain.handle('mcp:enabled-tools', allowed(async (_e, o) => ({ tools: enabledTools({ model: o && typeof o.model === 'string' ? o.model : '' }) })));
   // what the tool card must ask: { tier, ask, canAllowSession, needsCheck, ... }
   // with the model's arguments: a required path it left out is filled with the connection's only folder, so the card
   // shows what will run (§52)

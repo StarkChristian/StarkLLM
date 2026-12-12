@@ -200,10 +200,27 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
   host only when the user added it under "Other hosts", and then only with https. Never `0.0.0.0`/`::`, never an
   address with a name and password, never one of StarkLLM's own ports (`local-allow.js` `isOwnAddress`).
 - **Tools** (`ext__n8n__*`, offered first in the chat's tool list): `list_workflows`, `get_workflow`,
-  `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow`,
+  `workflow_sdk_reference`, `search_nodes`, `get_node_types`, `validate_workflow`, `create_workflow_simple`, `create_workflow`,
   `update_workflow`, `test_workflow`, `run_workflow` (always `executionMode: manual`, never the live version),
   `get_execution`, `activate_workflow`, `deactivate_workflow`, `delete_workflow` (n8n archives it), `list_backups`,
   `restore_backup`. A tool is offered only when the n8n tools it needs exist (an older n8n offers fewer).
+- **Simple steps and templates** (`create_workflow_simple`, `desktop/n8n-simple.js`; 2.8.2): small local models
+  (llama3.1:8b, qwen3.5:9b, qwen3:14b; Topol, 12 Dec 2026) could not write n8n Workflow SDK code. This tool takes
+  plain JSON instead: a template id with a few fields (`daily_call_url`, `every_minutes_call_url`,
+  `webhook_set_respond`, `manual_http_if`, `manual_set`) or up to 20 steps in order, each `{type, name?, params}`.
+  Step types: `manual_trigger`, `schedule_trigger`, `webhook_trigger` (step 1 only), `set_fields`, `http_request`,
+  `if`, `wait`, `send_email` (no credentials: the user picks the mail account in n8n), `respond_to_webhook`, `code`
+  (the result warns). Steps are connected in order; an `if` passes to the next step on its true branch. Every value is
+  checked (types, names, unknown keys, URLs http/https only and without a name or password, times, paths, emails, at
+  most 20 steps) before anything reaches n8n. StarkLLM then writes the SDK code itself, every value through
+  `JSON.stringify`, in the form of n8n's SDK reference: no import line (n8n refuses imports), one `const` per node
+  (`trigger`, `node`, `ifElse`), `export default workflow(…).add(…).to(…)`, `.onTrue(…)` for the IF. It goes the same
+  way as `create_workflow` (`validate_workflow`, `create_workflow_from_code`, read-back). The workflow is created
+  switched off and the read-back must show it off; switching it on stays `activate_workflow` with the yes. A copy of
+  the new workflow is kept in the backups folder as `<time>-create.json`, and the call is in the call log.
+  The chat passes its model name; for an Ollama model of about 14B or less (the size in its tag), `create_workflow`,
+  `workflow_sdk_reference` and `validate_workflow` say "NOT for your model: use create_workflow_simple"; otherwise
+  they say "Advanced, for large models".
 - **Questions** (owner's decision, 8 Dec 2026): everything runs without a question except `activate_workflow` and
   `delete_workflow`, which wait for the yes in the chat's tool card. As for every connection, once content of another
   source (documents, mails, web pages, another connection) is in the chat, a tool that changes or runs asks again with
@@ -221,7 +238,9 @@ user runs n8n themself. UI text writes the name in lowercase ("n8n") and implies
 Tests: `desktop/test/n8n-core.test.js` (address rules, tool table, backups, every tool against a stand-in for n8n's
 MCP server, `desktop/testdata/fake-n8n-mcp.js`, including an n8n that claims success without saving) and
 `desktop/test/n8n-chat.test.js` (the chat path through `mcp.js`: what runs without a question, the yes for activate
-and delete, the second tick, the privacy switch, the token kept out of files and logs).
+and delete, the second tick, the privacy switch, the token kept out of files and logs), and
+`desktop/test/n8n-simple.test.js` (templates and step types to SDK code, every check, the whole way through the
+stand-in).
 
 ## Tests
 
