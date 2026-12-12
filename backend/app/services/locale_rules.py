@@ -1268,12 +1268,12 @@ SCAM = {
     "pay_words": r"zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|begleich\w*|pay\w*|fee|"
                  r"payer|paiement|régler|frais|pagar|pago|abonar|tasa|gastos|pagare|pagamento|versare|spese|"
                  r"öde\w*|ücret|harç|payez|pagu\w*|pagh\w*|paga|pagate",
-    "urgency": r"innerhalb (?:von )?(?:12|24|48|72) stunden|within (?:12|24|48|72) hours|\bheute noch\b|"
+    "urgency": r"(?:innerhalb (?:von |der nächsten )?|binnen )(?:12|24|48|72) stunden|within (?:12|24|48|72) hours|\bheute noch\b|"
                r"\bletzte (?:chance|möglichkeit)\b|\bsofort\b|"
                r"dans les (?:12|24|48|72) heures|sous (?:24|48|72) ?h|dernière chance|aujourd[’']hui même|"
-               r"en las próximas (?:12|24|48|72) horas|dentro de (?:12|24|48|72) horas|última oportunidad|hoy mismo|"
-               r"entro (?:12|24|48|72) ore|ultima possibilità|oggi stesso|"
-               r"(?:12|24|48|72) saat içinde|son şans|bugün içinde|"
+               r"\b(?:en|antes de|en un plazo de|en menos de|en las pr[oó]ximas|dentro de(?: las pr[oó]ximas)?) (?:12|24|48|72) horas|[uú]ltima oportunidad|hoy mismo|"
+               r"entro (?:le prossime )?(?:12|24|48|72) ore|ultima possibilità|oggi stesso|"
+               r"(?:12|24|48|72) saat i[çc](?:inde|erisinde)|son şans|bugün içinde|"
                r"act now|last chance|immediately|"
                r"(?:within|in|in less than|in the next) (?:12|24|48|72) ?(?:hours|hrs|h)\b",
     "arrest": r"haftbefehl\w*|verhaft\w*|festnahme|gefängnis|anzeige bei der polizei|strafanzeige|"
@@ -1406,17 +1406,17 @@ SCAM = {
     # a parcel held for a fee: "your package is on hold due to an unpaid customs fee"
     "parcel_word": r"parcels?|packages?|shipments?|deliver(?:y|ies)|consignments?|"
                    r"paket\w*|päckchen|sendung\w*|lieferung\w*|zustellung\w*|"
-                   r"colis|livraison|envoi|paquete\w*|envío|pacco|pacchi|spedizione|consegna|kargo\w*|gönderi\w*",
-    "parcel_held": r"on hold|could not be delivered|was not delivered|unable to deliver|cannot be delivered|"
+                   r"colis|livraison|envoi|paquete\w*|env[ií]o|pacco|pacchi|spedizion\w*|consegna|kargo\w*|gönderi\w*",
+    "parcel_held": r"on hold|held|withheld|undeliverable|could not deliver|could not be delivered|was not delivered|unable to deliver|cannot be delivered|"
                    r"delivery (?:failed|was unsuccessful|attempt failed)|failed delivery|"
                    r"(?:incomplete|incorrect|invalid|insufficient) (?:shipping |delivery )?address|"
-                   r"awaiting (?:payment|confirmation)|suspended|"
-                   r"konnte nicht zugestellt|nicht zugestellt werden|angehalten|"
-                   r"adresse (?:ist )?(?:unvollständig|fehlerhaft|ungültig)|"
-                   r"en attente|n['’]a pas pu être livré|adresse incomplète|"
-                   r"retenido|no (?:se )?(?:pudo|ha podido) (?:ser )?entregar|dirección incompleta|"
-                   r"in giacenza|non (?:è stato|ha potuto essere) consegnat|indirizzo incompleto|"
-                   r"teslim edilemedi|beklemede|adres(?:iniz)? eksik",
+                   r"awaiting (?:payment|confirmation|(?:re-?)?delivery|instructions|your \w+)|suspended|stored at|"
+                   r"konnte nicht zugestellt|nicht zugestellt werden|nicht zustellen|nicht zustellbar|angehalten|zurückgehalten|einbehalten|festgehalten|"
+                   r"(?:zwischen)?gelagert|(?:zustellung|zustellversuch) (?:ist )?fehlgeschlagen|(?:unvollständig|fehlerhaft|ungültig)\w* (?:liefer|zustell)?(?:adresse|anschrift)|(?:adresse|anschrift) (?:ist )?(?:unvollständig|fehlerhaft|ungültig)|"
+                   r"en attente|en instance|retenu|bloqu[ée]|non distribuable|n['’]a pas pu (?:vous )?[êe]tre (?:livr|distribu|remis)\w*|[ée]chec de (?:la )?livraison|adresse (?:incompl[eè]te|incorrecte|erron[ée]e|invalide)|"
+                   r"retenid[oa]|en espera|pendiente de entrega|almacenad[oa]|no (?:se )?(?:pudo|pudimos|ha podido|hemos podido) (?:ser )?entrega\w*|entrega fallida|direcci[oó]n (?:incompleta|incorrecta|err[oó]nea)|"
+                   r"in giacenza|in sospeso|trattenut[oa]|bloccat[oa]|non (?:[eè] stat[oa]|ha potuto essere|abbiamo potuto) consegna\w*|consegna (?:non riuscita|fallita)|indirizzo (?:incompleto|errato|non valido)|"
+                   r"teslim edilem\w*|beklemede|bekletil\w*|alıkonul\w*|depoda|tutuluyor|adres\w* (?:eksik|hatalı|yanlış|geçersiz)|eksik adres\w*|teslimat başarısız",
     "parcel_fee": r"(?:customs|duty|duties|shipping|delivery|redelivery|re-delivery|handling|postage|import|storage)"
                   r" (?:fees?|charges?|costs?|tax(?:es)?)|unpaid|small fee|fee of|"
                   r"zoll\w*|\w*gebühr\w*|versandkosten|nachporto|"
