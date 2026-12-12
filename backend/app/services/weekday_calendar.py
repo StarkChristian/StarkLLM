@@ -11,15 +11,16 @@ import calendar
 from datetime import date
 from typing import Iterable, List, Optional
 
+from app.services import date_facts
 from app.services.dates_service import DATE_PATTERNS, _parse, date_order
 
 MAX_MONTHS = 4  # the months nearest to today, so a letter full of old dates does not fill the prompt
 FAR = 400  # days: a date further from today than this is history (a birth date, a contract of 2019), not for counting
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
-RULE = ("- CALENDAR: the weekday of a date is in the CALENDAR below, worked out by StarkLLM. Never work out a weekday or\n"
-        "  count days yourself and never show such counting in the answer: look the day up in the CALENDAR and write only\n"
-        "  the result.\n")
+RULE = ("- CALENDAR: the weekday of a date is in the CALENDAR below, and the end of a period, the days left in a month\n"
+        "  and the length of a month in the DATE FACTS below, both worked out by StarkLLM. Never work out a weekday or count\n"
+        "  days yourself and never show such counting in the answer: look the day up and write only the result.\n")
 
 
 def dates_in(text: str) -> List[date]:
@@ -71,6 +72,11 @@ def calendar_section(today: date, *texts: Optional[str]) -> str:
 
 
 def prompt_part(today: date, *texts: Optional[str]) -> str:
-    """RULE and the CALENDAR for the system prompt, or "" without a date near today."""
-    section = calendar_section(today, *texts)
-    return RULE + section if section else ""
+    """RULE, the CALENDAR and the DATE FACTS (date_facts.py) for the system prompt, or "" without a date near today and
+    without a period. texts: the question first, then the passages. A date the question names as today ("Today is
+    Tuesday, December 8, 2026") is the today of both blocks (MSI test of 12 Dec 2026)."""
+    question = texts[0] if texts else ""
+    named = date_facts.stated_today(question or "")
+    section = calendar_section(named or today, *texts)
+    facts = date_facts.section(today, question or "", "\n".join(t or "" for t in texts[1:]))
+    return RULE + section + facts if section or facts else ""
