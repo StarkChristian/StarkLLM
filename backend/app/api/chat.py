@@ -48,6 +48,7 @@ from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.services import side_question, chat_compaction, chat_pins, prompt_cache
+from app.services.chat_pipeline import intent
 from app.api.auth import get_current_user
 from app.api.deps import get_workspace_or_404, get_chat_or_404, get_message_or_404
 from pydantic import BaseModel, Field, field_validator
@@ -1789,44 +1790,10 @@ async def chat(
                 lambda: model_choice.for_request(wanted_model, llm_service.get_detailed_models()))
 
         # ---- Intent Classification (Routing)
-        is_rag_intent = False
         # "Do not use documents" (the word alone made it a document question): nothing is searched, no source is shown
         no_documents = not tool_result_turn and asked_without_documents(req.message)
-        if tool_result_turn:
-            logger.info("Intent Classification: TOOL RESULT")
-        elif no_documents and not getattr(req, "use_web_search", False):
-            logger.info("Intent Classification: GENERAL (the user asks not to use the documents)")
-        elif not getattr(req, "use_web_search", False):
-            _msg_lower = req.message.lower()
-            # Keyword heuristic — catches document/file-related queries instantly
-            _rag_keywords = [
-                # Explicit document references
-                "document", "pdf", "file", "uploaded", "upload", "attachment",
-                "attached", "report", "paper", "article", "knowledge base",
-                "notebook", "spreadsheet", "slide", "presentation", "chapter",
-                # Action verbs for documents
-                "summarize", "summary", "extract", "outline", "analyze",
-                "quote", "cite", "reference", "highlight", "paraphrase",
-                # Relational phrases
-                "what does", "according to", "says about", "mentioned in",
-                "written in", "stated in", "described in", "found in",
-                "based on the", "from the doc", "from my", "in my",
-                # File extensions
-                ".pdf", ".docx", ".doc", ".txt", ".csv", ".xlsx", ".xls",
-                ".md", ".pptx", ".epub", ".rtf", ".json", ".xml",
-                # Contextual clues about prior uploads
-                "the author", "the table", "the chart", "the graph",
-                "page ", "paragraph", "section", "conclusion",
-            ]
-            _keyword_hit = any(kw in _msg_lower for kw in _rag_keywords)
-
-            if _keyword_hit:
-                is_rag_intent = True
-                logger.info(f"Intent Classification: RAG (keyword match)")
-            else:
-                logger.info(f"Intent Classification: GENERAL (no keyword match)")
-        else:
-            is_rag_intent = True  # Web search behaves like RAG intent
+        is_rag_intent = intent.is_rag_intent(req.message, tool_result_turn, no_documents,
+                                             bool(getattr(req, "use_web_search", False)))
 
         matched_filepaths = []
         # a follow-up ("Und wie viel mehr kostet sie dann als bisher?") is searched with the question before it, and
@@ -1864,17 +1831,7 @@ async def chat(
         docs_available = (ws_indexed_docs > 0 or len(kb_docs) > 0) and not tool_result_turn and not no_documents
         missing_terms = (await asyncio.to_thread(_terms_missing, req.message, req.workspace_id, current_user.id,
                                                  bool(req.use_knowledge_base)) if docs_available else [])
-        # The model must not quote this note, and general knowledge must be marked and short (MSI night test of 2.3.0,
-        # N41: "the text explicitly notes that no document contains this term", then a novel's landlord got an invented wife).
-        missing_section = ("\nNOT IN THE DOCUMENTS (checked by StarkLLM): no document contains the word(s) "
-                           + ", ".join(f'"{t}"' for t in missing_terms)
-                           + ". Answer about them only if a document clearly covers the same thing under another name "
-                             "(for example \"Kfz-Versicherung\" for \"Autoversicherung\"). Otherwise say plainly, in your own words, that "
-                             "you did not find it in the documents; do not mention or quote this check. If you add something "
-                             "from general knowledge, say that it is not from the documents, keep it to one or two sentences "
-                             "and add no names, numbers or details you are not sure of. "
-                             "Never take a number from a document about something else.\n"
-                           if missing_terms else "")
+        missing_section = intent.missing_terms_note(missing_terms)
         # a question in another script than the letters ("我十二月需要付哪些账单？" about English letters) is also read in
         # their language: the chat model translates it once (services/query_bridge.py, cached; the search reuses it), so
         # the payment overview and the dates list are not missed. Only with a local model; None for any other question.
