@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from typing import Iterable, List, Optional, Tuple
 
 from app.core.chroma_store import open_chroma
+from app.core.collection_names import NAMES_LOCK
 from app.core.config import settings
 from app.services.llm_service import llm_service
 from app.services.llm_service import QUERY_EMBED_TIMEOUT
@@ -174,7 +175,8 @@ class MemoryService:
             return secure_client().get_or_create_collection(name="long_term_memory")
         if self.chroma_client is None:
             raise RuntimeError("The vector store is being replaced.")
-        return protect_collection(self.chroma_client.get_or_create_collection(name="long_term_memory"))
+        with NAMES_LOCK:                        # not while protection at rest gives a copy this name
+            return protect_collection(self.chroma_client.get_or_create_collection(name="long_term_memory"))
 
     @memory_collection.setter
     def memory_collection(self, value):
