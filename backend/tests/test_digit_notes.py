@@ -28,21 +28,21 @@ def test_latin_text_stays_and_the_notes_can_be_taken_out_again():
 
 
 def test_a_date_with_hyphens_and_a_time_get_one_note_each():
-    date = "٢٠٢٦-١٢-١٢"
-    time = "١٠:٣٠"
+    date = "\u0662\u0660\u0662\u0666-\u0661\u0662-\u0661\u0662"
+    time = "\u0661\u0660:\u0663\u0660"
     out = digit_notes.annotate(f"{date} {time}.")
     assert out == f"{date} (2026-12-12) {time} (10:30)."
     assert digit_notes.strip(out) == f"{date} {time}."
 
 
 def test_a_mark_at_the_end_of_a_number_stays_outside_the_note():
-    assert digit_notes.annotate("١٢٠٠.") == "١٢٠٠ (1200)."
-    assert digit_notes.annotate("١٢٠٠-") == "١٢٠٠ (1200)-"
+    assert digit_notes.annotate("\u0661\u0662\u0660\u0660.") == "\u0661\u0662\u0660\u0660 (1200)."
+    assert digit_notes.annotate("\u0661\u0662\u0660\u0660-") == "\u0661\u0662\u0660\u0660 (1200)-"
 
 
 def test_a_solar_hijri_date_keeps_its_gregorian_note_and_both_can_be_taken_out():
     from app.services import solar_hijri
-    text = "تاریخ ۱۴۰۵/۰۹/۲۲"
+    text = "\u062a\u0627\u0631\u06cc\u062e \u06f1\u06f4\u06f0\u06f5/\u06f0\u06f9/\u06f2\u06f2"
     out = digit_notes.annotate(solar_hijri.annotate(text))
     assert "(1405/09/22)" in out
     assert digit_notes.strip(solar_hijri.strip(out)) == text
