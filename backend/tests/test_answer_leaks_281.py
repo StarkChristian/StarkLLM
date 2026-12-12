@@ -12,10 +12,12 @@ Arabic and Persian script in escapes (scripts/check-languages.py).
 import inspect
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
-from app.services import amount_facts, refused_calls, retrieval_plan, summaries, weekday_calendar, whole_question
+from app.services import (amount_facts, refused_calls, retrieval_plan, source_quality, summaries, weekday_calendar,
+                          whole_question)
 from app.services.answer_sanitizer import AnswerSanitizer, as_citation, sanitize_answer
 
 TODAY = date(2026, 12, 12)
@@ -224,3 +226,36 @@ def test_the_weekdays_come_in_the_language_of_the_question(question, friday):
 def test_english_gets_no_weekday_names_list():
     part = weekday_calendar.prompt_part(TODAY, "If I cancel today, when does the 3 months notice end?", "")
     assert "DATE FACTS" in part and "WEEKDAY NAMES" not in part
+
+
+# ---- a comparison is no subject (MSI, 12 Dec 2026, tr Q7: contract and bill left out, "no rent amount") ------------
+
+KIT_TR = Path(__file__).parent / "fixtures" / "kit281" / "tr"
+TR_Q7 = "Kira mı yoksa fatura mı daha yüksek?"
+
+
+def _kit(*names):
+    return [{"content": (KIT_TR / n).read_text(encoding="utf-8"), "_vector_sim": 0.30,
+             "metadata": {"file_name": n, "source": f"/data/{n}"}} for n in names]
+
+
+def test_the_words_of_a_comparison_are_no_topic():
+    assert source_quality.topic_words(TR_Q7) == []
+    assert source_quality.topic_words("Which is higher, the rent or the bill?") == []
+
+
+def test_a_turkish_comparison_keeps_the_contract_and_the_bill():
+    found = _kit("contract.txt", "bill.txt", "sms.txt")
+    # the worst case: no word of the question is anywhere else in the workspace
+    assert source_quality.no_good_source(found, TR_Q7, strict_document_mode=True, present=lambda w: False) is None
+    order = amount_facts.section(TR_Q7, "\n\n".join(f"[Document: {r['metadata']['file_name']}]\n{r['content']}"
+                                                    for r in found))
+    line = next(ln for ln in order.splitlines() if " > " in ln)
+    assert line.index("[contract.txt]") < line.index("[bill.txt]")  # 9.500 TL rent > 4.200 TL bill
+
+
+def test_a_subject_no_document_has_still_gets_the_notice():
+    question = "Spor salonu üyeliğim ne kadar?"  # "How much is my gym membership?"
+    notice = source_quality.no_good_source(_kit("contract.txt", "bill.txt"), question, strict_document_mode=True,
+                                           present=lambda w: False)
+    assert notice
