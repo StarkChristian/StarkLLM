@@ -1996,7 +1996,7 @@ async def chat(
                         ws_ctx = solar_hijri.annotate(overview) + "\n\n" + ws_ctx
                 kb_ctx = "\n\n".join(f"[Personal KB Document: {_build_citation_label(r)[0]}]\n{_passage_text(r, written)}" for r in kb_res)
                 
-                logger.info(f"DEBUG: RAG merged → {len(ws_res)} workspace ({len(ws_ctx)} chars) + {len(kb_res)} KB ({len(kb_ctx)} chars) result(s)")
+                retrieval_plan.log_prompt(logger, db, req.workspace_id, current_user.id, ws_res, kb_res, ws_ctx, kb_ctx)
                 return ws_res, kb_res, ws_ctx, kb_ctx
             except Exception as e:
                 logger.error(f"Error querying RAG: {e}", exc_info=True)

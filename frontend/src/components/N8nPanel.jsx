@@ -20,7 +20,7 @@ export const n8nErrorText = (code) => ({
   'bad-token': t('The token has spaces or line breaks. Copy it again from n8n.'),
   secrets: t('This system has no protected place for the token.'),
   'no-token': t('Paste the access token from n8n.'),
-  unauthorized: t('n8n refused the token. Create a new one in n8n and paste it here.'),
+  unauthorized: t("n8n refused the token. This happens after n8n restarts. In n8n, open the MCP access, click \"Generate new token\", then paste the new token here."),
   'no-mcp': t('n8n answers, but its MCP access is off. In n8n, open Settings › AI › Instance level MCP and click Enable.'),
   'n8n-error': t('n8n answered with an error. Please check n8n.'),
   unreachable: t('n8n does not answer at this address. Is it running?'),

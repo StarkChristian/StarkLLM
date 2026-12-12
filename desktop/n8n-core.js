@@ -101,6 +101,8 @@ function parseResult(r) {
 }
 
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+// a workflow name that may be looked up (letters of any language, digits, spaces and plain punctuation; no paths)
+const NAME_RE = /^(?!.*\.\.)[\p{L}\p{N}][\p{L}\p{N} _.,:()&'+-]{0,127}$/u;
 const shortType = (type) => String(type || '').replace(/^n8n-nodes-base\./, '').replace(/^@n8n\/n8n-nodes-langchain\./, 'langchain.');
 const nodeNames = (wf) => ((wf && wf.nodes) || []).map((n) => String(n.name || '')).sort();
 const isArchivedError = (msg) => /archiv/i.test(String(msg || ''));
@@ -514,10 +516,36 @@ function createConnector({ conn, backups, base = '', sleep = (ms) => new Promise
     },
   };
 
+  // A model sometimes passes the workflow's NAME as workflowId (Topol, 11 Dec 2026, qwen3:14b: "B5-throwaway-delete-me"
+  // -> n8n "not found"). An exact, unique name of a workflow n8n lists is turned into its id; anything else stays as it
+  // was, so a wrong or ambiguous name still fails, and the confirmation in the chat showed the same name.
+  async function resolveId(given) {
+    const s = typeof given === 'string' ? given.trim() : '';
+    if (!s || !NAME_RE.test(s)) return given;
+    const named = (items) => items.filter((w) => String(w.name || '').trim().toLowerCase() === s.toLowerCase());
+    let r = await call('search_workflows', { query: s, limit: 50 });
+    if (r.error) return given;
+    let items = (r.data && r.data.data) || [];
+    if (items.some((w) => w.id === s)) return s;
+    // n8n's search may match case-sensitively: a name that cannot be an id gets one look at the whole list
+    if (!named(items).length && !checkId(s)) {
+      r = await call('search_workflows', { limit: 200 });
+      if (r.error) return given;
+      items = (r.data && r.data.data) || [];
+      if (items.some((w) => w.id === s)) return s;
+    }
+    const same = named(items);
+    return same.length === 1 && checkId(same[0].id) ? same[0].id : given;
+  }
+
   async function run(name, args) {
     const tool = toolByName(name);
     if (!tool) return fail(`unknown n8n tool ${name}`);
-    const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+    let a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+    if (name !== 'list_backups' && typeof a.workflowId === 'string' && tool.parameters && tool.parameters.properties && tool.parameters.properties.workflowId) {
+      const id = await resolveId(a.workflowId);
+      if (id !== a.workflowId) a = { ...a, workflowId: id };
+    }
     if (tool.passthrough) {
       const r = await call(tool.passthrough, a);
       if (r.error) return fail(r.error);

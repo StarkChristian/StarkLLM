@@ -122,7 +122,7 @@ class DatesTest {
     fun `the widget line in Persian has both dates`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val line = DeadlinesWidget.line(context, Deadline("k", "2026-11-29", sender = "Finanzamt", amount = "12,00 EUR"))
-        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069  \u2068Finanzamt\u2069 · \u206812,00 EUR\u2069", line)
+        assertEquals(persian(8, AZAR, 1405) + " \u2066(" + digits("29.11.2026") + ")\u2069  \u2068Finanzamt\u2069\u060C \u206812,00 EUR\u2069", line)
     }
 
     @Test

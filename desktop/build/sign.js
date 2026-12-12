@@ -88,9 +88,38 @@ function recordSignatures(n) {
   if (n && process.env.STARKLLM_SIGN_COUNT_FILE) fs.appendFileSync(process.env.STARKLLM_SIGN_COUNT_FILE, 'x'.repeat(n));
 }
 
+// Windows refuses a command line over 32767 characters, and spawnSync then fails with no output at all (signing of
+// 2.8.1 test builds, 11 Dec 2026: 226 files under a long folder path, 38580 characters, "signing failed" with an empty
+// reason). So signtool gets the files in batches of at most COMMAND_LINE_BUDGET characters.
+const COMMAND_LINE_BUDGET = 24000;
+
+function batches(files, budget = COMMAND_LINE_BUDGET) {
+  const out = [];
+  let current = [];
+  let length = 0;
+  for (const f of files) {
+    const size = f.length + 3; // the quotes and the space
+    if (current.length && length + size > budget) {
+      out.push(current);
+      current = [];
+      length = 0;
+    }
+    current.push(f);
+    length += size;
+  }
+  if (current.length) out.push(current);
+  return out;
+}
+
 function runSigntool(mode, files) {
-  const r = spawnSync(signtoolPath(), signArgs(mode, files), { windowsHide: true, encoding: 'utf8' });
-  return { ok: r.status === 0, output: `${r.stdout || ''}${r.stderr || ''}`.trim() };
+  for (const batch of batches(files)) {
+    const r = spawnSync(signtoolPath(), signArgs(mode, batch), { windowsHide: true, encoding: 'utf8' });
+    if (r.status !== 0) {
+      const reason = r.error ? `${r.error.code || ''} ${r.error.message}`.trim() : '';
+      return { ok: false, output: `${r.stdout || ''}${r.stderr || ''}${reason}`.trim() };
+    }
+  }
+  return { ok: true, output: '' };
 }
 
 function runOsslsigncode(mode, files) {
@@ -224,6 +253,7 @@ module.exports.signFiles = signFiles;
 module.exports.reuseKept = reuseKept;
 module.exports.keepSigned = keepSigned;
 module.exports.signArgs = signArgs;
+module.exports.batches = batches;
 module.exports.osslsigncodeArgs = osslsigncodeArgs;
 module.exports.signaturesMade = () => signaturesMade;
 

@@ -31,6 +31,22 @@ import java.util.Locale
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class WordsTest {
+    /**
+     * The parts of the app's own lines: a middle dot, and in Persian and Arabic the Arabic comma, never a middle dot,
+     * which next to their digits reads as a zero ("in 4 days" in Persian looked like "0 4 days", 2.8.1)
+     */
+    @Test
+    fun `the separator of a line cannot be taken for a digit in Persian and Arabic`() {
+        for (l in listOf("fa", "ar")) {
+            val locale = Locale.forLanguageTag(l)
+            assertEquals("\u060C ", Words.separator(locale))
+            val line = Words.parts(listOf("Finanzamt", Words.digits("4", locale)), locale)
+            assertFalse(line, line.contains('\u00B7'))
+            assertEquals("\u2068Finanzamt\u2069\u060C \u2068${Words.digits("4", locale)}\u2069", line)
+        }
+        for (l in listOf("en", "de", "zh", "ja")) assertEquals(" · ", Words.separator(Locale.forLanguageTag(l)))
+    }
+
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private fun l(tag: String) = Locale.forLanguageTag(tag)
 
