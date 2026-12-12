@@ -23,8 +23,9 @@ RULE = ("- CALENDAR: the weekday of a date is in the CALENDAR below, and the end
         "  days yourself and never show such counting in the answer: look the day up and write only the result.\n"
         # MSI, 12 Dec 2026 (en): "This is derived from the DATE FACTS provided:"
         "  Write dates, weekdays and counts as plain facts: never name these lists, \"the system\" or \"system\n"
-        "  information\", and never say where a date comes from. The end of a notice period is the last day of that\n"
-        "  notice period (the earliest day the contract can end after the notice), not a fixed end of the contract.\n")
+        "  information\", and never say where a date comes from. The day a \"notice period of the documents\" line\n"
+        "  gives is the last day of the notice period (the earliest day the contract can end after notice given\n"
+        "  today), never \"the end of the lease\" as such.\n")
 
 # A Persian answer gives its dates in the Solar Hijri calendar (the rule of the app for Persian). MSI, 12 Dec 2026 (fa):
 # answers put the Gregorian date first with the Solar Hijri one in brackets, a summary turned the contract's Solar Hijri

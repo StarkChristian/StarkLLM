@@ -220,7 +220,7 @@ def test_the_weekdays_come_in_the_language_of_the_question(question, friday):
     part = weekday_calendar.prompt_part(TODAY, question, "[Document: contract.txt]\nNotice period: 3 months.")
     assert "- 12 March 2027 = " + friday in part.splitlines()
     assert "WEEKDAY NAMES (worked out by StarkLLM" in part
-    assert "last day of that" in part  # the end of the notice period is no fixed end of the contract
+    assert "last day of the notice period" in part  # the end of the notice period is no fixed end of the contract
 
 
 def test_english_gets_no_weekday_names_list():
