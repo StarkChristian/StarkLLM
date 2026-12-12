@@ -27,6 +27,7 @@ from app.services import answer_guard, scam_contacts
 from app.services import answer_runs
 from app.services import refused_calls
 from app.services.chat_title import chat_title
+from app.services.date_question import DATE_QUESTION  # questions about what is due when, ten languages
 from app.api.web_task_schema import WebTaskRecord, web_task_sources
 from app.services.language_wish import asked_languages
 from app.services.memory_service import memory_service, memory_context_and_sources, is_tool_result
@@ -366,19 +367,6 @@ def _mark_replaced(results, workspace_id: int, user_id: int):
         return results
 
 
-# questions about what is due when: the model then gets the dates found by rules in all letters, not only the few
-# passages retrieved for the question ("Was muss ich bis Ende des Jahres zahlen?" needs every letter)
-DATE_QUESTION = re.compile(
-    r"\b(frist\w*|termin\w*|fällig\w*|bis wann|wann|deadline\w*|zahlen|bezahlen|zahlung\w*|überweis\w*|kost\w*|"
-    r"beitr(a|ä)g\w*|woche\w*|monat\w*|jahresende|ende des jahres|heute|morgen|demnächst|bald|anstehend\w*|offen\w*|"
-    r"due|upcoming|pay\w*|appointment\w*|when|week\w*|month\w*|today|tomorrow|ne zaman|randevu\w*|ödeme\w*|"
-    r"son gün|hafta\w*|"
-    r"échéance\w*|date limite|quand|payer|facture\w*|rendez-vous|délai\w*|semaine\w*|mois|aujourd.hui|demain|"
-    r"cuándo|vencimiento\w*|plazo\w*|pagar|cita\w*|semana\w*|hoy|mañana|"
-    r"quando|scadenz\w*|pagare|appuntamento|settimana|mese|oggi|domani|"
-    r"vade\w*|fatura\w*|bugün|yarın)\b",
-    re.IGNORECASE,
-)
 DATES_IN_PROMPT = 25
 
 

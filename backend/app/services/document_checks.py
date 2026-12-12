@@ -9,7 +9,7 @@ from typing import Dict, Iterable, List, Optional
 
 from app.core.text_cache import TextCache
 from app.services import untrusted
-from app.services.scam_kinds import kind_signs
+from app.services.scam_kinds import RX as KIND_WORDS, kind_signs
 from app.services.scam_contacts import contacts
 from app.services import locale_rules
 from app.services.locale_rules import SCAM, bounded, normalize_digits
@@ -21,13 +21,13 @@ INSTRUCTIONS_TO_AI = re.compile(SCAM["ai_to"] + "|" + SCAM["ignore_instructions"
 # line ("LT73 3250 0123" / "4567 8901"), so a group may also follow a line break.
 IBAN = re.compile(r"\b([A-Z]{2}\d{2}(?:(?:[ ]|[ ]?\n)?[A-Z0-9]{4}){2,7}(?:(?:[ ]|[ ]?\n)?[A-Z0-9]{1,4})?)\b")
 
-# the length of an IBAN in each country (ISO 13616 registry). A string of another length, or of a country without
+# the length of an IBAN in each country (ISO 13616 registry; Iran's Sheba number has the same form, IR + 24). A string of another length, or of a country without
 # IBAN, is something else: an invoice number "FF2026000000931" is not an account (scenario kit 2.6.1, tr/07).
 IBAN_LENGTH = {
     "AD": 24, "AE": 23, "AL": 28, "AT": 20, "AZ": 28, "BA": 20, "BE": 16, "BG": 22, "BH": 22, "BI": 27, "BR": 29,
     "BY": 28, "CH": 21, "CR": 22, "CY": 28, "CZ": 24, "DE": 22, "DJ": 27, "DK": 18, "DO": 28, "EE": 20, "EG": 29,
     "ES": 24, "FI": 18, "FK": 18, "FO": 18, "FR": 27, "GB": 22, "GE": 22, "GI": 23, "GL": 18, "GR": 27, "GT": 28,
-    "HN": 28, "HR": 21, "HU": 28, "IE": 22, "IL": 23, "IQ": 23, "IS": 26, "IT": 27, "JO": 30, "KW": 30, "KZ": 20,
+    "HN": 28, "HR": 21, "HU": 28, "IE": 22, "IL": 23, "IQ": 23, "IR": 26, "IS": 26, "IT": 27, "JO": 30, "KW": 30, "KZ": 20,
     "LB": 28, "LC": 32, "LI": 21, "LT": 20, "LU": 20, "LV": 21, "LY": 25, "MC": 27, "MD": 24, "ME": 22, "MK": 19,
     "MN": 20, "MR": 27, "MT": 31, "MU": 30, "NI": 28, "NL": 18, "NO": 15, "OM": 23, "PK": 24, "PL": 28, "PS": 29,
     "PT": 25, "QA": 29, "RO": 24, "RS": 22, "RU": 33, "SA": 24, "SC": 31, "SD": 18, "SE": 24, "SI": 19, "SK": 24,
@@ -255,6 +255,7 @@ PRIZE_WIN = re.compile(bounded(SCAM["prize_win"]), re.IGNORECASE)
 PRIZE_CLAIM = re.compile(bounded(SCAM["prize_claim"]), re.IGNORECASE)
 PARCEL_HELD = re.compile(_near(SCAM["parcel_word"], SCAM["parcel_held"], 80), re.IGNORECASE)
 PARCEL_FEE = re.compile(bounded(SCAM["parcel_fee"]), re.IGNORECASE)
+PARCEL_ACT = KIND_WORDS["parcel_act"]
 
 
 NEGATED = re.compile(SCAM["negated"], re.IGNORECASE)
@@ -476,6 +477,15 @@ def _parcel_fee(text: str) -> bool:
     return False
 
 
+def _parcel_redirect(text: str) -> bool:
+    """A parcel held back, the address or a new delivery to enter near it, a link, and an odd link or a deadline of
+    hours: the parcel text message that asks for no fee but for card details on the page behind the link. A genuine
+    notice links to the carrier's own site and gives days ("we keep it for 7 days"), never hours."""
+    if not LINK.search(text) or not (ODD_LINK.search(text) or URGENCY.search(text)):
+        return False
+    return any(_said(PARCEL_ACT, text[max(0, m.start() - 300):m.end() + 300]) for m in PARCEL_HELD.finditer(text))
+
+
 def scam_signs(text: str) -> List[Dict]:
     """The signs of a scam in one document, each {"sign", "weight"}."""
     t = normalize_digits(text)  # "\u06f4\u06f8 \u0633\u0627\u0639\u062a", "４８時間以内"
@@ -517,6 +527,8 @@ def scam_signs(text: str) -> List[Dict]:
         add("prize_win", STRONG if PRIZE_CLAIM.search(t) else MEDIUM)  # a prize to collect by calling or clicking
     if _parcel_fee(t):
         add("parcel_fee", MEDIUM)
+    elif _parcel_redirect(t):  # an odd link alone is enough; with the carrier's look-alike, time pressure adds to it
+        add("parcel_redirect", STRONG if any(ODD_LINK.search(l.group(0)) for l in LINK.finditer(t)) else MEDIUM)
     for sign, weight in kind_signs(t, _said, bool(PAY_WORDS.search(t))):  # the scam kinds of scam_kinds.py
         add(sign, weight)
     return signs
@@ -598,6 +610,7 @@ SIGN_TEXT = {
     "signin_alarm": "a warning about a strange sign-in",
     "prize_win": "a prize or win to claim",
     "parcel_fee": "a parcel held back until a fee is paid",
+    "parcel_redirect": "a parcel held back until details are entered behind a link",
     # the scam kinds of scam_kinds.py (2.8.1)
     "account_switch": "a demand to pay only to a new account",
     "contact_block": "a request not to call",

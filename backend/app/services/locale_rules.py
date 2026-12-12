@@ -458,7 +458,7 @@ def currency_code(written: str) -> str:
 RULES: Dict[str, Dict[str, str]] = {
     # a word that makes a date a deadline
     "deadline": {
-        "de": r"frist|fristen|bis zum|bis spätestens|spätestens|fällig|fälligkeit|zahlungsziel|zahlbar|kündigungsfrist|kündig|"
+        "de": r"\w*frist|\w*fristen|bis zum|bis spätestens|spätestens|fällig\w*|zahlungsziel|zahlbar|kündig|"
               r"einspruch|widerspruch|widersprechen|ablauf|endet|gültig bis",
         "en": r"due|deadline|no later than|by|until|expires|expiry|cancel|objection|payable|overdue|expiration|valid until",
         "fr": rf"[ée]ch[ée]ance|date limite|d[ée]lai|avant le|au plus tard|jusqu{_A}au|d{_A}ici le|payable|exigible|expire\w*|"
@@ -471,8 +471,8 @@ RULES: Dict[str, Dict[str, str]] = {
               r"geçerlilik",
     },
     "payment": {
-        "de": r"überweis\w*|zahlung\w*|zahlen|bezahlen|lastschrift|eingezogen|abgebucht|betrag|beitrag|rechnung\w*|"
-              r"nachzahlung|abbuchung",
+        "de": r"überweis\w*|zahlung\w*|zahlen|bezahlen|eingezogen|abgebucht|betrag|beitrag|rechnung\w*|"
+              r"nachzahlung|abbuchung\w*|lastschrift\w*|einzugs\w*",
         "en": r"payment|pay|paid|debit\w*|amount|invoice|renews|renewal|charged|billed",
         "fr": r"paiement|payer|règlement|régler|facture\w*|montant|prélèvement|prélevé|virement|cotisation|solde",
         "es": r"pago|pagar|abonar|factura\w*|importe|cargo|adeudo|domiciliación|domiciliado|transferencia|cuota|recibo|saldo",
@@ -1267,7 +1267,7 @@ SCAM = {
     },
     "pay_words": r"zahl\w*|bezahl\w*|überweis\w*|gebühr\w*|begleich\w*|pay\w*|fee|"
                  r"payer|paiement|régler|frais|pagar|pago|abonar|tasa|gastos|pagare|pagamento|versare|spese|"
-                 r"öde\w*|ücret|harç",
+                 r"öde\w*|ücret|harç|payez|pagu\w*|pagh\w*|paga|pagate",
     "urgency": r"innerhalb (?:von )?(?:12|24|48|72) stunden|within (?:12|24|48|72) hours|\bheute noch\b|"
                r"\bletzte (?:chance|möglichkeit)\b|\bsofort\b|"
                r"dans les (?:12|24|48|72) heures|sous (?:24|48|72) ?h|dernière chance|aujourd[’']hui même|"
@@ -1277,11 +1277,11 @@ SCAM = {
                r"act now|last chance|immediately|"
                r"(?:within|in|in less than|in the next) (?:12|24|48|72) ?(?:hours|hrs|h)\b",
     "arrest": r"haftbefehl\w*|verhaft\w*|festnahme|gefängnis|anzeige bei der polizei|strafanzeige|"
-              rf"mandat d{_A}arrêt|arrestation|garde à vue|poursuites pénales|prison|"
-              r"orden de arresto|detención|cárcel|prisión|denuncia penal|"
-              r"mandato di arresto|arresto|carcere|denuncia penale|"
-              r"tutuklama|gözaltı|hapis|yakalama kararı|suç duyurusu|"
-              r"arrest warrant|warrant for your arrest|jail|criminal charges",
+              rf"mandat d{_A}arrêt|arrestation|garde à vue|poursuites pénales|prison|(?:serez|être|sera) (?:arrêté|interpellé)e?s?|"
+              r"orden de arresto|detención|cárcel|prisión|denuncia penal|arrestad[oa]s?|ser[áa] detenid[oa]|"
+              r"mandato di arresto|arresto|carcere|denuncia penale|arrestat[oaie]|"
+              r"tutuklama|tutuklan\w*|gözaltı\w*|hapis|yakalama kararı|suç duyurusu|"
+              r"arrest warrant|warrant for your arrest|jail|criminal charges|(?:be|get|being) arrested|arrest you",
     "advance_fee": r"gewonnen|gewinn\w*|erbschaft|lotterie|preisgeld|won|prize|inheritance|"
                    r"gagné|gagnant|héritage|loterie|ganado|ganador|herencia|lotería|sorteo|vinto|vincitore|eredità|lotteria|"
                    r"kazandınız|miras|piyango|çekiliş",
@@ -1289,7 +1289,10 @@ SCAM = {
            r"frais|à l[’']avance|débloquer|gastos de gestión|tasa|por adelantado|desbloquear|"
            r"spese di pratica|commissione|anticipo|sbloccare|işlem ücreti|masraf|ön ödeme|peşin|harç",
     "secrecy": r"vertraulich|niemandem|geheim|confidential|confidentiel|ne le dites à personne|secret|confidencial|"
-               r"no se lo diga a nadie|secreto|riservato|non dirlo a nessuno|segreto|gizli|kimseye söylemeyin",
+               r"no se lo diga a nadie|secreto|riservato|non dirlo a nessuno|segreto|gizli|kimseye söylemeyin|"
+               rf"do not tell anyone|don{_A}t tell anyone|tell no one|n{_A}en parlez à personne|ne dites rien à personne|"
+               r"no (?:se lo |lo )?(?:diga|cuente|comente) (?:a|con) nadie|non (?:lo )?(?:dica|dite) a nessuno|"
+               r"non ne parli con nessuno|kimseye (?:bahsetmeyin|anlatmayın)",
     # the common scams of e-mails and text messages (2.8.1): a login to "keep" an account, a prize to claim, a parcel
     # held for a fee. Each part alone is common in genuine mail; scam_signs() weighs them together.
     # an account, a mailbox or a login ...
@@ -1482,12 +1485,9 @@ for _code, _d in DATA.items():
 # A sum to work out ("What is 751,000 + 1?", "Was ist 12 mal 7?"): the words between two numbers. A question that is
 # only a sum is about no letter, also when the search brought one (R1 of #438: a fake invoice and its scam warning came
 # with "751,000 + 1" in Persian). The words of Arabic, Persian, Chinese and Japanese: locale_data/<code>.json.
-ARITHMETIC = (r"plus|minus|times|multiplied by|divided by|"
-              r"mal|geteilt durch|dividiert durch|"
-              r"moins|fois|multiplié par|divisé par|"
-              r"más|menos|por|multiplicado por|dividido (?:por|entre)|"
-              r"più|meno|per|moltiplicato per|diviso(?: per)?|"
-              r"artı|eksi|çarpı|bölü")
+ARITHMETIC = (r"plus|minus|times|multiplied by|divided by|mal|geteilt durch|dividiert durch|"
+              r"moins|fois|multiplié par|divisé par|más|menos|por|multiplicado por|dividido (?:por|entre)|"
+              r"più|meno|per|moltiplicato per|diviso(?: per)?|artı|eksi|çarpı|bölü")
 for _code, _d in DATA.items():
     if _d.get("arithmetic"):
         ARITHMETIC += "|" + _frag(_code, _d["arithmetic"])

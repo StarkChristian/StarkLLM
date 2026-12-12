@@ -26,7 +26,7 @@ from datetime import datetime
 
 from app.core import netguard
 from app.core.config import settings
-from app.services import picture_text
+from app.services import named_files, picture_text, whole_question
 
 logger = logging.getLogger(__name__)
 
@@ -606,22 +606,9 @@ def resume_on_start():
 
 
 # -------------------------------------------------------------------------------------------------- answering with them
-WHOLE_DOCUMENT = re.compile(
-    r"summar|zusammenfass|fass\w* .{0,60}zusammen|überblick|overview|outline|"
-    r"how does .{0,60}\bend\b|\bending\b|wie endet|wie geht .{0,40} aus|\bschluss\b|\bend of the (book|story|novel)|"
-    r"\b(whole|entire) (book|document|novel|story|text|report)\b|ganze[nmrs]? (buch|roman|dokument|text|geschichte|bericht)|gesamte[nmrs]?\b|"
-    r"main (characters?|themes?|points?|ideas?|people)|hauptfigur|hauptperson|"
-    r"\ball (the )?(characters|people|persons|chapters|names)\b|alle (personen|figuren|kapitel|namen)|"
-    r"\bwho are the\b|\bname the\b|\blist (the|all)\b|wer sind die|nenne (die|alle)|"
-    r"\brole (of|do|does|did)\b|welche rolle|\bthemes?\b|\bthema\b|worum geht|what is .{0,60} about\b|"
-    r"in (two|three|four|five|\d+) sentences|in (zwei|drei|vier|fünf|\d+) sätzen|"
-    r"résum|resum|riassun|sintesi|özet",
-    re.I)
-ENDING = re.compile(r"\bend(s|ing)?\b|endet|\bende\b|\bschluss\b|ausgeht|\bfin\b|finale?\b|son(u|unda)", re.I)
-
-
-def is_whole_document_question(message: str) -> bool:
-    return bool(WHOLE_DOCUMENT.search(message or ""))
+# questions about the whole document and about its end, in the ten languages (whole_question.py)
+WHOLE_DOCUMENT, ENDING = whole_question.WHOLE_DOCUMENT, whole_question.ENDING
+is_whole_document_question = whole_question.is_whole_document_question
 
 
 def _norm(s):
@@ -631,8 +618,12 @@ def _norm(s):
 def pick(docs, message):
     """The documents a whole-document question is about: named in the question, else the only one with summaries."""
     msg = f" {_norm(message)} "
-    named = []
+    # a name in Chinese or Japanese touches the words around it, an Arabic one its prefixes (named_files.named)
+    by_name = named_files.named(message or "", [d["name"] for d in docs])
+    named = [d for d in docs if d["name"] in by_name]
     for d in docs:
+        if d in named:
+            continue
         stem = _norm(os.path.splitext(d["name"])[0])
         words = [w for w in stem.split() if len(w) > 3]
         if stem and (f" {stem} " in msg or (words and all(f" {w} " in msg for w in words))):

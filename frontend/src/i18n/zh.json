@@ -837,6 +837,7 @@
   "a warning about a strange sign-in": "关于异常登录的警告",
   "a prize or win to claim": "需要领取的奖品或奖金",
   "a parcel held back until a fee is paid": "包裹被扣留，需付费才能放行",
+  "a parcel held back until details are entered behind a link": "包裹被扣留，需通过链接填写信息才能派送",
   "a demand to pay only to a new account": "要求只向新账户付款",
   "a request not to call": "要求不要打电话",
   "money to send through a cash transfer service": "要求通过现金汇款服务寄钱",
