@@ -115,6 +115,30 @@ def test_a_clause_cut_in_half_is_read_whole():
         rag_service.chroma_client.delete_collection(f"user_{user_id}_workspace_{ws_id}")
 
 
+
+def test_a_small_document_is_completed_when_many_pieces_are_found():
+    # MSI, 12 Dec 2026: 24 pieces found (more than 7,000 characters), among them pieces 1 and 2 of a three-piece SMS
+    # file; the third (SMS 4 and 5) never reached the prompt, because the neighbours had no budget left
+    from app.api.chat import _with_neighbours
+    user_id, ws_id = 900000 + uuid.uuid4().int % 99999, 4
+    col = rag_service.get_or_create_collection(ws_id, user_id)
+    sms, big = "a1_b2_sms.md_p0_c", "a1_b3_brief.md_p0_c"
+    sms_pieces = ["SMS 1 und 2 " + "s" * 400, "SMS 3 " + "s" * 400, "SMS 4 und 5 " + "s" * 400]
+    big_pieces = [f"Brief Absatz {i} " + "x" * 600 for i in range(24)]
+    try:
+        col.add(ids=[f"{sms}{i}" for i in range(3)] + [f"{big}{i}" for i in range(24)],
+                documents=sms_pieces + big_pieces,
+                metadatas=[{"source": "/sms.md"}] * 3 + [{"source": "/brief.md"}] * 24,
+                embeddings=[[1.0, float(i)] for i in range(27)])
+        found = [{"id": f"{big}{i}", "content": big_pieces[i], "metadata": {"source": "/brief.md"}} for i in range(0, 24, 2)]
+        found += [{"id": f"{sms}{i}", "content": sms_pieces[i], "metadata": {"source": "/sms.md"}} for i in range(2)]
+        assert sum(len(r["content"]) for r in found) > 7000  # more than NEIGHBOUR_BUDGET, as with 24 pieces
+        out = _with_neighbours(found, ws_id, user_id)
+        assert "SMS 4 und 5" in "\n".join(r["content"] for r in out)
+        assert sum(len(r["content"]) for r in out) <= sum(len(r["content"]) for r in found) + 3000
+    finally:
+        rag_service.chroma_client.delete_collection(f"user_{user_id}_workspace_{ws_id}")
+
 # ---- balance: real letters often sound strict; only several signs together, or a strong one, make a warning
 
 GENUINE = {

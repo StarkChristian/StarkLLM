@@ -14,6 +14,7 @@ from app.db.session import get_db
 from app.db import models
 from app.services.llm_service import llm_service, ModelNotFoundError, LLMBackendError, cloud_host, take_stream_stats, status_marker
 from app.services.rag_service import rag_service
+from app.services.neighbours import with_neighbours as _with_neighbours  # noqa: F401 (tests patch it here)
 from app.services import summaries
 from app.services.payments_overview import (
     asked_period, is_payment_question, letter_rows, named_letters, overview_block, relative_time, replaced_rows,
@@ -289,44 +290,6 @@ def _passage_text(r, written: dict) -> str:
     if picture_text.read_by_model(r.get("metadata"), r.get("id")):
         return f"{picture_text.MODEL_NOTE}\n{text}"
     return text
-
-
-NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
-
-
-def _with_neighbours(results, workspace_id: int, user_id: int, budget: int = NEIGHBOUR_BUDGET):
-    """Documents are cut into pieces of about 700 characters, and a clause can be cut in half ("Frist von drei Monaten"
-    in one piece, "spätestens am dritten Werktag" in the next). For the best results, the piece before and after on
-    the same page is added, so the model reads the whole passage. Stays within the budget."""
-    if not results:
-        return results
-    try:
-        col = rag_service.get_or_create_collection(workspace_id, user_id)
-        have = {r.get("id") for r in results}
-        used = sum(len(r.get("content") or "") for r in results)
-        for r in results:
-            m = _CHUNK_ID.match(str(r.get("id") or ""))
-            if not m:
-                continue
-            n = int(m.group("n"))
-            prev_id = f"{m.group('prefix')}{n - 1}" if n > 0 else None
-            next_id = f"{m.group('prefix')}{n + 1}"
-            want = [i for i in (prev_id, next_id) if i and i not in have]
-            if not want:
-                continue
-            got = col.get(ids=want, include=["documents"])
-            parts = dict(zip(got.get("ids") or [], got.get("documents") or []))
-            for piece_id, where in ((prev_id, "before"), (next_id, "after")):
-                piece = parts.get(piece_id) if piece_id in want else None
-                if not piece or used + len(piece) > budget:
-                    continue
-                r["content"] = (piece + "\n" + r["content"]) if where == "before" else (r["content"] + "\n" + piece)
-                used += len(piece)
-            have.update(want)
-        return results
-    except Exception as e:  # never block an answer
-        logger.warning(f"neighbouring passages skipped: {e}")
-        return results
 
 
 def _letter_texts(col, sources) -> dict:
