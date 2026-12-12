@@ -1634,6 +1634,94 @@ def stop_answer(
     }
 
 
+async def _open_chat(req, db, current_user):
+    """The workspace, the chat (created, or renamed from "New Chat") and the saved question of the request:
+    (workspace, chat, whether the chat was renamed, question). HTTP 404/400/409 when one is missing (chat() stage)."""
+    ws = (
+        db.query(models.Workspace)
+        .filter(
+            models.Workspace.id == req.workspace_id,
+            household.ws_visible(current_user.id),
+        )
+        .first()
+    )
+    if not ws:
+        raise HTTPException(status_code=404, detail="Workspace not found")
+
+    # ---- Create or fetch chat session
+    chat_renamed = False
+    if req.compare and not req.chat_id:
+        raise HTTPException(status_code=400, detail="A comparison needs the chat of the first answer")
+    if req.chat_id:
+        chat_obj = (
+            db.query(models.Chat)
+            .filter(
+                models.Chat.id == req.chat_id,
+                models.Chat.workspace_id == req.workspace_id, household.chat_owned(ws, current_user.id),
+            )
+            .first()
+        )
+        if not chat_obj:
+            raise HTTPException(status_code=404, detail="Chat not found")
+        if not req.compare and (not chat_obj.title or chat_obj.title in ("New Chat", "Untitled Chat")):
+            chat_obj.title = chat_title(req.message)
+            db.commit()
+            db.refresh(chat_obj)
+            chat_renamed = True
+    else:
+        chat_obj = models.Chat(
+            workspace_id=req.workspace_id, user_id=current_user.id, title=chat_title(req.message)
+        )
+        db.add(chat_obj)
+        db.commit()
+        db.refresh(chat_obj)
+
+    # ---- A stopped answer of this chat is saved before the new question
+    if req.chat_id and not req.compare:
+        await asyncio.to_thread(answer_runs.wait_for_stopped, chat_obj.id)
+
+    # ---- Persist user message (a comparison asks the question that is saved already)
+    if not req.compare:
+        user_msg = models.Message(
+            chat_id=chat_obj.id, role="user", content=req.message
+        )
+        db.add(user_msg)
+        db.commit()
+    else:
+        user_msg = (db.query(models.Message)
+                    .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
+                    .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+        if not user_msg:
+            raise HTTPException(status_code=409, detail="The question to compare is not the last one of the chat")
+    return ws, chat_obj, chat_renamed, user_msg
+
+
+def _tool_turn(req, db, chat_obj):
+    """(the message is the result of a tool the model asked for, the user's question before it, the user said
+    Cancel on the approval card) (chat() stage)."""
+    # ---- The result of a tool the model asked for (ToolCallCard sends it as the next message, after the user's yes):
+    # answered from that result, not searched in the documents (its words "file", ".pdf" made it a document question)
+    tool_result_turn = False
+    if req.chat_id and not req.compare and is_tool_result(req.message):
+        try:
+            _prev = (db.query(models.Message)
+                     .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")
+                     .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
+            _pc = (_prev.content or "") if _prev else ""
+            tool_result_turn = "```tool_call" in _pc or "<tool_call>" in _pc
+        except Exception as e:
+            logger.warning(f"tool result check skipped: {e}")
+    _tool_question = ""
+    if tool_result_turn:
+        try:
+            _tool_question = _question_before_tool_result(db, chat_obj.id)
+        except Exception as e:
+            logger.warning(f"question before the tool result not found: {e}")
+    # Cancel on the approval card: the model answers without the tool (services/refused_calls.py)
+    tool_cancelled = tool_result_turn and refused_calls.is_cancelled_result(req.message)
+    return tool_result_turn, _tool_question, tool_cancelled
+
+
 async def _fetch_rag(req, db, ws, current_user, chat_obj, *, no_documents: bool, is_rag_intent: bool,
                      matched_filepaths: list, docs_available: bool, model_name: str, overview_rows: list,
                      retrieval_query: str, translate_model: str, search_status: dict, replaced_named: dict,
@@ -1859,87 +1947,15 @@ async def chat(
     run = None  # the answer of this request, from the moment its question is saved
     handed_over = False  # its worker ends it
     try:
-        ws = (
-            db.query(models.Workspace)
-            .filter(
-                models.Workspace.id == req.workspace_id,
-                household.ws_visible(current_user.id),
-            )
-            .first()
-        )
-        if not ws:
-            raise HTTPException(status_code=404, detail="Workspace not found")
-
-        # ---- Create or fetch chat session
-        chat_renamed = False
-        if req.compare and not req.chat_id:
-            raise HTTPException(status_code=400, detail="A comparison needs the chat of the first answer")
-        if req.chat_id:
-            chat_obj = (
-                db.query(models.Chat)
-                .filter(
-                    models.Chat.id == req.chat_id,
-                    models.Chat.workspace_id == req.workspace_id, household.chat_owned(ws, current_user.id),
-                )
-                .first()
-            )
-            if not chat_obj:
-                raise HTTPException(status_code=404, detail="Chat not found")
-            if not req.compare and (not chat_obj.title or chat_obj.title in ("New Chat", "Untitled Chat")):
-                chat_obj.title = chat_title(req.message)
-                db.commit()
-                db.refresh(chat_obj)
-                chat_renamed = True
-        else:
-            chat_obj = models.Chat(
-                workspace_id=req.workspace_id, user_id=current_user.id, title=chat_title(req.message)
-            )
-            db.add(chat_obj)
-            db.commit()
-            db.refresh(chat_obj)
-
-        # ---- A stopped answer of this chat is saved before the new question
-        if req.chat_id and not req.compare:
-            await asyncio.to_thread(answer_runs.wait_for_stopped, chat_obj.id)
-
-        # ---- Persist user message (a comparison asks the question that is saved already)
-        if not req.compare:
-            user_msg = models.Message(
-                chat_id=chat_obj.id, role="user", content=req.message
-            )
-            db.add(user_msg)
-            db.commit()
-        else:
-            user_msg = (db.query(models.Message)
-                        .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "user")
-                        .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
-            if not user_msg:
-                raise HTTPException(status_code=409, detail="The question to compare is not the last one of the chat")
+        # ---- The workspace, the chat and the saved question
+        ws, chat_obj, chat_renamed, user_msg = await _open_chat(req, db, current_user)
         question_id, question_at = user_msg.id, user_msg.created_at
         if req.stream:
             run = answer_runs.register(answer_runs.AnswerRun(
                 chat_obj.id, current_user.id, question_id, question_at, request_id=req.request_id, compare=bool(req.compare)))
 
-        # ---- The result of a tool the model asked for (ToolCallCard sends it as the next message, after the user's yes):
-        # answered from that result, not searched in the documents (its words "file", ".pdf" made it a document question)
-        tool_result_turn = False
-        if req.chat_id and not req.compare and is_tool_result(req.message):
-            try:
-                _prev = (db.query(models.Message)
-                         .filter(models.Message.chat_id == chat_obj.id, models.Message.role == "assistant")
-                         .order_by(models.Message.created_at.desc(), models.Message.id.desc()).first())
-                _pc = (_prev.content or "") if _prev else ""
-                tool_result_turn = "```tool_call" in _pc or "<tool_call>" in _pc
-            except Exception as e:
-                logger.warning(f"tool result check skipped: {e}")
-        _tool_question = ""
-        if tool_result_turn:
-            try:
-                _tool_question = _question_before_tool_result(db, chat_obj.id)
-            except Exception as e:
-                logger.warning(f"question before the tool result not found: {e}")
-        # Cancel on the approval card: the model answers without the tool (services/refused_calls.py)
-        tool_cancelled = tool_result_turn and refused_calls.is_cancelled_result(req.message)
+        # ---- The result of a tool the model asked for, the question before it, and Cancel on its card
+        tool_result_turn, _tool_question, tool_cancelled = _tool_turn(req, db, chat_obj)
         # the tools of MCP servers the user turned on in the desktop app (R6), checked and cleaned
         ext_tools = _external_tools(req.extra_tools)
 
