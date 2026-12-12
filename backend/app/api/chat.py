@@ -47,7 +47,7 @@ from app.services import model_choice
 from app.services.without_documents import asked_without_documents
 from app.services import household
 from app.services import side_question, chat_compaction, chat_pins
-from app.services.chat_pipeline import intent, prompt as chat_prompt, reminders as chat_reminders
+from app.services.chat_pipeline import answer_headers, intent, prompt as chat_prompt, reminders as chat_reminders
 from app.services.chat_pipeline.reminders import NATIVE_REMINDERS  # noqa: F401 (tests import it from here)
 from app.services.chat_pipeline.prompt import DEADLINE_RULES  # noqa: F401 (tests import it from here)
 from app.api.auth import get_current_user
@@ -2380,6 +2380,14 @@ async def chat(
                 logger.info("Payment data note after the answer")
             return note
 
+        def _headers(ws_shown):
+            # the headers of the answer (services/chat_pipeline/answer_headers.py); the workspace sources shown
+            return answer_headers.answer_headers(
+                chat_id=chat_obj.id, question_id=question_id, kb_used=bool(req.use_knowledge_base and bool(kb_results)),
+                kb_sources=kb_sources, ws_sources=ws_shown, web_sources=web_sources, web_source_urls=web_source_urls,
+                cloud=cloud, chat_renamed=chat_renamed, warnings=warnings, sources_mode=sources_mode,
+                memory_sources=memory_sources, answer_language=_notice_code)
+
         if req.stream:
             speed = {"tokens": 0, "seconds": 0.0}  # the model's own count and time (_measured)
 
@@ -2473,23 +2481,7 @@ async def chat(
             return StreamingResponse(
                 run.relay(request),
                 media_type="text/plain",
-                headers={
-                    "X-Chat-ID": str(chat_obj.id),
-                    "X-Question-ID": str(question_id),
-                    "X-KB-Used": "true" if (req.use_knowledge_base and bool(kb_results)) else "false",
-                    "X-KB-Sources": urllib.parse.quote("|".join(kb_sources)),
-                    "X-WS-Sources": urllib.parse.quote("|".join(ws_sources)),
-                    "X-Web-Sources": urllib.parse.quote(",".join(web_sources)),
-                    "X-Web-Sources-Urls": urllib.parse.quote(",".join(web_source_urls)),
-                    "X-Web-Sources-Json": urllib.parse.quote(json.dumps([{"title": t, "url": (web_source_urls[i] if i < len(web_source_urls) else "")} for i, t in enumerate(web_sources)])),
-                    "X-Cloud-Provider": cloud,
-                    "X-Chat-Renamed": "true" if chat_renamed else "false",
-                    "X-Doc-Warnings": urllib.parse.quote(json.dumps(warnings)),
-                    "X-Sources-Mode": sources_mode,
-                    "X-Memory-Sources": urllib.parse.quote(json.dumps(memory_sources)),
-                    "X-Answer-Language": _notice_code,
-                    "Access-Control-Expose-Headers": "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language",
-                },
+                headers=_headers(ws_sources),
             )
         else:
             try:
@@ -2546,23 +2538,9 @@ async def chat(
                 db.add(ast_msg)
                 db.commit()
             # Set headers on the Response object for non-streaming paths
-            kb_used_val = "true" if (req.use_knowledge_base and bool(kb_results)) else "false"
-            response.headers["X-Chat-ID"] = str(chat_obj.id)
-            response.headers["X-Question-ID"] = str(question_id)
-            response.headers["X-KB-Used"] = kb_used_val
-            response.headers["X-KB-Sources"] = urllib.parse.quote("|".join(kb_sources))
-            response.headers["X-WS-Sources"] = urllib.parse.quote("|".join(json.loads(saved_sources).get("ws") or []))
-            response.headers["X-Web-Sources"] = urllib.parse.quote(",".join(web_sources))
-            response.headers["X-Web-Sources-Urls"] = urllib.parse.quote(",".join(web_source_urls))
-            response.headers["X-Web-Sources-Json"] = urllib.parse.quote(json.dumps([{"title": t, "url": (web_source_urls[i] if i < len(web_source_urls) else "")} for i, t in enumerate(web_sources)]))
-            response.headers["X-Cloud-Provider"] = cloud
-            response.headers["X-Chat-Renamed"] = "true" if chat_renamed else "false"
-            response.headers["X-Doc-Warnings"] = urllib.parse.quote(json.dumps(warnings))
-            response.headers["X-Sources-Mode"] = sources_mode
-            response.headers["X-Memory-Sources"] = urllib.parse.quote(json.dumps(memory_sources))
-            response.headers["X-Answer-Language"] = _notice_code
-            response.headers["Access-Control-Expose-Headers"] = "X-Chat-ID,X-KB-Used,X-KB-Sources,X-WS-Sources,X-Web-Sources,X-Web-Sources-Urls,X-Web-Sources-Json,X-Cloud-Provider,X-Chat-Renamed,X-Doc-Warnings,X-Sources-Mode,X-Memory-Sources,X-Answer-Language"
-            
+            for name, value in _headers(json.loads(saved_sources).get("ws") or []).items():
+                response.headers[name] = value
+
             return {"response": content, "chat_id": chat_obj.id}
 
     except HTTPException:
