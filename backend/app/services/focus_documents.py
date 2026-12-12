@@ -9,26 +9,31 @@ model-compare pack: contract, law summary, letter, SMS) showed what that costs:
 * "Is this clause allowed?": the pieces of the law summary that answer it ranked 25th to 35th; the model then made up a
   paragraph of the law.
 
-The first half of the k places shows which documents the question is about: each piece there gives its document a
+The k places the search fills show which documents the question is about: each piece there gives its document a
 weight, more for a better place (1 / (10 + place), as the fusion in rag_service). A document with at least a quarter of
-the weight of the best one is a document of the question, and keeps all its pieces. Every other document keeps its
-best piece only (the answer still sees that it exists, and a piece with an exact code of the question always stays),
-and the places it gives up go to the next pieces of the documents of the question. When those run out, the places are
-filled from the rest in their order, as before. Measured on the same-language eval in ten languages
-(eval/retrieval/same_lang.py): 72 -> 77 of 93 questions with every needed piece sent, no language lower.
+the weight of the best one is a document of the question, and keeps all its pieces. Every other document keeps its two
+best pieces (the answer still sees what it holds, and a piece with an exact code of the question always stays), and
+the places it gives up go to the next pieces of the documents of the question. When those run out, the places are
+filled from the rest in their order, as before.
+
+Measured with the same-language eval in ten languages and its cross-language cases (eval/retrieval/same_lang.py,
+README there), with nomic-embed-text, bge-m3 and qwen3-embedding: more questions get every needed piece, and no language
+and no cross-language case loses one. Judging by the first half of the places only, or leaving other documents one
+piece, won a few more questions in the same language but lost cross-language ones (a law summary found by the
+translated question only from place 14 on).
 
 No model call, no new search: only the order of what the search found.
 """
 from typing import Callable, Dict, List
 
-HEAD_SHARE = 0.5     # the documents are judged by the first half of the k places
+HEAD_SHARE = 1.0     # the documents are judged by the k places
 PLACE_WEIGHT = 10    # 1 / (PLACE_WEIGHT + place), as rag_service's fusion
 LEAD_SHARE = 0.25    # at least this share of the best document's weight: a document of the question
-OTHER_PIECES = 1     # every other document keeps its best piece
+OTHER_PIECES = 2     # every other document keeps its two best pieces
 
 
 def weights(ranked: List[Dict], k: int, file_of: Callable[[Dict], str]) -> Dict[str, float]:
-    """The weight of each document in the first half of the k places."""
+    """The weight of each document in the first k places."""
     out: Dict[str, float] = {}
     for place, r in enumerate(ranked[:max(1, int(k * HEAD_SHARE))]):
         f = file_of(r)
