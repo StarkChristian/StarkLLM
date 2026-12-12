@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        k: ["all", "not calls_wait", "workspaces_close or after_a_release or deletion_releases or grow", "calls_wait or grow"]
+        k: ["churn_only", "reopen_only", "rebuild_only", "with_both"]
     runs-on: macos-15
     timeout-minutes: 80
     steps:
@@ -34,7 +34,7 @@ jobs:
           export PYTHONFAULTHANDLER=1 PYTHONUTF8=1 MallocPreScribble=1 MallocScribble=1
           crashes=0
           for i in $(seq 1 14); do
-            if [ "$K" != all ]; then python -m pytest -q -p no:cacheprovider tests/test_index_space.py -k "$K" > "$RUNNER_TEMP/run-$i.txt" 2>&1; else python -m pytest -q -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1; fi
+            if [ "$K" != all ]; then python -m pytest -q -p no:cacheprovider tests/test_zz_variants.py -k "$K" > "$RUNNER_TEMP/run-$i.txt" 2>&1; else python -m pytest -q -p no:cacheprovider tests/test_index_space.py > "$RUNNER_TEMP/run-$i.txt" 2>&1; fi
             code=$?
             [ $code -ge 128 ] && crashes=$((crashes+1))
             echo "round $i: exit $code $(tail -1 "$RUNNER_TEMP/run-$i.txt" | cut -c1-120)"
