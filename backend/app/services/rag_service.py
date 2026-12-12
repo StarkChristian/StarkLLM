@@ -1982,7 +1982,8 @@ class RAGService :
                     continue 
                     # Normalise: lowercase + alphanumeric only for dedup key
                 s_key ="".join (c for c in s_strip .lower ()if c .isalnum ())
-                if s_key not in seen_sentences :
+                # a line without letters or digits (a table rule "|---|---|") is no sentence: never removed (2.8.1)
+                if not s_key or s_key not in seen_sentences :
                     seen_sentences .add (s_key )
                     unique .append (s_strip +("\n"*min (2 ,sep .count ("\n"))or " "[:len (sep )]))# its line break stays
 

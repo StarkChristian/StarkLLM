@@ -112,18 +112,24 @@ def script_language(message: str) -> Optional[str]:
             "Devanagari": "Hindi"}.get(script)
 
 
-def language_of(message: str):
-    """The language of a short message: by its script when that is not Latin, else by its common words; None when
-    unclear."""
-    by_script = script_language(message)
-    if by_script:
-        return by_script
+def hint_scores(message: str) -> Dict[str, int]:
+    """How many common words (and marks, counted twice) of each Latin-script language the message holds."""
     text = (message or "").lower()
     scores = {}
     for lang, (words, letters) in _LANGUAGE_HINTS.items():
         score = len(re.findall(words, text)) + (2 * len(re.findall(letters, text)) if letters else 0)
         if score:
             scores[lang] = score
+    return scores
+
+
+def language_of(message: str):
+    """The language of a short message: by its script when that is not Latin, else by its common words; None when
+    unclear."""
+    by_script = script_language(message)
+    if by_script:
+        return by_script
+    scores = hint_scores(message)
     if not scores:
         return None
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)

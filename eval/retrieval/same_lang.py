@@ -111,7 +111,7 @@ def main():
 
     work = tempfile.mkdtemp(prefix="same-lang-")
     os.chdir(work)  # the engine keeps its data (vector store, logs) in ./data
-    from app.services import retrieval_plan
+    from app.services import neighbours, retrieval_plan
     from app.services import reranker as ml
     from app.services.rag_service import rag_service
 
@@ -174,14 +174,21 @@ def main():
             took = time.perf_counter() - t
             sent = [r.get("id") for r in ws]
             ranked = captured.get("ranked") or []
+            # chat.py then adds the neighbouring pieces into the found ones' text (services/neighbours.py)
+            texts = dict(zip(corpora[dlang]["ids"], corpora[dlang]["chunks"]))
+            joined = "\n".join(r.get("content") or "" for r in neighbours.with_neighbours(
+                [dict(r) for r in ws], wid[dlang], 1))
             pieces = []
             for anchor, pid in needs[dlang][qid]:
                 pieces.append({"anchor": anchor, "id": pid, "sent": pid in sent,
+                               "with_neighbours": pid in sent or texts[pid] in joined,
                                "rank": ranked.index(pid) + 1 if pid in ranked else None})
             where = {i: f"{m.get('file_name')} c{m.get('chunk')}" for i, m in
                      zip(corpora[dlang]["ids"], corpora[dlang]["metas"])}
             rows.append({"model": model, "qlang": qlang, "dlang": dlang, "qid": qid, "seconds": round(took, 2),
                          "sent_pieces": [where.get(i, i) for i in sent],
+                         "ranked_pieces": [where.get(i, i) for i in ranked],
+                         "kept_chars": [len(r.get("content") or "") for r in ws],
                          "pieces": pieces, "sent": len(sent), "total": len(corpora[dlang]["ids"]),
                          "bridge": next((r.get("_bridge_query") for r in ws if r.get("_bridge_query")), None)})
             got = sum(p["sent"] for p in pieces)
@@ -198,27 +205,30 @@ def write_summary(path: pathlib.Path, rows):
              "Cells: needed pieces sent / needed (questions with every needed piece sent).", "",
              "| model | " + " | ".join(langs) + " | all | cross |", "|---|" + "---|" * (len(langs) + 2)]
 
-    def cell(rs):
+    def cell(rs, key):
         if not rs:
             return "-"
         need = sum(len(r["pieces"]) for r in rs)
-        got = sum(p["sent"] for r in rs for p in r["pieces"])
-        full = sum(all(p["sent"] for p in r["pieces"]) for r in rs)
+        got = sum(p[key] for r in rs for p in r["pieces"])
+        full = sum(all(p[key] for p in r["pieces"]) for r in rs)
         return f"{got}/{need} ({full}/{len(rs)})"
 
-    for m in models:
-        same = [r for r in rows if r["model"] == m and r["qlang"] == r["dlang"]]
-        cross = [r for r in rows if r["model"] == m and r["qlang"] != r["dlang"]]
-        lines.append(f"| {m} | " + " | ".join(cell([r for r in same if r["qlang"] == lang]) for lang in langs)
-                     + f" | {cell(same)} | {cell(cross)} |")
+    for key, label in (("sent", ""), ("with_neighbours", " + neighbours")):
+        for m in models:
+            same = [r for r in rows if r["model"] == m and r["qlang"] == r["dlang"]]
+            cross = [r for r in rows if r["model"] == m and r["qlang"] != r["dlang"]]
+            lines.append(f"| {m}{label} | " + " | ".join(cell([r for r in same if r["qlang"] == lang], key)
+                                                         for lang in langs)
+                         + f" | {cell(same, key)} | {cell(cross, key)} |")
     lines += ["", "## Missed pieces (rank in the search's list)", ""]
     for r in rows:
         miss = [p for p in r["pieces"] if not p["sent"]]
         if miss:
             lines.append(f"- {r['model']} {r['qlang']}>{r['dlang']} {r['qid']}: "
-                         + "; ".join(f"{p['anchor']} (rank {p['rank']})" for p in miss))
+                         + "; ".join(f"{p['anchor']} (rank {p['rank']}"
+                                     + (", neighbour)" if p["with_neighbours"] else ")") for p in miss))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("\n".join(lines[:6 + len(models)]))
+    print("\n".join(lines[:6 + 2 * len(models)]))
 
 
 if __name__ == "__main__":

@@ -7,7 +7,9 @@ from app.services.rag_service import rag_service
 
 logger = logging.getLogger(__name__)
 
-CHUNK_ID = re.compile(r"^(?P<prefix>.+_p\d+_c)(?P<n>\d+)$")  # as api/chat.py _CHUNK_ID: <prefix>_p<page>_c<n>
+# <prefix>_p<page>_c<n> (PDF pages) and <prefix>_c<n> (text, Markdown, Word ...: no page). Until 2.8.1 only the first
+# matched, so a Markdown or text file never got its neighbouring pieces (same_lang eval: the SMS file of the MSI case).
+CHUNK_ID = re.compile(r"^(?P<prefix>.+_c)(?P<n>\d+)$")
 
 
 NEIGHBOUR_BUDGET = 7000  # characters of document text in the prompt, with the neighbouring pieces added
